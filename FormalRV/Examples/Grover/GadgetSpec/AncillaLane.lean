@@ -1,7 +1,7 @@
 import FormalRV.Examples.Grover.GadgetSpec.DepthColumn
 
 /-!
-# Grover spec: the ancilla lane and the core read-off
+# Grover spec: the ancilla line and the core read-off
 
 This part reduces `grover_A` to one commutation, a route that stops short: `zeroAt_mcz_kick` shows
 the `mcz` phase kick preserves `ZeroAt`, `proj_comm_uncompute` reduces the AND-chain block to one
@@ -54,84 +54,29 @@ nothing there.  At `n = 2` `mcz` has no chain and no ancilla, so there is nothin
 `A` carries content only from `n ≥ 3`, and any `#guard` pinned at `n = 2` would be vacuous.
 -/
 
-/-! ## §21.0 Audit findings (read before reusing anything below)
+/-! ## §21.0 What this route proves and what it leaves open
 
-**Finding 1 -- `proj_comm_uncompute` is circular; §21.3 is a restatement, not progress.**
-The submission says `proj_comm_uncompute` "isolates the one remaining algebraic obligation".
-It does not *reduce* anything: I proved the converse (`proj_comm_uncompute_converse`, below,
-re-run green).  For a unitary `A` -- and `A = uc_eval (andChain ...)` is unitary, so both
-`Aᴴ * A = 1` and `A * Aᴴ = 1` hold -- the hypothesis
+**Finding 1.** For a unitary `A`, the hypothesis of `proj_comm_uncompute`,
 
-    hc  :  (A * proj q d false * Aᴴ) * K = K * (A * proj q d false * Aᴴ)
+    (A * proj q d false * Aᴴ) * K = K * (A * proj q d false * Aᴴ),
 
-is equivalent to the conclusion
+is equivalent to its conclusion
 
-    proj q d false * (Aᴴ * K * A) = (Aᴴ * K * A) * proj q d false .
+    proj q d false * (Aᴴ * K * A) = (Aᴴ * K * A) * proj q d false
 
-So §21.3 is a change of variables on the same obligation.  It is still worth keeping (the
-conjugated form is the one a permutation/diagonality argument would attack), but it must not be
-reported as having advanced the `mcz` block.  The AND-chain obligation is exactly as open as it
-was before §21.3.
+(`proj_comm_uncompute_converse`). So §21.3 changes the form of the obligation and does not reduce
+it.
 
-**Finding 2 -- `proj_comm_controlled_Rz` duplicates a strictly better existing lemma.**
-`FormalRV/QFT/SemiClassical/SemiClassicalQFTIQFTIdentify.lean:68` already ships
+**Finding 2.** A controlled gate commutes with the basis projector on its own control wire
+(`proj_comm_pad_ctrl_control`). So the kick of `mcz`, whose control `anc + n - 3` is the last wire
+of the ancilla band and whose target is `n - 1`, commutes with the projector of every ancilla wire
+(`proj_comm_controlled_Rz`, which needs only that the projected wire is not the target).
 
-    theorem proj_comm_controlled_Rz {dim} (t j t' : Nat) (ht : t < dim) (hj : j < dim)
-      (ht' : t' < dim) (hjt' : j ≠ t') (b : Bool) (θ : ℝ) :
-        BaseUCom.proj t dim b * uc_eval (controlled_Rz j t' θ : BaseUCom dim)
-          = uc_eval (controlled_Rz j t' θ : BaseUCom dim) * BaseUCom.proj t dim b
-
-proved by diagonality (`matrix_eq_of_f_to_vec`), and its docstring states it "covers `t`
-appearing as the control (`t = j`), target (`t = t'`), or neither" -- i.e. it needs no `q ≠ ct`
-hypothesis at all.  The new lemma's `hqt : q ≠ ct` is therefore not necessary in truth, only for
-its `pad_ctrl` proof route.  The two are incomparable in hypotheses (existing: three `< dim`
-bounds + `j ≠ t'`; new: none of those, but `q ≠ ct`), so neither implies the other.
-Consequence: §16's blocker is refuted twice over, by two independent proofs.
-
-**§16'S blocker sentence is genuinely false -- confirmed against the source.**
-`FormalRV/QParamSpec/Oracles.lean` `mcz` body is
-    `Circ.ite (nonzero (n-2)) (andChain ⨾ Circ.ctrl (anc+n-3) (Circ.Z (n-1)) ⨾ inv andChain) (CZ 0
-    1)`
-so the kick's control is `anc+n-3` (= band wire `j = n-3`, since the band is `j < n-2`) and its
-target is `n-1`.  §16's factual premise (control is inside the band) is correct; its conclusion
-("the kick does not commute past that wire's own projector") is false -- a controlled gate
-commutes with the basis projector on its own control wire.  `proj_comm_pad_ctrl_control` is the
-counter-theorem and it re-runs green.
-
-**Anti-vacuity checks I ran (all green).**
-  * `zeroAt_mcz_kick`'s hypotheses are jointly satisfiable at a real band point:
-    `n=3, anc=3, j=0 (=n-3, the wire §16 named), cq=anc+n-3=3, ct=0+(n-1)=2`, giving
-    `anc+j = 3 ≠ 2 = ct`.  Verified as an `example`.  So it is not vacuous, and `hj` is
-    load-bearing only to exclude `n = 0` (where `ct = 0+(0-1) = 0` truncates and could equal
-    `anc+j`); at `n ≥ 1` the `hanc`/`hct` pair alone gives `anc+j ≠ ct`.
-  * `∀ n anc j ct, n ≤ anc → j < n-2 → ct = 0+(n-1) → anc+j ≠ ct` is provable by `omega`.
-  * `recProj dim anc m 0` is §3's own band product: `recProj`
-    (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) is
-    `(List.range n).foldl (fun M i => M * proj (rec+i) dim (s.testBit i)) 1`, and at `s = 0` every
-    `testBit` is `false` (`Nat.zero_testBit`).  §21.4 introduces no new projector and reuses
-    `recProj_succ` / `recProj_comm` verbatim.  No second rail.
-  * `groverA_band_is_empty_at_n_two` is a vacuous statement (`j < 2-2` is `j < 0`) -- but the
-    submission labels it as such and states it deliberately.  Honest, not a green-looking
-    vacuity.  Note it does not even consume its `groverLower ... = some C` premise, so it is
-    also immune to a refused-walk (`none`) reading: it says nothing either way about lowering.
-
-**What this route leaves open.**  `grover_A_holds` (`FormalRV.Examples.Grover.Ancilla`) does not
-use it.  On this route the residual is the AND chain: `andChain`'s CCXs target band
-wires (`Circ.CCX n0 n1 (v "anc")`, `Circ.CCX (j+1) (anc+j-1) (anc+j)`, Oracles.lean:53-57), so
-no per-gate commutation can hold there, and by finding 1 the surviving obligation is literally
-
-    (A * proj q d false * Aᴴ) * K = K * (A * proj q d false * Aᴴ)      -- A = uc_eval(andChain)
-
-which this route does not discharge; `Grover/Ancilla.lean` goes through the block's diagonal
-basis action (`mcz_body_basisAct`) instead.  Additionally the bridge
-from these abstract lemmas to `mcz` itself still needs `lower_ctrl_Rz_eq` instantiated at
-`cq = anc+n-3`, `ct = n-1`, `off = 0` -- `zeroAt_mcz_kick` mentions neither `mcz` nor
-`groverLower`, so its name is ahead of its statement.
--/
-
--- Placement: append inside `namespace FormalRV.Examples.Grover.Spec`, immediately before the file's
--- final `end FormalRV.Examples.Grover.Spec`.  No new imports.  Requires `open Matrix` (in force
--- from §1429).
+**Open on this route.** The CCXs of `andChain` have targets inside the ancilla band, so no rule for
+single gates applies, and the obligation of finding 1 stays open with `A = uc_eval` of the chain.
+The lemmas are also not instantiated at the lowering of `mcz`: that needs `lower_ctrl_Rz_eq` at
+`cq = anc+n-3`, `ct = n-1`, `off = 0`. `grover_A_holds` (`FormalRV.Examples.Grover.Ancilla`) uses
+the diagonal basis action of the whole block (`mcz_body_basisAct`) instead. -/
 
 section GroverAncillaDiagonalLane
 open FormalRV.Framework.BaseUCom
@@ -166,7 +111,7 @@ theorem proj_comm_pad_u_rotation (dim q p : Nat) (b : Bool) (lam : ℝ) :
     rw [pad_u_mul_pad_u, pad_u_mul_pad_u, rotation_comm_bool_to_matrix lam b]
   · exact pad_u_disjoint_comm' dim q p (bool_to_matrix b) (rotation 0 0 lam) hqp
 
-/-- **Counter-theorem to §16'S blocker.**  A controlled gate commutes with the basis projector
+/-- A controlled gate commutes with the basis projector
     on its own control wire, for every kernel `M` and label `b`. -/
 theorem proj_comm_pad_ctrl_control (dim m n : Nat) (b : Bool) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (hmn : m ≠ n) :
@@ -198,10 +143,7 @@ theorem proj_comm_pad_ctrl_off_target (dim q cq ct : Nat) (b : Bool)
     exact proj_comm_pad_ctrl_control dim q ct b M hqt
   · exact pad_u_pad_ctrl_disjoint_comm dim q cq ct (bool_to_matrix b) M hq hqt
 
-/-! ### §21.2 The emitted five-gate ABC term, gate by gate
-
-See finding 2: a stronger diagonality proof of this fact already exists at
-`FormalRV/QFT/SemiClassical/SemiClassicalQFTIQFTIdentify.lean:68` (no `q ≠ ct` needed). -/
+/-! ### §21.2 The emitted five-gate ABC term, gate by gate -/
 
 /-- The kick commutes with the projector at every wire but its target.  No `dim` bound, no
     `cq ≠ ct`.  The `uc_eval` split is `rfl`. -/
@@ -226,9 +168,9 @@ theorem zeroAt_embedU_controlled_Rz (dim q cq ct : Nat) (lam : ℝ) (hqt : q ≠
   zeroAt_conj dim q (uc_eval (BaseUCom.controlled_Rz cq ct lam)) ρ
     (proj_comm_controlled_Rz dim q cq ct false lam hqt) h
 
-/-- `mcz`'s phase kick is clean on the whole ancilla band, including `j = n-3`.
-    Name ahead of statement: this mentions neither `mcz` nor `groverLower`; the link needs
-    `lower_ctrl_Rz_eq` instantiated at `cq = anc+n-3`, `ct = n-1`, `off = 0`. -/
+/-- A controlled `Rz` with target `n - 1` preserves `ZeroAt` on the whole ancilla band, including
+`j = n-3`. This is the form of `mcz`'s phase kick, but the statement mentions neither `mcz` nor
+`groverLower`; the link needs `lower_ctrl_Rz_eq` at `cq = anc+n-3`, `ct = n-1`, `off = 0`. -/
 theorem zeroAt_mcz_kick (dim n anc j cq ct : Nat) (hanc : n ≤ anc) (hj : j < n - 2)
     (hct : ct = 0 + (n - 1)) (lam : ℝ) (ρ : DensityMat dim) (h : ZeroAt dim (anc + j) ρ) :
     ZeroAt dim (anc + j)
@@ -238,7 +180,8 @@ theorem zeroAt_mcz_kick (dim n anc j cq ct : Nat) (hanc : n ≤ anc) (hj : j < n
 /-! ### §21.3 The remaining obligation -- restated, not reduced (see finding 1) -/
 
 /-- The uncompute rule.  Its hypothesis is equivalent to its conclusion for unitary `A`
-    (`proj_comm_uncompute_converse`), so this buys a change of variables, not progress. -/
+    (`proj_comm_uncompute_converse`), so it changes the form of the obligation and does not reduce
+    it. -/
 theorem proj_comm_uncompute (d q : Nat) (A K : Square d) (hA : Aᴴ * A = 1)
     (hc : (A * proj q d false * Aᴴ) * K = K * (A * proj q d false * Aᴴ)) :
     proj q d false * (Aᴴ * K * A) = (Aᴴ * K * A) * proj q d false := by
@@ -249,9 +192,8 @@ theorem proj_comm_uncompute (d q : Nat) (A K : Square d) (hA : Aᴴ * A = 1)
     _ = (Aᴴ * K * A) * proj q d false * (Aᴴ * A) := by simp [Matrix.mul_assoc]
     _ = (Aᴴ * K * A) * proj q d false := by rw [hA, Matrix.mul_one]
 
-/-- **New, this pass -- the circularity witness.**  The converse of `proj_comm_uncompute`
-    under `A * Aᴴ = 1`.  Together they show hypothesis and conclusion are equivalent for a
-    unitary `A`, which is what pins §21.3 as a restatement of the AND-chain obligation. -/
+/-- The converse of `proj_comm_uncompute` under `A * Aᴴ = 1`. Together they show that hypothesis and
+conclusion are equivalent for a unitary `A`. -/
 theorem proj_comm_uncompute_converse (d q : Nat) (A K : Square d) (hA' : A * Aᴴ = 1)
     (hcon : proj q d false * (Aᴴ * K * A) = (Aᴴ * K * A) * proj q d false) :
     (A * proj q d false * Aᴴ) * K = K * (A * proj q d false * Aᴴ) := by
@@ -270,8 +212,10 @@ theorem zeroAt_uncompute (d q : Nat) (A K : Square d) (hA : Aᴴ * A = 1)
     ZeroAt d q ((Aᴴ * K * A) * ρ * (Aᴴ * K * A)ᴴ) :=
   zeroAt_conj d q (Aᴴ * K * A) ρ (proj_comm_uncompute d q A K hA hc) h
 
-/-! ### §21.4 The band bridge -- §16's second, unlisted gap, closed in both directions.
-no second rail: the band product is §3's own `recProj dim anc m 0`. -/
+/-! ### §21.4 The band projector and `ZeroAt` at each wire
+
+The band product is `recProj dim anc m 0` of §3. The two theorems at the end give both
+directions. -/
 
 /-- The all-zero band peels one wire. -/
 theorem recProj_zero_succ (dim anc m : Nat) :
@@ -315,7 +259,7 @@ theorem zeroAt_band_of_recProj_zero (dim anc m : Nat) (ρ : DensityMat dim)
   conv_lhs => rw [← h]
   rw [← Matrix.mul_assoc, proj_mul_recProj_zero dim anc m j hj, h]
 
-/-! ### §21.5 The `n = 2` slice of `A` is empty -- stated deliberately, not insinuated -/
+/-! ### §21.5 The `n = 2` slice of `A` is empty -/
 
 /-- `groverA`'s body is vacuous at `n = 2` (`j < 2-2` is `j < 0`), and `W` admits `n = 2`.
     So the `A` line has content only from `n = 3` up.  Does not consume its `some C` premise. -/
@@ -326,7 +270,6 @@ theorem groverA_band_is_empty_at_n_two (dim k s anc rec : Nat) :
 
 end GroverAncillaDiagonalLane
 
--- anti-vacuity witnesses I ran this pass (both green)
 -- `zeroAt_mcz_kick`'s hypotheses are jointly satisfiable at n=3, anc=3, j=0, cq=3, ct=2:
 example : (3:Nat) ≤ 3 ∧ (0:Nat) < 3 - 2 ∧ (2:Nat) = 0 + (3-1) ∧ (3+0 : Nat) ≠ 2 := by
   refine ⟨by omega, by omega, by omega, by omega⟩

@@ -60,37 +60,25 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.FullSemanticCorrectness
 /-!
 # Build target `FormalRV.Targets.Gidney2025`
 
-The Gidney 2025 paper audit: the modules of `FormalRV/Audit/Gidney2025`, plus the lane's compilation
-and validation tops, which no other aggregator imports.
+The audit of the Gidney 2025 paper: the modules of `FormalRV/Audit/Gidney2025`, including the
+compilation and validation modules that the README of `Semantic/Compilation` lists as checked
+guarantees, and the paper's parameter point.
 
-It also builds the compilation and validation modules that the paper's Compilation README lists as
-checked guarantees (`EndToEnd` through `PrintedSpec`, `SpecText`, `ArtifactMeetsSpecCT`) and its
-paper point, which no other aggregator imports.
+It also builds theorems T1–T9 of `docs/design/GIDNEY2025_S2_REPAIR.md` (§4c), which bound the
+success mass of the approximate residue arithmetic. Under `Semantic/`:
 
-It also builds the derivation of the S2 repair's stage 6 (docs/design/GIDNEY2025_S2_REPAIR.md, §4c):
-the general residue arithmetic `FormalRV.Shor.Program.Gidney2025Residue{CRT,Distance,Deviation}`
-(theorems T2 and T3) and the window residues `Primes/HoareResidueWindowWord` (theorem T1, with
-`FormalRV.Shor.Witness.WindowProductWord`) and the accumulator word against the ideal word
-`Composition/Success/AccumulatorDeviation` (theorem T4 modulo
-`Primes/HoareResidueReconstruction.CrtUnits`) with its paper point
-`Validation/PaperPointAccumulator` (T4 with no hypothesis left;
-`FormalRV.Shor.Witness.RSA2048Residue.Distinct`) and the masked state against the ideal masked state
-`Composition/Success/MaskedStateDistance` (theorem T5, with the cyclic intervals of
-`FormalRV.Shor.Program.Gidney2025ResidueInterval`) and the program's success mass against the ideal
-word's under the program's own readout `Composition/Success/TopWordMass` (theorem T6, with the
-readout chain on any family `Composition/Success/TopFamChain`, its completeness
-`Composition/Success/TopFamComplete` and the root forms of the event bound
-`FormalRV.QParamSpec.Basis.Probability.PureEventSqrt`) with the paper point of both
-`Validation/PaperPointMaskedState`, and the readout phase at full precision
-`Composition/Success/TopQftKernel` with `Readout/Fourier/QftReadPhaseKernel` (the exact part of
-theorem T7; finding S14 of the audit), which no other aggregator imports. Theorem T9
-(`Composition/Success/TopAssumption2`, the paper's Assumption 2 on the ideal masked state and the
-success mass it gives) and theorem T7 (`Composition/Success/TopReadoutGap`, the readout gap from the
-parsed `requires`, over `Readout/Fourier/QftReadPhaseBanded` and
-`FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout`) are reached through `Composition/Top/TopRow4`.
-Theorem T8 (`Composition/Success/TopAssumption2Faithful`: with no mask and no truncation the ideal
-masked mass is the Ekerå–Håstad probability) is a check of the assumption's definition that no top
-theorem uses; it is built from here.
+* T1: `Primes/HoareResidueWindowWord`. T2 and T3:
+  `FormalRV.Shor.Program.Gidney2025Residue{CRT,Distance,Deviation}`.
+* T4: `Composition/Success/AccumulatorDeviation`, at the paper point
+  `Validation/PaperPointAccumulator`.
+* T5 and T6: `Composition/Success/MaskedStateDistance` and `Composition/Success/TopWordMass`, at the
+  paper point `Validation/PaperPointMaskedState`.
+* T7: `Composition/Success/TopQftKernel` (the readout phase at full precision) and
+  `Composition/Success/TopReadoutGap`.
+* T8: `Composition/Success/TopAssumption2Faithful`. With no mask and no truncation the ideal masked
+  mass is the Ekerå–Håstad probability. It checks the definition of the assumption, and no top
+  theorem uses it.
+* T9: `Composition/Success/TopAssumption2`, the paper's Assumption 2 and the success mass it gives.
 
 Build it with `lake build FormalRV.Targets.Gidney2025`. It is part of `FormalRV.Targets.All`, not of
 the default target.

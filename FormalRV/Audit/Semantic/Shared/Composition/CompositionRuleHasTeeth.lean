@@ -15,13 +15,11 @@ band projector keeps a basis state or annihilates it) does the work at the opera
 module also proves `satisfiesWriter_tensor` and `satisfiesWriter_tensor_of_both`: two satisfied
 writers give a satisfied tensor writer, for any two writers and without a commutation hypothesis.
 
-## Why it matters
+## Use
 
-`SpecTriple.seqWriter` is the composition rule the composite cleanliness rows use, since `seqBlind`
-cannot carry a writer `ensures`. If every circuit satisfied `hpres`, every row proved through this
-rule would be worth nothing. The cleanliness composites whose `ensures` is a `⊗` of all-`|0⟩` bands
-(`gidney2025`, `ge2021Ideal`, `cainxu2026`, `gApproxModexp`, `gOnePrime`, `gModExpIdealLoaded`,
-`gMultiplyAddRwLoaded`) each need the tensor split of §2.
+`SpecTriple.seqWriter` is the composition rule for rows whose `ensures` is a writer, since
+`seqBlind` cannot carry one. The top blocks `gidney2025`, `ge2021Ideal` and `cainxu2026` have an
+`ensures` that is a `⊗` of `|0⟩` bands, and §2 reduces such a writer to its bands.
 -/
 
 namespace FormalRV.Audit.CompositionTeeth
@@ -47,10 +45,9 @@ theorem zeroWriter_proj (c : Ctx) :
     Writer.proj [] 0 c 1 zeroWriter = bandProj 1 [0] (fun _ => false) := by
   simp [zeroWriter, Writer.proj, oneBand_wires]
 
-/-- **`hpres` has teeth.**  A circuit that flips the band's own wire does not preserve
-the band: the `|0⟩`-stabilised state `|0⟩⟨0|` leaves the stabiliser.  With
-`seqWriter_hpres_is_satisfiable` upstream, the hypothesis is bracketed from both sides — it is
-neither vacuous nor unusable, which is what makes `SpecTriple.seqWriter` a real rule. -/
+/-- **`hpres` can fail.** A circuit that flips the band's own wire does not preserve the band: the
+state `|0⟩⟨0|` leaves the stabiliser of `|0⟩`. `seqWriter_hpres_is_satisfiable` gives a circuit that
+satisfies the hypothesis. -/
 theorem seqWriter_hpres_has_teeth :
     ∃ (de : DefEnv) (fuel : Nat) (c : Ctx) (w : Writer) (C2 : BaseCom 1) (σ : DensityMat 1),
       satisfiesWriter de fuel c 1 w σ
@@ -84,7 +81,7 @@ theorem seqWriter_hpres_has_teeth :
     have hne : pureOf 1 f1 ≠ 0 := by
       intro hz
       -- `pureOf` is declared twice (`Corpus/Rail` and `CircTwoRailBridge`); they are the same
-      --   term (`f_to_vec * (f_to_vec)ᴴ`), so the shipped trace lemma transports by defeq.
+      --   term (`f_to_vec * (f_to_vec)ᴴ`), so the trace lemma applies by defeq.
       have h1 : Matrix.trace (pureOf 1 f1) = 1 :=
         FormalRV.Shor.ProgramAdapters.CircBornRail.trace_pureOf 1 f1
       rw [hz] at h1
@@ -95,17 +92,14 @@ theorem seqWriter_hpres_has_teeth :
 #verify_clean FormalRV.Audit.CompositionTeeth.seqWriter_hpres_has_teeth
 #verify_clean FormalRV.QParamSpec.QParamSpec.Meaning.seqWriter_hpres_is_satisfiable
 
-/-! ## §2.  The split every composite-cleanliness row needs.
+/-! ## §2. Two satisfied writers give a satisfied tensor writer.
 
-Seven of the remaining open rows are cleanliness composites whose `ensures` is a `⊗` of all-`|0⟩`
-bands (`gidney2025`, `ge2021Ideal`, `cainxu2026`, `gApproxModexp`, `gOnePrime`,
-`gModExpIdealLoaded`, `gMultiplyAddRwLoaded`).  Every one of them has to turn "each band is
-stabilised" into "the tensor writer is satisfied".  The tree had this only for the special
-`ketConst b ⊗ ketConst !b` shape (`satisfiesWriter_wire_collision_forces_zero` in
-`FormalRV/QParamSpec/Basis/Rail/BasisRule.lean`); here it is for any two writers.
+The top blocks `gidney2025`, `ge2021Ideal` and `cainxu2026` have an `ensures` that is a `⊗` of `|0⟩`
+bands, and this lemma goes from "each band is stabilised" to "the tensor writer is satisfied", for
+any two writers.
 
-No commutation hypothesis is needed, and that is the point — `(P₁P₂) ρ (P₁P₂)ᴴ` peels from the
-inside out, so `P₂` is used first and `P₁` second, each on a state it already stabilises. -/
+No commutation hypothesis is needed: `(P₁P₂) ρ (P₁P₂)ᴴ` peels from the inside out, so `P₂` is used
+first and `P₁` second, each on a state it already stabilises. -/
 
 theorem satisfiesWriter_tensor (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w1 w2 : Writer) (ρ : DensityMat dim)
@@ -124,10 +118,8 @@ theorem satisfiesWriter_tensor (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     _ = Writer.proj de fuel c dim w1 * ρ * (Writer.proj de fuel c dim w1)ᴴ := by rw [h2]
     _ = ρ := h1
 
-/-- …and it is an iff in the direction lanes also use: a tensor writer's stabiliser is contained
-in each factor's, provided the factors' projectors commute — which they do whenever the bands are
-disjoint.  Stated as the forward split only, because that is the half the composite rows need and
-the converse would carry a commutation hypothesis this file has no use for. -/
+/-- `satisfiesWriter_tensor` with its two premises as implications. The converse, that a satisfied
+tensor writer satisfies each factor, needs commuting projectors and is not proved here. -/
 theorem satisfiesWriter_tensor_of_both (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w1 w2 : Writer) (ρ : DensityMat dim) :
     satisfiesWriter de fuel c dim w1 ρ → satisfiesWriter de fuel c dim w2 ρ →
@@ -135,6 +127,5 @@ theorem satisfiesWriter_tensor_of_both (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
   satisfiesWriter_tensor de fuel c dim w1 w2 ρ
 
 #verify_clean FormalRV.Audit.CompositionTeeth.satisfiesWriter_tensor
-
 
 end FormalRV.Audit.CompositionTeeth

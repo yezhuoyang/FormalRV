@@ -70,6 +70,7 @@ variable (hrun : RunSoundR genv ae dim D Bmax Rmax pol eps L ccz tof
       (fun c env off ↦ RunOK D env ae off c ∨ admS c env off))
 include hcall hrun
 
+set_option linter.unusedSectionVars false in -- the other half of the pair uses it
 mutual
 /-- **The pass chain is sound at every parameter point** (list form, with pending runs). -/
 theorem level_sound_with :

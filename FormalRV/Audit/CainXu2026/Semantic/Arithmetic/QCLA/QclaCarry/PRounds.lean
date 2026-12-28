@@ -36,15 +36,12 @@ qparmspec_def cxCarryReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "q
 
 /-! ## §2 The value chain — `cFromPG` and `cWordPG`
 
-`SExpr.evalF`'s `.app` arm resolves a `define` through `cxDefs.find?`, and **A `define` that
-does not resolve evaluates to `0`, silently**.  Both pins below are `rfl` against the current
-parse, so a rename or a re-spelling of either body is a red build rather than a row that quietly
-becomes about the constant zero.
+`SExpr.evalF`'s `.app` arm resolves a `define` through `cxDefs.find?`, and a `define` that does not
+resolve evaluates to `0`. Both pins below are `rfl` against the current parse, so a renamed or
+changed body breaks the build instead of turning the row into a statement about the constant zero.
 
-Shape followed, not copied: `Rail` §8a′'s `xorN_value_at` is the same recursive-`define`
-chain — `iteCmp` on `k = 0`, recursion on `k − 1` — and this is that argument at `cFromPG`'s body.
-If a second `.prog` ever declares `cFromPG`, generalise over the `DefEnv` exactly as §8a′ did
-rather than copying this. -/
+The argument is that of `Rail` §8a′'s `xorN_value_at`, a recursive `define` with an `iteCmp` on
+`k = 0` and a recursion on `k − 1`, at `cFromPG`'s body. -/
 
 /-- the body, as the parser folds the artifact's two clauses into one `iteCmp` on `k = 0`. -/
 abbrev cFromPGBody : SExpr :=
@@ -96,8 +93,7 @@ theorem boolN_xor_mul (a b c : Bool) :
 
 **The fuel is `F + j`, and it has to grow with `j`.**  `cFromPG` recurses on `k − 1`, so
 evaluating it at `j` costs `j` nested `.app` steps; at less fuel the arm returns `0` and the chain
-would silently read a shorter carry — the same over-strength-vs-unmeetable trap `valN_sum`'s
-bounded `hbo` records. -/
+would read a shorter carry. -/
 theorem cx_cFromPG_value (pv gv : Nat) :
     ∀ (j F : Nat) (c : Ctx) (Ke Pe Ge : SExpr),
       SExpr.evalF cxDefs (F + j) c Ke = (j : ℂ) →

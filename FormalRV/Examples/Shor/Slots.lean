@@ -4,17 +4,17 @@ import FormalRV.Shor.ProgramAdapters.VanillaRelaxed
 /-!
 # Shor spec slots: vacuity audit, controlled-Toffoli lowering, and the `S` reduction
 
-This module works through the obligations of the vanilla Shor record `shorSpec`. It audits the
-narrowed `shor_W` beyond inhabitation: the witness has the non-degenerate order `4`
-(`witness_order_is_four`, `order_unique`), and the discharged `N` column follows from the
-non-degenerate-base clause alone (`NF4.shor_N_refuted_of_W_excluding_the_degenerate_base`). It
-proves that the modexp body is the frozen `shorProgram` stage
-(`shorModexp_is_the_frozen_stage`), that a Toffoli under one control lowers on the canonical path
-(`controlled_toffoli_lowers`) and so does Shor's own modexp cell (`shor_modexp_cell_lowers`), which
-also costs (`shor_modexp_cell_costs`, `shor_R_blocker_is_closed`). It discharges the source-side
-loop guard `shor_loopsLiveSource_holds`, reduces `shor_loopsLive` to groundness of the elaborate
-(`ShorElabIsGround`) and `shor_S_holds` to the single bridge `ShorRailBridge`
-(`shor_S_holds_of_railBridge`), and assembles `shorSpec_nFilled_S_via_rail`.
+This module works through the obligations of the vanilla Shor record `shorSpec`. It checks `shor_W`
+beyond inhabitation: the witness has the non-degenerate order `4` (`witness_order_is_four`,
+`order_unique`), and the discharged `N` column follows from the non-degenerate-base clause alone
+(`NF4.shor_N_refuted_of_W_excluding_the_degenerate_base`). It proves that the modexp body is the
+frozen `shorProgram` stage (`shorModexp_is_the_frozen_stage`), that a Toffoli under one control
+lowers on the canonical path (`controlled_toffoli_lowers`) and so does Shor's own modexp cell
+(`shor_modexp_cell_lowers`), which also costs (`shor_modexp_cell_costs`,
+`shor_R_blocker_is_closed`). It discharges the source-side loop guard `shor_loopsLiveSource_holds`,
+reduces `shor_loopsLive` to groundness of the elaborate (`ShorElabIsGround`) and `shor_S_holds` to
+the single bridge `ShorRailBridge` (`shor_S_holds_of_railBridge`), and assembles
+`shorSpec_nFilled_S_via_rail`.
 
 ## Controlled gates on the canonical path
 
@@ -27,11 +27,11 @@ with no ancilla.
 
 ## Scope
 
-The adequacy of the `.ctrl` arm is unproved (`GateLangLower.lean`): the compiled term is not known
-to mean the controlled channel. The results here claim only that the compiler accepts the cell and
-that the cost model prices the term it emits. The discharged `N` column follows from a `W` clause
-and `shor_S_cskip_iff` alone, so it carries no information about the program; `N_moves` would, and
-it is open.
+That a term compiled by `Com.control?` is the controlled channel is `c_eval_control?_eq`
+(`FormalRV/QPE/ControlCompileChannel.lean`), which this module does not use. The results here claim
+only that the compiler accepts the cell and that the cost model prices the term it emits. The
+discharged `N` column follows from a `W` clause and `shor_S_cskip_iff` alone, so it carries no
+information about the program; `N_moves` does, and `R.lean` derives it from `S`.
 -/
 
 open FormalRV.Examples.Shor.Spec
@@ -50,13 +50,12 @@ open FormalRV.Shor.ProgramAdapters.Denote (ShorCfg)
 open FormalRV.Shor.ProgramAdapters.DenoteU (denoteProbU)
 
 /-!
-## §2. The post-`W6` vacuity audit
+## §2. Vacuity checks
 
-### §2.1 the surviving witness is a non-degenerate instance
+### §2.1 The witness has a non-trivial order
 
-`shor_W_inhabited` says `W` is inhabited.  It does not say the inner `∀ r, Order a r N → …` of
-`shor_S` has an instance there — and a `W` whose witness had no order would make `S_holds`
-vacuous in a way inhabitation cannot see.  It does. -/
+`shor_W_inhabited` says `W` is inhabited. `shor_S` also quantifies over the orders `r` of `a`, and
+it would be vacuous at a point without one. The theorems below give the order at the witness. -/
 
 /-- Two orders of the same base are equal — from the minimality clause, both ways. -/
 theorem order_unique (a r r' N : Nat) (h : FormalRV.SQIRPort.Order a r N)
@@ -68,8 +67,8 @@ theorem order_unique (a r r' N : Nat) (h : FormalRV.SQIRPort.Order a r N)
   · exact hm' r hr hlt he
   · exact hm r' hr' (by omega) he'
 
-/-- **The `W`-admitted witness has order four.**  `Order 2 4 15`, spelled at the witness's own
-    `look`s so it is the number `shor_S` quantifies over, not a lookalike. -/
+/-- **The `W`-admitted witness has order four.**  `Order 2 4 15`, stated with the `look`s of the
+witness, so `4` is the number `shor_S` quantifies over there. -/
 theorem witness_order_is_four :
     FormalRV.SQIRPort.Order (look shorWitnessEnv "a") 4 (look shorWitnessEnv "N") := by
   have ha : look shorWitnessEnv "a" = 2 := rfl
@@ -79,9 +78,8 @@ theorem witness_order_is_four :
   intro s hs hs4
   interval_cases s <;> norm_num
 
-/-- **`shor_S`'s inner quantifier is not empty at the surviving witness, and the order is not
-    the degenerate `1`.**  ⇒ the `W6` narrowing did not turn `S_holds` into a claim about an
-    empty set of orders, and the one order it does have is not the `r = 1` that `W6` excluded. -/
+/-- **`shor_S`'s inner quantifier is not empty at the witness, and the order is not the degenerate
+`1`** that `W6` excludes. -/
 theorem witness_order_is_nondegenerate :
     ∃ r : Nat, FormalRV.SQIRPort.Order (look shorWitnessEnv "a") r (look shorWitnessEnv "N")
       ∧ r ≠ 1 :=
@@ -92,19 +90,14 @@ theorem witness_order_is_unique (r : Nat)
     (h : FormalRV.SQIRPort.Order (look shorWitnessEnv "a") r (look shorWitnessEnv "N")) : r = 4 :=
   order_unique _ _ _ _ h witness_order_is_four
 
-/-! ### §2.3 What the `N` column now guards — and what it does not
+/-! ### §2.3 What `shor_N_refuted` says
 
-`shor_N_refuted` is the slot the narrowing filled.  Its discharge routes through `NF4`, and `NF4`'s
-subject is `Com.cskip`.  The theorem below re-derives the discharge from `W6` alone, handed in as a
-hypothesis — so what it consumes is visible: a clause of the precondition, plus
-`FormalRV.Examples.Shor.NF4.shor_S_cskip_iff`.  Neither mentions
-`FormalRV.QParamSpec.Programs.shor`.
+Its proof goes through `NF4`, whose subject is `Com.cskip`, and uses `W6` and
+`FormalRV.Examples.Shor.NF4.shor_S_cskip_iff`. Neither mentions `FormalRV.QParamSpec.Programs.shor`.
+So the field checks that `shor_S` excludes the identity channel; it says nothing about what this
+program does. `shor_N_moves` is the field about the program. -/
 
-⇒ the eighth field is a discrimination check on `shor_S`'s event (can the identity channel clear
-the bound?), which is what `SPEC_NORM.md` §5 asks of it — and it is not, and after `W6` cannot be,
-evidence that this program does anything.  `N_moves` (slot 7, open) is the field that would be. -/
-
-/-! ### §2.4 The vacuity the `W6` audit did not look for, and it pre-dates `W6`
+/-! ### §2.4 `S` and `A` are conditional on the lowering
 
 `shor_S_holds` and `shor_A_holds` are both guarded by `shorLower dim env = some C`.  A lowering
 that refuses discharges both for free.  `shor_lowers` is the obligation that forbids it.
@@ -126,8 +119,7 @@ satisfied by refusal.  The modexp cell's control is refused at `j ≥ m`, which 
 
     `FormalRV/Examples/Shor/GadgetSpec.lean`'s `shorModexp_is_the_body` pins it to
     `FormalRV.QParamSpec.Programs.shor`; this pins the same term to the frozen program
-    (`ShorFull.lean`) that `SPECS_SHOR.md` §I specifies.  So the cell is not an artefact of the
-    exercise sibling: it is the repo's own frozen Shor, character for character. -/
+    (`ShorFull.lean`) that `SPECS_SHOR.md` §I specifies. -/
 theorem shorModexp_is_the_frozen_stage :
     FormalRV.Shor.Program.shorProgram
       = (Circ.prim "npar_H" [GExpr.var "m"]
@@ -145,9 +137,8 @@ theorem shorModexp_is_the_frozen_stage :
     through `Gate` (`GateLangLower.lean`): it lowers the body and then applies `Com.control?` per
     `embedU` leaf, over `{R, CNOT}`, which is closed under one control.
 
-    Accepted, not adequate: `GateLangLower.lean` records that no theorem says the compiled term
-    means the controlled channel.  Nothing here claims it does; the coherence
-    property of `Norm.lean` §1b.3 is about acceptance, and acceptance is what is proved. -/
+    The statement is about acceptance only. The channel of the compiled term is `c_eval_control?_eq`
+    in `FormalRV/QPE/ControlCompileChannel.lean`. -/
 theorem controlled_toffoli_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c x y z : Nat) (h1 : c ≠ x) (h2 : c ≠ y) (h3 : c ≠ z) :
     ((Circ.ctrl (.lit c) (Circ.CCX (.lit x) (.lit y) (.lit z))).toBaseCom aenv dim env off).isSome
@@ -193,8 +184,7 @@ theorem ctrl_embed_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
 def cellEnv : VarEnv := [("j", 0), ("m", 2), ("bits", 2), ("N", 15), ("a", 2), ("ainv", 8)]
 
 /-- **Shor's modexp cell lowers — at every `dim`.**  The elaborated
-    `ctrl j (embed m (modMulMCP …))`, the one term `FormalRV/Examples/Shor/GadgetSpec.lean` §9a says
-    the target set "cannot emit", is accepted by `Circ.toBaseCom`.
+    `ctrl j (embed m (modMulMCP …))`, is accepted by `Circ.toBaseCom`.
 
     `dim` is universally quantified; only the program parameters are pinned, and they are pinned
     because the Boolean guards (`isGround`, `unitaryFrag`, `ctrlFree`, `comReady`) are `rfl` on a
@@ -225,28 +215,24 @@ theorem shor_modexp_cell_costs :
 
 /-- **Every lowering of Shor's modexp cell has a cost.**  An instance of
     `FormalRV.QParamSpec.cost_is_total_on_lowerable`, proved ∀ `Circ`, ∀ `env`, ∀ `off`, ∀ `dim`,
-    instantiated here because the cell is the critical path of a shipped program, so this is the
-    anti-vacuity witness that the general theorem is not empty. -/
+    instantiated at the modexp cell. -/
 theorem shor_R_blocker_is_closed (dim : Nat) :
     FormalRV.QParamSpec.CostTotalOnLowerable shorAenv dim
       (elabAt shorGenv shorAenv 64 cellEnv shorModexpBody) cellEnv 0 :=
   FormalRV.QParamSpec.cost_is_total_on_lowerable shorAenv dim _ cellEnv 0
 
 /-!
-## §4. Discharges
+## §4. The loop guards
 
-### §4.1 `shor_loopsLive_source` — the extra obligation of `FormalRV/Examples/Shor/GadgetSpec.lean` §8, proved
+### §4.1 `shor_loopsLive_source`
 
-§8 states it and calls it *"the non-vacuous zero-trip guard"*, and no proof existed.  Here it is,
-∀-parametric in `dim` and `env`, consuming exactly `W1`'s `0 < m`.
-
-Its own limits, restated so this discharge is not read as more than it is: `loopsRun` has no
-`.call` arm, so at source level it sees only the modexp loop; the last two `#guard`s of
-`FormalRV/Examples/Shor/GadgetSpec.lean` §11
+The extra obligation of `FormalRV/Examples/Shor/GadgetSpec.lean` §8, proved for every `dim` and
+`env` from `W1`'s `0 < m`. It is limited: `loopsRun` has no `.call` arm, so at source level it sees
+only the modexp loop; the last two `#guard`s of `FormalRV/Examples/Shor/GadgetSpec.lean` §11
 show that if it ever descended into calls it would be false at every `m ≥ 1`, because `qftInv`'s
 inner ladder is zero-trip at `i = 0`. -/
 
-/-- **Discharged — `shor_loopsLive_source`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point. -/
+/-- **`shor_loopsLive_source` holds**: ∀ `dim`, ∀ `env`, at every `W`-admitted point. -/
 theorem shor_loopsLiveSource_holds : shor_loopsLive_source := by
   intro dim env hw
   have hm : 0 < look env "m" := shor_W_hm hw
@@ -261,12 +247,13 @@ theorem shor_loopsLiveSource_holds : shor_loopsLive_source := by
 The field's subject is the elaborate, and `Norm.lean`'s `loopsRun_of_isGround` closes it outright
 from groundness.  That is also the proof that the field is vacuous
 (`FormalRV/Examples/Shor/GadgetSpec.lean` §8): the reduction below never mentions `m`, and goes
-through verbatim at `m = 0` where the elaborate is gate-free.  §4.1 is the obligation that does the
-work. -/
+through verbatim at `m = 0` where the elaborate is gate-free.  §4.1 is the obligation with
+content. -/
 
-/-- The residual `shor_loopsLive` reduces to — the Layer-1 half of `shor_lowers`, which a lane has
-    to prove for slot 1 regardless.  `Elab.ground_of_elab` does not apply: it wants
-    `hasCall = false`, and Shor's source is four gadget calls. -/
+/-- The proposition `shor_loopsLive` reduces to: the elaborated program is ground.
+    `FormalRV.Examples.Shor.Structure.shorElabIsGround_holds` proves it.
+    `FormalRV.QParam.ground_of_elab` does not apply: it wants `hasCall = false`, and Shor's source
+    is four gadget calls. -/
 def ShorElabIsGround : Prop :=
   ∀ env : VarEnv,
     isGround (elabAt shorGenv shorAenv (shorFuel env) env FormalRV.QParamSpec.Programs.shor) = true
@@ -276,19 +263,18 @@ theorem shor_loopsLive_of_elab_isGround (h : ShorElabIsGround) : shor_loopsLive 
   fun _ env _ => loopsRun_of_isGround _ (h env) shorAenv env
 
 /-!
-## §5. `shor_S_holds`, reduced to one named arrow
+## §5. `shor_S_holds`, reduced to `ShorRailBridge`
 
-`FormalRV/Examples/Shor/GadgetSpec.lean` §4 SC-S1 says the one declared difference between `shor_S`
-and `SPECS_SHOR.md` §I V0's `S` is the rail: §I V0 lives on `denoteProbU`
+`shor_S` and `SPECS_SHOR.md` §I V0's `S` differ in the circuit semantics
+(`FormalRV/Examples/Shor/GadgetSpec.lean` §4): §I V0 is stated on `denoteProbU`
 (`FormalRV/Shor/ProgramAdapters/DenoteU.lean`), which denotes a `Circ` straight into `BaseUCom` and
-bypasses `Circ.toBaseCom`; `shor_S` lives on the canonical path.  This section makes that the
-literal residual: everything else §I V0 needs — the relaxed bundle at `S`'s own `r`, the sizing
-predicate, `a·ainv ≡ 1 (mod N)`, and the `Nat.log2` versus `Nat.log 2` rewrite §4 flags — is
-discharged here, from `W`.
+bypasses `Circ.toBaseCom`; `shor_S` is stated on the lowered `BaseCom`. `ShorRailBridge` is that
+difference as a proposition. Everything else §I V0 needs — the relaxed bundle at `S`'s own `r`, the
+sizing predicate, `a·ainv ≡ 1 (mod N)`, and the `Nat.log2` versus `Nat.log 2` rewrite — is proved
+here from `W`.
 
-Why the residual is an inequality and not an equality: `≤` is the direction `S` needs and the
-weaker obligation, so a lane proving the two read-offs equal proves more than is owed.  It is not
-vacuous: `denoteProbU_shorProgram` makes the antecedent `= some p` satisfiable at every `cfg`. -/
+The bridge is an inequality because `≤` is the direction `S` needs. Its antecedent `= some p` is
+satisfiable at every `cfg` (`denoteProbU_shorProgram`). -/
 
 /-- The `ShorCfg` an environment and an order determine.  Every field is a `look`, so this cannot
     drift from `W`. -/
@@ -296,32 +282,26 @@ def shorCfgOf (env : VarEnv) (r : Nat) : ShorCfg :=
   { a := look env "a", ainv := look env "ainv", r := r
   , N := look env "N", m := look env "m", bits := look env "bits" }
 
-/-- `shorKappa` is the repo's `κ`.  `rfl`, so §4's *"verbatim `SPECS_SHOR.md` §I V0"* is checked
-    rather than asserted. -/
+/-- `shorKappa` is `FormalRV.SQIRPort.κ`, by `rfl`. -/
 theorem kappa_is_the_repo_kappa : shorKappa = FormalRV.SQIRPort.κ := rfl
 
-/-- **The one missing arrow.**  *The canonical path's Born read-off on the record band
-    dominates the second rail's success probability, at matching parameters.*
+/-- **The missing step**, a proposition that is not proved: at matching parameters,
+`shorSuccessProb` of the lowered program is at least the success probability `denoteProbU` of
+`shorProgram`.
 
-    This is the declared rail change of `FormalRV/Examples/Shor/GadgetSpec.lean` §4 and nothing
-    else: the event is already shared (`shorSuccessProb` sums against `FormalRV.SQIRPort.r_found`,
-    which is what `bornPhaseSum` sums against, §4 SC-S3), the bound is already shared
-    (`kappa_is_the_repo_kappa`), and the parameters are pinned by `shorCfgOf`. -/
+Both sides use the event `FormalRV.SQIRPort.r_found` and the bound `κ` (`kappa_is_the_repo_kappa`),
+and `shorCfgOf` fixes the parameters. -/
 def ShorRailBridge : Prop :=
   ∀ (dim : Nat) (env : VarEnv), shor_W dim env → ∀ C : BaseCom dim, shorLower dim env = some C →
     ∀ r : Nat, FormalRV.SQIRPort.Order (look env "a") r (look env "N") →
       ∀ p : ℝ, denoteProbU (shorCfgOf env r) FormalRV.Shor.Program.shorProgram = some p →
         p ≤ shorSuccessProb dim env C r
 
-/-- **`shor_S_holds` follows from `ShorRailBridge`.**  `shorSpec`'s third slot is reduced to
-    the single arrow §4 SC-S1 declares.
-
-    What the proof consumes from `W`, and it is everything §I V0 asks for: `W2`'s
-    `BasicSettingRelaxed` — transported to `S`'s own `r` by `order_unique`, so the existential `r`
-    of `W2` and the universal `r` of `S` are provably the same number — `W2`'s
-    `VerifiedCircuitSizing`, and `W3`'s `a·ainv ≡ 1 (mod N)`.  `W6` is not used: the reduction is
-    valid at the degenerate base too, which is the right answer — `W6` exists to keep `NF4`
-    refutable, not to make `S` provable. -/
+/-- **`shor_S_holds` follows from `ShorRailBridge`.** The proof uses from `W` what §I V0 asks for:
+    `W2`'s `BasicSettingRelaxed` — transported to `S`'s own `r` by `order_unique`, so the
+    existential `r` of `W2` and the universal `r` of `S` are provably the same number — `W2`'s
+    `VerifiedCircuitSizing`, and `W3`'s `a·ainv ≡ 1 (mod N)`.  `W6` is not used, so the reduction
+    holds at the degenerate base too. -/
 theorem shor_S_holds_of_railBridge (h : ShorRailBridge) : shor_S_holds := by
   intro dim env hw C hC r hOrd
   obtain ⟨r', hbsr⟩ := shor_W_basic hw
@@ -344,11 +324,11 @@ theorem shor_S_holds_of_railBridge (h : ShorRailBridge) : shor_S_holds := by
     _ ≤ shorSuccessProb dim env C r' := h dim env hw C hC r' hOrd p hp
 
 /-!
-## §6. The slot pin
+## §6. The partially filled record
 
-It is a function, not a `GadgetSpec`, as long as `hR` is in the argument list: `shor_R_holds` is
-open (`NF4` §H).  What the pin records is that two of the eight are discharged or reduced — the
-eighth is a theorem, and the third is the rail bridge. -/
+It is a function and not a `GadgetSpec`: `shor_R_holds` is open (`NF4.lean` §H). Of the eight
+arguments of `shorSpec`, the eighth is supplied by a theorem and the third is replaced by
+`ShorRailBridge`. -/
 
 /-- **`shorSpec` with slot 8 filled and slot 3 reduced to the rail bridge.** -/
 noncomputable def shorSpec_nFilled_S_via_rail
@@ -358,7 +338,8 @@ noncomputable def shorSpec_nFilled_S_via_rail
   FormalRV.Examples.Shor.NF4.shorSpec_nRefutedFilled hLow hLoops
     (shor_S_holds_of_railBridge hBridge) hA hR hRd hN
 
-/-- …and the pinned record still carries the exercise's program and the discharged `N` column. -/
+/-- The record carries the program `FormalRV.QParamSpec.Programs.shor` and the proof of
+`shor_N_refuted`. -/
 theorem shorSpec_nFilled_S_via_rail_carries_the_circuit
     (hLow : shor_lowers) (hLoops : shor_loopsLive) (hBridge : ShorRailBridge)
     (hA : shor_A_holds) (hR : shor_R_holds) (hRd : shor_R_depth_holds)

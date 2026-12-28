@@ -1,6 +1,6 @@
 import FormalRV.QParamQEC.IdxRead
 import FormalRV.Verifier.ProofGate
-import Mathlib.Data.Nat.Lattice
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # Semantics of the QEC table maximum

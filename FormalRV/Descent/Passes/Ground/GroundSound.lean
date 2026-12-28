@@ -816,6 +816,7 @@ variable (admS : Circ → VarEnv → Nat → Prop)
 variable (hsynth : SynthSoundR genv ae dim D Bmax Rmax pol eps L admS)
 include hcall hsynth
 
+set_option linter.unusedSectionVars false in -- the other half of the pair uses it
 mutual
 /-- **The pass chain is sound at every parameter point** (list form, with pending runs). -/
 theorem level_sound :

@@ -12,8 +12,8 @@ lowerings: the cascade, lookup, shifted subtract, readout, conditional adder, co
 product and release call lowerings, the two phaseup grids
 (`FormalRV.Shor.ProgramAdapters.ParityGridPair.mppCom_lower`), and the statement lowerings of
 `CX`/`H`/`measure`/`when`. The nine-statement prefix is spelled with the fourth-loop modules' own
-commands, so `HoareLoop4LookupPrefix.parsed_prefix_with_frame` pins to it; the cells proof of the
-row lives in `HoareLoop4StepCells`.
+commands, and `prefix_lower` lowers it from `HoareLoop4LookupPrefix.statement`; the cells proof of
+the row lives in `HoareLoop4StepCells`.
 -/
 
 set_option autoImplicit false
@@ -465,7 +465,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   rw [elab_call_idM gGadgets aenv (G + 33) env hd args rfl, hp, hb, hl]
   exact instantiated_lower G v aenv env tb hT hf
 
-/-! ## §5 The prefix, at the callee environment (what `parsed_prefix_with_frame` pins to) -/
+/-! ## §5 The prefix, at the callee environment -/
 
 /-- the nine-statement prefix's lowering at the callee environment: the fourth-loop modules'
 own commands, in their own grouping -/

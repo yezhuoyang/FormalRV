@@ -11,7 +11,7 @@ fold, and `gPyUnloop2_value` that `pyUnloop2(D, cl, md, x0)` is the full `D-cl`-
 
 ## Side conditions and fuel
 
-The forward lane needs `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every
+The forward proof needs `clv + kv ≤ Dv` to keep `gLoop2Step_value`'s own `cl ≤ n` alive at every
 level, because its index descends towards `cl`. Here the index ascends from `cl`, so `cl ≤ cl + t`
 is trivial and the statements carry no side condition. The fuel is the same `2*k + F + 5`:
 `pyUnloop2At` is a recursive `define`, costing two per level on top of `unloop2Step`'s four. Past
@@ -59,7 +59,7 @@ theorem gPyUnloop2_lookup :
 /-- **`pyUnloop2At(k, D, cl, md, x0)` is the `k`-prefix of the `unloop2StepNat` fold.**
 
 No side condition.  `gUnloop2Step_value` needs `cl ≤ n`, and here `n = cl + (k-1)`, so it holds
-outright at every level.  The forward lane's `clv + kv ≤ Dv` has no counterpart. -/
+outright at every level.  The forward proof's `clv + kv ≤ Dv` has no counterpart. -/
 theorem gPyUnloop2At_value :
     ∀ (kv F : Nat) (c : Ctx) (K DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat),
       SExpr.evalF gDefs (2 * kv + F + 4) c K = ((kv : Nat) : ℂ) →

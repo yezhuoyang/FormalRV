@@ -157,7 +157,6 @@ theorem hasCall_false_of_noCall : ∀ (c : Circ), c.noCall = true → c.hasCall 
   | forRangeH v lo hi b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
   | forRangeDown v hi b ih => intro h; simp only [Circ.noCall] at h; simp [Circ.hasCall, ih h]
 
-
 /-! ## §1b. The concrete instance — `shorGadgets` / `shorProgram`, threshold 9.
 
 Numeric validation first (the repo's standing rule): `#guard` locates the threshold and shows it
@@ -173,15 +172,14 @@ fuel comes free from `expand_stable`, at zero further kernel cost. -/
 -- and `noCall`, the predicate `rotsI?_eq_rots?` takes, holds there too.
 #guard (Circ.expand shorGadgets 16 shorProgram).noCall = true
 
-/-- **`expand_noCall` at the frozen program — the kernel-checked threshold.**
-Nine `expand1` passes fully inline `shorProgram` against `shorGadgets`: no `call`
-remains.  Checked by the kernel (`decide`), not by `#eval`. -/
+/-- Nine `expand1` passes fully inline `shorProgram` against `shorGadgets`: no `call` remains.
+Checked by the kernel (`decide`). -/
 theorem shorProgram_expand9_noCall :
     (Circ.expand shorGadgets 9 shorProgram).noCall = true := by decide
 
-/-- **`expand_noCall`, for every sufficient fuel.**  One kernel evaluation (above) plus
-`expand_stable` gives the whole tail of the fuel axis — including the `16` that
-`FormalRV/Shor/Program/AuditManifest.lean` and `ShorFull.shorProgramExpanded` actually use. -/
+/-- **No call remains, for every fuel from 9 on.** One kernel evaluation (above) and `expand_stable`
+give every larger fuel, including the `16` that `FormalRV/Shor/Program/AuditManifest.lean` and
+`ShorFull.shorProgramExpanded` use. -/
 theorem shorProgram_expand_noCall (fuel : Nat) (h : 9 ≤ fuel) :
     (Circ.expand shorGadgets fuel shorProgram).noCall = true := by
   rw [expand_ge shorGadgets shorProgram h
@@ -473,11 +471,11 @@ theorem expand_hasCall_false_of_rank {genv : GadgetEnv} {rank : String → Nat}
       show (Circ.expand genv m (c.expand1 genv)).hasCall = false
       exact ih (c.expand1 genv) hd' (callsIdM_expand1 hid c hc) hr'
 
-/-! ### §1c-ter.  `shorGadgets` is stratified — and the general bound is loose.
+/-! ### §1c-ter. `shorGadgets` is stratified
 
-The library is written in dependency order, so its own position in the list is a stratification.
-Proving that gives an environment-level fuel bound with no reference to `shorProgram`; comparing
-it with §1b's measured threshold of 9 shows the price of generality honestly. -/
+The library is written in dependency order, so the position of a gadget in the list is a
+stratification. This gives a fuel bound for the environment that does not refer to `shorProgram`. It
+is larger than the threshold 9 of §1b. -/
 
 /-- The rank a gadget's position in the library gives it. -/
 def libRank (genv : GadgetEnv) (n : String) : Nat := (genv.findIdx? (fun d => d.name == n)).getD 0
@@ -512,9 +510,8 @@ theorem shorGadgets_notRev : ∀ d ∈ shorGadgets, isRev d.name = false := by d
 
 theorem shorProgram_callsIdM : callsIdM shorProgram = true := by decide
 
-/-- The environment-level bound, from §1c alone.  It is correct and it is loose: `modMulMCP` sits
-at library rank `21`, so the structural argument demands fuel `22`, where §1b measures the true
-threshold at `9`.  Both are stated; neither is dressed up as the other. -/
+/-- The environment-level bound, from §1c alone. It is not tight: `modMulMCP` has library rank `21`,
+so the structural argument asks for fuel `22`, while §1b shows that `9` is enough. -/
 theorem shorProgram_expand22 : (Circ.expand shorGadgets 22 shorProgram).hasCall = false :=
   expand_hasCall_false_of_rank shorGadgets_stratified shorGadgets_closed shorGadgets_callsIdM
     shorGadgets_notRev 22 shorProgram shorProgram_callsDefined shorProgram_callsIdM
@@ -531,18 +528,17 @@ decidable criterion remains the complete answer; §1c is the structural sufficie
 /-! ## §2. What an inlined call means — the β-rule, rule by rule.
 
 `Circ.applyNat env (.call n args) = f` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`): an
-un-inlined call is the identity, deliberately, because "a call has no meaning until inlined".  So
-there is no theorem `applyNat (expand genv fuel c) = applyNat c` — it is false, and §1's honest
-answer is that the meaning of a program with calls is `applyNat ∘ expand`.
+un-inlined call is the identity. So `applyNat (expand genv fuel c) = applyNat c` is false, and the
+meaning of a program with calls is `applyNat ∘ expand`.
 
-The compositional content is one level down: what does the *inlined body* mean?  `expand1`
-replaces `call n args` by `d.body.substE (d.params.zip args)`, so the question is entirely about
-`Circ.substE`, and the answer is the standard one —
+What does the inlined body mean? `expand1` replaces `call n args` by
+`d.body.substE (d.params.zip args)`, so the question is entirely about `Circ.substE`, and the answer
+is the standard one —
 
     substituting arguments  =  evaluating the body in the extended environment.
 
-The `GExpr` half of that is `FormalRV.Contract.CircIR.eval_subst`, already proved; this section
-lifts it to `Circ`, **one rule per constructor**, and then §2e assembles it. -/
+The `GExpr` half of that is `FormalRV.Contract.CircIR.eval_subst`, and this section lifts it to
+`Circ`, one rule per constructor. §2e assembles the rules. -/
 
 open FormalRV.Contract.CircIR (eval_subst eval_subst_pred eval_var_here eval_var_skip)
 
@@ -876,8 +872,8 @@ theorem R_CCX (σ env) (a b c : GExpr) : SubstAt σ env (.CCX a b c) := by
 
 `H`, `Rz`, `measure`, `cif`, `cifPar`, `prim` and `call` all denote the identity in this semantics
 (`Circ.applyNat` in `QParam/GateLang.lean`), so substitution is trivially sound on them — both sides
-are `f`.  That is not a gap being papered over: it is the reason `applyNat ∘ expand` (and not
-`applyNat`) is the meaning of a program with calls, which §1 states and §2e uses. -/
+are `f`. For this reason the meaning of a program with calls is `applyNat ∘ expand`, not
+`applyNat`. -/
 
 theorem R_H (σ env) (q : GExpr) : SubstAt σ env (.H q) := rfl
 theorem R_Rz (σ env) (q k : GExpr) : SubstAt σ env (.Rz q k) := rfl
@@ -930,11 +926,10 @@ theorem stable_of_ground (σ : List (String × GExpr)) (hg : GroundSub σ = true
       = sigmaEval (σ.filter (fun p => p.1 != v)) env :=
   sigmaEval_ground _ (GroundSub_filter _ σ hg) _ env
 
-/-- `[R-ForRange]`  **The rule with its minimal local obligation.**  Two hypotheses, and
-neither is decoration: (1) the substitution's values are stable under the binder — that is what
-rules out capture, and it is the weakest thing that will do; (2) the body is correct at every
-value of the binder, under the substitution `Circ.substE` actually hands it (`σ` with the
-binder's own name filtered out).  `envEq_bind` then re-associates. -/
+/-- `[R-ForRange]` The rule has two hypotheses: (1) the substitution's values are stable under the
+binder, which rules out capture; (2) the body is correct at every value of the binder, under the
+substitution `Circ.substE` actually hands it (`σ` with the binder's own name filtered out).
+`envEq_bind` then re-associates. -/
 theorem R_ForRange {σ env} {v : String} {lo hi : GExpr} {b : Circ}
     (hstab : ∀ k : Nat, sigmaEval (σ.filter (fun p => p.1 != v)) ((v, k) :: env)
                           = sigmaEval (σ.filter (fun p => p.1 != v)) env)
@@ -1061,17 +1056,17 @@ theorem GroundSub_of_lits (params : List String) : ∀ (ns : List Nat),
       | nil => rfl
       | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using ih ks
 
-/-! ### §2h. The condition that composes — capture-freedom, not groundness.
+/-! ### §2h. The condition that composes: capture-freedom
 
-`GroundSub` is honest but it does not compose.  Inlining `modMulMCP` at literal arguments is a
+`GroundSub` is sufficient but does not compose. Inlining `modMulMCP` at literal arguments is a
 ground substitution; but the calls that appear one level down carry arguments built from the
 gadget's own loop index (`MAJ(q + 2·k, …)`), which is not ground — so the ground rule fires once
 and then stops.
 
-The condition the loop rules actually need is weaker and hereditary: **no variable free in a
-substituted argument may be a loop binder of the program being substituted into.**  Capture is
-impossible exactly then, and `q + 2·k` is fine as long as the callee does not itself bind `k`.
-§2h proves that this suffices, so §2c's rules fire all the way down. -/
+The condition the loop rules need is weaker and hereditary: no variable free in a substituted
+argument may be a loop binder of the program being substituted into. Then capture is impossible, and
+`q + 2·k` is fine as long as the callee does not itself bind `k`. §2h proves that this suffices, so
+§2c's rules fire all the way down. -/
 
 -- Every loop binder a program introduces is `Circ.loopBinders` (`GateLang.lean` §8b).
 
@@ -1255,16 +1250,15 @@ def calleeSafe (genv : GadgetEnv) : Circ → Bool
             body := .forRange "j" (.lit 0) (.lit 2) (.X (GExpr.var "x")) }]
          (.call "g" [GExpr.var "j"] MapExpr.idM) = false
 
-/-! ### §2f. The obstruction, proved — the side condition is not decoration.
+/-! ### §2f. The side condition is necessary
 
 `Circ.substE` filters a substitution entry whose name is the binder, but nothing protects a free
-occurrence of that binder inside a substituted argument.  Here is the witness, and here is the
-proof that it really breaks: substituting `x ↦ j` into `for j in 0..2 do X x` produces
-`for j in 0..2 do X j`, which flips two qubits, while the reference (evaluate `x` outside, then
-run) flips qubit 0 twice and is the identity.
+occurrence of that binder inside a substituted argument. For example, substituting `x ↦ j` into
+`for j in 0..2 do X x` produces `for j in 0..2 do X j`, which flips two qubits, while the reference
+(evaluate `x` outside, then run) flips qubit 0 twice and is the identity.
 
-So no `applyNat`-level substitution theorem can drop the hypothesis; §2c's `GroundSub` is exactly
-what rules this out. -/
+So no substitution theorem for `applyNat` can drop the hypothesis. The `GroundSub` of §2c rules this
+case out. -/
 
 /-- The capturing substitution: its value mentions the loop binder `j`. -/
 def capσ : List (String × GExpr) := [("x", GExpr.var "j")]
@@ -1430,14 +1424,12 @@ theorem revRots_denote' (n : Nat) (rs : List Rot) :
 
 /-! ## §5. The compiler `Circ.rotsI?`
 
-`FormalRV/Descent/PPMCompile.lean` owns `Circ.rots?` and this module must not edit it, so the
-recursive compiler is re-given here as `Circ.rotsI?`.  It is not a re-implementation: every leaf
-and every out-of-fragment decision is `Circ.rots?` verbatim (the catch-all arm), and only the
-constructors that must recurse — `seq`, `embed`, `ite`, and the three loops — are re-given,
-because a structural recursion has to call *itself*.  `rotsI?_eq_rots?` proves the two agree on
-call-free programs.  `Circ` has no `inv` node (a reversed gadget is a `Circ.callRev` call), so
-`rotsI?` has no arm of its own; the inverse of a compiled body is `revRots` of its compilation
-(§4). -/
+`Circ.rotsI?` is `Circ.rots?` (`FormalRV/Descent/PPMCompile.lean`) with its own recursion. The
+structural constructors (`seq`, `embed`, `ite` and the three loops) are given again so that they
+call `rotsI?`, and every leaf and every refusal is `Circ.rots?` through the catch-all arm.
+`rotsI?_eq_rots?` proves that the two agree on call-free programs.  `Circ` has no `inv` node (a
+reversed gadget is a `Circ.callRev` call), so `rotsI?` has no arm of its own; the inverse of a
+compiled body is `revRots` of its compilation (§4). -/
 
 def Circ.rotsI? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (List Rot)
   | .embed o b   => Circ.rotsI? env aenv (off + o.eval env aenv) b

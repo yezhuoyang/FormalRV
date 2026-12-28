@@ -55,7 +55,7 @@ When `control = false`:
 - Net: target = x, flag = false, controlIdx preserved.
 
 When `control = true`:
-- Stage 1 = `addConstGate(c)` (via `apply_true_fun`).
+- Stage 1 = `addConstGate(c)` (`sqir_conditionalAddConstGate_apply_true_fun`).
 - Stages 2-3 = unconditional dirtyFlag's compareConst(N) and conditionalSub(N).
 - Stage 4 = `compareConst(c)` (masked prepare with control=true = unmasked).
 - Stage 5 (CX with control=true) = `X(flagPos)`.
@@ -338,6 +338,5 @@ theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun
         · push Not at h; right; exact hq_ws h
       exact sqir_style_compareConst_candidate_frame_outside bits 2 N 1
         _ q hq_flag h_q_outside
-
 
 end FormalRV.Arithmetic

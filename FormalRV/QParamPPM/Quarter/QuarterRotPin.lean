@@ -12,31 +12,18 @@ not the identity channel on every input (`mzInto_not_identity_on_dirty` at `dim 
   `EncapsulatesGateOn [M, rr, r0, r1] (quarterRotZComC dim Q A M rr r0 r1) (Rz (π/2) Q) qrJunk`
 
 — i.e. `c_eval Cp ρ = J (c_eval Cs ρ)` only for inputs `ρ` that are `CleanOn` the ancilla and
-record wires.  This file is its leaf-level companion.  The unconditional encapsulation of
-`quarterRotZComC` is not refuted as a theorem here; that the `CleanOn` hypothesis of
-`quarterRotZ_encapsulates` cannot be dropped is an informal inference from the leaf statement.
+record wires.  The precondition enters at the first leaf of the gadget, `mzIntoComC dim A rr`
+(`measure A → rr ; if rr then X A`), which the proof uses as the identity channel on inputs that are
+clean on `rr`. On an input that is dirty on `rr` (`rr = |1⟩`) and clean on `A` it flips `A`
+(`mzInto_flips_A_on_dirty_rr`).
 
-The precondition enters at the first leaf of the gadget, `mzIntoComC dim A rr`
-(`measure A → rr ; if rr then X A`), which the encapsulation proof uses as the identity channel
-on inputs that are clean on `rr`.  On an input that is dirty on `rr` (`rr = |1⟩`) and clean on
-`A` it is not the identity: it flips `A` (`mzInto_flips_A_on_dirty_rr`).  The refutation is at
-that leaf:
+The witness is the basis state `|A = 0, rr = 1⟩` as `v * vᴴ` for `v = f_to_vec dim (· == rr)`. Its
+image is supported at `A = true` and the input at `A = false` (`suppAt_conjBy_flip_ft`); a state
+supported on both branches of one wire is `0` (`suppAt_both_branches_zero`), while `v * vᴴ` is not
+(`f_to_vec_outer_ne_zero`).
 
-* `mzInto_not_identity_on_dirty` — `¬ (∀ ρ : DensityMat 2, c_eval (mzIntoComC 2 0 1) ρ = ρ)`
-  (`dim = 2`, wires `A = 0`, `rr = 1`);
-* `mzInto_not_identity_on_dirty_general` — the same at every `dim` and every pair `A ≠ rr`.
-
-The witness is the basis state `|A = 0, rr = 1⟩` as `v * vᴴ` for `v = f_to_vec dim (· == rr)`.
-The inequality is shown at the support level, not by matrix entries: the input is supported at
-`A = false`, the output at `A = true` (`suppAt_conjBy_flip_ft`), and a state supported on both
-branches of one wire is `0` (`suppAt_both_branches_zero`) — while `v * vᴴ` has a `1` on its
-diagonal (`f_to_vec_outer_ne_zero`).
-
-Lifting to `quarterRotZComC` is not done here: on a dirty `rr` both sides of the encapsulation
-run the same `mzIntoComC ⨾ prepYComC` on `A` (the junk channel `qrJunk` starts with it too), so
-the two sides differ only in the phase applied to `Q` (`S` vs `S†`), which is invisible on every
-single-wire marginal and needs the four branch lemmas re-proved for the wrong `prepY` eigenstate,
-or the 64×64 computation.
+The file does not prove that the encapsulation of the whole gadget `quarterRotZComC` fails on dirty
+ancillas.
 -/
 
 namespace FormalRV.QParamPPM.QuarterRotPin
@@ -82,16 +69,8 @@ theorem f_to_vec_outer_ne_zero (dim : Nat) (f : Nat → Bool) :
   have := congrFun (congrFun h ⟨funbool_to_nat dim f, hi⟩) ⟨funbool_to_nat dim f, hi⟩
   simp [Matrix.mul_apply, f_to_vec_apply] at this
 
--- The quantitative form is already shipped: `trace (f_to_vec dim f * (f_to_vec dim f)ᴴ) = 1`
---   is `Shor.ProgramAdapters.CircBornRail.trace_pureOf` (both `pureOf` declarations are that
---   outer product, by definition), cited at a dozen-odd in-tree proof sites.  At this unfolded
---   spelling the idiom is `show … from` (`trace_half` in
---   `FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`,
---   `Examples/Primer/NparHPPMSpecSat.lean:495`); at the `pureOf` spelling it is a type-ascribed
---   `have` (`specOutcomes_deterministic` in
---   `FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean`) — `pureOf` is
---   declared twice and `rw` matches syntactically, see `mzDescending_outcomes` in
---   `FormalRV/Audit/Gidney2025/Semantic/Readout/Outcomes/MzOutcomes.lean`.  Do not restate it here.
+-- The quantitative form, `trace (f_to_vec dim f * (f_to_vec dim f)ᴴ) = 1`, is
+-- `Shor.ProgramAdapters.CircBornRail.trace_pureOf`.
 
 /-! ## §2 The leaf on a dirty record -/
 

@@ -285,7 +285,7 @@ theorem modmult_prefix_state_eq
       modmult_acc_spec_lt N a m n hN_pos
     rw [modmult_step_state_eq bits N a n m (modmult_acc_spec N a m n)
           hbits hN_pos hN hN2 hn_lt hacc_lt_N]
-    -- Both sides are def-eq via the `acc_spec` recurrence.
+    -- The two sides are definitionally equal by the recurrence of `modmult_acc_spec`.
     rfl
 
 /-- **Prefix target decode (corollary of `modmult_prefix_state_eq`).**

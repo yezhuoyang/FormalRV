@@ -27,13 +27,13 @@ guard of `unaryQROMSegCoh`; the partially evaluated term is then a tree of depth
    `.call` remains, so it does not distribute over `⨾` (the early stop freezes a call-free side).
    `Reach n c z` says `z` is a `peval1` fixpoint and every fuel `≥ n` takes `c` to `z`; with it
    `Reach.seq` holds. `ConvC` puts the `CostExpr` on top, existential over `z`, so the induction
-   never names the expanded circuit. `Reach.pred` is the load-bearing lemma.
+   never names the expanded circuit. `Reach.pred` is the main lemma.
 2. §3, `seg_ConvC`. The induction on the recursion, on the `R` rail: the sibling of `segCall_OKb`
    (`Structure.lean`, on the `elabAt` rail), with the same `∀ e` extra-fuel generalisation and the
-   same 12 argument expressions, not literals. Because `Circ.peval1` substitutes expressions, the
-   resulting `CostExpr` still contains `.var "d"` in its table indices (`rknown_must_carry_d`).
-   `segBodyE` is pinned to the frozen gadget by `segCohE_defines` (`rfl`), so a drift in the gadget
-   is a build error.
+   same 12 argument expressions. Because `Circ.peval1` substitutes expressions, the resulting
+   `CostExpr` still contains `.var "d"` in its table indices (`rknown_must_carry_d`). `segBodyE` is
+   pinned to the frozen gadget by `segCohE_defines` (`rfl`), so a change of the gadget breaks the
+   build.
 3. §4, `segCE_eval`. One `CostExpr` evaluated at an abstract word width and layout, reusing
    `FormalRV.Examples.DJ.Spec.foldl_guard_cost` and
    `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq`. The leaf loop reads bit `W-1-j`, so its
@@ -98,7 +98,6 @@ theorem segCohE_defines (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) :
       ∧ g.body.substE (g.params.zip [a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11])
         = segBodyE a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 :=
   ⟨_, rfl, rfl⟩
-
 
 /-! ## §2. The convergence algebra for `Circ.pevalAt` -/
 
@@ -231,7 +230,6 @@ theorem ConvC.seq {n : Nat} {A B : Circ} {ca cb : CostExpr}
 
 end Conv
 
-
 /-! ## §3a. The `peval1` step lemmas -/
 
 section Step
@@ -298,7 +296,6 @@ theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d 
   exact peval1_segNodeE aenv known _ _ _ _ _ _ _ _ _ _ _ _
 
 end Step
-
 
 /-! ## §3b. The symbolic cost of the tree, and the induction on the recursion -/
 
@@ -368,7 +365,6 @@ theorem seg_ConvC (hj : (known.map (·.1)).contains "j" = false) :
 
 end Induction
 
-
 /-! ## §3c. The whole program -/
 
 section Whole
@@ -406,7 +402,6 @@ theorem lookup_ConvC (hj : (known.map (·.1)).contains "j" = false) (d e : Nat)
   · rw [peval1_lookupProg aenv known]; rfl
 
 end Whole
-
 
 /-! ## §4. The value of the symbolic cost -/
 
@@ -532,7 +527,6 @@ theorem segCE_eval
 
 end Eval
 
-
 /-! ## §5. `R_holds`, discharged -/
 
 theorem foldl_add_eq_sum : ∀ (l : List Nat) (a : Nat), l.foldl (· + ·) a = a + l.sum := by
@@ -579,7 +573,6 @@ theorem lookup_R_holds (d : Nat) (tbl : List Nat) :
 /-- **The ∀-`d` reading (§10) — discharged.** -/
 theorem lookup_R_count_at_every_d_holds : lookup_R_count_at_every_d :=
   fun d tbl _ _ => lookup_R_count_holds d tbl
-
 
 /-! ## §6. The slot-pin — five of seven fields supplied
 
@@ -645,7 +638,6 @@ theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
   exact absurd hW.hd (by omega)
 
 /-! ## §7. Verifier gate -/
-
 
 #verify_clean FormalRV.Examples.Lookup.Spec.segCohE_defines
 #verify_clean FormalRV.Examples.Lookup.Spec.pevalAt_fix

@@ -19,9 +19,8 @@ Toffoli depth are not.
 
 Each gadget's parsed `resource` block writes all five `Cost` keys, so `specCostOK` on it determines
 that gadget's `Cost`: the program's cost is then a function of the oracle and `mcz` costs alone, and
-changing a gadget's number breaks the program's column. The diffusion is inlined in the shipped
-program; `Programs.groverDiffusion` is a Lean term pinned to that sub-term by
-`grover_contains_the_diffusion`, not a second source.
+changing a gadget's number breaks the program's column. The diffusion is inlined in the program;
+`Programs.groverDiffusion` is a Lean term equal to that sub-term (`grover_contains_the_diffusion`).
 -/
 
 open FormalRV.QParamSpec
@@ -47,8 +46,7 @@ qparmspec_def  oracleReq   from "FormalRV/Examples/Grover/GroverLegacy.spec" for
 qparmspec_def  mczReq      from "FormalRV/Examples/Grover/GroverLegacy.spec" for "mcz"
 qparmspec_def  andChainReq from "FormalRV/Examples/Grover/GroverLegacy.spec" for "andChain"
 
-/-- Four units, four blocks — and they are different blocks, not four views of one.  A reader is
-    entitled to see that `for "mcz"` did not silently return the `program` block. -/
+/-- The four units name four different blocks: `for "mcz"` does not return the `program` block. -/
 theorem the_four_units_are_distinct :
     oracleReq.unit = "groverOracle" ∧ mczReq.unit = "mcz"
       ∧ andChainReq.unit = "andChain" ∧ groverReq.unit = "program" :=
@@ -222,19 +220,15 @@ theorem oracle_R_count_parsed (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
 
-/-! ## §3b The weld — the gadget really costs what its block says
+/-! ## §3b The gadget costs what its block says
 
-This section was missing, and without it §3 was an overclaim.  Each theorem below carries the
-existential witness that the gadget's own elaboration prices, and pins that price to the parsed
-block — so the two halves are about one object.  It is the same discipline
-`FormalRV.Examples.Grover.Parsed.grover_R_count_parsed_holds` applies to the program, and the reason
-it is needed is the same: `Circ.cost?` returns `none` on any un-inlined `call`, so a claim with no
-witness is satisfied by a gadget that refuses to price.
+Each theorem below says that the gadget's own elaboration has a cost, and that this cost satisfies
+the parsed block. The existence is stated because `Circ.cost?` returns `none` on any un-inlined
+`call`, and a claim about every cost would then hold vacuously.
+`FormalRV.Examples.Grover.Parsed.grover_R_count_parsed_holds` has the same form for the program. -/
 
-Each is three lines, because the lane's cost lemmas already say exactly this. -/
-
-/-- The gadget's own parameters, read out of the lane's environment (`n` is `groverEnv_top_n`).
-    `rfl`, so no lemma is smuggled in between the environment and the numbers. -/
+/-- `groverEnv` binds `s` to its argument, by `rfl`. (`groverEnv_top_n` is the same fact for
+`n`.) -/
 theorem env_s (n k s anc rec : Nat) :
     (GExpr.var "s").eval (groverEnv n k s anc rec) [] = s := rfl
 
@@ -280,13 +274,11 @@ theorem oracle_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
 
 `cO` and `cM`
 are arbitrary `Cost`s; all that is assumed of them is that they satisfy the two gadgets' parsed
-obligations.  A `resource` block with five keys leaves nothing free, so this pins them:
+obligations.  A `resource` block with five keys determines its cost, so:
 
     program  =  2n·clifford  +  k·(oracle + diffusion)  +  n·meas,   diffusion = 4n·clifford + mcz
 
-Nothing here re-measures the program.  Delete a key from `spec mcz:` and this goes red; change
-`spec groverOracle:`'s `clifford` and the PROGRAM's column changes with it.  That is what "the
-program spec is proved from the gadget specs" has to mean. -/
+The program's cost is not measured again: it follows from the two gadgets' `resource` lines. -/
 
 /-- **The composition.**  The two gadget obligations imply the program's. -/
 theorem grover_resource_composes (dim n k s anc rec : Nat) (hn : 2 ≤ n) (cO cM : Cost)
@@ -347,35 +339,20 @@ theorem grover_resource_composes (dim n k s anc rec : Nat) (hn : 2 ≤ n) (cO cM
                 , rot   := 0
                 , meas  := n } : Cost) = groverCost n k s := by
     simp only [e1, e2, e3, e4, e5, e6, oracleCost, mczCost, groverCost, Cost.mk.injEq]
-    and_intros <;> first | ring | rfl | trivial
+    and_intros <;> first | ring | trivial
   rw [hcomp]
   exact grover_specCostOK_at_groverCost dim n k s anc rec hn
 
-/-! ### Why there is no `grover_R_count_parsed_of_gadgets`
+/-! ### What the gadget specs do not give
 
-**Its hypotheses would be unused.** Its shape would be
+`grover_R_count_parsed` says two things: that `Circ.cost?` succeeds on the program, and that the
+cost satisfies the parsed `resource` line. The gadget specs determine the cost
+(`grover_resource_composes`, and `grover_composed_cost_is_groverCost` at the proved gadget rows).
+They do not imply that `Circ.cost?` succeeds, because that depends on the program's own walk: an
+un-inlined `call` anywhere makes it `none`. -/
 
-    (hO : ∃ c, oracle prices to c ∧ specCostOK oracleReq … c) → … → grover_R_count_parsed …
-
-and the only way to prove it is `⟨_, grover_R_count_holds …, grover_specCostOK_at_groverCost …⟩` —
-which mentions neither `hO` nor `hM`.  A theorem whose antecedents do no work is not a composition;
-it is `grover_R_count_parsed_holds` wearing a costume, and it is the same
-control-that-cannot-discriminate defect this file's §3 header already had to correct.
-
-The reason is structural, not a gap in effort.  `grover_R_count_parsed` asserts two things:
-  (i)  the program's cost value — which the gadgets genuinely determine (`grover_resource_composes`
-       consumes `hO`/`hM` to pin `cO`/`cM`, and `grover_composed_cost_is_groverCost` instantiates
-       it at the proved gadget columns); and
-  (ii) that `Circ.cost?` on the program succeeds at all — which no collection of gadget facts
-       implies, because pricing succeeds or fails on the PROGRAM's own walk (an un-inlined `call`
-       anywhere makes it `none`).
-
-So "the program spec follows from the gadget specs" is true of the numbers and false of the
-priceability, and the two theorems below say exactly that much and no more. -/
-
-/-- And the composed cost is not an accident: it is `groverCost`, which is what
-    `grover_resource_composes` establishes and what makes the theorem above more than a restatement
-    of `grover_R_count_parsed_holds`.  Kept separate so the dependency is visible. -/
+/-- `grover_resource_composes` at the proved gadget costs `oracleCost` and `mczCost`: the composed
+cost satisfies the program's parsed `resource` line. -/
 theorem grover_composed_cost_is_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     specCostOK groverReq groverDefs 64 (groverCtx dim n k s anc rec)
       { t     := k * ((oracleCost n s).t + (mczCost n).t)

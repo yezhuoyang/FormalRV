@@ -132,7 +132,6 @@ end Anchors
 #guard (primBody "QFTinv" [.var "m"]).isNone
 #guard (primBody "npar_H" [.var "m", .var "k"]).isNone   -- wrong arity is refused too
 
-
 /-! ## §1. (A) `npar_H` — compilable exactly.
 
 `H = Z_{π/4} · X_{π/4} · Z_{π/4}` (`hGate`, `FormalRV/PauliRotation/Compiler/GateDictionary.lean`) —
@@ -142,9 +141,9 @@ three `RAngle.piQuarter` rotations, exact, Clifford, zero magic `T`.  What is mi
 /-! ### §1.1 The compiler, with one new arm.
 
 Identical to `FormalRV.Descent.Circ.rots?` (`FormalRV/Descent/PPMCompile.lean`) except for the `.H`
-line.  It is a separate definition rather than an edit because `rots?`'s `none`-on-`H` is
-load-bearing for that module's `SoundAt` (whose reference is `Circ.toGate?`, and `Gate` has no `H`);
-§1.2 proves the two agree wherever both are meaningful. -/
+line. It is a separate definition because the reference of `SoundAt` for `rots?` is `Circ.toGate?`,
+and `Gate` has no `H`, so there `rots?` must return `none` on `H`. §1.2 proves that the two agree on
+`H`-free programs. -/
 def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (List Rot)
   | .skip        => some []
   | .X q         => some (gateRots (.X (off + q.eval env aenv)))
@@ -576,14 +575,12 @@ theorem nparH_toPPMH?_denote (env : VarEnv) (aenv : ArrEnv) (n : Nat) (nE : GExp
   cases hP
   exact nparH_toPPM_denote n (nE.eval env aenv) hk ω outs ψ
 
-/-- **`npar_H` consumes no magic.**  The Hadamard is Clifford, so the whole stage costs zero
-`T` states — the honest counterpart of the H-layer's `countPi8 = 0` one tier up
-(`hLayerRots_countPi8`, QFTLadder.lean:~139). -/
+/-- **`npar_H` consumes no magic.**  The Hadamard is Clifford, so the whole stage costs zero `T`
+states. It follows from `hLayerRots_countPi8`. -/
 theorem nparH_magicT (a s k : Nat) :
     FormalRV.Resource.countMagicT (lowerFlat a s (hLayerRots k)) = 0 := by
   rw [lowerFlat_magicT]
   exact hLayerRots_countPi8 k
-
 
 /-! ## §2. (B) `measure_phase` — emitted directly into PPM.
 
@@ -729,7 +726,6 @@ theorem lowerMz_eq_bare_plus_correct (c q : Nat) :
     lowerMz c q
       = [PPMStmt.measure c [⟨q, PKind.z⟩]] ++ [PPMStmt.correct [c] [⟨q, PKind.x⟩] []] := rfl
 
-
 /-! ## §3. (C) `QFTinv` — the obstruction, proved.
 
 ### §3.1 The four angles
@@ -840,8 +836,8 @@ theorem R_Rz_none (env aenv off) (q k : GExpr) :
 theorem R_cphase_none (env aenv off) (a b k : GExpr) :
     Circ.rotsH? env aenv off (Circ.cphase a b k) = none := rfl
 
-/-- And the `prim` itself: the expansion environment of §0 refuses `QFTinv`.  This is the honest
-form of the gap — a named `none`, not a silent identity. -/
+/-- And the `prim` itself: the expansion environment of §0 refuses `QFTinv`.  The result is `none`,
+not an identity. -/
 theorem QFTinv_primBody_none (args : List GExpr) : primBody "QFTinv" args = none := by
   cases args with
   | nil => rfl
@@ -892,10 +888,9 @@ theorem shorProgram_expandPrims :
           ⨾ Circ.prim "QFTinv" [var "m"]
           ⨾ measurePhase (var "m")) := rfl
 
-/-- **The residual blocker is `QFTinv`, and it is named.**  After expansion the program still
-compiles to `none` — by `[R-Seq-⊥ᴿ]` twice from the surviving `prim "QFTinv"`, at every
-environment and offset.  This is the honest end state of §3: not a silent identity, not a zero
-cost, but a `none` whose cause is the theorem of §3.2. -/
+/-- After expansion the program still compiles to `none`, at every environment and offset, because
+of the remaining `prim "QFTinv"` (`[R-Seq-⊥ᴿ]`, used twice). §3.2 gives the reason: most rungs of
+the inverse QFT have no angle in this IR. -/
 theorem shorProgram_expandPrims_rotsH?_none (env : VarEnv) (aenv : ArrEnv) (off : Nat) :
     Circ.rotsH? env aenv off (expandPrims shorProgram) = none := by
   rw [shorProgram_expandPrims]
@@ -921,7 +916,6 @@ being a syntactic count); or (ii) each rung is replaced by a Clifford+T synthesi
 accuracy `ε` (`Θ(log(1/ε))` T gates per rung, a Solovay–Kitaev/Ross–Selinger obligation the repo
 does not axiomatize).  The banded route avoids both by dropping the rungs and paying the proved
 `2π/2^c` error instead. -/
-
 
 /-! ## §4. Axiom-cleanliness gates. -/
 
@@ -983,9 +977,7 @@ does not axiomatize).  The banded route avoids both by dropping the rungs and pa
 #verify_clean FormalRV.Descent.Prims.shorProgram_expandPrims
 #verify_clean FormalRV.Descent.Prims.shorProgram_expandPrims_rotsH?_none
 
-
--- the 16 leaf rules an adversarial audit found proved but ungated (all one-line `rfl`;
--- gated now so the file meets its own stated bar).
+-- the leaf rules, each a one-line `rfl`
 #verify_clean FormalRV.Descent.Prims.A_CCX
 #verify_clean FormalRV.Descent.Prims.A_CX
 #verify_clean FormalRV.Descent.Prims.A_Call

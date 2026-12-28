@@ -253,13 +253,9 @@ The condition below excludes every alias, so it is the truth condition of the `1
     assignment. -/
 def RecSep (cb m : Nat) : Prop := 3*(m+1) ≤ cb
 
-/-- **`recSep_of_even` is withdrawn, and it is now false — not merely unused.**  It said
-    "an even record base is always separated, in particular `cb = 0`, the shipped configuration".
-    `cb = 0` put the record band on the data qubits; it was separated only in the narrow sense
-    that the parity dodged two specific aliases, and it is refuted outright by the band
-    condition above (`3*(m+1) ≤ 0` is false for every `m`).  The witness it served is gone with
-    it: the program now passes `3·n` as its record base, so no even-but-low base is reachable.
-    Kept as a refutation rather than deleted, because it is what the old depth guard rested on. -/
+/-- An even record base does not imply separation: at `cb = 0` the record band lies on the data
+qubits, and `3*(m+1) ≤ 0` is false for every `m`. The program passes `cb = 3n`, which is separated
+(`recSep_of_high`). -/
 theorem recSep_of_even_is_false : ¬ (∀ cb m : Nat, cb % 2 = 0 → RecSep cb m) := by
   intro h
   have := h 0 0 rfl
@@ -1095,7 +1091,6 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
   have := ((measAdder_W_eq dim env).mp hw).1
   omega
 
-
 #verify_clean FormalRV.Examples.MeasAdder.Spec.stepAll_exact
 #verify_clean FormalRV.Examples.MeasAdder.Spec.chainStep
 #verify_clean FormalRV.Examples.MeasAdder.Spec.quietStep
@@ -1145,6 +1140,5 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.hd_discharged_sep
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_holds_sep
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_fiveSlotsFilled
-
 
 end FormalRV.Examples.MeasAdder.Spec

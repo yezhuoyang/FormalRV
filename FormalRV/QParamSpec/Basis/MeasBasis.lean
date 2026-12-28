@@ -42,8 +42,7 @@ theorem c_eval_meas_pure (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f : B
       = if f n then c_eval A (pureOf dim f) else c_eval B (pureOf dim f) :=
   c_eval_meas_pureOf dim n hn A B f
 
--- `c_eval_x_pure` / `c_eval_cx_pure` / `c_eval_ccx_pure` moved to `BasisRail`, beside
---   `pureOf` — they are about Rail's own gate corollaries and two lanes were restating them.
+-- `c_eval_x_pure`, `c_eval_cx_pure` and `c_eval_ccx_pure` are in `BasisRail`, beside `pureOf`.
 
 /-! ## §2 The measure-and-copy cell — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
 
@@ -234,8 +233,8 @@ theorem emFold_off (EW CB RB N : Nat) (f : BasisFn) (w : Nat)
       rw [emAct_off (EW + n) (CB + n) (RB + n) _ w h1 h2 h3]
       exact ih (by omega)
 
-/-- **The whole loop is a basis map** — `BasisRail` §5's `c_eval_loop_basis`, at a
-measuring cell.  This is the line that makes the point: the loop rule needed no change at all. -/
+/-- **The whole loop is a basis map** — `BasisRail` §5's `c_eval_loop_basis`, at a measuring
+cell. -/
 theorem emLoop_basis (dim EW CB RB N : Nat)
     (hE : ∀ k : Nat, k < N → EW + k < dim)
     (hC : ∀ k : Nat, k < N → CB + k < dim)

@@ -255,7 +255,9 @@ theorem S_Prim (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.prim n args) := rfl
 theorem S_Call (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.call n args MapExpr.idM) := rfl
-/-! ### Structural rules.  Each hypothesis is the sub-obligation — that is the point. -/
+/-! ### Structural rules
+
+Each hypothesis is the soundness of a subprogram. -/
 
 /-- `[S-Seq]`  Assume both subprograms compile correctly; then so does their composition. -/
 theorem S_Seq {env aenv off} {a b : Circ}
@@ -381,7 +383,7 @@ theorem toPPM?_eq (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : Arr
 realises, on every measurement branch, the program's own `Gate`-IR basis-state semantics
 `applyMat`, up to the explicit branch scalar and global phase.
 
-Nothing here is new mathematics: it is `lowerGate_denote` (PauliRotation/…/GadgetLowering.lean:108)
+Nothing here is new mathematics: it is `lowerGate_denote` (PauliRotation/…/GadgetLowering.lean)
 transported along `toPPM?_eq`.  That is the point — the AST compiler inherits the semantics the
 rotation/PPM layer already proved. -/
 theorem toPPM?_denote (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : ArrEnv)

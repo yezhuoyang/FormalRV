@@ -3,11 +3,10 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.FragmentA
 /-!
 # The fragment's density channel
 
-The rule this module exists for: on `dFrag`, with the wire conditions, the density channel of a
-basis state is the `dSem` semantics of the circuit, offset threaded (`dFrag_channel_dSem`). Then
-full coherence on the reversible sub-fragment (`dRev_channel_is_conjugation`), the one result here
-that is not about the computational-basis diagonal.
--/
+On `dFrag`, under the wire conditions, the density channel of a basis state is given by `dSem`
+(`dFrag_channel_dSem`). On the reversible sub-fragment the channel is a conjugation
+(`dRev_channel_is_conjugation`), which is the one result here that is not only about basis
+states. -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircMzFragment
 
@@ -29,12 +28,9 @@ set_option autoImplicit false
 
 /-! ## §8. The fragment's density channel
 
-The rule this module exists for: on `dFrag`, with the wire conditions, the density channel of a
-basis state is the `dSem` semantics of the circuit, offset threaded.
-
-Note what is not assumed: no `Gate` is named, no `c_equiv` is used, the gadget may contain
-measurement-based uncomputation, and — since §7c — it may contain classical feed-forward whose body
-moves amplitude. -/
+On `dFrag`, under the wire conditions, the density channel maps the basis state `|f⟩⟨f|` to `|dSem
+f⟩⟨dSem f|`. The gadget may contain measurement-based uncomputation, and classical feed-forward
+whose body moves amplitude. -/
 theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
     ∀ c : Circ, dFrag c = true →
       ∀ (aenv : ArrEnv) (env : VarEnv) (off : Nat), dSafe dim off c env aenv →
@@ -295,17 +291,9 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
 
 /-! ### §7g. Full coherence on the reversible sub-fragment
 
-Everything else in this module is `pureOf → pureOf` — the channel's computational-basis diagonal.
-§7g is the one place that is not, and it says exactly how far coherence survives.
-
 On the reversible sub-fragment the channel is conjugation by a single matrix, hence determined on
-every density matrix, not just the diagonal.  Off-diagonal entries, relative phases and
-superpositions are all carried.
-
-Why this matters for how the rest of the module is read.  It shows the diagonal-only caveat is not
-a property of this column as a whole.  It enters at exactly one place: the `Com.meas` nodes that the
-release cells lower to.  So "we only know the diagonal" is a statement about the measured cells, and
-`dRev` is the boundary. -/
+every density matrix, not just the diagonal.  The restriction to basis states elsewhere in this
+module comes only from the `Com.meas` nodes that release cells and conditionals lower to. -/
 
 /-- The reversible sub-fragment: `dFrag` minus every construct that lowers to a `Com.meas`.  No
 `.cif`, no bare `.measure`, no `.H` — and therefore none of the three release cells. -/
@@ -490,10 +478,9 @@ theorem dRev_refuses_measurement_and_feedforward (q : GExpr) :
     ∧ dRev (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- The degeneracy control for `dRev_channel_is_conjugation`: without a wire bound the
-witness matrix can be zero, so "conjugation form" is not on its own a coherence claim.  `uc_eval`'s
-three-qubit arm is literally `0` (`uc_eval` in `FormalRV/Core/UnitarySem/UnitarySemantics.lean`),
-which exhibits it. -/
+/-- Conjugation by the zero matrix is zero. `dRev_channel_is_conjugation` has no wire bound, so its
+matrix `M` can be `0`, and the conjugation form alone does not show that a state is transported.
+This theorem is only the matrix identity. -/
 theorem dRev_conjugation_can_be_degenerate (dim : Nat) (rho : DensityMat dim) :
     (0 : Square dim) * rho * (0 : Square dim)ᴴ = 0 := by
   simp

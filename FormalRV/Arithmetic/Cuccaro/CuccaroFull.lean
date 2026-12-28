@@ -474,27 +474,15 @@ theorem cuccaro_maj_chain_at_top_carry
     -- Goal: cuccaro_carry (MAJ_0_output) (q_start + 2) k = cuccaro_carry f q_start (k+1).
     exact cuccaro_carry_after_MAJ0_shift q_start f k
 
-/-! ## Reverse-UMA chain semantics: first single-step lemma.
+/-! ## One step of the reverse UMA chain
 
-Now begin the unzip side.  The reverse UMA chain processes UMA_{n-1}
-first, then UMA_{n-2}, ..., then UMA_0.  Each UMA_i acts on the
-positions `(q_start + 2*i, q_start + 2*i + 1, q_start + 2*i + 2)`,
-where (after the MAJ chain + previous reverse UMAs) the state is:
-- pos `q_start + 2*i`:   `c_i ⊕ a_i`        (the carry encoding).
-- pos `q_start + 2*i + 1`: `b_i ⊕ a_i`      (the b encoding).
-- pos `q_start + 2*i + 2`: `c_{i+1}` if i = n-1, or `a_{i+1}` after the
-  later reverse UMAs have restored it (subtle — we'll prove this
-  carefully).
+The reverse UMA chain applies UMA_{n-1}, UMA_{n-2}, ..., UMA_0. When UMA_i acts, its positions hold:
+- `q_start + 2*i`: `c_i ⊕ a_i`, the encoded carry;
+- `q_start + 2*i + 1`: `b_i ⊕ a_i`;
+- `q_start + 2*i + 2`: `c_{i+1}`, which UMA_{i+1} has restored if `i < n-1`.
 
-For the first reverse UMA step (which is UMA_{n-1} acting on the
-post-MAJ state), the c-wire (pos `q_start + 2n`) holds `c_n`. The
-UMA's action restores the original `a_{n-1}` there and writes the sum
-bit `c_{n-1} ⊕ b_{n-1} ⊕ a_{n-1}` to position `q_start + 2n - 1`.
-
-This direction is captured by the algebraic identity
-`UMA_after_MAJ_writes_sum`, which says applying UMA to a post-MAJ
-state restores a, writes the sum to b, and restores c.  We prove the
-generic 3-position version here. -/
+The three lemmas below say that UMA after MAJ on the same three wires restores `a` and `c` and
+writes the sum bit `a ⊕ b ⊕ c` on the b-wire. -/
 
 /-- **Algebraic UMA-after-MAJ identity (a-wire).**  Applying UMA to the
 state after a MAJ on the same triple restores the original `a` value at
@@ -542,19 +530,13 @@ theorem cuccaro_UMA_undo_MAJ_b
   unfold Boolean.majority
   cases f a <;> cases f b <;> cases f c <;> rfl
 
-/-! ## Full adder correctness (carry-in restoration).
+/-! ## Restoration of the carry-in
 
-We now prove that the full Cuccaro adder restores its carry-in
-qubit `q_start` to its original value. This is one of the three
-positional invariants for full correctness; the next-tick deliverable
-will extend to sum bits and a-restoration.
-
-Proof structure: induction on `n`. For `n + 1`, the adder
-reassociates as `MAJ_0 ; sub_full_adder_n ; UMA_0`, where
-`sub_full_adder_n` is the full adder of length `n` at `q_start + 2`.
-The IH gives that `sub_full_adder_n` restores its own carry-in (at
-`q_start + 2`), and the frame_below lemmas plus
-`cuccaro_UMA_undo_MAJ_a` close the chain. -/
+The full Cuccaro adder restores its carry-in qubit `q_start`. The restoration of `a` and the sum
+bits follow below. The proof is by induction on `n`: the adder of length `n + 1` is `MAJ_0`, the
+adder of length `n` at `q_start + 2`, and `UMA_0`. By the induction hypothesis the inner adder
+restores its own carry-in, and the `frame_below` lemmas with `cuccaro_UMA_undo_MAJ_a` give the
+result. -/
 
 /-- **Carry-in restoration: position `q_start` is unchanged by the
 full Cuccaro adder.** -/

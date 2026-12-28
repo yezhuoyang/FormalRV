@@ -125,24 +125,12 @@ private def fullyBracketed (s : String) (o c : Char) : Bool := Id.run do
     i := i + 1
   return false
 
-/-- **Non-ASCII letters are identifiers.**  `Char.isAlpha` is ASCII-only, so `α` — the amplitude
-family five `QParamSpec` files declare with `amps α` — failed `isIdent` and every `α(y)` was an
-unparseable atom.  §4 admits it as an ordinary declared name, so the class is widened rather than
-special-cased.
+/-- Operator characters, which an identifier may not contain.
 
-**But a non-ASCII operator character must never be swallowed into a name.**
-
-`isIdent` admits `c.val > 127` so that `α` can be a variable.  That admission is also how
-`posStride·W` — a multiplication written with U+00B7 — passed as a single identifier: the parser
-built `SExpr.var "posStride·W"`, `Ctx.lookupVar` returns `0` for an unknown name without failing,
-and `FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride·W ≤ ctrl` silently
-became `posBase + 0 ≤ ctrl` — a strictly weaker precondition, with a green build and no error
-anywhere.
-
-The fix makes it loud, it does not add syntax.  These characters are rejected from identifiers,
-so a spec line using one where the grammar spells `*` now fails to parse instead of quietly reading
-a zero.  `GRAMMAR.md` §1 spells multiplication `*`, and the shipped file was corrected to match
-— exactly as `MeasAdderLegacy.prog` and `ShorLegacy.prog` already were. -/
+`isIdent` admits every character above `127`, so that `α` can be a name. Without this list
+`posStride·W`, written with U+00B7, would be one identifier. `Ctx.lookupVar` returns `0` for an
+unknown name, so a clause `posBase + posStride·W ≤ ctrl` would read `posBase + 0 ≤ ctrl`. With it
+such a line is a parse error. Multiplication is written `*` (`GRAMMAR.md` §1). -/
 private def opOnlyChars : List Char :=
   ['·', '×', '⊗', '≤', '≥', '≠', '∧', '∨', '¬', '→', '↔', '∀', '∃',
    '⌊', '⌋', '⟨', '⟩', '∑', '∏', '√', '⊕', '∈', '≡', '≈', '∘']
@@ -416,7 +404,7 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
   match splitFirst s ["∨"] with
   | some (l, _, r) => return .or (← parseProp pc l) (← parseProp pc r)
   | none => pure ()
-  -- level 11: ∧ (right — §3, and this is load-bearing for `obtain ⟨h₁,…,h₅⟩`)
+  -- level 11: ∧ (right — §3, so that `obtain ⟨h₁,…,h₅⟩` takes it apart)
   match splitFirst s ["∧"] with
   | some (l, _, r) => return .and (← parseProp pc l) (← parseProp pc r)
   | none => pure ()
@@ -486,9 +474,8 @@ def parseWriterAtom (pc : PCtx) (s : String) : Except String Writer := do
   let s := s.trimAscii.copy
   if !s.startsWith "|" then throw s!"writer must start `|`: {s}"
   let body := String.ofList (s.toList.drop 1)
-  -- a plain scan, not `splitFirst`: `topOccurrences` now treats `⟩` as a depth closer, so it
-  -- would never report the very token this reader is looking for.  A ket's content cannot itself
-  -- contain a ket (§6), so the first `⟩` is the right one.
+  -- a plain scan, not `splitFirst`: `topOccurrences` treats `⟩` as a depth closer and never reports
+  -- it.  A ket's content cannot itself contain a ket (§6), so the first `⟩` is the right one.
   match body.splitOn "⟩" with
   | [] => throw s!"writer without `⟩`: {s}"
   | [_] => throw s!"writer without `⟩`: {s}"
@@ -541,7 +528,7 @@ partial def parseKet (pc : PCtx) (s : String) : Except String Ket := do
   match splitLast s ["+"] with
   | some (l, _, r) => return .add (← parseKet pc l) (← parseKet pc r)
   | none => pure ()
-  -- `e * ket` — the scalar is on the left (§3: `•` is deleted, scalar-times-ket is `*`)
+  -- `e * ket` — the scalar is on the left (§3)
   match splitFirst s ["*"] with
   | some (l, _, r) => return .smul (← parseExpr pc l) (← parseKet pc r)
   | none => pure ()
@@ -665,7 +652,7 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
 /-! ## §6 Logical lines — the multi-line reader
 
 **Every surface line in the corpus can continue onto the next physical line**, and the five
-keywords are the only things that start a new one.  `Shor.prog:80-81` writes
+keywords are the only things that start a new one.  `Shor.prog` writes
 
 ```
     outcomes   Pr[ rFound(c[0, m), m, r, a, N) ]
@@ -823,11 +810,9 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
 
 /-! ## §8b Folding a recursive `define` pair into one function
 
-**26 of the corpus's 280 `define`s are two source lines for one function** —
-`zeroBits(0, s) = 0` and `zeroBits(k+1, s) = zeroBits(k, s) + …`.  Parsing them as two entries is
-not merely incomplete: whichever landed second would win the name lookup, so a call at `0` would
-take the step case and recurse to fuel exhaustion, silently yielding `0`.  The base case must
-become the step case's guard.
+A recursive `define` is two source lines for one function, such as `zeroBits(0, s) = 0` and
+`zeroBits(k+1, s) = zeroBits(k, s) + …`. As two entries of the table they would share a name, and a
+lookup finds only one of them. So the base case becomes the guard of the step case.
 
 The fold, at recursion position `i` with step binder `k`:
 
@@ -957,7 +942,7 @@ It adds no syntax — the declaration line exists in every shipped file and
 def parseQWidth (pc : PCtx) (unit : String) (raw : List String) : Option SExpr := do
   -- **The third spelling is the grammar's named program, and omitting it fails silently.**
   -- `GRAMMAR.md` §9.1 writes a program as `program <name>[q: …, c: …]:`, and the corpus uses it
-  -- (`FormalRV/Examples/DJ/DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
+  -- (`FormalRV/Examples/DJ/DJ.prog` is `program dj[q: n + 1, c: n]:`).  Matching only
   -- `<unit>[` and `gadget <unit>[` misses it, and the miss is an `Option` — so the `dj` unit, the
   -- headline unit of `DJ.prog`, would come back `qWidth = none`, which `Ctx.recBase` reads as 0,
   -- putting the record band on top of the data band.  No error, a wrong number.
@@ -1012,9 +997,8 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
         while hj : j < arr.size do
           let l := arr[j]
           -- A comment does not end a block.  `stripComment` is applied here and not only in
-          -- `logicalLines`, because a `#` at column 0 between two spec lines would otherwise
-          -- Truncate the block silently — `FormalRV/Examples/DJ/DJLegacy.prog` has exactly that
-          -- shape, and the columns after the comment were being dropped without any error.
+          -- `logicalLines`, because a `#` at column 0 between two spec lines would otherwise end
+          -- the block, as in `FormalRV/Examples/DJ/DJLegacy.prog`.
           if (stripComment l).trimAscii.copy.isEmpty then j := j + 1; continue
           if indentOf l == 0 then break
           body := body ++ [l]

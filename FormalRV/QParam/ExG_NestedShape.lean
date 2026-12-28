@@ -112,8 +112,8 @@ condition is the same statement for a call's arguments, which `instantiate` eval
 extended environment. Both are decided by these equations — and they are equations, not
 assumptions. -/
 
-/-- **`W` (binders).** Neither loop binder shadows any layout parameter the body reads. Ten
-    equations, each a `rfl`, each load-bearing (`nested_N_binder_capture`). -/
+/-- `W` (binders). Neither loop binder has the name of a layout parameter: ten comparisons, each by
+`rfl`. `nested_N_binder_capture` shows what a shared name does. -/
 theorem nested_W_binders :
     (("m" == "off") = false) ∧ (("m" == "K") = false) ∧ (("m" == "xb") = false)
     ∧ (("m" == "yb") = false) ∧ (("m" == "acc") = false) ∧ (("m" == "anc") = false)
@@ -410,12 +410,10 @@ theorem Realises_cellCirc {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off x y t 
 
 /-! ### §3.1 `W` — the well-formedness bundle -/
 
-/-- **`W`.** Every side condition without which the gadget is not the gadget it claims to be:
-    the two bands are disjoint from each other and from both singleton wires, and everything the
-    program touches fits inside `dim` once shifted by `off`.
-
-    The binder half of `W` is `nested_W_binders`; it is discharged there and appears as a
-    hypothesis nowhere, which is the honest place for a condition that is decidable. -/
+/-- The side conditions `W` of the nested gadget. The two bands are disjoint from each other and
+from both single wires, and every wire that the program touches is below `dim` once shifted by
+`off`. The condition on the loop binders is the theorem `nested_W_binders`, so it is not a field
+here. -/
 structure NestedWF (dim off xb yb acc anc M K : Nat) : Prop where
   /-- the two data bands do not overlap, anywhere either loop reaches -/
   xy     : ∀ m, m < M → ∀ k, k < K → xb + m ≠ yb + k
@@ -1092,9 +1090,9 @@ theorem nested_N_zero_trip (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off K xb yb
   rw [elab_nested aenv f env off 0 K xb yb acc anc hoff hM hK hxb hyb hacc hanc,
     unrollAsc_zero]
 
-/-- **`N` (the binder condition is load-bearing).** A layout parameter named after a loop binder
-    is captured: it reads the loop index, not the caller's value, and so names a different wire
-    on every trip. This is why `nested_W_binders` is part of `W`. -/
+/-- `N` for the binder condition. A layout parameter with the name of a loop binder is captured: it
+reads the loop index instead of the caller's value, so it names a different wire on every trip. This
+is why `nested_W_binders` is part of `W`. -/
 theorem nested_N_binder_capture (env : VarEnv) (aenv : ArrEnv) (m k v : Nat)
     (hv : (GExpr.var "m").eval env aenv = v) (hne : m ≠ v) :
     (GExpr.var "m").eval (("k", k) :: ("m", m) :: env) aenv
@@ -1102,23 +1100,16 @@ theorem nested_N_binder_capture (env : VarEnv) (aenv : ArrEnv) (m k v : Nat)
   rw [Ex1.eval_var_cons_ne (show ("k" == "m") = false from rfl), Ex1.eval_var_cons_self, hv]
   exact hne
 
-/-! ### §5.3 The named falsifying configuration
+/-! ### §5.3 The configuration at which the spec is false
 
-`SPECS.md` §G1 asks for *"an ancilla that aliases the data band, where `A` fails while `S` still
-appears to hold — the exact defect no value proof detects."*
+`SPECS.md` §G1 asks for a configuration at which `A` fails while `S` still holds. An ancilla that
+aliases a wire the cell reads is not one: the cell's `CCX x y a` then has a repeated wire, which
+A3's `W` already excludes.
 
-**A spec correction, recorded rather than quietly repaired.** Taken literally, an ancilla
-aliasing a wire the cell reads makes the cell's own `CCX x y a` have a repeated index, so it is
-refused one level lower — by A3's `W` (pairwise distinctness), not by `A`. It is therefore not a
-witness that `A` can fail while `S` holds; it is a witness that the leaf is not the gate it
-claims to be. And this gadget's ancilla is restored *unconditionally* (`cellAct_ancilla` needs
-only `a ≠ t`), so no aliasing between trips can dirty it either.
-
-The realisable configuration with exactly the requested property is the accumulator landing in
-the `x` band (`W.xacc` violated, `t = x`): every leaf stays well-formed, `S` is still true at
-`t`, and the uncompute now reads a wire the cell itself wrote — so the ancilla comes back dirty.
-That is proved below, and `nested_N_false_at_alias` upgrades it from "the formula differs" to
-"no unitary realises `cellAct` there". -/
+The accumulator inside the `x` band is one (`xacc` violated, `t = x`). Every leaf is well-formed and
+`S` holds at `t`, but the uncompute reads a wire that the cell has written, so the ancilla comes
+back dirty. `nested_N_false_at_alias` proves that the lowered cell does not act as `cellAct`
+there. -/
 
 /-- The action the cell really has when the accumulator aliases the `x` band (`t = x`): the three
     updates, unsimplified, exactly as the three leaves compose. -/
@@ -1173,10 +1164,9 @@ theorem twoHot_y (x y : Nat) (h : y ≠ x) : twoHot x y y = true := by simp [two
 theorem twoHot_other (x y a : Nat) (hax : a ≠ x) (hay : a ≠ y) : twoHot x y a = false := by
   simp [twoHot, hax, hay]
 
-/-- **`N` — the spec is false at the named configuration.** When the accumulator aliases the
-    `x` band, no unitary realises `cellAct` — so `nested_S`'s `W` hypothesis `xacc` is not
-    decoration. And by `cell_alias_S_holds` the failure is invisible at the accumulator: only
-    `A` sees it. -/
+/-- `N`: when the accumulator aliases the `x` band, the lowered cell does not act as `cellAct`, so
+`nested_S` needs the hypothesis `xacc`. The accumulator itself is right there
+(`cell_alias_S_holds`); the ancilla is not (`cell_alias_A_fails`). -/
 theorem nested_N_false_at_alias {dim : Nat} (x y a : Nat) (hx : x < dim) (hy : y < dim)
     (ha : a < dim) (hxy : x ≠ y) (hxa : x ≠ a) (hya : y ≠ a) :
     ¬ ActsOnBasis (cellCom dim x y x a) (cellAct x y x a) := by

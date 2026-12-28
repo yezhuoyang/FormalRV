@@ -11,8 +11,9 @@ This module proves the resource column of the runway program `ge2021Ideal` at ev
 meeting the arithmetic side conditions (`rw_top_R_count_parsed_holds`). The circuit half: the parsed
 program lowers to its eight statements and each statement's call prices by its gadget's pricing
 lemma, so the program prices to `rwTopCost` (`rw_top_elab_cost`). The spec half: the parsed top
-`resource` line, with the runway preparations, the `laChain` defines, the existing ideal-read
-ladders and the two measurement bands, evaluates to `rwTopCost` (`rw_top_R_count_parsed`).
+`resource` line, with the runway preparations, `toffLaChain`, `cliffLaChain`, `measLaChain`, the
+ideal-read ladders and the two measurement bands, evaluates to `rwTopCost`
+(`rw_top_R_count_parsed`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.TopColumn`.
@@ -24,8 +25,8 @@ set_option autoImplicit false
 
 The parsed program lowers to its eight statements (`rwProg_elab`), and each statement's call
 prices by its gadget's pricing lemma, so the circuit half holds at every parameter point. The spec
-half evaluates the parsed `resource` line: the runway preparations, the `laChain` defines, the
-existing ideal-read ladders and the two measurement bands. -/
+half evaluates the parsed `resource` line: the runway preparations, `toffLaChain`, `cliffLaChain`,
+`measLaChain`, the ideal-read ladders and the two measurement bands. -/
 
 namespace GERunway
 

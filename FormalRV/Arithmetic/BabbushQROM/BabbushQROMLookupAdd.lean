@@ -39,10 +39,8 @@ open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse tcount_reverse)
 
 /-! ## T-count is preserved under `Gate.reverse`
 
-`Gate.reverse` only reverses `seq` order; every primitive is fixed, so the
-T-count is unchanged.  (Local re-proof — the same one-liner appears in
-`ModExpAtReductionDirect` / `CoherentDlogResidueClean`; kept local to avoid a
-heavy Audit import in a generic Arithmetic gadget.) -/
+`Gate.reverse` only reverses the order of `seq` and keeps every primitive, so the T-count is
+unchanged (`tcount_reverse`). -/
 
 /-! ## The lookup-addition gadget -/
 

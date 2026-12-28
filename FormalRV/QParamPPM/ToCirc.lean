@@ -82,9 +82,8 @@ def wireOf (ancBase off : GExpr) (f : PFactorS) : GExpr :=
 /-- The flat record wire a classical site names.  `Circ.toBaseCom` keeps records on wires and
 does not shift them by the placement offset, so neither does this.
 
-**And it does not freshen the slot, which is a real and measured unsoundness.**  See
-`MSlotsSingleAssigned` in §5 — `toCirc` is faithful only on programs that write each `m` slot at
-most once, and the corpus does not.  Use `toCircChecked`. -/
+It does not allocate a fresh slot, so `toCirc` is faithful only on programs that write each `m` slot
+at most once (`mSlotsSingleAssigned`, §5b). `toCircFresh` (§5c) has no such restriction. -/
 def recOf (mBase : GExpr) (s : CSite) : GExpr :=
   match s.reg with
   | .c => s.idx
@@ -93,11 +92,9 @@ def recOf (mBase : GExpr) (s : CSite) : GExpr :=
 /-! ## §2. The gates `Circ` does not have.
 
 `Circ`'s only phase gate is `Rz q k`, and `Circ.toBaseCom` reads it as `BaseUCom.Rz (-(π/2^k))` —
-**the angle is always negative**.  So `Z`, `S` and `T` all have to be built, and each is only equal
-to its target up to a global phase.  That is harmless here and the reason is worth stating: a
-global phase is unobservable, and where these appear under a `cif` the branches are distinguished
-by a classical record, so even the branch-relative phase is unobservable.  Validated as operator
-identities up to phase. -/
+the angle is always negative. `Z`, `S` and `T` are therefore composites, and each may differ from
+its target by a global phase. The phase is unobservable. This includes gates under a `cif`, whose
+branches are distinguished by a classical record. -/
 
 /-- `Z q` — `Rz q 0` carries angle `-π`.
 
@@ -130,10 +127,8 @@ def pauliGate (w : GExpr) : PKind → Circ
 
 /-! ## §3. The leaf interpretations. -/
 
-/-- `frameP P` — **the frame is applied.**  Deferring a Pauli frame instead of applying it is an
-implementation choice that does not change the channel, so the honest interpretation is the Pauli
-product itself.  (This is also the leaf whose deletion was the defect `quarterRot` repaired: a
-frame that is dropped rather than carried is a frame that was never applied.) -/
+/-- `frameP P` applies the Pauli product `P`. Deferring a Pauli frame instead is an implementation
+choice that does not change the channel. -/
 def frameCirc (ancBase off : GExpr) (P : List PFactorS) : Circ :=
   P.foldl (fun acc f => .seq acc (pauliGate (wireOf ancBase off f) f.kind)) .skip
 
@@ -266,11 +261,10 @@ The five refusals are deliberate and each has a reason:
 * `.rot` / `.ppmRot` — PPM has no rotation instruction.  A surviving `.rot` means `injectT` did not
   run and a `.ppmRot` has no exact expansion at all; the emitter refuses both (`strayRots`), so a
   corpus artifact cannot contain one.
-* `.frameC` — an S-type Clifford frame.  Nothing emits one since the π/4 repair, `frameRefusals`
-  forbids it, and giving it a circuit here would resurrect the constructor by the back door.
+* `.frameC` — an S-type Clifford frame.  The compiler emits none, and `frameRefusals` forbids it.
 * `.parityC` — a record parity: `Circ` has no classical record write to interpret it by.
-* `.call` — `Circ.toBaseCom` refuses an un-inlined call too, so this is the rail's existing
-  boundary rather than a new one.  Inline with `QParamPPMAST.substE` first. -/
+* `.call` — `Circ.toBaseCom` refuses an un-inlined call too, so inline it with `QParamPPMAST.substE`
+  first. -/
 def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option Circ
   | _,   .nop            => some .skip
   | off, .gate g         => some (gateCirc off g)
@@ -316,33 +310,19 @@ def toCircAt (ancBase mBase measAnc : GExpr) : GExpr → QParamPPMAST → Option
 def toCirc (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
   toCircAt ancBase mBase measAnc (.lit 0) p
 
-/-! ## §4b. Inlining, because `.call` is where the coverage actually stops.
+/-! ## §4b. Inlining of calls
 
-`scripts/lean_checks/CheckPPMToCircCoverage.lean` counts the units that translate; without calls
-most units would not.
+`toCirc` refuses `.call`, so calls are inlined first. A call is replaced by the callee's body under
+`substE` and an `embed`: `@ shift(e)` becomes `QParamPPMAST.embed e`, and §4's `.embed` arm applies
+the offset to `.q` factors only. Mapping `.call` to `Circ.call` would be unsound, because `Circ`'s
+own inliner shifts every wire inside a placement, including the `anc` wires that must not move.
 
-A call is inlined by `substE` plus an `embed`, not by a new placement rule.  `@ shift(e)` becomes
-`QParamPPMAST.embed e`, which §4's `.embed` arm already handles correctly — it accumulates the
-offset and applies it to `.q` factors only, leaving `anc` sites where they are.  Mapping `.call` to
-`Circ.call` instead would be unsound: `Circ`'s own inliner shifts everything inside a placement,
-including the `anc` wires that must not move.
+A gadget may call itself (`Lookup`'s `unaryQROMSegCoh` does), so the recursion has fuel. When the
+fuel runs out, the `.call` remains and `toCirc` refuses the program; the callee is never dropped.
 
-Fuel, and it is reported rather than hidden.  `Lookup`'s `unaryQROMSegCoh` calls itself, so
-this is a recurrence and not a lookup; at fuel 0 an unexpanded call remains and `toCirc` then
-refuses it, exactly as it refuses any other call.  That is the honest failure mode: running out
-of fuel makes the arrow refuse, never silently drop the callee — which is the defect
-(`| .frameC _ => []`) this whole lane exists to have fixed.
-
-**The fuel decreases on every arm, including the structural ones, and that is deliberate.**
-Keeping it constant while recursing into `.app`/`.cond`/loops would make this a lexicographic
-recursion, which Lean compiles by well-founded recursion — and `WellFounded.fix` does not reduce in
-the kernel, so every `decide` about it gets stuck.  Decrementing everywhere makes the recursion
-structural on `Nat` and keeps the whole thing reducible.
-
-The price, stated: the fuel now bounds the AST **depth**, not the call nesting.  A term deeper
-than the fuel is returned with its inner calls unexpanded — which makes `toCirc` refuse it, never
-silently drop it.  `scripts/lean_checks/CheckPPMToCircCoverage.lean` passes 64 and reports what
-still refuses. -/
+The fuel decreases on every arm, so the recursion is structural on `Nat` and reduces in the kernel.
+It therefore bounds the depth of the syntax tree, not the nesting of calls.
+`scripts/lean_checks/CheckPPMToCircCoverage.lean` counts the units that translate, with fuel 64. -/
 def inlineCalls (genv : PPMGadgetEnv) : Nat → QParamPPMAST → QParamPPMAST
   | 0,      p => p                    -- out of fuel: the `.call` remains, and `toCirc` refuses it
   | fuel+1, p =>
@@ -386,50 +366,28 @@ Neither can be enforced by a translation — both are conditions on the input st
 written down as predicates a consumer must discharge, in the same spirit as `Circ.toBaseCom`'s
 "records start at `|0>`" contract. -/
 
-/-- **The parity ancilla starts in `|0>`.**  Without it `measPCirc` is not the measurement it
-claims to be: §J measured `|1>` and `|+>` at 0/32 branches correct. -/
+/-- **The parity ancilla starts in `|0>`.**  Without it `measPCirc` is not the measurement of
+`P`. -/
 def MeasAncZero (measAnc : Nat) (f : Nat → Bool) : Prop := f measAnc = false
 
 /-- **A prepared resource wire starts in `|0>`.**  `H ; T` is `|T>` only from `|0>`. -/
 def PrepFromZero (w : Nat) (f : Nat → Bool) : Prop := f w = false
 
-/-! ## §5b. The slot-freshness precondition — and `toCirc` alone does not meet it.
+/-! ## §5b. The slot-freshness precondition of `toCirc`
 
-**The defect, in one line.**  `recOf` sends `m[k]` to the fixed wire `mBase + k`.
-`Circ.toBaseCom` implements a record write as an `X` on that wire — an XOR into a slot presumed to
-start at `|0>` — and its own docstring states the precondition: *"A slot is written at most once.
-A second `measure _ -> c[k]` would XOR the second outcome onto the first and destroy both."*
+`recOf` sends `m[k]` to the fixed wire `mBase + k`. `Circ.toBaseCom` implements a record write as an
+`X` on that wire, an XOR into a slot presumed to start at `|0>`. A second write to the same slot
+would XOR the second outcome onto the first and destroy both, so `toCirc` is faithful only when each
+`m` slot is written at most once.
 
-**The parametric layer treats `m[k]` as a reusable name, and it is right to.**  `injectTRot` and
-`quarterRot` both write literal `m[0]`, `m[1]` (and `m[2..5]` for an injection), because each
-outcome is consumed by the `when`s immediately after it.  The ground rail handles that correctly:
-`alloc`'s `.measP` arm gives every measurement a fresh slot (`st.slot + 1`) and records the
-correspondence in `cmap`, and `.cond` resolves a site to its most recent binding.  So the name is
-reused; the storage is not.
+The parametric layer reuses the names: `injectTRot` and `quarterRot` both write literal `m[0]`,
+`m[1]`, because each outcome is consumed by the `when`s immediately after it. The ground lowering
+`alloc` handles this by giving every measurement a fresh slot and resolving a condition to the most
+recent binding. `toCirc` does not, and `toCircChecked` refuses the programs on which it would be
+wrong. §5c gives the translation that allocates fresh slots.
 
-⇒ **`alloc` does the freshening and `toCirc` does not.**  That is the whole gap; the corpus and the
-ground lowering do not have it.
-
-**Measured** (`scripts/lean_checks/CheckMSlotSingleAssignment.lean`, at `n = 3`, `mBase` bound high
-so `m` and `c` cannot alias):
-
-    DJ         54 m-writes into  2 slots   worst ×27      c: 3 writes, 3 slots, worst ×1
-    Grover    482 m-writes into  6 slots   worst ×161     c: 3 writes, 3 slots, worst ×1
-    MeasAdder 264 m-writes into  6 slots   worst ×102     c: 3 writes, 3 slots, worst ×1
-    total       1428 m-writes into 30 slots
-
-The `c` column is the control: the source program's own records are single-assignment.
-
-⇒ **so the `199/227 UNITS TRANSLATE` figure is a syntactic reach, not a sound one.**  Correcting
-that is the point of `toCircChecked`: it refuses rather than returning a circuit whose feed-forward
-reads a parity of outcomes.
-
-**The real fix** (not done here) is to thread `alloc`'s discipline through this arrow: a fresh-slot
-counter plus a `cmap` from `CSite` to allocated wire.  Loops are the hard part — `toCirc` keeps a
-`forRange` as a loop rather than unrolling it, so each trip needs a distinct slot, which means the
-slot index must be an expression in the loop binder (`base + (v - lo)*width + j`).  A loop body
-whose slot does not mention its binder is exactly `Parser.Err.recOriginLoopInvariant`, already
-refused on the `c` register. -/
+`scripts/lean_checks/CheckMSlotSingleAssignment.lean` counts the repeated writes in the example
+programs. -/
 
 /-- Every `m` slot a term writes, as syntax, in traversal order. -/
 def mWrites : QParamPPMAST → List GExpr
@@ -449,19 +407,15 @@ def mWriteUnderLoop : QParamPPMAST → Bool
   | .cond _ b | .condNot _ b | .embed _ b => mWriteUnderLoop b
   | _ => false
 
-/-- **The precondition `toCirc` silently needs.**  Each `m` slot written at most once, and no `m`
-write under a loop.
-
-Conservative on purpose.  A loop whose slot index mentioned its binder would be fine, and this
-refuses it anyway — because nothing in the corpus writes such an index, so admitting the case would
-be untested code guarding a program that does not exist. -/
+/-- The precondition of `toCirc`: each `m` slot is written at most once, and no `m` slot is written
+under a loop. It is conservative, because a loop whose slot index mentions its binder would also be
+safe and is refused. -/
 def mSlotsSingleAssigned (p : QParamPPMAST) : Bool :=
   let ws := mWrites p
   ws.length == ws.eraseDups.length && !mWriteUnderLoop p
 
-/-- **`toCirc`, but refusing where it would lie.**  This is the one a consumer should call.
-Returning a circuit whose `cif` reads an XOR of outcomes instead of an outcome is precisely the
-silent-wrong-answer failure this lane exists to have removed. -/
+/-- `toCirc` restricted to the programs that meet `mSlotsSingleAssigned`. On other programs a `cif`
+would read the XOR of several outcomes, so the result is `none`. -/
 def toCircChecked (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
   if mSlotsSingleAssigned p then toCirc ancBase mBase measAnc p else none
 
@@ -473,23 +427,21 @@ def toCircInlinedChecked (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measA
 
 /-! ## §5c. The freshening — `alloc`'s discipline, made symbolic.
 
-§5b said `alloc` freshens and this arrow does not.  This section closes that.
-
-The idea in one line: give every syntactic measurement site a distinct slot, and inside a loop
-give every trip its own block of slots by making the slot index an expression in the binder.
+This translation allocates fresh slots as `alloc` does. Every syntactic measurement site gets a
+distinct slot, and inside a loop every trip gets its own block of slots, because the slot index is
+an expression in the binder.
 
     site j inside a loop over `v ∈ [lo, hi)` whose body needs `w` slots
       ⇒  wire  =  mBase + base + (v - lo)·w + j
 
-**That expression is the entire point.**  `toCirc` keeps a `forRange` rather than unrolling it,
+`toCirc` keeps a `forRange` rather than unrolling it,
 so a slot index that does not mention `v` would have every trip write the same wire — and since
 `Circ.toBaseCom` writes a record as an XOR, the trips would cancel in pairs.  This is exactly
 `Parser.Err.recOriginLoopInvariant`, which `checkFile` already refuses on the `c` register.
 
 The two registers are treated differently, on purpose.  Only `m` is freshened.  The source
 program's `c` records are its own namespace and are single-assigned by construction — `checkFile`
-enforces it — so rewriting them here would break the correspondence that makes an algorithm's
-answer findable.  See [[ppm-has-two-classical-registers]] in spirit: two registers, two rules. -/
+enforces it — and rewriting them here would lose the correspondence with the program's answer. -/
 
 /-- A loop's record pitch. Unsupported indexed bounds retain the raw expression here;
 `allocCircAt` separately requires the bound to succeed before using this expression.
@@ -518,8 +470,8 @@ def mWidth : QParamPPMAST → GExpr
   | .forRangeDown v hi b  => .mul hi (recordPitch v hi (mWidth b))
   | _                     => .lit 0
 
-/-- Which wire an `m` site is currently bound to.  Keyed on the site's index expression, compared
-syntactically — `quarterRot` writes literal `m[0]`/`m[1]`, so that is exactly the right key. -/
+/-- The wire that each `m` site is bound to. The key is the site's index expression, compared
+syntactically; `quarterRot` writes literal `m[0]` and `m[1]`. -/
 abbrev CMap := List (GExpr × GExpr)
 
 /-- Refuse a loop whose body has no proved binder-independent record bound.
@@ -756,7 +708,7 @@ example : (toCircFresh (.lit 100) (.lit 200) (.lit 99) (.prepAutoCcz (.lit 0))).
 example : toCircFresh (.lit 100) (.lit 200) (.lit 99) (.prepAutoCcz (.lit 0))
         ≠ toCircFresh (.lit 100) (.lit 200) (.lit 99) (.prepMagic .cczState (.lit 0)) := by decide
 
-/-- The refusals, pinned so none of them can be quietly given a circuit. -/
+/-- The leaves that `toCirc` refuses. -/
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.rot ⟨false, .lit 2, dz⟩) = none := by decide
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.frameC ⟨false, .lit 2, dz⟩) = none := by decide
 example : toCirc cfg.1 cfg.2.1 cfg.2.2
@@ -765,8 +717,7 @@ example : toCirc cfg.1 cfg.2.1 cfg.2.2
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.call "g" [] MapExpr.idM) = none := by decide
 
 /-- And a refusal propagates through the structure — a `.seq` with one bad half is `none`, not
-the good half.  Without this the arrow could silently drop the leaf it cannot interpret, which is
-the exact failure mode (`| .frameC _ => []`) that this whole lane exists to have fixed. -/
+the good half.  A leaf that cannot be interpreted is never dropped. -/
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.app (.frameP dz) (.rot ⟨false, .lit 2, dz⟩)) = none := by
   decide
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.cond ⟨.lit 0, .m⟩ (.rot ⟨false, .lit 2, dz⟩)) = none := by
@@ -779,8 +730,8 @@ composite one the corpus actually contains does not go through. -/
 example : (toCirc cfg.1 cfg.2.1 cfg.2.2 (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)).isSome := by
   decide
 
-/-- Inlining turns a refusal into a translation — and running out of fuel turns it back, which
-is the property that makes the fuel honest rather than a silent truncation. -/
+/-- Inlining turns the refusal of a call into a translation. With no fuel the call remains and is
+refused again. -/
 private def gEnv : PPMGadgetEnv := [⟨"g", ["x"], .frameP [⟨.var "x", PKind.z, .q⟩]⟩]
 
 example : toCirc cfg.1 cfg.2.1 cfg.2.2 (.call "g" [.lit 3] MapExpr.idM) = none := by decide
@@ -864,7 +815,7 @@ example : loopSlot 1 = 203 := by decide
 example : loopSlot 2 = 206 := by decide
 
 /-- **Conditioning on an outcome that was never measured is refused**, not defaulted to slot 0.
-That default is how a feed-forward silently reads the wrong wire. -/
+-/
 example : toCircFresh (.lit 100) (.lit 200) (.lit 99)
             (.cond ⟨.lit 7, .m⟩ (.frameP dz)) = none := by decide
 /-- …and the same block does translate once the outcome is written first. -/

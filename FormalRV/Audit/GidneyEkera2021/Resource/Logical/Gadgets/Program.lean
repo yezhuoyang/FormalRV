@@ -5,17 +5,16 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 
 This module relates the general resource expressions of the top program `ge2021Ideal` to a concrete
 elaborated program cost (§24). It pins that `ge2021Ideal` is a program block, not a gadget
-(`ge2021Ideal_is_not_a_gadget`, `geProgC_has_calls`), gives the closed form `topCost` of the
-`define`s the top resource line reads and the context `geCtxTop`, and keeps selected arithmetic and
-layout checks of a historical numerical point (`ge2021Ideal_point_arithmetic_holds`,
+(`ge2021Ideal_is_not_a_gadget`, `geProgC_has_calls`), gives the closed form `topCost` for the
+program without runway preparation and runway folding, gives the context `geCtxTop`, and checks
+selected arithmetic and layout facts of a numerical example (`ge2021Ideal_point_arithmetic_holds`,
 `ge2021Ideal_point_layout_holds`) with the closed form evaluated there (`topCost_at_the_point`).
-That point is rejected by the current source precondition, and `SpecCost` asserts neither that
-precondition nor a quantum outcome. The negative controls show that one peel less of fuel refuses to
-price (`ge2021Ideal_program_at_fortyone_peels_refuses`) and that the Clifford column depends on the
-lookup table (`ge2021Ideal_sees_the_table`). The module contains no theorem pricing the elaborated
-whole program against the parsed top resource line: its spec-half section (§24d) is empty, and its
-weld section (§24f) holds the historical point (`geTopTables`, `geTopEnv`) and the two theorems
-above.
+That point does not meet the source precondition, and `SpecCost` asserts neither that precondition
+nor a quantum outcome. The negative controls show that one peel less of fuel refuses to price
+(`ge2021Ideal_program_at_fortyone_peels_refuses`) and that the Clifford column depends on the lookup
+table (`ge2021Ideal_sees_the_table`). The module does not price the elaborated program against the
+parsed top resource line. `rw_top_R_count_parsed_holds` in `Resource/Logical/Runway/TopColumn.lean`
+does.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -33,63 +32,33 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §24 `ge2021Ideal` — the whole-program resource column at the historical point
+/-! ## §24 `ge2021Ideal` — a closed form and a numerical example
 
-The spec pre-flight finds `ge2021Ideal` `UNPRICEABLE` on the bare grid — 14400 tries, 14400
-discarded, refused most often by `nA % wExp = 0` — so the point is seeded:
+`topCost` gives toffoli 296, t 2078, clifford 2029, rot 6, meas 162 at the example point
+(`topCost_at_the_point`). It leaves out the runway insertions of `gePrepareRunways` and the fold
+pairs of `gMultiplyAddRwLoaded`, so it is not the cost of the present program. That cost is
+`GERunway.rwTopCost`, and `rw_top_R_count_parsed_holds` in `Resource/Logical/Runway/TopColumn.lean`
+proves the resource column with it at every parameter point that meets its side conditions.
 
-```
-lake env lean --run scripts/lean_checks/ProbeSpecPreflight.lean FormalRV/Audit/GidneyEkera2021/GE2021.prog \
-  --only ge2021Ideal --points 40 \
-  --pin wExp=2,wMul=2,W=2,bits=4,gSep=2,pieceLen=2,numMults=2,numWinMul=2,numWin=2,tSize=4,\
-nA=4,ehM=4,ehL=0,ehD=8,N=15,Ninv=15,cm=1,pBase=0,wBase=10,outBase=20,addBase=25,\
-addrZone=26,expWire=58,ctrl=62
-```
-On the shared lookup-output layout the closed form below gives toffoli 296, t 2078, clifford 2029,
-rot 6, meas 162 (`topCost_at_the_point`). The source rejects the point: it has
-tSize = 4 where 2^(wExp+wMul) = 16, and ehL = 0 where the success claim requires
-1 ≤ ehL. The resource equalities below hold; they are not a full precondition witness.
+The source rejects the example point: it has `tSize = 4` where `2^(wExp+wMul) = 16`, and `ehL = 0`
+where the success claim requires `1 ≤ ehL`.
 
-## The subject is not a `Circ.call`
+`ge2021Ideal` is a `program` block, so it is absent from `geGadgets`
+(`ge2021Ideal_is_not_a_gadget`). Its circuit is `geProgC`, bound by `prog_def` in
+`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean`, and there is no `.call` to
+unfold. -/
 
-`ge2021Ideal` is a `program` block, so it is absent from `geGadgets` (`ge2021Ideal_is_not_a_gadget`
-below is that fact as a theorem).  The subject is `elabAt geGadgets aenv 42 env geProgC`, where
-`geProgC` is `prog_def` — the file's own program circuit.  There is no `.call` shape to reach
-for.
-
-`prog_env geGadgets` goes through `parseChecked` (`FromProg.lean:elabProgEnv`), so the file parses,
-and `prog_def geProgC` in `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean`
-binds the `Circ` of the left-hand side.
-
-## The fuel floor is 42, fitted as `last-bad + 1` at two widths
-
-A sweep of 0…64 at `numMults = 2` and at `numMults = 3` gives `none` at 41,
-`some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  Not "raise
-it until it stops moving" (rule 2 — trustworthy fuel is not an up-set); the floor was located from
-below at two points and the plateau checked afterwards.  And the elaborate is ground **and**
-`freeVars`-clean at 42 (`hasCall = false`, `freeVars = []`): a free loop variable prices as `0` and
-`hasCall` cannot see it.
-
-## What this column is and is not
-
-The spec half (§24d) is `∀`-quantified in all fourteen parameters and both tables.  The circuit half
-is **at one point**, because `Circ.cost?` returns a vector only once every `.call` is peeled, and
-the program's own top level is not a gadget so there is no `elab_call_idM` to peel it symbolically.
-Which keys: `toffoli t clifford rot meas`.  The block also declares `qubits`; `specCostOK` reads it
-as `True` and **this file does not prove the qubit column**. -/
-
-/-- The program is not in the gadget environment — `prog_env` binds gadgets only.  This is the
-`measadder-is-a-program-block-so-its-row-is-unstatable` shape; here `prog_def` supplies what is
-missing, and this theorem says which door was used. -/
+/-- `prog_env` binds gadgets only, so the program block `ge2021Ideal` is not in the gadget
+environment. `prog_def` supplies its circuit. -/
 theorem ge2021Ideal_is_not_a_gadget : GadgetEnv.find geGadgets "ge2021Ideal" = none := rfl
 
-/-- …and the program circuit is not already inlined: it still carries calls before elaboration. -/
+/-- The program circuit still contains calls before elaboration. -/
 theorem geProgC_has_calls : Circ.hasCall geProgC = true := rfl
 
 /-! The generic width evaluator `regWidth_value_gen` is in Resource.Chain, shared with the gadget
 assertions. -/
 
-/-! ### §24b The closed form — the eight `define`s the top line reads, and nothing invented -/
+/-! ### §24b The closed form without runway preparation and folding -/
 
 def toffCosetPrepN (bits cm : Nat) : Nat := cm * (2 * bits) + bits * (2 * bits) + 2 * bits
 
@@ -106,9 +75,8 @@ def rotIdealReadN (weV nA mv : Nat) : Nat :=
 def cliffIdealReadN (weV nA mv : Nat) : Nat :=
   weV + 2 * ∑ i ∈ Finset.range weV, ladderLenN weV nA mv i
 
-/-- The whole program's cost, spelled in the nesting the artifact's own `resource` line parses
-to — two coset preparations, the lookup-addition chain, the ideal-QFT readout ladder and the two
-measurement bands. -/
+/-- The cost of the program without runway preparation and folding: two coset preparations, the
+lookup-addition chain, the ideal-QFT readout ladder and the two measurement bands. -/
 def topCost (bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat) (tT : Nat → Nat) : Cost :=
   { toff := 2 * toffCosetPrepN bits cm + toffLaChainN weV wmV bits g p nm nwm,
     t := 7 * (2 * toffCosetPrepN bits cm + toffLaChainN weV wmV bits g p nm nwm)
@@ -123,8 +91,8 @@ def topCost (bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat) (tT : Nat → N
 
 /-! ### §24c The context and the parse pin -/
 
-/-- Thirteen names and two tables.  A name missing here reads as `0` (`specFreeName` vacuity) and
-the column would be about a different number — `cliffLaChain` alone reads nine of them. -/
+/-- Thirteen names and two tables. A name missing here reads as `0`, and `cliffLaChain` alone reads
+nine of them. -/
 noncomputable def geCtxTop (dim bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat)
     (tT tB : Nat → Nat) : Ctx :=
   { ctxOf geTopReq dim [("bits", bits), ("cm", cm), ("N", nn), ("Ninv", ninv),
@@ -154,17 +122,16 @@ theorem geCtxTop_lookupTbar (dim bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : 
       = ((tB j : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, geCtxTop]
 
-/-! ### §24e Historical arithmetic and layout checks
+/-! ### §24e Arithmetic and layout checks of the example point
 
 The example uses bits = 4, cm = 1, N = Ninv = 15, wExp = wMul = W = gSep = pieceLen = 2,
 numMults = numWinMul = 2, tSize = nA = 4, ehM = 4, ehL = 0, and ehD = 8.
-Its data/layout values are retained below as concrete arithmetic and resource regressions.
-They are selected checks of a historical point, not the current parsed requires.
-In particular the stride, positive second exponent-register length, one-piece preparation,
-and quantitative approximation requirements are not established by these propositions. -/
+The propositions below check selected arithmetic and layout facts of this point, not the parsed
+`requires`. In particular they do not establish the stride, the positive second exponent-register
+length, the piece length `pieceLen = gSep + cm` or the approximation bound. -/
 
-/-- Selected arithmetic identities for the historical resource point. They do not encode
-the complete current source precondition. The two numerical roots are 3 and 5. -/
+/-- Selected arithmetic identities for the example point. They do not encode the complete source
+precondition. The two numerical roots are 3 and 5. -/
 
 theorem ge2021Ideal_point_arithmetic_holds :
     (0 < 2 ∧ 0 < 2 ∧ 0 < 4 ∧ 4 % 2 = 0)
@@ -198,10 +165,10 @@ def geTopT : Nat → Nat := fun j => (7 * j + 3) % 8
 def geTopB : Nat → Nat := fun j => (5 * j + 1) % 8
 def geTopTables : ArrEnv := [("T", geTopT), ("Tbar", geTopB)]
 
--- The following is a cost witness at a point the top `requires` rejects: it requires
+-- The following point does not meet the top `requires`, which demands
 -- tSize = 2^(wExp+wMul), so its (2,2,4) values fail (the stride must be 16); see
 -- Audit.TableLayout.ge_historical_witness_rejected.
-/-- The historical resource point, as the elaboration `VarEnv` — a `program` block's parameters
+/-- The example point, as the elaboration `VarEnv`: a `program` block's parameters
 arrive this way, not as `Circ.call` arguments. -/
 def geTopEnv : VarEnv :=
   [("dim", 4096), ("bits", 4), ("cm", 1), ("N", 15), ("Ninv", 15),
@@ -211,13 +178,12 @@ def geTopEnv : VarEnv :=
    ("numMults", 2), ("numWin", 2), ("numWinMul", 2), ("tSize", 4),
    ("ctrl", 62), ("cb", 0), ("nA", 4), ("ehM", 4), ("ehL", 0), ("ehD", 8)]
 
-/-- **The fuel floor is real, and the `∃` in `SpecCost` is load-bearing.**  One peel less and
-the same subject refuses to price at all, so a `∀`-shaped wrapper would be satisfied by a program
-that returns no vector. -/
+/-- At fuel 41 the elaborated program still has no price. The `∃` in `SpecCost` excludes this case,
+and a `∀`-shaped statement would hold of a program that does not price. -/
 theorem ge2021Ideal_program_at_fortyone_peels_refuses :
     (elabAt geGadgets geTopTables 41 geTopEnv geProgC).costN? 0 geTopEnv geTopTables = none := rfl
 
-/-- The bridge from §24d's closed forms to the five numerals §24f measured.  `decide`, not `rfl`:
+/-- The value of `topCost` at the example point. `decide`, not `rfl`:
 `popcN` is a bit fold and four of the five keys carry `Finset.range` sums. -/
 theorem topCost_at_the_point :
     topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 geTopT
@@ -225,10 +191,8 @@ theorem topCost_at_the_point :
 
 /-! ### §24g The negative controls -/
 
-/-- …and the table is load-bearing at the top too: at `T ≡ 0` the whole program's Clifford
-column drops from `2029` to `1901`, so the column is genuinely a function of the lookup data and
-not of the parameters alone (the unlookup's parity grid is table-independent; the lookup's is
-not). -/
+/-- The Clifford count of `topCost` depends on the table: at `T ≡ 0` it drops from `2029` to `1901`.
+The unlookup's parity grid does not depend on the table, the lookup does. -/
 theorem ge2021Ideal_sees_the_table :
     (topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 geTopT).cliff = 2029
       ∧ (topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 (fun _ => 0)).cliff = 1901 :=

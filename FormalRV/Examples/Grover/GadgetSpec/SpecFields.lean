@@ -12,9 +12,8 @@ import FormalRV.Shor.Program.Layering
 import FormalRV.Core.UComUnitary
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 -- `Real.arcsin` is not in the `FormalRV` import closure (`Real.sin` / `Real.sqrt` are).  `S`'s
--- circuit-free object is `sin²((2k+1)·arcsin(2^(-n/2)))`, so the inverse-trig module is pulled in
--- explicitly rather than the angle being smuggled in as a free variable with a `sin θ = …` side
--- condition — which would let a proof pick a `θ` that suits it.
+-- circuit-free object is `sin²((2k+1)·arcsin(2^(-n/2)))`, so the inverse-trig module is imported
+-- here.
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 -- §21's ripple rule: the general scheduling lemma lives in `FormalRV.QParam.DepthOne`, beside the
 -- depth merge, not in this spec file. Acyclic: nothing under `FormalRV/` imports
@@ -68,11 +67,11 @@ def groverEnv (n k s anc rec : Nat) : VarEnv :=
   [("n", n), ("k", k), ("s", s), ("anc", anc), ("rec", rec)]
 
 /-- Elaboration fuel.  `Circ.instantiate`'s fuel bounds call/nesting depth only — a loop unrolls
-every trip at the same fuel — so a constant is ∀-parametric in `n` and `k`.  `13` is the least
-fuel at which the elaborate is `comReady` (§7 pins both the failure at `12` and the success at
-`13`); `32` is taken for headroom.  Fuel is the one knob that fails silently (`elab_fuel_zero`);
-here it cannot, because too little fuel leaves a `.call` and `Circ.toBaseCom` then returns `none`,
-which is a failed `grover_W`, not a weaker theorem. -/
+every trip at the same fuel — so a constant is ∀-parametric in `n` and `k`.  `12` is the least fuel
+at which the elaborated program is `comReady` at the point checked by `grover_fuel_threshold` (§7),
+which fails at `11`; `32` leaves a margin.  Fuel is the one knob that fails silently
+(`elab_fuel_zero`); here it cannot, because too little fuel leaves a `.call` and `Circ.toBaseCom`
+then returns `none`, which is a failed `grover_W`, not a weaker theorem. -/
 def groverFuel : VarEnv → Nat := fun _ => 32
 
 /-- The elaborate at a parameter point — the one object every obligation below is stated about. -/
@@ -93,11 +92,9 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
   through ℕ-truncation, and that gate reads wire `1`, which is outside the input band.
 * `s < 2^n` — the marked string is an `n`-bit string.  (There is no hypothesis that the oracle
   "realises a phase flip": `groverOracle` is defined and `s` is a number — sharpening 2.)
-  **this clause is decorative and is kept as documentation only.**  §7's "`hs` is decorative"
-  `#guard` block pins that the elaborate at `s` and at `s + 2^n` are the same term, and `recProj`
-  reads only `s.testBit i` for `i < n`; so every obligation below at `s` is the same proposition as
-  at `s % 2^n`, and dropping this clause would change no truth value.  Do not cite it as a
-  precondition anything needs.
+  This clause has no effect: the program and `recProj` read only the bits `s.testBit i` for `i < n`,
+  so every obligation at `s` is the same proposition as at `s % 2^n` (the `#guard`s on `hs` in §7
+  check two instances).
 * the ordered band layout — inputs `[0,n)`, then ancillas `[anc, anc+n−2)`, then records
   `[rec+n, rec+2n)`, all inside `dim` (sharpening 1).
 
@@ -105,17 +102,14 @@ operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
   and 0-based (`program[q: rec + n, c: n]` in `FormalRV/Examples/Grover/GroverLegacy.prog`), and
   the parser resolves record slot `c[i]` to the physical wire `<program qubits> + i` =
   `(rec + n) + i`.  So the record band is `[rec+n, rec+2n)`, and `hdim` says it fits inside `dim`,
-  which is what `gN_recCell_pure`'s `hr : r < dim` needs.  `hrec` is deliberately not relaxed to
-  the weakest sufficient `anc + (n−2) ≤ rec + n`: relaxing a `W` clause strengthens every
-  obligation guarded by it.
+  which is what `gN_recCell_pure`'s `hr : r < dim` needs.  `hrec` asks for more than the
+  disjointness of the two bands, which would only need `anc + (n−2) ≤ rec + n`.
 
-`k` is deliberately unconstrained: `k = 0` is a true and empty point of `S`, not a bad one.
+`k` is unconstrained; the specification also holds at `k = 0`.
 
-The five clauses are not written in Lean.  They are the `requires` line of `GroverLegacy.spec`'s
-`spec program:` block, and `grover_requires` below is that line's parse (`spec_def`, the same
-mechanism and the same `parseChecked` as `prog_def grover`).  `GroverW` is the `holds` of it, under
-the one interpreter, at this lane's parameter point `groverEnv n k s anc rec`, so the precondition
-and the circuit it is a precondition for come from one text.
+The five clauses are the `requires` line of the `spec program:` block of `GroverLegacy.spec`, and
+`grover_requires` below is its parse. `GroverW` is its meaning (`holds`) at
+`groverEnv n k s anc rec`.
 
 `GroverW` is a `def`, not a `structure`, and the five field names are theorems: `GroverW.hn` …
 `GroverW.hdim` (§2b) are one-line projections through `GroverW_eq`, so `hW.hn` elaborates as dot
@@ -123,15 +117,15 @@ notation.  Structure-instance syntax does not apply to a `def`, so construction 
 `GroverW.mk` (§2b), which takes the five proofs in order. -/
 spec_def grover_requires from "FormalRV/Examples/Grover/GroverLegacy.spec" for "program"
 
-/-- **The preconditions**, on the numbers — the `holds` of the parsed `requires` at this lane's
-    parameter point.  See the five clauses above and in the `.prog` file. -/
+/-- **The preconditions**, on the numbers: the `holds` of the parsed `requires` at
+`groverEnv n k s anc rec`. The five clauses are listed above. -/
 def GroverW (dim n k s anc rec : Nat) : Prop :=
   grover_requires.holds dim (groverEnv n k s anc rec) []
 
-/-! ### §2b. The pin, and the five field names the rest of the tree still uses
+/-! ### §2b. `GroverW_eq` and the five accessors
 
-`GroverW_eq` is `Iff.rfl` — a definitional equality, not an equivalence — so the parsed
-precondition is not merely equivalent to the arithmetic one the proofs use, it is it.
+`GroverW_eq` is `Iff.rfl`: the parsed precondition is definitionally the arithmetic one the proofs
+use.
 
 Why the accessors are stated with their arithmetic types and not as `h.1`, `h.2.1`, …  An
 `obtain`/`.1` against `GroverW` takes its hypotheses' stated types from the whnf of the parse,
@@ -156,7 +150,8 @@ theorem GroverW.mk {dim n k s anc rec : Nat} (hn : 2 ≤ n) (hs : s < 2 ^ n) (ha
 theorem GroverW.hn {dim n k s anc rec : Nat} (h : GroverW dim n k s anc rec) : 2 ≤ n :=
   ((GroverW_eq dim n k s anc rec).mp h).1
 
-/-- `W2` — the marked string is an `n`-bit string.  Decorative (`grover_hs_is_decorative`). -/
+/-- `W2` — the marked string is an `n`-bit string.  No obligation depends on it (see the `#guard`s
+on `hs` in §7). -/
 theorem GroverW.hs {dim n k s anc rec : Nat} (h : GroverW dim n k s anc rec) : s < 2 ^ n :=
   ((GroverW_eq dim n k s anc rec).mp h).2.1
 
@@ -190,11 +185,10 @@ names no reference circuit (`SPEC_NORM.md` rule 2). -/
 noncomputable def groverProb (n k : Nat) : ℝ :=
   Real.sin ((2 * (k : ℝ) + 1) * groverAngle n) ^ 2
 
-/-- The projector "the band `[base, base+n)` reads the bits of `s`", where the parameter still
-carries the historical name `rec`.  `groverS` (§3) applies it at `base := rec + n`, not at `rec`:
-the record band is `[rec+n, rec+2n)` since the program's classical register is private and 0-based.
-A product of
-computational-basis projectors at distinct wires, so it is itself a projector. -/
+/-- The projector "the band `[base, base+n)` reads the bits of `s`", where the parameter `rec` is
+the base of the band. `groverS` (§3) applies it at `rec + n`, because the record band of the program
+is `[rec+n, rec+2n)`. It is a product of computational-basis projectors at distinct wires, so it is
+itself a projector. -/
 noncomputable def recProj (dim rec n s : Nat) : Square dim :=
   (List.range n).foldl (fun M i => M * proj (rec + i) dim (s.testBit i)) 1
 
@@ -206,15 +200,9 @@ noncomputable def readsProb (dim rec n s : Nat) (ρ : DensityMat dim) : ℂ :=
 /-- **`S`.**  From `|0…0⟩`, after `k` iterations, the probability that the record band reads `s`
 is exactly `sin²((2k+1)θ)`.  ∀ `n`, ∀ `k`, ∀ `s`, ∀ `anc`, ∀ `rec`, ∀ `dim`.
 
-The obligation is about `C`, the program's own lowering — the circuit is not decoration.
-
-**The band base is `rec + n`.**  The
-`.prog` surface writes `measure i -> c[i]` into the program's private, 0-based classical register,
-and the parser resolves `c[i]` to the physical wire `<program qubits> + i`; with
-`program[q: rec + n, c: n]` that is `(rec + n) + i`.  `FormalRV.QParamSpec.Programs.grover`'s
-readout band is therefore `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and an `S`
-still reading `[rec, rec+n)` would be a claim about `n` wires the program never writes — true and
-empty at every `W`-admitted point rather than false, which is the worse failure. -/
+`C` is the lowering of the program. The base of the record band is `rec + n`: `measure i -> c[i]`
+writes the program's private, 0-based classical register, and the parser resolves `c[i]` to the wire
+`<program qubits> + i`, which is `(rec + n) + i` for `program[q: rec + n, c: n]`. -/
 def groverS : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C => ∀ n k s anc rec : Nat, env = groverEnv n k s anc rec →
     GroverW dim n k s anc rec →
@@ -292,9 +280,8 @@ def groverRdepth : Prop :=
 
 /-- The `M = 2` companion of `groverProb`: with two marked strings the angle is
 `arcsin(√(2/2^n))` and the mass splits between them, so the per-string probability is
-`sin²((2k+1)θ₂)/2`.  Present only as the second disjunct of `grover_N_false_at` — it is the
-circuit-free object the two-solution falsifier compares against, and no circuit realises it here.
--/
+`sin²((2k+1)θ₂)/2`.  It is used only in the second disjunct of `groverNfalse`; no circuit in this
+file realises it. -/
 noncomputable def groverProbTwo (n k : Nat) : ℝ :=
   Real.sin ((2 * (k : ℝ) + 1) * Real.arcsin (Real.sqrt 2 / Real.sqrt ((2 : ℝ) ^ n))) ^ 2 / 2
 
@@ -318,9 +305,9 @@ def groverNfalse_S_shifted : Prop :=
     readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = ((groverProb 2 1 : ℝ) : ℂ)
 
 /-- **The record band is never written.**  `rec + 0` is still `|0⟩` at the end of the `n = 2,
-k = 1` run.  False, because bit `0` of `s = 3` is set and Grover is exact there — so the record loop
-is load-bearing and `A`'s band choice is not arbitrary.  Same `∀ C, … = some C → …` shape, same
-reason. -/
+k = 1` run.  False, because bit `0` of `s =
+3` is set and Grover is exact there — so the record loop has an effect. It has the form `∀ C, … =
+some C → …` for the same reason as `groverNfalse_S_shifted`. -/
 def groverNfalse_A_band : Prop :=
   ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
     ZeroAt 6 4 (c_eval C (pureOf 6 (fun _ => false)))
@@ -331,31 +318,20 @@ the only disjunct that makes `N` guard the resource rail at all.  Compiled contr
 def groverNfalse_R_blind : Prop :=
   Circ.cost? (groverEnv 4 1 9 4 8) [] (groverElab 4 1 9 4 8) = some (groverCost 4 1 0)
 
-/-- **Six named configurations where the spec is false**, as a disjunction — so `N_refuted` must
-refute all six, not merely the easiest.
+/-- **Six false statements about the spec**, as a disjunction, so `N_refuted` must refute all six.
 
-Disjuncts 1–3 alone do not guard the spec.  Disjuncts 1 and 2 are non-identities between
-reference values and mention no circuit; disjunct 3 is a syntactic fact about `groverProg` already
-discharged in §7.  The deletion test they all fail: replace `groverProb n k` by
-`groverProb n (k+1)` inside `groverS` — wrong at every `k` — and `grover_N` is unchanged and still
-true.  Disjuncts 4–6 each name a configuration at which `groverS`, `groverA`'s band, or
-`grover_R_count` is false, and each mentions the lowering or the elaborate, so none of them
-survives deleting the circuit.
+1. `groverProb 2 1 = groverProb 2 0`: one iteration changes nothing. False, `1 ≠ 1/4`.
+2. `groverProb 2 1 = groverProbTwo 2 1`: an oracle that marks two strings gives the same number.
+   False, `1 ≠ 1/4`.
+3. `groverProg.comReady = true`: the program lowers without resolving its calls. False, because it
+   contains `.call`s.
+4. `groverNfalse_S_shifted`: `S` with the iteration count shifted by one, on the circuit.
+5. `groverNfalse_A_band`: a record wire stays at `|0⟩`, on the circuit.
+6. `groverNfalse_R_blind`: the cost does not depend on `s`, on the elaborated program.
 
-1. **The loop is load-bearing (on the value).**  `groverProb 2 1 = groverProb 2 0` says one
-   iteration changes nothing.  False: `1 ≠ 1/4`.  (This is what `SPECS.md` §2's "false at `k = 0`"
-   was reaching for; `k = 0` itself is a point where the spec is true — sharpening 6.)
-   Discriminates a `k`-independent reference formula, not a `k`-independent circuit claim.
-2. **The spec is about one solution (on the value).**  `groverProb 2 1 = groverProbTwo 2 1` says an
-   oracle marking two strings would give the same number.  False: `1 ≠ 1/4`.  This is `SPECS.md`
-   §2's headline falsifier, stated on the value because sharpening 2 removed the free oracle the
-   prose varied.  Same limitation as 1.
-3. **The calls must be resolved.**  `comReady` of the unelaborated program says `Circ.toBaseCom`
-   would accept it.  False — `groverProg` is a `.call` tree — which makes `groverFuel` load-bearing.
-   Syntactic, and already proved in §7, so this disjunct is free.
-4. **`S` off by one iteration** — `groverNfalse_S_shifted`, on the circuit.
-5. **`A`'s band is arbitrary** — `groverNfalse_A_band`, on the circuit.
-6. **`R` is blind to `s`** — `groverNfalse_R_blind`, on the elaborate. -/
+Disjuncts 1 and 2 compare reference values and mention no circuit, and disjunct 3 is about the
+syntax of `groverProg`. Disjuncts 4 to 6 are about the lowered or elaborated program: without them
+`grover_N` would also hold for a wrong `groverS`, for example with `groverProb n (k+1)`. -/
 def groverNfalse : Prop :=
   groverProb 2 1 = groverProb 2 0
     ∨ groverProb 2 1 = groverProbTwo 2 1
@@ -386,7 +362,7 @@ At `n := 2` the compile-time `ite (nonzero (n−2))` folds to the chain-free `CZ
 `.inv` survives, and `Circ.costSym` succeeds; the `.inv` widening makes the walk succeed at
 `n := 3` and at `rknown := []` as well.  So the pin in `rknown` is not the difference between a
 costed program and a refused one, and a green `R_holds` cannot be bought by pinning a loop bound
-(which `Norm.lean:170` forbids in prose).  The three conjuncts are the three points, all `true`. -/
+(which `Norm.lean` forbids in prose).  The three conjuncts are the three points, all `true`. -/
 theorem grover_symbolic_cost_needs_no_rknown_pin :
     (Circ.costSym (Circ.pevalAt groverGenv [] [("n", 2)] 64 groverProg)).isSome = true
       ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [("n", 3)] 64 groverProg)).isSome = true
@@ -409,37 +385,32 @@ theorem grover_loopsLive_is_vacuous :
       ∧ loopsRun [] (groverEnv 4 1 9 4 8) (groverElab 4 1 9 4 8) = true := by
   refine ⟨by rfl, by rfl⟩
 
-/-- **…but the zero-trip guard is alive one step earlier.**  On the source program the very same
-walk refuses `k = 0` and `n = 0` and accepts `k = 1`.  So `loopsLive`'s vacuity is a property of
-where `GadgetSpec` applies the guard (after `elabAt`, which has already unrolled the loop away), not
-a property of Grover — and the claim that "`N` bites instead" is false, since no disjunct of
-`groverNfalse` mentions `k`.  This theorem is what makes the vacuity attributable. -/
+/-- On the source program the same walk refuses `k = 0` and `n = 0` and accepts `k = 1`. `loopsLive`
+is vacuous because `GadgetSpec` applies the guard after `elabAt`, which has already unrolled the
+loops. -/
 theorem grover_zero_trip_guard_is_alive_at_source :
     loopsRun [] (groverEnv 3 0 5 3 6) groverProg = false
       ∧ loopsRun [] (groverEnv 0 1 0 0 0) groverProg = false
       ∧ loopsRun [] (groverEnv 3 1 5 3 6) groverProg = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
-/-- **The fuel is not arbitrary.**  `11` leaves a `.call` (so `Circ.toBaseCom` returns `none`);
-`12` is enough; `32` is the value taken.
+/-- **The fuel threshold is 12**, at `n = 4`, `k = 1`: `11` leaves a `.call`, so `Circ.toBaseCom`
+returns `none`, and `12` is enough. `groverFuel` is `32`.
 
-**The threshold is 12.**  `instantiate` spends one fuel level per node, and `mcz`'s uncompute
-is `.call "!rev!andChain" …`: one node, resolved in one step, because the direction rides on the
-name rather than on a wrapper.  Measured, not argued — `comReady` first holds at 12. -/
+`instantiate` spends one fuel level per node, and `mcz`'s uncompute
+is `.call "!rev!andChain" …`: one node, resolved in one step, because the direction is part of the
+name. -/
 theorem grover_fuel_threshold :
     (Circ.instantiate groverGenv [] 11 (groverEnv 4 1 9 4 8) groverProg).comReady = false
       ∧ (Circ.instantiate groverGenv [] 12 (groverEnv 4 1 9 4 8) groverProg).comReady = true
       ∧ (groverElab 4 1 9 4 8).comReady = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
-/-- **Disjunct 3 of `grover_N_false_at`, discharged.**  The unelaborated program is not
-`comReady`. -/
+/-- Disjunct 3 of `groverNfalse` is false: the unelaborated program is not `comReady`. -/
 theorem grover_prog_is_not_comReady : groverProg.comReady = false := by rfl
 
-/-- **`W` is satisfiable, and it is satisfied at the point `N` uses.**  `LoweringCert`'s lesson:
-a precondition nothing can meet blocks every defect by blocking everything, so the bar has to be
-shown to admit something.  `dim = 6`, `n = 2`, `s = 3`, `anc = 2`, `rec = 2` is exactly
-`groverNmoves`'s configuration — the sharp point where Grover is exact. -/
+/-- **`W` is satisfiable**, at the configuration of `groverNmoves`: `dim = 6`, `n = 2`, `s = 3`,
+`anc = 2`, `rec = 2`, where Grover is exact. -/
 theorem grover_W_is_inhabited : GroverW 6 2 1 3 2 2 ∧ groverW 6 (groverEnv 2 1 3 2 2) :=
   have h : GroverW 6 2 1 3 2 2 :=
     GroverW.mk (by omega) (by omega) (by omega) (by omega) (by omega)
@@ -461,8 +432,8 @@ theorem grover_W_is_inhabited_with_a_live_chain :
   ⟨h, ⟨4, 1, 9, 4, 8, rfl, h⟩⟩
 
 /-- **…and it is not `True`.**  Five configurations, one per field of `GroverW`:
-`n = 1` (`mcz` reads the out-of-band wire `1`); an `s` too wide for the input band (`hs` is
-decorative, see `GroverW.hs`); an ancilla band colliding with the input band; a record base below
+`n = 1` (`mcz` reads the out-of-band wire `1`); an `s` too wide for the input band (no obligation
+needs `hs`, see `GroverW.hs`); an ancilla band colliding with the input band; a record base below
 the top of the ancilla band; and a record band running off the end of `dim`. -/
 theorem grover_W_separates :
     ¬ GroverW 6 1 1 1 1 2 ∧ ¬ GroverW 6 2 1 4 2 4 ∧ ¬ GroverW 8 3 1 7 2 5
@@ -473,7 +444,7 @@ theorem grover_W_separates :
    fun h => by have := h.hrec; omega,
    fun h => by have := h.hdim; omega⟩
 
--- `hs : s < 2^n` is decorative — the compiled proof.  `13 ≥ 2^3` and `25 ≥ 2^4` both violate the
+-- No obligation needs `hs : s < 2^n`. `13 ≥ 2^3` and `25 ≥ 2^4` both violate the
 -- clause, and both elaborate to the same term as an admitted `s`.  The elaborate reads `s` only
 -- through `GPred.testBit s i` for `i < n`, and `recProj` likewise, so every obligation in this file
 -- at `s` is the same proposition as at `s % 2^n`.  Dropping `hs` would change no truth value.
@@ -548,10 +519,10 @@ theorem grover_W_separates :
 #guard 1 ∈ Circ.wires (groverEnv 1 1 1 1 2) [] (Circ.instantiate groverGenv [] 32
           (groverEnv 1 1 1 1 2) groverProg)
 
-/-! ## §8. The five obligations, named per `SPEC_NORM.md` §7
+/-! ## §8. The obligations, named per `SPEC_NORM.md` §7
 
-Each is the record's field type at Grover's field values.  A proof lane turns each `def … : Prop`
-into a `theorem` of the same name-stem. -/
+Each is the type of a field of the record at Grover's field values. They are proved by theorems
+named after them, such as `grover_S_holds`; for `grover_R_count_symbolic` it is `grover_R_holds`. -/
 
 /-- **`grover_W`** — at every `W`-admitted point the program lowers and the lowering does something
 (`GadgetSpec.lowers`), and no loop is empty (`GadgetSpec.loopsLive`).  The second conjunct is
@@ -579,17 +550,13 @@ def grover_R_count : Prop :=
   ∀ n k s anc rec : Nat, 2 ≤ n →
     Circ.cost? (groverEnv n k s anc rec) [] (groverElab n k s anc rec) = some (groverCost n k s)
 
-/-- **`grover_R_count_symbolic` — discharged** by `FormalRV.Examples.Grover.SClose.grover_R_holds`.
-`GadgetSpec.R_holds`'s exact shape at `rknown := []`: `grover_symbolic_cost_is_available` shows the
-symbolic walk succeeds there, and `GroverSClose` §8 proves the resulting `CostExpr` evaluates to
-`groverCost n k s` at every parameter point with `2 ≤ n`.  Stated rather than omitted, because a
-residual that is not in the build is a residual that gets forgotten — and this one got closed.
+/-- **`grover_R_count_symbolic`**: the type of `GadgetSpec.R_holds` at `rknown := []`. The symbolic
+cost walk succeeds, and its `CostExpr` evaluates to `groverCost n k s` at every parameter point with
+`2 ≤ n`. `FormalRV.Examples.Grover.SClose.grover_R_holds` proves it.
 
-**Do not "close" this by moving `rknown`.**  `grover_symbolic_cost_needs_no_rknown_pin` shows
-`rknown := [("n", 2)]` makes the first conjunct true — by folding the multi-control away.  What
-still fails there is `groverRcount`'s `∀ n ≥ 2`; a lane that also weakens `R_count` to the `n = 2`
-slice gets a green `GadgetSpec` claiming a five-qubit Grover costs zero Toffoli.  The `∀ n ≥ 2` in
-`groverRcount` is the only thing standing between this record and that. -/
+Do not pin `n` in `rknown`. At `rknown := [("n", 2)]` partial evaluation removes the AND chain (see
+the `#guard` after `grover_symbolic_cost_needs_no_rknown_pin`), and the resulting cost has zero
+Toffoli at every `n`; only the quantifier over all `n ≥ 2` in `groverRcount` rejects it. -/
 def grover_R_count_symbolic : Prop :=
   ∃ ce : CostExpr, Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg) = some ce
     ∧ groverRcount ce
@@ -624,7 +591,7 @@ private def groverRcountAt (n k s : Nat) : Bool :=
 
 -- Attributable negative control — the guards above are not satisfied by just any closed form.
 -- Shifting the iteration count by one makes the comparison false at a point where the correct form
--- holds, so the eight `#guard`s are discriminating rather than decorative.
+-- holds, so the `#guard`s above can fail.
 #guard ((Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).map
           (fun ce => CostExpr.eval (groverEnv 4 1 9 5 10) [] ce)
         == some (groverCost 4 2 9)) = false
@@ -632,27 +599,15 @@ private def groverRcountAt (n k s : Nat) : Bool :=
 /-- **`grover_R_depth`** — depth equals the Toffoli count; no layer holds two gates. -/
 def grover_R_depth : Prop := groverRdepth
 
-/-- **`grover_N`** — a state the gadget moves, and all three named falsifying configurations are
-genuinely false. -/
+/-- **`grover_N`** — a state the gadget moves, and all six statements of `groverNfalse` are
+false. -/
 def grover_N : Prop := groverNmoves ∧ ¬ groverNfalse
 
-/-! ## §9. The assembler — the check that §8 really is `GadgetSpec`
+/-! ## §9. The record from the obligations
 
-It compiles today, with no `sorry`: the seven obligations are hypotheses, not axioms, and their
-types are the record's field types at Grover's field values.  A missing or mis-quantified line
-below would be a type error here, which is the whole point of turning prose into a record.
-
-**And it is applied, at the field values chosen below, with zero hypotheses.**
-`FormalRV/Examples/Grover/SClose.lean` §9's `groverSpecFull` is this record with all six obligations
-supplied by name — `grover_R_holds` (§8 there) discharges `hRsym` at `rknown := []`, the honest
-point, with `groverRcount`'s `∀ n k s anc rec, 2 ≤ n` intact.
-
-`rknown := []` makes `hRsym` reachable (`grover_symbolic_cost_is_available`, §7), and
-`groverSpecFull` applies the record at the field values chosen below.  What is load-bearing is the
-warning below `grover_R_count_symbolic`: `rknown` is a field, pinning the loop bound `n := 2` in it
-folds the multi-control away (`grover_symbolic_cost_needs_no_rknown_pin`), and the `∀ n ≥ 2` in
-`groverRcount` is the only thing standing between this record and a green claim that a five-qubit
-Grover costs zero Toffoli.  `rknown := []` stays. -/
+`groverSpec` takes the obligations of §8 as hypotheses and fills the fields of `GadgetSpec`, so it
+checks that their types are those of the record. `FormalRV/Examples/Grover/SClose.lean` §9 applies
+it to the proofs (`groverSpecFull`). -/
 noncomputable def groverSpec
     (hW : grover_W) (hS : grover_S) (hA : grover_A)
     (hRsym : grover_R_count_symbolic) (hRd : grover_R_depth)
@@ -680,7 +635,7 @@ noncomputable def groverSpec
   N_false_at  := groverNfalse
   N_refuted   := hN.2
 
-/-- …and the assembled spec really carries the program, not a lookalike. -/
+/-- The assembled spec is about the program `FormalRV.QParamSpec.Programs.grover`. -/
 theorem groverSpec_prog
     (hW : grover_W) (hS : grover_S) (hA : grover_A)
     (hRsym : grover_R_count_symbolic) (hRd : grover_R_depth) (hN : grover_N) :

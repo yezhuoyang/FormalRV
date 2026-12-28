@@ -136,10 +136,8 @@ theorem eucl_terminated_of_mathlib_terminated (o m : Nat) (h_m_pos : 0 < m)
       rw [ite_eq_right h_m_pos.ne']
       exact h_ih
 
-/-- **Mathlib-terminated ↔ Euclidean-terminated bridge**:
-when cf_aux's Euclidean iteration hits `.2 = 0` at step `j+1`, mathlib's
-CF stream for `v = o/m` terminates at step `j`. This is the last piece
-needed to close the terminated-case bridge in `TODO_non_div_terminated_stable`.
+/-- **Euclidean termination implies Mathlib termination**: when the Euclidean iteration of `cf_aux`
+reaches `.2 = 0` at step `j+1`, Mathlib's continued fraction of `o/m` terminates at step `j`.
 
 Proof: induction on `j`. The base case uses `terminated_at_0_when_mod_zero`.
 The succ case shifts via `cf_of_div_succ_step_R` and applies IH at the

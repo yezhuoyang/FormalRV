@@ -73,6 +73,7 @@ theorem encodePort_block (E : Matrix p q ℂ) (ρ : Matrix (s × q) (s × q) ℂ
   simp [encodePort, Matrix.mul_apply, Fintype.sum_prod_type,
     Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul, mul_ite, portBlock]
 
+omit [DecidableEq p] in
 /-- Tracing out an encoded old port discards exactly the same logical information. -/
 theorem trace_encoded_port (E : Matrix p q ℂ) (hE : E.conjTranspose * E = 1)
     (ρ : Matrix (s × q) (s × q) ℂ) :
@@ -90,6 +91,7 @@ theorem pureDensity_mulVec (E : Matrix p q ℂ) (ψ : q → ℂ) :
     E * Matrix.vecMulVec ψ (star ψ) * E.conjTranspose
   rw [Matrix.star_mulVec, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul]
 
+omit [DecidableEq p] in
 /-- A checked isometry transports source reset, including its discarded old-port correlations. -/
 theorem reset_encoding (E : Matrix p q ℂ) (hE : E.conjTranspose * E = 1)
     (ψ : q → ℂ) (ρ : Matrix (s × q) (s × q) ℂ) :

@@ -38,8 +38,8 @@ absolute on the rail. -/
 /-- The wires of `c[0, n)` at record base `rec`. -/
 def recWires (rec n : Nat) : List Nat := (List.range n).map (fun j => rec + j)
 
-/-- **The core's band projector, on a record band, is a plain `List.range` fold.**
-    This is the shape both lanes wrote by hand. -/
+/-- The core's band projector on a record band is a plain `List.range` fold of single-wire
+projectors. -/
 theorem bandProj_recWires (dim rec n : Nat) (bitAt : Nat → Bool) :
     bandProj dim (recWires rec n) bitAt
       = (List.range n).foldl (fun M i => M * BaseUCom.proj (rec + i) dim (bitAt i)) 1 := by
@@ -56,13 +56,11 @@ theorem bandProj_recWires (dim rec n : Nat) (bitAt : Nat → Bool) :
     | succ t ih => intro k P; simpa using! ih (k + 1) (P * BaseUCom.proj (rec + k) dim (bitAt k))
   simpa [bandProj, recWires, List.range_eq_range'] using key n 0 1
 
-/-- **A record band supports a state as soon as each of its wires does.**
+/-- A record band supports a state as soon as each of its wires does.
 
-The `outcomes` companion of `padBand_stabilises`, on the shape the lanes actually have.  A Born
-read is `trace (P * ρ)`, so a `Pr[…] = 1` line needs the one-sided `P * ρ = ρ`; and what a lane
-proves is per-wire (`FormalRV.Examples.DJ.Spec.proj_minusAt_eq`, `Grover.ZeroAt`).  Going through
-`bandProj_recWires` turns the band into a plain `List.range` fold, so this is an induction on `n`
-and nothing else — no `zipIdx`, no `Nodup`, no commutation. -/
+A Born read is `trace (P * ρ)`, so a `Pr[…] = 1` line needs the one-sided `P * ρ = ρ`, and this
+gives it from one fact per wire. It is stated on the `List.range` fold of `bandProj_recWires`, so it
+needs neither `Nodup` nor commutation. -/
 theorem range_foldl_proj_support {dim : Nat} (ρ : Square dim) (base : Nat) (bitAt : Nat → Bool) :
     ∀ n : Nat, (∀ i, i < n → BaseUCom.proj (base + i) dim (bitAt i) * ρ = ρ) →
       (List.range n).foldl (fun M i => M * BaseUCom.proj (base + i) dim (bitAt i)) 1 * ρ = ρ
@@ -81,14 +79,11 @@ theorem bandProj_recWires_support {dim : Nat} (ρ : Square dim) (base n : Nat)
   rw [bandProj_recWires]
   exact range_foldl_proj_support ρ base bitAt n h
 
-/-! ## §2 The band projector is A Hermitian idempotent — from the core, not re-proved
+/-! ## §2 List facts about `recWires`
 
-An earlier revision of this file carried its own `prod_conjTranspose`, `prod_idem`,
-`bandFactors`, `bandFactors_pairwise` and a bespoke `trace_sandwich_eq`.  All of that has moved
-into `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c and been generalised from `bandProj` to
-`padBand`, so
-it now serves every `Writer` flavour — `|0⟩`/`|e⟩` bands and `|+⟩`/`|−⟩` bands alike — instead of
-only the computational-basis one.  A bridge should alias, not own theory. -/
+That a band projector is Hermitian and idempotent is proved in
+`FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c, for `padBand` and so for every kind of
+writer. -/
 
 /-- The record band never repeats a wire. -/
 theorem recWires_nodup (rec n : Nat) : (recWires rec n).Nodup :=
@@ -109,7 +104,7 @@ theorem recWires_succ (r t : Nat) : recWires r (t + 1) = recWires r t ++ [r + t]
 theorem recWires_length (r t : Nat) : (recWires r t).length = t := by
   simp [recWires]
 
-/-! ## §3 The `|−⟩` primitive — one definition, not two
+/-! ## §3 The `|−⟩` primitive
 
 `|+⟩`/`|−⟩` are §6 primitive writers of the grammar, so the core owns them (`pmProj`, `pmMat`).
 Deutsch–Jozsa's `minusProj` is the same term as `pmProj … true` (`minusProj_is_pmProj`, in

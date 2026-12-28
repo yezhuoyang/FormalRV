@@ -196,7 +196,7 @@ theorem gen_segKet_mem_le_ct (c : Ctx) (d W addrB ancB posB posS ct : Nat)
     (by rw [hk "ctlW" (by decide)]; exact hct)
     hs1 hs2 hs3 w hw
 
-/-! ## §3 Target A — the inclusion -/
+/-! ## §3 The inclusion -/
 
 /-- **`recBand cb d ⊆ restWires dim (Ket.wires … lkSegKet)` at a general separated
     layout.**
@@ -248,7 +248,7 @@ theorem segCtxAtGen_is_segCtxAtG (d W sl ss : Nat) (tf : ℕ → ℂ) (jy ju : N
     segCtxAtGen d W 0 d (2*d) 1 sl ss (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tf jy ju g
       = segCtxAtG d W sl ss tf jy ju g := rfl
 
-/-- **Target A, spelled out in all thirteen layout parameters and the table.**
+/-- **The inclusion, spelled out in all thirteen layout parameters and the table.**
     `posS` is arbitrary; `sl`, `ss`, `base`, `tOff` and `tf` are arbitrary and unused (no band
     mentions them); `jy`, `ju`, `g` are arbitrary (no band mentions them either). -/
 theorem lkSeg_recBand_subset_restWires_at_segCtxAtGen
@@ -366,7 +366,7 @@ theorem driver_hsub_at_a_general_layout (c : Ctx) (d W addrB ancB posB posS ct c
     lkSeg_recBand_subset_restWires c d W addrB ancB posB posS ct cb dim hd haddrB hancB hposB
       hposS hW hct hs1 hs2 hs3 hs4 hs5 w (allMasks_sub _ m hm w hw)
 
-/-! ## §7 The payoff — the spec-side bridge at a general layout
+/-! ## §7 The spec-side bridge at a general layout
 
 `SegCohAssemble.lkSeg_row_generic_of_residual` turns the residual into the `unaryQROMSegCoh` row.
 Its only layout-pinned step is the driver's `hsub`, discharged there by
@@ -440,22 +440,17 @@ theorem lkSegResidualGen_is_lkSegResidualG (d W sl ss : Nat) (tf : ℕ → ℂ)
     lkSegResidualGen d W 0 d (2*d) 1 sl ss (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tf C
       = lkSegResidualG d W sl ss tf C := rfl
 
-/-! ## §9 The hypothesis `posBase + posStride*W ≤ ctlW` is load-bearing, and
-    `unaryQROMSegCoh`'s own `requires` does not supply it
+/-! ## §9 The hypothesis `posBase + posStride*W ≤ ctlW` is necessary, and `unaryQROMSegCoh`'s own
+`requires` does not supply it
 
-Pinned on the parse (`rfl`, so this is the file and not a paraphrase):
+The `requires` of `unaryQROMSegCoh` separates the position band from `ctlW` only wire by wire,
+`∀ m < W . ctlW ≠ posAt(posBase, posStride, m)`, and bounds the band by
+`posBase + posStride*W ≤ dim`, not by `ctlW`. The `requires` of its caller `unaryQROMCoh`, and that
+of `lookup`, contain the ordered form `posBase + posStride*W ≤ ctlW` (§9a).
 
-* `unaryQROMSegCoh` separates the position band from `ctlW` **pointwise** —
-  conjunct 8 of 13 is `∀ m < W . ctlW ≠ posAt(posBase, posStride, m)`.  Its only ordered bound on
-  the position band is conjunct 9, `posBase + posStride*W ≤ dim` — against `dim`, not `ctlW`.
-* its caller `unaryQROMCoh` does supply the ordered form — conjunct 6 of 10 is
-  `posBase + posStride*W ≤ ctlW` (and `lookup`'s conjunct 6 is the same).
-
-**And the difference is not cosmetic.**  At a gapped layout the pointwise form lets `ctlW` sit
-inside a gap while a later position wire overshoots it and lands on the record band.  §9c is that
-layout: every one of the block's thirteen conjuncts holds, and `recBand 6 1 = [6]` where wire `6`
-is the `m = 1` position wire.  So the inclusion is **false** there — the extra hypothesis is
-necessary, not convenient, and it is discharged at every call site the corpus actually has. -/
+The difference matters. At a gapped layout `ctlW` can sit inside a gap while a later position wire
+lands on the record band. In §9c all thirteen conjuncts of the block hold, and `recBand 6 1 = [6]`
+where wire `6` is the position wire `m = 1`, so the inclusion is false there. -/
 
 /-! ### §9a The two shapes, off the parse -/
 

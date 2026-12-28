@@ -22,17 +22,16 @@ theorem evalF_add' (de : DefEnv) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de 64 c (.add a b) = SExpr.evalF de 64 c a + SExpr.evalF de 64 c b := by
   simp [SExpr.evalF]
 
-/-- **`.add` at any fuel.**  The primed arms above are pinned at the literal fuel 64 the lanes
-    use, which is right for them — but the structural rules of `QParamCompose` quantify `fuel`, so
-    the sum rule needs the fuel-polymorphic form.  Only the arms that do not recurse through
-    `.app` may be stated this way; `.app` is the one fuel-consuming constructor. -/
+/-- `.add` at any fuel. The primed lemmas are stated at fuel 64, and the structural rules of
+`QParamCompose` quantify over the fuel. Only `.app` consumes fuel, so every other constructor can be
+stated this way. -/
 theorem evalF_add_any (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de f c (.add a b) = SExpr.evalF de f c a + SExpr.evalF de f c b := by
   simp [SExpr.evalF]
 
-/-- The rest of the fuel-polymorphic arms, for the same reason as `evalF_add_any`.  Every one of
-    these constructors is fuel-transparent — only `.app` consumes fuel — so the primed fuel-64
-    versions above and these agree wherever both apply. -/
+/-- The rest of the fuel-polymorphic arms, for the same reason as `evalF_add_any`.  These
+    constructors pass the fuel on unchanged (only `.app` and `.appFun` consume it), so the primed
+    fuel-64 versions above and these agree wherever both apply. -/
 theorem evalF_neg_any (de : DefEnv) (f : Nat) (c : Ctx) (a : SExpr) :
     SExpr.evalF de f c (.neg a) = -(SExpr.evalF de f c a) := by simp [SExpr.evalF]
 
@@ -209,15 +208,11 @@ theorem toI_intCast (z : ℤ) : toI ((z : ℂ)) = z := by
 theorem toI_of_natCast_eq {z : ℂ} {m : ℕ} (h : z = ((m : ℕ) : ℂ)) : (m : ℤ) = toI z := by
   rw [h, toI_natCast]
 
-/-! ## §3 The popcount — the one spec function every lane inlines
+/-! ## §3 The popcount
 
-Both DJ and Grover need it, and both design-corpus files declare it as a `define`
-(`popCountBelow` in `FormalRV/Examples/Primer/primer.prog`, `zeroBits` in
-`FormalRV/Examples/Grover/Grover.prog`).  Neither can be used as declared: `zeroBits` is recursive,
-hence fuel-bounded, and `popCountBelow` reaches DJ only through `use primer.prog`, which is not file
-inclusion — the reader has no such mechanism, so the name would resolve to nothing and evaluate to
-`0`.  Both lanes therefore inline `Σ i < n . (x >> i) % 2`, and this section is the proof that the
-inlining is the same function. -/
+The spec files of Deutsch-Jozsa and Grover (`DJLegacy.spec`, `GroverLegacy.spec`) write the popcount
+of the low `n` bits of `x` as `Σ i < n . (x >> i) % 2`. This section proves that the parsed sum
+evaluates to `popCount x n`. -/
 
 /-- The popcount of the low `n` bits, as the tree's own `List.filter` count.
     `FormalRV/Examples/DJ/GadgetSpec.lean`'s `popCountBelow n a` is this with the arguments
@@ -263,8 +258,8 @@ theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
     SExpr.evalF de 64 c
         (.sum "i" (.var bnd) (.mod (.shr (.var nm) (.var "i")) (.lit 2)))
       = ((popCount s n : ℕ) : ℂ) := by
-  -- `hne` is load-bearing: the `Σ` binds `i` at the front of `vars`, so a summand naming a
-  --   variable actually called `i` would read the loop counter instead of the `params` entry.
+  -- `hne` is needed: the `Σ` binds `i` at the front of `vars`, so a summand naming a variable
+  -- called `i` would read the loop counter instead of the `params` entry.
   have hne' : ("i" == nm) = false := by
     rw [beq_eq_false_iff_ne]; exact fun h => hne h.symm
   have hlook : ∀ j : Nat, (c.withVar "i" ((j : ℕ) : ℂ)).lookupVar nm = ((s : ℕ) : ℂ) := by
@@ -349,7 +344,7 @@ theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Na
 
 /-! ## §5 The ℕ bridges for `+`, `−`, `·` and `//`
 
-**`//` needs its own arm, and a whole lane depends on it.**  `SExpr.evalF` is ℂ-valued and
+**`//` needs its own arm.**  `SExpr.evalF` is ℂ-valued and
 `.fdiv` lands in `Int.fdiv`, so without `evalF_fdiv_nat` a `resource` entry that reaches an integer
 division has no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covers the `2^i`
 special case only.  In `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean`
@@ -372,20 +367,16 @@ theorem evalF_mul_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : N
     SExpr.evalF de f c (.mul a b) = ((av * bv : ℕ) : ℂ) := by
   rw [evalF_mul_any, ha, hb]; push_cast; ring
 
-/-- `hle` is load-bearing.  `evalF` subtracts in ℂ; ℕ truncates at zero.  Without `bv ≤ av` the
-    two disagree on exactly the inputs a `requires` is there to exclude. -/
+/-- `hle` is needed. `evalF` subtracts in ℂ and ℕ truncates at zero, so the two differ when
+`av < bv`. -/
 theorem evalF_sub_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
     (hle : bv ≤ av)
     (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
     SExpr.evalF de f c (.sub a b) = ((av - bv : ℕ) : ℂ) := by
   rw [evalF_sub_any, ha, hb, Nat.cast_sub hle]
 
-/-- **The division bridge.**  `.fdiv` at two non-negative arguments is ℕ division.
-
-    The `bv = 0` case is not excluded and does not need to be: the spec language returns `0` on a
-    zero divisor and `Nat.div _ 0` is `0` as well, so the two agree there too.  That is worth
-    stating rather than hypothesising away — a `0 < bv` side condition would have propagated into
-    every column that uses it. -/
+/-- The division bridge: `.fdiv` at two natural numbers is ℕ division. No condition `0 < bv` is
+needed, because the spec language and `Nat.div` both return `0` on a zero divisor. -/
 theorem evalF_fdiv_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
     (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
     SExpr.evalF de f c (.fdiv a b) = ((av / bv : ℕ) : ℂ) := by

@@ -56,19 +56,20 @@ theorem services_are_ge2021 :
     norm_num [qppmServices, qecServices, GE.qppmServices, GE.qecServices]
 
 /-- The System row: the listing's written program deadline on `register_tiles.machine`,
-validated by the VM in strict mode (`Resource/Reports/HierarchicalRuntime/Textbook.system.json`). -/
+validated by the VM in strict mode
+(`Audit/Textbook/Resource/Reports/HierarchicalRuntime/Textbook.system.json`). -/
 def systemNs : ℚ := 337028142051340311
 
 /-- The written program bound, exactly (ns): the longest path of the complete stage at the RSA-2048
-input, checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Textbook.prog.json`):
-183.127 days. -/
+input, checked by the checker of record
+(`Audit/Textbook/Resource/Reports/HierarchicalRuntime/Textbook.prog.json`): 183.127 days. -/
 theorem prog_bound : progBound = 15822177361920000 ∧
     progBound / (86400 * 10 ^ 9) = 14306801 / 78125 := by
   constructor <;> norm_num [progBound]
 
 /-- The written PPM bound, exactly (ns): the longest path of the complete stage, checked by the
-checker of record (`Resource/Reports/HierarchicalRuntime/Textbook.qppm.json`): 7,397.56 days,
-×40.40 the program row and ×11.10 GE2021's PPM row. -/
+checker of record (`Audit/Textbook/Resource/Reports/HierarchicalRuntime/Textbook.qppm.json`):
+7,397.56 days, ×40.40 the program row and ×11.10 GE2021's PPM row. -/
 theorem qppm_bound : qppmBound = 639149412380453000 ∧
     qppmBound / (86400 * 10 ^ 9) = 639149412380453 / 86400000000 ∧
     qppmBound / progBound = 639149412380453 / 15822177361920 ∧
@@ -76,7 +77,7 @@ theorem qppm_bound : qppmBound = 639149412380453000 ∧
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [qppmBound, progBound, GE.qppmBound]
 
 /-- The written QEC bound, exactly (ns): the longest path of the complete stage, checked by the
-checker of record (`Resource/Reports/HierarchicalRuntime/Textbook.qec.json`) with
+checker of record (`Audit/Textbook/Resource/Reports/HierarchicalRuntime/Textbook.qec.json`) with
 `walk shared-calls`: 3,138.66 days, ×0.4243 the PPM row and ×2,879 GE2021's QEC row; the System
 deadline is ×1.243 the QEC row. -/
 theorem qec_bound : qecBound = 271180352386650000 ∧

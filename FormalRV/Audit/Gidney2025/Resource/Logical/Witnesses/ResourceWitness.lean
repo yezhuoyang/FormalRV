@@ -4,9 +4,9 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Summary.ResourceProof
 # Gidney 2025 numeric controls for `gOnePrime`
 
 This module holds the numeric anti-vacuity controls of the `gOnePrime` column (§31):
-`gOnePrime_witness_cost` (what the witness actually prices),
+`gOnePrime_witness_cost` (the price of the witness point),
 `gOnePrime_declared_band_is_meas_minus_persistent_fixups` and `gOnePrime_column_reads_Tanf_not_Tbar`
-(which table channel is load-bearing). They are kept apart from the resource modules because
+(which table the column depends on). They are kept apart from the resource modules because
 evaluating them there exceeds the per-process memory cap (`moreLeanArgs = ["-M", "8000"]` in
 `lakefile.toml`); `gApproxModexp`'s controls are in `ResourceWitnessApprox` and
 `ResourceWitnessApproxSum`. No column depends on this module: every `*_column_is_satisfiable` and
@@ -24,13 +24,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
 set_option maxHeartbeats 8000000 in
-/-- **The witness prices something, and here is what.**  Measured off this ledger at the
-    admissible point, then written down — never the other way round.
-
-`t = 7 · toff` is not decoration here: `64211 = 7 · 9173` is the arithmetic identity
-`onePrimeCost_t_eq` proves symbolically, checked once numerically so that a ledger whose `t` key
-had drifted on one of the six callees would fail here even though the symbolic proof still went
-through on the other five. -/
+/-- The five keys of the ledger at §31's witness point, evaluated by `decide`. The `t` key is
+`64211 = 7 · 9173`, a numerical instance of the identity `onePrimeCost_t_eq`. -/
 theorem gOnePrime_witness_cost :
     (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).toff = 9173
@@ -47,20 +42,13 @@ theorem gOnePrime_witness_cost :
       decide
 
 set_option maxHeartbeats 8000000 in
-/-- **The `c:` band this unit declares is its own `meas:` key, minus the persistent
-    fixup slots — and the two were computed by different programs.**
+/-- `gOnePrime`'s declared record band is its `meas:` key minus the persistent fixup slots.
 
-`Gidney2025.prog`'s `gadget gOnePrime[…, c: cb + <six bands>]` is a twelve-line expression in
-`W1 w1 D cl w3 W3a W3b ell w4 W4 f`.  `ProbeG25OnePrimeAdmissible.py` evaluates it by hand at the
-witness and gets **13622**.  `onePrimeCost … .meas`, built here out of six `Finset.sum` ledgers,
-gives **13670**.  The difference is **48 = (W3a − 2)·W3b**, which is exactly the count of
-`gLoop3`'s persistent fixup slots — the ones the artifact's own comment says live in the separate
-`recBase` band and are therefore not in `cb`'s.
-
-This is the check that ties the record declaration to the priced column.  A record band wider or
-narrower than the measurements it holds is a collision or a leak, and `specCostOK` cannot see it —
-it reads `b.resource` and never `b.qWidth`/the `c:` line.  Two independent evaluators agreeing to
-within a term whose value is named in the artifact is the strongest statement available here. -/
+The width of the band in `gadget gOnePrime[…, c: cb + <six bands>]` is an expression in
+`W1 w1 D cl w3 W3a W3b ell w4 W4 f`, which `ProbeG25OnePrimeAdmissible.py` evaluates at the witness
+to 13622. The ledger's `.meas` key is 13670. The difference is `48 = (W3a − 2)·W3b`, the number of
+`gLoop3`'s persistent fixup slots, which the artifact puts in the separate `recBase` band. In this
+theorem `13622` is a literal. `specCostOK` reads `b.resource` and does not see the `c:` line. -/
 theorem gOnePrime_declared_band_is_meas_minus_persistent_fixups :
     (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).meas
@@ -69,13 +57,11 @@ theorem gOnePrime_declared_band_is_meas_minus_persistent_fixups :
   decide
 
 set_option maxHeartbeats 8000000 in
-/-- `Tanf` is load-bearing; `Tbar` is not.
+/-- The column depends on `Tanf` and not on `Tbar`.
 
 Zeroing `Tanf` drops `clifford` by **6956** (the `cxTable` terms of the `lookupPP` cascades).
 Zeroing `Tbar` changes nothing: every phaseup is one record-parity grid, `czParity(n)` cells
-whatever the table; the grids price `9288` here. The `Tanf` pair excludes a column that is true
-but blind because its context carries one table and `Ctx.lookupArr` returns `fun _ => 0` for the
-missing one. -/
+whatever the table; the grids price `9288` here. -/
 theorem gOnePrime_column_reads_Tanf_not_Tbar :
     (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
        (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 133578

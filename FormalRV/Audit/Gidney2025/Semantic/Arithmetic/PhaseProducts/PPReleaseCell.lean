@@ -58,7 +58,7 @@ theorem cphase_fixes_smul_pureOf (dim a b : Nat) (ha : a < dim) (hb : b < dim) (
     c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
         (z • pureOf dim g) = z • pureOf dim g := by
   -- `pureOf` is declared twice (`Corpus/Rail` and `CircTwoRailBridge`); they are the same term,
-  --   so the shipped lemma transports by an ascribed `have`, not by `rw`.
+  --   so the lemma is used through an ascribed `have` and not by `rw`.
   have hfix : c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
       (pureOf dim g) = pureOf dim g :=
     FormalRV.Shor.ProgramAdapters.CircMzFragment.cphase_channel_pureOf dim a b ha hb hab lam g
@@ -298,22 +298,11 @@ theorem MxLC_ppRelease (dim k addrBase ppBase cb : Nat) (lam : ℝ)
     omega
   omega
 
-/-! ## §4.  What remains of `powerProductRelease`.
+/-! ## §4. Axiom checks
 
-Done here: the cell, which is the piece that carries the measurement and was the reason this stage
-was costed as a fresh lane.  It turned out to be reuse: `mxInto_chan_mixture` is exactly the
-`H ; measure ↦ slot ; when slot : (fixup ; X anc)` shape, and its one hypothesis is discharged by
-`cphase_channel_pureOf` because the `.prog`'s `CZ` lowers to `controlled_Rz`.
-
-Remaining:
-  * the double loop over `(i, S)` — `MxLC_seq'` / `MxLC_revLoop` (`Corpus/MeasAdder/Proof`) are the
-    fold rules; the record slot of trip `(i, S)` is `cb + (2^i - 1)*2^(k-i) - i + (S-1)`, and the
-    spelling is load-bearing (the `.prog` comment at `Gidney2025.prog:2100` records that
-    `normE` folds `(2^i - 1)*2^(k-i)` to `cb` at the first trip and refuses the arithmetically
-    identical `2^k - 2^(k-i)`).
-  * the two trailing pure loops (`CX(addrBase+i, ppBase+2^i)`, `X(ppBase)`) — `MxLC_pure_seq`.
-  * the lowering of the whole gadget, and then `lookupPP`'s assembly.
--/
+`MxLC_ppRelease` above is the ledger of the whole gadget. Its lowering from the parsed body is in
+`PPReleaseLowering`, and the lowering of `lookupPP`, which calls it, in
+`Lookup/LookupPPRow.lean`. -/
 
 #verify_clean FormalRV.Audit.Gidney2025.PPRelease.cphase_fixes_smul_pureOf
 #verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_relCell

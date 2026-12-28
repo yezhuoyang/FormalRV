@@ -606,21 +606,12 @@ theorem evalF_gradBits_ite (c : Ctx) (gv : Nat) (hg : c.lookupVar "gradBits" = (
 
 /-! #### §33d-iii The block holds of the ledger -/
 
-/-- Five keys, all five `specCostOK`-constrained.  The block also declares `qubits` — no, it does
-    not: `spec gidney2025` writes exactly these five, so for once "five of the nine" costs nothing.
+/-- `spec gidney2025` has five `resource` keys, and `specCostOK` constrains all five.
 
-**Eight of these nine hypotheses *are* `spec gidney2025`'s own.**  Measured, not assumed:
-`2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`, `1 ≤ mx`, `1 ≤ my` and `W1*w1 < m + w1` are conjuncts of it;
-`2 ≤ D` follows from `2 ≤ cl ∧ cl ≤ D`; `0 < W3b` follows from `ell ≤ W3b*w3 ∧ 2 ≤ ell`.  **The one
-absent from this theorem is `65171 ≤ 2^cl`** — i.e. `pAt(i) − 1 < 2^cl`, which `spec gOnePrime`
-states and neither of its two callers does.
-
-`gidney2025_R_count_parsed_holds` needs two more that this
-theorem does not: `Pmod[i] = pAt(i)` and `Pm1[i] = pAt(i) − 1`, on the circuit side, where the
-elaborated program reads the arrays and this ledger reads `pAtN`.  `spec gidney2025`'s `requires`
-mentions `Pmod`, `Pm1` and `pAt` **zero** times (grep it).  So the top needs **three** hypotheses,
-and all three are `spec gOnePrime`'s.  Recorded as a correction rather than edited away, because the
-first count was published in a commit message. -/
+Eight of the nine hypotheses follow from the block's own `requires`: `2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`,
+`1 ≤ mx`, `1 ≤ my` and `W1*w1 < m + w1` are conjuncts of it, `2 ≤ D` follows from `2 ≤ cl ∧ cl ≤ D`,
+and `0 < W3b` follows from `ell ≤ W3b*w3 ∧ 2 ≤ ell`. The ninth, `65171 ≤ 2^cl`, is a hypothesis of
+this theorem. The `requires` states `pAt(i) − 1 < 2^cl` for `i < P` instead. -/
 theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
     (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv)
@@ -902,9 +893,9 @@ theorem gidney2025_column_is_satisfiable :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
 
-/-- `gidney2025` is a `program` block, so there is no `.call` to refuse — the `∃` in `SpecCost`
-    is still load-bearing, but what it excludes here is an under-fuelled elaborate: at fuel `0`
-    the program is still a `.call`-carrying `Circ` and `Circ.cost?` is `none`. -/
+/-- `gidney2025` is a `program` block, so the subject is the program's own circuit `gProgC`. Before
+elaboration it still contains calls and `Circ.cost?` is `none`; the `∃` in `SpecCost` excludes this
+case. -/
 theorem gidney2025_unelaborated_program_refuses_to_price :
     Circ.cost? gTopEnv gAMArr gProgC = none := by
   simp only [gProgC]; rfl

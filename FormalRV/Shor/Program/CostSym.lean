@@ -270,16 +270,15 @@ theorem costSym_isSome_of_costDefined (aenv : ArrEnv) (env : VarEnv) (c : Circ) 
     (h : c.costSym = some ce) : (c.cost? env aenv).isSome := by
   rw [costSym_sound aenv env c ce h]; rfl
 
-/-! ## §4. Closed-form evaluation — making the parametric count usable at paper scale
+/-! ## §4. Closed-form evaluation: the parametric count at paper scale
 
 `CostExpr.eval` folds `sum` over `List.range (hi - lo)`, so evaluating it at `|P| = 20806`,
-`W1 = 214` costs 4.45 million iterations — as expensive as unrolling the loop, which defeats the
-purpose. The parametric expression was right; its evaluator was not.
+`W1 = 214` takes 4.45 million iterations, as many as unrolling the loop.
 
-The fix is the observation the papers' own tallies rest on: when a loop body's cost does not
-depend on the loop index, the sum is `(hi - lo) x body`. `evalFast` detects that syntactically via
-`CostExpr.boundVars` and multiplies instead of folding, and falls back to the honest fold when the
-body genuinely varies with the index. `evalFast_agrees` checks the two agree. -/
+When a loop body's cost does not depend on the loop index, the sum is `(hi - lo) × body`, as in the
+papers' own tallies. `evalFast` detects this syntactically (`CostExpr.readsVar`) and multiplies, and
+it falls back to the fold when the body reads the index. No theorem in this file relates `evalFast`
+to `CostExpr.eval`. -/
 
 /-- Loop indices a cost expression reads.  Conservative: a `sum`/`sumDown` binds its own index, so
     that index is removed from what the body contributes. -/

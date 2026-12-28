@@ -35,7 +35,6 @@ theorem MultiplyCircuitProperty_mod_invariance
   rw [h_mod_eq]
   exact h x hx
 
-
 /-- **`our_modmult_family` satisfies `MultiplyCircuitProperty` at every
 iterate.**  Combined with `our_modmult_family_uc_well_typed`, this is the
 `ModMulImpl` evidence required by `Shor_correct_var`. -/
@@ -66,7 +65,6 @@ theorem our_modmult_family_mcp_per_iterate
     (h_const_pos_a_iter i)
     (h_const_pos_inv_iter i)
 
-
 /-- **`our_modmult_family` is a `ModMulImpl`.**  Direct reformulation
 of `our_modmult_family_mcp_per_iterate`. -/
 theorem our_modmult_family_ModMulImpl
@@ -87,7 +85,6 @@ theorem our_modmult_family_ModMulImpl
     hbits hN_pos hN h_multBits_le h_multBits_pos h_N_le_pow_multBits
     h_inv_pow h_pow_a_pos h_pow_ainv_pos
     h_const_pos_a_iter h_const_pos_inv_iter
-
 
 /-- **Headline: Shor's success-probability bound for our concrete
 in-place modular multiplier family.**  Direct application of
@@ -125,7 +122,6 @@ theorem Shor_correct_with_our_family
     exact our_modmult_family_uc_well_typed bits N a ainv multBits
       hbits h_multBits_le h_multBits_pos i
 
-
 /-- **Coprime + 1 < N implies `0 < a % N`.**  If `N ∣ a` then `N ≤ gcd
 a N = 1`, contradicting `1 < N`. -/
 theorem coprime_mod_pos (a N : Nat) (hN : 1 < N) (h_cop : Nat.Coprime a N) :
@@ -139,18 +135,15 @@ theorem coprime_mod_pos (a N : Nat) (hN : 1 < N) (h_cop : Nat.Coprime a N) :
   rw [h_gcd] at h_cop
   omega
 
-
 /-- **`gcd(a, N) = 1 → gcd(a^k, N) = 1`** via `Nat.Coprime.pow_left`. -/
 theorem coprime_pow (a N k : Nat) (h_cop : Nat.Coprime a N) :
     Nat.Coprime (a^k) N := h_cop.pow_left k
-
 
 /-- **`gcd(a, N) = 1 + 1 < N → 0 < a^k % N` for all `k`.**  Combines
 `coprime_pow` and `coprime_mod_pos`. -/
 theorem coprime_pow_mod_pos (a N k : Nat) (hN : 1 < N) (h_cop : Nat.Coprime a N) :
     0 < a^k % N :=
   coprime_mod_pos (a^k) N hN (coprime_pow a N k h_cop)
-
 
 /-- **`gcd(a, N) = 1 + gcd(2, N) = 1 → 0 < (a^k % N * 2^j) % N`.**
 The per-bit coprimality condition needed by `our_modmult_family`'s
@@ -169,7 +162,6 @@ theorem coprime_mul_pow_two_mod_pos
     · -- Coprime (2^j) N
       exact h_cop_two.pow_left j
 
-
 /-- **`a * ainv % N = 1` implies `Nat.Coprime a N`.** -/
 theorem coprime_of_mul_mod_one (a ainv N : Nat) (h_inv : a * ainv % N = 1) :
     Nat.Coprime a N := by
@@ -187,20 +179,17 @@ theorem coprime_of_mul_mod_one (a ainv N : Nat) (h_inv : a * ainv % N = 1) :
   rw [h_diff_eq] at h_d_diff
   exact Nat.dvd_one.mp h_d_diff
 
-
 /-- **`a * ainv % N = 1` implies `Nat.Coprime ainv N`.** -/
 theorem coprime_inv_of_mul_mod_one (a ainv N : Nat) (h_inv : a * ainv % N = 1) :
     Nat.Coprime ainv N := by
   rw [Nat.mul_comm] at h_inv
   exact coprime_of_mul_mod_one ainv a N h_inv
 
-
 /-- **`a * ainv % N = 1 + 1 < N → ∀ k, (a^k % N) * (ainv^k % N) % N = 1`.** -/
 theorem mul_pow_mod_one (a ainv N k : Nat) (hN : 1 < N) (h_inv : a * ainv % N = 1) :
     (a^k % N) * (ainv^k % N) % N = 1 := by
   rw [← Nat.mul_mod, ← mul_pow, Nat.pow_mod, h_inv]
   simp [Nat.mod_eq_of_lt hN]
-
 
 /-- **Headline: Shor success-probability bound from minimal
 coprimality hypotheses.**  Bundles `Shor_correct_with_our_family`
@@ -252,13 +241,10 @@ theorem Shor_correct_with_our_family_coprime
       exact (ZMod.coprime_mod_iff_coprime _ _).mpr h_sub_cop
     · exact h_cop_two.pow_left _
 
-
 /-- **Headline: Shor success-probability bound at canonical Shor
 parameters.**  Specializes `Shor_correct_with_our_family_coprime` at
 `multBits := Nat.log2 (2 * N)` and `m := Nat.log2 (2 * N^2)` (the
-canonical Shor sizing), automatically deriving the `BasicSetting` log2
-bounds from `1 < N`.  This mirrors the canonical-dim choice in
-`Shor_correct` but uses our concrete in-place gate. -/
+canonical Shor sizing), and derives the `BasicSetting` log2 bounds from `1 < N`. -/
 theorem Shor_correct_with_our_family_at_canonical_dim
     (N a ainv : Nat)
     (h_N_gt_one : 1 < N)
@@ -272,7 +258,7 @@ theorem Shor_correct_with_our_family_at_canonical_dim
         (adder_n_qubits (Nat.log2 (2 * N) + 1) + 1)
         (our_modmult_family (Nat.log2 (2 * N)) N a ainv (Nat.log2 (2 * N)))
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 := by
-  -- Standard log2 derivations (same as in `Shor_correct`'s proof body).
+  -- The bounds on `Nat.log2`.
   have h_N_pos : 0 < N := by omega
   have h_N_ne : N ≠ 0 := by omega
   have h_2N_ne : (2 * N) ≠ 0 := by omega
@@ -337,7 +323,6 @@ theorem Shor_correct_with_our_family_at_canonical_dim
   · exact h_inv
   · exact h_basic
 
-
 /-- **Our family instantiated via the parametric Shor theorem.**
 
 A thin wrapper around:
@@ -375,7 +360,6 @@ theorem Shor_correct_with_our_family_from_parametric
       h_const_pos_a_iter h_const_pos_inv_iter)
     (fun i _ => our_modmult_family_uc_well_typed bits N a ainv multBits
       hbits h_multBits_le h_multBits_pos i)
-
 
 /-- **Bundled per-iterate hypothesis generator.**
 
@@ -417,7 +401,6 @@ theorem our_modmult_family_hypotheses_from_inverse
         (Nat.coprime_self_sub_left h_ainv_i_lt).mpr h_cop_ainv_i_mod
       exact (ZMod.coprime_mod_iff_coprime _ _).mpr h_sub_cop
     · exact h_cop_two.pow_left _
-
 
 /-- **Final theorem for the verified
 modular-exponentiation family.**
@@ -461,7 +444,6 @@ theorem Shor_correct_with_verified_modexp
     hbits hN_pos hN h_multBits_le h_multBits_pos h_N_le_pow_multBits
     h_basic h1 h2 h3 h4 h5
 
-
 /-- **Explicit ancilla count mismatch.**
 
 For all `n ≥ 0`, our family's ancilla budget `adder_n_qubits (n + 1) +
@@ -473,7 +455,6 @@ theorem our_modmult_family_anc_strictly_exceeds_sqir (n : Nat) :
   unfold FormalRV.SQIRPort.modmult_rev_anc adder_n_qubits
   ring
 
-
 /-- **Total-dimension mismatch.**  With `bits = multBits = n`, our
 total dimension `n + (adder_n_qubits (n + 1) + 1) = 4n + 6` exceeds
 SQIR's `n + modmult_rev_anc n = 3n + 1` by `n + 5`. -/
@@ -483,35 +464,22 @@ theorem our_modmult_family_dim_strictly_exceeds_sqir (n : Nat) :
   unfold FormalRV.SQIRPort.modmult_rev_anc adder_n_qubits
   ring
 
-
-/-- **No `BaseUCom` of one dimension can inhabit another.**  Type
-nonequality at the dimension level: `BaseUCom (3n + 1)` and `BaseUCom
-(4n + 6)` are different types.  This is the formal obstacle that
-prevents pointing `f_modmult_circuit` (return type `BaseUCom (n +
-modmult_rev_anc n) = BaseUCom (3n + 1)`) at our gate (return type
-`BaseUCom (n + (adder_n_qubits (n + 1) + 1)) = BaseUCom (4n + 6)`). -/
+/-- **The dimension of our family is not that of SQIR's circuit.** The left side is `3n + 1`, the
+dimension `n + modmult_rev_anc n` of the modular multiplier of SQIR; the right side is `4n + 6`, the
+dimension of our gate. The gate therefore cannot be used where the type
+`BaseUCom (n + modmult_rev_anc n)` is asked for. -/
 theorem sqir_anc_ne_our_anc (n : Nat) (h_n_pos : 0 < n) :
     n + FormalRV.SQIRPort.modmult_rev_anc n
     ≠ n + (adder_n_qubits (n + 1) + 1) := by
   unfold FormalRV.SQIRPort.modmult_rev_anc adder_n_qubits
   omega
 
-
-/-- **Closure obstruction theorem.**
-
-Composite documentation theorem stating three facts about the closure
-of the original SQIR axioms:
-
-1. SQIR's expected oracle type is `BaseUCom (n + modmult_rev_anc n) =
-   BaseUCom (3n + 1)`.
-2. Our family's oracle type is `BaseUCom (n + (adder_n_qubits (n + 1)
-   + 1)) = BaseUCom (4n + 6)`.
-3. These types are not equal for any `n ≥ 1` (witnessed by `n + 5`
-   strictly positive ancilla excess).
-
-Combined effect: any further closure of `f_modmult_circuit`,
-`f_modmult_circuit_MMI`, `f_modmult_circuit_uc_well_typed` must construct
-a new oracle family at the exact SQIR type, not embed our family. -/
+/-- **The dimension obstruction, with the hypotheses of the SQIR axioms.** For `n ≥ 1` the dimension
+`n + modmult_rev_anc n = 3n + 1` of SQIR's oracle differs from the dimension
+`n + (adder_n_qubits (n + 1) + 1) = 4n + 6` of our family. A proof of SQIR's axioms about its
+modular multiplier therefore needs an oracle family of SQIR's dimension; ours does not have the
+required type. The statement is `sqir_anc_ne_our_anc`, and the hypotheses on `a`, `ainv` and `N` are
+not used. -/
 theorem sqir_axiom_closure_obstruction
     (a ainv N n : Nat) (_h_a_lt : a < N) (_h_ainv_lt : ainv < N)
     (_h_inv : a * ainv % N = 1) (h_n_pos : 0 < n) :
@@ -523,15 +491,14 @@ theorem sqir_axiom_closure_obstruction
     sqir_dim ≠ our_dim := by
   exact sqir_anc_ne_our_anc n h_n_pos
 
-
 /-! ## ModExp reuses any verified modmult (the modularized-design point).
 
     The generic construction below is parametric over the modmult gate; both
     `modMultInPlaceShor` (Gidney/Shor layout, via `our_modmult_family`) and
     `modmult_MCP_gate` (SQIR layout, via `modexpFamilyMCP`) instantiate it. The
     ancilla counts differ (`adder_n_qubits (bits+1)+1` vs `sqir_modmult_rev_anc bits`)
-    but `ModMulImpl` / `Shor_correct_var` are parametric over `anc`, so — exactly as
-    you noted — the ancilla count does not matter, only the multiply correctness. -/
+    but `ModMulImpl` / `Shor_correct_var` are parametric over `anc`, so only the correctness of the
+    multiplication matters. -/
 
 /-- **Generic: any verified per-constant modmult yields a `ModMulImpl`.** If each
 iterate's gate satisfies `MultiplyCircuitProperty` for the reduced constant
@@ -572,6 +539,5 @@ theorem Shor_correct_with_mcp_family (bits N a ainv m r : Nat)
     (fun i _ => uc_well_typed_toUCom_of_Gate_WellTyped _ _
       (modmult_MCP_gate_wellTyped bits N (a ^ (2 ^ i) % N) (ainv ^ (2 ^ i) % N)
         hbits hN_pos hN hN2))
-
 
 end FormalRV.Arithmetic

@@ -4,24 +4,17 @@ import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareModExpError
 import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Prefix
 
 /-!
-# The full-state rows' mod-exp output is the production reference family
+# The mod-exp row's output words are the labels of the reference family
 
-The success bound of GE2021 is stated on the production reference state, the production inverse QFT
-`giqftMat` applied to the arithmetic family. This module proves that the mod-exp row's output on the
-prepared state is that family term for term: each output word is the production label
-`HoareModExpError.actualFamily` of the same seed, with the same amplitude (`top_word_actual`, from
-the production `modexp_fold_words` and `modexp_fold_off`).
+The error bound of the modular exponentiation is stated for the family of basis states
+`HoareModExpError.actualFamily`. This module proves that each output word of the mod-exp row on the
+prepared state is the label of the same seed in that family (`top_word_actual`, from
+`modexp_fold_words` and `modexp_fold_off`).
 -/
 
 set_option autoImplicit false
 
-/-! ## The rows' state is the production reference state
-
-The success bound of GE2021 (`iqft_pure_bound_of_requires`) is stated on the production
-reference `iqftKet = giqftMat * arithmeticKet`. The mod-exp row's output on the prepared state
-is `arithmeticKet` term for term: each output word is the production label `actualFamily` of the
-same seed (`top_word_actual`, from the production `modexp_fold_words`/`modexp_fold_off`), with the
-same amplitude. -/
+/-! ## The mod-exp row's output words and the reference family -/
 
 namespace GEFullStatePilot
 

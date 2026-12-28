@@ -5,10 +5,10 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFactors
 /-!
 # The actual runway family reads a recoverable outcome with probability `≥ 1 − ehTail − 2^{-B}`
 
-`rw_pure_selected_ge_sixteenth` with the recoverable event of Ekerå's lattice step in place of the
-good pair: the ideal family's inverse QFT reads a recoverable outcome with probability at least
-`1 − ehTail` (`rw_ideal_iqft_recoverable_ge`), and the actual family is within `2√δ` of it on
-every event, `δ = 2·nM·(P·nW + 2)/2^cm` (`pure_isometry_event_error`); the padding guard
+The event is that Ekerå's lattice step recovers the logarithm from the outcome (`Recoverable`). The
+ideal family's inverse QFT reads such an outcome with probability at least `1 − ehTail`
+(`rw_ideal_iqft_recoverable_ge`), and the actual family is within `2√δ` of it on every event,
+`δ = 2·nM·(P·nW + 2)/2^cm` (`pure_isometry_event_error`); the padding guard
 `4^{B+1}·2·nM·(P·nW + 2) ≤ 2^cm` makes `2√δ ≤ 2^{-B}` (`Recover.two_sqrt_error_le_pow`).
 -/
 

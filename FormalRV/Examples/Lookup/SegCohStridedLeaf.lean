@@ -107,8 +107,7 @@ theorem hitS_mem_strideWires (posB posS W z w : Nat) (hz : ∀ m, m < W → Nat.
   · rintro ⟨m, hm, -, hw, -⟩; exact ⟨m, hm, hw.symm⟩
   · rintro ⟨m, hm, hw⟩; exact ⟨m, hm, Nat.zero_le _, hw.symm, hz m hm⟩
 
-/-- `posStride = 1` collapses the strided predicate to `xorBand`'s contiguous one, so nothing
-    below is a second rail beside the shipped one — it is a generalisation of it. -/
+/-- `posStride = 1` collapses the strided predicate to `xorBand`'s contiguous one. -/
 theorem hitS_one (posB W z w : Nat) :
     hitS posB 1 W z w = decide ((posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB) = true) := by
   rw [Bool.eq_iff_iff]
@@ -211,8 +210,8 @@ theorem XCov_leafComG_stride (dim W posB posS segL segS : Nat)
 /-! ## §3 The strided data map — `xorBand`'s twin
 
 `RealiserGeneric.xorBand posB W z` is the contiguous QROM write.  `xorStride` is the same write
-onto the strided cells.  `hitS` does not mention `f` at all, so `LocalMap` and `Blind` are as
-cheap here as they were there — the stride costs nothing on this rail. -/
+onto the strided cells.  `hitS` does not depend on `f`, so `LocalMap` and `Blind` are proved as in
+the contiguous case. -/
 
 /-- the QROM write of the Nat table entry `z` onto the strided position band. -/
 def xorStride (posB posS W z : Nat) (f : BasisFn) : BasisFn :=
@@ -336,7 +335,7 @@ theorem QopS_one_is_QopG (dim W posB segL segS addrB : Nat) (T : Nat → Nat) :
 /-! ## §6 The depth-`d` run at a strided separated layout
 
 The hypotheses are the block's own `requires`, verbatim
-(`FormalRV/Examples/Lookup/Lookup.prog:29-38`):
+(`FormalRV/Examples/Lookup/Lookup.prog`):
   conjunct 3  `1 ≤ posStride`                    ⟶ `hposS`
   conjunct 5  `addrBase + d ≤ ancBase`           ⟶ `haa`
   conjunct 6  `ancBase + d ≤ posBase`            ⟶ `hap`

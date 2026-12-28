@@ -355,9 +355,7 @@ theorem nz_unfold (F : Nat) (c : Ctx) (Xe : SExpr) :
   conv_lhs => rw [SExpr.evalF]
   rw [mm_nz_lookup]; rfl
 
-/-- **`nz(e) = 1` whenever `e ≠ 0`.**  The `then` branch is discharged vacuously
-    (`absurd`), which is the honest shape: the rule's `hthen` is an implication, so a lane that
-    knows the test fails never has to say what the other branch would give. -/
+/-- `nz(e) = 1` whenever `e ≠ 0`. The `then` branch of the conditional is excluded by `hnz`. -/
 theorem v_nz_pos (F : Nat) (c : Ctx) (Xe : SExpr) (v : Nat)
     (hv : SExpr.evalF mmD F c Xe = ((v : ℕ) : ℂ)) (hnz : v ≠ 0) :
     SExpr.evalF mmD (F+1) c (SExpr.app "nz" [Xe]) = ((1 : ℕ) : ℂ) := by
@@ -366,8 +364,7 @@ theorem v_nz_pos (F : Nat) (c : Ctx) (Xe : SExpr) (v : Nat)
     (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
     (fun h => absurd h hnz) (fun _ => evalF_lit_any _ _ _ _)
 
-/-- Anti-vacuity — the rule really discriminates.  At `x = 0` the same `define` reads `0`, so
-    `v_nz_pos`'s `hnz` is load-bearing and not bureaucracy. -/
+/-- At `x = 0` the same `define` is `0`, so `v_nz_pos` needs its hypothesis `hnz`. -/
 theorem v_nz_zero (F : Nat) (c : Ctx) :
     SExpr.evalF mmD (F+1) c (SExpr.app "nz" [SExpr.lit 0]) = ((0 : ℕ) : ℂ) := by
   rw [nz_unfold F c (SExpr.lit 0), evalF_lit_any]

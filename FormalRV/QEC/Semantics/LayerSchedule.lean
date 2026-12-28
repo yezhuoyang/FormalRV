@@ -41,8 +41,8 @@ with nothing to check. -/
 def admissible (compat : α → α → Bool) (ls : List (List α)) : Bool :=
   ls.all (fun c => c.all (fun a => c.all (fun b => decide (a = b) || compat a b)))
 
-/-- **The layering checker.**  Four clauses: the layering runs exactly the program, no layer exceeds
-the gadget's width, no layer is empty, and every layer is pairwise compatible. -/
+/-- The layering checker. The layering runs exactly the program, no layer exceeds the gadget's
+width, no layer is empty, no layer repeats a measurement, and every layer is pairwise compatible. -/
 def layeringOK (compat : α → α → Bool) (w : Nat) (p : List α) (ls : List (List α)) : Bool :=
   decide (ls.flatten = p)
     && ls.all (fun c => decide (c.length ≤ w))
@@ -52,8 +52,7 @@ def layeringOK (compat : α → α → Bool) (w : Nat) (p : List α) (ls : List 
 
 /-! ## §2. Soundness. -/
 
-/-- The five conjuncts, peeled once and for all.  Doing this by hand at each use site is where the
-first version of this file got the nesting wrong. -/
+/-- The five conjuncts of `layeringOK`, as separate facts. -/
 theorem layeringOK_parts {compat : α → α → Bool} {w : Nat} {p : List α} {ls : List (List α)}
     (h : layeringOK compat w p ls = true) :
     decide (ls.flatten = p) = true
@@ -101,12 +100,11 @@ theorem layeringOK_pairwise {compat : α → α → Bool} {w : Nat} {p : List α
   · exact absurd (of_decide_eq_true h4) hab
   · exact h4
 
-/-- **No layer repeats a measurement.**
+/-- No layer repeats a measurement.
 
-Without this clause the checker accepted `[[7,7,7,7,7]]` — five copies of one measurement, reported
-as a single merge.  That is precisely the fake speedup `Layered.duplicate_layer_is_refused` and
-`BatchRank.duplicate_batch_has_rank_one` exist to refuse, and the reflexive exemption in
-`admissible` is what let it through.  The control is `duplicate_layer_rejected` below. -/
+The clause is needed because `admissible` exempts equal pairs: without it a layer such as
+`[7,7,7,7,7]`, five copies of one measurement, would pass as a single merge.
+`duplicate_layer_rejected` below is the control. -/
 theorem layeringOK_nodup {compat : α → α → Bool} {w : Nat} {p : List α} {ls : List (List α)}
     (h : layeringOK compat w p ls = true) : ∀ c ∈ ls, c.Nodup := by
   intro c hc
@@ -228,14 +226,11 @@ theorem reordered_rejected :
 theorem overwide_rejected :
     layeringOK allCompat 2 [0, 1, 2, 3] [[0, 1, 2, 3]] = false := by decide
 
-/-- **The duplicate layer is rejected.**  Five copies of one measurement passed as a single
-merge before the `Nodup` clause; it is the regression control for the defect this file shipped with
-and the reason the clause exists. -/
+/-- A layer with five copies of one measurement is rejected, by the `Nodup` clause. -/
 theorem duplicate_layer_rejected :
     layeringOK allCompat 5 [7, 7, 7, 7, 7] [[7, 7, 7, 7, 7]] = false := by decide
 
-/-- ...while the honest serial layering of the same repeated program is accepted, at five merges —
-so the fix refuses the fake speedup without refusing the workload. -/
+/-- The serial layering of the same repeated program is accepted, with five merges. -/
 theorem duplicate_program_serialises :
     layeringOK allCompat 1 [7, 7, 7, 7, 7] [[7], [7], [7], [7], [7]] = true
     ∧ merges ([[7], [7], [7], [7], [7]] : List (List Nat)) = 5 := by
@@ -286,24 +281,15 @@ theorem four_measurements_two_merges :
     ∧ merges ([[0, 1], [2, 3]] : List (List Nat)) = 2 := by
   refine ⟨rfl, rfl⟩
 
-/-! ## §4c. A verified width-2 scheduler — and why the certificate-only rule is amended.
+/-! ## §4c. A verified width-2 scheduler
 
-The certificate design of §1 leaves the scheduler deliberately unwritten, because the caller can
-exhibit the certificate.  That reasoning holds **exactly as far as `decide` reaches**.  It does not
-reach the object this development actually schedules: `Descent.groundPPM 2 3 2 2` is 4 998
-statements and the LP15 ledger counts 25 097 seams, where `decide` is banned on parameters (standing
-constraint) and would not terminate anyway.
+A caller can supply a layering and check it with `decide` only for small programs. For a program of
+thousands of statements, `greedyLayers` builds the layering, and `greedy_layering_ok` proves that it
+passes `layeringOK` for every program. The serial layering (`serial_layering_ok`) also passes, but
+it has no parallelism.
 
-`serial_layering_ok` is the width-1 escape and it is not enough: it licenses **no parallelism at
-all**.  So the scheduler is written here, once, and *proved* rather than trusted — which keeps the
-trusted surface at zero exactly as before.  `layeringOK` is untouched; this produces certificates
-for it.
-
-**The relation is a parameter and that is load-bearing.**  A scheduler must refuse a pair for
-every reason at once.  For PPM that is anticommutation *and* patch contention — `System/PPMListing`
-instantiates `r` with the conjunction and recovers the `ppmCompat`-only obligation through
-`layeringOK_mono`.  Measured on the real program, the second constraint is the binding one: 72% of
-adjacent pairs commute, only 44% are patch-disjoint. -/
+The relation `r` is a parameter. It must refuse a pair for every reason that forbids a shared layer;
+for PPM these are anticommutation and contention for a patch. -/
 
 /-- Two statements may share a layer under `r`: distinct, and compatible both ways.
 
@@ -402,11 +388,8 @@ theorem greedyLayers_length_le (r : α → α → Bool) : ∀ p : List α,
 
 /-- **…and it cannot beat halving.**  `2 · layers ≥ |p|` at width 2, unconditionally.
 
-This is the anti-cheat.  A "scheduler" that dropped statements, or emitted an empty layer, or
-reported one merge for five copies of the same measurement, would report a layer count below this
-floor — those are precisely `dropped_measurement_rejected` and `duplicate_layer_rejected`.  Any
-speedup figure taken from this scheduler is therefore bounded by 2× by construction, so a reported
-1.53× is a measurement and not an artefact of a mis-count. -/
+So the greedy schedule has at least half as many layers as the program has statements. A scheduler
+that dropped statements could go below this bound. -/
 theorem greedyLayers_length_ge (r : α → α → Bool) : ∀ p : List α,
     p.length ≤ 2 * (greedyLayers r p).length := by
   intro p

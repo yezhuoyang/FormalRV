@@ -16,12 +16,12 @@ matches the earlier `ShorD25` object (`indexed_toffoli_merges`), whose wires ign
 magic patches alias data (`old_toffoli_wires_ignore_j`, `old_magic_aliases_data`). It does not prove
 that the program computes a period; `ShorResource` and `ShorGrounded` build on it.
 
-## The defect this replaces
+## Difference from `ShorD25.vanillaShor`
 
 `ShorD25.vanillaShor` has the right shape and cost but is not Shor: the modular-exponentiation
 loop variable `j` occurs in no wire, so all `R` controlled multiplications act on the same qubits,
 and the magic-patch base `M` is a free name that every environment there sends to `0`, so the
-magic patches alias data patches `0, 1, 2`. §4 proves both facts about the old object.
+magic patches alias data patches `0, 1, 2`. §4 proves both facts about that program.
 
 ## Layout and scope
 
@@ -34,7 +34,8 @@ it to a source-layer Shor program. The layering guard does not forbid that link:
 `FormalRV.Audit.`.
 
 Sections: §1 register plan, §2 program, §3 indices reach the wires and the bands are disjoint, §3b
-rotation weight, §4 the old object's defects, §5 unchanged cost shape, §6 `#verify_clean` gate.
+rotation weight, §4 the two facts about `ShorD25.vanillaShor`, §5 unchanged cost shape, §6
+`#verify_clean` gate.
 -/
 
 namespace FormalRV.QEC.Kernel.ShorIndexed
@@ -60,16 +61,11 @@ def Areg : IdxExpr := .var "A"
 def yw (t : IdxExpr) : IdxExpr := .add Rreg t
 /-- Work qubit `a`, above the product band. -/
 def ww (a : IdxExpr) : IdxExpr := .add (.add Rreg Treg) a
-/-- The magic band, above everything.
+/-- First patch of the magic band, above the exponent, product and work bands.
 
-**Each band is sized by its own index range**, and this is a fix, not a preference.  The bands
-were `R + t`, `R + N + a`, `R + 2N + k`, disjoint only while `t < N` and `a < N`.  But the loops
-run `t < T` and `a < A`, and at RSA-2048 `A = 4095` against `N = 2048` — so the work wire at
-`a = N` is the magic site `k = 0`, and the compiled program faulted with `AliasedSites` at exactly
-`a = 2050`.
-
-So the theorems below take the loop bounds: stated at `a < N` they would be true statements whose
-premise the program, which can only supply `a < A`, cannot meet. -/
+Each band is sized by the range of the loop that indexes it, `t < T` and `a < A`, and the
+disjointness theorems below take these bounds. A work band sized by `N` would overlap the magic
+band, because `A` can exceed `N` (at RSA-2048, `A = 4095` and `N = 2048`). -/
 def mBase : IdxExpr := .add (.add Rreg Treg) Areg
 def mw (k : Nat) : IdxExpr := .add mBase (.lit k)
 
@@ -98,22 +94,16 @@ def modExpI : QecProgS :=
 
 /-! ### The rotation is depth-weighted.
 
-An earlier revision emitted one `|T⟩` per `(i,k)` pair regardless of the rotation's depth, because
-`QecStmtS` carries no angle.  That made the ladder quadratic, against the repository's own proved
-column `Parametric.IQFTSeamsClosed.two_seams_exactIQFT`, which is cubic:
+`QecStmtS` carries no angle, so a depth-`e` rotation is written as a loop of `rotWeight e`
+injections of `|T⟩`. One `|T⟩` per `(i,k)` pair, whatever the depth, would make the seam count of
+the ladder quadratic in the register size instead of cubic. -/
 
-    2 · seams (exactIQFTRots m) = m · (2m² + 3m + 7)          ≈ 8.6 × 10⁹ at m = 2048
+/-- Seams a depth-`e` rotation costs, as an `IdxExpr`: `2e ∸ 2`.
 
-a factor of ~2000 at RSA scale.  No new constructor is needed to fix it: a depth-`e` rotation is a
-loop whose trip count depends on `e`, which `forRange` already expresses. -/
-
-/-- **Seams a depth-`e` rotation costs**, as an `IdxExpr`: `2e ∸ 2`.
-
-This dominates `ShorSeams.rotMergesN`, the repo's proved per-rotation column
-(`0, 0, 2, 3, 2k+5` at depths `0, 1, 2, 3, k+4`): exact at `e ≤ 2`, and `+1` above.  A resource
-model must over-approximate rather than under-approximate, and `§3b` proves the domination rather
-than asserting it.  `Nat` monus is the right operation here — a depth-0 or depth-1 rotation is a
-frame update and costs no seam. -/
+It is never below the reference count `rotMergesRef` (`0, 0, 2, 3, 2k+5` at depths
+`0, 1, 2, 3, k+4`) and exceeds it by at most one (`rotWeight_dominates`, `rotWeight_slack`). The
+truncated subtraction is intended: a rotation of depth 0 or 1 is a frame update and costs no
+seam. -/
 def rotWeight (e : IdxExpr) : IdxExpr := .sub (.mul (.lit 2) e) (.lit 2)
 
 /-- The depth of the IQFT rotation at ladder position `k` of row `i`, `k < i`.
@@ -143,8 +133,7 @@ def envI (R N A T : Nat) : String → Nat :=
 
 /-! ## §3. The indices reach the wires.
 
-The negative controls the old object fails.  Each is stated at arbitrary parameters, so it is a fact
-about the program text and not a numeral check. -/
+`ShorD25.vanillaShor` does not have these properties. Each is stated at arbitrary parameters. -/
 
 /-- **The exponent index reaches a wire.**  Two different modexp trips touch two different
 exponent qubits — so the `R` controlled multiplications are on distinct controls, which is what
@@ -184,8 +173,8 @@ theorem product_work_disjoint (env : String → Nat) (t a : IdxExpr)
   simp only [yw, ww, nexpr_eval] at *
   omega
 
-/-- **And no magic patch aliases a data qubit** — the defect that made `ShorD25`'s magic patches
-collide with data patches `0,1,2`.  The magic band starts above the work register. -/
+/-- No magic patch is also a data patch, because the magic band starts above the work register. In
+`ShorD25` the magic patches coincide with data patches `0,1,2`. -/
 theorem magic_above_data (env : String → Nat) (a : IdxExpr) (k : Nat)
     (ha : a.eval env < Areg.eval env) :
     (ww a).eval env ≠ (mw k).eval env := by
@@ -199,15 +188,14 @@ theorem magic_patches_distinct (env : String → Nat) :
       ∧ (mw 0).eval env ≠ (mw 2).eval env := by
   refine ⟨?_, ?_, ?_⟩ <;> · simp only [mw, mBase, nexpr_eval]; omega
 
-/-! ## §3b. The rotation weight dominates the repo's proved column.
+/-! ## §3b. The rotation weight dominates the reference count
 
-`ShorSeams.rotMergesN` is `0, 0, 2, 3` at depths `0,1,2,3` and `2k+5` at depth `k+4`.  `rotWeight`
-must never under-report it, or the seam figure is an underestimate — the one direction a resource
-model may not err in. -/
+The seam figure must not be an underestimate, so `rotWeight` must not fall below the per-rotation
+reference count `rotMergesRef`. -/
 
-/-- The proved column, transcribed as a `Nat` function so it can be compared without importing the
-Descent-facing module.  §3b's domination theorem is against this, and `rotWeightN_table` pins that
-the transcription matches `ShorSeams.rotMergesN`'s documented table. -/
+/-- Reference seam count of one rotation as a function of its depth: `0, 0, 2, 3` at depths `0` to
+`3`, and `2k + 5` at depth `k + 4`. It is a table given by hand, not derived here from a compiled
+rotation. -/
 def rotMergesRef : Nat → Nat
   | 0 => 0
   | 1 => 0
@@ -221,9 +209,8 @@ def rotWeightN (e : Nat) : Nat := 2 * e - 2
 theorem rotWeight_eval (env : String → Nat) (e : IdxExpr) :
     (rotWeight e).eval env = rotWeightN (e.eval env) := rfl
 
-/-- **The weight never under-reports.**  At every depth, our per-rotation seam charge is at least
-the repository's proved one — so the ladder's total is an over-approximation, never an
-underestimate. The one direction a resource model may not err in. -/
+/-- At every depth the charge `rotWeightN` is at least the reference count, so the ladder's total is
+not an underestimate relative to it. -/
 theorem rotWeight_dominates : ∀ e : Nat, rotMergesRef e ≤ rotWeightN e
   | 0 => by decide
   | 1 => by decide
@@ -245,10 +232,11 @@ reason the ladder is cubic rather than quadratic. -/
 theorem rotation_reads_its_depth (e : Nat) (he : 2 ≤ e) : rotWeightN e < rotWeightN (e + 1) := by
   simp only [rotWeightN]; omega
 
-/-! ## §4. `ShorD25`'s unindexed program is degenerate.
+/-! ## §4. The wires of `ShorD25`'s program
 
-Stated here so the indexed program's difference is attributable, and so the defect cannot quietly
-appear in it. -/
+The theorems below compare the two programs. The wires of `ShorD25`'s Toffoli do not depend on the
+modexp index `j`, and its magic patches coincide with data patches; neither holds for the indexed
+program. -/
 
 /-- **`ShorD25`'s Toffoli touches the same wires at every `j`.**  Its three data wires are
 `t`, `t+1`, `a` and its magic patches are `M, M+1, M+2`; none mentions the modexp index, so
@@ -289,15 +277,9 @@ theorem indexed_magic_is_not_zero (R N A T : Nat) (hR : 0 < R) :
 
 /-! ## §5. The cost shape is unchanged.
 
-**And the IQFT column is still wrong, in this program too.**  `rotationAt` emits one `magicT` per
-`(i,k)` pair regardless of the rotation's depth, because `QecStmtS` carries no angle.  The repo's
-own proved column disagrees: `Parametric.IQFTSeamsClosed.two_seams_exactIQFT` gives
-`m·(2m² + 3m + 7)` seams for the exact ladder — cubic — against the quadratic `R² − R` this shape
-yields, a factor of ~2000 at `R = 2048`.  Indexing the wires does not fix that; a depth-indexed
-rotation cost does.  Recorded here so the seam figure is not quoted as if it were settled.
-
-The indexing changed which wires are touched, not how many operations run — so the seam, magic and
-cycle columns `ShorD25` proved still describe this program's loop structure. -/
+Indexing changes which wires a Toffoli touches, not what it costs: it still opens eight seams and
+draws eight `|T⟩` states. The cost of the IQFT ladder does change, because here its rotations are
+weighted by depth (`rotationAt`). -/
 
 /-- **One Toffoli is still eight seams**, wherever its wires point. -/
 theorem indexed_toffoli_merges (L : Compile.Layout) (env : String → Nat) (j t a : IdxExpr) :

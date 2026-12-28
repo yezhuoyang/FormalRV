@@ -150,8 +150,9 @@ theorem window_step (cl md x n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl) :
 
 /-! ## The inverse step
 
-`abUnreduceStep` runs `conditionalAddPNC(cl, 3cl+1, 2^cl - md, cb)` and then
-`addConstNoCarry(cl+1, md, cb + (cl-1))` on the same window. -/
+Each trip of `abUnreduce` calls `gUnloop2Step` at `n = cl`, which runs
+`conditionalAddPNC(cl, 3cl+1, 2^cl - md, cb)` and then `addConstNoCarry(cl+1, md, cb + (cl-1))` on
+the same window. -/
 
 /-- statement one of the inverse on the window: add `2^cl - md` to its `cl` bits when its bit `cl`
     is set -/

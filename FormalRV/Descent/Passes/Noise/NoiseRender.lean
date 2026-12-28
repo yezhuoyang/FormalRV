@@ -67,8 +67,8 @@ def countNameL : List Char → List Char
   | r => r
 
 /-- **The identifier of a gadget's count functions**: `!rev!g` is `rev_g`, `!ctl!g` is `ctl_g`,
-`!rev!!ctl!g` is `rev_ctl_g`; a name that does not start with `!` is its own identifier (the
-fast path keeps the kernel's evaluation of a source gadget's name as cheap as before). -/
+`!rev!!ctl!g` is `rev_ctl_g`; a name that does not start with `!` is its own identifier. That case
+comes first so that the kernel evaluates it quickly. -/
 def countName (n : String) : String :=
   if n.startsWith "!" then String.ofList (countNameL n.toList) else n
 
@@ -526,7 +526,6 @@ def TableOK (k : CountKind) (genv : PPMGadgetEnv) (de : DefEnv) (S A : List Stri
   ∀ g ∈ genv, ∃ l : Lin, renderLin k g.body = .ok l ∧
     de.find? (fun p ↦ p.1 == k.fname g.name) = some (k.fname g.name, ⟨g.params, [], l.toExpr⟩) ∧
     pOK S A g.body = true
-
 
 theorem hw_withVar {k : CountKind} {w : Nat → Nat} {c : Ctx}
     (hw : ∀ d, (w d : ℝ) ≤ (c.lookupArr k.arr d).re) (v : String) (x : ℂ) :

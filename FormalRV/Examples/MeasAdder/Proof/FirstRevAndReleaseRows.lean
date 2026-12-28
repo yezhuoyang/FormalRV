@@ -14,11 +14,7 @@ output may be mixed, and `measANDNRelease_output_is_not_pure` shows the mixture 
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-
-
 namespace FormalRV.Examples.MeasAdder
-
-
 
 open FormalRV.QParamSpec.QParamSpec
 
@@ -38,8 +34,7 @@ open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_pro
 open FormalRV.Examples.MeasAdder.Spec (maFix maFix_toBaseCom maFix_fixes_smul_pureOf
   mxInto_chan_mixture)
 
-/-! ## §15 `gidneyMeasFirstRev` — the first release cell, and the only one at
-literal wires
+/-! ## §15 `gidneyMeasFirstRev`: the release cell at literal wires
 
 ```
 gadget gidneyMeasFirstRev[q: 5, c: cb+1](cb):
@@ -52,14 +47,13 @@ ensures {{ |vMFirst(x)⟩_q[0, 5) }}
 ```
 
 The reverse-sweep counterpart of §6's `gidneyFirst`: five literal wires, no `i`, so the band can
-be enumerated and the row reads back cell by cell exactly as §6 does.  What it does not share
-with §6 is the channel — the `H(2)`/measure/feed-forward makes the output a mixture, so the row
-runs on §12b's support driver and on the release calculus below, not on
-`specTriple_of_basis_relabel`.
+be enumerated and the row reads back cell by cell exactly as §6 does.  The channel differs from §6:
+measuring wire `2` after `H(2)` makes the output a mixture, so the row uses the support driver of
+§12b and the release calculus below instead of `specTriple_of_basis_relabel`.
 
-`5 ≤ cb` is the block's `requires` and it is load-bearing: `zeroAt_release_cell` needs the record
-slot to start at `|0⟩`, and the `assumes` band writes `x`'s bits over wires `0..4`.  §15g control 2
-exhibits the dirty slot at `cb = 2`.
+The block's `requires 5 ≤ cb` is needed: `zeroAt_release_cell` needs the record slot to start at
+`|0⟩`, and the `assumes` band writes the bits of `x` over wires `0..4`.  §15g control 2 exhibits the
+dirty slot at `cb = 2`.
 
 The row stem is the block name: a `.prog` block's row is its `<blockName>_correct` theorem. -/
 
@@ -445,10 +439,9 @@ theorem gidneyMeasFirstRev_row_is_satisfiable (F : Nat) (c : Ctx) :
     wire `2`.  `24 = 0b11000`. -/
 theorem vMFirstNat_is_not_the_identity : vMFirstNat 4 = 24 := by decide
 
-/-- Control 2 — **`5 ≤ cb` is load-bearing, not decoration.**  `zeroAt_release_cell` needs the
-    record slot to start at `|0⟩`; the `assumes` band writes `x`'s bits over wires `0..4`, so at
-    `cb = 2` the slot carries `x`'s bit `2` and is dirty on exactly the inputs the gadget exists to
-    uncompute.  Here is that dirty slot, at the `x = 4` of control 1. -/
+/-- Control 2: the hypothesis `5 ≤ cb` is needed. At `cb = 2` the record slot is one of the wires
+`0..4` that the `assumes` band fills with the bits of `x`, and at `x = 4` it holds `1`, while
+`zeroAt_release_cell` needs `|0⟩`. -/
 theorem gidneyMeasFirstRev_slot_is_dirty_below_five :
     writeBits [0,1,2,3,4] 4 (fun _ => false) 2 = true := by
   rw [wb5_2 4]; decide
@@ -551,16 +544,9 @@ theorem marCell_channel (dim R T A S : Nat)
         (Com.embedU (BaseUCom.X T))))
     (marFix_inert dim R T hR hT hRT) f hf
 
-
-/-! **The `bandMix` reading of this cell is deliberately *not* restated in Lean.**  The mixture
-above is exactly `FormalRV.Examples.MeasAdder.Spec.bandMix dim S 1 (update f A false)` — the
-MeasAdder layer's own name for a one-slot record mixture, peeled at slot `s` — so this row's output
-is the `n = 1` cell of the `measAdder_S` ledger, not a new shape, and
-`FormalRV.Examples.MeasAdder.Spec.bandMix_succ_low` composes it.  Saying that here would drag
-`FormalRV.Examples.MeasAdder.Spec` (and behind it `ExH_QFT` and the Born rail) into this lane's
-import closure for one corollary that unfolds by `bandMix_zero` + `add_comm`.  The fact belongs on
-the MeasAdder side of the boundary; `marCell_channel` above is the interface it needs, and it is
-stated in the two-term form that side already consumes. -/
+/-! The mixture above is `bandMix dim S 1 (update f A false)`, the mixture over the one record slot
+`S`. `ma_release_chan` (`ReverseRow.lean`) states the channel in this form for the release cells of
+the reverse sweep. -/
 
 /-! ### §16e the two facts a mixture owes that a pure state does not -/
 
@@ -719,9 +705,8 @@ theorem measANDNRelease_meets_its_spec (F : Nat) (c : Ctx) (dim R T A S : Nat)
   cases hC
   simpa using measANDNRelease_correct F c dim R T A S hancC hRA hTA hRT hAd hSd hAS
 
-/-- …and the parameter point really is admitted by the parsed `requires`.  Without this the
-    witness above could sit outside the block's own precondition and prove nothing about it
-    (`unsatisfiable-hypothesis-passes-every-gate`). -/
+/-- …and the parameter point really is admitted by the parsed `requires`.  Without this the witness
+above could lie outside the block's own precondition and prove nothing about it. -/
 theorem measANDNRelease_requires_is_satisfiable (F : Nat) :
     maMeasANDNReleaseReq.pre maDefs (F+2)
       { vars := [("dim", ((4:Nat) : ℂ)), ("r", ((0:Nat) : ℂ)), ("tgt", ((1:Nat) : ℂ)),

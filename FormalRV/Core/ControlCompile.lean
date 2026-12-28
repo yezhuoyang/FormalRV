@@ -10,11 +10,11 @@ syntactic pieces around it. It defines the wire footprint `UCom.support` with th
 `not_mem_support_iff_is_fresh` to the `is_fresh` hypothesis of the adequacy theorem
 `SQIRPort.uc_eval_control_eq_proj_decomp`, proves the anti-vacuity facts `control_X_ne_X` and
 `control_CNOT_eq_CCX`, and gives the falsification witness `control_formula_fails_on_support_wire`:
-with the control on a support wire the projector formula is false, so freshness is load-bearing. It
-then defines the `Com`-level compile `Com.control?` (per-leaf `control` guarded by `c ∉ u.support`,
-`cskip ↦ cskip`, `meas` refused) with `Com.leafWires`, `Com.LeafWT` and the support lemmas
-`support_control_subset` and `Com.leafWires_control?`; the adequacy proofs live outside `Core`, in
-`QPE/ControlCompileAdequacy.lean` and `QPE/ControlCompileChannel.lean`.
+with the control on a support wire the projector formula is false, so the freshness hypothesis
+cannot be dropped. It then defines the `Com`-level compile `Com.control?` (per-leaf `control`
+guarded by `c ∉ u.support`, `cskip ↦ cskip`, `meas` refused) with `Com.leafWires`, `Com.LeafWT` and
+the support lemmas `support_control_subset` and `Com.leafWires_control?`; the adequacy proofs live
+outside `Core`, in `QPE/ControlCompileAdequacy.lean` and `QPE/ControlCompileChannel.lean`.
 
 ## The compiler being organized
 
@@ -182,10 +182,9 @@ private theorem rhs_action :
       pad_u_proj1_on_f_to_vec 1 0 h01 (fun _ => false)]
   simp
 
-/-- **The falsification witness.**  At `q ∈ u.support` (here `q = 0`,
-    `u = Z 0`) the projector-decomposition formula for the compiled control is
-    false.  So the `q ∉ u.support` (= `is_fresh q u`) hypothesis of the
-    adequacy theorem is load-bearing. -/
+/-- **The falsification witness.** At `q ∈ u.support` (here `q = 0`, `u = Z 0`) the
+projector-decomposition formula for the compiled control is false, so the hypothesis `q ∉ u.support`
+(equivalently `is_fresh q u`) of the adequacy theorem is necessary. -/
 theorem control_formula_fails_on_support_wire :
     uc_eval (control 0 (Z 0) : BaseUCom 1)
       ≠ pad_u 1 0 proj0 + pad_u 1 0 proj1 * uc_eval (Z 0 : BaseUCom 1) := by
@@ -208,20 +207,17 @@ end FalsificationWitness
 
 /-! ## §4 — the `Com`-level control compile `Com.control?` (the `.ctrl`-arm engine)
 
-`Circ.toBaseCom` lowers into `BaseCom = Com BaseUnitary`, whose measurement-free part
-is trees of `cskip` / `embedU` / `useq`.  The general `.ctrl` arm therefore needs a
-control compile at the `Com` level.  It is deliberately not "extract the composite
-unitary, control it, re-embed": the extractor maps `Com.cskip` to `SKIP = ID 0`
-— a gate at wire 0 (`QuantumGate.lean`) — and every unrolled loop lowers with a
-`cskip` seed, so the whole-body route puts a phantom wire 0 into every loop's support
-and `control 0 SKIP` contains the degenerate `CNOT 0 0` (the §3 witness's non-unitary
-matrix).
+`Circ.toBaseCom` lowers into `BaseCom = Com BaseUnitary`, whose measurement-free part is trees of
+`cskip`, `embedU` and `useq`. The general `.ctrl` arm therefore needs a control compile at the `Com`
+level. The compile is homomorphic: `cskip` maps to `cskip`, each `embedU` payload goes through
+`BaseUCom.control` when `c ∉ u.support` and is refused otherwise (§3 shows that the formula fails on
+a support wire), `useq` maps through, and `meas` is refused, because a controlled measurement is not
+a controlled unitary.
 
-So the compile is homomorphic: `cskip ↦ cskip` (controlled nothing is nothing), each
-`embedU` payload goes through `BaseUCom.control` guarded by the adequacy hypothesis
-`c ∉ u.support` made syntactic (§3 exhibits the formula's failure on a support wire, so
-the guard is load-bearing, not defensive), `useq` maps through, and `meas` is refused —
-a controlled measurement is not a controlled unitary.
+Extracting the composite unitary and controlling it would not work: the extractor maps `Com.cskip`
+to `SKIP = ID 0`, a gate at wire 0 (`QuantumGate.lean`), and every unrolled loop lowers with a
+`cskip` seed. Wire 0 would then be in the support of every loop, and `control 0 SKIP` contains the
+degenerate `CNOT 0 0`, the non-unitary matrix of the §3 witness.
 
 This section is the compiler and its syntax-level lemmas.  Adequacy is proved downstream, in
 `FormalRV/QPE/ControlCompileChannel.lean`, outside `Core.*`:
@@ -230,18 +226,17 @@ This section is the compiler and its syntax-level lemmas.  Adequacy is proved do
       M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C
 
 (`comMat_control?`, `channelDecomp_control?`, `c_eval_control?_eq`), by induction over `BaseCom`
-bottoming out in `SQIRPort.control_compile_adequate` at the leaves.  Freshness (`q ∉ support`) and
-measurement-freeness are derived from the compile, not assumed — the only hypotheses are `q < dim`,
-the compile itself, and `Com.LeafWT C`.
+with `SQIRPort.control_compile_adequate` at the leaves. Freshness (`q ∉ support`) and
+measurement-freeness follow from the success of the compile. The only hypotheses are `q < dim`, the
+compile itself and `Com.LeafWT C`.
 
-It is stated on `comMat`, not on `SignedCircBridge.comUnitary`, and that is load-bearing:
-`comUnitary Com.cskip = BaseUCom.SKIP = ID 0` is a gate at wire 0, so freshness would be
-unsatisfiable at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
-`comMat Com.cskip = 1` names no wire. -/
+The statement uses `comMat`, for which `comMat Com.cskip = 1` names no wire. With
+`SignedCircBridge.comUnitary`, where `comUnitary Com.cskip = BaseUCom.SKIP = ID 0`, freshness would
+be unsatisfiable at `q = 0` for every body that contains a `cskip`, hence for every unrolled
+loop. -/
 
-/-- Wire footprint of the `embedU` leaves of a `Com` (the wires a control compile must
-    avoid).  Unlike the extracted unitary's support, a `cskip` contributes nothing —
-    that is the whole point (no phantom wire 0 from the extractor's `cskip ↦ SKIP`). -/
+/-- Wire footprint of the `embedU` leaves of a `Com`: the wires a control compile must avoid. A
+`cskip` contributes no wire, whereas the unitary extracted from it is `SKIP`, a gate at wire 0. -/
 def Com.leafWires {dim : Nat} : BaseCom dim → List Nat
   | Com.cskip => []
   | Com.embedU u => u.support

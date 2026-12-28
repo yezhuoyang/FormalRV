@@ -3,7 +3,7 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.ChainRows
 /-!
 # `prepConst`, `prepMasked` and the first composite `condAdd`
 
-The `prepConst` row `prepConst_correct`, the first consumer of the transplant driver; the
+The `prepConst` row `prepConst_correct`, proved through the transplant driver; the
 `prepMasked` row `prepMasked_correct`, whose `assumes` is a tensor, with its fold stated pointwise
 for composites; the locality of the Cuccaro chains to their block; and the composite lowering
 `condAdd = prepMasked ⨾ adder ⨾ prepMasked` with its row `condAdd_correct`.
@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §N.10 The `prepConst` row — the first consumer of §12c, the transplant driver
+/-! ## §N.10 The `prepConst` row, through the transplant driver of §12c
 
 ```
 gadget prepConst[q: base + 2*bits + 1](bits, base, cst):
@@ -43,7 +43,7 @@ comes first, then `elab_ite`.
 
 The row goes through `specTriple_of_gate_transplant` (§12c), so it needs no loop induction: the
 `ensures` value `xorN bits u C` is false at every intermediate step (`xorN k` zeroes the bits above
-`k`; the partial state does not), and a hand-rolled proof would need the partial-value invariant
+`k`; the partial state does not), and a direct induction would need the partial-value invariant
 `xorLow`.  Instead the loop is lowered to one `Gate` by `pcFold_eq_gateCom`, and
 `cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean`) is read per cell; the cell `pcCell` and
 `pcFold_eq_gateCom` are in `Arithmetic/Corpus/CorpusArithCuccaroRail`.  What the row owes
@@ -195,10 +195,10 @@ theorem prepConst_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
     valN_toN (sh_xorN_value ju C bits F cc _ _ _ hn hu hC)
   refine ⟨?_, ?_⟩
   · -- (A) The encoding bridge.  `basisOf`'s `.ketE` arm is a `writeBits` of exactly this value
-    --     (`QParamMeaning.lean:90`), so the bridge is the band rewrite and nothing else.
+    --     (`QParamMeaning.lean`), so the bridge is the band rewrite and nothing else.
     simp only [basisOf, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _)]
-  · -- (B) The old theorem, per cell.  `cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean:82`)
-    --     Is the content; the corpus supplies only the band index and the `define` value.
+  · -- (B) Per cell, `cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean`)
+    --     gives the value; the corpus supplies only the band index and the `define` value.
     intro p hp
     simp only [writerCells, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _), hXN,
                List.mem_map] at hp
@@ -206,7 +206,7 @@ theorem prepConst_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
     obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
     refine ⟨by simp only [hqe]; omega, ?_⟩
     -- the two shelves index the same wire in two spellings: `cuccaro_prepareConstRead_at_read`
-    --   wants `B + 2*j + 2` (the prior design's read position) and `writeBits_stride_at` wants
+    --   wants `B + 2*j + 2` (its read position) and `writeBits_stride_at` wants
     --   `(B+2) + 2*j` (a stride band from `B+2`).  Both `rw`s are needed, in this order.
     simp only [hqe, valN_toN (hu _)]
     rw [show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega,
@@ -568,7 +568,7 @@ theorem prepMasked_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
   exact prepMasked_correct F c dim bits B C FL hnc hbc hcc hfc hoff hdim hfd
 
 /-- Anti-vacuity at a real setting, `hC` from the corpus's own lowering.  `flag = 5` is off the
-    band `q[2, 5 : 2)` = wires 2, 4 — the side condition is discharged, not assumed. -/
+    band `q[2, 5 : 2)` = wires 2, 4 — so the side condition holds. -/
 theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
     (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
@@ -578,10 +578,10 @@ theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
     (fun i hi => by interval_cases i <;> omega) (by omega) (by omega) _
     (prepMasked_lower 6 2 0 3 5)
 
-/-! ### the Cuccaro chains are local to their block — §12d's hypothesis, discharged
+/-! ### The Cuccaro chains are local to their block, as §12d requires
 
 `[base, base + 2n + 1)` is exactly the window the gadget headers declare, so this is the
-`q: base + 2*n + 1` of the `.prog` read as a theorem about the prior design's gate. -/
+`q: base + 2*n + 1` of the `.prog` read as a theorem about the Cuccaro gate. -/
 
 theorem cuccaro_MAJ_within (lo hi q : Nat) (h1 : lo ≤ q) (h2 : q + 2 < hi) :
     gWithin lo hi (cuccaro_MAJ q (q+1) (q+2)) :=
@@ -633,7 +633,7 @@ theorem cuccaro_adder_within (n q lo hi : Nat) (h1 : lo ≤ q) (h2 : q + 2*n + 1
   ⟨cuccaro_maj_chain_within n q lo hi h1 h2,
    cuccaro_uma_chain_reverse_within n q lo hi h1 h2⟩
 
-/-! ## §N.12 The first composite lowering — `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked`
+/-! ## §N.12 The lowering of `condAdd` — `condAdd` = `prepMasked ⨾ adder ⨾ prepMasked`
 
 ```
 gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
@@ -642,14 +642,13 @@ gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
   prepMasked(bits, base, cst, flag) @ id()
 ```
 
-Three quotes of an env-general pin and two uses of §13's `toBaseCom_seq`.  No `rfl` over the
-composite, no re-derivation of either child.
+The proof uses an env-general pin three times and §13's `toBaseCom_seq` twice.
 
 **The three statements do not elaborate at the same fuel.**  `instantiate`'s `.seq` arm
 decrements (`elab_seq` is a homomorphism `f+1 ↦ f`, not at a fixed fuel), and the body is parsed
 right-nested as `s₁ ⨾ (s₂ ⨾ s₃)`.  So from an outer `F+11`: the body is at `F+10`, `s₁` at `F+9`,
-and `s₂`/`s₃` at `F+8`.  A pin fixed at one fuel cannot serve all three positions — which is the
-whole reason the pins had to open in `F` first. -/
+and `s₂`/`s₃` at `F+8`.  A pin fixed at one fuel cannot serve all three positions — so the pins are
+stated for every `F`. -/
 
 theorem condAdd_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+11) env
@@ -679,26 +678,25 @@ theorem condAdd_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Na
       (adder_lower_G dim bits B F env venv)
       (prepMasked_lower_G dim bits B C FL F env venv))
 
-/-! ## §N.13 The `condAdd` row — the corpus's first composite, and what it cost
+/-! ## §N.13 The `condAdd` row, a composite
 
 The whole row is: the parse (§N.12), §13's `c_eval_useq_basis` applied twice, and three state
-facts.  No new mathematics about addition — `cuccaro_adder_correct_full` is quoted verbatim.
+facts.  The addition is `cuccaro_adder_correct_full`.
 
     s₀  the parsed `assumes`      = `cuccaro_input_F B false 0 u` with the control written on top
     s₁  after the first `prepMasked`  = the same with `a := f * cst`   — `input_F_a_congr`
     s₂  after the adder             = `update A flag (f)`             — §12d `applyNat_update_out`
     s₃  after the second `prepMasked` — the `a` register XORs back to zero
 
-**The uncompute is why the `Cm`-abstract `pm_fold` mattered.**  Both `prepMasked` calls run the
+Both `prepMasked` calls run the
 same loop, but the first sees `a = 0` and loads `f*cst`, and the second sees `a = f*cst` and clears
-it.  Reading the loop as "writes `xorN(bits, a, f*cst)`" covers both only because the constant is
-taken abstractly; a lemma phrased as "loads `f*cst`" would have needed a second, different lemma
-for the uncompute.
+it.  Reading the loop as "writes `xorN(bits, a, f*cst)`" covers both, because `pm_fold` takes the
+constant abstractly.
 
-**`f * cst` is the reason the binder bound is load-bearing, again.**  `input_F_a_congr` says the
+The binder bound is needed for `f * cst`. `input_F_a_congr` says the
 encoding does not depend on `a` off the `a`-band — but only because both candidates (`0` and
 `f * cst`) fit in `2^bits`, which needs `cst < 2^bits` from `requires` and `f < 2` from the binder.
-Drop either and the bridge is false past the band, not merely unprovable. -/
+Without either one the bridge is false past the band. -/
 
 abbrev pmF (B C FL bits : Nat) (g : BasisFn) : BasisFn :=
   (List.range bits).foldl (fun h i => pmAct B C FL i h) g

@@ -166,9 +166,10 @@ def rowOfFile (path unit : String) : IO Row := do
   | .error e => throw <| IO.userError s!"{path}: spec {unit}: {e}"
   | .ok r => return r
 
-/-- `qppm_tracenorm_def row from "…qppm" for "program"` declares `row : SpecBlock`, `row_defs`,
-`row_outcomeError` (a `within probability` bound, if any) and `row_traceNormError` (the
-`within ||Tr_anc(.)||_1` bound) as the parse of that artifact's row.  Its compilation obligations are
+/-- `qppm_tracenorm_def row from "…qppm" for "program"` declares `row : SpecBlock` as the parse of
+that artifact's row, and three constants with a suffix added to the name: the `define` table
+(`_defs`), the `within probability` bound, if any (`_outcomeError`), and the `within
+||Tr_anc(.)||_1` bound (`_traceNormError`).  Its compilation obligations are
 `CompilationChecks.all`. -/
 syntax (name := qppmTraceNormDef) "qppm_tracenorm_def " ident " from " str " for " str : command
 

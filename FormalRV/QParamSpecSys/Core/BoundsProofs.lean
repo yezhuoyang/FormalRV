@@ -384,8 +384,7 @@ theorem areaBound_le (cap : Res → Option Nat) (ts : List Task) (r : Res) (M : 
 
 /-! ## §7. (T3b) a feasible schedule bounds the load at *every* instant.
 
-**`fitsAtB` tests breakpoints, and §6 needs all of `[0, M)`.**  The gap is real and this is
-where it is closed.  Given an arbitrary instant `u`:
+`fitsAtB` tests breakpoints, and §6 needs all of `[0, M)`. Given an arbitrary instant `u`:
 
   * if no task is running at `u`, the load is `0` and there is nothing to prove;
   * otherwise pick a running task `b`.  Feasibility swept `b`'s own window.  Take `v` := the largest
@@ -395,7 +394,7 @@ where it is closed.  Given an arbitrary instant `u`:
     hence `≤ v` by maximality, and `v ≤ u` is before its finish.
 
   So `load(u) ≤ load(v) ≤ c`, and the load at the untested instant is bounded by the tested one.
-  The direction is load-bearing: `v ≤ u` and the active set only grows going back to `v`. -/
+  -/
 theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) (hf : scheduleFeasible P bg cap ts = true)
     (hnd : (ts.map Task.idx).Nodup) (r : Res) (c : Nat) (hc : cap r = some c) (u : Nat) :
@@ -462,16 +461,12 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
 
 /-- **(T3) on one axis.**  Total work over capacity is a lower bound on the makespan.
 
-**The area bound divides by the full capacity and ignores the background, so it is weaker than it
-could be — and that is the safe direction.**  `idle_extract` consumes `bg .decoders` lanes for the
-whole makespan, so the capacity actually available to the tasks is `cap − bg` and `⌈work/(cap−bg)⌉`
-would be a larger, still-valid bound.  `areaBound` (`Bounds.lean` §4) divides by `cap`, so this
-theorem proves the weaker claim.  A reader must not upgrade it: the number certified here is
-`⌈work/cap⌉`, not the strongest area bound available.
+`areaBound` divides by the full capacity `cap` and ignores the background load. `idle_extract`
+occupies `bg .decoders` decoders for the whole makespan, so `⌈work/(cap−bg)⌉` would be a larger
+bound that is also valid. This theorem proves only `⌈work/cap⌉`.
 
-`bg` is unconstrained in the hypothesis, and that is deliberate — feasibility against a larger
-background is a stronger assumption, so quantifying over `bg` makes the theorem apply to the
-`noBackground` checks the corpus actually runs as well as to the loaded ones. -/
+`bg` is arbitrary, so the theorem applies to schedules checked with `noBackground` and to those
+checked with a load. -/
 theorem areaBound_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) (hf : scheduleFeasible P bg cap ts = true)
     (hnd : (ts.map Task.idx).Nodup) (r : Res) :
@@ -559,12 +554,11 @@ theorem lowerBound_retime (P : SysParams) (cap : Res → Option Nat) (g : Task �
 /-- **The certificate, as a theorem.**
 
 `isProvablyOptimal` on a feasible listing means: no re-timing of the same instructions is both
-feasible and shorter.  "The same instructions" is the scope, and it is the honest one — the
-statement quantifies over start times, not over compilations.  A different lowering of the same
-`.sysprog` is a different `ts` and this says nothing about it.
+feasible and shorter.  The statement quantifies over start times, not over compilations: another
+lowering of the same program is a different `ts`, and the theorem says nothing about it.
 
-`bg'` is allowed to differ: the rival schedule may even be checked against a smaller background
-load, and it still cannot beat the bound.  That direction is the safe one. -/
+The background `bg'` of the other schedule is arbitrary. Even with a smaller background load it
+cannot beat the bound. -/
 theorem optimal_certificate (P : SysParams) (cap : Res → Option Nat) (ts : List Task)
     (hnd : (ts.map Task.idx).Nodup) (hopt : isProvablyOptimal P cap ts = true)
     (g : Task → Nat) (bg' : Res → Nat)
@@ -579,10 +573,9 @@ theorem optimal_certificate (P : SysParams) (cap : Res → Option Nat) (ts : Lis
 
 /-! ## §10. The `Nodup` hypothesis is not an unsatisfiable one.
 
-`unsatisfiable-hypothesis-passes-every-gate` is the trap: a theorem whose hypothesis nothing can
-meet is true and worthless.  This section discharges it at the source — every list `tasksOfRegion`
-builds has distinct `idx`s, because it `filterMap`s a `zipIdx` and every arm copies the tag straight
-into the field.  So §8's second hypothesis is free on the pipeline and never has to be assumed. -/
+Every list `tasksOfRegion` builds has distinct `idx`s, because it `filterMap`s a `zipIdx` and every
+arm copies the tag straight into the field.  So the second hypothesis of §8 holds for every list
+built this way. -/
 
 /-- Generic: a `filterMap` over an index-tagged list that copies the tag into `idx` yields distinct
 `idx`s whenever the tags are distinct. -/
@@ -617,8 +610,8 @@ theorem zipIdx_snd_nodup {α : Type} (l : List α) : ((l.zipIdx).map Prod.snd).N
   exact List.nodup_range' 1
 
 /-- **Every region the layer builds has distinct indices.**  All five arms are checked,
-including the two that produce nothing (`skip`, `seq`) and the `call` arm's `none` — an unresolvable
-callee must not be able to smuggle a task with a foreign index. -/
+including the two that produce nothing (`skip`, `seq`) and the `none` of the `call` arm for a callee
+that does not resolve. -/
 theorem tasksOfRegion_idx_nodup (P : SysParams) (env : String → Nat) (G : List SysGadget)
     (p : SysProg) : ((tasksOfRegion P env G p).map Task.idx).Nodup := by
   simp only [tasksOfRegion]
@@ -670,19 +663,17 @@ theorem lowerBound_le_achieved_region (P : SysParams) (env : String → Nat) (G 
 
 /-! ## §11. The controls.
 
-A bound theorem is worthless if its conclusion is true anyway, and this one is easy to write that
-way: `criticalPath` and `achievedMakespan` are both maxima over the same list, and a careless reader
-could take `≤` for a fact of arithmetic.  It is not.  §11a exhibits a list on which it fails.
+`criticalPath` and `achievedMakespan` are both maxima over the same list, but `≤` between them needs
+feasibility: §11a gives lists on which it fails.
 
-The four things pinned here, all measured (`#eval`, read, pinned, removed — no number below was
-guessed):
+The five examples below, checked with `#guard`:
 
   fixture     feasible  crit  area   LB   achieved   what it controls
   badPair     false      200    50   200      100    (T2)'s conclusion is false without feasibility
   overPair    false      100   200   200      100    (T3)'s conclusion is false without feasibility
   tightPair   true       200    50   200      200    the bound is attained — not a strict `<`
   slackPair   true       200    50   200      600    …and not always attained — not an equality
-  optPair     true       100   200   200      200    the area half is load-bearing in `lowerBound` -/
+  optPair     true       100   200   200      200    `lowerBound` needs its area half -/
 
 /-- A fixture parameter point.  `depBetween` reads only `decoderLatencyNs`, and no fixture below
 carries an `adaptive`/`isDecode` flag, so every field here is inert — deliberately, so that these
@@ -752,12 +743,12 @@ private def slackPair : List Task := [mkT 0 0 100 0 1, mkT 1 500 100 0 1]
 #guard criticalPath Pc slackPair == 200
 #guard achievedMakespan slackPair == 600
 
-/-! ### §11c. The area half is load-bearing in `lowerBound`, not decoration.
+/-! ### §11c. `lowerBound` needs its area half.
 
-`optPair` is two saturating instructions on disjoint qubits, run one after the other.  No dependence
-edge orders them, so the critical path sees only 100 — and the schedule takes 200.  The area bound
-is what proves that 200 is optimal.  Drop `areaBoundAll` from `lowerBound` and this listing stops
-being certifiable; `isProvablyOptimal` would read `false` on an optimal schedule. -/
+`optPair` is two saturating instructions on disjoint qubits, run one after the other. No dependence
+edge orders them, so the critical path is only 100 while the schedule takes 200. The area bound
+proves that 200 is optimal. Without `areaBoundAll` in `lowerBound`, `isProvablyOptimal` would be
+`false` on this optimal schedule. -/
 private def optPair : List Task := [mkT 0 0 100 0 4, mkT 1 100 100 1 4]
 
 #guard scheduleFeasible Pc noBackground capC optPair

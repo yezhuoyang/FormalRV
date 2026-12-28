@@ -64,12 +64,11 @@ def runProgram : StabProgram → List Bool → StabilizerState → StabilizerSta
     `CliffordPPMRules`, so their faithful truth tables transfer to the
     general-IR semantics verbatim. -/
 
-/-- The H rule as a general PPM program: measure `X_dX_a`, then
-    `Z_dZ_a`. -/
+/-- The H rule as a general PPM program: measure `X_d X_a`, then `Z_d Z_a`. -/
 def hProgram : StabProgram := [StabOp.meas measXX, StabOp.meas measZZ]
 
-/-- The CNOT rule as a general PPM program: measure `Z_cZ_anc`,
-    `X_ancX_t`, then read out the ancilla `Z_anc`. -/
+/-- The CNOT rule as a general PPM program: measure `Z_c Z_anc` and `X_anc X_t`, then read out the
+ancilla `Z_anc`. -/
 def cnotProgram : StabProgram :=
   [StabOp.meas cnotMeasZZ, StabOp.meas cnotMeasXX, StabOp.meas cnotMeasZanc]
 
@@ -201,11 +200,9 @@ theorem hProgram_deferred_frame_correct (b₁ b₂ : Bool) :
     By the general `apply_PPM_outcome_independent_ops` law, the Pauli
     *structure* of the output is the same on every branch — the
     `CNOT`-conjugated generators `Z_c`, `Z_anc`, `Z_c Z_anc Z_t` — while
-    the per-branch *signs* are the deferred Pauli-frame byproduct.
-    Strikingly, the structure is also the same for every basis input:
-    all the information (input bits ⊕ measurement byproducts) lives in
-    the signs, i.e. in the frame — which is exactly why frame tracking
-    is cheap. -/
+    the per-branch *signs* are the deferred Pauli-frame byproduct. The structure is also the same
+    for every basis input: the input bits and the measurement byproducts appear only in the signs,
+    that is, in the frame. -/
 
 /-- For all 8 outcome branches, `CNOT` on `|00⟩` produces the same
     output Pauli structure (`Z_c, Z_anc, Z_cZ_ancZ_t`); the signs are

@@ -107,15 +107,13 @@ would count certificates that decode nothing. -/
 theorem Realization.width_pos {g : SympGadget} (R : Realization g) : 0 < R.rows.length :=
   List.length_pos_of_ne_nil R.hne
 
-/-! ## §1b. The obligation the certificate still does not carry.
+/-! ## §1b. An obligation that the certificate does not carry
 
-`hnontrivial` excludes the identity target.  It does not exclude a target that lies in the merged
-stabilizer group — such an operator is measured deterministically and carries no logical
-information, so a `Realization` of it would be a certificate for a measurement that reads a
-constant.
-
-Stating it is honest; assuming it would not be.  `GF2Witness.sepWitness` is the intended discharge:
-a linear functional vanishing on every generator but not on the target. -/
+`hnontrivial` excludes the identity target. It does not exclude a target in the merged stabilizer
+group, whose measurement is deterministic and carries no logical information. `TargetIsLogical`
+states that condition; it is neither proved nor assumed for a general `Realization`.
+`GF2Witness.sepWitness` can prove it for a concrete gadget: a linear functional that vanishes on
+every generator but not on the target. -/
 
 /-- The target is not a product of merged stabilizer generators. -/
 def TargetIsLogical (g : SympGadget) (R : Realization g) : Prop :=
@@ -284,15 +282,10 @@ theorem lp15Layer_targets_differ : realX0.target ≠ realX1.target := by decide
 theorem lp15Layer_rows_disjoint :
     ∀ r ∈ realX0.rows, r ∉ realX1.rows := by decide
 
-/-! ## §3b. The cross-block layer — the layout that is actually lowerable.
+/-! ## §3b. The cross-block layer
 
-`lp15Layer` measures `X̄₀` and `X̄₁` of the same block.  That is the 3-per-block layout which
-`SimSquare`'s `cx_not_homogeneous_at_three` rules out as unlowerable — so as a demonstration of a
-schedulable layer it is misleading, however correct its algebra.
-
-`lpCross2` is the two-block gadget, and its two targets sit **one per block** — the layout
-`BlockHomogeneous` does admit.  This is the layer a real program would use, and it is the one to
-quote. -/
+`lp15Layer` measures `X̄₀` and `X̄₁` of the same block. The two targets of the two-block gadget
+`lpCross2` lie in different blocks, one per block. -/
 
 /-- `X̄₀` of block 0, realised by two merged generators of the cross-block gadget. -/
 def crossX0 : Realization lpCross2 where
@@ -305,7 +298,7 @@ def crossX0 : Realization lpCross2 where
   hverify := lpCross2_verifies
   hnontrivial := by decide
 
-/-- `X̄₀` of block 1 — a different block, which is what makes the pair schedulable. -/
+/-- `X̄₀` of block 1, realised by two other merged generators of the cross-block gadget. -/
 def crossX1 : Realization lpCross2 where
   target := lpCross2.lift (lpCross2.targets.getD 1 [])
   rows := [lpCross2.mergedS.getD 14 [], lpCross2.mergedS.getD 15 []]
@@ -325,8 +318,7 @@ theorem lpCross2_iso : isotropic lpCross2.mergedN lpCross2.mergedS = true := by 
 
 /-- **Two logicals on two different blocks, decoded from one merge.**
 
-This is the statement a compiler needs: the layout is block-homogeneous, so it is lowerable, and
-both targets come off the single joint measurement. -/
+Both targets are decoded from the single joint measurement. -/
 theorem crossLayer_joint_decode (outR outS : List Bool)
     (hR : crossX0.rows.length = outR.length) (hS : crossX1.rows.length = outS.length) :
     rowMat lpCross2.mergedN crossX0.target

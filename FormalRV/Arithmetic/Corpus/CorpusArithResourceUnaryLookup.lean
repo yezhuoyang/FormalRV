@@ -119,7 +119,7 @@ theorem ulStep_cost (F iv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv 
         (((GExpr.lit 2).mul (GExpr.lit iv)).add (GExpr.lit 2)))).costN? 0 env aenv = _
   rfl
 
-/-- ### §2b the call-cell loop, in a second lane.
+/-- ### §2b the call-cell loop, in a second file.
 
     `for 0 ≤ k < n: ulPrefixStep(k) @ id()`.  `hcell` is `ulStep_cost` cited verbatim; `hga` is
     `rfl` (the certificate descends through the call to the `CCX`); `hfc` is `omega`.  No loop

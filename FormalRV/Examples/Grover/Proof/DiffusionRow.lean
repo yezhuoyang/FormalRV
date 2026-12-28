@@ -556,10 +556,10 @@ theorem groverDiffusion_pre_holds_at_a_real_loop_cell : grDiffReq.pre grDefs (0+
 /-! ## §D14 The other arm — `n = 2`, where the inner `mcz` is a bare `CZ(0,1)`
 
 `groverDiffusion`'s `requires` is `2 ≤ n`, and at `n = 2` the `mcz` it wraps compiles to
-`CZ(0, 1)` with no ancilla at all.  Stating the row only at `n = m0+3` would leave a third of the
-`requires` unproved, so the second arm is discharged here from the same driver.  Note it needs
-no off-band-zero hypothesis: the bare `CZ` is diagonal on every label, so this arm inhabits the
-full middle spec and `MidSpecOffBandZero` is obtained by forgetting the hypothesis. -/
+`CZ(0, 1)` with no ancilla at all.  The row at `n = m0+3` does not cover this case, so it is proved
+here from the same driver. It needs no off-band-zero hypothesis: the bare `CZ` is diagonal on every
+label, so this arm inhabits the full middle spec and `MidSpecOffBandZero` is obtained by forgetting
+the hypothesis. -/
 
 noncomputable def czMat (dim a b : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   uc_eval (FormalRV.SQIRPort.controlled_Rz a b (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))
@@ -694,10 +694,10 @@ theorem groverDiffusion_n2_pre_holds_at_the_witness : grDiffReq.pre grDefs (0+2)
 
 /-! ## §D15 The two anti-vacuity controls
 
-The row is an equality between two states, and an equality is cheap if either side is secretly
-the identity.  Both sides are checked here: the middle really carries `-1` at the all-zero band
-word (so `gdMid` is a reflection, not `I`), and the parsed `ensures` amplitude really differs from
-the parsed `assumes` amplitude at a legal `α` (so `grvNegDiffuse` is not the identity either). -/
+The row is an equality between two states, and it would say little if both sides were the identity.
+Both sides are checked here: the middle carries `-1` at the all-zero band word (so `gdMid` is a
+reflection, not `I`), and the parsed `ensures` amplitude really differs from the parsed `assumes`
+amplitude at a legal `α` (so `grvNegDiffuse` is not the identity either). -/
 
 /-- Circuit side: the X-masked `mcz` really is `-1` on the all-zero word. -/
 theorem gdMid_flips_the_zero_word (dim m0 anc : Nat)

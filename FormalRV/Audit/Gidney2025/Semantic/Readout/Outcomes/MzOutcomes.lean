@@ -11,7 +11,7 @@ The parsed row of `mzDescending` in `Gidney2025.prog` carries the outcome clause
 
     outcomes  Pr[ c[cb, cb + W) = x ] = 1
 
-and `specTriple` does not read it: `SemanticProof.mzDescending_correct` proves the state half only.
+and `specTriple` does not read it: `HoareMzFramedRow.block` proves the state half only.
 This module proves the other half, `mzDescending_outcomes`: the record band reads `x` with
 probability one, at every width, stride, base and slot. It models one trip as `mzAct` and the
 descending sweep as the fold `mzFold`, proves the channel through `mzCell` and `mzChain`, and binds
@@ -41,7 +41,7 @@ section carries it through the common Hoare range rule.
 - §2 the three fold lemmas above;
 - §3 the channel, a fold of deterministic trips (`mzCell`, `mzChain`, `mzDescending_outcomes`);
 - §V anti-vacuity: the separation and the stride are both used;
-- §6 the ledger binding `gMzDescOutRow`, which makes the Born column visible to the corpus survey.
+- §6 the binding `gMzDescOutRow` to the parsed block.
 -/
 
 set_option autoImplicit false
@@ -142,7 +142,7 @@ noncomputable def mzCell (dim base stride cb k : Nat) : BaseCom dim :=
   Com.useq (writeCell dim (base + stride * k) (cb + k))
            (writeCell dim (cb + k) (base + stride * k))
 
-/-- The existing ascending command fold used by the shipped lowering. -/
+/-- The ascending command fold used by the lowering. -/
 noncomputable abbrev mzChain (dim base stride cb : Nat) : Nat → BaseCom dim :=
   FormalRV.QParam.ExE.comAsc (mzCell dim base stride cb)
 
@@ -245,9 +245,9 @@ theorem mzDescending_outcomes (de : DefEnv) (F : Nat) (c : Ctx)
       bandReadsProb_of_support dim _ _ _ hsupp, htr]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-! ## §V Anti-vacuity — the separation and the stride are both spent
+/-! ## §V Anti-vacuity — the separation and the stride are both used
 
-`hsep` is spent in all three lemmas (it is what keeps a trip's qubit write off the record band),
+`hsep` is used in all three lemmas (it keeps a trip's qubit write off the record band),
 and `0 < stride` in exactly one — `mzFold_wire_above`, where two trips' wires must be distinct.
 At `stride = 0` every trip writes the same wire and §2's third lemma is false. -/
 
@@ -268,12 +268,9 @@ example (base cb : Nat) (f : BasisFn)
 
 end AntiVacuity
 
-/-! ## §6 The ledger binding
+/-! ## §6 The binding to the parsed block
 
-The survey scans for a `<stem>_outcomes` theorem only in files that are in the corpus set, and
-that set is one directory plus every file carrying a `qparmspec_def`.  Without this the Born
-column above is proved and invisible — the same rule that `ModAddBackRow` §8 records for the state
-column. -/
+`gMzDescOutRow` is read from the `.prog` in this file and equals `gMzDescendingReq`. -/
 
 qparmspec_def gMzDescOutRow from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "mzDescending"

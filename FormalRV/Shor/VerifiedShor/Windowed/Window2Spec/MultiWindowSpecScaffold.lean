@@ -124,16 +124,10 @@ as `numWin` windows followed by the `numWin`-th selected-add. -/
 
 /-! ## Full-state selected-add spec
 
-Strengthens the selected-add spec from target-decode
-(`toyWindow2SelectedAddGate_correct_spec`) to
-full-state correctness. The composed gate maps a `Case3Input`
-state to a `Case3Input` state with the accumulator updated
-according to `windowedStepSpec` — preserving the input shape so
-the next selected-add gate (at the next window) can chain.
-
-This is the prerequisite for the multi-window circuit correctness
-theorem: without preserved state shape, sequential `selectedAdd`
-applications can't be composed via the spec interface. -/
+`toyWindow2SelectedAddGate_correct_spec` gives the decoded target of the selected-add gate. Here the
+whole output state is determined. The composed gate maps a `Case3Input` state to a `Case3Input`
+state with the accumulator updated according to `windowedStepSpec`. The output has the shape of the
+input, so the selected-add gates of successive windows compose. -/
 
 /-- **Full-state selected-add correctness.** The composed
 windowSize=2 selected-add gate produces a `Case3Input` state with
@@ -471,7 +465,6 @@ theorem windowed2Input_eq_qstart_2
   | zero => rfl
   | succ n ih =>
     rw [windowed2Input_succ, windowed2Input_qstart_succ, ih]
-
 
 end Windowed
 end FormalRV.Shor.VerifiedShor

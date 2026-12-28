@@ -369,7 +369,7 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
         simp [Tmpl.demand, Tmpl.anc, Tmpl.recs, base] at hx ⊢ <;> omega
   | inject r =>
       rw [Tmpl.inst, injectAt_claims]
-      cases ρ <;> cases hn : r.neg <;> refine ⟨by simp <;> omega, ?_⟩ <;> intro x hx <;>
+      cases ρ <;> cases hn : r.neg <;> refine ⟨by simp [Nat.add_assoc], ?_⟩ <;> intro x hx <;>
         simp [Tmpl.demand, Tmpl.anc, Tmpl.recs, base, hn] at hx ⊢ <;> omega
   | cczTel x y z =>
       rw [Tmpl.inst]

@@ -31,9 +31,9 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §14a The context — `bits`, `cst`, `cstInv`
 
-`mulInPlaceConst`'s `resource` line reads its own parameter names.  A context missing `cstInv`
-would evaluate that name to `0` (`specFreeName` vacuity) and `cliffMulInPlace` would silently be a
-column about `(2^bits − 0) % 2^bits = 0`, i.e. about a popcount of zero. -/
+`mulInPlaceConst`'s `resource` line reads its own parameter names.  In a context without `cstInv`
+that name evaluates to `0`, and `cliffMulInPlace` would be about `(2^bits − 0) % 2^bits = 0`, a
+popcount of zero. -/
 noncomputable def geCtxMul (dim bits cst cstInv : Nat) : Ctx :=
   ctxOf geTopReq dim [("bits", bits), ("cst", cst), ("cstInv", cstInv)]
 
@@ -167,11 +167,10 @@ theorem mulInPlaceConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §14c The cost witnesses — read off the frozen leaf costs, and spelled to match the spec
+/-! ### §14c The cost witnesses, spelled to match the spec
 
-The spelling is load-bearing, and §11f already paid for learning it: `toff` is written
-`2 * (bits * (2 * bits))` and not `4 * bits^2` because that is the order the `define` chain
-`toffMulInPlace → toffMulAccConst → toffRelocAdder` evaluates in. -/
+`toff` is written `2 * (bits * (2 * bits))` and not `4 * bits^2`, because that is the order the
+`define` chain `toffMulInPlace → toffMulAccConst → toffRelocAdder` evaluates in. -/
 
 /-- one `CX` per set bit of `cst` in the low `n` positions — the bitmask loop. -/
 def cPrepCost (cst n : Nat) : Cost := { cliff := FormalRV.QParamSpec.BasisCostAlgebra.popcN cst n }
@@ -208,14 +207,13 @@ def cosetPrepCost (bits cm nn ninv kk : Nat) : Cost :=
 
 /-! ### §14d The pricing lemmas — on the elaborated call, six levels down
 
-Each is stated at two environments (`eenv` for elaboration, `lenv` for pricing) exactly as §11's
-family is, which is what lets the loop rules instantiate them directly — the hole
-`CostEnvCongr.costN?_env_congr` was built to patch does not open here. -/
+Each is stated at two environments (`eenv` for elaboration, `lenv` for pricing) as in §11, so the
+loop rules can instantiate them directly. -/
 
 /-- **The bitmask leaf.**  `elabAt` decides `(cst >> i) % 2 = 1` at elaboration time, so cell
-`i` is either a `CX` or `Circ.skip` — a varying cell.  `cost_unrollAsc_const` genuinely does not
-apply: at `cst = 5` cell `0` costs a Clifford and cell `1` costs nothing.  `sum_bitmask` is the
-arithmetic that turns the componentwise answer into `popcN`. -/
+`i` is either a `CX` or `Circ.skip` — a varying cell.  `cost_unrollAsc_const` does not apply: at
+`cst = 5` cell `0` costs a Clifford and cell `1` costs nothing.  `sum_bitmask` is the arithmetic
+that turns the componentwise answer into `popcN`. -/
 theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (ctrlE addBaseE cstE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (cstv nv : Nat)
     (hcst : cstE.eval eenv aenv = cstv) (hnE : nE.eval eenv aenv = nv) :
@@ -270,8 +268,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.sum_bitmask (cstE.eval eenv aenv) 1 (nE.eval eenv aenv)
 
 /-- The same loop with `X` instead of `CX` — `addConstInto`'s constant is not controlled.
-    The two leaves are separate theorems on purpose: they price the same but they are different
-    circuits, and a shared lemma would have had to quantify over the gate constructor. -/
+    The two leaves have the same price but are different circuits, so each has its own theorem. -/
 theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (addBaseE cstE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (cstv nv : Nat)
     (hcst : cstE.eval eenv aenv = cstv) (hnE : nE.eval eenv aenv = nv) :

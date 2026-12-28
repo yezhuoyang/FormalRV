@@ -137,9 +137,8 @@ def mpLoop : Circ :=
   Circ.forRange "i" (.lit 0) (.var "n")
     (Circ.mzInto ((GExpr.var "base").add (.var "i")) ((GExpr.var "cb").add (.var "i")))
 
-/-- **The body pin — `mpLoop` is what the file parses to**, not a hand-built lookalike.
-    This is the guard that makes every theorem below about `Shor.prog`; a `.prog` edit that
-    changed the loop would break here rather than silently proving the old circuit. -/
+/-- `mpLoop` is the parsed body of `measurePhase`, so the theorems below are about `Shor.prog`. An
+edit of the `.prog` that changes the loop breaks this proof. -/
 theorem mp_is_the_parse :
     (GadgetEnv.find shGadgets "measurePhase").map (·.body) = some mpLoop := rfl
 
@@ -190,12 +189,10 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
     (hH : ∀ z : ℂ, SExpr.evalF de F (c.withVar "x" z)
             ((SExpr.var "base").add (SExpr.var "n")) = ((base + n : Nat) : ℂ))
     (hX : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar "x" (j : ℂ)) (SExpr.var "x")) = j)
-    -- The `requires` conjuncts, verbatim.  `hbr` is `base + n ≤ rec`, `hrc` is `rec + n ≤ cb`
-    -- (the 32aff9d7 repair) and `hcd` is `cb + n ≤ dim`.  `hrc` is load-bearing and is the
-    -- Only source of the band separation: `ez_recordBandAt`'s `hband` needs
-    -- `base + a ≠ cb + b` for all `a, b < n`, i.e. `base + n ≤ cb`, and that is exactly
-    -- `hbr` followed by `hrc`.  A proof that did not spend `hrc` would be proving a
-    -- A different block.
+    -- The `requires` conjuncts. `hbr` is `base + n ≤ rec`, `hrc` is `rec + n ≤ cb` and `hcd` is
+    -- `cb + n ≤ dim`. `hrc` gives the band separation: `ez_recordBandAt`'s `hband` needs
+    -- `base + a ≠ cb + b` for all `a, b < n`, i.e. `base + n ≤ cb`, which is `hbr` followed by
+    -- `hrc`.
     (hbr : base + n ≤ rec) (hrc : rec + n ≤ cb) (hcd : cb + n ≤ dim)
     (C : BaseCom dim)
     (hC : (elabAt shGadgets [] (g + 5)
@@ -253,9 +250,9 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
 
 /-! ### §17c The lowering, supplied -/
 
-/-- the lowering at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — computed by `rfl`, not assumed.
-    Note the asymmetry, which is `toBaseCom`'s: the qubit index carries `off` (here `0`), the
-    record index does not.  That is why `base` had to live in the `GExpr` and not in `off`. -/
+/-- the lowering at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — by `rfl`. Note the asymmetry,
+    which is `toBaseCom`'s: the qubit index carries `off` (here `0`), the record index does not.  So
+    `base` is part of the `GExpr` and not of `off`. -/
 theorem mp_lower_2 :
     (elabAt shGadgets [] (0 + 5) [("n", 2), ("base", 1), ("rec", 3), ("cb", 5)] mpLoop).toBaseCom
         [] 8 [("n", 2), ("base", 1), ("rec", 3), ("cb", 5)] 0
@@ -267,19 +264,18 @@ theorem mp_lower_2 :
           (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X 6)) Com.cskip)
                     (Com.meas 6 (Com.embedU (BaseUCom.X 2)) Com.cskip))) := rfl
 
-/-- **The anti-vacuity witness**, at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — and the
-lowering is supplied by `mp_lower_2`, not assumed, so this is a claim about the circuit the file
-really parses to.
+/-- **The anti-vacuity witness**, at `n = 2, base = 1, rec = 3, cb = 5, dim = 8` — and `mp_lower_2`
+supplies the lowering, so this is a claim about the parsed circuit.
 
 **Why each coordinate is non-degenerate**, since a witness at a degenerate point proves nothing:
   * `n = 2`, not `1`.  At `n = 1` both preserver premises of `ez_unrollAsc_release`
     (`∀ j, i < j < m` and `∀ j < i`) are vacuously true, so a single-trip witness never exercises
     a preserver cell at all.  At `n = 2` trip 0 must survive trip 1 and trip 1 must not disturb
     trip 0's slot — both quantifiers have an inhabitant.
-  * `base = 1`, not `0`.  The base is the whole reason `ez_recordBandAt` exists; at `base = 0` the
-    based form collapses to the old `ez_recordBand` and the generalisation is untested.
+  * `base = 1`, not `0`.  At `base = 0` the based form `ez_recordBandAt` is `ez_recordBand`, and the
+    base would not be tested.
   * `rec = 3` and `cb = 5` make both separations tight — `base + n = 3 = rec` and
-    `rec + n = 5 = cb` — so neither conjunct has slack to hide behind.
+    `rec + n = 5 = cb` — so neither conjunct has slack.
   * `dim = 8 > cb + n = 7`, so the projector is not at the last wire. -/
 theorem measurePhase_row_is_satisfiable (de : DefEnv) (F : Nat) :
     ∃ C : BaseCom 8,
@@ -320,7 +316,7 @@ open FormalRV.QParamSpec.QftInv
 
 /-! ## §Q.1 The parsed body and its lowering -/
 
-/-- The parsed body, written out — `#eval`'d off `shGadgets`, not guessed. -/
+/-- The parsed body, written out. -/
 def qftInvBody : Circ :=
   Circ.seq
     (Circ.forRange "i" (.lit 0) (.var "n")
@@ -429,8 +425,7 @@ theorem shQftInv_ensures : shQftInvReq.ensures
                       (.smul qCoeff
                         (.w (.ketE (.app "rev" [.var "n", .var "y"]) qBand))) } := rfl
 
-/-- the parsed coefficient is `2^{-n/2}·e^{-2πi·y·x/2ⁿ}` — the `ω` arm read off the interpreter,
-    not assumed. -/
+/-- the parsed coefficient is `2^{-n/2}·e^{-2πi·y·x/2ⁿ}` — the `ω` arm of the interpreter. -/
 theorem qftInv_coeff (F : Nat) (c : Ctx) (n j k : Nat)
     (hpow : SExpr.evalF shDefs F c ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ n : Nat) : ℂ))
     (hx : SExpr.evalF shDefs F c (SExpr.var "x") = (j : ℂ))
@@ -541,9 +536,9 @@ theorem shQftInv_correct (F : Nat) (c : Ctx) (dim base n : Nat)
   rw [hpre, hpost, qftInvMat_acts dim base n hbn j hj]
 
 /-- **The anti-vacuity witness.**  Every hypothesis of `shQftInv_correct` is an evaluation
-    fact about the parse, and an unsatisfiable one would make the row prove nothing while going
-    green.  They are inhabited: at `n = 2`, `base = 0`, `dim = 2` — a width that really runs the
-    ladder and the reversing swap layer (`n / 2 = 1`, so the swap is not a zero-trip loop). -/
+    fact about the parse, and an unsatisfiable one would make the row prove nothing. They are
+    inhabited: at `n = 2`, `base = 0`, `dim = 2` — a width that really runs the ladder and the
+    reversing swap layer (`n / 2 = 1`, so the swap is not a zero-trip loop). -/
 theorem shQftInv_row_is_satisfiable (F : Nat) :
     specTriple shQftInvReq shDefs (F + 4)
       { vars := [("n", ((2 : Nat) : ℂ)), ("base", ((0 : Nat) : ℂ))] } 2

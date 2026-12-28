@@ -31,8 +31,9 @@ open FormalRV.Framework.PPMUpdate
 
 /-! ## The pivot type -/
 
-/-- A CSS code as its GF(2) check-matrix pair.  Mirrors `bposd.css_code`.
-    `hx`/`hz` are the X- and Z-stabilizer parity matrices, rows of length `n`. -/
+/-- A CSS code as its pair of GF(2) check matrices: `hx` and `hz` are the X- and Z-stabilizer parity
+matrices, with rows of length `n`. The row lengths and the commutation condition are checked by
+`valid`, not by the structure. -/
 structure CSSCode where
   n  : Nat
   hx : BoolMat
@@ -79,9 +80,8 @@ def toStabilizers (c : CSSCode) : StabilizerState :=
 
 /-! ## Adapter to the flat resource container `Framework.QECCode` -/
 
-/-- Project to the flat L4 resource container.  `k` and `d` are supplied
-    separately (distance is not derived — honest residue; `k` derivation
-    needs GF(2) rank, a later module). -/
+/-- Project to the flat resource container `Framework.QECCode`. `k` and `d` are supplied by the
+caller; neither is derived from the check matrices. -/
 def toQECCode (c : CSSCode) (k d : Nat) : Framework.QECCode :=
   { n := c.n, k := k, d := d, hx := c.hx, hz := c.hz }
 

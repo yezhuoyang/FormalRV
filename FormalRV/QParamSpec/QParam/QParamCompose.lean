@@ -49,7 +49,7 @@ def SpecCost (env : VarEnv) (aenv : ArrEnv) (circ : Circ)
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) : Prop :=
   ∃ cost : Cost, Circ.cost? env aenv circ = some cost ∧ specCostOK b de fuel c cost
 
-/-- The introduction rule — the atom axiom.  A lane's own cost lemma plus its block's evaluation.
+/-- The introduction rule — the atom axiom.  A proof's own cost lemma plus its block's evaluation.
     Every `<g>_R_count_parsed_holds` in the tree is an instance. -/
 theorem SpecCost.intro {env : VarEnv} {aenv : ArrEnv} {circ : Circ} {b : SpecBlock}
     {de : DefEnv} {fuel : Nat} {c : Ctx} {cost : Cost}
@@ -60,7 +60,7 @@ theorem SpecCost.intro {env : VarEnv} {aenv : ArrEnv} {circ : Circ} {b : SpecBlo
 
 /-! ## §2 The side conditions — relations on the parsed blocks
 
-These are the only thing a lane supplies.  They mention no circuit and no `Cost`: they are pure
+These are the only thing a proof supplies.  They mention no circuit and no `Cost`: they are pure
 statements about what three (or two) `resource` lines read to, so they are discharged by `omega` /
 `push_cast` on `SExpr` evaluations and nothing else. -/
 
@@ -77,18 +77,12 @@ def ResourceScale (de : DefEnv) (fuel : Nat) (c : Ctx) (m : Nat) (B1 B : SpecBlo
     ∃ v1, (k, v1) ∈ B1.resource ∧
       toI (SExpr.evalF de fuel c v) = (m : ℤ) * toI (SExpr.evalF de fuel c v1)
 
-/-- **`B` reads as the Σ over `k < m` of `B1`, each trip read in its own context.**
+/-- `B` reads as the sum over `k < m` of `B1`, each trip read in its own context.
 
-This is the side condition `ResourceScale` becomes when the loop's cell is not constant.  A
-Draper carry-tree round has `⌊n/2ⁱ⌋` Toffolis at round `i`, and `Gidney2025`'s `gLoop2` step runs
-at `n = D−1−u`: the cell's parsed block does not change, but the context it is read in does.  `cc`
-is that per-trip context — the elaborator's `(v, lo + k) :: env` seen from the spec side.
-
-`ResourceScale` is the constant instance (`resourceSumOver_of_scale` below), so this generalises
-in place; it is not a second side condition for the same rule.
-
-Like §2's other three it mentions no circuit and no `Cost`: it is a statement about what two
-parsed lines read to, which is what keeps the lane's contribution to arithmetic. -/
+This is the side condition for a loop whose cell is not constant. Trip `u` of `gLoop2` in
+`Gidney2025.prog`, for example, runs its step at `n = D-1-u`: the cell's parsed block is the same at
+every trip, and the context it is read in changes. `cc` gives the context of each trip.
+`ResourceScale` is the constant instance (`resourceSumOver_of_scale`). -/
 def ResourceSumOver (de : DefEnv) (fuel : Nat) (cc : Nat → Ctx) (c : Ctx) (m : Nat)
     (B1 B : SpecBlock) : Prop :=
   ∀ k v, (k, v) ∈ B.resource →
@@ -96,9 +90,8 @@ def ResourceSumOver (de : DefEnv) (fuel : Nat) (cc : Nat → Ctx) (c : Ctx) (m :
       toI (SExpr.evalF de fuel c v)
         = ∑ i ∈ Finset.range m, toI (SExpr.evalF de fuel (cc i) v1)
 
-/-- **`ResourceScale` is `ResourceSumOver` at a constant context** — `∑_{i<m} z = m · z`.  This
-    is what makes `SpecCost.unrollAsc` an instance of `SpecCost.unrollAscSum` rather than a
-    parallel rule. -/
+/-- `ResourceScale` is `ResourceSumOver` at a constant context, because `∑_{i<m} z = m · z`. So
+`SpecCost.unrollAsc` is an instance of `SpecCost.unrollAscSum`. -/
 theorem resourceSumOver_of_scale {de : DefEnv} {fuel : Nat} {c : Ctx} {m : Nat}
     {B1 B : SpecBlock} (h : ResourceScale de fuel c m B1 B) :
     ResourceSumOver de fuel (fun _ => c) c m B1 B := by
@@ -117,7 +110,7 @@ theorem resourceSumOver_of_scale {de : DefEnv} {fuel : Nat} {c : Ctx} {m : Nat}
 1. The composite's line is an `.app`, not a `.sum`.  `resourceSumOver_of_sum_line`'s `hmem`
    demands `e = SExpr.sum v bd bo` syntactically.  `gLoop2`'s line is `toffoli: toffL2(D, cl)` —
    a `SExpr.app "toffL2" [.var "D", .var "cl"]`.  The `Σ` is in the `define`'s body, one `.app`
-   unfold away, and the grammar gives a lane no way to inline it.  And `t: 7*toffL2(D, cl)` is not
+   unfold away, and the grammar gives no way to inline it.  And `t: 7*toffL2(D, cl)` is not
    even an `.app` at the head.
 2. The cell's line is a different expression from the `Σ`'s body.  `hmem` also demands
    `(k, bo) ∈ B1.resource` — the cell's parsed line must be the summand.  `gLoop2Step`'s line is
@@ -134,16 +127,15 @@ four different value functions in one application. -/
 
 A `Ctx` prepend, not a syntactic substitution: the callee's parameters shadow the caller's
 bindings of the same name and the caller's other bindings stay visible underneath
-(`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  Named here because a lane must be
+(`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  Named here because a proof must be
 able to state its `hbd`/`hbo` hypotheses in it. -/
 noncomputable def calleeCtx (de : DefEnv) (f : Nat) (c : Ctx) (d : Defn) (args : List SExpr) :
     Ctx :=
   { c with vars := (d.params.zip (args.map (fun a => SExpr.evalF de f c a))) ++ c.vars }
 
-/-- the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.
-    `FormalRV/QParamSpec/Basis/Rail.lean`'s `foldl_range_add_eq_sum` is the fold form of the same
-    bridge and lives downstream of this file, so it cannot be reused here; this is the `map`/`sum`
-    form, four lines, not a second rail. -/
+/-- The sum of a mapped `List.range`, which is what `evalF_sum_nat` returns, is a `Finset.range`
+sum. The fold form of the same fact is `foldl_range_add_eq_sum` in
+`FormalRV/QParamSpec/Basis/Rail/SumAndProduct.lean`, downstream of this file. -/
 theorem sum_map_range_eq_finset_sum (g : Nat → Nat) : ∀ n : Nat,
     ((List.range n).map g).sum = ∑ i ∈ Finset.range n, g i := by
   intro n
@@ -158,10 +150,9 @@ theorem sum_map_range_eq_finset_sum (g : Nat → Nat) : ∀ n : Nat,
 This is the arithmetic half of the Σ-fold rule: the `.app` is unfolded once (the only fuel-consuming
 arm), the body is required to be the `Σ`, and the `Σ` arm is discharged by `evalF_sum_nat`.
 
-The fuel is `F+1` on the outside and `F` inside, and that asymmetry is not cosmetic: a lane that
-states its column at `specCostOK`'s fuel `64` must supply `hbd`/`hbo` at `63`.  `hbo` is bounded
-by `i < m` for the reason `valN_sum`'s docstring gives — an unbounded cell equation is unmeetable by
-a fuel-bounded body. -/
+The fuel is `F+1` on the outside and `F` inside: a proof that states its column at `specCostOK`'s
+fuel `64` must supply `hbd`/`hbo` at `63`.  `hbo` is bounded by `i < m` for the reason `valN_sum`'s
+docstring gives — an unbounded cell equation is unmeetable by a fuel-bounded body. -/
 theorem evalF_app_sum_nat (de : DefEnv) (F : Nat) (c : Ctx) (nm key : String)
     (args : List SExpr) (d : Defn) (v : String) (bd bo : SExpr) (m : Nat) (g : Nat → Nat)
     (hfind : de.find? (fun p => p.1 == nm) = some (key, d))
@@ -177,22 +168,17 @@ theorem evalF_app_sum_nat (de : DefEnv) (F : Nat) (c : Ctx) (nm key : String)
   rw [hbody, evalF_sum_nat de F (calleeCtx de F c d args) v bd bo m g hbd hbo,
     sum_map_range_eq_finset_sum]
 
-/-- **The Σ-fold rule: `ResourceSumOver` from per-key, per-trip *values*.**
+/-- The Σ-fold rule: `ResourceSumOver` from values, per key and per trip.
 
-This is the rule blocker C needed, and its whole content is that the two halves of a Σ-valued
-loop column meet at a number.  For each key of the composite's block the lane names
+For each key of the composite's block, give `e1`, the cell's parsed line for that key, and `g`, the
+natural number that trip `i` costs. Two value facts are to be proved: `e1` reads as `g i` in the
+context of trip `i < m`, and the composite's line reads as `∑ i < m, g i`. Nothing is asked of the
+syntax of either line.
 
-* `e1` — the CELL's parsed line for that key (any expression, in the cell's own per-trip context);
-* `g` — the natural number trip `i` costs;
-
-and proves two value facts.  Nothing syntactic is demanded of either line, which is exactly what
-`resourceSumOver_of_sum_line` demanded and could not get (§2b's header, reasons 1 and 2).
-
-Per key, so a ragged block is one application: `toffoli: toffL2(D,cl)` and `t: 7*toffL2(D,cl)`
-supply different `g`s, and `rot: 0` supplies `g = fun _ => 0`.
-The composite's conjunct is supplied by `evalF_app_sum_nat` for a bare `Σ`-bodied `define`, and
-by `valN_mul`/`valN_add` on top of it for a scaled or offset line.
-Not a second loop rule: it produces the `hB` argument of the existing `SpecCost.unrollAscSum`. -/
+The keys may use different functions `g`, as `toffoli: toffL2(D,cl)`, `t: 7*toffL2(D,cl)` and
+`rot: 0` do. `evalF_app_sum_nat` proves the composite's fact for a `define` whose body is a `Σ`, and
+`evalF_mul_nat` and `evalF_add_nat` extend it to a scaled or offset line. The result is the `hB`
+argument of `SpecCost.unrollAscSum`. -/
 theorem resourceSumOver_of_values {de : DefEnv} {fuel : Nat} {cc : Nat → Ctx} {c : Ctx}
     {m : Nat} {B1 B : SpecBlock}
     (h : ∀ k e, (k, e) ∈ B.resource → ∃ (e1 : SExpr) (g : Nat → Nat),
@@ -227,8 +213,7 @@ private theorem costKey_cases (k : ResKey) (x : Cost) (z : ℤ) :
 /-- **The sequence rule.**  The resource analogue of Hoare's
     `{A} p {B} → {B} q {C} → {A} p;q {C}`: costs add along `⨾`.
 
-Nothing here is lane-specific.  `p`, `q`, `B1`, `B2`, `B`, the environment and the context are all
-arbitrary; the only input is `ResourceSum`, an arithmetic fact about the three parsed lines. -/
+Everything is arbitrary except `ResourceSum`, an arithmetic fact about the three parsed blocks. -/
 theorem SpecCost.seq {env : VarEnv} {aenv : ArrEnv} {p q : Circ} {B1 B2 B : SpecBlock}
     {de : DefEnv} {fuel : Nat} {c : Ctx}
     (h1 : SpecCost env aenv p B1 de fuel c)
@@ -244,9 +229,7 @@ theorem SpecCost.seq {env : VarEnv} {aenv : ArrEnv} {p q : Circ} {B1 B2 B : Spec
   have e2 := hy k v2 hm2
   cases k <;>
     simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq] at e1 e2 ⊢ <;>
-    first
-      | trivial
-      | (push_cast; omega)
+    (push_cast; omega)
 
 /-- The ℕ→ℤ cast commutes with a `Finset.range` sum — spent once per key by the loop rule below. -/
 private theorem cast_sum_congr {m : Nat} {f : Nat → Nat} {z : Nat → ℤ}
@@ -254,17 +237,11 @@ private theorem cast_sum_congr {m : Nat} {f : Nat → Nat} {z : Nat → ℤ}
     ((∑ i ∈ Finset.range m, f i : ℕ) : ℤ) = ∑ i ∈ Finset.range m, z i := by
   rw [Nat.cast_sum]; exact Finset.sum_congr rfl (fun i _ => h i)
 
-/-- **The loop rule — A cell whose cost moves with the trip.**
+/-- The loop rule, for a cell whose cost varies with the trip.
 
-`SpecCost.unrollAsc` (below) is this rule at a constant cell. This one is for a cell whose cost
-varies with the index, such as the rounds of Cain–Xu's QCLA.
-
-Three inputs, and only the third is the lane's:
-* `hcell` — trip `k` prices to `x k`.  Discharged by `Grover.cost_call_forRange_sum` or `rfl`.
-* `h1` — the CELL's parsed block holds of `x k`, read in the trip's own context `cc k`.
-* `hB` — `ResourceSumOver`: the loop's parsed line reads as `∑_{k<m}` the cell's line.  Pure
-  `SExpr` arithmetic; for a Draper carry tree this is where the binary-weight identity is spent
-  (`FormalRV/QParamSpec/Basis/Rail.lean` §8b′). -/
+`hcell` says that trip `k` costs `x k`. `h1` says that the cell's parsed block holds of `x k` in
+that trip's context `cc k`. `hB` says that the loop's parsed line reads as the sum over `k < m` of
+the cell's line. `SpecCost.unrollAsc` below is the constant case. -/
 theorem SpecCost.unrollAscSum {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} {B1 B : SpecBlock}
     {de : DefEnv} {fuel : Nat} {c : Ctx} {cc : Nat → Ctx} {x : Nat → Cost} (m : Nat)
     (hcell : ∀ k, Circ.cost? env aenv (g k) = some (x k))
@@ -279,21 +256,16 @@ theorem SpecCost.unrollAscSum {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} 
           FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum env aenv 0 x hcell m, ?_⟩
   intro k v hmem
   obtain ⟨v1, hm1, hsum⟩ := hB k v hmem
-  -- the cell equation must be taken before `cases k`, so that the `match` in its statement is
-  --   reduced by the same `simp only []` that reduces the goal's — `exact` alone will not see
-  --   through a `match` left standing on a literal constructor (measured: four type mismatches).
+  -- The cell equation is taken before `cases k`, so that the `simp only []` that reduces the
+  -- `match` of the goal reduces the one in its statement too.
   have e1 := fun i => h1 i k v1 hm1
   cases k <;> simp only [] at e1 ⊢ <;>
-    first | trivial | (rw [hsum]; exact cast_sum_congr e1)
+    (rw [hsum]; exact cast_sum_congr e1)
 
-/-- **The loop rule at a constant cell.**  `m` copies of a cell whose cost is `x` cost
-    `m · x`.
+/-- The loop rule at a constant cell: `m` copies of a cell of cost `x` cost `m · x`.
 
-Stated over `FormalRV.QParam.unrollAsc`, because that is what `elabAt` turns a `for` into — the
-lanes never meet a `Circ.forRange` on the resource rail.
-
-It is the constant instance of `SpecCost.unrollAscSum`, so the two loop rules on this rail are one
-induction, one side-condition family. -/
+It is stated over `FormalRV.QParam.unrollAsc`, because that is what `elabAt` turns a `for` into, and
+it is the constant instance of `SpecCost.unrollAscSum`. -/
 theorem SpecCost.unrollAsc {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} {B1 B : SpecBlock}
     {de : DefEnv} {fuel : Nat} {ctx : Ctx} {x : Cost} (m : Nat)
     (hcell : ∀ k, Circ.cost? env aenv (g k) = some x)
@@ -314,22 +286,18 @@ theorem SpecCost.conseq {env : VarEnv} {aenv : ArrEnv} {circ : Circ} {B1 B : Spe
   intro k v hmem
   obtain ⟨v1, hm1, he⟩ := hB k v hmem
   have e1 := hx k v1 hm1
-  cases k <;> simp only [] at e1 ⊢ <;> first | trivial | omega
+  cases k <;> simp only [] at e1 ⊢ <;> omega
 
-/-! ## §3b Composing three or more parts without inventing an obligation
+/-! ## §3b Composing three or more parts
 
-`SpecCost.seq` is binary, and a three-part body (`gidneyAddMeasured` is `forward ⨾ cascade ⨾
-measReverse`) needs a block for the middle — which does not exist, because only units have parsed
-blocks.  Adding a `seq3` rule would be exactly the per-arity redundancy this file removes.
+`SpecCost.seq` is binary, and only units have parsed blocks. A body of three parts
+(`gidneyAddMeasured` is `forward ⨾ cascade ⨾ measReverse`) needs a block for its first two.
+`SpecBlock.addRes` builds the summed block, so that `ResourceSum B1 B2 (SpecBlock.addRes B1 B2)`
+holds by construction and `seq` chains to any length. One use of `conseq` then compares the result
+with the parsed block of the whole.
 
-The fix is a block-former, not a rule.  `SpecBlock.addRes` builds the summed line, so
-`ResourceSum B1 B2 (SpecBlock.addRes B1 B2)` holds by construction and `seq` chains to any arity.
-The lane then uses `conseq` once, against its own parsed block.
-
-And it needs an integrality side condition, which is real: `toI` is `⌊·.re⌋`, and
-`⌊x + y⌋ ≠ ⌊x⌋ + ⌊y⌋` in general.  Every shipped `resource` expression is ℕ-valued, so the condition
-is discharged, but assuming it silently would be the floored-comparison defect again (§6b of the
-handoff). -/
+This needs an integrality side condition, because `toI` is `⌊·.re⌋` and `⌊x + y⌋ ≠ ⌊x⌋ + ⌊y⌋` in
+general. -/
 
 /-- Every key of a block reads to an integer.  True of every shipped `resource` line; false in
     general, because `SExpr` reaches ℂ. -/
@@ -358,19 +326,15 @@ theorem lookupVar_integral {c : Ctx} (hc : CtxIntegral c) (s : String) :
 
 /-- **The syntactic discharger for integrality.**
 
-Without this, every lane pays for integrality key by key — five bullets a block, and one more
-block every time a gadget is added.  That is the redundancy this file exists to remove, so the
-condition gets a decision procedure on the syntax instead: a lane discharges it with `rfl`.
-
-The three groups:
+A decision procedure on the syntax, so that a row discharges integrality with `rfl` instead of key
+by key. The three groups:
 * `.lit` / `.var` are leaves that are already integral (a `var` because of `CtxIntegral`);
 * `.neg` `.add` `.sub` `.mul` `.max` `.min` propagate integrality from their operands;
 * `.fdiv` `.mod` `.shr` `.xor` `.isqrt` `.ilog2` `.floorE` are integral outright — each returns an
-  `ℤ`- or `ℕ`-cast whatever its operands are, which is exactly what makes them the "integer leaves"
-  the AST comment (`QParamExpr.lean:212`) distinguishes from `sqrt`/`log2`.
+  `ℤ`- or `ℕ`-cast whatever its operands are, unlike `sqrt` and `log2`.
 
-`.div` and `.pow` are not here and must not be: `1/2` and `2^(-1)` are the whole reason `toI`
-exists.  `.sqrt`/`.log2`/`.exp`/`.sin`/`.cos`/`.omega`/`.iota` likewise. -/
+`.div` and `.pow` are not here, because `1/2` and `2^(-1)` are not integers.
+`.sqrt`/`.log2`/`.exp`/`.sin`/`.cos`/`.omega`/`.iota` likewise. -/
 def SExpr.intArith : SExpr → Bool
   | .lit _ => true
   | .var _ => true
@@ -389,7 +353,7 @@ def SExpr.intArith : SExpr → Bool
   | .floorE _ => true
   | _ => false
 
-/-- **Soundness of the discharger.**  This is what the `rfl` above is worth. -/
+/-- Soundness of `SExpr.intArith`: an expression that passes it has an integer value. -/
 theorem integral_of_intArith {de : DefEnv} {f : Nat} {c : Ctx} (hc : CtxIntegral c) :
     ∀ e : SExpr, SExpr.intArith e = true → ∃ z : ℤ, SExpr.evalF de f c e = (z : ℂ)
   | .lit n, _ => ⟨(n : ℤ), by rw [evalF_lit_any]; push_cast; ring⟩
@@ -462,7 +426,7 @@ theorem integral_of_intArith {de : DefEnv} {f : Nat} {c : Ctx} (hc : CtxIntegral
   | .app _ _, h => absurd h (by simp [SExpr.intArith])
   | .appFun _ _ _, h => absurd h (by simp [SExpr.intArith])
 
-/-- The block-level discharger.  A lane proves this by `rfl`. -/
+/-- The block-level discharger.  It is proved by `rfl`. -/
 def SpecBlock.resIntArith (b : SpecBlock) : Bool := b.resource.all (fun p => SExpr.intArith p.2)
 
 theorem resourceIntegral_of_syntax {de : DefEnv} {f : Nat} {c : Ctx} {b : SpecBlock}
@@ -495,8 +459,7 @@ theorem resourceIntegral_addRes {de : DefEnv} {f : Nat} {c : Ctx} {B1 B2 : SpecB
   obtain ⟨b, hb⟩ := h2 p.1 q.2 hq2
   exact ⟨a + b, by rw [evalF_add_any, ha, hb]; push_cast; ring⟩
 
-/-- **The block-former is a `ResourceSum` by construction** — so a three-part composition
-    costs the lane nothing beyond the final `conseq`. -/
+/-- For integer-valued blocks, `SpecBlock.addRes B1 B2` reads as the sum of `B1` and `B2`. -/
 theorem resourceSum_addRes {de : DefEnv} {fuel : Nat} {c : Ctx} {B1 B2 : SpecBlock}
     (h1 : ResourceIntegral de fuel c B1) (h2 : ResourceIntegral de fuel c B2) :
     ResourceSum de fuel c B1 B2 (SpecBlock.addRes B1 B2) := by
@@ -513,9 +476,8 @@ theorem resourceSum_addRes {de : DefEnv} {fuel : Nat} {c : Ctx} {B1 B2 : SpecBlo
   obtain ⟨b, hb⟩ := h2 p.1 q.2 hq2
   simpa only [evalF_add_any] using toI_add_of_int ha hb
 
-/-- **The N-ary sequence rule.**  `seq` against the block-former: the composite's block is
-    built, so a chain of any length needs no intermediate obligation and no per-step arithmetic.
-    The lane pays once, at the end, with a single `conseq` against its own parsed block. -/
+/-- The sequence rule with the built block `SpecBlock.addRes B1 B2`. It chains to any number of
+parts, and one `conseq` at the end compares the result with a parsed block. -/
 theorem SpecCost.seqAdd {env : VarEnv} {aenv : ArrEnv} {p q : Circ} {B1 B2 : SpecBlock}
     {de : DefEnv} {fuel : Nat} {c : Ctx}
     (h1 : SpecCost env aenv p B1 de fuel c) (h2 : SpecCost env aenv q B2 de fuel c)
@@ -531,9 +493,8 @@ def ResourceComplete (b : SpecBlock) : Prop :=
   ∧ (∃ v, (ResKey.clifford, v) ∈ b.resource) ∧ (∃ v, (ResKey.rot, v) ∈ b.resource)
   ∧ (∃ v, (ResKey.meas,   v) ∈ b.resource)
 
-/-- **A complete block determines its `Cost`.**  This is the fact that makes the calculus
-    usable: it is why a lane may reason about the parsed expressions and conclude something about
-    the circuits, and it is what `GroverGadgets`'s composition was open-coding. -/
+/-- A complete block determines its `Cost`: two costs that meet the same complete block in the same
+context are equal. -/
 theorem SpecCost.det {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {x y : Cost}
     (hc : ResourceComplete b) (hx : specCostOK b de fuel c x) (hy : specCostOK b de fuel c y) :
     x = y := by
@@ -580,16 +541,9 @@ theorem resourceSum_rejects (de : DefEnv) (c : Ctx) :
   simp only [evalF_lit', toI_natCast] at hsum
   omega
 
-/-- **And the varying-cell loop rule is exercised at a genuinely varying cell.**
-
-Why this is not decoration.  `SpecCost.unrollAsc` is `unrollAscSum` at a constant cell, so every
-existing consumer in the tree (all seven Cain–Xu pricing lemmas, `MeasAdderResource`) exercises only
-the constant instance — a general rule that could in practice only ever be applied constantly would
-be the same redundancy it was built to remove, and nothing would notice.
-
-Here cell `k` is `k` Toffolis: the cost moves.  The loop's parsed line reads `6`, the cell's reads
-`j`, and the four trip contexts bind `j = 0,1,2,3`.  **`0+1+2+3 = 6` is not `4 · anything`**, so
-`ResourceScale` cannot even state this obligation and `SpecCost.unrollAsc` cannot prove it. -/
+/-- The loop rule at a cell whose cost varies. Cell `k` is `k` Toffolis, the loop's parsed line
+reads `6`, the cell's line reads `j`, and the four trips bind `j = 0, 1, 2, 3`. Since `0+1+2+3 = 6`
+is not a multiple of `4`, `ResourceScale` does not hold here with any cell line. -/
 theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
     (env : VarEnv) (aenv : ArrEnv) :
     SpecCost env aenv
@@ -615,7 +569,7 @@ theorem unrollAscSum_fires_at_a_varying_cell (de : DefEnv) (c : Ctx)
     obtain ⟨rfl, rfl⟩ := hmem
     refine ⟨.var "j", List.Mem.head _, ?_⟩
     -- `toI_natCast` must fire before `simp` normalises `((6 : ℕ) : ℂ)` to the ℂ literal `6`,
-    --   after which `toI 6` is stuck (measured).
+    --   after which `toI 6` is stuck.
     rw [evalF_lit', toI_natCast]
     simp [evalF_var', Ctx.lookupVar, Finset.sum_range_succ]
 
@@ -635,7 +589,7 @@ It is duplicated here rather than imported because the Gidney 2025 resource proo
 of this file; `toffL2_matches_paper_closed_form` checks the Σ against the closed form
 `(D-cl)*(D+cl-2)` that `Gidney2025.prog` declares for `gLoop2`. -/
 
-/-- The measured parse of `Gidney2025.prog:129`; see §Vb's header. -/
+/-- The measured parse of `Gidney2025.prog`; see §Vb's header. -/
 def toffL2Defn : Defn :=
   { params := ["DW", "clW"]
   , body := .sum "u" (.sub (.var "DW") (.var "clW"))
@@ -643,9 +597,8 @@ def toffL2Defn : Defn :=
 
 def toffL2Defs : DefEnv := [("toffL2", toffL2Defn)]
 
-/-- **The `rfl` lookup pin.**  `a-pin-on-a-call-cannot-witness-its-callee`: without this, every
-    theorem below would be a claim about a name the `DefEnv` might not carry, and `SExpr.evalF`'s
-    `.app` arm returns `0` for a missing name — silently, and green. -/
+/-- The table carries `toffL2`. This matters for the theorems below, because the `.app` arm of
+`SExpr.evalF` returns `0` for a missing name. -/
 theorem toffL2_lookup :
     toffL2Defs.find? (fun p => p.1 == "toffL2") = some ("toffL2", toffL2Defn) := rfl
 
@@ -695,7 +648,7 @@ private theorem sum_odd_shifted (q : Nat) : ∀ m : Nat,
   | succ p ih => rw [Finset.sum_range_succ, ih]; ring
 
 /-- **The positive faithfulness test — A matching closed form at every width.**
-    `Gidney2025.prog:378` declares `gLoop2`'s total as `(D-cl)*(D+cl-2)`; that is the Σ.
+    `Gidney2025.prog` declares `gLoop2`'s total as `(D-cl)*(D+cl-2)`; that is the Σ.
     The attribution ladder's positive test: not a ratio at one width but an equality at all. -/
 theorem toffL2_matches_paper_closed_form (D cl : Nat) (hcl : 1 ≤ cl) (hD : cl ≤ D) :
     (∑ i ∈ Finset.range (D - cl), (2*(D - 1 - i) - 1)) = (D - cl) * (D + cl - 2) := by
@@ -752,11 +705,8 @@ theorem resourceSumOver_of_values_accepts (de : DefEnv) :
   · rw [evalF_var']; simp [ccIdx, Ctx.lookupVar]
   · rw [evalF_lit']; norm_num [Finset.sum_range_succ]
 
-/-- **Negative control 1 — A wrong total is rejected.**  The same cell, the same three trip
-    contexts, the same trip count; only the composite's declared line moves `3 → 4`.  The refusal is
-    therefore attributable to the coefficient and to nothing structural.  The detector that fires
-    is `ResourceSumOver`'s own value equation `toI(4) = ∑_{i<3} toI(i)`, i.e. `4 = 3` — closed by
-    `omega` after the two `evalF`s are discharged, so the clause really is reached. -/
+/-- Negative control 1: a wrong total is rejected. The cell, the three contexts and the trip count
+are those of `resourceSumOver_of_values_accepts`, and the composite's line is `4` instead of `3`. -/
 theorem resourceSumOver_rejects_a_wrong_total (de : DefEnv) :
     ¬ ResourceSumOver de 64 ccIdx (default : Ctx) 3
         (blk [(ResKey.toffoli, .var "j")]) (blk [(ResKey.toffoli, .lit 4)]) := by
@@ -773,12 +723,9 @@ theorem resourceSumOver_rejects_a_wrong_total (de : DefEnv) :
   rw [show ∑ i ∈ Finset.range 3, ((i : Nat) : ℤ) = 3 from by decide] at hfired
   omega
 
-/-- **Negative control 2 — the old, constant rule cannot reach the same obligation.**
-
-Why this is the control that matters for §2b.  If `ResourceScale` (hence `SpecCost.unrollAsc`,
-hence `resourceSumOver_of_scale`) could state this, the Σ-fold rule would be redundant.  It cannot:
-`ResourceScale` reads the CELL's line in the COMPOSITE's context `c`, where `j` is unbound and reads
-`0`, so it can only ever conclude `3 = 3 · 0`.  The detector that fires is that same equation. -/
+/-- Negative control 2: `ResourceScale`, the rule for a constant cell, does not cover a cell whose
+cost depends on the trip. It reads the line of the cell in the context `c` of the composite, where
+`j` is unbound and reads `0`, so here it would need `3 = 3 · 0`. Hence the Σ-fold rule of §2b. -/
 theorem resourceScale_cannot_reach_a_moving_cell (de : DefEnv) :
     ¬ ResourceScale de 64 (default : Ctx) 3
         (blk [(ResKey.toffoli, .var "j")]) (blk [(ResKey.toffoli, .lit 3)]) := by
@@ -796,14 +743,10 @@ theorem resourceScale_cannot_reach_a_moving_cell (de : DefEnv) :
   rw [show toI (0 : ℂ) = 0 from by simp [toI]] at hfired
   omega
 
-/-- **Negative control 3 — why `SpecCost`'s `∃` is load-bearing.**
-
-`Circ.cost?` is `none` on any surviving `.call` (`Circ.costSymN` in
-`FormalRV/Shor/Program/CostSym.lean`), so a `∀`-shaped resource judgment would be satisfied by a
-program that refuses to price — vacuously, and green. `SpecCost` is `∃ cost, cost? = some cost ∧ …`,
-so the refusal propagates: an unelaborated `gLoop2Step` call satisfies no block at all, whatever
-that block says.  ⇒ every Σ-fold column must be stated on the elaborated circuit, and
-`SpecCost.unrollAscSum`'s `hcell` is where that is checked. -/
+/-- Negative control 3: a call that is not elaborated has no cost. `Circ.cost?` is `none` on a
+`.call` (`Circ.costSymN` in `FormalRV/Shor/Program/CostSym.lean`). `SpecCost` asserts that a cost
+exists, so such a circuit satisfies no block (`unelaborated_call_satisfies_no_block`), and a
+resource row must be stated on the elaborated circuit. -/
 theorem unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
     Circ.cost? env aenv (Circ.call "gLoop2Step" [.lit 5] MapExpr.idM) = none := rfl
 
@@ -814,17 +757,11 @@ theorem unelaborated_call_satisfies_no_block (env : VarEnv) (aenv : ArrEnv)
   rw [unelaborated_call_refuses_to_price] at hprice
   simp at hprice
 
-/-! ## §S The semantic sequence rule — the one this file did not have
+/-! ## §S The semantic sequence rules
 
-**Every composition rule above is `SpecCost.*`, i.e. the resource judgment.**  Until now there
-was no rule for `specTriple` at all, which meant the semantic column could not be composed: a lane
-could prove `{A} p {M}` and `{M} q {P}` gadget by gadget and still had no way to conclude anything
-about `p ⨾ q`.  Every semantic claim therefore had to be re-proved monolithically at the program,
-which is exactly the per-case shape `resource-needs-meta-rules-not-per-case-theorems` forbids.
-
-What makes it provable is one definitional fact: `c_eval (Com.useq C₁ C₂) ρ` **is**
-`c_eval C₂ (c_eval C₁ ρ)` (`FormalRV/Core/DensitySem.lean`), so the two triples chain by
-`rfl` once the middle assertion is pinned. -/
+The rules above are about the resource judgment. The rules of this section compose `specTriple`.
+They rest on one definitional fact: `c_eval (Com.useq C₁ C₂) ρ` is `c_eval C₂ (c_eval C₁ ρ)`
+(`FormalRV/Core/DensitySem.lean`). -/
 
 -- Declared here, after every rule above, so the added scopes cannot change name resolution in
 --   any earlier declaration in this file.  These are the same three `QParamMeaning.lean` opens.
@@ -872,28 +809,14 @@ theorem underBinders_mp2 (de : DefEnv) (fuel : Nat) :
           intro c P Q R himp hp hq g
           exact ih _ P Q R himp (hp g) (hq g)
 
-/-- **The sequence rule for the semantic column.**  Hoare's
-    `{A} p {M} → {M} q {P} → {A} p;q {P}`, over the density semantics.
+/-- The sequence rule for the semantic column: `{A} p {M}` and `{M} q {P}` give `{A} p;q {P}`, over
+the density semantics.
 
-**The `hket` side condition is not red tape — without it the rule is false.**  `specTriple`
-dispatches on `Assertion.asWriter`: a bare writer constrains a band and says nothing about the rest
-of the state, while a general ket is a complete state description.  A band-only postcondition
-therefore cannot serve as the PREcondition of the second triple — `h2` is a statement about one
-specific input density matrix, and a writer does not determine one.  Requiring `B1.ensures` to be a
-ket is what makes the chain sound, and it is a real restriction on which gadget specs compose.
-
-**And `hket` is not enough: the rule needs `hblind`.**  `specTriple`'s `| none =>` arm is
-`satisfiesKetStab` (a full `dim`-wide density equality would be false of every measuring block), so
-`h1` pins the middle state only up to the wires the middle assertion never names, and no
-congruence recovers what the hypothesis does not say: at a `C₂` that reads a forgotten wire the
-rule without `hblind` is not merely unprovable but false.
-
-So the rule has an honest hypothesis about `C₂`: it cannot see what the middle assertion forgets.
-That is `hblind`, and `seqFull` below discharges it for free exactly when the middle assertion
-names every wire.
-
-Nothing here is lane-specific: `C₁`, `C₂`, the blocks, the environment and the context are all
-arbitrary. The lane supplies the two gadget triples and the three block equations, never a rule. -/
+`hket` asks the middle assertion to be a general ket. A bare writer constrains only its band, so it
+does not determine the input state that `h2` speaks about. A general ket determines the middle state
+up to the wires it does not name (`satisfiesKetStab`), and `hblind` asks that `C2` cannot see those
+wires. Without `hblind` the rule fails for a `C2` that reads a forgotten wire. `SpecTriple.seqFull`
+discharges `hblind` when the middle assertion names every wire. -/
 theorem SpecTriple.seqBlind {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {C1 C2 : BaseCom dim}
     (hbnd1 : B.binders = B1.binders)
@@ -932,9 +855,8 @@ theorem SpecTriple.seqBlind {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
       | some post =>
         simp only [hb2a, hb2e] at h2
         simp only
-        -- The whole repair.  `h1` equates the two states only after `forgetRest`; `hblind` says
-        --    `C₂` cannot tell those two states apart, which is exactly what turns `h1` back into an
-        --    equation between the states `C₂` is actually applied to.
+        -- `h1` equates the two states only after `forgetRest`. `hblind` says that `C₂` cannot tell
+        -- them apart, which turns `h1` into an equation between the states `C₂` is applied to.
         have hkey : c_eval C2 (c_eval C1
               (Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ))
             = c_eval C2 (Assertion.toVec de fuel c dim mid
@@ -955,9 +877,8 @@ theorem SpecTriple.seqBlind {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
         | none   => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
         | some w => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
 
-/-- **`hblind` is free when the middle assertion names every wire.**  Under that side
-    condition (`hfull`) the sequence rule needs no `hblind`, so the `| none =>` arm costs
-    composition exactly one hypothesis. -/
+/-- The sequence rule when the middle assertion names every wire (`hfull`). Nothing is forgotten, so
+`hblind` is not needed. -/
 theorem SpecTriple.seqFull {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {C1 C2 : BaseCom dim}
     (hbnd1 : B.binders = B1.binders)
@@ -975,11 +896,8 @@ theorem SpecTriple.seqFull {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c :
   SpecTriple.seqBlind hbnd1 hbnd2 hA hE hmid hket
     (fun m hm c' σ => by rw [hfull m hm c']; rfl) h1 h2
 
-/-- **And `hblind` has teeth — it is not satisfied by everything, nor by nothing.**  A `C₂` that
-    measures a wire the middle assertion forgets is exactly the case the hypothesis must exclude;
-    the identity channel witnesses the other side.  So `seqBlind` is neither vacuous nor unusable —
-    the standing anti-vacuity discipline (`unsatisfiable-hypothesis-passes-every-gate`) applied to
-    the one hypothesis this correction added. -/
+/-- `hblind` is satisfiable: the empty circuit meets it when the middle assertion names every
+wire. -/
 theorem seqBlind_hblind_is_satisfiable (de : DefEnv) (fuel : Nat) (dim : Nat) (m : Assertion)
     (hfull : ∀ c' : Ctx, restWires dim (Ket.wires de fuel c' m.ket) = []) :
     ∀ (c' : Ctx) (σ : DensityMat dim),
@@ -990,30 +908,17 @@ theorem seqBlind_hblind_is_satisfiable (de : DefEnv) (fuel : Nat) (dim : Nat) (m
   rw [hfull c']
   rfl
 
--- The `underBinders` layer added to `specTriple` makes the `Ctx` argument appear under a
---   binder-indexed fold, so `whnf` here does more work than the default budget allows.  The
---   proof itself is three rewrites; only the unfolding is expensive.
-/-- **The writer branch's sequence rule — the one `SpecTriple.seq` cannot cover.**
+--
+/-- The sequence rule for a writer postcondition.
 
-**`SpecTriple.seq` refuses a bare-writer `ensures`, and that refusal is correct.**
-`satisfiesWriter` is `P * ρ * Pᴴ = ρ` (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`) — a
-statement about support, not an equation pinning a state.  Many densities satisfy it.  `specTriple`
-hands the second triple one fixed input (`toVec pre * (toVec pre)ᴴ`), so a postcondition that does
-not determine a state cannot be chained through it.  Weakening `hket` would make that rule false.
+A bare-writer `ensures` is `P * ρ * Pᴴ = ρ` (`satisfiesWriter`), a statement about support that many
+states meet, so `SpecTriple.seqBlind` cannot chain through it. This rule asks instead that the
+second circuit preserve the band (`hpres`), and the conclusion keeps `B1`'s own `ensures`. Grover's
+`ensures` is of this kind: it returns the qubit band `[0, rec+n)` to `|0…0⟩` and says nothing about
+the record band above it.
 
-**And the restriction is real, not a modelling artefact.**  Grover's `ensures` returns the qubit
-band `[0, rec+n)` to `|0…0⟩` while the record band above it holds the measurement outcomes — so the
-writer genuinely does not determine the whole state, at any width.  No amount of rule-fiddling can
-recover a state equality that the specification does not assert.
-
-**So the writer composes a different way: don't pin the middle state — require the second
-circuit to preserve the band.**  That is the frame-style rule, and it is what a lane actually proves
-about an uncompute or a readout tail: "the band this gadget cleaned stays clean through the next
-one."  The conclusion keeps `B1`'s own `ensures`, because the band is what survives.
-
-`hpres` is quantified over all band-stabilised `σ`, not just the reachable one.  That is
-deliberate: it makes the hypothesis a property of `C2` alone, so a lane proves it once per gadget
-and reuses it at every call site — the whole point of a meta-rule. -/
+`hpres` is quantified over every state that the band stabilises, so it is a property of `C2`
+alone. -/
 theorem SpecTriple.seqWriter {B1 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {C1 C2 : BaseCom dim} {w : Writer}
     (hbnd : B.binders = B1.binders)
@@ -1021,16 +926,14 @@ theorem SpecTriple.seqWriter {B1 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
     (hE : B.ensures = B1.ensures)
     (hw : ∀ post, B1.ensures = some post → Assertion.asWriter post = some w)
     (h1 : specTriple B1 de fuel c dim C1)
-    -- Quantified over the context too.  The conclusion lives under the block's `∀` prefix, so
-    --   it is evaluated in an extended `Ctx`; a `hpres` fixed at the outer `c` is a statement about
-    --   a different context and Lean can only reconcile the two by unfolding (measured: `whnf`
-    --   past 1e6 heartbeats).  Band preservation is a property of `C2` and the band, not of one
-    --   binder assignment, so this is also the honest statement.
+    -- Quantified over the context too. The conclusion lives under the block's `∀` prefix and is
+    -- evaluated in an extended `Ctx`, so an `hpres` fixed at the outer `c` would be about a
+    -- different context.
     (hpres : ∀ (c' : Ctx) (σ : DensityMat dim),
       satisfiesWriter de fuel c' dim w σ → satisfiesWriter de fuel c' dim w (c_eval C2 σ)) :
     specTriple B de fuel c dim (Com.useq C1 C2) := by
   unfold specTriple at h1 ⊢
-  -- same binder discipline as `SpecTriple.seq`: the claim lives under the `∀` prefix.
+  -- as in `SpecTriple.seqBlind`, the claim lives under the `∀` prefix.
   rw [hbnd]
   refine underBinders_mp1 de fuel B1.binders c _ _ ?_ h1
   intro c h1
@@ -1043,47 +946,34 @@ theorem SpecTriple.seqWriter {B1 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
     | some post =>
       have hpw : Assertion.asWriter post = some w := hw post hb1e
       simp only [hb1a, hb1e, hpw] at h1 ⊢
-      -- No `simp only [hseq]` here.  `c_eval (Com.useq C1 C2) ρ` is `c_eval C2 (c_eval C1 ρ)`
-      --   definitionally, so `exact` closes it by `rfl`; rewriting with it instead made `isDefEq`
-      --   exceed 1e6 heartbeats once `specTriple` gained its `underBinders` layer.
+      -- `c_eval (Com.useq C1 C2) ρ` is `c_eval C2 (c_eval C1 ρ)` by definition, so `exact` closes
+      -- this. Rewriting with that equation makes `isDefEq` very slow.
       exact hpres _ _ h1
 
-/-- **The rule is usable, not merely true.**  `hpres` is satisfiable: the empty circuit preserves
-    every band, so `SpecTriple.seqWriter` is not a rule whose hypothesis nothing can discharge.
-    (`c_eval Com.cskip σ` is `σ`, so this is `id`.)
-
-**What this does *not* show, stated so nobody reads it as more.**  Satisfiability is the weak
-half.  It does not show `hpres` has teeth — i.e. that some circuit fails it — and a hypothesis that
-everything satisfies would make the rule vacuous in the way `checker-clause-never-instantiated`
-describes.  The discriminating witness is easy to state (`dim = 1`, `w = |0⟩_q[0,1)`, `σ = |0⟩⟨0|`,
-`C₂ = X 0`: then `c_eval C₂ σ = |1⟩⟨1|` and `P|1⟩⟨1|Pᴴ = 0 ≠ |1⟩⟨1|`) and is not proved here,
-because discharging it needs 2×2 matrix evaluation that this tree's norms keep out of real theorems.
-⇒ **owed.**  Until it exists, treat `hpres` as un-probed, not as established. -/
+/-- `hpres` is satisfiable: the empty circuit preserves every band. `seqWriter_hpres_has_teeth` in
+`FormalRV/Audit/Semantic/Shared/Composition/CompositionRuleHasTeeth.lean` gives a circuit that does
+not meet it. -/
 theorem seqWriter_hpres_is_satisfiable {de : DefEnv} {fuel : Nat} {c : Ctx} {dim : Nat}
     {w : Writer} :
     ∀ (c' : Ctx) (σ : DensityMat dim),
       satisfiesWriter de fuel c' dim w σ → satisfiesWriter de fuel c' dim w (c_eval Com.cskip σ) :=
   fun _ _ h => h
 
-/-! ## §F The frame lemma — how a gadget discharges `hpres`
+/-! ## §F The frame lemma
 
-`SpecTriple.seqWriter` asks a lane for: "every `w`-stabilised `σ` stays `w`-stabilised through this
-gadget".  That is not something to re-prove per gadget by expanding states — it follows from an
-operator fact the lane usually already has, in the shape
+`SpecTriple.seqWriter` asks that every state stabilised by the band stay stabilised through the
+second gadget. For a unitary gate this follows from an operator identity of the form
 
     U · P = V · P        with V commuting with P
 
-i.e. "on `P`'s eigenspace this gate is a simpler gate, and the simpler gate leaves `P` alone".
+that is, on the image of `P` the gate acts as another operator, which commutes with `P`.
 
-**This is exactly DJ's kickback.**  `cnot_minusProj`
+The phase kickback of Deutsch-Jozsa is an example. `cnot_minusProj`
 (`FormalRV/Examples/DJ/GadgetSpec/KickbackAndReadOff.lean`) is
-`CNOT b c · minusProj c = Z b · minusProj c`, and `pad_comm_minusProj` (`:1844`) commutes that `Z`
-past the projector because `b ≠ c`.  So DJ's oracle preserves `|−⟩` on its target wire without the
-2ⁿ-term state expansion its proof is built to avoid.
+`CNOT b c · minusProj c = Z b · minusProj c`, and `pad_comm_minusProj` commutes that `Z`
+past the projector because `b ≠ c`. So the oracle preserves `|−⟩` on its target wire.
 
-Nothing below is DJ-specific, and nothing below mentions a `Circ`, a `SpecBlock` or a band: it is
-matrix algebra over four hypotheses the lane supplies.  That is what stops it becoming a per-gadget
-theorem — the defect `resource-needs-meta-rules-not-per-case-theorems` names. -/
+The lemmas below are matrix algebra and mention no `Circ`, `SpecBlock` or band. -/
 
 /-- **The frame lemma.**  If `ρ` is stabilised by the projector `P`, and on `P`'s eigenspace
     `U` acts as some `V` that commutes with `P`, then `U` preserves the stabilisation.
@@ -1117,20 +1007,12 @@ theorem frame_of_commuting_replacement {dim : Nat} (P U V ρ : Square dim)
             simpa [Matrix.conjTranspose_mul, hPh, Matrix.mul_assoc] using this
           rw [this]
 
-/-- **The fold rule — a band survives a whole chain if it survives each cell.**
+/-- If every cell of a list preserves the states that `P` stabilises, so does the left fold of
+`Com.useq` over the list, from any start `acc` whose output `P` stabilises.
 
-`elabAt` turns a `for` into a left fold of `Com.useq` over the loop body (`djOracle_lower_eq` is
-the shape: `(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`), so a gadget's
-band-preservation obligation is never about one gate — it is about that fold.
-
-**The accumulator must be generalised or the induction does not go through**: after one step the
-fold continues from `Com.useq acc (g k)`, not from `acc`, so `acc` has to be universally quantified
-in the induction hypothesis.  Quantifying `ρ` as well costs nothing and makes the lemma usable at
-any входной state.
-
-Together with `frame_of_commuting_replacement` this is the whole of route A: the lane proves one
-operator identity per cell, and these two lemmas carry it to the gadget and then through the
-sequence via `SpecTriple.seqWriter`. -/
+`elabAt` turns a `for` into such a fold. `acc` and `ρ` are universally quantified, because after one
+step the fold continues from `Com.useq acc (g k)`. With `frame_of_commuting_replacement`, one
+operator identity per cell gives the `hpres` of `SpecTriple.seqWriter` for a loop. -/
 theorem foldl_useq_preserves {dim : Nat} (P : Square dim) (g : Nat → BaseCom dim) :
     ∀ (L : List Nat),
       (∀ k ∈ L, ∀ σ : DensityMat dim,

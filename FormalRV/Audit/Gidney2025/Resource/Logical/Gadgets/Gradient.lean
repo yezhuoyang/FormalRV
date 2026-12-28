@@ -137,8 +137,8 @@ theorem rz_reflect (F : Cost → Nat) (g : Nat) :
 
 /-! ### §8b The spec half -/
 
-/-- **`gGradientPrep`'s `resource` column holds** — nine keys, five constrained, and all
-    three of `iteCmp`/`max`/`min` carry content rather than being waved through as `lit 0`. -/
+/-- **`gGradientPrep`'s `resource` column holds** — nine keys, five constrained. The lines use
+`iteCmp`, `max` and `min`. -/
 theorem gGradientPrep_R_count_parsed (dim g : Nat) :
     specCostOK gGradPrepReq gDefs 64 (gCtxG dim g) (gradPrepCost g) := by
   intro key val hmem
@@ -261,9 +261,9 @@ theorem gGradientPrep_unelaborated_call_refuses_to_price (env : VarEnv) :
       (elabAt gGadgets [] 0 env (Circ.call "gGradientPrep" [.var "g", .lit 0] MapExpr.idM))
       = none := rfl
 
-/-- The four-way split is real, measured on the elaborate.  At `g = 2` there is no `T` and no
-    rotation; at `g = 5` there are both.  A cost walk that filed every `Rz` under one key would
-    make these two vectors proportional, and every line above would still be green. -/
+/-- The cost of the elaborated call separates four kinds of gate. At `g = 2` there is no `T` and no
+    rotation; at `g = 5` there are both.  A cost walk that put every `Rz` under one key would make
+    these two vectors proportional. -/
 theorem gradPrep_split_is_visible :
     Circ.cost? [] []
         (elabAt gGadgets [] 4 [] (Circ.call "gGradientPrep" [.lit 2, .lit 0] MapExpr.idM))
@@ -312,7 +312,7 @@ theorem cliffCmp_lookup :
       ∧ d.body = SExpr.sub (.mul (.lit 11) (.var "n")) (.lit 3) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- The repaired comparator costs `11n - 3` Cliffords. The spec evaluates in integers;
+/-- The comparator costs `11n - 3` Cliffords. The spec evaluates in integers;
 the natural-number cost agrees when the subtraction does not truncate. -/
 theorem cliffCmp_evalF (dim n maskBits W width : Nat) :
     toI (SExpr.evalF gDefs 64 (gCtx dim n maskBits W width) (.app "cliffCmp" [.var "n"]))
@@ -333,11 +333,11 @@ theorem cliffCmp_evalF (dim n maskBits W width : Nat) :
         push_cast; ring]
   exact toI_intCast _
 
-/-! ### §9a The measured costs, on the elaborate at the shipped parse
+/-! ### §9a The costs of the elaborated comparator
 
-These are `rfl` against `Circ.cost?` of `elabAt gGadgets`, not against a hand-built composite.  At
-widths 2, 4 and 6 the comparator costs `toffoli = n`, `t = 7n`, `meas = n`, `rot = 0` and
-`clifford = 11n − 3`.  Agreement of the costs does not establish the state semantics. -/
+These are `rfl` against `Circ.cost?` of `elabAt gGadgets`, . At widths 2, 4 and 6 the comparator
+costs `toffoli = n`, `t = 7n`, `meas = n`, `rot = 0` and `clifford = 11n − 3`.  Agreement of the
+costs does not establish the state semantics. -/
 
 theorem gidneyCompare_measured_costs :
     Circ.cost? [] []
@@ -351,10 +351,8 @@ theorem gidneyCompare_measured_costs :
       = some { t := 42, toff := 6, cliff := 63, meas := 6 } :=
   ⟨rfl, rfl, rfl⟩
 
-/-- **The gap is `2 × meas` at every width — flat.**  `23−19 = 4 = 2·2`, `49−41 = 8 = 2·4`,
-    `75−63 = 12 = 2·6`.  A per-release constant, not a drifting exponent: that is the arithmetic
-    signature of a leaf price differing by a fixed amount, and it is why the fix is six `define`
-    lines and not a re-derivation. -/
+/-- Arithmetic only: `23`, `49` and `75` (the values of `13n − 3` at `n = 2, 4, 6`) exceed `11n − 3`
+by `4`, `8` and `12`, which is `2` per measured release. -/
 theorem gidneyCompare_gap_is_two_per_release :
     (23 : ℤ) - (11 * 2 - 3) = 2 * 2
   ∧ (49 : ℤ) - (11 * 4 - 3) = 2 * 4
@@ -364,12 +362,10 @@ theorem gidneyCompare_gap_is_two_per_release :
 /-! ### §9c The `clifford` key agrees
 
 `gidneyCompare_resource_is_the_parse` pins only the `.app "cliffCmp" […]` head; `cliffCmp_lookup`,
-the `rfl` pin against the real `DefEnv`, is what moves when the `define`'s right-hand side changes.
-`gidneyCompare_gap_is_two_per_release` is stated in bare numerals, so it holds independently of the
-artifact. -/
+the `rfl` pin against the real `DefEnv`, breaks when the `define`'s right-hand side changes. -/
 
-/-- The current parsed definition agrees with the repaired circuit at widths 2, 4 and 6:
-19, 41 and 63 Cliffords respectively. -/
+/-- The parsed `cliffCmp` is 19, 41 and 63 at widths 2, 4 and 6, the Clifford counts of the
+circuit. -/
 theorem gidneyCompare_clifford_key_agrees (dim maskBits W width : Nat) :
     toI (SExpr.evalF gDefs 64 (gCtx dim 2 maskBits W width) (.app "cliffCmp" [.var "n"])) = 19
   ∧ toI (SExpr.evalF gDefs 64 (gCtx dim 4 maskBits W width) (.app "cliffCmp" [.var "n"])) = 41
@@ -379,11 +375,8 @@ theorem gidneyCompare_clifford_key_agrees (dim maskBits W width : Nat) :
   · rw [cliffCmp_evalF dim 4 maskBits W width]; norm_num
   · rw [cliffCmp_evalF dim 6 maskBits W width]; norm_num
 
-/-- Anti-vacuity for the refutation itself.  A `¬ SpecCost` is worthless if `SpecCost` is
-    unsatisfiable at this triple for a boring reason — e.g. the circuit refusing to price.  It does
-    price (`gidneyCompare_measured_costs`), and the same shape at the same width is inhabited once
-    the `clifford` key is the measured one: `specCostOK` holds of the four keys the artifact got
-    right, exhibited here on the artifact's own `resource` list minus its one wrong entry. -/
+/-- The other four keys at width 4: `toffoli`, `t`, `rot` and `meas` read `4`, `28`, `0` and `4`.
+The `clifford` key is `gidneyCompare_clifford_key_agrees`. -/
 theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
     ∀ key val, (key, val) ∈
         [ (ResKey.toffoli, SExpr.var "n"), (ResKey.t, SExpr.mul (.lit 7) (.var "n"))
@@ -406,25 +399,18 @@ theorem gidneyCompare_four_of_five_keys_hold (dim maskBits W width : Nat) :
 
 /-! ## §10 The adder-chain ledger, against `gGadgets`
 
-`gLoop2Step`, `gUnloop2Step`, `gidneyCompare` and `gidneyModAddBack` need no new rule, only
-`FormalRV/Examples/MeasAdder/Resource.lean`'s chain re-stated against `gGadgets` instead of `genv` —
-and that is a re-derivation, not a copy.  Three differences, each of which would have failed a
-copied `rfl`:
+`gLoop2Step`, `gUnloop2Step`, `gidneyCompare` and `gidneyModAddBack` use the adder chain of
+`FormalRV/Examples/MeasAdder/Resource.lean`, proved again here against `gGadgets` instead of `genv`.
+The two parses differ in three ways:
 
- 1. **`gidneyForwardProp`'s parameter is `nSeg` here and `m` there.**
- 2. **`gidneyMeasReverse`'s interior loop is guarded by `max(0, n−2)`**, which parses to
-    `GExpr.ifLt 0 (n−2) (n−2) 0` — a node MeasAdder's pin does not contain.
- 3. **The `⨾` associativity is the other way.**  `Gidney2025.prog` parses `a; b; c` as
-    `a ⨾ (b ⨾ c)`; `MeasAdderLegacy.prog`'s pins are `(a ⨾ b) ⨾ c`.  Cost is blind to it
-    (`Grover.cost_seq` composes either), but every `*_defines` pin below is transcribed from
-    this parse (`#eval`'d off `gGadgets`), not copied from the sibling lane.
+ 1. `gidneyForwardProp`'s parameter is `nSeg` here and `m` there.
+ 2. `gidneyMeasReverse`'s interior loop is guarded by `max(0, n−2)`, which parses to
+    `GExpr.ifLt 0 (n−2) (n−2) 0`.
+ 3. `Gidney2025.prog` parses `a; b; c` as `a ⨾ (b ⨾ c)`, `MeasAdderLegacy.prog` as `(a ⨾ b) ⨾ c`.
+    The cost does not depend on the association (`cost_seq` composes either).
 
-Every rule used is imported: `Grover.cost_seq`, `cost_unrollAsc_const`,
-`Core.Ledger.elab_ite_pos`.  No new induction, no new loop walk.
-
-The fuel budgets are forced by the bodies, not chosen: `1 + depth(body)` for a leaf.  They
-coincide with `MeasAdderResource` §R2's because the two parses have the same depth even where they
-differ in associativity — which is a fact about `⨾` nesting, and is why (3) above costs nothing. -/
+The fuel budgets follow from the depth of the bodies (`1 + depth(body)` for a leaf) and coincide
+with those of `Examples/MeasAdder/Resource.lean` §R2. -/
 
 /-! ### §10a The leaves -/
 
@@ -501,9 +487,8 @@ theorem gidneyInterior_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParam.elab_CX]
   rfl
 
-/-- The incoming-carry `CX` sits behind a truncation guard, so the hypothesis is the guard —
-    stated, not assumed.  At `i = 0` the cost is `cliff 0`, and that degeneracy is visible here
-    rather than papered over, exactly as `MeasAdderResource` §R2 keeps it. -/
+/-- The incoming-carry `CX` is behind a truncation guard, so the lemma assumes the guard,
+`iE.eval eenv aenv ≠ 0`. At `i = 0` the `CX` is absent. -/
 theorem gidneyLast_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (iE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (hi : iE.eval eenv aenv ≠ 0) :
     (elabAt gGadgets aenv (f + 4) eenv (Circ.call "gidneyLast" [iE] m)).costN? 0 lenv aenv
@@ -665,9 +650,8 @@ theorem gidneyMeasFirstRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : N
       (gRelease_elab_cost eenv lenv f _ _ _ _))) ?_
   rfl
 
-/-- Anti-vacuity for §10b, and it separates the three cells.  `8`, `10`, `9` — if the walk were
-    charging a release by anything coarser than its constructors these would collapse together and
-    every composite below would still be green.  Measured on the elaborate. -/
+/-- Anti-vacuity for §10b, and it separates the three cells.  Their costs `8`, `10`, `9` differ, so
+the walk charges by the constructors. -/
 theorem gidney_release_cells_differ :
     Circ.cost? [] [] (elabAt gGadgets [] 12 []
         (Circ.call "gidneyMeasLastRev" [.lit 3, .lit 0] MapExpr.idM))

@@ -45,15 +45,9 @@ inductive Circ where
       (e.g. `call "cAddModN" [bits,q,N,c,…] MapExpr.idM`).  Keeps programs readable at gadget
       level; `expand` inlines it to elementary gates, applying `place` to the inlined body.
 
-      `place` is mandatory and has no default.  A defaulted field or a `def`-shim would keep
-      every existing `.call n args` pattern compiling while silently narrowing it to the identity
-      placement — and the tree has catch-all arms (`Circ.noCall`'s `| _ => true`,
-      `Circ.classicalOK`, `Circ.basisDefined`, `Circ.reverseOk`) that would then certify a placed
-      call as "fully expanded to primitives".  With no default every stale site is a hard error.
-
-      This is what lets an opaque call be placed at all.  A map is otherwise realised by
-      substituting into the callee's body; an un-expanded call has no body here, so it carries its
-      placement in this field. -/
+      `place` is mandatory and has no default, so that no call is placed at the identity by
+      omission. A map is otherwise realised by substituting into the callee's body; an un-expanded
+      call has no body here, so it carries its placement in this field. -/
   | call (name : String) (args : List GExpr) (place : MapExpr)
   /-- `body`, all controlled by qubit `control`. -/
   | ctrl (control : GExpr) (body : Circ)
@@ -127,22 +121,19 @@ def Circ.mz (q : GExpr) : Circ := .seq (.measure q q) (.cif q (.X q))
     feed-forward mean anything.
 
     Both branches are handled: on outcome 1, copy to `rec` and flip `q` back; on outcome 0, do
-    nothing. Note the repo's own `recordResetBody` is `CNOT ; X` with no measurement wrapper, so
-    its `X` fires unconditionally and *sets* a wire that read 0 — this is the corrected form. -/
+    nothing. The `X` stands inside the branch: outside it, it would set a wire that read 0. -/
 def Circ.mzRecord (q rec : GExpr) : Circ :=
   .seq (.measure q q) (.cif q (.seq (.CX q rec) (.X q)))
 
-/-- **Measure `q` into record `rec`, and reset `q`** — what `Circ.mzRecord` was trying to be.
+/-- Measure `q` into record `rec`, and reset `q`.
 
-    Compare:
+Compare:
       `mzRecord q rec` = `measure q q ⨾ cif q (CX q rec ⨾ X q)`   -- measure into itself, then copy
       `mzInto   q rec` = `measure q rec ⨾ cif rec (X q)`          -- measure into the record
 
-    The `CX q rec` in the older form exists only because the record was aliased to the qubit: the
-    outcome landed on `q`, so it had to be copied somewhere durable before `q` was reset.  Now that
-    `Circ.measure`'s second index is honoured by the lowering, the measurement writes `rec`
-    directly and the copy is redundant — one fewer Clifford per released qubit, and the
-    `rec = 0` degeneracy where `mzRecord` emitted the self-controlled `CX(0,0)` cannot arise.
+    In `mzRecord` the outcome lands on `q`, so `CX q rec` copies it before `q` is reset. Here the
+    measurement writes `rec` directly, which saves one Clifford per released qubit and avoids the
+    self-controlled `CX(0,0)` that `mzRecord` emits at `rec = 0`.
 
     The record must start at |0>, and must not be written twice: a write is
     `rec := rec XOR outcome` (`GateLangLower.lean`, `.measure` arm), so one write assigns and two
@@ -363,27 +354,19 @@ def Circ.substE (σ : List (String × GExpr)) : Circ → Circ
   | .forRangeDown v hi b =>
       .forRangeDown v (hi.subst σ) (b.substE (σ.filter (fun p => p.1 != v)))
 
-/-- **Place a circuit through a wire map** — the generalisation of `Circ.embed` from a contiguous
-    offset to an arbitrary `MapExpr`, as a function rather than a constructor.
+/-- Place a circuit through a wire map: `Circ.embed`, generalised from an offset to an arbitrary
+`MapExpr`, as a function.
 
-    This is not `Circ.substE`.  `substE` is slot-blind: it rewrites every `GExpr` field of every
-    node with the same substitution, so it would remap `Rz q k`'s angle index and `forRange`'s
-    bounds as if they were wires.  `place` touches wire slots only — `Rz`'s `k` and every loop
-    bound and predicate are left alone — which is possible because `Circ` keeps them in separate
-    fields even though it does not distinguish them by type.
+It maps wire slots only. The angle index `k` of `Rz`, the loop bounds, the predicates and the record
+slots are left alone. `Circ.substE` is a different function: it rewrites every `GExpr` field.
 
-    It is partial, and the two refusals are the honest ones:
-      * `prim n args` — a primitive's arguments mix wires with parameters exactly as a call's do,
-        and `prim` has no placement field, so there is nothing to compose into.  Refused rather
-        than remapped (which would corrupt the parameters) or ignored (which would drop the
-        placement — the defect this whole field exists to remove).
-      * a `table` map met by a non-closed wire expression — `MapExpr.apply`'s own refusal.
-    A `call` is not a refusal any more: its placement field takes the composition.
+It returns `none` in two cases:
+* `prim n args`: the arguments mix wires with parameters, and `prim` has no placement field.
+* a `table` map met by a wire expression that is not closed (`MapExpr.apply`).
+A `call` composes the map into its own placement.
 
-    `embed` is consumed, not preserved: `place m (embed o b)` is `place (m ∘ shift o) b`.  An
-    `embed` under a map cannot be kept, because `m` acts on the outer wire space and `embed o` maps
-    inner to outer — keeping both would need `m` to commute with the shift, which no map does in
-    general. -/
+`embed` is consumed: `place m (embed o b)` is `place (m ∘ shift o) b`. It cannot be kept under a
+map, because `m` acts on the outer wires and need not commute with the shift. -/
 def Circ.place : MapExpr → Circ → Option Circ
   | _, .skip        => some .skip
   | m, .X q         => (m.apply q).map Circ.X
@@ -417,7 +400,7 @@ def Circ.place : MapExpr → Circ → Option Circ
                        | some c', some b' => some (.ctrl c' b')
                        | _,       _       => none
   | _, .prim _ _    => none
-  -- The point of the field: an opaque call is placed by composing maps.  No body is needed and
+  -- An opaque call is placed by composing maps.  No body is needed and
   -- nothing is dropped, which is what `Circ.embed` over a `call` could not do.
   | m, .call n args p => (m.comp p).map (fun p' => .call n args p')
   | m, .embed o b   => match m.comp (MapExpr.shift o) with
@@ -449,33 +432,20 @@ abbrev GadgetEnv := List GadgetDef
 def GadgetEnv.find (genv : GadgetEnv) (n : String) : Option GadgetDef :=
   genv.find? (fun d => d.name == n)
 
-/-! ### §7c. Reversal as a gadget name — the mechanism that lets `Circ.inv` be deleted
+/-! ### §7c. Reversal as a gadget name
 
-**The ordering problem, and why a constructor was the wrong answer to it.**
-`Circ.reverse` cannot descend into an un-expanded `.call` — its `.call` arm returns the call
-unchanged — so reversing before inlining silently yields the forward circuit.  `Circ.inv` existed
-to defer reversal past inlining: keep a node, let `instantiate` inline first and reverse second.
+A gadget run backwards is a call to it under a marked name, `!rev!g`. The direction travels with the
+call and is resolved by `Circ.instantiate`, which inlines the body first and reverses it second.
 
-That works, and it costs a constructor, 150 pattern arms across 97 files, and a permanent side
-condition on every traversal.  It is also the wrong shape: **the reverse of a gadget is a gadget**,
-not a wrapper around a call to one.  Naming it says so, and makes the ordering true by
-construction — the direction travels with the call and is resolved where the body arrives, so
-there is no window in which a reversal can be applied to something that has not been inlined yet.
-
-The marker is unforgeable.  `!` is not admitted in a surface identifier
-(`FormalRV/QParamSpec/Parser.lean`'s atom rule takes alphanumerics and `_` only), so `!rev!g` cannot
-be written in a `.prog` file and can only arise from `Circ.reverse`. -/
+A program cannot write the marker: a surface identifier contains only alphanumerics and `_`
+(`FormalRV/QParamSpec/Parser.lean`). It arises from `uncompute` (`Circ.callRev`) and from
+`Circ.reverse`. -/
 
 /-- The prefix marking a gadget name as "run this gadget backwards", as a `List Char`.
 
-    **`List Char`, not `String.startsWith`, and that is load-bearing rather than stylistic.**
-    `String.startsWith` is the UTF-8 positional API and does not reduce in the kernel — measured:
-    neither `rfl` nor `decide` closes `"andChain".startsWith "!rev!" = false`.  Branching
-    `Circ.instantiate` on it would leave the guard stuck at every call, so every `rfl` about an
-    elaborated program would break — far more than the direction hypothesis itself costs.
-    `"abc".toList` does reduce and a structural `List Char` function reduces with it, so
-    `isRev`/`dropRev` below close by `rfl` at any literal name.  (Same trap the repo already
-    recorded for `String.splitOn`.) -/
+    `String.startsWith` does not reduce in the kernel. With it `Circ.instantiate` would be stuck at
+    every call, and the `rfl` proofs about elaborated programs would fail. `"abc".toList` reduces,
+    so `isRev` and `dropRev` below close by `rfl` at a literal name. -/
 def revMark : List Char := ['!', 'r', 'e', 'v', '!']
 
 /-- The marker, as a `String`, for constructing names. -/
@@ -487,30 +457,23 @@ def isRev (n : String) : Bool := revMark.isPrefixOf n.toList
 /-- Strip the marker.  Kernel-reducible. -/
 def dropRev (n : String) : String := String.ofList (n.toList.drop revMark.length)
 
-/-- Flip a gadget name's direction: `g ↔ !rev!g`.  An involution, which is what makes
-    `reverse (reverse c) = c` on the call arm and is why a nested reversal needs no special
-    case (the peel `Circ.reverse (.inv b) = b` that `revCostOk` had to refuse). -/
+/-- Flip a gadget name's direction: `g ↔ !rev!g`. On a name with at most one marker, flipping twice
+gives the name back. -/
 def flipRev (n : String) : String := if isRev n then dropRev n else revPrefix ++ n
 
-/-- **A gadget call run backwards** — the replacement for the deleted `Circ.inv` node.  The
-    direction rides on the name, so it survives `substE`, `place`, `peval` and fuel exhaustion:
-    the four places an `inv` node could be separated from the body it was meant to reverse. -/
+/-- A gadget call run backwards. The direction is part of the name, so substitution, placement,
+partial evaluation and exhausted fuel all keep it. -/
 def Circ.callRev (n : String) (args : List GExpr) (m : MapExpr) : Circ :=
   .call (revPrefix ++ n) args m
 
-/-- **Structural reverse — and there is exactly one of these.**  `X`/`CX`/`CCX`/`H` are
-    self-inverse; `seq` reverses; a loop runs its cells in the opposite order.
+/-- Structural reverse. `X`, `CX`, `CCX` and `H` are self-inverse, `seq` reverses, and a loop runs
+its cells in the opposite order. The `.call` arm flips the callee's direction (`flipRev`).
 
-    The `.call` arm flips the callee's direction (`callRev`) rather than returning the call
-    unchanged, which would silently be the forward circuit.
+`Rz`, `measure` and `prim` are returned unchanged, and that is not their adjoint: `Rz q k` denotes
+`diag(1, e^{−iπ/2^k})` with a fixed sign. `Circ.reverseOk` tests that a term contains none of them.
 
-    `Rz`, `measure` and `prim` are returned unchanged, and that is not their adjoint — `Rz q k`
-    denotes `diag(1, e^{−iπ/2^k})` with a fixed sign.  `Circ.reverseOk` is the guard that says a
-    term is genuinely reversible.
-
-    The three loop forms mirror `toGate` exactly. An ascending loop needs the index mirrored
-    (`v ↦ lo+hi-1-v`); a `forRangeDown` does not — its reverse is literally
-    `forRange v 0 hi b.reverse`, which is the payoff of keeping the descending constructor. -/
+An ascending loop mirrors its index (`v ↦ lo+hi-1-v`). The reverse of a `forRangeDown` is
+`forRange v 0 hi b.reverse`, without a substitution. -/
 def Circ.reverse : Circ → Circ
   | .skip        => .skip
   | .X q         => .X q
@@ -520,7 +483,7 @@ def Circ.reverse : Circ → Circ
   | .Rz q k      => .Rz q k
   | .measure q c => .measure q c
   | .prim n args => .prim n args
-  -- The one arm that used to need a second function.
+  -- The direction of a call is carried by its name.
   | .call n args m => .call (flipRev n) args m
   | .cif c b     => .cif c b.reverse
   -- the body reverses; the record order does not need to.  The per-record factors are all the
@@ -583,11 +546,9 @@ theorem Circ.parBody_place {m : MapExpr} {b b' : Circ} (hp : Circ.place m b = so
 /-- Inline every call one level, structurally. -/
 def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .call n args m =>
-      -- One-level expansion of a reversed call pushes the direction into the body with
-      -- `Circ.reverse`, which flips any nested calls so the next step carries it on.  This is not
-      -- term-identical to full instantiation (see `Circ.instantiate`): reversing before unrolling
-      -- puts the loop's `skip` seed at the other end.  `expand1` is a one-level view, not the
-      -- elaboration path, so that is the right trade here.
+      -- A reversed call: `Circ.reverse` flips the calls nested in the body, so a later expansion
+      -- carries the direction on. The term differs from that of `Circ.instantiate`, because
+      -- reversing before unrolling puts the loop's `skip` seed at the other end.
       match genv.find (if isRev n then dropRev n else n) with
       | some d =>
           let body0 := d.body.substE (d.params.zip args)
@@ -609,12 +570,11 @@ def Circ.expand1 (genv : GadgetEnv) : Circ → Circ
   | .forRangeDown v hi b => .forRangeDown v hi (b.expand1 genv)
   | c            => c
 
-/-- Inline calls to depth `fuel`.
+/-- Inline calls, one level per unit of `fuel`.
 
-    An earlier docstring said "the library is non-recursive; fuel bounds the nesting depth".
-    That is false: `unaryQROM` recurses on its address width. Since `expand1` does not fold `ite`,
-    the recursive branch is re-expanded forever and `expand` simply runs out of fuel mid-recursion,
-    leaving `call`s behind. Use `expandAt` when the program contains a recursive gadget. -/
+`expand1` does not fold `ite`, so a gadget that recurses on a parameter, such as `unaryQROM`, is
+expanded again until the fuel runs out, and `call`s are left behind. Use `Circ.pevalAt`, which folds
+decided branches, when the program contains a recursive gadget. -/
 def Circ.expand (genv : GadgetEnv) : Nat → Circ → Circ
   | 0,      c => c
   | fuel+1, c => Circ.expand genv fuel (c.expand1 genv)
@@ -642,11 +602,8 @@ def Circ.hasCall : Circ → Bool
     otherwise both branches are kept. Loop binders are not added to `known`, so a guard depending
     on the loop index is correctly left symbolic for `CostExpr.iteE` to defer. -/
 def Circ.peval1 (genv : GadgetEnv) (aenv : ArrEnv) (known : VarEnv) : Circ → Circ
-  -- The third inliner, and it must resolve the direction too.  Unlike `instantiate` this is
-  -- a one-level step under a fuel loop, so the body it substitutes may still contain calls and
-  -- `Circ.reverse` (which cannot descend into one) would silently hand back the forward circuit.
-  -- `Circ.reverse` is the correct peel here: it flips any nested call's direction so the next step
-  -- carries it on — the same trade `Circ.expand1` makes, for the same reason.
+  -- One level of inlining, as in `Circ.expand1`: the substituted body may still contain calls, and
+  -- `Circ.reverse` flips the direction of each, so a later pass carries it on.
   | .call n args m =>
       match genv.find (if isRev n then dropRev n else n) with
       | some d =>

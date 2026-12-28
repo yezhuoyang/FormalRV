@@ -100,10 +100,9 @@ theorem omission_factor : perSeamTotal * 100 = 27 * 644 + 12 := by decide
 
 /-! ## §3. The positive theorem.
 
-A concrete machine, with every system parameter fixed, on which a genuinely compiled Vanilla Shor
-program provably passes the full feasibility test.  The instance is small enough that every column
-is computed by the kernel rather than assumed — which is the point: nothing here is a closed form we
-chose. -/
+A concrete machine, with every system parameter fixed, on which a compiled textbook Shor program
+passes the full feasibility test. The instance is small enough for the kernel to compute every
+column. -/
 
 /-- A real, small Vanilla Shor: `R = 2` exponent qubits, `A = 1`, `T = 1`.  Compiled through the
 actual pipeline. -/
@@ -170,14 +169,11 @@ theorem board_conjunct_is_trivial_here :
         Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, QECStmt.merge,
         Residency.touchesBoard]
 
-/-! ## §3b. The board conjunct, made to bite.
+/-! ## §3b. The board conjunct on a program that allocates
 
-`tinyShor` allocates nothing, so its patch conjunct held for any device.  Recompiling the same
-source through `Board.compileB` adds the register prologue, and the conjunct becomes a real bound.
-
-The layout stays `flatLayout`: `Feasible` does not check corridor adequacy (that is
-`Routing.RouterOK`, a separate obligation), and `parametricBus`'s symbolic width leaves the tile
-column irreducible.  The board here comes from the register prologue, not from the layout. -/
+`tinyShor` allocates nothing, so its patch conjunct holds for any device. Compiling the same source
+through `Board.compileB` adds the register prologue, and the conjunct becomes a real bound. The
+layout is still `flatLayout`; `Feasible` does not check that the routing corridors are adequate. -/
 
 /-- A four-patch register file: row 1, one tile each. -/
 def tinyRegFile : Board.RegFile := { row := .lit 1, width := .lit 1, count := .lit 4 }

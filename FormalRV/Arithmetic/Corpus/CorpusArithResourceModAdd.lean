@@ -81,7 +81,6 @@ theorem popc_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
             · rfl)]
   rw [popcN_eq_list_sum]
 
-
 /-! ## §1 `maCopyFlag` — the leaf
 
 A LEAF's cost is `rfl`: the body is one `CX`, so `elabAt` yields a closed term and `Circ.cost?`
@@ -129,7 +128,6 @@ theorem maCopyFlag_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk :
   have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF maGD F c (SExpr.lit 1)) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
-
 
 /-! ## §2 `maRegSwap` — a constant-cell loop, parametric in `n`
 
@@ -199,7 +197,6 @@ theorem maRegSwap_refutes_eleven_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK maRegSwapR maGD F c { cliff := 11 } :=
   maRegSwap_refutes_a_wrong_clifford F c 4 hn { cliff := 11 } (by decide)
 
-
 /-! ## §3 `maRevRegSwap` — the same loop, the reversed pairing
 
 The cell is `CX(offA + k, offB + (n-1-k))`, so the circuit differs from `maRegSwap`'s at every
@@ -267,7 +264,6 @@ theorem maRevRegSwap_refutes_eleven_at_four (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((4 : ℕ) : ℂ)) :
     ¬ specCostOK maRevRegSwapR maGD F c { cliff := 11 } :=
   maRevRegSwap_refutes_a_wrong_clifford F c 4 hn { cliff := 11 } (by decide)
-
 
 /-! ## §4 `maMultTargetSwap` — the same rule, over `multBits`
 
@@ -338,7 +334,6 @@ theorem maMultTargetSwap_refutes_ten_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK maMultTargetSwapR maGD F c { cliff := 10 } :=
   maMultTargetSwap_refutes_a_wrong_clifford F c 3 hm { cliff := 10 } (by decide)
 
-
 /-! ## §5 `maPrepConst` — the bitmask loop, and `popc` on both sides
 
 This is the row the `popc` machinery exists for.  `elabAt` decides `if (cst >> k) % 2 = 1` at
@@ -362,13 +357,10 @@ theorem maPrepConst_resource_is_the_parse :
 theorem maPrepConst_resource_is_not_empty : maPrepConstR.resource ≠ [] := by
   rw [maPrepConst_resource_is_the_parse]; simp
 
-/-- **Stated at `F + 16`, not at the literal `16`.**  A caller's parse puts this callee at
-    whatever fuel the caller had minus one, and `maAddConst` / `maCondAdd` sit above it at
-    `F + 19` — so a pin at the numeral `16` cannot be composed.  Groundness saturation
-    (`Elab.elab_lower_ge`) does not rescue a numeral pin here: §7b′ records that the witness
-    `isGround (elabAt … f env c) = true` is not computable at a symbolic `bits`, because `elabAt`
-    produces `unrollAsc … (bits - 0)`.  The fuel variable is the honest form and the proof is
-    unchanged — `14` becomes `F + 14`. -/
+/-- **The priced parse of `maPrepConst`**, at the fuel `F + 16` and not at the numeral `16`, because
+`maAddConst` and `maCondAdd` call it from `F + 19`. The fuel monotonicity `Elab.elab_lower_ge` does
+not lift the result from a numeral: its hypothesis `isGround (elabAt … f env c) = true` does not
+compute at a symbolic `bits`, where `elabAt` gives `unrollAsc … (bits - 0)`. -/
 theorem maPrepConst_cost (F bits cst : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt maG [] (F + 16) env
         (Circ.call "maPrepConst" [GExpr.lit bits, GExpr.lit cst] MapExpr.idM))
@@ -434,7 +426,6 @@ theorem maPrepConst_refutes_three_at_four_five (F : Nat) (c : Ctx)
     (hc : c.lookupVar "cst" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK maPrepConstR maGD (F + 2) c { cliff := 3 } :=
   maPrepConst_refutes_a_wrong_clifford F c 4 5 hb hc { cliff := 3 } (by decide)
-
 
 /-! ## §6 `maPrepMasked` — the same bitmask loop, through the flag
 
@@ -525,7 +516,6 @@ theorem maPrepMasked_refutes_five_at_five_twentyone (F : Nat) (c : Ctx)
     ¬ specCostOK maPrepMaskedR maGD (F + 2) c { cliff := 5 } :=
   maPrepMasked_refutes_a_wrong_clifford F c 5 21 hb hN { cliff := 5 } (by decide)
 
-
 /-! ## §7 The nine `gidAdder`-based rows, closed in other files
 
 This file does not close the nine rows built on `gidAdder`.  Seven of them — `maAddConst`,
@@ -613,10 +603,9 @@ theorem descending_loop_elaborates_to_unrollDown (env : List (String × Nat)) :
       = FormalRV.QParam.unrollDown
           (fun k => FormalRV.QParam.elabAt maG [] 3 (("j", k) :: env) Circ.skip) 3 := rfl
 
-/-- And one deferral is cheaper than it looks: `maSubConst(bits, N)` is `maAddConst` at the
-    two's-complement constant, as a parse.  So the two rows are one row plus an argument
-    evaluation, and `maSubConst`'s `resource` line (`addCliff(bits, 2^bits − N)`) is literally
-    `maAddConst`'s with the substituted argument — nothing independent is owed. -/
+/-- `maSubConst(bits, N)` parses to `maAddConst` at the two's-complement constant `2^bits − N`. Its
+`resource` line `addCliff(bits, 2^bits − N)` is that of `maAddConst` with the argument
+substituted. -/
 theorem maSubConst_body_is_maAddConst_at_the_complement :
     ((GadgetEnv.find maG "maSubConst").map (fun d => d.body))
       = some (Circ.call "maAddConst"

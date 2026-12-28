@@ -150,17 +150,14 @@ theorem uc_eval_real_QFTinv_eq_IQFT_matrix_one :
     unfold H FormalRV.Framework.uc_eval ueval_r
     show pad_u 1 0 (rotation (Real.pi / 2) 0 Real.pi) = pad_u 1 0 hMatrix
     rw [rotation_H]]
+  have hexp : Complex.exp (-(2 * ↑Real.pi * Complex.I) / 2) = -1 := by
+    rw [show -(2 * ↑Real.pi * Complex.I) / 2 = -((Real.pi : ℂ) * Complex.I) from by ring,
+      Complex.exp_neg, Complex.exp_pi_mul_I]
+    norm_num
+  rw [pad_u_dim_eq_one hMatrix]
   ext i j
   fin_cases i <;> fin_cases j <;>
-  · unfold IQFT_matrix
-    rw [pad_u_dim_eq_one hMatrix]
-    simp [hMatrix]
-    try exact sqrt_two_div_two_eq_inv
-    try
-      (rw [show -(2 * ↑Real.pi * Complex.I) / 2 = -((Real.pi : ℂ) * Complex.I) from by ring,
-          Complex.exp_neg, Complex.exp_pi_mul_I]
-       have h := sqrt_two_div_two_eq_inv
-       linear_combination -h)
+    simp [IQFT_matrix, hMatrix, hexp, sqrt_two_div_two_eq_inv]
 
 /-- **1-qubit semantic theorem.** The real 1-qubit inverse QFT applied
 to the Fourier-weighted superposition `(1/√2) · ∑_x exp(2πi · x · θ) |x⟩`

@@ -100,10 +100,9 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 -- `d=1 W=2 ab=0 nb=1 pb=2 ps=1 ctrl=4 ⟶ [0,1,2,3,4]`.  ⇒ qubit width `ctrl + 1`, which is what the
 -- program declares and therefore what its record base is.
 
--- `lookupRdepth`'s new non-vacuity conjunct, pinned from both sides (§11 item 7, closed).
--- The layering walk succeeds on the real elaborate at six points including `d = 0`, which is the
--- point at which the old two-conjunct form was content-free (a refused walk and a real one both
--- report `(toffoliDepth, maxLayerWidth) = (0,0)` there).
+-- The conjunct of `lookupRdepth` that the layering walk succeeds, checked from both sides. The walk
+-- succeeds on the real elaborate at six points including `d = 0`, where a refused walk and a
+-- successful one both report `(toffoliDepth, maxLayerWidth) = (0,0)`.
 #guard [(1,1,0,1,2,1,4), (1,2,0,1,2,1,5), (2,1,0,2,4,1,6), (2,2,0,2,4,1,7), (3,2,0,3,6,1,9),
         (0,2,0,0,0,1,3)].all (fun p =>
   (opSupports (lookupEnv p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1 p.2.2.2.2.2.2)
@@ -180,7 +179,6 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 #guard maxLayerWidth (lookupEnv 3 2 0 3 6 1 9) (lookupAenv [1,2,3,0,3,1,2,2])
          (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) ≤ 1
 
-
 -- The `isGround` half of the fuel law — evaluator-checked at `d = 0, 1, 2, 3`.
 --
 -- The minimum ground fuels of the program are
@@ -251,8 +249,8 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 #verify_clean FormalRV.Examples.Lookup.Spec.oldChannel_is_the_mixture
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupOLD_S_false_at_demo
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupOLD_S_false_at_a_constant_table
--- The negative control for the corrected `S` field — the corrected line is not satisfiable for
--- free: the superseded Z-basis release fails it at an inhabited `W` point (`d = 1`).
+-- The negative control for the `S` field: the Z-basis release fails `lookupS_recorded` at a point
+-- `d = 1` that satisfies `W`.
 #verify_clean FormalRV.Examples.Lookup.Spec.demoRec_zero_is_demoLoad
 #verify_clean FormalRV.Examples.Lookup.Spec.demoRec_indices
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupS_recorded_fails_at_the_old_lowering
@@ -299,7 +297,7 @@ Proved elsewhere: `lowers`, `loopsLive`, `N_moves_holds` (so `lookup_N_holds : l
 `lookup_N_refuted` (§8).
 
 1. `S` is open.  The record's `S` field is `lookupS_recorded`, unproved at every point.  `lookupS`
-   is refuted at the demo point (`LookupStructure.lookupS_fails_at_the_shipped_lowering`), for the
+   is refuted at the demo point (`lookupS_fails_at_the_shipped_lowering`), for the
    structural reason that a recording release cannot meet a rank-one postcondition, which no
    layout clause can repair.  `LookupObligations.S_holds` needs ∀ `dim`, ∀ layout, ∀ `W` and (via
    the family) ∀ `d`; `Circ.instantiate` cannot unroll `unaryQROMSegCoh` at symbolic `d`, and
@@ -313,7 +311,7 @@ Proved elsewhere: `lowers`, `loopsLive`, `N_moves_holds` (so `lookup_N_holds : l
    `S_holds`.
 3. `GadgetSpec.loopsLive` is vacuous at both levels (residual (b)) — the third instance of
    `SPECS.md` (D3).  The elaborate-level vacuity is universal, because `Circ.instantiate` unrolls
-   every loop, so the record's `loopsLive` can never fail for any lane.  Moving the field onto
+   every loop, so the record's `loopsLive` can never fail for any program.  Moving the field onto
    `prog` and flipping `loopsRun`'s `.call` arm to `false` would make it bite; both are outside
    this file.
 4. `lookupRdepth` is on `elabAt`, not on `pevalAt`, contrary to `SPEC_NORM.md` and `Norm.lean`.
@@ -326,9 +324,9 @@ Proved elsewhere: `lowers`, `loopsLive`, `N_moves_holds` (so `lookup_N_holds : l
 6. `lookupNmoves` is a closed proposition naming `demoTbl`, `dim = 5` and one layout, so
    discharging it settles the field at every `(d, tbl)` because of how the field is stated, not
    because anything general about the program is proved.
-7. `lookupSpec_prog`, `lookupSpec_aenv` and `lookupSpec_S_on_the_circuit` are conditionals on the
-   uninhabited `LookupObligations` and are not evidence.  The other declarations are controls on
-   the statements (fuel, cost census, traps, degeneracies, refusals).
+7. `lookupSpec_prog`, `lookupSpec_aenv` and `lookupSpec_S_on_the_circuit` have `LookupObligations`,
+   which is not proved, as a hypothesis and are not evidence.  The other declarations are controls
+   on the statements (fuel, cost census, traps, degeneracies, refusals).
 8. `GExpr.eval`'s var arm returns `0` for an unbound name, so a stale binding and a missing one are
    indistinguishable to the evaluator; if `LookupLegacy.prog` and this file disagree about the
    record base, the only loud failure is `lookupProg_is_lookupProgOLD_with_the_coherent_release`'s

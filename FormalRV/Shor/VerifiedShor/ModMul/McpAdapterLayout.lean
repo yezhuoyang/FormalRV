@@ -42,7 +42,7 @@ structure MCPAdapterLayout where
   `[0, bits)` reserved for the outer data register). -/
   shiftedMultInputEncode : (bits m acc : Nat) → Nat → Bool
   /-- Shift offset (the amount by which to shift the internal
-  multiplier gate up — currently `bits`). -/
+  multiplier gate up; `bits` in `sqirCuccaroLayout`). -/
   shiftOffset            : Nat → Nat
   /-- Gate-level shift operator. -/
   shiftGate              : Nat → Gate → Gate
@@ -68,13 +68,10 @@ theorem sqirCuccaro_totalDim_eq (bits : Nat) :
 theorem sqirCuccaro_mcpEncode_eq (bits anc x : Nat) :
     sqirCuccaroLayout.mcpEncode bits anc x = encodeDataZeroAnc bits anc x := rfl
 
-/-! ### MCP bridge via interface (Phase R6h — fallback wrappers)
+/-! ### The MCP bridge, stated through the layout
 
-These theorems lift the constant-multiplier theorem (R6g) and the
-in-place wrapper to the MCP-encoding `MultiplyCircuitProperty`
-bridge.  Like R6f/R6g, these are **fallback wrappers**: statement
-uses MCP-adapter layout fields, proof routes through the existing
-SQIR theorems. -/
+The statements use the fields of the MCP adapter layout. The proofs call the SQIR theorems directly
+and do not use the abstract contract. -/
 
 theorem sqirCuccaro_inplace_candidate_state_eq_via_interface
     (bits N a ainv x : Nat) (hbits : 1 ≤ bits)

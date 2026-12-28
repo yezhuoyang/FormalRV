@@ -18,12 +18,11 @@ namespace FormalRV.Examples.Primer.ArtifactIsTheCompilation
 open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
-
 prog_def primerProgC from "FormalRV/Examples/Primer/primer.prog"
 
 qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
-/-! ## §1 Why there is no `primer_artifact_is_the_compilation`
+/-! ## §1 No equation for the whole program
 
 `primer`'s `prog` is `.nop` on both sides, so
 

@@ -82,7 +82,6 @@ namespace FormalRV.Examples.Grover.Ancilla
 whether a circuit keeps a wire at `|0>`, which every ancilla-cleanliness obligation in the tree
 is written in.  The module is opened above. -/
 
-
 /-! ## §3. The `mcz` block keeps every wire clean — both arms of its compile-time `ite`. -/
 
 theorem kz_mcz_call {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
@@ -152,32 +151,23 @@ theorem kz_xMask {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     show q ≠ off + (0 + i)
     omega
 
-/-- **The readout band — now `Circ.mzInto`, two operations per trip, not three.**
+/-- **The readout band preserves `ZeroAt` at every wire it does not name.**
 
-    `mzInto i (recE+i)` = `measure i (recE+i) ⨾ cif (recE+i) (X i)`, and the lowered cells are
+A trip is `mzInto i (recE+i)` = `measure i (recE+i) ⨾ cif (recE+i) (X i)`, which lowers to
 
-        was  `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`     (`Circ.mzRecord`)
-        now  `meas q (X r) cskip ⨾ meas r (X q) cskip`                (`Circ.mzInto`)
+    `meas q (X r) cskip ⨾ meas r (X q) cskip`
 
-    with `q := off + i` and `r := recE.eval … + i`.  `recE` is the band base, not the parameter
-    `rec`: `kz_groverProg` instantiates it at `(.var "rec").add (.var "n")`, because the program's
-    classical register is private and 0-based and slot `c[i]` resolves to `(rec + n) + i`.  This
-    lemma is ∀-parametric in `recE` and so did not move when the band did.
-    Two unitary events instead of three — the `CNOT` copy
-    is gone, because the measurement itself now writes `r`.  Both `Com.meas` nodes still name only
-    `{q, r}`, which is all this column needs.
+with `q := off + i` and `r := recE.eval … + i`. `recE` is the base of the record band;
+`kz_groverProg` instantiates it at `(.var "rec").add (.var "n")`, because the program's classical
+register is private and 0-based and slot `c[i]` is wire `(rec + n) + i`.
 
-    **The record index is not shifted by `off`** — `hr` is therefore stated on `recE.eval … + w`
-    raw, where it used to read `off + (recE.eval … + w)`.  That is a change of content, not a
-    weakening: at `off = 0` (every call site in this file) the two agree, and off `0` the new form
-    is the one the lowering actually produces.
+The record index is not shifted by `off`, so `hr` is stated on `recE.eval … + w`. At `off = 0`,
+every call site in this file, the shift makes no difference.
 
-    **No `|0⟩`-record hypothesis is needed here, and that is a real asymmetry with the density
-    rail.**  `FormalRV.Examples.DJ.Spec.recCell_minusAt` and
-    `FormalRV.Examples.Grover.Mcz.gN_recCell_pure` must know the record starts at `|0⟩` because they
-    compute the cell's action (a second write would cancel the XOR, and the reset would misfire).
-    This column only transports `ZeroAt` at a wire the cell never names, so freshness alone suffices
-    and the claim holds at every record value. -/
+The lemma does not assume that the record starts at `|0⟩`: it only transports `ZeroAt` at a wire the
+cell never names. The lemmas that compute the action of a cell
+(`FormalRV.Examples.DJ.Spec.recCell_minusAt`, `FormalRV.Examples.Grover.Mcz.gN_recCell_pure`) do
+need that assumption. -/
 theorem kz_recordBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE recE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env aenv → q ≠ off + w)
@@ -251,17 +241,12 @@ theorem kz_groverDiffusion {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu
         (kz_seq (kz_xBand aenv env envL _ off _ h)
           (kz_hBand aenv env envL _ off _ h))))
 
-/-- **The `k` diffusion iterations alone — and note what is *not* A hypothesis.**
+/-- **The `k` diffusion iterations alone.**
 
-**There is no `hr` here.**  That is the whole point of factoring this out.  `kz_groverProg`
-below takes `hr` — freshness against the record band `[rec+n, rec+2n)` — but `hr` is consumed by
-exactly one of its three factors, `kz_recordBand` (the readout loop).  The `H` band and the
-iterations never address a record wire, so their `KZ` holds at a record wire too, and that is
-precisely the fact the input-band release needs: the slot `rec+n+i` must still be clean when trip
-`i` of the readout loop runs.
-
-So this is a strengthening by subtraction, not a new proof — the body below is `kz_groverProg`'s
-middle factor, moved, unchanged.  `kz_groverProg` now calls it. -/
+`kz_groverProg` assumes `hr`, freshness against the record band `[rec+n, rec+2n)`, but only the
+readout loop (`kz_recordBand`) uses it. The iterations never address a record wire, so this lemma
+has no such hypothesis and applies at a record wire too. The release of the input band needs this:
+the slot `rec+n+i` must still be clean when trip `i` of the readout loop runs. -/
 theorem kz_groverIterations {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (hq : q < dim)
     (hn : 2 ≤ (GExpr.var "n").eval env [])
@@ -461,7 +446,7 @@ theorem grover_A_two_clean_ancillas :
     4 1 9 4 8 rfl hW 1 (Nat.le_refl 1) C hC
   exact ⟨h 0 (by omega), h 1 (by omega)⟩
 
-/-- Control 4 — the uncompute is load-bearing.  §1's rule needs the permutation to be `id`.
+/-- Control 4 — the uncompute is necessary. §1's rule needs the permutation to be `id`.
     The AND chain alone has permutation `andChainRun`, which is not `id`: at `off = 0`, `anc = 4`,
     `m = 0` it flips the ancilla label.  So §3 cannot be obtained gate-by-gate; it is the
     compute/kick/uncompute block that is diagonal. -/
@@ -497,7 +482,7 @@ end FormalRV.Examples.Grover.Ancilla
 #verify_clean FormalRV.Examples.Grover.Ancilla.grover_A_premise_is_satisfiable
 #verify_clean FormalRV.Examples.Grover.Ancilla.grover_A_two_clean_ancillas
 #verify_clean FormalRV.Examples.Grover.Ancilla.control_chain_alone_is_not_the_identity_permutation
--- the slot pin: this is what proves `grover_A_holds` is the record field and not a lookalike.
+-- `grover_A_holds` has the type of the record's `A_holds` field.
 #verify_clean FormalRV.Examples.Grover.Ancilla.grover_A_fills_the_record
 
 -- §2.3 — leaf freshness, the strengthening the `.ctrl` arm needs

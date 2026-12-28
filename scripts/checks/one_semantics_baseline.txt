@@ -45,7 +45,6 @@ FormalRV.QParamSpec.Basis.AncillaFreshness::EZ                                 t
 FormalRV.QParamSpec.Basis.AncillaFreshness::PB                                 triple            the same for `BitAt`
 FormalRV.QParamSpec.Basis.AncillaFreshness::PZ                                 triple            `Triple (ZeroAt q) C (ZeroAt q)` written out; restate as an abbreviation of `Triple`
 FormalRV.QParamSpec.QParam.QParamMeaning::specTriple                                  triple            triple of a `SpecBlock` (96 user files); restate as `Triple (· = ρin) C post`
-FormalRV.QParamSpec.QParam.QParamMeaning::specTripleTooStrong                         triple            no user: delete
 FormalRV.QParamSpecPPM.Certificates.ExactRunComposition::PreservesLater        triple
 FormalRV.QParamSpecPPM.Certificates.PendingApproximation::PendingBound         triple            relation between two commands, not a triple
 FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::approxSpecTriple           triple            second copy of `approxSpecTriple`, same text (2 user files, outside every build target): delete
@@ -53,8 +52,6 @@ FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::conditions                 t
 FormalRV.QParamSpecPPM.Semantics.ApproximateSpec::approxSpecTriple             triple            approximate triple (14 user files); give it one unfolding lemma to `Triple`
 FormalRV.QParamSpecPPM.Semantics.Approximation::ApproxLowersUpToJunkOn         triple            relation between two commands, not a triple
 FormalRV.QParamSpecPPM.Semantics.CleanLowering::LowersUpToJunkOn               triple            relation between two commands, not a triple
-FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleFF       triple            triple over `toBaseComFF`; no user: delete
-FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF::HTripleRec      triple            the same, pointwise in the record; no user: delete
 
 
 # ── COST FUNCTIONS, PER IR ──────────────────────────────────────────────────

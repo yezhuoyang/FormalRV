@@ -34,7 +34,8 @@ theorem step (cfg : Config) (env : Environment) (offset : ProgramRelocation.Offs
         simp [Ordered, Window, bases, ScopedLeafEmission.next, LocalLowering.next,
           ScopedLeafSyntax.action, ScopedLeafSyntax.rotation, LocalLowering.rotationAction,
           LocalLowering.rotationSpec, LocalLowering.rotationBand, DynamicFileScope.collect,
-          ProgramRelocation.band, Band.at, Environment.eval, nexpr_eval] <;> omega
+          ProgramRelocation.band, Band.at, Environment.eval, nexpr_eval]
+      omega
   | prepare species source =>
       refine ⟨?_, Window.empty _ _, Window.empty _ _, Window.empty _ _, ?_⟩
       · simp [Ordered, bases, ScopedLeafEmission.next, LocalLowering.next,

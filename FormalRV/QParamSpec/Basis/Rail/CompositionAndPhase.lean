@@ -35,17 +35,8 @@ theorem c_eval_useq_basis {dim : Nat} (C1 C2 : BaseCom dim) (a1 a2 : BasisFn →
     c_eval (Com.useq C1 C2) (pureOf dim f) = pureOf dim (a2 (a1 f)) := by
   rw [c_eval_useq, h1, h2]
 
-/-- **A `⨾` lowers to a `useq`** — the structural half of §13.  `c_eval_useq_basis` composes
-    the semantics; this composes the lowering, and a `k`-statement gadget body needs exactly `k-1`
-    of it.  `Circ.toBaseCom` is an `Option`, so the two halves cannot simply be juxtaposed: the
-    `some`-ness has to be carried, which is what makes this a lemma rather than a rewrite.
-
-    **This copy is deliberate — do not "consolidate" it by importing the other one.**
-    `GE2021/IdealQFT/PinnedSeam.lean:248` and `GE2021/IdealQFT/CertInstances.lean:273` hold the
-    same lemma with the same proof.  Neither imports `QParamSpec`, and importing either here would
-    drag the whole GE2021 IdealQFT chain into the corpus rail — a dependency the rail must not have.
-    (Those two do duplicate each other, in the same directory; that one is a real defect, in that
-    lane, not this one.) -/
+/-- A `⨾` lowers to a `useq`. `c_eval_useq_basis` composes the semantics, and this composes the
+lowering. `Circ.toBaseCom` returns an `Option`, so the two lowerings are hypotheses. -/
 theorem toBaseCom_seq {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat)) (off : Nat)
     (a b : Circ) (x y : BaseCom dim)
     (ha : a.toBaseCom aenv dim venv off = some x)
@@ -76,21 +67,13 @@ theorem foldl_setAtC_notMem (bit : Bool) :
       have hne : w ≠ a := fun hh => (h a (by simp)) hh.symm
       simp [setAt, hne]
 
-/-! ### §11b A `ketConst` band over wires that already hold that bit is a no-op
+/-! ### §11b A `ketConst` band over wires that already hold that bit changes nothing
 
-Why this is a rail lemma and not a row step.  A spec that borrows a clean ancilla writes it
-twice — `⊗ |0⟩_q[flag]` in both `assumes` and `ensures` — while the prior design's encoding function
-(`adder_input_F` and friends) already returns `false` there.  So the corpus writer has one more
-tensor factor than the library state has content, and every such row hits the same obstruction:
-an `n`-band bridge where the library supplies an `(n-1)`-band fact.
-
-Without this, `maModAddConst` would need its four-band `basisOf` proof written out where
-`gidAdder`'s three-band one already exists — a second rail for one wire.  With it, the flag factor
-peels off and the row reduces to the bridge that is already proved.
-
-The content is exactly "setting a bit that is already set changes nothing", lifted through the
-`foldl`.  `basisOf` applies the right writer last (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`),
-so the peeled factor is the outermost one — which is where a borrowed ancilla is always written. -/
+A spec that borrows a clean ancilla writes it in both `assumes` and `ensures`, as `⊗ |0⟩_q[flag]`.
+The encoding functions of `FormalRV/Arithmetic` (`adder_input_F` and others) already return `false`
+there, so the writer has one more tensor factor than the library state. The lemmas here remove that
+factor. `basisOf` applies the right writer last (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`),
+so it is the outermost one. -/
 
 theorem basisOf_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
     (bit : Bool) (b : Band) (g : BasisFn)
@@ -110,42 +93,32 @@ theorem basisOf_tensor_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
     basisOf de fuel c (.tensor W (.ketConst bit b)) f = basisOf de fuel c W f :=
   basisOf_ketConst_of_agrees de fuel c bit b _ hagree
 
-/-- Anti-vacuity.  The hypothesis is satisfiable at a real band: a one-wire band over a
-    function that is already `false` there.  Without this the two lemmas above could be discharging
-    an empty premise and no row would ever notice. -/
+/-- Check: the hypothesis holds for a band of one wire and a function that is `false` there. -/
 theorem basisOf_ketConst_of_agrees_is_satisfiable :
     basisOf [] 0 (default : Ctx) (.ketConst false (Band.one Space.q (SExpr.lit 0)))
       (fun _ => false) = (fun _ => false) :=
   basisOf_ketConst_of_agrees [] 0 default false _ _ (fun _ _ => rfl)
 
-/-- …and the witness's band is not empty — it is exactly `[0]`, one wire.
+/-- The band of the check above is `[0]`, one wire. Over an empty band the hypothesis
+`∀ w ∈ b.wires …` would be vacuous.
 
-This second check is the one that matters.  `basisOf_ketConst_of_agrees`'s hypothesis is
-`∀ w ∈ b.wires …`, which is vacuously true over an empty band — so a "satisfiability witness" built
-on a band that happens to evaluate to `[]` would prove nothing at all, and would look exactly like
-a real one.  Pinning the wire list is what makes the witness above load-bearing.
-
-`rfl` cannot do this, at any fuel: `Band.wires` goes through `toN` on a `ℂ`, which is
-noncomputable.  The working idiom is the `simp` set at line 247 — and a `Band.one`, which is also
-the right shape, since a borrowed flag ancilla is a single wire. -/
+`rfl` does not prove this, because `Band.wires` goes through `toN` on `ℂ`, which is
+noncomputable. -/
 theorem basisOf_ketConst_witness_band_is_one_wire :
     Band.wires [] 0 (default : Ctx) (Band.one Space.q (SExpr.lit 0)) = [0] := by
   simp [Band.wires, toN, toI, SExpr.evalF]
 
-/-! ### §11c `setAt` is `update` — the corpus's write and the prior design's, identified
+/-! ### §11c `setAt` equals `update`
 
-They are not the same function.  `setAt f w b = fun k => if k == w then b else f k`
-(`setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`, a **`Bool` `==`**) and
-`update f c v = fun i => if i = c then v else f i` (`update` in `FormalRV/Core/QuantumLib.lean`, a
-**`Prop` `=`**, matching SQIR's).  They are propositionally equal and not definitionally so — `rfl`
-will not close it, which is exactly the kind of near-miss that looks like it should already work.
+`setAt f w b = fun k => if k == w then b else f k` (`FormalRV/QParamSpec/QParam/QParamAst.lean`)
+tests with the Boolean `==`, and `update f c v = fun i => if i = c then v else f i`
+(`FormalRV/Core/QuantumLib.lean`) tests with the proposition `=`. The two are equal, but not by
+`rfl`.
 
-Every controlled row needs this.  The prior design states its controlled theorems over
-`update (adder_input_F …) controlIdx controlBit` (e.g. `controlledModAddConstGate_correct`,
-`controlledModAddConstGate_correct` in
+Controlled rows need the lemma. The library states its controlled theorems over
+`update (adder_input_F …) controlIdx controlBit` (for example `controlledModAddConstGate_correct` in
 `FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierStepBaseCases.lean`), while a
-corpus `ketE` band over a one-wire band writes with `setAt`.  Without this bridge the two sides
-never meet, however right both are. -/
+`ketE` band of one wire writes with `setAt`. -/
 
 theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = update f w b := by
   funext k
@@ -154,21 +127,17 @@ theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = updat
   · rw [ite_eq_left h, ite_eq_left (by simp [h])]
   · rw [ite_eq_right h, ite_eq_right (by simpa using h)]
 
--- `writeBits_one` is at
---   Rail:1187, with the same statement and the same observation in its docstring.  Search the rail
---   before adding to it — `search-for-the-parametric-calculus-before-hand-rolling`.
+-- `writeBits_one` is in `FormalRV/QParamSpec/Basis/Rail`.
 
-/-- Anti-vacuity: the bridge computes, and on a wire that is actually written. -/
+/-- Check of the bridge on a wire that is written. -/
 theorem setAt_eq_update_is_satisfiable :
     setAt (fun _ => false) 3 true 3 = true ∧ update (fun _ => false) 3 true 3 = true :=
   ⟨rfl, rfl⟩
 
-/-! ### two more arms of the calculus
+/-! ### The comparison `≤`
 
-`valN_iteCmp_eq` was the only comparison arm, and `Shor`'s `cmpGE` tests with `≤`.
-`cmpHolds .le` compares the real parts in ℂ, and `Nat.cast_le` is what makes that the same test as
-the ℕ one — the same bridge `_eq` needs from `Nat.cast_inj`.  Adding the arm is extending the
-calculus, not adding spec syntax: `≤` was already in the grammar and already parsed. -/
+`cmpHolds .le` compares the real parts in ℂ, and `Nat.cast_le` shows that this is the test on ℕ, as
+`Nat.cast_inj` does for `valN_iteCmp_eq`. -/
 
 theorem valN_iteCmp_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
     (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
@@ -307,32 +276,22 @@ theorem swapFold_at (wa wb : Nat → Nat) (g : BasisFn) (n : Nat)
         exact ⟨by rw [hstep, swapAct_off _ _ _ _ h1 h2, iha],
                by rw [hstep, swapAct_off _ _ _ _ h3 h4, ihb]⟩
 
-/-! ## §14 The phase driver — a phase row is an eigenvalue claim, nothing more
+/-! ## §14 Phase rows
 
-§4 named this gap and left it open: a `.smul` row "lands in `specTriple`'s state-equality arm and
-needs `toVec_smul`".  §11 then built `toVec_smul` — and nothing consumed it
-(`a-green-module-can-be-dead-only-a-consumer-reveals-it`).  This section is the consumer, and it is
-the whole of step 4 for a phase row exactly as §1 is for a basis row.
+An `ensures {{ e * ket }}` is not a writer, so `Assertion.asWriter` gives `none` and the obligation
+is an equation between states: `c_eval C ρin` against `toVec post * (toVec post)ᴴ`. With
+`post = e * pre` the right-hand side is `(e * conj e) • ρin` (`toVec_smul` of §11, then
+`smul_outer_product`), and a unitary channel on a pure state gives `(U u)(U u)ᴴ`. So the row follows
+from
 
-The shape.  `ensures {{ e * ket }}` is not a writer, so `Assertion.asWriter` gives `none` and the
-obligation is the state equality `c_eval C ρin = toVec post * (toVec post)ᴴ`.  With `post = e * pre`
-the right-hand side is `(e * conj e) • ρin` (§11 `toVec_smul`, then `smul_outer_product`), and the
-left-hand side of a unitary channel on a pure state is `(U u)(U u)ᴴ`.  So the row reduces to
+`U u = λ u`: `u` is an eigenvector of the channel, with the parsed scalar as eigenvalue.
 
-    **`U u = λ u`** — `u` is an eigenvector of the channel, with the parsed scalar as eigenvalue.
+No condition `|λ| = 1` is needed, because both sides carry the same factor `λ * conj λ`.
 
-One hypothesis, no matrix algebra, and no `|λ| = 1` side condition: both sides carry the same
-`λ * conj λ` factor, so it cancels formally rather than numerically.
-
-**And that makes the obligation strictly weaker than the spec text reads.**  A density matrix
-cannot see a global phase — `((-1)^v • u)((-1)^v • u)ᴴ = u uᴴ` — so `ensures {{ (-1)^v * … }}` and
-`ensures {{ 1 * … }}` are *the same obligation*.  `toVec_outer_phase_blind` below proves that.
-
-That is why this driver takes the eigenvector fact rather than the density equality it could have
-got away with.  `U u = λ u` pins `λ` on the nose, so a row proved through here has really checked
-its parsed scalar and the field is not silently discarded
-(`parsed-then-discarded-field-is-a-defect-class`).  A row that only proved stabilisation would go
-green while saying nothing about the sign the `.prog` wrote. -/
+A density matrix does not see a global phase, so `ensures {{ (-1)^v * … }}` and
+`ensures {{ 1 * … }}` are the same obligation (`toVec_outer_phase_blind` below). The driver
+therefore takes the eigenvector equation, which is stronger than the obligation and does check the
+parsed scalar. -/
 
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product) in
 /-- **A scalar ket's density is `|scalar|²` times the ket's density.**  §11's `toVec_smul`,
@@ -382,7 +341,7 @@ theorem specTriple_of_phase_eigen
   simp only [Assertion.asWriter, Assertion.toVec]
   -- the `| none =>` arm is `satisfiesKetStab` (marginal on the wires the `ensures` names), not a
   --   full `dim`-wide equality.  `satisfiesKetStab_of_eq` is the congruence that lets this proof —
-  --   which produces the old equality verbatim — carry over unchanged beneath it.
+  --   which produces the full equality — apply here.
   refine satisfiesKetStab_of_eq de fuel c' dim (.smul e pre) _ ?_
   show c_eval (Com.embedU U)
       (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
@@ -481,18 +440,11 @@ theorem specTriple_of_phase_eigen_is_satisfiable
   rw [toVec_of_isBasis _ _ _ _ _ rfl, hb, f_to_vec_Z_uc_eval dim 0 hd]
   simp [setAt]
 
-/-! ### §14b The `|−⟩` arm of `toVec` — the normalisation every phase row needs
+/-! ### §14b The `|−⟩` arm of `toVec`
 
-`FormalRV/Examples/DJ/Parsed.lean` recorded this as **owed, not proved**: "`branchOver` over a
-one-wire band emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √2/2`) …
-but the `List.map`/`List.sum` normalisation and the `•`-scalar matching did not close under
-`simp`/`ring_nf` in the time budgeted.  It is a computation, not a mathematical gap."  Discharged
-here.
-
-In rail, not in `DJParsed`, because `kickbackCX`, `djOracle`, `dj`, `mcz` and `groverOracle` all
-need the same object.  Stated against `Basis.minusAt` (`Basis/MinusKickback.lean`) rather than
-re-spelling its two branches, so there is one `|−⟩` state in the tree and not two
-(`one-canonical-proof-path-no-second-rail`). -/
+`branchOver` over a band of one wire gives the two branches of `Basis.minusAt`
+(`Basis/MinusKickback.lean`), and the coefficients agree (`1/√2 = √2/2`). `kickbackCX`, `djOracle`,
+`dj`, `mcz` and `groverOracle` use this state. -/
 
 private theorem one_div_sqrt2_C :
     (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
@@ -525,13 +477,10 @@ theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
         Band.wires, branchOver, FormalRV.QParamSpec.Basis.minusAt, neg_one_div_sqrt2_C,
         setAt_eq_update, inv_sqrt2_C]
 
-/-- **The kickback, on the corpus rail — the phase rows' workhorse.**  A `CX` whose target
+/-- Phase kickback for a parsed state. A `CX` whose target
     carries the `|−⟩` has the parsed `assumes` state as an eigenvector, with eigenvalue `±1` read
-    off the CONTROL's bit.  §14's driver wants exactly this shape, so a kickback row is now this
-    lemma plus a value-calculus step and nothing else.
-
-    This is `cnot_minusAt` (`Basis/MinusKickback.lean`) lifted from `minusAt` onto the parse,
-    which is what `the-obligation-must-BE-the-parse` asks for. -/
+    off the control's bit. This is the hypothesis of the driver in §14. The lemma is `cnot_minusAt`
+    (`Basis/MinusKickback.lean`), stated for the parsed writer. -/
 theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) (b : Nat)
     (hb : b < dim) (ht : toN (SExpr.evalF de fuel c e) < dim)
@@ -760,12 +709,11 @@ theorem specTriple_of_hband
 
 /-! ### §14d′ The H-band row at a strided band
 
-**`specTriple_of_hband` is the contiguous case and `Gidney2025.prog` has none of those.**
-That lane lays every register out at stride three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`),
-so its `scatterBand` is a band of Hadamards on `accBase + 3*b + 1` — a family the `base + i` rail
-cannot name.  `QParam.Ex1_HBandWires` generalises the band's linear algebra to an arbitrary
-distinct-wire family, and `Ex1_ParallelH` §4a now derives the contiguous case from it, so there is
-still one rail rather than two.  These three lemmas are the corpus-side half. -/
+`specTriple_of_hband` is the contiguous case. `Gidney2025.prog` lays every register out at stride
+three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`), so its `scatterBand` is a band of Hadamards on
+`accBase + 3*b + 1`. `QParam.Ex1_HBandWires` has the linear algebra of a band for an arbitrary
+family of distinct wires, and `Ex1_ParallelH` §4a derives the contiguous case from it. These three
+lemmas state it for parsed bands. -/
 
 /-- the strided twin of `writeBits_range_base`.  `0 < st` is what makes the family injective —
 at `st = 0` every cell is the same wire and the band collapses. -/

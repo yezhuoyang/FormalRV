@@ -53,13 +53,11 @@ qparmspec_def rPropRevP from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" 
 qparmspec_def rFullRevP from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardFullRevPatched"
 qparmspec_def rAdder    from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidAdder"
 
-/-! ## §2 Two `SExpr` value arms — the only arithmetic the five parametric columns need
+/-! ## §2 The values of `a * n` and `a * n - b`
 
-Every `resource` entry in this lane is `a * n` or `a * n - b`.  Naming the two shapes once means
-each column below is five one-liners and the `Nat`-to-`ℂ` step is stated in one place instead of
-nine.  `SExpr.sub` is true subtraction over ℂ; the hypothesis `a * N = r + b` is what says the
-declared expression does not go negative at this `N`, and it is discharged by `omega` at each site
-from the row's own `requires`. -/
+Every `resource` entry of the five parametric rows has one of these two shapes. `SExpr.sub` is
+subtraction over ℂ; the hypothesis `a * N = r + b` says that the declared expression is not negative
+at this `N`, and `omega` derives it from the `requires` of the row. -/
 
 theorem evalF_lin (de : DefEnv) (F : Nat) (c : Ctx) (a N r : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (h : a * N = r) :
@@ -81,16 +79,13 @@ theorem evalF_n (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
     SExpr.evalF de F c (SExpr.var "n") = ((N : ℕ) : ℂ) := by
   rw [evalF_var_any]; exact hn
 
+/-! ## §3 `gidLast` and `gidLastRev`
 
-/-! ## §3 `gidLast` and `gidLastRev` — the two rows `CorpusArithResource` deferred
-
-**The deferral was beatable, and the reason is the argument shape, not a tactic.**  Both bodies
-are guarded by `if i ≠ 0`, and `f8626f62` recorded them as needing `elab_ite_true` applied by hand.
-They do not: at the argument `GExpr.lit (m+1)` the elaborator's own `GPred.eval` sees
-`Nat.beq (Nat.succ m) 0`, which reduces to `false` structurally, so the branch is taken during
-elaboration and the whole cost is `rfl` — at a symbolic fuel `F+6` as well as a literal one.
-What is not provable is the same statement at a symbolic `i`: the guard genuinely drops a `CX`
-at `i = 0`, so the row is claimed exactly where its `requires 1 ≤ i` puts it. -/
+Both bodies are guarded by `if i ≠ 0`. At the argument `GExpr.lit (m+1)` the elaborator's own
+`GPred.eval` sees `Nat.beq (Nat.succ m) 0`, which reduces to `false` structurally, so the branch is
+taken during elaboration and the whole cost is `rfl` — at a symbolic fuel `F+6` as well as a literal
+one. At a symbolic `i` the statement would be false, because the guard drops a `CX` at `i = 0`; the
+row is stated under its `requires 1 ≤ i`. -/
 
 theorem glast_resource_is_the_parse :
     rLast.resource
@@ -107,9 +102,9 @@ theorem glast_cost (m F : Nat) (env : List (String × Nat)) :
         (Circ.call "gidLast" [GExpr.lit (m+1)] MapExpr.idM))
       = some { t := 7, toff := 1, cliff := 1, rot := 0, meas := 0 } := rfl
 
-/-- **The guard is load-bearing, measured.**  At `i = 0` the same gadget prices at `clifford 0`,
-    which is not the declared `1`.  So `glast_cost` is not merely stated at `m+1` for convenience:
-    a symbolic-`i` version would be false, and the row's `requires 1 ≤ i` is what makes it true. -/
+/-- At `i = 0` the guard drops the `CX` and the same gadget costs `clifford 0`, not the declared
+`1`. The row is therefore true only under its `requires 1 ≤ i`, and `glast_cost` is stated at
+`m+1`. -/
 theorem glast_cost_at_zero_is_one_less (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gbG [] 6 env
         (Circ.call "gidLast" [GExpr.lit 0] MapExpr.idM))
@@ -183,7 +178,6 @@ theorem glastrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
 
-
 /-! ## §4 The cells of the two cascade loops, priced
 
 Each is the `.prog`'s own `if i ≠ 0` body (`CorpusArithGidney.fpBody`, `fprBody`, `fcBody`), and
@@ -205,7 +199,6 @@ theorem gbRevPCell_zero (F : Nat) (env : List (String × Nat)) :
 theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
     (FormalRV.QParam.elabAt gbG [] (F+8) (("j", k+1) :: env) CorpusArithGidney.fprBody).costN?
     0 env [] = some { t := 7, toff := 1, cliff := 4, rot := 0, meas := 0 } := rfl
-
 
 /-! ## §5 `gidForwardProp` — the ascending cascade whose head cell differs
 
@@ -277,12 +270,11 @@ theorem gfp_refutes_seven_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK rFwdProp gbGD F c { cliff := 7 } :=
   gfp_refutes_a_wrong_clifford F c 2 hn { cliff := 7 } (by decide)
 
-
 /-! ## §6 `gidForwardFull` — `cost_seq` over §5 and §3
 
-Two statements, so one `cost_seq`.  `n = m+2` is the row's `requires 2 ≤ n`, and it is
-load-bearing twice over: the inner `gidForwardProp(n-1)` needs `n-1 ≥ 1` for its head cell, and
-`gidLast(n-1)` needs `n-1 ≥ 1` for its guard. -/
+Two statements, so one `cost_seq`.  `n = m+2` is the row's `requires 2 ≤ n`: the inner
+`gidForwardProp(n-1)` needs `n-1 ≥ 1` for its head cell, and `gidLast(n-1)` needs it for its
+guard. -/
 
 theorem gff_resource_is_the_parse :
     rFwdFull.resource
@@ -349,22 +341,15 @@ theorem gff_refutes_four_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK rFwdFull gbGD F c { cliff := 4 } :=
   gff_refutes_a_wrong_clifford F c 0 hn { cliff := 4 } (by decide)
 
+/-! ## §7 `gidPropRevPatched`: the descending cascade
 
-/-! ## §7 `gidPropRevPatched` — the descending cascade
-
-**A descending loop has no seed-independent peel**, so its special cell (`j = 0`, the
-`FirstRevPatched` variant) cannot be reached from the `downFrom` side at all: `downFrom` peels the
-top index into the seed and `j = 0` is the last cell it lays down.
-
-The reflection is the whole trick.  `ExE.unrollDown_eq_unrollAsc_rev` turns the descending
-unrolling into an ascending one over `fun k => g (n-1-k)`, after which `unrollAsc_succ` peels
-exactly the `j = 0` cell off the tail, and the remaining prefix has index `(m-1-k)+1` — never
-zero — so `Grover.cost_unrollAsc_const`'s `∀ k` hypothesis is genuinely satisfiable and the
-constant rule applies unchanged.  `unrollAsc_congr` is what re-indexes the prefix; it is a
-congruence, not an induction over cost.
-
-Without the re-indexing the constant rule is unusable here, not merely inconvenient: at `k = m`
-the reflected cell is `g 0`, which costs `clifford 3` and not `4`, so `∀ k, … = some c` is false. -/
+The cell at `j = 0` differs from the others, and in a descending loop it is the last one laid down,
+so peeling the first step of `downFrom` does not reach it. `ExE.unrollDown_eq_unrollAsc_rev` turns
+the descending unrolling into an ascending one over `fun k => g (n-1-k)`, and `unrollAsc_succ` then
+peels the `j = 0` cell off the end. The remaining prefix has index `(m-1-k)+1`, which is never zero,
+so after `unrollAsc_congr` re-indexes it, every cell has the same cost and `cost_unrollAsc_const`
+applies. Without the re-indexing its hypothesis would be false: at `k = m` the reflected cell is
+`g 0`, which costs `clifford 3` and not `4`. -/
 
 theorem gprp_resource_is_the_parse :
     rPropRevP.resource
@@ -448,12 +433,10 @@ theorem gprp_refutes_eight_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK rPropRevP gbGD F c { cliff := 8 } :=
   gprp_refutes_a_wrong_clifford F c 1 hn { cliff := 8 } (by decide)
 
-
 /-! ## §8 `gidForwardFullRevPatched` — `cost_seq` over `gidLastRevPatched` and §7 -/
 
-/-- the `LastRevPatched` leaf, at a symbolic fuel — `CorpusArithGidney` §5c has the same fact at
-    the literal fuel `12` and over its `prog_env`; this is the same parse re-read, and the symbolic
-    fuel is what lets §8 quote it at the position the outer call puts it in. -/
+/-- The cost of `gidLastRevPatched` at an arbitrary fuel, so that §8 can use it at the fuel that the
+outer call leaves. `CorpusArithGidney` §5c has the same fact at the fuel `12`. -/
 theorem glastrevp_cost (m F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gbG [] (F+8) env
         (Circ.call "gidLastRevPatched" [GExpr.lit (m+1)] MapExpr.idM))
@@ -523,7 +506,6 @@ theorem gffrp_refutes_six_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rFullRevP gbGD F c { cliff := 6 } :=
   gffrp_refutes_a_wrong_clifford F c 0 hn { cliff := 6 } (by decide)
-
 
 /-! ## §9 `gidAdder` — the whole adder's cost column
 
@@ -615,7 +597,6 @@ theorem gadder_refutes_twelve_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK rAdder gbGD F c { cliff := 12 } :=
   gadder_refutes_a_wrong_clifford F c 0 hn { cliff := 12 } (by decide)
 
-
 /-! ## §10 The measurements, at held-out widths
 
 Every closed form above was fitted from the parametric proof, not from a table — but a fit that
@@ -665,7 +646,6 @@ example : Circ.cost? [] [] (FormalRV.QParam.elabAt gbG [] 17 []
 example : Circ.cost? [] [] (FormalRV.QParam.elabAt gbG [] 17 []
     (Circ.call "gidAdder" [GExpr.lit 4] MapExpr.idM))
   = some { t := 56, toff := 8, cliff := 26, rot := 0, meas := 0 } := rfl
-
 
 /-! ## §11 What this file does not close
 

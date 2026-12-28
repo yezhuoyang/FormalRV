@@ -127,11 +127,10 @@ def readTop : Nat → FState → Lines → Except String FState
       let after := rest.drop body.length
       if body.isEmpty then .error s!"line {ln}: `codes:` declares nothing"
       else
-        -- §0b.  `codes:` lists types.  A line naming a register is refused by
-        --    `parseCodeType`, because that named block is exactly what a gadget must not reach.
-        -- A type line may open a `stab` block (§0c): `Surface [[9,1,3]]:` followed by indented
-        --    `stab` / `logX[j]` / `logZ[j]` lines.  The block is folded into the type and checked
-        --    by `stabOK` right here — a group carried and not checked is decoration.
+        -- §0b. `codes:` lists types. `parseCodeType` refuses a line that names a register. A type
+        -- line may open a `stab` block (§0c): `Surface [[9,1,3]]:` followed by indented `stab` /
+        -- `logX[j]` / `logZ[j]` lines. The block is folded into the type and checked by `stabOK`
+        -- here.
         let minInd := (body.map (fun e => e.2.1)).foldl Nat.min 1000
         let step : Except String (List CodeType) :=
           body.foldl
@@ -163,12 +162,9 @@ def readTop : Nat → FState → Lines → Except String FState
                     else .ok (ts ++ [ty]))
             (.ok S.types)
         -- every declared group is held to `stabOK`; a type with no block is untouched.
-        -- **Keyed on `t.stab.isSome` — on a *written* block — and that is the point (§0d).**
-        --    The registry may supply a basis where the file is silent, and it is consulted in
-        --    `resolveRegs`, not here.  Do not "optimise" this into `if the name is a registry code
-        --    then skip`: that is the vacuity hole the whole lane was designed around — a file
-        --    could then write a wrong group under `LP20` and have it ignored, which is worse than
-        --    where §0c started.
+        -- The check depends on whether a block is written, not on the name of the type (§0d). A
+        -- registry name must not skip it: a file could then write a wrong group under `LP20` and
+        -- have it ignored. The registry basis is used in `resolveRegs`, when the file writes none.
         let step : Except String (List CodeType) := step.bind (fun (ts : List CodeType) =>
           match ts.findSome? (fun (t : CodeType) =>
                   match t.stab with
@@ -184,15 +180,8 @@ def readTop : Nat → FState → Lines → Except String FState
         | .error e => .error e
         | .ok ts => readTop f { S with types := ts } after
     else if l.startsWith "gadget " && l.endsWith ":" then
-      -- `dropUsesE` here is not cosmetic — without it the suffix is swallowed silently, which
-      --   Is worse than a refusal.  For
-      --       gadget jointZZ(a, b, rv_ancbase, rv_synbase, rv_recbase) uses c: 48, anc: 5, q: 2:
-      --   the old body split on `(` and handed `parseParams` the string
-      --       "a, b, rv_ancbase, rv_synbase, rv_recbase) uses c: 48, anc: 5, q: "
-      --   — a closing paren in the middle, the declaration read as formals, and the final `2`
-      --   chopped off by `dropRight 1`.  The file did not fail here; it failed several hundred
-      --   lines later with "register `P`, which this unit does not declare", pointing at a line
-      --   that was correct.
+      -- `dropUsesE` removes a suffix such as `uses c: 48, anc: 5, q: 2`. Otherwise it would be read
+      -- as part of the list of formals.
       match (dropUsesE (((l.drop 7).toString.trimAscii.copy).dropEnd 1).copy).splitOn "(" with
       | [nm0, ps] =>
         -- A gadget declares its totals in a bracket, exactly as `.prog` does:
@@ -316,9 +305,8 @@ abbrev ResolvedEnv := List (String × List String × QECProg)
 
 /-- Rewrite every `.call` to the `callProg` encoding against an already-resolved table.
 
-**An unresolvable call is a refusal, not a `.skip`.**  At PPM the miss arm is `| none => .lit 0`
-(`Descent/QParamPPM.lean:654`) — a call to a name nobody defined expands to a program that costs
-nothing, which is the defect this whole node exists to stop reproducing. -/
+**An unresolvable call is a refusal, not a `.skip`.**  Otherwise a call to a gadget that is not
+defined would expand to a program that costs nothing. -/
 def resolveIn (G : ResolvedEnv) : QECProg → Except String QECProg
   | .skip => .ok .skip
   | .stmt s => .ok (.stmt s)
@@ -374,16 +362,12 @@ def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :
   match k with
   | "merges"   => some FormalRV.QEC.Kernel.Resource.progMerges
   -- The seam count and the product count are different numbers.  A `mergeBatch` opens one
-  --   seam (`merges`) measuring several logical products (`ppms`).  That difference is the
-  --   high-rate-surgery speedup, and until these two rows existed the width appeared in no
-  --   checkable column at all: `Resource.stmtMerges` prices `.mergeBatch _ => 1`, so a width-1160
-  --   seam and a width-1 seam were the same file as far as `resource` could tell.
+  --   seam (`merges`) measuring several logical products (`ppms`).  `Resource.stmtMerges` counts a
+  --   batch as `1` whatever its width, so the width shows only in `ppms`.
   | "ppms"     => some FormalRV.QEC.Kernel.Resource.progPPMs
-  -- And `ppms` alone is inflatable from the file's own text: `mergeBatch [P,P,P]` declares 3
-  --   and is worth 1.  This is the honest unit, `dim⟨L⟩`.  It is opt-in — `checkClaims` iterates
-  --   over the keys the file writes — so a file may claim `ppms` and omit `ppmrank`.  It is a
-  --   column, not a substitute for the disjointness/independence obligations on the statement
-  --   itself (§9a); what it buys is that a fabricated speedup cannot be claimed honestly.
+  -- `ppmrank` is `dim⟨L⟩`, the number of independent products: `mergeBatch [P,P,P]` counts 3 in
+  -- `ppms` and 1 here. Only the keys a file writes are checked, so a file may claim `ppms` and omit
+  -- `ppmrank`.
   | "ppmrank"  => some FormalRV.QEC.Semantics.BR.progPPMRank
   | "extracts" => some FormalRV.QEC.Kernel.Decode.progExtracts
   | "decodes"  => some FormalRV.QEC.Kernel.Decode.progDecodes
@@ -492,10 +476,9 @@ performs {got} at witness `{p.pretty}`")
 
 /-- Everything the reader recovers.
 
-`QecFile` (§4) is `Render.renderFile`'s input and is left exactly as it was, which means it has no
-place for the `arrays` line, a point's tables, or a family count that is an `IdxExpr`.  Those are
-not decoration — without them the checks above cannot be re-run by a later consumer — so they ride
-here, and `QecFile` is the projection. -/
+`QecFile` (§4), the input of `Render.renderFile`, has no place for the `arrays` line, a point's
+tables, or a family count that is an `IdxExpr`. The checks above need them, so they are kept here
+beside the `QecFile`. -/
 structure QecSource where
   file    : QecFile
   arrays  : List String := []
@@ -507,16 +490,15 @@ structure QecSource where
 
 `QecSource.file.decl` grounds the family counts at the first witness point, because
 `BlockFamily.count` is a `Nat` (`BlockFamily` in `FormalRV/QParamQEC/Layout.lean`).  Every check
-above ran against `QecSource.fams` at every point; the `QecFile` projection is honest only at the
+above ran against `QecSource.fams` at every point; the `QecFile` projection is exact only at the
 first.  A file with no `params` has literal counts, so there the projection is exact. -/
 def parseQecSource (src : String) : Except String QecSource :=
   let ls := layout src
   match readTop (ls.length + 1) {} ls with
   | .error e => .error e
   | .ok S =>
-    -- The check is on `codes:` (types), not on registers.  `fams` comes from the PROGRAM's
-    --   register list, so a library — no program by definition — had none and was refused for
-    --   "no `codes:` section" while having one right there.
+    -- The check is on `codes:` (types), not on registers.  `fams` comes from the program's register
+    -- list, which is empty for a library.
     if S.types.isEmpty then
       .error "no `codes:` section — a .qec file must declare its code types"
     -- A file with no `program` block is a **library**, legal exactly when it defines gadgets.
@@ -524,8 +506,7 @@ def parseQecSource (src : String) : Except String QecSource :=
     -- the same four files: `primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
     -- either language — they exist to be called.  A `.qppm` library that could not compile to a
     -- `.qec` library would make the two languages disagree about what a file is.
-    -- The emptiness check is kept, not dropped: a file with neither a program nor a gadget is
-    --   still nothing at all, and that is the case this refusal was really guarding.
+    -- A file with neither a program nor a gadget is refused.
     else if !S.hasProg && S.gads.isEmpty then
       .error "no `program[q: E, c: E, anc: E]:` section and no `gadget` blocks — the file defines nothing"
     -- C9.  A parametric file whose checks were never evaluated anywhere states nothing at all.

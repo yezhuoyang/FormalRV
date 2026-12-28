@@ -119,8 +119,9 @@ theorem grover_hBand_makes_uniform (dim n k s anc rec g : Nat) (hfit : n ≤ dim
 
 /-! ## §C. (b) — the `k`-loop at abstract trip count.
 
-Mirrors `GroverAncilla`'s `PZ`/`KZ`/`kz_unrollAsc` exactly, on the amplitude rail: `PSk … m C`
-says the lowered `C` advances the band amplitudes by `m` applications of L2's `l1Update`. -/
+This is the analogue for amplitudes of `PZ`/`KZ`/`kz_unrollAsc`
+(`QParamSpec/Basis/AncillaFreshness.lean`): `PSk … m C` says the lowered `C` advances the band
+amplitudes by `m` applications of L2's `l1Update`. -/
 
 /-- The per-`BaseCom` predicate. -/
 def PSk (dim base n s m : Nat) (C : BaseCom dim) : Prop :=
@@ -165,9 +166,9 @@ def ksLedger (dim base n s : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
   FormalRV.QParamSpec.Core.Ledger.ofNat (fun c m => KSk dim base n s m aenv envL off c)
     (ks_skip aenv envL off) (fun ha hb => ks_seq ha hb)
 
-/-- **The loop rule at abstract trip count.**  `m` is a variable; nothing is unrolled at a
-    number.  The exact mirror of `FormalRV.Examples.Grover.Ancilla.kz_unrollAsc` — and now literally
-    the same theorem, at a different carrier: `Nat`-addition here, `Unit` there. -/
+/-- **The loop rule at abstract trip count.**  `m` is a variable.
+`FormalRV.Examples.Grover.Ancilla.kz_unrollAsc` is the same theorem at the carrier `Unit`; here the
+carrier is `Nat` with addition. -/
 theorem ks_unrollAsc {dim base n s : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
     {g : Nat → Circ} :
     ∀ m : Nat, (∀ i, i < m → KSk dim base n s 1 aenv envL off (g i)) →
@@ -244,9 +245,8 @@ theorem iterate_l1Update_uniform (n s : Nat) (hs : s < 2 ^ n) : ∀ k : Nat,
 
 /-! ## §E. (a) ∘ (b) ∘ read — on the program's own lowering.
 
-The only hypothesis beyond `GroverW` is `hbody`: the one trip of the `k`-loop, as the program
-elaborates it, is L1's iterate.  That is L1's third residual (`GroverIterate.lean:46`), untouched
-here and stated as a hypothesis rather than assumed silently. -/
+The only hypothesis beyond `GroverW` is `hbody`: one trip of the `k`-loop, as the program elaborates
+it, is L1's iterate. `SClose.grover_tripBody_holds` proves it. -/
 
 theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s anc rec)
     (hbody : ∀ i, i < k → KSk dim 0 n s 1 [] (groverEnv n k s anc rec) 0
@@ -293,9 +293,7 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
     exact hbody i hi
   -- 4.  Compose, then read.
   show readsProb dim (rec + n) n s (c_eval Crec (c_eval Cloop (c_eval Ch _))) = _
-  -- `hdim` (`rec + n + n ≤ dim`) is handed over verbatim: the read lemma's old separation
-  -- hypothesis `n ≤ rec` was discharged here by `omega` and is gone, because at band base
-  -- `rec + n` it reads `n ≤ rec + n` and no caller could fail it.
+  -- `hdim` is `rec + n + n ≤ dim`
   rw [hstate0, hloop _,
     FormalRV.Examples.Grover.Spec.Read.grover_readsProb_of_premeasurement dim n k s anc rec 25
       hdim hs _ Crec hCrec,
@@ -312,15 +310,13 @@ theorem grover_S_of_trip_body (dim n k s anc rec : Nat) (hW : GroverW dim n k s 
   rw [mul_comm k 2, pow_mul]
   norm_num
 
-/-! ## §E'. The residual, named — and `grover_S` reduced to it.
+/-! ## §E'. `grover_S` from `GroverTripBody`
 
-`GroverTripBody` is **not proved here**.  It is L1's third residual
-(`GroverIterate.lean:46`: "nothing here says the PROGRAM's lowering is these matrices") in exactly
-the shape §C consumes.  `GroverL2.mcz_l1Step` supplies `L1Step (mczG …)` ∀ `n ≥ 2` — i.e. the
-matrix — so what is owed is the identification of the trip body's `c_eval` with `conjBy (mczG …)`,
-nothing about amplitudes. -/
+`GroverTripBody` says that the lowering of one trip of the program's `k`-loop acts as L1's iterate,
+in the form §C uses. It is not proved here; `SClose.grover_tripBody_holds` proves it from the
+circuit-to-matrix bridge of `Bridge` and L1's amplitude law. -/
 
-/-- The one residual §E consumes: one trip of the program's `k`-loop is L1's iterate. -/
+/-- One trip of the program's `k`-loop is L1's iterate. -/
 def GroverTripBody : Prop :=
   ∀ (dim n k s anc rec : Nat), GroverW dim n k s anc rec → ∀ i, i < k →
     KSk dim 0 n s 1 [] (groverEnv n k s anc rec) 0
@@ -328,8 +324,7 @@ def GroverTripBody : Prop :=
         (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
           ⨾ FormalRV.QParamSpec.Programs.groverDiffusion))
 
-/-- **`grover_S` — the shipped `def`, unedited — follows from `GroverTripBody` alone.**
-    (a) and (b) and the read-off are discharged; nothing else is assumed. -/
+/-- **`grover_S` follows from `GroverTripBody` alone.** -/
 theorem grover_S_of_tripBody (h : GroverTripBody) : FormalRV.Examples.Grover.Spec.grover_S := by
   intro dim env _hw C hC n k s anc rec henv hW
   subst henv
@@ -387,8 +382,7 @@ theorem control_zero_trips_is_not_certainty : groverProb 2 0 ≠ 1 := by
   rw [h]
   norm_num
 
-/-- Control 5 — the `k`-loop is load-bearing: the value at `k = 1` differs from `k = 0`, so §C's
-    abstract trip count is not transporting a constant. -/
+/-- Control 5 — the `k`-loop matters: the value at `k = 1` differs from the value at `k = 0`. -/
 theorem control_one_trip_changes_the_value : groverProb 2 1 ≠ groverProb 2 0 := by
   have h1 : groverProb 2 1 = 1 := by
     rw [FormalRV.Examples.Grover.Spec.L3.groverProb_eq_sq (by norm_num) 1,

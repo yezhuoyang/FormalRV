@@ -40,8 +40,9 @@ def stmtDecodeRounds (env : String → Nat) : QECStmt → Nat
   | .decode r _ => r.eval env
   | _ => 0
 
-/-- **Decoder invocations**, exactly summed over the loop's trip values — the same shape
-`Resource.progCycles` uses, and for the same reason (`LoopSound`'s triangular counterexample). -/
+/-- Decoder invocations, summed over the loop's trip values as in `Resource.progCycles`. The
+shortcut `trips × body` is wrong when the body depends on the loop variable
+(`Resource.triangular_exact_vs_naive`). -/
 def progDecodes (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtDecodes s
@@ -58,14 +59,8 @@ def stmtExtracts : QECStmt → Nat
   | .extract _ _ => 1
   | _ => 0
 
-/-- **Syndrome extractions**, exactly summed — the twin of `progDecodes`.
-
-**This column was missing, and that is why the corpus's one negative control could not fire.**
-`wrong_resource_control.qec` exists to be refused: it declares `extracts: 5` against a loop that
-extracts `r` times.  Every other key it writes — `merges`, `decodes` — had a column, `extracts` did
-not, and so the one number the file was built around was the one number nothing could count.  A
-gate green on everything is not a gate; a gate whose single red case is unreachable is the same
-thing wearing a control's clothes. -/
+/-- Syndrome extractions, summed over the loop's trip values as in `progDecodes`. The `extracts` key
+of a `.qec` resource line is compared with this count. -/
 def progExtracts (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtExtracts s
@@ -119,10 +114,9 @@ primitive.  Running it before the syndrome that produced those outcomes has been
 decoder's analogue of merging without a grant.  `ffScan` threads one bit: *has the syndrome
 since the last extraction been decoded?* -/
 
-/-- Scan a program, threading "syndrome since the last `extract` has been decoded".
-`none` is a refusal.  The `forRange` arm is conservative: the body must be safe from the
-undecoded state, which is the harder entry, so a loop cannot smuggle a feed-forward past the
-check by relying on a previous trip's decode. -/
+/-- Scan a program, threading whether the syndrome since the last `extract` has been decoded. `none`
+is a refusal. The `forRange` arm starts the body from the undecoded state, so a conditional merge in
+a loop cannot rely on a decode made before the loop or in an earlier trip. -/
 def ffScan : Bool → QECProg → Option Bool
   | d, .skip => some d
   | d, .stmt s =>

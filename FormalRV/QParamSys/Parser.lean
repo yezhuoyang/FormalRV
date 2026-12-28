@@ -59,10 +59,8 @@ def dpe (n : Nat) (s : String) : String := (s.dropEnd n).toString
 
 /-- **Split into lines, CRLF-TOLERANTLY.**
 
-This is not defensive programming, it is a bug that already happened.  A tool that rewrote a
-listing on Windows converted every line ending, and `#sys_roundtrip` then reported that the text
-differed while printing two lines that looked identical — the difference was an invisible trailing
-carriage return.  Every line split in this reader goes through here so that cannot recur. -/
+Every line split in this reader goes through here. Otherwise a listing with Windows line ends would
+differ from its printed form by an invisible carriage return. -/
 def splitLines (s : String) : List String :=
   (s.splitOn "\n").map (fun l => if l.endsWith "\r" then dpe 1 l else l)
 
@@ -120,7 +118,7 @@ def parseSite (t0 : String) : Option Site := do
   -- An optional leading Pauli: `Z data[0:8]`.  Only a frame operand carries one, but the
   --   grammar is uniform — the reader does not need to know the opcode to read a site.
   let (pa, t) : Option Nat × String :=
-    if t0.length > 2 && t0.get ⟨1⟩ == ' ' then
+    if t0.length > 2 && String.Pos.Raw.get t0 ⟨1⟩ == ' ' then
       match pauliCode ((t0.take 1).toString) with
       | some p => (some p, tr (drp 2 t0))
       | none => (none, t0)
@@ -531,12 +529,9 @@ def parseGuard (line : String) : Option (List RecordBand) := do
 
 Fuel is the remaining line count; every branch consumes at least one line.
 
-**The sibling recursion is an accumulator, and that is load-bearing at corpus scale.**  Written
-the obvious way — recurse for the rest of the block, then cons onto the result — this descends once
-per line, and `GE2021` is 9,728 lines.  It overflowed the elaborator's stack the moment that
-listing grew by its 378 `request_magic` calls, taking the whole obligation down on the largest
-listing in the corpus.  With `acc` the sibling call is a tail call, and the only genuine recursion
-left is into a loop body — whose depth is the nesting depth, not the line count. -/
+The statements read so far are kept in `acc`, so the call for the next line of the block is a tail
+call. Only loop and guard bodies recurse, and the depth is the nesting depth. A recursion once per
+line would overflow the stack on listings of several thousand lines. -/
 private def parseBlockAcc (G : List SysGadget) : Nat → Nat → List (Nat × String) → List SysProg →
     Except String (List SysProg × List (Nat × String))
   | 0, _, ls, acc => .ok (acc.reverse, ls)
@@ -546,9 +541,8 @@ private def parseBlockAcc (G : List SysGadget) : Nat → Nat → List (Nat × St
     | (i, l) :: rest =>
       if i < ind then .ok (acc.reverse, ls)
       else if i > ind then .error s!"unexpected indentation before `{tr l}`"
-      -- A `gadget` line reaching a statement position is diagnosed, not misread.  Without this
-      --   arm it falls through to `parseOp` and is refused as an *unknown opcode*, which points a
-      --   reader at the wrong thing entirely: the file is well-formed, it is ordered wrong.
+      -- A `gadget` line in a statement position gets its own message, because `parseOp` would
+      -- report an unknown opcode although the error is the order of the sections.
       else if (tr l).startsWith "gadget " then
         .error s!"`{tr l}` — every `gadget` block must be declared BEFORE the program body, and a \
                   call may name only a gadget declared earlier"
@@ -628,16 +622,9 @@ structure SysHeader where
 
 /-- A parsed listing: its machine parameters, its symbolic parameters, its gadgets and its program.
 
-**`params`/`witness` are in the file, so no second rail supplies the parameter point.**  A
-parametric listing cannot be priced without a parameter point.  The `#sys_resource … with R = 3`
-clause binds exactly one variable, and the `.qec` sources this corpus compiles from carry up to
-five (`params  n, k, s, anc, rec`), so the command form cannot express their parameter point at
-all.  The listing states it the way every layer above states it, and the command clause serves
-only as an override.
-
-The two are checked against each other: a `witness` binding a name no `params` line declares is
-refused, which is the control that keeps `rec=1` from being read as a parameter of `DJ` when it
-is not one. -/
+A parametric listing cannot be priced without a parameter point, so the listing states its own
+`params` and `witness` lines, as a `.qec` source does. A `witness` that binds a name no `params`
+line declares is refused. -/
 structure SysFile where
   header : SysHeader
   /-- The symbolic parameter names — `params  n, a`. -/
@@ -646,7 +633,7 @@ structure SysFile where
   schedule, and two parameter points are two schedules. -/
   witness : List (String × Nat) := []
   /-- The `gadget nm(formals) spans t:` blocks, in declaration order.
-  Order is load-bearing — see `parseBlockAcc`'s call arm. -/
+  The order matters: a call may name only a gadget declared earlier. -/
   gadgets : List SysGadget := []
   body   : SysProg
   /-- The program`s own declared widths, off its `program[…]:` header. -/
@@ -724,10 +711,8 @@ def isBodyLine (l : String) : Bool :=
 
 /-! ## §5b. The top level — `params`, `witness`, the gadget blocks, then the program.
 
-The order is fixed and it is the order `.qec` uses.  A file free to write its sections in any
-order is a file whose re-print cannot be compared against it character-for-character — and
-`#sys_roundtrip` is the load-bearing check on this rail.  One canonical order means one printed
-form, so the round-trip stays an equality on text rather than on a normalisation of it. -/
+The order is fixed and is the order `.qec` uses. So a file has one printed form, and
+`#sys_roundtrip` can compare texts. -/
 
 /-- `params  n, a` — the declared symbolic parameters. -/
 def parseParamsLine (l : String) : List String :=
@@ -920,11 +905,9 @@ def parseProg (src : String) : Except String SysProg := (parseFile src).map SysF
 
 /-- **Every instruction, in order, without recursion depth.**
 
-A `forRange` body is visited once, not `hi - lo` times, and that is the honest choice for a
-symbolic bound: the trip count is an `IdxExpr` that need not be a literal.  It also means a resource
-figure over a looping listing is a figure per trip.  No shipped listing loops (they are fully
-unrolled), so this arm is currently dead — `Pins.lean` says so rather than leaving it to be
-discovered.
+A `forRange` body is visited once and not `hi - lo` times, because the trip count is an `IdxExpr`
+that need not be a literal. A count taken from this list is therefore a count per trip for the
+operations inside a loop.
 
 The measure is the stack's total node count, not its length — the length grows when a `seq` is
 split into its two halves.  `SysProg.nodes (seq a b) = 1 + nodes a + nodes b`, so replacing the
@@ -939,15 +922,13 @@ where
     | .seq a b :: rest => go (a :: b :: rest) acc
     | .forRange _ _ _ _ b :: rest => go (b :: rest) acc
     | .guard _ b :: rest => go (b :: rest) acc
-    -- A call yields no instructions, and this is the sharpest place that matters.  `opsOf` is
-    --   what `costOf`, `volumeOf`, `logicalOps`, `physicalOps` and `#sys_roundtrip`'s tree
-    --   comparison are all built on, so an unresolved call is invisible to every one of them at
-    --   once.  It is not a defect here — the body is deliberately not in the node — but it is why
-    --   `QParamSpecSys.resolve` must run first and why `SysProg.hasCall` is quoted beside every
-    --   figure.  `callsOf` below is the companion that makes the omission countable.
+    -- A call yields no instructions, because the node does not hold the body. `costOf`, `volumeOf`,
+    -- `logicalOps` and `physicalOps` are built on `opsOf` and so miss an unresolved call. Run
+    -- `QParamSpecSys.resolve` first. `SysProg.hasCall` tells whether a call is left, and `callsOf`
+    -- below lists them.
     | .call _ _ _ :: rest => go rest acc
   termination_by (stack.map SysProg.nodes).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
 /-- Loops, counted on the same worklist.  `opsOf` deliberately forgets that a body was a loop
 body, so this cannot be read off it. -/
@@ -963,14 +944,11 @@ where
     | .guard _ b :: rest => go (b :: rest) n
     | .call _ _ _ :: rest => go rest n
   termination_by (stack.map SysProg.nodes).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
-/-- **Call sites, in order** — the companion that makes `opsOf`'s blindness countable.
-
-The precedent is `QParamPPM`'s `callRefusals`, and the finding behind it: *"`refusals` cannot see
-a dropped gadget call"*.  A listing whose work all sits inside gadgets has `opsOf = []` and a
-resource line of all zeros, and every invariant over it is true by having nothing to check.  This is
-what tells that apart from a listing that genuinely does nothing. -/
+/-- The call sites, in order. `opsOf` does not see a call, so a listing whose work is all inside
+gadgets has `opsOf = []` and a resource line of zeros. This list distinguishes it from a listing
+that does nothing. -/
 def callsOf (p : SysProg) : List (String × List IdxExpr × Time) := go [p] []
 where
   go (stack : List SysProg) (acc : List (String × List IdxExpr × Time)) :
@@ -984,7 +962,7 @@ where
     | .guard _ b :: rest => go (b :: rest) acc
     | .call nm args t :: rest => go rest ((nm, args, t) :: acc)
   termination_by (stack.map SysProg.nodes).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
 /-- Call sites, counted.  Quote it beside any figure taken from `opsOf`. -/
 def countCallsOf (p : SysProg) : Nat := (callsOf p).length
@@ -1019,32 +997,25 @@ where
     | some (.guard records body) :: rest =>
         go (some body :: none :: rest) (.guardBegin records :: acc)
   termination_by (stack.map eventWorkSize).sum
-  decreasing_by all_goals (simp [eventWorkSize, SysProg.nodes]; try omega)
+  decreasing_by
+    all_goals (simp only [eventWorkSize, SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
-/-! ## §5b. The stack-safe printer — shared, not a second copy.
+/-! ## §5b. The stack-safe printer.
 
-`SysProg.prettyAt` descends once per `seq` node and dies on `GE2021` (9,728 instructions).  A
-worklist printer of this module's own would make two printers for one listing format — exactly
-the shape that drifts.  The stack-safe one lives beside the original in
-`System/SysProg.lean`, and this is an alias so there is one definition and one place to fix.
-
-`prettyAt` itself is not rewritten: `SurfacePPMListing.surfaceListing_demoParallel` pins its
-output `by rfl`, and a well-founded definition does not reduce.  `RoundTrip.lean` holds the two
-equal on every program small enough for `prettyAt` to run. -/
+`SysProg.prettyAt` recurses once per `seq` node, which overflows the stack on a listing of several
+thousand instructions. `prettySafe` is an alias of `SysProg.prettySafe` in `System/SysProg.lean`,
+which uses an explicit worklist. `RoundTrip.lean` checks on its examples that the two printers
+agree. -/
 
 /-- The listing, stack-safely.  Pinned equal to `SysProg.pretty` in `RoundTrip.lean`. -/
 def prettySafe (p : SysProg) : String := p.prettySafe
 
 /-- **The whole artifact, re-printed** — `params`, `witness`, every gadget block, then the program.
 
-**This exists so the round-trip covers more than the program.**  A `#sys_roundtrip` that compared
-only `prettySafe f.body` against the file's body lines would pass a reader that dropped a gadget
-block entirely: the gadget lines would not be in either side of the comparison — the same shape as
-a PPM emitter's gate that cannot see lines vanishing after a gadget call.  The fidelity check has to
-see every line the file has, so it prints every line the file has.
+The round trip covers every section of the file. Comparing only `prettySafe f.body` would not notice
+a reader that drops a gadget block.
 
-The section order here is the order `readSections` accepts, and that is not a coincidence — one
-canonical order is what keeps the round-trip an equality on text. -/
+The sections are printed in the order `readSections` accepts. -/
 def prettyFile (f : SysFile) : String :=
   let paramLine :=
     if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params]

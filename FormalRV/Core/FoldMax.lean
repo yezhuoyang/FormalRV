@@ -56,10 +56,9 @@ theorem foldl_max_replicate_one : ∀ (m acc : Nat), acc ≤ 1 →
       rw [List.replicate_succ, List.foldl_cons]
       exact ih _ (Nat.max_le.mpr ⟨h, Nat.le_refl 1⟩)
 
-/-- Pointwise-equal step functions fold to the same value (the one copy; `QParam/EmbedIsAMap`,
-`ArrEnvIrrelevance` and `CircGround` use it).  Stated as a lemma rather than inlined: restating the
-`match` of `costN?`/`toBaseCom` in a `have` elaborates to a different auxiliary matcher, so a `rw`
-on the restated lambda does not fire. -/
+/-- Pointwise-equal step functions fold to the same value. It is a lemma and not an inlined `have`
+because restating the `match` of `costN?` or `toBaseCom` in a `have` elaborates to a different
+auxiliary matcher, and a `rw` on the restated lambda does not fire. -/
 theorem foldl_congr_fn {α β : Type} (f g : α → β → α) (h : ∀ a b, f a b = g a b) :
     ∀ (l : List β) (a : α), l.foldl f a = l.foldl g a := by
   intro l
@@ -67,13 +66,13 @@ theorem foldl_congr_fn {α β : Type} (f g : α → β → α) (h : ∀ a b, f a
   | nil => intro a; rfl
   | cons x xs ih => intro a; simp only [List.foldl_cons, h, ih]
 
-/-! ## Anti-vacuity — the bound is real, and the hypotheses are load-bearing. -/
+/-! ## Anti-vacuity: the bound is attained, and the element hypothesis is needed -/
 
-/-- The fold actually reaches the bound, so the `≤` is not slack in disguise. -/
+/-- The fold of `[1, 5, 3]` reaches the bound `5`. -/
 theorem foldl_max_le_is_tight :
     [1, 5, 3].foldl (fun acc x => max acc (id x)) 0 = 5 := by decide
 
-/-- And it exceeds any smaller bound — so a weaker element hypothesis would not suffice. -/
+/-- The same fold exceeds `4`, so the element hypothesis cannot be dropped. -/
 theorem foldl_max_le_needs_the_hypothesis :
     ¬ ([1, 5, 3].foldl (fun acc x => max acc (id x)) 0 ≤ 4) := by decide
 

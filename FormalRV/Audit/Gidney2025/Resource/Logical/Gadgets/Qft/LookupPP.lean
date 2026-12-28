@@ -71,7 +71,7 @@ theorem powerProduct_cost_at_four_widths :
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-- `powerProductRelease`'s cell is `H ⨾ measure ⨾ when c[…]: (ctrl Rz(_,0) ⨾ X)` — `1 + 3 + 1`
-    Cliffords, the `3` being `crzCost 0`, the frozen leaf price `256e8a20` corrected.  So the
+    Cliffords, the `3` being `crzCost 0`. So the
     release is `5·(2^k − k − 1) + k + 1` Cliffords and `2^k − k − 1` measurements. -/
 theorem powerProductRelease_cost_at_four_widths :
     Circ.cost? [] [] (elabAt gGadgets [] 60 []
@@ -117,10 +117,10 @@ theorem ctxOf_has_no_array_channel (dim D cl md w g : Nat) :
   ∧ (gCtxQ dim w g).lookupArr "Tanf" 7 = 0 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **The table is load-bearing, and the empty one hides it.**  At `a = 3, W = 5, tOff = 0`
-    with `Tanf i = i`, `lookupPP` costs `40` Cliffords; with no table at all it costs `28`.  The
-    `12` between them is `Σ_{s<8} popCount(s, 5)` — `cxTable(3, 5, 0)`, to the unit.  ⇒ a column
-    proved with `aenv = []` and `arrs = []` would be true and would test nothing. -/
+/-- The cost of `lookupPP` depends on the table. At `a = 3, W = 5, tOff = 0` with `Tanf i = i` it
+costs `40` Cliffords; with no table it costs `28`. The difference `12` is `Σ_{s<8} popCount(s, 5)`,
+which is `cxTable(3, 5, 0)`. A column proved with `aenv = []` and `arrs = []` would say nothing
+about the table. -/
 theorem lookupPP_table_is_load_bearing :
     Circ.cost? [] [("Tanf", fun i => i)] (elabAt gGadgets [("Tanf", fun i => i)] 60 []
         (Circ.call "lookupPP" [.lit 3, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
@@ -147,7 +147,6 @@ theorem lookupPP_cxTable_is_the_only_table_term :
   ∧ (∑ s ∈ Finset.range 4, popCount s 5) = 4 :=
   ⟨rfl, rfl, by decide, by decide⟩
 
-
 /-! ## §20 `lookupPP` — the fourteenth column, and the first with a real table on both
 channels
 
@@ -172,7 +171,6 @@ that reads an array.  Gidney 2025 publishes Toffolis and qubits only (`tbl:logic
 `clifford` agreement here is an internal-consistency theorem — circuit against our own line — and
 must not be described as paper agreement.  The `toffoli` line `toffLk(a) = 2^a − a − 1` is the
 paper's unary-iteration lookup Toffoli count. -/
-
 
 qparmspec_def gLkReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "lookupPP"
 
@@ -631,10 +629,10 @@ theorem gLookupPP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §20h The spec half — and the context that carries the table
 
-§19 named the blocker: `Binding.ctxOf` builds `arrs := []`, so a column proved at a plain
-`ctxOf` context reads `Tanf[·] = 0` and asserts a smaller number.  This context is `ctxOf` plus the
-table, and `gLookupPP_column_carries_one_table` below is the control that the spec channel
-(`Ctx.arrs`, ℂ-valued) and the circuit channel (`ArrEnv`, ℕ-valued) carry the same `tb`. -/
+`Binding.ctxOf` builds `arrs := []` (§19), so at a plain `ctxOf` context the line reads
+`Tanf[·] = 0`, a smaller number. This context is `ctxOf` plus the table.
+`gLookupPP_channels_carry_one_table` below checks that the spec channel (`Ctx.arrs`, ℂ-valued) and
+the circuit channel (`ArrEnv`, ℕ-valued) carry the same `tb`. -/
 
 noncomputable def gCtxPP (dim a W tOff : Nat) (tb : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim [("a", a), ("W", W), ("tOff", tOff)] with
@@ -693,8 +691,8 @@ theorem gCliffLk_lookup :
           (SExpr.app "cxTable" [.var "a", .var "W", .var "tOff"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **`cxTable(a, W, tOff)` reads the table.**  The one `resource` term in this file that
-    consults an array; `harr` is the only place the lane's `tb` enters the spec side. -/
+/-- **`cxTable(a, W, tOff)` reads the table.**  It is the one `resource` term in this file that
+consults an array, and `harr` is where `tb` enters the spec side. -/
 theorem cxTable_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat) (tb : Nat → Nat)
     (harr : ∀ j, c.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ))
     (hA : SExpr.evalF gDefs (F + 2) c AE = ((av : ℕ) : ℂ))

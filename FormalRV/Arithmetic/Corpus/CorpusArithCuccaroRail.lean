@@ -19,7 +19,6 @@ cell's fold is `cuccaro_prepareConstRead` (`pcCell`, `pcFold_eq_gateCom`, `wires
 `FormalRV.QParamSpec.CorpusShor` of the Textbook binding they come from.
 -/
 
-
 namespace FormalRV.QParamSpec.CorpusShor
 
 open FormalRV.QParamSpec.QParamSpec
@@ -233,11 +232,10 @@ the fold of the cell is `cuccaro_prepareConstRead`, lowered. -/
 noncomputable def pcCell (dim off B C : Nat) (k : Nat) : BaseCom dim :=
   if Nat.testBit C k then Com.embedU (BaseUCom.X (off + (B + 2*k + 2))) else Com.cskip
 
-/-- the corpus's `pcCell` fold **is** `cuccaro_prepareConstRead`, lowered.  This is
-    obligation 1 of `TRANSPLANT.md` for the whole loop, and once it holds the loop's semantics is
-    §12's `c_eval_gateCom` and nothing else — no `pcAct`, no per-cell basis lemma, no induction on
-    the partial value.
-    `cond` is a `match`, not an `if`: `rw [hb]` on the scrutinee; `ite_eq_left` does not fire. -/
+/-- The fold of `pcCell` is `cuccaro_prepareConstRead`, lowered. The semantics of the whole loop is
+then `c_eval_gateCom`, with no per-cell basis lemma and no induction on the partial value. In the
+proof `cond` is a `match`, not an `if`, so the scrutinee is rewritten with `rw [hb]`; `ite_eq_left`
+does not apply. -/
 theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
     (List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip
       = gateCom dim (cuccaro_prepareConstRead bits B C) := by

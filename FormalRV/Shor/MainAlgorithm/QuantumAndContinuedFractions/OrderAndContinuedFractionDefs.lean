@@ -143,13 +143,8 @@ def euclidean_iter : Nat → Nat → Nat → Nat × Nat
   | 0, o, m => (o, m)
   | n+1, o, m => if m = 0 then (o, m) else euclidean_iter n m (o % m)
 
-/-- **cf_aux_full stabilizes when m_arg = 0**:
-Structural property of cf_aux_full's recursion — once the m parameter hits 0,
-the function returns the current state unchanged regardless of remaining depth.
-
-Both base case (n=0) and the m=0 guard in the recursive case yield the
-same constant output `(p_prev, p_curr, q_prev, q_curr)`. Useful for the
-terminated-case proof in `TODO_non_div_terminated_stable`. -/
+/-- **`cf_aux_full` is stable at `m = 0`**: once the second Euclidean argument is 0, the function
+returns the current state `(p_prev, p_curr, q_prev, q_curr)`, whatever depth remains. -/
 theorem cf_aux_full_terminate (n o p_prev p_curr q_prev q_curr : Nat) :
     cf_aux_full n o 0 p_prev p_curr q_prev q_curr = (p_prev, p_curr, q_prev, q_curr) := by
   cases n with
@@ -164,13 +159,8 @@ theorem cf_aux_terminate (n o p_prev p_curr q_prev q_curr : Nat) :
     cf_aux n o 0 p_prev p_curr q_prev q_curr = (p_curr, q_curr) := by
   rw [cf_aux_eq_cf_aux_full_proj, cf_aux_full_terminate]
 
-/-- **Euclidean iteration terminates**: the standard
-Euclidean algorithm always reaches `.2 = 0` after at most `m` iterations
-(strict decrease of the second component). Concretely:
-`∃ j ≤ m, (euclidean_iter j o m).2 = 0`.
-
-Used downstream to bridge cf_aux termination with mathlib's GenContFract
-termination in the terminated case of `TODO_non_div_terminated_stable`. -/
+/-- **Euclidean iteration terminates**: the second component strictly decreases, so it reaches 0
+after at most `m` iterations, `∃ j ≤ m, (euclidean_iter j o m).2 = 0`. -/
 theorem eucl_iter_terminates (o m : Nat) :
     ∃ j, j ≤ m ∧ (euclidean_iter j o m).2 = 0 := by
   -- Strong induction on m.

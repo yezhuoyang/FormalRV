@@ -164,10 +164,10 @@ def totalDeviation (n n_e : ℚ) : ℚ := lookupAdditionCount n n_e * perAddDevi
 
 /-- **The total approximation deviation is a constant `41/536870912 ≈ 7.64·10⁻⁸`,
     independent of `n` and `n_e`** — the `n²·n_e` factors cancel.  This verifies the paper's
-    `TotalDeviation ≈ 10⁻⁷` (main.tex:753): the padding `g_pad ∝ lg n` is engineered exactly
-    so the approximation error does not grow with the problem size.  (Honest note: this is
-    the precise reason the resource counts carry the `+lg n` terms — the per-shot `lg n`
-    overhead is the price of keeping the fidelity, hence the shot count, constant in `n`.) -/
+    `TotalDeviation ≈ 10⁻⁷` (main.tex:753): the padding `g_pad ∝ lg n` keeps
+    the approximation error from growing with the problem size.  This is why the resource counts
+    carry `+lg n` terms: the `lg n` overhead keeps the fidelity, hence the shot count, constant in
+    `n`. -/
 theorem totalDeviation_eq_const (n n_e : ℚ) (hn : n ≠ 0) (hne : n_e ≠ 0) :
     totalDeviation n n_e = 41 / 536870912 := by
   unfold totalDeviation lookupAdditionCount perAddDeviation

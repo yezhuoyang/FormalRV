@@ -14,7 +14,7 @@ namespace FormalRV.Resource
 
 open FormalRV.PPM.Prog
 
-/-! ## §1. Per-statement counters (honest pattern matches on the IR). -/
+/-! ## §1. Per-statement counters -/
 
 /-- Pauli-product measurements (the dominant PPM cost unit). -/
 def countMeasS : PPMStmt → Nat

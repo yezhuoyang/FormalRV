@@ -55,10 +55,8 @@ theorem g_isSubmask_lookup :
 
 /-! ## §2.  The arithmetic bridge — the two papers' factors are one function.
 
-This is where ℕ-subtraction is spent.  `1 - b*(1-c)` (Gidney) and `1 - b + b*c` (GE2021) are
-equal **on bits and nowhere else**: at `b = 2, c = 0` the first is `0` (monus) and the second is
-`0` too, but at `b = 2, c = 1` they are `0` and `1`.  So the hypothesis `b ≤ 1` is load-bearing,
-and §2b ships the witness that says so. -/
+In ℕ, with truncated subtraction, `1 - b*(1-c)` (Gidney) and `1 - b + b*c` (GE2021) are equal for
+`b ≤ 1` and `c ≤ 1`, and in general not otherwise: at `b = 2, c = 1` they are `1` and `2` (§2b). -/
 
 /-- Gidney's factor, as a `Nat` function. -/
 def subFactor (a S j : Nat) : Nat := 1 - bitN S j * (1 - bitN a j)
@@ -95,10 +93,10 @@ theorem subProd_eq_indicator (a S m : Nat) :
   rw [subProd_eq_ppProd]
   exact FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq a S m
 
-/-! ### §2b.  The control — `bit ≤ 1` is load-bearing, not decoration.
+/-! ### §2b. The control — the two factors differ off bits
 
-Off bits the two spellings genuinely differ, so `subFactor_eq_ppFactor` is not an identity that
-would have held for any operands.  This is the witness. -/
+At `b = 2, c = 1` the two spellings differ, so `subFactor_eq_ppFactor` depends on `bitN` being at
+most `1`. -/
 
 theorem the_two_factors_differ_off_bits :
     (1 - 2 * (1 - 1)) ≠ (1 - 2 + 2 * 1) := by decide
@@ -233,29 +231,12 @@ theorem isSubmask_is_the_power_product (mask addr n F : Nat) (c : Ctx) (Ne Se Ae
       = ((ppProd addr mask n : Nat) : ℂ) := by
   rw [isSubmask_value_at mask addr n F c Ne Se Ae hN hS hA, subProd_eq_ppProd]
 
-/-! ## §3.  What `lookupPP` still needs
+/-! ## §3. Where the rest of `lookupPP` is
 
-Done here: the `define` bridge (§1, §2).  Available already, in the other paper's lane:
-  * `SemanticProof.ppWhole_basis`  — `powerProduct`'s whole basis action
-  * `PowerProduct.ppFold_bands`   — its per-cell value, as `ppUpto`
-  * `PowerProduct.pp_lower`       — its lowering
-  * `ANF.anf_eval_decodeReg`      — the Möbius identity, if a lane ever needs `lookupVal = T[addr]`
-    (`lookupPP`'s own `ensures` does not: it cites `lookupVal`, which is defined as the ANF fold,
-     so the row matches the circuit's fold directly and needs no Möbius step)
-
-Still open, in dependency order:
-  1. `anfFold` evaluated — the recursive `define` at its fuel, mirroring `Loop2LoopValue` (cost
-     is per-level and must be in the statement, never a numeral).
-  2. the table loop `for S . for jOut . if bit(Tanf[tOff+S], jOut) = 1 : CX(ppBase+S, …)` as a
-     `BasisFn` map — a doubly-nested `forRange` with a parameter `ite`, so `elab_forRange` twice
-     and `Circ.ite` on a `GPred`.
-  3. `powerProductRelease` — the measuring half, and the real cost.  `H ; measure ; when c : CZ, X`
-     per cell, so the row's driver is `specTriple_of_basis_mixture` and the ledger is an `MxLC`.
-     GE2021 has no row for it either (`GE2021.prog` declares the gadget with no `spec`), so this
-     one is new in both lanes.
-  4. assembly through `SpecTriple.seqWriter` (whose `hpres` is now probed —
-     `Audit/CompositionRuleHasTeeth.seqWriter_hpres_has_teeth`).
--/
+`anfFold` is evaluated in `AnfFoldValue`, the table loop is in `Lookup/LookupTableLoop.lean`,
+`powerProductRelease` in `PPReleaseCell` and `PPReleaseLowering`, and the lowering of `lookupPP` in
+`Lookup/LookupPPRow.lean`. `lookupPP`'s `ensures` cites `lookupVal`, which is the ANF fold itself,
+so no Möbius step is needed. -/
 
 #verify_clean FormalRV.Audit.Gidney2025.SubmaskPP.g_isSubmask_lookup
 #verify_clean FormalRV.Audit.Gidney2025.SubmaskPP.subFactor_eq_ppFactor

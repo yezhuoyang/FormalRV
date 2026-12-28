@@ -15,7 +15,7 @@ callee leaves the band holding `v` (its own proved spec, entering as `hAread`) a
 caller's body does not disturb those slots, the caller's `outcomes` line holds, without re-deriving
 or inlining the callee. `outcomes_of_ensures_record_factor` reads the `outcomes` column off an
 `ensures` that names its record band, and `the_ensures_record_factor_is_load_bearing` and
-`the_callee_citation_is_load_bearing` show the hypotheses cannot be dropped.
+`the_callee_citation_is_load_bearing` give bit values at which the read hypotheses fail.
 
 ## Scope
 
@@ -83,14 +83,12 @@ theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : 
 `C = A ⨾ B` where `A` is the call whose record band the caller's `outcomes` line reads.
 
   * `hA`      — the callee's channel, from its proved row: `A` maps the basis input to `g`;
-  * `hAread`  — the callee's own band value, i.e. exactly what the callee's `outcomes`/`ensures`
-                says.  **This is the citation.**  The caller supplies no circuit reasoning for it.
+  * `hAread`  — the callee's own band value, i.e. what the callee's `outcomes`/`ensures` says;
   * `hB`      — the rest of the caller's body, as a basis map;
   * `hBfix`   — and the rest does not disturb the callee's record slots.
 
-`hBfix` is the real obligation a composite owes, and it is a frame fact about the caller's own
-layout — never a re-derivation of the callee.  In the `.prog` it is always a `requires` conjunct
-(the record bands of sibling calls are disjoint). -/
+`hBfix` is a frame fact about the caller's own layout. In the `.prog` it is always a `requires`
+conjunct (the record bands of sibling calls are disjoint). -/
 theorem specOutcomes_deterministic_seq (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (A B : BaseCom dim) (f g h : BasisFn)
     (hout : b.outcomes = Outcomes.prCmp BAND VAL CmpOp.eq (SExpr.lit 1))
@@ -123,10 +121,9 @@ theorem specOutcomes_deterministic_seq' (b : SpecBlock) (de : DefEnv) (F : Nat) 
   show c_eval B (c_eval A (pureOf dim f)) = pureOf dim h
   rw [hA, hB]
 
+/-! ## §4 The `outcomes` column as a reading of the `ensures`.
 
-/-! ## §4  The `outcomes` column as A *reading* of the `ensures`.
-
-This is the point of naming the classical band in `ensures`.  An `ensures` that names no `c[...]`
+An `ensures` that names no `c[...]`
 band says nothing about the record, so `outcomes` is independent information and its Born column
 must be derived from the circuit.  When the `ensures` carries a factor `|v⟩_c[cb, cb+W)`, the Born
 read is that factor, evaluated as a probability — `born_reads_exactly_what_the_ket_denotes` says the
@@ -134,8 +131,7 @@ two projectors are the same term.
 
 So a block whose `ensures` names its record band owes nothing extra for its `outcomes`: the column
 follows from the post-condition it already proved.  And a caller that composes `ensures` chains
-carries the record forward, so its own `outcomes` follows from its callees' — which is the
-"line by line, then Born at the end" derivation, with the record inside the chain. -/
+carries the record forward, so its own `outcomes` follows from its callees'. -/
 
 /-- **`outcomes` from the `ensures`' own classical factor.**
 
@@ -165,8 +161,9 @@ theorem outcomes_of_ensures_record_factor (b : SpecBlock) (de : DefEnv) (F : Nat
         (toN (SExpr.evalF de F c VAL)) RECBAND rho, hproj, hsupp, htr]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-- Anti-vacuity — the `ensures`' record factor is what carries the claim.  Drop `hsupp` and the
-conclusion is false of a state whose band reads something else. -/
+/-- Some positive value differs from `0` in its lowest bit, so a band that reads `0` does not read
+every value. The theorem states only this bit fact, not that `outcomes_of_ensures_record_factor`
+fails without `hsupp`. -/
 theorem the_ensures_record_factor_is_load_bearing :
     ¬ (∀ v : Nat, 0 < v → Nat.testBit v 0 = Nat.testBit 0 0) := by
   intro h
@@ -176,14 +173,10 @@ theorem the_ensures_record_factor_is_load_bearing :
 #verify_clean FormalRV.Audit.DeterministicOutcomes.outcomes_of_ensures_record_factor
 #verify_clean FormalRV.Audit.DeterministicOutcomes.the_ensures_record_factor_is_load_bearing
 
-/-! ## §V  Anti-vacuity — the citation is load-bearing.
+/-! ## §5 The hypothesis `hAread` is not automatic. -/
 
-A composition rule that held with `hAread` dropped would be proving nothing about the callee.  It
-cannot: the same `A ⨾ B` at a band the callee did not set fails the column, and §V exhibits it. -/
-
-/-- **The callee's contribution cannot be dropped.**  With `v = 1` and a band the circuit
-leaves at `|0⟩`, `hAread` is false — so the rule's conclusion is not available, and a composite that
-cites nothing proves nothing.  (`Nat.testBit 1 0 = true`, and the band reads `false`.) -/
+/-- With `v = 1` and a band that reads `false`, the hypothesis `hAread` of
+`specOutcomes_deterministic_seq` fails, because `Nat.testBit 1 0 = true`. -/
 theorem the_callee_citation_is_load_bearing :
     ¬ (∀ i : Nat, i < 1 → (fun _ => false) (0 + i) = Nat.testBit 1 i) := by
   intro h

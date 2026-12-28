@@ -101,8 +101,8 @@ theorem projector_isProj (code : CodeBlock) (hc : checkCode code = true) (w : Wi
 theorem basis_dimension (code : CodeBlock) (hc : checkCode code = true)
     (w : Witness code) (hw : w.Valid) (hr : w.rank + code.k = code.n) :
     Module.finrank ℂ (space w) = 2 ^ code.k := by
-  have ht := (projector_isProj code hc w).trace
-  rw [Matrix.trace_toLin'_eq, projector, Matrix.trace_smul, basis_trace w hw] at ht
+  have ht := (Matrix.trace_mulVecLin_eq _).symm.trans (projector_isProj code hc w).trace
+  rw [projector, Matrix.trace_smul, basis_trace w hw] at ht
   have hl : (basisOps w).length = w.rank := by simp [basisOps]
   have hpow : (2 : ℂ) ^ code.n = (2 : ℂ) ^ w.rank * 2 ^ code.k := by rw [← hr, pow_add]
   rw [hl, hpow] at ht

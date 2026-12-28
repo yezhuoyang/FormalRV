@@ -200,22 +200,8 @@ def lowerRotN (a c : Nat) (r : RotN) : PPMProg :=
   | (k + 4) =>
       headBlock r.axis (a + 1) c ++ cascTail r.neg r.axis a (k + 1) (a + 2) c (c + 2)
 
-/-- **Lower a rotation sequence**, threading the ancilla and slot counters.
-
-This was defined twice, byte for byte, in two namespaces — and the duplication was not
-cosmetic, it was the reason a proof did not apply to the compiler:
-
-    FormalRV.QParamPPM.lowerFlatN            (`Descent/CoherentPPM.lean:1111`) — what the emitter uses
-    FormalRV.Descent.ExactShorPPM.lowerFlatN (`Descent/ExactShorPPM.lean:158`) — what the theorem is
-    about
-
-`ExactShorPPM.lowerFlatN_denote` proves that the lowering of an arbitrary `List RotN` denotes that
-sequence's own unitary, on every measurement branch, at every depth.  Because it named the second
-constant, it said nothing whatever about the program `Circ.toQParamPPMAST` actually produces.  Two
-definitionally-equal constants are still two constants.
-
-One definition, here, beside `lowerRotN`/`rotAncN`/`rotSlotsN` — the module that already owns
-every ingredient and that builds.  Both former sites import this file already. -/
+/-- **Lower a rotation sequence**, threading the ancilla and slot counters. The PPM emitter in
+`Descent/CoherentPPM` uses this definition. -/
 def lowerFlatN (a c : Nat) : List RotN → PPMProg
   | []      => []
   | r :: rs => lowerRotN a c r ++ lowerFlatN (a + rotAncN r) (c + rotSlotsN r) rs
@@ -255,7 +241,7 @@ private def demoProg (e : Nat) : PPMProg := lowerRotN 1 0 ⟨false, ⟨e⟩, [�
 #guard [3, 4, 5, 6].map (fun e => deepMagicDepths e) == [[], [4], [5, 4], [6, 5, 4]]
 -- Negative control on the slot discipline: a forward selector reference must be rejected
 #guard PPMProg.wf [PPMStmt.measureSel [0] 0 [⟨0, .z⟩] [⟨1, .z⟩]] == false
--- Negative control on `lowerRotN_wf`'s `sortedStrict` hypothesis: it is load-bearing
+-- `lowerRotN_wf` needs its `sortedStrict` hypothesis: an unsorted axis is not well-formed
 #guard PPMProg.wf (lowerRotN 2 0 ⟨false, ⟨4⟩, [⟨1, PKind.z⟩, ⟨0, PKind.z⟩]⟩) == false
 #guard PPMProg.wf (lowerRotN 2 0 ⟨false, ⟨4⟩, [⟨0, PKind.z⟩, ⟨1, PKind.z⟩]⟩) == true
 -- Negative control on the cascade shape: the terminal block is not a plain `measureSel`
@@ -425,12 +411,11 @@ theorem lowerRotN_cwidth (a c : Nat) (r : RotN) :
       omega
 
 /-- **The cascade tail emits exactly one `useT`, at every `k ≥ 1`.**  `useT` comes only from the
-terminal `π/8` block, so `countMagicT` remains an honest T-count and does not silently absorb the
-deeper magic states — those are the named obligation `deepMagicDepths`.
+terminal `π/8` block, so `countMagicT` counts T states only. The deeper magic states are listed by
+`deepMagicDepths`.
 
-Scope: this is about `cascTail`, not about a whole rotation. Per rotation the count is
-`if 3 ≤ exp then 1 else 0` — it is **zero** at depths 0–2 (`π`, `π/2`, `π/4` emit no magic at all),
-so "one per rotation at every depth" would be false. -/
+This is about `cascTail`, not about a whole rotation. Per rotation the count is
+`if 3 ≤ exp then 1 else 0`: the depths 0–2 (`π`, `π/2`, `π/4`) emit no magic. -/
 theorem cascTail_magicT (neg : Bool) (P : PauliProduct) (g : Nat) :
     ∀ (k q s c : Nat), 1 ≤ k → countMagicT (cascTail neg P g k q s c) = 1
   | 0, _, _, _, h => absurd h (by omega)
@@ -1260,11 +1245,10 @@ theorem lowerRotN_denote_deep (neg : Bool) (P : PauliProduct)
   lowerRotN_denote_deep_of_length neg P hs hkk k m hw ψ ω outs (0 :: tAmps neg (k + 2))
     (congrArg Nat.succ (tAmps_length neg (k + 2)))
 
-/-! ## §10. Non-vacuity: the depth-4 instance is a real, new object.
+/-! ## §10. The depth-4 instance
 
-A joint witness that the deepest band actually exercised above is (a) genuinely outside the
-existing four-angle IR, so this is not a re-derivation of `lowerRot`, and (b) a well-formed
-program with the expected honest resource readouts. -/
+The first depth of the cascade is outside the four-angle IR, and its program is well-formed with the
+expected resource counts. -/
 
 /-- **Joint non-degenerate witness** at the first inexpressible depth: `π/16` is denoted
 exactly by `lowerRotN`, is not the value of any `RAngle`, and the emitted program is

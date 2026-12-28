@@ -73,7 +73,7 @@ theorem relR_widen {op : CmpOp} (hop : op ≠ .ne) {p x q e ε : ℝ} (hp : CmpO
     | .ne => True := by
   obtain ⟨h1, h2⟩ := abs_le.mp hx
   cases op <;> simp only [CmpOp.relR] at hp ⊢ <;>
-    first | exact absurd rfl hop | exact ⟨by linarith, by linarith⟩ | linarith
+    first | exact ⟨by linarith, by linarith⟩ | linarith
 
 /-- **A probability within `ε` of the exact bound meets the relaxed bound.** -/
 theorem widen_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (E : SExpr) {ε : ℝ}

@@ -101,7 +101,7 @@ def RotLayer.wf (L : RotLayer) : Bool := L.all Rot.wf && layerComm L
 /-- **Program well-formedness**: every layer well-formed. -/
 def RotProg.wf (p : RotProg) : Bool := p.all RotLayer.wf
 
-/-! ## §5. Space dimensions (the honest space readouts). -/
+/-! ## §5. Space dimensions -/
 
 /-- Quantum width of a rotation: the qubits its axis touches. -/
 def Rot.width (r : Rot) : Nat := r.axis.width

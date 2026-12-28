@@ -8,7 +8,7 @@ This part refutes four of the six disjuncts of `groverNfalse` from the reference
 `groverNfalse_reduces_to_the_two_circuit_disjuncts`. On the circuit it gives the pure-state lemmas
 for the record cell (`gN_recCell_pure`), the explicit `k = 0` lowering `gN_lower`, the bridge
 `gN_read_of_zeroAt`, and `grover_N_of_k0_and_k1`, which reduces `grover_N` to two record-band
-marginals. It ends with the `A` lane's equational lowering of the controlled phase,
+marginals. It ends with the equational lowering of the controlled phase,
 `lower_ctrl_Rz_eq`, beside the `ZeroAt` transport lemmas of `Basis/ZeroAtCalculus.lean`.
 -/
 
@@ -299,33 +299,18 @@ theorem grover_N_of_k0_and_k1
 #verify_clean FormalRV.Examples.Grover.Spec.gN_read_of_zeroAt
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_of_k0_and_k1
 
-/-! ## §16. The `A` lane — a `ZeroAt` transport calculus.  `grover_A` is proved in
-`Grover/Ancilla.lean`.
+/-! ## §16. `ZeroAt` through the controlled phase
 
-`ZeroAt` had no lemmas anywhere in the repository — it was used three times (its definition, and
-inside `groverA` and `groverNfalse_A_band`) and reasoned about zero times.  The nine below give it a
-transport calculus on the canonical path: conjugation by a commuting unitary, the two `BaseCom`
-leaves, `useq`, `+`, `meas`, and the initial state `pureOf`.
+The transport lemmas for `ZeroAt` (conjugation by a commuting unitary, the two `BaseCom` leaves,
+`useq`, `+`, `meas` and the initial state `pureOf`) are in `Basis/ZeroAtCalculus.lean`. They speak
+about a single wire; §21.4 relates them to the band projector `∏_{j<n−2} proj (anc+j) dim false`.
 
-**What they do not do.**  `zeroAt_conj`'s hypothesis is full
-commutation — and `mcz`'s phase kick is controlled on wire `anc + n − 3`
-(`FormalRV/QParamSpec/Oracles.lean:65`), the last ancilla, which is inside the band `groverA`
-quantifies over (`j < n − 2`).  So at `j = n−3` the kick does not commute past that wire's own
-projector.  `grover_A_holds` (`FormalRV.Examples.Grover.Ancilla`) avoids the conjugation:
-`mcz_body_basisAct` gives the whole compute/kick/uncompute block a diagonal basis action, which
-commutes with every projector.
+`zeroAt_conj` needs a unitary that commutes with the projector. The phase kick of `mcz` does
+commute, also at its own control wire `anc + n − 3` (`proj_comm_pad_ctrl_control`, §21.1), but the
+gates of the AND chain do not. `grover_A` is proved in `Grover/Ancilla.lean` from the diagonal basis
+action of the whole compute/kick/uncompute block (`mcz_body_basisAct`). -/
 
-A second gap, unlisted by the draft this section came from: `groverA` is a per-wire `ZeroAt`
-statement, while the natural invariant is the band product `∏_{j<n−2} proj (anc+j) dim false`.  All
-nine lemmas below are at a single wire; §21.4 bridges the two shapes in both directions.
--/
--- The nine transport lemmas moved out — `Basis/ZeroAtCalculus.lean`.  `ZeroAt` had no lemmas
---   anywhere in the repository until they were written here, but nothing in them is about
---   Grover, and `FormalRV/Audit/Textbook/Semantic/Composition/WorkBandLinearity.lean` already
---   reached them through this file. They are opened above, so every use below reads exactly as it
---   did.
-
-/-- **The equational lowering of the controlled phase.**  §11's `lower_ctrl_Rz` (:1055)
+/-- **The equational lowering of the controlled phase.**  §11's `lower_ctrl_Rz`
     gives only `.isSome = true`; this gives the term, by `rfl`.  `mcz`'s kick reaches it because
     `Circ.Z q = Circ.Rz q (lit 0)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
     `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`'s `Circ.ctrl _ (Circ.Z _)` is in this

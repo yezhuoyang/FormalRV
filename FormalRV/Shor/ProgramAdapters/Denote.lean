@@ -48,7 +48,6 @@ would need a separate inversion proof and could not be guarded at build time, wh
 
 namespace FormalRV.Shor.ProgramAdapters.Denote
 
-
 -- These modules are adapters in `ProgramAdapters`, outside the frozen layer
 -- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
 -- explicitly.
@@ -230,7 +229,7 @@ which differs only in its arguments denotes a different probability. -/
 -- The frozen program is denotable.
 #guard (matchShorProgram shorProgram).isSome
 
--- A mangled program (the whole controlled-powers loop deleted) denotes nothing.
+-- A program without the controlled-powers loop denotes nothing.
 /-- The QPE skeleton with the oracle loop removed. -/
 def progNoLoop : Circ :=
   prim "npar_H" [var "m"] ⨾ prim "QFTinv" [var "m"] ⨾ prim "measure_phase" [var "m"]
@@ -353,7 +352,7 @@ theorem denote_progSwapped (cfg : ShorCfg) :
                 (astModMulFamily cfg.ainv cfg.a cfg.N cfg.bits)) := rfl
 
 /-- The data-width argument changed from `bits` to `m` in the program text: the denotation
-    follows the text (the family is now built at width `cfg.m`), which is the whole point. -/
+    follows the text, so the family is built at width `cfg.m`. -/
 def progWidthM : Circ :=
   prim "npar_H" [var "m"]
     ⨾ forRange "j" (lit 0) (var "m")

@@ -432,10 +432,10 @@ theorem two_bits_are_distinguished :
 makes Born weights probabilities. -/
 theorem branches_complete_Z1 : projHalf Z1 false + projHalf Z1 true = 1 := projHalf_add Z1
 
-/-! ## §5. Negative controls: every hypothesis is load-bearing.
+/-! ## §5. Negative controls: both hypotheses are needed
 
-A theorem whose hypotheses could be dropped is a theorem about nothing.  These exhibit failure the
-moment either hypothesis goes. -/
+The theorems below exhibit matrices for which the conclusion fails when the involution hypothesis or
+the commutation hypothesis is dropped. -/
 
 /-- **Drop the involution hypothesis and idempotence fails.**  `2·1` is Hermitian and
 commutes with everything, but does not square to `1`; its "branch projector" is not a projector. -/
@@ -473,8 +473,8 @@ theorem X1_Z1_not_comm : X1 * Z1 ≠ Z1 * X1 := by
 
 The decode theorem takes pairwise commutation as a hypothesis.  For a gadget on `lp15` the
 observables are `2^15 × 2^15` matrices, so §4's computational discharge does not scale.  The
-missing bridge is: *the symplectic form vanishing implies the matrices commute.*  We name it rather
-than assume it silently, so a consumer can see exactly what is owed. -/
+missing bridge is: *the symplectic form vanishing implies the matrices commute.*  It is stated below
+as a definition and is not proved in this file. -/
 
 /-- **The open obligation.**  A family of observables indexed by symplectic vectors commutes
 whenever the symplectic form vanishes.  Proving this at arbitrary width is the bridge that would

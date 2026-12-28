@@ -186,7 +186,7 @@ and on a program with a `cif` it returns a different number.  Two arms of `ExE.c
      no `ctrls` parameter at all and accepts all three.
 
 ⇒ **the merge for `ExE` is a deletion, not a bridge theorem.**  `Circ.mzRecord` is
-`measure ⨾ cif …` (`GateLang.lean:450`), so every record band in the suite hits arm 1 — this is not
+`measure ⨾ cif …` (`GateLang.lean`), so every record band in the suite hits arm 1 — this is not
 an exotic corner.  The two theorems below assert the disagreement.
 
 The first is a negative control and it is what makes the second attributable: on three disjoint
@@ -435,12 +435,12 @@ theorem stepSched_ripple_cliff (bound T : Nat) (p : Option (List Nat)) (st : Sch
 
 /-! ## §C. The ripple predicate and the serialisation rule -/
 
-/-- **The ripple condition.**  Walk the supports list in program order carrying `p` = the support
-    of the last Toffoli-tagged operation: every Toffoli-tagged operation must share an in-range
-    wire with `p`.  Clifford operations are skipped.
+/-- The ripple condition. It walks the supports list in program order and carries in `p` the support
+of the last Toffoli-tagged operation: every Toffoli-tagged operation must share an in-range wire
+with `p`. Clifford operations are skipped.
 
-    A predicate on a concrete list, deliberately: `∀ L, opSupports … = some L → …` is satisfied
-    by a refused walk and is the trap this shape avoids. -/
+It is a predicate on a concrete list. A statement of the form `∀ L, opSupports … = some L → …` would
+hold vacuously when the walk refuses the circuit. -/
 def Ripple (bound : Nat) : Option (List Nat) → List (Bool × List Nat) → Prop
   | _, []                => True
   | p, (true,  s) :: r   => (∀ l, p = some l → ∃ w, w ∈ l ∧ w ∈ s ∧ w < bound)
@@ -490,12 +490,12 @@ theorem foldl_stepSched_ripple (bound : Nat) :
           rw [List.foldl_cons, harith]
           exact h
 
-/-- **The ripple serialisation rule.**  If every Toffoli-tagged operation shares an in-range
-    wire with the previous Toffoli-tagged one, the ASAP layer histogram is exactly `toffCount`
-    layers of width one.  No two Toffolis ever share a layer.
+/-- The ripple serialisation rule. If every Toffoli-tagged operation shares an in-range wire with
+the previous Toffoli-tagged one, the ASAP layer histogram has one layer of width 1 for each
+Toffoli-tagged operation, so no two Toffolis share a layer.
 
-    Strictly generalises `FormalRV.QParam.ExG.layerWidthsOf_serial` — and that claim is now proved,
-    not asserted: see `Ripple_of_common_wire` in §F. -/
+It generalises `FormalRV.QParam.ExG.layerWidthsOf_serial`: a common wire implies `Ripple`
+(`Ripple_of_common_wire`, §F). -/
 theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
     (h : Ripple bound none sups) :
     layerWidthsOf bound sups = List.replicate (sups.countP (fun op => op.1)) 1 := by
@@ -541,8 +541,8 @@ theorem ripple_positive_control :
     refine ⟨fun l hl => ⟨2, by cases hl; simp, by simp, by omega⟩, ?_⟩
     exact ⟨fun l hl => ⟨4, by cases hl; simp, by simp, by omega⟩, trivial⟩)
 
-/-- Negative, and attributable: delete the sharing and the same scheduler puts two Toffolis in
-    one layer.  So `Ripple` is load-bearing. -/
+/-- Negative control: without a shared wire the same scheduler puts two Toffolis in one layer, so
+`layerWidthsOf_ripple` needs the hypothesis `Ripple`. -/
 theorem ripple_negative_control :
     layerWidthsOf 10 [(true, [0,1,2]), (true, [3,4,5])] = [2] := rfl
 

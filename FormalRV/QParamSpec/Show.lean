@@ -31,14 +31,13 @@ private def unbase (base : GExpr) : GExpr → GExpr
 private def idxV : GExpr := .var idxVar
 
 /-- Print the placement of a call.  There is no empty case: the grammar refuses a call without
-    a placement, so the identity must print as `@ id()` or the round-trip fails on its own output.
-    That asymmetry — a mandatory field that prints as nothing — is how the old surface let 178
-    call sites be silently placed at the identity. -/
+    a placement, so the identity must print as `@ id()` or the round-trip fails on its own
+    output. -/
 private def placeSuffix (m : MapExpr) : String :=
   if m.isId then " @ id()"
   else match m with
     -- `shift(off)` is `#i ↦ off + #i`; the parser writes it that way round, so that is the one
-    -- shape with a spelling.  Anything else gets the loud marker rather than a plausible lie.
+    -- shape with a spelling.  Anything else prints a marker that does not parse.
     | .gen (.add off i) => if i == idxV then " @ shift(" ++ GExpr.pretty off ++
       ")" else " @ <<UNPRINTABLE>>"
     | .table es         => " @ table[" ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
@@ -47,7 +46,7 @@ private def placeSuffix (m : MapExpr) : String :=
 /-- Print a predicate. -/
 private def predStr : GPred → String
   -- the bit test prints as the arithmetic it is: `>>` right-shifts, `% 2` takes the low bit,
-  --   so `k = 0` is the least significant.  `bit k of e` said none of that.
+  --   so `k = 0` is the least significant.
   | .testBit c n => "(" ++ c.pretty ++ " >> " ++ n.pretty ++ ") % 2 = 1"
   | .isZero e    => e.pretty ++ " = 0"
   | .nonzero e   => e.pretty ++ " != 0"
@@ -116,7 +115,7 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
       [ind k ++ (if isRev n then "uncompute " ++ dropRev n else n)
         ++ "(" ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")"
         ++ placeSuffix m]
-  -- No production.  `Circ.prim` is deleted from the grammar; the canonical lowering refuses it.
+  -- A program has no syntax for `Circ.prim`, and the lowering refuses it.
   | .prim n args       =>
       [ind k ++ "<<UNPRINTABLE prim " ++ n ++ "("
         ++ String.intercalate ", " (args.map GExpr.pretty) ++ ")>>"]
@@ -184,35 +183,13 @@ partial def renderSProp (ctx : Nat) (p : SProp) : String :=
 def renderSpec (s : SpecDecl) : List String :=
   ["spec " ++ s.unit ++ ":", "  requires  " ++ renderSProp 6 s.requires]
 
-/-! ### `define` declarations — and what the round-trip can and cannot mean here
+/-! ### `define` declarations and the round trip
 
-**The honest statement, because the easy one would be false.**  `define` is implemented by
-parse-time expansion (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches
-`SpecDecl`, the call `Order(a, r, N)` has been substituted away and **the call site does not exist
-in the data**. No printer can recover it.  So `roundTrips` cannot compare pre-expansion text, and
-printing an expanded `requires` beside the `define` that produced it is not a fiction — it is the
-whole truth about what the file means.
-
-What `roundTrips` therefore compares, and why it still means something:
-
-  **The `defines` table is not compared, because the clause would be vacuous.**  `parseFile`
-  pass 1 skips every `define ` line (`Parser.lean`, the `inSkipped` branch), so `ProgFile.defines`
-  is never populated on this rail and a conjunct `f.defines == f2.defines` would read `[] == []` —
-  permanently true, of every file, including one whose printer arm is missing: the
-  `checker-clause-never-instantiated` shape inside the round-trip gate.  The `define` column lives
-  on the QParamSpec rail (`QParamParser.lean`), and what pins its correctness is
-  `FormalRV/QParamSpec/ParserCheck.lean` §15's accept-controls, cited below.
-  * the `specs`, post-expansion on both sides.  The second parse re-reads an already-expanded
-    proposition and expands nothing, so equality here says the expansion is stable — printing it
-    and reading it back is the identity.  It does not say the expansion was correct; nothing a
-    printer does could say that.  What does pin correctness is
-    `FormalRV/QParamSpec/ParserCheck.lean` §15's accept-controls, which compare a `define`d
-    `requires` against the same clause written out.
-
-Consequence, stated plainly: `renderFile` is not a source-recovering pretty-printer for a file
-that uses `define`.  It prints a file with the same meaning and fewer abbreviations.  A `define`
-that is declared and never called survives verbatim; one that is called is printed and its call
-sites are printed expanded. -/
+`parseFile` skips every `define` line, so `ProgFile.defines` is empty and `renderFile` prints none.
+A call to a `define` in a `requires` is stored as a placeholder. `roundTrips` therefore compares the
+program, the gadgets and the `specs`, and says nothing about `define`s.
+`FormalRV/QParamSpec/QParam/QParamParser.lean` reads them, and
+`FormalRV/QParamSpec/ParserCheck.lean` §15 tests both readers. -/
 
 /-- A whole file, header first.  `header` is the free-form comment block at the top. -/
 def renderFile (hdr : List String) (f : ProgFile) : String :=

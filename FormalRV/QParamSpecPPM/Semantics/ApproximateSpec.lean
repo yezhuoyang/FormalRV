@@ -91,8 +91,8 @@ noncomputable def assertionHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
   | some w => satisfiesWriter de fuel c dim w ρ
   | none => satisfiesKetStab de fuel c dim post.ket ρ
 
-/-- Proximity to an exact output satisfying the parsed quantum postcondition. Scaling by the
-input norm keeps the bound honest for the specification language's unnormalized amplitudes. -/
+/-- Proximity to an exact output satisfying the parsed quantum postcondition. The bound is scaled by
+the input norm because the amplitudes of the specification language need not be normalized. -/
 noncomputable def approxAssertionHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (post : Assertion) (ρin ρout : DensityMat dim) : Prop :=
   errorWellFormed de fuel c post ∧

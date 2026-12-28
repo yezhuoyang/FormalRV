@@ -170,41 +170,17 @@ theorem modmult_inplace_candidate_state_eq_qstart
   congr 1
   exact modmult_inverse_clear_arith N a ainv x hN_pos hx h_ainv_le h_inv
 
-/-! ## q_start in-place-clean bundle (the MCP prerequisite
-       immediately below the MCP layer).
+/-! ## The clean bundle of the in-place multiplier at a general `q_start`
 
-The hard-coded MCP gate `modmult_MCP_gate` (`ModMultDef`, proved
-correct by `modmult_correct`) wraps the in-place candidate
-inside a `Gate.shift bits ∘ reverse_register_swap` adapter (which
-re-encodes between the external `encodeDataZeroAnc` layout and the
-internal SQIR layout).  That outer adapter is built on the fixed
-`q_start = 2` constants in `mult_control_idx bits 0 = 2*bits + 1`
-and would need a parallel q_start-parametric reverse-register adapter
-plus its disjointness / well-typed / correctness chain to lift.
+This section states the state equality of the in-place multiplier position by position, for an
+arbitrary `q_start`; `modmult_inplace_candidate_clean` (`CleanBundleAndAdapter.lean`) is the same
+statement at `q_start = 2`. After the gate the decoded target and read values are 0, every position
+below `q_start` and the top carry are `false`, and the multiplier register decodes to `(a*x) % N`.
 
-This section gives the **clean bundle immediately below the MCP
-layer** (the q_start port of `modmult_inplace_candidate_clean` in
-`CleanBundleAndAdapter.lean`).  The bundle restates the in-place
-state-eq pointwise via the q_start decoded-helper layer, and is the
-input that an adapter-bridge MCP port would consume verbatim.
-
-Concretely the bundle yields:
-- decoded target = 0;
-- decoded read = 0;
-- every position below `q_start` is `false` (the q_start generalisation
-  of the fixed-layout bundle's `flag_0`/`flag_1` conjuncts);
-- top-carry = `false`;
-- multiplier register decodes to `((a*x) % N).testBit k`.
-
-The full q_start MCP port is not defined in this repository; it
-would consist of:
-- `sqir_modmult_rev_anc_qstart`, `sqir_total_dim_qstart`;
-- `sqir_mult_input_F_shifted_qstart` (shift by `bits`);
-- `sqir_encode_to_mult_adapter_qstart` + disjointness/WellTyped/
-  correctness/involution/reverse chain;
-- `sqir_modmult_inplace_shifted_qstart` + `_correct` + `_wellTyped`;
-- `sqir_modmult_MCP_gate_qstart` + `_apply_encode` + `_wellTyped`;
-- `sqir_modmult_MCP_gate_satisfies_MultiplyCircuitProperty_qstart`. -/
+`modmult_MCP_gate` (`ModMultDef`, proved correct by `modmult_correct`) wraps the in-place multiplier
+in an adapter between the external layout `encodeDataZeroAnc` and the internal one. That adapter is
+defined for `q_start = 2` only, so there is no version of `modmult_MCP_gate` for a general `q_start`
+here. -/
 
 /-- q_start port of `modmult_inplace_candidate_target_decode`
 (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean`): after the
@@ -255,8 +231,7 @@ theorem modmult_inplace_candidate_mult_bit_qstart
 The clean bundle restating the in-place state-eq pointwise:
 * `cuccaro_target_val = 0`;
 * `cuccaro_read_val = 0`;
-* every position below `q_start` is `false` (q_start generalisation of
-  the fixed-layout `flag_0`/`flag_1` conjuncts at positions 0 and 1);
+* every position below `q_start` is `false` (positions 0 and 1 in the fixed layout);
 * top-carry position `q_start + 2*bits` is `false`;
 * multiplier-bit decoding at every `mult_control_idx_qstart bits q_start k`
   equals `((a*x) % N).testBit k`. -/

@@ -85,23 +85,11 @@ theorem pad_u_unitary (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (pad_u dim n M).conjTranspose * pad_u dim n M = 1 := by
   rw [pad_u_conjTranspose, pad_u_mul_pad_u, hM, pad_u_one hn]
 
-/-! ## §2b. The measurement projector is self-adjoint — the one copy.
+/-! ## §2b. The measurement projector is self-adjoint
 
-This fact was proved **eight times** in this tree, identically, and every copy was the same three
-lines (`pad_u_conjTranspose` then the 2x2 case split):
-
-    QFT/SemiClassical/SemiClassicalQFTMarginal.lean      QParamSpec/Corpus/Lookup/ListDriver.lean
-    QParamSpec/Corpus/Primer/StabArm.lean                Shor/ProgramAdapters/BaseComCPTP.lean
-    Shor/ProgramAdapters/GE2021/Unlookup/Deferral.lean   Shor/ProgramAdapters/SignedDoubleMeas.lean
-    Shor/ProgramAdapters/Gidney2025/Program/Release.lean Core/BornCore.lean
-
-They differed only in binder order (`(q dim)` vs `(dim w)`) and in spelling `ᴴ` vs
-`.conjTranspose`; the proposition was identical in all eight.  It belongs here, beside
-`pad_u_conjTranspose`, which is the only thing its proof uses.  `BaseUCom.proj` is defined one file
-down (`proj` in `FormalRV/Core/UnitaryOps.lean`) and every consumer already imports this module.
-
-Argument order is `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
-Five of the eight already used that order; the two that used `(dim w b)` were the outliers. -/
+The proof is `pad_u_conjTranspose` followed by the 2×2 case split. `BaseUCom.proj` is defined in
+`FormalRV/Core/UnitaryOps.lean`, and the lemma takes its arguments in the same order,
+`(q dim : Nat) (b : Bool)`. -/
 
 namespace BaseUCom
 

@@ -3,7 +3,7 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulFromLow
 /-!
 # GidneyEkera2021 resource proof: `gIdealIQFT`
 
-Two nested varying-cell loops and the first `rot` column. The inner loop's lower bound depends on
+Two nested varying-cell loops and a nonzero `rot` column. The inner loop's lower bound depends on
 the outer binder and its cell is `crzCost` of the angle index, which runs `L, L−1, …, 1`: the
 `min`/`max` bridges, the `crzCost` ladder with its case split and four sums; the pins and cost
 witnesses (`ladderLenN`, `idealIQFTCost`); the pricing lemmas (`gIdealIQFTRead_elab_cost`,
@@ -27,51 +27,38 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §18 `gIdealIQFT` — two nested varying-cell loops, and the first `rot` column in this
-    lane
+/-! ## §18 `gIdealIQFT` — two nested loops with varying cells, and a `rot` column
 
-§10.5 recorded this unit as "the one independent remainder" and named its blocker as shape:
-*"its inner loop is `for (m·wExp//nA)·nA ≤ u < m·wExp + i`, a `forRange` whose lower bound is
-non-zero and depends on the outer binder, and whose cell costs `{cliff := 2, t := 2}` at `d = 1` and
-`{cliff := 2, rot := 2}` at `d ≥ 2`."*  **Every clause of that is true and none of it is a
-blocker.**  `Grover.cost_unrollAsc_sum` is indexed by the trip number `k`, not by the loop variable,
-so a non-zero lower bound is simply an offset inside the cell's own arithmetic; and the case split
-is `crzCost`'s, not a new rule's.  The work §10.5 said "was not attempted" is the arithmetic below,
-and it is four `Finset` lemmas.
+The inner loop is `for (m·wExp//nA)·nA ≤ u < m·wExp + i`. Its lower bound depends on the outer
+binder, and its cell costs `{cliff := 2, t := 2}` at `d = 1` and `{cliff := 2, rot := 2}` at
+`d ≥ 2`. `cost_unrollAsc_sum` is indexed by the trip number `k`, so the lower bound is an offset
+inside the cell.
 
-## The ladder, and why the three `define`s are the lines they are
+## The ladder
 
-Trip `k` of the inner loop sits at `u = lo + k` and its `Rz` index is `d = (m·wExp + i) − u
-= L − k`, where `L = ladderLen(wExp, nA, m, i)` is the trip count.  So the angle indices enumerate
-`L, L−1, …, 1` — **never `0`** — and `crzCost` splits them in exactly one place:
+Trip `k` of the inner loop is at `u = lo + k` and its `Rz` index is `d = (m·wExp + i) − u = L − k`,
+where `L = ladderLen(wExp, nA, m, i)` is the trip count. So the angle indices run `L, L−1, …, 1` and
+never reach `0`, and `crzCost` splits them in one place:
 
   * `crzCost 1 = rzCost 2 + rzCost 2 + {cliff := 2} = { t := 2, cliff := 2 }`  (T-class)
   * `crzCost (j+2) = rzCost (j+3) + rzCost (j+3) + {cliff := 2} = { rot := 2, cliff := 2 }`
 
-⇒ per inner loop: `t = 2·min(L,1)` (exactly one trip is at `d = 1`, and none if `L = 0`),
-`rot = 2·(L−1)`, `cliff = 2·L`; plus the outer trip's own `H` at `{cliff := 1}`.  Summing over
-`i < wExp` gives `tIdealRead`, `rotIdealRead` and `cliffIdealRead = wExp + 2·Σ L` **verbatim** —
-the `wExp` in the `clifford` line is the `H` column, which is the sort of thing that only becomes
-visible when the two halves are proved equal rather than eyeballed.
+Per inner loop this gives `t = 2·min(L,1)` (one trip is at `d = 1`, none if `L = 0`),
+`rot = 2·(L−1)` and `cliff = 2·L`, and the outer trip's own `H` adds `{cliff := 1}`. The sum over
+`i < wExp` gives `tIdealRead`, `rotIdealRead` and `cliffIdealRead = wExp + 2·Σ L`, where `wExp`
+counts the `H` gates.
 
-`max(L−1, 0)` is not `evalF_sub_nat`.  At `L = 0` the spec side subtracts in ℂ and gets `−1`; the
-`max` is what rescues it, and ℕ-monus agrees only after the `max` is taken.  `evalF_max_sub_one`
-below is that step, and it is stated at an arbitrary sub-expression rather than assumed away with a
-`1 ≤ L` hypothesis that the block's `requires` does not supply (at `i = 0, m·wExp % nA = 0` the
-length genuinely is zero).
+At `L = 0` the spec side subtracts in ℂ and gets `−1`, and `max(L−1, 0)` agrees with ℕ subtraction
+(`evalF_max_sub_one`). That lemma has no hypothesis `1 ≤ L`, because the block's `requires` does not
+give one: at `i = 0, m·wExp % nA = 0` the length is zero.
 
-## The numbers, measured before anything was proved
+At `(expWire, nE, nA) = (0, 8, 4)` the price is `{ t := 12, cliff := 32, rot := 12 }`
+(`gIdealIQFT_circuit_costs_twelve_rotations`). -/
 
-`(wExp, expWire, numMults, nA) = (4, 0, 2, 4)` prices to `{ t := 12, cliff := 32, rot := 12 }`,
-which is `Σ_m {tIdealRead, cliffIdealRead, rotIdealRead}` exactly.
-`gIdealIQFT_circuit_costs_twelve_rotations` pins it live. -/
+/-! ### §18a Two ℕ bridges, for `min` and for `max` over a ℂ subtraction
 
-/-! ### §18a The two missing ℕ bridges — `min` and a `max` over A ℂ subtraction
-
-These belong in `FormalRV/QParamSpec/QParam/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`,
-and are stated here only because this pass owns one file.  **They are general — nothing in either
-mentions GE2021** except the `geDefs` instantiation.  Reported as a rail request rather than added
-behind a sibling's back. -/
+They extend `evalF_add_nat` and `evalF_sub_nat` of `FormalRV/QParamSpec/QParam/QParamEval.lean`, and
+use nothing of GE2021 except the instantiation at `geDefs`. -/
 
 private theorem evalF_min_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
     (hA : SExpr.evalF geDefs F c A = ((av : ℕ) : ℂ)) :
@@ -87,9 +74,8 @@ private theorem evalF_min_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
       intro hc; exact h (by exact_mod_cast hc)
     rw [ite_eq_right hr, show min av 1 = 1 from by omega]
 
-/-- **`max(A − 1, 0)` is ℕ-monus — and the `max` is what makes it so.**  Without the `max` the
-    two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`); with it they agree at
-    every `A`, so no side condition is needed and none is invented. -/
+/-- **`max(A − 1, 0)` is ℕ-monus.** Without the `max` the two sides disagree at `A = 0` (ℂ gives
+`−1`, ℕ gives `0`); with it they agree at every `A`, so no side condition is needed. -/
 private theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
     (hA : SExpr.evalF geDefs F c A = ((av : ℕ) : ℂ)) :
     SExpr.evalF geDefs F c (.max (.sub A (.lit 1)) (.lit 0)) = ((av - 1 : ℕ) : ℂ) := by
@@ -120,7 +106,7 @@ private theorem crzCost_ge_two (j : Nat) : crzCost (j + 2) = ({ rot := 2, cliff 
 
 /-- The projections are separate lemmas on purpose: `omega` does not reduce a structure
 projection, so `rw [crzCost_ge_two]` alone leaves `({rot := 2, cliff := 2} : Cost).t` as an opaque
-atom and the arithmetic silently stops being provable. -/
+atom and the arithmetic is not provable. -/
 private theorem crzCost_one_t : (crzCost 1).t = 2 := rfl
 private theorem crzCost_one_rot : (crzCost 1).rot = 0 := rfl
 private theorem crzCost_one_cliff : (crzCost 1).cliff = 2 := rfl
@@ -612,8 +598,7 @@ theorem gIdealIQFT_resource_is_the_parse :
       , (ResKey.meas, .lit 0)
       , (ResKey.qubits, .var "nE") ] := rfl
 
-/-- **`gIdealIQFT`'s `resource` column holds** — and it is this file's first column whose `rot`
-key is not `0`. -/
+/-- `gIdealIQFT`'s `resource` column holds. Its `rot` key is not `0`. -/
 theorem gIdealIQFT_R_count_parsed (dim nA nE : Nat) :
     specCostOK geIQFTReq geDefs 64 (geCtxIQ dim nA nE) (idealIQFTCost 1 nA nE) := by
   have lne : (geCtxIQ dim nA nE).lookupVar "nE" = ((nE : ℕ) : ℂ) := by
@@ -679,8 +664,7 @@ theorem gIdealIQFT_R_count_parsed_holds (dim nA nE : Nat) (env : VarEnv) (off : 
 
 `gIdealIQFT` at `expWire = 0, nE = 8, nA = 4`, `dim = 64`:
 `0 < nA = 4`; `0 < nE − nA = 4`; `nE − nA = 4 ≤ nA = 4`; `expWire + nE = 8 ≤ dim = 64`.
-And the point is not vacuous either: at this witness the `rot` key is `12`, not `0`, so the
-column is about a circuit that genuinely contains synthesised rotations. -/
+At this point the `rot` key is `12`, so the circuit contains synthesised rotations. -/
 
 theorem gIdealIQFT_column_is_satisfiable :
     SpecCost [] []
@@ -697,9 +681,9 @@ theorem gIdealIQFT_circuit_costs_twelve_rotations :
         (Circ.call "gIdealIQFT" [.lit 0, .lit 8, .lit 4] MapExpr.idM))
       = some { t := 12, cliff := 32, rot := 12 } := rfl
 
-/-- The second width, so the agreement is not a coincidence at one point:
-    `(expWire, nE, nA) = (0, 6, 2)` gives `{ t := 6, cliff := 12 }` and `rot = 0` — with registers
-    of width `2` every ladder is at most one rung long, so there is nothing to synthesise. -/
+/-- A second width: `(expWire, nE, nA) = (0, 6, 2)` gives `{ t := 6, cliff := 12 }` and `rot = 0` —
+    with registers of width `2` every ladder is at most one rung long, so there is nothing to
+    synthesise. -/
 theorem gIdealIQFT_circuit_costs_six_t_at_width_two :
     Circ.cost? [] []
       (elabAt geGadgets [] 20 []

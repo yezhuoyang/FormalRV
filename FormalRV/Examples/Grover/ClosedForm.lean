@@ -11,9 +11,9 @@ between them; `rot_closed` and `rawStep_iterate` give the closed form, so that `
 pair after `k` iterates from the uniform state, is `(sin((2k+1)θ), cos((2k+1)θ) / √(2^n - 1))` with
 `θ = groverAngle n` (`groverAmp_closed`). The headline `groverProb_eq_sq` proves
 `groverProb n k = (groverAmp n k).1 ^ 2` for `2 ≤ n` (`groverProb_eq_sq_of` needs only `1 < 2^n`),
-the `L2Shim` section joins the iterate to a local copy of L2's recursion, also at L2's
-natural-number base (`aSeqR_eq_groverAmp_natCast`), and controls at `n = 2` and `n = 3` close the
-file.
+the `L2Shim` section shows that the iterate is the same sequence as the recurrence written by
+recursion on `k`, also at the natural-number base (`aSeqR_eq_groverAmp_natCast`), and controls at
+`n = 2` and `n = 3` close the file.
 
 The proof has three levels: L1, circuit to state (one iterate maps `superOf S α F` to
 `superOf S α' F`); L2, state to amplitudes (the unmarked amplitudes stay equal, leaving a two-real
@@ -26,13 +26,12 @@ is carried, not needed: `one_lt_two_pow_of_ne_zero` and `groverProb_eq_sq_of_ne_
 ## Scope
 
 `rawStep_apply` restates `rawStep` (closed by `ring`); that `rawStep` is what one iterate of the
-program does is proved in L2 (`l1Update_twoValR`), not here. `L2Shim` (§7) is a local copy of L2's
-recursion kept so the join can be stated; it is a self-consistency check, not an import. At `n = 2`
-the unmarked amplitude vanishes (`groverAmp 2 1 = (1, 0)`), so a wrong `/√(N−1)` denominator would
-pass there; the `n = 3` controls (`groverAmp_three_zero`, `groverAmp_three_one`) discriminate.
-`twoTheta_satisfiable` exhibits `θ = arcsin (1/√N)` at every `1 < N`, so the general lemmas are not
-vacuous. Every control is a theorem: the file uses no `sorry`, `decide`, `native_decide` or
-`#guard`.
+program does is proved in L2 (`l1Update_twoValR`), not here. `L2Shim` (§7) is defined in this file
+and says nothing about a circuit. At `n = 2` the unmarked amplitude vanishes
+(`groverAmp 2 1 = (1, 0)`), so a wrong `/√(N−1)` denominator would pass there; the `n = 3` controls
+(`groverAmp_three_zero`, `groverAmp_three_one`) discriminate. `twoTheta_satisfiable` exhibits
+`θ = arcsin (1/√N)` at every `1 < N`, so the general lemmas are not vacuous. Every control is a
+theorem: the file uses no `sorry`, `decide`, `native_decide` or `#guard`.
 -/
 
 namespace FormalRV.Examples.Grover.Spec.L3
@@ -51,7 +50,7 @@ noncomputable def rawStep (N : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   ( 2 * ((-p.1 + (N - 1) * p.2) / N) + p.1,
     2 * ((-p.1 + (N - 1) * p.2) / N) - p.2 )
 
-/-- `rawStep` restated in the brief's words.  A restatement, not a certification. -/
+/-- `rawStep` with the mean `μ` named: each amplitude is reflected about `μ`. -/
 theorem rawStep_apply (N a b μ : ℝ) (hμ : μ = (-a + (N - 1) * b) / N) :
     rawStep N (a, b) = (2 * μ - (-a), 2 * μ - b) := by
   subst hμ
@@ -240,7 +239,7 @@ theorem groverAmp_closed_of {n : ℕ} (hN : (1:ℝ) < (2:ℝ) ^ n) (k : ℕ) :
     rawStep_iterate hN (sin_groverAngle n) (cos_groverAngle n), rot_closed]
   rfl
 
-/-- **The closed form** (original statement, now a corollary). -/
+/-- **The closed form.** -/
 theorem groverAmp_closed {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     groverAmp n k
       = ( Real.sin ((2 * (k : ℝ) + 1) * groverAngle n),
@@ -304,8 +303,8 @@ theorem control_raw_step_is_not_orthogonal :
   rw [groverAmp_two_zero, groverAmp_two_one]
   norm_num
 
-/-- Audit addition — `rawStep_matrix`'s `hN : N ≠ 0` is load-bearing, not decoration: at `N = 0`
-the conclusion is false (LHS `(0, −1)`, RHS `(0, 1)`). -/
+/-- `rawStep_matrix` needs `hN : N ≠ 0`: at `N = 0` the conclusion is false (LHS `(0, −1)`, RHS
+`(0, 1)`). -/
 theorem control_rawStep_matrix_needs_hN :
     rawStep 0 (0, 1)
       ≠ ((1 - 2/(0:ℝ))*0 + (2*((0:ℝ)-1)/0)*1, (-2/(0:ℝ))*0 + (1 - 2/(0:ℝ))*1) := by
@@ -313,15 +312,11 @@ theorem control_rawStep_matrix_needs_hN :
   intro _
   norm_num
 
-/-! ## §7.  The join with L2.
+/-! ## §7.  The recurrence by recursion on `k`
 
-`L2Shim` is a verbatim copy of `L2_recurrence.lean:145-153` (diffed against the file; the copy is
-faithful).  When the two files merge, delete this shim and re-point `ampPairR_eq_iterate` at the
-real `L2.ampPairR`; the proof body does not change.
-
-These theorems relate L3's `Function.iterate` to a local copy of L2's recursion.  They are a
-self-consistency check on text in this file, not a verified import from L2.  No circuit, no
-`superOf`, no `c_eval` occurs anywhere in this file. -/
+`L2Shim` writes the two-real recurrence of one Grover iterate by structural recursion on `k`. The
+theorems below show that it is the sequence `rawStep` iterates. Both sides are defined in this file:
+no circuit, `superOf` or `c_eval` occurs here. -/
 
 namespace L2Shim
 
@@ -337,8 +332,8 @@ noncomputable def aSeqR (N : ℝ) (p₀ : ℝ × ℝ) (k : Nat) : ℝ := (ampPai
 
 end L2Shim
 
-/-- L2's structural recursion and L3's `Function.iterate` are the same sequence, at every `N`,
-every start, every `k`.  No hypothesis. -/
+/-- The structural recursion `ampPairR` and the iterate of `rawStep` are the same sequence, at every
+`N`, every start and every `k`. -/
 theorem ampPairR_eq_iterate (N : ℝ) (p₀ : ℝ × ℝ) (k : ℕ) :
     L2Shim.ampPairR N p₀ k = (rawStep N)^[k] p₀ := by
   induction k with
@@ -352,40 +347,31 @@ theorem aSeqR_eq_groverAmp (n k : ℕ) :
       = (groverAmp n k).1 := by
   rw [L2Shim.aSeqR, ampPairR_eq_iterate, groverAmp]
 
-/-- The level-3 chain: the shipped `groverProb n k` is the square of the shim's marked-amplitude
-sequence.  Not "the whole chain" — no L1 object appears in this file. -/
+/-- `groverProb n k` is the square of the marked-amplitude sequence `L2Shim.aSeqR`. -/
 theorem groverProb_eq_aSeqR_sq {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     groverProb n k
       = (L2Shim.aSeqR ((2:ℝ)^n) (1 / Real.sqrt ((2:ℝ) ^ n), 1 / Real.sqrt ((2:ℝ) ^ n)) k) ^ 2 := by
   rw [aSeqR_eq_groverAmp, groverProb_eq_sq hn]
 
-/-! ## §8.  Audit additions.
+/-! ## §8.  Further forms and controls
 
-Everything below was added by the re-run/refutation pass.  §8.1 closes a verified seam defect;
-§8.2 exercises the closed form's second component, which every §6 control leaves at zero. -/
+§8.1 restates §7 at the base `((2 ^ n : ℕ) : ℝ)`. §8.2 tests the second component of the closed
+form, which is zero in every control of §6. -/
 
-/-! ### §8.1  The L2 cast seam — a real gap, closed.
+/-! ### §8.1  The base as a cast natural number
 
-`L2_recurrence.lean:402` exports the base `((2 ^ n : ℕ) : ℝ)`, not `(2:ℝ) ^ n`.  Running §7's join
-against L2's actual base fails:
-
-    rewrite failed: Did not find an occurrence of the pattern
-      aSeqR (2 ^ ?n) (1 / √(2 ^ ?n), 1 / √(2 ^ ?n)) ?k
-    in the target expression
-      aSeqR ↑(2 ^ n) (1 / √(2 ^ n), 1 / √(2 ^ n)) k = (groverAmp n k).1
-
-The two lemmas below are stated at L2's exact base, so the merge needs no cast juggling. -/
+The lemmas below state §7 at the base `((2 ^ n : ℕ) : ℝ)` instead of `(2:ℝ) ^ n`. The two are equal
+but not syntactically, so `rw` needs both forms. -/
 
 theorem natCast_two_pow (n : ℕ) : ((2 ^ n : ℕ) : ℝ) = (2:ℝ) ^ n := by push_cast; ring
 
-/-- §7's join, at L2's actual base. -/
+/-- `aSeqR_eq_groverAmp` at the base `((2 ^ n : ℕ) : ℝ)`. -/
 theorem aSeqR_eq_groverAmp_natCast (n k : ℕ) :
     L2Shim.aSeqR ((2 ^ n : ℕ) : ℝ) (1 / Real.sqrt ((2:ℝ) ^ n), 1 / Real.sqrt ((2:ℝ) ^ n)) k
       = (groverAmp n k).1 := by
   rw [natCast_two_pow, aSeqR_eq_groverAmp]
 
-/-- The level-3 chain at L2's actual base — this is the statement that composes with
-`L2.grover_readout_from_uniform`. -/
+/-- `groverProb_eq_aSeqR_sq` at the base `((2 ^ n : ℕ) : ℝ)`. -/
 theorem groverProb_eq_aSeqR_sq_natCast {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     groverProb n k
       = (L2Shim.aSeqR ((2 ^ n : ℕ) : ℝ)

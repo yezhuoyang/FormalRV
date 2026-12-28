@@ -10,7 +10,7 @@ wires. This module defines the shared layout function
 posStride*(i%segLen)` and proves it injective on all of `Nat` when segments do not overlap
 (`segPos_inj`: `0 < segLen`, `0 < posStride`, `posStride * segLen ≤ segStride`), and injective on
 indices below `segLen` for the flat layout with only `0 < posStride` (`segPos_inj_flat`).
-`unlkPos_eval_eq_segPos` checks that the shipped unlookup's `unlkPos` evaluates to `segPos`, so
+`unlkPos_eval_eq_segPos` checks that the unlookup's `unlkPos` evaluates to `segPos`, so
 `unlkPos_inj` gives a distinct wire per output bit; `shipped_layout_satisfies_segPos_inj` shows the
 hypotheses hold and `segPos_not_inj_without_nonoverlap` that the non-overlap condition is needed. It
 is a fact about emitted wire indices, not about their action.
@@ -81,9 +81,9 @@ theorem segPos_inj (posBase segStride posStride segLen : Nat)
 
 /-- **The flat layout is injective**, on indices below `segLen`.
 
-This is the arm the shipped flat reader `unaryQROMCoh` needs: it calls the segmented reader with
-`segLen := W`, `segStride := 0`, so every index has segment `0` and §2a's `posStride * segLen ≤
-segStride` is false.  The two arms are therefore not redundant. -/
+The flat reader `unaryQROMCoh` needs this form: it calls the segmented reader with `segLen := W` and
+`segStride := 0`, so every index has segment `0` and the hypothesis `posStride * segLen ≤ segStride`
+of `segPos_inj` is false. -/
 theorem segPos_inj_flat (posBase segStride posStride segLen : Nat) (hpos : 0 < posStride)
     {i j : Nat} (hi : i < segLen) (hj : j < segLen)
     (h : segPos posBase segStride posStride segLen i
@@ -93,27 +93,24 @@ theorem segPos_inj_flat (posBase segStride posStride segLen : Nat) (hpos : 0 < p
   have : posStride * i = posStride * j := by omega
   exact Nat.eq_of_mul_eq_mul_left hpos this
 
-/-- **The hypotheses are satisfiable and the conclusion is not vacuous.**
-
-At the shipped GE2021 window layout (`posBase = 2`, `segStride = 9`, `posStride = 2`, `segLen = 3`)
-the five word bits land on `2, 4, 6, 11, 13` — five distinct wires, and `posStride * segLen = 6 ≤ 9`
-so §2a applies.  ⇒ `segPos_inj` is not a theorem about an empty hypothesis class. -/
+/-- **The hypotheses of `segPos_inj` are satisfiable.**  At the GE2021 window layout (`posBase = 2`,
+`segStride = 9`, `posStride = 2`, `segLen = 3`) the five word bits land on `2, 4, 6, 11, 13` — five
+distinct wires, and `posStride * segLen = 6 ≤ 9`. -/
 theorem shipped_layout_satisfies_segPos_inj :
     (2 : Nat) * 3 ≤ 9 ∧ (List.range 5).map (fun j => segPos 2 9 2 3 j) = [2, 4, 6, 11, 13] :=
   ⟨by norm_num, by decide⟩
 
-/-! ## §3. The identification — this really is the shipped unlookup's own position
+/-! ## §3. `segPos` is the unlookup's own position
 
-Without §3, §2 would be injectivity of a function that merely resembles the gadget's layout.  §3
-pins it by `rfl` against `MeasuredRelease.unlkPos`, which is itself `rfl`-anchored to the frozen
-`ge2021Unlookup` body by `MeasuredRelease.ge2021Unlookup_shape`. -/
+This section identifies `segPos` with `MeasuredRelease.unlkPos`, which
+`MeasuredRelease.ge2021Unlookup_shape` finds in the body of `ge2021Unlookup`. -/
 
 /-- **`unlkPos` evaluates to `segPos`.**
 
 Stated with the four parameter expressions' values supplied as hypotheses, because `unlkPos`
 evaluates its parameters in the same extended environment as the loop index — so a parameter
-expression that itself mentioned `"i"` would not be constant across bits.  For the shipped gadget
-they are plain variables and each hypothesis is `rfl`. -/
+expression that itself mentioned `"i"` would not be constant across bits.  In `ge2021Unlookup` they
+are plain variables and each hypothesis is `rfl`. -/
 theorem unlkPos_eval_eq_segPos (aenv : ArrEnv) (env : VarEnv)
     (posBaseE posStrideE segLenE segStrideE : GExpr) (pb ps sl ss k : Nat)
     (hpb : posBaseE.eval (("i", k) :: env) aenv = pb)
@@ -130,10 +127,9 @@ theorem unlkPos_eval_eq_segPos (aenv : ArrEnv) (env : VarEnv)
   rw [hpb, hps, hsl, hss]
   rfl
 
-/-- **Hence the shipped unlookup measures a distinct wire per output bit.**
-
-This is the layout obligation `Deferral` §7 named: with it, the per-bit deferral rule can be lifted
-across the whole `W`-bit sweep, because different bits' blocks act on different wires. -/
+/-- **Distinct output bits sit on distinct wires.**  With this layout fact the per-bit deferral rule
+can be lifted across the whole `W`-bit sweep, because the blocks of different bits act on different
+wires. -/
 theorem unlkPos_inj (aenv : ArrEnv) (env : VarEnv)
     (posBaseE posStrideE segLenE segStrideE : GExpr) (pb ps sl ss : Nat)
     (hpb : ∀ k, posBaseE.eval (("i", k) :: env) aenv = pb)
@@ -149,15 +145,10 @@ theorem unlkPos_inj (aenv : ArrEnv) (env : VarEnv)
     unlkPos_eval_eq_segPos aenv env _ _ _ _ pb ps sl ss k' (hpb k') (hps k') (hsl k') (hss k')] at h
   exact segPos_inj pb ss ps sl hlen hpos hstride h
 
-/-- **Negative control — the non-overlap hypothesis is doing real work.**
-
-Drop `posStride * segLen ≤ segStride` and the layout genuinely collapses.  At `segStride = 2`,
+/-- **Negative control: the non-overlap hypothesis is necessary.**  At `segStride = 2`,
 `posStride = 2`, `segLen = 2`, bit `1` (segment 0, offset 1) and bit `2` (segment 1, offset 0) both
-land on wire `2` — and the third conjunct records that this configuration violates exactly the
-hypothesis §2a assumes, `posStride * segLen = 4 > 2 = segStride`.
-
-⇒ The non-overlap hypothesis is not decoration, and a sweep-level deferral proved without it would
-be false, not merely unproved. -/
+land on wire `2`. The third conjunct states that this configuration violates the hypothesis of
+`segPos_inj`: `posStride * segLen = 4 > 2 = segStride`. -/
 theorem segPos_not_inj_without_nonoverlap :
     segPos 0 2 2 2 1 = segPos 0 2 2 2 2 ∧ (1 : Nat) ≠ 2 ∧ ¬ ((2 : Nat) * 2 ≤ 2) :=
   ⟨by decide, by decide, by decide⟩

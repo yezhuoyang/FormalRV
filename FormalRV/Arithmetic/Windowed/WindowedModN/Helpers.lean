@@ -48,7 +48,6 @@ theorem carry_compl_eq_decide_lt (u t : Nat) :
                  Bool.and_true, Bool.and_false, Bool.xor_false, Bool.false_xor,
                  Bool.xor_true, Bool.xor_self] <;>
       first
-        | rfl
         | (symm; exact decide_eq_true (by omega))
         | (symm; exact decide_eq_false (by omega))
 

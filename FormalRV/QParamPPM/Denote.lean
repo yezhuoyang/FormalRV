@@ -181,12 +181,8 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
 
 /-! ## §3. Where the column means something. -/
 
-/-- **The fragment on which the value column is faithful.**
-
-This refuses the erased constructors, and that is the whole point.  `Circ.basisDefined` accepts
-`Rz` while `Circ.denote` erases it — a guard that admits the erased constructor, which the lane
-reap that deleted `Circ.denote?` called *"not a guard; a false receipt"*.  This one does not repeat
-it: every constructor `denote` sends to the identity is refused here. -/
+/-- The fragment on which the bit-value semantics is faithful. Every constructor that `denote` sends
+to the identity although it acts on the state is refused. -/
 def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   | .rot _ | .ppmRot _ _ _ _ _ _ _ _ | .prepMagic _ _ | .prepAutoCcz _ | .call _ _ _ => false
   | .gate _ | .meas _ _ | .nop => true
@@ -206,10 +202,10 @@ def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
 
 /-! ## §4. The arrow — `toQParamPPMAST` preserves `Circ.denote`, exactly, on `basisSafe` programs.
 
-The two rails were built from the same interpreter over different leaves, so the agreement is a
-structural induction with no error term.  Its one side condition is `Circ.basisSafe`: the emitter
-applies `rotToPPM` at the leaf, so a `CX` already leaves it as three `π/4` rotations, which no
-bit-value semantics can follow (see `Circ.basisSafe`).
+The two semantics use the same interpreter with different leaves, so the agreement is a structural
+induction without an error term.  Its one side condition is `Circ.basisSafe`: the emitter applies
+`rotToPPM` at the leaf, so a `CX` already leaves it as three `π/4` rotations, which no bit-value
+semantics can follow (see `Circ.basisSafe`).
 
 And it includes the measured fragment.  `.measure → .meas` and `.cif → .cond` go straight
 through, because `c` here is `Circ.denote`'s classical register and `.cond` reads the register the
@@ -400,7 +396,7 @@ theorem rotsAct_pull (env : VarEnv) (aenv : ArrEnv) (x : RotSym) (hx : x.isPauli
       simp only [List.cons_append, rotsAct_cons]
       rw [rotAct_comm env aenv x p hx hp]
 
-/-! ### §3b-iii. what `findPartner` returned — the list with exactly one term deleted. -/
+/-! ### §3b-iii. The result of `findPartner` is the list without one term. -/
 
 theorem findPartner_split (distinct : DistinctWires) (r : RotSym) :
     ∀ (l : List RotSym) (n : Bool) (t' : List RotSym),
@@ -614,8 +610,8 @@ circuit" but the slightly stronger
     (closed ⨾ flush open-at-end)  means  (the circuit, run after the open run it was handed).
 
 The weaker statement would not compose.  In a `seq`, the run open at the end of `a` is the run
-handed to `b`; a statement that said nothing about the incoming run could not connect them, which is
-exactly the join the old arm-for-arm proof got for free and this one has to say out loud. -/
+handed to `b`; a statement that said nothing about the incoming run could not connect them, so the
+stronger statement is needed. -/
 
 /-- The source circuit's action, lifted to the PPM state.  `anc` and `m` are untouched — half of
 what the theorem says. -/
@@ -977,19 +973,10 @@ theorem toQParamPPMAST_denote {aenv : ArrEnv} :
   rw [show (QParamPPMAST.nop.denote env aenv s) = s from rfl] at this
   simpa [Circ.denoteP] using this
 
+/-! ## §5. An example.
 
-/-! ## §5. Anti-vacuity — the theorem above is about something, and it says something.
-
-An agreement theorem is worthless in two ways at once, and both are checked here:
-
-  * if `toQParamPPMAST` refused everything, the hypothesis would be unsatisfiable and the theorem
-    would hold of nothing;
-  * if `denote` were constant, the conclusion would hold of everything.
-
-And the witness is deliberately the **measured, fed-forward** shape — `measure` then `cif` —
-because that is exactly the construct the nearest prior attempt at this arrow proved divergent
-(`TwoSemanticsBridge.dSem_denote_diverge_at_cif`).  Showing it agree here, and showing the
-feed-forward actually fire, is the content that makes this rail different from that one. -/
+The example below translates, so the hypothesis of the theorem can be met, and its action is not
+constant. It measures and then acts on the outcome (`measure`, then `cif`). -/
 
 /-- The all-false state. -/
 def PSt.zero : PSt := ⟨fun _ => false, fun _ => false, fun _ => false, fun _ => false⟩
@@ -1012,8 +999,8 @@ theorem toQParamPPMAST_denote_is_satisfiable :
       (QParamPPMAST.denote [] [] p PSt.zero).m 0 = false := by
   exact ⟨_, rfl, rfl, rfl, rfl⟩
 
-/-- **And the control fires.**  With no `measure` the record stays clear and wire 1 is not
-flipped — so the `cond` arm is load-bearing, not decoration, and `denote` is not constant. -/
+/-- Without the `measure` the record stays clear and wire 1 is not flipped, so the `cond` arm of
+`denote` reads the record. -/
 theorem demoNoRecord_does_not_fire :
     ∃ p, Circ.toQParamPPMAST demoNoRecord = some p ∧
       (QParamPPMAST.denote [] [] p PSt.zero).q 1 = false := by
@@ -1073,8 +1060,7 @@ theorem gateToPPM_agrees_at_wire0 :
   ∧ (QParamPPMAST.denote [] [] (gateToPPM (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true :=
   ⟨rfl, rfl⟩
 
-/-- And the corresponding scope statement on the guard: a compiled gate is refused by
-`basisDefinedN`, so nothing can quietly claim the column applies to it. -/
+/-- `basisDefinedN` accepts the `CX` gate and refuses its compiled form. -/
 theorem gateToPPM_leaves_the_basis_fragment :
     (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).basisDefinedN = true
   ∧ (gateToPPM (.CX (.lit 0) (.lit 1))).basisDefinedN = false :=

@@ -39,10 +39,8 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1 What `specCostOK` alone does not see
 
-These do not say the artifact's lines are decorative — §2 shows they are not.  They say that
-`specCostOK` by itself is blind to these keys, which is precisely why `specSat` must conjoin the
-other two checkers.  If anyone ever treats `specCostOK` as "the resource column", these are the
-theorems that say why that is wrong. -/
+`specCostOK` by itself ignores these keys, so it is not the whole resource column. `specSat`
+conjoins the other two checkers, and §2 shows that it reads the keys. -/
 
 /-- **The general shape.**  A key whose `specCostOK` arm is the catch-all contributes nothing
 *to `specCostOK`*: prepending it to a parsed block's `resource` leaves that predicate unchanged. -/
@@ -87,9 +85,7 @@ theorem specCostOK_alone_is_blind_to_qubits (b : SpecBlock) (de : DefEnv) (fuel 
 
 /-! ## §2 The guard — the whole obligation does read them
 
-If either theorem below stops compiling, A resource checker has been dropped from `specSat` and
-the 321 lines are decorative again.  That is why they are kept: the build reports the regression,
-so nobody has to re-run an audit. -/
+If either theorem below stops compiling, a resource checker has been dropped from `specSat`. -/
 
 /-- **A written `depth:` line constrains the program.**  From `specSat` alone — no extra
 hypothesis — the elaborated circuit's scheduled depth must equal the value the artifact writes.
@@ -109,8 +105,8 @@ theorem depth_line_constrains_the_program
   obtain ⟨_, _, _, _, hlay, _, _⟩ := h dim env hpre
   exact hlay ResKey.depth v (List.mem_cons_self ..)
 
-/-- **And a key nothing checks cannot be written at all.**  `qubits`/`ops`/`width` make
-the block unsatisfiable outright, so the 218 unbacked lines are a build failure now. -/
+/-- **And a key nothing checks cannot be written at all.**  The theorem is for `qubits`. Such a line
+makes the block's `specSat` false. -/
 theorem unbacked_key_cannot_be_written
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv)
     (prog : Circ) (efuel : Nat) (v : SExpr) (dim : Nat) (env : VarEnv)
@@ -121,7 +117,7 @@ theorem unbacked_key_cannot_be_written
   unbacked_resource_key_makes_the_spec_unsatisfiable b de fuel genv aenv prog efuel
     ResKey.qubits v rfl dim env hpre
 
-/-! ## §3 `ops` has a determinate meaning; `width` and `qubits` do not yet
+/-! ## §3 `ops` has a determinate meaning; `width` and `qubits` do not
 
 Over every `resource` block in the corpus whose six values are integer literals (38 of 250):
 
@@ -136,12 +132,8 @@ consistency check on the artifact's own numbers that needs only `Cost`. The arm 
       | .ops => ((cost.toff + cost.cliff + cost.rot + cost.meas : Nat) : ℤ)
                   = toI (SExpr.evalF de fuel c v)
 
-with `.ops` set to `true` in `resKeyHasMeaning`. It is not installed: 64 proof sites across about 15
-files carry the bullet `· trivial` for `ops` as a non-`specCostOK` key. In the literal lanes each
-becomes a one-line `exact`; in the `Arithmetic/Corpus/*` lanes the cost values are symbolic and each
-needs its own arithmetic identity. `SpecCost.unrollAscSum` also needs one extra branch, since the
-composed cost is `∑toff + ∑cliff + ∑rot + ∑meas` where the cell gives `∑(toff+cliff+rot+meas)`;
-three `← Finset.sum_add_distrib` close it.
+with `.ops` set to `true` in `resKeyHasMeaning`. The arm is not part of `specCostOK`, and existing
+proofs treat `ops` as a key that it ignores.
 
 `width` and `qubits` agree in only 7 of the 17 blocks that write both as literals, so they are
 distinct quantities and no measurement here determines either. Backing them needs a semantics

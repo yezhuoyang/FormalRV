@@ -70,8 +70,7 @@ theorem specOutcomesOf_born_bound_nil (b : SpecBlock)
 /-- **A one-binder `outcomes` row is a born bound at every admissible instantiation.**
 
 `Shor.prog`'s `spec shor: ∀ r < N .` is this shape.  The conclusion is the same Born inequality,
-now at the ctx the binder extends — so the artifact's own quantifier is respected rather than
-dropped. -/
+at the context that the binder extends. -/
 theorem specOutcomesOf_born_bound_one (b : SpecBlock)
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr) (v : String) (bd : SExpr)
@@ -94,24 +93,20 @@ theorem specOutcomesOf_born_bound_one (b : SpecBlock)
 
 /-! ## §2 Controls -/
 
-/-- **Control — the unfolding is not an identity.**  A block whose `outcomes` is `Outcomes.none`
-carries no Born bound: `outcomesHolds` on it is `True`, so no inequality can be extracted.  This is
-why the `hout` hypothesis (the row really is a `Pr[…] ≥ …`) is load-bearing rather than cosmetic —
-without it the lemma would be claiming a bound from a block that states none. -/
+/-- Control: a block whose `outcomes` is `Outcomes.none` gives no Born bound, since `outcomesHolds`
+on it is `True`. This is why the theorems above need the hypothesis `hout`. -/
 theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (ρ : DensityMat dim) :
     outcomesHolds de fuel c dim ρ Outcomes.none := trivial
 
-/-! ## §3  The missing composition rule — the `Pr[P] ≥ β` shape
+/-! ## §3  The composition rule for `Pr[P] ≥ β`
 
-`FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean` supplies the `= 1`
-shape and says, in its own header, that the `≥` shape has nothing.  This is the `≥` shape, derived
-from `eventProb`'s definition and nothing else: `eventProb` is a sum of Born reads filtered by the
-predicate, so any finite set of record values the predicate accepts lower-bounds it by its own mass.
+`eventProb` is a sum of Born reads over the record values that the predicate accepts, so any finite
+set of accepted values bounds it below by its own mass. The case `Pr[P] = 1` is in
+`FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean`.
 
-`hnn` is a hypothesis and not a theorem **on purpose**: `DensityMat dim` is `abbrev DensityMat :=
-Square dim` (`DensityMat` in `FormalRV/Core/DensitySem.lean`) with no positivity carried, so "a Born
-read is non-negative" is not available from the type.  Stating it is the honest price. -/
+The hypothesis `hnn` says that the reads are non-negative. It cannot be derived from the type,
+because `DensityMat dim` is an abbreviation of `Square dim` and carries no positivity. -/
 
 /-- the Born reads `eventProb` sums, at the width the predicate asks for. -/
 noncomputable abbrev eventReads (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
@@ -180,7 +175,7 @@ theorem specOutcomes_prPred_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) 
 `specOutcomes_prPred_of_goodMass` discharges the column at one state; a `∀`-free block's row is that
 column at the state its own `assumes` denotes, so the bridge is `underBinders` at `[]`. -/
 
-/-- **The row, from the mass.**  The `∀`-free companion of §3, in the shape a lane owes. -/
+/-- **The row, from the mass.**  The `∀`-free companion of §3, in the form that a row needs. -/
 theorem specOutcomesOf_nil_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) (pre : Assertion) (pr : SProp') (bound : SExpr) (S : Finset Nat)
     (hbind : b.binders = [])
@@ -200,6 +195,5 @@ theorem specOutcomesOf_nil_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) (
   rw [hass]
   exact specOutcomes_prPred_of_goodMass b de F c dim pr bound
     (rowOutputState de F c C pre) S hout hSsub hgood hnn hmass
-
 
 end FormalRV.QParamSpec.QParamSpec.Meaning

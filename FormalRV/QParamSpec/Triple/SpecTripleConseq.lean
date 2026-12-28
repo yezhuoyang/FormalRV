@@ -37,12 +37,11 @@ open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §1  The postcondition side of `specTriple`, named. -/
 
-/-- **What it means for a state to satisfy A block's `ensures`.**
+/-- What it means for a state to satisfy a block's `ensures`.
 
-Exactly `specTriple`'s inner `match`, lifted out so an implication between two postconditions can be
-stated.  Both arms are kept — a bare writer stabilises the state on its band, a general ket
-stabilises it after forgetting the wires it does not name.  Collapsing them would silently
-strengthen every phase/Σ row in the corpus.
+This is the inner `match` of `specTriple`, named so that an implication between two postconditions
+can be stated. A bare writer stabilises the state on its band, and a general ket is compared after
+forgetting the wires it does not name.
 
 Two scrutinees, mirroring `specTriple`.  The `ensures` branch's state depends on the `assumes`,
 so the shapes must match syntactically or nothing applies without a manual iota step. -/
@@ -57,11 +56,9 @@ noncomputable def postHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
 
 /-- **The same thing, with the run state computed inside.**
 
-This is what makes the rule provable.  `specTriple`'s body is not of the form `P c'` for any `P`
-one can write down outside it: the state the postcondition is checked on is built from the
-`assumes` inside the match.  So `underBinders_mp1`'s `P`/`R` cannot be left to unification — Lean
-then has to unfold `specTriple` to find them, and that is the 200 000-heartbeat `whnf`.  Naming the
-whole body lets both be supplied explicitly, and the proof becomes a one-liner. -/
+The state on which the postcondition is checked is built from the `assumes` inside the match, so
+`specTriple`'s body is not of the form `P c'` for a `P` written outside it. Naming the whole body
+lets `P` and `R` of `underBinders_mp1` be given explicitly. -/
 noncomputable def runPost (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (a e : Option Assertion) (C : BaseCom dim) : Prop :=
   match a, e with
@@ -82,18 +79,12 @@ theorem specTriple_eq_runPost (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ct
 
 /-! ## §2  The rule. -/
 
-/-- **Weaken the postcondition — the missing inference rule.**
+/-- Weaken the postcondition: `{P} C {Q}` and `Q ⟹ Q'` give `{P} C {Q'}`.
 
-`{P} C {Q}` and `Q ⟹ Q'` give `{P} C {Q'}`.
-
-The block is `{ B with ensures := e }`, not an arbitrary `B'` plus equations.  Spelling it this
-way makes `binders` and `assumes` agree by construction, so the proof needs no rewriting and no
-unfolding of `specTriple` — which is what made the equation-hypothesis version churn past 200 000
-heartbeats.  Same rule, disciplined spelling.
-
-The implication is quantified over the context as well as the state: the conclusion lives under
-the block's `∀` prefix and is evaluated in an extended `Ctx`.  An implication fixed at the outer `c`
-would be a statement about a different context — the trap `seqWriter`'s `hpres` also documents. -/
+The block is `{ B with ensures := e }`, so its `binders` and `assumes` are those of `B` by
+construction, and the proof does not unfold `specTriple`. The implication is asked for every
+context, because the conclusion lives under the block's `∀` prefix and is evaluated in an extended
+`Ctx`. -/
 theorem SpecTriple.weakenPost {B : SpecBlock} {e : Option Assertion} {de : DefEnv} {fuel : Nat}
     {c : Ctx} {dim : Nat} {C : BaseCom dim}
     (himp : ∀ (c' : Ctx),

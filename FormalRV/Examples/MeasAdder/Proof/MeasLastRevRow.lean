@@ -14,11 +14,7 @@ fixup `mlrFix_fixes`, and the controls `gidneyMeasLastRev_row_is_satisfiable` an
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-
-
 namespace FormalRV.Examples.MeasAdder
-
-
 
 open FormalRV.QParamSpec.QParamSpec
 
@@ -34,22 +30,20 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 /-! ## §12 The shared half of the four measuring rows
 
-§6–§11 are all `pureOf → pureOf` relabels.  The four rows below (§13–§16) are the lane's release
-cells: each one measures a carry wire into a record slot and feeds the outcome back through
-`X; CZ; X; X`.  Their output is an honest two-term mixture — `MeasAdderState.StL_release_refuted`
-proves that no basis-function ledger entry exists for a release cell — so
-`BasisRail.specTriple_of_basis_relabel`, whose last hypothesis is `c_eval C ρin = pureOf …`,
-cannot carry any of them.
+§6–§11 are all `pureOf → pureOf` relabels.  The four rows below (§13–§16) are release cells: each
+one measures a carry wire into a record slot and feeds the outcome back through `X; CZ; X; X`.
+Their output is a two-term mixture, and `StL_release_refuted` (`State.lean`) proves that a release
+cell has no entry in the ledger of basis functions. So `BasisRail.specTriple_of_basis_relabel`,
+whose last hypothesis is `c_eval C ρin = pureOf …`, cannot carry any of them.
 
-**And the rows are still true, because `specTriple`'s `ensures` is a *writer*.**  A bare writer
-names a band and constrains that band only; the two mixture legs differ exactly at the record slot,
-which every one of these blocks keeps off its band by a `requires`.  So what a released row owes is
-one-sided support on the band, and that is what the driver below asks for.
+The rows hold because the `ensures` of a `specTriple` is a writer, which constrains the band it
+names and nothing else. The two branches differ only at the record slot, which each block keeps off
+its band by a `requires`. What remains to prove is that the output is supported on the band, and the
+driver below asks for that.
 
-Exactly two things are common to all four and both live here: the `relV` `define` (§12a), which
-is the arithmetic of a release, and the support driver (§12b).  Each row still refines the driver
-its own way — §13a takes a bare `satisfiesWriter`, §16f takes an explicit `∃ σ` mixture — so §12b
-is the common denominator, not the only one. -/
+This section holds what the four rows share: the `define` `relV` (§12a), which is the arithmetic of
+a release, and the support driver (§12b). §13a and §16f give two variants of the driver, for a bare
+`satisfiesWriter` goal and for an explicit mixture. -/
 
 open FormalRV.Framework.BaseUCom (proj)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
@@ -94,7 +88,6 @@ theorem relNat_bit_self (w x : Nat) : Nat.testBit (relNat w x) w = false := by
 theorem relNat_bit_other (w x j : Nat) (h : j ≠ w) :
     Nat.testBit (relNat w x) j = Nat.testBit x j := by
   rw [testBit_relNat, ite_eq_right h]
-
 
 theorem ma_relV_unfold (F : Nat) (c : Ctx) (W X : SExpr) :
     SExpr.evalF maDefs (F+1) c (SExpr.app "relV" [W, X])
@@ -173,8 +166,7 @@ theorem specTriple_of_basis_support
   exact satisfiesWriter_of_support _ _ _ _ _ _
     (c_eval_conjTranspose C _ (outer_conjTranspose _)) hc'
 
-
-/-! ## §13 `gidneyMeasLastRev` — the lane's first measuring row
+/-! ## §13 `gidneyMeasLastRev`
 
 ```
 gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
@@ -185,41 +177,30 @@ gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
 ensures {{ |vMLast(i, x)⟩_q[0, 3*i+3) }}
 ```
 
-Every row in §6–§11 is a `pureOf → pureOf` relabel.  **This one is not, and cannot be**:
-`MeasAdderState.StL_release_refuted` proves that no basis-function ledger entry exists for the
-release cell — `H` makes the outcome genuinely 50/50, the outcome is written to slot `cb`, and no
-later gate clears it, so the output is an honest two-term mixture.  ⇒ `specTriple_of_basis_relabel`
-is unavailable here and §13a supplies the weaker driver the row actually needs.
+The output is a two-term mixture (§12), so the row uses the driver of §13a instead of
+`specTriple_of_basis_relabel`. The two branches differ only at wire `cb`, which lies outside
+`q[0, 3*i+3)`, so each branch is supported on the band; `satisfiesWriter_of_support` and
+`writer_proj_support` finish the proof.
 
-**And the row is still true, because `specTriple`'s `ensures` is a *writer*.**  A bare writer
-names a band and constrains that band only.  The two mixture legs differ exactly at wire `cb`,
-which lies outside `q[0, 3*i+3)`; on the band they are the same assignment.  So the obligation is
-one-sided support at each leg, and `satisfiesWriter_of_support` + `writer_proj_support` close it.
-
-**The block's `requires 3*i + 3 ≤ cb` is load-bearing twice**, and both are places where the row
-would be false without it:
+The proof uses the block's `requires 3*i + 3 ≤ cb` twice:
   1. `mxInto_chan_mixture` demands `f s = false` — a record write is `s := s XOR outcome`, so on a
-     slot that is already set the two cancel, the guard reads `false`, and the reset never fires.
-     `hg1cb` is that fact, and it holds because `cb` is above the band the `assumes` writes.
-  2. the `ensures` cells all have `p.1 < 3*i+3 ≤ cb`, which is what makes the `update … cb true`
-     leg agree with the band — i.e. what makes the outcome bit invisible to the writer.
+     slot that is already set the guard reads the opposite of the outcome. `hg1cb` is that fact, and
+     it holds because `cb` is above the band the `assumes` writes.
+  2. the `ensures` cells all have `p.1 < 3*i+3 ≤ cb`, so the branch `update … cb true` agrees with
+     the band, and the writer does not see the outcome bit.
 
 `i` is written `J+1`, which is the block's `requires 1 ≤ i` — the same device `gidneyLast` (§8)
 uses, and what makes the compile-time `if i ≠ 0` reduce structurally so the lowering stays a `rfl`.
 At `i = 0` the prefix would be `CX(2,2)`, a self-loop, and `c_eval_cx_basis`'s `c ≠ t` is exactly
 what rules it out. -/
 
-/-! ### §13a The driver for a non-relabelling row — now on the rail
+/-! ### §13a The driver for a row with a mixed output
 
-`specTriple_of_writer_support` moved to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §6
-(namespace `FormalRV.QParamSpec.BasisMeasChain`) and is exported back to this namespace below, so
-every use site in this file and in the lanes is unchanged and there is exactly one definition.
-
-`specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a mixture can
-never meet.  This is the same theorem with that conjunct removed: it does the `underBinders` /
-`asWriter` / `toVec_of_isBasis` plumbing and hands the row a bare `satisfiesWriter` goal, which a
-mixture can meet.  It belongs on the rail because nothing in it mentions this lane: it is the
-entry point every measuring row needs. -/
+`specTriple_of_writer_support` is declared in `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §6
+(namespace `FormalRV.QParamSpec.BasisMeasChain`) and exported into this namespace.
+`specTriple_of_basis_relabel` asks for `c_eval C (pureOf …) = pureOf (act …)`, which a mixture
+cannot satisfy. This driver has no such conjunct: it handles the binders and the writer form of the
+block, and leaves a `satisfiesWriter` goal. -/
 
 export FormalRV.QParamSpec.BasisMeasChain (specTriple_of_writer_support)
 
@@ -298,7 +279,7 @@ theorem gidneyMeasLastRev_ensures : maGidneyMeasLastRevReq.ensures
 /-! ### §13d The lowering, with the compile-time branch resolved
 
 Note the asymmetry, which is `toBaseCom`'s: the qubit indices carry `off`, the record slot `cb`
-does not.  Same shape `mz_lower` records in the Primer lane, and it is why a gadget's `c[cb]` is a
+does not.  `mz_lower` in the Primer example has the same shape, and it is why a gadget's `c[cb]` is a
 bare wire in the caller's classical space. -/
 
 theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
@@ -319,7 +300,7 @@ theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
 
 /-! ### §13e The fixup is inert — borrowed, not re-derived
 
-`CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b (.lit 0))` (`Parser.lean:1281`), so the corpus's
+`CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b (.lit 0))` (`Parser.lean`), so the corpus's
 `X(3i+1); CZ(3i,3i+1); X(3i+1)` is `MeasAdderState.maFix (3i) (3i+1)` — the same `Circ`, and
 `maFix_fixes_smul_pureOf` is the same theorem.  Nothing about the phase is re-proved here. -/
 
@@ -531,18 +512,14 @@ theorem gidneyMeasLastRev_witness_is_not_degenerate :
     · show relNat _ (cxNat _ _ _) = _
       decide
 
-/-- **The release is load-bearing in the `ensures`, not decoration.**  A proof that stopped after
-    the prefix `CX` would be about `cxNat`, and `cxNat` disagrees with `vMLast` on the released
-    wire — so it would not meet this block's cells. -/
+/-- The release changes the value that the `ensures` names: `cxNat`, the prefix `CX` alone,
+disagrees with `vMLast` on the released wire (wire `5` at `i = 1`, `x = 4`). -/
 theorem gidneyMeasLastRev_release_is_load_bearing :
     Nat.testBit (vMLastNat 1 4) 5 ≠ Nat.testBit (cxNat 2 5 4) 5 := by decide
 
-
-/-- **The `requires` this row leans on, pinned to the parse.**  `hcb : 3*i+3 ≤ cb` is not an
-    assumption the row invented: `6605c469` put the record-band separation into the `.prog` and the
-    fourth conjunct below is it.  A `rfl`, so it goes red if the conjunct is ever dropped — which
-    matters because `specTriple` does not read `requires` at all, so nothing else in this file
-    would notice (`the-obligation-must-BE-the-parse-not-a-lean-def`). -/
+/-- The parsed `requires` of the block. Its last conjunct is the hypothesis `3*i+3 ≤ cb` of the row.
+`specTriple` does not read `requires`, so this equation is what fails if the conjunct is missing
+from the `.prog` file. -/
 theorem gidneyMeasLastRev_requires_pinned : maGidneyMeasLastRevReq.requires
     = (SProp'.cmp CmpOp.le (SExpr.lit 1) (SExpr.var "i")).and
         ((SProp'.cmp CmpOp.le

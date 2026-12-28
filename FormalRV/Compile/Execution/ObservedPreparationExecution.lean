@@ -104,6 +104,7 @@ theorem Kraus.measurement (a : Kraus P L) (A : Matrix P P ℂ) (C : Matrix L L �
 noncomputable def carrierKraus (carrier : Carrier P species) : Kraus P P :=
   ⟨carrier.physical, carrier.kraus⟩
 
+omit [DecidableEq P] in
 theorem carrierKraus_run (carrier : Carrier P species) (ρ : Matrix P P ℂ) :
     (carrierKraus carrier).run ρ = carrier.targetChannel ρ :=
   (carrier.target_eq_kraus ρ).symm
@@ -256,6 +257,7 @@ def AtomCompatible (logical : LogicalModel L) (physical : OperatorModel P)
       ProductCompatible logical physical code ports (observations ports) ctx (.frameP factors)
   | _ => False
 
+omit [DecidableEq P] in
 theorem preparation_natural (logical : LogicalModel L) (services : DeliveryModel P)
     (observations : Ports → Kraus P L) (ports : Ports) (ctx : Instrument.Context)
     (species : MagicSpecies) (destination : FormalRV.Shor.Program.GateLang.GExpr)

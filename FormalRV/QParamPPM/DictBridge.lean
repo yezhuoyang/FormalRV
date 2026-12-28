@@ -108,12 +108,10 @@ theorem bridge_CX (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c t : GExpr)
           mergeSort_pair_swap ⟨off + c.eval env aenv, FormalRV.PPM.Prog.PKind.z⟩
             ⟨off + t.eval env aenv, FormalRV.PPM.Prog.PKind.x⟩ (Nat.not_le.mpr hlt)]
 
-/-! ## §2. The side condition is necessary — exhibited, not assumed.
+/-! ## §2. The side condition is necessary
 
-A hypothesis nobody can violate is decoration, and this repo has been bitten by exactly that.  So
-the `c ≠ t` on `bridge_CX` is shown doing work: at `c = t` the two dictionaries really do differ,
-and they differ in the kinds rather than the indices, which is the shape a reader would not guess.
--/
+At `c = t` the two dictionaries differ, so `bridge_CX` needs the hypothesis `c ≠ t`. They name the
+same qubits with the kinds exchanged. -/
 
 /-- At `c = t` the bridge is false.  `mk2`'s `<` test fails and swaps to `[⟨q,X⟩, ⟨q,Z⟩ ]`;
 `mergeSort` is stable and keeps `[⟨q,Z⟩, ⟨q,X⟩]`.  Same qubits, opposite kinds. -/

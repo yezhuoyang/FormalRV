@@ -50,9 +50,7 @@ Nothing here is a new rule.  Seven lemmas, all closed by rules that predate this
 
 /-! ### §26a The `define` pins — `rfl` against `gDefs`
 
-Every `SExpr` below was read off the parse (a `repr` dump) before it was written down.  A
-hand-transcribed nested term that merely looks right does not close by `rfl`, and a `_lookup` that
-fails is the cheapest possible failure. -/
+Every `SExpr` below is the parsed body, so a change of the `.prog` breaks its `rfl`. -/
 
 theorem gToffVent_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffVent") = some ("toffVent", d)
@@ -147,10 +145,9 @@ theorem lookupVar_withVar_of_ne (c : Ctx) (v s : String) (z w : ℂ)
 /-! ### §26c The four leaves — `cliffCmp`, `cliffPPTotal`, `toffVent`, `czVent` -/
 
 /-- `cliffCmp(n) = 11·n − 3`, at an arbitrary argument and an arbitrary `Ctx`.
-    The ℕ-monus is a hypothesis, not a hope: `evalF` subtracts in ℂ and ℕ truncates at zero, so
-    `3 ≤ 11·n` is load-bearing exactly as `cliffAdd_app_value`'s `15 ≤ 14·n` is.  Both call sites
-    (`cliffL4Step`, `cliffU3Step`) spell the argument `fW+1` / `ellW+1` with `1 ≤ f` in the block's
-    own `requires`, so it discharges by `omega`. -/
+    The hypothesis `3 ≤ 11·n` is needed because `evalF` subtracts in ℂ and ℕ truncates at zero, as
+    for `15 ≤ 14·n` in `cliffAdd_app_value`. Both callers (`cliffL4Step`, `cliffU3Step`) pass `fW+1`
+    / `ellW+1`, so `omega` proves it. -/
 theorem cliffCmp_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs F c nE = ((nv : ℕ) : ℂ)) (h3 : 3 ≤ 11 * nv) :
     SExpr.evalF gDefs (F + 1) c (SExpr.app "cliffCmp" [nE]) = ((11 * nv - 3 : ℕ) : ℂ) := by
@@ -165,8 +162,7 @@ theorem cliffCmp_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
 
 /-- `cliffPPTotal(k)`, **standalone**.  §20g proves this expression only inside `cliffLk`'s
     callee context, where the argument is fixed to `.var "a"`; `cliffVent` needs it at two different
-    arguments (`n // 2` and `n − n // 2`) in the same context, so the inlined version cannot be
-    spent and this lemma is a real addition, not a copy. -/
+    arguments (`n // 2` and `n − n // 2`) in the same context, so it needs this standalone form. -/
 theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
     (hk : SExpr.evalF gDefs F c kE = ((kv : ℕ) : ℂ)) :
     SExpr.evalF gDefs (F + 1) c (SExpr.app "cliffPPTotal" [kE])
@@ -193,12 +189,9 @@ theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
 
 /-- `toffVent(n) = toffLk(n // 2) + toffLk(n − n // 2)`, at an arbitrary argument and `Ctx`.
 
-**`//` parses to `SExpr.fdiv`, and `evalF_fdiv_nat` floors.**  That is why this lemma is sound
-at odd widths in a way a `/`-written line would not be: at `n = 5` the two half-brackets are
-`toffLk(2)` and `toffLk(3)`, not two copies of `toffLk(2.5)` rounded some other way, and the ℕ
-answer `n − n/2` is the honest complement of `n/2` for every `n`.  The `n / 2 ≤ n` side condition
-of the `sub` is `Nat.div_le_self`, which holds unconditionally — so this lemma carries **no width
-hypothesis at all**.  `2 ≤ w4` is needed by the circuit half; the spec half does not want it. -/
+`//` parses to `SExpr.fdiv` and `evalF_fdiv_nat` floors, so at an odd width the two halves are `n/2`
+and `n − n/2`: at `n = 5`, `toffLk(2)` and `toffLk(3)`. The side condition `n / 2 ≤ n` of the `sub`
+always holds, so the lemma has no width hypothesis. `2 ≤ w4` is needed only by the circuit half. -/
 theorem toffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs (F + 1) c nE = ((nv : ℕ) : ℂ)) :
     SExpr.evalF gDefs (F + 2) c (SExpr.app "toffVent" [nE]) = ((toffVentN nv : ℕ) : ℂ) := by
@@ -327,23 +320,16 @@ theorem measL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
 
 -- `set_option … in` goes before the docstring, not between it and the `theorem` — Lean reports
 -- the latter as `unexpected token 'set_option'; expected 'lemma'`, which names neither.
-/-- **`cliffL4Step(wW, fW, tr, tOff)` — ten summands, nine nested `evalF_add_nat`s, at an
-    arbitrary `Ctx` and arbitrary argument `SExpr`s, with both tables on the `Ctx.arrs` channel.**
+/-- The value of `cliffL4Step(wW, fW, tr, tOff)` at an arbitrary `Ctx` and arbitrary argument
+`SExpr`s, with both tables read through `Ctx.arrs`. It is `l4StepCost`'s own `cliff` field, the
+vector that §25's `gLoop4Step_elab_cost` proves of the elaborated circuit.
 
-The answer is `l4StepCost`'s own `cliff` field — the very vector §25's `gLoop4Step_elab_cost`
-proves of the elaborated circuit.  The two halves of the column therefore meet on a term, not on a
-transcription.
+The lemma is stated at `fW = e + 1`, as the block's own `1 ≤ f` allows, so that `cliffAdd(fW+1)`'s
+`14·(e+2) − 15` and `cliffCmp(fW+1)`'s `11·(e+2) − 3` do not truncate; they are `14·e + 13` and
+`11·e + 19`.
 
-Written at `fW = e + 1`, exactly as §22's `cliffL3Step_app_value` is.  That is not a loss of
-generality: `1 ≤ f` is the block's own `requires`, and it is what makes `cliffAdd(fW+1)`'s
-`14·(e+2) − 15` and `cliffCmp(fW+1)`'s `11·(e+2) − 3` honest ℕ subtractions rather than clamped
-ones.  Both are restated as `14·e + 13` / `13·e + 23` right where they are produced, so the chain
-lands on `l4StepCost` literally and no arithmetic is deferred to the end.
-
-The same sub-expression at two fuels.  `.add`/`.mul` do not spend fuel but `.app` does, so
-`fW + 1` is read at `F+3` inside `cliffLk`/`cliffAdd`/`cliffCmp`/`cliffVent`/`czVent` and at `F+4`
-inside the two bare `2·(fW+1)`s.  One `have` cannot serve both — a fuel mismatch here is a type
-error, not a wrong number. -/
+`.app` spends fuel and `.add`/`.mul` do not, so `fW + 1` is read at fuel `F+3` inside the `define`
+calls and at `F+4` in the two bare `2·(fW+1)`. -/
 theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
     (wv e trv tv : Nat) (tanf tbar : Nat → Nat)
     (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
@@ -429,21 +415,19 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
     (evalF_mul_nat gDefs (F + 4) c1 _ _ 3 _ (evalF_lit_any _ _ _ _)
       (czParity_app_value (F + 3) c1 _ wv (by rw [evalF_var_any, hw1])))
 
-/-! ### §26e `gCtxL4S` — the first context in this file carrying *two* array channels
+/-! ### §26e `gCtxL4S` — a context with two array channels
 
-**No existing context here would do, and that is a real gap and not a copy job.**  `gCtxPP`
+`gCtxPP`
 (§20h) and `gCtxL3S` (§22d) each set `arrs := [("Tanf", …)]` — one channel — because every line they
 serve reads `cxTable`, which reads `Tanf`.  `cliffL4Step` reads **both**: `cliffLk` → `cxTable` →
 `Tanf[·]`, and `cliffVent`/`czVent` → `Tbar[·]`.
 
-And the failure mode if only one were carried is silent, not loud.  `Ctx.lookupArr` is
+`Ctx.lookupArr` is
 `(arrs.find? …).getD (fun _ => 0)`: a missing channel reads **zero at every index**, so a column
-proved at a one-table context would be true and would test nothing about the other table — exactly
-the defect §19 measured for `ctxOf` (`ctxOf_has_no_array_channel`).  §26f exercises the `Tbar`
-channel on purpose for that reason.
+proved at a one-table context would say nothing about the other table (`ctxOf_has_no_array_channel`
+shows this for `ctxOf`). §26f tests the `Tbar` channel for that reason.
 
-The four variables are the four the `resource` block names — `w4`, `f`, `trunc`, `tOff` — read
-off `Gidney2025.prog:846-850`, not guessed. -/
+The four variables are the four the `resource` block names — `w4`, `f`, `trunc`, `tOff` . -/
 noncomputable def gCtxL4S (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim [("w4", w4), ("f", f), ("trunc", trunc), ("tOff", tOff)] with
     arrs := [ ("Tanf", fun j => ((tanf j : ℕ) : ℂ))
@@ -515,9 +499,8 @@ theorem czParity_app_value_is_sixteen (dim w4 f trunc tOff : Nat) (tanf tbar : N
   rw [show (64 : Nat) = 63 + 1 from rfl, czParity_app_value 63 _ _ 4 (evalF_lit_any _ _ _ _)]
   norm_num
 
-/-- The `Tanf` channel is load-bearing: `cliffL4Step`'s two `cliffLk` cubes read `Tanf`, and
-    `l4StepCost` moves when `Tanf` does.  `Tbar` does not move it: the vent is a parity grid whose
-    cell count reads no table. -/
+/-- `l4StepCost` depends on `Tanf`, which `cliffL4Step`'s two `cliffLk` cubes read, and not on
+`Tbar`: the vent is a parity grid whose cell count reads no table. -/
 theorem l4StepCost_reads_Tanf_and_not_Tbar :
     (l4StepCost 4 1 0 3 (fun i => i) (fun _ => 0)).cliff
       ≠ (l4StepCost 4 1 0 3 (fun _ => 0) (fun _ => 0)).cliff
@@ -542,11 +525,11 @@ theorem gLoop4Step_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL4Step" [.var "w4", .var "f", .var "trunc", .var "tOff"]) ] := rfl
 
-/-- Five keys, all five `specCostOK`-constrained, and — as in §22 — **no hypothesis at all on the
-    spec side**.  Writing `f = e + 1` is what buys that: it is the block's own `1 ≤ f`, and it makes
-    `cliffAdd(f+1)`'s `14·(e+2) − 15` and `cliffCmp(f+1)`'s `11·(e+2) − 3` honest ℕ subtractions.
-    `2 ≤ w4` is spent on the circuit half only (`lookupPP`'s `1 ≤ a`); `toffVent` needs no width
-    hypothesis at all, because `n/2 ≤ n` holds for every `n`. -/
+/-- The parsed `resource` block of `gLoop4Step` holds of `l4StepCost`; all five keys are constrained
+by `specCostOK`. The theorem has no hypothesis: writing `f = e + 1`, as the block's own `1 ≤ f`
+allows, keeps `cliffAdd(f+1)`'s `14·(e+2) − 15` and `cliffCmp(f+1)`'s `11·(e+2) − 3` from
+truncating, and `n/2 ≤ n` holds for every `n`. `2 ≤ w4` is needed only by the circuit half
+(`lookupPP`'s `1 ≤ a`). -/
 theorem gLoop4Step_R_count_parsed (dim w4 e trv tv : Nat) (tanf tbar : Nat → Nat) :
     specCostOK gL4StepReq gDefs 64 (gCtxL4S dim w4 (e + 1) trv tv tanf tbar)
       (l4StepCost w4 e tv trv tanf tbar) := by
@@ -661,9 +644,9 @@ theorem gLoop4Step_witness_cost_is_nonzero :
   simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` is load-bearing; `Tbar` is not.**  `Tanf ≡ 0` drops `clifford` by
-    `48` — the two `cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each.  `Tbar ≡ 0` changes nothing:
-    the vent is a record-parity grid charged three Cliffords a cell whatever the table. -/
+/-- The column depends on `Tanf` and not on `Tbar`. `Tanf ≡ 0` drops `clifford` by `48`, the two
+`cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each. `Tbar ≡ 0` changes nothing: the vent is a
+record-parity grid charged three Cliffords a cell whatever the table. -/
 theorem gLoop4Step_column_reads_Tanf_not_Tbar :
     (l4StepCost 4 1 0 2000000 (fun i => i) (fun i => i)).cliff = 403
   ∧ (l4StepCost 4 1 0 2000000 (fun i => i) (fun _ => 0)).cliff = 403

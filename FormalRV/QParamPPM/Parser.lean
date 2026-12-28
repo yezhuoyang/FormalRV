@@ -35,8 +35,7 @@ open FormalRV.PPM.Prog
 
 /-- Shared with the `.prog` reader — not a second arithmetic. -/
 -- The namespace is `Exercise.Parser`, not `FormalRV.QParamSpec.Parser`: the file lives at
--- `FormalRV/QParamSpec/Parser.lean` but keeps the old namespace, which is this repo's stated
--- filename/namespace divergence. Referencing the path would not resolve.
+-- `FormalRV/QParamSpec/Parser.lean` and declares this namespace.
 abbrev parseExpr := Exercise.Parser.parseExpr
 /-- Shared with the `.prog` reader. -/
 abbrev indentOf := Exercise.Parser.indentOf
@@ -53,9 +52,8 @@ def layout (src : String) : List (Nat × Nat × String) :=
 
 /-- Split `Z q[0] Z q[1]` into its factors, cutting before each Pauli letter.
 
-The factor names its register.  It used to read `Z[0]`, which does not say what `0` is — a qubit?
-a classical slot? an offset?  `Z q[0]` says it, in the same `q[…]` form every other site in this
-project uses, and a factor that names no register is now refused rather than guessed at. -/
+A factor must name its register, as in `Z q[0]`. A factor without one, such as `Z[0]`, is
+refused. -/
 def splitFactors (s : String) : List String :=
   let rec go (cs : List Char) (cur : List Char) (acc : List String) : List String :=
     match cs with

@@ -37,12 +37,10 @@ open FormalRV.QParamSpecPPM.Obligation
 --   blocks byte-identically); the import alone does not bring the names into scope.
 open FormalRV.Examples.Primer.SpecTargets
 
-/-! ## §1 The three units (b2) already covers — single-qubit rotation axis
+/-! ## §1 The rows of `DJ.qppm`
 
-`primer` and `DJ` carry these blocks byte-identically (12 of their 13 units are the same
-text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
-both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
-holds that claim to the artifacts instead of to this comment. -/
+`DJ.prog` uses the primer's gadgets, so its `nparH` and `probe` rows are the primer's rows. The
+`rfl` examples below check this, for the source rows and for the rows the two artifacts print. -/
 
 qppm_source_row_def djProgram from "FormalRV/Examples/DJ/DJ.qppm"
   source_prog "FormalRV/Examples/DJ/DJ.prog" for "program"
@@ -54,7 +52,6 @@ qppm_source_row_def djNparH from "FormalRV/Examples/DJ/DJ.qppm"
 
 qppm_source_row_def djProbe from "FormalRV/Examples/DJ/DJ.qppm"
   source_prog "FormalRV/Examples/DJ/DJ.prog" for "probe"
-
 
 example : djNparH = nparH := by rfl
 
@@ -83,11 +80,11 @@ obligation does not mention. -/
 Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
 source's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
-(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
-kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
-logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  The theorems above are about the exact
-rows. -/
+(`qppm_source_row_def`); the constant with the suffix `_artifact` is the row the artifact prints
+(`SpecText.artRow`).  The kernel checks that the printed row is `SpecText.transportRow` of the exact
+one with the unit's own logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`
+(`L = pL * N_L + pT * N_T + pI * N_I` for the program) and no synthesis budget.  The theorems above
+are about the exact rows. -/
 
 open FormalRV.Descent.Passes in
 theorem djProgram_transport :

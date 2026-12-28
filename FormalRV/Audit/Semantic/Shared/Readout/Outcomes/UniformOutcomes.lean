@@ -8,12 +8,12 @@ import FormalRV.Examples.MeasAdder.GadgetSpec
 This module proves the uniform law for a measured record band: `bandMix dim cb m g`, the uniform
 mixture over the `2^m` readings of the band `[cb, cb+m)`, reads any value `v` with probability
 `2^-m` (`bandMix_reads_uniformly`), with no hypothesis on `v`. `DeterministicOutcomes` cannot give
-such a law, since its endgame (the projector stabilises the state) forces probability `1`; the
-measured lanes produce exactly this object, because `MxLC`'s output is `bandMix`. Supporting lemmas
-peel the band projector one wire at a time (`bandProj_singleton`, `bandProj_append_one`,
-`Bridge.recWires_succ`, `Bridge.recWires_length`), and
-`proj_bandMix` shows a projector above the band either fixes the mixture or kills it.
-`uniform_is_not_the_deterministic_law` is the anti-vacuity check.
+such a law, since its endgame (the projector stabilises the state) forces probability `1`;
+measurement loops produce exactly this object, because `MxLC`'s output is `bandMix`. Supporting
+lemmas peel the band projector one wire at a time (`bandProj_singleton`, `bandProj_append_one`,
+`Bridge.recWires_succ`, `Bridge.recWires_length`), and `proj_bandMix` shows a projector above the
+band either fixes the mixture or kills it. `uniform_is_not_the_deterministic_law` is the
+anti-vacuity check.
 
 ## The `Pr = 0` side
 

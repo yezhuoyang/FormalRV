@@ -95,19 +95,15 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1b The `Nat` model of `copyWindow` — the arithmetic half of `copyWindowTo`, with no parse in
-it
+/-! ## §1b The `Nat` model of `copyWindow`
 
-Written first and kept separate on purpose: these are statements about `Nat`, so they can be read
-and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake in the value chain
-(§3) cannot silently change what they say.
+These are statements about `Nat` and read no program.
 
     define copyWindow(0,   f, w, yBase, j, addrBase) = f
     define copyWindow(n+1, f, w, yBase, j, addrBase) =
              xorBitAt(copyWindow(n, …), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
 
-`xorBitAtN`, the `Nat` model of `xorBitAt` ("x with bit p replaced by `x_p ⊕ v`"), and its bit
-lemmas are in `SharedGadgets/Semantic/Preparation/CopyWindow`, which this module imports. -/
+`xorBitAtN` is the `Nat` model of `xorBitAt` ("x with bit p replaced by `x_p ⊕ v`"). -/
 
 /-- the `.prog`'s `copyWindow`, as a `Nat` function.  The recursion variable is the first
 argument and counts trips, exactly as the `define`'s `0` / `n+1` split does. -/
@@ -116,12 +112,9 @@ def copyWindowN (f w yBase j addrBase : Nat) : Nat → Nat
   | n + 1 => xorBitAtN (copyWindowN f w yBase j addrBase n) (addrBase + n)
                (bitN f (yBase + j * w + n))
 
-/-- **What `copyWindow` does to each wire** — and it is the whole mathematical content of
-the row.  Trip `i` XORs source bit `i` into target wire `addrBase + i`; every other wire is
-untouched.
-
-The disjointness `requires` is load-bearing here and nowhere else: without it a later trip could
-read a wire an earlier trip had already written, and `f`'s bit would not be the source. -/
+/-- `copyWindow` leaves every wire other than its targets `addrBase + i`, `i < n`, unchanged.
+`testBit_copyWindowN_at` gives the targets. The model reads each source bit from the original `f`,
+and the circuit does so only when source and target wires are disjoint. -/
 theorem testBit_copyWindowN_off (f w yBase j addrBase : Nat) :
     ∀ (n q : Nat), (∀ i, i < n → q ≠ addrBase + i) →
       Nat.testBit (copyWindowN f w yBase j addrBase n) q = Nat.testBit f q := by

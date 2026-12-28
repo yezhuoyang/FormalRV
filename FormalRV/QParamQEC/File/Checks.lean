@@ -24,12 +24,9 @@ was written under, the `alloc` scopes live where it was written, and a decision 
 witness point the binder stack is unrolled — `for 0 <= i < n` at `n = 2` yields `i ∈ {0,1}` — and
 the procedure runs at every resulting environment.
 
-**An obligation under a zero-trip loop is vacuous at that point.**  That is not a hole to patch;
-it is the truth: a body that does not run has nothing to check.  It is a reason to declare more than
-one witness point, and the file names the points it is honest at.
-
-**An `if` arm is a zero-trip loop when its guard is false**, by construction (§3).  So a branch
-false at every declared point is unchecked at every declared point. -/
+An obligation under a loop with no trips holds vacuously at that point. An `if` arm is such a loop
+when its guard is false (§3). A branch that is false at every declared point is therefore not
+checked at all, and a file should declare enough witness points to reach each branch. -/
 
 /-- `live → decl-at-the-point → tables → environment → the named refusal, if any`. -/
 abbrev ObTest := List RangeE → QecDecl → FormalRV.Symbolic.ArrEnv → (String → Nat) → Option String
@@ -129,58 +126,35 @@ gadget measuring `t` logical products at once, served by an ancilla system that 
 product's physical support.  Two products sharing a data qubit cannot be given disjoint ancilla
 graphs.
 
-Until §0c there was no way to state that: the reader could see a logical address and nothing about
-what physical qubits it touched.  A declared `logX[j]`/`logZ[j]` block is exactly that missing data,
-so the criterion `pairwiseDisjoint` in `FormalRV/QEC/Kernel/ResourceKernel.lean` already formalises
-— `pairwiseDisjoint` over `ringSupport`, i.e. over physical qubits — is now checkable from text.
+The physical support of a logical operator is read from the declared `logX[j]`/`logZ[j]` lines
+(§0c).
 
-**`LPauli.sameSite` (`FormalRV/QEC/Kernel/LPauli.lean`) is the cheap wrong predicate.**  It is
-`patch = patch && logical = logical` — logical-address equality.  On a high-rate LDPC block distinct
-logicals overlap physically by construction, so address-disjointness accepts exactly the batches no
-union-of-disjoint-ancilla gadget can serve.  Measured on the `[[4,2,2]]` fixture in §16d:
-`Z̄₀ = Z[1]Z[3]` and `Z̄₁ = Z[2]Z[3]` are different addresses (`sameSite = false`, "parallel") and
-share physical qubit 3.
+Disjoint logical addresses are not enough. On a high-rate code distinct logicals of one block can
+overlap on physical qubits: in the `[[4,2,2]]` fixture of §16d, `Z̄₀ = Z[1]Z[3]` and
+`Z̄₁ = Z[2]Z[3]` have different addresses (`LPauli.sameSite` is `false`) and share physical qubit 3.
 
-**Commutation is implied, so no commutation obligation is registered — and that is a theorem,
-not a shortcut.**  Two Paulis with disjoint physical support commute: the symplectic form is a sum
-over qubits where both act with different kinds, and there are none.  The union below
-over-approximates each support, so the true supports are subsets and disjoint too, and the
-implication survives the approximation.  Disjointness is strictly stronger, which is the
-anti-vacuity: §16d pins that the very pair C11 refuses does commute.  The refusal message says so
-out loud, because "but they commute" is the first objection a reader will raise. -/
+No commutation check is registered, because Paulis with disjoint physical support commute. The masks
+over-approximate each support, so disjoint masks imply disjoint supports. The converse fails: the
+pair above commutes and is refused. -/
 
--- `suppMask` is in §0c beside `StabDecl` (`resolveRegs` needs it ~200 lines earlier than this),
---   and the logical representative is `BasisMasks.rep`, whose docstring says why `none` must
---   Refuse and why that arm is reachable.
+-- `suppMask` is defined in §0c, and the representative of a logical operator is `BasisMasks.rep`.
 
 /-- `family[block]` as one key, grounded.
 
-**There is no physical-qubit offset and adding one would be the bug.**  A `stab`/`logX`/`logZ`
-index is a physical qubit inside one block (:116), and the key already names the block, so supports
-are compared per block and a physical index is never rebased.  Adding a per-block base would be the
-`.qec` face of the recorded "a gadget's slot base is added twice" trap.
+There is no physical-qubit offset. A `stab`/`logX`/`logZ` index is a physical qubit inside one
+block, and the key names the block, so supports are compared per block.
 
-**And it is not `patchAt C.bases`, nor a prefix sum into `D.families`.**  For a gadget every
-register's base is the formal `.var "Pbase"`, which `IdxExpr.eval` reads as `0`, collapsing all of a
-gadget's registers onto one block.  A prefix sum is no better here: `runObligs` runs every
-obligation against the **program's** `QecDecl` (:2413 passes `S.fams`), while the closure carries
-the **unit's** register list, so for a gadget the two lists are different and an index into one
-would offset by the other's counts.  `(family, block)` is what `groundPatches` already uses, is
-unit-local by construction, and needs no table at all.
+Nor is it an index into the patches of the whole program. For a gadget every register's base is the
+formal `.var "Pbase"`, which `IdxExpr.eval` reads as `0`, so all registers of a gadget would fall on
+one block, and `runObligs` evaluates every obligation against the program's `QecDecl`, whose
+register list is not the gadget's.
 
-**And it is faithful only because the call site refuses an aliased register argument.**  Inside
-a gadget the `family` component is a register FORMAL's name, so `Z[P[0][0]]` and `Z[Q[0][1]]` key
-differently *whatever the caller passed* — and `seam(…, P, P)` was accepted as a two-block seam
-while the resolved program put both targets on one block with supports `{1,3}` and `{2,3}`.
-Measured, not supposed.  The repair is §0b′ in the call production, not a change here: a caller may
-not pass one register for two register parameters, so distinct formals denote disjoint block ranges
-by induction on call depth (the program's own registers are laid out by prefix sum over distinct
-names).  If you are about to re-key this on a base or a prefix sum to "fix" aliasing — the two
-paragraphs above are why that does not work.
+The key is faithful only because a call may not pass one register for two register parameters
+(§0b′). Inside a gadget the `family` component is the name of a register formal, so with
+`seam(…, P, P)` two targets on one block would get different keys.
 
-The basis the supports are read in is the **unit's own**, so a gadget declaring a different
-`codes:` type for the register it is handed answers a different question with the same text.  That
-is refused at the same call site, and for the same reason it cannot be refused anywhere else. -/
+The supports are read in the unit's own basis, so the call also refuses a register whose `codes:`
+type differs from the one the gadget declares. -/
 abbrev BlockKey := String × Nat
 
 /-- One target's physical support: `(family, block) ↦ mask`, masks OR-ed per block. -/
@@ -216,9 +190,9 @@ def targetSupport (fs : List FamilyE) (aenv : FormalRV.Symbolic.ArrEnv) (env : S
 /-- First target colliding with an earlier one: `(i, blockKey, qubit)`.
 
 Linear, and it decides the pairwise predicate: a family of sets is pairwise disjoint **iff** each
-is disjoint from the union of its predecessors.  So this is `LPParallelPPM.pairwiseDisjoint`
-(:113-115) without the `t²` set-vs-set intersections — which matters at Cain–Xu's width, where the
-naive form is `O(t²·w²)` element comparisons. -/
+is disjoint from the union of its predecessors.  So this decides pairwise disjointness without the
+`t²` set-vs-set intersections — which matters at Cain–Xu's width, where the naive form is `O(t²·w²)`
+element comparisons. -/
 def firstOverlap (sups : List (List (BlockKey × Nat))) : Option (Nat × BlockKey × Nat) :=
   (sups.zipIdx.foldl (fun (st : List (BlockKey × Nat) × Option (Nat × BlockKey × Nat)) s =>
       match st.2 with
@@ -267,32 +241,19 @@ def obBatchDisjoint (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (fs : 
           let j := (overlapPartner sups i blk qb).getD 0
           some s!"`mergeBatch` target #{i} overlaps target #{j} on physical data qubit {qb} of block `{blk.1}[{blk.2}]` — Cain-Xu App. C.1 serves a width-{tgts.length} seam with a UNION OF DISJOINT ancilla systems, one graph per measured product, so two products sharing a data qubit cannot be measured in one window.  ⚠ They may well COMMUTE: commutation is IMPLIED by disjointness and is not the criterion" }
 
-/-- **C11′ — the hypergraph gadget: pairwise *logical* disjointness.**
+/-- **C11′**: the targets of a `mergeBatchHR` name pairwise disjoint logical qubits.
 
-**The paper gives two ancilla shapes and C11 checks only the first.**  main.tex:439: a
-high-rate gadget's ancilla system `A` is *"either a graph with multiple connected components (i.e. a
-union of disjoint, graph-based ancilla systems) **or a hypergraph**"*.  C11 is the disjoint-union
-case, where two products sharing a data qubit cannot both own their graph.  The hypergraph case is
-weaker: Cowtan (cited there) measures *"an arbitrary set of logical operators … with **logically
-disjoint support**"* — different logical qubits, physical overlap allowed — with ancilla
-`Õ(kω)`, `ω` the max physical weight measured.
+Cain–Xu 2026 App. C.1 gives two forms of the ancilla system of a high-rate gadget: a union of
+disjoint graphs, which `obBatchDisjoint` checks, or a hypergraph. The hypergraph form allows
+physical overlap and only needs logically disjoint support, with `Õ(kω)` ancillas for `ω` the
+largest physical weight measured. It is needed for wide batches, because disjoint physical supports
+limit the width by `t · min-weight ≤ n`. For the bases in this repository `n / min-weight` is 87
+(lp20), 51 (lpproc), 43 (lp16) and 41 (lp24), while the paper uses `P = 1160`.
 
-**This is the mode the paper's `P` needs, and the reason is arithmetic.**  Under C11 the width is
-capped by counting: `t · min-weight ≤ n`.  Measured on this tree's own bases —
-`n / min-weight` = 87 (lp20), 51 (lpproc), 43 (lp16), 41 (lp24), and the greedy disjoint families
-are 5 / 3 / 10 / 9.  The paper's RSA width is `P = 1160` (main.tex:228,230), which exceeds the best
-of those bounds by 13×.  So C11 does not merely fail to *find* `P = 1160` on these codes — no
-physically-disjoint family that large exists in a 4350-qubit block whose lightest logical has
-weight 50.  Expressing the paper's regime requires this second mode; it is not a tuning knob.
-
-What this mode does **not** check, and the honesty matters more here than anywhere else in the
-file: the `Õ(kω)` ancilla bound is not derived — only the necessary floor "the band is at least as
-wide as the heaviest operator measured" is.  And main.tex:439 says in its own words that *"we do not
-know such a construction yet that can measure an arbitrary set of logically non-overlapping logicals
-… with a guaranteed low overhead"*.  So a `mergeBatchHR` that parses is a statement that the batch
-is logically disjoint — the paper's stated precondition — and nothing about a gadget existing to
-serve it.  `LPauli.sameSite` is the right predicate here and the wrong one for C11; neither is
-"the cheap wrong one", they model different gadgets. -/
+The `Õ(kω)` bound is not checked, only that the ancilla band is at least as wide as the heaviest
+operator measured. The paper says that no construction is known that measures an arbitrary set of
+logically disjoint operators with a guaranteed low overhead, so a `mergeBatchHR` that parses
+satisfies the paper's precondition and does not show that a gadget exists. -/
 def obBatchLogicalDisjoint (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (fs : List FamilyE)
     (ar : RangeE) (tgts : List (List (PKind × AddrE))) : Oblig :=
   { line := ln, binders := bs,
@@ -323,14 +284,13 @@ def obBatchLogicalDisjoint (ln : Nat) (bs : List (String × IdxExpr × IdxExpr))
 
 /-- **C12 — the `t` targets are independent, so the seam really yields `t` bits.**
 
-C11 alone does not give this, measured: a target whose two factors cancel (`Z̄₀Z̄₀`) still reports
-the union `{1,3}` as its support, so disjointness accepts it and the seam then claims a bit it never
-measures.  That is exactly the case for which `obMergedK`'s corrected `Σ k − t` would be false, so
-C12 is not scope creep — it is what makes Lane 1 sound.
+C11 alone does not give this. A target whose two factors cancel (`Z̄₀Z̄₀`) still reports the union
+`{1,3}` as its support, so disjointness accepts it although it measures nothing, and the `Σ k − t`
+of `obMergedK` would then be false.
 
-Sound only if the δᵢⱼ pairing holds.  With a genuine symplectic basis, a nonempty product of
-distinct basis elements is never in the stabilizer group, so GF(2) independence of the logical
-vectors is independence modulo `S` — which is the statement `Σ k − t` needs.
+The check is sound only if the δᵢⱼ pairing holds.  With a genuine symplectic basis, a nonempty
+product of distinct basis elements is never in the stabilizer group, so GF(2) independence of the
+logical vectors is independence modulo `S` — which is the statement `Σ k − t` needs.
 
 Where that premise comes from depends on which path supplied the basis (§0d):
 
@@ -338,14 +298,12 @@ Where that premise comes from depends on which path supplied the basis (§0d):
   pairing at parse time, on the exact operators the file wrote.
 * A `CodeRegistry` basis (`LP16`/`LP20`/`LP24`/`LPProc`/`LPTiny`) — `stabOK` does not run: there
   are no `stabs` to run it on, and the k² sweep would be ~20 h in the `PauliW` representation.
-  The pairing is accepted, not proved: it is verified by the external GF(2) solver and recorded in
-  each `BasisImport` header (*"the symplectic pairing is exact: ⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ over all 1224²
-  pairs"*).  `LPTiny` is the exception and is the pin fixture for that reason: its basis carries a
-  kernel-checked certificate (`LogicalBasis.valid` in `LPTinyBasisImport.lean`).
+  The pairing is accepted, not proved: `scripts/validation/find_logicals.py` checks it before it
+  writes a `*BasisImport.lean` file.  `LPTiny` is the exception, and the fixture for that reason:
+  the kernel checks its basis (`lpTinyImportedBasis_valid` in `LPTinyBasisImport.lean`).
 
 So C12 is a real check on both paths, but it rests on a computation on one and on recorded
-external data on the other; a `CodeRegistry` code whose header does not record that numeric
-δ-check is not covered by this paragraph.
+external data on the other.
 
 The coordinates are the batch's own distinct `(family, block, logical)` sites, in the order met —
 the same device `BatchRank.sitesOf` uses.  No file-level table is consulted, so this is correct in a
@@ -359,8 +317,7 @@ def obBatchIndep (ln : Nat) (bs : List (String × IdxExpr × IdxExpr))
       let sites := ((tgts.flatMap id).map siteOf).eraseDups
       let idxOf (s : String × Nat × Nat) : Nat :=
         ((sites.zipIdx.find? (fun p => p.1 == s)).map Prod.snd).getD 0
-      -- `^^^`, not `|||`: repeated factors must cancel, which is the whole point.  A `Y` sets
-      --   both bits, so the encoding is faithful on all three kinds.
+      -- `^^^`, not `|||`, so that repeated factors cancel. A `Y` sets both bits.
       let vecOf (t : List (PKind × AddrE)) : Nat :=
         t.foldl (fun v ka =>
           let i := idxOf (siteOf ka)
@@ -397,41 +354,17 @@ def obMergedN (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (n : Nat) (a
           some s!"merged block declared n = {n} but its operands hold {dataSum} data qubits — a merge preserves data"
         else none }
 
-/-- **The merged block's `k` — checked, not just declared, and at the seam's width.**
+/-- The merged block's declared `k` is `Σ k − t`, where `t` is the number of products the statement
+measures: `t = 1` for `merge` and `when … merge`, and the number of targets for a `mergeBatch`.
 
-`obMergedN` holds the declared `n` to the operands' data qubits, and nothing held `k` to anything:
-`mergedTy` returns it and `parseDeclaredParams` never verified it, so every merged type in the
-corpus could have claimed any `k` at all.  The emitter claimed **1** for all of them, including
-`merged3` and `merged4`.
+The merged group is `⟨⊕ Sₚ, M₁ … M_t⟩`. Each independent product measured adds one generator, so
+with `n' = Σ nₚ` (`obMergedN`) one gets `k' = Σ nₚ − (Σ rₚ + t) = Σ kₚ − t`. This needs the `t`
+products to be independent, which this obligation does not check: `obBatchIndep` does, on the same
+statement.
 
-**The rule is `Σ k − t`, with `t` the number of products the seam measures.**  The merged group is
-`⟨⊕ Sₚ, M₁ … M_t⟩`: each independent product measured adds one generator, so the rank rises by `t`
-and, with `n' = Σ nₚ` already pinned by `obMergedN`, `k' = Σ nₚ − (Σ rₚ + t) = Σ kₚ − t`.  `merge`
-and `when … merge` measure one product (`t = 1` — a conditional merge takes one branch or the
-other, never both); a `mergeBatch` of `t` targets measures `t`.  Hard-coding `t = 1` refused
-every physically correct batch: a 2-target batch on a `k = 7` block had to declare `6`, and `5` —
-the truth — was a parse error.
-
-**The rule is conditional, and this obligation does not discharge the condition.**  `Σ k − t` is
-the merged `k` only if the `t` products are independent.  The same product written twice raises the
-rank by one, so that block holds `Σ k − 1` and this check — demanding `Σ k − 2` — would endorse a
-falsehood.  Independence belongs to the disjointness obligation on the same statement
-(`obBatchDisjoint`/`obBatchIndep` below, physical support read off the §0c `logX`/`logZ` blocks, not
-`LPauli.sameSite`'s logical-address equality).  That check settles it completely: disjoint supports
-commute, and since `stabOK` has already forced `logX`/`logZ` to be a symplectic basis, a dependent
-subset would have to XOR to the identity while its support is a nonempty disjoint union.  **The two
-must ship together.**  This edit alone merely changes which wrong number a fabricated batch writes.
-
-`t > Σ k` is refused separately, and not for tidiness: `Nat` subtraction is monus, so `Σ k − t`
-collapses to `0` there and a declared `k = 0` would pass a seam claiming more independent commuting
-logicals than its operands contain.
-
-`groundPatches` dedupes, and that is load-bearing: `merge_two_logicals_one_block.qec` merges
-two logicals of one block, so the operand set is a single patch and the sum is that block's `k`.
-
-`Σ k = 0` returns `none`, unchanged and vacuous — a merge on operands holding no logicals says
-nothing, and the `t > Σ k` guard never fires there.  Stated, not fixed: no shipped file reaches it
-and this lane changes no `t = 1` behaviour anywhere. -/
+`t > Σ k` is refused separately, because `Σ k − t` is truncated to `0` there. `groundPatches`
+removes duplicates, so two logicals of one block count that block's `k` once. With `Σ k = 0` the
+obligation holds vacuously. -/
 def obMergedK (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (k : Nat)
     (tss : List (List (PKind × AddrE))) : Oblig :=
   { line := ln, binders := bs,

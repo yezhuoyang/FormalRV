@@ -90,7 +90,7 @@ so this theorem's own axiom dependence is the standard kernel only.
 **Mathematical content of the hypothesis.** The full proof in SQIR
 (`QPEGeneral.v` + `Shor.v:861`) decomposes into three layers:
 
-1. **QPE circuit semantics** (`Framework.QPE.QPE_semantics_full` shape):
+1. **QPE circuit semantics** (SQIR's `QPE_semantics_full`):
    For any unitary `U` with eigenstate `|ψ⟩` at eigenvalue `exp(2πi·θ)`,
    the QPE circuit on `|0⟩_m ⊗ |ψ⟩` produces a state of the form
    `(∑_y α_y(θ) |y⟩) ⊗ |ψ⟩`, with the amplitudes `α_y(θ)` given

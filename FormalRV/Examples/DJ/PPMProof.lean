@@ -20,18 +20,18 @@ unguarded form of that hypothesis unsatisfiable (`dj_hAvoid_unguarded_is_unsat`)
 form dischargeable (`dj_hAvoid_of_fresh_on_band`). The channel identity of the compiled rotation
 gadgets remains open.
 
-## Gap 2: the precondition (closed)
+## The precondition
 
 A `requires` that bounds only the qubit band (`0 < n ∧ n + 1 ≤ dim ∧ a < 2^n`) reserves nothing for
 the record band `[n+1, 2n+1)` or for the wires the compiler introduces. At an out-of-range wire
 `pad_u` is zero, so the channel is zero and `P·0·Pᴴ = 0` satisfies every band writer
-(`WriterArmVacuity`); `n = 2, dim = 3` was such a point. `DJ.prog` now requires
+(`WriterArmVacuity`); `n = 2, dim = 3` is such a point. So `DJ.prog` requires
 `0 < n ∧ n + 1 + n ≤ dim ∧ 12*n + 8 ≤ dim ∧ a < 2^n`. The second conjunct is the record band; the
 third is the band of ancilla, outcome and parity wires the PPM lowering adds and the `.prog` never
 names. The second does not imply the third: wires of the compiler's band outside `dim` would make
 the channel zero again, one layer down.
 
-## Gap 1: the compilation fact `hLower` (open)
+## The compilation fact `hLower` (not proved)
 
 `hLower` says the compiled channel is the source channel followed by junk on the compiler's band
 (`LowersUpToJunk`). Plain channel equality `c_equiv Cp Cs` on the whole register cannot serve as the
@@ -91,12 +91,11 @@ theorem dj_columns_transfer :
 theorem dj_ensures_is_a_writer :
     (djProgram.ensures.bind Assertion.asWriter).isSome = true := by decide
 
-/-! ## §3 Gap 2 closed — `djC_correct`'s side conditions now follow from the file
+/-! ## §3 The side conditions of `djC_correct` follow from the file
 
-This is the whole point of the `.prog` edit.  `djC_correct` takes `hn`, `hnd` and `hfit` as
-separate hypotheses, and `djC_row_is_satisfiable` supplied `hfit` by hand at `dim = 3, n = 1`.  A
-`specSat`/`ppmSpecSat` quantifies over every point the `requires` admits, so a side condition the
-`requires` does not imply is a hole no amount of proving elsewhere fills. -/
+`djC_correct` takes `hn`, `hnd` and `hfit` as separate hypotheses. A `specSat` or `ppmSpecSat`
+quantifies over every point the `requires` admits, so the `requires` of the file has to imply each
+of them. -/
 
 /-- The `requires`, pinned — so §3 is about the file and not about a restatement. -/
 theorem dj_requires_pin :
@@ -131,15 +130,13 @@ theorem dj_fit_from_requires (de : DefEnv) (F : Nat) (dim : Nat) (env : VarEnv)
   simp only [toI_natCast] at hn hrec
   omega
 
-/-- **And the old bad point is now excluded.**  `n = 2, dim = 3` satisfied every conjunct of the
-former `requires` and put the record wires outside the register; it fails the new one.  Kept as a
-theorem rather than as prose because a repair described in a comment is not checked. -/
+/-- The point `n = 2, dim = 3`, which satisfies a precondition on the qubit band alone, fails the
+conjunct `n + 1 + n ≤ dim` of `DJ.prog`'s `requires`. -/
 theorem dj_old_bad_point_is_now_excluded : ¬ (2 + 1 + 2 ≤ 3) := by omega
 
 /-! ## §4 The reduction — `ppmSpecSat` from two leaf-local hypotheses
 
-The shape is the canonical one, and it is the same shape the `.prog` rail uses: the source
-triple, plus a local fact about the compilation.  Nothing about Deutsch–Jozsa is re-derived here.
+The two ingredients are the source triple and a local fact about the compilation.
 
 Four of the interface's six hypotheses are discharged below, from the parsed artifact:
 
@@ -153,11 +150,11 @@ Four of the interface's six hypotheses are discharged below, from the parsed art
 What remains is `J`, `hLower` and `hJ`, and they are leaf-local by construction.  `hLower` says
 the compiled channel is the source's followed by `J`; `hJ` says `J` commutes with the band
 projector.  `Junk.mixOn` is the shape a rotation gadget actually leaves behind and
-`Junk.mixOn_resourceLocal` discharges `hJ` for it, so neither is an abstraction nobody can meet.
+`Junk.mixOn_resourceLocal` discharges `hJ` for it, so both can be met.
 
-And `hLower` is the whole of gap 1.  It is not proved: supplying it needs the
+`hLower` is not proved: supplying it needs the
 `quarterRot` gadget's channel identity at arbitrary wires (`QuarterRotGeneral` is vector-level over
-abstract `A`/`B`/`C`) and a composition rule along the chain.  ◻ owed. -/
+abstract `A`/`B`/`C`) and a composition rule along the chain. -/
 
 /-- The `ensures` assertion, pinned to the parse — so §4's `hpost` is about the file. -/
 def djPost : Assertion :=
@@ -172,11 +169,11 @@ theorem dj_post_pin : djProgram.ensures = some djPost := rfl
 theorem dj_writer_pin : Assertion.asWriter djPost = some djW := rfl
 theorem dj_binders_pin : djProgram.binders = [] := rfl
 
-/-- **The `.prog` triple at every point the precondition admits** — which is what §3 bought.
-This is `djC_correct` with its three side conditions discharged from the file, so the reduction
-below cites it instead of re-deriving Deutsch–Jozsa.
+/-- **The `.prog` triple at every point the precondition admits.** This is `djC_correct` with its
+three side conditions discharged from the file, so the reduction below cites it instead of
+re-deriving Deutsch–Jozsa.
 
-It is about the source command, not the compiled one.  Bridging the two is gap 1. -/
+It is about the source command; `hLower` connects it to the compiled one. -/
 theorem dj_source_triple_at_every_admitted_point
     (de : DefEnv) (F : Nat) (dim : Nat) (env : VarEnv)
     (hpre : djProgram.pre de F (ctxOfEnv dim env))
@@ -216,7 +213,6 @@ theorem dj_ppmSpecSat_of_junk
     J dj_binders_pin hLower djPost djW dj_post_pin dj_writer_pin hJ
     (fun dim env hpre Cs hCs => dj_source_triple_at_every_admitted_point de F dim env hpre Cs hCs)
 
-
 /-! ## §5 The `.prog` edit and the spine's side condition are the same number
 
 §3 read the first two conjuncts of the `requires` and deliberately dropped the third
@@ -252,10 +248,8 @@ theorem dj_compiler_band_from_requires (de : DefEnv) (F : Nat) (dim : Nat) (env 
 /-- **Every wire in the compiler's band is inside the register** — the spine's `A < dim`,
 discharged from the file for any junk wire the lowering can allocate.
 
-This is the anti-vacuity for the `.prog` edit.  Before it, `DJ.prog`'s `requires` admitted
-`n = 2, dim = 3`, the record wires fell outside the register, the channel was zero and the row
-passed for no reason (`WriterArmVacuity`).  Now the same conjunct is what makes the junk channels
-non-degenerate: `dephaseOn_ne_id` needs exactly this `A < dim`. -/
+Without the conjunct `12*n + 8 ≤ dim` the band could lie outside the register, where the channel is
+zero and the row holds vacuously (`WriterArmVacuity`). `dephaseOn_ne_id` needs this `A < dim`. -/
 theorem dj_junk_wire_in_range (de : DefEnv) (F : Nat) (dim : Nat) (env : VarEnv)
     (hpre : djProgram.pre de F (ctxOfEnv dim env))
     (A : Nat) (hA : A < 12 * djN env + 8) : A < dim :=
@@ -281,16 +275,15 @@ theorem dj_hLower_assembles (de : DefEnv) (F : Nat) (dim : Nat) (env : VarEnv)
   lowersUpToJunk_useq_mixOnList h₁ h₂
     (fun A hA => ⟨dj_junk_wire_in_range de F dim env hpre A (hAs A hA), hfresh A hA⟩)
 
+/-! ## §6 The reduction to one hypothesis
 
-/-! ## §6 And the obligation is down to one hypothesis
+§4 has three unknowns: `J`, `hLower` and `hJ`. `LoweringComposition` §7–§8 removes two of them: the
+junk a lowering leaves is a compiled fragment, its channel `c_eval Jc` is therefore available for
+free, and `resourceLocal_writerProj_c_eval` proves that channel invisible to the block's own band
+projector from a wire count.
 
-§4 left three unknowns — `J`, `hLower`, `hJ`.  `LoweringComposition` §7–§8 removes two of them, and
-not by assuming anything: the junk a lowering leaves is a compiled fragment, its channel `c_eval Jc`
-is therefore available for free, and `resourceLocal_writerProj_c_eval` proves that channel invisible
-to the block's own band projector from a wire count.
-
-⇒ what a caller now supplies is `hLower` and a statement that the fragment avoids the `ensures`
-band.  `hLower` is still gap 1 and still unproved; what has gone is everything around it. -/
+So a caller supplies `hLower`, which is not proved, and a statement that the fragment avoids the
+`ensures` band. -/
 
 /-- **`DJ.qppm` satisfies its parsed spec, given one compilation fact.**
 
@@ -299,8 +292,8 @@ it avoids every wire the `ensures` names, and show the compiled program is the s
 it.  Everything else is discharged: the parse, the four-column transfer, the precondition, the
 three side conditions, and the whole of Deutsch–Jozsa.
 
-The junk is `c_eval (Jc dim)`, the fragment's own channel.  That is what makes `hJ` disappear
-rather than move: there is no `J` to invent and no resource-locality to assume. -/
+The junk is `c_eval (Jc dim)`, the fragment's own channel.  So there is no channel `J` to choose and
+no resource locality to assume. -/
 theorem dj_ppmSpecSat_of_junk_fragment
     (de : DefEnv) (F : Nat) (ifuel : Nat) (ancBase mBase measAnc : GExpr)
     (Jc : (dim : Nat) → VarEnv → BaseCom dim)
@@ -326,7 +319,7 @@ Unguarded, `hAvoid` would read `∀ (dim : Nat) (c : Ctx), WriterAvoids de F c (
 hypothesis is false for every `Jc`, and `dj_ppmSpecSat_of_junk_fragment` would prove
 `False → ppmSpecSat djProgram …`.
 
-This theorem is stated about that shape, so the guard cannot be dropped silently.  An unguarded
+  An unguarded
 `hLower` is false too, for an independent reason: `Jc` fixed before `env` means one junk fragment
 must serve every `n` at a given `dim`, while the compiled residue is `Θ(n)` wires wide — at an `n`
 whose records overflow `dim` the compiled channel is `0`

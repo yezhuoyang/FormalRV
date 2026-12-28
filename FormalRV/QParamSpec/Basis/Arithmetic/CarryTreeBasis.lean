@@ -150,7 +150,7 @@ def cPG (p g j : Nat) : Bool := gSpan p g 0 j
 
 theorem cPG_zero (p g : Nat) : cPG p g 0 = false := rfl
 
-/-- The pin against the artifact.  `CainXu2026.prog:61-62` declares
+/-- The pin against the artifact.  `CainXu2026.prog` declares
 
     define cFromPG(0, p, g)   = 0
     define cFromPG(k+1, p, g) = bit(g, k) ⊕ (bit(p, k) * cFromPG(k, p, g))
@@ -185,7 +185,7 @@ composite.
 
 **`p₀` is exempt, and that is not a convenience.**  `qclaInitP` is called at width `n − 1` from
 index 1, so bit `0` of the `qb` band keeps its input value `v₀` rather than `u₀ ⊕ v₀` — the artifact
-says so outright (`:560-564`).  The identity survives because `cFromPG(1,p,g) = g₀ ⊕ (p₀ · 0)` never
+says so outright.  The identity survives because `cFromPG(1,p,g) = g₀ ⊕ (p₀ · 0)` never
 reads `p₀` at all.  `hp` below is therefore stated from `i ≥ 1`, and a version demanding `∀ i` would
 be unmeetable by the circuit it is for. -/
 
@@ -202,13 +202,11 @@ def carryAtB (u v : Nat) : Nat → Bool
 theorem carryAtB_succ (u v k : Nat) :
     carryAtB u v (k + 1) = maj3B (carryAtB u v k) (Nat.testBit v k) (Nat.testBit u k) := rfl
 
-/-- **The join, below a width.**  With `g = u AND v` and `p = u XOR v` above bit 0 and
-below `m`, the prefix generate is the ripple carry up to `m`.
+/-- With `g = u AND v` below `m` and `p = u XOR v` on the bits from `1` to `m - 1`, the prefix
+generate is the ripple carry up to `m`.
 
-The bound is not decoration.  `qclaInPlace` runs its carry tree at width `n - 1` over words
-the circuit masks to `n - 1` bits, so `g`'s bit `n - 1` is `false` while `u` and `v` may both
-have it set.  A `∀ i` hypothesis is false of the words that actually occur; a `∀ i < m` one is
-true, and `cPG p g k` reads nothing at or above `k` anyway. -/
+The hypotheses are bounded by `m` because `qclaInPlace` runs its carry tree at width `n - 1` over
+masked words: bit `n - 1` of `g` is `false` there, while `u` and `v` may both have it set. -/
 theorem cPG_eq_carryAtB_below (u v p g m : Nat)
     (hg : ∀ i, i < m → Nat.testBit g i = (Nat.testBit u i && Nat.testBit v i))
     (hp : ∀ i, 1 ≤ i → i < m → Nat.testBit p i = xor (Nat.testBit u i) (Nat.testBit v i)) :
@@ -229,42 +227,36 @@ theorem cPG_eq_carryAtB_below (u v p g m : Nat)
           cases Nat.testBit u (j + 1) <;> cases Nat.testBit v (j + 1) <;>
             cases carryAtB u v (j + 1) <;> rfl
 
-/-- the unbounded form, for callers whose words are honest at every index. -/
+/-- The same with hypotheses at every index. -/
 theorem cPG_eq_carryAtB (u v p g : Nat)
     (hg : ∀ i, Nat.testBit g i = (Nat.testBit u i && Nat.testBit v i))
     (hp : ∀ i, 1 ≤ i → Nat.testBit p i = xor (Nat.testBit u i) (Nat.testBit v i)) :
     ∀ k, cPG p g k = carryAtB u v k :=
   fun k => cPG_eq_carryAtB_below u v p g k (fun i _ => hg i) (fun i h1 _ => hp i h1) k le_rfl
 
-/-- **Anti-vacuity, and it checks the `p₀` exemption is real.**  At `u = 3`, `v = 1` the honest
-propagate word is `u ⊕ v = 2` while the circuit leaves bit 0 alone and produces `3`.  Both give the
-same carry — `true`, so this is a real carry and not a shared `false` — because bit 0 of `p` is
-never read.  A statement demanding `∀ i` would exclude the word that actually occurs.
-
-At `u = v = 1` both sides are `false`, so that point would distinguish nothing. -/
+/-- Check that bit 0 of `p` is not read. At `u = 3`, `v = 1` the propagate word is `u ⊕ v = 2`,
+while the circuit leaves bit 0 alone and produces `3`. Both give the carry `true`. -/
 theorem cPG_eq_carryAtB_ignores_p0 :
     cPG 2 1 2 = carryAtB 3 1 2 ∧ cPG 3 1 2 = carryAtB 3 1 2 ∧ carryAtB 3 1 2 = true := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-- …and the identity is not vacuous: at `u = 3`, `v = 1` the carry really propagates out of
-    position 1, which a model that dropped the `maj3` middle term would miss. -/
+/-- The carry propagates out of position 1 at `u = 3`, `v = 1`, and there is no carry at `u = 2`,
+`v = 1`. -/
 theorem carryAtB_propagates : carryAtB 3 1 2 = true ∧ carryAtB 2 1 2 = false := by decide
 
-/-! ## §7 The carry is blind to the complemented sum — Draper's in-place trick, as arithmetic
+/-! ## §7 The carry does not change when the sum is complemented
 
-This is the one piece of real content in the in-place adder.  Draper's `qclaInPlace` computes
-the sum into `B`, and then has to clear the carry ancillas — but the operand `v` that produced
-them is gone, overwritten by the sum.  The trick is that running the carry tree backwards against
-`¬s` (the complemented sum) clears them anyway, because:
+Draper's `qclaInPlace` computes the sum into `B`, which overwrites the operand `v` that produced the
+carries. The carry ancillas are cleared by running the carry tree backwards against `¬s`, the
+complemented sum, because:
 
     carry(u, w)_j = carry(u, v)_j     whenever    w_i = ¬(c_i ⊕ u_i ⊕ v_i)   for all i < j
 
-and `c_i ⊕ u_i ⊕ v_i` is `s_i`.  The proof is an induction whose step is an eight-case `decide`
-on `(c_j, u_j, v_j)` — the majority of `(c, u, ¬(c ⊕ u ⊕ v))` equals the majority of `(c, u, v)`,
-which is not obvious and is exactly why this is stated once, here, rather than inlined.
+and `c_i ⊕ u_i ⊕ v_i` is `s_i`.  The proof is an induction whose step is a case check on
+`(c_j, u_j, v_j)`: the majority of `(c, u, ¬(c ⊕ u ⊕ v))` equals the majority of `(c, u, v)`.
 
-Stated without `n`, without a mask and without a `%`: the hypothesis is about bits, so the
-caller supplies whatever `w` its circuit actually leaves and does the width bookkeeping itself. -/
+The hypothesis is about bits, with no width, mask or `%`, so it applies to whatever `w` the circuit
+leaves. -/
 
 /-- the step, as a truth table: complementing the sum bit leaves the majority alone. -/
 theorem maj3B_compl_sum (c a b : Bool) :

@@ -10,8 +10,7 @@ control over the leaf's own matrix:
 * `CX a t` ↦ `CCX c a t`: equal (`ccx_frame`);
 * `Rz t λ` ↦ `ctrl c (Rz t λ)` (the lowering's five-gate controlled phase): equal (`crz_frame`);
 * `CCX a b t` ↦ `CCX c a s ⨾ CCX s b t ⨾ CCX c a s`: equal on every state with `s = |0⟩`
-  (`toffoli3_agree`), and not equal in general: the scratch wire is load-bearing.
--/
+  (`toffoli3_agree`), and not equal in general. -/
 
 set_option autoImplicit false
 

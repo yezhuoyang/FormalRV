@@ -12,19 +12,11 @@ rails.
 
 namespace FormalRV.QParamSpec.Core.SourceLoad
 
-/-- **Resolve a `.prog` path — repo root first, `FormalRV/Examples/` second.**
+/-- Resolve a `.prog` path, first from the repository root and then from `FormalRV/Examples/`.
 
-**This function is what lets a `.prog` file live anywhere.**  A reader that opened a fixed prefix
-`dir ++ p` unconditionally would make a `.prog` beside the algorithm it describes, at
-`FormalRV/Shor/Program/…` or `FormalRV/Audit/…`, unnameable by construction.
-
-Order is repo-root-first so a caller writes the honest path it can see in the file tree (as in
-`prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"`); the `FormalRV/Examples/` fallback
-resolves a path relative to the example suite.
-
-**A miss names both candidates.**  Falling back silently would report "file not found" against
-whichever path was tried last, which is how a typo becomes a mystery — and how a binding that reads
-nothing looks like a binding that read something. -/
+A caller writes the path as it is in the file tree, as in
+`prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"`. The fallback resolves a path relative to
+the example suite. The error for a missing file names both candidates. -/
 def resolveProgPath (p : String) : IO System.FilePath := do
   let direct : System.FilePath := p
   if ← direct.pathExists then return direct
@@ -84,16 +76,13 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
     acc := acc ++ (← expandUses (fuel - 1) (p :: seen) tgt) ++ "\n"
   -- **Headers merge; bodies concatenate.  A flat `acc ++ body` is wrong.**
   -- `parseFile` pass 1 reads the header (`params`/`arrays`/`define`/`amps`/`map`) and stops at
-  -- the first `gadget`/`program` line.  Splicing the used file whole put its gadgets ahead of the
-  -- using file's own `params`, so `DJ.prog` reported `got: params  n, a` — its header had
-  -- landed in the body.  ⇒ every file's header is hoisted above every file's body.
+  -- the first `gadget`/`program` line.  Splicing a used file whole would put its gadgets ahead of
+  -- the using file's own `params`, so every file's header is placed above every file's body.
   let mine := lines.filter (fun l => !isUse l)
   let isBodyHead (l : String) : Bool :=
     -- `spec ` is a body start too.  A pure specification file (`DJLegacy.spec`) has no `gadget`
-    --   and no `program`; without this its blocks were classed as header and hoisted above the
-    --   used file's gadgets, where `parseFile` pass 1 meets them and refuses them as
-    --   header-position specs.  Splitting the suite into `.prog` + `.spec` is precisely the
-    --   shape that exposes it.
+    --   and no `program`; without this its blocks would count as header, and `parseFile` pass 1
+    --   refuses a spec in the header.
     (l.trimAsciiStart.copy.startsWith "gadget ") || (l.trimAsciiStart.copy.startsWith "program")
       || (l.trimAsciiStart.copy.startsWith "spec ")
   let splitFile (ls : List String) : List String × List String :=
@@ -104,8 +93,8 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
   let (myHdr, myBody)     := splitFile mine
   return String.intercalate "\n" (usedHdr ++ myHdr ++ usedBody ++ myBody)
 
-/-- **The one entry point both rails call.**  Resolve the path, then follow every `use`.
-    A reader that opens a `.prog` any other way is a second rail. -/
+/-- Resolve the path, then expand every `use`. Every reader of `.prog` files should call this
+function, so that `use` means the same for all of them. -/
 def loadProg (p : String) : IO String := do
   let path ← resolveProgPath p
   expandUses 8 [] path.toString

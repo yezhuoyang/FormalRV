@@ -27,13 +27,12 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §14e The spec half — nine `define`s, and the Σ that reads a popcount
 
-`de := []` is a true claim about `0`.  Every lookup below is `rfl` against `geDefs`, the real
-`DefEnv` the parser produced, and a `.prog` edit breaks the `rfl` rather than silently rebinding.
+Every lookup below is `rfl` against `geDefs`, the `DefEnv` that the parser produced.
 
-The fuel bookkeeping is the whole difficulty.  `cliffCosetPrep` reaches `bit` through six
-`.app` levels (`cliffCosetPrep → cliffMulInPlace → cliffMulAccConst → cliffCtrlAddConst →
-popCount → bit`); a lemma stated one unit short bottoms out INSIDE the `Σ` and reads `0` at every
-summand — a well-typed false claim, silently.  Each lemma below therefore names its own `F + k`. -/
+`cliffCosetPrep` reaches `bit` through six `.app` levels
+(`cliffCosetPrep → cliffMulInPlace → cliffMulAccConst → cliffCtrlAddConst → popCount → bit`). With
+one unit of fuel too few the `Σ` reads `0` at every summand, so each lemma below states its own
+`F + k`. -/
 
 theorem popCount_lookup :
     geDefs.find? (fun p => p.1 == "popCount")
@@ -106,10 +105,10 @@ theorem evalF_app5_unfold (nm p1 p2 p3 p4 p5 : String) (bd : SExpr)
 
 /-- **`popCount(X, N)` reads as `popcN`.**
 
-The argument order is the opposite of the Cuccaro lane's `popc(n, x)`, which is exactly why
-`CorpusArithResourceCuccaro.popc_value_gen` cannot be reused: its `hlk` hypothesis pins
-`params := ["n","x"]` and this artifact says `["x","n"]`.  The recipe is the same; the lemma is
-not.  The fuel is `F+2`: one unit enters `popCount`, a second enters `bit`. -/
+The argument order is the opposite of the Cuccaro adder's `popc(n, x)`, so
+`CorpusArithResourceCuccaro.popc_value_gen` does not apply: its `hlk` hypothesis pins
+`params := ["n","x"]` and this artifact has `["x","n"]`. The fuel is `F+2`: one unit enters
+`popCount`, a second enters `bit`. -/
 theorem popCount_value (F : Nat) (c : Ctx) (X N : SExpr) (xv nv : Nat)
     (hX : ∀ f, SExpr.evalF geDefs f c X = ((xv : ℕ) : ℂ))
     (hN : ∀ f, SExpr.evalF geDefs f c N = ((nv : ℕ) : ℂ)) :
@@ -240,10 +239,8 @@ theorem cliffMulAccConst_value (F : Nat) (c : Ctx) (B Cst : SExpr) (bits cst : N
       cliffCtrlAddConst_lookup mb harg
   · rw [list_map_sum_range]; rfl
 
-/-- `hle : cstInv ≤ 2^bits` is load-bearing and it is the block's own `requires`.
-`SExpr.evalF` subtracts in ℂ and ℕ truncates at zero, so without it the two disagree on exactly
-the inputs `mulInPlaceConst`'s `requires cstInv < 2^bits` is there to exclude.  Stated, not
-hypothesised away. -/
+/-- `hle : cstInv ≤ 2^bits` is needed, because `SExpr.evalF` subtracts in ℂ and ℕ subtraction
+truncates at zero. It follows from `mulInPlaceConst`'s own `requires cstInv < 2^bits`. -/
 theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
     (bits cst cstInv : Nat) (hle : cstInv ≤ 2 ^ bits)
     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ))
@@ -407,10 +404,9 @@ theorem cosetPrepFromZero_unelaborated_call_refuses_to_price (env : VarEnv) :
         [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM)
       = none := rfl
 
-/-- **The column can refuse, and the popcount is what it refuses on.**  Stated at an arbitrary
-`Cost`, so it is about the column and not about one unlucky number.  This is what separates a
-column that reads the constant `cst` from one blind to it: `cliffMulInPlace` genuinely depends on
-the multiplier's Hamming-weight profile, and a cost that gets it wrong is rejected. -/
+/-- **The column refuses a cost whose Clifford count is wrong.** The theorem is stated at an
+arbitrary `Cost`. `cliffMulInPlace` depends on the multiplier's Hamming-weight profile, so the
+column reads the constant `cst`. -/
 theorem mulInPlaceConst_refutes_a_wrong_clifford (dim bits cst cstInv : Nat)
     (hle : cstInv ≤ 2 ^ bits) (kc : Cost) (hk : kc.cliff ≠ mulInPlaceCliffN bits cst cstInv) :
     ¬ specCostOK geMulReq geDefs 64 (geCtxMul dim bits cst cstInv) kc := by
@@ -448,8 +444,6 @@ theorem mulInPlaceConst_refutes_ninetyeight :
         | decide
         | norm_num [mulInPlaceCliffN, mulAccCliffN,
             FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
-
-
 
 /-! ### §14j `cosetPrepFromZero` is not priced through `mulInPlaceConst`
 

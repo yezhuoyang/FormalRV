@@ -45,7 +45,6 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandAssign)
 open Matrix
 
-
 /-! ## §1. The lowered `mzInto` cell, and its label action -/
 
 /-- The label action of one cell on a basis state whose record wire `r` reads `0`:
@@ -364,7 +363,7 @@ theorem mvAll_bandAssign (rec n x : Nat) (hnr : n ≤ rec) :
     · rw [ite_eq_right h2, FormalRV.QParam.Ex1.bandAssign_off_band_zero 0 n x j (by omega),
         FormalRV.QParam.Ex1.bandAssign_off_band_zero rec n x j (by omega)]
 
-/-! ## §5. The lane's headline -/
+/-! ## §5. The main theorem -/
 
 /-- The per-pair read-off. -/
 theorem pair_read (dim n rec s x y : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ dim)
@@ -502,10 +501,8 @@ theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g 
 
     The band base is `rec + n`, not `rec`.  Under the 0-based private-record convention a
     program's surface slot `c[j]` denotes record wire `qubits + j`, and `grover` declares
-    `q: rec + n` — so its readout cell is `mzInto i ((rec + n) + i)`.  At base `rec` the cell
-    `(GExpr.var "rec").add (.var "i")` would be a different term from the program's, so `hC` could
-    not be discharged at `FormalRV.QParamSpec.Programs.grover` and the lane below would be
-    unreachable while still compiling.  `recordBand_lowers_eq` is parametric in `recE`. -/
+    `q: rec + n` — so its readout cell is `mzInto i ((rec + n) + i)`.  `recordBand_lowers_eq` is
+    parametric in `recE`. -/
 theorem grover_recordBand_is_recLoop (dim n k s anc rec : Nat) (g : Nat) :
     (elabAt groverGenv [] (g + 5) (groverEnv n k s anc rec)
         (Circ.forRange "i" (.lit 0) (.var "n")
@@ -561,7 +558,6 @@ theorem recLoop_matches_gN_lower :
             (Com.meas 4 (Com.embedU (BaseUCom.X 0)) Com.cskip)))
         (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 5)) Com.cskip)
           (Com.meas 5 (Com.embedU (BaseUCom.X 1)) Com.cskip)) := rfl
-
 
 #verify_clean FormalRV.Examples.Grover.Spec.Read.pair_read
 #verify_clean FormalRV.Examples.Grover.Spec.Read.readsProb_recLoop_superOf

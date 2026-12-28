@@ -32,19 +32,15 @@ open FormalRV.Framework (Gate)
 
 set_option autoImplicit false
 
-/-- **Instantiate one symbolic rotation at an offset — and canonicalise its axis.**
+/-- **Instantiate one symbolic rotation at an offset, and sort its axis.**
 
-**The sort is load-bearing and it cannot live in the parametric layer.**  `PauliProduct`'s
-canonical form is strictly increasing qubit indices (`sortedStrict`,
-`FormalRV/PPM/Syntax/Program.lean`), and `PPMStmt.wfAt` refuses anything else.  A symbolic axis
-cannot be sorted: `GExpr` indices are not comparable until an environment exists.  This is
-`METHOD.md` §1.2 verbatim — *any operation in your target that inspects a value must happen at
-elaboration* — and it is not hypothetical here: GE2021's measured-uncompute emits `CZ(49, 42)`,
-control above target, so the unsorted form produced a program whose 25 184th statement `PPMProg.wf`
-rejected.
+The canonical form of a `PauliProduct` has strictly increasing qubit indices (`sortedStrict`,
+`FormalRV/PPM/Syntax/Program.lean`), and `PPMStmt.wfAt` refuses anything else. The sort happens here
+and not in the parametric layer, because `GExpr` indices are not comparable until an environment
+exists. A program may well emit a `CZ` whose control index is above its target.
 
-Sorting is pure canonicalisation, not a rewrite: the factors of a sparse Pauli product act on
-distinct qubits, so they are tensor factors and commute. -/
+Sorting does not change the operator: the factors of a sparse Pauli product act on distinct qubits
+and commute. -/
 def RotSym.eval (env : VarEnv) (aenv : ArrEnv) (off : Nat) (r : RotSym) : RotN :=
   ⟨r.neg, ⟨r.exp.eval env aenv⟩,
    (r.axis.map (fun f => (⟨f.reg.offset off + f.qubit.eval env aenv, f.kind⟩ : PFactor))).mergeSort
@@ -139,11 +135,9 @@ With `RotSym.exp` the `e` in `pi/2^e`:
 So a rotation at a literal `e ≤ 3` is already a Clifford+T primitive and stays.  A rotation whose
 exponent is a parameter is the one case no fixed gadget can express, and it becomes `ppmRot`.
 
-The resource fields are array parameters, not numbers I chose.  `tSynth[e]`, `synthAnc[e]` and
-`synthBits[e]` are indexed by the exponent and must be bound by the program's parameter point.  A
-synthesis policy -- Ross-Selinger at a stated ε, an exact ladder, a truncation -- decides what they
-are; this file must not, because a T-count invented in the IR is a resource estimate with no source.
-Naming the unknown is honest; guessing it is not. -/
+The resource fields `tSynth[e]`, `synthAnc[e]` and `synthBits[e]` are array parameters indexed by
+the exponent. The program's parameter point binds them, according to a synthesis policy
+(Ross-Selinger at a stated ε, an exact ladder, a truncation). -/
 
 /-- Is this exponent closed and already a Clifford+T primitive?
 
@@ -244,8 +238,8 @@ def QParamPPMAST.magicCountRaw : QParamPPMAST → GExpr
 /-! ## §2f. T-injection: the π/8 rotation consumes a prepared magic state.
 
 A π/8 rotation is not an operation the hardware has.  It is performed by consuming a distilled
-`|T⟩`, and until this pass ran, a `.rot` at `exp = 3` merely *implied* that -- `magicCount` could
-add it up, but nothing in the program prepared anything or named where it went.
+`|T⟩`. This pass makes the preparation and its ancilla site explicit; before it, a `.rot` at
+`exp = 3` only implies them.
 
 The gadget (Litinski, *A Game of Surface Codes*, §3.2 -- one-bit teleportation):
 
@@ -345,24 +339,12 @@ still covers every gate this compiler emits. -/
 
 /-- A rotation no fixed gadget can express: it becomes a `ppmRot` that names its resource.
 
-The resource fields are array parameters, not numbers this file chose.  `tSynth[e]`,
-`synthAnc[e]` and `synthBits[e]` are indexed by the exponent and must be bound by the program's
-parameter point.  A synthesis policy — Ross–Selinger at a stated ε, an exact ladder, a truncation —
-decides what they are; this file must not, because a T-count invented in the IR is a resource
-estimate with no source.  Naming the unknown is honest; guessing it is not.
+`tSynth[e]`, `synthAnc[e]` and `synthBits[e]` are array parameters indexed by the exponent; the
+program's parameter point binds them (see §2d). They take no sign index, because the adjoint of a
+Clifford+T sequence is a Clifford+T sequence with the same T-count, ancilla count and bit count.
 
-The sign is `r.neg`, copied, not derived.  `rzRotSym` always sets `neg := true`, so a `.ppmRot`
-without it would compile every parametric `Rz` in the corpus to its adjoint, and neither the
-renderer nor the reader could recover the direction.  `ppmRotSynth` is the one place the sign
-enters a `.ppmRot`, and `QParamPPM/Ast.lean`'s `substE` is the one place it must survive
-re-emission when the compiler inlines a gadget call.  §7d′'s two guards (`Validation.lean`) are
-the only things in the tree that observe the bit: a hardcoded `false`, or `!r.neg`, would leave
-every other pin green and the corpus byte-identical.
-
-The resource fields below take no sign index.  The adjoint of a Clifford+T sequence is a
-Clifford+T sequence of the same T-count, ancilla count and bit count, so `tSynth[e]`, `synthAnc[e]`
-and `synthBits[e]` are shared by both directions.  14 of the corpus's 19 `ppmrot` lines carry a
-leading `-`; the other 5 are `cpRungSym`'s two-factor rung, which is positive. -/
+The sign is `r.neg`, copied. Dropping it would compile every parametric `Rz` to its adjoint. The two
+guards of §7d′ (`Validation.lean`) check it. -/
 def ppmRotSynth (r : RotSym) : QParamPPMAST :=
   .ppmRot r.neg r.axis r.exp
     (.idx "tSynth" r.exp)
@@ -709,34 +691,21 @@ def Circ.toQParamPPMAST (c : Circ) : Option QParamPPMAST :=
 
 /-! ## §2g. The parametric resource count -- with calls resolved.
 
-The `call` arm was the whole problem.  `magicCount` scored a call as **0**, so `Grover`'s
-top-level read `0 magic` -- every one of its Toffolis is behind a gadget call.  A per-body count is
-useless as a program figure while calls are invisible.
+`magicCount` scores a call as 0. `countsWith` resolves calls through a memo table: each gadget is
+counted once, in its own parameters, and a call substitutes its arguments into the callee's count,
+so the count stays in the caller's parameters.
 
-Resolving one needs the gadget environment and a fuel bound.  A callee is looked up and counted
-with its arguments substituted, so the count stays in the caller's parameters.  Recursion
-(`unaryQROMSegCoh` calls itself) makes this a recurrence rather than a lookup, and fuel is what
-makes it terminate -- so the figure is a count of the call tree up to `fuel` levels, which
-`countsExhausted` reports rather than hides. -/
+A gadget that calls itself (`unaryQROMSegCoh`) gives a recurrence. Its entry in the table is a
+bounded unrolling, so its count is a lower bound (`recursiveGadgets` lists these gadgets). -/
 
 structure PPMCounts where
   meas    : GExpr := .lit 0     -- joint Pauli measurements: the only physical operation
   frame   : GExpr := .lit 0     -- frame updates, Pauli and Clifford: zero physical operations
   magicT  : GExpr := .lit 0     -- `|T⟩` states consumed
-  /-- **The approximation error -- and it comes from decomposition, not from magic.**
-
-  A distilled `|T⟩` is perfect here, so injecting one is exact: π/2, π/4 and π/8 all compile with
-  zero error, and a gadget full of Toffolis approximates nothing.  Charging error per magic state
-  was simply the wrong model.
-
-  The error enters where a rotation has no exact Clifford+T form and must be synthesised into a
-  finite sequence -- `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` is the theorem that
-  there is no such form.  That is the `ppmRot` case, and only it.
-
-  `synthEps[e]` is an array parameter, not a number this file chose -- the same discipline
-  `tSynth[e]`/`synthAnc[e]`/`synthBits[e]` already follow.  A synthesis policy (Ross-Selinger at a
-  stated ε, an exact ladder, a truncation) decides it; inventing one here would be an error
-  estimate with no source. -/
+  /-- **The approximation error of the synthesised rotations.** Magic states are taken as perfect
+  here, so π/2, π/4 and π/8 rotations compile with no error. The error enters only where a rotation
+  is synthesised as a finite Clifford+T sequence, the `ppmRot` case. `synthEps[e]` is an array
+  parameter bound by the program's parameter point, like `tSynth[e]`. -/
   synthEps : GExpr := .lit 0
   deriving Repr
 
@@ -804,18 +773,11 @@ def QParamPPMAST.countsWith (memo : CountMemo) : QParamPPMAST → PPMCounts
   --   refused upstream.  A silent `_ => 0` would price a broken pipeline as a correct one.
   | .nop | .gate _ | .rot _ => ⟨.lit 0, .lit 0, .lit 0, .lit 0⟩
 
-/-! ### The pin the comment above promised
+/-! ### The two counters agree on every species
 
-`countsWith`'s `prepMagic` arm points at "`prepY_costs_no_magic` below pins them together".
-**That theorem did not exist** — the reference was dangling, and the two counters
-(`magicCountRaw` and `countsWith`) were free to drift apart on the species discrimination with
-nothing to catch it. Written now.
-
-`magicCount_agrees_on_species` is the load-bearing one: it is by `cases sp`, so a species added
-later cannot pass unless it is classified consistently in both counters. That is exactly the
-property `MagicSpecies.isMagic`'s own docstring says it wants ("an explicit match rather than
-`!= .yState` so that a species added later has to be classified rather than defaulting into
-free"). -/
+`magicCountRaw` and `countsWith` both decide by `MagicSpecies.isMagic` whether a prepared state is
+charged. `magicCount_agrees_on_species` is proved by cases on the species, so a new species must be
+classified the same way in both. -/
 
 /-- `|Y+⟩` is a stabiliser state: it costs no magic, in both counters. -/
 theorem prepY_costs_no_magic (memo : CountMemo) (a : GExpr) :
@@ -891,10 +853,9 @@ def QParamPPMAST.calleesOf : QParamPPMAST → List String
 
 /-- **The recursive gadgets -- the ones whose count is a lower bound.**
 
-`memoGaps` cannot find these, and believing otherwise is the trap.  After the fixpoint a
-recursive gadget is in the memo -- put there by an earlier pass -- so no call looks unresolved.
-What the memo holds for it is a bounded unrolling of its recurrence, not its count.  Recursion has
-to be found in the call graph, which is what this does: transitive closure, then self-membership. -/
+`memoGaps` does not find them. After the fixpoint a recursive gadget is in the memo, put there by an
+earlier pass, so no call looks unresolved; but its entry is a bounded unrolling of the recurrence.
+This function looks in the call graph instead: transitive closure, then self-membership. -/
 def recursiveGadgets (gs : List PPMGadget) : List String :=
   let direct : List (String × List String) :=
     gs.map (fun g => (g.name, g.body.calleesOf.eraseDups))

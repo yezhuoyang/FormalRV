@@ -197,20 +197,15 @@ def Gate.applyNat : Gate → (Nat → Bool) → (Nat → Bool)
     Gate.applyNat (Gate.seq g₁ g₂) f
       = Gate.applyNat g₂ (Gate.applyNat g₁ f) := rfl
 
-/-- **The Gate → BaseUCom → basis-state adapter.** For any well-typed
-`Gate` IR term `g`, the matrix action of `uc_eval (Gate.toUCom dim g)`
-on the classical basis state `f_to_vec dim f` equals the basis state
-of `Gate.applyNat g f`. Proved by structural induction on `g`, using
-the per-gate basis action lemmas plus
-`gate_seq_acts_on_basis` for composition.
+/-- **From a `Gate` to its action on basis states.** For a well-typed `Gate` term `g`, the matrix
+`uc_eval (Gate.toUCom dim g)` maps the basis state `f_to_vec dim f` to the basis state of
+`Gate.applyNat g f`. The proof is a structural induction on `g`, from the per-gate basis action
+lemmas and `gate_seq_acts_on_basis`.
 
-**Usage path to `f_modmult_circuit_MMI`**: given a modular
-multiplier `g_modmult : Gate` with a Boolean-function correctness
-theorem `Gate.applyNat g_modmult (encode_pair x 0) = encode_pair (a*x%N) 0`,
-combine with this adapter and `f_to_vec_eq_basis_padEquiv` (in
-`FormalRV/Core/PadAction/PadActionGateEntry/EntryFormulaAndBasisAction.lean`) to obtain the
-`uc_eval ... * basis_vector ... = basis_vector ...` shape that
-`MultiplyCircuitProperty` requires. -/
+Together with `f_to_vec_eq_basis_padEquiv`
+(`FormalRV/Core/PadAction/PadActionGateEntry/EntryFormulaAndBasisAction.lean`) it turns the Boolean
+correctness theorem of a modular multiplier into the `basis_vector` equation that
+`MultiplyCircuitProperty` asks for. -/
 theorem uc_eval_toUCom_acts_on_basis (dim : Nat) (g : Gate)
     (h_wt : Gate.WellTyped dim g) (f : Nat → Bool) :
     uc_eval (Gate.toUCom dim g) * f_to_vec dim f
@@ -358,6 +353,5 @@ theorem applyNat_CX_involution (c t : Nat) (h : c ≠ t) (f : Nat → Bool) :
       Bool.xor_assoc, Bool.xor_self, Bool.xor_false, update_idem, update_self]
 
 end FormalRV.Arithmetic
-
 
 #verify_clean FormalRV.Framework.funbool_to_nat_agree

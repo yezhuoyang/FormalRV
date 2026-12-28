@@ -147,28 +147,23 @@ inductive Ket where
   | add    (l r : Ket)
   /-- `α(e)` — an amplitude application standing alone as a coefficient. -/
   | ampAt  (name : String) (i : SExpr)
-  /-- `⊗ v < e . ket` — the indexed tensor, and it exists for exactly one reason: a register
-      made of a symbolic number of disjoint segments.
+  /-- `⊗ v < e . ket` — the indexed tensor, for a register made of a symbolic number of disjoint
+  segments.
 
-      `Writer.tensor` is binary, so a `k`-segment postcondition — `k` independent adders at bases
-      `j*(2*gSep+3)`, the oblivious-runway shape — was **not expressible**: you cannot write a
-      `k`-fold `⊗` when `k` is a parameter, and no band form spans a non-arithmetic layout.
-      `Σ v < e . ket` already binds a variable this way; the missing piece was the same binder over
-      composition instead of superposition.
+      `Writer.tensor` is binary, so it cannot state a postcondition with `k` segments for a
+      parameter `k`, such as `k` independent adders at bases `j*(2*gSep+3)` (oblivious runways).
+      This constructor binds a variable over composition, as `Σ v < e . ket` does over
+      superposition.
 
-      Why it is on `Ket` and not on `Writer`, where §6 says `⊗` lives.  `Writer.denote` fixes its
-      `Ctx` before the match, so a `Writer` arm cannot re-enter itself under `c.withVar` — the
-      binder would have nowhere to bind.  `Ket.denote` already takes `Ctx` after the colon (that is
-      how `.sum` works), so the indexed form is a drop-in there and a signature change nowhere else.
+      It is on `Ket` and not on `Writer`. `Writer.denote` fixes its
+      `Ctx` before the match, so a `Writer` arm cannot re-enter itself under `c.withVar` — while
+      `Ket.denote` takes its `Ctx` after the colon, as `.sum` needs.
 
-      Soundness is by construction: the denotation below is the iterated `Writer.tensor` — the
+      The denotation below is the iterated `Writer.tensor` — the
       same left-to-right composition, `n` times, with the empty product at `n = 0` denoting the
-      identity `[(1, f)]`.  It introduces no new notion of state.
-
-      Not covered, deliberately: there is no binary `⊗` at ket level, so a fixed part outside the
+      identity `[(1, f)]`.  There is no binary `⊗` at ket level, so a fixed part outside the
       fold has to live inside the body.  Disjointness of the `v`-indexed bands is the author's
-      obligation exactly as it already is for binary `⊗` (§6) — this constructor does not weaken
-      that check, it inherits it. -/
+      obligation as it is for binary `⊗` (§6). -/
   | tensorIx (v : String) (bound : SExpr) (k : Ket)
   deriving Repr, Inhabited, Lean.ToExpr
 
@@ -255,9 +250,7 @@ inductive Outcomes where
   | prPred (pred : SProp') (op : CmpOp) (bound : SExpr)
   /-- `Pr[…] ⋈ e ∧ Pr[…] ⋈ e` — outcomes may be a conjunction of probability claims.
       `primer.prog` writes `Pr[ c[0] = 0 ] = (cos(theta))^2 ∧ Pr[ c[0] = 1 ] = (sin(theta))^2`.
-      Found by running the parser over the corpus, not by reading §7: the single-claim type
-      silently could not state a two-outcome distribution, which is the most ordinary thing a
-      measurement has. -/
+      A distribution over two outcomes needs this. -/
   | and (l r : Outcomes)
   deriving Inhabited, Repr, Lean.ToExpr
 
@@ -273,7 +266,7 @@ structure SpecBlock where
   resource : Resource
   /-- The `q:` expression of the unit's declaration line — `program[q: rec + n, c: n]` gives
       `some (rec + n)`.  This is the record base: `c[j]` is wire `qWidth + j`.  Parsed from the
-      file, so a lane never supplies it. -/
+      file, so a proof never supplies it. -/
   qWidth   : Option SExpr := none
   /-- Select the authored subnormalized record branch of an exact ensures assertion. -/
   given    : Option (Band × SExpr) := none
@@ -299,20 +292,14 @@ noncomputable def underBinders (de : DefEnv) (fuel : Nat) :
 noncomputable def SpecBlock.pre (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) : Prop :=
   underBinders de fuel b.binders c (fun c' => SProp'.holds de fuel c' b.requires)
 
-/-! ## §5 The wires an assertion names — the primitive the `none` arm needs
+/-! ## §5 The wires an assertion names
 
-`specTriple`'s `| none =>` arm is a full `dim`-wide density equality, and `Assertion.toVec` pads
-every unnamed wire with `|0⟩`.  A measuring block leaves a mixture on its record band, so that
-equality is false of it — not hard, false.  On `primer`'s `gadgetPaper` the data marginal matches
-the target exactly at `n = 1,2,3` for real and complex `α`, while the record wire comes back
-maximally mixed (`diag = [0.5, 0.5]`); `QParamMeaning.lean` keeps `specTripleTooStrong` as the
-negative example.  A ket names a band, and a ket assertion constrains only that band.
+An assertion constrains only the wires it names: `Assertion.toVec` pads every other wire with `|0⟩`,
+and a block that measures leaves a mixture on its record band. `Band.wires` (§1) gives the wires of
+a band, and the definitions below those of a writer and of a general ket. `satisfiesKetStab` in
+`QParamMeaning.lean` uses them. -/
 
-To say "stabilised on the wires the assertion names, free elsewhere" one must compute that set.
-`Band.wires` (§1) gives it for a band; these lift it to a writer and to a general ket.  Nothing
-here changes any existing meaning — it is additive, and `specTriple` is untouched. -/
-
-/-- the wires a writer names.  `tensor` is composition on disjoint bands, so the wires append. -/
+/-- The wires a writer names.  `tensor` is composition on disjoint bands, so the wires append. -/
 noncomputable def Writer.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Writer → List Nat
   | .ketE _ b     => b.wires de fuel c
   | .ketConst _ b => b.wires de fuel c
@@ -320,15 +307,11 @@ noncomputable def Writer.wires (de : DefEnv) (fuel : Nat) (c : Ctx) : Writer →
   | .ketMinus b   => b.wires de fuel c
   | .tensor l r   => Writer.wires de fuel c l ++ Writer.wires de fuel c r
 
-/-- the wires a ket names.
+/-- The wires a ket names.
 
-The binders are why this is not a one-liner.  A `Σ v < e . k` (and an indexed `⊗`) may have
-band expressions that mention `v` — `Lookup`'s segment bands do — so the named set is the union
-over the binder's whole range, taken in the same `c.withVar` the denotation uses.  Reading the body
-at the outer `c` would name the wrong wires at every `v ≠ 0`, silently.
-
-`ampAt` names nothing.  `α(e)` is a coefficient standing alone; it contributes an amplitude and
-no wire.  Returning `[]` is the honest answer, not a gap. -/
+A `Σ v < e . k` (and an indexed `⊗`) may have band expressions that mention `v`, so its wires are
+the union over the binder's range, with each body read in the context `c.withVar v j` that the
+denotation uses. `ampAt` is a coefficient standing alone and names no wire. -/
 noncomputable def Ket.wires (de : DefEnv) (fuel : Nat) : Ctx → Ket → List Nat
   | c, .w x           => Writer.wires de fuel c x
   | c, .smul _ k      => Ket.wires de fuel c k

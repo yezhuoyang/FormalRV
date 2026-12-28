@@ -25,21 +25,17 @@ open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra
   (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)
 
-
 prog_def p91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 
 qparmspec_def r91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog" for "program"
 
 qparmspec_defs d91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 
-
 /-- The parse, pinned — the body is two `X`s at literal wires, so it is its own ground form. -/
 theorem p91_is_the_parse : p91 = Circ.seq (Circ.X (GExpr.lit 0)) (Circ.X (GExpr.lit 1)) := rfl
 
-
 theorem p91_cost (env : List (String × Nat)) :
     Circ.cost? env [] p91 = some { t := 0, toff := 0, cliff := 2, rot := 0, meas := 0 } := rfl
-
 
 theorem r91_parse :
     r91.resource = [(ResKey.toffoli, SExpr.lit 0), (ResKey.t, SExpr.lit 0),
@@ -47,9 +43,7 @@ theorem r91_parse :
       (ResKey.depth, SExpr.lit 1), (ResKey.width, SExpr.lit 2), (ResKey.ops, SExpr.lit 2),
       (ResKey.qubits, SExpr.lit 2)] := rfl
 
-
 theorem r91_resource_is_not_empty : r91.resource ≠ [] := by rw [r91_parse]; simp
-
 
 theorem r91_specCostOK (F : Nat) (c : Ctx) :
     specCostOK r91 d91 F c { t := 0, toff := 0, cliff := 2, rot := 0, meas := 0 } := by
@@ -68,7 +62,6 @@ theorem r91_specCostOK (F : Nat) (c : Ctx) :
   · trivial   -- ops
   · trivial   -- qubits
 
-
 theorem r91_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK r91 d91 F c k := by
   intro h
@@ -83,25 +76,5 @@ theorem r91_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.clif
 
 theorem r91_refutes_one (F : Nat) (c : Ctx) : ¬ specCostOK r91 d91 F c { cliff := 1 } :=
   r91_refutes_a_wrong_clifford F c { cliff := 1 } (by decide)
-
-
-/-! ## §8 Rung 5 — `PauliCall`, both rows, and the door is named
-
-This rung was deferred with: *"its whole point is that the two rails inline
-through different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says
-which door it is about, and guessing that is how a row becomes decoration."*  That is a real
-requirement and it is met here rather than dodged:
-
-**This column is about `elabAt`.**  `specCostOK` compares the `resource` block's value against a
-`Cost`, and every `<g>_cost` lemma in this tree supplies that `Cost` from
-`Circ.cost? … (elabAt genv aenv f env …)`.  `loadConst_cost_G` and `p94_cost` name that door in
-their statements, so there is nothing to guess.  The PPM door (`toCircFreshInlined`) is a different
-lowering with its own obligation (`ppmSpecSat`), and a row that quietly mixed them would be exactly
-the decoration the quoted note warns about.
-
-The consolidation §3 records as *"recorded here rather than done"* is done — in
-`CorpusArithResourceCuccaro.popc_value_gen`, which is `popc_row`'s statement at an arbitrary
-`DefEnv` with the two lookups as hypotheses.  `94`'s `popc`/`bit` defines are character-identical to
-`93`'s, so the two `rfl`s below are also the check that they are. -/
 
 end FormalRV.Examples.PauliSeq

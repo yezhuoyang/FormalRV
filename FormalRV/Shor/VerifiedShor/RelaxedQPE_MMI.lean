@@ -230,7 +230,7 @@ Everything else (the `s_closest` subset/injectivity step, the totient count, the
 object-independent.
 
 So the assembly is stated once, over an abstract per-outcome probability `P`, and
-`Shor_correct_var_relaxed` becomes a one-line instance.  A second lane that computes its own
+`Shor_correct_var_relaxed` becomes a one-line instance.  A second proof that computes its own
 per-outcome probability — e.g. the `.prog` `outcomes` column, whose record-band Born read is
 `(1/r)·Σ_s qpe_prob` by `OutcomesOrbit.shorBandRead_eq_avg_qpe_prob` — instantiates this rather
 than re-deriving the totient argument. -/

@@ -410,7 +410,7 @@ theorem compareConst_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
       rw [update_neq _ _ _ _ (show B + 2*q.2 + 2 ≠ FL by omega),
           cuccaro_input_F_at_a B q.2 false 0 ju]
       simp
-    · -- the flag — the whole point of the gadget
+    · -- the flag, which holds the result of the comparison
       simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
       subst hp
       refine ⟨hfd, ?_⟩
@@ -693,7 +693,7 @@ theorem ctrlCompare_correct (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)
     rw [pmF_eq_prep B (2^bits - C) CT bits _ hCTb, update_eq, tcNeff_sel,
         applyNat_update_out B (B + 2*bits + 1) _ hPw _ CT _ hCTout,
         applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFLout]
-  -- Step 2 — the MAJ chain completes the prior design's forward comparator
+  -- Step 2 — the MAJ chain completes the Cuccaro forward comparator
   have h2 : Gate.applyNat (cuccaro_maj_chain bits B)
         (update (update (Gate.applyNat
           (cuccaro_prepareConstRead bits B (2^bits - tcNeff C bits jd))

@@ -122,6 +122,7 @@ theorem orbitLogical_correct (address : S × L → P) (logical : Matrix L L GI) 
   intro j _
   split <;> simp_all
 
+omit [DecidableEq S] [DecidableEq L] in
 /-- A decidable exact-arithmetic equality implies the complex encoder intertwiner. -/
 theorem exact_intertwines (address : S × L → P) (physical : Matrix P P GI)
     (logical : Matrix L L GI)

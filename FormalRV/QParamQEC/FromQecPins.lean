@@ -94,8 +94,8 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
 
 /-! ## §3. Merge/split are first-class, and their ancillas are counted. -/
 
-/-! **Ancillas must be `alloc`ed before a merge names them** — the silent free lunch this
-language exists to prevent. -/
+/-! Ancillas must be `alloc`ed before a merge names them, so that every ancilla a merge uses is
+counted. -/
 #guard (Parser.parseProgram "codes:
   Surface [[9,1,3]]
 program[q: 2, c: 48, anc: 0] (Surface[2] P):
@@ -103,16 +103,9 @@ program[q: 2, c: 48, anc: 0] (Surface[2] P):
 ").isOk == false
 /-! **A merge preserves data**: the merged block's `n` must be its operands' sum.
 
-**This control and the next were vacuous, and were found so by reading the message.**  Both
-wrote `mergedSurface[[20,1,3]] T0 = merge …` while `codes:` listed only `Surface`, so both died on
-
-    merge binds code type `mergedSurface[[20,1,3]]`, which the `codes:` section does not declare
-
-— not on `n`-preservation and not on the split rule.  Neither clause they name had ever been
-observed to fire.  Measured before and after: the fixed forms give *"merged block declared n = 20
-but its operands hold 18 data qubits"* and *"`split` must yield exactly the operands that were
-merged"*.  The other two controls in this section were checked the same way and do fire on their
-own clause — the `alloc` and operand-count checks run before the type lookup. -/
+The type `mergedSurface` must be listed under `codes:` in this example and the next. If it is not,
+the reader refuses the merge for the undeclared type before it reaches the check on `n` or on
+`split`. -/
 #guard (Parser.parseProgram "codes:
   Surface [[9,1,3]]
   mergedSurface [[20,1,3]]
@@ -261,17 +254,14 @@ program[q: 1, c: 24, anc: 0] (Surface[1] P):
 
 /-! ## §6. The parallel seam reads in the ground reader too.
 
-`mergeBatch` was the one seam-opener with no flat production, so `qec_def` could bind no file
-containing a batch — `QECStmt.mergeBatch` was a node this grammar had no way to produce.
+`qec_def` reads the flat form of `mergeBatch`. What is checked here is what `merge` checks: the
+ancilla band, the declared type, `n`-preservation, address range, and that the `split` yields what
+was merged.  **Target disjointness is not checked here** — `QParamQEC.File`'s §9a owns it and needs
+the §0c declared basis, which this reader does not carry — and the merged `k` is not checked here
+either.  A batch that parses in this section is therefore not thereby physical.
 
-What is checked here is what `merge` checks: the ancilla band, the declared type,
-`n`-preservation, address range, and that the `split` yields what was merged.  **Target
-disjointness is not checked here** — `QParamQEC.File`'s §9a owns it and needs the §0c declared
-basis, which this reader does not carry — and the merged `k` is not checked here either.  A batch
-that parses in this section is therefore not thereby physical.
-
-Each refusal's expected message is recorded beside it, because §3 above is a live example of
-controls that all died on one unrelated clause while naming four different ones. -/
+Each refusal's expected message is recorded beside it, so that a refusal for another reason is
+noticed. -/
 
 /-! Accept — the width-2 batch, flat, closed by a written `split`. -/
 #guard (Parser.parseProgram "codes:

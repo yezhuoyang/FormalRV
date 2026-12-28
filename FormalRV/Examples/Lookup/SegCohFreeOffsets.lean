@@ -59,20 +59,14 @@ open FormalRV.Framework
 
 /-! ## §1 The two gadget rows at arbitrary offsets and an arbitrary positive stride -/
 
-/-- **`unaryQROMSegCoh`'s and `unaryQROMCoh`'s rows, generic in the four band bases, the
-    position stride, both segment slack parameters, the control wire, the record base, both
-    table offsets, the dimension, the depth, the word width and the table.**
+/-- The rows of `unaryQROMSegCoh` and `unaryQROMCoh`, generic in the four band bases, the position
+stride, both segment slack parameters, the control wire, the record base, both table offsets, the
+dimension, the depth, the word width and the table.
 
-    This is the union of what `SegCohStride.all_three_rows_at_an_arbitrary_positive_stride`
-    (arbitrary `posStride`, `base = tOff = 0`) and
-    `SegCohGenLayout.row_at_a_gapped_layout_and_a_nonconstant_table` (arbitrary offsets,
-    `posStride = 1`) each had separately.
-
-    The `lookup` row is deliberately absent: it is the one row that genuinely needs
-    `base = tOff = 0`, because `SegToCoh.lookup_row_of_lkSeg_row_generic` reads those two scalars
-    off the caller's `Ctx`.  It stays at `SegCohStride.lookup_row_at_an_arbitrary_positive_stride`.
-
-    `0 < posStride` is load-bearing, not decoration -- see `SegCohStride` §9e. -/
+The `lookup` row is not included, because it needs `base = tOff = 0`:
+`SegToCoh.lookup_row_of_lkSeg_row_generic` reads those two scalars off the caller's `Ctx`. It is
+`SegCohStride.lookup_row_at_an_arbitrary_positive_stride`. The hypothesis `0 < posStride` is
+necessary; see `SegCohStride` §9e. -/
 theorem segcoh_rows_at_arbitrary_offsets
     (extra : VarEnv) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tv : ℕ → ℕ) (tf : ℕ → ℂ) (htf : ∀ k, tf k = ((tv k : Nat) : ℂ)) (hW : W + 2 ≤ 64)
@@ -126,11 +120,10 @@ theorem segcoh_rows_at_arbitrary_offsets_exists
 
 /-! ## §3 The two `define` calls the `requires` column contains
 
-`unaryQROMSegCoh`'s `requires` is the only one in the lane that calls a `define` from inside a
-comparison: `posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m)`.
-`SExpr.evalF`'s `.app` arm is the only fuel-consuming one, so each call costs one unit of fuel
-and its arguments are read at the remaining fuel -- that is what the `f + 1` / `f` split below
-records. -/
+Of the three blocks only `unaryQROMSegCoh` calls a `define` inside a comparison of its `requires`:
+`posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m)`. `SExpr.evalF`'s
+`.app` arm is the only fuel-consuming one, so each call costs one unit of fuel and its arguments are
+read at the remaining fuel -- that is what the `f + 1` / `f` split below records. -/
 
 /-- `posAt(b, s, m) = b + s * m`, as the parser stored it. -/
 def dPosAt : Defn :=
@@ -204,9 +197,8 @@ section §5 would be a theorem about a point the block may never be run at. -/
 /-- the witness context. -/
 noncomputable def cFO : Ctx := segCtxGen 1 3 0 2 5 3 3 0 15 2 3 17 19 tfNC
 
-/-- **All thirteen `unaryQROMSegCoh` `requires` conjuncts hold at the point**, under the
-    block's own `∀ y < 2^W . ∀ u < 2 . ∀α .` prefix.  First proof of
-    `SProp'.holds … lkSegReq.requires` anywhere in the lane. -/
+/-- **All thirteen `unaryQROMSegCoh` `requires` conjuncts hold at the point**, under the block's own
+`∀ y < 2^W . ∀ u < 2 . ∀α .` prefix. -/
 theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkDefs 64 cFO := by
   intro jy hjy ju hju g
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -335,7 +327,7 @@ theorem segcoh_rows_at_the_free_offset_point :
     tfNC_is_tvNC (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (StrideAssembly.htgt_at_segLen_W 5 3 3)
 
-/-- ...and the same union at exactly the `posStride = 2` layout the stride lane already uses,
+/-- ...and the same union at exactly the `posStride = 2` layout the stride proof already uses,
     with `base = tOff = 3`.  The segment half of this is
     `StrideAssembly.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional`; the coherent
     half is new -- `SegCohStride` could only reach `lkCohReq` through
@@ -343,7 +335,7 @@ theorem segcoh_rows_at_the_free_offset_point :
 
     This point is *not* legal, and neither is the shipped segment row at it: at `W = 2` the
     table clause `∀ k < 2^d . T[tOff + base + k] < 2^W` reads `tvNC 6 = 7` and `tvNC 7 = 8`
-    against `2^W = 4`.  It is kept only to show the coherent row lands at the stride lane's own
+    against `2^W = 4`.  It is kept only to show the coherent row lands at the stride proof's own
     layout; the legal witness is `segcoh_rows_at_the_free_offset_point`. -/
 theorem segcoh_rows_at_posStride_two_and_nonzero_offsets :
     ∃ C : BaseCom 16,
@@ -364,8 +356,8 @@ abbrev Point := Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × N
 /-- the point §5 fires at. -/
 def freeOffsetPoint : Point := (1, 3, 0, 2, 5, 3, 3, 0, 15, 2, 3, 17, 19)
 
-/-- every concrete point at which a `lkSegReq`/`lkCohReq` row is already shipped in this lane:
-    the three packed instances (`ListDriver.env1`/`env2`/`env3`, via `segCtxGen_is_segCtxG`),
+/-- The concrete points at which other files of this folder instantiate a `lkSegReq` or `lkCohReq`
+    row: the three packed instances (`ListDriver.env1`/`env2`/`env3`, via `segCtxGen_is_segCtxG`),
     `SegCohGenLayout.row_at_a_gapped_layout_and_a_nonconstant_table`,
     `StrideAssembly.all_three_rows_at_posStride_two_unconditional` and
     `StrideAssembly.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional`. -/

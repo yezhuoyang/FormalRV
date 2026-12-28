@@ -30,7 +30,7 @@ open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 
 open Matrix
 
-/-! ## §17. `hk0` is discharged — the `k = 0` record-band marginal is exactly `1/4`.
+/-! ## §17. `hk0`: the `k = 0` record-band marginal is exactly `1/4`
 
 The path is `Circ --elabAt--> Circ --toBaseCom--> BaseCom --c_eval--> DensityMat`, read off with
 §3's `readsProb`; there is no second semantics, and the value is computed, not assumed.
@@ -299,7 +299,7 @@ private theorem gTrTerm (a b c d : Bool) :
       norm_num
 
 -- `hk0` — the `k = 0` record-band marginal is exactly `1/4`.  This is hypothesis `hk0` of
--- `grover_N_of_k0_and_k1` (§15), character-identical to its binder, discharged.  It is also the
+-- `grover_N_of_k0_and_k1` (§15). It is also the
 -- refutation of `groverNfalse_S_shifted` at this parameter point: `1/4 ≠ 1 = groverProb 2 1`.
 -- It does not touch `hk1`, which needs the oracle, the diffusion and the `mcz` phase kick.
 theorem gN_k0_reads : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
@@ -329,7 +329,7 @@ theorem grover_N_of_k1
 #verify_clean FormalRV.Examples.Grover.Spec.gN_k0_reads
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_of_k1
 
-/-! ## §17. `hk1` — the `k = 1` marginal is exactly `1`.  `gN_k1_reads` is discharged.
+/-! ## §17. `hk1`: the `k = 1` marginal is exactly `1` (`gN_k1_reads`)
 
 At `n = 2`, `s = 3`, `k = 1` Grover is exact.  The state reaching the record band is `−|11⟩` on
 wires `0,1` — a global sign, which `v * vᴴ` cancels — so the record band writes `|11⟩` onto wires
@@ -694,9 +694,9 @@ theorem gN_k1_read : readsProb 6 4 2 3 (f_to_vec 6 gk1_g2 * (f_to_vec 6 gk1_g2)�
     f_to_vec_proj_eq 6 4 (by norm_num) true gk1_g2 rfl]
   exact FormalRV.Shor.ProgramAdapters.CircBornRail.trace_pureOf 6 gk1_g2
 
-/-! #### §17.8 `hk1` — discharged
+/-! #### §17.8 `gN_k1_reads`
 
-This is exactly hypothesis `hk1` of §15's `grover_N_of_k0_and_k1`.  The other hypothesis, `hk0`
+This is hypothesis `hk1` of §15's `grover_N_of_k0_and_k1`.  The other hypothesis, `hk0`
 (the `k = 0` marginal is `1/4`), is `gN_k0_reads`. -/
 
 theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
@@ -756,24 +756,7 @@ theorem gN_k1_grover_N_now_needs_only_k0
 #verify_clean FormalRV.Examples.Grover.Spec.gN_k1_reads
 #verify_clean FormalRV.Examples.Grover.Spec.gN_k1_grover_N_now_needs_only_k0
 
-/-
-  assembly note for the lead
-
-  Placement: paste this block into `FormalRV/Examples/Grover/GadgetSpec.lean` immediately before
-  `end FormalRV.Examples.Grover.Spec` (currently line 2519).  It must sit after `open Matrix` (line
-  1429, `ᴴ` is scoped notation) and after §15
-  (`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure`, `gN_recCell_pure`,
-  `grover_N_of_k0_and_k1`).  No new imports: everything used is already in the closure —
-  `f_to_vec_H_uc_eval` / `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` / `f_to_vec_proj_eq` /
-  `f_to_vec_proj_neq` (Core/PadAction + Core/GateDecompositions),
-  `FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` (QPE/ControlledGates), and
-  `CircBornRail.trace_pureOf`.
-
-  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is
-  introduced.
--/
-
-/-- **`grover_N` — discharged**, by feeding both marginals to §15's reduction. -/
+/-- **`grover_N` holds**, from the two record-band marginals and the reduction of §15. -/
 theorem grover_N_holds : grover_N := grover_N_of_k0_and_k1 gN_k0_reads gN_k1_reads
 
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_holds

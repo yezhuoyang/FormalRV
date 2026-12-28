@@ -62,7 +62,7 @@ theorem satisfiesWriter_junk (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w
 
 At `J = id` the interface degenerates to channel equality — which is exactly the transport that
 discharged all five units of the small ladder (`Examples/PauliLadder.lean`,
-`ppmSpecSat_of_denote_cEquiv`). So §3 is a strict generalisation of a lane with five closed rows,
+`ppmSpecSat_of_denote_cEquiv`). So §3 is a strict generalisation of a proof with five closed rows,
 not a new and untested shape.
 
 And `id` is not the only inhabitant — §2 exhibits `mixOn`, which is what a rotation gadget

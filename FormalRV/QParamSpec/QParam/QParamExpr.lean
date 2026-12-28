@@ -52,20 +52,15 @@ structure Ctx where
   vars : List (String × ℂ) := []
   arrs : List (String × (ℕ → ℂ)) := []
   amps : List (String × (ℕ → ℂ)) := []
-  /-- The register contents a band read decodes.  Wires and record slots share one index
-      space, so this single function serves both `q[…]` and `c[…]` — the repo's own convention.
-      Defaulting to all-`false` is the honest neutral: a band read against an unsupplied register
-      is `0`, and a caller that means something else must supply it. -/
+  /-- The register contents that a band read decodes. One function serves both `q[…]` and `c[…]`.
+  The default is all `false`, so a band read with no register supplied is `0`. -/
   regs : ℕ → Bool := fun _ => false
   /-- **The record base — the program's declared qubit width.**  `c[j]` is wire `rbase + j`.
 
-  It is a field, fed from the `q:` expression of the unit's own declaration line, which
-  `SpecBlock.qWidth` parses.  The base comes from the `.prog` file, not from a naming convention
-  and not from a lane's Lean code.  A naming convention would be wrong: computing it as
-  `toN (lookupVar "rec")`, i.e. guessing that the record base is whatever variable is called `rec`,
-  is false of the first lane that has records.  `FormalRV/Examples/DJ/DJLegacy.prog` declares
-  `program[q: rec + n, c: n]`, so DJ's records start at `rec + n`; under the guess, DJ's `c[0,n)`
-  would name wires `[rec, rec+n)` — the padding band, not the records. -/
+  It is supplied from the `q:` expression of the unit's declaration line, which `SpecBlock.qWidth`
+  parses. It is not the value of the variable called `rec`: `FormalRV/Examples/DJ/DJLegacy.prog`
+  declares `program[q: rec + n, c: n]`, so its records start at `rec + n`, and `[rec, rec+n)` is
+  padding. -/
   rbase : ℕ := 0
   deriving Inhabited
 
@@ -108,7 +103,7 @@ inductive CmpOp where
 /-- **A comparison is a `Prop`, and an integer one.**
 
 The `.cmp` arm gives an inequality over ℤ. An arm that produced `someBool = true` over ℂ would be
-logically fine and practically useless: every lane's precondition is destructured and closed by
+logically fine and practically useless: every proof's precondition is destructured and closed by
 `omega`, and `omega` cannot see through a `Bool` equation or through ℂ.
 
 And it is not a second evaluator.  `evalF` remains the one expression semantics; `toI` is the
@@ -206,7 +201,7 @@ inductive SExpr where
   /-- a `define` call, `f(e₁, …, eₙ)`. -/
   | app   (f : String) (args : List SExpr)
   /-- a function-valued `define`, applied: `f(e₁, …, eₙ)(x)`.
-      `Grover.prog:19` writes `define grvMark(s, α)(x) = α(x) - 2 * grvDelta(x, s) * α(s)`,
+      `Grover.prog` writes `define grvMark(s, α)(x) = α(x) - 2 * grvDelta(x, s) * α(s)`,
       and `{{ Σ x < 2^n . grvMark(s, α)(x) * (…) }}` applies it.  The second parameter list is
       not sugar for a longer first one: the corpus passes an amplitude family in the first list and
       an index in the second, so flattening them would put an amplitude where an index is read. -/
@@ -216,16 +211,12 @@ inductive SExpr where
       `c[mBase, mBase + stride*width : stride) = mr` inside a `requires`, so a band is not only a
       writer target; it is also a number.
 
-      The three expressions are inline rather than a `Band` field, and that is deliberate.
-      `Band` mentions `SExpr`, so an `SExpr` node carrying a `Band` makes the two types mutually
-      recursive — and every exhaustive `SExpr` recursion would then have to become a mutual block.
-      That is exactly the reasoning `GExpr.ifLt`'s docstring already gives for choosing `ifLt` over
-      `ite (p : GPred)`, so the same call is made here for the same reason.
-      `stride` is `lit 1` for a contiguous band; a single wire `c[e]` is `lo = e`, `hi = e+1`. -/
+      The three expressions are inline rather than a `Band` field, because `Band` mentions `SExpr`
+      and an `SExpr` node carrying a `Band` would make the two types mutually recursive. `stride` is
+      `lit 1` for a contiguous band; a single wire `c[e]` is `lo = e`, `hi = e+1`. -/
   | bandRead (sp : Space) (lo hi stride : SExpr)
-  /-- `if l ⋈ r then a else b`.  A comparison, not a full `SProp'` — the corpus uses only
-      `=`, `≠`, `≤` in this position, and a predicate-indexed conditional would make `SExpr` and
-      `SProp'` mutually recursive, which is the trap `GExpr.ifLt`'s docstring already records. -/
+  /-- `if l ⋈ r then a else b`, with one comparison as the condition. A condition of type `SProp'`
+  would make `SExpr` and `SProp'` mutually recursive. -/
   | iteCmp (op : CmpOp) (l r : SExpr) (a b : SExpr)
   deriving Repr, Inhabited, Lean.ToExpr
 
@@ -270,8 +261,7 @@ where
   | .iota         => .iota
   | .idx nm i     => .idx nm (go fuel v r i)
   | .amp nm i     => .amp nm (go fuel v r i)
-  -- via `substList`, not `as.map (·.subst …)`: inside a lambda the termination checker cannot
-  -- see that the elements come from `as`, so the map form fails to show structural recursion.
+  --
   | .app f as     => .app f (as.map (go fuel v r))
   | .appFun f as x => .appFun f (as.map (go fuel v r)) (go fuel v r x)
   | .bandRead sp lo hi st => .bandRead sp (go fuel v r lo) (go fuel v r hi) (go fuel v r st)
@@ -280,8 +270,8 @@ where
 
 /-! ## §3 Logic — `GRAMMAR.md` §2 -/
 
-/-- `QParamSpec` propositions.  Supersedes `FormalRV/QParamSpec/Core/SpecAst.lean`'s `SProp`, which
-    is the same shape over the wrong-sorted `GExpr` and has no `∀α`. -/
+/-- `QParamSpec` propositions, over `SExpr`. The type `SProp` of
+`FormalRV/QParamSpec/Core/SpecAst.lean` is similar, over `GExpr`, and has no `∀α`. -/
 inductive SProp' where
   | tt | ff
   | cmp   (op : CmpOp) (l r : SExpr)
@@ -294,16 +284,12 @@ inductive SProp' where
   | allLt (v : String) (bound : SExpr) (body : SProp')
   /-- `∃ v < e . P` — bounded. -/
   | exLt  (v : String) (bound : SExpr) (body : SProp')
-  /-- `∀α . P` — a quantifier over a declared amplitude family (§4).  This is the binder class
-      `SProp` had no way to express, and it is why five `QParamSpec` files declare `amps α`. -/
+  /-- `∀α . P`: a quantifier over a declared amplitude family (§4). -/
   | allAmp (a : String) (body : SProp')
-  -- There is no `papp` constructor, and its absence is load-bearing.
-  -- A proposition-valued `define` (`Order`, `BasicSetting`, … — 8 in the corpus, none recursive)
-  -- is expanded by the parser at each call site, exactly as §5's numeric `define` is.  An
-  -- interpreter arm for it would have to look the body up and recurse into it, which makes
-  -- `holds` well-founded rather than structural — and a well-founded `holds` does not reduce
-  -- definitionally, so `obtain ⟨h₁,…,h₅⟩ := hw` fails on every parsed precondition and every
-  -- `_eq` pin stops being `Iff.rfl`.  Measured, not guessed: that is exactly what happened.
+  -- There is no constructor for a call to a proposition-valued `define`: the parser expands such a
+  -- call where it occurs. An interpreter arm for it would recurse into the looked-up body, so
+  -- `holds` would be well-founded instead of structural and would not reduce by definition, and
+  -- `obtain ⟨h₁,…,h₅⟩ := hw` would fail on a parsed precondition.
   deriving Repr, Inhabited, Lean.ToExpr
 
 /-- Substitute an expression for a variable inside a proposition — what parser-side expansion of
@@ -326,22 +312,16 @@ def SProp'.subst (fuel : Nat) (v : String) (r : SExpr) : SProp' → SProp'
 
 /-! ## §4 The one interpreter
 
-`SExpr.evalF` and `SProp'.holds` are the only functions out of these types.  There is no
-`evalNat`, no `holdsAt`, no per-lane unfolding set — the mistake `SpecAst.lean` §0.1's rule 0
-already forbids for `SProp`, restated here because this type is new and the rule must arrive with
-it rather than after it. -/
+`SExpr.evalF` and `SProp'.holds` are the functions that give these types their meaning. No example
+defines another. -/
 
 /-- A `define`'s two parameter lists and its body (§5).  `second` is empty for the ordinary form
     and holds the trailing binder for a function-valued define (`grvMark(s, α)(x)`).
 
-    Recursive `define`s exist — 26 of them in the corpus, e.g. `zeroBits(0,s)` /
-    `zeroBits(k+1,s)` — so evaluation is fuel-bounded rather than structural.  Fuel exhaustion
-    yields `0`, never a stuck term.
+    A `define` may be recursive, as `zeroBits(0, s)` / `zeroBits(k+1, s)` of `Grover.prog` is, so
+    evaluation is bounded by fuel. A call that runs out of fuel yields `0`.
 
-    `Lean.ToExpr` is load-bearing: without it a `DefEnv` cannot be reflected into a Lean
-    constant, so consumers would pass `de := []`, and `SExpr.evalF`'s `.app` arm would return `0`
-    for every user-declared function — a parsed `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)`
-    would mean `Pr[…] = 0`. -/
+`Lean.ToExpr` is derived so that `qparmspec_defs` can reflect a `DefEnv` into a Lean constant. -/
 structure Defn where
   params : List String
   second : List String := []
@@ -414,8 +394,8 @@ noncomputable def SExpr.evalF (de : DefEnv) : ℕ → Ctx → SExpr → ℂ
   | f,      c, .iteCmp op l r a b =>
       if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r)
       then SExpr.evalF de f c a else SExpr.evalF de f c b
-  -- The only fuel-consuming arm.  A `define` may be recursive, so this is where divergence
-  -- would live if it lived anywhere; at zero fuel the call yields `0` rather than getting stuck.
+  -- `.app` and `.appFun` are the arms that consume fuel. A `define` may be recursive, and at zero
+  -- fuel the call yields `0`.
   | 0,      _, .app _ _      => 0
   | (f+1),  c, .app nm args  =>
       match de.find? (fun p => p.1 == nm) with
@@ -438,8 +418,8 @@ noncomputable def SExpr.evalF (de : DefEnv) : ℕ → Ctx → SExpr → ℂ
           let c' : Ctx := { c with vars := (d.second.zip [xv]) ++ (d.params.zip vals) ++ c.vars }
           SExpr.evalF de f c' d.body
 
-/-- The six comparisons, on real parts — §2 is explicit that they are non-associative and the
-    corpus only ever compares integer-valued expressions. -/
+/-- The six comparisons, as the condition of an `if`. `=` and `≠` compare complex values, and the
+other four compare real parts. -/
 noncomputable def cmpHolds : CmpOp → ℂ → ℂ → Bool
   | .eq, x, y => decide (x = y)
   | .ne, x, y => decide (x ≠ y)
@@ -455,11 +435,8 @@ end
     would let a numeric call land in a proposition position without the parser noticing. -/
 abbrev PDefEnv := List (String × (List String × SProp'))
 
-/-- **The one function from `SProp'` to `Prop`.**  There is no second one.
-
-`fuel` is the recursion measure, not decoration: `.papp` may call a recursive prop-valued
-`define`, so the structural argument alone does not decrease.  At zero fuel a `.papp` is `False` —
-the safe direction, since a precondition that cannot be unfolded must not be assumable. -/
+/-- The meaning of an `SProp'` as a `Prop`, by structural recursion. `fuel` is passed to
+`SExpr.evalF`, which needs it for recursive `define`s. -/
 noncomputable def SProp'.holds (de : DefEnv) (fuel : ℕ) : Ctx → SProp' → Prop
   | _, .tt            => True
   | _, .ff            => False
@@ -504,10 +481,9 @@ theorem SProp'.guard_of_not_imp (p : SProp') (h : ∀ l r, p ≠ .imp l r) : p.g
 
 /-! ## §4b The `c`-bands a predicate reads
 
-`Pr[ rFound(c[0,m), m, r, a, N) ]` is an event, not a band read: the band is an argument.  To give
-it a characteristic projector we must know which record bits the event depends on, so we collect
-them syntactically.  `.q` reads are deliberately not collected — an event ranges over classical
-outcomes; a `q` band inside a predicate is a different (and currently unused) animal. -/
+`Pr[ rFound(c[0,m), m, r, a, N) ]` is an event, not a band read: the band is an argument.  Its
+characteristic projector depends on which record bits the event reads, so these are collected from
+the syntax. `.q` reads are not collected, because an event ranges over classical outcomes. -/
 
 /-- The `(lo, hi)` of every `c`-space `bandRead` in an expression. -/
 def SExpr.cBands : SExpr → List (SExpr × SExpr)
@@ -533,13 +509,10 @@ def SProp'.cBands : SProp' → List (SExpr × SExpr)
   | .allAmp _ p => p.cBands
   | _ => []
 
-/-! ## §V Anti-vacuity — compiled evidence that the leaves mean what §1 says
+/-! ## §V Checks that the leaves mean what §1 says
 
-`SExpr.evalF` is noncomputable (it goes through `Real.sqrt`/`Real.exp`/`Real.pi`), so this
-column cannot be a `#guard` — it has to be proved.  That is the honest trade: the language is
-proof-only by construction, and these are the theorems that stop the tower from being a docstring.
-
-The first two are the whole reason this type exists rather than an extension of `GExpr`. -/
+`SExpr.evalF` is noncomputable (it goes through `Real.sqrt`, `Real.exp` and `Real.pi`), so these
+checks are theorems and not `#guard`s. -/
 
 section Evidence
 
@@ -558,7 +531,7 @@ theorem div_is_exact : SExpr.evalF [] 10 c0 (.div (.lit 7) (.lit 2)) = (7 : ℂ)
 theorem fdiv_is_floor : SExpr.evalF [] 10 c0 (.fdiv (.lit 7) (.lit 2)) = 3 := by
   norm_num [SExpr.evalF, toI, show Int.fdiv 7 2 = 3 from rfl]
 
-/-- …and they disagree, which is what makes keeping them apart load-bearing. -/
+/-- Exact and floor division differ at `7` and `2`. -/
 theorem div_ne_fdiv :
     SExpr.evalF [] 10 c0 (.div (.lit 7) (.lit 2)) ≠
     SExpr.evalF [] 10 c0 (.fdiv (.lit 7) (.lit 2)) := by
@@ -592,10 +565,7 @@ theorem isqrt_is_nat_sqrt :
     SExpr.evalF [] 10 c0 (.isqrt (.lit 10)) = ((Nat.sqrt (toN 10) : ℕ) : ℂ) := by
   simp [SExpr.evalF]
 
-/-- **`ι` is unexercised.**  §1's table defines it, so the constructor exists; the corpus writes
-    it zero times (measured across all eight files).  Recorded rather than deleted — the grammar is
-    the authority — but nothing below it is evidence that it is right, and a reader must not take
-    the constructor's existence for coverage. -/
+/-- `ι` evaluates to the imaginary unit. -/
 theorem iota_is_I : SExpr.evalF [] 10 c0 .iota = Complex.I := by simp [SExpr.evalF]
 
 end Evidence

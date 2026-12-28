@@ -25,9 +25,7 @@ private def noComment (s : String) : String := (s.splitOn "#").headD s
 /-- `<kw> { k: v, … }` — one reader for all three declaration blocks.  Tolerant of a block spanning
 lines.
 
-Generalised from `parseResource` rather than copied.  `resource`, `spec` and `machine` have the
-same shape and three readers for one shape is how three blocks come to disagree about what a
-trailing brace means. -/
+`machine` and `spec` blocks are read by `parseMachineUnits` and `parseNamedResourceSpecs`. -/
 def parseBlockKV (kw : String) (src : String) : List (String × Nat) :=
   if kw == "machine" then (parseMachineUnits src).toOption.getD [] else
   if kw == "spec" then (parseNamedResourceSpecs src).toOption.getD [] else
@@ -57,11 +55,8 @@ def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
     spec     { peak_qubits: 44, runtime_us: … }   how big a machine?  computed, peaks
     machine  { qubits: 2048, decoders: 4, … }     what have we got?   given, the supply
 
-**`resource` and `spec` are different kinds and must not share a block.**  Both are derived from
-the parse, so folding the peaks into `resource` would have been one fewer production — but the two
-answer different questions and a reader who adds them, or compares one file's `ops` against
-another's `peak_qubits`, is making a category error the syntax should not permit.  A total is
-additive across composition; a peak is a maximum.
+**`resource` and `spec` are different kinds and must not share a block.**  Both are computed from
+the parsed program, but a total is additive across composition; a peak is a maximum.
 
 **And `machine` is the only block that is not derived.**  It is an input — the assumption half,
 exactly as `assumes`/`ensures` split at every layer above.  The obligation is then two-sided and
@@ -105,12 +100,8 @@ def specSpecOK (P : SysParams) (env : String → Nat) (p : SysProg) (ss : List (
 
 /-- **Which spec keys the listing actually writes — the anti-vacuity companion for `specSpecOK`.**
 
-**It was missing, and it is the one companion this block did not have.**  The resource block has
-`resourceKeysPresent`, the machine block has `machineKeysPresent`, and both are printed on every
-build precisely so a green verdict cannot be read as "checked" when it means "compared nothing".
-The `spec` block — the six quantities a machine is sized by — had no such companion, so
-`specSpecOK … [] = true` and the build line still printed a confident `SPEC:` row computed from
-the walk.  An empty declaration and a fully-checked one were indistinguishable in the report.
+`specSpecOK` accepts a listing that declares no key, so this list tells how much was checked.
+`resourceKeysPresent` and `machineKeysPresent` do the same for the other two blocks.
 
 `specOf` is not consulted here.  Presence is a property of the text, and computing it from the
 walk would make the companion agree with the thing it exists to audit. -/
@@ -119,14 +110,9 @@ def specKeysPresent (ss : List (String × Nat)) : List String :=
 
 /-! ## §5b′. Bounds — `k_min` / `k_max` beside every exact key.
 
-**The nine `spec` keys are equalities, and an equality is a measurement of one schedule.**
-`specSpecOK` compares `dv == kv.2`, so `runtime_ns: 6000` says *this listing, scheduled exactly as
-written, has makespan 6000 ns*.  It cannot say "this program takes at most 6000 ns" (a claim a
-different, worse schedule could still honour) and it cannot say "this program takes at least
-4000 ns" (a claim about every schedule).  Those are the two directions a bound has, and neither was
-writable.
-
-So every column `k` gains two optional companions, **the direction in the name**:
+The nine `spec` keys are equalities about this listing's schedule: `runtime_ns: 6000` says that the
+listing, scheduled as written, has makespan 6000 ns. A bound on the program is a different claim, so
+every column `k` has two optional companion keys:
 
 | declared | asserts | checked against |
 |---|---|---|
@@ -135,38 +121,24 @@ So every column `k` gains two optional companions, **the direction in the name**
 | `k_min: N` | `N ≤ quantity` | a **schedule-invariant floor**, never the computed column |
 
 A listing may declare any subset of `{k, k_min, k_max}`; declaring none of them leaves the column
-unchecked exactly as today, and `specBoundKeysPresent` is what says so out loud.
+unchecked, which `specBoundKeysPresent` reports.
 
-**Why the two directions are not symmetric — this is the whole point of the section.**
-
-An upper bound is honestly witnessed by the listing's own schedule: this schedule exists and runs in
-`runtimeNs`, so `runtimeNs ≤ N` really does establish "the program can be run in ≤ N".  The witness
-is the artifact.
-
-A lower bound is not.  `N ≤ (this listing's makespan)` says only that this arrangement is no faster
-than `N` — reorder the instructions, overlap them, and the same program on the same machine beats
-it.  Checked that way `runtime_ns_min` would be a statement about a text dressed as a statement
-about a computation, and it would PASS on every listing whose author padded the start times.  That
-is the vacuity this layer keeps re-learning (`specKeysPresent`, `Not_found -> Lit 0`), and it would
-be the worst instance yet because the number would look like physics.
-
-So a `k_min` is checked against a quantity that no reordering can change, and for `runtime_ns`
-there is exactly one such quantity at this layer: **the magic-supply floor.**  The factories deliver
-`factories` states every `magic_state_latency_ns`; a program drawing `magic` of them cannot finish
-before they have been produced, in any order, at any width.
+The two directions are checked differently. The listing's own schedule is a witness for an upper
+bound: it runs in `runtimeNs`, so `runtimeNs ≤ N` shows that the program can be run in at most `N`.
+It is no witness for a lower bound, because another order of the same instructions may be faster. A
+`k_min` is therefore checked against a quantity that does not depend on the schedule. For
+`runtime_ns` this is the magic-supply floor.  The factories deliver `factories` states every
+`magic_state_latency_ns`; a program drawing `magic` of them cannot finish before they have been
+produced, in any order, at any width.
 
 `magicSupplyFloorNs` below is `ceil(n / count) * period` (`magicSupplyUs` in
-`FormalRV/QEC/Parametric/ResourceLayers.lean`), in nanoseconds, read off a `.sysprog`.  Nothing
-here is proved about `SysProg` executions — this
-layer has no `Exec`, so a `k_min` verdict is a `#guard`-grade computation over the parse, not a
-theorem.  Said here so a green build line cannot be quoted as one.
+`FormalRV/QEC/Parametric/ResourceLayers.lean`), in nanoseconds, read off a `.sysprog`.  A `k_min`
+verdict is a computation over the parsed listing. No theorem about `SysProg` executions is proved
+here.
 
-And for the other eight columns there is no such floor, so `k_min` **refuses** on them.  A
-schedule-invariant lower bound on `peak_qubits` would need a liveness argument no walk here makes
-(reordering shortens lifetimes); on `peak_decoders`/`peak_routes`/`peak_gates`/`overlap` a fully
-serial schedule drives every one of them to its minimum.  Inventing a floor to make the key "work"
-would produce precisely the meaningless-but-green number this section exists to prevent, so the
-table says `.error` and the checker names the column. -/
+For the other eight columns no such floor is defined, and a `k_min` on them is refused. A lower
+bound on `peak_qubits` would need a liveness argument, and a serial schedule brings `peak_decoders`,
+`peak_routes`, `peak_gates` and `overlap` to their minimum. -/
 
 /-- **The magic-supply floor, in nanoseconds** — `ceil(magic / factories) * request_magic_ns`.
 
@@ -186,7 +158,7 @@ def magicSupplyFloorNs (magic factories requestMagicNs : Nat) : Nat :=
 declared magic count and not a second opinion about it.  `factories` and `magic_state_latency_ns`
 come from the listing's own `machine { … }` block.
 
-**The `Except` is the point.**  A listing with no `machine` block, or one missing either key, has
+A listing with no `machine` block, or one missing either key, has
 no floor — and a `runtime_ns_min` checked against a missing floor must refuse, never pass.  Every
 arm below names the key it could not find, so the refusal is actionable. -/
 def magicSupplyFloorOf (p : SysProg) (ms : List (String × Nat)) : Except String Nat :=
@@ -200,9 +172,8 @@ def magicSupplyFloorOf (p : SysProg) (ms : List (String × Nat)) : Except String
 /-- **The schedule-invariant floor of each spec column — the only quantity a `k_min` may be checked
 against.**  One row per column, `.error` where no such floor exists at this layer.
 
-The `.error` rows are not placeholders to be filled in later with the computed column.  Filling
-one in that way would silently turn `k_min` into "N ≤ this schedule's own peak", which is the
-statement §5b′ exists to forbid. -/
+The `.error` rows must not be replaced by the computed column, which would turn `k_min` into a
+statement about this listing's schedule only. -/
 def specFloors (p : SysProg) (ms : List (String × Nat)) : List (String × Except String Nat) :=
   specKeyNames.map (fun k =>
     if k == "runtime_ns" then (k, magicSupplyFloorOf p ms)
@@ -214,23 +185,15 @@ def specFloors (p : SysProg) (ms : List (String × Nat)) : List (String × Excep
 def specBoundKeyNames : List String :=
   specKeyNames.flatMap (fun k => [k ++ "_min", k ++ "_max"])
 
-/-- **The timing walk vanished while the program did not.**
+/-- The timing walk is empty although the program has instructions.
 
-`windows` skips a `forRange` whose trip count evaluates to `0`.  A listing whose loop bounds are
-symbolic and which declares no `witness` grounds every variable to `0`, so every loop is skipped
-and the whole program disappears from the timing walk — while `costOf` still counts its
-instructions.  Measured on `Grover.sysprog`: `makespan = 0` with **31560** resolved ops, and no
-`witness` line at all.
+`windows` skips a `forRange` whose trip count evaluates to `0`. In a listing with symbolic loop
+bounds and no `witness` every variable reads as `0`, so the loops are skipped and the makespan is
+`0`, while `costOf` still counts the instructions. Every `k_max` would then hold trivially, so
+`specBoundFailures` refuses every declared bound in this case.
 
-That makes every `k_max` trivially true.  `peak_qubits_max: 0`, `runtime_ns_max: 1` — anything at
-all is `≥ 0`, so the bound is satisfied by a schedule that does not exist.  This is precisely the
-vacuity `specKeysPresent` was written for, one layer down: not "compared nothing" but "compared
-against nothing".  A bound adjudicated on an empty walk is not a weak bound, it is not a bound.
-
-So a degenerate walk refuses every declared bound rather than satisfying it.  The two halves are
-checked together deliberately: `runtimeNs = 0` alone is legitimate (`primer`'s body really is
-`skip`, and `Pins.lean:44` says so), and `0 < ops` alone is the normal case.  It is the conjunction
-— instructions that take no time — that says the walk lost the program. -/
+Both conditions are needed: a makespan of `0` alone is legitimate for a program whose body is
+`skip`. -/
 def scheduleIsVacuous (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
   (specOf P env p).runtimeNs == 0 && 0 < (costOf p).ops
 
@@ -282,12 +245,8 @@ def specBoundsOK (P : SysParams) (env : String → Nat) (p : SysProg)
 /-- **Which bound keys the listing actually writes — the anti-vacuity companion for
 `specBoundsOK`.**
 
-The same companion `specKeysPresent` is, for the same reason and with one extra edge.  Read that
-docstring first: it exists because `specSpecOK … [] = true` printed a confident `SPEC:` row for a
-listing that declared nothing, so "checked everything" and "compared nothing" were the same green.
-A bound block is worse in that respect, because `specBoundsOK … [] = true` is the state of every
-listing in the corpus today — no shipped `.sysprog` declares a single bound — so an unreported empty
-verdict would read as "all bounds hold" on nine columns of nothing.
+`specBoundsOK` is true for a listing that declares no bound, so this list tells how much was
+checked.
 
 Presence is a property of the text.  `specFloors` is not consulted here, for the same reason
 `specKeysPresent` does not consult `specOf`. -/
@@ -332,8 +291,7 @@ def machineKeysPresent (ms : List (String × Nat)) : List String :=
 The quantities are those that `System/Machine.lean` declares: `maxPatches`, `decoderService`,
 `factoryCount`, `syndromeBandwidth` and `routingBandwidth`.
 
-⇒ The block is the projection of a `Machine` record, and `Pins` holds the text and the record equal.
-A listing that names a machine is naming one that exists in Lean. -/
+`renderMachine` writes the block of a `Machine` record. -/
 
 /-- **The timing parameters of a `Machine`, total — no `Option`, no default.**
 
@@ -375,9 +333,7 @@ absent. -/
 
 /-- The supply a `Machine` offers, in the `machine { … }` block's own keys.
 
-`runtime_us` is not a machine field and is deliberately absent: a machine does not impose a
-deadline, a mission does.  A listing wanting one declares it in its own block, and `overSupply`
-checks whatever is declared. -/
+A deadline is not a property of a machine and is not a key here. -/
 def machineSupply (M : FormalRV.System.Machine.Machine) : List (String × Nat) :=
   [("qubits", M.maxPatches), ("factories", M.factoryCount),
    ("max_parallel_gates", M.maxParallelGates)]
@@ -385,18 +341,10 @@ def machineSupply (M : FormalRV.System.Machine.Machine) : List (String × Nat) :
 /-- **The machine's tunables** — the knobs that are not supply bounds but still parameterise every
 check: the code distance, the reaction budget, the clock, and the factory latency.
 
-They were scattered: `d`/`react`/`factories` in a `#` comment, the clock in a `#` comment nothing
-parsed, and the distillation period as a Lean constant (`distillPeriod := 135`) no listing could
-override.  A tunable that lives in the checker is not tunable.
-
-`overSupply` looks up only the keys `supplyPairs` names, so these ride in the same block without
-being read as ceilings — one block, one place a reader looks for "what machine is this", and no
-second syntax for the half of a machine that is not a bound. -/
+`overSupply` looks up only the keys `supplyPairs` names, so these keys can stand in the same block
+without being read as bounds. -/
 def machineTunables (M : FormalRV.System.Machine.Machine) : List (String × Nat) :=
-  -- **`d` is gone from this block.**  A code distance is a QEC-layer parameter and the system
-  --    layer knows hardware latencies and service capacities, not codes.  It was here only because
-  --    `Compile.opHold` priced every duration in surface-code rounds; `opHoldNs` replaced that with
-  --    atomic nanoseconds and nothing below needs a distance any more.
+  -- The code distance is not a key here: it belongs to the QEC layer.
   [-- Atomic hardware, in nanoseconds — what a datasheet quotes.  The surface-code cycle is
    --   Derived from these (`Machine.derivedCycleNs`) and is deliberately not a key: a cycle is a
    --   Consequence of the hardware, not a knob, and declaring it would let a listing assert a cycle
@@ -410,36 +358,22 @@ def machineTunables (M : FormalRV.System.Machine.Machine) : List (String × Nat)
    ("decoder_latency_ns", M.reactionNs),
    ("magic_state_latency_ns", M.factoryPeriodCycles * M.cycleTimeNs)]
 
-/-- Render a `Machine` as the block a listing declares — so the text is generated from the record
-and the two cannot drift.
-
-`runtime_us` is gone.  A deadline is a property of a mission, not of a machine, and carrying it
-here made `renderMachine` take an argument that had nothing to do with the record. -/
+/-- Render a `Machine` as the `machine { … }` block a listing declares. -/
 def renderMachine (M : FormalRV.System.Machine.Machine) : String :=
   "machine { " ++ String.intercalate ", "
     ((machineSupply M ++ machineTunables M).map
       (fun kv => kv.1 ++ ": " ++ toString kv.2 ++ " " ++
         (machineUnit kv.1).getD "UNSUPPORTED")) ++ " }"
 
-/-! ### Every tunable is read from the file — the accessors, and the refusal.
+/-! ### Every tunable is read from the file.
 
-**A tunable the listing declares and the checker ignores is worse than one it never declared.**
-It reads as a knob and it is a decoration.  This layer shipped four of them:
+The accessors are `dOf`, `reactOf`, `factoriesOf`, `cycleNsOf` and `distillOf`. The first three read
+the machine block and fall back on the `#` header, the last two read the machine block only. Where
+the decoder latency or the factory count is written in both places, `tunableConflicts` lists the
+disagreements. -/
 
-| tunable | was | now |
-|---|---|---|
-| `d` | `f.header.d.getD 27` in `Spec`, `getD 3` in `Pins` — two defaults for one parameter | `dOf`, one accessor |
-| cycle duration | written `# cycle = 1000 ns` in every listing, **parsed by nothing**; `.us` hard-coded | `cycleNsOf` |
-| distillation period | `distillPeriod : Nat := 135`, a Lean constant | `distillOf`, from `machine { }` |
-| `react`, `factories` | read from the header only | `reactOf` / `factoriesOf`, machine block first |
-
-The machine block is consulted first AND the `#` header is the fallback, because the block is the
-projection of a `Machine` record and the header is prose that predates it.  Where both are present
-they must agree — `#sys_resource` refuses otherwise, which is the control that makes having two
-places to write a number safe rather than merely convenient. -/
-
-/-- `none` means the listing did not declare it.  Callers must refuse rather than default — a
-default is how a listing gets priced at a distance it never named. -/
+/-- `none` means the listing did not declare it.  Callers must refuse in that case and not use a
+default. -/
 def tunable (f : SysFile) (ms : List (String × Nat)) (key : String) (fromHeader : Option Nat) :
     Option Nat :=
   match declared ms key with
@@ -454,14 +388,12 @@ def factoriesOf (f : SysFile) (ms : List (String × Nat)) : Option Nat :=
   tunable f ms "factories" f.header.factories
 def cycleNsOf (f : SysFile) (ms : List (String × Nat)) : Option Nat :=
   tunable f ms "gate2q_ns" none
-/-- No header fallback — the distillation period was never in the `#` lines.  It was the Lean
-constant `distillPeriod := 135`, quoted from `Compile.strideF`; a listing on a machine with a
-different factory latency could not say so. -/
+/-- The distillation period, read from the machine block. There is no fallback on the header. -/
 def distillOf (f : SysFile) (ms : List (String × Nat)) : Option Nat :=
   declared ms "magic_state_latency_ns"
 
-/-- **The tunables a listing must declare**, with what it declared.  `none` names the omission, so
-a refusal can say which knob is missing rather than reporting a default that looked fine. -/
+/-- **The tunables a listing must declare**, with what it declared.  The result lists the missing
+keys, so a refusal can name them. -/
 def missingTunables (f : SysFile) (ms : List (String × Nat)) : List String :=
   (([("decoder_latency_ns", reactOf f ms), ("factories", factoriesOf f ms),
      ("gate2q_ns", cycleNsOf f ms), ("magic_state_latency_ns", distillOf f ms)]).filter
@@ -470,36 +402,22 @@ def missingTunables (f : SysFile) (ms : List (String × Nat)) : List String :=
 /-- Where a tunable is written twice, the two must agree.  Returns the disagreements as
 `(key, header, machine block)`. -/
 def tunableConflicts (f : SysFile) (ms : List (String × Nat)) : List (String × Nat × Nat) :=
-  -- `("d", …)` appeared here twice and both rows were dead: `d` left `machineTunables` when
-  --   the system layer stopped caring about code distance, so `declared ms "d"` is always `none`
-  --   and neither row could ever fire.  A duplicate dead row is two ways to read a check as
-  --   covering something it does not.
+  -- Only keys written in both places are compared.
   ([("decoder_latency_ns", f.header.react), ("factories", f.header.factories)]).filterMap (fun kv =>
     match kv.2, declared ms kv.1 with
     | some hv, some mv => if hv == mv then none else some (kv.1, hv, mv)
     | _, _ => none)
 
-/-- **The spec of a file, at its own declared distance and parameter point.**
+/-- The spec of a file at its own parameter point, with the timing parameters of its machine block.
 
-This is the function every theorem must use.  Writing `specOf 3 f.env (resolved f)` in a theorem
-hard-codes a machine parameter into a statement about a listing — the number `3` is then part of the
-claim rather than read from the artifact, and the theorem stays true if the listing's `d` changes.
-`dflt` is supplied by the caller, which is refusing on `missingTunables` before it gets here. -/
+`dflt` is used when the block does not give all of them, so a caller first refuses a file with
+missing keys. A theorem about a listing should use this form, which reads the parameters from the
+file and does not write them into the statement. -/
 def specOfFile (f : SysFile) (ms : List (String × Nat)) (dflt : SysParams) : SysSpec :=
   specOf ((paramsOf ms).getD dflt) f.env (resolved f)
 
-/-- **The spec of a file, read entirely from its own parse.**
-
-This is the form a theorem must use.  It mentions no machine constant at all: the distance comes
-from the listing's `# schedule d=…`, the parameter point from its `witness`, and the program from
-its text.  A theorem written as `specOf 3 f.env (resolved f)` puts the number `3` into the claim —
-it stays true if the listing's declared distance changes, which makes it a statement about an
-arithmetic expression rather than about the artifact.
-
-The `getD` is unreachable on any checked listing.  `#sys_resource` refuses a file whose tunables
-are not declared (`missingTunables`), so by the time a theorem is stated about a corpus member the
-`Option` is `some`.  Pin `f.header.d = some k` beside any use so a reader can see which distance
-the figure is at — the value is in the artifact, not in the theorem. -/
+/-- The spec of a file at its own parameter point, with the timing parameters `P` given by the
+caller. -/
 def specOfHeader (f : SysFile) (P : SysParams) : SysSpec :=
   specOf P f.env (resolved f)
 
@@ -510,12 +428,9 @@ def machineFitsFile (f : SysFile) (P : SysParams) (ms : List (String × Nat)) : 
 
 /-- Render the computed `spec` line, so a listing's declaration is derived from its own parse.
 
-**It emits the nine exact keys and no `k_min`/`k_max`, deliberately.**  A rendered bound would be
-this walk's own number wearing an inequality — `runtime_ns_max: <the makespan>` is the equality
-again, and `runtime_ns_min: <the makespan>` is the schedule-measured lower bound §5b′ forbids.  A
-bound is a claim the author makes and the checker adjudicates, so it is written by hand or not at
-all.  `renderSpecFloor` is the one bound that can be derived, and it is a separate function so
-that nothing pastes it into this line by accident. -/
+It emits the nine exact keys and no `k_min`/`k_max`. A bound is a claim the author makes and the
+checker decides, so it is written by hand. `renderSpecFloor` prints the one bound that can be
+derived. -/
 def renderSpec (P : SysParams) (env : String → Nat) (p : SysProg) : String :=
   "spec { " ++ String.intercalate ", "
     ((specKeys P env p).map (fun kv => kv.1 ++ ": " ++ toString kv.2)) ++ " }"
@@ -534,18 +449,16 @@ def renderSpecFloor (p : SysProg) (ms : List (String × Nat)) : String :=
 
 /-- Every countable key, paired with what the program says.
 
-The last three are the classical volume, and they are the point of this layer.  `decode_bits`
-is the total width of the bands the decodes declare they ingest — read off the listing, not
-recomputed from `rounds × patches × checks`.  `System/SysProg.lean` records what the recomputed
-version was worth: *"the VM's syndrome figure was invariant to an 8× swing in decode volume"*.
-Once the listing states it, a wrong program yields a wrong number and the two can disagree.
+The last three are the classical volume. `decode_bits` is the total width of the bands the decodes
+declare they read. It is taken from the listing and not recomputed from `rounds × patches × checks`,
+so a wrong program gives a wrong number.
 
 `bands_declared` travels with them and must be quoted alongside: `decode_bits: 0` is what a
 listing declaring nothing looks like, and it is indistinguishable from a listing that genuinely
 decodes nothing unless the band count is beside it.
 
-Evaluated at `litEnv`.  Sound because the listings carry no free index — `hasFreeIndex` is the
-control for exactly that, and `Pins.lean` runs it. -/
+The volume is evaluated with every variable at `0`, which is sound only for a listing without a free
+index. `hasFreeIndex` decides that. -/
 def countedKeys (p : SysProg) : List (String × Nat) :=
   let c := costOf p
   let v := volumeOf (fun _ => 0) p

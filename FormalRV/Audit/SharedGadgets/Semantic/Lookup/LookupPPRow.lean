@@ -122,7 +122,7 @@ theorem Frames_ppPrefixAct (Bw addrBase ppBase k : Nat) (hk : 0 < k)
 
 /-! ## Basis actions and the retained compute-stage footprint. -/
 
-/-- `powerProduct`'s basis act (GE2021's lane, reused verbatim). -/
+/-- `powerProduct`'s basis act (from the GE2021 audit). -/
 noncomputable def ppAct (a addrBase ppBase : Nat) : BasisFn → BasisFn :=
   fun f => ppFold addrBase ppBase (a - 1) (ppPrefixAct addrBase ppBase f)
 

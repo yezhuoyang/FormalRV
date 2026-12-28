@@ -15,11 +15,10 @@ open FormalRV.Shor.Program.GateLang
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-- Constant-fold and apply unit/zero laws to a wire expression.
+/-- Constant-fold a wire expression and apply the unit and zero laws.
 
-    Every rule here is ℕ-sound, and `sub` is where that matters: `0 - b = 0` and `a - 0 = a` both
-    hold in ℕ, but `a - b + b = a` does not, so no such rule appears.  ℕ truncation is the same trap
-    `affineOf` refuses `sub` for. -/
+Every rule holds in ℕ. `0 - b = 0` and `a - 0 = a` do, but `a - b + b = a` does not, so there is no
+such rule. -/
 def normE : GExpr → GExpr
   | .var s   => .var s
   | .lit n   => .lit n
@@ -60,16 +59,14 @@ def normE : GExpr → GExpr
       | a', b' => .mod a' b'
   | .idx n i => .idx n (normE i)
   | .tableMax n b => .tableMax n (normE b)
-  -- The conditional folds only when the comparison is closed — the honest half of
-  -- `Core/PlacementLimit.lean` §1: at a symbolic band width it cannot fold, and pretending
-  -- otherwise is what that file refutes.  Both sides literal ⇒ the branch is decided.
+  -- The conditional folds only when both sides of the comparison are literals. At a symbolic band
+  -- width it does not fold (`Core/PlacementLimit.lean` §1).
   | .ifLt x y a b =>
       match normE x, normE y with
       | .lit p, .lit q => if p < q then normE a else normE b
       | x', y'         => .ifLt x' y' (normE a) (normE b)
-  -- A record band normalises its three index expressions and nothing else.  There is no fold to
-  -- do at the node: the value depends on the register contents, which no environment here fixes,
-  -- so folding one would be inventing a reading of a record this pass cannot see.
+  -- A record band normalises its three index expressions and nothing else.  The node itself does
+  -- not fold, because its value depends on the contents of the record.
   | .recBand lo hi st => .recBand (normE lo) (normE hi) (normE st)
 
 /-- **Soundness — `normE` changes no value, in any environment.**  This is what lets the

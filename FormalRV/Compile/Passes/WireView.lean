@@ -6,11 +6,11 @@ import FormalRV.Compile.Register.CanonicalPreparationChart
 
 A source program's logical register holds data wires and source ancilla ports.  The compiled
 program is in SSA form for ancillas: each preparation of a port defines a fresh logical-ancilla
-block, and a block is never redefined (preparing and reusing physical ancillas is the VM's job).
-A retired block is a dead value; it may still be entangled with the data.  The simulation
-therefore relates the source state to an extended logical state — data wires and every
-logical-ancilla block — through a **wiring**: which source wire each extended wire currently
-carries, the live values.
+block, and a block is never redefined (preparing and reusing physical ancillas is the VM's job). A
+block whose port has been prepared again is a dead value, which may still be entangled with the
+data.  The simulation therefore relates the source state to an extended logical state — data wires
+and every logical-ancilla block — through a **wiring**: which source wire each live extended wire
+carries.
 
 * `Wiring.view`: trace out the dead extended wires, read each live one at the source wire it
   carries, and put `|0⟩` on every source wire none carries.
@@ -74,7 +74,6 @@ theorem opsMat_bits : ∀ (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) (x y : B
       rw [opsMat_bits n (fun i ↦ f (i + 1)) (Fin.tail x) (Fin.tail y)]
       simp only [Fin.tail, Fin.val_succ, Fin.val_zero]
       ring
-
 
 /-! ## §2. Single-wire operators -/
 
@@ -269,7 +268,6 @@ theorem Wiring.view_wireOp_right (ω : Wiring m m2) {e : Fin m2} {w : Fin m}
     exact Finset.sum_comm
   · simp
 
-
 /-! ## §5. Linearity and the operators that pass through -/
 
 theorem Wiring.view_add (ω : Wiring m m2) (R S : Matrix (Fin (2 ^ m2)) (Fin (2 ^ m2)) ℂ) :
@@ -381,7 +379,6 @@ theorem Wiring.id_view (n : Nat) (R : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
   have hlift : ∀ x : Bits n, (Wiring.id n).lift x 0 = x := fun x ↦ rfl
   simp only [Wiring.view, hz, and_self, ite_true, hdead, Finset.sum_singleton, hlift,
     Equiv.symm_apply_apply]
-
 
 /-! ## §8. Adjoints and sums -/
 
@@ -648,7 +645,6 @@ theorem Wiring.reset0_view (ω : Wiring m m2) (w : Fin m)
       intro h
       exact hx (h.1 w hw)
 
-
 /-! ## §10. Preparing a port -/
 
 theorem Wiring.lifts_ofFn (ω : Wiring m m2) :
@@ -849,7 +845,6 @@ theorem Wiring.view_prep (ω : Wiring m m2) {k : Nat} {W2 : Fin k → Fin m2} {W
   simp only [prepW]
   rw [ω2.lifts_conj hins (ω2.lifts_conjTranspose hins), ω2.lifts_resets k W2 W hport,
     ω2.resets_view, ω.rebind_kill hW hfresh, ← ω.resets_view]
-
 
 /-! ## §11. Entries of the preparation channel -/
 
@@ -1064,7 +1059,6 @@ theorem prepW_apply {n k : Nat} {W : Fin k → Fin n} (hW : Function.Injective W
     rw [setW_off W z _ hv, setW_off W 0 u hv]
   simp only [hset]
   ring
-
 
 /-! ## §12. The source preparation is `prepW` on its port -/
 

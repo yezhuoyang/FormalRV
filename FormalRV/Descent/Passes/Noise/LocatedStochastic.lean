@@ -172,7 +172,7 @@ theorem faultWeight_mem {qs : List ℝ} (h : ∀ q ∈ qs, 0 ≤ q ∧ q ≤ 1) 
     obtain ⟨h0, h1⟩ := h q (by simp)
     obtain ⟨a, b⟩ := ih (fun r hr ↦ h r (by simp [hr]))
     rw [faultWeight_cons]
-    exact ⟨mul_nonneg (by linarith) a, mul_le_one₀ (by linarith) a b⟩
+    exact ⟨mul_nonneg (by linarith) a, (mul_le_of_le_one_left a (by linarith)).trans b⟩
 
 /-- `exp(−p/(1 − p)) ≤ 1 − p` for `p < 1`. -/
 theorem exp_neg_le_one_sub {p : ℝ} (h1 : p < 1) :

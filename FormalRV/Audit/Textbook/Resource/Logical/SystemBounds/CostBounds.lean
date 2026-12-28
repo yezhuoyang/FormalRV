@@ -379,11 +379,9 @@ def CostExpr.evalFloor (env : VarEnv) (aenv : ArrEnv) (e : CostExpr) : Cost :=
 /-- **The congruence for `evalB`.**  Environments agreeing on every variable the expression reads
     outside a predicate give `evalB` the same cost.
 
-    This mirrors the shape of `CostExpr.eval_congr` (`CostSymFast.lean:155`); it does not reuse
-    it.  `eval_congr`'s hypothesis quantifies over `readsVar`, which includes predicate positions;
-    `evalB` never evaluates a predicate, so it is invariant under a strictly larger class of
-    environment changes — and that extra strength is exactly what the `Cost.scale` collapse in the
-    `sum` case needs (the body is invariant under the binder it does not read). -/
+    The hypothesis uses `readsVarNP` and not `readsVar`, because `evalB` never evaluates a
+    predicate. The `Cost.scale` collapse in the `sum` case needs this: the body does not change
+    under a binder that it reads only inside a predicate. -/
 theorem evalB_congr_NP (comb : Cost → Cost → Cost) (aenv : ArrEnv) :
     ∀ (ce : CostExpr) (env1 env2 : VarEnv),
       (∀ s, ce.readsVarNP s = true → envLook env1 s = envLook env2 s) →
@@ -635,10 +633,10 @@ end FormalRV.Shor.Program.GateLang
 
 /-! ## §4. Anti-vacuity controls — kernel-checked, not `#eval`
 
-`#verify_clean` cannot see vacuity.  Three ways the section above could be green and empty, each
+`#verify_clean` does not detect vacuity. The section above could say nothing in three ways, each
 refuted by a `decide` on a concrete expression:
 
-1. `Cost.le` could be `True` in disguise — refuted by `cost_le_refuses`;
+1. `Cost.le` could always hold — refuted by `cost_le_refuses`;
 2. `evalCeil` could agree with `eval` (no widening at `iteE` at all) — refuted by
    `bracketProbe_ceil_gt_eval`, where the predicate is false (`isZero (lit 1)`), `eval` takes the
    `3` arm and `evalCeil` still reports `10`;

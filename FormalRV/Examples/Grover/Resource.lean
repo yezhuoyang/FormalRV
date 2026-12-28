@@ -22,13 +22,13 @@ Only the five `specCostOK` keys (`t`, `toff`, `cliff`, `rot`, `meas`) are checke
 `toffdepth`, `width`, `ops` and `qubits` stay as the `.prog` declares them. The parametric
 `FormalRV.Examples.Grover.Spec.mcz_cost` (`cliff := 3` in both arms of `mcz`) is stated over the
 hand-built `groverGenv` and does not transport to the corpus parse `grGadgets` by `rfl`; a
-parametric `mcz_cost` over `grGadgets` is still owed.
+parametric `mcz_cost` over `grGadgets` is not proved.
 
-The rows track the shipped pricer, which has a known undercount (filed as
-crzCost-undercounts-by-one-rotation at `crzCost` in `FormalRV/QParam/GateLang.lean`): the emitted
-controlled-Z is three S-class rotations and two CNOTs, so the faithful charge is `5`, not `3`. A
-repaired pricer would move the rows to `5`, `4n + 5`, `2 · zeroBits(n, s) + 5` and `+ 10`; the
-regression guards compare against the measurement, not a numeral.
+The rows follow `Circ.cost?`, which has a known undercount (see `crzCost` in
+`FormalRV/QParam/GateLang/CostAndInstantiation.lean`): the emitted controlled-Z is three S-class
+rotations and two CNOTs, so the faithful charge is `5`, not `3`. With that charge the rows would be
+`5`, `4n + 5`, `2 · zeroBits(n, s) + 5` and `+ 10`. The regression guards compare against the
+computed cost, not against a numeral.
 -/
 
 open FormalRV.QParamSpec
@@ -41,10 +41,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.Examples.Grover (grGadgets grDefs)
 
-/-! ## §1 The parses — the anti-drift pins
-
-These are what stop the repair from being silently reverted: if anyone puts `1` back, these
-`rfl`s go red. -/
+/-! ## §1 The parsed `resource` blocks -/
 
 qparmspec_def czMczR  from "FormalRV/Examples/Grover/Grover.prog" for "mcz"
 qparmspec_def czDifR  from "FormalRV/Examples/Grover/Grover.prog" for "groverDiffusion"
@@ -86,8 +83,7 @@ Every one of these is `Circ.cost?` on the parsed corpus env, closed by `rfl` —
 pricing.  They are stated at four points per row and at both `mcz` arms (`n = 2` takes the bare
 `CZ(0,1)` branch, `n ≥ 3` the AND-chain branch), so a coincidence at one width cannot carry them.
 
-`toffoli` and `t` are in every tuple.  They agree with the declared closed forms at every point,
-which is why only `clifford` was repaired. -/
+`toffoli` and `t` are in every tuple.  They agree with the declared closed forms at every point. -/
 
 /-- `mcz` — constant `clifford = 3`, and the `n = 2` point is the other arm of the `ite`. -/
 theorem mcz_is_priced :
@@ -171,9 +167,9 @@ theorem andchains_were_already_right :
       = some { t := 28, toff := 4, cliff := 0, rot := 0, meas := 0 } :=
   ⟨rfl, rfl⟩
 
-/-! ## §3 The regression guards — the wrong forms, run against the measurement
+/-! ## §3 Negative controls
 
-A repaired number with no control is just a different guess.  Each of these evaluates a wrong
+Each of these evaluates a wrong
 cost form for the block at the same point §2 measured, and shows it is not the cost. -/
 
 /-- `mcz` declared `1`; the circuit costs `3` at both arms. -/

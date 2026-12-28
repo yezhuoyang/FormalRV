@@ -6,7 +6,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureRow
 
 This module gives the fourth step's final labels and record sums. The three readout bands are
 deterministic within a branch; the comparison branch is absent for flag outcome zero. `outLabel` is
-the final label (`g16_outLabel`) and `records` the step's records; the `forget_` lemmas compute the
+the final label (`g16_outLabel`) and `records` the step's records; the `forget_*` lemmas compute the
 marginal of each branch and of `outputDensity`, and `accOut_modular` shows that the labels compute
 the modular-addition value in the source row.
 -/
@@ -349,7 +349,6 @@ theorem accOut_modular (v : String → Nat) (h : Layout v) (tanf : Nat → Nat) 
   rw [accOut_eq_result, bsum, hfirst, HoareLoop4StepCells.encoded_eq_sub v h x hx]
   exact HoareModAddBackChain.result_encoded_subtraction_mod (v "f") (v "trunc") a x
     h.trunc_le ha hx
-
 
 #verify_clean g16_next
 #verify_clean g16_outside

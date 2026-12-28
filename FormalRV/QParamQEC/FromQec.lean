@@ -41,8 +41,8 @@ deriving instance Lean.ToExpr for QECStmt
 /-- The statements of a parsed `.qec` file. -/
 abbrev QecBody := List QECStmt
 
-/-- `qec_def name from "FormalRV/QParamQEC/programs/cnot.qec"` — declare `name : QecBody` as the
-parse of that file.  A parse error, or a missing file, is an elaboration error. -/
+/-- `qec_def name from "path/to/file.qec"` declares `name : QecBody` as the parse of that file.  A
+parse error, or a missing file, is an elaboration error. -/
 syntax (name := qecDef) "qec_def " ident " from " str : command
 
 open Lean.Elab.Command in

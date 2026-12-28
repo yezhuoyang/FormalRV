@@ -4,7 +4,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # L4 over a multi-family layout: operand selection with symbolic family ranges
 
-Design: `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §3 P2 and §5 (staging step 4), and
+Design: `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §3 P2, and
 `docs/design/QPPM_TO_QEC_PASSES.md` §3.2 and §8.1.  OCaml twin: `Code_layout.place`,
 `Code_layout.resolve`, `Data_footprint.assign` and `Lower_select.operand`.
 

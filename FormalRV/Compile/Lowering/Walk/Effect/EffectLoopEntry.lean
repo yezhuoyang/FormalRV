@@ -44,8 +44,7 @@ theorem selector_origin (effects : Flags) (entries : List SymbolicRecordLookup.E
             have next : SymbolicRecordLookup.resolve reg index (rest.map (record effects)) =
                 .ok (some band) := by
               cases comparison : SymbolicRecordLookup.compare entry.index index <;>
-                simpa [SymbolicRecordLookup.resolve, record, same, effect, LoopEntry.record,
-                  comparison] using accepted
+                simp_all [SymbolicRecordLookup.resolve, record, LoopEntry.record]
             exact False.elim (Bool.false_ne_true ((ih next).1.symm.trans effect))
         | false =>
             have start : record effects entry = entry := by simp [record, same, effect]

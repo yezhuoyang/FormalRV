@@ -53,13 +53,11 @@ open FormalRV.QParam (elabAt)
 open Matrix   -- `ᴴ` (conjugate transpose), as `FormalRV/QParamSpec/Basis/Rail.lean` opens it
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! # §1  The eliminators live on the rail
+/-! # §1 The eliminators
 
-`le_of_holds` / `lt_of_holds` / `eq_of_holds` / `ne_of_holds` were written here first and then
-hoisted to `FormalRV/QParamSpec/Basis/Rail.lean` §6d, beside the `valN_*` family and beside the four
-`holds_*` constructors — which had been proved in four files, ten copies, byte for byte.  This file
-uses the rail's copy through the `open FormalRV.QParamSpec.BasisRail` above; there is no second
-spelling. -/
+`le_of_holds`, `lt_of_holds`, `eq_of_holds` and `ne_of_holds` are in
+`FormalRV/QParamSpec/Basis/Rail/NatValues.lean`, beside the `valN_*` family and the four `holds_*`
+constructors. This file uses them through the `open FormalRV.QParamSpec.BasisRail` above. -/
 
 /-! # §2  The parse, spelled and pinned
 
@@ -244,11 +242,9 @@ theorem shor_pre_gives (de : DefEnv) (F : Nat) (c : Ctx)
     shCons_decode de F c m bits N aa ainv rec dim G hN0 _ hcons
   exact ⟨hN1, h1, h2, h3, h4, h5, h6, h7⟩
 
-/-! # §5  Anti-vacuity — is `hpre` actually carrying anything?
+/-! # §5 What the parsed `requires` contributes
 
-The self-test this repository owes every "reads the parse" theorem is:
-**delete the `.prog` hypothesis and try to reprove the conclusion.**  Four of `shor_pre_gives`'s
-eight conjuncts survive that deletion and four do not, and it matters which:
+Without `hpre`, three of `shor_pre_gives`'s eight conjuncts still follow and five do not:
 
 * Derivable from the order hypotheses alone — `1 < N` (from `0 < a < N`), `0 < m` (else `2^m = 1`
   forces `N = 0` against `N^2 < 2^m`), `1 ≤ bits` (same argument on `N < 2^bits`).
@@ -257,13 +253,11 @@ eight conjuncts survive that deletion and four do not, and it matters which:
   antecedent), `m + 4·bits + 3 ≤ rec`, `rec + m + m ≤ dim`, and `a % N ≠ 1`.
 
 §5a exhibits one assignment satisfying every order/sizing hypothesis while `(a·ainv) % N = 1` is
-false — so the conclusion is not a theorem of the hypotheses minus `hpre`, and `shShorReq.pre` is
-load-bearing rather than decorative. -/
+false — so the conclusion does not follow from the other hypotheses. -/
 
-/-- **`hpre` is load-bearing.**  At `a = 2, N = 3, r = 2` (2 really is the order of 2 mod 3),
+/-- **`shor_pre_gives` needs `hpre`.** At `a = 2, N = 3, r = 2` (2 is the order of 2 mod 3),
     `m = 4`, `bits = 3` every antecedent conjunct of `shAnt` holds, yet `ainv = 0` makes the
-    consequent's `(a·ainv) % N = 1` false.  So `shor_pre_gives` cannot be reproved with `hpre`
-    deleted. -/
+    consequent's `(a·ainv) % N = 1` false. -/
 theorem shor_pre_is_load_bearing :
     ∃ m bits N aa ainv r : Nat,
       (0 < aa ∧ aa < N)
@@ -277,8 +271,7 @@ theorem shor_pre_is_load_bearing :
   interval_cases s
   · decide
 
-/-- …and the three that do survive the deletion are named, so no reader mistakes the
-    strength of the theorem above. -/
+/-- The three conjuncts that follow without `hpre`. -/
 theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
     (ha0 : 0 < aa) (haN : aa < N)
     (hsq : N ^ 2 < 2 ^ m) (hNb : N < 2 ^ bits) :
@@ -294,9 +287,8 @@ theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
 
 /-! # §6  The row, with the artifact's own `requires` as its hypothesis
 
-`RowClose.shor_correct` is unchanged and still does all the work; this is the same conclusion
-reached from `shShorReq.pre` instead of from six ℕ restatements of it.  What a reviewer must now
-check by eye drops from six `requires` conjuncts to zero: the `.prog` text is the hypothesis.
+This is the conclusion of `RowClose.shor_correct`, with `shShorReq.pre` as the hypothesis in place
+of six ℕ restatements of it.
 
 `hR` (the `rev` define's value) and `hRv` stay hypotheses — they are `Ctx`-evaluation facts about
 a `define`, not conjuncts of `requires`, and `RowClose.shor_hRv_from_the_rows_own_binder` already
@@ -340,10 +332,9 @@ obligation would be
 
     ∀ j < N .  Pr[ ofPost(a, N, rev(m, ·), m) = j ]  ≥  4/(π²·invFact N)
 
-— the Born bound at every `j`, not just at the order.  `ofPost` returns `0` or a genuine order, so
+— the Born bound at every `j`, not just at the order.  `ofPost` returns `0` or an order, so
 at any `j` it never returns the probability is exactly `0` while the bound is strictly positive:
-that column would be false, not merely strong.  This is the binder-distribution issue `ProgramRow`
-§11 addresses for `requires`.
+that column would be false. `ProgramRow` §11 treats the same question for `requires`.
 
 So `specOutcomesOf` reads `SProp'.holds … b.requires.guard → …`.  The guard is the requires'
 antecedent, not the requires: `BasicSetting` is the antecedent (`ProgramRow` §11), so at a
@@ -356,10 +347,9 @@ every `j`.
 /-- **The guard is the artifact's own `BasicSetting`** — by `rfl`, against the parse. -/
 theorem shor_guard_is_shAnt : shShorReq.requires.guard = shAnt := rfl
 
-/-- **§7b the control — the guard removes a `j` the old column demanded the bound at.**
-    At any `j` that is not an exponent with `a^j ≡ 1 (mod N)`, the guard fails, so the guarded
-    column claims nothing there — while the unguarded column demanded a strictly positive Born
-    bound.  ⇒ the two readings differ, which is the only thing that shows the repair is real. -/
+/-- **§7b The guard removes a `j` at which the unguarded column demands the bound.** At any `j` that
+is not an exponent with `a^j ≡ 1 (mod N)`, the guard fails, so the guarded column claims nothing
+there, while the unguarded column demands a strictly positive Born bound. -/
 theorem shor_guard_excludes_a_non_order (de : DefEnv) (F : Nat) (c : Ctx)
     (m bits N aa ainv rec dim j : Nat)
     (G : ShorGrounding de F c m bits N aa ainv rec dim) (hN0 : 0 < N)
@@ -394,8 +384,8 @@ open FormalRV.SQIRPort (Order ModMulImpl uc_well_typed probability_of_success in
 
 Conjunct for conjunct this is the artifact's `BasicSetting(a, r, N, m, bits)` and Lean's
 `BasicSettingRelaxed a r N m bits`; `Order` matches too (`0 < r ∧ a^r%N = 1 ∧ ∀ s < r . 0 < s →
-a^s%N ≠ 1`).  NOT `BasicSetting`: that one additionally demands `2^n ≤ 2*N`, which its own
-`Relaxed` sibling records as unused and which this artifact deliberately does not state. -/
+a^s%N ≠ 1`).  It is not `BasicSetting`, which also demands `2^n ≤
+2*N`. The artifact does not state that. -/
 theorem shAnt_decode (de : DefEnv) (F : Nat) (c : Ctx)
     (m bits N aa ainv rec dim j : Nat)
     (G : ShorGrounding de F c m bits N aa ainv rec dim) (hN0 : 0 < N)
@@ -438,15 +428,11 @@ theorem ilog2_is_log2 (N : Nat) : (Nat.log 2 N : ℝ) = (Nat.log2 N : ℝ) := by
 /-! ## §10  The continued-fraction defines, pinned to the parse
 
 The `outcomes` predicate is `rFound(o,m,r,a,N) = (ofPost(a,N,rev(m,o),m) = r)`, and `ofPost`
-unfolds through `ofIter` / `cfStep` / `cfDen` / `modexpF` — five recursive `define`s that no Lean
-theorem has ever touched (grep: documentation only).
+unfolds through `ofIter` / `cfStep` / `cfDen` / `modexpF` . The five pins below are `rfl` against
+`shDefs`, so they fail when the parsed body of one of these `define`s differs from the one written
+here. -/
 
-These five pins are `rfl` against `shDefs`, so they are drift detectors: if the parser folds the
-recursion differently than analysed, they go red here rather than silently proving something about
-a hand-written twin.  They must land before any value lemma, for exactly that reason. -/
-
-/-! ### §1  The five `_lookup` pins — write these first; each is one `rfl` against `shDefs`,
-     and a failure here is the parser folding the recursion differently than analysed. -/
+/-! ### The five lookup pins, each one `rfl` against `shDefs` -/
 
 theorem sh_cfDen_lookup : shDefs.find? (fun p => p.1 == "cfDen") = some ("cfDen",
     { params := ["k","o","d","qp","qc"], second := [],
@@ -456,7 +442,7 @@ theorem sh_cfDen_lookup : shDefs.find? (fun p => p.1 == "cfDen") = some ("cfDen"
             [SExpr.sub (.var "k") (.lit 1), .var "d", SExpr.mod (.var "o") (.var "d"), .var "qc",
              SExpr.add (SExpr.mul (SExpr.fdiv (.var "o") (.var "d")) (.var "qc"))
              (.var "qp")])) }) :=
-  rfl -- Gap-P1 if this is not `rfl`: the fold differs from the analysis and everything below moves
+  rfl -- the parsed body
 
 theorem sh_cfStep_lookup : shDefs.find? (fun p => p.1 == "cfStep") = some ("cfStep",
     { params := ["s","o","m"], second := [],
@@ -526,13 +512,11 @@ theorem sh_cfDen_unfold (F : Nat) (c : Ctx) (Ke Oe De QPe QCe : SExpr) :
 
 /-- **`cfDen` at the parse *is* SQIR's `cf_aux` denominator.**
 
-Stated against `FormalRV.SQIRPort`'s own `cf_aux` — not against a ℕ transcription of the
-`.prog`.  A transcription would be a Lean restatement of the artifact, and a theorem relating two
-such restatements would say nothing about what the file parses to.  Going straight to `cf_aux` keeps
-the obligation anchored to the parse on one side and to the shipped proof on the other.
+The left side is the parsed `define` and the right side is `FormalRV.SQIRPort`'s own `cf_aux`, so no
+ℕ transcription of the `.prog` stands between them.
 
-`pp`/`pc` are universally quantified because the `.2` (denominator) recursion never reads them —
-which is exactly why the artifact can carry only the `q` pair while SQIR carries both. -/
+`pp`/`pc` are universally quantified because the `.2` (denominator) recursion never reads them. So
+the artifact carries only the `q` pair, while SQIR carries both. -/
 theorem sh_cfDen_value :
     ∀ (k F o d qp qc pp pc : Nat) (c : Ctx) (Ke Oe De QPe QCe : SExpr),
       (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
@@ -673,9 +657,9 @@ The branches are swapped: the program tests `ofIter(k-1,…) ≠ 0` and returns 
 SQIR's `OF_post'` tests `pre = 0` and takes the modular exponentiation. `valN_iteCmp_ne` relates the
 two.
 
-Fuel `F + k + 4`, and every summand is load-bearing: one for this unfold, `k` for the recursion,
-and the rest for the `cfStep` at depth `k-1` nested inside `modexpF`'s argument — `modexpF` spends
-a fuel of its own before its arguments are evaluated, so the `+4` is not slack. -/
+The fuel is `F + k + 4`: one for this unfold, `k` for the recursion,
+and the rest for the `cfStep` at depth `k-1` nested inside `modexpF`'s argument — `modexpF` spends a
+fuel of its own before its arguments are evaluated. -/
 theorem sh_ofIter_value :
     ∀ (k F aa N o m : Nat) (c : Ctx) (Ke Ae Ne Oe Me : SExpr),
       (∀ f, SExpr.evalF shDefs f c Ke = (k : ℂ)) →
@@ -813,12 +797,11 @@ theorem sh_ofPost_value (F : Nat) (c : Ctx) (Ae Ne Oe Me : SExpr) (aa N o m : Na
   exact sh_ofIter_value (2 * m + 2) F aa N o m c' _ _ _ _ _
     hdepth hva hvN hvo hvm hNpos
 
-/-! ### §10b  The band read `c[0,m)` as A ℕ value
+/-! ### §10b The band read `c[0,m)` as a ℕ value
 
-New shape.  DJ's and Grover's closed `outcomes` rows use `Outcomes.prCmp` — "this band equals
-this value" — so their Born read never had to evaluate a `SExpr.bandRead` sitting inside an
-expression.  Shor's row is `Outcomes.prPred`: the band read is an argument of `rFound`.  So the
-`.bandRead` arm of `SExpr.evalF` needs a value lemma, and it had none. -/
+Shor's row is an `Outcomes.prPred`: the band read is an argument of `rFound`. So the `.bandRead` arm
+of `SExpr.evalF` needs a value lemma. The `outcomes` rows of DJ and Grover use `Outcomes.prCmp`
+("this band equals this value") and evaluate no `SExpr.bandRead` inside an expression. -/
 
 /-- the LSB-first fold `SExpr.evalF`'s `.bandRead` arm performs, in closed form. -/
 theorem foldl_testBit_eq_mod (v : Nat) : ∀ m : Nat,
@@ -856,10 +839,10 @@ theorem bandRead_of_testBit (de : DefEnv) (F : Nat) (c : Ctx) (m v : Nat) (Me : 
 
 /-! ### §10c  The `outcomes` column itself, pinned
 
-Every theorem about the row so far takes `pr` and `bound` as hypotheses
-(`hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound`), so nothing yet says what is
-being proved.  These two `def`s spell the artifact's own line and `sh_outcomes_pin` proves by `rfl`
-that they are it — the same discipline `shor_requires_split` applies to `requires`. -/
+The theorems above take `pr` and `bound` as parameters
+(`hout : shShorReq.outcomes = Outcomes.prPred pr CmpOp.ge bound`). `shPred` and `vanillaShorBound`
+spell the artifact's own line, and `sh_outcomes_pin` proves this by `rfl`, as `shor_requires_split`
+does for `requires`. -/
 
 /-- the artifact's predicate, macro-expanded: `rFound(c[0,m), m, r, a, N)`. -/
 def shPred : SProp' :=
@@ -939,23 +922,16 @@ theorem rFound_is_r_found (F : Nat) (c : Ctx) (m N aa r v : Nat)
     rw [ite_eq_right hne] at h
     exact absurd h (by norm_num)
 
-/-! ## §9  The record base is forced by the parse, not assumed
+/-! ## §9 The record base comes from the parse
 
-`eventProb` reads the wire list `(range w).map (c.recBase + ·)`.  Nothing tied that to the
-program's actual record wires `rec + m + i`, and `ShorGrounding` has no field for it.
-
-It needs none: `blockCtx` feeds `Ctx.rbase` from the block's own `qWidth`, and `sh_qWidth` is a
-`rfl` against `shShorReq` — whose `.prog` line is `program shor[q: rec + m, c: m]`.  So the base is
-derived from the parse.  An assumed `recBase` would have been exactly the restatement this project
-forbids; edit the `q:` width and `shor_blockCtx_recBase` goes red. -/
+`eventProb` reads the wire list `(range w).map (c.recBase + ·)`, and the program's record wires are
+`rec + m + i`. `ShorGrounding` needs no field for this: `blockCtx` feeds `Ctx.rbase` from the
+block's own `qWidth`, and `sh_qWidth` is a `rfl` against `shShorReq` — whose `.prog` line is
+`program shor[q: rec + m, c: m]`.  So the base is derived from the parse, and an edit of the `q:`
+width breaks `shor_blockCtx_recBase`. -/
 
 theorem withVar_recBase (c : Ctx) (s : String) (v : ℂ) :
     (c.withVar s v).recBase = c.recBase := rfl
-
--- A `shorGrounding_is_blind_to_the_record_base` helper was drafted here and deleted: it needs
--- `SExpr.evalF` to be congruent in `Ctx.rbase`, and no such congruence exists in the tree (the
--- field-by-field transfer fails for the same reason the whole-structure defeq does).  It was a
--- convenience with no consumer; the two theorems below carry the link on their own.
 
 /-- Link 3. -/
 theorem shor_blockCtx_recBase (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec : Nat) :
@@ -963,7 +939,7 @@ theorem shor_blockCtx_recBase (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec 
   -- §1  the base is the block's own `qWidth`, evaluated at the block's own `vars`.
   --     `shShorReq` is an opaque `qparmspec_def` constant with no equation lemmas, so
   --     `sh_qWidth` must be handed to `simp` — it is the rewrite that makes the `match` reduce,
-  --     and it is the drift detector: edit `program shor[q: …]` and this line goes red.
+  --     and an edit of `program shor[q: …]` breaks this line.
   have hqw : (blockCtx shShorReq de F dim (shorEnv m bits N aa ainv rec)).recBase
       = toN (SExpr.evalF de F
           { vars := ("dim", ((dim : Nat) : ℂ)) ::

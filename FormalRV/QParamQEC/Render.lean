@@ -297,24 +297,16 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   | .condFrame sel t =>
       [.leaf ("frame on parity[" ++ String.intercalate ", " (sel.map IdxExpr.pretty) ++ "] "
               ++ targetOf D t)]
-  -- §1b.  With the binding stated the surface form is writable; without it the short form is
-  --   printed and the reader refuses it, which is the honest outcome for a term that never said.
-  -- A merge is a flat statement: the `split` line that names the block states the seam's extent.
+  -- §1b. A merge that carries its block prints in the surface form. One without a block prints a
+  -- short form, which the reader refuses. The `split` line that names the block ends the merge.
   | .mergeOp t (some b) =>
       [.leaf (b.ty ++ " " ++ b.name ++ " = merge " ++ targetOf D t
                 ++ " with " ++ bandOf "anc" b.anc)]
   | .mergeOp t none => [.leaf ("merge " ++ targetOf D t)]
   | .condMerge sel tT tE => [.opens .mrg (condLine D sel tT tE)]
-  -- A batch is a flat statement, exactly as `merge` is — and printing it as `.opens` was a
-  --   defect with a blast radius: a block-opener indents everything after it, so a term containing
-  --   a batch rendered the whole remainder of the program under a line neither reader accepts.
-  -- And it is still not round-trippable, deliberately marked rather than papered over.
-  --   `QECStmt.mergeBatch` carries no `MergedBlk` — no type, no name, no `with anc[lo,hi)` — so
-  --   those three are simply absent from the term and inventing them would put a different file on
-  --   disk.  This is the same situation as `mergeOp t none` two lines up, and it is handled the
-  --   same way: print the short form, which the reader refuses, rather than text that looks legal.
-  --   The fix is `mergeBatch (tgts) (blk : Option MergedBlk := none)`, an arity change across 24
-  --   match sites in 16 files; it is recorded here, not started here.
+  -- A batch is a flat statement, as `merge` is. It cannot be read back: `QECStmt.mergeBatch`
+  -- carries no `MergedBlk`, that is no type, no name and no `with anc[lo,hi)`. Like
+  -- `mergeOp t none` above, it prints a short form, which the reader refuses.
   | .mergeBatch ts => [.leaf ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
   -- Symmetric to the merge: `Z[…] X[…] = split T0` names what comes apart and what it yields.
   | .split (some sp) => [.leaf (targetOf D sp.yields ++ " = split " ++ sp.blk)]
@@ -398,10 +390,9 @@ def loopHdr (v : String) (lo hi : IdxExpr) : String :=
 def blockOf (hdr : String) (inner : List Item) : List Item :=
   Item.opens .blk hdr :: inner ++ [Item.closes .blk ""]
 
-/-- The loops a failed call peel had already consumed, printed honestly, innermost last.
-
-Their `#` binders survive into the text, and a line naming one is a line the reader refuses —
-which is the intended outcome for a shape this printer could not recognise. -/
+/-- Prints the loops that `peelBinds` had consumed before it failed, innermost last. Their `#`
+binders stay in the text, and the reader refuses a line that names one, so a shape this printer does
+not recognise is not read back as something else. -/
 def honestLoops : List (String × IdxExpr × IdxExpr) → List Item → List Item
   | [], inner => inner
   | (v, lo, hi) :: rest, inner => blockOf (loopHdr v lo hi) (honestLoops rest inner)
@@ -454,11 +445,9 @@ private def iteHdr (vg ve : String) (lo1 lo2 g ge : IdxExpr) : Option String :=
 private def armHdr (v : String) (lo hi : IdxExpr) : Option String :=
   if (v.startsWith gPrefix || v.startsWith ePrefix) && lo == IdxExpr.lit 0 then guardOf hi else none
 
-/-! The measure is `2 * nodes`, and the odd number is load-bearing.  `loopItems` is handed the
-loop's body, the very term `itemsOf` would be called on next, so at the same `nodes` the two would
-not decrease against each other.  Doubling leaves a rung between them: `loopItems` sits at
-`2 * nodes b + 1` and `itemsOf b` at `2 * nodes b`.  A lexicographic pair would say the same thing
-with a `Prod.Lex` goal at every call site. -/
+/-! The termination measure is `2 * nodes`. `loopItems` receives the loop's body, the term on which
+`itemsOf` is called next, so with `nodes` alone the two would not decrease against each other.
+`loopItems` has measure `2 * nodes b + 1` and `itemsOf b` has `2 * nodes b`. -/
 
 mutual
 
@@ -523,7 +512,8 @@ def peelSnaps (R : List String) (D : QecDecl) (acc : List (String × IdxExpr × 
     all_goals omega
 
 /-- Peel the formal binders, one per snapshot and in the same order, then emit the call block.
-`done` is what has already been consumed, kept so a failure can print it back honestly. -/
+`done` is what has already been consumed, kept so that `honestLoops` can print it when the peel
+fails. -/
 def peelBinds (R : List String) (D : QecDecl) (snaps done : List (String × IdxExpr × IdxExpr))
     (bound : List (String × IdxExpr)) : QECProg → List Item
   | .forRange v lo hi b =>
@@ -625,10 +615,9 @@ def regListOf (fs : List BlockFamily) : String :=
   if fs.isEmpty then "" else
     " (" ++ String.intercalate ", " (fs.map regDeclOf) ++ ")"
 
-/-- `witness n=2, r=3` — one line per declared point, and the points are the whole reason the
-arithmetic checks under a loop mean anything: `IdxExpr.sub` is monus, so `IdxExpr` is not a ring and
-normalising two of them to compare is unsound.  What the file can honestly say is where it was
-evaluated. -/
+/-- `witness n=2, r=3`, one line per declared point. The arithmetic checks under a loop are
+evaluated at these points only, because `IdxExpr.sub` is truncated subtraction and comparing two
+normalised `IdxExpr`s would be unsound. -/
 def witnessLine (pt : List (String × Nat)) : String :=
   "witness " ++ String.intercalate ", " (pt.map (fun b => b.1 ++ "=" ++ toString b.2))
 
@@ -661,15 +650,11 @@ def gadgetBlock (D : QecDecl) (nm : String) (formals : List String) (body : QECP
   ("gadget " ++ nm ++ "(" ++ String.intercalate ", " ps ++ "):")
     :: emit 2 (itemsOf (regs.map (fun r => r.name)) D body)
 
-/-- **The artifact.**  No comments: these are read as programs.
+/-- The text of a `.qec` file, without comments.
 
-Each section is omitted when it is empty, and that is not tidiness — it is the `.qppm` printer's
-lesson twice over.  A `resource { }` line on a file that claims nothing is the exact shape
-`specQECCostOK` passes vacuously on, so a file with no claims must say nothing rather than appear to
-claim an empty set; and a `codes:` or `program[…]:` header with no body is a file the reader refuses
-in as many words, which is the right outcome for a program that declares nothing and does nothing —
-but the refusal must come from the reader, so the header is still written whenever there is a body
-to hang under it. -/
+The `params`, `codes:` and `resource` sections are omitted when they are empty. An empty
+`resource { }` line would be a claim that `specQECCostOK` accepts vacuously, so a file with no
+claims prints none. The `program[…]:` header is always written. -/
 def renderFile (f : QecFile) : String :=
   let hdr :=
     (if f.params.isEmpty then [] else ["params  " ++ String.intercalate ", " f.params])

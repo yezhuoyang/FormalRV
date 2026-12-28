@@ -74,8 +74,8 @@ private theorem dotBit_cross (a b : BoolVec) (n₁ m₂ : Nat)
 
 /-! ## The builders -/
 
-/-- Block-diagonal direct sum: two independent code patches as one CSS code
-    (the generic form of the hand-rolled `surface3x2_qec`). -/
+/-- Block-diagonal direct sum: two independent code patches as one CSS code. `surface3x2_qec` is the
+direct sum of two `surface3` patches (`surface3x2_hx_eq_directSum`). -/
 def CSSCode.directSum (c₁ c₂ : CSSCode) : CSSCode :=
   { n  := c₁.n + c₂.n
     hx := c₁.hx.map (fun r => r ++ zero_vec c₂.n)
@@ -83,8 +83,8 @@ def CSSCode.directSum (c₁ c₂ : CSSCode) : CSSCode :=
     hz := c₁.hz.map (fun r => r ++ zero_vec c₂.n)
             ++ c₂.hz.map (fun r => zero_vec c₁.n ++ r) }
 
-/-- CSS dual: swap the X- and Z-check matrices (the generic form of the
-    hand-rolled `surface3x2_dual`). -/
+/-- CSS dual: swap the X- and Z-check matrices. `surface3x2_dual` is an instance
+(`surface3x2_dual_hx_eq`). -/
 def CSSCode.dual (c : CSSCode) : CSSCode := ⟨c.n, c.hz, c.hx⟩
 
 /-! ## Validity preservation -/
@@ -179,22 +179,22 @@ theorem CSSCode.directSum_valid (c₁ c₂ : CSSCode)
   exact ⟨CSSCode.directSum_well_shaped c₁ c₂ h₁.1 h₂.1,
          CSSCode.directSum_css_condition c₁ c₂ h₁.1 h₂.1 h₁.2 h₂.2⟩
 
-/-! ## Corpus pins: the hand-rolled instances are the generic builders -/
+/-! ## The explicit two-patch instances equal the generic builders -/
 
 open FormalRV.LatticeSurgery.SurgeryDemoMerge
 open FormalRV.LatticeSurgery.SurgeryDemoCNOT
 open FormalRV.QEC.Instances
 
-/-- The hand-rolled two-patch code of `SurgeryDemoMerge` is exactly the
-    generic direct sum of two surface3 patches (matrix-level identity). -/
+/-- The X-check matrix of the explicit two-patch code of `SurgeryDemoMerge` is that of the direct
+sum of two `surface3` patches. -/
 theorem surface3x2_hx_eq_directSum :
     surface3x2_qec.hx = ((surface3.directSum surface3).hx) := by decide
 
 theorem surface3x2_hz_eq_directSum :
     surface3x2_qec.hz = ((surface3.directSum surface3).hz) := by decide
 
-/-- The hand-rolled CSS dual of `SurgeryDemoCNOT` is exactly the generic
-    dual of the two-patch code. -/
+/-- The X-check matrix of the explicit CSS dual of `SurgeryDemoCNOT` is that of the generic dual of
+the two-patch code. -/
 theorem surface3x2_dual_hx_eq :
     surface3x2_dual.hx = ((surface3.directSum surface3).dual.hx) := by decide
 

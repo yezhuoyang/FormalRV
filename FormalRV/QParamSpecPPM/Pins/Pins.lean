@@ -40,7 +40,7 @@ written for completeness and must not be read as a claim. -/
 
 /-! At `a = 0, b = 1` the program lowers to one measurement and one correction.
 `#guard`, not `rfl`: `alloc` is `partial`, so the lowering does not reduce definitionally.
-That is the honest instrument here, not a weaker one. -/
+-/
 def zzBare : QppmFile := { prog := zzMerge }
 #guard costOf (lowerAt zzBare [("a", 0), ("b", 1)] 4) == ⟨1, 1, 0, 0, 3⟩
 
@@ -51,11 +51,8 @@ program record (`c0`), one outcome-conditioned frame — and the two widths are 
 #guard PPMProg.rwidth (lowerAt zzBare [("a", 0), ("b", 1)] 4) == 1
 #guard PPMProg.wfAll  (lowerAt zzBare [("a", 0), ("b", 1)] 4) == true
 
-/-! And the file's own `resource` line is satisfied — the whole point of the spec language.
-
-`zzSpec` binds the `.qppm` file whole, so the numbers below are read from the text: a hand-written
-obligation is not the file's obligation, and editing the `.qppm`'s `resource` line changes this
-check. -/
+/-! The file's own `resource` line is satisfied. `zzSpec` binds the whole `.qppm` file, so the
+numbers below are read from its text. -/
 qppm_file_def zzSpec from "FormalRV/Examples/QParamPPM/ZZmerge.qppm"
 
 #guard specPPMCostOK zzSpec [("a", 0), ("b", 1)] 4 == true
@@ -110,16 +107,14 @@ being inlined away at parse time. -/
 #guard refusalsAt gadgetLoop [("n", 3), ("base", 0)] == 0
 
 /-! The file's own `resource` line — `meas: n, correct: n` — is satisfied at `n = 3`.
-This is the first `.qppm` obligation in the tree that runs through a `.call`. -/
+The program reaches its measurements through a `.call`. -/
 #guard specPPMCostOK gadgetLoop [("n", 3), ("base", 0)] 16 == true
 
 /-! And it is not vacuous: the file writes the four keys it is checked on. -/
 #guard resourceKeysPresent gadgetLoop == ["meas", "correct", "magicT", "magicCCZ"]
 
-/-- The negative control, run not asserted — with the gadget environment emptied, the call no
-longer resolves, the program lowers to nothing, and both the refusal counter and the resource check
-must say so.  Without this, a counter or a check that stopped seeing the call would pass
-silently. -/
+/-- `gadgetLoop` without its gadget environment. The call does not resolve and the program lowers to
+nothing, so the refusal count is nonzero and the resource check fails. -/
 def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
 #guard refusalsAt gadgetLoopNoEnv [("n", 3), ("base", 0)] == 3
 #guard specPPMCostOK gadgetLoopNoEnv [("n", 3), ("base", 0)] 16 == false
@@ -139,7 +134,6 @@ def descendPin : FormalRV.QParamPPM.QParamPPMAST :=
          (fun e => match e with
                    | FormalRV.QParamPPM.Event.meas q _ => some q
                    | _ => none) == [2, 1, 0]
-
 
 /-! ## The three PPM passes, pinned.
 
@@ -200,7 +194,6 @@ that is a recurrence rather than a lookup. -/
 #guard (QParamPPMAST.call "g" [.var "n"] MapExpr.idM).magicCount.eval [] [] == 0
 
 end PPMPasses
-
 
 /-! ## T-injection: the π/8 rotation consumes a prepared state at a named site. -/
 
@@ -277,8 +270,8 @@ A Clifford in PPM is a measurement.  Every piece of the gadget below survives lo
   (.app (.cond ⟨.lit 1, .m⟩ (.frameP dZ))
         (.frameP dZ)))))          -- the trailing unconditional frame is the `neg` arm
 
-/-! The `neg` arm is load-bearing: `exp(+iπP/4) ≐ exp(-iπP/4)·P`, so the positive rotation must
-not carry that trailing frame.  380 of the corpus's 1032 S-type rotations are negative. -/
+/-! The sign matters: `exp(+iπP/4) ≐ exp(-iπP/4)·P`, so the positive rotation must not carry the
+trailing frame. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩) != (rotToPPM (.lit 0) ⟨true, .lit 2, dZ⟩)
 
 /-! **No `frameC` survives the pass — the property the π/4 gadget exists to establish.**
@@ -322,10 +315,9 @@ by prepared states.  If `prepMagic` scored 0, injection would look like it remov
 #guard (QParamPPMAST.rot t8).magicCount.eval [] [] == 1
 #guard (rotToPPM (.lit 0) t8).magicCount.eval [] [] == 1
 
-/-! **The load-bearing one.**  A call's `@ shift(k)` offsets every `q` site and no `anc` site.
-Put the injection ancilla in `q` and a gadget invoked under a shift moves its ancilla by `k` --
-into another gadget's data.  Both halves are pinned: the data factor moves, the resource factor
-does not. -/
+/-! A call's `@ shift(k)` offsets every `q` site and no `anc` site. If the injection ancilla were a
+`q` site, a gadget called under a shift would move its ancilla onto another gadget's data. Here the
+data factor moves and the ancilla factor does not. -/
 #guard ((RotSym.eval [] [] 40 ⟨false, .lit 3,
           [⟨.lit 2, PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩]⟩).axis.map (fun f => f.qubit))
        == [0, 42]
@@ -351,7 +343,6 @@ binding it lands the outcome bits on top of the records. -/
 #guard (⟨.lit 1, .c⟩ : CSite).eval [] [("mBase", fun _ => 64)] == 1
 
 end TInjection
-
 
 /-! ## The parametric resource count, and the two holes it must report. -/
 
@@ -396,8 +387,8 @@ not known until the outcome is. -/
            (QParamPPMAST.measP [⟨.lit 1, PKind.z, .q⟩] ⟨.lit 0, .m⟩)).countsWith []).meas.pretty ==
              "1+1"
 
-/-! A frame update is counted as a frame and not as a measurement: it is classical, and the
-whole point of turning a `π/2` rotation into a frame is that it costs no physical operation. -/
+/-! A frame update is counted as a frame and not as a measurement: it is classical and costs no
+physical operation. -/
 #guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).meas.pretty ==
   "0"
 #guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith

@@ -50,6 +50,7 @@ theorem remaining_smul (helper : WireObservationChart.Certificate q S)
   ext i j
   simp [remaining, BlockObservation.reduce, Finset.mul_sum]
 
+omit [Fintype S] in
 include hp hq disjoint in
 theorem transport (data : WireObservationChart.Certificate p H)
     (helper : WireObservationChart.Certificate q S) (r : ℂ)

@@ -1,9 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 -- for `kb_measureBandAt` / `BitAt` — the bit-general transport `readout` needs.
 import FormalRV.Examples.Grover.Readout
--- for `specTriple_of_expMeasure` — `gExpAllMeasure` is byte-identical to
--- `CainXu2026.prog`'s `cxExpMeasure`, so the row is an instantiation of the shared
--- driver, not a second proof.
+-- for `specTriple_of_expMeasure`, the shared driver for `gExpAllMeasure`'s row.
 import FormalRV.QParamSpec.Basis.MeasBasis
 
 /-!
@@ -21,8 +19,8 @@ cells; `ReadoutOutcomes` builds on the pin, and the `regWidth` definitions the r
 Neither row is provable without the separation conjuncts in its `requires` that mention the record
 base `cb`. `kb_measureBandAt` and `BitAt` give the bit-general transport `readout` needs.
 `gExpAllMeasure` coincides with `CainXu2026.prog`'s `cxExpMeasure` except that the latter also
-copies each bit to a register, so its row is an instantiation of the shared driver
-`specTriple_of_expMeasure`, not a second proof.
+copies each bit to a register, so its row is an instance of the shared driver
+`specTriple_of_expMeasure`.
 -/
 
 open FormalRV.QParamSpec.BasisAncillaFreshness
@@ -51,7 +49,7 @@ qparmspec_def geEMReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gEx
 
 /-! The parsed readout preserves a fixed data word and writes it into fresh physical
 record cells. Its quantum, classical and probability columns are proved together in
-`HoareReadoutDischarge`; the older prepared-state adapters remain in `ReadoutOutcomes`. -/
+`HoareReadoutDischarge`. `ReadoutOutcomes` has the version for a prepared basis state. -/
 
 /-! ### §4a The parse pins — the gadget body -/
 
@@ -79,13 +77,8 @@ fact. -/
 
 /-! ### §4c The three `define`s `regWidth` stands on
 
-`regWidth`, `pieceCount` and `ceilDiv` — and their three `rfl` lookup pins — live in
-`Semantic.Bindings`.  They moved there when `gRunwayAdd` became the second row to read them, which
-is the rule that file's header states: a pin more than one row needs belongs with the binding.
-They are rewritten into the evaluations below exactly as before. -/
-
-/-! `readout_is_satisfiable` (the anti-vacuity witness at `bits=1, gSep=1, pieceLen=1`,
-`numMults=1`) instantiated the old row and moved with it — see `ReadoutOutcomes.lean`. -/
+`regWidth`, `pieceCount` and `ceilDiv` — and their three `rfl` lookup pins — are in
+`Semantic.Bindings`, because `gRunwayAdd`'s row reads them too. -/
 
 /-! GE2021's `gExpAllMeasure` measures each exponent bit into its record and resets it;
 CainXu2026's `cxExpMeasure` also copies it to a register. -/

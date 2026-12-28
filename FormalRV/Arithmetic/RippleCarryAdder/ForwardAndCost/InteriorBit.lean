@@ -92,9 +92,8 @@ theorem tcount_gidney_adder_forward_faithful_interior (n : Nat) :
     simp [tcount, ih, tcount_gidney_adder_bit_step_faithful_interior]
     omega
 
-/-- **Gate count is `4n`** (vs the simplified cascade's `2n`).
-    This is the **honest gate-count comparison** between the
-    Lean-faithful encoding and qianxu Fig. 4(a). -/
+/-- **Gate count is `4n`** against `2n` for the simplified cascade; the two extra gates per bit are
+the propagation CXs, which the simplified encoding omits. -/
 theorem gcount_gidney_adder_forward_faithful_interior (n : Nat) :
     gcount (gidney_adder_forward_faithful_interior n) = 4 * n := by
   induction n with

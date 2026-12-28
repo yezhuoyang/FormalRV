@@ -137,8 +137,8 @@ theorem shared_transport {b1 b2 : SpecBlock} (hb : SameRow b1 b2)
     (by rw [hb.apps]; exact hbl) (by rw [hb.requires]; exact hreq) hcall h
   exact ⟨C, hl, hb.block.mp hB⟩
 
-/-- CainXu's row of a shared gadget is GE2021's row, for reading it with GE2021's row
-lemmas (`X_rowAction`) -/
+/-- CainXu's row of a shared gadget gives GE2021's row, so that GE2021's `*_rowAction` lemmas can
+read it -/
 theorem shared_back {b1 b2 : SpecBlock} (hb : SameRow b1 b2)
     (hbl : ∀ x ∈ SpecBlock.appsOf b2, x ∈ sharedDefs)
     (hreq : ∀ x ∈ SProp'.appsOf b2.requires, x ∈ sharedDefs)

@@ -195,9 +195,9 @@ theorem addrOf_unique (blocks : List CodeBlock) (g : Nat)
 def consecutiveMap (blocks : List CodeBlock) : List LogicalAddr :=
   (List.range (capacityOf blocks)).map (addrOf blocks)
 
-/-- **The canonical consecutive layout** of an ordered block list — the
-`BlockLayout` whose map is the honest consecutive labeling (interops with
-all of `BlockAddressing`: `resolve`, `render`, `wf`, …). -/
+/-- The canonical consecutive layout of an ordered block list: the `BlockLayout` whose map is the
+consecutive labeling. The operations of `BlockAddressing` (`resolve`, `render`, `wf`, …) apply to
+it. -/
 def consecutive (blocks : List CodeBlock) : BlockLayout :=
   ⟨blocks, consecutiveMap blocks⟩
 
@@ -228,9 +228,8 @@ theorem consecutive_wfStructural (blocks : List CodeBlock) :
 
 /-! ## §4. Segment algebra: block farms (`blocks 1024 of sc`).
 
-Layouts with replicated segments (`List.replicate n blk ++ rest`) get
-closed-form indexing — division and modulo, no list walk — so a
-1024-patch surface-code farm is as cheap to reason about as one block. -/
+Layouts with replicated segments (`List.replicate n blk ++ rest`) have closed-form indexing by
+division and modulo, without a walk over the block list. -/
 
 theorem capacityOf_append (bs cs : List CodeBlock) :
     capacityOf (bs ++ cs) = capacityOf bs + capacityOf cs := by

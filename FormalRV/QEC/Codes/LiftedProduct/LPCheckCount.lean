@@ -3,31 +3,20 @@ import FormalRV.QEC.Kernel.SyndromeLoad
 import FormalRV.Verifier.ProofGate
 
 /-!
-# Check-row count of lifted-product codes and of the four shipped Cain–Xu codes
+# Check-row count of lifted-product codes
 
-This module counts the parities a lifted-product extraction round measures, `patchChecks` (the rows
-of `hx ++ hz`), as the counterpart of `rotatedSyndromeQubits_eq` for the rotated surface code. It
-proves row-count lemmas for the protograph constructors (`liftMat_length`, `pKron_length`, …) and
-the closed form `patchChecks_liftedProduct` for any well-formed seed, then evaluates it on the
-shipped codes: 990 rows for `lpproc`, 1890 for `lp16`, 3150 for `lp20` and 3822 for `lp24`.
-Because lifted-product checks are redundant, these exceed the independent-generator counts `n − k`
-(974, 1866, 3126, 3798) that the presets declare as `checks_per_block` by 16 or 24 rows
-(`lpproc_rows_exceed_rank`, …, `lp_count_varies`). Every theorem is `#verify_clean`-gated.
+This module counts the parities that a lifted-product extraction round measures, `patchChecks` (the
+rows of `hx ++ hz`). It is the counterpart of `rotatedSyndromeQubits_eq` for the rotated surface
+code. Row-count lemmas for the protograph constructors (`liftMat_length`, `pKron_length`, …) give
+the closed form `patchChecks_liftedProduct` for any seed `A` that is `rA × nA`, over any ring size.
+On the four Cain–Xu codes it evaluates to 990 rows for `lpproc`, 1890 for `lp16`, 3150 for `lp20`
+and 3822 for `lp24`.
 
-## Rows against rank
-
-Both numbers are meaningful. `n − k` is the number of independent stabilizers, the right count for
-logical qubits. `|hx| + |hz|` is the number of parities the extraction measures, the right count for
-the decoder's input: a redundant check is still measured, shipped over the readout link and consumed
-by the decoder (in qLDPC codes the redundancy is what single-shot and meta-check decoding use). A
-preset declaring `n − k` therefore under-declares the decoder's input, by 1.6% on the processing
-block and 1.3% on the memory blocks.
-
-## Generality
-
-§1 and §2 hold for `liftedProduct` of an arbitrary seed `A` over an arbitrary ring size, with no
-Cain–Xu constant; the only hypotheses are that `A` is `rA × nA` (its row count and its first row's
-length). §3 instantiates at the four shipped codes.
+Lifted-product checks are redundant, so these counts exceed the numbers `n − k` of independent
+stabilizers (974, 1866, 3126, 3798) by 16 or 24 rows (`lpproc_rows_exceed_rank` and its siblings).
+The decoder's input is the row count: a redundant check is still measured, sent over the readout
+link and consumed by the decoder. A decoder load computed from `n − k` is too small, by 0.6% to 1.6%
+on these codes.
 -/
 
 namespace FormalRV.QEC.Codes.LiftedProduct.LPCheckCount
@@ -142,15 +131,10 @@ theorem patchChecks_lp24 : patchChecks lp24 = 3822 := by
   rw [show lp24 = liftedProduct 91 A_lp24 3 7 from rfl,
       patchChecks_liftedProduct 91 3 7 A_lp24 hr hc]
 
-/-! ## §4. The defect, as a theorem.
+/-! ## §4. The row count exceeds the rank -/
 
-The shipped presets declare `checks_per_block = n − k`.  These say what the extraction actually
-measures.  They differ, and the direction is an under-declaration of the decoder's input. -/
-
-/-- **The row count exceeds the rank — the decoder is fed more than `n − k` bits.**
-
-`lpproc` is `[[1122, 148]]`, so `n − k = 974`; the extraction measures 990.  A model that prices the
-decoder on `n − k` under-charges by 16 parities per block per round. -/
+/-- The extraction of `lpproc`, a `[[1122, 148]]` code with `n − k = 974`, measures 990 parities. A
+decoder load computed from `n − k` misses 16 parities per block per round. -/
 theorem lpproc_rows_exceed_rank : patchChecks lpproc = 974 + 16 := by
   rw [patchChecks_lpproc]
 

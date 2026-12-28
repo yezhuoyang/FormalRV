@@ -127,18 +127,17 @@ theorem tableWordS_one (posB W : Nat) (T : Nat → Nat) :
     tableWordS posB 1 W T = tableWord posB W T := by
   funext wb; exact xorStride_one posB W (T wb)
 
-/-! ## §0b Target A, piece 1 — the leaf's basis action at an arbitrary stride
+/-! ## §0b The leaf's basis action at an arbitrary stride
 
 `SegCohAssemble.leafMatG_basis` is stated under
 `htgt : ∀ m < W . leafTgt posB posS segL segS m = posB + m`, which forces `posS = 1`.  At an
 arbitrary stride the targets are `posB + posS*m` and the conclusion is the one below (the
 `n = W` instance, which is the only one anything downstream uses). -/
 
-/-- **The first assumed piece.**  Kept as a named `def` so a Target A lemma can discharge it
-    by name.  The three leading hypotheses are exactly `leafMatG_basis`'s own, with `htgt`
-    replaced by its strided form and `¬(posB ≤ ctl ∧ ctl < posB + W)` by `ctl ∉ strideWires`.
-    §9a proves it at `posS = 1` from the shipped `leafMatG_basis`, so the bundle is satisfiable
-    and nothing below is vacuous. -/
+/-- The basis action of the leaf at stride `posS`. The hypotheses are those of `leafMatG_basis`,
+with `htgt` in its strided form and `ctl ∉ strideWires` in place of
+`¬(posB ≤ ctl ∧ ctl < posB + W)`. It is proved in §9a at `posS = 1` and in §10 at every positive
+stride (`leafActsStrided_holds`). -/
 def LeafActsStrided (dim W posB posS segL segS : Nat) : Prop :=
   ∀ (ctl z : Nat) (f : BasisFn),
     (∀ m, m < W → leafTgt posB posS segL segS m = posB + posS * m) →
@@ -147,10 +146,11 @@ def LeafActsStrided (dim W posB posS segL segS : Nat) : Prop :=
       = f_to_vec dim (fun w => if strideBit posB posS W z w = true
                                 then xor (f w) (f ctl) else f w)
 
-/-! ## §0c Target A, piece 2 — the leaf is invisible off the strided band -/
+/-! ## §0c The leaf is invisible off the strided band -/
 
-/-- **The second assumed piece.**  `SegCohAssemble.XCov_leafComG` at the strided support set
-    `S w := w ∉ strideWires posB posS W`.  §9b proves it at `posS = 1`. -/
+/-- `SegCohAssemble.XCov_leafComG` at the strided support set
+    `S w := w ∉ strideWires posB posS W`.  §9b proves it at `posS = 1`, and §10 at every positive
+    stride (`leafXCovStrided_holds`). -/
 def LeafXCovStrided (dim W posB posS segL segS : Nat) : Prop :=
   ∀ (w ct' z : Nat),
     (∀ m, m < W → leafTgt posB posS segL segS m = posB + posS * m) →
@@ -249,28 +249,18 @@ theorem hQopS_holds (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat)
 
 /-! ## §3 The depth-`d` run at an arbitrary stride
 
-Which of `segChan_run_gen`'s 15 hypotheses depend on the **stride** (as opposed to on the
-layout ordering, which `SegCohGenLayout` §5b already answered)?
+The proof instantiates `segChan_run_gen`. Compared with the case `posStride = 1`, only the
+hypotheses about the position band change:
 
-| hypothesis                        | stride-dependent? | how it moves                                   |
-|-----------------------------------|-------------------|------------------------------------------------|
-| `hword` (`Blind (word wb) w`)     | **YES**           | `Blind_tableWord` → `Blind_tableWordS`; the
-                                                        support set becomes `∉ strideWires`      |
-| `hleafPure`                       | no                | `leafComG_pure` never mentions `posS`          |
-| `hleafXCov`                       | **YES**           | target a §0c                                   |
-| `hQop`                            | **YES**           | through `leafMatG_is_ctlMat` — target a §0b    |
-| the six order facts (1–6)         | no                | pure `omega` on `addrB/ancB/posB/ct/cb/dim`    |
-| `S ct`, `S (ancB+j)`, `S (addrB+j)`, `S r` | **YES**  | `¬(posB ≤ w ∧ w < posB+W)` → `w ∉ strideWires`;
-                                                        `S ct` and `S r` need `0 < posS`         |
-| `hanc`, `hrec`                    | no                | about the input state only                     |
+* `hword` uses `Blind_tableWordS`, and its support set is the complement of `strideWires`;
+* `hleafXCov` is `LeafXCovStrided` (§0c);
+* `hQop` uses `LeafActsStrided` (§0b);
+* the four facts that `ct`, `ancB+j`, `addrB+j` and the record wires lie outside the position band
+  are about `strideWires posB posS W` and use `0 < posS`.
 
-So: the ordering moves nothing; exactly the four `S`-facts, `hword`, `hleafXCov` and `hQop`
-move — and only the first four of those need `0 < posS`.
-
-`0 < posS` is load-bearing and cannot be dropped.  At `posS = 0` the band `strideWires posB 0 W`
-is the single wire `posB` (repeated `W` times), so the ordered bound `posB + posS * W = posB ≤ ct`
-does not separate `ct` from it — and the leaf still emits one `CX` per set bit, all onto `posB`,
-while the `ensures` names no position wire at all.  §9e exhibits both halves of that collapse. -/
+The hypothesis `0 < posS` cannot be dropped. At `posS = 0` the band `strideWires posB 0 W` is the
+single wire `posB`, repeated `W` times, so `posB + posS * W ≤ ct` does not separate `ct` from it.
+The leaf then targets `posB` for every set bit, while the `ensures` names no position wire (§9e). -/
 
 theorem segChanS_run (d W addrB ancB posB posS sl ss ct cb wb dim : Nat) (tv : ℕ → ℕ)
     (hA1 : LeafActsStrided dim W posB posS sl ss)
@@ -312,8 +302,7 @@ theorem segChanS_run (d W addrB ancB posB posS sl ss ct cb wb dim : Nat) (tv : �
 
 /-! ## §4 The spec side at an arbitrary stride
 
-the context is `SegCohInclusion.segCtxAtGen` — the corpus's own thirteen-parameter context,
-already used there for the inclusion, so nothing below is about a lookalike. -/
+The context is `SegCohInclusion.segCtxAtGen`, which has all thirteen layout parameters free. -/
 
 /-- …with the `Σ k` binder bound as well. -/
 noncomputable def sCK (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
@@ -645,8 +634,8 @@ end Assembly
 strided band `cxFold` is the wrong intermediate — it is a fold over `pb + m` — so the two steps are
 done in one here, straight off `ctlMat`'s basis action.  No strided `cxFold` is needed anywhere.
 
-`u < 2` is load-bearing at exactly one place: `mul_testBit_of_lt_two`.  The ctl band is the one
-wire `ctlW`, so the circuit can only ever see `testBit u 0`. -/
+The bound `u < 2` is used in one place, `mul_testBit_of_lt_two`: the control band is the one wire
+`ctlW`, so the circuit sees only `testBit u 0`. -/
 
 theorem s_QopS_term (d W addrB ancB posB posS sl ss ct wb dim : Nat) (tv : ℕ → ℕ)
     (hA1 : LeafActsStrided dim W posB posS sl ss)
@@ -794,7 +783,7 @@ theorem lkSegResidualGen_holds_at_an_arbitrary_stride
     body (`segChanG_is_the_lowering_at_generic` carries no hypothesis and is already generic in all
     thirteen parameters, `posStride` included).
 
-    Assumes target a (§0b, §0c) and `0 < posStride`; everything else is proved here. -/
+    Its hypotheses include the two leaf facts of §0b and §0c and `0 < posStride`. -/
 theorem lkSeg_row_at_an_arbitrary_stride
     (extra : VarEnv) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
     (tv : ℕ → ℕ) (tf : ℕ → ℂ) (htf : ∀ k, tf k = ((tv k : Nat) : ℂ)) (hW : W + 2 ≤ 64)
@@ -989,7 +978,7 @@ theorem the_stride_two_point_reads_a_nonconstant_slice :
 
 /-- **All three rows at `posStride = 2`, A gapped layout and a non-constant table** —
     the `∃ C` discharged by `segChanG_is_the_lowering_at_generic`, which carries no hypothesis.
-    conditional on target A at that point, and on nothing else. -/
+    with the two leaf facts of §0b and §0c at that point as its only hypotheses. -/
 theorem all_three_rows_at_posStride_two
     (hA1 : LeafActsStrided 16 2 5 2 2 0) (hA2 : LeafXCovStrided 16 2 5 2 2 0) :
     ∃ C : BaseCom 16,
@@ -1022,17 +1011,13 @@ theorem lkSeg_row_at_posStride_two_and_nonzero_offsets
     tvNC tfNC tfNC_is_tvNC (by norm_num) hA1 hA2 (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (htgt_at_segLen_W 5 2 2) C hC⟩
 
-/-! ### §9e Why `0 < posStride` is not decoration
+/-! ### §9e The hypothesis `0 < posStride` is necessary
 
-At `posStride = 0` the spec and the circuit disagree about the position band, in both directions:
-
-* the `ensures` names **no** position wire — `Band.wires` guards the division, so the band is `[]`;
-* the circuit still targets `leafTgt posB 0 segLen segStride 0 = posB` on every set bit;
-* and the ordered separation bound the whole assembly runs on, `posBase + posStride*W ≤ ctlW`,
-  degenerates to `posBase ≤ ctlW` — which does not put `ctlW` outside `strideWires posB 0 W`.
-
-So `0 < posStride` is not a convenience: without it `S ct` (`segChan_run_gen`'s hypothesis 7) is
-unavailable and the row's two halves are about different wires. -/
+At `posStride = 0` the spec and the circuit disagree about the position band. The `ensures` names no
+position wire, because `Band.wires` returns `[]` at stride `0`. The circuit still targets
+`leafTgt posB 0 segLen segStride 0 = posB` for every set bit. The separation bound
+`posBase + posStride*W ≤ ctlW` becomes `posBase ≤ ctlW`, which does not put `ctlW` outside
+`strideWires posB 0 W`, as `segChan_run_gen` requires. -/
 
 theorem at_posStride_zero_the_ensures_names_no_position_wire
     (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ)
@@ -1049,11 +1034,10 @@ theorem at_posStride_zero_the_ordered_bound_does_not_separate :
     (5:Nat) + 0 * 2 ≤ 5 ∧ (5:Nat) ∈ strideWires 5 0 2 ∧ strideWires 5 0 2 = [5, 5] :=
   ⟨by norm_num, by decide, rfl⟩
 
-/-! ## §10 Target A, proved here too — so §9d is not conditional
+/-! ## §10 The two leaf facts at every positive stride
 
-A sibling lane owns §0b/§0c.  They are re-proved here so that `all_three_rows_at_posStride_two`
-has no hypothesis left: an anti-vacuity witness that itself rests on an unproved `Prop` would prove
-nothing.  If the sibling's forms land, either discharges §0b/§0c — the `def`s are the interface. -/
+This section proves `LeafActsStrided` (§0b) and `LeafXCovStrided` (§0c) for `0 < posS`, so the
+instances of §9d and the general rows hold without them as hypotheses. -/
 
 /-- the cells the first `n` trips of the table loop have written — `leafMatG`'s own recursion,
     so the induction below never has to re-derive the trip order.  trip `k` writes cell
@@ -1096,7 +1080,7 @@ theorem strideAcc_top (posB posS W z w : Nat) :
     · rw [show W - 1 - (W - 1 - m) = m from by omega]; exact he
     · rw [show W - 1 - (W - 1 - m) = m from by omega]; exact hb
 
-/-- **Target A, piece 1 — `leafMatG_basis` at an arbitrary stride.**  Same induction as
+/-- **`leafMatG_basis` at an arbitrary stride.**  Same induction as
     `SegCohAssemble.leafMatG_basis`; the two things that move are the target wire
     (`posB + m` → `posB + posS*m`) and the "already written" predicate (an interval → `strideAcc`).
     `0 < posS` is what makes the `W` targets distinct, hence what makes trip `n+1` land on a
@@ -1176,14 +1160,14 @@ theorem leafMatG_basis_strided (dim W posB posS segL segS ctl z : Nat)
         · subst hi; rw [hmiss]
         · rw [hstep i hi]
 
-/-- **Target A, piece 1 — discharged.** -/
+/-- `LeafActsStrided` holds at every positive stride. -/
 theorem leafActsStrided_holds (dim W posB posS segL segS : Nat) (hps : 0 < posS) :
     LeafActsStrided dim W posB posS segL segS := by
   intro ctl z f htgt hdim hctl hne
   rw [leafMatG_basis_strided dim W posB posS segL segS ctl z hps hctl hdim hne htgt W le_rfl f]
   exact f_to_vec_congr dim _ _ (fun i _ => by rw [strideAcc_top])
 
-/-- **Target A, piece 2 — discharged.**  Same induction as
+/-- `LeafXCovStrided` holds at every positive stride.  Same induction as
     `SegCohAssemble.XCov_leafComG`, with the target wire strided. -/
 theorem leafXCovStrided_holds (dim W posB posS segL segS : Nat) (hps : 0 < posS) :
     LeafXCovStrided dim W posB posS segL segS := by

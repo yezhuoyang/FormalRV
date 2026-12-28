@@ -77,9 +77,7 @@ theorem lkCohKet_pin : lkCohReq.ensures = some { ket := sumKet xorECoh true } :=
 theorem lkLookupPre_pin : lkLookupReq.assumes = some { ket := sumKet (.var "y") false } := rfl
 theorem lkLookupKet_pin : lkLookupReq.ensures = some { ket := sumKet xorEL true } := rfl
 
-/-- **The two blocks open the same `∀` prefix**, so `specTriple`'s binder structure — and the
-    bound `y < 2^W`, which is what the deleted `lkSeg_row_at_d2_of_run` threw away — is literally
-    the same quantifier on both sides. -/
+/-- The two blocks have the same `∀` prefix, `∀ y < 2^W . ∀α`. -/
 theorem binders_agree : lkLookupReq.binders = lkCohReq.binders := rfl
 
 theorem wrapWL_isBasis (e : SExpr) (b : Bool) : isBasisWriter (wrapWL e b) = true := rfl
@@ -312,17 +310,13 @@ theorem lookup_row_of_coh_row_of_offsets
         (by rw [ctxK_base, hb])])
     hcoh
 
-/-! ## §7 The whole hypothesis bundle has a model — and the reduction reproves a known row
+/-! ## §7 A model of the hypotheses
 
-**An anti-vacuity witness must be about the whole hypothesis.**  §7 exhibits a concrete
-`(de, fuel, dim, w, c, C)` satisfying `0 < fuel`, `w < dim`, `ctlW ↦ w`, `tOff ↦ 0`, `base ↦ 0`
-**and** `specTriple lkCohReq …` — the last one proved, not assumed — and then shows the conclusion
-the reduction yields at that model is `LookupD1Run.lookup_row_at_d1` on the nose.
-
-The channel is the real one.  `lkupTail` is `lkupC` with its leading `X(4)` removed, and
-`lkupC_split` is `rfl` against `LookupD1.lkupC` — the `Option.get` of the actual
-`elabAt … |>.toBaseCom`.  So `C` here is `unaryQROMCoh`'s own lowering at this point, not a
-lookalike. -/
+This section gives a concrete `(de, fuel, dim, w, c, C)` that satisfies every hypothesis of the
+reduction: `0 < fuel`, `w < dim`, `ctlW ↦ w`, `tOff ↦ 0`, `base ↦ 0` and `specTriple lkCohReq …`,
+which is proved here. At that model the reduction concludes `LookupD1Run.lookup_row_at_d1`. The
+channel `lkupTail` is `LookupD1.lkupC` without its leading `X(4)` (`lkupC_split`, by `rfl`), so it
+is `unaryQROMCoh`'s own lowering at this point. -/
 
 /-- `lkupC` minus its leading `X(ctlW)` — i.e. the CALLEE's channel. -/
 noncomputable def lkupTail : BaseCom 6 :=
@@ -429,11 +423,10 @@ theorem lookup_row_of_coh_row_hypotheses_are_satisfiable :
   ⟨lkDefs, 64, 6, 4, ctxL, lkupTail, by norm_num, by norm_num, ctxL_ctlW, ctxL_tOff, ctxL_base,
     lkCoh_row_at_ctxL_d1⟩
 
-/-! ### §7b The control that the `X(ctlW)` prefix is load-bearing
+/-! ### §7b The `X(ctlW)` prefix changes the state
 
-A reduction that carried the `assumes` across a difference that did not exist would be worth
-nothing.  The two `assumes` states are different states, and `toVec_ctl_flip` is what relates
-them — not an identity. -/
+The `assumes` states of the two blocks differ in the control wire, and `toVec_ctl_flip` relates
+them. -/
 
 /-- **The CTL bit of `wrapWL e b` is `b`, generically** — read off `basisOf_wrapWL`. -/
 theorem basisOf_wrapWL_ctl_bit (de : DefEnv) (fuel : Nat) (c : Ctx) (e : SExpr) (b : Bool)
@@ -467,31 +460,14 @@ theorem ctl_flip_is_observable (g : ℕ → ℂ) (hg : g 0 ≠ 0) : cohInL 0 g �
 theorem ctl_flip_is_observable_witness : cohInL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   ctl_flip_is_observable _ one_ne_zero
 
-/-! ## §8 The next obstruction, named and measured — `unaryQROMCoh` ⟵ `unaryQROMSegCoh`
+/-! ## §8 The contexts of `unaryQROMCoh` and `unaryQROMSegCoh`
 
-§5 turns `lookup` into `unaryQROMCoh` generically.  `CohD2.lkCoh_row_at_d2_of_lkSeg_row` turns
-`unaryQROMCoh` into `unaryQROMSegCoh` — but only at `ctx2`, `dim = 10`, and the reason it cannot be
-lifted the same way is **not** the assertions.  Those differ in two places, both of which the §3/§4
-machinery already handles in kind:
-
-  * `Writer.ketE (.var "u")` on the one-wire ctl band vs `Writer.ketConst true` — at `u = 1`,
-    `writeBits [ctlW] 1 = setAt · ctlW true`, the same assignment;
-  * `xorLow(W, y, u * T[…])` vs `xorLow(W, y, T[…])` — at `u = 1`, `evalF_app_congr` again.
-
-**The blocker is the binder prefix, and it is a `Ctx` question, not a circuit one.**
 `unaryQROMSegCoh` opens `∀ y < 2^W . ∀ u < 2 . ∀α` and `unaryQROMCoh` opens `∀ y < 2^W . ∀α`, so
-`underBinders` hands the two bodies contexts that differ by one binding — `segCtx_is_cohCtx_withVar`
-proves that difference is exactly a `Ctx.withVar "u"`, by `rfl`.  Transporting a `Ket.toVec` /
-`Ket.wires` across it needs a congruence
-
-    `c₁.lookupVar = c₂.lookupVar` (and the same `arrs`/`amps`/`regs`/`rbase`)
-      ⟹ `SExpr.evalF de f c₁ e = SExpr.evalF de f c₂ e`
-
-which **does not exist in this tree**.
-`FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar_self` below shows the hypothesis of that
-congruence is available at the point it is needed (re-binding `u` to the value it already carries
-does not change a single lookup), so the missing piece is precisely the induction over `SExpr` —
-mutual and fuel-recursive — and nothing beyond it.  ⇒ one lemma, not a second circuit proof. -/
+`underBinders` hands the two bodies contexts that differ by one binding of `u`
+(`segCtx_is_cohCtx_withVar`). At `u = 1` the assertions of the two blocks denote the same states.
+`lkCoh_row_of_lkSeg_row_generic` (`SegCohCtxCongr.lean`) uses this, with a congruence for contexts
+that agree off `u`, to derive the `unaryQROMCoh` row from the `unaryQROMSegCoh` row at every
+context. -/
 
 /-- the context `underBinders` hands `unaryQROMSegCoh`'s body. -/
 noncomputable def segCtxAtG (c : Ctx) (jy ju : Nat) (g : ℕ → ℂ) : Ctx :=

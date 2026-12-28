@@ -406,8 +406,8 @@ arbitrary word width `W`:
 * the QROM AND-ancillas are clean;
 * the Cuccaro carry-in is clean;
 * the addend register (whose low `W` bits are the QROM word) is clean;
-* the looked-up table word fits the word width (`T addr < 2^W` — the honest
-  table-width hypothesis: the read transports exactly `W` bits);
+* the looked-up table word fits the word width (`T addr < 2^W`: the read transports exactly `W`
+  bits);
 * the mod-free sum does not overflow the `bits`-wide accumulator (the spec's RHS
   `decAcc f + T (decAddr f)` carries no `% 2^bits`). -/
 def CleanLookupAddAtInput (w W bits addrBase ancBase q_start : Nat) (T : Nat → Nat)
@@ -420,24 +420,22 @@ def CleanLookupAddAtInput (w W bits addrBase ancBase q_start : Nat) (T : Nat →
   ∧ decodeReg (fun i => q_start + 2 * i + 1) bits f
       + T (decodeReg (fun i => addrBase + i) w f) < 2 ^ bits
 
-/-- **Headline — the guarded value-spec holds at every word width `W ≤ bits`.**
-With the QROM address/ancilla registers off the adder block, the layout-correct
-measured lookup-add `babbushLookupAddAt` realises one lookup-add step on every
-clean input, with the honest decoders
+/-- **The guarded value-spec holds at every word width `W ≤ bits`.** With the QROM address/ancilla
+registers off the adder block, the layout-correct measured lookup-add `babbushLookupAddAt` realises
+one lookup-add step on every clean input, with the decoders
 
 * `decAcc  = decodeReg (fun i => q_start + 2*i + 1) bits`  (Cuccaro augend),
 * `decAddr = decodeReg (fun i => addrBase + i) w`          (QROM address):
 
 `decAcc (applyNat (babbushLookupAddAt …) f) = decAcc f + T (decAddr f)`.
 
-This is exactly the statement `MeasUncomputeValue.babbushLookupAddValueSpecOn_holds`
-could only support at `W = 1` (the original's `W ≥ 2` layout defect is
-`babbushLookupAdd_misses_table`).  The proof is one window-step: the
-`unaryQROMAt` selection lemma writes the `W` bits of `T[addr]` directly onto the
-clean addend (so the addend decodes to `T addr` under the table-width guard
-`T addr < 2^W`), the Cuccaro decode-level `sumCorrect` accumulates it (mod-free
-under the boundedness guard `acc + T addr < 2^bits`), and the `mzList`
-measure-clear of the addend leaves the (odd-offset) accumulator untouched. -/
+For the layout of `babbushLookupAdd` the corresponding theorem,
+`MeasUncomputeValue.babbushLookupAddValueSpecOn_holds`, covers only `W = 1`
+(`babbushLookupAdd_misses_table` shows why). The proof is one window-step: the `unaryQROMAt`
+selection lemma writes the `W` bits of `T[addr]` directly onto the clean addend (so the addend
+decodes to `T addr` under the table-width guard `T addr < 2^W`), the Cuccaro decode-level
+`sumCorrect` accumulates it (mod-free under the boundedness guard `acc + T addr < 2^bits`), and the
+`mzList` measure-clear of the addend leaves the (odd-offset) accumulator untouched. -/
 theorem babbushLookupAddAtValueSpecOn_holds
     (w W bits : Nat) (T : Nat → Nat) (addrBase ancBase q_start : Nat)
     (hW : W ≤ bits) (h_anc_pos : 0 < ancBase)

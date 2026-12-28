@@ -126,52 +126,22 @@ fixes it. -/
 #guard commutesS [⟨.add (.var "base") (.var "i"), .x, .q⟩]
                  [⟨.add (.var "base") (.var "i"), .z, .q⟩] = false
 
-/-! ## §4. The three-valued decision — because §1's is unsound on symbolic wires.
+/-! ## §4. The three-valued decision
 
-The "safe direction" argument (syntactic wire comparison can only refuse a legal merge, never
-authorise an illegal one) is inverted, and §3c exhibits it.
+`commutesS` of §1 is unsound on symbolic wires. `factorAnti` counts an anticommuting position only
+when `a.qubit == b.qubit`, so two expressions that name the same wire are read as two wires and a
+position is missed. The missed positions enter a parity, so the answer can be wrong in either
+direction. The harmful error is `true` where the truth is `false`, because `RotMerge.findPartner`
+uses `true` to authorise a reorder: `commutesS [X (base+i)] [Z (base+j)] = true` (§3c), although at
+`i = j` the two operators anticommute.
 
-`factorAnti` requires `a.qubit == b.qubit` to report an anticommuting position.  So the set of
-positions `commutesS` counts is a **subset** of the true set: reading one wire as two *removes* a
-position from the parity and can never add one.  That argument's rationale — *"an extra
-anticommuting position"* — names the one thing this code provably cannot do.
+`commutesS?` answers `none` when any position is undecidable. A caller that knows two wire
+expressions to be distinct supplies that fact as a `DistinctWires` witness.
 
-And the withdrawn claim is an **exclusivity** claim, which is the part that is false.  Be precise
-about the two levels, because they behave differently:
-
-* **At a position** the error is one-directional — positions are only ever missed.
-* **At the `Bool`** the missed positions enter a parity, so an odd number of them flips the answer
-  and it can land either way.  One missed position on an otherwise-commuting pair gives
-  `commutesS = true` where the truth is `false`; two true positions with one missed gives
-  `commutesS = false` where the truth is `true`.
-
-So the rule is not conservative in either direction, and in particular the correctness-costing one —
-`true` where the truth is `false` — is exactly what §3c pins.  `RotMerge.findPartner` spends `true`
-on **authorising a reorder**, so that is the direction that costs a wrong program.  §3c's own
-`#guard` is the witness: `commutesS [X (base+i)] [Z (base+j)] = true`, and at `i = j` those two
-operators anticommute.
-
-`commutesS?` is sound under either parity, which is why it does not have to know which.  It
-refuses on any undecidable position rather than reasoning about how many there are — see the
-poisoning guard in §4a.
-
-So the indexed-product warning is not a future hazard.  It says the safe-direction argument
-*inverts* for an indexed product.  It is already inverted for a plain symbolic index, and the fix it
-prescribes — *"a three-valued decision, `Option Bool`, where `none` means not decidable here, so 'I
-cannot tell' is representable and every caller must handle it by type"* — is needed **now**.
-
-What survives of the original argument, and it is the useful half.  A merge is still sound under
-the gadget's own `requires` — syntactically distinct wire expressions really are distinct wires in
-every program that declares them so.  But that is an **assumption discharged per gadget**, not a
-free lunch, and §1 claimed it was not needed at all.  A caller that cannot discharge it must be able
-to see the question; `commutesS?` is how it sees it.
-
-And the decision is far from always `none`, which is why refusing on `none` is affordable.
-Two factors of the same kind commute on any wire — `X` with `X`, `Z` with `Z` — so no wire question
-arises at all.  That single observation decides most of the corpus's comparisons outright: every
-axis `rzRotSym` and `cpRungSym` build is `Z`-type, so a stream of phase rotations is fully decidable
-however symbolic its indices are.  The wire question is reached only by a mixed `Z`/`X` pair, which
-is what `cxRotsSym` and `hRotsSym` produce. -/
+Most comparisons are decided without a witness. Two factors of the same kind commute on any wire, so
+the question whether two wires are equal arises only for a pair of different kinds. The axes that
+`rzRotSym` and `cpRungSym` build are all of `Z` type; `cxRotsSym` and `hRotsSym` produce mixed
+pairs. -/
 
 /-- **Wire expressions the caller already knows to be distinct.**
 
@@ -201,11 +171,10 @@ Four cases are decidable and the fifth is not:
 | on the caller's `distinct` list | `some false` | the caller states it and owes the proof |
 | otherwise | **`none`** | needs the program's parameter constraints, which live in an unevaluated `requires` string |
 
-The closed-vs-closed arm is not decoration.  `.lit 0` and `.add (.lit 0) (.lit 0)` are distinct
-syntax for one wire, and the corpus's rotation builders emit `.add`-shaped indices throughout, so
-"syntactically equal" alone would report `none` on pairs that are plain arithmetic.
+The third case is needed because `.lit 0` and `.add (.lit 0) (.lit 0)` are different syntax for one
+wire, and the rotation builders emit indices of the `.add` shape.
 
-The `distinct` arm is consulted **last**, so a caller cannot use it to contradict arithmetic: a
+The `distinct` list is consulted last, so a caller cannot use it to contradict arithmetic: a
 listed pair of closed expressions that evaluate equal is still reported as the same wire. -/
 def sameWireD? (distinct : DistinctWires) (a b : PFactorS) : Option Bool :=
   if a.reg != b.reg then some false
@@ -245,12 +214,12 @@ def commutesDExact (distinct : DistinctWires) (P Q : List PFactorS) : Bool :=
 @[inline] def commutesS? (P Q : List PFactorS) : Option Bool := commutesD? [] P Q
 @[inline] def commutesSExact (P Q : List PFactorS) : Bool := commutesDExact [] P Q
 
-/-! ### §4a. The defect itself, pinned — with the mutants that must fail. -/
+/-! ### §4a. Examples where the syntactic rule of §1 is wrong. -/
 -- The unsound case.  §1 says these two commute.  At `i = j` they are `X q[w]` and `Z q[w]`,
 --    which anticommute.  §1 authorises a reorder that is wrong on that parameter point.
 #guard commutesS [⟨.add (.var "base") (.var "i"), .x, .q⟩]
                  [⟨.add (.var "base") (.var "j"), .z, .q⟩] = true
--- …and §4 refuses to answer, which is the whole point.
+-- The decision of §4 answers `none`.
 #guard commutesS? [⟨.add (.var "base") (.var "i"), .x, .q⟩]
                   [⟨.add (.var "base") (.var "j"), .z, .q⟩] = none
 -- The mutant: the same two symbolic wires, same kind.  §4 must still decide this one, or the
@@ -269,8 +238,8 @@ def commutesDExact (distinct : DistinctWires) (P Q : List PFactorS) : Bool :=
 -- **And the `Bool` rule errs in *both* directions — the exclusivity claim, refuted at both
 --    ends.**  Above: `true` where the truth at `i = j` is `false` (the authorising error).  Here:
 --    Two true anticommuting positions of which one is missed, so §1 reports `false` where the truth
---    at `b = c` is `true` (the refusing error the withdrawn claim called the only possible one).
---    §4 refuses both, which is why it never has to count them.
+--    at `b = c` is `true`.
+--    §4 refuses both.
 #guard commutesS [⟨.var "a", .x, .q⟩, ⟨.var "b", .z, .q⟩]
                  [⟨.var "a", .z, .q⟩, ⟨.var "c", .x, .q⟩] = false
 
@@ -290,14 +259,11 @@ everywhere.  That makes §4 a strict refinement rather than a different function
   commutesSExact (sparseOfNat 3 a) (sparseOfNat 3 b)
     == PauliString.commutes (denseOfNat 3 a) (denseOfNat 3 b)))
 
-/-! ### §4b′. The witness, and what it may and may not buy.
-
-This is the arm that could re-introduce the defect, so it is pinned in both directions. -/
+/-! ### §4b′. The witness, and what it may and may not buy. -/
 -- The case it exists for: a gate's own two operands.  `bridge_CX` already assumes them distinct.
 #guard commutesD? [(.var "c", .var "t")]
                   [⟨.var "c", .z, .q⟩] [⟨.var "c", .z, .q⟩, ⟨.var "t", .x, .q⟩] = some true
--- And without the witness the same question is refused — so the witness is load-bearing, and
---   these two lines together are what make it a stated assumption rather than a silent one.
+-- Without the witness the same question is undecidable.
 #guard commutesS? [⟨.var "c", .z, .q⟩] [⟨.var "c", .z, .q⟩, ⟨.var "t", .x, .q⟩] = none
 -- A witness may not overrule arithmetic.  Listing two closed expressions that evaluate equal
 --   does not make them distinct — the closed arm is consulted first and wins.
@@ -316,11 +282,10 @@ This is the arm that could re-introduce the defect, so it is pinned in both dire
   commutesD? [] (sparseOfNat 3 a) (sparseOfNat 3 b)
     == commutesS? (sparseOfNat 3 a) (sparseOfNat 3 b)))
 
-/-! ### §4c. The indexed-product hazard the module doc warns about is handled by type, not by care.
+/-! ### §4c. Indexed wires.
 
-The module doc's `∏Z` vs `∏X` example returns `true` from a `Bool` rule and is illegal for odd `n`.
-There is no `prod` constructor yet — but when one arrives, `sameWire?`'s fall-through is already
-`none`, so an unwritten arm cannot silently authorise anything.  `Bool` had no such floor. -/
+The products `∏Z` and `∏X` over `n` wires do not commute for odd `n`. `sameWire?` answers `none` for
+every pair of wires it has no rule for, so such a case is never taken to commute. -/
 #guard commutesS? [⟨.idx "w" (.var "j"), .x, .q⟩] [⟨.idx "w" (.var "k"), .z, .q⟩] = none
 
 end FormalRV.QParamPPM.PauliAlgebra

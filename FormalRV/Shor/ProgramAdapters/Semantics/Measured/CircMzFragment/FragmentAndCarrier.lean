@@ -30,30 +30,11 @@ set_option autoImplicit false
 
 /-! ## §7. The fragment, its wire conditions, and its carrier
 
-### The target-carrier limit — identified, then closed
-
-Measured on the frozen program, `gLoop4Step` (`Gidney2025Direct.lean:984`) and `gUnloop3Step`
-(`:1035`) each carry a top-level `Circ.cif <slot> (lookupPP ⨾ embed _ gidneyCompare ⨾ mxDescending)`
-whose body moves amplitude.  They were the last two gadgets outside the fragment.
-
-`CircMeasuredRailBridge.cif_channel_pureOf` gives the channel of such a conditional, for a body that
-is universally quantified —
-
-    c_eval C (pureOf dim f) = pureOf dim (if f (off + c) then f' else f)
-
-The obstruction was entirely on the target side.  `EGate` is `base : Gate | mz : Nat | seq`
-(`EGate` in `FormalRV/Shor/MeasUncompute.lean`): no conditional constructor, so no fixed `E : EGate`
-satisfies `EGate.applyNat E f = if f j then … else f` for every `f`.  Any `Circ → EGate` translation
-must erase the `cif`, which is sound only when both branches fix the state — i.e. only for a phase
-body.
-
-⇒ So the fix was never a bigger fragment; it was a bigger carrier.  §7c replaces the `EGate`-valued
-translation with `dSem`, a function, whose conditional arm is exactly `cif_channel_pureOf`'s
-conclusion.  Both gadgets are now in (measured: `Direct/DensityFragment.lean` §3).
-
-The fragment's semantics is a function and not a measured-gate syntax. A consumer that needs a
-`Gate`/`EGate` term — for cost counting, or to weld against `Gate.applyNat` — must restrict to the
-conditional-free sub-fragment.  -/
+The carrier `dSem` (§7c) is a function on labels. A measured gate `EGate` would not do, because a
+conditional whose body moves amplitude has the action `if f j then … else f`, which no fixed `EGate`
+has for every `f`. Such conditionals occur in the gadgets `gLoop4Step` and `gUnloop3Step` of
+Gidney 2025. `CircMeasuredRailBridge.cif_channel_pureOf` gives the channel of a conditional for any
+body, and `dSem` has a matching arm. -/
 
 /-- The density-safe measured fragment. -/
 def dFrag : Circ → Bool
@@ -80,10 +61,9 @@ def dFrag : Circ → Bool
   (`Circ.mz q = measure q q ⨾ cif q (X q)`), and `Circ.toBaseCom` does not shift record slots, so
   at `off ≠ 0` the two are different wires.  For the Z-basis cell the channel is still exactly
   computable but is not "clear wire `off + q`" (`CircMeasuredRailBridge.mz_channel_general`, and
-  `mz_general_label_differs`); for the two X-basis cells the output at `off ≠ 0` is a mixture and
-  no `pureOf → pureOf` claim exists at all (§6c note 2).  ⇒ the restriction is forced, and it is
-  stated here, in the wire conditions.  The release at every offset is `Circ.mzInto q rec`, which
-  has a separate record slot (`CircMeasuredRailBridge.mzInto_channel_pureOf`).
+  `mz_general_label_differs`); for the two X-basis cells the output at `off ≠ 0` is a mixture and no
+  `pureOf → pureOf` claim holds (§6c, item 2). The release at every offset is `Circ.mzInto q rec`,
+  which has a separate record slot (`CircMeasuredRailBridge.mzInto_channel_pureOf`).
 * **A `cif`'s guard bound is on the record slot, unshifted.**  `Circ.cif c b` lowers to
   `Com.meas (c.eval env aenv) b' cskip`, the same index `Circ.runAt` reads with `rd s.c`, so the
   obligation is `c.eval env aenv < dim` and not `off + c.eval env aenv < dim`. -/
@@ -101,7 +81,7 @@ def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
   | off, .ctrl q (.Rz t _), env, aenv =>
       off + q.eval env aenv < dim ∧ off + t.eval env aenv < dim
         ∧ q.eval env aenv ≠ t.eval env aenv
-  -- The three release cells carry `off = 0`, and it is forced (see §6c and the note below).
+  -- The three release cells carry `off = 0` (see §6c and the docstring above).
   | off, .seq a b, env, aenv =>
       match isMz (Circ.seq a b) with
       | some q => off = 0 ∧ off + q.eval env aenv < dim
@@ -128,26 +108,13 @@ def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
 
 /-! ### §7b. `dSafe` as a verified decision procedure
 
-`dSafe` is `Prop`-valued and quantifies over loop indices, so it is not a `Decidable` instance and
-`by decide` is both forbidden here and would not apply.  What is available is reflection: a `Bool`
-mirror that evaluates the same conditions, plus an `Iff` proved by structural induction.
+`dSafe` is `Prop`-valued and quantifies over loop indices, so it has no `Decidable` instance.
+`dSafeB` is a `Bool` version of it, and `dSafeB_iff` proves the two equivalent. At a concrete layout
+the wire conditions follow from `(dSafeB_iff …).mp rfl`. In the other direction,
+`dSafeB dim … = false` gives `¬ dSafe dim …`, so "this device is too small" can be proved as well.
+Such a proof covers one layout. A theorem for every layout needs the rules of §7d. -/
 
-This is not `decide` in disguise, and the difference is the whole point.  `by decide` asks the
-kernel to trust a `Decidable` instance it did not check; here the bridge from `Bool` to `Prop` is
-`dSafeB_iff`, an ordinary theorem with an ordinary induction, and the only thing left to the kernel
-is evaluating a `Bool`-valued program on closed data — which is exactly what `rfl` is for.
-
-What it buys.  A caller at a concrete layout writes `(dSafeB_iff …).mp rfl`: the wire conditions
-of a fully-inlined 2000-gate gadget are discharged by evaluation instead of by 2000 `omega`s.
-And the `Iff` is two-way on purpose — `.mpr` is what makes a negative control possible: from
-`dSafeB dim … = false` one gets `¬ dSafe dim …`, so "this device is too small" is a theorem rather
-than a failed proof attempt.
-
-What it does not buy: generality.  `rfl` pins one layout, exactly as `decide` would.  A theorem
-that should hold at every layout must still be proved parametrically; this is the tool for the
-controls and for exhibiting a shipped instance, not a substitute for the parametric statement. -/
-
-/-- `Bool` mirror of `pSafe`, arm for arm. -/
+/-- The `Bool` version of `pSafe`, arm for arm. -/
 def pSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
   | _, .skip, _, _ => 0 < dim
   | off, .Rz q _, env, aenv => off + q.eval env aenv < dim
@@ -162,7 +129,7 @@ def pSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
         (fun k => pSafeB dim off b ((v, lo.eval env aenv + k) :: env) aenv)
   | _, _, _, _ => false
 
-/-- `Bool` mirror of `dSafe`, arm for arm. -/
+/-- The `Bool` version of `dSafe`, arm for arm. -/
 def dSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
   | _, .skip, _, _ => 0 < dim
   | off, .X q, env, aenv => off + q.eval env aenv < dim
@@ -380,36 +347,20 @@ theorem dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv
     (h : dSafeB dim off c env aenv = true) : dSafe dim off c env aenv :=
   (dSafeB_iff dim c off env aenv).mp h
 
-/-- …and the direction a negative control uses: a `false` evaluation refutes the wire
-conditions, so "this device is too small" becomes a theorem. -/
+/-- The other direction: a `false` evaluation refutes the wire conditions. -/
 theorem not_dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv}
     (h : dSafeB dim off c env aenv = false) : ¬ dSafe dim off c env aenv := by
   intro hs
   rw [(dSafeB_iff dim c off env aenv).mpr hs] at h
   exact absurd h (by simp)
 
-/-! ### §7d. The `dSafe` introduction calculus — one rule per constructor
+/-! ### §7d. The `dSafe` introduction rules
 
-`dSafeB`/`rfl` (§7b) discharges the wire conditions at one layout by evaluation.  That is the right
-tool for a control and the wrong tool for a theorem that should hold at every layout: `rfl` pins an
-instance exactly as `decide` would.
-
-§7d is the parametric route.  One introduction rule per `Circ` constructor, each stated at
-symbolic wire expressions and an arbitrary environment, so a gadget's wire conditions are assembled
-from its limbs by ordinary lemma application — no evaluation, no fixed `dim`, no fixed layout.
-
-Why this is the reusable shape.  `dSafe` is defined by a `match` whose `.seq` arm hides three
-recogniser calls; unfolding it by hand at a use site means reproducing that cascade every time (the
-existing proofs in this file each carry a six-line `show`).  These rules absorb it once.
-
-Boundedness is built in.  Both loop rules quantify over `k < <the loop's own trip count>`, never
-over all `k`.  That is deliberate: an unbounded `∀ k` premise whose index outruns the register makes
-the conclusion vacuous while still passing `#verify_clean`, and this module has already been bitten
-by exactly that shape.
-
-Each rule is an `Iff` where `dSafe` is an equivalence, and an implication only where the arm
-genuinely loses information.  The `Iff`s let a caller eliminate as well as introduce, which is what
-a negative control needs. -/
+One rule for each `Circ` constructor, at symbolic wire expressions and an arbitrary environment. A
+gadget's wire conditions are assembled from its parts by applying these rules, for every layout. The
+`.seq` rules hide the three recogniser calls in the definition of `dSafe`. Both loop rules quantify
+over `k` below the loop's own trip count: an unbounded `∀ k` premise is unsatisfiable when the index
+grows past the register. Where `dSafe` unfolds to an equivalence the rule is an `Iff`. -/
 
 section Introduction
 
@@ -437,9 +388,9 @@ theorem dSafe_CCX_iff {a b c : GExpr} :
 theorem dSafe_Rz_iff {q k : GExpr} :
     dSafe dim off (Circ.Rz q k) env aenv ↔ off + q.eval env aenv < dim := Iff.rfl
 
-/-- The language's `CZ`/`cphase`.  The distinctness clause is load-bearing: `controlled_Rz` on a
-single wire is not a controlled phase at all, and §11's demo is where a layout that aliases them is
-caught. -/
+/-- The language's `CZ`/`cphase`.  The distinctness clause is needed, because `controlled_Rz` on a
+single wire is not a controlled phase. `demoMxRzGadget_dSafe_refuses_aliased_fixup` (§11) shows a
+layout that violates it. -/
 theorem dSafe_cphase_iff {q t k : GExpr} :
     dSafe dim off (Circ.ctrl q (Circ.Rz t k)) env aenv
       ↔ (off + q.eval env aenv < dim ∧ off + t.eval env aenv < dim
@@ -452,7 +403,7 @@ theorem dSafe_CZ_iff {a b : GExpr} :
 
 /-! #### Structure -/
 
-/-- `embed` threads the offset — it does not shift the environment. -/
+/-- `embed` changes the offset and not the environment. -/
 theorem dSafe_embed_iff {o : GExpr} {b : Circ} :
     dSafe dim off (Circ.embed o b) env aenv ↔ dSafe dim (off + o.eval env aenv) b env aenv :=
   Iff.rfl
@@ -462,9 +413,9 @@ theorem dSafe_ite_iff {p : GPred} {a b : Circ} :
       ↔ (if p.eval env aenv then dSafe dim off a env aenv else dSafe dim off b env aenv) :=
   Iff.rfl
 
-/-- The branch not taken carries no obligation.  Combined with an unbound array symbol evaluating
-to `0`, that is how a discharge at an empty `ArrEnv` can be true and nearly empty — saturate the
-tables before believing an `ite`-heavy gadget's wire conditions. -/
+/-- Both branches safe implies the conditional safe. `dSafe` itself asks only for the branch that is
+taken, and an unbound array symbol evaluates to `0`, so the wire conditions of a table-driven gadget
+at an empty `ArrEnv` can hold without checking the gates that the real table selects. -/
 theorem dSafe_ite_of {p : GPred} {a b : Circ}
     (ha : dSafe dim off a env aenv) (hb : dSafe dim off b env aenv) :
     dSafe dim off (Circ.ite p a b) env aenv := by
@@ -475,17 +426,17 @@ theorem dSafe_ite_of {p : GPred} {a b : Circ}
 
 /-- The classical-feedback arm: bound the guard wire, then the body.
 
-Claim restated: the guard bound is `c.eval env aenv < dim`, unshifted — `Circ.cif` lowers to a
+The guard bound is `c.eval env aenv < dim`, not shifted by `off`: `Circ.cif` lowers to a
 `Com.meas` on the record slot, which `Circ.toBaseCom` does not offset (see `dSafe`'s docstring).
 The body's obligation still carries `off`, because a body acts on qubits. -/
 theorem dSafe_cif_iff {c : GExpr} {b : Circ} :
     dSafe dim off (Circ.cif c b) env aenv
       ↔ (c.eval env aenv < dim ∧ dSafe dim off b env aenv) := Iff.rfl
 
-/-! #### Sequencing — the arm that hides the recogniser cascade -/
+/-! #### Sequencing -/
 
-/-- The `seq` rule.  The three recogniser hypotheses are `rfl` at any concrete head that is
-neither `.measure` nor `.H`, which is every composite in the frozen program. -/
+/-- The `seq` rule.  The three recogniser hypotheses are `rfl` at any concrete head that is neither
+`.measure` nor `.H`. -/
 theorem dSafe_seq_of {a b : Circ}
     (h0 : isMz (Circ.seq a b) = none) (h1 : isMx (Circ.seq a b) = none)
     (h2 : isMxRz (Circ.seq a b) = none)
@@ -503,7 +454,7 @@ theorem dSafe_seq_of {a b : Circ}
   rw [h0, h1, h2]
   exact ⟨ha, hb⟩
 
-/-- …and its elimination twin, for callers that must take a composite apart. -/
+/-- The elimination rule for `seq`. -/
 theorem dSafe_seq_elim {a b : Circ}
     (h0 : isMz (Circ.seq a b) = none) (h1 : isMx (Circ.seq a b) = none)
     (h2 : isMxRz (Circ.seq a b) = none) (h : dSafe dim off (Circ.seq a b) env aenv) :
@@ -520,7 +471,7 @@ theorem dSafe_seq_elim {a b : Circ}
   rw [h0, h1, h2] at h'
   exact h'
 
-/-! #### Loops — bounded by construction -/
+/-! #### Loops -/
 
 /-- `forRange v lo hi b` visits exactly `k < hi − lo`, binding `v ↦ lo + k`. -/
 theorem dSafe_forRange_of {v : String} {lo hi : GExpr} {b : Circ} (hd : 0 < dim)
@@ -528,9 +479,8 @@ theorem dSafe_forRange_of {v : String} {lo hi : GExpr} {b : Circ} (hd : 0 < dim)
       dSafe dim off b ((v, lo.eval env aenv + k) :: env) aenv) :
     dSafe dim off (Circ.forRange v lo hi b) env aenv := ⟨hd, hb⟩
 
-/-- `forRangeDown v hi b` visits exactly `k < hi`, binding `v ↦ k`.  The descending order is
-invisible to `dSafe` — the obligation is over the same index set — which is why this rule and
-`dSafe_forRange_of` have the same shape even though the two loops emit gates in opposite orders. -/
+/-- `forRangeDown v hi b` visits exactly `k < hi`, binding `v ↦ k`.  The obligation is over the set
+of indices, so the descending order does not appear in it. -/
 theorem dSafe_forRangeDown_of {v : String} {hi : GExpr} {b : Circ} (hd : 0 < dim)
     (hb : ∀ k, k < hi.eval env aenv → dSafe dim off b ((v, k) :: env) aenv) :
     dSafe dim off (Circ.forRangeDown v hi b) env aenv := ⟨hd, hb⟩
@@ -542,15 +492,12 @@ The introduction rules for the three release cells are `dSafe_mz`, `dSafe_mx` an
 
 end Introduction
 
-/-! ### §7f. The `dFrag` introduction calculus — the syntactic half, symbolically
+/-! ### §7f. The `dFrag` introduction rules
 
-`dFrag` is `Bool`-valued, so at concrete arguments `rfl` decides it and no calculus is needed.
-At symbolic arguments it does not: `isMxRz` decides a `Circ` equality, and `DecidableEq GExpr`
-cannot reduce on an opaque `GExpr` variable.  So a name-generic gadget lemma (§7e) can state its
-wire conditions but not its membership — unless `dFrag` is assembled from rules.
-
-§7f is those rules, mirroring §7d one-for-one.  With them, `dFrag` and `dSafe` are both available
-at symbolic arguments, which is what lets a ∀-layout channel be stated at all. -/
+`dFrag` is `Bool`-valued, so at concrete arguments `rfl` decides it. At symbolic arguments it does
+not, because `isMxRz` decides an equality of circuits and `DecidableEq GExpr` does not reduce on a
+variable. These rules, one for each constructor as in §7d, prove membership at symbolic
+arguments. -/
 
 section FragIntro
 
@@ -591,24 +538,13 @@ theorem dFrag_seq_of
 
 end FragIntro
 
-/-! ### §7e. Non-capture — the side condition a name-generic gadget lemma needs
+/-! ### §7e. Non-capture, the side condition of a gadget lemma with arbitrary arguments
 
-**Why this is a blocker and not a convenience.**  `Circ.expand` inlines by textual substitution
-(`Circ.expand1` → `substE`).  So the same shipped gadget body appears under different variable
-names depending on its caller: `powerProduct`'s first parameter is `k` standing alone, `a` inside
-`lookupPP`, and the expression `2 * w3` inside `gLoop3Step`.  A wire-condition lemma stated about
-`GExpr.var "k"` therefore cannot be cited by any of its callers, and a parametric proof cannot
-compose.  Naming the arguments as arbitrary `GExpr`s fixes that — but only if they cannot be
-captured by the body's own loop binders, which is a live hazard here: the `gLoop1` capture bug
-(`Gidney2025Vocab.lean:35-41`) was exactly a caller's `j` captured by a callee's `j`.
-
-`AvoidsVar e x` is that side condition.  It is decidable (`freeVars` is a `List String`), so at
-each concrete call site it discharges by `simp`.
-
-Reuse note: `CostSymFast.GExpr.eval_congr` proves the general two-environment congruence, and its
-header documents why the head-pinned shape fails under a binder — worth reading before touching
-this.  It is not directly usable here because its `look` is `private`, so the one-binder shift is
-proved below. -/
+`Circ.expand` inlines a call by textual substitution (`Circ.expand1`, `substE`), so the body of a
+gadget appears with its caller's expressions in place of its parameters. A lemma about a gadget body
+is therefore stated for arbitrary `GExpr` arguments. It holds only if the body's own loop variables
+do not occur in them, and `AvoidsVar e x` is that side condition. It is decidable, because
+`freeVars` is a `List String`. -/
 
 /-- `e` does not read the variable `x`, so pushing a binding for `x` cannot change its value. -/
 def AvoidsVar (e : GExpr) (x : String) : Prop := x ∉ e.freeVars []
@@ -616,7 +552,7 @@ def AvoidsVar (e : GExpr) (x : String) : Prop := x ∉ e.freeVars []
 instance (e : GExpr) (x : String) : Decidable (AvoidsVar e x) := by
   unfold AvoidsVar; infer_instance
 
-/-- The shift lemma — what lets a caller's argument survive the callee's loop binders. -/
+/-- An argument that avoids `x` keeps its value when a loop binds `x`. -/
 theorem eval_cons_of_avoids {x : String} :
     ∀ (e : GExpr), AvoidsVar e x → ∀ (env : VarEnv) (aenv : ArrEnv) (v : Nat),
       e.eval ((x, v) :: env) aenv = e.eval env aenv := by
@@ -695,15 +631,14 @@ theorem eval_cons_of_avoids {x : String} :
           = decodeRecBand (recRegsOf aenv) (lo.eval _ aenv) (hi.eval _ aenv) (st.eval _ aenv)
       rw [ihlo h.1.1 env aenv v, ihhi h.1.2 env aenv v, ihst h.2 env aenv v]
 
-/-- Two binders deep, which is how far every gadget in this development nests. -/
+/-- The same under two binders. -/
 theorem eval_cons2_of_avoids {x y : String} (e : GExpr) (hx : AvoidsVar e x) (hy : AvoidsVar e y)
     (env : VarEnv) (aenv : ArrEnv) (u v : Nat) :
     e.eval ((y, u) :: (x, v) :: env) aenv = e.eval env aenv := by
   rw [eval_cons_of_avoids e hy, eval_cons_of_avoids e hx]
 
-/-- The control, attributable: the side condition is real, not a formality.  An argument that
-mentions the callee's binder is genuinely changed by it — which is the `gLoop1` capture bug in one
-line. -/
+/-- An argument that mentions the bound variable does change its value: `i` evaluates to 7 under the
+binding `i ↦ 7` and to 0 without it. -/
 theorem avoids_is_a_real_condition :
     AvoidsVar (GExpr.mul (GExpr.lit 2) (GExpr.var "w3")) "i"
     ∧ ¬ AvoidsVar (GExpr.var "i") "i"
@@ -713,38 +648,24 @@ theorem avoids_is_a_real_condition :
   show (7 : Nat) ≠ 0
   omega
 
-/-! ### §7c. The carrier — a function, because `EGate` cannot express the conditional
+/-! ### §7c. The carrier `dSem`
 
-`CircEGateBridge.toEGate` lands in `EGate = base : Gate | mz : Nat | seq`
-(`EGate` in `FormalRV/Shor/MeasUncompute.lean`).  That type has **no conditional constructor**, and
-the frozen program has one: `gLoop4Step` (`Gidney2025Direct.lean:984`) and `gUnloop3Step` (`:1035`)
-each carry a top-level `Circ.cif <slot> (lookupPP ⨾ embed _ gidneyCompare ⨾ mxDescending)` whose
-body moves amplitude.  No fixed `E : EGate` satisfies `EGate.applyNat E f = if f j then … else f`
-for every `f`, so no `Circ → EGate` translation can be sound there — this module's own earlier
-`dEGate` included.
-
-The obstruction was never on the density rail: `CircMeasuredRailBridge.cif_channel_pureOf` (:330)
-already gives that conditional's channel for a universally quantified body.  It was the target.
-
-⇒ `dSem` is the target, as a function `(Nat → Bool) → (Nat → Bool)` — like `EGate.applyNat`, with a
-conditional arm. `dSem` threads the offset directly instead of shifting a term.
-
-What is lost, stated rather than hidden: a function is not a syntax.  A consumer needing a
-`Gate`/`EGate` term — to count cost, or to weld against `Gate.applyNat` — must restrict to the
-conditional-free sub-fragment; `dSem_leaf` below is the shape such a bridge would start from. -/
+`CircEGateBridge.toEGate` maps a circuit to an `EGate`, which is a gate, a measure-and-reset or a
+sequence (`FormalRV/Shor/MeasUncompute.lean`) and cannot express a conditional (§7). `dSem` is a
+function `(Nat → Bool) → (Nat → Bool)`, like `EGate.applyNat` with a conditional arm. A consumer
+that needs a `Gate` or `EGate` term, for instance to count cost, has to restrict to circuits without
+`.cif`. -/
 
 /-- **The carrier.**  The fragment's semantics, offset threaded.
 
-Like `toEGate` this is total and therefore lossy off the fragment (`H`, `prim`, an un-inlined
-`call`, an unresolved `inv` and a bare `measure` all become the identity).  `dFrag` is the guard
-that says all of that is unreachable.
+Like `toEGate` this is total, and it is meaningful only on the fragment: `H`, `prim`, `call`,
+`cifPar` and a bare `measure` become the identity. `dFrag` excludes them.
 
-Three differences from `toEGate`, each measured:
-* it sees the `mx_rz` cell (via `isMxRz`), which `toEGate` erases to the identity — that erasure is
-  what kept `lookupPP`, hence `gLoop3Step`, out of the fragment;
-* it refuses the crossed peephole `mzPeepOf q c` with `c ≠ q`, which `toEGate` maps to `mz q` —
-  correct on the denote rail, unsound here;
-* it has a conditional arm, which `EGate` cannot hold. -/
+Differences from `toEGate`:
+
+* it clears the wire of the `mx_rz` cell (via `isMxRz`), which `toEGate` erases to the identity;
+* it does not treat `mzPeepOf q c` with `c ≠ q` as a release, while `toEGate` maps it to `mz q`;
+* it has a conditional arm. -/
 def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat → Bool)
   | _, .skip, _, f => f
   | off, .X q, env, f => Gate.applyNat (shiftGate off (Gate.X (q.eval env aenv))) f
@@ -762,10 +683,9 @@ def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat �
   -- a record parity is outside `dFrag` (the fragment is stated on elaborated `cif` chains)
   | _, .cifPar _ _ _ _ _, _, f => f
   | off, .cif c b, env, f =>
-      -- The arm `EGate` cannot hold.  Matches `cif_channel_pureOf`'s conclusion exactly.
-      -- The guard is read at `c.eval env aenv`, not `off + …`: the lowering branches on the
-      -- record slot, which it does not offset-shift, exactly as `Circ.runAt` reads
-      -- `rd s.c (c.eval env aenv)`.  Both rails branch on the same index.
+      -- This matches the conclusion of `cif_channel_pureOf`. The guard is read at
+      -- `c.eval env aenv`, not `off + …`: the lowering does not shift record slots, and neither
+      -- does `Circ.runAt`.
       if f (c.eval env aenv) then dSem aenv off b env f else f
   | off, .embed o b, env, f => dSem aenv (off + o.eval env aenv) b env f
   | off, .ite p a b, env, f =>
@@ -790,7 +710,7 @@ def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat �
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun g k => dSem aenv off b ((v, k) :: env) g) f
 
-/-! ### The four `.seq` equations, as rewrite rules -/
+/-! ### The four `.seq` equations -/
 
 theorem dSem_seq_isMz {a b : Circ} {q : GExpr} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (h : isMz (Circ.seq a b) = some q) (f : Nat → Bool) :

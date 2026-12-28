@@ -5,7 +5,7 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Loops.OutOfPlace
 
 The columns of `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd` and `qclaPieceAddC`. The carry tree
 runs at width `n − 1`, so the count needs a second log, `lgM1N`, which the `.prog` writes in-line
-from `lg`; `lgM1_bounds` discharges the carry tree's side condition `2^lgM1 ≤ n−1 < 2·2^lgM1` in
+from `lg`; `lgM1_bounds` discharges the carry tree's side condition `2^lgM1N ≤ n−1 < 2·2^lgM1N` in
 both of its cases, and `lgM1_switches` exercises both. The other columns are single calls to
 `qclaInPlace` at three register geometries and share one spec half (`ip_spec_half`). `2 < n` is
 carried through every theorem.
@@ -30,43 +30,34 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail
   (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
-/-! ## §17 Draper's mod-2ⁿ in-place adder — six more columns, and a second log
+/-! ## §17 Draper's mod-2ⁿ in-place adder — four columns, and a second log
 
 `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd`, `qclaPieceAddC`.
 
-**The one piece of real mathematics here is `lgM1`.**  `mod-2n-sec` runs the carry tree at
-width `n − 1`, so its count is in `w(n−1)` and `⌊log(n−1)⌋` — a second log.  It needs no second log
-parameter (§17a): `2^lg ≤ n < 2·2^lg` determines `⌊log(n−1)⌋`, and the `.prog` writes it in-line as
-`lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` — an indicator built from truncated subtraction, because
-`GExpr` (the circuit index language) has no `ilog2` and the `.prog` conditional is parsed at the
-wrong precedence.
+Draper's circuit (the section `mod-2n-sec` of `log-adder.tex`) runs the carry tree at width `n − 1`,
+so its count is in `w(n−1)` and `⌊log(n−1)⌋`. The second log needs no parameter: `2^lg ≤ n < 2·2^lg`
+determines `⌊log(n−1)⌋`, and the `.prog` writes it in-line as
+`lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))`, which is `lgM1N` (§17a). `lgM1_bounds` proves
+`2^lgM1N ≤ n−1 < 2·2^lgM1N`, the side condition of §15's carry-tree lemmas at width `n−1`.
 
-`lgM1_bounds` discharges the side condition rather than assuming it: `2^lgM1 ≤ n−1 < 2·2^lgM1`,
-which is what §15's carry-tree lemmas demand at width `n−1`.  It has two cases and both are
-real — at `n = 2^lg` the indicator is `0` and `lgM1` reads `lg − 1`, everywhere else it reads `lg`.
-`lgM1_switches` measures both branches; a proof that saw only one would be a proof about half the
-widths.
+`qclaInPlaceStd`, `qclaPieceAdd` and `qclaPieceAddC` are single calls to `qclaInPlace` at three
+register geometries. The geometry cannot change the cost, because `Circ.costN?` prices by
+constructor.
 
-The other five columns are free once `qclaInPlace` is priced.  `qclaInPlaceStd`,
-`qclaPieceAdd` and `qclaPieceAddC` are single calls to it at three different register geometries
-(and the geometry cannot move the vector — `Circ.costN?` prices by constructor).
+Every theorem below assumes `2 < n`. At `n = 2` both calls of `qclaInitP` at width `n − 2` (step 6,
+and the one inside step 7) are empty, and below `2` the Clifford identity
+`n + (n−1) + (n−1) + (n−2) + (n−2) + (n−1) = 6n − 7` is false under ℕ monus. -/
 
-`2 < n` is carried explicitly through every theorem below, and it is not decoration: at `n = 2`
-steps 6 and 8 are the width-`0` call `qclaInitP(0, …)`, and the Clifford identity
-`n + (n−1) + (n−1) + (n−2) + (n−2) + (n−1) = 6n − 7` is false under ℕ monus below it. -/
-
-/-! ### §17a `lgM1` — the second log, derived rather than threaded -/
+/-! ### §17a `lgM1N` — the second log, computed from `n` and `lg` -/
 
 /-- ⌊log(n−1)⌋, written the only way the circuit index language can write it.  `GExpr` has no
     `ilog2` (it is a spec leaf only) and the `.prog` conditional is parsed at the wrong precedence,
     so the indicator `[n > 2^lg]` is spelled as a truncated subtraction `d − (d − 1)`. -/
 def lgM1N (n lg : Nat) : Nat := lg - 1 + ((n - 2 ^ lg) - (n - 2 ^ lg - 1))
 
-/-- **The side condition `qclaInPlace` owes its carry tree, discharged.**
-    `2^lg ≤ n < 2·2^lg` and `2 < n` force `2^lgM1 ≤ n−1 < 2·2^lgM1`, so §15's lemmas apply at
-    width `n−1`.  Two cases and both are real: at `n = 2^lg` the indicator is `0` and `lgM1`
-    reads `lg − 1`; everywhere else it reads `lg`.  A proof that handled only one would be a
-    proof about half the widths. -/
+/-- The side condition of `qclaInPlace`'s carry tree. `2^lg ≤ n < 2·2^lg` and `2 < n` force
+`2^lgM1N ≤ n−1 < 2·2^lgM1N`, so §15's lemmas apply at width `n−1`. At `n = 2^lg` the indicator is
+`0` and `lgM1N` is `lg − 1`; everywhere else it is `lg`. -/
 theorem lgM1_bounds (n lg : Nat) (hn : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
     2 ^ lgM1N n lg ≤ n - 1 ∧ n - 1 < 2 * 2 ^ lgM1N n lg := by
   have hlg1 : 1 ≤ lg := by
@@ -391,8 +382,8 @@ theorem wgt_value_at (F : Nat) (c : Ctx) (N : SExpr) (mv : Nat)
 
 /-- **`ipToff(n, lg)` reads as the circuit's own Toffoli count.**
     `mod-2n-sec`, `log-adder.tex:654`: `10n − 6w(n−1) − 6⌊log(n−1)⌋ − 12`; the circuit runs
-    `2(n−1)` init-G Toffolis and two `(n−1)`-bit carry trees.  `⌊log(n−1)⌋` is `lgM1N n lg`
-    only because `lgM1_bounds` says so — that side condition is discharged, not assumed. -/
+    `2(n−1)` init-G Toffolis and two `(n−1)`-bit carry trees.  `⌊log(n−1)⌋` is `lgM1N n lg` by
+    `lgM1_bounds`. -/
 theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
     (hA : SExpr.evalF cxDefs (F + 4) c A = ((nv : ℕ) : ℂ))
     (hB : SExpr.evalF cxDefs (F + 4) c B = ((lgv : ℕ) : ℂ))
@@ -585,9 +576,8 @@ theorem qclaInPlaceStd_column_is_satisfiable :
   qclaInPlaceStd_R_count_parsed_holds 64 5 2 [("n", 5), ("lg", 2)] 0
     (.var "n") (.var "lg") MapExpr.idM rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- The `lgM1` indicator really does switch, and both branches are exercised: at `n = 4 = 2^2`
-    it reads `1`, at `n = 5` it reads `2`.  A proof that only ever saw one branch would be a proof
-    about half the widths. -/
+/-- `lgM1N` at both branches: at `n = 4 = 2^2` it is `1`, at `n = 5` it is `2`, and the same switch
+happens between `n = 8` and `n = 9`. -/
 theorem lgM1_switches : lgM1N 4 2 = 1 ∧ lgM1N 5 2 = 2 ∧ lgM1N 8 3 = 2 ∧ lgM1N 9 3 = 3 :=
   ⟨by decide, by decide, by decide, by decide⟩
 

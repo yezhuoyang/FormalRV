@@ -9,9 +9,9 @@ import FormalRV.Shor.EkeraHastad.Recover
 This module exhibits the RSA-2048 paper point of the runway source at which the parsed top
 `requires` holds, so the runway top row `GERunway.rw_top_semantic` and its success bound
 `1 - ehTail - 1/2^ehB` are not vacuous at the paper's numbers: `bits = 2048`, `gSep = 1024`,
-`cm = 38` (`estimate_costs.eh_rsa`), `wExp = wMul = 5`, Ekerå's offset reduction at `ehM = 1023`,
-`ehL = 1003`, and `ehB = 8`. Its main results are `req`, `requires_holds`, `success_bound_at_point`
-and `layout_satisfiable`.
+`cm = 38` (as in the paper's `estimate_costs.py`), `wExp = wMul = 5`, Ekerå's offset reduction at
+`ehM = 1023`, `ehL = 1003`, and `ehB = 8`. Its main results are `req`, `requires_holds`,
+`success_bound_at_point` and `layout_satisfiable`.
 
 ## The witness
 

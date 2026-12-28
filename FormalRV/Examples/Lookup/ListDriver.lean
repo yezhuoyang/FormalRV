@@ -4,7 +4,7 @@ import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.Examples.Grover.GadgetSpec
 
 /-!
-# Record-band driver controls and the `unaryQROMSegCoh` lane at `d = 2`
+# Record-band driver controls and the `unaryQROMSegCoh` proof at `d = 2`
 
 This module exercises the list-level record-band driver of `QParamSpec/Basis/RecordMixture.lean`
 (`satisfiesKetStab_of_branches`) on the Lookup rows, which are stated against `specTriple`, where
@@ -170,8 +170,7 @@ theorem branch_mixture_accepted_and_full_equality_refuses :
 
 /-- **Control 2 — and it still refuses an error on a wire the `ensures` names.**  Same
 `dim`, same two-wire rest-set: a state differing from the target on wire `0` — which the ket names —
-is rejected.  Without this the list driver would be the
-`unsatisfiable-hypothesis-passes-every-gate` pattern in reverse: blind to everything. -/
+is rejected.  Without this the list driver could be blind to every error. -/
 theorem list_driver_still_refutes_a_named_wire_error :
     ∃ ρ : DensityMat 3,
       ∀ (de : DefEnv) (fuel : Nat) (c : Ctx),
@@ -209,7 +208,7 @@ against the real obligation and need no local copy of it and no bridge. -/
 
 end FormalRV.Examples.Lookup.ListDriver
 
-/-! ## §5 The lane — `unaryQROMSegCoh` at `d = 2`, where the record band is three wires
+/-! ## §5 The proof of `unaryQROMSegCoh` at `d = 2`, where the record band is three wires
 
 **Both sides are measured off the parse at the same point, and they agree.**  §5b computes the
 wires the `ensures` does not name; §5c computes the record slots the elaborated circuit writes.
@@ -337,8 +336,7 @@ def cifLits : Circ → List Nat
 `Circ.comReady` (`FormalRV/Shor/Program/GateLangLower.lean`) is only "no `.call`, no `.prim`".
 `Circ.instantiate`'s `| 0, _, c => c` arm returns a fuel-starved subterm raw, and a raw
 `measure`/`H`/`X` passes `comReady` while its index expressions are still symbolic.  So `comReady`
-accepts terms that `toBaseCom` will happily lower — with every free variable evaluated to `0`
-(`gadget-body-free-names-are-silently-wrong-circuits`, now reachable through the fuel).
+accepts terms that `toBaseCom` will happily lower — with every free variable evaluated to `0`.
 
 Measured gap on this gadget, `comReady` vs `isGround`: `d=1` **7 vs 13**, `d=2` **13 vs 19**,
 `d=3` **19 vs 25** — six fuel levels every time.  In that window the `d=1` elaborate is call-free
@@ -378,8 +376,8 @@ theorem lkSeg_recLits_at_d2 :
 theorem lkSeg_cifLits_at_d2 :
     cifLits (elabAt lkGadgets aenvT 19 env2 lkSegBody) = [7, 8, 9] := by decide
 
-/-- …and the `comReady` fuel really does give a different, shorter record list — this is the
-    defect above, on the row this lane is about. -/
+/-- At the `comReady` fuel 13 the record list is `[7,9]` and not `[7,8,9]`: elaboration has not
+finished there (§5c′). -/
 theorem lkSeg_comReady_fuel_loses_a_record_wire :
     recLits (elabAt lkGadgets aenvT 13 env2 lkSegBody) = [7, 9] := by decide
 
@@ -423,7 +421,7 @@ below witnesses only its second conjunct. -/
 
 /-- **The second conjunct carries no content on its own** — `A := ¼·2⁻¹ · target` solves it for
     any target whatsoever.  So `h` above is an equation on `C` alone, and the reduction has not
-    hidden an unsatisfiable side condition (`unsatisfiable-hypothesis-passes-every-gate`). -/
+    hidden an unsatisfiable side condition. -/
 theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
     (8 : Nat) • ((8 : ℂ)⁻¹ • M) = M := by
   rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]

@@ -22,12 +22,11 @@ nothing about where it starts, and so admits `cb = dlogBase + 1`, target bit 0 o
 the `ensures` describes. That would be a false spec, not a missing hypothesis:
 `ConstAdderMaps.overlap_refutes_the_ensures` proves that a released slot is a half-and-half mixture
 that no basis projector fixes, so under overlap the `ensures` cannot hold of any circuit. The rows
-therefore carry the separation clause `dlogBase + 3*(D+2) ≤ cb`. It is derived, not guessed: trip
-`u` runs the step at `n = D-1-u`, and `MxLC_gLoop2Step` demands
-`dlogBase + 3*(n+2) ≤ cb + u*(2D-2-u)`; the tightest case is the first trip, so the clause covers
-every trip, and it is exactly the gadget's declared `q:` width. `gL2_requires_has_six_conjuncts` and
-`gU2_requires_has_five_conjuncts` pin the clause by counting the parsed conjuncts, so a drift of the
-`.prog` breaks the build.
+therefore carry the separation clause `dlogBase + 3*(D+2) ≤ cb`. Trip `u` runs the step at
+`n = D-1-u`, and `MxLC_gLoop2Step` demands `dlogBase + 3*(n+2) ≤ cb + u*(2D-2-u)`; the tightest case
+is the first trip, so the clause covers every trip, and it is exactly the gadget's declared `q:`
+width. `gL2_requires_has_six_conjuncts` and `gU2_requires_has_five_conjuncts` pin the clause by
+counting the parsed conjuncts, so a drift of the `.prog` breaks the build.
 
 ## Controls
 
@@ -56,7 +55,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 
 Rebuild marker: a `.prog` edit does not invalidate this olean — the listing is not a Lean
 dependency.  After editing `Gidney2025.prog`, change this file (not just `touch` it: lake hashes
-content) or the constants below silently keep the old parse. -/
+content) or the constants below keep the earlier parse. -/
 
 qparmspec_def gL2Row from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop2"
 qparmspec_def gU2Row from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2"
@@ -66,53 +65,42 @@ theorem gL2Row_names_its_unit : gL2Row.unit = "gLoop2" := rfl
 theorem gU2Row_names_its_unit : gU2Row.unit = "gUnloop2" := rfl
 
 /-- Leaves of the `∧` spine of a parsed proposition.  Mirrors
-`ResourceWitnessAdmissible.andLeaves`; kept local so this file does not pull the resource lane in
-just to count conjuncts. -/
+`ResourceWitnessAdmissible.andLeaves`; kept local so that this file does not import the resource
+proof. -/
 def andLeaves : SProp' → Nat
   | .and l r => andLeaves l + andLeaves r
   | _        => 1
 
-/-- **The repair landed — `gLoop2`'s `requires` gained its separation clause.**
-
-Five conjuncts before (`2 ≤ cl`, `cl ≤ D`, `0 < modulus`, `modulus < 2^cl`, `cb + … ≤ dim`), six
-after.  This is the pin that makes §1's repair checked: delete the clause from the `.prog` and
-this `rfl` goes red, so the false spec cannot silently return.
-
-The pin counts the clauses of the parsed text; it does not restate them. -/
+/-- The parsed `requires` of `gLoop2` has six conjuncts; one of them is the separation clause
+`dlogBase + 3*(D+2) ≤ cb`. The theorem counts the clauses and does not state them. -/
 theorem gL2_requires_has_six_conjuncts : andLeaves gL2Row.requires = 6 := rfl
 
-/-- …and `gUnloop2`, which carried the identical defect: four conjuncts before, five after. -/
+/-- The parsed `requires` of `gUnloop2` has five conjuncts; one of them is the same separation
+clause. -/
 theorem gU2_requires_has_five_conjuncts : andLeaves gU2Row.requires = 5 := rfl
 
-/-- **A control that refuted its own author.**  This was first written as *"`gLoop2Step` has a
-different count, so a copy-pasted pin between the blocks would fail"* — and `decide` proved that
-False: the step's repaired `requires` also has six conjuncts.  Recorded as the true statement,
-with the warning it earned: **these two pins are not distinguished by their counts**, so a pin
-copied from one block to the other would pass while checking nothing.  The unit names
-(`gL2Row_names_its_unit`) are what keep them apart. -/
+/-- `gLoop2Step`'s `requires` has as many conjuncts as `gLoop2`'s, so the count does not distinguish
+the two blocks. The unit names (`gL2Row_names_its_unit`) do. -/
 theorem step_and_loop_counts_coincide :
     andLeaves FormalRV.Audit.Gidney2025.Loop2StepRow.gL2SReq.requires
       = andLeaves gL2Row.requires := by decide
 
-/-! ## §3 The loop's shape, pinned
+/-! ## §3 The loop's binders and its trip layout -/
 
-The value side and the trip layout, so the induction in the next step has fixed targets. -/
-
-/-- `gLoop2`'s binder is the artifact's own `∀ x0 < modulus * 2^(D-cl)`. -/
+/-- The parsed binder of `gLoop2` is `∀α`, the amplitude family. -/
 theorem gL2_binders : gL2Row.binders = [("α", none)] := rfl
 
 /-- **The trip widths sum to the artifact's record-band offset.**  Trip `u` writes `2m+3` slots
 where `m = D-3-u` (`MxLC_gLoop2Step`'s width at `n = m+2 = D-1-u`), and the `.prog` places it at
 `cb + u*(2D-2-u)`.  Those agree: `bandOffset` of the first `k` trips is `k*(2D-2-k)`.
 
-The bound `k + 2 ≤ D` is sharp, not slack: at `k = D-1` trip `D-2` would have width
+The bound `k + 2 ≤ D` is sharp: at `k = D-1` trip `D-2` would have width
 `2*(D-3-(D-2))+3`, whose `Nat` subtraction truncates to `3` instead of going negative, and the
-identity fails (`D=5`: `18` vs `16`).  The first version asked `k + 3 ≤ D`, which is true but one
-step short — it cannot reach `k = D-cl` at the artifact's smallest `cl`, so the full loop band
-could not be identified with the block's declared record width.
+identity fails (`D=5`: `18` vs `16`).  At the smallest `cl = 2` the full trip count `k = D-cl` meets
+it with equality.
 
-This is the adjacency `MxLC_foldl` requires — proved here at the artifact's own layout rather
-than assumed, and it is what makes the fold's record band the block's declared `(D-cl)*(D+cl-2)`. -/
+This is the adjacency that `MxLC_foldl` requires, and it makes the fold's record band the block's
+declared `(D-cl)*(D+cl-2)`. -/
 theorem bandOffset_is_the_prog_layout (D : Nat) :
     ∀ k, k + 2 ≤ D →
       bandOffset (fun j => 2 * (D - 3 - j) + 3) k = k * (2 * D - 2 - k) := by
@@ -134,14 +122,11 @@ theorem bandOffset_is_the_prog_layout (D : Nat) :
 
 `gLoop2`'s body is `gLoop2Step(D-1-u, cl, modulus, dlogBase, cb + u*(2D-2-u))`, whose arguments
 mention the loop variable.  `ConstAdders.gLoop2Step_lower` is stated at literal arguments, and
-`OnePrime.elab_call_lit_args` is the bridge: a call reads its arguments only through their
-literalisation, so the two agree.
+`elab_call_lit_args` (`Bindings/Elaboration.lean`) joins the two: a call reads its arguments only
+through their values.
 
-Stated at symbolic argument expressions with their values as hypotheses — the shape
-`Resource/Adders.gLoop2Step_R_count_parsed_holds` already uses.  That is not stylistic: the
-first draft of this theorem spelled out the argument `GExpr`s and got the parenthesisation wrong
-(`(u*(2D-2))-u` for `u*((2D-2)-u)`).  Taking the values as hypotheses removes the chance to
-mis-transcribe the artifact, and the caller discharges them at the real parse. -/
+The lemma is stated at symbolic argument expressions with their values as hypotheses, as
+`gLoop2Step_R_count_parsed_holds` is, and the caller proves the values for the parsed arguments. -/
 
 /-- **One trip of `gLoop2` lowers to the step's own `Com`.**
 
@@ -166,11 +151,11 @@ theorem l2Trip_lower (dim m cl modulus dlogBase cb F : Nat)
 
 /-! ## §5 The loop's mixture ledger
 
-`MxLC_foldl` at `gLoop2`'s own layout.  Every ingredient is now shipped:
+`MxLC_foldl` at `gLoop2`'s own layout. The ingredients:
 
   * per-trip ledger  — `ConstAdders.MxLC_gLoop2Step` at `m = D-3-u`;
-  * per-trip framing — `ConstAdders.Frames_l2sMap1/2` at the loop's base (the extraction: `Frames`
-    is antitone in its bound, so the trip-local facts do not transport upward);
+  * per-trip framing — `ConstAdders.Frames_l2sMap1/2` at the loop's base (`Frames` at a smaller
+    bound is stronger, so the trip-local facts do not suffice);
   * the band layout  — §3's `bandOffset_is_the_prog_layout`.
 
 And the record widths close exactly.  At the full trip count `n = D-cl`,
@@ -227,8 +212,8 @@ theorem l2_band_mono (D cl k : Nat) (hcl : 2 ≤ cl) (hclD : cl ≤ D)
 The loop's record band is `bandOffset (l2W D) n` at base `cb`, and its bit-action is the composed
 `foldMap` — which is `pyLoop2At`'s recursion.
 
-The trip bound is load-bearing: `n ≤ D - cl` is what keeps `D-3-u` from truncating, and it is
-exactly the artifact's own loop bound. -/
+The trip bound `n ≤ D - cl` is the artifact's own loop bound, and it keeps `D-3-u` from
+truncating. -/
 theorem MxLC_gLoop2 (dim D cl modulus dlogBase cb : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D)
     (hsep : dlogBase + 3 * (D + 2) ≤ cb)
@@ -278,14 +263,13 @@ theorem MxLC_gLoop2 (dim D cl modulus dlogBase cb : Nat)
 (`Elab.elab_call_idM`), the `for` elaborates to `unrollAsc` (`ExE.elab_forRange_at`), and the
 unrolled shape lowers cell by cell (`ExE.toBaseCom_unrollAsc_lt`).
 
-The bounded bridge is required, not preferred.  `toBaseCom_unrollAsc`'s `∀ k` asks for a lowering
+The bounded version is needed: `toBaseCom_unrollAsc`'s `∀ k` asks for a lowering
 at trips the loop never runs, and there is none: at `u ≥ D-1` the argument `(D-1)-u` `Nat`-truncates
-to `0`, so the body at those indices is a different circuit.  `toBaseCom_unrollAsc_lt` (added for
-this row) bounds the hypothesis by the artifact's own trip count.
+to `0`, so the body at those indices is a different circuit.  `toBaseCom_unrollAsc_lt` bounds the
+hypothesis by the artifact's own trip count.
 
-The body is restated in a `show`, so a mis-transcription cannot pass.  The `GExpr`s below were
-read off the parse (`GadgetEnv.find gGadgets "gLoop2"`), not written from the `.prog` text — §4's
-docstring records what happens when they are written by hand. -/
+The proof restates the parsed body in a `show`, so a transcription that differs from
+`GadgetEnv.find gGadgets "gLoop2"` does not compile. -/
 
 /-- The cell of `gLoop2`'s loop at trip `u`, at the artifact's own record placement. -/
 noncomputable def l2Cell (dim D cl modulus dlogBase cb : Nat) (u : Nat) : BaseCom dim :=
@@ -352,8 +336,8 @@ that offset is the block's declared record extent — so the row's band is the `
 /-- **The full loop band `= (D-cl)*(D+cl-2)`.**  `gLoop2` runs `D-cl` trips and their widths
 sum to verbatim the block's `ensures` record extent — not a bound that happens to contain it.
 
-This is the statement that needed §3's bound weakened to `k+2 ≤ D`: at the artifact's smallest
-`cl = 2` the full trip count is `k = D-2`, which the old `k+3 ≤ D` could not reach. -/
+At the smallest `cl = 2` the full trip count is `k = D-2`, the largest one that §3's bound `k+2 ≤ D`
+admits. -/
 theorem l2_full_band_is_the_prog_record_width (D cl : Nat) (hcl : 2 ≤ cl) (hclD : cl ≤ D) :
     bandOffset (l2W D) (D - cl) = (D - cl) * (D + cl - 2) := by
   have hlay : bandOffset (l2W D) (D - cl) = (D - cl) * (2 * D - 2 - (D - cl)) :=
@@ -385,9 +369,9 @@ The two halves joined: §5b lowers the artifact's own call, §6 gives the ledger
 own record width.  Anything that lowers `gLoop2` gets the ledger — the hypothesis `hC` is the
 lowering itself, so a caller supplies whatever `Com` it actually obtained.
 
-What this is not: it is not a statement about a hand-built circuit.  `C` is pinned to be what
-`elabAt` produces from `Circ.call "gLoop2" …` against `gGadgets`, the environment parsed from
-`Gidney2025.prog`.  And the trip count and record placement are the artifact's, not chosen. -/
+`C` is the command that `elabAt` produces from `Circ.call "gLoop2" …` against `gGadgets`, the
+environment parsed from `Gidney2025.prog`.  The trip count and the record placement are the
+artifact's. -/
 theorem gLoop2_call_is_a_mixture_ledger (dim D cl modulus dlogBase cb F : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D)
     (hsep : dlogBase + 3 * (D + 2) ≤ cb)
@@ -405,15 +389,14 @@ theorem gLoop2_call_is_a_mixture_ledger (dim D cl modulus dlogBase cb F : Nat)
 /-! ## §7 Controls -/
 
 /-- Control — **the layout identity is false one step further out.**  At `D = 5`, `k = 4 = D-1`
-the truncated width gives `18`, not `16`.  So §3's `k + 2 ≤ D` is sharp, and a proof that reached
-past it would be proving something untrue. -/
+the truncated width gives `18`, not `16`.  So §3's bound `k + 2 ≤ D` is sharp. -/
 theorem layout_fails_past_the_bound :
     bandOffset (l2W 5) 4 ≠ 4 * (2 * 5 - 2 - 4) := by
   norm_num [bandOffset, l2W, Finset.sum_range_succ]
 
-/-- Control — **the trip widths stop shrinking.**  `l2W 5` is `5, 5, 3, 3, 3, …`: past trip `D-3`
-the `Nat` subtraction truncates instead of going negative, so `bandOffset` then grows without
-bound.  That is exactly why `MxLC_gLoop2`'s `n ≤ D - cl` is load-bearing rather than cosmetic. -/
+/-- Control: the trip widths stop shrinking. `l2W 5` is `7, 5, 3, 3, 3, …`: past trip `D-3` the
+`Nat` subtraction truncates instead of going negative, so `bandOffset` then grows without bound.
+`MxLC_gLoop2`'s hypothesis `n ≤ D - cl` excludes these trips. -/
 theorem l2W_truncates_past_the_loop_bound :
     l2W 5 2 = 3 ∧ l2W 5 3 = 3 ∧ l2W 5 4 = 3 := by
   refine ⟨rfl, rfl, rfl⟩
@@ -425,21 +408,16 @@ theorem gLoop2_hypotheses_are_satisfiable :
     (2:Nat) ≤ 2 ∧ (2:Nat) ≤ 6 ∧ 0 + 3 * (6 + 2) ≤ 24 ∧ 24 + (6 - 2) * (6 + 2 - 2) ≤ 48 := by
   refine ⟨by omega, by omega, by omega, by omega⟩
 
-/-- Control — **past the trip bound the band leaves the block's declared record.**  At `D=6,
-`cl=2` the block declares `(D-cl)*(D+cl-2) = 24` slots, and the loop's `D-cl = 4` trips fill
-exactly that.  A fifth trip would put the band at `27` — three slots the artifact never declared.
-
-So `n ≤ D - cl` is not an artifact of the proof: dropping it changes what is being claimed.  The
-companion probe (statement with `hn` deleted) does not compile, and this is why. -/
+/-- Control: past the trip bound the band leaves the block's declared record. At `D = 6`, `cl = 2`
+the block declares `(D-cl)*(D+cl-2) = 24` slots, and the loop's `D-cl = 4` trips fill them. A fifth
+trip would put the band at `27`. -/
 theorem past_the_bound_the_band_overruns_the_record :
     bandOffset (l2W 6) 4 = (6 - 2) * (6 + 2 - 2) ∧ bandOffset (l2W 6) 5 = 27 := by
   constructor <;> norm_num [bandOffset, l2W, Finset.sum_range_succ]
 
-/-- Anti-vacuity — **`gLoop2_call_is_a_mixture_ledger`'s lowering hypothesis is reachable.**
-
-An unsatisfiable hypothesis passes every gate, so the `hC` above has to be shown attainable.  It is:
-§5b's `gLoop2_lower` discharges it outright, at the artifact's own call.  The ledger below is
-therefore hypothesis-free apart from the block's own `requires` side conditions. -/
+/-- The lowering hypothesis `hC` of `gLoop2_call_is_a_mixture_ledger` is satisfiable: §5b's
+`gLoop2_lower` proves it at the artifact's own call. The ledger below has only the block's own
+`requires` conjuncts as hypotheses. -/
 theorem gLoop2_ledger_holds_unconditionally (dim D cl modulus dlogBase cb F : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D)
     (hsep : dlogBase + 3 * (D + 2) ≤ cb)

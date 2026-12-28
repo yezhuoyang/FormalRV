@@ -16,7 +16,7 @@ the columns `mulInPlaceConst_R_count_parsed_holds`, `mulFromLowConst_R_count_par
 §19a′-§19c′ (`mulAccConstLow_defines`, `mulAccConstLowCost`, `mulFromLowCost`,
 `mulFromLow_at_full_width_is_mulInPlace`, ...) cover the narrower first multiply-accumulate loop of
 `cosetPrepFromZero`. They need no new pricing rule, only new witnesses at the wider registers. The
-module uses the context lookup `look_n1p` from the in-place loop module of the lane.
+module uses the context lookup `look_n1p` of `Loops/InPlace`.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -41,29 +41,21 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §19 `mulInPlaceConst` and `cosetPrepFromZero` — the `Σ` over A *moving* constant
 
-The shape the ledger called "blocked on `relocAdder` being reachable at a moving constant".  It
-is reachable, and no new rule was needed: `Grover.cost_call_forRange_sum` prices the loop and
-`QParamEval.evalF_sum_nat` evaluates the matching `Σ` in the `resource` line.  What was missing was
-that the two sums be shown to have the same summand — the cell's constant is
-`(cst·2^i) mod 2^bits` on both rails, and §19d is where they are matched pointwise.
+`Grover.cost_call_forRange_sum` prices the loop and `QParamEval.evalF_sum_nat` evaluates the
+matching `Σ` in the `resource` line. The cell's constant is `(cst·2^i) mod 2^bits` in both sums, and
+§19d matches them pointwise.
 
 The chain.  `mulInPlaceConst → mulAccConst → ctrlAddConst → {cPrepMasked, relocAdder}` and
 `accYSwapG → cxCascade`; then `cosetPrepFromZero → {hadamards, mulFromLowConst, addConstInto}`,
 `mulFromLowConst → {mulAccConstLow, accYSwapG, mulAccConst}` and
-`addConstInto → {cPrepConst, relocAdder}`.  Every leaf already has a pricing lemma (§6b, §12e,
-§13f), so the seven `*_elab_cost`s below are composition only.
+`addConstInto → {cPrepConst, relocAdder}`.  Every leaf has a pricing lemma (§6b, §12e, §13f), so the
+seven `*_elab_cost`s below are composition only. The parts marked `′` below are the narrow-loop
+family of `mulFromLowConst`, which `cosetPrepFromZero` calls.
 
-**§19 was re-measured, not replayed.**  `00143407` replaced `mulInPlaceConst` by
-`mulFromLowConst` inside `cosetPrepFromZero`, so the subject circuit of the coset column ceased to
-exist and five `rfl` pins failed.  Everything marked `′` below is the narrow-loop family that fix
-introduced; every `mulInPlaceConst_*` theorem is unchanged — that column was never about the
-gadget that moved.
+`mulAccConst`, `ctrlAddConst`, `addConstInto`, `cxCascade` and `accYSwapG` have no `spec`. They are
+internal, like §15's nine carry-tree gadgets, and get pricing lemmas and no column.
 
-`mulAccConst`, `ctrlAddConst`, `addConstInto`, `cxCascade` and `accYSwapG` ship with **no `spec`
-by design** — they are internal, exactly like §15's nine carry-tree gadgets.  They get pricing
-lemmas and no column; do not invent specs for them.
-
-**And the arithmetic is nonlinear, so `omega` is the wrong tactic.**  `toffMulAccConst(b)` is
+The arithmetic is nonlinear, so `omega` does not apply. `toffMulAccConst(b)` is
 `b · 2b`; the closed forms below are matched with `ring`, and every place a `Cost` field is compared
 the comparison is against `(mulAccConstCost …).t` as an atom, never against an expanded product.
 That is why `mulInPlaceCost` is spelled in terms of `mulAccConstCost` rather than in `b`. -/
@@ -205,9 +197,7 @@ theorem mulFromLowConst_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **The second statement is `mulFromLowConst` now, and `low` is bound to `cm`.**  Before
-`00143407` it was `mulInPlaceConst` and this pin read six arguments; the pin is what forced the
-whole of §19 to be re-measured rather than replayed. -/
+/-- The second statement is `mulFromLowConst`, and its `low` is bound to `cm`. -/
 theorem cosetPrepFromZero_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cosetPrepFromZero" = some d
       ∧ d.params = ["bits", "cm", "N", "Ninv", "kOff", "regBase", "accBase", "addBase"]
@@ -228,7 +218,7 @@ theorem cosetPrepFromZero_defines :
 `mulAccConstCost` is spelled as the `Σ` `cost_call_forRange_sum` returns, field by field, so
 §19c's loop step is a rewrite and not an arithmetic identity.  The closed forms it satisfies are
 proved separately (`mulAcc_t`/`mulAcc_toff`), because the `toffoli` line is `b · 2b` and the
-`clifford` line genuinely is not closed-form — it is a popcount sum over a moving constant. -/
+`clifford` line has no closed form: it is a popcount sum over a moving constant. -/
 
 def ctrlAddConstCost (b cst : Nat) : Cost :=
   { t := 14 * b, toff := 2 * b, cliff := 2 * popCount cst b + 4 * b }
@@ -333,9 +323,7 @@ theorem mulFromLow_toff (b low cst cstInv : Nat) :
     (mulFromLowCost b low cst cstInv).toff = low * (2 * b) + b * (2 * b) := by
   simp only [mulFromLowCost, mulAccLow_toff, mulAcc_toff]
 
-/-- **And `low` is really bound.**  At `low = bits` the narrow family recovers the full one
-    exactly — which is the sense in which `mulFromLowConst`'s `∀ x < 2^low` is a re-derivation of
-    `mulInPlaceConst`'s statement and not a `requires` weakened to dodge a disagreement. -/
+/-- At `low = bits` the narrow family is the full one, so `low` is bound in the context. -/
 theorem mulFromLow_at_full_width_is_mulInPlace (b cst cstInv : Nat) :
     mulFromLowCost b b cst cstInv = mulInPlaceCost b cst cstInv := by
   first
@@ -779,10 +767,8 @@ theorem toffMulFromLow_lookup :
           SExpr.add (.app "toffMulAccConstLow" [.var "b", .var "low"])
                     (.app "toffMulAccConst" [.var "b"])⟩) := rfl
 
-/-- **Two parameters now.**  `00143407` turned `toffCosetPrep(b) = 4b² + 2b` into
-`toffCosetPrep(b, cmm) = 2·b·(cmm + b + 1)`; this pin is the one that failed and forced §19 to be
-re-measured.  Measured on the circuit at `(bits, cm) = (3,2)/(4,2)/(5,2)/(6,3)`:
-`42→36`, `72→56`, `110→80`, `156→120`. -/
+/-- `toffCosetPrep(b, cmm) = 2·b·(cmm + b + 1)`. At `(bits, cm) = (3,2)/(4,2)/(5,2)/(6,3)` the
+values are `36`, `56`, `80` and `120`. -/
 theorem toffCosetPrep_lookup :
     cxDefs.find? (fun p => p.1 == "toffCosetPrep")
       = some ("toffCosetPrep", ⟨["b", "cmm"], [],
@@ -936,8 +922,8 @@ theorem toffMulFromLow_value_at (F : Nat) (c : Ctx) (A L : SExpr) (bv lv : Nat)
       (by rw [evalF_var_any]; exact l1) (by rw [evalF_var_any]; exact l2))
     (toffMulAccConst_value_at F c1 (.var "b") bv (by rw [evalF_var_any]; exact l1))
 
-/-- **Two arguments now**, and `cmm` is load-bearing: a caller that left it off would be reading
-`toffCosetPrep(b, 0)` — `specFreeName` vacuity, a smaller and false number. -/
+/-- The value of `toffCosetPrep(b, cmm)`. A caller that omitted `cmm` would read
+`toffCosetPrep(b, 0)`, a smaller number, because a free name reads as `0`. -/
 theorem toffCosetPrep_value_at (F : Nat) (c : Ctx) (A Cm : SExpr) (bv cmv : Nat)
     (hA : SExpr.evalF cxDefs (F + 3) c A = ((bv : ℕ) : ℂ))
     (hCm : SExpr.evalF cxDefs (F + 3) c Cm = ((cmv : ℕ) : ℂ)) :
@@ -1202,11 +1188,9 @@ theorem look_cstInvM (dim b cst cstInv : Nat) :
     (cxCtxM dim b cst cstInv).lookupVar "cstInv" = ((cstInv : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, cxCtxM_vars]
 
-/-- **`low` is one of the four names `mulFromLowConst`'s `resource` line reads.**  Re-using
-`cxCtxM` would have evaluated `low` to `0` (`specFreeName` vacuity) and proved a column about an
-empty first loop — a smaller, false number that no build would have flagged.
-`mulFromLowConst_refutes_the_full_width_clifford` is the negative control that `low` is not
-decorative. -/
+/-- **`low` is one of the four names `mulFromLowConst`'s `resource` line reads.**  `cxCtxM` has no
+`low`, so with it `low` would evaluate to `0` and the column would be about an empty first loop.
+`mulFromLowConst_refutes_the_full_width_clifford` shows that the count depends on `low`. -/
 noncomputable def cxCtxML (dim b low cst cstInv : Nat) : Ctx :=
   ctxOf cxTopReq dim [("bits", b), ("low", low), ("cst", cst), ("cstInv", cstInv)]
 
@@ -1287,8 +1271,7 @@ theorem mulFromLowConst_resource_is_the_parse :
           (.app "cliffMulFromLow" [.var "bits", .var "cst", .var "cstInv", .var "low"]))
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
-/-- **Two arguments to `toffCosetPrep` now.**  `00143407` moved this line; the `rfl` is what
-    stops the column silently keeping the old parse. -/
+/-- `toffCosetPrep` has two arguments, `bits` and `cm`. The `rfl` breaks when the parse changes. -/
 theorem cosetPrepFromZero_resource_is_the_parse :
     cxCosetPrepReq.resource =
       [ (ResKey.toffoli, .app "toffCosetPrep" [.var "bits", .var "cm"])
@@ -1301,10 +1284,9 @@ theorem cosetPrepFromZero_resource_is_the_parse :
             [.var "bits", .var "cm", .var "N", .var "Ninv", .var "kOff"]))
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
-/-- **`mulInPlaceConst`'s `resource` column holds.**  `hle : cstInv ≤ 2^bits` is
-    load-bearing and is not bookkeeping: the circuit computes `2^bits − cstInv` in ℕ (truncating)
-    and the line computes it in ℂ (not truncating).  The gadget's own `requires cstInv < 2^bits` is
-    strictly stronger, so this is the precondition carried. -/
+/-- `mulInPlaceConst`'s `resource` column holds. `hle : cstInv ≤ 2^bits` is needed because the
+circuit computes `2^bits − cstInv` in ℕ (truncating) and the line computes it in ℂ (not truncating).
+The gadget's own `requires cstInv < 2^bits` implies it. -/
 theorem mulInPlaceConst_R_count_parsed (dim b cst cstInv : Nat) (hle : cstInv ≤ 2 ^ b) :
     specCostOK cxMulInPlaceConstReq cxDefs 64 (cxCtxM dim b cst cstInv)
       (mulInPlaceCost b cst cstInv) := by
@@ -1563,11 +1545,10 @@ theorem mulFromLowConst_refutes_eightyfour :
     ¬ specCostOK cxMulFromLowReq cxDefs 64 (cxCtxML 64 3 2 3 3) { cliff := 84 } :=
   mulFromLowConst_refutes_a_wrong_clifford 64 3 2 3 3 (by norm_num) { cliff := 84 } (by decide)
 
-/-- **And the narrowing is load-bearing, proved as a `¬`.**  `mulInPlaceConst`'s Clifford count
-    at the same `(bits, cst, cstInv)` is `99`, `mulFromLowConst`'s at `low = 2` is `85`: a column
-    that re-used the full-width `define` for the narrow gadget would be false.  This is the negative
-    control that the `low` in the `Σ` bound is not decorative — and, equivalently, that `low` really
-    is bound in `cxCtxML` (a free `low` reads as `0` and would give `44`, not `85`). -/
+/-- The full-width Clifford count is refuted for the narrow gadget. At the same
+`(bits, cst, cstInv)`, `mulInPlaceConst` has `99` Cliffords and `mulFromLowConst` at `low = 2` has
+`85`, so the `low` in the `Σ` bound changes the column. It also shows that `low` is bound in
+`cxCtxML`: a free `low` reads as `0` and gives `53` (`mulFromLow_cliffords_at_three`). -/
 theorem mulFromLowConst_refutes_the_full_width_clifford :
     ¬ specCostOK cxMulFromLowReq cxDefs 64 (cxCtxML 64 3 2 3 3)
         { cliff := (mulInPlaceCost 3 3 3).cliff } :=
@@ -1622,11 +1603,8 @@ theorem mulInPlaceConst_at_seventeen_peels_reads_the_vector :
           [.lit 3, .lit 3, .lit 3, .lit 0, .lit 4, .lit 8] MapExpr.idM))
       = some { t := 252, toff := 36, cliff := 99 } := rfl
 
-/-- **The number moved with the circuit.**  Before `00143407` this read
-    `{ t := 294, toff := 42, cliff := 115 }`; the narrow first loop takes it to
-    `{ t := 252, toff := 36, cliff := 101 }`.  `42 → 36` at `(bits, cm) = (3, 2)` is the first of
-    the four widths that commit measured (`72→56`, `110→80`, `156→120` at `(4,2)/(5,2)/(6,3)`), and
-    `2·b·(cm+b+1) = 2·3·6 = 36` is the new `toffCosetPrep`. -/
+/-- The cost at `(bits, cm) = (3, 2)` is `{ t := 252, toff := 36, cliff := 101 }`, and
+`2·b·(cm+b+1) = 2·3·6 = 36` is `toffCosetPrep` there. -/
 theorem cosetPrepFromZero_at_twenty_peels_reads_the_vector :
     Circ.cost? [] []
       (elabAt cxGadgets [] 20 []

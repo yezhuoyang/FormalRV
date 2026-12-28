@@ -23,7 +23,6 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 
-
 /-! ### Cuccaro/cuccaro.prog -/
 prog_env cucG from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
 qparmspec_defs cucGD from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
@@ -151,8 +150,7 @@ theorem ccMAJinv_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k
   rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
   exact hk (by exact_mod_cast h2)
 
-
-/-! ### MeasuredAdder/MeasAdder.prog -/
+/-! ### Examples/MeasAdder/MeasAdder.prog -/
 prog_env maddG from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 qparmspec_defs maddGD from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 

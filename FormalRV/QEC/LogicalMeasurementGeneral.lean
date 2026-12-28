@@ -116,8 +116,8 @@ theorem full_modexp_preserves_code_general (c : CSSCode) (k : Nat) (L : LogicalB
 
 /-! ## §6. Instantiation: the same theorem at every scale
 
-    For any concrete LP code, supplying its (cheap) `z_in_ker_hx` discharges the full-modexp
-    code-preservation — at 18 qubits, 2610, or 4350 — from the one generic theorem above. -/
+    For a concrete code, `z_in_ker_hx` is the only per-code input; the theorem above then gives the
+    code preservation of the full modular exponentiation at any code size. -/
 
 /-- The full-modexp code-preservation specialised to a code whose `LogicalBasis` is valid:
     validity (which includes `z_in_ker_hx`) is the only per-code input. -/

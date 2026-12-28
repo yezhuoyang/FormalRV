@@ -167,11 +167,9 @@ theorem quarterRot_born_weights :
   ∧ (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 = 1 := by
   refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp
 
-/-- **And the correction is load-bearing.**  Without it the `m₀ = 0, m₁ = 1` branch does not
-land on `S|ψ⟩ ⊗ |−⟩` — `Zhigh` is what moves it there.  Compare with `quarterRot_01`: the two
-differ exactly by `Zhigh`, which is the operator-level form of "the `when` is not decorative".
-
-Same shape as `PPMDenote.tGadget_outcome1_correction_bridge`. -/
+/-- The branch `m₀ = 0, m₁ = 1` without its correction, multiplied by `Zhigh`, equals the corrected
+branch of `quarterRot_01`. The correction is therefore the operator `Zhigh`.
+`PPMDenote.tGadget_outcome1_correction_bridge` is the analogue for the T gadget. -/
 theorem quarterRot_01_correction_bridge (ψ : StateVec 1) :
     Zhigh * (projIX1 * (projZZ0 * (ψ ⊗ᵥ yKet)))
       = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ minusKet) :=

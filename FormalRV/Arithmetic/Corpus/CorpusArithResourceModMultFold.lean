@@ -244,7 +244,7 @@ theorem mmip_cost (F m Nv av ainvv mbv : Nat) (A B C E D : GExpr) (env : List (S
 The multiplier is an arbitrary `SExpr` with its ℕ value as a hypothesis, so
 `maModMultInPlace`'s `(N − ainv) % N` fold is this same lemma at a different argument. -/
 
-/-- **The fold, evaluated.**  `hN0` is load-bearing twice over: `evalF_mod_nat` is false
+/-- **The fold, evaluated.** `hN0` is needed twice: `evalF_mod_nat` is false
     at a zero divisor (`Nat.mod _ 0` is the dividend, `emod` returns `0`), and `(x % Nv) ≤ 2^(m+2)`
     is what feeds `ctrlCliff_app_eval`'s `hc2`. -/
 theorem ctrlCliff_fold_eval (F : Nat) (c : Ctx) (CE : SExpr) (m Nv av mbv : Nat)
@@ -441,12 +441,8 @@ theorem mmc_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv av mbv : Nat)
               hN0 hN2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- **The regression guard — and it re-refuses a measured number.**  The block declared the
-    closed form `multBits * ((40*(bits+1)) + 3)` before it was corrected to a Σ.  At
-    `bits = 2, N = 3, a = 2, multBits = 2` the circuit costs `216` cliffords and the old form gave
-    `246`; the corrected block refuses `246`.
-
-    Stated at an inhabited context so it is not vacuous — `Ctx.ofVars` binds all four names. -/
+/-- The specification refuses the count 246. At `bits = 2, N = 3, a = 2, multBits = 2` the circuit
+costs 216 Cliffords, while the closed form `multBits * ((40*(bits+1)) + 3)` gives 246. -/
 theorem mmc_refutes_the_old_two_four_six (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
@@ -456,9 +452,8 @@ theorem mmc_refutes_the_old_two_four_six (F : Nat) (c : Ctx)
   mmc_refutes_a_wrong_clifford F c 1 3 2 2 hb hN ha hmb (by decide) (by decide)
     { cliff := 246 } (by decide)
 
-/-- **And the corrected number is `216`, not a multiple.**  The two trips cost `107` and `109`
-    — measured — so no `multBits · c` form can express the total.  That is the whole reason the
-    block is a Σ, and stating it here stops anyone re-deriving a closed form from the row. -/
+/-- The two trips cost `107` and `109`, with sum `216`. The trips have different costs, so the
+`clifford` line is a sum over the trips and not `multBits` times a constant. -/
 theorem mmc_the_two_trips_differ :
     ctrlCliffN 1 3 ((2 * 2 ^ 0) % 3) = 107 ∧ ctrlCliffN 1 3 ((2 * 2 ^ 1) % 3) = 109 ∧
     (∑ j ∈ Finset.range 2, ctrlCliffN 1 3 ((2 * 2 ^ j) % 3)) = 216 := by

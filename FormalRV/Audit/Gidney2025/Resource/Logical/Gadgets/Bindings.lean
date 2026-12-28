@@ -6,9 +6,9 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Examples.MeasAdder.Resource
 
 /-!
-# Gidney 2025 resource lane: program bindings, context, parse pins and cost witnesses
+# Gidney 2025 resource proof: program bindings, context, parse pins and cost witnesses
 
-This module opens the Gidney 2025 `resource` lane in `FormalRV.Audit.Gidney2025.ResourceProof`. It
+This module opens the Gidney 2025 `resource` proof in `FormalRV.Audit.Gidney2025.ResourceProof`. It
 binds the program and spec halves of `Gidney2025.prog` (`gGadgets`, `gProgC`, `gDefs` and the spec
 blocks, with the pins `gGadgets_count` and `gTopReq_names_its_unit`), defines the context `gCtx`
 with its lookups, pins the parsed `resource` lines of the five leaf gadgets
@@ -16,7 +16,7 @@ with its lookups, pins the parsed `resource` lines of the five leaf gadgets
 `mxDescending_resource_is_the_parse`, `mzDescending_resource_is_the_parse`,
 `ventCorrectAt_resource_is_the_parse`) and gives their cost witnesses (`cxCascadeCost`,
 `scatterBandCost`, `mxDescCost`, `mzDescCost`, `ventCorrectCost`), read off the fixed leaf costs.
-Every later module of the lane builds on it; the lane constrains five of `specCostOK`'s nine keys
+Every later module of the audit builds on it; the audit constrains five of `specCostOK`'s nine keys
 (`toffoli t clifford rot meas`).
 
 ## Refreshing the parse
@@ -62,7 +62,7 @@ theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl
 
 /-! ## §2 The context
 
-Built from the PROGRAM's block (`gTopReq`), as every lane does, because `ctxOf` reads the `q:`
+Built from the PROGRAM's block (`gTopReq`), as every audit does, because `ctxOf` reads the `q:`
 width off the block it is given.
 
 **And here that choice had to be justified, not copied.**  `gadget-slot-base-is-added-twice-by-
@@ -103,7 +103,7 @@ down — an obligation's shape is the parse, and a hand-written list that merely
 close by `rfl`.
 
 Note the ragged key counts.  `cxCascade` ships six keys, `scatterBand` nine, the other three
-seven.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any
+seven.  A single nine-long `rcases` chain copied from the Cain–Xu proof would not have matched any
 of them; measuring first is what caught that. -/
 
 theorem cxCascade_resource_is_the_parse :

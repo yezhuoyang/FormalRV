@@ -29,7 +29,7 @@ carries with a second `n+2` CCX. The measured adder swaps only those uncompute C
 costs the forward sweep's `n+2` Toffolis, half the reversible adder (`gidneyAdderMeasured_halves`).
 The shortcut `forward; final_cx; mz(carries)` is wrong: after `forward; final_cx` the target still
 holds the carry-sweep value, not the sum (at width 2 with `a = b = 1` it gives `target₁ = false`),
-so the reverse sweep's CXs are load-bearing and kept.
+so the CXs of the reverse sweep are needed.
 
 ## Measurement model and its scope
 
@@ -658,9 +658,7 @@ clean input equals `adder_input_F (n+2) (if cval=1 then a else 0) b` on every
 adder-block index. -/
 
 /-- The mask cascade of length `k` leaves any index `q` disjoint from its read
-targets (`q ≠ read_idx j` for `j < k`) unchanged.  (Public: reused by
-`Shor.GidneyCheapControlledModMul` to frame the mask off the fixup-flag ancilla when composing the
-mask with the modular keystone; keep the public API of `ctrlMaskRead` internals narrow.) -/
+targets (`q ≠ read_idx j` for `j < k`) unchanged. -/
 theorem ctrlMaskRead_preserves_non_read (ctrl : Nat) :
     ∀ (k : Nat) (f : Nat → Bool) (q : Nat), (∀ j, j < k → q ≠ read_idx j) →
       Gate.applyNat (ctrlMaskRead ctrl k) f q = f q := by
@@ -691,10 +689,7 @@ private theorem ctrlMaskRead_preserves_high_read (ctrl : Nat) :
 /-- The mask cascade sets `read_idx j` (for `j < k`) to
 `f (read_idx j) ⊕ (f ctrl ∧ f (srcA_idx ctrl j))`, provided `ctrl` and the source
 register are disjoint from every read index (`ctrl, srcA_idx ctrl _ ≠ read_idx _`),
-which holds when `ctrl` is above the block.  (Public: reused by
-`Shor.GidneyCheapControlledModMul` to bridge a QROM-loaded source register into the controlled
-keystone's input footprint — the mask's action on a read target as a function of
-`{read, ctrl, src}`.) -/
+which holds when `ctrl` is above the block. -/
 theorem ctrlMaskRead_read (ctrl : Nat) :
     ∀ (k : Nat),
       (∀ j, j < k → ctrl ≠ read_idx j) →

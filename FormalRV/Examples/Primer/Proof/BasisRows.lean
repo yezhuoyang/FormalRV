@@ -1,8 +1,7 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- The one proof path.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
--- Not here — a row that re-derives them is building a second rail.
+-- `c_eval_pure_of_basis_action` and its corollaries for the gates.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.Basis.AscProductBasis
 -- §15's release row.  The release calculus (`ZeroAt`) is built and must not be re-derived;
@@ -100,19 +99,12 @@ theorem probe_ensures_is_a_writer :
     true :=
   rfl
 
-/-! ## §4 The join to the old design — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
+/-! ## §4 From the parsed `Circ` to a `BaseCom`
 
-**`specTriple` takes a `BaseCom dim`, and the corpus gives a `Circ`.**  Every corpus proof has to
-cross that join, and it is the same join the shipped lanes cross
-(`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the model): elaborate the parametric term against
-its `GadgetEnv`, then lower the ground result.
-
-Pinned here rather than assumed, because both halves can fail silently: `elabAt` returns a `Circ`
-whatever happens (a stuck `.call` is still a `Circ`), and `toBaseCom` returns an `Option` whose
-`none` a lane could carry unnoticed — `tobaseCom-refuses-call-transport-vacuous` is that shape.
-
-Measured (`#eval`, before writing this): `elabAt primerGadgets [] 8 [] (call "probe" [] id)`
-reduces to `Circ.CX (.lit 0) (.lit 1)` and `isGround` is `true`. -/
+`specTriple` takes a `BaseCom dim`, while the file gives a `Circ`. Each proof elaborates the term in
+its `GadgetEnv` with `elabAt` and lowers the ground result with `toBaseCom`. Both steps are stated
+as `rfl` theorems, because a `.call` that does not resolve is still a `Circ`, and `toBaseCom`
+returns `none` on it. -/
 
 /-- **The corpus's `probe`, elaborated, is `CX(0,1)` — ground.**  `rfl`: the gadget environment
     is the `prog_env` parse, so this says the FILE's cell inlines to that term. -/
@@ -120,22 +112,17 @@ theorem probe_elab (env : VarEnv) :
     FormalRV.QParam.elabAt primerGadgets [] 8 env (Circ.call "probe" [] MapExpr.idM)
       = Circ.CX (.lit 0) (.lit 1) := rfl
 
-/-- **…and it lowers.**  The `Option` is `some`, so the obligation is about a real circuit —
-    the anti-vacuity `LoweringCert` D1 exists to force. -/
+/-- **…and it lowers.**  The `Option` is `some`, so the obligation is about a circuit. -/
 theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
     (FormalRV.QParam.elabAt primerGadgets [] 8 env
         (Circ.call "probe" [] MapExpr.idM)).toBaseCom [] dim env off
       = some (Com.embedU (BaseUCom.CNOT (off + 0) (off + 1))) := rfl
 
-/-! ## §5 The first corpus obligation, proved
+/-! ## §5 The row of `probe`
 
-Everything above this line is a pin — `rfl` facts about what the file says.  A corpus of pins is
-still the `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape one level up: it proves the
-parse, not the program.  This section is the first place a corpus block is discharged.
-
-The obligation is `probeReq`'s, verbatim: both binders (`∀ u < 2 . ∀ v < 2 .`), the parsed
-`assumes`, and the parsed `ensures`.  Nothing is restated — `probe_binders`/`probe_assumes`/
-`probe_ensures` are rewritten into the goal, so if the `.prog` moves, this proof breaks. -/
+The obligation is `probeReq`: both binders (`∀ u < 2 . ∀ v < 2 .`), the parsed `assumes` and the
+parsed `ensures`. `probe_binders`, `probe_assumes` and `probe_ensures` rewrite the parsed block into
+the goal. -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`probe` satisfies the spec the file writes for it.**
@@ -218,9 +205,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning in
 /-- The two halves meet: the circuit is what the program lowers to, and the spec is what its text
 parses to. The chain is parametric `Circ` ⟶ `elabAt` ⟶ `BaseCom` ⟶ semantics.
 
-Stated with the lowering as a hypothesis rather than `probe_lower` inlined, so the `Option` cannot
-be discharged by a `none` slipping through — `tobaseCom-refuses-call-transport-vacuous` is that
-failure, and `probe_lower` is what supplies the `some`. -/
+The lowering is a hypothesis, which `probe_lower` supplies. -/
 theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim)
     (env : VarEnv) (C : BaseCom dim)
     (hC : (FormalRV.QParam.elabAt primerGadgets [] 8 env
@@ -428,16 +413,12 @@ theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p1, p0]
 
-/-! ## §8 `MAJ` — the last basis row in the primer, and the first that reads a `define`
+/-! ## §8 `MAJ`, a basis row that reads a `define`
 
-This row is the one that pays for `BasisRail`.  It needs a Toffoli, which cost two lines
-(`c_eval_ccx_basis`) instead of a second copy of the CNOT proof, and it needs `maj3` — the first
-corpus `define` any proof has ever evaluated.
-
-**`maj3` is `SExpr.app`, and an unresolved `app` evaluates to `0` silently.**  So this theorem is
-stated with `primerDefs` — the `qparmspec_defs` parse of the same file — and not with an arbitrary
-`DefEnv`.  Against `de = []` the `ensures` would read `|0⟩_q[cin]`, the row would be a different
-claim, and it would still be green.  `maj3_lookup` is the `rfl` that rules that out.
+The row uses a Toffoli (`c_eval_ccx_basis`) and the `define` `maj3`. `maj3` is an `SExpr.app`, and
+an unresolved `app` evaluates to `0` without an error. So this theorem is stated with `primerDefs` —
+the `qparmspec_defs` parse of the same file — and not with an arbitrary `DefEnv`.  Against `de = []`
+the `ensures` would read `|0⟩_q[cin]`, a different claim. `maj3_lookup` resolves the name by `rfl`.
 
 The gadget is `CX(cin,b); CX(cin,a); CCX(a,b,cin)`, and the middle state is the content: after the
 two CNOTs both `a` and `b` hold their operand XOR the carry-in, and the Toffoli then ANDs exactly

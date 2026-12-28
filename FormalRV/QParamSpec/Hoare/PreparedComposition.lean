@@ -60,7 +60,7 @@ theorem CellStep.frameSep {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisF
 
 /-! ### The loop rule, delivered as a parsed row.
 
-`CellStep.range` proves `{I 0} loop n {I n}` about a fold of cells.  A lane holds a `.prog` block
+`CellStep.range` proves `{I 0} loop n {I n}` about a fold of cells.  A proof holds a `.prog` block
 whose `assumes`/`ensures` are basis writers, and owes `specTriple`.  This is the one step between
 them: give the indexed invariant `I`, pin its two endpoints to the parsed writers' cells, and the
 row follows.
@@ -203,13 +203,12 @@ private theorem wtX (q dim : Nat) (h : q < dim) : Gate.WellTyped dim (Gate.X q) 
 
 /-! ### §V.1  Frame -/
 
-/-- **Frame is inhabited at a cell that moves, with a rider that really rides.**
-`X 0` at `dim = 2`: the window is `{0}`, the triple `{q0 = 0} X0 {q0 = 1}` genuinely moves wire 0,
-and wire 1 — which the window does not name — is carried across holding `1`.
+/-- The frame rule at a cell that moves. `X 0` at `dim = 2` has the window `{0}`. Its triple
+`{q0 = 0} X0 {q0 = 1}` changes wire 0, and wire 1, which the window does not name, keeps the value
+`1`.
 
-The post is not the pre, so `CellStep.ofFrame` cannot state this conclusion at all: its
-conclusion is `CellStep dim C L L`.  That is what makes `frameSep` a generalisation and not a
-restatement (`frameSep_post_differs_from_pre` below is the `≠`). -/
+The post differs from the pre (`frameSep_post_differs_from_pre` below), so `CellStep.ofFrame`, whose
+conclusion is `CellStep dim C L L`, cannot state this. -/
 theorem frameSep_moves_and_carries_a_rider :
     CellStep 2 (gateCom 2 (Gate.X 0))
       ([((0 : Nat), false)] ++ [((1 : Nat), true)])
@@ -240,16 +239,15 @@ theorem frameSep_moves_and_carries_a_rider :
     rw [Gate.applyNat_X, update_eq, h0]
     rfl
 
-/-- …and the conclusion really is out of `CellStep.ofFrame`'s reach. -/
+/-- The pre and the post of the step above are different. -/
 theorem frameSep_post_differs_from_pre :
     ([((0 : Nat), false)] ++ [((1 : Nat), true)])
       ≠ ([((0 : Nat), true)] ++ [((1 : Nat), true)]) := by decide
 
-/-- **The negative control — `hRout` is load-bearing.**  Drop it and take the rider inside the
-window: `X 1` at `dim = 2` with the rider `q1 = 0`.  Every other hypothesis of `frameSep` still
-holds (with `L = M = []`, `R = [(1,false)]`, `W = {1}`), and the conclusion is false — the gate
-flips the very wire the rider claims to preserve.  So a use of the frame rule that dropped
-`hRout` would be proving something false, which is what an anti-vacuity control has to exhibit. -/
+/-- Negative control: `hRout` is needed. Take the rider inside the window: `X 1` at `dim = 2` with
+the rider `q1 = 0`. The other hypotheses of `frameSep` hold (with `L = M = []`, `R = [(1,false)]`,
+`W = {1}`), and the conclusion is false, because the gate flips the wire that the rider claims to
+preserve. -/
 theorem frameSep_hRout_is_load_bearing :
     ¬ CellStep 2 (gateCom 2 (Gate.X 1)) [((1 : Nat), false)] [((1 : Nat), false)] := by
   intro hstep

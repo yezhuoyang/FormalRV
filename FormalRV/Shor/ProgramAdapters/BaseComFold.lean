@@ -118,15 +118,12 @@ theorem c_eval_foldl_useq_cardinality {dim : Nat} (cells : Nat → BaseCom dim)
 
 /-! ## §3. Trace preservation — per cell, then over the fold
 
-A fold of trace-preserving channels is trace-preserving.  This is what turns a Kraus equation into a
-statement a Born argument can consume: total probability is a trace, so nothing downstream can even
-be *stated* until the composite is known to preserve it.
+A fold of trace-preserving channels is trace-preserving. Total probability is a trace, so a Born
+argument about the composite needs this first.
 
-**The hypothesis is bounded to the index list — `∀ k ∈ ks`, not `∀ k`.**  That is deliberate and
-load-bearing.  Cells are indexed by wires, and in every real loop the wire grows with `k`; a `∀ k`
-premise would demand trace preservation at indices that run off the device, be unsatisfiable, and
-make the conclusion vacuous while still passing the proof gate.  This repo has been bitten by
-exactly that shape before.  §3's premise mentions only the indices the fold actually visits. -/
+The hypothesis is bounded to the index list: `∀ k ∈ ks`, not `∀ k`. Cells are indexed by wires, and
+in a real loop the wire grows with `k`, so a `∀ k` premise would ask for trace preservation at
+indices outside the device and could not be satisfied. -/
 
 /-- **Pure matrix algebra — a complete two-operator Kraus map preserves trace.**
 
@@ -162,11 +159,8 @@ theorem trace_preserved_foldl {dim : Nat} (cells : Nat → BaseCom dim) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComFold.trace_preserved_foldl
 
-/-- **Control — the premise really is consumed at every visited index.**  A fold whose cells
-    preserve trace on `[a]` but where the premise is supplied only at `b ≠ a` cannot conclude: the
-    statement below is the contrapositive shape, and it type-checks only because the premise is
-    indexed by membership.  Concretely: the rule gives nothing about an index outside `ks`, which is
-    what keeps the `∀ k ∈ ks` form from silently widening back to `∀ k`. -/
+/-- **The one-cell instance.**  For a fold over `[a]`, trace preservation of `cells a` is the only
+premise needed. The rule asks nothing about an index outside `ks`. -/
 theorem trace_preserved_foldl_premise_is_pointwise {dim : Nat} (cells : Nat → BaseCom dim)
     (a : Nat) (ρ : DensityMat dim)
     (h : ∀ σ : DensityMat dim, Matrix.trace (c_eval (cells a) σ) = Matrix.trace σ) :

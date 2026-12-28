@@ -335,8 +335,7 @@ def windowBits2_to_v (b0 b1 : Bool) : Nat := b0.toNat + 2 * b1.toNat
 value `windowBits2_to_v b0 b1` is the piecewise modular addition
 matching the four `(b0, b1)` cases.
 
-The proof dispatches each `(b0, b1)` to the matching pre-existing
-`windowedStepSpec_window2_vN` lemma. -/
+The four cases are the lemmas `windowedStepSpec_window2_v0` to `windowedStepSpec_window2_v3`. -/
 theorem windowedStepSpec_window2_bool
     (a N k acc : Nat) (b0 b1 : Bool) (hN_pos : 0 < N) (hacc : acc < N) :
     windowedStepSpec a N 2 k acc (windowBits2_to_v b0 b1)
@@ -422,7 +421,6 @@ noncomputable def toyWindow2SelectedAddSpecImpl (a N : Nat) :
     toyWindow2SelectedAddGate_correct_spec bits N a k acc flagIdx b0Idx b1Idx
       b0 b1 hbits hN_pos hN hN2 hacc h_flag_lo h_flag_ne_1 h_flag_lt_dim
       h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag
-
 
 end Windowed
 end FormalRV.Shor.VerifiedShor

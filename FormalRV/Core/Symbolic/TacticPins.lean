@@ -41,11 +41,12 @@ example (w : Nat) (h : 1 ≤ w) : 2 ^ w - w - 1 + w + 1 = 2 ^ w := by
 
 /-! ## §2 The pilot twins -/
 
-/-! ### Twin 1 — `band_split`'s offset equations
-`Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells.lean:242-294`.
-The original cuts a record band into eleven sub-bands with ten hand-written offset equations
-`hb1 … hb10`, each proved by `unfold …; omega`.  Definitions copied from that file (`:47-51,
-:200`, and the `release`/`fixup`/`records` offsets it defines). -/
+/-! ### Twin 1 — the offset equations of a record band
+
+From `Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells.lean`, which cuts a
+record band into eleven sub-bands with ten offset equations `hb1 … hb10`, each proved by
+`unfold …; omega`. The definitions, including the offsets `release`, `fixup` and `records`, are
+copied from that file. -/
 
 def bandWidth (v : String → Nat) : Nat :=
   2 * (2 ^ (2 * v "w3") - 2 * v "w3" - 1) + 5 * v "ell" + 5 + 2 * (2 ^ v "w3" - v "w3" - 1)
@@ -75,11 +76,12 @@ theorem hb10 (v : String → Nat) :
       (v "ell" + 1) + v "ell" + 1 + 1 + lkRecords v + (v "ell" + 1) + (v "ell" + 1) + relW v := by
   unfold records release; nexpr_eq
 
-/-! ### Twin 2 — `trip_req`'s room conjunct
-`Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3HalfCells.lean:302-304`.
-The original: `show <the offset expression>; rw [hbw', hrb, hW3a, hW3b, hw'cb, hrt]; omega`, once
-per conjunct, in both `cases high` branches.  The shape: a trip's record window sits inside
-`recTop` when the caller's `requires` says the whole band does. -/
+/-! ### Twin 2 — the room for one trip's record window
+
+From `Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3HalfCells.lean`: a trip's
+record window lies inside `recTop` when the caller's `requires` says that the whole band does. The
+original rewrites with six equations and calls `omega`, once per conjunct in both `cases high`
+branches. -/
 theorem trip_room (w : String → Nat) (k2 : Nat) (hk2 : k2 < w "W3b")
     (hband : w "cb" + w "W3b" * bandWidth w ≤ w "recTop") :
     w "cb" + k2 * bandWidth w + bandWidth w ≤ w "recTop" := by
@@ -88,7 +90,7 @@ theorem trip_room (w : String → Nat) (k2 : Nat) (hk2 : k2 < w "W3b")
   omega
 
 /-! ### Twin 3 — `relStride_split`
-`Audit/Gidney2025/Semantic/Composition/Tail/HoareTailRow.lean:74-81`.  The original injects two
+`Audit/Gidney2025/Semantic/Composition/Tail/HoareTailRow.lean`.  The original injects two
 `Nat.lt_two_pow_self` facts by hand, unfolds, and calls `omega`.  `nexpr_prep` injects them. -/
 def relStride (v : String → Nat) : Nat :=
   2 ^ (v "w1" / 2) + 2 ^ (v "w1" - v "w1" / 2) - v "w1" - 2
@@ -100,10 +102,10 @@ theorem relStride_split (v : String → Nat) (h1 : 1 ≤ v "w1" / 2) (h2 : 1 ≤
   nexpr_prep
   omega
 
-/-! ### Twin 4 — `toffL3_app_value`'s arithmetic
-`Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean:705-740`.  The original's ℂ-side
-`valN` chain evaluates the `define` body; the ℕ identity underneath it — the loop-3 Toffoli
-count as the `.prog` writes it against the count the lane's `l3Total` computes — is this. -/
+/-! ### Twin 4 — the loop-3 Toffoli count
+
+From `Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean`: the ℕ identity between the loop-3
+Toffoli count as the `.prog` file writes it and the factored form. -/
 theorem toffL3_value (w3 W3a W3b e : Nat) :
     2 ^ (2 * w3) - 2 * w3 - 1 + (W3a - 2) * W3b * (2 ^ (2 * w3) - 2 * w3 - 1 + 2 * (e + 1))
       = (2 ^ (2 * w3) - 2 * w3 - 1) * (1 + (W3a - 2) * W3b)

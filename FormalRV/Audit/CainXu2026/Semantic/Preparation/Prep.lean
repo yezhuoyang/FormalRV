@@ -30,7 +30,7 @@ open FormalRV.Framework.BaseCom
 qparmspec_def cxPrepConstReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cPrepConst"
 qparmspec_def cxPrepMaskedReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cPrepMasked"
 
-/-! ## §6 `cPrepConst` — the first row whose cell is an `if`
+/-! ## §6 `cPrepConst` — a row whose cell is an `if`
 
     gadget cPrepConst[q: addBase + n](addBase, cst, n):
       for 0 ≤ i < n:
@@ -43,21 +43,11 @@ qparmspec_def cxPrepMaskedReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" f
         assumes   {{ |y⟩_q[addBase, addBase + n) }}
         ensures   {{ |xorN(n, y, cst)⟩_q[addBase, addBase + n) }}
 
-**The previous design already solved the hard part of this row, and it is the `if`.**
-`FormalRV/Arithmetic/Corpus/CorpusArithCuccaro.ccPcCell_lower` is the same cell over
-`cuccaro.prog`'s `ccPrepareConstRead`, and its docstring states the trap outright:
-
-  `(if p then a else b).toBaseCom` is not `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
-    at a symbolic `p` — do the `by_cases` first, then `elab_ite`.
-
-That is quoted, not rediscovered.  The two `ensures` are also the same shape — `xorN(bits, u, cst)`
-there, `xorN(n, y, cst)` here — which is the tell that `CainXu2026.prog` was transcribed from the
-same family.
-
-What is **not** reusable: `ccPrepareConstRead`'s row goes through §12c's `gateCom` transplant
-because a `cuccaro_prepareConstRead` gate exists to transplant from.  Cain–Xu's `cPrepConst` has no
-`Gate`-level twin, so this row goes through §4 + §5 directly.  The `if` handling transfers; the
-transplant does not. -/
+`(if p then a else b).toBaseCom` is not `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom` at a
+symbolic `p`, so the proof does the `by_cases` first and then `elab_ite`. `ccPcCell_lower` in
+`FormalRV/Arithmetic/Corpus/CorpusArithCuccaro.lean` lowers the same cell of `cuccaro.prog`'s
+`ccPrepareConstRead` in this way. That row is transported from the gate `cuccaro_prepareConstRead`;
+`cPrepConst` has no `Gate`-level counterpart, so its row uses §4 and §5 directly. -/
 
 -- `constFlip_fold_eq` is in `ConstPrepBasis` (opened above as `BasisConstPrep`): `cPrepConst` is
 --   byte-identical in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this family.

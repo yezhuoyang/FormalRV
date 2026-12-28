@@ -236,7 +236,7 @@ theorem denote_eq_applyNat_of_applyNatDefined (c : Circ) (h : c.applyNatDefined 
 `arrSyms = []` is not automatic, and §1 is false without it. -/
 
 /-- **A table-reading expression really does depend on the environment.**  `T[0]` evaluates to `7`
-under one `ArrEnv` and `0` under another, so §1's hypothesis is load-bearing, not decoration. -/
+under one `ArrEnv` and `0` under another, so §1's hypothesis is necessary. -/
 theorem gexpr_eval_not_congr_without_hypothesis :
     (GExpr.idx "T" (.lit 0)).eval [] [("T", fun _ => 7)]
       ≠ (GExpr.idx "T" (.lit 0)).eval [] [] := by decide

@@ -21,12 +21,12 @@ on a single basis state the whole body is the identity channel; controls such as
 
 `revChain` and `revRun` are the reversed-composition helpers the uncompute needs;
 `andChain_reverse_lowered_eq` ties them to the lowering of the real `Circ.reverse`.
-`andChainRun_band` assumes the ancillas arrive `false`, and `hsep : m + 2 < anc` is load-bearing.
+`andChainRun_band` assumes that the ancillas arrive `false` and that `m + 2 < anc`.
 The kick is the five-gate term that `mcz`'s controlled `Circ.Z` lowers to, at `λ = -π`; on the
 chain's output its scalar is the conjunction `x₀ ∧ … ∧ x_{m+2}`, which at `mcz`'s trip count
 `m = n - 3` is `x₀ ∧ … ∧ x_{n-1}`, the oracle phase.
 
-The density-rail results are weaker than they look: on a single basis state the `-1` is a global
+The density-matrix results say little about the phase: on a single basis state the `-1` is a global
 phase that `c_eval` cancels, so `mcz_body_identity_on_basis` adds little beyond compute/uncompute.
 The phase is visible only on a superposition, which is Grover's input after the `H` band. The
 vector-level `BasisAct` form that the `S` and `A` proofs consume is `mcz_body_basisAct` in
@@ -229,8 +229,8 @@ theorem andChain_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu 
   · rw [FormalRV.QParam.elab_forRange]
     exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl) _
 
-/-- The uncompute, lowered.  `elab_inv` gives `(elabAt … f env b).reverse`, so this is
-    exactly the object `mcz`'s `Circ.inv (gc "andChain" …)` produces (checked against source). -/
+/-- The uncompute, lowered. By `elab_callRev` the reversed call in `mcz` elaborates to the
+`Circ.reverse` of the elaborated call, so this is the lowering of `mcz`'s uncompute. -/
 theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv)
     (fu off : Nat) (nE ancE : GExpr) :
     ((Circ.reverse (elabAt groverGenv aenv (fu + 4) env
@@ -312,11 +312,8 @@ theorem andChainRun_off_band (off anc : Nat) :
 
 /-- On the band the chain writes the running conjunction: `anc_j ↦ x₀ ∧ … ∧ x_{j+1}`.
 
-    `hsep : m + 2 < anc` is load-bearing and not implied by `2 ≤ anc`: the step reads wire
-    `off+m+2` and needs it below the ancilla band.  In Grover it comes from `n ≤ anc`.
-
-    In the original file this lemma was dead — nothing downstream used it.  §10 is the first
-    consumer. -/
+    The hypothesis `m + 2 < anc` is needed: the step reads wire `off+m+2`, which must lie below the
+    ancilla band. In Grover it comes from `n ≤ anc`. -/
 theorem andChainRun_band (off anc : Nat) :
     ∀ (m : Nat), m + 2 < anc → ∀ (f : Nat → Bool),
       (∀ j, j ≤ m → f (off + anc + j) = false) →
@@ -564,7 +561,7 @@ theorem mcz_kick_scalar_is_conjunction (dim off anc m : Nat)
     andChainRun_off_band off anc m f (off + m + 2) (by omega)]
   rfl
 
-/-! ## §11. Non-vacuity controls — these are the checks, not decoration. -/
+/-! ## §11. Non-vacuity controls -/
 
 /-- Control 1: `hC` is satisfiable.  §5/§6/§8 take `… .toBaseCom … = some C` as a hypothesis;
     if that were unsatisfiable they would be vacuous.  §4 discharges it unconditionally, so this

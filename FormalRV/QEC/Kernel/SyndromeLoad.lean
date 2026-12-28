@@ -165,9 +165,7 @@ quote this section as evidence for the latter. -/
 theorem patchChecks_rotated (d : Nat) : patchChecks (rotatedSurface d) = d * d - 1 :=
   FormalRV.QEC.Codes.Surface.rotatedSyndromeQubits_eq d
 
-/-- **And a board of `W` patches carries `W(d² − 1)` checks per round, parametrically.**
-
-This is the theorem the VM's `checks_per_block` is required to agree with — at any distance. -/
+/-- A board of `W` rotated distance-`d` patches carries `W(d² − 1)` checks per round. -/
 theorem loadOf_rotated (W d : Nat) : loadOf W (rotatedSurface d) = W * (d * d - 1) := by
   rw [loadOf, patchChecks_rotated]
 

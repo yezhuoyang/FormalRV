@@ -25,7 +25,7 @@ Cain–Xu (arXiv:2603.28627) build their headline architectures on low-rate surg
 sequential PPM execution as their bottleneck (main.tex:226). Their time-efficient architecture rests
 on high-rate surgery, `dim ker H_X'ᵀ = t > 1`, where one gadget measures up to `t` logical operators
 of disjoint logical support in one `τ_s` window, the ancilla being a union of disjoint graph-based
-ancilla systems (main.tex:439, :766).
+ancilla systems (main.tex:439).
 
 ## Cost model
 
@@ -190,7 +190,7 @@ should reject it outright — a seam that measures no operator is not a physical
 theorem empty_batch_is_degenerate :
     stmtMerges (.mergeBatch []) = 1 ∧ stmtPPMs (.mergeBatch []) = 0 := ⟨rfl, rfl⟩
 
-/-! ## §4. The honesty gate — a batch needs a provider that can serve it. -/
+/-! ## §4. A batch needs a provider that can serve it -/
 
 /-- Width of the widest batch a statement contains. -/
 def stmtBatchWidth : QECStmt → Nat
@@ -225,16 +225,15 @@ theorem progMaxBatch_serial (L : Layout) (d : IdxExpr) :
       show max (max 0 (max 0 (max 0 (max 0 (max 0 0))))) 0 = 0
       simp
 
-/-- **The gate.**  A program may be run only by a provider whose parallelism covers its widest
-batch.  This is the clause that keeps the §2 speedup honest. -/
+/-- A provider covers a program when its parallelism is at least the width of the program's widest
+batch. The speedup of §2 needs such a provider. -/
 def providerCovers (S : SurgeryProvider) (p : QECProg) : Bool :=
   decide (progMaxBatch p ≤ S.parallelism)
 
-/-- **The repository's only provider refuses every batched program.**  `lowRateSequential` has
-`parallelism = 1` — the paper's low-rate surgery — so nothing built today may claim the high-rate
-speedup.  Exhibiting a `t > 1` provider and discharging `SurgeryProviderOK` is the outstanding work,
-and the paper does not do it either (`main.tex:778`, "future work can benchmark and optimize logical
-gadgets for measuring parallel PPMs"). -/
+/-- `lowRateSequential` refuses every program with a batch of two or more, because its `parallelism`
+is 1 (the paper's low-rate surgery). No provider with `t > 1` is constructed here, and the paper
+leaves it open as well (`main.tex:778`, "future work can benchmark and optimize logical gadgets for
+measuring parallel PPMs"). -/
 theorem lowRate_refuses_batched (p : QECProg) (h : 2 ≤ progMaxBatch p) :
     providerCovers lowRateSequential p = false := by
   unfold providerCovers
@@ -259,7 +258,7 @@ theorem wide_provider_accepts (S : SurgeryProvider) (L : Layout) (d : IdxExpr) (
   rw [progMaxBatch_batchBlock]
   exact decide_eq_true h
 
-/-! ## §5. What the batch costs in space — the trade, not a free lunch. -/
+/-! ## §5. What the batch costs in space -/
 
 /-- **The corridor spans the union.**  Time is flat in the batch width; the routing corridor is
 not.  `L.corridor` is applied to every target's patches, so a wider batch demands a wider corridor —
@@ -273,10 +272,9 @@ theorem batch_corridor_is_the_union (L : Layout) (d : IdxExpr) (ts : List LTarge
               (.seq (.stmt .split)
                 (.seq (.stmt .release) (.stmt (.decode d)))))) := rfl
 
-/-! ## §7. The hole, pinned.
+/-! ## §7. What the cost walk does not see.
 
-Written in the same increment as the defect, so it cannot be lost.  These are `#guard`-style facts
-about the cost walk, and each one is a reason §2 may not be quoted as a physical speedup. -/
+Each fact below is a reason why the counts of §2 are not a physical speedup. -/
 
 /-- A single logical operator, spanning two patches. -/
 def oneOp : LTarget := [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]

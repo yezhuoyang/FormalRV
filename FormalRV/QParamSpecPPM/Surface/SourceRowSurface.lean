@@ -3,25 +3,23 @@ import FormalRV.Descent.Passes.SpecText
 /-!
 # The exact row of an artifact unit and the row the artifact prints
 
-Every row of a regenerated `.qppm` carries its own error bound (P8 v3,
-`Descent/Passes/SpecText.lean`):
+Every row of a `.qppm` carries its own error bound (`Descent/Passes/SpecText.lean`):
 
     ensures   A  within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)
     outcomes  Pr[ P ] ≥ q - E_g - (L_g) ∧ …          (an `=` bound split into two relaxed bounds)
 
-A module that proved an exact-machine fact about a row (the compiled program on the noiseless
-machine meets the row, `ppmSpecSat`, a checked compilation) proved it about the exact row: the
-source's `requires`/`assumes`/`ensures`/`outcomes`.  That fact still holds; what changed is that the
-artifact now prints the exact row transported by `SpecText.transportRow`.
+A proof about the noiseless machine (`ppmSpecSat`, a checked compilation) is about the exact row,
+which is the source's `requires`/`assumes`/`ensures`/`outcomes`. The artifact prints that row
+transported by `SpecText.transportRow`.
 
 `qppm_source_row_def x from "A.qppm" source_prog "A.prog" for "u"` declares both:
 
-* `x : SpecBlock`, `x_defs`, `x_outcomeError` — the source's `spec u:` block (for
-  `program`, the source block `SpecText.programKey` names), read by the strict `SpecParse` reader
-  in the ARTIFACT's `amps` and `define` table, as `qppm_compilation_def` reads an artifact row.  On
-  a pre-regeneration artifact (whose rows were the source's rows) this is the same constant
-  `qppm_spec_def`/`qppm_compilation_def` declared;
-* `x_artifact : SpecText.Row` — the artifact's own `spec u:` row as `SpecText.artRow` reads it:
+* `x : SpecBlock`, with its `define` table under the suffix `_defs` and its outcome error under the
+  suffix `_outcomeError`: the source's `spec u:` block (for `program`, the source block
+  `SpecText.programKey` names), read by the `SpecParse` reader in the artifact's `amps` and `define`
+  table;
+* a `SpecText.Row` under the suffix `_artifact`: the artifact's own `spec u:` row as
+  `SpecText.artRow` reads it:
   the `within ||Tr_anc(.)||_1` suffix cut into `bound`, the relaxed outcomes as printed.
 
 The reader proves nothing about how the two relate.  Each consumer states the transport in the
@@ -83,9 +81,10 @@ def sourceRowOfFiles (artPath srcPath unit : String) : IO SourceRow := do
   | .error e => throw <| IO.userError s!"{artPath} / {srcPath}: spec {unit}: {e}"
   | .ok r => return r
 
-/-- `qppm_source_row_def x from "A.qppm" source_prog "A.prog" for "u"` declares `x : SpecBlock`,
-`x_defs`, `x_outcomeError` (the source's exact row in the artifact's definitions) and
-`x_artifact : SpecText.Row` (the artifact's printed row, bound and relaxed outcomes). -/
+/-- `qppm_source_row_def x from "A.qppm" source_prog "A.prog" for "u"` declares `x : SpecBlock`, the
+source's exact row in the artifact's definitions, with its `define` table and outcome error under
+the suffixes `_defs` and `_outcomeError`, and the artifact's printed row (bound and relaxed
+outcomes) under the suffix `_artifact`. -/
 syntax (name := qppmSourceRowDef)
   "qppm_source_row_def " ident " from " str " source_prog " str " for " str : command
 

@@ -6,10 +6,11 @@ import FormalRV.QParamSpec.Basis.RecordStateValidity
 
 This module shows that the adder's AND-not release is not the inverse of the comparator's AND
 computation: the measured-release pair rule exposes a residual record-dependent phase (`andnPhase`,
-`andn_phase_pair`, `andn_on_and`). It defines the legacy command (`legacyCommand`, `legacy_lower`),
-proves that after forgetting the records it loses the pair (`legacy_loses_pair`), and gives an
-explicit counterexample input whose output differs (`output_differs`, `legacy_counterex`).
--/
+`andn_phase_pair`, `andn_on_and`). `legacyBody` is a comparator that releases its carries with the
+adder's `gidneyMeasReverse`; it is not the body of `gidneyCompare` in `Gidney2025.prog`. At `n = 2`
+it lowers to `legacyCommand` (`legacy_lower`). After the records are forgotten it loses the
+coherence of a pair (`legacy_loses_pair`), and `output_differs` gives an input state whose output
+differs. -/
 
 set_option autoImplicit false
 
@@ -136,7 +137,8 @@ noncomputable def legacyCommand : BaseCom 11 :=
       (.useq (.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) 8))
         (.useq (.embedU (BaseUCom.CNOT 5 8)) (maRevCom 11 0 9))))
 
-/-- The comparator's parsed body before its repair, kept as a regression witness. -/
+/-- A comparator body that releases its carries with the adder's `gidneyMeasReverse`. It is a
+counterexample and not the body of `gidneyCompare` in `Gidney2025.prog`. -/
 def legacyBody : Circ :=
   Circ.seq
             (Circ.call "gidneyForward" [.var "n"] MapExpr.idM)
@@ -216,7 +218,7 @@ theorem forget_pair (a b r s : Bool) :
     ite_true, one_smul]
   rw [(witness_update a false s).2.2.1, (witness_update b false s).2.2.1]
 
-/-- The actual two-bit comparator destroys the off-diagonal between (a,b)=(0,0) and (2,0).
+/-- `legacyCommand` (`n = 2`) destroys the off-diagonal between (a,b)=(0,0) and (2,0).
 Both intended carry phases are positive, and all data/record layout conditions hold. -/
 theorem legacy_loses_pair :
     c_eval forgetRecords (c_eval legacyCommand
@@ -288,8 +290,9 @@ theorem output_differs : c_eval forgetRecords (c_eval legacyCommand input) ≠ i
   norm_num [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Fin.sum_univ_one, basis_vector] at hentry
 
-/-- A normalized input at n=2, cb=9, dim=11 loses coherence in the pre-repair circuit.
-The two supported operand pairs both have zero carry and satisfy fresh separated allocation. -/
+/-- A normalized input at n=2, cb=9, dim=11 loses coherence under `legacyBody`, a comparator body
+that is not the one in `Gidney2025.prog`. The two supported operand pairs both have zero carry and
+satisfy fresh separated allocation. -/
 theorem legacy_counterexample :
     (2 ≤ (2 : Nat) ∧ 3 * 2 + 3 ≤ (9 : Nat) ∧ 9 + 2 ≤ (11 : Nat)) ∧
       ValidState input ∧ ∃ C : BaseCom 11,
@@ -383,7 +386,7 @@ theorem corrected_preserves_input :
   rw [input_expand]
   simp only [c_eval_add, c_eval_smul, corrected_data_pair]
 
-/-- The actual repaired source preserves the same normalized input that refutes the old body. -/
+/-- The comparator of `Gidney2025.prog` preserves the input on which `legacyBody` fails. -/
 theorem corrected_source_regression : ValidState input ∧ ∃ C : BaseCom 11,
     (FormalRV.QParam.elabAt ResourceProof.gGadgets [] 40 [("n", 2), ("cb", 9)]
       (.call "gidneyCompare" [.var "n", .var "cb"] .idM)).toBaseCom

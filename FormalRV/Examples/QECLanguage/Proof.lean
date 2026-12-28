@@ -121,9 +121,8 @@ this corpus; a batch is the first place they differ, and that difference is the 
 theorem batch2_is_one_seam :
     (merge_batch2.map FormalRV.QEC.Kernel.Resource.stmtMerges).foldl (· + ·) 0 = 1 := rfl
 
-/-- And the honest column agrees with the declared one here — `dim⟨L⟩ = 2 = |L|`, so this file
-is not claiming a speedup it does not have.  A batch naming one operator twice would still report
-`stmtPPMs = 2` and would report `batchRank = 1`. -/
+/-- The rank of the batch equals the number of its products, `dim⟨L⟩ = 2 = |L|`. A batch naming one
+operator twice would still report `stmtPPMs = 2` and would report `batchRank = 1`. -/
 theorem batch2_products_are_independent :
     (merge_batch2.map (FormalRV.QEC.Semantics.BR.stmtPPMRank (fun _ => 0))).foldl (· + ·) 0 = 2 :=
   rfl

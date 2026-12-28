@@ -17,7 +17,7 @@ this module.
 `qa`, that `qclaCarryInv`'s own row never mentions. Reading the caller's state through the callee's
 row (`CellStep.ofRow`) needs that band to ride, and the chain rule's locality hypothesis says
 exactly that the carry tree neither reads nor writes it. `carryGate_off` is only the frame half of
-this, at a hand-rolled index condition, and cannot serve as that hypothesis.
+this, under conditions on the target indices, and cannot serve as that hypothesis.
 -/
 
 set_option autoImplicit false

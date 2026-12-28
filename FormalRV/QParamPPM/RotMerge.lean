@@ -68,12 +68,9 @@ The cost is small because equal kinds never ask the wire question.  `Z` commutes
 wire, so a stream of phase rotations is fully decidable however symbolic its indices are; only a
 mixed `Z`/`X` pair — `cxRotsSym` and `hRotsSym` — can reach `none`.
 
-And `distinct` is what pays for the rest, at no new cost to the compiler.  Measured over the
-9 corpus `.prog` files: the syntax-only rule removes 56 of
-624 π/4 rotations where the old unsound one removed 86, and **every one of the 30 lost merges is
-recovered by the operand-distinctness of a single gate** — the very pairs `DictBridge.bridge_CX`
-already takes as a hypothesis and `bridge_CX_needs_distinct` shows the gate rule is false without.
-So the witness restores 86 of 624 while replacing a silent guess with a stated assumption. -/
+`distinct` decides many of the remaining cases. For the rotations of one gate it is the distinctness
+of the operands, which `DictBridge.bridge_CX` takes as a hypothesis. `bridge_CX_needs_distinct`
+shows that the gate rule is false without it. -/
 def findPartner (distinct : DistinctWires) (r : RotSym) :
     List RotSym → Option (Bool × List RotSym)
   | [] => none
@@ -83,14 +80,7 @@ def findPartner (distinct : DistinctWires) (r : RotSym) :
         (findPartner distinct r t).map (fun p => (p.1, s :: p.2))
       else none
 
-/-- **The partner is removed, so the list gets exactly one shorter.**  This is the measure
-`mergeRotsAtDepth` terminates on, and it is why that function is a `def` rather than a
-`partial def`.
-
-It was `partial` until this lemma existed, and that made the whole pass unprovable.  A `partial
-def` has no equation lemmas, so no theorem anywhere could unfold it — `#guard`s could observe it and
-nothing else ever could.  For a rewrite whose entire justification is an operator identity, that is
-the wrong end of the trade. -/
+/-- **The partner is removed, so the list gets exactly one shorter.**  -/
 theorem findPartner_length (distinct : DistinctWires) (r : RotSym) :
     ∀ (l : List RotSym) (n : Bool) (t' : List RotSym),
       findPartner distinct r l = some (n, t') → t'.length + 1 = l.length := by
@@ -114,23 +104,16 @@ theorem findPartner_length (distinct : DistinctWires) (r : RotSym) :
 
 /-! ## §2. The rewrite. -/
 
-/-- **Merge every matched pair at depth `d`, with fuel.**
+/-- Merge every matched pair at depth `d`, with fuel. Two rotations of the same sign become one
+rotation at depth `d - 1`; two of opposite signs vanish.
 
-Same sign ⇒ one rotation at depth `d-1`.  Opposite signs ⇒ both vanish.
+The recursion is on fuel because `findPartner` removes a term from an arbitrary position, so the
+argument is not a subterm. A definition by well-founded recursion would not reduce in the kernel,
+and `rfl` and `decide` would fail on it.
 
-**The fuel is not a hack — it is what keeps the pass computable by the kernel.**  The
-natural recursion here is on list length (`findPartner` deletes one term from an arbitrary position,
-so the argument is never a subterm), and Lean compiles a `termination_by` definition through
-`WellFounded.fix`, which does **not** reduce definitionally.  Every downstream `rfl`, `decide` and
-`prog_def`-style computation would then fail while `#guard` — which runs the compiler, not the
-kernel — kept passing.  That asymmetry is exactly the trap this file exists to avoid: a green
-`#guard` next to a theorem nobody can state.
-
-The re-examination the well-founded version did is a no-op, and that is why the fuel suffices.
-A merged term lands at depth `d - 1`, and `mergeableAt d` tests `= d`, so the merged term can never
-merge again at this depth.  Consing it on and continuing is therefore the same function — the
-collapse of four π/4 into a global phase comes from `mergeCliffords`'s second pass, not from
-re-examining within one.  `§3`'s `#guard`s pin that the observable behaviour is unchanged. -/
+A merged term lands at depth `d - 1`, while `mergeableAt d` tests for depth `d`, so it cannot merge
+again in this pass. Four `π/4` rotations collapse to a global phase through the second pass of
+`mergeCliffords`. -/
 def mergeRotsAux (distinct : DistinctWires) (d : Nat) : Nat → List RotSym → List RotSym
   | 0, rs => rs
   | _ + 1, [] => []
@@ -200,21 +183,19 @@ private def xv (v : String) : List PFactorS := [⟨.var v, .x, .q⟩]
 #guard mergeRotsAtDepth [] 2
   [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
--- The mutant that must still merge — otherwise the fix is just "refuse everything symbolic".
+-- This list must still merge.
 --   `Z q[i]` between two `Z q[j]`: same kind, so no wire question is asked and the walk proceeds.
 #guard mergeRotsAtDepth [] 2
   [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, zv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 1, zv "j"⟩, ⟨false, .lit 2, zv "i"⟩]
--- And the old rule really did merge the first one — so the two answers differ, and this pin is
---   observing a behaviour change rather than restating the fix.
+-- The syntactic rule `commutesS` says that the first pair commutes, and `commutesSExact` does not.
 #guard commutesS (xv "i") (zv "j") == true && commutesSExact (xv "i") (zv "j") == false
 
-/-! ### §3a″. And the witness buys it back — with the assumption said out loud.
+/-! ### §3a″. With a distinctness witness the pair merges
 
-The refusal above is the honest answer to "is `q[i]` the wire `q[j]`?".  A caller that knows they
-differ — because they are the two operands of one `CX`, which `DictBridge.bridge_CX` already
-requires distinct — says so, and the merge proceeds.  This is the whole shape of the fix: the
-merge did not get weaker, it got a place to put its reason. -/
+A caller that knows `q[i]` and `q[j]` to be different wires, for example because they are the two
+operands of one `CX` (which `DictBridge.bridge_CX` requires to be distinct), lists the pair, and the
+merge proceeds. -/
 #guard mergeRotsAtDepth [(.var "i", .var "j")] 2
          [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 1, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩]
@@ -245,7 +226,6 @@ merge did not get weaker, it got a place to put its reason. -/
 #guard (mergeCliffords [] [q4 false 0, q4 false 0]).length < 2
 #guard (mergeCliffords [] [q4 false 0, q4 false 1]).length == 2
 #guard mergeCliffords [] [] == []
-
 
 /-! ## §4. The merge preserves the unitary — checked, not asserted.
 

@@ -13,7 +13,7 @@ the final `H c` and the phase cancellation to the 15-gate left-associated chain,
 `f_to_vec_CCX_involutive` states that CCX xors the target bit with the conjunction of the two
 control bits. It also proves `matrix_eq_of_basis_action` and basis-vector conversions for
 `nat_to_funbool`, gate-power identities such as `X_X_eq_one`, `H_H_H_H_eq_one` and `Y_Y_Y_Y_Y_eq_Y`,
-and control symmetry `CCX_control_symm`. `CCX_eq_toffoliMatrix_proved` itself lives in
+and control symmetry `CCX_control_symm`. The matrix form `CCX_eq_toffoliMatrix` is in
 `GateDecompositions`.
 -/
 
@@ -456,10 +456,9 @@ theorem nat_to_funbool_3_7_one : nat_to_funbool 3 7 1 = true := by
 theorem nat_to_funbool_3_7_two : nat_to_funbool 3 7 2 = true := by
   unfold nat_to_funbool; simp
 
--- Note: `CCX_eq_toffoliMatrix_proved` lives in `GateDecompositions.lean`
--- because it references `toffoliMatrix` which is defined there. Helpers used
--- there (matrix_eq_of_basis_action, basis_vector_eq_f_to_vec_nat,
--- nat_to_funbool, nat_to_funbool_3_0_eq_false) are all in this file.
+-- `CCX_eq_toffoliMatrix` is in `GateDecompositions.lean`, where `toffoliMatrix` is defined. The
+-- helpers it uses (`matrix_eq_of_basis_action`, `basis_vector_eq_f_to_vec_nat`, `nat_to_funbool`
+-- and `nat_to_funbool_3_0_eq_false`) are in this file.
 
 /-- Matrix-level Toffoli involution: applying CCX twice is the identity matrix.
     Lifted from `f_to_vec_CCX_involutive` via `matrix_eq_of_basis_action`.

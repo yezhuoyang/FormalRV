@@ -19,13 +19,12 @@ by index) and `djOracle`, the last through the `popCountBelow` bridge `popCountB
 ## Notes on reading the rows
 
 The other keys (`ops`, `qubits`, `depth`, `width`, `toffdepth`) dispatch to `True` in `specCostOK`,
-so they are decoration, not claims; the `trivial`s that discharge them are kept one per line to show
-this. `rzCost` classifies an `Rz` by its index, which makes two rows index-sensitive. In `rzLadder`
-the cell is a Clifford at `j ∈ {0, 1}` and a `T` at `j = 2`, so the declared `clifford: 0, rot: n`
-is false off the `requires` (§7c). In `rungCell` the three ABC rotations carry the halved angle,
-index `k + 2`, so at `k = 0` they are `T`s; its line, `t: (if k = 0 then 2 else 0)`,
-`rot: (if k = 0 then 0 else 2)`, `clifford: 2`, is `Circ.cost?`'s value at every `k`. The
-`crzCost`/`rzCtrlCost` disagreement in the cost model is still unrepaired (§9c).
+so the rows do not check them. `rzCost` classifies an `Rz` by its index, which makes two rows
+index-sensitive. In `rzLadder` the cell is a Clifford at `j ∈ {0, 1}` and a `T` at `j = 2`, so the
+declared `clifford: 0, rot: n` is false off the `requires` (§7c). In `rungCell` the three ABC
+rotations carry the halved angle, index `k + 2`, so at `k = 0` they are `T`s; its line,
+`t: (if k = 0 then 2 else 0)`, `rot: (if k = 0 then 0 else 2)`, `clifford: 2`, is `Circ.cost?`'s
+value at every `k`. `crzCost` and `rzCtrlCost` price the same gate differently (§9c).
 
 `primer.prog` is not a Lean dependency: editing it does not invalidate this module's olean, so touch
 this file after editing the `.prog`, or the `rfl` parse pins keep the old parse.
@@ -285,9 +284,8 @@ theorem deferMz_resource_is_the_parse :
 theorem deferMz_resource_is_not_empty : deferMzR.resource ≠ [] := by
   rw [deferMz_resource_is_the_parse]; simp
 
-/-- The `meas` key is `0`, and that is the point of the gadget.  `deferMz` is the deferred
-    measurement: the `.prog` writes the swap-out coherently, so `Circ.cost?` sees no `.measure`
-    node.  Contrast §6's `mz`, whose `meas` really is `1`. -/
+/-- The cost of `deferMz`, with `meas = 0`: the deferred measurement is written coherently in the
+`.prog`, so `Circ.cost?` sees no `.measure` node. The gadget `mz` of §6 has `meas = 1`. -/
 theorem deferMz_cost (F a w : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "deferMz" [GExpr.lit a, GExpr.lit w] MapExpr.idM))
@@ -318,8 +316,7 @@ theorem deferMz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.
   rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- And a second negative control on the key that matters: the block also refuses a cost that
-    charges a measurement.  Without this the `meas: 0` line would be decoration. -/
+/-- Negative control for the `meas` key: the block refuses a cost that charges a measurement. -/
 theorem deferMz_refutes_a_wrong_meas (F : Nat) (c : Ctx) (k : Cost) (hk : k.meas ≠ 0) :
     ¬ specCostOK deferMzR pGD F c k := by
   intro h
@@ -561,8 +558,8 @@ theorem nparH_refutes_one_at_four (F : Nat) (c : Ctx)
 /-! ### §7b `hLayerCollapsed` — the same cost at a collapsed wire
 
 The leaf is `H(base)` — the loop index is not in the wire, so all `n` gates hit the same qubit.
-The cost is still `n`, and `nparH_cost`/`hLayerCollapsed_cost` differing in nothing but the leaf's
-wire expression is the proof that the walk does not read it. -/
+The cost is still `n`: `nparH_cost` and `hLayer_cost` have the same right-hand side, because the
+cost walk does not read the wire. -/
 
 qparmspec_def hLayerR from
   "FormalRV/Examples/Primer/primer.prog" for "hLayerCollapsed"
@@ -621,12 +618,12 @@ theorem hLayer_refutes_one_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK hLayerR pGD F c { cliff := 1 } :=
   hLayer_refutes_a_wrong_clifford F c 4 hn { cliff := 1 } (by decide)
 
-/-! ### §7c `rzLadder` — and `3 ≤ j` is load-bearing
+/-! ### §7c `rzLadder`, under `3 ≤ j`
 
 `rzCost` prices an `Rz` by its index: `j = 0` is `Z` and `j = 1` is `S` (Clifford), `j = 2` is
 `T`, and only `j ≥ 3` is a `rot`.  The row declares `clifford: 0, t: 0, rot: n`, which is true only
 on its own `requires 3 ≤ j` — at `j = 2` the same circuit is `t: n`, at `j ≤ 1` it is `clifford: n`.
-The cost lemma writes the hypothesis as `j = J + 3` so it cannot be dropped by accident. -/
+The cost lemma writes the hypothesis as `j = J + 3`. -/
 
 qparmspec_def rzLadderR from
   "FormalRV/Examples/Primer/primer.prog" for "rzLadder"
@@ -652,8 +649,8 @@ theorem rzLadder_cost (F N Q J : Nat) (env : VarEnv) :
   rw [cost_unrollAsc_const env [] 0 ({ rot := 1 } : Cost) (fun _ => rfl) (N - 0)]
   simp
 
-/-- And the hypothesis is not decoration: at `j = 2` the same ladder is `t: n`, so the declared
-    `rot: n` / `t: 0` is false there.  Measured at `n = 3, j = 2`. -/
+/-- The hypothesis `3 ≤ j` is needed: at `n = 3`, `j = 2` the same ladder costs `t: 3` and no
+rotation, so the declared `rot: n`, `t: 0` is false there. -/
 theorem rzLadder_at_index_two_is_T (F Q : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "rzLadder" [GExpr.lit 3, GExpr.lit Q, GExpr.lit 2] MapExpr.idM))
@@ -795,9 +792,9 @@ theorem djOracle_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N A : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- Inhabited, and off the coincidence.  The oracle costs the popcount, not the width: at
-    `n = 5, a = 21` it is `3`, and the row refuses `5`.  At `a = 2^n − 1` the two agree, which is
-    the same trap `PauliCond` fell into — stated here so it cannot be rediscovered as a "fix". -/
+/-- Negative control. The oracle costs the popcount, not the width: at
+    `n = 5, a = 21` it is `3`, and the row refuses `5`.  At `a = 2^n − 1` the two agree, so that
+    point would not separate them. -/
 theorem djOracle_refutes_the_width_at_a_sparse_a (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((21 : ℕ) : ℂ)) :
     ¬ specCostOK djOracleR pGD (F + 2) c { cliff := 5 } :=
@@ -867,7 +864,6 @@ theorem gadgetPaper_cost (F D A N CB : Nat) (env : VarEnv) :
     refine Eq.trans (cost_seq hRz (show Circ.cost? env [] (Circ.X (GExpr.lit A))
         = some ({ cliff := 1 } : Cost) from rfl)) ?_
     simp only [cost_add_eq]
-    all_goals first | trivial | omega
   refine Eq.trans (cost_seq hCX (cost_seq
     (show Circ.cost? env [] (Circ.H (GExpr.lit A)) = some ({ cliff := 1 } : Cost) from rfl)
     (cost_seq
@@ -946,8 +942,8 @@ them. -/
 qparmspec_def rungCellR from
   "FormalRV/Examples/Primer/primer.prog" for "rungCell"
 
-/-- Read off `#eval repr rungCellR.resource`, not transcribed.  Both the `t` and the `rot` value
-    are now `iteCmp`s on `k`, and they take opposite arms. -/
+/-- The parsed `resource` block of `rungCell`. Both the `t` and the `rot` value are `iteCmp`s on
+`k`, and they take opposite arms. -/
 theorem rungCell_resource_is_the_parse :
     rungCellR.resource
       = [(ResKey.toffoli, SExpr.lit 0),
@@ -1015,8 +1011,7 @@ theorem rungCell_specCostOK_at_succ (F : Nat) (c : Ctx) (K : Nat)
   · trivial
   · trivial
 
-/-- **At `k = 0` the row is exactly `crzCost 1 = { t := 2, cliff := 2 }`** — the point the
-    retracted section never measured, and the one that refuted its defence. -/
+/-- **At `k = 0` the row is exactly `crzCost 1 = { t := 2, cliff := 2 }`.** -/
 theorem rungCell_specCostOK_at_zero (F : Nat) (c : Ctx)
     (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
     specCostOK rungCellR pGD F c { t := 2, toff := 0, cliff := 2, rot := 0, meas := 0 } := by
@@ -1104,19 +1099,18 @@ theorem the_old_line_double_counted_at_k_zero :
       ∧ 3 * (rzCost 5).rot = 3 ∧ 3 * (rzCost 5).t = 0
       ∧ 3 + 3 ≠ 3 := by decide
 
-/-! ### §9c The `crzCost` / `rzCtrlCost` disagreement — still real, still not repaired
+/-! ### §9c `crzCost` and `rzCtrlCost` price the same gate differently
 
-Closing the row did not close this.  Two functions in `GateLang.lean` price the same lowering arm:
+Two functions in `GateLang.lean` price the same lowering arm:
 
   * `crzCost k = rzCost (k+1) + rzCost (k+1) + { cliff := 2 }` — **2 rotations + 2 CNOTs**.
   * `rzCtrlCost k = blocksCost (ctrlBlocks k (3, 2))` — census **3 `app1` + 2 `app2`**.
 
 `crzCost` is what `Circ.cost?` calls and what every `resource` line in the tree is an obligation
-about, so the rows are stated against it; the disagreement is filed as
-`crzCost-undercounts-by-one-rotation` and is a scoped decision for whoever owns the cost model. -/
+about, so the rows are stated against it. -/
 
-/-- **The model contradicts itself, as arithmetic.**  `rzCtrlCost 0` is the same innermost arm
-    under one further control, and its census `(3, 2)` charges three `controlled_R` blocks — `4`
+/-- **The two functions count a different number of blocks.** `rzCtrlCost 0` is the same innermost
+    arm under one further control, and its census `(3, 2)` charges three `controlled_R` blocks — `4`
     rotations each, so `12`.  `crzCost` charges `2`.  Three blocks against two: the missing
     rotation is the one on the control wire. -/
 theorem crzCost_prices_two_rotations_where_the_census_says_three :

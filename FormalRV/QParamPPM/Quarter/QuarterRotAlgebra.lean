@@ -15,13 +15,12 @@ namespace FormalRV.QParamPPM.QuarterRotAlgebra
 open FormalRV.BQCode
 open FormalRV.PPM.Semantics.PPMDenote
 
-/-- The operator a single `when m: frame <P>` contributes: `P` when the outcome is set, `I`
-otherwise.  This is the honest reading of a `.cond` — it is a conditional, so its contribution
-is a function of the outcome, not a fixed matrix. -/
+/-- The operator that a single `when m: frame <P>` contributes, as a function of the outcome: `P`
+when `m` is set, the identity otherwise. -/
 noncomputable def condCorr (P : Pauli) (m : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
   if m then corrOp P else 1
 
-/-- **A Pauli is an involution** — the fact the whole trick rests on. -/
+/-- A Pauli squares to the identity. -/
 theorem corrOp_sq (P : Pauli) : corrOp P * corrOp P = 1 :=
   Pauli.toMatrix_mul_self P
 
@@ -57,15 +56,13 @@ theorem condCorr_table (P : Pauli) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp [condCorr, corrOp_sq]
 
-/-- **⇒ the two `cond`s are the `.correct [c, c+1] P` the ground rail writes.**
+/-- The two `cond`s equal the `.correct [c, c+1] P` of the lowering without parameters. `lowerRotN`
+emits `.correct [c, c+1] P`, whose semantics (`ProgramSemantics.stepStmt`) applies `P` exactly when
+`xorParity` of the two outcomes is set — i.e. `condCorr P (xor m₀ m₁)`.  `quarterRot` emits two
+independent `cond`s, i.e. `condCorr P m₁ * condCorr P m₀`.  `condCorr_compose` says these are the
+same operator on every one of the four branches.
 
-`lowerRotN` emits `.correct [c, c+1] P`, whose semantics (`ProgramSemantics.stepStmt`) applies `P`
-exactly when `xorParity` of the two outcomes is set — i.e. `condCorr P (xor m₀ m₁)`.  `quarterRot`
-emits two independent `cond`s, i.e. `condCorr P m₁ * condCorr P m₀`.  `condCorr_compose` says
-these are the same operator on every one of the four branches.
-
-So the parametric gadget and the ground lowering agree on the correction, and they agree for a
-reason — `P·P = I` — rather than by construction. -/
+So the parametric gadget and the ground lowering agree on the correction, because `P·P = I`. -/
 theorem twoConds_eq_parityCorrect (P : Pauli) (m₀ m₁ : Bool) :
     condCorr P m₁ * condCorr P m₀ = condCorr P (xor m₀ m₁) :=
   condCorr_compose P m₀ m₁

@@ -30,8 +30,8 @@ def vecToBits (v : BoolVec) : Nat :=
     (bitsToVec w bits).length = w := by
   simp [bitsToVec]
 
-/-- Round-trip sanity on a concrete vector (the parametric round-trip is
-    plumbing; the generated certificates make it non-load-bearing). -/
+/-- The encoding round-trips on one concrete vector. The general round trip is not proved; the
+certificates of the generated files are stated on the decoded vectors and do not need it. -/
 example :
     bitsToVec 5 (vecToBits [true, false, true, true, false])
       = [true, false, true, true, false] := by decide

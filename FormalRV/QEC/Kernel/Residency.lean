@@ -113,15 +113,15 @@ theorem comp_id_right {x : Ledger} (h : Ledger.Wf x) : Ledger.comp x Ledger.id =
   simp only [Ledger.comp, Ledger.id, Ledger.mk.injEq]
   refine ⟨by omega, by omega, by omega⟩
 
-/-- **And the invariant is not vacuous** — a junk ledger exists, and `comp_id_right` really does
-fail for it.  Written here so the hypothesis is known to be load-bearing rather than decorative. -/
+/-- The hypothesis of `comp_id_right` is needed: the ledger `⟨0, 5, 0⟩` is not well-formed, and
+`comp_id_right` fails for it. -/
 theorem comp_id_right_fails_without_wf :
     ¬ Ledger.Wf ⟨0, 5, 0⟩ ∧ Ledger.comp ⟨0, 5, 0⟩ Ledger.id ≠ ⟨0, 5, 0⟩ := by
   refine ⟨by simp [Ledger.Wf], by decide⟩
 
 /-- **Composition is associative.**  Compiled programs are right-nested `seq`s, so a walk whose
 composition depended on parenthesisation would report a different board for the same program written
-two ways.  One candidate design for this module failed exactly here. -/
+two ways. -/
 theorem comp_assoc (x y z : Ledger) :
     Ledger.comp (Ledger.comp x y) z = Ledger.comp x (Ledger.comp y z) := by
   cases x; cases y; cases z
@@ -144,10 +144,10 @@ theorem rise_ge_give_of_no_need (x y : Ledger) :
 
 /-- Ledger of one statement.  Ten explicit arms, no catch-all.
 
-This is deliberate and it is the module's insurance.  `Resource.progAllocs` (:156) and `progFrees`
-(:165) each hide a nested `| .stmt _ => 0`, which is the shape that silently scored `condMerge` as
-zero once already.  With every constructor listed, an eleventh `QECStmt` becomes a compile error
-here rather than a silent zero in a board figure. -/
+This is deliberate and it is the module's insurance.  `Resource.progAllocs` and `progFrees` each
+hide a nested `| .stmt _ => 0`, which is the shape that silently scored `condMerge` as zero once
+already.  With every constructor listed, an eleventh `QECStmt` becomes a compile error here rather
+than a silent zero in a board figure. -/
 def stmtLedger : QECStmt → Ledger
   | .alloc _         => ⟨0, 1, 1⟩
   | .free            => ⟨1, 0, 0⟩
@@ -225,8 +225,8 @@ theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progL
 
 /-! ## §4. The loop arm — where the trip count either does or does not reach the board. -/
 
-/-- A loop over the empty ledger stays empty, at every trip count.  This is what makes §5's
-statement of the defect provable at symbolic bounds rather than only at numerals. -/
+/-- A loop over the empty ledger stays empty, at every trip count.  The theorem of §5 needs this at
+symbolic bounds. -/
 theorem ledgerOver_id (start n : Nat) :
     ledgerOver start n (fun _ => Ledger.id) = Ledger.id := by
   induction n generalizing start with
@@ -261,7 +261,7 @@ theorem ledgerOver_drift (start n g r : Nat) (f : Nat → Ledger) (hwf : g ≤ r
       simp only [Ledger.comp, Ledger.mk.injEq, Nat.succ_mul]
       refine ⟨by omega, by omega, by omega⟩
 
-/-! ## §5. The defect, as a theorem. -/
+/-! ## §5. Programs without allocation have an empty board -/
 
 /-- Does this program ever touch the board? -/
 def touchesBoard : QECProg → Bool
@@ -271,15 +271,14 @@ def touchesBoard : QECProg → Bool
   | .stmt _ => false
   | .seq a b => touchesBoard a || touchesBoard b
   | .forRange _ _ _ b => touchesBoard b
-  -- `false` is the honest answer for a node with no body, and it is safe only because
-  --   `progLedger` gives the same node `Ledger.id` — the two agree, which is what
-  --   `noAlloc_ledger_id` needs.  Resolve before asking either question of a real program.
+  -- A call has no body here, so the answer is `false`. `progLedger` gives the same node
+  -- `Ledger.id`, and `noAlloc_ledger_id` needs the two to agree. Resolve calls before asking either
+  -- question of a program.
   | .call _ _ => false
 
-/-- **A program that never allocates has no board.**  Not a caveat in a header — a theorem.
-Every program this repository compiles today satisfies the hypothesis, because no arm of
-`Compile.compileStmt` emits `alloc`; so every `physQubits` figure ever printed out of this layer is
-a corridor-and-factory figure, and this is the proof of it. -/
+/-- A program that never allocates or frees has the identity ledger, so its board is empty. No arm
+of `Compile.compileStmt` emits `alloc`, so every program it compiles satisfies the hypothesis, and
+the audit's `physQubits` counts only the routing corridor and the factory tiles. -/
 theorem noAlloc_ledger_id (env : String → Nat) :
     ∀ p : QECProg, touchesBoard p = false → progLedger env p = Ledger.id
   | .skip, _ => rfl
@@ -343,16 +342,14 @@ theorem allocLoop_board (env : String → Nat) (w : Nat) (hw : env "W" = w) :
             (Nat.le_refl 1) (fun _ => rfl)]
       simp
 
-/-- **The unbound-name tripwire.**  An environment that does not bind the register width reports a
-board of zero, not an error — `IdxExpr.eval` defaults an unbound name to `0`.  Pinned as a theorem
-because a plausible-looking wrong number is this repository's recorded failure mode: a width read
-through the wrong environment yields a figure that no other control detects. -/
+/-- An environment that does not bind the register width gives a board of zero and no error, because
+`IdxExpr.eval` sends an unbound name to `0`. A figure is therefore valid only in an environment that
+binds every name. -/
 theorem unbound_width_reports_zero :
     progBoardPatches (fun _ => 0)
       (.forRange "i" (.lit 0) (.var "W") (.stmt (.alloc slot))) = 0 := rfl
 
-/-- **And the defect theorem is not vacuous** — `touchesBoard` actually separates the two cases, so
-`noAlloc_ledger_id` is not quantified over the empty set. -/
+/-- `touchesBoard` is `true` for a program that allocates and `false` for one that only extracts. -/
 theorem touchesBoard_separates :
     touchesBoard drainRefill = true
       ∧ touchesBoard (.stmt (.extract (.lit 25))) = false := ⟨rfl, rfl⟩

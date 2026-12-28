@@ -152,7 +152,7 @@ theorem Admitted.produce_named {dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : N
   | @leaf c h =>
     obtain ⟨rs, Cs, hr, hs, hd⟩ := GateDictionary.local_rule h
     have hr' : rotations c = rs := by
-      cases h <;> simpa only [rotations, hr, Option.getD_some]
+      cases h <;> simp only [rotations, hr, Option.getD_some]
     have hd' : distinct c = Circ.runDistinct c := by cases h <;> rfl
     rw [hr', hd']
     exact ⟨Cs, .leaf c rs Cs hr hs hd⟩

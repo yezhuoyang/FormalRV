@@ -7,18 +7,18 @@ import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Bindings
 
 /-!
-# GE2021 resource lane: program bindings, contexts, parse pins and cost witnesses
+# GE2021 resource proofs: program bindings, contexts, parse pins and cost witnesses
 
-This module binds `GE2021.prog` for the GidneyEkera2021 resource lane (§1-§4): the gadget
-environment `geGadgets`, the program `geProgC`, the defines `geDefs` and every parsed contract the
-lane uses (`geTopReq` for `ge2021Ideal` and one `qparmspec_def` per gadget), pinned by
-`geGadgets_count` and `geTopReq_names_its_unit`; the evaluation contexts (`geCtx`, `geCtxW`,
-`geCtx2`, `geCtxR`, `geCtxK`); the parse pins of the leaf resource lines
-(`hadamards_resource_is_the_parse` and its siblings); and the cost witnesses read off the leaf costs
-(`hadamardsCost`, `holdCtrlCost`, `copyWindowCost`, `expMeasCost`). Every other module of the lane
-imports it, and the program binding lives here with its gadget environment so semantic clients need
-no resource-program import. `Summary/ResourceProof` describes the lane as a whole, including which
-of `specCostOK`'s nine keys it constrains (five: `toffoli t clifford rot meas`).
+This module binds `GE2021.prog` for the GidneyEkera2021 resource proofs (§1-§4): the gadget
+environment `geGadgets`, the program `geProgC`, the defines `geDefs` and every parsed contract they
+use (`geTopReq` for `ge2021Ideal` and one `qparmspec_def` per gadget), pinned by `geGadgets_count`
+and `geTopReq_names_its_unit`; the evaluation contexts (`geCtx`, `geCtxW`, `geCtx2`, `geCtxR`,
+`geCtxK`); the parse pins of the leaf resource lines (`hadamards_resource_is_the_parse` and its
+siblings); and the cost witnesses read off the leaf costs (`hadamardsCost`, `holdCtrlCost`,
+`copyWindowCost`, `expMeasCost`). Every other resource module of this audit imports it, and the
+program binding is here so that semantic modules need no resource module. `Summary/ResourceProof`
+describes the resource proofs as a whole, including which of `specCostOK`'s nine keys it constrains
+(five: `toffoli t clifford rot meas`).
 
 ## Rebuilding
 
@@ -67,8 +67,7 @@ qparmspec_def geLaRwAtReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for 
 qparmspec_def geMulAddReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gMultiplyAddRwLoaded"
 qparmspec_def geModExpReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for "gModExpIdealLoaded"
 
-/-- The shape of the file, pinned, so a drifting `.prog` moves this line rather than leaving the
-constants above silently rebound. -/
+/-- The shape of the file, pinned, so a change of the `.prog` breaks this line. -/
 theorem geGadgets_count : geGadgets.length = 45 := rfl
 
 /-- …and the program block is bound to the unit it names.  `ge2021Ideal`, the coherent-QFT program,
@@ -77,12 +76,11 @@ theorem geTopReq_names_its_unit : geTopReq.unit = "ge2021Ideal" := rfl
 
 /-! ## §2 The context
 
-Built from the PROGRAM's block, as every lane does, because `ctxOf` reads the `q:` width off the
-block it is given.  Sound for the gadget columns below for a reason worth stating: `ctxOf` sets
-`rbase` to that width and `gadget-slot-base-is-added-twice-by-the-spec-reader` records that this is
-wrong for a gadget that owns records — but `specCostOK` never reads `rbase`, only
-`SExpr.evalF … v` against a `Cost` field.  **Do not reuse this context for a `specTriple`**,
-where the `Space.c` band is read and the `rbase` defect is live. -/
+The context is built from the program's block, because `ctxOf` reads the `q:` width off the block it
+is given and sets `rbase` to that width. For a gadget that owns records this `rbase` is wrong. The
+gadget columns are not affected, because `specCostOK` never reads `rbase`, only `SExpr.evalF … v`
+against a `Cost` field. Do not reuse this context for a `specTriple`, which reads the `Space.c`
+band. -/
 noncomputable def geCtx (dim n : Nat) : Ctx :=
   ctxOf geTopReq dim [("n", n)]
 
@@ -93,8 +91,7 @@ theorem look_n (dim n : Nat) : (geCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) :
   simp [Ctx.lookupVar, geCtx_vars]
 
 /-- The `copyWindowTo` context.  Its size name is `w`, not `n` — a block's `resource` line reads
-its own parameter names, so a shared one-name context would have silently evaluated to `0`
-(`specFreeName` vacuity). -/
+its own parameter names, and a name that the context does not bind evaluates to `0`. -/
 noncomputable def geCtxW (dim w : Nat) : Ctx :=
   ctxOf geTopReq dim [("w", w)]
 
@@ -121,8 +118,8 @@ theorem look_wExp (dim nm we : Nat) :
   simp [Ctx.lookupVar, geCtx2_vars]
 
 /-- The three-name context `readout` needs.  `readout`'s own `resource` line reads `bits`,
-`gSep` and `pieceLen`; a context missing any of them would evaluate that name to `0`
-(`specFreeName` vacuity) and the column would be about a different number. -/
+`gSep` and `pieceLen`; a context missing any of them would evaluate that name to `0`, and the column
+would be about a different number. -/
 noncomputable def geCtxR (dim b g p : Nat) : Ctx :=
   ctxOf geTopReq dim [("bits", b), ("gSep", g), ("pieceLen", p)]
 
@@ -143,9 +140,9 @@ theorem look_pieceLen (dim b g p : Nat) :
     (geCtxR dim b g p).lookupVar "pieceLen" = ((p : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxR_vars]
 
-/-- The one-name context `powerProduct` needs.  Its size name is `k`, and §12 is a reminder of why
-each block gets its own: `hadamards` calls the same quantity `n`, and a shared context would have
-evaluated `k` to `0` (`specFreeName` vacuity) and proved a column about the constant `0`. -/
+/-- The one-name context `powerProduct` needs. Its size name is `k`, where `hadamards` calls the
+same quantity `n`. In a context that binds only `n`, `k` evaluates to `0` and the column would be
+about the constant `0`. -/
 noncomputable def geCtxK (dim k : Nat) : Ctx :=
   ctxOf geTopReq dim [("k", k)]
 
@@ -157,10 +154,8 @@ theorem look_k (dim k : Nat) : (geCtxK dim k).lookupVar "k" = ((k : ℕ) : ℂ) 
 
 /-! ## §3 The parse pins
 
-`rfl` against the parse.  Every list here was `#eval`'d off the artifact before it was written
-down — an obligation's shape is the parse, and a hand-written list that merely looks right does not
-close by `rfl`.  Note `copyWindowTo` has eight entries and `gExpAllMeasure` six: the blocks
-declare different key sets, which is exactly the sort of thing a guessed list gets wrong. -/
+These lines are `rfl` against the parse. `copyWindowTo` has eight entries and `gExpAllMeasure` six,
+because the blocks declare different key sets. -/
 
 theorem hadamards_resource_is_the_parse :
     geHadamardsReq.resource =
@@ -200,8 +195,8 @@ def copyWindowCost (w : Nat) : Cost := { cliff := w }
 
 /-- `M` trips of `measure ; when c[…]: X`.  `Circ.costN? 0 … (.measure _ _)` is
 `some { meas := 1 }` and `.cif` at zero accumulated controls costs its body, so each trip is
-`{ cliff := 1, meas := 1 }`.  The `cif` arm is the load-bearing one: had the cost walk refused a
-classically-conditioned body, this column would be `none` rather than wrong. -/
+`{ cliff := 1, meas := 1 }`.  The gadget has a price only because the cost walk accepts a
+classically conditioned body. -/
 def expMeasCost (M : Nat) : Cost := { cliff := M, meas := M }
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

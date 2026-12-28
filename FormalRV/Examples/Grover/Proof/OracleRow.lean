@@ -45,35 +45,25 @@ gadget groverOracle[q: anc + n - 2](n, s, anc):
 moved from `2ⁿ-1` to `s`: `grvMark(s, α)(x) = α(x) − 2·δ(x,s)·α(s)`.  Its `assumes` writer is
 `mcz`'s verbatim (`mczW` / `mczKet` are reused unchanged), so everything new here is the mask.
 
-**The row is proved once, at a symbolic `n`.**  `groverOracle_correct_of_kernel` takes the
-sandwiched kernel as a parameter — a `BaseCom`, its conjugating matrix, and one hypothesis saying
-the matrix is the sign "every one of the `n` input wires is set" — and both arms of `mcz`'s own
-compile-time `if n - 2 ≠ 0` are then instantiations of it (§O9).  Nothing about the mask, the Σ or
-`grvMark` is proved twice.
+The row is proved once, at a symbolic `n`: `groverOracle_correct_of_kernel` takes the inner kernel
+as a parameter (a `BaseCom`, its conjugating matrix, and the hypothesis that the matrix is the sign
+"every one of the `n` input wires is set"). The two arms of `mcz`'s compile-time `if n - 2 ≠ 0` are
+instances of it (§O9).
 
-**The sign is carried on bits, not on a number.**  `mczMat_on_input_band` (§M10b) is stated at
-the literal word `writeBits (strideWires 0 1 n) x 0`; the masked state is not that term, and
-manufacturing the masked number `x ⊕ ((2ⁿ-1) ⊕ s)` would drag `Nat.xor` bounds in for nothing.
-`acFold_conj` (§O4) restates the AND-chain's top ancilla as the conjunction of the low wires — a
-statement about `BasisFn`s — and `mczMat_sign_bits` takes the marker as a `Bool` parameter with an
-`↔` characterisation, so the oracle simply supplies `decide (x = s)`.
+The sign is stated on bits. `mczMat_on_input_band` (§M10b) needs the literal word
+`writeBits (strideWires 0 1 n) x 0`, which the masked state is not. `acFold_conj` (§O4) gives the
+top ancilla of the AND chain as the conjunction of the low wires, and `mczMat_sign_bits` takes the
+marker as a `Bool` parameter with an `↔`, so the oracle supplies `decide (x = s)`.
 
-`oracleMat_act` (§O7) is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
-`ConjBy`/`PermAct` pair (`BasisAct.conj_perm` in `FormalRV/Examples/Grover/Iterate.lean` is stated
-over `Square dim`/`BasisAct`, a different column that the rail does not import).  The mask cancels
-because `maskFold_involutive`, which is proved pointwise — the cells commute, and a fold-level
-involution argument would have had to say so.
+`oracleMat_act` (§O7) is `BasisAct.conj_perm` of `FormalRV/Examples/Grover/Iterate.lean`, restated
+for `ConjBy` and `PermAct`. The mask cancels because `maskFold` is an involution
+(`maskFold_involutive`).
 
-**The `.prog`'s `if (s >> i) % 2 = 0:` parses with the branches swapped.**  `Parser.lean:1029`
-returns `(GPred.testBit s i, NEGATED)` and `Parser.lean:1222` turns the polarity bit into
-`Circ.ite p b a`, so the parse is `ite (testBit s i) skip (X i)` — `skip` in the then arm.  Reading
-the source text instead of the parse would have produced the mask with the polarity flipped, and
-`maskCell_lower_G` refuses that (checked as a negative control).
+The parser turns `if (s >> i) % 2 = 0: X(i)` into `ite (testBit s i) skip (X i)`: the condition is
+negated and the branches are swapped, so `skip` is the then arm. `maskCell_lower_G` states the mask
+with this polarity.
 
-Both `_lower` pins are at `off = 0`, like every other row in this lane: they compose
-`mcz_lower_G`, which is itself stated only at `0`.  Generalising the offset is a `mcz`/`andChain`
-change, not a `groverOracle` one.
--/
+The lowering lemmas are at `off = 0`, like `mcz_lower_G`, which they use. -/
 
 qparmspec_def grOracleReq from "FormalRV/Examples/Grover/Grover.prog" for "groverOracle"
 
@@ -688,8 +678,8 @@ theorem grOracleWit_mask_takes_both_arms :
     maskCell 8 5 2 = (Com.cskip : BaseCom 8) ∧ maskCell 8 5 3 = xCom 8 3 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- The load-bearing anti-vacuity witness: the lowering is produced here, not assumed, and the
-    `Ctx` is constructed rather than hypothesised. -/
+/-- The anti-vacuity witness with a nonempty loop: the lowering is produced here, not assumed, and
+    the `Ctx` is constructed rather than hypothesised. -/
 theorem groverOracle_row_holds_at_a_real_loop_cell :
     ∃ C : BaseCom 8,
       (FormalRV.QParam.elabAt grGadgets [] 12 []

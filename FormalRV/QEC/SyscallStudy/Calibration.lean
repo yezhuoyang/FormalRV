@@ -110,9 +110,7 @@ theorem hcat_replicate (m : BoolMat) (z : BoolVec) :
 /-! ## §1. The merged code of `canonicalXSurgery`, in closed form.
 
 Proved for every data code and every target vector, so nothing below is pinned to one instance.
-`canonicalXSurgery` is the builder every verified gadget in the corpus is made by
-(`canonicalXSurgery` in `FormalRV/QEC/LatticeSurgery/XSurgeryBuilder.lean`); the demos' hand-rolled
-gadgets have the same shape. -/
+`canonicalXSurgery` is the builder of `FormalRV/QEC/LatticeSurgery/XSurgeryBuilder.lean`. -/
 
 /-- **Check count.**  The merge adds exactly two checks to the data code's — the seam is one
 ancilla qubit carrying two X-checks. -/
@@ -187,12 +185,9 @@ theorem rigCost_canonicalX (qec : QECCode) (ℓ : BoolVec) (tau b : Nat) :
 /-! ## §3. The calibration profile.
 
 The model's `rotatedPhys` assumes a rotated `[[d², 1, d]]` patch: `d²` data qubits and `d² − 1`
-stabilizers.  A comparison is only meaningful against a data code that is one.  `PatchProfile`
-names that assumption as a hypothesis instead of burying it, so every bound below carries it, and
-§6's separating obligations show each clause is load-bearing.
-
-All clauses are addition-only: `Nat` subtraction truncates, and a truncated hypothesis would make
-the bounds silently true at small `d`. -/
+stabilizers.  `PatchProfile` states that assumption as a hypothesis, which every bound below
+carries. The separating obligations of §6 show that each clause is needed. All clauses are written
+with addition only, because `Nat` subtraction truncates and would weaken them at small `d`. -/
 
 /-- `qec` is a distance-`d` rotated surface patch and `ℓ` a distance-`d` logical string. -/
 structure PatchProfile (qec : QECCode) (ℓ : BoolVec) (d : Nat) : Prop where
@@ -299,9 +294,8 @@ theorem T1_relative_error_vanishes (qec : QECCode) (ℓ : BoolVec) (d tau b c : 
 
 /-! ## §5. T3 — exact calibration is impossible.  Three independent obstructions.
 
-The brief asked whether tuning `checksPerRound`, `cxPerCheck` and `roundsPerMerge` can make the
-model reproduce the verified corpus exactly.  It cannot, and not because the constants are
-mis-chosen: each obstruction is a type-level fact about the contracts. -/
+No choice of `checksPerRound`, `cxPerCheck` and `roundsPerMerge` makes the model reproduce the
+verified corpus exactly: each obstruction is a fact about the types of the contracts. -/
 
 /-- The least surgery-round count the verifier admits at distance `d`: `⌈2d/3⌉`. -/
 def tauMin (d : Nat) : Nat := (2 * d + 2) / 3
@@ -528,9 +522,8 @@ theorem T4_same_rate (qec : QECCode) (ℓ : BoolVec) (d tau b : Nat)
 `#verify_clean` checks axioms, not aboutness.  Each theorem below would FAIL if the subject were
 swapped, which is what makes §4's bounds claims about lattice surgery rather than arithmetic. -/
 
-/-- **The profile is load-bearing.**  Applied to the unrotated `surfaceHGP 3` gadget — which
-does not satisfy `PatchProfile` — T4's identity is false by 4 measurements.  This is the
-apples-to-oranges trap made concrete: the same theorem, the wrong code family, the wrong answer. -/
+/-- The hypothesis `PatchProfile` is needed: for the unrotated `surfaceHGP 3` gadget, which does not
+satisfy it, T4's identity fails. -/
 theorem profile_is_load_bearing :
     (mdlCost rotatedPhys stripRouting 1 3).measPerRound + 1
       ≠ (rigCost FormalRV.LatticeSurgery.SurgeryDemoSurface.surface3_x_surgery).measPerRound := by

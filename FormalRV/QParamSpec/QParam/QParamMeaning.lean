@@ -29,13 +29,10 @@ open Matrix
 
 /-! ## §1 A ket, as a state on the canonical rail -/
 
-/-- **The join.**  A parsed `Ket` denotes a formal superposition; `f_to_vec` turns each basis
-    assignment into the repo's own vector.  The sum is the state.
+/-- The state of a ket. `Ket.denote` gives a formal superposition, `f_to_vec` turns each of its
+basis assignments into a vector, and the sum is the state.
 
-    The ambient assignment is `fun _ => false` — every wire `|0⟩` unless the writer says
-    otherwise.  That is `assumes {{ |0⟩_q[0, n+1) }}`'s own convention and the repo's
-    (`records-are-zero-based`), and making it explicit here is what stops a writer that mentions
-    only some wires from silently inheriting junk. -/
+The ambient assignment is `fun _ => false`, so a wire that the ket does not name is `|0⟩`. -/
 noncomputable def Ket.toVec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket) :
     Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ((Ket.denote de fuel c k (fun _ => false)).map
@@ -46,17 +43,11 @@ noncomputable def Assertion.toVec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
     (a : Assertion) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   Ket.toVec de fuel c dim a.ket
 
-/-! ## §1a The `toVec` normalisation — one lemma, and every basis writer collapses
+/-! ## §1a `toVec` of a basis writer
 
-**This is the step that blocks every `assumes`/`ensures` in the corpus.**  `Ket.toVec` is a
-`List.map` folded by `List.sum` over whatever `Ket.denote` returns, so a proof about a state has to
-normalise that list before it can say anything.  Done per gadget it is a `List.map`/`List.sum`/`•`
-grind each time; done once it is this.
-
-The observation: a writer whose leaves are all computational-basis (`ketE` / `ketConst`, and
-`tensor`s of those) denotes a singleton — `[(1, g)]`.  Only `ketPlus`/`ketMinus` branch, because
-only they are superpositions.  So for the basis fragment the sum has one term and `toVec` is a
-single `f_to_vec`, with no scalar left to match. -/
+`Ket.toVec` sums over the list that `Ket.denote` returns. A writer whose leaves are all
+computational-basis kets (`ketE`, `ketConst`, and `tensor`s of those) denotes a singleton
+`[(1, g)]`, so its `toVec` is a single `f_to_vec`. Only `ketPlus` and `ketMinus` branch. -/
 
 /-- Is every leaf of this writer a computational-basis ket? -/
 def isBasisWriter : Writer → Bool
@@ -66,12 +57,9 @@ def isBasisWriter : Writer → Bool
   | .ketPlus _    => false
   | .ketMinus _   => false
 
-/-- **The assignment a basis writer writes.**  The `∃ g` of the two lemmas below, named.
-
-An existential witness is not usable in a proof about a specific state: to connect a parsed
-`assumes` to `Gate.applyNat`'s `update f t (xor (f t) (f c))` a lane must know which assignment, not
-merely that one exists.  This is that assignment, and it mirrors `Writer.denote`'s basis arms
-exactly — `tensor` threads left-to-right, which is the order `denote`'s `flatMap` composes in. -/
+/-- The assignment that a basis writer writes. It follows the basis arms of `Writer.denote`:
+`tensor` threads left to right, the order in which `denote`'s `flatMap` composes. On `ketPlus` and
+`ketMinus`, which are not basis writers, it returns its input. -/
 noncomputable def basisOf (de : DefEnv) (fuel : Nat) (c : Ctx) : Writer → BasisFn → BasisFn
   | .ketE e b,     f => writeBits (b.wires de fuel c) (toN (SExpr.evalF de fuel c e)) f
   | .ketConst bit b, f => (b.wires de fuel c).foldl (fun g w => setAt g w bit) f
@@ -152,37 +140,22 @@ theorem c_eval_embedU_pure {dim : Nat} (U : BaseUCom dim)
   show uc_eval U * (v * vᴴ) * (uc_eval U)ᴴ = _
   simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-! ## §1b A writer denotes a projector — the shape every existing proof already has
+/-! ## §1b A writer denotes a projector
 
-**This is the design decision the whole refactor rests on, so it is argued and not asserted.**
+On the density rail a writer is a projector, and `⊗` on disjoint bands is the product of commuting
+projectors. `{{ w }}` is then the statement `P * ρ * Pᴴ = ρ`, which is the form of the clauses of
+`dj_A`. It constrains the band that the writer names and leaves the other wires free. A writer of
+`k` bands is a product of `k` projectors, so it can be proved band by band.
 
-§6 says *"a writer denotes a band-writing function, so `⊗` is composition"*.  On the density rail
-the corresponding object is a projector, and `⊗` — on disjoint bands, which §6 requires — is
-multiplication of commuting projectors.  That single choice buys three things:
+A general `Ket`, such as `Σ v < e . α(v) * |v⟩`, is not covered here. Its meaning is
+`satisfiesKetStab` in §1c′. -/
 
-1. **It is what the tree already proves.**  `dj_A` (A1/A2), `measAdder_A2_holds`, `grover_A` and
-   Grover's `ZeroAt` are all of the form `P * ρ * Pᴴ = ρ`.  Re-binding them is then a change of
-   notation, not of content — which is the only way a refactor of this size is affordable.
-2. **It respects the band.**  A ket names a band and constrains only that band; the unmentioned
-   wires (DJ's record band, which carries a mixture) are left free.  A global state equality is
-   false of DJ for exactly that reason — `specTripleTooStrong` records the refutation.
-3. **It composes.**  `⊗` is `*`, so a writer built from `k` bands is a product of `k` projectors
-   and a lane discharges it band by band, in any order.
+/-- The band construction: the matrix `M j` sits on the wire at position `j` of the band, and
+`padBand` multiplies these into one operator.
 
-The general `Ket` — `Σ v < e . α(v) * |v⟩` — is not a projector and is deliberately not covered
-here.  Grover's `ensures` is of that shape and needs a state-equality-on-a-band form.  Splitting
-the two is not a gap, it is §6's own layering: `writer` and `ket` are different nonterminals. -/
-
-/-- **The one band construction.**  A band names wires; a per-position 2×2 matrix says what
-sits on each.  `padBand` folds them into one operator.
-
-Why this AND not three folds.  An earlier revision had `ketConst`/`ketE` folding
-`BaseUCom.proj` through `bandProj` while `ketPlus`/`ketMinus` folded `pmProj` through a *different*
-`foldl` (no `zipIdx`) written out inline — three spellings of one idea, so every property had to be
-proved three times.  But `BaseUCom.proj q dim b` is `pad_u dim q (bool_to_matrix b)` **by
-definition**, and `pmProj` is a single-wire pad too (`FormalRV/Examples/DJ/GadgetSpec.lean`'s
-`minusProj_eq_pad`). So one fold over `pad_u` covers the whole `Writer` grammar, and §1c proves
-Hermiticity, idempotence and cross-wire commutation once for all of it. -/
+`BaseUCom.proj q dim b` is `pad_u dim q (bool_to_matrix b)` by definition, and `pmProj` is a pad on
+one wire too (`pmProj_eq_pad`). So one fold over `pad_u` covers the whole `Writer` grammar, and §1c
+proves Hermiticity, idempotence and commutation across wires once for all of it. -/
 noncomputable def padBand (dim : Nat) (ws : List Nat)
     (M : Nat → Matrix (Fin 2) (Fin 2) ℂ) : Square dim :=
   ws.zipIdx.foldl (fun P p => P * pad_u dim p.1 (M p.2)) 1
@@ -195,20 +168,9 @@ noncomputable def bandProj (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool) : 
 theorem bandProj_eq_padBand (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool) :
     bandProj dim ws bitAt = padBand dim ws (fun j => BaseUCom.bool_to_matrix (bitAt j)) := rfl
 
-/-- `|+⟩`/`|−⟩` as projectors — `H · P_b · H`.
-
-**This is DJ's definition, adopted wholesale.**  `minusProj` in
-`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean` already defines
-`minusProj q dim = uc_eval (H q) * proj q dim true * uc_eval (H q)`, and the `minus : Bool` of the
-grammar lines up exactly with `proj`'s `b : Bool` — so `|−⟩` is `b = true` and `|+⟩` is `b = false`,
-and `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj` is `rfl`.
-
-An earlier revision defined this as an explicit `v * vᴴ` with a `1/√2` amplitude.  That was a
-reinvention, and a costly one: DJ has a whole verified operator calculus hanging off its form —
-`minusProj_eq_pad` (it is a single-wire `pad_u`, so `pad_u_disjoint_comm'` applies),
-`pad_comm_minusProj`, `minusProj_f_to_vec`, `minusProj_minusAt`, and `cnot_minusProj` (the
-kickback, as an operator identity), all `#verify_clean`.  A `v * vᴴ` spelling reaches none of it.
-Built from shipped objects only, as DJ's own docstring insists. -/
+/-- `|+⟩` and `|−⟩` as projectors: `H · P_b · H`, with `b = false` for `|+⟩` and `b = true` for
+`|−⟩`. The `minusProj` of Deutsch-Jozsa is the case `b = true`
+(`FormalRV.Examples.DJ.Spec.minusProj_is_pmProj`, by `rfl`). -/
 noncomputable def pmProj (dim q : Nat) (minus : Bool) : Square dim :=
   uc_eval (BaseUCom.H q : BaseUCom dim) * BaseUCom.proj q dim minus
     * uc_eval (BaseUCom.H q : BaseUCom dim)
@@ -271,8 +233,8 @@ theorem padBand_eq_prod (dim : Nat) (ws : List Nat) (M : Nat → Matrix (Fin 2) 
     | cons a t ih => intro init; simp [ih, Matrix.mul_assoc]
   simpa [padFactors] using! gen ws.zipIdx 1
 
-/-- **`Nodup` is load-bearing, not decoration.**  It is exactly what makes the factors sit on
-    distinct wires, which is `pad_u_disjoint_comm'`'s only hypothesis. -/
+/-- The factors of a band commute pairwise. `Nodup` puts them on distinct wires, which is what
+`pad_u_disjoint_comm'` needs. -/
 theorem padFactors_pairwise (dim : Nat) (ws : List Nat) (h : ws.Nodup)
     (M : Nat → Matrix (Fin 2) (Fin 2) ℂ) : (padFactors dim ws M).Pairwise Commute := by
   have hz : ws.zipIdx.Pairwise (fun p q => p.1 ≠ q.1) := by
@@ -284,11 +246,8 @@ theorem padFactors_pairwise (dim : Nat) (ws : List Nat) (h : ws.Nodup)
 /-- **A product of stabilisers stabilises.**  If every factor fixes `ρ` under conjugation, so
     does their product — the inner conjugations cancel one at a time.
 
-This is the lemma that lets A lane's existing, clause-by-clause `A` proof discharge a parsed
-`ensures`.  A parsed writer denotes one projector (`⊗` is `*`), while a hand-written `A` column is
-a conjunction of per-band stabilisations — `dj_A` is literally
-`(∀ i < n, proj i …) ∧ minusProj n …`. Without this, binding a lane to its parse would mean
-re-proving the lane. With it, the existing proof is carried across unchanged. -/
+A parsed writer denotes one projector (`⊗` is `*`), while a statement such as `dj_A` is a
+conjunction of stabilisations, one per band. This lemma derives the first from the second. -/
 theorem prod_stabilises {dim : Nat} (ρ : DensityMat dim) :
     ∀ (L : List (Square dim)), (∀ M ∈ L, M * ρ * Mᴴ = ρ) → L.prod * ρ * (L.prod)ᴴ = ρ
   | [], _ => by simp
@@ -344,8 +303,7 @@ theorem padBand_trace_sandwich (dim : Nat) (ws : List Nat) (h : ws.Nodup)
       = Matrix.trace (padBand dim ws M * ρ) := by
   rw [padBand_conjTranspose dim ws h M hH, Matrix.trace_mul_cycle, padBand_idem dim ws h M hI]
 
--- bool_to_matrix_conjTranspose: the one copy is BaseUCom.bool_to_matrix_conjTranspose
--- (Core/UComUnitary.lean §2b).
+-- `BaseUCom.bool_to_matrix_conjTranspose` is in `Core/UComUnitary.lean` §2b.
 
 theorem bool_to_matrix_idem (b : Bool) :
     BaseUCom.bool_to_matrix b * BaseUCom.bool_to_matrix b = BaseUCom.bool_to_matrix b := by
@@ -388,10 +346,8 @@ theorem pmBand_idem (dim : Nat) (ws : List Nat) (h : ws.Nodup) (minus : Bool) :
       = padBand dim ws (fun _ => pmMat minus) :=
   padBand_idem dim ws h _ (fun _ => pmMat_idem minus)
 
-/-- A gate on another wire commutes past a `|±⟩` projector — the same `pad_u_disjoint_comm'`
-    that powers the band toolbox.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s `pad_comm_minusProj` is
-    now literally the `minus := true` instance of this (its `minusProj` is this file's `pmProj` by
-    `rfl` — see `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj`). -/
+/-- A gate on another wire commutes past a `|±⟩` projector, by `pad_u_disjoint_comm'`.
+`pad_comm_minusProj` of `FormalRV/Examples/DJ/GadgetSpec.lean` is the case `minus := true`. -/
 theorem pad_comm_pmProj (dim q c : Nat) (minus : Bool) (hqc : q ≠ c)
     (A : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u dim q A * pmProj dim c minus = pmProj dim c minus * pad_u dim q A := by
@@ -408,11 +364,10 @@ noncomputable def Writer.proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
   | .ketMinus band   => padBand dim (band.wires de fuel c) (fun _ => pmMat true)
   | .tensor l r      => Writer.proj de fuel c dim l * Writer.proj de fuel c dim r
 
-/-! ### §1d Consolidation pins — the claims of this refactor, machine-checked
+/-! ### §1d Every writer atom is a `padBand`
 
-Prose about "one construction" is worth nothing.  These theorems go red if it stops being true.
-`scripts/checks/check_one_semantics.py` is the companion guard: it catches a second definition
-appearing tomorrow, which a theorem about today's definitions cannot. -/
+`scripts/checks/check_one_semantics.py` checks that no second definition of a band projector, a
+`|±⟩` projector or a Born read-off is added to the library. -/
 
 /-- Every writer atom's projector is a `padBand`.  Four arms, four `rfl`s. -/
 theorem writer_ketConst_is_padBand (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -439,8 +394,7 @@ theorem writer_tensor_is_mul (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (l
     Writer.proj de fuel c dim (.tensor l r)
       = Writer.proj de fuel c dim l * Writer.proj de fuel c dim r := rfl
 
-/-- **One toolbox reaches every arm.**  Hermiticity of a `|0⟩`/`|e⟩` band and of a `|±⟩`
-    band are the same theorem at different cells — which is the entire point of `padBand`. -/
+/-- A `|−⟩` band and a `|e⟩` band are Hermitian, by the same theorem at different cells. -/
 theorem writer_atom_conjTranspose (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (band : Band)
     (h : (band.wires de fuel c).Nodup) :
     ((Writer.proj de fuel c dim (.ketMinus band))ᴴ = Writer.proj de fuel c dim (.ketMinus band))
@@ -453,26 +407,13 @@ theorem writer_atom_conjTranspose (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
     exact padBand_conjTranspose dim _ h _
       (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
 
-/-! ### §1e The channel preserves hermiticity — the missing half of every `ensures`
+/-! ### §1e The channel preserves Hermiticity
 
-**This is the lemma that turns what the lanes prove into what the parse demands, and it did not
-exist anywhere in the tree.**
-
-The lanes prove one-sided support statements — `Grover.ZeroAt dim q ρ` is literally
-`proj q dim false * ρ = ρ`, and `Lookup`/`MeasAdder` have the same shape.  `satisfiesWriter` below
-demands a conjugation, `P * ρ * Pᴴ = ρ`.  Getting from one to the other needs `ρ * P = ρ`, i.e.
-`ρᴴ = ρ` — and `DensityMat` is `abbrev DensityMat := Square dim`, with the physical constraints
-deliberately not in the type (`DensityMat` in `FormalRV/Core/DensitySem.lean`).  So Hermiticity is
-not free; it has to be propagated through the channel, and nothing did.
-
-It is four cases, because `BaseCom` has four constructors.  `cskip` is the identity; `embedU`
-conjugates; `useq` composes; `meas` conjugates by each projector and adds.  Every one preserves
-`ρᴴ = ρ`, which is the standard fact that a Kraus channel maps Hermitian to Hermitian — stated here
-because a lane cannot cite prose.
-
-Home.  This belongs in `FormalRV/Core/DensitySem.lean` beside `c_eval`, and is here only because
-that file sits under the whole tree and moving it costs a full rebuild.  It is general — it
-mentions nothing of the spec language — so move it down when the core is next touched. -/
+The examples prove one-sided support statements: `ZeroAt dim q ρ` is `proj q dim false * ρ = ρ`.
+`satisfiesWriter` below asks for a conjugation, `P * ρ * Pᴴ = ρ`. The second follows from the first
+when `ρᴴ = ρ` (`stabilises_of_support`). `DensityMat` is `Square dim`
+(`FormalRV/Core/DensitySem.lean`) and carries no physical constraint in its type, so Hermiticity has
+to be propagated through the channel. -/
 
 /-- **`c_eval` maps Hermitian to Hermitian.** -/
 theorem c_eval_conjTranspose {dim : Nat} :
@@ -493,7 +434,7 @@ theorem c_eval_conjTranspose {dim : Nat} :
         c_eval_conjTranspose c₂ _ (hp false)]
 
 /-- **A product of one-sided supports is a one-sided support.**  The `outcomes` companion of
-`prod_stabilises`: an `outcomes` read is `trace (P * ρ)`, so what a lane needs there is `P * ρ = ρ`
+`prod_stabilises`: an `outcomes` read is `trace (P * ρ)`, so what a proof needs there is `P * ρ = ρ`
 and not the conjugation.  Both directions are needed because the two columns ask different
 questions of the same band. -/
 theorem prod_support {dim : Nat} (ρ : DensityMat dim) :
@@ -515,19 +456,15 @@ theorem padBand_support (dim : Nat) (ws : List Nat) (M : Nat → Matrix (Fin 2) 
   obtain ⟨p, hp, rfl⟩ := hP
   exact h p hp
 
-/-- …and the state every lane starts from is Hermitian, so the hypothesis is dischargeable
-    rather than decorative.  `pureOf dim f` is `v * vᴴ`, and `(v * vᴴ)ᴴ = v * vᴴ`. -/
+/-- `pureOf dim f` is Hermitian: it is `v * vᴴ`, and `(v * vᴴ)ᴴ = v * vᴴ`. -/
 theorem pureOf_conjTranspose (dim : Nat) (f : BasisFn) :
     (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim f)ᴴ
       = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim f := by
   show (f_to_vec dim f * (f_to_vec dim f)ᴴ)ᴴ = f_to_vec dim f * (f_to_vec dim f)ᴴ
   simp [Matrix.conjTranspose_mul]
 
-/-- **One-sided support ⟹ the parse's conjugation.**  This is the arrow every lane's `A`
-column needs and none of them could state: `P * ρ = ρ` with `P` Hermitian and `ρ` Hermitian gives
-`P * ρ * Pᴴ = ρ`.
-
-Note it needs no idempotence and no positivity — just the two Hermiticity facts. -/
+/-- One-sided support gives the conjugation form: if `P * ρ = ρ` and both `P` and `ρ` are Hermitian,
+then `P * ρ * Pᴴ = ρ`. Idempotence and positivity are not needed. -/
 theorem stabilises_of_support {dim : Nat} (P : Square dim) (ρ : DensityMat dim)
     (hP : Pᴴ = P) (hρ : ρᴴ = ρ) (h : P * ρ = ρ) : P * ρ * Pᴴ = ρ := by
   have hright : ρ * P = ρ := by
@@ -535,12 +472,8 @@ theorem stabilises_of_support {dim : Nat} (P : Square dim) (ρ : DensityMat dim)
     rwa [Matrix.conjTranspose_mul, hρ, hP] at h2
   rw [hP, h, hright]
 
-/-- **The `ensures` form of a per-wire zero claim.**  A band whose every cell one-sidedly
-supports `ρ` stabilises `ρ` — which is exactly `satisfiesWriter` for a `|0⟩`/`|e⟩` writer.
-
-Note what is *not* needed: no `Nodup`, no idempotence, no positivity.  `padBand_stabilises`
-already reduces the band to its cells, and each cell needs only the two Hermiticity facts — so this
-is cheaper to apply than the per-wire route a lane would otherwise reach for. -/
+/-- If every cell of a band supports `ρ` from the left, the band stabilises `ρ`, which is the form
+of `satisfiesWriter`. The cells and `ρ` must be Hermitian. No `Nodup` is needed. -/
 theorem padBand_stabilises_of_support (dim : Nat) (ws : List Nat)
     (M : Nat → Matrix (Fin 2) (Fin 2) ℂ) (hM : ∀ j, (M j)ᴴ = M j)
     (ρ : DensityMat dim) (hρ : ρᴴ = ρ)
@@ -549,15 +482,9 @@ theorem padBand_stabilises_of_support (dim : Nat) (ws : List Nat)
   refine padBand_stabilises dim ws M ρ (fun p hp => ?_)
   exact stabilises_of_support _ ρ (by rw [pad_u_conjTranspose, hM]) hρ (hcell p hp)
 
-/-- **An `assumes {{ |0⟩_q[…] }}` is the all-zeros pure state.**
-
-**This step is not `rfl`, and assuming it was is what kept the `A` column honest-but-open.**
-Every lane's per-wire release facts are proved at `pureOf dim (fun _ => false)`, while `specTriple`
-feeds `Assertion.toVec` of the parsed `assumes` writer.  They are the same state — `Ket.toVec`'s
-ambient assignment is `fun _ => false` and a `ketConst false` writer only writes `false` over it —
-but `Ket.denote` returns a list folded with `•`/`List.sum`, and the written assignment is
-`fun k => if k == w then false else …`, so the equality needs `funext`, `one_smul` and
-`List.sum_singleton`, not reduction. -/
+/-- An `assumes {{ |0⟩_q[…] }}` prepares the all-zeros pure state. This is not `rfl`: `Ket.denote`
+returns a list, and the writer's assignment is an update of the ambient `fun _ => false`, so the
+proof needs `funext` and the sum of a singleton. -/
 theorem toVec_ketConst_false (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (band : Band) :
     Ket.toVec de fuel c dim (.w (.ketConst false band)) = f_to_vec dim (fun _ => false) := by
   have h : (band.wires de fuel c).foldl (fun g w => setAt g w false) (fun _ => false)
@@ -568,33 +495,23 @@ theorem toVec_ketConst_false (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (b
   rw [h]
   simp
 
-/-- A pure state `v * vᴴ` is Hermitian — so `pureOf` is, and it is the `hρ` every lane needs. -/
+/-- A pure state `v * vᴴ` is Hermitian. -/
 theorem outer_conjTranspose {dim : Nat} (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     (v * vᴴ)ᴴ = v * vᴴ := by
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
 
-/-- **`{{ w }}` means: the state is stabilised by `w`'s projector.**
-    This is `dj_A`'s shape, `measAdder_A2`'s shape and `grover_A`'s shape, verbatim. -/
+/-- `{{ w }}` means that the state is stabilised by `w`'s projector. The clauses A1 and A2 of `dj_A`
+have this form. -/
 noncomputable def satisfiesWriter (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (ρ : DensityMat dim) : Prop :=
   let P := Writer.proj de fuel c dim w
   P * ρ * Pᴴ = ρ
 
-/-- **One-sided support ⟹ `satisfiesWriter`, for *every* writer.**
+/-- One-sided support gives `satisfiesWriter`, for every writer.
 
-**The tree had this arrow only for `ketConst`** (`satisfiesWriter_ketConst_of_support` below),
-i.e. only for computational-basis bands.  A `|+⟩`/`|−⟩` band — which is what every phase gadget's
-frame spec names, DJ's `ensures {{ |−⟩_q[n] }}` among them — had no route from the one-sided fact a
-lane proves to the two-sided form `satisfiesWriter` demands.  That missing arrow, not the physics,
-is what blocked the `|±⟩` half of the semantic column.
-
-**And the writer's shape is irrelevant to the argument**, which is why this supersedes the
-per-arm version rather than sitting beside it: `P σ Pᴴ = σ` follows from `P σ = σ` and `σᴴ = σ` by
-transposing the first hypothesis, for any `P` whatsoever.  Taking `ᴴ` of `P σ = σ` gives
-`σᴴ Pᴴ = σᴴ`, i.e. `σ Pᴴ = σ` under `hσ`; then `P σ Pᴴ = P σ = σ`.
-
-⇒ A lane owes exactly two facts for any `ensures {{ w }}`: the one-sided support, and Hermiticity of
-the state (`outer_conjTranspose` supplies the latter for any pure state). -/
+`P σ Pᴴ = σ` follows from `P σ = σ` and `σᴴ = σ` by transposing the first, for any `P`. So an
+`ensures {{ w }}` needs two facts: the one-sided support, and Hermiticity of the state, which
+`outer_conjTranspose` gives for a pure state. -/
 theorem satisfiesWriter_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (σ : DensityMat dim)
     (hσ : σᴴ = σ)
@@ -606,18 +523,9 @@ theorem satisfiesWriter_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : N
     rwa [Matrix.conjTranspose_mul, hσ] at this
   rw [Matrix.mul_assoc, hright, hone]
 
-/-- **The arrow: per-wire one-sided support ⟹ `satisfiesWriter`.**
-
-**This composition is the step the two lemmas do not give on their own.**
-`padBand_stabilises_of_support` takes `ρᴴ = ρ` as a hypothesis; this theorem discharges it from
-`c_eval_conjTranspose`.  A lemma nobody calls is still correct, so the compiler alone cannot show
-that the two are connected; this theorem is the connection.
-
-What a lane owes for an `ensures {{ |b⟩_q[lo,hi) }}` column is exactly one fact per wire —
-`proj q dim b * c_eval C ρ = c_eval C ρ`, i.e. the one-sided `ZeroAt` its `kz`/`ez` calculus already
-produces — plus Hermiticity of the input, which `outer_conjTranspose` supplies for any pure state.
-The conjugation form, the band product and the `ᴴ` bookkeeping are discharged here, once, for every
-lane. -/
+/-- One-sided support on every wire of a band gives `satisfiesWriter` for `|b⟩` on that band, at the
+output of a channel. `c_eval_conjTranspose` derives the Hermiticity of the output from that of the
+input. -/
 theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (band : Band) (b : Bool) (C : BaseCom dim) (ρ : DensityMat dim) (hρ : ρᴴ = ρ)
     (hcell : ∀ q ∈ band.wires de fuel c,
@@ -632,20 +540,9 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
   have hmap : (band.wires de fuel c).zipIdx.map Prod.fst = band.wires de fuel c := by simp
   exact hcell p.1 (by rw [← hmap]; exact List.mem_map_of_mem hp)
 
-/-- **The same arrow for a *value* band** — `ensures {{ |u⟩_q[lo,hi) }}`.
-
-**`satisfiesWriter_ketConst_of_support` cannot serve here and the difference is not cosmetic.**
-Its per-wire obligation is at one bit `b`, the same for every wire of the band.  A `ketE` band asks
-for `Nat.testBit V i` at wire `i` — a bit that varies along the band and, at a symbolic `V`, is
-never known to be either.  So `satisfiesWriter_ketConst_of_support` gives `GE2021.prog`'s
-`readout` (`assumes |u⟩`, `ensures |u⟩`) no route to `satisfiesWriter`; this theorem does.
-
-The argument is the same — `padBand_stabilises_of_support` is stated at an arbitrary
-`M : Nat → Matrix`, and `bool_to_matrix` is Hermitian at every bit.  So this is the `ketConst`
-proof with `fun _ => b` replaced by `fun j => Nat.testBit V j`, and nothing else moves.
-
-⇒ A lane owes exactly one fact per wire — `proj q dim (Nat.testBit V i) * σ = σ` at the wire's own
-index `i` in the band — plus Hermiticity of the input. -/
+/-- The same for a value band, `ensures {{ |u⟩_q[lo,hi) }}`. The bit `Nat.testBit V i` differs from
+wire to wire, so the fact needed per wire is `proj q dim (Nat.testBit V i) * σ = σ`, at the wire's
+own index `i` in the band. -/
 theorem satisfiesWriter_ketE_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (band : Band) (e : SExpr) (C : BaseCom dim) (ρ : DensityMat dim) (hρ : ρᴴ = ρ)
     (hcell : ∀ p ∈ (band.wires de fuel c).zipIdx,
@@ -660,29 +557,25 @@ theorem satisfiesWriter_ketE_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (di
       (Nat.testBit (toN (SExpr.evalF de fuel c e)) j)) _
     (c_eval_conjTranspose C ρ hρ) hcell
 
-/-! ## §1c The subsystem projector — what a general ket means on the wires it names
+/-! ## §1c The subsystem projector of a general ket
 
 `specTriple`'s `| none =>` arm cannot be a full `dim`-wide density equality: `Assertion.toVec`
-pads every unnamed wire with `|0⟩`, so a block that measures — leaving a mixture on its record
-band — could not satisfy it.  `specTripleTooStrong` below records this with DJ as the evidence: a
-ket names a band, and a ket assertion constrains only that band.
+pads every unnamed wire with `|0⟩`, so a block that measures, and leaves a mixture on its record
+band, could not satisfy it. `StabArm.gp_strict_arm_is_false`
+(`FormalRV/Examples/Primer/StabArm.lean`) refutes the equality for `gadgetPaper` of `primer.prog`. A
+ket assertion constrains only the band it names.
 
-On `primer`'s `gadgetPaper`, simulated as a density matrix exactly as `toBaseCom` lowers it, at
-`n = 1,2,3` with real and complex `α` the data marginal matches the target exactly, while the
-record wire comes back maximally mixed (`diag = [0.5, 0.5]`).  A control reading `Rz(d+i,0)` as
-the identity instead of `Z` breaks the data marginal too, so the block's kickback cancellation is
-load-bearing: the circuit is right, and the full equality is the wrong obligation.
+This section constructs an operator with that meaning, `ketProj`. `specTriple` uses
+`satisfiesKetStab` of §1c′ instead, because the kets of a specification need not be normalised.
 
-The construction needs no partial-trace theory.  `Assertion.toVec` yields `v = ψ ⊗ |0…0⟩` on
+`Assertion.toVec` yields `v = ψ ⊗ |0…0⟩` on
 (named, unnamed).  Flipping the unnamed wires by a mask `k` sends `v` to `ψ ⊗ |k⟩`, and those are
 orthonormal across `k`, so
 
     Pψ ⊗ I  =  Σ_k  X_k |v⟩⟨v| X_k          (k over assignments to the unnamed wires)
 
 which is built entirely from `padBand`.  A rank-one projector would not do: it cannot stabilise a
-mixture.  It is the `⊗ I` on the unnamed wires that makes the record band harmless, which is the
-same thing `Writer.proj` achieves for a bare writer — and why the `some w` arm works for measuring
-blocks like `mz`. -/
+mixture.  The `⊗ I` leaves the unnamed wires free, as `Writer.proj` does for a bare writer. -/
 
 /-- the wires of `[0,dim)` an assertion does not name. -/
 noncomputable def restWires (dim : Nat) (ws : List Nat) : List Nat :=
@@ -702,21 +595,12 @@ theorem restWires_congr {dim : Nat} {ws ws' : List Nat} (h : ∀ w, w ∈ ws ↔
   intro w _
   simp only [h w]
 
-/-! ### §1c′ Forgetting the unnamed wires — the machinery the `| none =>` arm actually needs.
+/-! ### §1c′ Forgetting the unnamed wires
 
-**This is the fix `specTripleTooStrong`'s docstring has named for months.**  It pointed at a
-`specTripleStabilises` "below" that did not exist; `grep` found no such definition anywhere in the
-tree.  The corrected notion is built here and the `| none =>` arm of `specTriple` now uses it.
-
-**No partial-trace theory enters the tree.**  "Forget a wire" is written as `Com.meas w X cskip`
-— measure, and flip on the `1` outcome — which is exactly `Tr_w(ρ) ⊗ |0⟩⟨0|` re-prepared at `|0⟩`,
-and is already in the measurement semantics.  So the whole construction is four `Com`s deep and
-needs no new import, no matrix helper, and no reordering of this file.
-
-**Why this lives here and not in `FormalRV/Examples/Primer/StabArm.lean`.**  StabArm is downstream
-of `Rail.lean`, and Rail contains two `| none =>`-arm producers that must be repaired in place.  The
-earlier bridge route (`specTripleStabilises_of_specTriple`, which takes the old `specTriple` as a
-hypothesis) cannot survive the flip: after it there is no old `specTriple` to bridge from. -/
+The `| none =>` arm of `specTriple` compares two states after forgetting the wires that the
+assertion does not name. Forgetting a wire is written as `Com.meas w X cskip`: measure it, and flip
+it on outcome `1`. The result is `Tr_w(ρ) ⊗ |0⟩⟨0|`, so the measurement semantics is enough and no
+partial trace is defined. -/
 
 /-- reset one wire, out of the measurement semantics that is already there. -/
 noncomputable def resetAt (dim w : Nat) : BaseCom dim :=
@@ -821,18 +705,15 @@ theorem forgetRest_of_support (dim : Nat) :
 
 /-- **`{{ ket }}` means: equal after forgetting the wires the `ensures` never names.**
 
-    This is the shape §6 always described — "a ket names a band, and a ket assertion constrains only
-    that band" — and the shape `dj_A`, MeasAdder's `A2` and Grover's `A` are all already written in.
-    It is strictly weaker than the density equality it replaces (see `satisfiesKetStab_of_eq`), so
-    flipping the arm cannot make any already-proved row false. -/
+    A ket names a band, and a ket assertion constrains only that band. This is weaker than the
+    density equality (`satisfiesKetStab_of_eq`). -/
 noncomputable def satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (ρ : DensityMat dim) : Prop :=
   let rs := restWires dim (Ket.wires de fuel c kt)
   forgetRest dim rs ρ
     = forgetRest dim rs (Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ)
 
-/-- when the `ensures` names every wire the arm is the old density equality — so nothing is lost
-    on a block whose assertion is genuinely total. -/
+/-- When the ket names every wire, `satisfiesKetStab` is the density equality. -/
 theorem satisfiesKetStab_eq_full (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (ρ : DensityMat dim) (h : restWires dim (Ket.wires de fuel c kt) = []) :
     satisfiesKetStab de fuel c dim kt ρ
@@ -842,9 +723,7 @@ theorem satisfiesKetStab_eq_full (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
   rw [h]
   exact Iff.rfl
 
-/-- **The congruence every old `none`-arm producer cites.**  A proof that produced the old
-    arm's density equality produces the new arm by `congrArg` — one `refine` line per producer.
-    This is the whole of the repair to `Rail.lean`, and the reason the flip is a weakening. -/
+/-- The density equality implies `satisfiesKetStab`. -/
 theorem satisfiesKetStab_of_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (ρ : DensityMat dim)
     (h : ρ = Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ) :
@@ -858,38 +737,24 @@ noncomputable def xMask (dim : Nat) (rs : List Nat) (k : Nat) : Square dim :=
 /-- **The subsystem operator of a general ket** — rank-one on the wires it names, free
 elsewhere.
 
-**It is a projector only for a normalised ket, and the corpus's kets are not normalised.
-Do not build the `none` arm on this yet.**  Measured numerically: with `‖v‖ = 1` it is idempotent
-(`|P² − P| ≈ 1e-16`) and fixes `v vᴴ`; with `‖v‖ = 3.71` it is not (`|P² − P| ≈ 1.5e+02`, and
-`P ρ = ρ` fails by 23).  A `∀α` block quantifies over an arbitrary `g : ℕ → ℂ` — `gadgetPaper`'s
-does — so its `toVec` has no normalisation, and `α = 0` is a legal instantiation which no
-rescaling repairs.
-
-⇒ **the scale-free notion is the partial trace**, as a numerical test confirms: `gadgetPaper`'s
-output and its target agree after tracing out the record band, at every `α`.  The construction needs
-no partial trace only in the normalised case.
-
-Kept, not deleted, because `satisfiesKet_of_support` below is true of any `P` and will carry
-over unchanged once `P` is the right operator — and because the next reader deserves the measured
-reason this route was abandoned rather than a third rediscovery. -/
+It is a projector only for a normalised ket. A `∀α` block quantifies over an arbitrary `α : ℕ → ℂ`,
+including `α = 0`, so its `toVec` has no normalisation. For this reason `specTriple` uses
+`satisfiesKetStab` and not this operator. -/
 noncomputable def ketProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (kt : Ket) :
     Square dim :=
   let v  := Ket.toVec de fuel c dim kt
   let rs := restWires dim (Ket.wires de fuel c kt)
   ∑ k ∈ Finset.range (2 ^ rs.length), xMask dim rs k * (v * vᴴ) * xMask dim rs k
 
-/-- **`{{ ket }}` means: the state is stabilised by the ket's projector** — the shape
-`satisfiesWriter` already has for a bare writer, lifted to a general ket.  Not an equality;
-`specTripleTooStrong` records why equality is false of DJ and the numerical test why it is false
-of `gadgetPaper`. -/
+/-- The state is stabilised by `ketProj`, as `satisfiesWriter` asks for a bare writer. `specTriple`
+does not use this form. -/
 noncomputable def satisfiesKet (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (ρ : DensityMat dim) : Prop :=
   let P := ketProj de fuel c dim kt
   P * ρ * Pᴴ = ρ
 
-/-- **One-sided support ⟹ `satisfiesKet`.**  The same argument as
-`satisfiesWriter_of_support`, and it carries for the same reason that one records: the projector's
-shape is irrelevant — `P σ Pᴴ = σ` follows from `P σ = σ` and `σᴴ = σ` for any `P` whatsoever. -/
+/-- One-sided support gives `satisfiesKet`. The argument is that of `satisfiesWriter_of_support`,
+and it holds for any `P`. -/
 theorem satisfiesKet_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (σ : DensityMat dim) (hσ : σᴴ = σ)
     (hone : ketProj de fuel c dim kt * σ = σ) :
@@ -909,57 +774,20 @@ def Assertion.asWriter (a : Assertion) : Option Writer :=
 
 /-! ## §2 The five columns, as one obligation -/
 
-/-- **This equality is too strong, and DJ's existing proof is the evidence.  Do not build on
-    it — see `specTripleStabilises` below for the shape that is actually owed.**
+/-- The semantic column, `assumes` ⟹ `ensures`: run the channel on the state that the `assumes`
+prepares, and the result satisfies the `ensures`. A bare writer is read by `satisfiesWriter` and a
+general ket by `satisfiesKetStab`. Both constrain only the band that the assertion names. The equality
+`c_eval C ⟦assumes⟧ = ⟦ensures⟧` would be too strong for a program with records: its right-hand side has
+`|0⟩` on every wire that the assertion does not name, whatever the program recorded there.
 
-    `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`'s `dj_A` — already proved — states the same
-    content as `ensures {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}` like this:
-
-    ```
-    (∀ i < n, proj i dim false * ρ_out * (proj i dim false)ᴴ = ρ_out)     -- A1: inputs at |0⟩
-    ∧ minusProj n dim * ρ_out * (minusProj n dim)ᴴ = ρ_out                -- A2: target at |−⟩
-    ```
-
-    — projector stabilisation on the wires the assertion names, not a global density equality.
-    And that is not a stylistic difference: `ρ_out` also lives on the record band
-    `[rec+n, rec+2n)`, which the `ensures` does not mention and which carries a mixture over
-    measurement outcomes.  So `c_eval C ⟦assumes⟧ = ⟦ensures⟧` is false of DJ — the right-hand side
-    is a pure state on `[0,n]` and the left-hand side is not pure at all.
-
-    **A ket names a band, and a ket assertion constrains only that band.**  §6's whole point is
-    that a writer writes a band; the meaning of `{{ w }}` must therefore be "the state is
-    stabilised by the projector onto `w` on `w`'s wires", which is exactly the shape `dj_A`,
-    MeasAdder's `A2` and Grover's `A` are all already written in.  -/
-noncomputable def specTripleTooStrong (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (dim : Nat) (C : BaseCom dim) : Prop :=
-  match b.assumes, b.ensures with
-  | some pre, some post =>
-      c_eval C (Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ)
-        = Assertion.toVec de fuel c dim post * (Assertion.toVec de fuel c dim post)ᴴ
-  | _, _ => True
-
-/-- **The `S`/`A` column — `assumes` ⟹ `ensures`, as band stabilisation.**
-
-    Read: run the channel on the state the `assumes` writer prepares, and the result is stabilised
-    by the `ensures` writer's projector.  Not equal to it — see `specTripleTooStrong` for why
-    equality is false of DJ, and §1b for why stabilisation is the shape that scales.
-
-    An omitted `ensures` is `False`, not `True`.  §7 lets a line be omitted, but a spec that
-    promises nothing must not read as satisfied (a `True` default would make every lane pass
-    vacuously), so a missing `ensures` fails and the lane must append the line.  A `ket` that is
-    not a bare writer lands in the `| none =>` arm, which is a real obligation, not a refusal:
-    phase and Σ rows are unproved, not unprovable. -/
+If the `assumes` or the `ensures` line is missing, the obligation is `False`, so a block without
+them does not count as satisfied. -/
 noncomputable def specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
-  -- **The block's `∀` prefix is part of the claim, and it was being ignored.**
-  --   `SpecBlock.binders` carries the `∀ u < e .` / `∀α .` prefix a block opens with, and
-  --   `SpecBlock.pre` has always applied it to the `requires` column via `underBinders`.  This
-  --   column did not: it read the assertions in the CALLER's `Ctx`, where `u` is unbound — and
-  --   an unbound name evaluates to `0`, so `spec probe: ∀ u < 2 . ∀ v < 2 . …` meant only its
-  --   `u = v = 0` instance.  60 of the design corpus's 75 blocks open with a binder.
-  --   Same vacuity class as an unresolved `define`.
-  -- Transparent for every existing consumer: `underBinders … [] c k` is `k c` definitionally,
-  --   and every shipped block (DJ, Grover, MeasAdder, Shor) has `binders := []`.
+  -- The block's `∀` prefix is part of the claim. `SpecBlock.binders` holds the `∀ u < e .` and
+  -- `∀α .` prefix, and `underBinders` applies it here as `SpecBlock.pre` does for `requires`. Read
+  -- in the caller's `Ctx`, an unbound `u` would evaluate to `0`. For a block without binders this
+  -- is the identity, by definition.
   underBinders de fuel b.binders c (fun c =>
   match b.assumes, b.ensures with
   | some pre, some post =>
@@ -971,8 +799,8 @@ noncomputable def specTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
       -- Not a full `dim`-wide density equality: `Assertion.toVec` pads every wire the assertion
       --   does not name with `|0⟩` — including the record band — so for any block that measures
       --   the equality is false (§1c; `StabArm.gp_strict_arm_is_false` refutes it at every `n`,
-      --   on every non-zero input).  The equality form is `specTripleTooStrong` above, and this
-      --   arm is weaker than it (`satisfiesKetStab_of_eq`).
+      --   on every non-zero input).  This arm is weaker than the equality
+      --   (`satisfiesKetStab_of_eq`).
       | none   => satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)
   | _, _ => False)
 
@@ -994,54 +822,31 @@ noncomputable def specCostOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
 /-! `specSat` — the whole obligation — is in `ProgramSatisfiesItsSpec.lean`.  It reads the
 `outcomes` column, whose checker is §3 below; its docstring says why that conjunct is needed. -/
 
-/-! ## §3 `outcomes` — the Born read-off, and it is the majority case
+/-! ## §3 `outcomes`: the Born read-off
 
-**Three of the five lanes' `S` columns are `outcomes`, not `ensures`.**  Measured, not assumed:
+`ensures` and `outcomes` are different claims with different proofs. The first is about the state,
+the second about the probability of a reading, as in `outcomes Pr[c[0,n) = a] = 1` of Deutsch-Jozsa.
+An `outcomes` line may also state a bound, as Shor's does with `≥`, so it carries a `CmpOp`.
 
-| lane | its Lean `S` says | which QParamSpec line that is |
-|---|---|---|
-| DJ | `probAllRecordsZero … = if a = 0 then 1 else 0` | `outcomes Pr[c[0,n) = a] = 1` |
-| Grover | `readsProb dim (rec+n) n s … = groverProb n k` | `outcomes Pr[c[0,n) = s] = groverProb(n,k)` |
-| Shor | `κ / (log N)^4 ≤ shorSuccessProb …` | `outcomes Pr[…] ≥ …` — a bound, hence `CmpOp` |
-| MeasAdder | `c_eval C (pureOf f) = bandMix …` | `ensures` — a state equality over a mixture |
-| Lookup | `c_eval C (pureVec …) = ∑ r . … • pureVec …` | `ensures` — superposition and mixture |
-
-⇒ the `A` columns are the stabilisation half (§1b) and the `S` columns split two–three between
-`ensures` and `outcomes`.  Anyone re-binding a lane must check which, because the two have
-different meanings and different proofs.
-
-**And the read-off itself is already duplicated in the tree** —
-`FormalRV.Examples.Grover.Spec.readsProb` is `trace (recProj dim rec n s * ρ)` while
-`FormalRV.Examples.DJ.Spec.probAllRecordsZero` is
-`(trace (recProj dim rec n * ρ * (recProj dim rec n)ᴴ)).re`, over two different `recProj`s.  They
-agree (a projector satisfies `tr (PρPᴴ) = tr (Pρ)`), but nothing says so.  The core defines one
-below; both lanes owe a `rfl`-or-one-lemma alias to it. -/
+The read-offs that the examples use are tied to `bandReadsProb` by
+`dj_probAllRecordsZero_is_bandReadsProb` and `grover_readsProb_eq`. -/
 
 /-- **The one born read-off.**  `Pr[ band = v ]`, LSB-first, reusing `bandProj` — so the
     projector a `ket` denotes and the projector a `Pr[…]` measures are the same object. -/
 noncomputable def bandReadsProb (dim : Nat) (ws : List Nat) (v : Nat) (ρ : DensityMat dim) : ℂ :=
   Matrix.trace (bandProj dim ws (fun j => Nat.testBit v j) * ρ)
 
-/-- **A supported band reads its own trace** — so `Pr[ … ] = 1` on a unit-trace state.
-
-This is the `outcomes` companion of `padBand_stabilises`, and the difference matters.  A Born
-read is `trace (P * ρ)`, so what it needs is the one-sided `P * ρ = ρ`; an `ensures` needs the
-conjugation `P * ρ * Pᴴ = ρ`.  The tree had the second (`prod_stabilises`) and nothing for the
-first, which is why `outcomes` columns looked harder than they are: with `prod_support` above, a
-`Pr[…] = 1` line is this rewrite plus the lane's own trace fact. -/
+/-- A supported band reads the trace of the state, so `Pr[ … ] = 1` on a state of trace one. A Born
+read is `trace (P * ρ)`, so it needs the one-sided `P * ρ = ρ` (`prod_support`), where an `ensures`
+needs the conjugation `P * ρ * Pᴴ = ρ`. -/
 theorem bandReadsProb_of_support (dim : Nat) (ws : List Nat) (v : Nat) (ρ : DensityMat dim)
     (h : bandProj dim ws (fun j => Nat.testBit v j) * ρ = ρ) :
     bandReadsProb dim ws v ρ = Matrix.trace ρ := by
   unfold bandReadsProb
   rw [h]
 
-/-- **The projector a ket *denotes* is the projector a `Pr[…]` *measures*.**
-
-This is the single most load-bearing consolidation claim in the whole layer, and it is the one a
-reader is most entitled to disbelieve, because the two arrive by completely different routes:
-`Writer.proj` comes from §6's writer grammar, `bandReadsProb` from §7's `outcomes` line.  If they
-were merely "compatible", every lane would owe a translation lemma and the tree would grow a
-second Born rail.  They are the same term. -/
+/-- The projector that a ket denotes is the projector that a `Pr[…]` measures: the Born read of a
+band at `v` is the trace against `Writer.proj` of `|v⟩` on that band. -/
 theorem born_reads_exactly_what_the_ket_denotes (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (v : Nat) (band : Band) (ρ : DensityMat dim) :
     bandReadsProb dim (band.wires de fuel c) v ρ
@@ -1066,9 +871,9 @@ At `lo = 0` the two readings agree (`eventProb_is_unchanged_when_every_band_star
 noncomputable def eventWidth (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') : Nat :=
   (pr.cBands.map (fun b => toN (SExpr.evalF de fuel c b.2))).foldl Nat.max 0
 
-/-- **The old, defective reading — A named control, and nothing else reads it.**  Kept so the
-no-op theorem below can be stated (old = new wherever every band starts at `0`) and so the
-disagreement off `0` can be exhibited rather than described. -/
+/-- The largest band width `hi - lo`, defined as a contrast to `eventWidth`. The two agree when
+every band starts at `0` (`eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases`), and
+`the_two_readings_disagree_off_zero` gives a predicate at which they differ. -/
 noncomputable def eventWidthByMaxBandWidth (de : DefEnv) (fuel : Nat) (c : Ctx)
     (pr : SProp') : Nat :=
   (pr.cBands.map (fun b =>
@@ -1077,13 +882,13 @@ noncomputable def eventWidthByMaxBandWidth (de : DefEnv) (fuel : Nat) (c : Ctx)
 /-- **The filtered born sum over a window of `w` record slots.**
 
 The window is `recBase + 0 … recBase + w - 1` — contiguous, and not "only the slots the bands
-actually name".  Two independent reasons, either one fatal to the compacted alternative:
+actually name", for two reasons:
 
-* **the bit↔slot correspondence would be silently relabelled.**  `bandProj` pairs position `j` of
+* The correspondence between bits and slots. `bandProj` pairs position `j` of
   the wire list with bit `j` of `v`, while the predicate reads bit `lo + st*j` — an absolute slot
   index.  Only the contiguous list makes position `k` mean slot `k`; a compacted list would
   renumber every band base by however many unnamed slots lie below it.
-* **the sum would stop being a probability.**  Over a contiguous window of `w` wires the
+* The sum is a probability. Over a contiguous window of `w` wires the
   projectors `{ bandProj ws (testBit v ·) }_{v < 2^w}` are pairwise orthogonal and sum to `1`, so
   the unfiltered sum is `trace ρ` and the filtered one lies in `[0, trace ρ]`.  With `|ws| = L < w`
   and `v` still ranging over `2 ^ w`, each projector would be visited `2 ^ (w - L)` times and the
@@ -1111,7 +916,7 @@ noncomputable def eventProb (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (ρ : DensityMat dim) (pr : SProp') : ℂ :=
   eventProbAtWidth de fuel c dim ρ pr (eventWidth de fuel c pr)
 
-/-! ### §3a The window really does cover what the predicate reads -/
+/-! ### §3a The window covers what the predicate reads -/
 
 /-- every band's extent is at most the window width. -/
 theorem le_eventWidth_of_mem (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp')
@@ -1147,7 +952,7 @@ theorem eventWidth_covers_every_slot_a_nonempty_band_names (de : DefEnv) (fuel :
     toN (SExpr.evalF de fuel c b.1) < eventWidth de fuel c pr :=
   Nat.lt_of_lt_of_le hne (le_eventWidth_of_mem de fuel c pr b hb)
 
-/-- **The two arms of `outcomes` now read one register.**  `Outcomes.prCmp` measures
+/-- The two arms of `outcomes` read one register.  `Outcomes.prCmp` measures
 `Band.wires`, which for a `c`-band is `recBase + lo + j`; `Outcomes.prPred` measures the window
 this file builds.  Every wire of the first is a wire of the second — and at the matching position,
 since window position `lo + j` carries bit `lo + j` of `v`, which is the bit `SExpr.bandRead`
@@ -1166,9 +971,8 @@ theorem eventProb_window_contains_the_prCmp_wires (de : DefEnv) (fuel : Nat) (c 
   refine List.mem_map.mpr ⟨toN (SExpr.evalF de fuel c lo) + j, List.mem_range.mpr ?_, by omega⟩
   exact Nat.lt_of_lt_of_le hjlt (le_eventWidth_of_mem de fuel c pr (lo, hi) hb)
 
-/-- **A window no reading satisfies carries no mass** — for every state, so this says nothing
-about any circuit.  It is the one lemma both paper refutations were built on; it lives here now
-rather than twice downstream. -/
+/-- If no reading in the window satisfies the predicate, the event has probability `0`, for every
+state. -/
 theorem eventProbAtWidth_eq_zero_of_no_witness (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (ρ : DensityMat dim) (pr : SProp') (w : Nat)
     (hno : ∀ v : Nat, v < 2 ^ w →
@@ -1202,25 +1006,18 @@ theorem foldl_add_ge_head (g : Nat → Nat) (m : Nat) :
   simp only [List.foldl_cons, Nat.zero_add, List.foldl_map]
   exact foldl_add_ge_init _ _ _
 
-/-! ### §3a-anti The anti-vacuity line — a good reading exists inside the window
+/-! ### §3a-anti A satisfying reading exists inside the window
 
-`eventWidth_covers_every_slot_a_nonempty_band_names` says the window reaches a nonempty band's
-base.  On its own that only kills the refutations; it does not say the Born sum ever accepts
-anything.  A repaired reader under which every event still had probability `0` would be exactly
-as useless as the old one, and the `≥ 1/8` rows would still be unprovable — so the repair is only
-worth the name if some reading in the window satisfies the predicate.  These three say one does.
+`eventWidth_covers_every_slot_a_nonempty_band_names` says that the window reaches the base of a
+nonempty band. The theorems below show that some reading in the window satisfies a conjunct
+`band ≠ 0`, so such an event need not have probability `0`. The witness `2 ^ lo` sets the base bit
+of the band and nothing else. -/
 
-The witness is the band's own base bit, and it is the reading the old window could never hold:
-under `hi - lo` the window stopped at or below `lo`, so `2 ^ lo` was out of range by
-construction. -/
+/-- If the base bit of a band is set, the band reads at least `1`, at any stride. Bit `j` of the
+read sits at `lo + stride*j`, so `j = 0` is the base bit, and it contributes `2^0 = 1`.
 
-/-- **The positive twin of a band reading `0`, with its value** — set the base bit and the
-band reads at least `1`, at any stride.  Bit `j` of the read sits at `lo + stride*j`, so `j = 0` is
-the base bit whatever the stride is, and it alone contributes `2^0 = 1`.
-
-The value is what the two corollaries need: `SProp'.holds` compares through `toI`, and `x ≠ 0`
-in `ℂ` does not give `toI x ≠ 0` (a value in `(0,1)` floors to `0`).  Exposing the `Nat` once is
-what keeps the two forms from being two proofs. -/
+The conclusion gives the value as a natural number, because `SProp'.holds` compares through `toI`,
+and `x ≠ 0` in `ℂ` does not give `toI x ≠ 0`. -/
 theorem bandRead_value_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
     (sp : Space) (lo hi st : SExpr) (a b s : Nat)
     (hlo : SExpr.evalF de F c lo = ((a : Nat) : ℂ))
@@ -1273,9 +1070,8 @@ def baseBitReading (a : Nat) : Nat := 2 ^ a
 
 /-- **The window contains a reading that satisfies a nonempty band's `≠ 0` conjunct.**
 
-Both halves come from the repair: `2 ^ lo < 2 ^ eventWidth` is `eventWidth_covers_…` exponentiated,
-and the band reads `1` there.  Under the old width this conjunction was contradictory whenever
-`lo ≥ hi - lo` — which is what made the Cain–Xu and Gidney rows refutable. -/
+The reading is `2 ^ lo`. It is below `2 ^ eventWidth` by
+`eventWidth_covers_every_slot_a_nonempty_band_names`, and the band reads a nonzero value there. -/
 theorem eventWidth_admits_a_reading_that_sets_a_nonempty_bands_base
     (de : DefEnv) (F : Nat) (c : Ctx) (pr : SProp')
     (sp : Space) (lo hi st : SExpr) (a b s : Nat)
@@ -1301,9 +1097,9 @@ theorem eventWidth_admits_a_reading_that_sets_a_nonempty_bands_base
     { c with regs := fun k => Nat.testBit (baseBitReading a) k } sp lo hi st a b s
     hlo hhi hst hs hab (by simp [baseBitReading])
 
-/-! ### §3b The no-op: offset `0` is exactly where the old reading was right -/
+/-! ### §3b The two widths agree when every band starts at `0` -/
 
-/-- **Old width = new width whenever every band starts at `0`.** -/
+/-- The largest band width is the extent whenever every band starts at `0`. -/
 theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel : Nat) (c : Ctx)
     (pr : SProp') (hlo : ∀ b ∈ pr.cBands, toN (SExpr.evalF de fuel c b.1) = 0) :
     eventWidthByMaxBandWidth de fuel c pr = eventWidth de fuel c pr := by
@@ -1318,11 +1114,9 @@ theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel
   rw [hmap]
   rfl
 
-/-- **The no-op, at the probability.**  The repaired `eventProb` is the old `eventProb` —
-term for term, at every state and every predicate — whenever every band of the predicate starts at
-`0`.  `Shor.prog:161` writes `c[0, m)`, so
-`FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesRow.lean`'s proved `outcomes` row reads
-exactly the number it read before. -/
+/-- When every band of the predicate starts at `0`, the event probability computed with
+`eventWidthByMaxBandWidth` is `eventProb`, at every state. The `outcomes` line of `Shor.prog` reads
+`c[0, m)`, so it is of this kind. -/
 theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (ρ : DensityMat dim) (pr : SProp')
     (hlo : ∀ b ∈ pr.cBands, toN (SExpr.evalF de fuel c b.1) = 0) :
@@ -1331,10 +1125,9 @@ theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fue
   rw [eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases de fuel c pr hlo]
   rfl
 
-/-! ### §3c The control — the two readings really do disagree off `0` -/
+/-! ### §3c The two widths differ for a band that does not start at `0` -/
 
-/-- an `outcomes` predicate in exactly the shape the three paper rows write: a `≠ 0` conjunct on a
-`c`-band based at a nonzero offset.  `c[5, 8)` — three slots, based at slot `5`. -/
+/-- A `≠ 0` conjunct on a `c`-band with a nonzero base: `c[5, 8)`, three slots from slot `5`. -/
 def offsetBandPred : SProp' :=
   SProp'.cmp CmpOp.ne
     (SExpr.bandRead Space.c (SExpr.lit 5) (SExpr.lit 8) (SExpr.lit 1)) (SExpr.lit 0)
@@ -1343,9 +1136,8 @@ theorem offsetBandPred_cBands :
     offsetBandPred.cBands = [(SExpr.lit 5, SExpr.lit 8)] := by
   simp [offsetBandPred, SProp'.cBands, SExpr.cBands]
 
-/-- **The old reading sampled three slots; the repaired one samples eight** — and the band the
-predicate names lives in slots `5,6,7`, i.e. Entirely outside the old window.  A control must
-discriminate; this one exhibits a predicate at which the two readings are different numbers. -/
+/-- At `c[5, 8)` the largest band width is `3` and the extent is `8`. The band lives in slots
+`5, 6, 7`, outside a window of three slots. -/
 theorem the_two_readings_disagree_off_zero (de : DefEnv) (fuel : Nat) (c : Ctx) :
     eventWidthByMaxBandWidth de fuel c offsetBandPred = 3
       ∧ eventWidth de fuel c offsetBandPred = 8 := by
@@ -1359,10 +1151,8 @@ theorem the_two_readings_disagree_off_zero (de : DefEnv) (fuel : Nat) (c : Ctx) 
     rw [offsetBandPred_cBands]
     simp [SExpr.evalF, toN, toI]
 
-/-- **And the old window missed every slot such a band names.**  Generic: a band whose base
-reaches the old window width names no slot the old sum could see, whatever the state — which is
-why `eventProb` was `0` at the two paper rows.  Compare
-`eventWidth_covers_every_slot_a_nonempty_band_names`, which is the repaired statement. -/
+/-- A band whose base is at least the largest band width names no slot in a window of that width.
+Compare `eventWidth_covers_every_slot_a_nonempty_band_names`. -/
 theorem the_old_window_missed_the_slots_an_offset_band_names (de : DefEnv) (fuel : Nat) (c : Ctx)
     (pr : SProp') (b : SExpr × SExpr)
     (hoff : eventWidthByMaxBandWidth de fuel c pr ≤ toN (SExpr.evalF de fuel c b.1)) :
@@ -1388,17 +1178,10 @@ noncomputable def outcomesHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
       CmpOp.relR op (eventProb de fuel c dim ρ pr).re (SExpr.evalF de fuel c bound).re
   | .and l r => outcomesHolds de fuel c dim ρ l ∧ outcomesHolds de fuel c dim ρ r
 
-/-- **The control for the floored reading's vacuity.**
-
-An `outcomesHolds` that compared `toI (bandReadsProb …)` with `toI (…)` would be worthless, and
-this theorem is the proof: at a probability of `1/2` against a bound of `0`, the floored
-comparison succeeds (`⌊½⌋ = 0 = ⌊0⌋`) and the real one fails.  Grover's `outcomes` line is exactly
-of that shape — `Pr[c[0,n) = s] = groverProb(n,k)` with `groverProb` strictly between `0` and `1` —
-so under the floored reading Grover's headline claim would be `0 = 0`: true of a program that
-never touches the record band.
-
-A control must discriminate.  This one exhibits one value at which the two readings disagree,
-which is what shows that reading through `relR` instead of `rel` changes the meaning. -/
+/-- Why `outcomesHolds` compares with `relR` and not with `rel`. A comparison through `toI` compares
+floors, and every probability below `1` floors to `0`. At probability `1/2` and bound `0` the
+floored comparison holds and the real one fails. Under it, Grover's line
+`Pr[c[0,n) = s] = groverProb(n,k)` would hold whenever both sides are below `1`. -/
 theorem outcomes_floored_was_vacuous :
     CmpOp.rel .eq (toI ((1 : ℂ)/2)) (toI ((0 : ℂ))) ∧ ¬ CmpOp.relR .eq ((1 : ℝ)/2) 0 := by
   constructor
@@ -1429,9 +1212,9 @@ noncomputable def specOutcomesOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
     --   the obligation would be "for every j < N, Pr[ ofPost(…) = j ] ≥ 4e⁻²/(π²(log₂N)⁴)", and
     --   `ofPost` returns `0` or a genuine order, so at any unattained `j` the probability is
     --   exactly `0` against a strictly positive bound.
-    -- `.guard` is the requires' antecedent, not the requires: see `SProp'.guard`'s docstring for
-    --   why the whole implication has no teeth here.  A block whose `requires` is not an
-    --   implication guards on `tt`, so no already-stated row changes shape.
+    -- `.guard` is the requires' antecedent, not the requires: at a `j` where the antecedent is
+    -- false the whole implication is true, so guarding on it would exclude nothing. A block whose
+    -- `requires` is not an implication guards on `tt`.
     SProp'.holds de fuel c' b.requires.guard →
     match b.assumes with
     | some pre =>
@@ -1457,9 +1240,9 @@ noncomputable def cregHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   ∀ p ∈ cs, bandProj dim ((p.1).wires de fuel c)
       (fun j => Nat.testBit (toN (SExpr.evalF de fuel c p.2)) j) * rho = rho
 
-/-- **The `ensures`' classical column, at a channel.**  Same binder discipline as
-`specTriple` and `specOutcomesOf`.  A block that names no record has `creg = []` and this is
-vacuously true — which is why adding it disturbs nothing already proved. -/
+/-- The `ensures`' classical column, at a channel, under the block's `∀` prefix as in `specTriple`
+and `specOutcomesOf`. A block that names no record has `creg = []`, and for it this is vacuously
+true. -/
 noncomputable def specCregOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
   underBinders de fuel b.binders c (fun c' =>
@@ -1470,15 +1253,9 @@ noncomputable def specCregOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
             * (Assertion.toVec de fuel c' dim pre)ᴴ)) post.creg
     | _, _ => True)
 
-/-- **The context A block's columns are evaluated at.**  Its `vars`, and its record base fed
-    from the unit's own declared `q:` width — which is what `Ctx.rbase` is for (a field fed from
-    the `q:` expression of the unit's own declaration line, which `SpecBlock.qWidth` parses), and
-    what `FormalRV.Examples.DJ.Parsed.djCtx` does as well.
-
-    **Setting `rbase` is load-bearing.**  A bare `{ vars := … }` would offset every `c`-space band
-    by `0` instead of by the declared width.  `Ctx.rbase`'s own docstring names the consequence for
-    the first lane that has records: DJ's `c[0,n)` would denote the padding band, not the
-    records. -/
+/-- The context that a block's columns are evaluated at: its variables, and its record base from the
+unit's declared `q:` width, which `SpecBlock.qWidth` parses. Without `rbase`, every `c`-space band
+would be offset by `0` instead of by the declared width. If `qWidth` is `none`, `rbase` is `0`. -/
 noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (dim : Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))),
@@ -1487,22 +1264,14 @@ noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
           { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))) } w)
       | none   => 0 }
 
-/-! **`specSat` lives downstream** — `FormalRV/QParamSpec/ProgramSatisfiesItsSpec.lean`.
+/-! `specSat`, the whole obligation, is in `FormalRV/QParamSpec/ProgramSatisfiesItsSpec.lean`. It
+uses `specLayeringOK` (the `depth` and `toffdepth` keys) and `resourceIsFullyMeant`, which are in
+`QParamLayering`, and that module imports this one. -/
 
-It cannot live here.  A meaning file cannot conjoin a checker it cannot see: `specLayeringOK`
-(which prices `depth`/`toffdepth`) and `resourceIsFullyMeant` (which forbids writing a key nothing
-checks) both live in `QParamLayering`, which imports this file.  A `specSat` defined here could not
-mention them, and the columns they check would bind nothing.
+/-! ## §V The triple is not vacuous -/
 
-The rule this encodes: **the whole obligation must sit downstream of every column checker**, so
-that adding a column can never be silently optional.  `blockCtx` stays here, because the columns
-themselves evaluate at it. -/
-
-/-! ## §V Anti-vacuity -/
-
-/-- **The default is `False`, and this is the compiled proof of it.**  A missing `assumes` does
-    not make the triple `True`.  A `True` default would let every `requires`-only lane "satisfy"
-    its spec while promising nothing, which is the vacuity class this file exists to prevent. -/
+/-- A block without `assumes` and without binders is not satisfied by any circuit. With a default of
+`True`, a block that states only `requires` would hold of every circuit. -/
 theorem triple_fails_without_assumes
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (hb : b.binders = []) (h : b.assumes = none) : ¬ specTriple b de fuel c dim C := by
@@ -1510,24 +1279,14 @@ theorem triple_fails_without_assumes
   rw [hb, h]
   cases b.ensures.bind Assertion.asWriter <;> exact id
 
-/-! **Why `hb : b.binders = []` is a hypothesis, stated rather than hidden.**
-
-`specTriple` applies the block’s `∀` prefix (`underBinders`), which is what makes a corpus
-block like `spec probe: ∀ u < 2 . ∀ v < 2 . …` mean its universal claim instead of only its
-`u = v = 0` instance.  But a `∀` over an empty range is vacuously true, so a block written
-`∀ u < 0 .` with no `assumes` is satisfied — correct ∀-semantics, and the reason this control
-does not hold without `hb`.
-
-⇒ The control holds exactly where the suite lives: every shipped block (DJ, Grover, MeasAdder,
-Shor) has `binders = []`.  For a binder-bearing block the anti-vacuity obligation is different in
-kind — it is the range being inhabited — and that belongs with the non-vacuity column
-(`N_false_at`), not here.  The narrowed hypothesis is deliberate, not an oversight. -/
+/-! The hypothesis `hb : b.binders = []` is needed. `specTriple` applies the `∀` prefix of the block
+(`underBinders`), and a `∀` over an empty range is true, so a block written `∀ u < 0 .` with no
+`assumes` is satisfied. For a block with binders, the corresponding obligation is that the range is
+inhabited. -/
 
 /-! ## §5 The indexed tensor `⊗ v < e . ket` — its soundness, machine-checked
 
-**A new ket constructor is a new way to be wrong, so its meaning is pinned here rather than
-argued in a docstring.**  `Ket.tensorIx` claims to be the iterated `Writer.tensor` — nothing more.
-The two theorems below are that claim, and they go red if the denotation ever drifts:
+`Ket.tensorIx` is the iterated `Writer.tensor`. The two theorems below state this:
 
 * the empty product (`e = 0`) is the identity — one branch, amplitude 1, input untouched;
 * the fold composes and the binder substitutes — `⊗ j < 2 . |1⟩_q[j]` is, on the nose, the

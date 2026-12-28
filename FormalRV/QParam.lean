@@ -4,10 +4,8 @@ import FormalRV.QParam.Elab
 -- The canonical `Circ → Option (BaseUCom …)` extractor: elab ⨟ toBaseCom ⨟ comUnitary, with
 -- `circUnitary?_sound`.  Retires `ProgramAdapters.DenoteU`.
 import FormalRV.QParam.Unitary
--- Migration theorem 1 of 4 for the `Circ.call`-carries-a-`MapExpr` refactor: `Circ.embed o b`
--- lowers exactly as `Circ.place (MapExpr.shift o) b`, in cost (unconditionally) and in
--- `toBaseCom` (under three stated side conditions) — plus the proved refutation on the `runAt`
--- and `denote` rails, which is the reason `embed` cannot simply be deleted everywhere.
+-- `Circ.embed o b` lowers exactly as `Circ.place (MapExpr.shift o) b`: in cost without conditions,
+-- and in `toBaseCom` under three stated side conditions.
 import FormalRV.QParam.EmbedIsAMap
 
 -- The worked exercises (16)

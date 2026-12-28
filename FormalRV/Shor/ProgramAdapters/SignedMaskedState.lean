@@ -1,37 +1,29 @@
 import FormalRV.Shor.ProgramAdapters.SignedRelease
 
 /-!
-# The masked pre-measurement state — the M6 interface, proved as a composition
+# The masked pre-measurement state
 
-This is the end of the circuit half of the Gidney-2025 chain.  It says: a phase-clean signed action
-that adds `V e` into a masked output register produces exactly the paper's `|ψ̃₁⟩`
-(`main.tex:478-484`), and grouping that state by the measured output value produces exactly the
-paper's `|ψ₂⟩` (`main.tex:515-521`) — with **equal amplitudes and equal phases** on exactly the set
+The setting is Gidney 2025 (arXiv:2505.15917). A phase-clean signed action that adds `V e` into a
+masked output register produces the paper's `|ψ̃₁⟩` (`main.tex:478-484`), and grouping that state by
+the measured output value gives the paper's `|ψ₂⟩` (`main.tex:515-521`), with equal amplitudes and
+equal phases on the set
 
     R(v) = { e | 0 ≤ (v − V e) mod M < W }
 
-which is the paper's `int(0 ≤ (V − f(e)) mod N < ⌈NS⌉)` verbatim.
+which is the paper's `int(0 ≤ (V − f(e)) mod N < ⌈NS⌉)`.
 
-## Why the equal-phase part is the whole point
+The paper says of its simulator that it "isn't sufficient to verify interference effects, or to
+verify that information wasn't incorrectly revealed (e.g. it can't verify that masking was done
+correctly)" (`main.tex:1295`). The two corresponding facts here are:
 
-`main.tex:1295`, the author on his own verification harness: it "isn't sufficient to verify
-interference effects, or to verify that information wasn't incorrectly revealed (e.g. it can't
-verify that masking was done correctly)".  Both of those are exactly the content of §3 here:
+* no interference: the map `s ↦ (s + V e) mod M` is injective on `[0, W)` when `W ≤ M`
+  (`output_fibre_inj`), so no two mask values reach the same output and no amplitudes add;
+* masking: the surviving set is `R(v)`, and every survivor carries the same coefficient (§3).
 
-* **no interference** — `output_fibre_inj` proves the map `s ↦ (s + V e) mod M` is injective on
-  `[0, W)` when `W ≤ M`, so no two mask values collide into the same output.  Were it not injective
-  the amplitudes would add, and the state would not be the uniform one the analysis assumes.
-* **masking correctness** — the surviving set is `R(v)` and nothing else, and every survivor carries
-  the same coefficient.  A relative phase here would be invisible to the paper's simulator and would
-  corrupt the subsequent frequency-basis measurement.
-
-## The obligations, all still explicit
-
-Nothing here is assumed that the literature does not assume.  The hypotheses of
-`preparesMaskedState_of_phaseClean` are: the circuit's signed action (`SignedBasisAction`, proved
-per gadget), its value map (`hval`), and phase-cleanliness on the support (`hclean`) — which is
-discharged from `SignedRelease`'s vent obligation.  All three are proof obligations about the
-frozen program, not assumptions.  `W ≤ M` is the paper's own mask-fits condition.
+`preparesMaskedState_of_phaseClean` takes as hypotheses the circuit's signed action
+(`SignedBasisAction`), its value map (`hval`) and phase-cleanliness on the support (`hclean`). These
+are obligations about a program and are not discharged here. `W ≤ M` is the paper's condition that
+the mask fits.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis
@@ -68,9 +60,8 @@ instance (W M a v : Nat) : Decidable (InWindow W M a v) := by
 
 /-! ## §2. The pre-measurement state — `|ψ̃₁⟩`
 
-`enc e s` is the machine's basis state with exponent `e` and output register `s`.  Keeping it
-abstract is deliberate: the layout is the frozen program's business, and pinning it here would make
-this theorem a claim about a layout of my choosing rather than about any circuit. -/
+`enc e s` is the machine's basis state with exponent `e` and output register `s`. It is a parameter,
+so the theorems hold for every layout. -/
 
 /-- The initial state: uniform over exponents and over the mask.  `main.tex:466-473`. -/
 noncomputable def maskedInit (dim : Nat) (enc : Nat → Nat → (Nat → Bool))
@@ -82,18 +73,18 @@ noncomputable def maskedFinal (dim : Nat) (enc : Nat → Nat → (Nat → Bool))
     (E W M : Nat) (V : Nat → Nat) (c : ℂ) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ∑ p ∈ Finset.range E ×ˢ Finset.range W, c • f_to_vec dim (enc p.1 ((p.2 + V p.1) % M))
 
-/-- **The interface.**  `u` prepares the masked state: it carries `maskedInit` to
+/-- **`u` prepares the masked state**: it carries `maskedInit` to
 `maskedFinal`, with every amplitude preserved — no relative phase anywhere. -/
 def PreparesMaskedState {dim : Nat} (u : BaseUCom dim) (enc : Nat → Nat → (Nat → Bool))
     (E W M : Nat) (V : Nat → Nat) (c : ℂ) : Prop :=
   uc_eval u * maskedInit dim enc E W c = maskedFinal dim enc E W M V c
 
-/-- **M6, proved.**  A signed action that (i) computes the masked sum on the support and
+/-- **Preparation of the masked state.**  A signed action that (i) computes the masked sum on the
+support and
 (ii) is phase-clean there, prepares the masked state.
 
-The two hypotheses are exactly the two proof obligations, and neither is assumed:
-* `hval` — the value obligation: the bit-value map really adds `V e` into the output register mod
-  `M`.  This is what the 41 gadget contracts add up to.
+The two hypotheses are the obligations about the program:
+* `hval` — the value obligation: the bit-value map adds `V e` into the output register mod `M`.
 * `hclean` — the phase obligation: every deferred correction has been discharged on the support.
   `SignedRelease.release_then_correction_is_phase_clean` is how a release site contributes to it. -/
 theorem preparesMaskedState_of_phaseClean {dim : Nat} {u : BaseUCom dim} {σ π}
@@ -109,8 +100,8 @@ theorem preparesMaskedState_of_phaseClean {dim : Nat} {u : BaseUCom dim} {σ π}
 
 /-! ## §3. The post-measurement state — `|ψ₂⟩`
 
-Grouping `maskedFinal` by the measured output value.  This is the statement the whole circuit exists
-to produce, and the one `main.tex:1295` says the paper's simulator cannot check. -/
+Grouping `maskedFinal` by the measured output value. By `main.tex:1295` the paper's simulator cannot
+check this statement. -/
 
 /-- The paper's `R(v)` — the exponents consistent with measuring `v`.  `main.tex:519, 528`. -/
 def consistentSet (E W M : Nat) (V : Nat → Nat) (v : Nat) : Finset Nat :=
@@ -174,7 +165,7 @@ theorem maskedFinal_by_outcome (dim : Nat) (enc : Nat → Nat → (Nat → Bool)
   refine Finset.sum_congr rfl (fun v _ => ?_)
   rw [consistentSet, Finset.sum_filter]
 
-/-! ## §4. Non-vacuity and the attributable negative control -/
+/-! ## §4. Non-vacuity and a negative control -/
 
 /-- Non-vacuity: `R(v)` is inhabited where the paper needs it — at `v = V e` every exponent whose
 window starts there survives, for any positive mask width. -/
@@ -184,11 +175,8 @@ theorem consistentSet_nonvacuous (E W M : Nat) (V : Nat → Nat) (e : Nat)
   simp only [consistentSet, Finset.mem_filter, Finset.mem_range]
   exact ⟨hE, ⟨0, hW, by simp [Nat.mod_eq_of_lt hV]⟩⟩
 
-/-- **Attributable negative control — `W ≤ M` is load-bearing.**
-
-Drop it and the fibre stops being a singleton: at `M = 2, W = 3` the mask values `0` and `2` land on
-the same output, so their amplitudes would add and the state would not be uniform.  This is the
-interference the paper's trajectory simulator cannot see. -/
+/-- **Negative control: `W ≤ M` is necessary.**  At `M = 2`, `W = 3` the mask values `0` and `2`
+land on the same output, so their amplitudes would add and the state would not be uniform. -/
 theorem output_fibre_not_inj_without_hWM :
     ¬ (∀ s s' : Nat, s < 3 → s' < 3 → (s + 0) % 2 = (s' + 0) % 2 → s = s') := by
   intro h

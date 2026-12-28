@@ -52,9 +52,7 @@ structure Header where
 
 /-! ## Typed registers reach this reader too (`File.lean` §0b).
 
-`qec_def` binds `01`–`09` through `parseProgram`, so if only the newer reader learned the grammar
-the corpus would be split across two spellings of the same thing — which is exactly how two rails
-start disagreeing about what a file means.  `codes:` here lists types; the program header's
+Registers are written as in `File.lean`: `codes:` lists types; the program header's
 `(Surface[2] P, …)` list declares the blocks; and the family table is the second resolved against
 the first, so a register whose type `codes:` does not list is refused. -/
 
@@ -106,8 +104,7 @@ def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
       | _ => .error s!"expected `Type[count] Name` in `{t}`"
   | _ => .error s!"expected `Type[count] Name` in `{t}`"
 
-/-- A merge binding names a type `codes:` declares.  This reader gets the same rule as
-`File.lean`'s, or the two rails disagree about what a merge line means.
+/-- A merge binding names a type `codes:` declares.  The rule is the same as in `File.lean`.
 `n` is still verified against the operands by `mergeAt`; the declaration moved, the obligation
 did not. -/
 def mergedTyP (tys : List (String × CSSCode × Nat × Nat)) (nm : String) :
@@ -193,10 +190,8 @@ def parseDeclaredParams (s : String) : Except String (String × Nat × Nat) :=
 range parser, not two. -/
 def parseAncRange (s : String) : Option CRange :=
   let t := s.trimAscii.copy
-  -- The long spelling first, AND the order is load-bearing.  `"ancilla[0,5)"` does start with
-  --   `"anc"`, so testing the short spelling first would leave `"cilla[0,5)"` for `parseCRange`.
-  -- Longest first, and `LogicalAncilla[` leads: every shorter spelling is a prefix
-  -- hazard of the same kind that made `ancilla[0,5)` parse as `cilla[0,5)`.
+  -- The longer spellings are tested first. `ancilla[0,5)` starts with `anc`, so a test on the short
+  -- spelling alone would leave `cilla[0,5)` for `parseCRange`.
   if t.startsWith "LogicalAncilla[" then parseCRange ("c[" ++ (t.drop 15).toString)
   else if t.startsWith "ancilla[" then parseCRange ("c[" ++ (t.drop 8).toString)
   else if t.startsWith "anc[" then parseCRange ("c[" ++ (t.drop 4).toString)
@@ -362,14 +357,8 @@ def parseProgram (src : String) :
           | some (nm, mergedAs, _) =>
             if blk.trimAscii.copy != nm then
               throw s!"line {ln}: `split {blk.trimAscii.copy}` but the open merged block is `{nm}`"
-            -- Address-only, not `commonAxis`.  The uniform-axis demand forced the whole yield
-            --   list onto one axis; a `mergeBatch` of several products need not share one, so a
-            --   mixed-axis batch was unclosable — and `File.lean` accepts exactly that text.
-            --   Nothing is lost: the `merge` line itself still goes through `commonAxis`, and the
-            --   axis of a split was never compared with the axis of its merge, so this clause only
-            --   ever constrained the split line against itself.  The obligation it exists for —
-            --   "a split yields exactly the operands that were merged" — is unchanged and still
-            --   checked, on the addresses, which is what `mergedAs` holds.
+            -- Only the addresses are compared. The products of a `mergeBatch` need not share one
+            -- axis. The `merge` line itself is checked with `commonAxis`.
             else match parseFactors lhsF with
               | some fs =>
                 if fs.map Prod.snd != mergedAs then
@@ -379,28 +368,14 @@ def parseProgram (src : String) :
                   openMerge := none
               | none => throw s!"line {ln}: bad factor list on the left of `= split`"
         | _ => throw s!"line {ln}: expected `<factors> = split <block>`"
-      -- The parallel seam — Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at
-      --   once.  Without this production `qec_def` could bind no file containing a batch:
-      --   `QECStmt.mergeBatch` would be a node this reader's grammar has no way to produce.
-      -- Flat, and that is forced.  `logicalLines` trims every line, so this reader cannot see
-      --   indentation and `File.lean`'s block form (`… with anc[lo,hi):` + indented body) is
-      --   unreadable here.  The flat form is what both readers can agree on — the same choice
-      --   `merge` already made, and `loop_seam.qec:38` writes one.
-      -- Per-factor axis, no `commonAxis`: matches `File.targetAt` exactly.  Two readers that
-      --   disagree about one text is a defect in itself.
-      -- `k` is deliberately not checked here — this reader's own header states that a merged
-      --   block's `k` and `d` are the author's claim, and `File.obMergedK` owns the rule.  Stating
-      --   it in a second home would let a width-blind `k` disagree with physics in one place and
-      --   not the other.
-      -- `mergeBatchHR` — the hypergraph gadget (main.tex:439).  Same node, same costs; the two
-      --   forms differ only in which non-interference condition `File.lean` checks (C11′ logical
-      --   disjointness vs C11 physical-support disjointness).
-      -- This reader checks neither, and that is the point of writing it down: `Parser.parseProgram`
-      --   runs no obligations at all, so a `qec_def`-bound constant carries the batch's shape and
-      --   none of its conditions.  `File.parseQecFile` is the rail that checks.  What this
-      --   production buys is that the two readers do not disagree about a text — without it,
-      --   `File.lean` would accept `mergeBatchHR` and this reader would answer `unknown statement`,
-      --   a defect in itself regardless of which one checks more.
+      -- A batch, Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at once. The
+      -- statement is flat because `logicalLines` trims every line, so this reader cannot see the
+      -- indented block form `… with anc[lo,hi):` that `File.lean` also accepts. The axis is read
+      -- per factor, as in `File.targetAt`. `mergeBatchHR` is the hypergraph form of the gadget. It
+      -- has the same node and the same cost as `mergeBatch`, and differs only in the condition
+      -- `File.lean` checks: disjoint logical qubits (`obBatchLogicalDisjoint`) instead of disjoint
+      -- physical support (`obBatchDisjoint`). This reader checks neither condition, nor the merged
+      -- block's `k` (`File.obMergedK`). `File.parseQecFile` checks them all.
       else if (l.splitOn " = mergeBatchHR ").length == 2 then
         match l.splitOn " with " with
         | [lhs, ancS] =>

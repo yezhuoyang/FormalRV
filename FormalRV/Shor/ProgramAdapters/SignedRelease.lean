@@ -2,45 +2,25 @@ import FormalRV.Shor.ProgramAdapters.SignedBasisAction
 import FormalRV.Core.GateDecompositions
 
 /-!
-# The measured X-basis release, per outcome — where the paper's phase kickback comes from
+# The measured X-basis release, per outcome
 
-`SignedBasisAction.lean` is unitary.  Gidney's `mx_rz` / `del_measure_x` are measurements, and they
-are the source of every phase correction the paper defers into a vent.  This module states what one
-of those releases does, exactly, on an arbitrary superposition.
+The X-basis measurements by which Gidney 2025's circuits release registers (the methods mx_rz and
+del_measure_x of the paper's reference code) are the source of the phase corrections that the paper
+defers. This module states what one release does to an arbitrary superposition.
 
-## The cell
-
-`Circ.mz q` is `measure q q ⨾ cif q (X q)` — a Z-basis measure-and-reset.  Gidney's release is that
-cell preceded by a Hadamard (`GidneyPrograms.lean`'s `mxDescending` body is `H ⨾ mz`), i.e. an
-**X-basis** measure-and-reset.  Under `c_eval` the whole cell is the CPTP sum over outcomes
-(`c_eval` in `FormalRV/Core/DensitySem.lean`, the `Com.meas` arm); this module gives the individual
-outcome branch, which is where a sign can live.
-
-## What is proved here
+`Circ.mz q` is a Z-basis measure-and-reset, and the release is that cell after a Hadamard. Under
+`c_eval` the cell is the sum over outcomes (`Com.meas` in `FormalRV/Core/DensitySem.lean`). Here
+each outcome branch is stated separately, because a sign is visible only there:
 
     proj q dim b * (uc_eval (H q) * |f⟩)  =  (√2/2) · (-1)^(b ∧ f q) • |f[q := b]|
 
-so on outcome `b` the release
-  * forces wire `q` to `b` — the "reset" half, which `dSem` already records; and
-  * multiplies the branch by `(-1)^(b ∧ f q)` — the kickback, which `dSem` discards.
+On outcome `b` the release sets wire `q` to `b`, which `dSem` records, and multiplies the branch by
+`(-1)^(b ∧ f q)`, which `dSem` discards. `release_branch_superposition` transports this to a
+superposition, where the factor becomes a relative phase.
 
-`release_branch_superposition` transports that across a superposition by linearity, and this is
-where the kickback becomes a relative phase: the branches with `f q = true` are negated and the
-others are not, so the state is genuinely changed whenever the outcome is `b = true`.
-
-## What is not proved here, and must not be assumed
-
-1. **That the vent table equals this sign function.**  The paper's `venting_into(V)` records
-   `V[a] ^= parity(m & T[a])` and later discharges it with `qpu.z(V[Q_addr])`.  That the recorded
-   table is the kickback of the release that produced it is a proof obligation about the frozen
-   program's table arithmetic, not something to be posited.  §4 states the cancellation shape and
-   isolates exactly that obligation as a hypothesis of the *lemma*, so it cannot be smuggled.
-2. **That the released wire is a function of the rest of the machine.**  Nothing here needs it —
-   §3 is pure linearity.  But it is what makes `f ↦ f[q := b]` injective on the support, hence what
-   rules out two branches colliding and interfering.  It is a property of the circuit at that point
-   (concretely: "the wraparound qubit really is the borrow bit"), and it must be proved for each
-   release site.
-3. Anything about `Circ`.  Nothing below mentions it.
+Not proved here: that the paper's table of deferred phases equals this sign function (§4 takes it as
+the hypothesis `hvent`); that the released wire is a function of the other wires, which is what
+keeps two branches from colliding and must be proved at each release site; anything about `Circ`.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis
@@ -75,19 +55,19 @@ theorem release_branch_basis (dim q : Nat) (hq : q < dim) (b : Bool) (f : Nat �
   · rw [h0, h1]
     cases f q <;> simp [sgn, relAmp]
 
-/-! ## §2. The sign is real — two statements, and the difference between them matters
+/-! ## §2. The sign as a relative phase
 
 With branches that differ only on the released wire, `f[q:=0]` and `f[q:=1]`, the input is a `|+⟩`
 eigenstate on wire `q`, the two images coincide, and the `b = true` amplitude is zero
 (`release_on_a_plus_eigenstate` below).
 
-To exhibit a sign you need the released wire entangled with the rest: two branches whose remaining
-wires differ and whose released wire differs.  Then the images are distinct basis states and the
-sign survives as a genuine relative phase.  That is exactly the situation in the paper — the
-released wire is a borrow/wraparound flag computed from the data. -/
+A sign is visible when the released wire is entangled with the rest: two branches whose remaining
+wires differ and whose released wire differs. Then the images are distinct basis states and the sign
+survives as a relative phase. This is the situation in the paper, where the released wire is a
+borrow or wraparound flag computed from the data. -/
 
 /-- Sanity check on §1: on a `|+⟩` eigenstate of the released wire, the `b = true` branch has zero
-amplitude.  Nothing about phases; this pins that §1's two signs really do cancel where they must. -/
+amplitude, because §1's two signs cancel. -/
 theorem release_on_a_plus_eigenstate (dim q : Nat) (hq : q < dim) (f : Nat → Bool) :
     proj q dim true * (uc_eval (BaseUCom.H q : BaseUCom dim)
         * (f_to_vec dim (update f q false) + f_to_vec dim (update f q true))) = 0 := by
@@ -103,8 +83,8 @@ theorem release_on_a_plus_eigenstate (dim q : Nat) (hq : q < dim) (f : Nat → B
 
 /-- **The sign as a relative phase.**  Two branches whose released wire is entangled with the
 rest: `y0` has it clear, `y1` has it set, and they differ elsewhere too.  On outcome `b = true` the
-release negates the second branch and not the first, and the two images are distinct basis states —
-so this is a relative phase, not a global one, and it is exactly what the vent must cancel. -/
+release negates the second branch and not the first. When the two images are distinct basis states
+this is a relative phase, and it is what the deferred correction must cancel. -/
 theorem release_sign_is_a_relative_phase (dim q : Nat) (hq : q < dim) (y0 y1 : Nat → Bool)
     (h0 : y0 q = false) (h1 : y1 q = true) :
     proj q dim true * (uc_eval (BaseUCom.H q : BaseUCom dim)
@@ -116,9 +96,8 @@ theorem release_sign_is_a_relative_phase (dim q : Nat) (hq : q < dim) (y0 y1 : N
 
 /-! ## §3. Transport to a superposition — pure linearity, no hypothesis
 
-This is the statement the vent has to cancel.  Each branch picks up its own `(-1)^(b ∧ x i q)`, so
-on outcome `b = true` the release introduces a genuine relative phase between the branches whose
-released wire was set and those whose was not. -/
+Each branch picks up its own `(-1)^(b ∧ x i q)`, so on outcome `b = true` the release introduces a
+relative phase between the branches whose released wire was set and those whose was not. -/
 
 theorem release_branch_superposition {ι : Type} (dim q : Nat) (hq : q < dim) (b : Bool)
     (S : Finset ι) (x : ι → (Nat → Bool)) (α : ι → ℂ) :
@@ -129,18 +108,16 @@ theorem release_branch_superposition {ι : Type} (dim q : Nat) (hq : q < dim) (b
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Matrix.mul_smul, Matrix.mul_smul, release_branch_basis dim q hq b, smul_smul, mul_comm]
 
-/-! ## §4. The cancellation shape — and the obligation it isolates
+/-! ## §4. Cancelling the sign by a later correction
 
-The paper's vent discharge is a phase lookup, `qpu.z(V[Q_addr])`, applied at some later point.  By
-`SignedBasisAction.signed_seq` a later diagonal correction with sign `τ` composes by XOR.  So the
-release-then-correct composite is phase-clean on the support **exactly when `τ` agrees with the
-release's kickback there**.
+The paper discharges its deferred phases by a phase lookup applied at a later point
+("qpu.z(V[Q_addr])" in the reference code). By `SignedBasisAction.signed_seq` a later diagonal
+correction with sign `τ` composes by XOR. So the release followed by the correction is phase-clean
+on the support exactly when `τ` agrees with the release's sign there.
 
-Read the hypothesis `hvent` carefully.  It is not a licence to assume the vent works — it is the
-obligation, isolated.  Discharging it for the frozen program means proving that the table
-`V[a] ^= parity(m & T[a])` built by `venting_into` really does evaluate, at the address the
-discharge reads, to the flag of the release that wrote it.  That is table arithmetic about
-`Gidney2025Direct`, and it is the next increment. -/
+The hypothesis `hvent` states that agreement. To discharge it for a program, one proves that its
+table of recorded phases, `V[a] ^= parity(m & T[a])` in the paper, evaluates to the flag of the
+release at the address the lookup reads. That is not done here. -/
 
 theorem release_then_correction_is_phase_clean {ι : Type} (q : Nat) (b : Bool)
     (S : Finset ι) (x : ι → (Nat → Bool)) (τ : (Nat → Bool) → Bool)
@@ -150,10 +127,8 @@ theorem release_then_correction_is_phase_clean {ι : Type} (q : Nat) (b : Bool)
   rw [hvent i hi]
   cases (b && x i q) <;> rfl
 
-/-- The content of §4 without the trivial-looking `xor` collapse: the composite sign of
-`release ⨾ correction` is `(b ∧ x i q) ⊕ τ (x i [q := b])`, and `hvent` is precisely what makes it
-`false`.  Stated separately so the obligation is visible in the statement rather than hidden in a
-definitional unfolding. -/
+/-- The composite sign of `release ⨾ correction` is `(b ∧ x i q) ⊕ τ (x i [q := b])`. It is `false`
+on the support if and only if `hvent` holds. -/
 theorem release_kickback_cancelled_iff {ι : Type} (q : Nat) (b : Bool)
     (S : Finset ι) (x : ι → (Nat → Bool)) (τ : (Nat → Bool) → Bool) :
     (∀ i ∈ S, xor (b && x i q) (τ (update (x i) q b)) = false)
@@ -167,11 +142,10 @@ theorem release_kickback_cancelled_iff {ι : Type} (q : Nat) (b : Bool)
     rw [h i hi]
     cases (b && x i q) <;> rfl
 
-/-! ## §5. Non-vacuity and the attributable negative control -/
+/-! ## §5. Non-vacuity and a negative control -/
 
-/-- Non-vacuity: the `hvent` obligation is satisfiable — take `τ` to be the flag read back off the
-released wire's source.  (This witness is a function of the branch, which is why the real discharge
-must be a lookup on an address that determines the branch.) -/
+/-- Non-vacuity: `hvent` is satisfiable when the state after the release determines the flag
+(`hinj`). The witness `τ` looks the flag up from that state. -/
 theorem release_vent_obligation_is_satisfiable {ι : Type} (q : Nat) (b : Bool)
     (S : Finset ι) (x : ι → (Nat → Bool)) (hinj : ∀ i ∈ S, ∀ j ∈ S,
       update (x i) q b = update (x j) q b → (b && x i q) = (b && x j q)) :
@@ -188,11 +162,9 @@ theorem release_vent_obligation_is_satisfiable {ι : Type} (q : Nat) (b : Bool)
   · rename_i hno
     exact absurd ⟨i, hi, rfl⟩ hno
 
-/-- **Attributable negative control — the obligation is not vacuous.**
-
-If the correction is simply omitted (`τ ≡ false`) then on outcome `b = true` the composite sign is
-`x i q`, which is not `false` on any branch whose released wire was set.  So `hvent` really is
-carrying weight: drop it and phase-cleanliness fails. -/
+/-- **Negative control: omitting the correction is not phase-clean.**  With `τ ≡ false`, on outcome
+`b = true` the composite sign is `x i q`, which is `true` on every branch whose released wire was
+set. -/
 theorem omitting_the_vent_is_not_phase_clean (q : Nat) (x : Nat → Bool) (hx : x q = true) :
     ¬ (∀ i ∈ ({0} : Finset (Fin 1)),
         xor (true && (fun _ => x) i q) ((fun _ => false) (update ((fun _ => x) i) q true)) =

@@ -379,7 +379,7 @@ theorem satCells_of_forgetRest {dim : Nat} (L : List (Nat × Bool)) (rs : List N
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hvec x, Matrix.zero_mulVec]
+    exact (hvec x).trans (Matrix.zero_mulVec x).symm
   have hρP : ρ * cellsProj dim L = ρ := by
     have : ρ * (1 - cellsProj dim L) = 0 := hρQ
     rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at this

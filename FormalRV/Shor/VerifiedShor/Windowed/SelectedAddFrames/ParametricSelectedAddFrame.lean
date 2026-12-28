@@ -89,8 +89,7 @@ noncomputable def toyWindow2SelectedAddGate_qstart
     (Gate.seq (toyWindow2Case2Gate_qstart bits q_start N a k flagIdx flagPos b0Idx b1Idx)
               (toyWindow2Case3Gate_qstart bits q_start N a k flagIdx flagPos b0Idx b1Idx))
 
-/-- **Frame property of a single case gate.** Any `toyWindow2CaseN`
-gate (N ∈ {1, 2, 3}) commutes with an `update _ p v` whose position
+/-- **Frame property of the case-3 gate.** The gate commutes with an `update _ p v` whose position
 `p` is disjoint from the Cuccaro workspace, distinct from `b0Idx`,
 `b1Idx`, `flagIdx`, and `flagPos`. -/
 theorem toyWindow2Case3Gate_qstart_commute_update_disjoint
@@ -272,8 +271,8 @@ theorem toyWindow2SelectedAddGate_qstart_commute_update_data_disjoint
 
 /-! ## Architecture D state-builder + data preservation
 
-For Gidney-style Architecture D, the input state has:
-- official data register at positions `[0, bits)` holding bits of `x`
+In this layout (called Architecture D below) the input state has:
+- the data register at positions `[0, bits)` holding bits of `x`
   (big-endian, matching `encodeDataZeroAnc`);
 - shifted Cuccaro workspace at `q_start = bits` holding the
   accumulator `acc`;
@@ -293,11 +292,9 @@ window controls.
 
 Full single-window arithmetic correctness on `gidneyComputeInput`
 (an actual `acc → (acc + a * windowValue) % N` advance) is not
-proved in this section; it requires q_start-parametric versions of
-the Cuccaro internal helpers (`mod_add_state_eq_when_control_false`,
-`mod_add_above_layout_noop_on_F`, etc.) that the
-`toyWindow2CaseN_state_eq_*` proofs depend on. Those helpers
-unfold the Cuccaro adder internals. -/
+proved in this section; it needs versions, at an arbitrary q_start, of the Cuccaro helpers
+(`mod_add_state_eq_when_control_false_on_Case3Input`, `mod_add_above_layout_noop_on_F` and others)
+on which the state equalities of the window-2 case gates depend. -/
 
 /-- **Architecture D window-0 control position.** Bit `2*k` of `x`
 lives at this position in the big-endian data register. -/
@@ -414,7 +411,6 @@ theorem gidneyFlagPos_ne_gidneyB1 (bits k : Nat)
     (hwin : 2 * k + 1 < bits) :
     gidneyFlagPos bits ≠ gidneyB1Idx bits k := by
   unfold gidneyFlagPos gidneyB1Idx; omega
-
 
 end Windowed
 end FormalRV.Shor.VerifiedShor

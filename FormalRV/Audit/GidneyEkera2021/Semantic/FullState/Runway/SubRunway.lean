@@ -81,7 +81,7 @@ theorem ones_add_ones {M u r : ℕ} (hM : 0 < M) (hu : u < M) (hr : r ≤ M) :
       Nat.mod_eq_of_lt (by omega : r - u - 1 < M), Nat.mod_eq_of_lt (by omega : u + M - r < M)]
     omega
 
-/-- the parser's `(a - b) % m`, with an honestly signed difference -/
+/-- the parser's `(a - b) % m`, whose difference is signed, is `(x + M - y) % M` in ℕ -/
 theorem valN_modSub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y M : Nat)
     (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ))
     (hm : SExpr.evalF de fuel c m = (M : ℂ)) (hM : 0 < M) (hy : y ≤ M) :

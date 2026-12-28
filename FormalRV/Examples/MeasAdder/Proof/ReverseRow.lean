@@ -82,10 +82,8 @@ at `F+8` with its arguments at `F+7`; the recursive `vRevSeg` sits in an argumen
 costs 1 to enter `vRevSeg` plus the gap `vMInt` opens.  The bound is `F + 2*m + 9`, and at level
 `m+1` the inner call lands at exactly `F + 2*m + 9` — the IH.
 
-`hmj : m ≤ j` is load-bearing, not housekeeping.  `ma_vMInt_value` demands `1 ≤ I`, and the
-index here is `j - m`; at `m = j` the innermost application is `vMInt 1` and one step further
-would be `vMInt 0`, which that lemma refuses.  The corpus meets it exactly: the row instantiates
-at `m = j = n-2`. -/
+The hypothesis `m ≤ j` is needed: `ma_vMInt_value` asks for `1 ≤ I`, and the indices here are
+`j, j-1, …, j-m+1`. The row uses the lemma at `m = j = n-2`, where the last index is `1`. -/
 theorem ma_vRevSeg_value (j x : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Je Xe : SExpr), m ≤ j →
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
@@ -156,10 +154,8 @@ theorem ma_vRevSeg_value (j x : Nat) :
 /-- Anti-vacuity — reachable over the corpus's own `maDefs` at `m = j = 2`: two real levels of
 the `vMInt` nesting, indices `2` then `1` (the tightest `1 ≤ I` allows), at a value that moves.
 
-**The first version of this witness was itself vacuous, twice over.**  It used `x = 7`, and
-`vRevSegNat 2 2 7 = 7` — the identity, so the lemma would have stayed green if `vRevSeg` were
-`fun _ _ x => x`.  `x = 292 ↦ 1732` is a genuine three-stage move; 3072 of the first 4096 inputs
-move, so hitting a fixed point was luck, not scarcity. -/
+The value matters: some inputs are fixed points of `vRevSegNat 2 2`, for example `7`, and would not
+distinguish `vRevSeg` from the identity. Here `292 ↦ 1732`. -/
 theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF maDefs (F + 2*2 + 9) c
         (SExpr.app "vRevSeg" [.lit 2, .lit 2, .lit 292])
@@ -173,13 +169,10 @@ theorem ma_vRevSeg_witness_is_not_the_identity : vRevSegNat 2 2 292 ≠ 292 := b
 /-! ### the loop ⟷ define bridge
 
 The gadget body is `for 0 ≤ k < n-2: gidneyMeasInteriorRev(n-2-k, …)`, i.e. a `foldl` applying
-`vMInt` at a descending index; the `define` is a right-nested recursion.  This says they are the
-same function — the same shape `majWordN_foldl` and `bandWordN_foldl` carry for their words.
-
-The directions agree, and that is checked here rather than assumed.  `(List.range m).foldl`
-applies `k = 0` first, and `vRevSegNat (m+1)` applies `vMIntNat (j-m)` outermost — i.e. Last.  So
-the loop's first trip is the recursion's innermost application.  Had they disagreed the row would
-need a `List.reverse`, which is what `inverse-folds-peel-opposite-ends` records going wrong. -/
+`vMInt` at a descending index; the `define` is a right-nested recursion.  The two are the same
+function. `(List.range m).foldl` applies `k = 0` first, and `vRevSegNat (m+1)` applies
+`vMIntNat (j-m)` outermost, so last: the first trip of the loop is the innermost application of the
+recursion. -/
 theorem vRevSegNat_foldl (j x : Nat) : ∀ m : Nat,
     (List.range m).foldl (fun v k => vMIntNat (j - k) v) x = vRevSegNat m j x := by
   intro m
@@ -304,17 +297,14 @@ theorem ma_release_chan (dim I CB : Nat) (hd : 3*I+2 < dim) (hsd : CB < dim)
 
 /-! ## P4 the BaseCom-level mixture ledger
 
-`MxLC`, `MxLC_seq'` and `MxLC_pure_seq` moved to
-`FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §5 and are exported back here.
+`MxLC`, `MxLC_seq'` and `MxLC_pure_seq` are declared in
+`FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §5 and exported here.
 
-**This is the rule the `IsPairChannel` table cannot state.**  Every canonical composition
-rule in `FormalRV/QParamSpec/Triple/SpecTripleCallFrame.lean` takes `hpair : IsPairChannel`, and a
-pair channel maps a coherence to a coherence while a measurement maps it to a mixture.  `MxLC` is
-what a measuring callee does satisfy, `MxLC_seq'` composes two of them, and `MxLC_pure_seq` composes
-a unitary prefix with a measuring tail.  Keeping them in this example-named file is what kept them
-out of reach of `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean`,
-which had to import this file — an upward edge from the rail into `Examples/`.  `MxLC_revLoop` below
-stays: it names this lane's `vMInt` / `vRevSeg`. -/
+The composition rules for calls in `FormalRV/QParamSpec/Triple/SpecTripleCallFrame.lean` have the
+hypothesis `IsPairChannel`, which a measuring callee does not satisfy: a pair channel maps a
+coherence to a coherence. `MxLC` is the property that a measuring callee has. `MxLC_seq'` composes
+two of them, and `MxLC_pure_seq` composes a unitary prefix with a measuring tail. `MxLC_revLoop`
+below is the loop rule for the cells `vMInt` of the reverse sweep. -/
 
 export FormalRV.QParamSpec.BasisMeasChain (MxLC MxLC_seq' MxLC_pure_seq)
 

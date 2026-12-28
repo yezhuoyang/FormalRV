@@ -170,7 +170,7 @@ whole list, so a `gidAdder` lowering does not transfer for free: `List.find?` re
 match, and the two lists are not the same list.  Settle it by `rfl` before building anything on
 top. -/
 
-/-- the lookup agrees — cheap, and it is the fact any environment-congruence lemma would rest on. -/
+/-- The two environments give the same definition of `gidAdder`. -/
 theorem gidAdder_lookup_agrees :
     maGadgets.find? (fun g => g.name == "gidAdder")
       = gidGadgets.find? (fun g => g.name == "gidAdder") := by
@@ -323,7 +323,7 @@ theorem maCopyFlag_lower (dim bits flag : Nat) (env venv : List (String × Nat))
   exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
 /-- **And it is the library flag-copy.**  `copyTargetHighBitToFlag bits flagIdx` is
-`Gate.CX (target_idx bits) flagIdx` (`Def.lean:278`), and `target_idx bits = 3*bits + 1` — so this
+`Gate.CX (target_idx bits) flagIdx` (`Def.lean`), and `target_idx bits = 3*bits + 1` — so this
 one is a `rfl`, not a bridge. -/
 theorem maCopyFlagG_eq (bits flag : Nat) :
     maCopyFlagG bits flag = copyTargetHighBitToFlag bits flag := rfl
@@ -360,7 +360,7 @@ theorem maModAddDirty_lower (dim bits N cst flag : Nat) (env venv : List (String
         (maCopyFlag_lower dim bits flag env venv)
         (maCondAdd_lower dim (bits+1) N flag env venv)))
 
-/-- **And it is `modAddConstGate_dirtyFlag`.**  `Def.lean:289` is the same right-nested spine —
+/-- **And it is `modAddConstGate_dirtyFlag`.**  `Def.lean` is the same right-nested spine —
 `addConst ⨾ (subConst ⨾ (copyFlag ⨾ condAdd))` — so the four sub-gates line up one for one and the
 three action bridges above discharge it. -/
 theorem maModAddDirtyG_applyNat (m N cst flag : Nat) (f : BasisFn) :
@@ -394,7 +394,7 @@ theorem maFlagUncompute_lower (dim bits cst flag : Nat) (env venv : List (String
         (congrArg some (by simp only [Nat.zero_add]; rfl))
         (maAddConst_lower dim (bits+1) cst env venv)))
 
-/-- **And it is `flagUncomputeGate`** (`Def.lean:300`), spine for spine. -/
+/-- **And it is `flagUncomputeGate`** (`Def.lean`), spine for spine. -/
 theorem maFlagUncomputeG_applyNat (m cst flag : Nat) (f : BasisFn) :
     Gate.applyNat (maFlagUncomputeG (m+1) cst flag) f
       = Gate.applyNat (flagUncomputeGate (m+1) cst flag) f := by
@@ -433,7 +433,7 @@ theorem maModAddConst_lower (dim bits N cst : Nat) (env venv : List (String × N
 
 /-- **The parse of `maModAddConst` has `modAddConstGate`'S action.**
 `modAddConstGate bits N c = dirtyFlag ⨾ flagUncompute` at flag `adder_n_qubits (bits+1)`
-(`Def.lean:309`), which `ma_flag_idx_eq` identifies with the `.prog`'s `3*bits + 5`. -/
+(`Def.lean`), which `ma_flag_idx_eq` identifies with the `.prog`'s `3*bits + 5`. -/
 theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
     Gate.applyNat (maModAddConstG (m+1) N cst) f
       = Gate.applyNat (modAddConstGate (m+1) N cst) f := by
@@ -1127,7 +1127,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (2 + 3*q.2) % 3 = 2 by omega]
       rfl
-    · -- Control — returned unchanged, which is the point of a controlled gate
+    · -- Control, returned unchanged
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = ctl := by
         have h := List.mem_singleton.mp (by simpa using hq); rw [h]
@@ -1280,24 +1280,18 @@ theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
         (maCtrlModAddConstG bits N ((a * 2^1) % N) (3*bits + 5 + 1) (3*bits + 5 + 2)) = _
   norm_num
 
-/-! ## §13 `maMultTargetSwap` — stage 2 of the in-place multiplier, and a real term pin
+/-! ## §13 `maMultTargetSwap`: stage 2 of the in-place multiplier
 
 `mult_target_swap` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) exchanges each multiplier
-qubit `adder_n_qubits (bits+1) + k` with the adder target qubit `target_idx k = 3*k + 1`.  Its own
-docstring records why it cannot reuse `register_swap`: the target register is interleaved with the
-adder's read/carry positions, so the pairs are non-contiguous.
+qubit `adder_n_qubits (bits+1) + k` with the adder target qubit `target_idx k = 3*k + 1`. It is not
+an instance of `register_swap`, because the target register is interleaved with the read and carry
+positions of the adder.
 
-**Unlike §12, this one is a term pin, and the difference is instructive.**  §12's fold is over
-`maCtrlModAddConstG` — a corpus gate that is provably not its library counterpart as a term (§6c of
-`CorpusArithModMult`), so §12 can only bridge at `applyNat`.  Here the cell is the library
-`qubit_swap`: the `.prog` writes the three CNOTs inline, and three statements parse right-nested to
-`seq (CX a b) (seq (CX b a) (CX a b))` — `qubit_swap`'s definition, term for term.  So
-`maMultTargetSwapG_eq` below is a genuine pin.
-
-The three CNOTs are written inline rather than as a `maQubitSwap` gadget on purpose: `modmult.prog`
-already declares `mmQubitSwap` for the Cuccaro layout, and a second declaration of the same
-three-CNOT block would be a duplicate circuit under a different name.  Inline, the parse pins
-straight to the library primitive and nothing is duplicated. -/
+`maMultTargetSwapG_eq` is an equality of terms. The `.prog` writes the three CNOTs inline, and they
+parse to `seq (CX a b) (seq (CX b a) (CX a b))`, which is the definition of `qubit_swap`. This
+differs from §12, where the fold is over `maCtrlModAddConstG`, a gate that is not equal to its
+library counterpart as a term (§6c of `CorpusArithModMult`), so that §12 works at the level of
+`applyNat`. -/
 
 def maMultTargetSwapG (bits multBits : Nat) : Gate :=
   ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) multBits
@@ -1354,9 +1348,8 @@ theorem maMultTargetSwap_lower (dim bits multBits : Nat) (env venv : List (Strin
       rw [Nat.zero_add]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)) multBits
 
-/-- Anti-vacuity: at `multBits = 0` the fold is `Gate.I` and would prove nothing, so the witness
-    has two trips — and it exhibits the non-contiguity that is the whole point of this gadget: at
-    `bits = 1` the multiplier wires are 8, 9 while the targets are 1, 4. -/
+/-- The swap at `bits = 1` and two multiplier bits: the multiplier wires are 8 and 9, and the
+targets 1 and 4 are not contiguous. -/
 theorem maMultTargetSwapG_is_not_trivial :
     maMultTargetSwapG 1 2
       = Gate.seq (Gate.seq Gate.I (qubit_swap 8 1)) (qubit_swap 9 4) := by
@@ -1544,37 +1537,29 @@ theorem maRevRegSwap_lower (dim n offA offB : Nat) (env venv : List (String × N
       rw [Nat.zero_add]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)) n
 
-/-- Anti-vacuity, and it is load-bearing for the *reversed* one.  At `n = 2` the two families
-    differ — `maRegSwap` pairs `(10,20),(11,21)` while `maRevRegSwap` pairs `(10,21),(11,20)`.  A
-    witness at `n = 1` would make them equal and prove nothing about the reversal. -/
+/-- At `n = 2` the two families differ: `maRegSwap` pairs `(10,20),(11,21)` and `maRevRegSwap` pairs
+`(10,21),(11,20)`. At `n = 1` they are equal. -/
 theorem maRegSwapG_and_reverse_differ :
     maRegSwapG 2 10 20 = Gate.seq (Gate.seq Gate.I (qubit_swap 10 20)) (qubit_swap 11 21)
     ∧ maRevRegSwapG 2 10 20 = Gate.seq (Gate.seq Gate.I (qubit_swap 10 21)) (qubit_swap 11 20)
     ∧ maRegSwapG 2 10 20 ≠ maRevRegSwapG 2 10 20 := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ## §16 Two of `GidneySubtractFixup`'s five "port" rows are duplicate definitions
+/-! ## §16 `loadConst` and `prepareMaskedP` are the preparation gates of `Gidney/Def.lean`
 
 `GidneySubtractFixup/Def.lean` declares `loadConst` and `prepareMaskedP`;
 `ModularAdder/Gidney/Def.lean` declares `prepareConstRead` and `prepareMaskedConstRead`.
-They are the same two functions.  Compare:
+They are the same two functions:
 
     loadConst           | 0,_ => I | k+1, d => seq (loadConst k d)           (if d.testBit k then X (read_idx k) else I)
     prepareConstRead    | 0,_ => I | k+1, c => seq (prepareConstRead k c)    (if c.testBit k then X (read_idx k) else I)
 
-— identical but for the name and the binder letter; and `prepareMaskedP` is
-`prepareMaskedConstRead` with its arguments permuted (`flagIdx` curried first instead of last).
+and `prepareMaskedP` is `prepareMaskedConstRead` with its arguments permuted (`flagIdx` first
+instead of last).
 
-`prepareConstRead` and `prepareMaskedConstRead` are already carried (pinned by
-`prepareConstRead_eq_ascGate` / `prepareMaskedConstRead_eq_ascGate` above), so the two port rows
-for `loadConst` and `prepareMaskedP` are not new work: the `.prog` already contains this circuit,
-as `maPrepConst` and `maPrepMasked`.
-
-No new gadget is added here.  Writing `maLoadConst` would put a third copy of the same X-wall in
-the tree; the two equalities below make the duplication a checked fact instead.
-
-`loadConst` and `prepareMaskedP` have one definition each, which the `PauliCall` and `PauliCond`
-examples, `PauliLadder` and `Shor/Program/GidneyPrograms.lean` use too. -/
+The gadgets `maPrepConst` and `maPrepMasked` of the `.prog` therefore cover both pairs
+(`prepareConstRead_eq_ascGate` and `prepareMaskedConstRead_eq_ascGate` above), and the equalities
+below prove it. -/
 
 -- A selective `open`: the two names below are used unqualified.
 open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup (loadConst prepareMaskedP)

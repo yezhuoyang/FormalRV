@@ -26,7 +26,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 `xorN` is `Shor.prog`'s most-reused `define`: `prepConst`, `prepMasked`, `majChain` and
 `umaChainRev` all state an `ensures` in terms of it.  It is read through `BasisRail` §8 as
-`MeasAdder`'s `vCas`/`vFwd` are (`recursive-defines-are-fuel-bounded`).
+`MeasAdder`'s `vCas`/`vFwd` are.
 
 The fuel is `F + (k+1)`, not `2*k+…`.  `vCas` costs two per level because its body nests a
 `cxV` call inside the recursive call; `xorN`'s recursive call sits at the same depth as its two
@@ -282,7 +282,7 @@ theorem sh_majWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve Ce : SExpr) :
 
 /-- `majWord` as a value.  Fuel `F + (2*n+1)`: the Σ body calls `carryAt i` for `i < n`, and
     the worst of those needs `2*(n-1)+1 = 2*n-1`, so the body's `F + 2*n` covers every trip.
-    This is exactly why §8b's `hbo` had to be bounded — at `k ≥ n` the fuel does not suffice and
+    So §8b's `hbo` is bounded: at `k ≥ n` the fuel does not suffice and
     the equation is false. -/
 theorem sh_majWord_value (u v cin : Nat) (n F : Nat) (c : Ctx) (Ne Ue Ve Ce : SExpr)
     (hN : ∀ f, SExpr.evalF shDefs f c Ne = (n : ℂ))
@@ -374,7 +374,7 @@ theorem testBit_majWordN (B u v : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
-/-! ## §N.7 The `majChain` row — every part off the shelf
+/-! ## §N.7 The `majChain` row
 
     circuit    majChain_lower                       the parse is `cuccaro_maj_chain`
     semantics  c_eval_gateCom (§12)
@@ -384,11 +384,11 @@ theorem testBit_majWordN (B u v : Nat) :
     top  wire  carryAtN_eq_cuccaro_carry ↔ cuccaro_maj_chain_at_top_carry
 
 `majChain_assumes : shMajChainReq.assumes = shAdderReq.assumes := rfl` — the two blocks share a
-writer, so the `adder` row's hardest lemma is reused with no restatement.
+writer, so `adder_basisOf` applies as it stands.
 
 The `b`-band matches only up to `Bool.xor_comm`: the corpus writes `xorN(n, u, v)` (so
 `u_j ⊕ v_j`) and `cuccaro_maj_chain_at_b_xor` gives `b_j ⊕ a_j` = `v_j ⊕ u_j`.  Same value, opposite
-argument order — worth checking rather than assuming, since a genuine swap would be a real defect.
+argument order.
 
 Do not `set` the post-state: folding `Gate.applyNat (cuccaro_maj_chain N B) f0` into a local
 blocks the `cuccaro_maj_chain_at_*` rewrites, which are stated on the unfolded application. -/
@@ -562,16 +562,16 @@ theorem majChain_row_is_satisfiable (F : Nat) (c : Ctx)
     specTriple shMajChainReq shDefs (F + (2*1+1)) c 3 (gateCom 3 (cuccaro_maj_chain 1 0)) :=
   majChain_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChain_lower 3 1 0)
 
-/-! ## §N.8 The `umaChainRev` row — three `rfl` pins do most of the work
+/-! ## §N.8 The `umaChainRev` row
 
-The corpus lines its own blocks up, and three `rfl`s say so:
+Three `rfl`s relate this block to its neighbours:
     `shUmaChainRevReq.assumes = shMajChainReq.ensures`   — the unzip starts where the zip ended
     `shUmaChainRevReq.ensures = shAdderReq.ensures`      — and finishes where the adder does
     `shUmaChainRevReq.binders = shAdderReq.binders`
-So the `ensures` half is `adder_correct`'s cell argument reused verbatim, and the only new work is
-the `assumes`: `majChain_post_basisOf`.
+So the `ensures` half is `adder_correct`'s cell argument, and what remains is the `assumes`:
+`majChain_post_basisOf`.
 
-And the composite is definitional: `cuccaro_n_bit_adder_full = seq maj uma` and
+The composite is definitional: `cuccaro_n_bit_adder_full = seq maj uma` and
 `Gate.applyNat (seq a b) f = applyNat b (applyNat a f)`, so
 `applyNat uma (applyNat maj f0) = applyNat adder f0` by `rfl` — which is what lets
 `cuccaro_adder_correct_full` discharge this row's `ensures` even though the row is only the second
@@ -580,13 +580,13 @@ half of the adder.
 `majChain_post_basisOf` needs the frame lemmas (`cuccaro_maj_chain_frame_below` / `_above`),
 because the two sides must agree off the band too: below `base` and above `base + 2n` the corpus
 writes `false` while the Cuccaro side is `f0` untouched — and `f0` is only `false` there because
-`u, v < 2^n`.  The binder bounds are load-bearing again.
+`u, v < 2^n`.  So the binder bounds are needed.
 
 The three bands exactly tile `[base, base+2n]`: even offsets `0..2n-2`, odd `1..2n-1`, and the
 top wire `2n`.  If they did not, the `funext` would have an uncovered case and the lemma would be
-false, not merely hard. -/
+false. -/
 
-/-! The two pins that make this cheap -/
+/-! The three parse pins -/
 
 theorem umaChainRev_assumes : shUmaChainRevReq.assumes = shMajChainReq.ensures := rfl
 theorem umaChainRev_ensures : shUmaChainRevReq.ensures = shAdderReq.ensures := rfl

@@ -436,9 +436,7 @@ theorem Ripple_of_firstTagged_none : ∀ (bound : Nat) (L : List (Bool × List N
       · exact ih h p
       · exact absurd h (by simp [firstTagged])
 
-/-- `Ripple`'s dependence on the incoming frontier is entirely through `firstTagged`.
-    Dedup: the kLoop lane delivered this same rule under the name `Ripple_relax_front`; one
-    copy is kept and every consumer routed through it. -/
+/-- `Ripple`'s dependence on the incoming frontier is entirely through `firstTagged`. -/
 theorem Ripple_refront (bound : Nat) : ∀ (L : List (Bool × List Nat)) (p q : Option (List Nat)),
     Ripple bound p L →
     (∀ e, firstTagged L = some e → ∀ l, q = some l → ∃ w, w ∈ l ∧ w ∈ e ∧ w < bound) →

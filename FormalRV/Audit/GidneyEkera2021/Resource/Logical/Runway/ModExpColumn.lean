@@ -15,7 +15,7 @@ set_option autoImplicit false
 /-! ## Resource column: the runway modular exponentiation
 
 `gModExpIdealLoaded` repeats the two-pass multiplication over the multiplications. Its `resource`
-line is `toffLaChain`, `cliffLaChain` and `measLaChain`; the first two now carry the fold pairs. -/
+line is `toffLaChain`, `cliffLaChain` and `measLaChain`; the first two contain the fold pairs. -/
 
 namespace GERunway
 
@@ -91,7 +91,7 @@ theorem gModExpIdealLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
       simpa [nexpr_eval, hW6] using h)) ?_
   simp only [nexpr_eval, Nat.sub_zero, modExpRwCost]
 
-/-! ### The `laChain` defines, evaluated -/
+/-! ### `toffLaChain` and `cliffLaChain`, evaluated -/
 
 def tlcBody : SExpr :=
   .mul (.mul (.lit 2) (.var "numMults")) (.add (.mul (.var "numWinMul") (.app "toffLookupAdd"

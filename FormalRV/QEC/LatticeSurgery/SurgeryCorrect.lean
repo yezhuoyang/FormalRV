@@ -561,26 +561,18 @@ def SurgeryFaultTolerant (g : SurgeryGadget) (merged_dist : Nat) : Prop :=
 
 /-! ## Top-level logical correctness (R ∧ N), axiom-free -/
 
-/-- **A structurally-verified qLDPC code-surgery gadget implements the logical
-    Pauli measurement of its target operator.**  Given the decidable structural
-    verifier (`verify_surgery_gadget` = dimensions + qLDPC + τ_s + the kernel
-    condition `⟨ℒ⟩ = f_X'ᵀ ker(H_X'ᵀ)`) and well-shaped merged checks of
-    positive width, the gadget satisfies both halves of surgery correctness:
+/-- A structurally verified qLDPC code-surgery gadget implements the logical Pauli measurement of
+its target operator. The hypotheses are the decidable verifier `verify_surgery_gadget` (dimensions,
+qLDPC bound, `τ_s` and the kernel condition `⟨ℒ⟩ = f_X'ᵀ ker(H_X'ᵀ)`) and well-shaped merged checks
+of positive width. The conclusions are:
 
-    * **(R) readout / eigenvalue** — the product of the `span_witness`-selected
-      signed merged X-checks equals the target logical operator signed by the
-      XOR-parity of those checks' ±1 outcomes (qianxu `main.tex:544`: the
-      outcome of `P̄` is the parity of the merged X-checks in the first cycle);
-    * **(N) non-disturbance** — every logical commuting with the measured set
-      survives the merge measurement; and
-    * the measured set is a valid simultaneously-measurable commuting family.
+* readout (R): the product of the `span_witness`-selected signed merged X-checks equals the target
+  logical operator signed by the XOR-parity of those checks' ±1 outcomes (qianxu `main.tex:544`);
+* non-disturbance (N): every logical commuting with the measured set survives the merge measurement;
+* the measured set is a commuting family.
 
-    Proved code-generally (any data code) and axiom-free (only Lean's
-    `propext`/`Classical.choice`/`Quot.sound`; no project axioms, no `sorry`).
-    This is exactly the obligation the sibling QMeas language axiomatizes per
-    code tag (`transversal_X_is_logical_X`); here it is discharged for the
-    qLDPC merged-code construction.  Fault tolerance (the merged-distance
-    residue) is delimited separately in `SurgeryFaultTolerant`. -/
+The theorem holds for any data code. Fault tolerance of the merge (its merged distance) is not part
+of the statement. -/
 theorem surgery_implements_logical_measurement
     (g : SurgeryGadget) (n : Nat) (signs : List Bool)
     (hn : 0 < n) (hshape : ∀ r ∈ g.merged_hx, r.length = n)

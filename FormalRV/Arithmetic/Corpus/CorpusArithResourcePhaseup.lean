@@ -85,7 +85,7 @@ theorem phG_has_pf : pfHas phG := rfl
 /-! ## §2 The family — depth, fuel, and a site
 
 `σ = Nat × Nat` is `(i, parent)`: the two formals that move with the recursion and do not move
-the cost.  The depth and the fuel are both indices, which is the whole point of §2b. -/
+the cost.  The depth and the fuel are both indices of the family. -/
 
 abbrev walkC (G : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (d f : Nat) (x : Nat × Nat) : Circ :=
   elabAt G aenv f env
@@ -118,8 +118,8 @@ abbrev nREC (d i : Nat) : Circ :=
 
 /-- The argument normalisation.  `elab_call_idM` literalises, and at a fuel of the form `_ + 1`
     the body's spelling and the family's spelling become the same term.
-    This is why `hs` decomposes at `g + 9` and not `g + 8`: at `g` the elaborator is stuck and
-    `d + 1 − 1` can no longer be normalised to `d`. -/
+    This is why `walk_hs` decomposes the fuel as `g + 9` and not `g + 8`: at the fuel `g` the
+    elaborator is stuck and `d + 1 − 1` does not normalise to `d`. -/
 theorem walk_args_norm (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env : VarEnv)
     (g d i : Nat) :
     elabAt G aenv (g+1) env (nREC d i)
@@ -131,7 +131,7 @@ theorem walk_args_norm (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env : Var
         (n := "phPhaseWalkSkeleton") (hG.trans rfl) _ rfl]
   rfl
 
-/-! ## §3 The two lane obligations -/
+/-! ## §3 The two proof obligations -/
 
 /-- §3.1 the leaf — at `d = 0` the guard is false and the body is `skip`.
     `walkThr 0 = 3`, not `2`: the `else` branch is reached through `elab_skip`, which needs its
@@ -198,7 +198,7 @@ theorem walk_hs (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env lenv : VarEn
   refine Eq.trans (cost_seq hx1 (cost_seq hc1 (cost_seq hx2
     (cost_seq hA (cost_seq hcx (cost_seq hB hc2)))))) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, walkP]
-  and_intros <;> first | trivial | omega
+  and_intros <;> omega
 
 /-- the closed form, with the five keys written out.  `scale` does not reduce to expose its
     fields, so `specCostOK` — which matches on the key and projects — needs this bridge. -/
@@ -294,15 +294,12 @@ theorem phPhaseWalkSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK rPW phD F c { cliff := 5 } :=
   phPhaseWalkSkeleton_refutes_a_wrong_clifford F c 3 hd { cliff := 5 } (by decide)
 
-/-! ## §5b `phPhaseupFullSkeleton` — one call, and the second self-recursive row
+/-! ## §5b `phPhaseupFullSkeleton`: one call of the walk
 
-`phaseup.prog:41` is `phPhaseWalkSkeleton(w, 0, 0)` and nothing else, so this row is a citation
-of §4 at the top site.  It is the cheapest possible demonstration that the fuel-indexed rule
-composes upward the way an ordinary `<g>_cost` does.
-
-The step is `elab_call_idM`, not a `show` through `Circ.cost?`: a body that is itself a call
-makes `isDefEq` walk the callee's whole expansion (the trap recorded at `ccSubConst_cost`), and
-here that expansion is a self-recursion. -/
+The body is `phPhaseWalkSkeleton(w, 0, 0)`, so the cost is that of §4 at the top site. The proof
+steps through `elab_call_idM` and not through a `show` on `Circ.cost?`: when a body is itself a
+call, `isDefEq` walks the whole expansion of the callee (see `ccSubConst_cost`), which here is a
+self-recursion. -/
 
 qparmspec_def rPF from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phPhaseupFullSkeleton"
 
@@ -374,7 +371,7 @@ theorem phPhaseupFullSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
 
 /-! ## §6 `phOneHotRead` — the Gray walk, cited across a `use` edge
 
-`phaseup.prog:33` is `ulGrayWalk(w1, w2, 0, 0, 2^w1, base, 1, tOff)` and nothing else.  The row
+`phaseup.prog` is `ulGrayWalk(w1, w2, 0, 0, 2^w1, base, 1, tOff)` and nothing else.  The row
 is therefore `CorpusArithResourceGrayWalk`'s §4 at `d = w1`, `i = w2`, `parent = vPrefix = 0` —
 but the walk's lemma was proved over `ulG` and this file elaborates at `phG`.
 
@@ -482,7 +479,7 @@ theorem phOneHotRead_resource_is_not_empty : rOH.resource ≠ [] := by
 
 /-- Stated at an arbitrary `DefEnv`: `measuredsqrt.prog`'s `skTof`/`skCliff` defines have this
     row's `toffoli` and `clifford` lines as their bodies, so a version pinned to `phD` would force
-    a copy one lane over. -/
+    a copy in another file. -/
 theorem v_oh1_gen (de : DefEnv) (F : Nat) (c : Ctx) (W1v m : Nat)
     (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) :
     SExpr.evalF de F c (SExpr.mul (SExpr.lit m) oh1) = (((m * (2^W1v - 1) : Nat)) : ℂ) :=
@@ -589,15 +586,13 @@ theorem phOneHotRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv :
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-! ## §7 `phPhaseupSkeleton` — read · walk · un-read, and the Σ appears twice
+/-! ## §7 `phPhaseupSkeleton`: read, walk, un-read
 
-`phaseup.prog:36-38` is three statements, and every one of them is already priced: §6 twice and
-§4 once.  So this row is `cost_seq` twice over lemmas that exist — which is the point of having
-spent the effort on the walk.
+The body has three statements: the read of §6, the walk of §4 and the read again, so the cost
+follows by `cost_seq` applied twice.
 
-The `clifford` line is `6·(2^w1−1) + 3·(2^w2−1) + 2·Σ` and the `.prog` writes it left-nested:
-`add (add A B) (mul 2 Σ)`.  A row grouped by eye as `A + (B + 2Σ)` is a different `SExpr` and the
-`rfl` pin below is what catches it. -/
+The `clifford` line is `6·(2^w1−1) + 3·(2^w2−1) + 2·Σ`, and the `.prog` nests it to the left:
+`add (add A B) (mul 2 Σ)`. The grouping `A + (B + 2Σ)` is a different `SExpr`. -/
 
 qparmspec_def rPS from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phPhaseupSkeleton"
 
@@ -650,9 +645,9 @@ theorem phPhaseupSkeleton_cost (G : GadgetEnv) (hG : gwHas G) (hO : ohHas G) (hW
     rfl
   rw [hpeel]
   refine Eq.trans (cost_seq hR1 (cost_seq hWc hR2)) ?_
-  -- `Nat.add_zero` is load-bearing: the walk writes the leaf index as `tOff + 0 + k·2^w2`
-  -- and the block writes `tOff + k·2^w2`.  They are defeq, but `omega` matches atoms
-  -- Syntactically and reads the two sums as two unrelated unknowns.
+  -- `Nat.add_zero` is needed: the walk writes the leaf index as `tOff + 0 + k·2^w2` and the block
+  -- writes `tOff + k·2^w2`. They are definitionally equal, but `omega` compares atoms
+  -- syntactically.
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, scale_gwP, gwS, Nat.add_zero]
   and_intros <;> first | trivial | omega
 

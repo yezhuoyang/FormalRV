@@ -28,20 +28,18 @@ open Matrix
 
 /-! ## §1. The two anti-vacuity measures — copied, with provenance -/
 
-/-- Operations in a lowered program: `embedU` and `meas` leaves.  **Verbatim from
-`SignedLoweringCert.lean:58`** (see the header for why it is copied and not imported).
+/-- Number of operations in a lowered program: its `embedU` and `meas` leaves.
 
-`cskip` is `0` and `useq cskip cskip` is `0`, which is exactly why this retires both `≠ Com.cskip`
-and "has a `useq` head" — the two shape tests this repo was fooled by. -/
+`cskip` counts `0`, and so does any `useq` of `cskip`s, so `0 < comOps C` excludes an empty
+lowering. -/
 def comOps {dim : Nat} : BaseCom dim → Nat
   | .cskip => 0
   | .useq a b => comOps a + comOps b
   | .embedU _ => 1
   | .meas _ a b => 1 + comOps a + comOps b
 
-/-- Does every loop in `c` have a positive trip count at `env`?  **Verbatim from
-`SignedLoweringCert.lean:85`.**  Walks binders exactly as the lowering does, so a program passing it
-has no empty loop anywhere. -/
+/-- Does every loop in `c` have a positive trip count at `env`? Binders are walked as the lowering
+walks them. -/
 def loopsRun (aenv : ArrEnv) : VarEnv → Circ → Bool
   | env, .forRange v lo hi b =>
       let l := lo.eval env aenv
@@ -67,11 +65,9 @@ def loopsRun (aenv : ArrEnv) : VarEnv → Circ → Bool
 constructors and otherwise recurses or returns `true`; `FormalRV.QParam.isGround` forbids all three
 outright.  ∀ circuit, ∀ `aenv`, ∀ `env`.
 
-This is what makes `GadgetSpec.loopsLive` dischargeable — and, read the other way, it is the
-proof that the field is vacuous as the record states it (`FormalRV/Examples/DJ/GadgetSpec.lean` §9
-finding 1): `loopsLive`'s subject is `elabAt … prog`, elaboration unrolls every `forRange` into a
-`.seq` chain, and this lemma then hands back `true` with no reference to any trip count. A lane must
-also carry the guard on the source (`DJObligations.loopsLiveSource`) for it to mean anything. -/
+This proves `GadgetSpec.loopsLive` for every program whose elaboration is ground: elaboration
+unrolls each `forRange` into a `.seq` chain, so the field then says nothing about a trip count. The
+guard has to be stated on the source as well, as in `DJObligations.loopsLiveSource`. -/
 theorem loopsRun_of_isGround :
     ∀ (c : Circ), FormalRV.QParam.isGround c = true →
       ∀ (aenv : ArrEnv) (env : VarEnv), loopsRun aenv env c = true := by
@@ -105,36 +101,18 @@ theorem loopsRun_of_isGround :
       have h' := Bool.and_eq_true_iff.mp (by simpa [FormalRV.QParam.isGround] using h)
       simp only [loopsRun, iha h'.1 aenv env, ihb h'.2 aenv env, Bool.and_self]
 
-/-! ## §1b. What the syntactic guards actually guarantee — a design finding, and a repair
+/-! ## §1b. What `comReady` guarantees
 
-`Circ` carries nine syntactic guards — `isGround`, `hasCall`, `noCall`, `comReady`, `classicalOK`,
-`basisDefined`, `reverseOk`, `loopsRun`, `costDefined`.  They are named for the properties they are
-supposed to certify.  **Almost nothing in the tree relates them to each other, or to the property
-the name asserts.**  `loopsRun_of_isGround` above is one of the few, and it did not exist until
-this lane needed it.
+`Circ.comReady` excludes `call` and `prim`, but it does not imply that `toBaseCom` succeeds. The
+general `.ctrl` arm also refuses a control wire that the body uses, and a body that measures.
+`ctrlFree` below is the missing condition: `toBaseCom_isSome_of_comReady_ctrlFree` proves that the
+two together are enough. -/
 
-**And one of the names is false.**  `Circ.comReady`'s docstring
-(`FormalRV/Shor/Program/GateLangLower.lean`) reads *"the fragment `toBaseCom` accepts: anything
-except an un-inlined `call`, an unresolved `inv`, or a `prim`"*.  That enumeration is incomplete,
-and the two theorems below prove it: the `.ctrl` arm has a fourth refusal that `comReady` does not
-see.  A lane that reads the docstring and concludes "`comReady` ⟹ the lowering succeeds" is
-reasoning from a claim the code does not make — and it is exactly the claim `GadgetSpec.lowers`
-needs.
+/-- `c` has no `.ctrl` that goes through the general arm of the lowering, the one that can refuse.
 
-The repair is to extend `comReady`, not to add a guard.  `GateLangLower.lean` is in the frozen
-program layer, so the missing conjunct is carried here as `ctrlFree` and marked for merging.  This
-is a completion of an existing guard, not a tenth one. -/
-
-/-- The conjunct `Circ.comReady` is missing.  Merge this into `comReady` when the frozen layer
-    opens; it is not a new guard, it is the fourth arm of an existing one.
-
-    **The controlled-phase arm is not an exception — it is the fragment's actual boundary.**
-    `Circ.toBaseCom` has a dedicated arm for `.ctrl q (.Rz t k)`
-    (`FormalRV/Shor/Program/GateLangLower.lean`, the ABC-decomposed `CRz`) which emits a single
-    `Com.embedU` and never consults `Com.control?` — so it can never refuse.  Returning `false` on
-    every `.ctrl` would make `toBaseCom_isSome_of_comReady_ctrlFree` inapplicable to every program
-    containing a controlled phase — i.e. to `mcz`, and therefore to §2 Grover, since
-    `Circ.Z q = Rz q 0`. -/
+The controlled phase `.ctrl q (.Rz t k)` is allowed. `Circ.toBaseCom` has a separate arm for it, the
+ABC decomposition of `CRz`, which emits a single `Com.embedU` and does not consult `Com.control?`.
+Programs that use `mcz`, such as Grover's, contain it, since `Circ.Z q = Rz q 0`. -/
 def ctrlFree : Circ → Bool
   | .ctrl _ (.Rz _ _) => true
   | .ctrl _ _ => false
@@ -144,13 +122,9 @@ def ctrlFree : Circ → Bool
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _
   | .prim _ _ | .call _ _ _ => true
 
-/-- **`comReady` does not characterise the fragment `toBaseCom` accepts.**  ∀ `q`, ∀ `dim`,
-    ∀ `env`, ∀ `off`: the self-controlled `X` passes `comReady` and the lowering refuses it.
-
-    The refusal is correct — `ctrl q (X q)` is not a circuit, and `Com.control?`'s per-leaf guard
-    `c ∉ u.support` is what catches it (`FormalRV.QParam.Ex4.toBaseCom_ctrl_on_own_wire_is_refused`
-    records the same fact as a soundness gain).  What is wrong is the docstring, and any lane that
-    trusted it. -/
+/-- `comReady` does not characterise the fragment that `toBaseCom` accepts. For every `q`, `dim`,
+`env` and `off`, the self-controlled `X` passes `comReady` and the lowering refuses it, because
+`Com.control?` requires the control wire to be outside the support of each leaf. -/
 theorem comReady_does_not_imply_lowering {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (q : GExpr) :
     (Circ.ctrl q (Circ.X q)).comReady = true
@@ -199,19 +173,16 @@ private theorem foldr_useq_isSome {dim : Nat} (cell : Nat → Option (BaseCom di
       obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp ih
       simp [List.foldr, hx, hy]
 
-/-- **The totality theorem `comReady`'s name promises — now with the fourth conjunct.**
-
-    On the fragment `comReady && ctrlFree`, the canonical lowering succeeds: ∀ circuit, ∀ `aenv`,
+/-- On the fragment `comReady && ctrlFree`, the canonical lowering succeeds: ∀ circuit, ∀ `aenv`,
     ∀ `dim`, ∀ `env`, ∀ `off`.  Nothing is instantiated; the three loop arms are discharged by the
     fold lemmas at an abstract trip count.
 
     This is the shared half of `GadgetSpec.lowers`.  A semantic statement `S` is about a program
     only when its elaboration lowers, which this theorem gives in general.
 
-    The `ctrlFree` hypothesis is not a weakening of convenience: `comReady_does_not_imply_lowering`
-    shows the statement is false without it.  A lane whose program has a quantum control (`§2
-    Grover`, `§3 MeasAdder`, `§5 Shor`) owes the per-leaf side condition `control ∉ support`
-    instead — that is a `W` line, and `Com.control?_embedU_of_not_mem` is where it discharges. -/
+    The statement is false without `ctrlFree` (`comReady_does_not_imply_lowering`). A program with a
+    quantum control needs the condition `control ∉ support` at each leaf instead, and
+    `Com.control?_embedU_of_not_mem` uses that condition. -/
 theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
     ∀ (c : Circ), c.comReady = true → ctrlFree c = true →
       ∀ (env : VarEnv) (off : Nat), (c.toBaseCom aenv dim env off).isSome = true := by
@@ -221,7 +192,7 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
   -- the three `comReady` refuses, and the one it misses: all by hypothesis, none by a catch-all
   | call _ _ _ => intro h; exact absurd h (by simp [Circ.comReady])
   | prim _ _ => intro h; exact absurd h (by simp [Circ.comReady])
-  -- the controlled-phase sub-case is now admitted, and it closes by `rfl`: the dedicated
+  -- the controlled-phase sub-case closes by `rfl`: the dedicated
   --   `CRz` arm emits a `Com.embedU` outright.  Every other body is still refused by hypothesis.
   | ctrl _ b _ =>
       intro _ h2 env off
@@ -294,7 +265,7 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
 constructor whose side condition is semantic, so the three programs that actually use quantum
 control get nothing from it.  The standard presentation is not a bigger Boolean analysis — it is
 the set of introduction rules for "this term lowers", one per constructor, with each rule carrying
-its own side condition.  Then a lane discharges `lowers` by composition, mirroring the program's
+its own side condition.  Then a proof discharges `lowers` by composition, mirroring the program's
 own structure, and the control rule below covers `§2 Grover`, `§3 MeasAdder` and `§5 Shor` with no
 extra machinery.
 
@@ -361,13 +332,11 @@ theorem lower_ite {p : GPred} {a b : Circ} {env : VarEnv} {off : Nat}
   · simpa using hb
   · simpa using ha
 
-/-- **The control rule — and its side condition is the point.**
-
-    A controlled block lowers exactly when the block lowers and the control-introduction succeeds
-    on the result.  That second hypothesis is the wire-disjointness of the projector identity
+/-- The control rule. A controlled block lowers when the block lowers and the control-introduction
+    succeeds on the result. The second hypothesis is the wire-disjointness of the projector identity
     `ctrl-U = |0⟩⟨0|⊗I + |1⟩⟨1|⊗U`, which is false when the control lies in the block's support —
-    so it cannot be checked structurally, and it is a `W` obligation, not a compiler detail.
-    `Com.control?_embedU_of_not_mem` is where a lane discharges it per leaf. -/
+    so it belongs to the precondition `W` of the program. `Com.control?_embedU_of_not_mem` proves it
+    at a leaf. -/
 theorem lower_ctrl {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat} {C : BaseCom dim}
     (hnotRz : ∀ t k : GExpr, b ≠ Circ.Rz t k)
     (hb : b.toBaseCom aenv dim env off = some C)
@@ -398,7 +367,7 @@ theorem lower_forRangeDown {v : String} {hi : GExpr} {b : Circ} {env : VarEnv} {
     ((Circ.forRangeDown v hi b).toBaseCom aenv dim env off).isSome = true :=
   foldl_useq_isSome _ hb _ (some Com.cskip) rfl
 
-/-- **The three elimination facts** — the constructors that never lower.  Stated so that a lane
+/-- **The three elimination facts** — the constructors that never lower.  Stated so that a proof
     which fails to discharge `lowers` can see which obstruction it hit. -/
 theorem lower_call_never (n : String) (args : List GExpr) (m : MapExpr) (env : VarEnv) (off : Nat) :
     (Circ.call n args m).toBaseCom aenv dim env off = none := rfl
@@ -406,7 +375,7 @@ theorem lower_prim_never (n : String) (args : List GExpr) (env : VarEnv) (off : 
     (Circ.prim n args).toBaseCom aenv dim env off = none := rfl
 
 /-- The equational form of sequencing — it names the resulting term, which the `isSome` form does
-    not.  Needed wherever a lane must say something about the lowering (e.g. `0 < comOps`) and not
+    not.  Needed wherever a proof must say something about the lowering (e.g. `0 < comOps`) and not
     merely that it exists. -/
 theorem lower_seq_eq {a b : Circ} {env : VarEnv} {off : Nat} {Ca Cb : BaseCom dim}
     (ha : a.toBaseCom aenv dim env off = some Ca)
@@ -417,7 +386,7 @@ theorem lower_seq_eq {a b : Circ} {env : VarEnv} {off : Nat} {Ca Cb : BaseCom di
   rw [ha, hb]
 
 /-- The elaborated form of an ascending loop lowers when every cell does.  ∀ trip count.
-    (`Circ.instantiate` unrolls a `forRange` into this fold, so a lane that has already elaborated
+    (`Circ.instantiate` unrolls a `forRange` into this fold, so a proof that has already elaborated
     needs this rule and not `lower_forRange`.) -/
 theorem lower_unrollAsc {g : Nat → Circ} {env : VarEnv} {off : Nat}
     (hg : ∀ k, ((g k).toBaseCom aenv dim env off).isSome = true) :
@@ -462,31 +431,21 @@ theorem lower_unrollDown (g : Nat -> Circ) (env : VarEnv) (off : Nat) (n : Nat)
   rw [FormalRV.QParam.unrollDown]
   exact lower_downFrom aenv n g env off Circ.skip hg (lower_skip aenv env off)
 
-/-! ### Correction — the control side condition is *syntactic*, and the rule is total
+/-! ### The control side condition on the source
 
-`lower_ctrl` above takes "control-introduction succeeds on the compiled body" as a hypothesis.
-That is not knowing how to compile: it hands the caller a proof obligation about the target.  The
-standard discipline is the opposite one —
+`lower_ctrl` above assumes that control-introduction succeeds on the compiled body, which is a
+condition on the target. Here the condition is on the source: the control wire is not among the
+wires of the body. After elaboration every index is a literal, so this is decidable by computation,
+and a preservation lemma derives the test of `Com.control?` at each leaf from it.
 
-  * **freshness is a well-formedness condition on the source**: the control wire is not among the
-    body's wires.  After elaboration every index is a literal, so this is decidable by computation;
-  * **the compiler is then total** on well-formed input, and its per-leaf support test is
-    discharged by a preservation lemma instead of being re-imposed on the user.
-
-That preservation lemma is the missing piece and is proved below.  It also says what `ctrlFree` is
-really for: not "exclude quantum control", but **the body of a control must itself be
-control-free**.  Nested control is multi-control, a different compilation problem, and in this
-development it is correctly a gadget (`mcz` in `FormalRV/QParamSpec/Oracles.lean` builds it from
-`CCX` chains and ancillas) rather than a compiler feature. -/
+`ctrlFree` then says that the body of a control is itself control-free. Nested control is
+multi-control, which is written as a gadget (`mcz` in `FormalRV/QParamSpec/Oracles.lean` builds it
+from `CCX` chains and ancillas). -/
 
 /-- The `CRz` arm's control-introduction, in isolation.  `.ctrl q (.Rz t k)` compiles to one
     `Com.embedU` whose support is exactly `{off+q, off+t}` (`Circ.toBaseCom` in
-    `FormalRV/Shor/Program/GateLangLower.lean`), so freshness on the source wires `[q, t]` is
-    already the per-leaf test `Com.control?` performs.
-
-    Kept as a named lemma rather than inlined into the induction below: the case split there is on
-    a constructor whose fields are inaccessible, and binding them by position is exactly the kind
-    of silent misnaming this file exists to prevent. -/
+    `FormalRV/Shor/Program/GateLangLower.lean`), so freshness on the source wires `[q, t]` is the
+    per-leaf test `Com.control?` performs. -/
 private theorem control?_isSome_ctrl_Rz (q t k : GExpr) (env : VarEnv) (off : Nat)
     (C : BaseCom dim)
     (hC : (Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv dim env off = some C)
@@ -677,23 +636,17 @@ theorem lower_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ} {cell 
         List.range_succ, List.foldl_append]
       rfl
 
-/-! ### §1b.3 The two analyses agree about their domain
+/-! ### §1b.3 What lowers has a cost
 
-`SPEC_NORM` makes correctness and resource independent: they share the elaborator and nothing else,
-and §2's record enforces that structurally (`S`/`A` never mention `Cost`; `R` never mentions
-`BaseCom`).  Independent is not the same as unrelated: a term the compiler accepts must have a
-cost, otherwise the resource line is a statement about a smaller language than the semantics line.
+Correctness and resource specs are independent (`SPEC_NORM.md`), but a term that the lowering
+accepts must have a cost. The cost model prices what the lowering emits, including the per-leaf
+`Com.control?` compile, and `cost_is_total_on_lowerable` proves the implication.
 
-The cost model prices what the lowering emits — the per-leaf `Com.control?` compile, `GateLang`
-§9a — so `cost_is_total_on_lowerable` below proves the obligation, including at `ctrl 0 (H 1)`.
+The converse is false. `Com.control?` also refuses a control wire inside the support of a leaf, and
+`Circ.costSymN` takes no environment, so it cannot evaluate wires to test that. The side condition
+belongs in `W` (`lower_ctrl_of_fresh`, §1b). -/
 
-It is an inclusion and cannot be an equality.  `Com.control?` refuses one more thing than the cost
-model can see: a control wire lying inside a leaf's `support`.  `Circ.costSymN` takes no
-`VarEnv`/`ArrEnv`, so it cannot evaluate a wire to test that.  That side condition is a `W`-level
-obligation (`lower_ctrl_of_fresh`, §1b).  The theorem below is therefore "lowers ⇒ costed", never
-the converse. -/
-
-/-- **The coherence property the two paths owe each other**, at one term. -/
+/-- If `c` lowers at `env` and `off`, then it has a cost at `env`. -/
 def CostTotalOnLowerable (aenv : ArrEnv) (dim : Nat) (c : Circ) (env : VarEnv) (off : Nat) : Prop :=
   (c.toBaseCom aenv dim env off).isSome = true → (Circ.cost? env aenv c).isSome = true
 
@@ -702,14 +655,10 @@ open FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment (measFree)
 
 variable {dim : Nat} (aenv : ArrEnv)
 
-/-- **A control compiles only over a measurement-free command.**  `Com.control?`'s `meas` arm is
-    `none` and its `useq` arm needs both halves, so a successful compile certifies the input had no
-    `Com.meas` anywhere.
+/-- A control compiles only over a measurement-free command.
 
-    This is the hypothesis-generator for the `.ctrl` case of the totality theorem: it is what lets
-    the induction step from "the whole controlled term lowered" to "the body may be costed at a
-    higher control depth", which is the only place the depth index moves — and the only place the
-    cost walk's two surviving refusals (`.measure`/`.cif` above depth 0) could have bitten. -/
+The `.ctrl` case of the totality proof uses this to cost the body at a higher control depth, where
+`.measure` and `.cif` have no cost. -/
 theorem measFree_of_control? (w : Nat) :
     ∀ (C C' : BaseCom dim), Com.control? w C = some C' → measFree C := by
   intro C

@@ -1,6 +1,5 @@
--- Direct imports of all ten modules (detachment-proof): `RowClose` alone would
--- already pull in eight of them, but naming each one keeps a future edit to
--- `RowClose`'s import list from silently dropping a module out of the build.
+-- Every module of the audit is imported directly, so that an edit to `RowClose`'s import list
+-- cannot drop one from the build.
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
 import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
@@ -12,7 +11,7 @@ import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
 import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 -- the row's precondition, decoded from the parsed `requires` rather than restated in ℕ
 import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
--- the orbit route to the `outcomes` column — coefficient-level, so it does not touch (G2-1)
+-- the `outcomes` column from the orbit eigenbasis, at the level of amplitudes
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesOrbit
 -- the joint: `eventProb`'s filtered sum = `shor_bound_of_peak`'s weighted sum
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesClose
@@ -23,12 +22,11 @@ import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesRow
 /-!
 # Textbook Shor semantic audit: module overview
 
-This module is the entry point of the textbook Shor reference lane: the plain order-finding circuit
-of `Shor.prog`, carried end to end so that the layer stack (QParam → QParamPPM → QParamQEC →
-QParamSys) has one example against which the paper lanes (`Gidney2025`, `GidneyEkera2021`,
-`CainXu2026`) can be read. It declares nothing; it imports every module of the lane directly, so
-that an edit to one module's import list cannot silently drop another from the build.
-`FormalRV.Targets.Textbook` imports it.
+This module is the entry point of the textbook Shor audit: the plain order-finding circuit of
+`Shor.prog`, carried end to end so that the layer stack (QParam → QParamPPM → QParamQEC → QParamSys)
+has one example against which the paper audits (`Gidney2025`, `GidneyEkera2021`, `CainXu2026`) can
+be read. It declares nothing and imports every module of the audit directly, so that an edit to one
+module's import list cannot drop another from the build. `FormalRV.Targets.Textbook` imports it.
 
 ## Contents
 
@@ -43,7 +41,7 @@ that an edit to one module's import list cannot silently drop another from the b
   (`shor_correct`).
 - `RequiresDecode`: the row's precondition decoded from the parsed `requires`.
 - `OutcomesOrbit`, `OutcomesClose` and `OutcomesRow`: the `outcomes` column.
-- `CtrlDescend`: the `Circ`-level control-removal pre-pass toward the PPM lane.
+- `CtrlDescend`: the `Circ`-level control-removal pre-pass for the PPM layer.
 
 ## Namespaces
 

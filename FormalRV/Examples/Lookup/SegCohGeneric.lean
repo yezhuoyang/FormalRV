@@ -11,10 +11,10 @@ It restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basi
 with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth,
 generic in `d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that
 `segChan` is the real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the
-row (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`). It states the remaining
-generic obligations as the `Prop`s `segChan_is_the_lowering` and `lkSeg_spec_side_generic`, both
-shown satisfiable at `d = 2`, and records that the single-`CX` leaf is specific to the constant
-table `T ≡ 1` (`lkSeg_leaves_differ_at_a_nonconstant_table`).
+row (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2`). It states two generic
+obligations as the `Prop`s `segChan_is_the_lowering` and `lkSeg_spec_side_generic`, both shown
+satisfiable at `d = 2`, and records that the single-`CX` leaf is specific to the constant table
+`T ≡ 1` (`lkSeg_leaves_differ_at_a_nonconstant_table`).
 -/
 
 open FormalRV.QParamSpec
@@ -636,12 +636,11 @@ theorem recBand_length : ∀ (cb d : Nat), (recBand cb d).length = 2 ^ d - 1
       simp only [List.length_cons, List.length_nil]
       omega
 
-/-! ## §4 The control — at the `d = 2` point `segChan` is the real lowering
+/-! ## §4 Control: at the `d = 2` point `segChan` is the real lowering
 
-`segChan` would be worthless if it were a lookalike.  §4a shows the generic channel
-instantiates to `lkSegC` (`SegCohD2.lkSegC`, the `Option.get` of the actual
-`elabAt … |>.toBaseCom`), as a channel; §4b then reproves `SegCohD2Run.seg_run`'s equation and
-§4c the whole row `unaryQROMSegCoh_row_at_d2` from `segChan_run` alone. -/
+§4a shows that `segChan` at `d = 2` is the channel of `SegCohD2.lkSegC`, the `Option.get` of the
+actual `elabAt … |>.toBaseCom`; §4b then reproves `SegCohD2Run.seg_run`'s equation and §4c the whole
+row `unaryQROMSegCoh_row_at_d2` from `segChan_run` alone. -/
 
 theorem recBand_7_2 : recBand 7 2 = [7, 8, 9] := rfl
 
@@ -736,51 +735,44 @@ theorem segChan_run_hypotheses_are_satisfiable :
         simp
   · exact FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero 10 (fun _ => false)
 
-/-! ## §5 What is and is not generic — the residual, stated as `Prop`s
+/-! ## §5 What is generic here, and two obligations stated as `Prop`s
 
-`segChan_run` is generic in `d`, `dim`, `addrB`, `ancB`, `tg`, `ct` and `cb`.  **It is not the
-row.**  Two things stand between it and a `unaryQROMSegCoh_correct`, and a third is not a gap but
-a restriction.
+`segChan_run` is generic in `d`, `dim`, `addrB`, `ancB`, `tg`, `ct` and `cb`. It is not the row: the
+row also needs that `segChan` is the lowering, and the spec side. Both are stated below as `Prop`s
+and proved here only at `d = 2`.
 
-**The restriction: `T ≡ 1` is load-bearing, and it is why "the outer and inner levels are the
-same lemma".**  `aenvT` and `ctx2.arrs` both fix the table to the constant `1`.  One level's two
-recursive calls differ only in their `base` argument, so at a constant table they elaborate to the
-same gate sequence and the net data unitary is a single `CX(ct, posBase)` at every depth — which
-is exactly what `segChan`'s `d = 0` leaf is and what `vUg`'s five-gate shape needs.  At a
-non-constant table the two sub-calls implement different unitaries, the leaf is a fold of `CX`s
-(one per set bit of `T[tOff+base]`), and `branch0g`'s `CX(ct,tg)` conclusion is replaced by the
-address-dependent QROM.  §5c pins this on the real parse. -/
+`segChan` is specific to the constant table `T ≡ 1`, to which `aenvT` and `ctx2.arrs` fix the table.
+The two recursive calls of a level differ only in their `base` argument, so at a constant table they
+elaborate to the same gates, and the net data unitary is a single `CX(ct, posBase)` at every depth.
+At a non-constant table the two calls implement different unitaries and the leaf is a fold of `CX`s,
+one per set bit of `T[tOff+base]` (§5c). The channel for an arbitrary table is `segChanG`
+(`SegCohNonConst.lean`). -/
 
-/-- **Residual 1 — the elaborator at a symbolic `d`.**  `SegCohD2.lkSegC` is the `Option.get` of
-    `elabAt … 19 env2 lkSegBody |>.toBaseCom aenvT 10 env2 0`, every index a numeral.  Stated up to
+/-- The elaborator at a symbolic `d`: the lowering of the block is `segChan`.
+    `SegCohLowering.segChan_is_the_lowering_at_generic` proves it for every `d`. It is stated up to
     channel equality because the `for`-loop leaves `Com.cskip`s where `T`'s bit is `0`, so the
-    lowering is never syntactically `segChan`.  The `d`-indexed fuel is measured:
-    `ListDriverLane.lkSeg_ground_fuel` gives `13 / 19 / 25` at `d = 1 / 2 / 3`, i.e. `6*d + 7`. -/
+    lowering is never syntactically `segChan`.  The fuel is `6*d + 7`. -/
 def segChan_is_the_lowering (dim addrB ancB tg d ct cb : Nat) (env : VarEnv) : Prop :=
   ∃ C : BaseCom dim,
     (elabAt lkGadgets aenvT (6 * d + 7) env lkSegBody).toBaseCom aenvT dim env 0 = some C
       ∧ ∀ ρ : DensityMat dim, c_eval C ρ = c_eval (segChan dim addrB ancB tg d ct cb) ρ
 
-/-- …and residual 1 is satisfiable — it holds at the one point where both sides are numerals,
-    against the real lowering.  So `segChan` is not a lookalike: at `d = 2` it is the channel the
-    elaborator produces. -/
+/-- At `d = 2` the channel `segChan` is the one the elaborator produces. -/
 theorem segChan_is_the_lowering_at_d2 : segChan_is_the_lowering 10 0 2 4 2 6 7 env2 :=
   ⟨SegCohD2.lkSegC, SegCohD2.lkSegC_is_the_lowering, fun ρ => (segChan_c_eval_eq_lkSegC ρ).symm⟩
 
-/-- **Residual 2 — the spec side at a symbolic `d`.**  Both conjuncts are `decide`/`interval_cases`
-    facts at `d = 2`, `W = 2`, `dim = 10` today (`lkSeg_restWires_at_d2`, `outVec_is_cnot`).  the
-    second conjunct is `T ≡ 1`-specific: at a general table the `ensures` is not a single `CX`
-    applied to the `assumes`.  `W` cannot be left free either — `xorLow` is a recursive `define`
-    and `SExpr.evalF` is fuel-bounded, so any generic statement must bound `W` by the fuel. -/
+/-- The spec side: the unnamed wires are the record band, and the `ensures` state is `CNOT ct tg`
+applied to the `assumes` state. The second conjunct is specific to `T ≡ 1`; at a general table no
+single `CNOT` relates the two states. `SegCohSpecSide` proves the form for a general table, with `W`
+bounded by the evaluator's fuel. -/
 def lkSeg_spec_side_generic (c : Ctx) (dim cb d ct tg : Nat) : Prop :=
   restWires dim (Ket.wires lkDefs 64 c lkSegKet) = recBand cb d
     ∧ Ket.toVec lkDefs 64 c dim lkSegKet
         = uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim)
             * Assertion.toVec lkDefs 64 c dim lkSegPre
 
-/-- …and residual 2 is satisfiable at the `d = 2` point, at every instance of the block's own
-    `∀ y < 2^W . ∀ u < 2 . ∀α` prefix.  So neither residual hides an unsatisfiable side
-    condition. -/
+/-- The spec side holds at the `d = 2` point, at every instance of the block's own
+`∀ y < 2^W . ∀ u < 2 . ∀α` prefix. -/
 theorem lkSeg_spec_side_generic_at_d2 (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) :
     lkSeg_spec_side_generic (ctxAt jy ju g) 10 7 2 6 4 := by
   refine ⟨?_, ?_⟩

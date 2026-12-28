@@ -32,11 +32,10 @@ theorem gidney_adder_tcount (n : Nat) :
   unfold gidney_adder
   exact tcount_gidney_adder_full_faithful_no_measurement n
 
-/-- **Gidney adder — the measurement-uncomputation gap.** The gate-explicit
-`14·n` T-count is exactly **twice** the `7·n` figure achievable with Gidney's
-measurement-based uncomputation (qianxu Eq. E3). Surfacing this factor-of-2 is
-the honest statement of the optimization that is costed but not gate-level
-formalized. -/
+/-- **The unitary adder against measurement-based uncomputation.** The T-count `14·n` of the adder
+without measurement is twice the formula `7·n` for Gidney's measurement-based uncomputation (qianxu
+Eq. E3). The right side is a formula, not the count of a circuit; `MeasuredAdder` defines a measured
+adder and proves its Toffoli count. -/
 theorem gidney_adder_tcount_vs_measurement (n : Nat) :
     tcount (gidney_adder (n + 2))
       = 2 * gidney_adder_full_with_measurement_uncompute_tcount (n + 2) := by

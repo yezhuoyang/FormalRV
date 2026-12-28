@@ -26,14 +26,18 @@ import FormalRV.Shor.VerifiedShor.Windowed.SwapLoaderApply
 /-!
 # Verified Shor: the end-to-end theorem and its supporting layers
 
-This module imports the parts of the verified Shor development: the relaxed setting and its QPE
-results (`RelaxedSetting`, `RelaxedBasicSetting`, `RelaxedQPE_MMI`), Shor from a verified
-modular-multiplier family (`ShorFromVerifiedModMulFamily`, `VerifiedModMulFamilyCorrectness`,
-`SqirModMulFamilyInstance`), the headline `VerifiedShorTheorem`, the welded modular exponentiation
-`ModExpWelded`, the sizing and setting lemmas, the multiplier interface layers
-(`ControlledModAddLayer`, `MultiplierStepLayerIntro`, `McpAdapterLayerIntro`,
-`ReservedExtensionSlot`), the windowed-multiplier state equalities (`ToyWindow2Case3StateEquality`,
-`ToyWindow2CaseNoOpHelper`, `WindowedCaseUnifiedStateEq`, `WindowedMultiplyAddSpecification`,
-`WindowedLoaderBitExtraction`, `WindowedSwapLoaderWithDataClear`) and the compatibility aliases
-`ShorAPIDeprecationCompat`. Importing it gives the whole layer.
+This module imports the parts of the verified Shor development, so importing it gives the whole
+layer:
+
+- the relaxed setting and its QPE results (`RelaxedSetting`, `RelaxedBasicSetting`,
+  `RelaxedQPE_MMI`), with the sizing and bit-width lemmas (`ShorSettingCircuitSizing`,
+  `ShorSettingLemmas`, `CanonicalBitWidth`, `ModMul.BitWidth`);
+- verified modular-multiplier families and the Shor bound for them (`ModMul.CircuitImpl`,
+  `ModMul.VerifiedFamily`, `ModMul.FamilyShorCorrect`, `ModMul.SqirCuccaroFamily`), the main theorem
+  `VerifiedShorTheorem` and the welded modular exponentiation `ModExpWelded`;
+- the gate and layout layers of the multiplier (`ModMul.Gate`, `ModMul.ControlledModAddLayout`,
+  `ModMul.MultiplierStepLayout`, `ModMul.McpAdapterLayout`);
+- the windowed multiplier (`Windowed.Window2Gates`, `Windowed.Window2StateEq`,
+  `Windowed.Window2NoOps`, `Windowed.Window2Spec`, `Windowed.SelectedAddFrames`,
+  `Windowed.SwapLoader`, `Windowed.SwapLoaderApply`).
 -/

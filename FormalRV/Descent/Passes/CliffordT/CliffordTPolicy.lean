@@ -195,13 +195,13 @@ theorem dataAxis_itemAxis {D : Nat} {f : PFactorS} {rest : List PFactorS}
 variable {D : Nat} (hD : D ≤ dim) (q : Synthesis.Request) (f : PFactorS) (rest : List PFactorS)
   (hq : q.axis = f :: rest) (hax : DataAxis D [] ae off q.axis)
 
-include hD hq hax in
+include hq in
 theorem request_P : padProd (dim := dim) (axisPads ae off q) =
     pad_u dim (wire [] ae off f) (pauliMatrix f.kind) * padProd (pads ae off rest) := by
   rw [axisPads_eq, hq]
   simp [pads, padProd, List.map_cons, List.prod_cons]
 
-include hD hq hax in
+include hq hax in
 theorem request_Rc : ∀ V, padProd (dim := dim) (pads ae off rest) * pad_u dim (wire [] ae off f) V =
     pad_u dim (wire [] ae off f) V * padProd (pads ae off rest) := by
   intro V
@@ -217,12 +217,12 @@ theorem request_Rc : ∀ V, padProd (dim := dim) (pads ae off rest) * pad_u dim 
 noncomputable def requestPair : Pair dim :=
   mkPair (wire [] ae off f) (by have := hax.bounded f (by rw [hq]; simp); omega) f.kind
     (padProd (pads ae off rest))
-    (by rw [← request_P hD q f rest hq hax]; exact axis_herm hax)
-    (by rw [← request_P hD q f rest hq hax]; exact axis_invol hD hax)
-    (request_Rc hD q f rest hq hax)
+    (by rw [← request_P q f rest hq]; exact axis_herm hax)
+    (by rw [← request_P q f rest hq]; exact axis_invol hD hax)
+    (request_Rc q f rest hq hax)
 
 theorem requestPair_P : (requestPair hD q f rest hq hax).P = padProd (axisPads ae off q) :=
-  (request_P hD q f rest hq hax).symm
+  (request_P q f rest hq).symm
 
 end Request
 

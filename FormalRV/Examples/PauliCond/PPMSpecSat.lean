@@ -53,8 +53,7 @@ theorem cond_columns :
 /-! ## §7 Rung 4 — `PauliCond`, a parametric conditional
 
 `toBaseCom`'s `ite` arm takes the branch that runs, so the compiled fold's body is an `if` over
-the same `testBit` the source tests.  `93` is the general form of the four pure-frame constant-load
-gadgets already in the corpus. -/
+the same `testBit` the source tests.  Loading a constant with pure Pauli frames has this form. -/
 
 theorem cond_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) (aenv : ArrEnv)
     (h : condSpec.pre de fuel (ctxOfEnv dim env)) :
@@ -136,12 +135,12 @@ qppm_file_def badPolQppm   from "FormalRV/Examples/PauliCond/PauliCondBadPolarit
 
 Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
-SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
-(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
-kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
-logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
-rows. -/
+source's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); the constant with the suffix `_artifact` is the row the artifact prints
+(`SpecText.artRow`).  The kernel checks that the printed row is `SpecText.transportRow` of the exact
+one with the unit's own logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`
+(`L = pL * N_L + pT * N_T + pI * N_I` for the program) and no synthesis budget.  Everything proved
+above is about the exact rows. -/
 
 open FormalRV.Descent.Passes in
 theorem condSpec_transport :

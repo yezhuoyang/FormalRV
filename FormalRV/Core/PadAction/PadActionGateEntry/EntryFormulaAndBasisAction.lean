@@ -417,7 +417,7 @@ theorem pad_u_proj1_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     rw [hkM]
     exact pad_u_proj1_on_basis_vector_zero h _ _
 
-/-! ## `f_to_vec_CNOT` — proven via the projector decomposition
+/-! ## CNOT on basis states, by the projector decomposition
 
     `pad_ctrl n i j σx = pad_u i proj0 + pad_u i proj1 * pad_u j σx`. Apply to
     `f_to_vec n f`, distribute, use the f-coordinate per-gate lemmas, and
@@ -458,6 +458,5 @@ theorem f_to_vec_CNOT_proved (n i j : Nat) (f : Nat → Bool)
       simp [update]
       intro hkj; rw [hkj]
     rw [h_id]
-
 
 end FormalRV.Framework

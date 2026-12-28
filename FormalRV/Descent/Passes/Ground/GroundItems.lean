@@ -199,7 +199,7 @@ theorem pend_gp (gs : GadgetEnv) (genv : PPMGadgetEnv) (cfg : Placement) (ae : A
       simp only [hr, List.map_nil, groundBlock, scopedBlock, blockAfter,
         ScopedRunAllocation.preparationCount, List.sum_nil, Nat.mul_zero, Nat.add_zero, blockList,
         srcL]
-      exact ⟨⟨1, rfl⟩, by rfl, hst, by first | rfl | trivial, _, _,
+      exact ⟨⟨1, rfl⟩, by rfl, hst, by trivial, _, _,
         GPR.skip st _ (by omega) (by omega) hM⟩
   | r :: ps, n, mn, bb, st, am, hst, hok, hD, har, hrm, hM => by
       obtain ⟨hc, hb⟩ := hok r (by simp)

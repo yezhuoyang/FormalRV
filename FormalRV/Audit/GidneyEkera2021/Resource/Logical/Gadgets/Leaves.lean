@@ -11,9 +11,9 @@ and anti-vacuity witnesses (`hadamards_column_is_satisfiable`, §6); and the neg
 showing that `Circ.cost?` refuses an un-inlined call
 (`hadamards_unelaborated_call_refuses_to_price`, §7).
 
-The anti-vacuity witnesses and the negative controls stay with their columns on purpose:
-`specCostOK` is not conditioned on `requires`, so a column can be true and say nothing, and the
-witness that excludes that is only readable beside the statement it guards.
+The anti-vacuity witnesses and the negative controls stay with their columns: `specCostOK` is not
+conditioned on `requires`, so a column can be true and say nothing, and the witness that excludes
+that is only readable beside the statement it guards.
 -/
 
 set_option autoImplicit false
@@ -69,8 +69,8 @@ theorem holdCtrl_R_count_parsed (dim n : Nat) :
   · trivial
   · trivial
 
-/-- **`copyWindowTo`'s `resource` column holds.**  Eight entries — this block declares no
-`qubits` key, and the chain length is measured off the parse, not assumed. -/
+/-- **`copyWindowTo`'s `resource` column holds.**  The block has eight entries and declares no
+`qubits` key. -/
 theorem copyWindowTo_R_count_parsed (dim w : Nat) :
     specCostOK geCopyWindowReq geDefs 64 (geCtxW dim w) (copyWindowCost w) := by
   intro key val hmem
@@ -107,11 +107,11 @@ theorem gExpAllMeasure_R_count_parsed (dim nm we : Nat) :
     push_cast; ring
   · trivial   -- ops : not constrained by `specCostOK`
 
-/-! ## §6 The weld — the subject is the elaborated call, not a look-alike
+/-! ## §6 The weld — the subject is the elaborated call
 
-`FormalRV/Examples/MeasAdder/Gadgets.lean` §7 shows the mistake this section avoids: a genuine
-`SpecCost` proved for a hand-built `⨾`-composite is not a gadget's column, because the fuel triple
-the hand-built term uses cannot arise from any elaboration of the gadget.
+`FormalRV/Examples/MeasAdder/Gadgets.lean` §7 shows the mistake this section avoids: a `SpecCost`
+proved for a hand-built `⨾`-composite is not a gadget's column, because the fuel triple the
+hand-built term uses cannot arise from any elaboration of the gadget.
 
 So the subject of every `SpecCost` below is literally
 
@@ -128,12 +128,11 @@ stale circuit.
 (`call` → `forRange` → leaf), so `off + 3`; `holdCtrl` is one-level (`call` → `X`), so `off + 2`.
 `off` stays free, which is what lets these feed `SpecCost.seq` at whatever a caller's peels leave.
 
-`gExpAllMeasure` is priced at `off + 6`, and the number is measured, not assumed.  Its loop
+`gExpAllMeasure` is priced at `off + 6`.  Its loop
 cell is `seq (measure …) (cif … X)` — three constructors deep — and `elab_seq`/`elab_cif` are
 homomorphisms from fuel `f+1` to fuel `f`, so a cell reached at too little fuel leaves `elabAt`
 stuck at a symbolic `f` and the per-trip `rfl` does not close.  `call` (1) + `forRange` (1) +
-cell (3) = 5 suffice; one spare unit keeps every leaf at a successor fuel.
-This is `elabat-fuel-must-be-a-numeral` in its composite form. -/
+cell (3) = 5 suffice; one spare unit keeps every leaf at a successor fuel. -/
 
 /-! ### §6a The `*_defines` pins — `rfl` against `geGadgets` -/
 
@@ -151,8 +150,8 @@ theorem holdCtrl_defines :
       ∧ d.body = Circ.X (.var "ctrl") :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- `yBase + j*w + i` really does parse left-associated as `(yBase + (j*w)) + i`, and a
-hand-written `yBase + (j*w + i)` would not close by `rfl`.  Measured, not guessed. -/
+/-- `yBase + j*w + i` parses left-associated as `(yBase + (j*w)) + i`, and a hand-written
+`yBase + (j*w + i)` would not close by `rfl`. -/
 theorem copyWindowTo_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "copyWindowTo" = some d
       ∧ d.params = ["w", "yBase", "j", "addrBase"]
@@ -282,11 +281,9 @@ theorem gExpAllMeasure_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 `SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the elaborated call, §5 supplies
 `hblock` about the parsed block, and neither is restated.  `Circ.cost? env aenv c` is
-`c.costN? 0 env aenv` by `rfl`, which is why §6b applies directly.
-
-The `∃` is discharged, not assumed: `Circ.cost?` is `none` on any surviving `.call`, so a `some`
-here says **no `.call` survived the elaboration**.  And that is all it says — it is not a witness
-of complete inlining; §7 measures that separately. -/
+`c.costN? 0 env aenv` by `rfl`, so §6b applies directly. The `∃` matters: `Circ.cost?` is `none` on
+any surviving `.call`, so a `some` here says **no `.call` survived the elaboration**.  It does not
+say that the inlining is complete, which §7 checks separately. -/
 
 theorem hadamards_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
     (baseE nE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -331,10 +328,8 @@ theorem gExpAllMeasure_R_count_parsed_holds (dim nm we : Nat) (env : VarEnv) (of
 
 /-! ### §6d Anti-vacuity — the hypotheses have inhabitants, at nonzero points
 
-Every theorem in §6c is hypothesised on `hm : m.isId = true` plus a size equation.  Had either been
-unsatisfiable the columns would be vacuous with the build green
-(`unsatisfiable-hypothesis-passes-every-gate`).  The lines below instantiate them at concrete,
-nonzero points, so the welds are known to have inhabitants rather than merely types. -/
+Every theorem in §6c is hypothesised on `hm : m.isId = true` plus a size equation.  The theorems
+below instantiate them at concrete, nonzero points, so the columns are not vacuous. -/
 
 theorem hadamards_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -352,8 +347,8 @@ theorem holdCtrl_column_is_satisfiable :
 /-- The wire arguments are chosen so `copyWindowTo`'s own `requires` is admissible at this point:
 `copySrc(w, yBase, j, i) = yBase + j*w + i` runs over `{5,…,9}` at `yBase = 0, j = 1, w = 5`, and
 `copyTgt(addrBase, i) = addrBase + i` over `{40,…,44}` — disjoint, as the precondition demands.
-`specCostOK` never reads `requires` and the cost walk is index-blind, so this does not change what
-is proved; it stops a reader taking the witness as evidence of a meaningless instantiation. -/
+`specCostOK` never reads `requires` and the cost walk is index-blind, so this choice does not change
+what is proved. -/
 theorem copyWindowTo_column_is_satisfiable :
     SpecCost [("w", 5)] []
       (elabAt geGadgets [] (0 + 3) [("w", 5)]
@@ -370,12 +365,10 @@ theorem gExpAllMeasure_column_is_satisfiable :
   gExpAllMeasure_R_count_parsed_holds 64 4 3 [] 0 (.lit 3) (.lit 0) (.lit 4) (.lit 16)
     MapExpr.idM rfl rfl
 
-/-! ## §7 The negative controls — `Circ.cost?` really does refuse an un-inlined call
+/-! ## §7 The negative controls — `Circ.cost?` refuses an un-inlined call
 
-The header says the `∃` in `SpecCost` is load-bearing because `Circ.cost?` is `none` on a
-surviving `.call`.  That is asserted all over the tree; here it is checked, on this file's own
-subject terms.  At fuel `0` the elaborator leaves the call standing and the walk refuses — so §6c is
-evidence that no `.call` survives, not a consequence of an easy definition. -/
+At fuel `0` the elaborator leaves the call standing and `Circ.cost?` is `none`, so the `∃` in the
+`SpecCost` of §6c's theorems does exclude a surviving `.call`. -/
 
 theorem hadamards_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []

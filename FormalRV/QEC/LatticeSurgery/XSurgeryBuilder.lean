@@ -33,8 +33,8 @@ def canonicalXSurgery (qec : QECCode) (ℓ : BoolVec) (tau bound : Nat) :
     span_witness := zero_vec qec.hx.length ++ [true, true]
     merged_qldpc_bound := bound }
 
-/-- The builder reproduces the hand-rolled Steane gadget's merged matrices
-    (the support `{0,1,2}` of `X̄ = X₀X₁X₂`, `τ_s = 2`, bound 4). -/
+/-- The builder reproduces the merged X-check matrix of the explicit Steane gadget
+`steane_x_surgery` (support `{0,1,2}` of `X̄ = X₀X₁X₂`, `τ_s = 2`, bound 4). -/
 theorem steane_x_surgery_hx_canonical :
     (canonicalXSurgery steane_713_with_parity
         [true, true, true, false, false, false, false] 2 4).merged_hx

@@ -150,11 +150,11 @@ theorem measFree_tgt_of_control? {dim q : Nat} :
       exact ⟨iha a' ha, ihb b' hb⟩
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
-/-! # §3  The load-bearing commutation — a body fresh at `q` commutes with `pad_u q _`
+/-! # §3  A body fresh at `q` commutes with `pad_u q _`
 
-This is `SQIRPort.pad_u_comm_uc_eval_of_fresh` lifted from a `BaseUCom` to a whole
-measurement-free `BaseCom`, along `Com.leafWires`.  It is exactly where `comMat cskip = 1`
-(rather than `uc_eval SKIP`) pays: the `cskip` arm needs no freshness at all. -/
+This is `SQIRPort.pad_u_comm_uc_eval_of_fresh` lifted from a `BaseUCom` to a whole measurement-free
+`BaseCom`, along `Com.leafWires`. Because `comMat cskip = 1`, and not `uc_eval SKIP`, the `cskip`
+arm needs no freshness. -/
 
 theorem pad_u_comm_comMat {dim q : Nat} (U : Matrix (Fin 2) (Fin 2) ℂ) :
     ∀ (C : BaseCom dim), MeasFree C → q ∉ C.leafWires →
@@ -194,17 +194,12 @@ theorem padq_p0_add_p1 {dim q : Nat} (hq : q < dim) :
 
 /-! # §4  The matrix lift (G2-1) — `(P₀+P₁B)(P₀+P₁A) = P₀+P₁(BA)`, lifted over `Com` -/
 
-/-- **The `useq` step, isolated.**  This is the identity `ProgramRow.lean` §13c names as the
-    missing half of (G2-1), on bare matrices, with its hypotheses explicit.
+/-- **The `useq` step on bare matrices**: `(P₀ + P₁B)(P₀ + P₁A) = P₀ + P₁(BA)`.
 
-    **Finding — the hypothesis is asymmetric.**  §13c's sketch asks that *both* `A` and `B`
-    commute with the projectors.  Only `B` does any work: `A` never has to move past a
-    projector, because it already sits to the right of everything.  The two cross terms are
-    `P₀·(P₁A) = (P₀P₁)A = 0` (pure projector algebra, `A` untouched) and `(P₁B)·P₀ = P₁(BP₀)`
-    (needs `hB0`).  So the freshness demand is on the later half of a `useq` only — an `A`
-    that touches the control wire is harmless *at this step* (it is not harmless overall: the
-    compiler refuses it at the leaf, and `Framework.control_formula_fails_on_support_wire`
-    shows why).  `hA0` was in the first draft of this lemma and is deleted, not kept as decor. -/
+Only `B`, the later half, has to commute with the projectors. The two cross terms are
+`P₀·(P₁A) = (P₀P₁)A = 0`, which is projector algebra, and `(P₁B)·P₀ = P₁(BP₀)`, which uses `hB0`. An
+`A` that touches the control wire is allowed in this step, but the compiler refuses it at the leaf
+(`Framework.control_formula_fails_on_support_wire` shows why). -/
 theorem proj_decomp_mul {dim q : Nat} (A B : Square dim)
     (hB0 : pad_u dim q proj0 * B = B * pad_u dim q proj0)
     (hB1 : pad_u dim q proj1 * B = B * pad_u dim q proj1) :

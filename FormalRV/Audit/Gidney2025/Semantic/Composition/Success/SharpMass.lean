@@ -15,12 +15,12 @@ the loss is `D² + 2D√f`, first order in `D²` when `f` is small.
 `wordMassOn_add_compl`: an event's mass and its complement's add up to one at any word that holds
 distinct values on distinct mask values, since the readout's branches carry exactly the state's
 weight (`TopFamComplete.fam_complete`) and the masked state has norm one. Both `eI` and the
-program's `eA` are such words (`eI_inj`, `eA_inj`).
+program's `eA` are such words (`offset_labels_inj`).
 
 `progMassOn_recEv_sharp` is the statement for the recoverable event: under the parsed `requires` and
 the paper's Assumption 2 for that event, `b ≤` the program's mass when `SharpMargin` holds. Nothing
 here is specific to a parameter point. It is a theorem about the same program and the same event as
-`progMassOn_recEv_ge`, with a better bound; no stored row changes.
+`progMassOn_recEv_ge`, with a better bound.
 
 The parsed row of `gidney2025` judges a run by the good-pair event, of mass about `1/6`, where the
 complement gives nothing: there the proved `13/100` stands.

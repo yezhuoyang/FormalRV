@@ -102,7 +102,7 @@ theorem translation_validated :
     ValidationTraversal.checkFile GeneralCode.source GeneralCode.target {} = true := by
   decide +kernel
 
-/-- Mutations: a flipped sign or a changed letter in the target no longer matches the export. -/
+/-- A target with a flipped sign or a changed letter does not match the export. -/
 theorem flipped_sign_refused :
     ArtifactSurface.checkTarget
       (ArtifactSurface.replaceText targetBytes "stab    X[0]Z[1]Z[2]X[3]" "stab    -X[0]Z[1]Z[2]X[3]")

@@ -49,11 +49,10 @@ def seqOp : SeqOp Circ := { seq := Circ.seq }
 /-! ## §1. Static well-formedness
 
 `applyNatDefined` is the language's own guard: it says the program contains no
-constructor outside the basis-state semantics' domain (no `H`, `measure`,
-`cif`, `prim`, `inv` or un-inlined `call`) and no array symbol.  It is exactly
-the honest `LayoutSafe` predicate for that interpretation — asserting anything
-about `applyNat` of a program that fails it would be asserting a property of a
-silent identity. -/
+constructor outside the basis-state semantics' domain (no `H`, `measure`, `cif`, `prim` or
+un-inlined `call`) and no array symbol. It is the `LayoutSafe` predicate for that interpretation:
+`applyNat` treats the excluded constructors as the identity, so a statement about it says nothing
+about a program that fails the guard. -/
 
 /-- **`wellFormed`** — the emitted program is inside `Circ.applyNat`'s domain. -/
 def wellFormed : Cfg → Circ → Prop := fun _ c => c.applyNatDefined = true
@@ -65,20 +64,15 @@ def scopedIn (params arrNames : List String) : Cfg → Circ → Prop :=
 
 /-! ### §1b. Layout predicates that mention no semantics
 
-`wellFormed` above is `applyNatDefined`, which is the honest `LayoutSafe`
-predicate *for the `applyNat` interpretation* — and only for it.  It is false for
-most of a real program: `applyNatDefined = basisDefined && classicalFree &&
-arrSyms.isEmpty`, so any gadget that reads a lookup table (`GExpr.idx "T"`) or
-performs a measured uncompute (`Circ.mz = measure ; cif`) fails it.  In the
-GE2021 program that is every gadget from the QROM upward.
+`wellFormed` above is the `LayoutSafe` predicate for the `applyNat` interpretation only. It is
+`basisDefined && classicalFree && arrSyms.isEmpty`, so any gadget that reads a lookup table
+(`GExpr.idx "T"`) or performs a measured uncompute (`Circ.mz`, which is `measure ; cif`) fails it.
+In the GE2021 program that is every gadget from the QROM upward.
 
-Using it as *the* layout predicate would therefore make the layout column
-inherit the bit-value semantics' domain restriction for no reason: whether a
-circuit's wire indices are in range, whether a gate names one wire twice, and
-whether every `measure` stores into its own slot are all facts about the emitted
-term, true or false regardless of which denotation is being taken.  These four
-predicates say exactly that and nothing more, and none of them mentions
-`Circ.applyNat`, `Circ.denote`, or any state space. -/
+Whether the wire indices of a circuit are in range, whether a gate names one wire twice, and whether
+the classical slots are used legally are facts about the emitted term, whatever its semantics. The
+predicates below state these facts, and none of them mentions `Circ.applyNat`, `Circ.denote` or a
+state space. -/
 
 /-- **`typedWithin dim`** — every wire index is below the declared width, and the
 circuit is call-free.  The `Circ` mirror of `GateIR.wellTyped`. -/
@@ -100,18 +94,12 @@ def confinedTo (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat) : Cfg → Ci
 /-- **`classicalSlotsOK`** — the record file is used legally: every slot is written
 at most once, and every `cif` reads a slot something already wrote.
 
-It is not the alias `q == c` ("every `measure q c` stores into the slot named by
-its own wire"), which only a lowering that discarded the record index would force,
-since an outcome would then survive only while it sat on its own qubit.
-`GateLangLower` records for real (measure the qubit, flip the record wire), so
-`Circ.classicalOK` is the two-clause discipline above.  The predicate is
-`p.classicalOK = true`, and it is strictly stronger than the alias: the alias makes
-every read trivially follow its write and makes a double measurement of one qubit
-invisible.
+The predicate does not ask that `measure q c` store into the slot named by its own wire.
+`GateLangLower` keeps a separate record per measurement (it measures the qubit and flips the record
+wire), so a slot need not match a qubit.
 
-Note `Circ.classicalOK` returns `false` on an un-inlined `call` (its `recReadOK`
-arm is explicitly `false`), so this must be applied to an instantiated program —
-which is exactly the honest reading, not a limitation. -/
+`Circ.classicalOK` returns `false` on an un-inlined `call`, so this applies to an instantiated
+program. -/
 def classicalSlotsOK : Cfg → Circ → Prop := fun _ p => p.classicalOK = true
 
 /-- **The width function for `SpaceBound`** — one more than the largest wire
@@ -131,22 +119,13 @@ instance (env : VarEnv) (aenv : ArrEnv) (lo hi : Cfg → Nat) (c : Cfg) (p : Cir
 instance (c : Cfg) (p : Circ) : Decidable (classicalSlotsOK c p) :=
   inferInstanceAs (Decidable (_ = true))
 
-/-! ### §1c. The layout column composes — at all parameters, with no `decide`
+/-! ### §1c. Layout certificates compose, at all parameters
 
-This is the difference between a certificate and a `#guard`.
-
-A `#guard` on an instantiated program is a `Bool` at one parameter tuple.  So is
-a `decide` proof of a layout predicate — and measurement shows the kernel can
-only reach that far anyway: at the GE2021 toy parameters `gRunwayAdd` (112 wire
-touches) and `gLaRunwayAt` (278) both `decide` at the default stack, but the
-composed fold `gModExpRwLoaded` (2364) needs a ~1 GB kernel stack, and the
-paper's own RSA-2048 instance is ~2.7·10⁹ gates — unreachable by any evaluation,
-now or ever.
-
-So composites must be assembled, never evaluated.  The lemmas below do that: a
-fold's layout certificate follows from its body's, for every parameter value,
-and none of them mentions `Interp`, `inState` or a state space — which is
-precisely what stating them over `SeqOp` rather than `Sequential` gives. -/
+A `#guard` on an instantiated program, or a `decide` proof of a layout predicate, covers one
+parameter tuple, and only a small one: the paper's RSA-2048 instance has about `2.7·10⁹` gates and
+cannot be evaluated. The lemmas below assemble the certificate of a composite from those of its
+parts, for every parameter value. None of them mentions `Interp`, `inState` or a state space,
+because they are stated over `SeqOp`, not `Sequential`. -/
 
 theorem hasCall_seq (a b : Circ) : (Circ.seq a b).hasCall = (a.hasCall || b.hasCall) := rfl
 
@@ -287,14 +266,11 @@ theorem width_seq_le (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (q : Nat)
   · exact (wireBound_le_iff env aenv a _).mp ha w h
   · exact (wireBound_le_iff env aenv b _).mp hb w h
 
-/-! ### The loop rules — the ones that actually scale
+/-! ### The loop rules
 
-`seq` composition alone still costs one application per emitted gate, because
-`Circ.instantiate` unrolls every loop.  These descend through a loop on the
-parametric circuit instead: the certificate of a `forRange` follows from its
-body's, quantified over the loop index, at every parameter value.  That is what
-makes a claim about `gModExpRwLoaded` at RSA-2048 parameters expressible at all —
-there is no evaluation anywhere near that scale. -/
+`seq` composition alone needs one application per emitted gate, because `Circ.instantiate` unrolls
+every loop. The rules below work on the parametric circuit: the certificate of a `forRange` follows
+from that of its body, quantified over the loop index, at every parameter value. -/
 
 /-- Membership in the accumulate-shaped fold `Circ.wires` builds for a loop. -/
 theorem mem_foldl_append {α : Type} (f : Nat → List α) (x : α) :
@@ -600,7 +576,6 @@ theorem width_forRange_le (env : VarEnv) (aenv : ArrEnv) (v : String) (elo ehi :
   obtain ⟨k, hk, hwk⟩ := (Circ.mem_wires_forRange_iff env aenv v elo ehi b w).mp hw
   exact (wireBound_le_iff _ aenv b _).mp (hb k hk) w hwk
 
-
 /-! ### §1d. `GExpr.eval` normalisation — structure only, variables left folded
 
 `simp only [nexpr_eval]` unfolds `.add`/`.pow`/`.lit` **and** `.var`, turning a variable read into
@@ -649,15 +624,14 @@ theorem eval_var_skip (s t : String) (v : Nat) (env : VarEnv) (aenv : ArrEnv)
 /-- The structural set to hand `simp only`.  Variables stay folded on purpose. -/
 theorem eval_norm_note : True := trivial
 
-/-! ### §1d-ter. substitution vs evaluation — the last piece of the composition layer
+/-! ### §1d-ter. Substitution and evaluation
 
 `Circ.instantiate` inlines a call by substituting the (already evaluated) arguments into the
-gadget's body.  So a leaf theorem stated about the body — `ppBody` at an environment binding `"k"` —
-does not literally apply to what the composite contains, which is `ppBody.substE σ`.
+gadget's body.  So a theorem about a gadget body `b`, at an environment that binds the parameter
+`"k"`, does not literally apply to what the composite contains, which is `b.substE σ`.
 
-The bridge is that substituting and then evaluating is the same as evaluating in an extended
-environment.  With it, every leaf certificate transfers to its use site inside a composite, which is
-the whole point of proving leaves first. -/
+Substituting and then evaluating is the same as evaluating in an extended environment. This section
+proves it, so that a certificate about a gadget body transfers to its use inside a composite. -/
 
 /-- The variable case, by induction on the substitution. -/
 theorem eval_subst_var (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) (s : String) :
@@ -710,18 +684,14 @@ theorem eval_subst_pred (σ : List (String × GExpr)) (env : VarEnv) (aenv : Arr
   | isZero e => simp only [GPred.subst, GPred.eval, eval_subst]
   | nonzero e => simp only [GPred.subst, GPred.eval, eval_subst]
 
-/-! ### §1d-bis. `Circ.instantiate` unfolding — the enabling layer for composition
+/-! ### §1d-bis. The equations of `Circ.instantiate`
 
-Every composite in the program layer is a `gc` call whose body is a `seq` of further calls, so any
-statement about a composite has to reason through `Circ.instantiate`.  Each step of that is
-definitional, but until the equations are named, every proof re-derives them by `unfold`/`simp` and
-the goals become unmanageable.  This is the same lesson as the `GExpr.eval` set above: name the
-normalisation once.
-
-All of these are `rfl`.  The fuel accounting is the content: a `.call` consumes one fuel and then
-recurses on the substituted body, and every structural constructor consumes one and passes the
-remainder to its children.  That is why a depth-`d` recursive gadget needs fuel linear in `d`, and
-why the honest statement of such a cost theorem quantifies over sufficient fuel. -/
+A composite gadget is a call whose body is a sequence of further calls, so a statement about it has
+to reason through `Circ.instantiate`. The equations below, one per constructor, are all `rfl`. They
+also show how fuel is spent: a `.call` consumes one unit and recurses on the substituted body, and
+every structural constructor consumes one and passes the rest to its children. A gadget whose calls
+nest `d` deep therefore needs fuel linear in `d`, and its cost theorem quantifies over sufficient
+fuel. -/
 
 theorem instantiate_zero (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (c : Circ) :
     Circ.instantiate genv aenv 0 env c = c := rfl
@@ -1028,8 +998,8 @@ instance : Add (Option Cost) where
 @[simp] theorem some_add_some (a b : Cost) :
     (some a : Option Cost) + some b = some (a + b) := rfl
 
-/-- **The `Circ` cost model** — the program's own AST tally, vector-valued and
-honestly partial. -/
+/-- **The `Circ` cost model**: the tally `Circ` keeps of its own syntax tree, a vector of counts. It
+is partial, `none` where no cost is defined. -/
 def costModel (env : VarEnv) (aenv : ArrEnv) : CostModel Circ (Option Cost) where
   name := "circ-vector"
   eval := Circ.cost? env aenv

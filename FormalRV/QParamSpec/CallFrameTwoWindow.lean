@@ -345,7 +345,7 @@ theorem CellStep.ofCallCellsRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → B
 
 /-- **The `ofRow` form**: the read window is fixed to the wires the callee's `assumes`
     names, so `hW` disappears, and only the write window `V` is left to choose.  This is the
-    two-window rule a paper-lane link should cite. -/
+    two-window rule a paper audit should cite. -/
 theorem CellStep.ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (V : Nat → Prop)
     (L M Lpre Mc : List (Nat × Bool)) (g0 : BasisFn)

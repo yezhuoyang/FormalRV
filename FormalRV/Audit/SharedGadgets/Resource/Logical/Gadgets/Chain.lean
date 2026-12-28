@@ -57,7 +57,7 @@ so the frozen price is `crzCost 0 = { cliff := 3 }` — the same leaf §13 spend
 abbrev phPos (PB SS SL PS : GExpr) : GExpr :=
   .add (.add PB (.mul SS (.div (.var "i") SL))) (.mul PS (.mod (.var "i") SL))
 
-/-! ### §20b The three `lookupAdd` `define`s -/
+/-! ### §20b The `define`s `toffLookupAdd`, `cliffLookupAdd` and `measLookupAdd` -/
 
 def toffLookupAddN (wv b g p : Nat) : Nat :=
   (2 ^ wv - 1) + ((b + g - 1) / g) * (2 * p) + toffPhaseupN wv
@@ -68,7 +68,7 @@ def cliffLookupAddN (wv Wv b g p tOffv : Nat) (tT : Nat → Nat) : Nat :=
 
 def measLookupAddN (wv Wv : Nat) : Nat := (2 ^ wv - 1) + measUnlookN Wv wv
 
-/-! ### §23c The cost witnesses — spelled to match the three `laChain` `define`s -/
+/-! ### §23c The cost witness, spelled to match `measLaChain` -/
 
 def measLaChainN (weV wmV Wv nm nwm : Nat) : Nat :=
   2 * nm * nwm * measLookupAddN (weV + wmV) Wv

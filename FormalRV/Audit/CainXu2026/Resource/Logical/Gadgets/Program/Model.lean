@@ -31,8 +31,8 @@ open FormalRV.QParamSpec.BasisRail
 /-! ## §20 The whole-program column `cainxu2026`: subject and test point
 
 The subject is not a `Circ.call`. `cainxu2026` is a `program` block, so it is absent from
-`cxGadgets` (`cainxu2026_is_not_a_gadget`); `prog_env` binds gadgets only. `ProgramProof.lean`
-also ships `prog_def cxProgC`, so the subject is `elabAt cxGadgets aenv F env cxProgC` rather than
+`cxGadgets` (`cainxu2026_is_not_a_gadget`); `prog_env` binds gadgets only. `ProgramProof.lean` also
+has `prog_def cxProgC`, so the subject is `elabAt cxGadgets aenv F env cxProgC` rather than
 `elabAt … (Circ.call "cainxu2026" …)`.
 
 The circuit prices. At `bits=3, cm=2, N=Ninv=3, gSep=4, pieceLen=5, lgPiece=2,
@@ -91,42 +91,29 @@ theorem cainxu2026_program_at_thirty_peels_refuses :
     Circ.cost? cxProgEnv []
       (elabAt cxGadgets [] 30 cxProgEnv cxProgC) = none := rfl
 
-/-! ## §21 The whole-program column — §20's hand computation becomes a theorem
+/-! ## §21 The whole-program column
 
-What §20 left open, precisely.  §20a already proves the circuit half by `rfl`
-(`cainxu2026_program_prices_at_forty_peels`).  What it did **not** have was the spec half: the
-sentence *"and the `resource` line reads the same five numbers at that point"* was flagged there,
-correctly, as **a hand computation, not a theorem** — `a-tally-is-not-a-text`.  This section
-supplies it, and then welds the two.
+§20a prices the circuit at one point by `rfl` (`cainxu2026_program_prices_at_forty_peels`). This
+section proves that the parsed `resource` line reads the same five numbers there, and welds the two
+(§21h).
 
-And the spec half is **not** pinned to the point.  §21d states
-`cainxu2026_R_count_parsed` at arbitrary `bits, cm, N, Ninv, gSep, pieceLen, lgPiece, wExp, wMul,
-W, numMults, numWinMul, tSize, nA` **and at an ARBITRARY lookup table** `T` (no key reads `Tbar`
-since S2) — the
-`aenv = []` reading §20 warned was degenerate is one instantiation of it, not the statement.  Only
-the weld is at a point, because only there does `Circ.cost?` return a vector.
+The spec half is general: `cainxu2026_R_count_parsed` (§21g) is stated at arbitrary
+`bits, cm, N, Ninv, gSep, pieceLen, lgPiece, wExp, wMul, W, numMults, numWinMul, tSize, nA, ehL`
+under five side conditions, and at an arbitrary lookup table `T` (no key reads `Tbar`). The weld is
+at one point only, because `Circ.cost?` returns a vector only once every call is inlined. The gadget
+columns above are quantified over their gadget's arguments; the whole-program column is not, because
+the fourteen symbolic pricing lemmas listed in §20 are not proved.
 
-**So the honest headline is: the whole-program column is closed at one point, not for all
-parameters.**  That is strictly weaker than the 31 gadget columns above, every one of which is
-`∀`-quantified in its gadget's own arguments.  The gap is exactly §20's list of fourteen missing
-symbolic pricing lemmas: nothing here prices `cxModExp`, `cxLaAt`, `cxUnlookup`, … at a symbolic
-`n`, and this section does not pretend to.  What has moved is that the spec side of the whole
-program is now general and machine-checked, so the remaining work is entirely on the circuit side.
+The point of §21h is not admissible: conjuncts of `cainxu2026`'s own `requires` are false at
+`cxProgEnv` (`cainxu2026_point_violates_its_own_requires`, §21i and §21j). `specCostOK` is not
+conditioned on `requires`, so the column is true there, but it does not show that the column has an
+admissible instance. `cainxu2026_column_is_satisfiable` in `Program/AdmissiblePoint.lean` does.
 
-And the point is not admissible.  §21f measures `cainxu2026`'s own `requires` at `cxProgEnv` and
-finds three conjuncts false (`numWinMul·wMul ≥ pieceCount·pieceLen`, the `numWinMul = ceilDiv(…)`
-equation, and the `recSlots` equation).  `specCostOK` is not conditioned on `requires`, so the
-column is a true and non-trivial claim there — but it is not the anti-vacuity certificate the other
-31 columns ship, and it must not be read as one.  §21f states the refutation rather than hiding it.
-
-## What is reused, and what is new
-
-`QParamEval`'s `evalF_{add,mul,sub,fdiv,mod,sum,pow_two_var,bit,min}_nat` do all the walking
-(`evalF_min_nat` for `tIdealRead`, the file's first `SExpr.min`); §12a/§15f/§18d/§19d's
-`evalF_app{1,2,3,4,5}_unfold` do the peeling.  New here: `evalF_app{6,8,9}_unfold` (the `define`s
-in this chain take up to nine parameters), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a
-`define` call, not a `.var`) and `evalF_idx_nat` (the array read `T[…]` / `Tbar[…]`).  Those three
-are generic facts about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file. -/
+The values are computed with `QParamEval`'s
+`evalF_{add,mul,sub,fdiv,mod,sum,pow_two_var,bit,min}_nat` and the `evalF_app{1,2,3,4,5}_unfold` of
+§12a/§15f/§18d/§19d. This file adds `evalF_app{6,8,9}_unfold` (the `define`s of this chain take up
+to nine parameters), `evalF_pow_two_at` (`2^halfLo(w)`, an exponent that is a `define` call) and
+`evalF_idx_nat` (the array read `T[…]` / `Tbar[…]`). -/
 
 /-! ### §21a The three generic bridges -/
 
@@ -138,14 +125,10 @@ theorem evalF_pow_two_at (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
   rw [evalF_pow_any, evalF_lit_any, hA, toI_natCast, zpow_natCast]
   push_cast; ring
 
-/-- **`max(A − 1, 0)` is ℕ-monus — and the `max` is what makes it so.**  Without the `max` the
-    two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`), so `evalF_sub_nat` is the
-    wrong bridge for `rotIdealRead` and would need a `1 ≤ L` side condition the block's `requires`
-    does not supply.  With the `max` they agree at every `A` and nothing is assumed.
-    A restatement at `cxDefs` of
-    `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §18a's
-    `evalF_max_sub_one`, which is `private` there and stated at `geDefs`.  Both belong in
-    `FormalRV/QParamSpec/QParam/QParamEval.lean`; promoting them is owed. -/
+/-- `max(A − 1, 0)` is ℕ-monus. Without the `max` the two sides disagree at `A = 0` (ℂ gives `−1`, ℕ
+gives `0`), so `evalF_sub_nat` would need a side condition `1 ≤ L` that the block's `requires` does
+not supply for `rotIdealRead`. The same lemma at `geDefs` is `private` in
+`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops/IdealIQFT.lean`. -/
 theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((av : ℕ) : ℂ)) :
     SExpr.evalF cxDefs F c (.max (.sub A (.lit 1)) (.lit 0)) = ((av - 1 : ℕ) : ℂ) := by
@@ -300,7 +283,7 @@ def ladderLenN (we na m i : Nat) : Nat := (m * we + i) - (m * we / na) * na
 * `tIdealReadN`'s multiplier is `2`, the price of a controlled rotation in the cost model
   (`GRAMMAR.md` §9.4): a `resource` line is an obligation about `Circ.cost?`.
 * `rotIdealReadN` does not bill the `d = 1` site, which `rzCost 2` files under `t`.  ℕ-monus
-  `L - 1` is the `max(L − 1, 0)` the parsed body writes; the `max` is load-bearing, since `L = 0`
+  `L - 1` is the `max(L − 1, 0)` the parsed body writes; the `max` is needed, since `L = 0`
   happens (at `i = 0` with `m·we % na = 0`).
 * `cliffIdealReadN` is `we + 2·Σ L`. -/
 
@@ -310,8 +293,8 @@ def cliffIdealReadN (we na m : Nat) : Nat := we + 2 * ∑ i ∈ Finset.range we,
 
 /-! ### §21c The `*_lookup` pins — `rfl` against `cxDefs`
 
-One per `define` this section depends on.  `a-pin-on-a-call-cannot-witness-its-callee`: an
-`.app`-head pin would survive a `.prog` edit that changed the body. -/
+One per `define` this section depends on. The bodies are pinned too, because an `.app`-head pin
+would survive a `.prog` edit that changed the body. -/
 
 theorem halfLo_lookup :
     cxDefs.find? (fun p => p.1 == "halfLo")
@@ -470,8 +453,8 @@ theorem cliffIdealRead_lookup :
 
 /-! ### §21d The `define` values — one lemma per `define`, at arbitrary arguments
 
-The fuel offset is the `define`'s call depth, and it is not decoration: `evalF`'s `.app` arm
-spends exactly one unit, so a lemma stated one short is false, not merely weaker. -/
+The fuel offset is the `define`'s call depth: `evalF`'s `.app` arm spends exactly one unit, so a
+lemma stated with one unit less is false. -/
 
 theorem evalF_sum_finset (F : Nat) (c : Ctx) (v : String) (bd bo : SExpr) (n : Nat)
     (g : Nat → Nat) (hn : toN (SExpr.evalF cxDefs F c bd) = n)

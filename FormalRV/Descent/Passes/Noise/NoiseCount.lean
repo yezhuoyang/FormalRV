@@ -4,10 +4,10 @@ import FormalRV.Descent.Passes.Noise.NoisySpec
 # Counting the steps a logical error is charged for
 
 `noisyGround_close` bounds a realisation by `(1 + pL)^N_L · (1 + pT)^N_T − 1`, with `N_L`, `N_T`
-counted on the scoped program — after synthesis resolution and scoping.  This module moves the
-counts back to the instantiated program, whose synthesis requests are still requests:
+counted on the scoped program, after synthesis resolution and scoping. This module moves the counts
+back to the instantiated program, whose synthesis requests are still requests:
 
-* scoping preserves both counts (`inlineAt_countL`, `scopeL_countL`, and for `T`);
+* scoping preserves both counts (`inlineAt_count`, `scopeL_count`);
 * resolution replaces each request by the policy's block, so a request of depth `d` is charged the
   weights `wL d` and `wT d` (`reqCountL`, `reqCountT`), provided every block of the policy stays
   within them (`PolicyWithin`).

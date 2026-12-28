@@ -53,11 +53,10 @@ noncomputable section
 /-! ## §1. The measure-and-reset channel — the density model of `EGate.mz`.
 
     `EGate.mz q` resets qubit `q` to `|0⟩` (the net effect of X-measure +
-    phase-fixup + reset, per `MeasUncompute.lean`).  Its honest density model is
-    the measure-and-reset channel: X-measure `q`, and on outcome 1 apply `X q`
-    to release the qubit as `|0⟩`; on outcome 0 do nothing.  (This is exactly
-    the reset half of `measANDUncompute`/`measWordUncompute`, without the
-    diagonal phase fixup — the value-layer content of `mz`.) -/
+    phase-fixup + reset, per `MeasUncompute.lean`). Its density model is the measure-and-reset
+    channel: X-measure `q`, and on outcome 1 apply `X q` to release the qubit as `|0⟩`; on outcome 0
+    do nothing.  (This is exactly the reset half of `measANDUncompute`/`measWordUncompute`, without
+    the diagonal phase fixup — the value-layer content of `mz`.) -/
 def measReset (dim q : Nat) : BaseCom dim :=
   Com.meas q (Com.embedU (BaseUCom.X q)) Com.cskip
 
@@ -187,21 +186,15 @@ theorem measuredModExpAt_acts_as_reversible_on_clean
     (`VerifiedModMulFamily`) whose action coincides with that channel on the
     encoded basis states — for QPE iterate `i`, multiplication by `a^(2^i) mod N`.
 
-    `MeasuredEqualsReversibleOnEncoded` bundles both: a verified reversible
-    family `rev` (which already carries the Shor bound) and the single precise
-    residual `egate_matches_rev` constraining `rev`'s per-iterate unitary to
-    reproduce, on the encoded subspace, the same basis output as the measured
-    EGate family `eg`.  The field is stated at the basis level — the exact shape
-    `eGate_toCom_basis` certifies for the channel side — so this is not a free
-    object: `rev` is pinned to the measured family's Boolean action.
+    `MeasuredEqualsReversibleOnEncoded` bundles both: a verified reversible family `rev`, which
+    carries the Shor bound, and the field `egate_matches_rev`, which constrains `rev`'s unitary at
+    each iterate to produce, on every encoded basis state, the basis output of the measured EGate
+    family `eg`. The field is stated at the basis level, the form `eGate_toCom_basis` gives for the
+    channel side.
 
-    The lone genuinely-remaining work (the honest frontier) is supplying
-    `egate_matches_rev` for the concrete `modExpAt`/windowed pair — i.e. proving
-    the measured exponentiation's Boolean output equals the reversible windowed
-    multiplier's on each encoded basis state, at the full-circuit/encoded-layout
-    granularity.  It is a Boolean (value-layer)
-    obligation, not an amplitude one — the amplitude content is already
-    discharged by `eGate_toCom_basis`. -/
+`egate_matches_rev` is not supplied here for the concrete `modExpAt` and the windowed reversible
+multiplier. It is a Boolean statement: the measured exponentiation's output equals the reversible
+multiplier's on each encoded basis state. The amplitude side is `eGate_toCom_basis`. -/
 structure MeasuredEqualsReversibleOnEncoded
     (a N bits anc : Nat) (eg : Nat → EGate) (encode : Nat → Nat → (Nat → Bool)) where
   /-- The verified reversible multiplier family (carries the Shor bound). -/

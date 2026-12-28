@@ -59,16 +59,14 @@ def ccxControlsOn (w : Nat) : Circ → List (Nat × Nat)
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ccxControlsOn w b
   | _            => []
 
-/-- **Proved — `pureVec` is the shipped `pureOf`, not a second rail.**  By `rfl`. -/
+/-- At a basis vector `pureVec` is `pureOf`, by `rfl`. -/
 theorem pureVec_is_pureOf (dim : Nat) (f : Nat → Bool) :
     pureVec dim (f_to_vec dim f) = pureOf dim f := rfl
 
 /-- **Proved — the unelaborated program is not `comReady`** (disjunct 1 of `lookupNfalse`). -/
 theorem lookupProg_is_not_comReady : lookupProg.comReady = false := by rfl
 
-/-- **Proved — `W` is satisfiable, and at the point `N` uses.**  `LoweringCert`'s lesson: a
-precondition nothing can meet blocks every defect by blocking everything.  This is exactly
-`lookupNmoves`'s configuration. -/
+/-- `W` is satisfiable, at the configuration that `lookupNmoves` uses. -/
 theorem lookupW_is_inhabited :
     LookupW demoTbl 5 1 1 0 1 2 1 3 ∧ lookupW 1 demoTbl 5 demoEnv :=
   have h : LookupW demoTbl 5 1 1 0 1 2 1 3 :=
@@ -78,8 +76,8 @@ theorem lookupW_is_inhabited :
   ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
 
 /-- **Proved — and the three refusals are attributable.**  Each configuration differs from an
-admissible one in exactly one clause, so `lookupNfalse`'s disjuncts 2–4 are caused by the clause
-named and not by a pile-up.  (`negative-control-must-be-attributable`.) -/
+admissible one in exactly one clause, so each of `lookupNfalse`'s disjuncts 2–4 is caused by the
+clause it names. -/
 theorem lookupW_refusals_are_attributable :
     ¬ LookupW [1, 2, 3] 10 2 2 0 2 4 1 6
       ∧ ¬ LookupW [1, 2, 3, 0] 10 2 2 0 2 4 0 6
@@ -135,10 +133,9 @@ theorem lookup_N_refuted : ¬ lookupNfalse := by
 * the only `CCX` writing wire `1` has controls `(3, 0)` — which are `ctrl` and `addrBase`;
 * and `X(ctrl)` holds wire `3` at `|1⟩`.
 
-⇒ the measured wire carries `ctrl ∧ addr₀ = addr₀`.  This is the address-collapse defect of a
-Z-basis release, as a fact about the exercise's own circuit rather than about a gadget in another
-file.  The channel-level half is `GE2021QROMReleaseDefect.release_hypothesis_fails` and
-`…any_two_selected_branches_with_different_addr_decohere`. -/
+So the measured wire carries `ctrl ∧ addr₀ = addr₀`, and a Z-basis measurement of it would collapse
+the address. `oldRelease_reads_the_address` and `oldCross_block_dies` (`ReleaseControl.lean`) prove
+this for the channel of the Z-basis program. -/
 theorem lookup_release_measures_the_address :
     measuredWires (lookupElab demoTbl 1 1 0 1 2 1 3) = [1]
       ∧ ccxControlsOn 1 (lookupElab demoTbl 1 1 0 1 2 1 3) = [(3, 0)] := by
@@ -154,7 +151,7 @@ source.**  A third instance of `SPECS.md` (D3).
 * Conjunct 3 (elaborate): **this is not about `lookup` at all.**  `Circ.instantiate` unrolls
   every loop into a `seq` chain, so a fully-fuelled elaborate has no loop node and
   `loopsRun … (elabAt …)` is `true` for every program — `GadgetSpec.loopsLive` as written can never
-  fail for any lane.  Stating it as a lookup finding would be a category error.
+  fail for any program.  Stating it as a lookup finding would be a category error.
 
 The guard that bites here is `W` (`hd`, `hW`). -/
 theorem lookup_loopsLive_is_vacuous :
@@ -256,9 +253,9 @@ It is not applied: `S_holds` is the record-sliced load ∀ `dim`, ∀ layout, �
 is proved.  `lookupS` itself is unsatisfiable by any recording release, and `lookupS_recorded`
 (§4-bis) is the line a proof should aim at. -/
 
-/-- **The obligation bundle** — the honest ledger of what is not proved.  One field per proof field
-of `GadgetSpec`, and nothing else.  There is deliberately no `loopsLiveSource` field: DJ and Shor
-add one because their source-level guard bites, and §8 proves that here it does not. -/
+/-- The obligations of `lookupSpec`, one field per proof field of `GadgetSpec`. There is no
+`loopsLiveSource` field, which DJ and Shor have, because the guard on the source program is vacuous
+here (§8). -/
 structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
   /-- `GadgetSpec.lowers` — the program lowers at every `W`-admitted point, and does ≥ 1
   operation. -/
@@ -340,21 +337,15 @@ noncomputable def lookupSpec (d : Nat) (tbl : List Nat) (h : LookupObligations d
 theorem lookupSpec_prog (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
     (lookupSpec d tbl h).prog = FormalRV.QParamSpec.Programs.lookup := rfl
 
-/-- **Proved — and *this* table.**  `aenv` is a field, so the table is part of the spec rather than
-an assumption about an unnamed environment — the field `CircuitCert` has and `LoweringCert` needed
-(`loopsRun_of_isGround` in `FormalRV/QParamSpec/LoweringDomain.lean`). -/
+/-- The spec carries this table. `aenv` is a field of the record, so the table is part of the spec
+and not an assumption about an environment. -/
 theorem lookupSpec_aenv (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
     (lookupSpec d tbl h).aenv = lookupAenv tbl := rfl
 
-/-- **Not a payoff — a conditional whose antecedent is unproved.**
-
-At every `W`-admitted point the elaboration of `FormalRV.QParamSpec.Programs.lookup` lowers, does
-at least one operation, and satisfies `lookupS_recorded` — *given* `h : LookupObligations d tbl`.
-`LookupObligations` contains `S_holds`, which is unproved, so `h` cannot be supplied and this
-theorem (like `lookupSpec_prog` and `lookupSpec_aenv`) says nothing about the program.  It is kept
-because it type-checks the record's field shapes; it is not evidence.  Three of the
-`#verify_clean` accepts below are these three conditionals
-(`bundle-inhabited-but-step-unsatisfiable`). -/
+/-- At every `W`-admitted point the elaboration of `FormalRV.QParamSpec.Programs.lookup` lowers,
+does at least one operation, and satisfies `lookupS_recorded` , given `h : LookupObligations d tbl`.
+The field `S_holds` of `h` is not proved, so this theorem, like `lookupSpec_prog` and
+`lookupSpec_aenv`, checks the shape of the record and is not evidence about the program. -/
 theorem lookupSpec_S_on_the_circuit (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl)
     (dim : Nat) (env : VarEnv) (hw : lookupW d tbl dim env) :
     ∃ C : BaseCom dim,
@@ -384,7 +375,7 @@ def lookup_R_count_at_every_d : Prop :=
 
 /-! ### §10a. The five obligations, named per `SPEC_NORM.md` §7.
 
-Each is the record's field type at Lookup's field values; a proof lane turns each `def … : Prop`
+Each is the record's field type at Lookup's field values; a proof turns each `def … : Prop`
 into a `theorem` of the same name-stem. -/
 
 /-- **`lookup_W`** — the program lowers and does something at every `W`-admitted point, and no loop
@@ -400,19 +391,19 @@ def lookup_W (d : Nat) (tbl : List Nat) : Prop :=
 /-- **`lookup_S`** — the record-sliced coherent load, on the program's own lowering.  Open at
 every point.
 
-It targets `lookupS_recorded` (§4-bis), not `lookupS`.  `lookupS` is refuted at `(1, demoTbl)` on
-the shipped lowering (`LookupStructure.lookupS_fails_at_the_shipped_lowering`) and on the
-superseded one (`lookupOLD_S_false_at_demo`), for two different reasons; the first is structural
-and no layout repairs it.  `lookupS_recorded` is false of the superseded Z-basis program —
-`lookupS_recorded_fails_at_the_old_lowering` (§10a-bis) is the attributable negative control that
-this `def` has content at `d = 1`, and `lookupW_is_inhabited` stops that control from being read
-at an empty premise. -/
+It targets `lookupS_recorded` (§4-bis), not `lookupS`.  `lookupS` is refuted at `(1, demoTbl)` for
+this program, because its release records the outcomes (`lookupS_fails_at_the_shipped_lowering`),
+and for the Z-basis program, because its release collapses the address
+(`lookupOLD_S_false_at_demo`). `lookupS_recorded` is also false for the Z-basis program at `d = 1`
+(`lookupS_recorded_fails_at_the_old_lowering`, §10a-bis), at a point that satisfies `W`
+(`lookupW_is_inhabited`), so this statement is not trivially true. -/
 def lookup_S (d : Nat) (tbl : List Nat) : Prop :=
   ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
     (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
       (lookupAenv tbl) dim env 0 = some C → lookupS_recorded d tbl dim env C
 
-/-- **`lookup_A`** — the unary ancillas are clean, and the held control wire is honestly not. -/
+/-- **`lookup_A`**: the unary ancillas end in `|0⟩`, and the held control wire ends in `|1⟩` and not
+in `|0⟩`. -/
 def lookup_A (d : Nat) (tbl : List Nat) : Prop :=
   ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → lookupA d tbl dim env
 
@@ -434,17 +425,9 @@ def lookup_R_depth (d : Nat) (tbl : List Nat) : Prop := lookupRdepth d tbl
 /-- **`lookup_N`** — a state the gadget moves, and all five named configurations are false. -/
 def lookup_N : Prop := lookupNmoves ∧ ¬ lookupNfalse
 
-/-- **Proved — half of `lookup_N` is closed, and the other half is named.**
-
-`lookup_N` is a conjunction and exactly one conjunct is still owed.  Stating that as an `Iff` rather
-than leaving it to be re-derived is what stops the `N` line from reading as one undifferentiated
-obligation: `lookup_N_refuted` (§8) discharges the whole `N_false_at` half outright, so `lookup_N`
-is `lookupNmoves` and nothing else.
-
-This does not make `N` cheap.  `lookupNmoves` is the semantic half — it asserts an `outcomeProb` of
-`0` on one input and `1` on another, on the real lowering — and it is the half that needs `c_eval`.
-The point of the `Iff` is that the two halves have completely different costs and the conjunction
-hid that. -/
+/-- `lookup_N` is equivalent to its first conjunct `lookupNmoves`, because `lookup_N_refuted` (§8)
+proves the second. `lookupNmoves` is the semantic part: it asserts that an `outcomeProb` of the real
+lowering is `0` on one input and `1` on another. -/
 theorem lookup_N_iff_moves : lookup_N ↔ lookupNmoves :=
   ⟨fun h => h.1, fun h => ⟨h, lookup_N_refuted⟩⟩
 

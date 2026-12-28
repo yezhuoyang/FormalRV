@@ -24,8 +24,8 @@ open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid)
 
 /-! ## §1 The bound evaluates
 
-This is the step that makes the lane mean anything.  A Born bound whose right-hand side is an
-uninterpreted `SExpr` is compatible with `0 ≤ Pr[…]`. -/
+A Born bound is a statement about probability only once its right-hand side, an `SExpr`, has a
+value. -/
 
 /-- the artifact's `1/8` really is one eighth, at every `de`, `fuel` and ctx — it is a closed
 literal quotient, so nothing about the environment can change it. -/
@@ -55,8 +55,7 @@ theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r�
 
 `Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
 count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound
-that decays with `N`, not a constant.  Pinned here so the contrast with the three papers' bounds is
-visible, and so a later reader does not assume every version carries the same number. -/
+that decays with `N`, not a constant.  The three papers' bounds are different ones. -/
 
 /-- The bound of `Shor.prog`'s `outcomes` row, as parsed. -/
 def vanillaShorBound : SExpr :=
@@ -67,9 +66,9 @@ def vanillaShorBound : SExpr :=
           (SExpr.prod "i" ((SExpr.var "k").add (SExpr.lit 1)) ((SExpr.var "i").add (SExpr.lit 1)))
           (SExpr.var "N") (SExpr.lit 1) (SExpr.lit 0))))
 
-/-- Control — **the four versions do not all declare the same bound.**  Gidney 2025 says `1/8`;
-vanilla Shor says the expression that decays with `N`.  So a reader cannot transfer one headline's
-number to another version. -/
+/-- The versions do not all declare the same bound. Gidney 2025 says `1/8`;
+vanilla Shor says the expression that decays with `N`.  So the number of one version does not carry
+over to another. -/
 theorem the_bounds_are_not_all_equal :
     ((SExpr.lit 1).div (SExpr.lit 8)) ≠ vanillaShorBound := by
   intro h
@@ -80,9 +79,8 @@ theorem the_bounds_are_not_all_equal :
 
 /-! ## §5 A zeros-output circuit provably fails the event
 
-The `≠ 0` conjunct bites: on an all-zero register the artifact's own first-word expression reads
-`0`, so the event is false there, and the headline `≥ 1/8` cannot be met by a circuit that
-computes nothing.
+On an all-zero register the artifact's own first-word expression reads `0`, so the `≠ 0` conjunct
+makes the event false there, and the bound `≥ 1/8` cannot be met by a circuit that computes nothing.
 
 The first word of Gidney 2025's event is the record band itself, `c[cb, cb + mx)`, as recorded
 (finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the event applies no `wordRev` to
@@ -142,12 +140,9 @@ theorem event_forces_nonzero_first_word (de : DefEnv) (fuel : Nat) (c : Ctx)
 
 For any predicate of the artifact's shape — anything `∧ ⟨a band read⟩ ≠ 0` — a register that is
 identically `|0⟩` does not satisfy it, at every `define` environment and fuel: the band reads `0`
-there (`bandRead_zero_regs`).  With §2 that says the headline `≥ 1/8` is unreachable for a circuit
-that computes nothing.
-
-This is the defect `4070f5ab` repaired, closed as a theorem.  Before the repair the predicate was
-just `ehGoodPair(…)`, which is true at `j = k = 0`, so the bound held with probability one for the
-empty circuit. -/
+there (`bandRead_zero_regs`).  With §2 this says that the bound `≥ 1/8` is unreachable for a circuit
+that computes nothing. The `≠ 0` conjunct is needed: `ehGoodPair(…)` alone is true at `j = k = 0`,
+so without it the empty circuit would meet the bound with probability one. -/
 theorem zeros_record_fails_the_event (de : DefEnv) (fuel : Nat) (c : Ctx) (l : SProp')
     (hregs : ∀ w, c.regs w = false) (sp : Space) (lo hi st : SExpr) :
     ¬ SProp'.holds de fuel c

@@ -18,10 +18,10 @@ set_option autoImplicit false
 
 /-! ## `ge2021Ideal`, statements 7-8: the two measuring rows on the retained state
 
-Each measuring call enters through its per-word row and its command's well-formedness only
-(`em_rowAction`, `ro_rowAction`). On any positive state with clear copy band and record bands,
-the exponent records after both statements read the exponent band's distribution before them,
-the exponent band and the scratch cells end clear, and the trace is kept. -/
+Each measuring call enters through its per-word row and its command's well-formedness only. On any
+positive state with clear copy band and record bands, the exponent records after both statements
+read the exponent band's distribution before them, the exponent band and the scratch cells end
+clear, and the trace is kept. -/
 
 namespace GEFullStatePilot
 

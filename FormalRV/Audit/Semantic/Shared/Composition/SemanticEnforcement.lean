@@ -73,7 +73,7 @@ oracle must send `|1⟩ ↦ |2⟩`; a circuit that computes nothing sends `|1⟩
 
 This is the enforcement.  Put beside §2 it says exactly what the standing complaint means:
 `specTriple` on the papers' `ensures` is satisfied by `skip`, and `MultiplyCircuitProperty` is
-not — so a lane has closed Shor's quantum-circuit correctness only when it has produced the
+not — so an audit has closed Shor's quantum-circuit correctness only when it has produced the
 latter, whatever its row count says. -/
 theorem no_identity_satisfies_MultiplyCircuitProperty (c : BaseUCom (2 + 0))
     (hid : ∀ v, FormalRV.SQIRPort.uc_eval c v = v) : ¬ MultiplyCircuitProperty 2 3 2 0 c := by
@@ -93,7 +93,7 @@ theorem MultiplyCircuitProperty_pins_the_action (n anc a N : Nat) (c : BaseUCom 
 
 /-! ## §4 The contract, stated so it can be checked
 
-A paper lane closes the quantum-circuit part of Shor's semantic correctness when it produces, for
+A paper audit closes the quantum-circuit part of Shor's semantic correctness when it produces, for
 its own `.prog` modexp family `f` lowered from the artifact,
 
     ModMulImpl a N n anc f          -- §3's obligation at every squared-power iterate
@@ -101,7 +101,7 @@ its own `.prog` modexp family `f` lowered from the artifact,
 from which `SQIRPort.Shor_correct_var` gives `probability_of_success ≥ κ/(log₂ N)⁴`.  Three things
 are not that contract: every `specTriple` row holding (§1: `skip` passes the top-level one), every
 `resource` column holding (they price a circuit without reading it), and the ancillas returning to
-`|0⟩` (§1's `ensures`).  What each lane owes is that the `.prog`'s modexp gadget acts as
+`|0⟩` (§1's `ensures`).  What each audit owes is that the `.prog`'s modexp gadget acts as
 multiplication by `a^(2^i)` mod `N`. -/
 
 /-! ## §5 The whole obligation enforces it, with no extra theorem

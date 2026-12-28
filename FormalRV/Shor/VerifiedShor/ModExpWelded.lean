@@ -25,7 +25,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- **The weld is on the same term.** Iterate `i` of the verified family is, by
+/-- Iterate `i` of the verified family is, by
 definition, `Gate.toUCom` of exactly the gate the count below is taken on. -/
 theorem family_iterate_gate (a ainv N bits i : Nat) :
     f_modmult_circuit_verified_bits a ainv N bits i
@@ -48,8 +48,8 @@ theorem tcount_verified_family_iterate (a ainv N bits i : Nat)
   · exact hodd
   · exact h1
 
-/-- **Total T-count of the verified modular-exponentiation over `m` iterates** is
-`m · 112·bits²` — proven on the verified family's own gates, not a separate chain. -/
+/-- **Total T-count of the verified modular-exponentiation over `m` iterates** is `m · 112·bits²`,
+counted on the gates of the verified family. -/
 theorem tcount_verified_modexp_chain (a ainv N bits m : Nat)
     (hcop_a : Nat.Coprime a N) (hcop_ainv : Nat.Coprime ainv N)
     (hodd : Odd N) (h1 : 1 < N) :
@@ -60,13 +60,12 @@ theorem tcount_verified_modexp_chain (a ainv N bits m : Nat)
       tcount_verified_family_iterate a ainv N bits i hcop_a hcop_ainv hodd h1)
   rw [h, Finset.sum_const, Finset.card_range, smul_eq_mul]
 
-/-- **WS1a — the welded modexp theorem.** One family
+/-- **Semantics, well-typedness and T-count of one modular exponentiation.**  One family
 (`f_modmult_circuit_verified_bits`, the term the verified Shor success theorem
 consumes) simultaneously carries:
   (i)   the modular-multiplication semantics (`ModMulImpl`: iterate `i` is `×a^(2^i) mod N`);
   (ii)  well-typedness at the Shor dimension;
-  (iii) the exact total T-count `m · 112·bits²` of its own gates over `m` iterates.
-Closes audit findings H5/H6: count and semantics now ride the same circuit. -/
+  (iii) the exact total T-count `m · 112·bits²` of its own gates over `m` iterates. -/
 theorem shor_modexp_welded (a ainv N m bits : Nat)
     (hbits : 1 ≤ bits) (hN_ge_2 : 2 ≤ N) (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits)
     (h_inv : a * ainv % N = 1)
@@ -82,12 +81,11 @@ theorem shor_modexp_welded (a ainv N m bits : Nat)
   · exact f_modmult_circuit_verified_bits_uc_well_typed a ainv N bits hbits (by omega) hN hN2
   · exact tcount_verified_modexp_chain a ainv N bits m hcop_a hcop_ainv hodd (by omega)
 
-/-- **WS1a — success bound and resource count, one theorem, one circuit.**
-Chains the welded family into the verified Shor success theorem: at the canonical
+/-- **Success bound and resource count of one circuit.**  At the canonical
 register size `bits = log₂(2N)+1`, the same family `f_modmult_circuit_verified_bits`
 both (i) drives order-finding to success probability `≥ κ/(log₂N)⁴` and (ii) has the
-exact total T-count `m·112·bits²`. This is the end-to-end weld: the resource number
-is reported for the very circuit proven to make Shor succeed. -/
+exact total T-count `m·112·bits²` of the modular multiplications. The T gates of the QFT are not
+counted. -/
 theorem shor_resource_welded (a r N m ainv : Nat)
     (h_basic_r : BasicSettingRelaxed a r N m (Nat.log2 (2 * N) + 1))
     (h_inv : a * ainv % N = 1)
@@ -106,37 +104,27 @@ theorem shor_resource_welded (a r N m ainv : Nat)
   · exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1
 
-/-! ## WS1a' — success and count on one syntactic gate (the bridge made load-bearing).
+/-! ## Success and count on one syntactic gate
 
-The `shor_resource_welded` above states both facts but names two terms of two types (the count on
-the raw `Gate`, the success on the `BaseUCom` family); `family_iterate_gate` related them but was
-never invoked.  Here we name a single syntactic per-iterate gate `shorModExpGate`, run the resource
-counter on that gate, and lift the same gate (via `family_iterate_gate`, now genuinely load-bearing)
-to the `BaseUCom` family the Shor success theorem consumes — so success and count are about one
-syntactic object. -/
+`shor_resource_welded` counts on the `Gate` and states the success bound on the `BaseUCom` family.
+Here both are stated about one per-iterate gate, `shorModExpGate`, which `family_iterate_gate` lifts
+to the family. -/
 
-/-- **The per-iterate Shor modular-multiplication gate — the syntactic object.**  Iterate `i`
-    multiplies by `a^(2^i) mod N`.  This is exactly the `Gate` the verified family
-    `f_modmult_circuit_verified_bits` is `Gate.toUCom` of, and the term the tree-walk resource
-    counter (`tcount`) runs on. -/
+/-- **The per-iterate modular-multiplication gate.**  Iterate `i`
+    multiplies by `a^(2^i) mod N`.  `Gate.toUCom` of this gate is iterate `i` of
+    `f_modmult_circuit_verified_bits`, and `tcount` runs on it. -/
 def shorModExpGate (a ainv N bits i : Nat) : Gate :=
   modmult_MCP_gate bits N ((a ^ (2 ^ i)) % N) ((ainv ^ (2 ^ i)) % N)
 
-/-- **The lift, as one equation (makes `family_iterate_gate` load-bearing).**  The verified family
-    is, pointwise, `Gate.toUCom` of the syntactic gate `shorModExpGate`.  Lifting `shorModExpGate`
-    to the family the Shor success theorem consumes goes through this equation. -/
+/-- The verified family is, pointwise, `Gate.toUCom` of `shorModExpGate`. -/
 theorem family_eq_toUCom_shorModExpGate (a ainv N bits : Nat) :
     (fun i => Gate.toUCom (bits + sqir_modmult_rev_anc bits) (shorModExpGate a ainv N bits i))
       = f_modmult_circuit_verified_bits a ainv N bits := by
   funext i; exact (family_iterate_gate a ainv N bits i).symm
 
-/-- **WS1a' — Standard Shor: success and resource count on one syntactic gate. **  Both
-    (i) the order-finding success bound `≥ κ/(log₂N)⁴` and (ii) the exact total T-count
-        `m·112·bits²`
-    are stated about the same per-iterate syntactic gate `shorModExpGate` — success via the
-    proven `family_iterate_gate` lift (now load-bearing through `family_eq_toUCom_shorModExpGate`),
-    count via the tree-walk counter `tcount` run on that gate.  No `Gate`-vs-`BaseUCom` look-alike:
-    the gate the count rides is the gate the success rides. -/
+/-- **Success and resource count on one syntactic gate.**  The order-finding success bound
+`≥ κ/(log₂N)⁴` and the exact total T-count `m·112·bits²` of the modular multiplications are both
+stated about `shorModExpGate`. -/
 theorem shor_resource_welded_one_object (a r N m ainv : Nat)
     (h_basic_r : BasicSettingRelaxed a r N m (Nat.log2 (2 * N) + 1))
     (h_inv : a * ainv % N = 1)
@@ -157,7 +145,7 @@ theorem shor_resource_welded_one_object (a r N m ainv : Nat)
     exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1
 
-/-! ## Anti-cheat gate: the build fails if these stop being axiom-clean. -/
+/-! ## Axiom checks: the build fails if these theorems use an extra axiom -/
 
 #verify_clean shor_modexp_welded
 #verify_clean tcount_verified_modexp_chain

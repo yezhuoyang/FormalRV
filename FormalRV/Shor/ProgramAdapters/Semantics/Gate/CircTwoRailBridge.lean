@@ -5,48 +5,25 @@ import FormalRV.Verifier.ProofGate
 
 import FormalRV.QParam.GateLangLemmas
 /-!
-# The two-rail bridge — the value column reaches the density rail
+# From bit-value semantics to the density channel
 
-## The gap this closes
-
-An audit of this development found that **no theorem anywhere in the repository related
-`Circ.denote` to `Circ.toBaseCom`.**  That is not a cosmetic gap, it is the structural blocker:
-
-* every arithmetic result about the frozen programs lives on `Circ.applyNat` / `Circ.denote` —
-  the bit-value rails;
-* every statement a top-level correctness theorem could be made of lives on `c_eval` /
-  `Circ.toBaseCom` — the density rail, the only one that is faithful to `H`;
-* and the two shared no theorem at any level.
-
-So the arithmetic column and the channel column were two towers with no floor between them, and
-proving another gadget's value theorem could not help: the result had nowhere to go.
-
-## What the bridge says
-
-On a **computational basis state**, the density channel is the bit-value semantics:
+Arithmetic results about programs are stated on `Circ.applyNat` and `Circ.denote`, the bit-value
+semantics. Statements about a quantum state are made on `c_eval` of `Circ.toBaseCom`. This module
+relates the two on a computational basis state:
 
     c_eval (toBaseCom c) |f⟩⟨f|  =  |Gate.applyNat (gateShift off g) f⟩⟨…|
 
-for any `c` in the straight-line fragment translating to `g`.  Two facts make it work and both were
-already proved — this module is composition, not new mathematics:
+for any `c` in the straight-line fragment that translates to `g`. The proof combines two facts:
 
-* `uc_eval_toUCom_acts_on_basis` (`FormalRV/Arithmetic/Correctness.lean`) — a well-typed `Gate`'s
-  unitary sends `f_to_vec dim f` to `f_to_vec dim (Gate.applyNat g f)`;
+* `uc_eval_toUCom_acts_on_basis` (`FormalRV/Arithmetic/Correctness.lean`): the unitary of a
+  well-typed `Gate` sends `f_to_vec dim f` to `f_to_vec dim (Gate.applyNat g f)`;
 * `straightLine_collapses`
-  (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`) — a straight-line
-  `Circ`'s density image is conjugation by exactly that gate.
+  (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`): a straight-line
+  `Circ`'s density image is conjugation by that gate.
 
-The one genuinely new step is §1: conjugating a pure state by a unitary keeps it pure, and tracks
-the basis label.  Three lines, and nothing in the tree had it.
-
-## Honest scope
-
-This covers the **straight-line** fragment: `skip`/`X`/`CX`/`CCX`/`seq`/`ite`/loops.  It does not
-cover `H`, `Rz`, `measure` or `cif` — `Circ.toGate?` is `none` on all four, so the collapse cannot
-reach them.  For G25 that means the reversible arithmetic column is now bridged and the measured
-gadgets are not.  Extending to the measured fragment is a separate theorem (a Z-basis measurement is
-a no-op on a basis state, so it should go through, but the classical register has to be shown to
-mirror the qubit register — see §5).
+It covers the straight-line fragment: `skip`, `X`, `CX`, `CCX`, `seq`, `ite` and loops. It does not
+cover `H`, `Rz`, `measure` or `cif`, on which `Circ.toGate?` is `none`. `CircMeasuredRailBridge`
+treats measurement on basis states.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
@@ -142,10 +119,8 @@ theorem straightLine_channel_is_applyNat (dim : Nat) (hd : 0 < dim) (c : Circ)
   rw [hval]
   exact straightLine_c_eval_pureOf_zero dim hd [] c hfrag env g hg hwt C hC f
 
-/-- **The `denote` form — the two rails, joined by name.**  `Circ.denote`'s qubit component on
-a classical-register-free circuit is the basis label of the density channel's output.
-
-⇒ `Circ.denote` and `Circ.toBaseCom` now share a theorem.  That is the gap the audit named. -/
+/-- **The `denote` form.**  On a circuit without classical register, the qubit component of
+`Circ.denote` is the basis label of the density channel's output. -/
 theorem denote_is_channel_label (dim : Nat) (hd : 0 < dim) (c : Circ)
     (hfrag : straightLine c = true) (hcf : c.classicalFree = true) (env : VarEnv)
     (g : Gate) (hg : c.toGate? env [] = some g)
@@ -157,13 +132,10 @@ theorem denote_is_channel_label (dim : Nat) (hd : 0 < dim) (c : Circ)
   rw [FormalRV.Contract.CircIR.denote_eq_applyNat c hcf env s]
   exact straightLine_channel_is_applyNat dim hd c hfrag env g hg hwt C hC s.1 hval
 
-/-! ## §4. Not vacuous
+/-! ## §4. Non-vacuity -/
 
-The bridge's hypotheses could in principle be unsatisfiable — `straightLine` and a successful
-`toGate?` and well-typedness and a successful lowering, all at once.  §4 exhibits them met. -/
-
-/-- A straight-line circuit that translates, lowers and is well-typed, all at a concrete
-width — so §2's five hypotheses are jointly satisfiable. -/
+/-- A straight-line circuit that translates to a `Gate` well-typed at `dim = 4`. It also lowers, by
+`straightLine_lowers`, so §2's hypotheses are jointly satisfiable. -/
 theorem bridge_hypotheses_inhabited :
     straightLine (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true
       ∧ (Circ.CX (GExpr.lit 0) (GExpr.lit 1)).toGate? [] []
@@ -171,43 +143,37 @@ theorem bridge_hypotheses_inhabited :
       ∧ Gate.WellTyped 4 (Gate.CX 0 1) :=
   ⟨rfl, rfl, ⟨by omega, by omega, by omega⟩⟩
 
-/-- Negative control — the fragment condition is load-bearing, not decoration: `H` is refused,
-which is exactly why the measured column is out of scope in §5. -/
+/-- Negative control: the fragment refuses `H`. -/
 theorem straightLine_refuses_H : straightLine (Circ.H (GExpr.lit 0)) = false := rfl
 
-/-- …and so is a measured release, the shape the whole G25 arithmetic column ends with. -/
+/-- Negative control: the fragment refuses a measured release. -/
 theorem straightLine_refuses_mz : straightLine (Circ.mz (GExpr.lit 0)) = false := rfl
 
 /-! ## §5. What is not bridged
 
 * **The measured fragment.**  `Circ.toGate?` is `none` on `H`, `Rz`, `measure`, `cif`
-  (`GateLang.lean`), so §2 cannot reach any gadget containing them.  For G25 that is every measured
-  adder and every release.  An extension needs the classical register shown to mirror the qubit
-  register, since `Circ.denote`'s `cif` branches on a classical slot while `Circ.toBaseCom`'s
-  branches on a wire; that coherence condition is not proved here.
+  (`GateLang.lean`), so §2 does not apply to a gadget containing them, such as a measured adder or a
+  release. `Circ.denote`'s `cif` branches on a classical slot while `Circ.toBaseCom`'s branches on a
+  wire, and the condition that relates the two registers is not proved here.
 * **Superpositions.**  §2 is about basis states.  The channel is linear, so it extends to mixtures,
   but a statement over an arbitrary superposition needs a sum form, not this one.
-* **The levels above the stage loops.**  Nothing here says what `gShor` computes. -/
+* **Whole programs.**  Nothing here says what a complete program computes. -/
 
-/-! ## §6. The bridge becomes universal
+/-! ## §6. The hypothesis `hval` holds on the forward fragment
 
-§2-§3 require the caller to supply `hval : Circ.applyNat env c f = Gate.applyNat g f`.  Every gadget
-had to prove that by hand — one fold induction each.
-
-That hypothesis is a theorem.  `Circ.toGate?` and `Circ.applyNat` are the same function on the
-forward straight-line fragment, and proving it once removes the obligation from every present and
-future consumer.
+§2 and §3 take the hypothesis `hval : Circ.applyNat env c f = Gate.applyNat g f`. On the forward
+straight-line fragment it is a theorem, because `Circ.toGate?` and `Circ.applyNat` have the same
+action there.
 
 * `Gate.applyNat` writes with `update`, `Circ.applyNat` with `setBit`; the two are the same function
   definitionally (`update` in `FormalRV/Core/QuantumLib.lean` vs `Circ.applyNat` in
   `FormalRV/QParam/GateLang/CircAndGadgets.lean`), which is why the leaf arms are `rfl`.
-* The loop arm is the content: `toGate?` folds `Option`-valued and may fail midway, so the induction
+* In the loop arm, `toGate?` folds `Option`-valued and may fail midway, so the induction
   carries "once failed, always failed" alongside the accumulator.
 
 Scope: `forRangeH` and `forRangeDown` are excluded.  `toGate?` builds those with `foldr` /
-`reverse` (`GateLang.lean:1017`, `:1023`) while `Circ.applyNat` uses a plain `foldl` — the cell
-order agrees so the actions should too, but the terms associate differently and that is a separate
-induction which is not done here.  `slFwd` names exactly the fragment that is proved. -/
+`reverse` (`GateLang.lean`) while `Circ.applyNat` uses a plain `foldl`, and the induction for them
+is not given here. `slFwd` is the fragment that is proved. -/
 
 /-- The forward straight-line fragment: leaves, `seq`, `ite`, ascending `forRange`.  Every G25
 arithmetic gadget is built from these. -/
@@ -255,8 +221,8 @@ theorem toGate_fold_none (env : VarEnv) (v : String) (lo : GExpr) (b : Circ) :
   | cons _ _ ih => exact ih
 
 /-- **The translation is the semantics.**  On the forward straight-line fragment
-`Circ.toGate?` and `Circ.applyNat` agree, so every `Gate`-level arithmetic theorem in the repository
-is immediately a `Circ`-level one. -/
+`Circ.toGate?` and `Circ.applyNat` agree, so a `Gate`-level arithmetic theorem gives a `Circ`-level
+one. -/
 theorem toGate?_applyNat : ∀ c : Circ, slFwd c = true →
     ∀ (env : VarEnv) (g : Gate), c.toGate? env [] = some g →
       ∀ f : Nat → Bool, Circ.applyNat env c f = Gate.applyNat g f := by
@@ -393,8 +359,8 @@ cell be well-typed at every `k`, which is false for any real layout: a cascade o
 fits the register for `k` below the trip count.  This version asks only for the indices the fold
 actually visits.
 
-Without this, every cascade's `WellTyped` hypothesis is unsatisfiable at a finite `dim` — the
-exact "∀ k, wire k < dim is vacuous when the wire grows" trap this repo has hit before. -/
+Without this, every cascade's `WellTyped` hypothesis is unsatisfiable at a finite `dim`,
+because `∀ k, wire k < dim` fails when the wire grows with `k`. -/
 theorem wellTyped_foldl_seq_mem (dim : Nat) (cell : Nat → Gate) :
     ∀ (l : List Nat), (∀ k, k ∈ l → Gate.WellTyped dim (cell k)) →
       ∀ (init : Gate), Gate.WellTyped dim init →
@@ -607,7 +573,7 @@ theorem gateSafe_refuses_aliased :
 /-! ## §9. `Circ.embed` — the bridge reaches embedded gadgets
 
 `straightLine` and `slFwd` both send `.embed` to `false`
-(`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`, `:235`), so every
+(`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`), so every
 embedded gadget was outside the bridge.  That matters: `gLoop2Step` and `gUnloop2Step` — the two L5
 step gadgets that are H-free after inlining, i.e. the only two the basis-state route could ever
 reach — are both built from `Circ.embed dlogBase (…)`.

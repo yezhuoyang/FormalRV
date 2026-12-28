@@ -89,36 +89,23 @@ theorem pauli_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : 
   exact pauli_pre_gives_dim_pos de fuel dim _
     (pre_congr_fields pauli_columns.1.symm pauli_columns.2.1.symm hpre)
 
-/-! ## §9 Non-vacuity — an unsatisfiable `requires` makes §4–§8 true and empty
+/-! ## §9 Non-vacuity
 
-Every theorem above reads *"at every point the `requires` admits…"*.  If no point were admitted,
-all five would be vacuously true and would look exactly as green as they do.  This tree has shipped
-that defect before — a `∀ k` cell hypothesis no `k` satisfied, and a `requires` whose bound names
-were free and so read as `0 = 0`.
-
-So each is paired with a witness, and the witnesses are not all the same point: `91` needs
-`1 < n`, which `n = 1` fails, and `93`/`94` are witnessed at `cst = 2`, where bit 0 is clear and
-bit 1 is set so both arms of the conditional fire.  A witness at `cst = 3` would take the `then`
-arm twice and say nothing about the `else`. -/
+The theorems above speak about the points the `requires` admits. The theorem below exhibits such a
+point. -/
 
 theorem pauli_is_satisfiable (de : DefEnv) (fuel : Nat) :
     ppmSpecSat_nonvacuous pauliSpec de fuel :=
   ⟨1, [("n", 1)],
     pre_congr_fields pauli_columns.1 pauli_columns.2.1 (pauli_pre_is_satisfiable de fuel)⟩
 
-/-! ## §11 The artifact is the compilation — and the gate is shown failing
+/-! ## §11 The artifact is the compilation
 
-§4–§8 are about the `.qppm` files.  They say nothing about whether those files are what the
-compiler produces from the `.prog` files — and a wrong artifact that happened to satisfy its own
-transferred spec would sail through every one of them.  Each example's
-`ArtifactIsTheCompilation.lean` states this equation for its own unit; the `9x` ladder was not
-covered when that sweep was written.  It is now — each rung pins its own, below.
+The sections above are about the `.qppm` file. They do not say that it is what the compiler produces
+from the `.prog` file; the theorem below does, by `decide`.
 
-And a check that cannot fail is not a check.  The corpus ships five deliberately wrong artifacts
-— wrong Pauli, wrong wire, wrong loop bound, wrong conditional polarity, wrong call argument.  Each
-one parses, each carries the same `spec` text as the file it corrupts, and `decide` refutes each.
-Without the refutations, the five equations above would be evidence of nothing but that `decide`
-terminates. -/
+`PauliBadAxis.qppm` and `PauliBadWire.qppm` are wrong on purpose, with a wrong Pauli and a wrong
+wire, and carry the `spec` text of `Pauli.qppm`. They are bound here for the negative controls. -/
 
 prog_def pauliProgC from "FormalRV/Examples/Pauli/Pauli.prog"
 
@@ -135,12 +122,12 @@ qppm_file_def badWireQppm  from "FormalRV/Examples/Pauli/PauliBadWire.qppm"
 
 Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
-SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
-(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
-kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
-logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
-rows. -/
+source's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); the constant with the suffix `_artifact` is the row the artifact prints
+(`SpecText.artRow`).  The kernel checks that the printed row is `SpecText.transportRow` of the exact
+one with the unit's own logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`
+(`L = pL * N_L + pT * N_T + pI * N_I` for the program) and no synthesis budget.  Everything proved
+above is about the exact rows. -/
 
 open FormalRV.Descent.Passes in
 theorem pauliSpec_transport :

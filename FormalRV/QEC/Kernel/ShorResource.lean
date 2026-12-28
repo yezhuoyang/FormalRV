@@ -52,24 +52,18 @@ def iqftSeamsN : Nat → Nat
 
 /-! ### The magic architecture is a parameter.
 
-Two separate facts, and only the first is the paper's.
+GE2021 uses one CCZ state per Toffoli. It states "we need to distill approximately 3 billion CCZ
+states" at n=2048, and its script `estimate_costs.py` passes the Toffoli count as the CCZ count
+(`compute_distillation_error(tof_count …)`). Its metric is "Toffoli+T/2", so eight `|T⟩` per Toffoli
+count as four Toffoli-equivalents, four times the paper's one.
 
-**Clear in GE2021 — we must match it.**  The magic unit is one CCZ per Toffoli: "we need to distill
-approximately 3 billion CCZ states" at n=2048, and `estimate_costs.py` passes the Toffoli count
-directly as the CCZ count (`compute_distillation_error(tof_count …)`, docstring "Number of CCZ
-states to distill").  Its published metric is "Toffoli+T/2" — a Toffoli is one magic state, a T is
-half of one.  Costing eight `|T⟩` per Toffoli while claiming GE2021's hardware was an inconsistency
-on our side.  In the paper's own normalised metric our 8 T count as four Toffoli-equivalents against
-its one — a 4× inflation, not 8×.
+The paper gives no number of lattice-surgery seams per CCZ. Its only surgery accounting per CCZ is
+an area budget of 3 rows of logical qubits (`cz_fixups_box_height = 3`). The 3 seams below are the
+figure of this library's source layer (`Parametric.stmtMerges (.magicCCZ …) = 3`) and must not be
+attributed to the paper. -/
 
-**Not in GE2021 — do not attribute this to the paper.**  How many lattice-surgery seams an AutoCCZ
-consumption costs.  The paper counts no seams anywhere; its only per-CCZ surgery accounting is a
-fixup-box height — 3 rows of logical qubits, an area budget (`cz_fixups_box_height = 3`).  The `3`
-below is our source layer's figure (`Parametric.stmtMerges (.magicCCZ …) = 3`), not the paper's, and
-the name says `cczArch` rather than `ge2021` for exactly that reason.  That GE2021 supplies no seam
-count is itself a gap, catalogued in `SystemGaps`. -/
-
-/-- Seams one Toffoli costs under the one-CCZ architecture.  Ours, not GE2021's — see above. -/
+/-- Seams one Toffoli costs under the one-CCZ architecture. The figure is this library's, not
+GE2021's. -/
 def cczArchSeamsPerToffoli : Nat := 3
 /-- Seams one Toffoli costs under Cain–Xu 8T→CCZ. -/
 def cainXuSeamsPerToffoli : Nat := 8
@@ -88,11 +82,8 @@ def totalSeamsN (R A T : Nat) : Nat := totalSeamsAt cainXuSeamsPerToffoli R A T
 
 /-! ## §2. The closed form. -/
 
-/-- **The IQFT ladder is cubic.**  `3 · iqftSeamsN (R+2) = (R+2)(R+1)R`, at every `R`, with no
-`Nat` subtraction anywhere in the statement.
-
-This is the fix for the defect that made the ladder quadratic: a depth-blind rotation would give
-`Θ(R²)`, and the repository's own proved column `IQFTSeamsClosed.two_seams_exactIQFT` is `Θ(R³)`. -/
+/-- The IQFT ladder is cubic: `3 · iqftSeamsN (R+2) = (R+2)(R+1)R` at every `R`. The cube comes from
+the depth weight of each rotation; a cost independent of the depth would give `Θ(R²)`. -/
 theorem three_mul_iqftSeams : ∀ R : Nat, 3 * iqftSeamsN (R + 2) = (R + 2) * (R + 1) * R
   | 0 => rfl
   | R + 1 => by
@@ -212,9 +203,9 @@ theorem deviation_ledger :
   refine ⟨toffolis_2048, ?_, by decide, rfl, rfl⟩
   rw [toffolis_2048]; decide
 
-/-- **And the IQFT is now a real summand.**  Under the old depth-blind model the ladder was
-`R² − R = 16 773 120` seams at `R = 4096`; depth-weighted it is `22 889 717 760` — **1365×** more,
-and 7.7% of the whole program rather than 0.006%. -/
+/-- The seams of the IQFT are not negligible. Without the weight by depth the ladder would have
+`R² − R = 16 773 120` seams at `R = 4096`. Weighted by depth it has `22 889 717 760` — **1365×**
+more, and 7.7% of the whole program rather than 0.006%. -/
 theorem iqft_is_no_longer_negligible :
     4096 * 4096 - 4096 = 16773120
       ∧ iqftSeamsN 4096 = 22889717760
@@ -284,17 +275,10 @@ def checksPerRoundAt (W d : Nat) : Nat := W * (d * d - 1)
 theorem decoder_load_2048 : checksPerRoundAt 10240 27 = 7454720 := by
   norm_num [checksPerRoundAt]
 
-/-- **The load exceeds our assumed decoder service — by 1.86×, not 18×.**
-
-An earlier revision of this theorem claimed 18×.  That was a dropped zero: I set
-`ge2021HW.decoderService := 400 000` while stating in the header that it came from
-`ge2021Board.decoderChecksPerRound`, which is `4 000 000`.  The corrected statement is that the load
-exceeds the service by between one and two times.
-
-And the constant is arbitrary.  `4 000 000` is a repo number with no derivation from GE2021 or from
-any hardware source, so "the load exceeds it by k×" is a fact about our invented constant.  What is
-defensible without it is the load itself — see `SystemGaps`, where the criticism is restated as a
-requirement rather than a violation. -/
+/-- At 10 240 patches and `d = 27` the syndrome load exceeds the assumed decoder service by a factor
+between one and two (7 454 720 against 4 000 000). The service rate `ge2021HW.decoderService` is an
+assumption of this library with no derivation from GE2021 or from hardware, so the ratio says
+nothing about the paper; the load itself does. -/
 theorem decoder_load_exceeds_assumed_service :
     ge2021HW.decoderService < checksPerRoundAt 10240 27
       ∧ checksPerRoundAt 10240 27 < 2 * ge2021HW.decoderService := by
@@ -310,11 +294,12 @@ theorem decoder_load_exceeds_assumed_service :
   standard count (2n exponent + n product + n work + n adder ancilla) and is supplied.
 * `d = 27` is GE2021's choice at `p = 1e-3`, imported as a constant.  With no error budget — fault
   tolerance is out of scope — nothing here justifies it for this program, whose spacetime volume is
-  ~110× GE2021's and would demand a larger distance.
+  about 224 times GE2021's and would demand a larger distance.
 * Idle error correction is not in the cycle count. -/
 
-/-- **The honest caveat, as a theorem.**  Our spacetime volume is far larger than GE2021's at the
-same distance, so `d = 27` is imported, not justified: qubits × hours is ~224× theirs. -/
+/-- Qubits × hours of this program is larger than GE2021's at the same distance (16 056 320 × 2232
+against 20 000 000 × 8, about 224 times). The distance `d = 27` is therefore imported from the
+paper, not justified for this program. -/
 theorem volume_exceeds_ge2021 :
     ge2021Qubits * ge2021Hours < physQubitsAt 10240 27 * 2232 := by
   rw [physQubits_2048]; decide

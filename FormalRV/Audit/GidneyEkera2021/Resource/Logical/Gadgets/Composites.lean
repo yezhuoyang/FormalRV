@@ -2,17 +2,16 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Leaves
 import FormalRV.QParamSpec.Cost.CostEnvCongr
 
 /-!
-# The first multi-level call descents of the GE2021 resource lane
+# GE2021 resource proofs: composite gadgets
 
-This module proves the first composite resource columns of the GE2021 lane (§8-§13):
+This module proves the resource columns of the first composite gadgets of GE2021 (§8-§13):
 
-- §8 the `gRunwayAdd` deviation, including the point that a
-  pin on a call cannot witness its callee, which is why the `define` pins of §11a exist
+- §8 the difference between `gRunwayAdd`'s Toffoli count and the one in the paper's script
   (`gRunwayAdd_circuit_costs_two_pieceLen_per_piece`);
 - §9 `readout`, with `regWidth` read as `⌈bits/gSep⌉·(pieceLen + 1)` (`regWidth_value`) and its
   column `readout_R_count_parsed_holds`;
-- §11 `gRunwayAdd`, the first composite column (`gRunwayAdd_R_count_parsed_holds`);
-- §12 `powerProduct`, the first non-constant cell (`powerProduct_R_count_parsed_holds`);
+- §11 `gRunwayAdd`, four levels of calls (`gRunwayAdd_R_count_parsed_holds`);
+- §12 `powerProduct`, a loop with a non-constant cell (`powerProduct_R_count_parsed_holds`);
 - §13 `maskedPhaseParity`, whose parity guard charges each cell once
   (`maskedPhaseParity_R_count_parsed_holds`).
 
@@ -37,68 +36,46 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §8 The `gRunwayAdd` deviation
 
-**The two halves agree.**  `GE2021.prog`'s runway-adder `resource` line is not the paper's own
-estimator (`estimate_costs.py:291`'s `adder_depth = piece_len*2 - 1`, which would read
-`toffRunwayAdd = pieceCount · (2·pieceLen − 1)` = 10): `define toffRelocAdder(n) = 2*n`, so
+`GE2021.prog`'s runway-adder `resource` line agrees with the circuit and not with the paper's
+estimator. With `define toffRelocAdder(n) = 2*n`,
 
     toffRunwayAdd(8, 4, 3) = pieceCount(8, 4) · toffRelocAdder(3) = 2 · 6 = 12
 
-— which is exactly what `gRunwayAdd_circuit_costs_two_pieceLen_per_piece` pins the circuit at.
-§11 below proves the column parametrically.
+which is the count in `gRunwayAdd_circuit_costs_two_pieceLen_per_piece`. The paper's
+`estimate_costs.py` uses `adder_depth = piece_len*2 - 1` per piece, which would give
+`pieceCount · (2·pieceLen − 1) = 10`. §11 proves the column for all parameters.
 
-**A pin on a call cannot witness its callee.**  `gRunwayAdd_resource_toffoli_is_the_parse` pins only
-the `.app "toffRunwayAdd" […]` head, which no edit to the `define` it names can move.  §11a's
-`toffRelocAdder_lookup` / `cliffRelocAdder_lookup` are the pins that can, and they are `rfl` against
-`geDefs`.
+`gRunwayAdd_resource_toffoli_is_the_parse` fixes only the `.app "toffRunwayAdd" […]` head. The
+`define`s are fixed by §11a's `toffRelocAdder_lookup` and `cliffRelocAdder_lookup`, which are `rfl`
+against `geDefs`.
 
-## §8a the measurement, on the circuit rail
+## §8a The circuit side
 
 At `bits = 8, gSep = 4, pieceLen = 3, runBase = 0` (so `pieceCount = 2`):
 
     Circ.cost? [] [] (elabAt geGadgets [] 20 [] (call "gRunwayAdd" [8,4,3,0]))
       = some { t := 84, toff := 12, cliff := 24 }
 
-`12 = pieceCount · 2 · pieceLen`, and the parsed line reads the same 12.
+## §8b The difference from the paper's script
 
-## §8b the faithfulness gap is real — it is not an internal contradiction
+`estimate_costs.py` uses `adder_depth` as a per-piece Toffoli count and as a reaction-limited depth.
+The paper's text gives each `n`-bit addition "a Toffoli count and measurement depth of 2n"
+(`main.tex:593`), and the script writes `2n − 1`. The last Toffoli of the chain contributes to the
+count and not to the reaction-limited depth. Both sides are the Cuccaro ripple-carry adder on
+`pieceLen` bits.
 
-The attribution ladder is not about our two halves: it is about ours versus the SCRIPT's.
-`estimate_costs.py:291` writes `adder_depth = piece_len*2 - 1` and `:301` uses it as a per-piece
-Toffoli count; our adder emits `2·pieceLen`.  **Ours is bigger by one per piece.**  The rungs:
+Our `relocAdder` runs `pieceLen` trips in `relocMajChain` and `pieceLen` trips in
+`relocUmaChainRev`, with one `CCX` each, so it emits `2·pieceLen` Toffolis, one more per piece than
+the script. A mod-`2^pieceLen` adder whose carry-out is absorbed by the runway needs one fewer. The
+excess is `+pieceCount` per lookup addition, independent of `n`: `+2` out of `5333` (0.04 %) at the
+paper's RSA-2048 point.
 
-* **wrong section?** No — the formula is cited by script line number (`estimate_costs.py:291`,
-  `:301`), which cannot be renumbered by a published-vs-arXiv difference.
-* **wrong variant?** No.  Both sides are the Cuccaro ripple-carry adder on `pieceLen` bits
-  (`main.tex:593` citing \cite{cuccaro2004adder}), which is literally what `relocAdder` builds out
-  of `cuccaroMAJ`/`cuccaroUMA`.
-* **different cost model?** **Partly, and it is why the paper contradicts itself.**  The script's
-  variable is named `adder_depth` and is used twice — at `:301` as a Toffoli count and at `:308` as
-  a reaction-limited depth.  `main.tex:593` asserts the two are equal (*"a Toffoli count and
-  measurement depth of 2n"*), and the script then writes `2n − 1`.  The `−1` is the last Toffoli of
-  the chain, which contributes to the count but not to the reaction-limited depth.
-* **our transcription?** **YES — this is the live rung.**  `relocMajChain` runs `pieceLen` trips and
-  `relocUmaChainRev` runs `pieceLen` trips, one `CCX` each, so our adder emits `2·pieceLen`
-  Toffolis unconditionally.  A mod-2^pieceLen adder whose carry-out is absorbed by the runway needs
-  one fewer.  Excess = `+1 per piece`, i.e. `+pieceCount` per lookup addition, **flat in n**.
+## §8c What §11's column says
 
-**A flat gap is a different diagnosis from a drifting one, which is why both were measured.**
-This one is flat: `+pieceCount` per runway addition, i.e. `+2` out of `5333` (0.04 %) at the paper's
-RSA-2048 point.  The lookup-addition count gap recorded at `toffLaChain` in the `.prog` is the
-drifting one (1.0181 at `pieceCount = 2`, 1.0540 at `pieceCount = 4`) and has a completely different
-cause.  A single percentage at a single width would have merged them.
-
-## §8c why the line is **not** `2*pieceLen − 1` — said, not hidden
-
-The `.prog`'s line transcribes our circuit, so §11's column proves self-consistency and carries no
-faithfulness information; that is stated here rather than left for a reader to infer from a green
-build.  Making the line faithful is the one-line edit `toffRelocAdder(n) = 2*n - 1`, and it would:
-
-* make §11's column false (which is the point — it would become a real discriminator); and
-* move four other `define`s that call `toffRelocAdder` — `toffMulAccConst`, `toffCosetPrep`,
-  `toffLookupAdd` and (through it) `toffLaChain` — five columns in all.
-
-A resource pass that silently made that edit would be changing four unproved lines under cover of
-one proved one. -/
+The `resource` line transcribes our circuit, so §11's column shows that the circuit and the line
+agree. It does not show agreement with the paper's script. With `toffRelocAdder(n) = 2*n - 1` §11's
+column would be false, and the other `define`s that call `toffRelocAdder` would change with it:
+`toffMulAccConst`, `toffCosetPrep`, `toffLookupAdd` and, through it, `toffLaChain`. -/
 
 /-- **What the circuit costs** — the elaboration of the real parse, by the frozen leaf costs. -/
 theorem gRunwayAdd_circuit_costs_two_pieceLen_per_piece :
@@ -125,13 +102,11 @@ theorem gRunwayAdd_resource_toffoli_is_the_parse :
 
 `readout`'s `meas` entry is `.app "regWidth" [bits, gSep, pieceLen]`, which unfolds through
 `pieceCount` to `ceilDiv`, i.e. to `//` inside `SExpr.evalF`.  `QParamEval.lean`'s ℂ→ℕ bridge for
-integer division is `evalF_fdiv_nat` (beyond `evalF_shr_nat`'s `2^i` special case), and this is
-the first column through it.
+integer division is `evalF_fdiv_nat` (beyond `evalF_shr_nat`'s `2^i` special case).
 
-The two sides meet on a division they compute differently, which is the point.  The CIRCUIT's
-loop bound is a `GExpr` and divides in ℕ outright; the SPEC's `meas` entry is an `SExpr` and
-divides through `Int.fdiv` in ℂ.  The column is exactly the claim that the two agree, and
-`evalF_fdiv_nat` is the term in the tree that says so. -/
+The two sides compute the division differently. The circuit's loop bound is a `GExpr` and divides in
+ℕ. The spec's `meas` entry is an `SExpr` and divides through `Int.fdiv` in ℂ. The column says that
+the two agree, by `evalF_fdiv_nat`. -/
 
 /-! ### §9a The `define` lookups — `rfl` against `geDefs`, and the unfold rules -/
 
@@ -180,10 +155,9 @@ theorem evalF_app3_unfold (nm p1 p2 p3 : String) (bd : SExpr)
 
 /-! ### §9b `regWidth` reads as `⌈bits/gSep⌉·(pieceLen + 1)`
 
-`hbg : 1 ≤ b + g` is load-bearing and cannot be dropped.  `ceilDiv`'s body subtracts `1`, the
-evaluator subtracts in ℂ, and `evalF_sub_nat` needs the ℕ subtraction to be exact.  At `b = g = 0`
-the two genuinely differ — and `readout`'s own `requires` (`0 < regWidth(…)`) excludes that point,
-so this is the precondition being carried, not a new assumption. -/
+`hbg : 1 ≤ b + g` is needed: `ceilDiv`'s body subtracts `1`, the evaluator subtracts in ℂ, and
+`evalF_sub_nat` needs the ℕ subtraction to be exact. At `b = g = 0` the two differ, and `readout`'s
+own `requires` (`0 < regWidth(…)`) excludes that point. -/
 theorem regWidth_value (dim b g p : Nat) (hbg : 1 ≤ b + g) :
     SExpr.evalF geDefs 64 (geCtxR dim b g p)
         (SExpr.app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"])
@@ -251,8 +225,8 @@ nothing else is emitted — `readout` is the one gadget in this file whose cost 
 measurement. -/
 def readoutCost (R : Nat) : Cost := { meas := R }
 
-/-- **`readout`'s `resource` column holds.**  The `meas` entry is the first in this tree to
-be evaluated through an integer division. -/
+/-- **`readout`'s `resource` column holds.**  The `meas` entry is evaluated through an integer
+division. -/
 theorem readout_R_count_parsed (dim b g p : Nat) (hbg : 1 ≤ b + g) :
     specCostOK geReadoutReq geDefs 64 (geCtxR dim b g p)
       (readoutCost ((b + g - 1) / g * (p + 1))) := by
@@ -309,9 +283,8 @@ theorem readout_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         [bitsE, gSepE, pieceLenE, pBaseE, wBaseE, numMultsE, cbE] hm, hparams, hbody,
       show f + 2 = f + 1 + 1 from rfl]
   simp only [Circ.substE, List.map_cons, List.map_nil, FormalRV.QParam.elab_forRange]
-  -- The `show` is not decoration.  `Circ.substE` leaves the loop bound as a `GExpr.subst`
-  --   application, and no `simp` set in this file computes it; the `show` discharges it by defeq,
-  --   which is also what pins the ℕ division on the circuit side.
+  -- `Circ.substE` leaves the loop bound as a `GExpr.subst` application, which no `simp` set in this
+-- file computes. The `show` discharges it by defeq and fixes the ℕ division on the circuit side.
   show (FormalRV.QParam.unrollAsc
       (fun k => elabAt geGadgets aenv (f + 1) (("i", (0 : Nat) + k) :: eenv)
         (Circ.measure
@@ -372,39 +345,29 @@ theorem readout_unelaborated_call_refuses_to_price (env : VarEnv) :
           MapExpr.idM))
       = none := rfl
 
-/-! ## §11 `gRunwayAdd` — the first composite column in this file
+/-! ## §11 `gRunwayAdd` — four levels of calls
 
-Four levels of call, and not one new rule.  `gRunwayAdd` → `relocAdder` → `relocMajChain` /
-`relocUmaChainRev` → `cuccaroMAJ` / `cuccaroUMA`.  The whole descent is
-`Grover.cost_call_forRange_const` (three times), `Core.Ledger.elab_ite_any` (twice, for the `k = 0`
-head branch), `Grover.cost_seq` (once) and `elab_call_idM` — every one of them already in the tree,
-and every one of them already used in exactly this shape by
-`FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean` §12, whose `.prog` carries
-the same five gadget bodies.  The bodies were measured equal, not assumed: §11b's `*_defines` are
-`rfl` against `geGadgets`, and had `GE2021.prog` drifted from `Arithmetic/` by so much as an
-argument order they would not close.
+The calls are `gRunwayAdd` → `relocAdder` → `relocMajChain` / `relocUmaChainRev` → `cuccaroMAJ` /
+`cuccaroUMA`.
 
-## The fuel, measured
+## The fuel
 
-`cuccaroMAJ` is `call → seq → seq → leaf`, so `f + 4`.  `elab_ite_any` adds one and
-`cost_call_forRange_const` adds two, so each chain's call is at `f + 7`; `relocAdder` is
-`call → seq → two chains`, so `f + 9`; and `gRunwayAdd`'s own loop adds two more, `f + 11`.
-Nothing here is guessed — each `+` is one `elabAt` peel and the numbers are the ones the CainXu lane
-already paid for.
+`cuccaroMAJ` is `call → seq → seq → leaf`, so `f + 4`. `elab_ite_any` adds one and
+`cost_call_forRange_const` adds two, so each chain's call is at `f + 7`. `relocAdder` is
+`call → seq → two chains`, so `f + 9`, and `gRunwayAdd`'s own loop adds two more, `f + 11`.
 
-## What makes this column different from §5's four
+## The spec side
 
 The `resource` line of `gRunwayAdd` is `.app "toffRunwayAdd" [bits, gSep, pieceLen]`, which unfolds
-through `pieceCount` to `ceilDiv`, i.e. through the same integer division §9 opened for `readout` —
-but now multiplied by a second `.app`.  §11c does the two-level unfold once, parametrically in the
-callee's name and its coefficient, so `toffoli` and `clifford` are two instantiations of one proof
-rather than two proofs. -/
+through `pieceCount` to `ceilDiv`, the integer division of §9, and is multiplied by a second `.app`.
+§11e does the two-level unfold once, for any callee name and coefficient, and the `toffoli` and
+`clifford` keys are two instances of it. -/
 
-/-! ### §11a The `define` pins the old tripwire could not provide
+/-! ### §11a The `define`s, as parsed
 
-**These are the lines §8 thought it had.**  A `resource` entry pins the call; these pin the
-callee.  If a later pass makes the line faithful to `estimate_costs.py:291` (`2n − 1`), these break
-— and `gRunwayAdd_R_count_parsed` breaks with them, which is what a discriminator is. -/
+A `resource` entry fixes the call, and these theorems fix the callee. They fail if the line is
+changed to the `2n − 1` of `estimate_costs.py:291`, and `gRunwayAdd_R_count_parsed` fails with
+them. -/
 
 theorem toffRelocAdder_lookup :
     geDefs.find? (fun p => p.1 == "toffRelocAdder")
@@ -433,7 +396,7 @@ theorem cliffRunwayAdd_lookup :
 /-! ### §11b The `*_defines` pins — `rfl` against `geGadgets`
 
 `@ id()` in the source does not parse to `MapExpr.idM`; it parses to `MapExpr.gen (.var "#i")`,
-whose `isId` is `true`.  Writing `MapExpr.idM` here would not close by `rfl`.  Measured. -/
+whose `isId` is `true`.  Writing `MapExpr.idM` here would not close by `rfl`. -/
 
 theorem cuccaroMAJ_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "cuccaroMAJ" = some d
@@ -499,7 +462,7 @@ theorem relocAdder_defines :
 /-- The loop bound is the `ceilDiv` spelled out inline — `(bits + gSep − 1)//gSep` as a `GExpr`,
 not a call to the `define`.  A `define` in a gadget body is refused outright by the parser (§9.3 of
 the `.prog`), so the circuit divides in ℕ where the `resource` line divides through `Int.fdiv` in ℂ.
-That is the same two-rail division §9 opened for `readout`, and §11e is where the two meet. -/
+§11e shows that the two agree. -/
 theorem gRunwayAdd_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "gRunwayAdd" = some d
       ∧ d.params = ["bits", "gSep", "pieceLen", "runBase", "outBase"]
@@ -514,7 +477,7 @@ theorem gRunwayAdd_defines :
               (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §11c The cost witnesses — read off the frozen leaf costs
+/-! ### §11c The cost witnesses, from the leaf costs
 
 `xCtrlCost 1 = some { cliff := 1 }` (a `CX`) and `Circ.costN? 0 … (.CCX _ _ _) = some { t := 7,
 toff := 1 }`, so a Cuccaro block (`CX ; CX ; CCX`) is `{ t := 7, toff := 1, cliff := 2 }` and an
@@ -526,9 +489,8 @@ def majChainCost (n : Nat) : Cost := { t := 7 * n, toff := n, cliff := 2 * n }
 def umaChainCost (n : Nat) : Cost := { t := 7 * n, toff := n, cliff := 2 * n }
 def relocAdderCost (n : Nat) : Cost := { t := 14 * n, toff := 2 * n, cliff := 4 * n }
 
-/-- Stated as `pc * (14 * pl)` rather than `14 * (pc * pl)` on purpose: it is literally what
-`cost_call_forRange_const` returns (`nv * c.t`), so §11d's last step is `rfl`-shaped rather than a
-nonlinear `omega` that would not go through. -/
+/-- `t` is `pc * (14 * pl)` and not `14 * (pc * pl)`, because `cost_call_forRange_const` returns
+`nv * c.t` and `omega` does not prove the nonlinear identity. -/
 def runwayAddCost (pc pl : Nat) : Cost :=
   { t := pc * (14 * pl), toff := pc * (2 * pl), cliff := pc * (4 * pl) }
 
@@ -716,8 +678,7 @@ theorem gRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 One proof, two keys.  `toffRunwayAdd` and `cliffRunwayAdd` have the same body up to the name of
 the inner `define` and its coefficient, so the value lemma is parametric in both and the `toffoli`
-and `clifford` entries are two instantiations.  Writing it twice would have been two chances to get
-the fuel bookkeeping wrong. -/
+and `clifford` entries are two instances. -/
 
 /-- The `.app` arm at a one-parameter `define`.  `conv_lhs`: a bare `rw` matches the right-hand
 side first (`FormalRV/QParamSpec/Basis/Rail.lean` §3, trap 3). -/
@@ -733,10 +694,9 @@ theorem evalF_app1_unfold (nm p1 : String) (bd : SExpr)
 /-- **`nm(bits, gSep, pieceLen)` reads as `⌈bits/gSep⌉ · (coef · pieceLen)`** for the two
 `define`s of that shape.
 
-`hbg : 1 ≤ b + g` is load-bearing, exactly as in §9b: `ceilDiv`'s body subtracts `1` and the
-evaluator subtracts in ℂ, so the ℕ subtraction has to be exact.  `gRunwayAdd`'s own `requires`
-asserts `0 < gSep ∧ 0 < bits`, which is strictly stronger, so this is the precondition being
-carried and not a new assumption. -/
+`hbg : 1 ≤ b + g` is needed, as in §9b: `ceilDiv`'s body subtracts `1` and the evaluator subtracts
+in ℂ, so the ℕ subtraction has to be exact. `gRunwayAdd`'s own `requires` (`0 < gSep ∧ 0 < bits`)
+gives it. -/
 theorem runwayAdd_value (dim b g p : Nat) (hbg : 1 ≤ b + g) (nm rn : String) (coef : Nat)
     (hlk : geDefs.find? (fun q => q.1 == nm)
       = some (nm, { params := ["bits", "gSep", "pieceLen"],
@@ -857,7 +817,7 @@ dim = 200`: `0 < 4`, `0 < 11`, `0 < 3`, `0 + ⌈11/4⌉·3 = 9 ≤ 9`, and
 `outWidth = 3·(3+1) = 12`, so `9 + 12 = 21 ≤ 200`.
 
 `bits = 11` rather than `8` for the same reason §9's witness does: `⌈8/4⌉ = 2 = 8/4` either way,
-so a reader could not tell the ceiling from a floor.  `(11+4−1)/4 = 3` while `11/4 = 2`. -/
+so that width does not separate the ceiling from a floor.  `(11+4−1)/4 = 3` while `11/4 = 2`. -/
 theorem gRunwayAdd_column_is_satisfiable :
     SpecCost [] []
       (elabAt geGadgets [] (0 + 11) []
@@ -880,34 +840,23 @@ theorem gRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "gRunwayAdd" [.lit 11, .lit 4, .lit 3, .lit 0, .lit 9] MapExpr.idM))
       = none := rfl
 
-/-! ## §12 `powerProduct` — the first non-constant cell column in this file
-
-`powerProduct`'s inner bound is `2^i`, so its column uses `BasisCostAlgebra.cost_unrollAsc_sum`
-(and its spec-side twin `SpecCost.unrollAscSum`), the general form of which
-`cost_unrollAsc_const` is the constant instance.  §12 adds no loop induction of its own.
-
-## Why the cell is not constant, concretely
+/-! ## §12 `powerProduct` — a column with a non-constant cell
 
     for 1 ≤ i < k:  CX(addrBase+i, ppBase+2^i) ; for 1 ≤ S < 2^i:  CCX(…)
 
-trip `i` runs `2^i − 1` Toffolis, so the cell costs `{ t := 7·(2^i−1), toff := 2^i−1, cliff := 1 }`
-— a different vector at every trip.  `cost_unrollAsc_const` demands one vector for all of them and
-simply cannot be applied.
+Trip `i` runs `2^i − 1` Toffolis, so its cell costs `{ t := 7·(2^i−1), toff := 2^i−1, cliff := 1 }`,
+a different vector at every trip. The column therefore uses `BasisCostAlgebra.cost_unrollAsc_sum`
+and its spec-side twin `SpecCost.unrollAscSum`, of which `cost_unrollAsc_const` is the constant
+instance.
 
-## And the arithmetic is a geometric sum, not a multiplication
+`Σ_{j<k−1} (2^{1+j} − 1) = 2^k − k − 1`, which is `toffPP(k)` in the `.prog`. `sum_two_pow_sub_one`
+proves it by induction on the range. `Nat.lt_two_pow_self` gives the bound `k + 1 ≤ 2^k` that keeps
+the ℕ subtractions exact.
 
-`Σ_{j<k−1} (2^{1+j} − 1) = 2^k − k − 1`, which is exactly `toffPP(k)` as the `.prog` defines it.
-`sum_two_pow_sub_one` is the one new arithmetic fact, proved by induction on the range with
-`Nat.lt_two_pow_self` supplying the ℕ-subtraction bound — ℕ monus is load-bearing in both
-directions here and `omega` needs `k + 1 ≤ 2^k` handed to it.
-
-## `1 ≤ k` is needed by the circuit half and **not** by the spec half — measured, not assumed
-
-`toffPP_value` below carries no hypothesis on `k`: `k + 1 ≤ 2^k` holds at `k = 0` too, so the spec
-line reads `2^0 − 0 − 1 = 0` there.  The circuit at `k = 0` costs `{ cliff := 2 }` (the seed `X` and
-`CX`, empty loop) while the line says `cliffPP(0) = 1`, so `powerProduct_elab_cost` genuinely needs
-`1 ≤ k` — which is `powerProduct`'s own `requires 0 < k`.  The asymmetry is stated because it is the
-kind of thing a uniformly-hypothesised pair of lemmas would hide. -/
+The circuit half needs `1 ≤ k`, which is `powerProduct`'s own `requires 0 < k`: at `k = 0` the
+circuit costs `{ cliff := 2 }` (the seed `X` and `CX`, empty loop) and the line says
+`cliffPP(0) = 1`. The spec half `toffPP_value` has no hypothesis on `k`, because the line reads
+`2^0 − 0 − 1 = 0` there. -/
 
 /-- Σ_{j<m} (2^{1+j} − 1) = 2^{m+1} − m − 2. -/
 theorem sum_two_pow_sub_one (m : Nat) :

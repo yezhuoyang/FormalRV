@@ -30,14 +30,11 @@ theorem eucl_iter_first_pos_under_min
     rw [euclidean_iter_succ_first_eq_prev_second d o m (Nat.pos_of_ne_zero h_d_ne)]
     exact Nat.pos_of_ne_zero h_d_ne
 
-/-- **Exact-rational branch of `r_found_1_core`**: case when
-`s_closest m k r * r = k * 2^m` (equivalently, `v = k/r` exactly as ℝ,
-i.e., `r | 2^m`, i.e., `r` is a power of 2). This is the boundary case
-for mathlib's CF — the CF terminates exactly at k/r, so the smallest
-N_step with `convs N_step = k/r` is the termination index. The standard
-bridge + `dens_eq_r_at_convs_eq_kr` don't apply directly; needs separate
-handling (direct cf_aux computation, or use of mathlib's denominator-at-
-termination). Includes the trivial sub-case r=1, a=1, k=0. -/
+/-- **Exact-rational branch of `TODO_r_found_1_core`**: `s_closest m k r * r = k * 2^m`, so
+`s_closest m k r / 2^m = k/r` exactly and `r` divides `2^m`. Mathlib's continued fraction terminates
+at `k/r` itself, where the lemmas that assume non-termination (such as `dens_eq_r_at_convs_eq_kr`)
+do not apply, so the proof follows `cf_aux` directly. The case `r = 1`, `a = 1`, `k = 0` is
+included. -/
 theorem TODO_r_found_1_core_exact_rational
     (a r N m n k : Nat)
     (h_basic : BasicSetting a r N m n)

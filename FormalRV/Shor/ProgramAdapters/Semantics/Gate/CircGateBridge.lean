@@ -7,14 +7,12 @@ import FormalRV.Verifier.ProofGate
 
 This module proves `applyNat_eq_toGate`: on the basis-defined, classical-free and control-free
 fragment, `Circ.applyNat env c = Gate.applyNat (Circ.toGate env c)` for every circuit and every
-parameter tuple, by structural induction over the eighteen constructors. It replaces single-tuple
-`#guard` welds, which use the untrusted evaluator, and the `partial def` normaliser `flatC`, which
-has no equation lemmas; at the level of actions `seq` association, `skip` versus `Gate.I`, and
-`setBit` versus `update` are definitionally irrelevant. It provides the fold rules
-`applyNat_foldl_seq` and `applyNat_foldr_seq`, the shift identification `gateShift_eq_shiftGate`,
-fixed-body loop rules with arbitrary bounds (`toGate_forRange_fixed`, `toGate_forRangeH_fixed`, with
-`lo_normalisation_is_false` recording a refuted variant), and the consumer form
-`applyNat_eq_of_toGate_eq`.
+parameter tuple, by structural induction over the constructors. At the level of actions `seq`
+association, `skip` versus `Gate.I`, and `setBit` versus `update` are definitionally irrelevant. It
+provides the fold rules `applyNat_foldl_seq` and `applyNat_foldr_seq`, the shift identification
+`gateShift_eq_shiftGate`, fixed-body loop rules with arbitrary bounds (`toGate_forRange_fixed`,
+`toGate_forRangeH_fixed`, with `lo_normalisation_is_false` recording a refuted variant), and the
+consumer form `applyNat_eq_of_toGate_eq`.
 
 ## The three hypotheses
 
@@ -23,15 +21,15 @@ fixed-body loop rules with arbitrary bounds (`toGate_forRange_fixed`, `toGate_fo
   describe a silent identity.
 - `Circ.classicalFree` rules out `measure` and `cif`: `Circ.applyNat` has no classical register, and
   the semantics for a measured gadget is `Circ.denote`.
-- `Circ.ctrlFree` is the one mathematical hypothesis. `Gate.ctrlBy` distributes a control over a
+- `Circ.ctrlFree`: `Gate.ctrlBy` distributes a control over a
   `Gate.seq` componentwise, whereas `Circ`'s `ctrl` tests the control wire once and then runs the
   body; they agree exactly when the body never writes the control wire. Every Cuccaro chain and QROM
   leaf in the library is control-free outright.
 
 ## Scope
 
-`Circ.applyNat` evaluates index expressions at an empty `ArrEnv`, so a gadget reading a lookup table
-is inside the statement but outside its usefulness: both sides read the table as `0`. With
+`Circ.applyNat` evaluates index expressions at an empty `ArrEnv`, so the statement says nothing
+useful about a gadget that reads a lookup table: both sides read the table as `0`. With
 `Circ.classicalFree` this excludes every GE2021 gadget from the QROM upward (`unaryQROMSeg` has a
 table read and a measured reset). What it covers is the pure-arithmetic core: the Cuccaro MAJ/UMA
 chains, `cuccaroAdder`, `copyWindowTo`, `cxCascade`, `powerProduct`, and hence `gRunwayAdd`, the
@@ -70,7 +68,7 @@ theorem applyNat_foldl_seq (h : Nat → Gate) :
 
 /-- `Gate.applyNat` distributes over a right fold of `Gate.seq` — the head-first loop shape
 (`forRangeH`).  Note the right-hand side is the same left fold as above: the two association shapes
-have the same action, which is the whole point. -/
+have the same action. -/
 theorem applyNat_foldr_seq (h : Nat → Gate) :
     ∀ (ks : List Nat) (f : Nat → Bool),
       Gate.applyNat (ks.foldr (fun k acc => Gate.seq (h k) acc) Gate.I) f
@@ -82,12 +80,8 @@ theorem applyNat_foldr_seq (h : Nat → Gate) :
 
 /-! ## §2. The bridge -/
 
-/-- **The bridge.**  On the reversible, control-free fragment, the program language's
-basis-state semantics is the repo `Gate`'s.
-
-This is the statement every weld in `Shor/Program/` was trying to express, obtained as a `Prop`
-quantified over all parameters rather than as a `#guard` at one tuple — and provable precisely
-because it never mentions `flatC`. -/
+/-- **The bridge.**  On the reversible, control-free fragment, the program language's basis-state
+semantics is that of the `Gate` it translates to, for all parameters. -/
 theorem applyNat_eq_toGate :
     ∀ (c : Circ), c.basisDefined = true → c.classicalFree = true → c.ctrlFree = true →
       ∀ (env : VarEnv), Circ.applyNat env c = Gate.applyNat (Circ.toGate env c) := by
@@ -253,9 +247,9 @@ theorem toGate_forRangeH_fixed (env : VarEnv) (v : String) (lo hi : GExpr) (b : 
   rw [hf]
   exact foldr_range_stride2_head cell rec h0 hS _ q
 
-/-- **Accumulate loop rule, fixed body, arbitrary bounds** — the outer loop shape.  `gRunwayAdd`'s
-piece loop is exactly this, and `RunwayAdderFunctional.KSegment.runwayAddK` is exactly the `rec` it
-wants (`rec 0 = I`, `rec (k+1) = seq (rec k) (cell k)`), with `h0`/`hS` by `rfl`. -/
+/-- **Accumulate loop rule, fixed body, arbitrary bounds** — the outer loop shape, as in the piece
+loop of `gRunwayAdd`. `rec` is the recursive form of the loop: `rec 0 = I` and
+`rec (k+1) = seq (rec k) (cell k)`. -/
 theorem toGate_forRange_fixed (env : VarEnv) (v : String) (lo hi : GExpr) (b : Circ)
     (rec : Nat → Gate) (cell : Nat → Gate)
     (h0 : rec 0 = Gate.I)
@@ -295,10 +289,7 @@ theorem applyNat_eq_of_toGate_eq {env : VarEnv} {c : Circ} {g : Gate}
 
 end FormalRV.Shor.ProgramAdapters.CircGateBridge
 
--- Axiom-cleanliness gates.  These are the first proof gates anywhere on the `Circ`↔`Gate` seam:
--- `Shor/Program/` carries zero `#verify_clean` (and zero theorems), so until now a `sorry` on this
--- seam would have built green.  A `#guard` cannot be gated — it creates no declaration for
--- `collectAxioms` to inspect — which is exactly why the guards could never have played this role.
+-- Axiom-cleanliness gates.
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGateBridge.gateShift_eq_shiftGate
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGateBridge.applyNat_foldl_seq
 #verify_clean FormalRV.Shor.ProgramAdapters.CircGateBridge.applyNat_foldr_seq

@@ -44,9 +44,8 @@ theorem modmult_prefix_target_decode_zero
 /-- **Function-level commute of step gate with install.**
 
 The controlled mod-add wrapper gate commutes with the entire install
-stack, because each install update is at `controlIdx_k` for `k ≠ j`
-(by construction of `install_mult_bits_skip_j`), which is outside the
-gate's support. -/
+stack, because each install update is at a position `mult_control_idx bits k` with `k ≠ j` (by
+construction of `install_mult_bits_skip_j`), which is outside the gate's support. -/
 theorem style_controlledModAddConst_gate_commute_install
     (bits m j N c num_bits : Nat) (f : Nat → Bool) :
     Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N c

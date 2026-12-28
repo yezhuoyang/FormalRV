@@ -58,9 +58,8 @@ theorem ge_ppFactor_value (F : Nat) (c : Ctx) (a S j : Nat)
       (by have := bitN_lt_two S j; omega)
   · exact evalF_mul_nat geDefs (F + 1) c _ _ _ _ hbS hba
 
-/-- **`ppSpec(k, a, S)` is `ppProd a S k`** — the `Π` arm, `bit`, and the ℕ-subtraction
-side condition, all discharged.  `valN_sub`'s `hle` is where `bitN ≤ 1` is spent: ℂ subtraction
-is honest and ℕ subtraction is monus, and they agree only because the factor is a bit. -/
+/-- `ppSpec(k, a, S)` is `ppProd a S k`. The factor `1 − bit` is subtracted in ℂ on one side and in
+ℕ on the other, and the two agree because `bitN ≤ 1`. -/
 theorem ge_ppSpec_value (F : Nat) (c : Ctx) (k a S : Nat)
     (hk : SExpr.evalF geDefs (F + 1) c (SExpr.var "k") = (k : ℂ))
     (ha : SExpr.evalF geDefs (F + 1) c (SExpr.var "a") = (a : ℂ))

@@ -31,7 +31,7 @@ for an axis the machine block declares no ceiling for, so that axis can never bl
 
 namespace FormalRV.QParamSpecSys
 
--- `FormalRV.QEC.Parametric` first: there are two `IdxExpr`s in scope on this rail and
+-- `FormalRV.QEC.Parametric` first: there are two `IdxExpr`s in scope and
 --   `SysProg` is built on the Parametric one.  Without this the `.call` arm and every
 --   `lo`/`hi` binder pick up the wrong type and the errors point at the use, not the open.
 open FormalRV.QEC.Parametric
@@ -67,9 +67,8 @@ def Res.key : Res → String
 
 /-- **The demand of one instruction on one axis.**
 
-Every arm is the same function `specOf` already uses.  A resource the scheduler models but the
-spec layer does not compute is one nobody can audit, and two weightings of "how many decoders" is
-exactly the rival-model shape this layer spent forty-six modules learning to avoid. -/
+Every arm is the same function `specOf` already uses.  So the scheduler and the specification count
+a resource in the same way. -/
 def demandOf (P : SysParams) (env : String → Nat) (o : SysOp) : Res → Nat
   | .gates     => wGate o
   | .routes    => wRoute o
@@ -139,15 +138,14 @@ def bandsOverlap (x y : BandIv) : Bool := x.1 < y.1 + y.2 && y.1 < x.1 + x.2
 /-- **The edge relation.**
 
 **(D1) site, λ = 0.** Any shared `SiteKey`.  There is no commuting analysis at this layer: `SysOp`
-has one undifferentiated `qubits` list with no per-site mode, so raw, war and WAW are
-indistinguishable and every op on a qubit must be treated as read-modify-write.  Conservative, and
-the conservative direction is the safe one — it can only over-serialize.
+has one undifferentiated `qubits` list with no per-site mode, so reads and writes cannot be told
+apart and every op on a qubit is treated as a read followed by a write.  This is conservative: it
+can only forbid schedules that would be allowed.
 
 **(D2) record, λ = 0.** Overlapping evaluated bands in the single `s[..]` space, in all three
-directions.  This is the first time `->` / `<-` have been load-bearing: nothing in this repo read
-`SysOp.writes` as a dependency before, so the annotations were decoration that `resource` counted.
-Under the single-assignment record discipline WAW and war should never fire; `wawEdges` below is
-therefore a defect counter, not merely a companion.
+directions.  The bands are those a listing writes with `->` and `<-`. When every record is written
+once, the write-after-write and write-after-read cases do not occur, and `wawEdges` below counts
+them.
 
 **(D3) reaction, λ = `P.decoderLatencyNs`.** An `adaptive` instruction after any earlier decode.
 Deliberately the conservative quantifier — "any earlier decode", not "the decode it reads" —
@@ -177,9 +175,9 @@ def releaseOf (P : SysParams) (ts : List Task) (b : Task) : Nat :=
     | some (k, lam) => max acc (relEnd k a + lam)
     | none          => acc) 0
 
-/-- The defect counter.  Record WAW/war edges, which the single-assignment discipline says cannot
-exist.  A non-zero count is a bug in the EMITTER's band allocation, reported rather than
-absorbed. -/
+/-- The number of pairs in which a later task writes a record that an earlier task writes or reads.
+In a program where every record is written once there are none, so a count above zero shows a wrong
+allocation of records by the emitter. -/
 def wawEdges (ts : List Task) : Nat :=
   (ts.flatMap (fun b => ts.filter (fun a =>
     a.idx < b.idx && (b.writes.any (fun w => a.writes.any (bandsOverlap w))
@@ -187,27 +185,18 @@ def wawEdges (ts : List Task) : Nat :=
 
 /-! ## §4. The background — `idle_extract` is seeded, never scheduled. -/
 
-/-- **Idle extraction is a constant load on the decoder, in every region.**
+/-- The background load of a file: idle extraction occupies decoders at all times, in every region.
 
-This is what makes region-local scheduling sound.  `idle_extract` runs at `@0` for the whole
-makespan and consumes `patches` decoder lanes continuously, but a gadget body contains no
-`idle_extract` — so a region scheduled against the machine's full `decoders` and then called under
-the program's background would exceed the cap.  Effective capacity is `cap − background`, uniformly.
+`idle_extract` runs at `@0` for the whole makespan and uses `patches` decoders continuously, but a
+gadget body contains no `idle_extract` — so a region scheduled against the machine's full `decoders`
+and then called under the program's background would exceed the cap.  Effective capacity is
+`cap − background`, uniformly.
 
-It is excluded from `Task` entirely, exactly as `occsOf` excludes it from occupancy: it is the
-background service, not a claim on a site. -/
+It is not a `Task`, and `occsOf` leaves it out of the occupancies too, because it does not claim a
+site. -/
 def backgroundOf (P : SysParams) (env : String → Nat) (f : SysFile) : Res → Nat :=
-  -- **The `let` is before the match, and that is not style — it is the difference between
-  --   Terminating and not.**  Written as `| .decoders => … resolved f …`, the whole file is
-  --   Re-resolved on every application; `loadAt` applies this once per axis per instant per
-  --   candidate, so a region of n tasks resolved the program O(n³) times and the check never
-  --   returned.  Computing it once and closing over the `Nat` removes that work.
-  -- It is not the whole performance story, and I first wrote that it was.  The
-  --   whole-corpus probe completes the same three listings inside 900 s before and after
-  --   this change — identical output, identical timeout — so there is no measurement
-  --   showing it helped.  The remaining cost is `releaseOf` (quadratic in the region) times
-  --   `candidates` (one entry per breakpoint below the start, which on a serial listing is
-  --   almost every breakpoint).  Pin on one named region until that is addressed.
+  -- The `let` stands before the match so that the file is resolved once, and not on every
+  -- application of the resulting function.
   let dec := ((windows P env (resolved f)).filterMap (fun w =>
                 match w.2.2.kind with
                 | .idleExtract p _ => some (p.eval env)
@@ -269,22 +258,20 @@ def fitsAtB (bg : Res → Nat) (cap : Res → Option Nat) (bks : List Nat)
 def candidatesB (bks : List Nat) (b : Task) (rel : Nat) : List Nat :=
   rel :: bks.filter (fun u => rel < u && u < b.start)
 
-/-- Legacy shapes, kept so the `bks`-free spelling still reads.  Each recomputes the sort. -/
+/-- `candidatesB` at the breakpoints of the other tasks. Each call sorts them again. -/
 def candidates (ts : List Task) (b : Task) (rel : Nat) : List Nat :=
   candidatesB (breaks (others ts b)) b rel
 
 /-- **Local tightness.**  `b` starts at its release, or every candidate instant in between was
 infeasible.
 
-This is the whole claim.  "We maximised parallelism" is this predicate holding at every
-instruction, and nothing else.  It is a no-left-shift condition: no node could start earlier holding
+It is a no-left-shift condition: no node could start earlier holding
 every other node fixed. -/
 def tightAtB (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat) (bks : List Nat)
     (ts : List Task) (b : Task) : Bool :=
   let rel := releaseOf P ts b
-  -- `List.all` short-circuits on the first feasible instant, so a slack instruction is cheap and
-  --   only a genuinely tight one pays for the whole sweep.  That is the right way round: the corpus
-  --   is mostly slack today.
+  -- `List.all` stops at the first feasible instant, so only a tight instruction pays for the whole
+  -- sweep.
   b.start == rel || (candidatesB bks b rel).all (fun t => !fitsAtB bg cap bks ts b t)
 
 def tightAt (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
@@ -307,20 +294,9 @@ def scheduleTight (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
   let bks := breaks ts
   ts.all (tightAtB P bg cap bks ts)
 
-/-- **The negative control's instrument: push one instruction later.**
-
-A tightness predicate that holds of everything is worthless, and the control that used to prove this
-one could fail — "it refuses the shipped serial corpus" — **expired the moment the scheduler
-landed**. The corpus is tight now, so a check pinned against its slackness proves nothing about the
-check.
-
-This is the replacement, and it cannot expire: take the schedule as shipped, delay one instruction,
-and the predicate must refuse it.  It is a property of `tightAt`, not of the artifact, so it stays a
-control however good the emitter gets.
-
-Delay the last instruction.  Delaying an earlier one pushes its successors' releases past their
-starts, which fails the feasibility half and would let the tightness control pass for the wrong
-reason — a control that fires for the wrong reason is not a control. -/
+/-- Delay the instruction `k` by `δ`. With `k` the last instruction this can serve as a negative
+control of `scheduleTight`. Delaying an earlier instruction can also make its successors start
+before their release. -/
 def delayBy (k δ : Nat) (ts : List Task) : List Task :=
   ts.map (fun t => if t.idx == k then { t with start := t.start + δ } else t)
 
@@ -348,10 +324,9 @@ namespace Sched
 
 /-- Site keys of an op: `qubits` and `consumes`.
 
-This is a **superset** of what `occsOf` uses, deliberately, and the direction is load-bearing.
-`occsOf` (`Spec.lean`) maps `qubits` alone; disjointness on supersets implies it on subsets, so a
-schedule this file calls feasible is one `siteExclusive` also accepts.  It is not "the same
-predicate reused" and must not be documented as such. -/
+This is a superset of the sites `occsOf` uses, which reads `qubits` alone. Disjointness on the
+larger sets implies disjointness on the smaller ones, so a schedule this file calls feasible is also
+accepted by `siteExclusive`. -/
 def siteKeys (env : String → Nat) (o : SysOp) : List SiteKey :=
   (operandKeysAt env o ++ o.consumes.flatMap (siteKeysAt env 1)).eraseDups
 
@@ -366,11 +341,11 @@ def isIdleOp (o : SysOp) : Bool :=
 
 /-- One instruction becomes one task.
 
-`siteHold := dur`.  **The route guard is not modelled here**, and the honest reason is that no
-`licenses [...]` clause exists in the grammar, so a corridor's licence window cannot be read off the
-line.  In practice (D1) covers the common case — a route names the qubits it brings together and the
-CNOT it licenses names them too, so a site edge orders them — but a third instruction could still be
-scheduled between them without the corridor being held.  Stated, not silently assumed away. -/
+`siteHold := dur`.  The route guard is not modelled here: the grammar has no `licenses [...]`
+clause, so a corridor's licence window cannot be read off the line.  In practice (D1) covers the
+common case — a route names the qubits it brings together and the CNOT it licenses names them too,
+so a site edge orders them — but a third instruction could still be scheduled between them without
+the corridor being held. -/
 def taskOfOp (P : SysParams) (env : String → Nat) (i off : Nat) (o : SysOp) : Task :=
   let d := opHoldNs P o.kind
   { idx := i, start := off + Time.toNs env o.startAt, dur := d, siteHold := d
@@ -400,26 +375,16 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
   match G.find? (fun g => g.name == nm) with
   | none   => none
   | some g =>
-    -- **`resolve`, not `resolveStep` — one level is not the callee.**  `resolveStep`
-    --   substitutes a single level and `windows` drops a residual `.call`, so a gadget that calls
-    --   another gadget contributed nothing: no sites, no bands, zero demand on all five axes.
-    --   Measured before the fix: 151 of `DJ`'s 162 call statements became wholly inert tasks
-    --   (132/142 on `primer`, 218/234 on `Grover`).  Only the two hand-written listings were
-    --   clean, because their callees are leaves — which is why this was invisible.
-    -- With a single pass such a call would be an inert task: `scheduleFeasible` would accept
-    -- unbounded concurrent extraction on one qubit, and `scheduleTight` would refuse serialisation
-    -- the emitter imposed.
+    -- `resolve` is used and not `resolveStep`, which substitutes a single level. `windows` drops a
+    -- remaining `.call`, so a gadget that calls another gadget would contribute no sites, bands or
+    -- demand. `scheduleFeasible` would then accept unbounded concurrent extraction on one qubit,
+    -- and `scheduleTight` would refuse serialisation the emitter imposed.
     let bws := (windows P env (resolve G (resolveFuel G) (.call nm args ⟨.lit 0, .ns⟩))).filter
                  (fun w => !isIdleOp w.2.2)
-    -- **The call's own arguments must be substituted into the span, and they were not.**
-    --   `Spec.callEnds` does exactly this (`substIdx (g.formals.zip args) g.span.value`); this
-    --   path read `g.span` raw.  A gadget's span is symbolic in its own formals — after the R2
-    --   clock repair `mxDescending` declares `spans W*294200 ns`, and `W` is its first formal,
-    --   which no `witness` can bind.  Evaluated at the file's `env` an unbound name is 0, so
-    --   Every call task for a parametric callee had `dur = siteHold = 0`.
-    -- That is the same defect the emitter was just repaired for, one rail over: a call costing
-    --   nothing makes `scheduleFeasible` permissive, `scheduleTight` over-strict, and every
-    --   `Bounds.lowerBound` critical path short by the whole call tree.
+    -- The arguments of the call are substituted into the span, as in `callEnds`, because the span
+    -- may mention the formals of the gadget. An unbound name would evaluate to 0 and give a task of
+    -- length zero. Such a task would make `scheduleFeasible` too permissive, `scheduleTight` too
+    -- strict and `lowerBound` too small.
     let sp := Time.toNs env ⟨substIdx (g.formals.zip args) g.span.value, g.span.unit⟩
     some { idx := i, start := off + Time.toNs env t, dur := sp, siteHold := sp
          , sites := (bws.flatMap (fun w => siteKeys env w.2.2)).eraseDups
@@ -429,31 +394,16 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
          , isDecode := bws.any (fun w => isDecodeOp w.2.2)
          , demand := fun r => peakOf (fun o => demandOf P env o r) bws }
 
-/-- **The earliest instant any instruction of this body runs.**
+/-- The earliest instant at which an instruction of this body runs.
 
-**`windows` cannot answer this.** `Spec.windows` deliberately visits a nested `forRange` only at its
-last trip, offset by `(n-1) * period` — its own docstring says so, and that is exact for a maximum
-(the makespan) and wrong for a minimum.  When I gave `loopTask` a real start by taking `min` over
-the body's windows, a loop whose earliest statement is a call into a loop-bearing gadget got its
-start over-read by that callee's last-trip offset.
-
-Measured, and it is the whole of the residual: `DJLegacy.sysprog:249` is
-`@2703575 + i*29575 ns  call extractP1R3(…)`, and `extractP1R3` (`:134`) is
-`for 0 ≤ r < 3 every 6525 ns`.  So the start was over-read by `(3-1) * 6525 = 13050` — the exact
-gap `slackOps` reported at idx 28 and the exact `boundGap` on three listings.
-The number `2716625` appears **zero times** in either listing.  The emitter placed that loop at
-`@2703575`, which is precisely the release the checker itself computes; the slack was invented by
-the checker.  A grep is what settles "is this the artifact or my model" — not an argument.
-
-This walks the body directly rather than adding a trip-selection flag to `windows`: `windows.go`
-  is what `BoundsProofs`' non-degeneracy proofs induct over, and changing its shape to fix a
-  minimum would put three verified theorems at risk to save one function. -/
+`windows` does not give this, because it visits a nested `forRange` only at its last trip, offset by
+`(n-1) * period`. That is exact for the latest end and too large for the earliest start. This
+function walks the body and visits each loop at its first trip. -/
 def firstStartOf (env : String → Nat) : SysProg → Option Nat
   | .skip => none
   | .op o => if Sched.isIdleOp o then none else some (Time.toNs env o.startAt)
   | .call _ _ t => some (Time.toNs env t)
-  -- The first trip, so offset zero.  This is the one line `windows` gets right for its purpose
-  --   and wrong for this one.
+  -- The first trip, so offset zero.
   | .forRange _ _ _ _ b => firstStartOf env b
   | .guard _ b => firstStartOf env b
   | .seq a b =>
@@ -549,8 +499,7 @@ def rebaseTasks (ts : List Task) : List Task :=
   ts.map (fun t => { t with start := t.start - base })
 
 /-- The companion: calls this region could not resolve.  A non-empty list means `tasksOfRegion`
-silently dropped work, and every verdict computed from it is about a smaller program than the
-text. -/
+left work out, and every verdict computed from it is about a smaller program than the text. -/
 def unresolvedCallsOf (G : List SysGadget) (p : SysProg) : List String :=
   (Sched.stmtsOf p).filterMap (fun st =>
     match st with
@@ -559,8 +508,7 @@ def unresolvedCallsOf (G : List SysGadget) (p : SysProg) : List String :=
 
 /-! ## §8. The regions of a file.
 
-**Tightness is checked per region, never on `resolved f`.**  Three reasons, all fatal to the
-alternative:
+Tightness is checked per region, not on `resolved f`, for three reasons:
  1. A gadget called from two hundred sites cannot be tight at all of them — the claim is about the
     gadget's own body, once.
  2. `Grover` resolves to ~39 000 ops and `releaseOf` is quadratic; the check would not terminate.
@@ -582,9 +530,8 @@ def regionsOf (f : SysFile) : List (String × SysProg) :=
 
 /-- **A loop's period covers its body.**
 
-The first thing on this rail to discharge the cross-trip obligation `windows` explicitly
-disclaims.  `windows` visits only the last trip, so a period shorter than the body silently overlaps
-trips that no column ever compares. -/
+`windows` visits only the last trip, so a period shorter than the body would let two trips overlap
+without any column showing it. -/
 def periodCoversBody (P : SysParams) (env : String → Nat) (G : List SysGadget) : SysProg → Bool
   | .seq a b => periodCoversBody P env G a && periodCoversBody P env G b
   | .guard _ b => periodCoversBody P env G b
@@ -622,26 +569,18 @@ def loopSitesTripInvariant (env : String → Nat) (G : List SysGadget) : SysProg
 
 /-! ## §9. The file-level verdicts. -/
 
-/-- **Everything about A file's schedule, from one pass over its regions.**
+/-- Everything about a file's schedule, computed in one pass over its regions.
 
-The four file-level functions below each rebuild `tasksOfRegion` for every region.  A probe
-that asks for the witness, feasibility, tightness and the slack list — which is every probe, because
-a verdict without its companion is not reportable — pays for that four times.  And it is not a cheap
-rebuild: `callTask` runs `windows` over `resolve G (resolveFuel G) …` at every call site, which is
-the dominant cost in the whole check.
-
-The tasks are built once here and every column is derived from the same list — which also means
-the columns cannot disagree with each other, a failure mode this layer has had twice.
-The four functions are kept: they are what `Check.lean` and `Laws.lean` cite, and a report is not
-  a substitute for a predicate that can be pinned. -/
+Each of the four file-level functions below rebuilds `tasksOfRegion` for every region, which is
+expensive: `callTask` runs `windows` over `resolve G (resolveFuel G) …` at every call site. Here the
+tasks are built once and every column is derived from the same list. -/
 structure SchedReport where
   regions   : Nat
   tasks     : Nat
-  /-- The companion: axes the `machine` block leaves unbounded, i.e. ways this schedule could
-  have been blocked that nobody is checking. -/
+  /-- The number of axes the `machine` block leaves unbounded, which are therefore not checked. -/
   unbounded : Nat
-  /-- The defect counter, per region then summed — never over a flattened list, because `idx` is
-  region-local and flattening invented hundreds of phantom edges once already. -/
+  /-- The `wawEdges` count, summed over the regions. It is not taken over one flattened list,
+  because `idx` is local to a region. -/
   waw       : Nat
   feasible  : Bool
   tight     : Bool
@@ -649,16 +588,12 @@ structure SchedReport where
   unfit     : List (String × Nat × Nat × Nat)
   deriving Repr
 
-/-- **One region's four verdicts, with `releaseOf` computed once per task.**
+/-- One region's four verdicts, with `releaseOf` and `breaks` computed once. `releaseOf` is O(n) per
+task, and `scheduleFeasible`, `scheduleTight`, `slackOps` and `unfitOps` would each compute it
+again.
 
-Building the tasks is cheap next to analysing them: `releaseOf` is O(n) per task, so O(n²) per
-region, and computing the columns separately would recompute it six times per task
-(`scheduleFeasible`, `scheduleTight`, then again inside `slackOps` and `unfitOps` — each of which
-calls it once in its filter and once in its map).
-
-`rels` is computed once and every column reads it.  `breaks` likewise.
-The `getD 0` is sound only because `idx` is unique within a region — which is not an assumption:
-  `BoundsProofs.tasksOfRegion_idx_nodup` discharges it for every region this pipeline builds.  On a
+The `getD 0` is sound only because `idx` is unique within a region, which
+`BoundsProofs.tasksOfRegion_idx_nodup` proves for every list `tasksOfRegion` builds.  On a
   hand-built list with duplicate indices a task would read another's release, so callers building
   their own `ts` must keep that property. -/
 private def regionVerdict (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)

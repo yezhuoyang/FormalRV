@@ -26,14 +26,12 @@ partial def parseFile (src : String) : Except String ProgFile := do
   let lines := (src.splitOn "\n").map (fun l => l.replace "\r" "")
   let mut f : ProgFile := {}
   let mut ls := lines
-  -- Pre-scan the `define` names.  `GRAMMAR.md` §5 admits calls to earlier `define`s only,
-  -- and the table below is therefore built as a prefix.  Knowing all the names in advance is what
-  -- lets a call to a later one be reported as an ordering error (`specDefineForwardRef`) instead
-  -- of as "undeclared" — two different fixes, and the message has to name the right one.
+  -- Collect the `define` names of the file. A call in a `requires` to one of them is accepted, and
+  -- a call to any other name is reported as undeclared.
   let mut defNames : List String := []
   for l in lines do
     let t := (stripComment l).trimAscii.copy
-    -- `program <name>[…]` is the grammar's form (`GRAMMAR.md:518`: "program blocks are
+    -- `program <name>[…]` is the grammar's form (`GRAMMAR.md`: "program blocks are
     --   Named, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
     --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
     if t.startsWith "program[" || t.startsWith "program " || t.startsWith "gadget " then break
@@ -49,7 +47,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
   let mut inSkipped := false
   for l in lines do
     let t := (stripComment l).trimAscii.copy
-    -- `program <name>[…]` is the grammar's form (`GRAMMAR.md:518`: "program blocks are
+    -- `program <name>[…]` is the grammar's form (`GRAMMAR.md`: "program blocks are
     --   Named, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
     --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
     if t.startsWith "program[" || t.startsWith "program " || t.startsWith "gadget " then break
@@ -59,34 +57,19 @@ partial def parseFile (src : String) : Except String ProgFile := do
     if t.startsWith "params "  then
       inSkipped := false
       f := { f with params  := f.params ++ (splitCommas (drp t 7)).filter (fun x => !f.params.contains x) }
-    -- `code` / `witness` — the program's own compilation target and its own legal
-    --   Parameter setting.  They were readable only in the `.qppm` and writable nowhere.
-    --   16 of the 22 shipped artifacts open with `code surface d=3`; no `.prog` declared it,
-    --   so the artifact carried a fact its source did not and could not be the compilation of
-    --   it — `progc --check` reported 16 differs whose entire divergence was that prologue.
-    --   The artifact's own comment states the rule this arm implements: *"Declared by the
-    --   Source, not by the invocation."*
-    --   Skipped here, not parsed, exactly as `define`/`amps` are: this reader builds a
-    --   `Circ`, and neither declaration is part of one.  They are carried to the artifact by
-    --   the emitter, which copies the source's preamble verbatim.  Refusing them (the old
-    --   behaviour, via the `unknown header line` fall-through) made every `.prog` that
-    --   declares its own code unparseable, which is why the declaration lived only downstream.
+    -- `code` and `witness` are the program's compilation target and its parameter setting. This
+    -- reader skips them, because it builds a `Circ` and neither is part of one. The emitter copies
+    -- them into the artifact with the rest of the source's preamble.
     else if t.startsWith "code " || t.startsWith "witness " then
       inSkipped := false
     else if t.startsWith "arrays "  then
       inSkipped := false
       f := { f with arrays  := f.arrays ++ (splitCommas (drp t 7)).filter (fun x => !f.arrays.contains x) }
-    -- A `define` sees only the `define`s above it (`f.defines`), and its refusals accumulate
-    --   into `f.defineErrs` rather than being thrown — see the `Err` §1c header.
-    -- **Skipped, not parsed.**  This reader's `GExpr` has no `Σ`, no `sqrt`, no `⊕`, and its
-    --   only conditional tests `<` — the corpus `define`s use every one of them, so parsing them
-    --   could only ever refuse (`define binom`, `define bit` did exactly that).  The column is
-    --   read by `QParamParser`/`qparmspec_defs`.
+    -- A `define` is skipped and not parsed. This reader's `GExpr` has no `Σ`, `sqrt` or `⊕`, and
+    -- its only conditional tests `<`. `QParamParser` (`qparmspec_defs`) reads the `define`s.
     else if t.startsWith "define " then
       inSkipped := true
-    -- `amps` is still skipped as a `Circ` declaration, but its names are now kept — see
-    --   `ProgFile.amps`.  Seven corpus files declare `amps α`, and `primer.prog` (which the
-    --   others `use`) is one of them.
+    -- `amps` declares nothing in the `Circ`, but its names are kept (see `ProgFile.amps`).
     else if t.startsWith "amps " then
       inSkipped := true
       let ns := FormalRV.QParamSpec.QParamSpec.Parser.parseNameList (drp t 5)
@@ -94,24 +77,13 @@ partial def parseFile (src : String) : Except String ProgFile := do
     else if t.startsWith "map "     then
       inSkipped := false
       f := { f with maps := f.maps ++ [← parseMapDef t] }
-    -- The old header lines are gone.  A program declares its widths in the same bracket form
-    -- as a gadget (`program[q: …, c: …]:`), because it is one — `checkFile` puts it through the
-    -- identical width and slot checks, and two spellings for one declaration is one too many.
+    -- A program declares its widths in the same bracket form as a gadget (`program[q: …, c: …]:`),
+    -- and `checkFile` puts it through the same width and slot checks.
     else if t.startsWith "qubits " || t.startsWith "records " then
       throw s!"`qubits`/`records` header lines are gone — declare them like a gadget: \
                `program[q: <expr>, c: <expr>]:`"
-    -- **A `spec` block in header position is refused — it used to vanish.**
-    --   Pass 2 begins at `lines.drop nHdr`, i.e. at the first `gadget`/`program` line, so a
-    --   `spec <unit>:` written above that line can never be read.  It was not refused either: the
-    --   fall-through below is guarded by `!inSkipped`, and any preceding `define`/`amps` latches
-    --   that flag true.  The file therefore parsed clean with the whole block gone — a spec that
-    --   claims nothing, silently.
-    --   The five shipped files escaped by accident of ordering, not by design: each happens to
-    --   end its header with a `map` line, which clears the flag.  The design corpus is already in
-    --   the vulnerable shape — `DJ`, `Grover`, `MeasAdder` and `Lookup` all end their
-    --   headers with a `define`.  Tested by `ParserCheck.lean`'s header-spec control, which
-    --   discriminates: the vulnerable shape must refuse and the legal placement must still be
-    --   Accepted *with its spec present*.
+    -- A `spec` block in the header is refused. Pass 2 starts at the first `gadget` or `program`
+    -- line, so a block above that line would never be read.
     else if t.startsWith "spec " then
       throw s!"a `spec` block must come AFTER the unit it is about — this one sits in the HEADER, \
                above the first `gadget`/`program` line, where the reader would never see it.  \
@@ -188,8 +160,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
         f := { f with specs := f.specs ++ [sd], defineErrs := errs }
         ls := rem
       else throw s!"expected `gadget …:`, `spec …:` or `program[q: …, c: …]:`, got: {t}"
-  -- A file of shared cells has no program, and `GRAMMAR.md` names `primer.prog` as
-  --   exactly that ("which every other file `use`s").  Demanding a program refused it.
+  -- A file of shared cells has no program, and such as `primer.prog`, which other files `use`.
   unless sawProgram || !f.gadgets.isEmpty do
     throw "no `program[q: …, c: …]:` section, and no `gadget` either — the file declares nothing"
   -- Resolve the record base, once, now that the program's qubit width is known.
@@ -220,9 +191,9 @@ partial def parseFile (src : String) : Except String ProgFile := do
   | some d => return { f with prog := d.body, qubits := d.qubits, records := d.records
                             , progName := d.name }
 
-/-! ## §7 The declaration checks — what makes `q:` / `c:` / call names more than decoration -/
+/-! ## §7 The declaration checks for `q:`, `c:` and the names of calls -/
 
-/-- Placed-block sites (`Circ.embed`, written `@ shift(e):`). -/
+/-- The number of `Circ.embed` nodes. A call at `@ shift(e)` produces one. -/
 partial def embedSites : Circ → Nat
   | .embed _ b            => 1 + embedSites b
   | .seq a b | .ite _ a b => embedSites a + embedSites b
@@ -231,7 +202,7 @@ partial def embedSites : Circ → Nat
   | _                     => 0
 
 /-- **Every slot expression, under the binders in scope** — the classical counterpart of
-    `wireExprsB`, and the thing whose absence let `c: 1` stand on a gadget that writes `n` slots.
+`wireExprsB`.
 
     `c: K` means the same as `q: W`: the top of the index range, not a count.  `checkFile`
     compares every slot against it exactly as it compares every wire against `q:` — closed cases
@@ -294,10 +265,7 @@ partial def slotsInOrder : Circ → List GExpr
 /-- **Is every read preceded by its write?**  Walks the term in execution order carrying the
     set of slots written so far, and reports the first `when c[k]:` whose slot was never written.
 
-    This is what makes `when` mean what it says.  Before the classical register was written down,
-    `when q:` re-measured a qubit, so a `when` with no preceding `measure` was not an error — it
-    just measured whatever was on the wire.  A read of an unwritten record is now a genuine defect:
-    records start at |0>, so it is a branch that can never be taken. -/
+    Records start at |0>, so a `when` on an unwritten slot is a branch that is never taken. -/
 partial def firstUnwrittenRead (wr : List GExpr) : Circ → Option GExpr
   | .measure _ _ => none
   | .cif c b => if wr.contains c then firstUnwrittenRead wr b else some c
@@ -393,7 +361,7 @@ partial def reverseClosureOk (gs : List GadgetDecl) : Nat → String → Bool
                  reverseClosureOk gs fuel (if isRev c then dropRev c else c))
 
 /-- A residual well-formedness obligation the checker could not decide.  Returned as data, never
-    assumed: `holds` is the `Prop` it stands for, so a later lane can discharge it. -/
+    assumed: `holds` is the `Prop` it stands for, so a later proof can discharge it. -/
 structure WireObligation where
   gadget  : String
   wire    : GExpr
@@ -424,24 +392,21 @@ structure CheckReport where
   /-- The placement ledger.  Call sites whose map is not the identity — i.e. where the wiring
       is genuinely carried by the map — against sites at `@ id()`, where the callee's local wires
       land where they lie and the placement (if any) rides in a wire-valued parameter instead.
-      Reported as a number so the debt is visible and pinnable, not as a silence. -/
+      -/
   placed     : Nat
   atIdentity : Nat
-  /-- Placed blocks (`@ shift(e):`, i.e. `Circ.embed`).  A block placement is carried by a map by
-      construction — there is no parameter to smuggle it through — so this column is the one that
-      is currently non-zero, and it is non-zero only in Shor. -/
+  /-- Placed blocks (`Circ.embed`), which come from calls at `@ shift(e)`. -/
   blocks     : Nat
   deriving Repr, Inhabited
 
 /-- Is this expression closed (no variables, no array reads)? -/
 private def closedE (e : GExpr) : Bool := (e.freeVars []).isEmpty && e.arrSyms.isEmpty
 
-/-! ### The affine discharge — what makes `q:` decide rather than defer
+/-! ### The affine discharge
 
-A wire obligation is `wire < W` under the loop binders in scope.  The overwhelmingly common shape
-in real programs is *affine in one binder*: `base + i` under `i < n` against `q: base + n`, or
-`3·i + 1` under `i < n` against `q: 3·n`.  Both are decidable, and deciding them is the whole point
-of writing the width down. -/
+A wire obligation is `wire < W` under the loop binders in scope. The most common shape is affine in
+one binder: `base + i` under `i < n` against `q: base + n`, or `3·i + 1` under `i < n` against
+`q: 3·n`. Both are decided here. -/
 
 /-- Split `e` as `c·v + k` with `k` free of `v`.  `none` if `e` is not affine in `v` (a `sub`,
     `div`, `mod`, `pow` or `idx` mentioning `v`, or a non-literal coefficient).
@@ -470,18 +435,12 @@ partial def affineIn (v : String) (e : GExpr) : Option (Nat × GExpr) :=
       | _, _ => none
   | _ => none
 
-/-- **The arithmetic of the affine discharge, proved.**  `c·v + k < c·b + j` whenever `v < b`,
-    `1 ≤ c` and `k < c + j`.  Every case `dischargeAffine` accepts is an instance: `j := k` (then
-    `k < c + k` is `0 < c`) covers `base + i < base + n`; `k` literal below `c` covers
-    `3·i + 1 < 3·n`.
+/-- The arithmetic of the affine discharge: `c·v + k < c·b + j` whenever `v < b`, `1 ≤ c` and
+`k < c + j`. Every case that `dischargeAffine` accepts is an instance. With `j := k` it covers
+`base + i < base + n`, and with a literal `k` below `c` it covers `3·i + 1 < 3·n`.
 
-    **What this does *not* prove, stated so it is not read as more than it is.**  The residual
-    trust is `affineIn`: that when it returns `(c, k)` the expression really denotes `c·v + k` at
-    every environment.  That is a statement about the extraction, and it is unproved here.  So the
-    discharge is "sound arithmetic over an unverified reading of the syntax" — strictly better than
-    an unexamined `decide`, strictly weaker than a discharged obligation, and the honest place to
-    put the next lane's effort (`affineIn_eval : (affineIn v e = some (c,k)) → ∀ env aenv,
-    e.eval env aenv = c * (env-lookup v) + k.eval env aenv`). -/
+It is not proved that `affineIn` is right, that is, that `affineIn v e = some (c, k)` implies that
+`e` denotes `c·v + k` in every environment. The discharge rests on that reading of the syntax. -/
 theorem affine_lt {c v k b j : Nat} (hv : v < b) (hc : 1 ≤ c) (hk : k < c + j) :
     c * v + k < c * b + j := by
   have h1 : c * v + c ≤ c * b := by
@@ -649,15 +608,10 @@ partial def surelyOrigin (rb : String → Option Nat) : Circ → Bool
 
 /-- The origins that could be **first in time** — one per executable branch.
 
-    **This is hole (c), closed.**  Clause (1d) used to test `recOriginsB`'s head, and the head
-    of a flattened `.ite` is always the then arm's.  A compile-time `if` whose else arm opened the
-    register at a different offset was therefore never checked against the unit's base — the
-    `basedAt` sweep passed it, because `basedAt` walks the left spine of `+`/`-` and cannot see an
-    offset.  Here the two arms are alternatives: both contribute a possible first origin and
-    (1d) tests every one of them.
+    The two arms of a compile-time `if` are alternatives, so both contribute a possible first
+    origin, and clause (1d) tests each of them.
 
-    `.seq` keeps first-wins, so a straight-line body yields the same singleton it always did; it
-    only looks past `a` when `a` might produce no origin at all. -/
+    `.seq` looks past `a` only when `a` might produce no origin. -/
 partial def firstOriginsX (rb : String → Option Nat) (bs : List (String × GExpr))
     (loops : List String) : Circ → List RecOrigin
   | .measure _ c => [⟨bs, loops, [], c⟩]
@@ -689,22 +643,11 @@ def recBaseVarsOf (rb : String → Option Nat) (d : GadgetDecl) : List (Option S
                  | none   => none)
   es.map (fun e => (baseVarOf (normE e)).filter (fun v => d.params.contains v))
 
-/-- **The fixpoint is iterated over a table of data, not a chain of closures — and that is
-the whole point.**
+/-- One round of the fixpoint for the record bases.
 
-It used to build `gs.length + 1` nested closures, each round being `fun nm => … recBaseVarsOf rb d`
-with `rb` the round below.  Nothing was memoised, so evaluating the top layer at one name called
-the layer beneath it once per call site in that gadget's body — making the cost
-`(call sites) ^ (gadgets + 1)`.
-
-The five live files have 11 gadgets and thin bodies, so it merely looked slow-free.
-`GE2021.prog` has 35 gadgets, i.e. 36 layers over bodies with several calls each, and
-`checkFile` **did not terminate on it** — measured: no result in 10 minutes, localised to the
-first `rb` lookup that actually resolves (`wireExprsB` forces one per call site).
-
-A `List (String × Nat)` threaded through the same number of rounds computes the identical fixpoint
-in O(rounds × gadgets × call sites): each round reads the previous table instead of re-deriving it.
-The iteration count and the meaning are unchanged — only the sharing. -/
+The table is data and not a function. With nested closures each lookup would evaluate the previous
+round again, at a cost of `(call sites) ^ (gadgets + 1)`. With a list each round reads the previous
+table, and the cost is O(rounds × gadgets × call sites). -/
 def recBaseRoundL (gs : List GadgetDecl) (tbl : List (String × Nat)) : List (String × Nat) :=
   let look : String → Option Nat := fun nm => (tbl.find? (fun q => q.1 == nm)).map Prod.snd
   gs.filterMap (fun d =>
@@ -715,10 +658,9 @@ def recBaseRoundL (gs : List GadgetDecl) (tbl : List (String × Nat)) : List (St
           (v0.bind (fun v => d.params.findIdx? (fun y => y == v))).map (fun i => (d.name, i))
         else none)
 
-/-- A fixpoint, not a PASS.  `unaryQROMSegCoh` calls itself, and `gidneyAddMeasured` inherits
-    its base from a gadget declared eight blocks later -- so neither declaration order nor a
-    single pass is enough.  Fuel is `gs.length + 1`; running out leaves `none`, which refuses the
-    caller rather than admitting it. -/
+/-- The fixpoint. `unaryQROMSegCoh` calls itself, and `gidneyAddMeasured` inherits its base from a
+gadget declared after it, so one pass in the order of declaration is not enough. The fuel is
+`gs.length + 1`. If it runs out the base is `none`, which refuses the caller. -/
 def recBaseIterL (gs : List GadgetDecl) : Nat → List (String × Nat) → List (String × Nat)
   | 0,     t => t
   | k + 1, t => recBaseIterL gs k (recBaseRoundL gs t)
@@ -776,9 +718,8 @@ def resolveRecArgs (f : ProgFile) : ProgFile :=
   | none   => { f with programs := ps }
   | some d => { f with programs := ps, prog := d.body }
 
-/-- A unit's own record base as the checker sees it.  The program and a gadget genuinely differ
-    (`#rec` is substituted for one and stripped for the other, `parseFile` above), so the union is
-    written down rather than papered over. -/
+/-- A unit's own record base as the checker sees it.  `#rec` is substituted in the program and
+stripped in a gadget (`parseFile` above), so the two have different forms. -/
 inductive RecBase where
   | at (b : GExpr)
   | literal
@@ -794,36 +735,18 @@ def recBaseOf (rb : String → Option Nat) (d : GadgetDecl) : RecBase :=
 
 /-! ## §7c. The record band across calls
 
-A call is a record origin: `recOriginsX` (above) treats it so, and clause (1d) decides the base of
-a delegated band.  This section gives clauses (1b) (`firstUnwrittenRead`) and (1c)
-(`slotsInOrder`) the same call arm.  Without it the two are jointly unsatisfiable for a unit that
-delegates a band to a callee and reads it:
+A call is a record origin: `recOriginsX` (above) treats it so, and clause (1d) decides the base of a
+delegated band. This section gives clauses (1b) (`firstUnwrittenRead`) and (1c) (`slotsInOrder`) the
+same arm for calls. `Gidney2025.prog` needs it: `gLoop4Step` reads `c[cb+2·(2^w4−w4)+4·f+1+b]` for
+`b < f+1`, the band that its call `mxDescending(f+1, accBase, 3, cb+2·(2^w4−w4)+4·f+1)` opens.
 
-* (1b) would test membership with raw structural equality against the slot expressions this
-  unit's own literal `measure`s wrote, so a `when c[k]:` could read only a slot its own unit
-  measured, spelled identically;
-* (1c) would flatten calls away, so a callee-owned band would be a gap and consecutive literal
-  `measure`s would have to satisfy `normE (a+1) == normE b` across it.
+The band of a callee has a width, so it cannot be an entry of `recWrites`, which returns single
+points that `slotWrittenTwice` compares with `==`. The regions here have the type `RecBand`.
 
-`Gidney2025.prog` is written in that shape: `gLoop4Step` reads `c[cb+2·(2^w4−w4)+4·f+1+b]` for
-`b < f+1`, which is the band `mxDescending(f+1, accBase, 3, cb+2·(2^w4−w4)+4·f+1)` opens, and the
-conditional `lookupPP` + `gidneyCompare` own `(2^w4−w4)+f+1` slots between the two literal
-regions — no spelling makes that gap `+1`.
-
-Why this is a new sibling rather than a change to `recWrites`.  `recWrites` returns a list of
-points and its one other consumer is `slotWrittenTwice`, which compares those points with raw
-`==`.  Crediting a callee's band base there as if it were a written point would (i) claim one slot
-where the callee owns many, and (ii) manufacture false `slotWrittenTwice` refusals on the `.ite`
-alternatives that (1d-ii) exempts via `sameBranch`.  So the `.call` arm lives here, on a type that
-can carry a width, and `recWrites` keeps its narrow meaning.
-
-What this layer does not do.  `normE` collects no linear combination — it is a constant-folder with
-unit/zero laws and a proved `normE_eval`, and `…+2·ell+1+ell+1` and the arithmetically identical
-`…+3·ell+2` are different expressions to it.  It is not changed here: it is the load-bearing lemma
-of `Core/PlacementLimit.lean` and the elaborator normalises placed wires with it, so a rewrite
-would need `normE_eval` re-proved and would change every elaborated `Circ` in the corpus.  The band
-algebra below works on the `+` spine — which is how every `.prog` in the tree spells a running
-record base — and defers what it cannot align, as `checkFile`'s wire clause defers `wire < W`. -/
+`normE` collects no linear combinations, so `…+2·ell+1+ell+1` and `…+3·ell+2` are different
+expressions to it. The band algebra below works on the `+` spine, the form in which programs write a
+running record base. What it cannot align becomes an obligation, as in the wire clause of
+`checkFile`. -/
 
 /-- A record region: `[base, base + width)`.  A literal `measure` is a region of width `1`; a call
     is a region of the callee's own declared width.  `via` names the callee (`""` for a `measure`)
@@ -848,12 +771,8 @@ def bandWidthOf (rb : String → Option Nat) (d : GadgetDecl) : GExpr :=
                | none   => normE d.cwidth)
   | none   => normE d.cwidth
 
-/-- **Data, not a closure — and that is the whole point, for the second time in this file.**
-    `recBaseRoundL`'s docstring records the first: a `let tbl := …; fun nm => …` is free to float
-    the table inside the lambda, so every lookup recomputes it.  Written as a closure, this table
-    made `CainXu2026.prog` (62 gadgets, several calls per body) stop terminating — measured,
-    >200 s against 1 s — because `callBand` looks the callee up once per call site.  A `List`
-    cannot be re-derived by anyone. -/
+/-- The table of record bands: callee, index of its record-base parameter, formals, and width of its
+band. It is a list and not a function, so that a lookup does not compute the table again. -/
 abbrev BandTbl := List (String × Nat × List String × GExpr)
 
 /-- Callee ⟶ (record-base parameter index, formals, band width). -/
@@ -863,23 +782,18 @@ def bandTableOf (gs : List GadgetDecl) (rb : String → Option Nat) : BandTbl :=
 def bandOf (bt : BandTbl) (nm : String) : Option (Nat × List String × GExpr) :=
   (bt.find? (fun q => q.1 == nm)).map (fun q => q.2)
 
-/-- **The consumer rule.**  A unit whose record band is based at a formal it never writes —
-    no literal `measure`, no record-bearing call, and at least one `when` — is a consumer: it does
-    not own its band, it reads one its caller already filled.  `Gidney2025.prog`'s
-    `ventCorrectAt[c: mBase + stride*width](mBase, stride, width, tgtBase, tgtStride)` is the
-    shape, and its own comment says so ("it writes nothing, so it is a consumer and owns no
-    slots").
+/-- The consumer rule. A unit whose record band is based at a formal that it never writes (no
+literal `measure`, no call that writes records, at least one `when`) is a consumer: it reads a band
+that its caller has filled.
+`ventCorrectAt[c: mBase + stride*width](mBase, stride, width, tgtBase, tgtStride)` of
+`Gidney2025.prog` is an example.
 
-    **The dual is what keeps this from being a hole.**  Exempting a consumer's reads only moves
-    the obligation; it does not discharge it.  So `uncoveredReads` treats a call to a consumer as a
-    read of the callee's whole band at the call site, checked against the CALLER's write bands.
-    Dropping that half would let any dead read be laundered through a one-line wrapper. -/
+Its reads are checked at the call: `uncoveredReads` treats a call to a consumer as a read of the
+callee's whole band, checked against the bands that the caller has written. -/
 def isConsumerBody (bt : BandTbl) (d : GadgetDecl) : Bool :=
-  -- **"Based at a formal" is a conjunct, not a description.**  A caller can only thread a band
-  --    into a unit that has a record-base parameter to receive it, and `bandOf` isSome is exactly
-  --    that (`recBaseTable` resolves the parameter index or nothing).  Without this, a gadget
-  --    reading a literal `c[0]` — nothing to inherit, no caller could ever supply it — would be
-  --    exempted as a consumer, which is `ParserCheck` §11b (B3) and a straight vacuity.
+  -- `bandOf` is `some` exactly when the unit has a record-base parameter, through which a caller
+  -- can pass a band. A gadget that reads a literal `c[0]` has none, so it is not a consumer
+  -- (`ParserCheck` §11b (B3)).
   (bandOf bt d.name).isSome
     && (recWrites d.body).isEmpty && !(recReads d.body).isEmpty
     && (callArgSites d.body).all
@@ -891,8 +805,7 @@ def consumerNames (gs : List GadgetDecl) (bt : BandTbl) : List String :=
   gs.filterMap (fun d => if isConsumerBody bt d then some d.name else none)
 
 /-- The band a call opens, with the callee's formals substituted by the call's arguments.
-    Returns `none` for a consumer: a consumer writes nothing, so crediting its band as written
-    would be the exact vacuity this layer exists to close. -/
+    Returns `none` for a consumer, which writes nothing. -/
 def callBand (bt : BandTbl) (cons : List String)
     (n : String) (args : List GExpr) : Option RecBand :=
   let key := if isRev n then dropRev n else n
@@ -901,10 +814,9 @@ def callBand (bt : BandTbl) (cons : List String)
   | none => none
   | some (p, ps, wdt) =>
       match args[p]? with
-      -- Both fields are stored already normalised.  `coverOf` compares a normalised read
-      --   against them with raw `==`; re-normalising a band base once per (band, read) pair is
-      --   what made `CainXu2026.prog` — 61 gadgets with slot expressions hundreds of nodes
-      --   deep — stop terminating.  Measured: >120 s, against 1 s before and after.
+      -- Both fields are stored in normal form. `coverOf` compares a normalised read against them
+      -- with `==`, and normalising them again for each pair of a band and a read is slow on large
+      -- programs.
       | some a => some ⟨normE a, normE (wdt.subst (ps.zip args)), key⟩
       | none   => none
 
@@ -986,10 +898,9 @@ partial def relativeSpine (b : GExpr) (e : GExpr) : Bool :=
   | .add x _ | .sub x _ => relativeSpine b x
   | _ => false
 
-/-- `v < min(x, y)` gives both `v < x` and `v < y`.  `min(a,b)` desugars to `.ifLt a b a b`
-    (`parseIndexExpr`, `:763`), so this is a syntactic and ℕ-sound widening of the binder table.
-    Applied only by the record clauses (`dischargeSlotR`), never by the wire clause: widening
-    there would change `decided`/`obls` counts that other files pin. -/
+/-- `v < min(x, y)` gives both `v < x` and `v < y`.  `min(a,b)` is parsed as `.ifLt a b a b`
+(`parseExprIn`), and this function recognises that form. Only the record clauses use it
+(`dischargeSlotR`), so it does not affect the counts of the wire clause. -/
 def expandMinBinders (bs : List (String × GExpr)) : List (String × GExpr) :=
   bs.flatMap (fun (v, b) =>
     match b with
@@ -1064,14 +975,11 @@ def coverBy (bs : List (String × GExpr)) (wr : List RecBand) (r0 : GExpr) : Cov
         | .no      => go bs' su
   go wr false
 
-/-- **The consumer dual, at one call site.**  Exempting a CONSUMER's reads only moves the
-    obligation — so a call to a consumer is itself a read here, of the callee's whole band
-    `[a, a + w)` with the callee's formals substituted by this call's arguments.  Both endpoints
-    are checked against the CALLER's write set; a symbolic containment becomes an obligation, the
-    same as any other undecided offset.
+/-- The reads of a call to a consumer: the callee's whole band `[a, a + w)`, with the callee's
+formals replaced by the arguments of the call. Both endpoints are checked against the bands that the
+caller has written, and a symbolic containment becomes an obligation.
 
-    Without this, any dead read could be laundered through a one-line wrapper gadget.  A call to
-    a non-consumer reads nothing (its band is a write, credited by `callBand`). -/
+A call to a gadget that is not a consumer reads nothing. Its band is a write (`callBand`). -/
 def uncoveredCallReads (bt : BandTbl)
     (cons : List String) (bs : List (String × GExpr)) (wr : List RecBand)
     (n : String) (args : List GExpr) : List (GExpr × Bool) :=
@@ -1093,18 +1001,16 @@ def uncoveredCallReads (bt : BandTbl)
 
 /-- **Clause (1b), with the `.call` arm.**  Walks the term in execution order carrying the
     regions opened so far and returns every `when c[k]:` the write set does not cover, tagged with
-    Why: `false` = no band shares its spine (a genuinely dead branch — the finding clause (1b) has
-    always made), `true` = a band could cover it but the offset is symbolic and undischarged (an
-    obligation, reported as such).
+    the reason: `false` = no band shares its spine (a dead branch), `true` = a band could cover it
+    but the offset is symbolic and undischarged (an obligation, reported as such).
 
     The consumer dual lives on the `.call` arm: a call to a consumer is a read of the callee's
     whole band, checked against this unit's write set, so the obligation is transferred and never
     dropped.
 
-    **Returns the regions it opened alongside the reads, and that is why.**  The obvious
-    spelling calls `recWriteBands` on the left half at every `.seq` node, which re-walks the whole
-    prefix once per statement — `O(n²)` traversals, each substituting and normalising expressions
-    hundreds of nodes deep.  Threading the regions out of the same traversal makes it one pass. -/
+    It returns the regions it opened together with the reads, so that the walk is one pass. Calling
+    `recWriteBands` on the left half at every `.seq` node would walk the prefix once per
+    statement. -/
 partial def uncoveredReadsB (bt : BandTbl) (cons : List String)
     (bs : List (String × GExpr)) (wr : List RecBand) : Circ → List (GExpr × Bool) × List RecBand
   | .measure _ c => ([], [⟨normE c, .lit 1, ""⟩])
@@ -1160,9 +1066,8 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
   -- (0) the spec blocks.  Scope first, because an unbound name in a `requires` is not an
   --      error downstream: `GExpr.eval` reads it as 0 and the precondition becomes unsatisfiable.
   if f.params.contains dimVar then throw .specDimDeclared
-  -- (0a) the `define` table — `SpecTem/GRAMMAR.md` §5, and it comes first because a
-  --      `define` is expanded into every `requires` that calls it: a bad table is a bad spec
-  --      everywhere, and diagnosing it at the call site would name the wrong line.
+  -- (0a) the `define` table (`GRAMMAR.md` §5). It comes first, so that a bad `define` is reported
+  --      at its own line. `parseFile` leaves the table empty.
   for d in f.defines do
     -- Skip a body that already carries the placeholder.  A `define` whose own body recorded a
     --   refusal (a self-call, a forward reference, a bad arity) was expanded to `#define`, which is
@@ -1180,7 +1085,7 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     match d.formals.find? (fun x => !isIdent x) with
     | some _ => throw (.specDefineRecursive d.name)
     | none   => pure ()
-    -- Shadowing is not silent.  A formal spelled like a `params`/`arrays` entry, like the
+    -- Shadowing is refused. A formal spelled like a `params`/`arrays` entry, like the
     --   reserved `dim`, or like another formal of the same `define`, has two readings that both
     --   type-check and denote different numbers (`GRAMMAR.md` §4 makes the point for gadgets).
     for x in d.formals do
@@ -1221,27 +1126,21 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       throw (.specUnknownUnit s.unit)
     -- Tolerate the placeholder, exactly as (0a) does for a `define` body.  This reader skips
     --   every `define` body by design, so a `requires` that calls a declared `define` carries
-    --   `#define` here.  That is not a free name in the file — it is this reader saying "not my
-    --   column".  The spec column's one reader is `QParamParser`, which resolves the call properly
-    --   and is what `qparmspec_def` binds.  Without this, `parseChecked` refused every program file
-    --   whose precondition calls a `define` — `Lookup` and `Shor` both, and a one-`define`
-    --   file reproduces it.  A genuinely unbound name is still refused, because it is not
-    --   `#define`.
+    --   `#define` here.  That is not a free name of the file. `QParamParser`, the reader behind
+    --   `qparmspec_def`, resolves the call. A name that is unbound is still refused.
     -- The block's own prefix binders are in scope, exactly as `GRAMMAR.md` §4's binder
     --   table says: a quantifier binds over the block it heads.
     match (s.requires.freeVars (dimVar :: f.params ++ formals ++ s.binders)).filter
       (· != defineErrVar) with
     | n :: _ => throw (.specFreeName s.unit n)
     | []     => pure ()
-    -- An array read is admitted exactly when the file declares the array.  A declared name is
-    --   what a consumer's `ArrEnv` can be keyed to (`Exercise/Spec/Lookup.lean`'s `lookupAenv`
-    --   supplies `"T"`, matching `arrays T`); an undeclared one has no supplier and `.idx` would
-    --   silently read `0`, which is the `specFreeName` vacuity again.
-    --   The reserved record supplier is not an array parameter.  A `c[band]` read (§7) reports
-    --     `GateLang.recRegsArr` from `arrSyms` — it must, or `gexpr_eval_congr` would be false of
-    --     that arm — but it is a reserved key a consumer binds (`GateLang.recRegsEnv`), exactly as
-    --     `dim` is a reserved variable this same check binds two lines above.  `#` is unforgeable
-    --     in a surface identifier, so nothing a file writes can reach this filter.
+    -- An array read is admitted exactly when the file declares the array. A consumer's `ArrEnv`
+    -- supplies a declared name (`lookupAenv` in
+    -- `FormalRV/Examples/Lookup/GadgetSpec/SpecFields.lean` supplies `"T"`, matching `arrays T`).
+    -- An undeclared one has no supplier, and `.idx` would read `0`. The record supplier is not an
+    -- array parameter: a `c[band]` read (§7) reports `GateLang.recRegsArr` from `arrSyms`, a
+    -- reserved key that a consumer binds (`GateLang.recRegsEnv`). `#` cannot occur in an
+    -- identifier, so nothing that a file writes can reach this filter.
     match (s.requires.arrSyms.filter (· != recRegsArr)).find? (fun n => !f.arrays.contains n) with
     | some n => throw (.specArrayRead s.unit n)
     | none   => pure ()
@@ -1270,12 +1169,10 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
       | none => throw (.unknownGadget nm callee)
       | some (_, expected) =>
           if expected != got then throw (.gadgetArity nm callee expected got)
-      -- And this is the check `Circ.inv` could not have.  `Circ.reverse` cannot produce the
+      -- `Circ.reverse` cannot produce the
       -- adjoint of an `Rz`: `diag(1, e^{−iπ/2^k})` has a fixed sign and no `Rz` denotes its
-      -- conjugate, so reversing a region containing one silently yields the wrong circuit.
-      -- `Circ.reverseOk` says so, and at a call the checker can close over the callee's body
-      -- Transitively — which is precisely what an `inv` node over an arbitrary term could not do,
-      -- because at a symbolic `n` it could not know what the term would become.
+      -- conjugate, so a region that contains one has no reversal. `Circ.reverseOk` tests this, and
+      -- at a call the checker follows the callee's body transitively.
       if isRev callee0 then
         if !(reverseClosureOk f.gadgets 32 callee) then
           throw (.irreversible nm callee)
@@ -1317,37 +1214,28 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
           | _, _ => first
         if closedE f0 && f0.eval [] [] != 0 then throw (.slotsDoNotStartAtZero nm f0)
     | none => pure ()
-    -- **(1c) now runs over regions, not points — §7c.**  `slotsInOrder` had no `.call` arm,
-    --      so a callee-owned band was an invisible gap and two literal `measure`s straddling one
-    --      were required to differ by `+1`.  That is the half of the joint unsatisfiability
-    --      (1b)'s repair does not cover, and `gLoop4Step` is the witness: `lookupPP` +
-    --      `gidneyCompare` own `(2^w4−w4)+f+1` slots between its two literal regions.
-    --      A region's successor must start where it ends (`base + width`), and a `measure` is a
-    --      region of width `1` — so on a unit that delegates nothing this is the old rule,
-    --      character for character.
+    -- (1c) runs over regions and not over single slots (§7c), because a callee owns a band of slots
+    --      between two `measure`s of its caller. In `gLoop4Step`, `lookupPP` and `gidneyCompare`
+    --      own `(2^w4−w4)+f+1` slots between its two literal regions. A region's successor must
+    --      start where it ends (`base + width`), and a `measure` is a region of width `1`.
     let regions := recBandsHere bandTbl consumers body
     for (a, b) in regions.zip (regions.drop 1) do
       let want := normE (.add a.base a.width)
-      -- An exact collision is not an ordering fault, and (1d-ii) owns it.  `rel(4); rel(4)`
-      --   now has two regions at the same base, which this clause would report as
-      --   `slotOutOfOrder` — a true but wrongly-attributed refusal, and `ParserCheck` §11's
-      --   control demands `recOriginsCollide`.  Skipping identical bases here leaves the
-      --   diagnosis to the clause that names it.  Nothing escapes: a duplicated `measure` is
+      -- An exact collision is not an ordering fault, and (1d-ii) owns it.  `rel(4); rel(4)` has two
+      -- regions at the same base, which this clause would report as `slotOutOfOrder`. Skipping
+      -- identical bases here leaves the diagnosis to the other clauses: a duplicated `measure` is
       --   `slotWrittenTwice` (above) and a duplicated call is `recOriginsCollide` (below).
       if normE b.base == a.base then pure ()
       else if normE b.base != want then
-        -- Refuse only what is decided.  Both endpoints closed ⟹ arithmetic, and every refusal
-        --   the point-wise rule used to make is one of these (a literal `measure` chain has
-        --   `width = 1` throughout).  A symbolic straddle is left alone rather than refused,
-        --   because `normE` collects no linear combination: `…+2·ell+1+ell+1` and `…+3·ell+2`
-        --   denote the same slot and it cannot see it.  That is strictly more detection than
-        --   before, where a call contributed nothing at all — never a false refusal.
+        -- Refuse only what is decided. When both endpoints are closed this is arithmetic. A
+        -- symbolic straddle is left alone, because `normE` collects no linear combinations:
+        -- `…+2·ell+1+ell+1` and `…+3·ell+2` denote the same slot and are different expressions to
+        -- it.
         if closedE want && closedE b.base then throw (.slotOutOfOrder nm want b.base)
         else if a.via.isEmpty && b.via.isEmpty then throw (.slotOutOfOrder nm want b.base)
-    -- (1d) the record base is anchored, across calls -- which (1c) structurally could not
-    --      do, because `slotsInOrder` has no `.call` arm.  Ordered after (1c) so that §9's
-    --      control stays attributable to `slotsDoNotStartAtZero`: on an input both clauses can
-    --      see, the older and narrower one must be the one that fires.
+    -- (1d) the record base is anchored, across calls. It comes after (1c), so that an input that
+    --      both clauses refuse is reported by the narrower one, `slotsDoNotStartAtZero` (§9's
+    --      control).
     let origs := recOriginsX recBase [] [] [] body
     -- (1d-0) A unit that owns records must declare a classical width.  `measSites` has no
     --        `.call` arm, so a delegating unit such as `gidneyMeasReverse[q: 3·n](n, cb)` —
@@ -1357,11 +1245,9 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     --        value test would skip exactly the units that need it.
     unless origs.isEmpty do
       if cw == .lit 0 then throw (.undeclaredRecords nm (measSites body + origs.length))
-    -- (1d-i) an origin under a loop must be indexed by that loop.  `for 0 <= i < n:
-    --        measure i -> c[0]` used to pass EVERY clause — `recWrites` sees one site, so
-    --        `slotWrittenTwice` cannot fire — while writing one record bit `n` times.  This is
-    --        the clause that makes `slotsInOrder`'s "trip `i` writes slot `i`" a checked fact
-    --        instead of an assumption, and it closes the same hole under `forRangeDown`.
+    -- (1d-i) an origin under a loop must be indexed by that loop.
+    -- `for 0 <= i < n: measure i -> c[0]` writes one record bit `n` times, and `slotWrittenTwice`
+    -- sees only one site. The same holds under `forRangeDown`.
     for o in origs do
       for v in o.loops do
         unless (o.e.freeVars []).contains v do
@@ -1421,10 +1307,8 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
         decided := decided + 1
       else if closedE cw then
         -- A closed width admits no obligation.  `c: 1` says there is exactly one slot; a slot
-        -- expression that cannot be shown below it is wrong, not deferred.  Deferring it is what
-        -- let `measurePhase[c: 1]` write `c[rec+i]` for `i < n` — the check fired and then filed
-        -- the violation as future work.  A symbolic width still yields an obligation (below),
-        -- because there the bound genuinely depends on a parameter.
+        -- expression that cannot be shown below it is refused, not deferred. A symbolic width still
+        -- yields an obligation (below), because there the bound genuinely depends on a parameter.
         throw (.slotOutOfWidth nm slot cw 0 (cw.eval [] []))
       else
         obls := obls ++ [{ gadget := nm, wire := slot, width := cw, binders := bs }]
@@ -1447,8 +1331,8 @@ def parseChecked (src : String) : Except String ProgFile := do
   let f ← parseFile src
   -- Surface -> physical for the program's record-base arguments (§9.6).  It happens here
   -- and not in `parseFile` because it needs `recBaseTable`, a fixpoint over the gadget list
-  -- that cannot be computed until every gadget is read.  `parseChecked` is documented above
-  -- as the only door into this tree, so no consumer sees the unresolved form.
+  -- that cannot be computed until every gadget is read.  Consumers read a file through
+  -- `parseChecked`, so none of them sees the unresolved form.
   let f := resolveRecArgs f
   match checkFile f with
   | .error e => throw e.pretty
@@ -1464,10 +1348,11 @@ def appendSeqS : Circ → Circ → Circ
   | .seq x y, z => .seq x (appendSeqS y z)
   | x,        z => .seq x z
 
-/-- This must not be `partial`.  A `partial def` is opaque to the kernel, so **no theorem about
-    it closes by `rfl`** — and `Exercise/ProgramsQ.lean` §2's five gadget-agreement theorems are
-    exactly `nSeq d.body == nSeq e.body := rfl`.  Measured: with `nSeq` partial they fail with
-    "Not a definitional equality". Written structurally, via `appendSeqS`. -/
+/-- The right-nested normal form of a `Circ`.
+
+It is written by structural recursion, through `appendSeqS`. A `partial def` is opaque to the
+kernel, and the theorems of `FormalRV/QParamSpec/ProgramsQ.lean` §2, which compare `nSeq d.body`
+with `nSeq e.body`, close by `rfl`. -/
 def nSeq : Circ → Circ
   | .seq a b => appendSeqS (nSeq a) (nSeq b)
   | .cif c b => .cif c (nSeq b)

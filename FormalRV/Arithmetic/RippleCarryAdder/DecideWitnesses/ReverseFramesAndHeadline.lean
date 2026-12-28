@@ -27,11 +27,9 @@ open FormalRV.BQCode
     - `gidney_interior_bit_reverse_post_state i` modifies {t_{i+1}, r_{i+1}, c_i}.
     - `gidney_last_bit_reverse_post_state i` modifies only {c_i}.
 
-    Key frame: `target_idx 0` is never touched by any per-step reverse
-    (provided i ≥ 1 for last/interior). This means the post-full-reverse
-    `target_0` equals the post-final-CX `target_0` = `a_0 ⊕ b_0` =
-    `sum_0` (since c_0 math = 0). This is the trivial half of the
-    headline (target_0 = sum_0). -/
+    No per-step reverse touches `target_idx 0` (with i ≥ 1 for the last and interior steps). Its
+    value after the full reverse is therefore its value after the final CX cascade, `a_0 ⊕ b_0`,
+    which is bit 0 of the sum. -/
 
 /-- **First-bit reverse preserves target_0**.
     The first-bit reverse modifies {t_1, r_1, c_0}; not target_idx 0

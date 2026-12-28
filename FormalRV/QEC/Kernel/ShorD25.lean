@@ -265,9 +265,7 @@ theorem shor_merges_rsa :
     progMerges (shorEnv 2048 1024 2047) shorKProg + 2048
       = 2048 * (1024 * (2047 * 8)) + 2048 * 2048 := shor_merges 2048 1024 2047
 
-/-- ...which is `34 347 153 408` seams.  (this docstring read `12 885 948 416` while the theorem
-below read `34347153408`: it was left over from the 3-seams-per-Toffoli lowering, before a
-`magicCCZ` became eight `tBlock`s.  The theorem was always right; the prose was stale.) -/
+/-- The seam count of `shor_merges_rsa` as a number: `34 347 153 408`. -/
 theorem shor_merges_rsa_value :
     progMerges (shorEnv 2048 1024 2047) shorKProg = 34347153408 := by
   have h := shor_merges 2048 1024 2047
@@ -276,18 +274,14 @@ theorem shor_merges_rsa_value :
   rw [e1, e2] at h
   omega
 
-/-! **The RSA cycle figure is not stated as a theorem here.**  The general law
-`compiled_cycles_eq_d_merges` (cycles = `d` × seams, every program, §4b) and the seam figure
-`shor_merges_rsa_value` are both proved and gated; the product
-`25 × 34 347 153 408 = 858 678 835 200` follows by arithmetic.  Writing it as a Lean theorem forced
-a defeq unfolding of the compiled program that exhausts the elaborator, so it is deleted rather than
-left red.  A reader gets the number from the two gated theorems, not from an unchecked claim. -/
+/-! The RSA cycle figure is not stated as a theorem. By `compiled_cycles_eq_d_merges` (cycles = `d`
+× seams) and `shor_merges_rsa_value` it is `25 × 34 347 153 408 = 858 678 835 200`. Stating it in
+Lean unfolds the compiled program and exhausts the elaborator. -/
 
-/-! ## §5b. The columns that were zero before.
+/-! ## §5b. Magic states, factory tiles, decoder calls and the extraction circuit
 
-Magic states, factory tiles, decoder calls and the concrete extraction circuit — all now charged,
-because `compileStmt` draws every `|T⟩` by syscall, decodes every measurement, and synthesises a
-Toffoli from eight `|T⟩` rather than assuming a whole `|CCZ⟩`. -/
+`compileStmt` draws every `|T⟩` by a system call, decodes every measurement, and synthesises a
+Toffoli from eight `|T⟩` states. -/
 
 /-- Magic states per Toffoli: eight, one per teleportation. -/
 theorem toffoli_magic (env : String → Nat) :

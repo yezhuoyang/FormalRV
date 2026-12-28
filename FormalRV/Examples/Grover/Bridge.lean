@@ -38,7 +38,6 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Bridge
 
-
 /-! ## §1. `LowersTo` — the packaged bridge fact -/
 
 /-- The composite matrix of a left-nested band of `n` cells (cell `k` runs `k`-th). -/
@@ -396,17 +395,12 @@ theorem grover_iterate_lowering_is_the_L1_product
 
 /-! ## §7. Controls -/
 
-/-- Control 1 — **the object is the program's own loop body.**  `rfl` against the parsed
-    `FormalRV.QParamSpec.Programs.grover`, so the term §6 is about is not a lookalike written here.
+/-- Control 1 — the iterate of §6 is the program's own loop body, by `rfl` against the parsed
+`FormalRV.QParamSpec.Programs.grover`.
 
-    **The readout cell is `Circ.mzInto`, not `Circ.mzRecord`, and its slot is `(rec+n)+i`.**
-    The tail band is `Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`
-    — the measurement writes the record slot directly, so the `CX` copy `Circ.mzRecord` needed is
-    gone; and the slot is `(rec+n)+i` because under the 0-based private-record convention a
-    program's surface slot `c[j]` is record wire `qubits + j`, with `grover` declaring `q: rec+n`.
-    This control is `rfl`, so it is exactly what changed on the `.prog` side; §6 is untouched by
-    either change because §6 is about the iterate (`groverOracle ⨾ groverDiffusion`), which
-    contains no measurement and is therefore the same term before and after. -/
+The readout cell is `Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`.
+The slot is `(rec+n)+i` because the surface slot `c[j]` of a program is the record wire
+`qubits + j`, and `grover` declares `q: rec+n`. -/
 theorem control_iterate_is_the_program_loop_body :
     FormalRV.QParamSpec.Programs.grover
       = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))

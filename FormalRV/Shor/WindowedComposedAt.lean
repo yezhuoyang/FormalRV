@@ -21,12 +21,12 @@ make its width grow with `numWin`, so it is not the object a qubit count is take
 
 ## Layout and count
 
-The shared accumulator is the Cuccaro block `[q_start, q_start + 2·bits + 1)`. Window `k`'s `w`-qubit
-address register and `w`-qubit AND-ancilla sit above it at stride `2·w`, so the width grows by
-`numWin·2·w`; these registers are reused across multiply-adds because every `babbushLookupAddAt`
-restores them (its frame and clean-up lemmas). A multiply-add is `numWin` lookup-adds, a
-multiplication two multiply-adds and `modExpAt` `numMults` multiplications, so the Toffoli count is
-`numMults·2·numWin·((2^w−1)+2·bits)`, which at RSA-2048 equals
+The shared accumulator is the Cuccaro block `[q_start, q_start + 2·bits + 1)`. Window `k`'s
+`w`-qubit address register and `w`-qubit AND-ancilla sit above it at stride `2·w`, so the width
+grows by `numWin·2·w`; these registers are reused across multiply-adds because every
+`babbushLookupAddAt` restores them (its frame and clean-up lemmas). A multiply-add is `numWin`
+lookup-adds, a multiplication two multiply-adds and `modExpAt` `numMults` multiplications, so the
+Toffoli count is `numMults·2·numWin·((2^w−1)+2·bits)`, which at RSA-2048 equals
 `WindowedComposedCost.rsa2048_structural_circuit_toffoli`. §3 derives `numMultsOf` and `numWinOf` as
 ceiling formulas from the paper's lookup-addition count (`503808`) rather than factoring it.
 
@@ -40,8 +40,8 @@ product.
 ## Value
 
 `multiplyAddAt_fold` folds the unguarded per-step lemma over the windows, mirroring the `StepInv`
-technique of `WindowedCircuitCorrect`. `windowedLookupFold_eq_modmul` identifies the fold, from a zero
-accumulator, with modular multiplication.
+technique of `WindowedCircuitCorrect`. `windowedLookupFold_eq_modmul` identifies the fold, from a
+zero accumulator, with modular multiplication.
 -/
 
 namespace FormalRV.Shor.WindowedComposedAt
@@ -226,8 +226,8 @@ the guard and keep the `% 2^bits` that the Cuccaro adder genuinely produces), th
 over the `numWin` windows mirroring the `StepInv` technique of `WindowedCircuitCorrect`. -/
 
 /-- The clean-input family for the unguarded mod-form lookup-add: ctrl on, AND-ancillas
-    clean, Cuccaro carry-in and addend clean, table value fits the word width — but no
-    accumulator-overflow guard (the result carries the `% 2^bits` honestly). -/
+    clean, Cuccaro carry-in and addend clean, table value fits the word width. There is no
+    accumulator-overflow guard, so the result carries `% 2^bits`. -/
 def CleanInputModFree (w W bits addrBase ancBase q_start : Nat) (T : Nat → Nat)
     (f : Nat → Bool) : Prop :=
   f 0 = true
@@ -237,10 +237,9 @@ def CleanInputModFree (w W bits addrBase ancBase q_start : Nat) (T : Nat → Nat
   ∧ T (decodeReg (fun i => addrBase + i) w f) < 2 ^ W
 
 /-- **The unguarded mod-form per-step lemma.**  On every `CleanInputModFree` input, the
-    layout-correct measured lookup-add realises `acc ↦ (acc + T[addr]) mod 2^bits` — the
-    honest, overflow-free statement (the existing spec only gives the mod-free `acc + T[addr]`
-    under an extra no-overflow hypothesis).  Same circuit reasoning as
-    `babbushLookupAddAtValueSpecOn_holds`, stopping before its `Nat.mod_eq_of_lt`. -/
+    layout-correct measured lookup-add realises `acc ↦ (acc + T[addr]) mod 2^bits`. The theorem
+    `babbushLookupAddAtValueSpecOn_holds` gives the mod-free `acc + T[addr]` under an extra
+    no-overflow hypothesis; the circuit reasoning is the same. -/
 theorem babbushLookupAddAt_modStep
     (w W bits : Nat) (T : Nat → Nat) (addrBase ancBase q_start : Nat)
     (hW : W ≤ bits) (h_anc_pos : 0 < ancBase)

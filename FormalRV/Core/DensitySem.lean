@@ -26,9 +26,8 @@ namespace FormalRV.Framework
     physical constraints in the type; just use `Square dim`. -/
 abbrev DensityMat (dim : Nat) := Square dim
 
-/-- A superoperator: a linear map between density matrices. We model it
-    as a plain function for now (not enforcing complete positivity in the
-    type). -/
+/-- A superoperator, modelled as a plain function between density matrices. The type enforces
+neither linearity nor complete positivity. -/
 abbrev Superoperator (dim : Nat) := DensityMat dim → DensityMat dim
 
 /-- A padded sandwich collapses to the padded products. -/

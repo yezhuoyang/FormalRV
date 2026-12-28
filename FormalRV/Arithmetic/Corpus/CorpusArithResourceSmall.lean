@@ -45,22 +45,16 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 
-/-! ## §0 `popc` as a value — the one piece the two `PowerProductLookup` rows needed
+/-! ## §0 The value of `popc`
 
 `popc(n, x) = Σ b < n . bit(x, b)` is declared by `cuccaro.prog`, `powerproduct.prog` and
-`gidney_modadd.prog` alike, and no `DefEnv`-general value chain for it existed: `Rail.lean` §8a
-carries `bit`, §8b carries the Σ arm, and `FormalRV/QParamSpec/Basis/CostAlgebra.lean` carries
-`popcN` on the ℕ side, but nothing joined them.  This section is that join, stated over an arbitrary
-`DefEnv` that declares the two `define`s, in the shape §8a′ uses for `xorN`.
+`gidney_modadd.prog` alike. This section proves that its value is `popcN x n`
+(`FormalRV/QParamSpec/Basis/CostAlgebra.lean`), over every `DefEnv` that declares `popc` and `bit`,
+from the value of `bit` (`BasisRail` §8a) and of the sum (§8b).
 
-The fuel grows by **two**, and it is not the `gCarry` reason.  Entering `popc` costs one unit;
-the `Σ` passes fuel through unchanged (`.sum` is fuel-transparent — only `.app` consumes), and then
-each `bit` application costs the second.  `F + 2` is therefore enough at every `n`, unlike a
-recursive `define`, whose bound grows with the argument.
-
-Rail material.  It uses nothing but `Rail.lean`'s own `valN_sum`, `bit_value_gen` and
-`foldl_range_add_eq_sum` plus `Grover.popcN`; the moment a second corpus wants it, move it to
-`Corpus/Rail.lean` §8a″ unchanged. -/
+The fuel grows by two at every `n`: entering `popc` costs one unit, the sum passes the fuel through,
+and each application of `bit` costs the second. For a recursive `define` such as `gCarry` it grows
+with the argument. -/
 
 /-- the body `popc` is declared with, in every corpus file that has it. -/
 abbrev popcBody : SExpr :=
@@ -101,7 +95,6 @@ theorem popc_value_is_satisfiable (de : DefEnv)
   rw [popc_value_gen de hlkP hlkB F c (.lit 3) (.lit 5) 3 5
         (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _),
       show popcN 5 3 = 2 from by decide]
-
 
 /-! ## §1 `ModMult/modmult.prog` — the swap leaf and the swap loop -/
 
@@ -243,19 +236,16 @@ theorem mmAcc_refutes_eleven_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK mmAccR mmGD F c { cliff := 11 } :=
   mmAcc_refutes_a_wrong_clifford F c 4 hb { cliff := 11 } (by decide)
 
-
 /-! ## §2 `PowerProductLookup/powerproduct.prog` — the two popcount rows
 
-These are the `sum_bitmask` family, and they needed one arithmetic step more.  The `.prog`
-writes the loop `for 0 ≤ j < W: if (T[…] >> ((W-1)-j)) % 2 = 1: …`, i.e. the cell tests bit
-`W-1-j`, descending.  `Grover.sum_bitmask` is stated on the ascending index, so the bridge is
-`Finset.sum_range_reflect` — the reflection identity, not a second induction.
+The `.prog` writes the loop `for 0 ≤ j < W: if (T[…] >> ((W-1)-j)) % 2 = 1: …`, i.e. the cell tests
+bit `W-1-j`, descending.  `sum_bitmask` is stated on the ascending index, and
+`Finset.sum_range_reflect` relates the two.
 
-**The table appears on both rails and they are different objects.**  The circuit reads it out
+The circuit and the specification read the table from different places. The circuit reads it out
 of `ArrEnv` (`GExpr.idx` → `List.find?` on `aenv`); the spec reads it out of `Ctx.arrs`
-(`SExpr.idx` → `Ctx.lookupArr`).  A row that quantified them independently would be comparing two
-unrelated tables, so the row theorems below take both readings and a hypothesis that they agree —
-which is the honest statement of "the spec's `T` is the program's `T`". -/
+(`SExpr.idx` → `Ctx.lookupArr`).  The row theorems below therefore take both readings, with a
+hypothesis that they agree. -/
 
 prog_env pplG from "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog"
 qparmspec_defs pplGD from "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog"
@@ -284,8 +274,7 @@ abbrev cwCell (wb ws Wv tv : Nat) : Circ :=
          (GExpr.sub (GExpr.sub (GExpr.lit Wv) (GExpr.lit 1)) (GExpr.var "j")))))
     Circ.skip
 
-/-- the gadget, its parameter list and its substituted body — the only place this lane
-    transcribes its own circuit, and all three are `rfl` at a literal gadget. -/
+/-- The gadget `pplConstantWrite`: its parameter list and its body after substitution. -/
 theorem pplCW_defines : ∃ d, GadgetEnv.find pplG "pplConstantWrite" = some d
     ∧ d.params = ["wordBase", "wordStride", "W", "tOff"]
     ∧ ∀ (wb ws Wv tv : Nat) (eenv : List (String × Nat)) (aenv : ArrEnv),
@@ -546,42 +535,22 @@ theorem pplWF_refutes_one_at_seven (F : Nat) (c : Ctx) (tv mv : Nat)
     ¬ specCostOK pplWFR pplGD (F+2) c { cliff := 1 } :=
   pplWF_refutes_a_wrong_clifford F c 3 tv mv 7 hW ht hm hTc { cliff := 1 } (by decide)
 
+/-! ## §3 The oblivious runway adder: five rows and two loop rules
 
-/-! ## §3 The oblivious runway adder — five rows, and the two missing loop shapes
-
-**The cost ledger had one loop shape of three, and that — NOT arithmetic — is what blocked
-every Cuccaro-backed row.**  `runway.prog`'s five gadgets all bottom out in `ccAdder`, and
-`ccAdder` is `ccMajChain ⨾ ccUmaChainRev` where
+The five gadgets of `runway.prog` all call `ccAdder`, which is `ccMajChain ⨾ ccUmaChainRev`, where
 
     ccMajChain    `for 0 ≤ k < n headfirst`   →  `Circ.forRangeH`     →  `unrollHead`
     ccUmaChainRev `for n > k ≥ 0`             →  `Circ.forRangeDown`  →  `unrollDown`/`downFrom`
 
-`Core.Ledger.unrollAsc` walks neither.  `Audit/CainXu2026/ResourceProof.lean:1229` records the same
-wall from the other side: "the descending unroller is `unrollDown`, for which this tree has no cost
-rule at all".
+`Core.Ledger.unrollAsc` covers neither loop shape. The two rules below cover them for a constant
+cell cost, over an arbitrary `Ledger`. For a cost that varies with the index, `unrollHead` peels at
+the front onto a shifted body and `downFrom` onto a changed seed, so a general rule would need a
+recursion on two indices; `cost_downFrom_sum` and `cost_unrollDown_sum`
+(`FormalRV/QParamSpec/Basis/CostAlgebra.lean`) are the varying rules of the descending shape for
+`Cost`.
 
-**And the fix is a rail addition, not a second rail.**  `Corpus/Rail.lean` §12b already carries
-all three shapes for the state column — `toBaseCom_unrollAsc_gate` (:1560),
-`toBaseCom_unrollHead_gate` (:1583), `toBaseCom_downFrom_gate` (:1610).  The two rules below are
-the missing two thirds of the same trio for the ledger, derived from `L.skip` / `L.seq` in exactly
-the style `Ledger.unrollAsc` is, carrier-generic so every future column gets them at once.  They
-are not a second copy of the ascending rule: `unrollAsc` is untouched and every existing consumer
-is untouched.
-
-Rail material — `FormalRV/QParamSpec/Core/Ledger.lean` §2 owes these two.  They are housed here
-only because `Ledger.lean` is imported by every lane and the rebuild cascades; nothing below
-depends on where they live.  Move them unchanged.
-
-The constant-cell form is the honest one for these two shapes.  `unrollHead` peels at the front
-onto a shifted body and `downFrom` peels onto a changed seed, so a varying-cell rule would have to
-carry a two-index recursion `H o (m+1) = mul (F o) (H (o+1) m)` — a shape no caller wants to write.
-At a constant cell both collapse, which is every case the corpus has.  Stating the general form
-"just in case" would be the vacuity pattern, not generality.
-
-`Ledger` assumes only `one_mul`.  `downFrom` genuinely needs associativity and a right unit —
-so they are explicit hypotheses of the theorem rather than new fields of the structure, and the
-`Cost` instance discharges both.  Adding them to `Ledger` would exclude `StL` (whose `mul` is
-function composition on a non-`Monoid` type) for no gain. -/
+`Ledger` assumes only `one_mul`. The rule for `downFrom` also needs associativity and a right unit,
+which are explicit hypotheses of the theorem, so that `Ledger` keeps its single law. -/
 
 universe u
 
@@ -668,10 +637,8 @@ theorem cost_unrollDown_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost
   rw [cost_zero_add] at h'
   exact h'
 
-/-- Anti-vacuity, and it is the point of the whole section: the two new shapes are not the
-    ascending one.  At an abstract body the three unrollings are three different circuits — the
-    tree already proves `unrollAsc_ne_unrollHead` — so no `unrollAsc` theorem transfers, and these
-    two rules are reached by nothing that existed. -/
+/-- The head-first and the ascending unrolling are different circuits already for two trips,
+whatever the cells, so a theorem about `unrollAsc` does not apply to `unrollHead`. -/
 theorem the_three_shapes_differ (a b : Circ) :
     FormalRV.QParam.unrollHead (fun k => if k = 0 then a else b) 2
       ≠ FormalRV.QParam.unrollAsc (fun k => if k = 0 then a else b) 2 := by
@@ -682,9 +649,9 @@ theorem the_three_shapes_differ (a b : Circ) :
 /-! ### §3a `cuccaro.prog`'s two chains and `ccAdder`, priced at an abstract width
 
 These three are not `runway.prog` rows — they are `cuccaro.prog`'s, and their own `resource`
-blocks belong to that lane's column.  They are proved here because the five runway rows cannot be
+blocks belong to that program's column.  They are proved here because the five runway rows cannot be
 stated without them, and they are stated parametrically (`N`, `B`, `F`, both environments) so the
-Cuccaro lane can quote them rather than re-derive. -/
+Cuccaro proof can quote them rather than re-derive. -/
 
 prog_env orwG from "FormalRV/Arithmetic/ObliviousRunwayAdder/runway.prog"
 qparmspec_defs orwGD from "FormalRV/Arithmetic/ObliviousRunwayAdder/runway.prog"
@@ -1090,7 +1057,6 @@ theorem orwAddK_refutes_one_segment_at_three (F : Nat) (c : Ctx)
     (hgs : c.lookupVar "gSep" = ((2 : ℕ) : ℂ)) (hk : c.lookupVar "k" = ((3 : ℕ) : ℂ)) :
     ¬ specCostOK orwAddKR orwGD F c { cliff := 12 } :=
   orwAddK_refutes_a_wrong_clifford F c 2 3 hgs hk { cliff := 12 } (by decide)
-
 
 /-! ## §4 Refusals — what this file could not close, and why
 

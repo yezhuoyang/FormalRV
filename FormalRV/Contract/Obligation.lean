@@ -68,18 +68,11 @@ def Interp.out (φ : Interp Cfg C S) (impl : Cfg → C) (c : Cfg) : S :=
 call-site types: a configuration of `Cfg₂` denotes whatever entry state its
 image under `r` denoted.
 
-This is the missing third dimension of the vocabulary.  §1 of
-`Contract.Transfer` weakens the precondition and §2 transports across the
-interpretation; neither moves a certificate between two different *configuration
-types*.  Real seams do exactly that: a gadget is certified at its own natural
-parameter record (`SegCfg`, a `Spec`, a width) and consumed at a caller's
-configuration, with a function from the latter to the former.  Without this,
-every consumer re-derives the certificate by hand at its own `Cfg` — which is
-precisely what four GE2021 transports and their Gidney2025 counterparts were
-each doing separately.
+A gadget is certified at its own natural parameter record (a table shape, a width) and consumed at a
+caller's configuration, together with a function from the latter to the former. `comap` moves the
+certificate along that function. The rules are in `Contract.Transfer` §1b.
 
-`run` is untouched: reindexing changes *which* call sites are being talked
-about, never what the circuit does. -/
+`run` is unchanged: reindexing changes which call sites are described, not what the circuit does. -/
 def Interp.comap {Cfg₂ : Type u₂} (r : Cfg₂ → Cfg) (φ : Interp Cfg C S) :
     Interp Cfg₂ C S where
   run := φ.run
@@ -103,27 +96,17 @@ def FunctionalCorrect (φ : Interp Cfg C S) (Pre : Cfg → Prop)
 
 /-! ## §3. Workspace roles and the three cleanliness obligations (B2.1)
 
-`AncillaClean` is not one notion.  A clean ancilla returning to `|0⟩`, a
-borrowed wire being handed back unchanged, and a measured wire being safely
-discardable are three different obligations, with three different proof
-burdens and three different downstream consumers.  A single predicate is
-either too weak for composition or too strong to hold.
+A clean ancilla returning to `|0⟩`, a borrowed wire handed back unchanged, and a measured wire that
+is safe to discard are three different obligations with different proofs, so they are three separate
+roles.
 
-**Observations, not wire sets.**  The pilot carried `Finset Nat` wire sets
-*and* a separate list of register decoders, because a multi-wire register
-obligation is strictly stronger than any enumeration of its wires.  Generically
-both are the same thing: a reading `S → Nat` taken off the state.  A single
-wire is the reading `fun s => if s q then 1 else 0`; a register is its decoder.
-This also makes the roles meaningful for states that are not `Nat → Bool`.
+A role is a predicate on observations of the state, that is on readings `S → Nat`. A single wire is
+the reading `fun s => if s q then 1 else 0`, and a register is its decoder. This also covers states
+that are not `Nat → Bool`.
 
-**Sets of observations, not lists.**  A role is a predicate on readings, not an
-enumeration.  The reason is the frame condition — "every wire outside the
-declared footprint is untouched" — which every gadget proof in this repo
-restates by hand (`Adder.frame`, the `..._oob` lemmas, the per-paper
-`preserves_outside` families) and which is simply `RestoresBorrowed` over an
-infinite borrowed set.  A `List`-valued role cannot express it; a predicate
-can, and then the frame condition needs no separate vocabulary.
-`WorkspaceRoles.ofLists` recovers the finite presentation. -/
+Roles are predicates rather than lists because of the frame condition, "every wire outside the
+declared footprint is untouched": it is `RestoresBorrowed` over an infinite set of borrowed
+readings, which a list cannot hold. `WorkspaceRoles.ofLists` gives the finite presentation. -/
 
 /-- **`WorkspaceRoles Cfg S`** — the shared vocabulary that lets the three
 cleanliness obligations, the layout obligation and the composition rules refer
@@ -145,9 +128,8 @@ structure WorkspaceRoles (Cfg : Type u) (S : Type w) where
   reading to the value it is declared to end at. -/
   reset : Cfg → (S → Nat) → Nat → Prop
 
-/-- The empty role assignment — every workspace obligation vacuous.  The honest
-witness that a role *slot* is unused by a particular gadget (a purely
-reversible gadget has no `reset` role) rather than silently absent. -/
+/-- The empty role assignment, for which every workspace obligation is vacuous. A purely reversible
+gadget, for example, has no `reset` role. -/
 def WorkspaceRoles.empty : WorkspaceRoles Cfg S where
   clean _ _ := False
   borrowed _ _ := False
@@ -165,16 +147,13 @@ def WorkspaceRoles.ofLists (clean borrowed : Cfg → List (S → Nat))
 /-- **`WorkspaceRoles.pull π roles`** — a role assignment on a coarse state,
 pulled back along a projection to the fine state it is a view of.
 
-Every reading of the coarse state is a reading of the fine one, by composing
-with `π`; `pull` is that image, as a role assignment.  This is what lets a
-workspace certificate proved in a coarser interpretation be *stated* in a finer
-one without restating the roles — the transport itself is
-`SimulatesVia.returnsZero` and friends in `Contract.Transfer`.
+Every reading of the coarse state is a reading of the fine one, by composing with `π`; `pull` is
+that image, as a role assignment. It lets a workspace certificate proved in a coarser interpretation
+be stated in a finer one. The transport is `SimulatesVia.returnsZero` and the theorems beside it in
+`Contract.Transfer`.
 
-Note the roles it can carry are exactly those that factor through `π`: a role
-that reads part of the fine state `π` forgets is, by construction, not in the
-image.  That is the honest scope of a projection-based rail, expressed as a
-definition rather than as a comment. -/
+Only roles that factor through `π` arise this way. A role that reads part of the fine state that `π`
+forgets is not in the image. -/
 def WorkspaceRoles.pull {S₁ : Type w} {S₂ : Type w} (π : S₁ → S₂)
     (roles : WorkspaceRoles Cfg S₂) : WorkspaceRoles Cfg S₁ where
   clean c o := ∃ o₂, roles.clean c o₂ ∧ o = fun s => o₂ (π s)
@@ -207,9 +186,9 @@ def RestoresBorrowed (φ : Interp Cfg C S) (Pre : Cfg → Prop)
     (roles : WorkspaceRoles Cfg S) (impl : Cfg → C) : Prop :=
   ∀ c, Pre c → ∀ o, roles.borrowed c o → o (φ.out impl c) = o (φ.inState c)
 
-/-- **`ResetSafe`** — every reset reading ends at its declared value, so the
-wire may be discarded or recycled without entangling the live registers.  Empty
-(hence vacuous) for a reversible gadget; load-bearing for its measured twin. -/
+/-- **`ResetSafe`** — every reset reading ends at its declared value, so the wire may be discarded
+or recycled without entangling the live registers. The role is empty, and the obligation vacuous,
+for a reversible gadget; a gadget with measured uncomputation needs it. -/
 def ResetSafe (φ : Interp Cfg C S) (Pre : Cfg → Prop)
     (roles : WorkspaceRoles Cfg S) (impl : Cfg → C) : Prop :=
   ∀ c, Pre c → ∀ o v, roles.reset c o v → o (φ.out impl c) = v
@@ -264,20 +243,17 @@ def SpaceBound (width : Cfg → C → Nat) (Pre : Cfg → Prop) (impl : Cfg → 
 
 /-! ## §5. Cost (B2.2)
 
-Cost is a separate, cost-model-parameterised relation — never a field of a
-correctness bundle.  There are many valid cost theorems per implementation
-(T-count, gate count, depth, measured resource, a whole vector), and a semantic
-change must not recompile any of them.
+Cost is a separate relation, parameterised by a cost model, and not a field of a correctness bundle.
+One implementation has many valid cost theorems (T-count, gate count, depth, measured resource, a
+whole vector), and a change of semantics should not affect any of them.
 
-The profile type `P` is a parameter, so this subsumes scalar counts (`P = Nat`)
-and resource vectors (`P = ` a record with a componentwise order) in one
-vocabulary — the repo currently carries four unrelated cost abstractions. -/
+The profile type `P` is a parameter, so one vocabulary covers scalar counts (`P = Nat`) and resource
+vectors (`P` a record with a componentwise order). -/
 
 /-- **`CostModel C P`** — a counter on IR `C` valued in profile type `P`.
 
-The `name` field is not decoration: an implementation legitimately satisfies
-many cost theorems at once, and the model is what distinguishes them in a
-claims ledger. -/
+An implementation satisfies many cost theorems at once, one per model, and the `name` field tells
+them apart. -/
 structure CostModel (C : Type v) (P : Type x) where
   /-- Which cost this is (`"tcount"`, `"gcount"`, `"depth"`, `"vector"`, …). -/
   name : String
@@ -300,11 +276,9 @@ def ExactCost {P : Type x} (model : CostModel C P) (Pre : Cfg → Prop)
 
 /-! ## §6. Refinement and cross-IR agreement
 
-`SameAction` is the general form and `Refines` its same-IR special case.  The
-general form is the load-bearing one: the repo's real refinements cross IRs
-(a program-language term compiled into `Gate`, a `Gate` term lowered into
-`BaseCom`), and a vocabulary that could only relate two circuits of the *same*
-type would not express them. -/
+`SameAction` is the general form and `Refines` its special case within one IR. The general form is
+needed because the refinements in this library cross IRs: a term of the program language compiled
+into `Gate`, or a `Gate` term lowered into `BaseCom`. -/
 
 /-- **`SameAction φ₁ φ₂ Pre i₁ i₂`** — two implementations, possibly in
 different IRs under different interpretations, have the same action on the
@@ -342,9 +316,8 @@ def SimulatesVia {C₁ : Type v} {C₂ : Type v} {S₁ : Type w} {S₂ : Type w}
 /-- **`Refines φ Pre high low`** — `low` implements `high` in one IR: same
 action, everywhere, on every admissible configuration.
 
-Cost is deliberately not preserved — refining to a cheaper circuit is the whole
-point.  Neither is `LayoutSafe` or `SpaceBound`: they are properties of the
-term, not of its action. -/
+Cost, `LayoutSafe` and `SpaceBound` are not preserved: they are properties of the term, not of its
+action, and a refinement is usually made to change the cost. -/
 def Refines (φ : Interp Cfg C S) (Pre : Cfg → Prop) (high low : Cfg → C) : Prop :=
   SameAction φ φ Pre high low
 
@@ -392,21 +365,12 @@ structure Additive {P : Type x} [Add P] (Sq : SeqOp C) (model : CostModel C P) w
 
 /-! ### §7b. Loop structure
 
-`Sequential` is binary, and a binary law does not compose a loop.  Every real
-program in this repo is a `forRange` over windows, bits or primes, and until now
-each paper carried its own hand-rolled induction over the unrolled fold —
-GE2021's `Fold/Functional.mulAddFold_accumulates` and `Fold/Workspace`'s
-invariant rule are two instances of the same three-line `List.foldl` induction,
-and Gidney2025 needs the same shape.  A note in this repo's own audit records
-"no ancilla loop rule anywhere = the real blocker".
+`Sequential` is binary, and a binary law does not compose a loop.
 
-`foldRun` is the loop's action, as data.  It is deliberately not an `Interp`
-notion: a loop body is indexed by the loop variable, so what iterates is a
-family `Nat → S → S`, and every IR produces one — `fun k s => φ.run (body k) s`.
-Keeping the index type `Nat` rather than an arbitrary `ι` is a decision, not an
-oversight: both audited papers loop over `List.range n`, and the rules in
-`Contract.Transfer` §4b are stated over an arbitrary index list, which is where
-the generality that gets used actually lives. -/
+`foldRun` is the action of a loop. A loop body is indexed by the loop variable, so what iterates is
+a family `Nat → S → S`, and every IR produces one: `fun k s => φ.run (body k) s`. The index type is
+`Nat` because the audited programs loop over `List.range n`. The rules in `Contract.Transfer` §4b
+are stated over an arbitrary index list. -/
 
 /-- **`foldRun step ks s`** — the state after running the indexed body once per
 index in `ks`, left to right.  This is what a `forRange` denotes once its loop
@@ -437,36 +401,29 @@ structure CertifiedGadget {P : Type x} [LE P] (φ : Interp Cfg C S)
 
 /-! ## §9. Compiler certificates
 
-Everything above certifies one artifact — a gadget, at a call site, against a
-specification.  A compiler is a different object: a *function* from source
-programs to target programs, and what must be certified is a property of that
-function, uniformly in the source.  The four obligations below are the
-vocabulary for it, abstracted from a concrete `Circ → Rot → PPM` descent
-(`FormalRV/Descent/`) so that a second compiler can instantiate them unchanged.
+Everything above certifies one gadget, at a call site, against a specification. A compiler is a
+function from source programs to target programs, and what must be certified is a property of that
+function, uniform in the source. The four obligations below state such properties. They are
+abstracted from the `Circ → Rot → PPM` descent in `FormalRV/Descent/`, so that another compiler can
+instantiate them.
 
-| what the descent proved by hand              | the obligation here |
+| in the descent              | the obligation here |
 |----------------------------------------------|---------------------|
 | `SoundAt` + one lemma per source constructor  | `CompilesTo` + `SrcGrammar`/`CompilerRules` |
 | `toPPMSym_elab` (parametric ⟶ ground)         | `ParametricSquare`  |
 | `toPPM?_magicT` (target magic-`T` = source `T`-count) | `Anchored`  |
 | `prod_dist_le` (telescoping error budget)     | `ApproxCompiles`    |
 
-Two design decisions are load-bearing and are recorded here rather than in a
-commit message.
+`CompilesTo` is an equation between `Option`s. A compiler is partial, because it refuses the
+constructors outside its fragment. The form `f s = (g s).map φ` puts the refusals (`none = none`)
+inside the theorem, while `f s = some t → …` says nothing about them.
 
-**The obligation is an equation between `Option`s.**  A compiler is partial —
-it refuses the constructors outside its fragment — and where the fragment ends
-is the most audit-relevant fact about it.  Stating soundness as
-`f s = (g s).map φ` puts the refusals (`none = none`) inside the theorem;
-stating it as `f s = some t → …` pushes them into side conditions nobody reads.
-
-**But the biconditional is false, so a one-directional variant is also needed.**
-The two routes need not have the same domain of definition: in the descent, an
-empty loop whose body does not compile has `rots? = some []` (the fold never
-runs) while the parametric compiler returns `none`.  `CompilesSoundly` is the
-honest obligation there, `CompilesTo` implies it
-(`CompilesTo.compilesSoundly`), and the converse is refuted by an explicit
-witness (`compilesSoundly_not_compilesTo`) rather than by a caveat. -/
+The equation can fail for a sound compiler, so there is also a one-directional variant. The two
+routes need not have the same domain of definition: in the descent, an empty loop whose body does
+not compile has `rots? = some []` (the fold never runs) while the parametric compiler returns
+`none`. `CompilesSoundly` is the obligation for that case. `CompilesTo` implies it
+(`CompilesTo.compilesSoundly`), and `compilesSoundly_not_compilesTo` gives a witness against the
+converse. -/
 
 section Compiler
 

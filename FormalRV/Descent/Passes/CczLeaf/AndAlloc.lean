@@ -7,10 +7,10 @@ import FormalRV.QParamPPM.CczTeleport.And.AndBody
 
 `andTelAt` instantiates to the instruction list `andList` (`inst_and`); the scoper renames its
 twelve sites to the next twelve fresh ones (`scopeL_and`).  `andList` allocates to the command
-`CczTeleport.andCom` at the placed wires (`and_allocated`): the data and the six sites of the
-head `andWireN`, the six reset records, the twelve measurement records, the two fix-ups the
-allocated `CNOT` blocks `cnotCom` and the frames the allocated `Z`/`X` frames.  36 emitter
-records: 6 resets, 12 measurements, 9 per fix-up.
+`CczTeleport.andCom` at the placed wires (`and_allocated`): the three data wires and the six sites
+of the head, the six reset records, the twelve measurement records, the two fix-ups the allocated
+`CNOT` blocks `cnotCom` and the frames the allocated `Z`/`X` frames.  36 emitter records: 6 resets,
+12 measurements, 9 per fix-up.
 -/
 
 set_option autoImplicit false

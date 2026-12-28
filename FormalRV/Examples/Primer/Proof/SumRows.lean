@@ -84,7 +84,7 @@ theorem nparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
 
 /-- **The anti-vacuity witness.**  `nparH_correct` carries four evaluation hypotheses, and the
     normalisation one (`hS`, which must produce `1/√(2ⁿ)` through `SExpr.evalF`'s `.re`-taking
-    `sqrt` arm) is exactly the kind that can be quietly unsatisfiable.  At `base = 0`, `n = 1`,
+    `sqrt` arm) could be unsatisfiable.  At `base = 0`, `n = 1`,
     `dim = 1` all four are discharged, so the row is a theorem about an inhabited hypothesis set. -/
 theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
     specTriple nparHReq de F
@@ -321,7 +321,6 @@ theorem hIter_value_gen (F : Nat) (c : Ctx) (nE vE bE : SExpr) (N v b : Nat)
       from by conv_lhs => rw [SExpr.evalF],
       hsub, hdel, hmod, hdiv]
 
-
 /-- the literal-argument instance. -/
 theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
     SExpr.evalF primerDefs (F + 2) c (SExpr.app "hIter" [.lit N, .lit v, .lit b])
@@ -450,7 +449,6 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
           simp [setAt]]
     interval_cases jv <;>
       simp [FormalRV.QParam.Ex1.sqrt2_half_eq_inv, neg_smul]; module
-
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
 /-- **The anti-vacuity witness.**  All five hypotheses are inhabited at `base = 0`, `n = 1`,

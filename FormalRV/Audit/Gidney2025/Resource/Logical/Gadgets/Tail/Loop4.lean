@@ -205,9 +205,9 @@ theorem measL4_app_value (F : Nat) (c : Ctx) (wE WE fE : SExpr) (wv Wv fv : Nat)
     (measL4Step_app_value F c1 _ _ wv fv (by rw [evalF_var_any, hw1])
       (by rw [evalF_var_any, hf1]))
 
-/-- `cliffL4` — the `Σ` whose cell moves both tables, through the cube `tOff + j·2·2^w4`.
-    Written at `fW = e + 1` for the reason §26d gives: it is the block's own `1 ≤ f`, and it is
-    what makes `cliffL4Step`'s two ℕ subtractions honest. -/
+/-- The value of `cliffL4`, a `Σ` whose cell moves the table offset to `tOff + j·2·2^w4`. Stated at
+`fW = e + 1`, as the block's own `1 ≤ f` allows, so that `cliffL4Step`'s two ℕ subtractions do not
+truncate (§26d). -/
 theorem cliffL4_app_value (F : Nat) (c : Ctx) (wE WE fE trE tE : SExpr)
     (wv Wv e trv tv : Nat) (tanf tbar : Nat → Nat)
     (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
@@ -400,9 +400,9 @@ theorem gLoop4_witness_cost_is_nonzero :
     Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` is load-bearing; `Tbar` is not.**  `Tanf ≡ 0` costs `96`; `Tbar ≡ 0` costs nothing,
-    because each step's two phaseups are record-parity grids (`3·16` Cliffords each, whatever the
-    table). -/
+/-- The column depends on `Tanf` and not on `Tbar`. `Tanf ≡ 0` lowers `clifford` by `96`. `Tbar ≡ 0`
+changes nothing, because each step's two phaseups are record-parity grids (`3·16` Cliffords each,
+whatever the table). -/
 theorem gLoop4_column_reads_Tanf_not_Tbar :
     (l4Total 4 2 20 2000000 12288 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff
       = 2468

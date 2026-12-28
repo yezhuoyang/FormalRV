@@ -27,13 +27,13 @@ open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ## Carry-in restoration chain. -/
 
-/-- **Clean candidate carry-in (`q_start = 2`) restored to `false`.**
-
-Chains through `dirtyFlag → compareConst c → X(1)`:
-- `dirtyFlag` restores carry-in via `dirtyFlag_carry_in_restored_general`.
-- `compareConst c` preserves all workspace positions via
-  `compareConst_candidate_workspace_restored_at_general`.
-- `X(1)` doesn't touch position 2 (since 2 ≠ 1). -/
+/-- **The clean modular adder restores its carry-in (`q_start = 2`) to `false`.** The gate has three
+stages:
+- the modular adder with a dirty flag restores the carry-in
+  (`sqir_style_modAddConst_dirtyFlag_carry_in_restored_general`);
+- the comparison with `c` restores the workspace
+  (`sqir_style_compareConst_candidate_workspace_restored_at_general`);
+- `X(1)` does not touch position 2. -/
 theorem style_modAddConst_clean_candidate_carry_in_restored
     (bits N c x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -51,9 +51,9 @@ theorem style_modAddConst_clean_candidate_carry_in_restored
   exact sqir_style_modAddConst_dirtyFlag_carry_in_restored_general bits 2 N c x 1
     hbits hN_pos hN hN2 hx hc (fun j _ => by omega) (Or.inl (by omega))
 
-/-- **Controlled candidate carry-in restored.** Dispatches on `control`:
-- `control = false`: identity (via `control_false_state_eq`).
-- `control = true`: chains through `clean_candidate_carry_in_restored`. -/
+/-- **The controlled modular adder restores its carry-in.** For `control = false` the gate is the
+identity (`sqir_style_controlledModAddConst_candidate_control_false_state_eq`); for `control = true`
+it is the clean modular adder (`style_modAddConst_clean_candidate_carry_in_restored`). -/
 theorem style_controlledModAddConst_candidate_carry_in_restored
     (bits N c x controlIdx : Nat) (control : Bool)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)

@@ -6,8 +6,8 @@ import FormalRV.Arithmetic.ModularAdder
 /-!
 # Promotion of Gate-IR Boolean semantics to `MultiplyCircuitProperty`
 
-This module turns a `Gate` term's Boolean semantics into the `MultiplyCircuitProperty` shape that
-`f_modmult_circuit_MMI` requires.
+This module turns the Boolean semantics of a `Gate` term into `MultiplyCircuitProperty`, the
+property that the Shor success theorem asks of its modular multiplier.
 `toUCom_satisfies_MultiplyCircuitProperty_of_applyNat` concludes `MultiplyCircuitProperty a N n anc`
 for `Gate.toUCom (n+anc) g` from basis-state facts about an input encoding, and the `_ext` and
 `_encodeDataZeroAnc` variants reduce the obligation to the Boolean equation
@@ -62,26 +62,14 @@ theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat
   exact toUCom_acts_on_basis_of_applyNat_index h_wt _ _ (encode x)
     (h_input_encoded x hxN) (h_output_encoded x hxN)
 
-/-- **Extensional (purely Boolean) Gate IR ⟹ `MultiplyCircuitProperty`.**
-This is the cleanest user-facing adapter for discharging
-`f_modmult_circuit_MMI`: the output obligation is now a *purely
-Boolean function equality*
+/-- **Boolean form of the bridge from the `Gate` IR to `MultiplyCircuitProperty`.** The obligation
+on the output is the equality of Boolean functions
 
   `Gate.applyNat g (encode x) = encode ((a * x) % N)`
 
-which contains no matrix, vector, or `f_to_vec` machinery.  The
-matrix-level lift is entirely handled inside this theorem by appealing
-to `toUCom_satisfies_MultiplyCircuitProperty_of_applyNat` and
-`h_encode`.
-
-The only encoding-level hypothesis required is `h_encode` (single
-direction: bit-function → basis-vector at packed index `y * 2^anc`),
-which only has to be proved *once* for the chosen encoding scheme —
-not separately for every `x` and every image `(a * x) % N`.
-
-No extra side condition such as `0 < N` is needed: the bound is
-extracted from `x < N` via `Nat.lt_of_le_of_lt (Nat.zero_le _) hxN`,
-and then `(a * x) % N < N` follows from `Nat.mod_lt`. -/
+with no matrix or vector in it. The other hypothesis, `h_encode`, says that `encode y` is the basis
+vector at index `y * 2^anc`; it is proved once for an encoding and not again for each `x`. No
+hypothesis `0 < N` is needed, since `x < N` gives it. -/
 theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_ext
     {a N n anc : Nat} {g : Gate}
     (h_wt : Gate.WellTyped (n + anc) g)
@@ -106,9 +94,8 @@ theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_ext
 
 /-! ## Concrete instantiation: `nat_to_funbool` encoding
 
-The next step instantiates the abstract `encode` argument with the
-project's canonical bit-function inverse `nat_to_funbool`, fixing the
-register layout used by `MultiplyCircuitProperty`:
+This section instantiates the abstract `encode` argument with `nat_to_funbool`, the inverse of
+`funbool_to_nat`, which fixes the register layout used by `MultiplyCircuitProperty`:
 
 * **Big-endian** bit order: `funbool_to_nat n f = ∑ᵢ f i · 2^(n-1-i)`,
   so position 0 is the MSB and position n-1 is the LSB.  This is the
@@ -119,8 +106,8 @@ register layout used by `MultiplyCircuitProperty`:
 * **Register layout**: data x occupies the *high* n positions
   (positions 0 to n-1, weights 2^(n+anc-1) down to 2^anc); the ancilla
   occupies the *low* anc positions (positions n to n+anc-1, weights
-  2^(anc-1) down to 2^0).  The induced basis-vector index is `x · 2^anc`,
-  matching `MultiplyCircuitProperty`'s comment in `Shor.lean:818-822`. -/
+  2^(anc-1) down to 2^0).  The induced basis-vector index is `x · 2^anc`, as in
+  `MultiplyCircuitProperty`. -/
 
 /-- Canonical Boolean encoding of the input register for the modular
 multiplier on `n` data qubits + `anc` ancilla qubits.  Defined as
@@ -387,11 +374,8 @@ theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_encodeDataZeroAnc
 
 /-! ## `Gate.WellTyped` → `uc_well_typed` bridge.
 
-A general bridge from our Gate-IR well-typedness predicate to the
-UCom-level `uc_well_typed`.  This is the structural ingredient
-required to convert any verified `Gate.WellTyped dim g` claim into
-the `uc_well_typed (Gate.toUCom dim g)` form consumed by
-`f_modmult_circuit_uc_well_typed`-style obligations.
+A general bridge from the well-typedness predicate `Gate.WellTyped dim g` of the `Gate` IR to
+`uc_well_typed (Gate.toUCom dim g)`, the form in which the Shor theorems state well-typedness.
 
 Each constructor of `Gate` maps to a UCom term whose well-typedness
 follows directly from the corresponding well-typedness lemma in
@@ -413,10 +397,8 @@ theorem uc_well_typed_toUCom_of_Gate_WellTyped
   exact FormalRV.Arithmetic.wellTyped_toUCom_of_Gate_WellTyped dim g h
 
 /-- **`f_modmult_gate_family` is `uc_well_typed` at every iterate.**
-The analog of `f_modmult_circuit_uc_well_typed` for our gate family
-(at the Shor-compatible total dimension `multBits + (adder_n_qubits
-(bits+1) + 1)`).  This is well-typedness for this family, not for
-SQIR's `f_modmult_circuit`, whose layout differs
+The dimension is `multBits + (adder_n_qubits (bits+1) + 1)`. The statement is about this family and
+not about the modular multiplier of SQIR, whose layout differs
 (`sqir_axiom_closure_obstruction`). -/
 theorem f_modmult_gate_family_uc_well_typed
     (bits N a multBits : Nat) (hbits : 1 ≤ bits) :
@@ -740,24 +722,15 @@ theorem BasicSetting_at_canonical_dim_from_coprime
     h_N_gt_one h_a_pos h_a_lt
     (FormalRV.SQIRPort.ord_Order a N h_a_pos h_a_lt h_cop)
 
-/-! ## Parametric Shor + thin instantiation wrapper.
+/-! ## The parametric Shor theorem and its instance
 
-**Finding:** `FormalRV.SQIRPort.Shor_correct_var` (in `PostQFT.lean`)
-is already fully parametric in `n` and `anc` and the family `u`.
-The only place `modmult_rev_anc n` is hardcoded is `Shor_correct`'s
-concrete instantiation, not in the abstract Shor pipeline.
+`FormalRV.SQIRPort.Shor_correct_var` (in `PostQFT.lean`) is parametric in `n`, `anc` and the family
+`u`. `Shor_correct_with_our_family_from_parametric` (`ModExpCorrectness`) instantiates it at
+`our_modmult_family`.
 
-Therefore no refactoring of the Shor proof is required:
-`Shor_correct_with_our_family_from_parametric` (`ModExpCorrectness`) is
-the thin instantiation wrapper over `Shor_correct_var`.
-
-**SQIR's axioms** `f_modmult_circuit`, `f_modmult_circuit_MMI` and
-`f_modmult_circuit_uc_well_typed` (`Shor.v`) are not declared here;
-they describe the SQIR-size circuit (`anc = 2*n + 1`).  Our concrete
-verified replacement
-`our_modmult_family` has a larger ancilla count (`anc =
-adder_n_qubits (multBits + 1) + 1`) and is handled by the parametric
-theorem below. -/
+The axioms of SQIR (`Shor.v`) about its modular multiplier are not declared here. They describe a
+circuit with `anc = 2*n + 1`; `our_modmult_family` has `anc = adder_n_qubits (bits + 1) + 1`, which
+the parametric theorem also accepts. -/
 
 /-- **Documentation theorem: the ancilla count of the verified family.**
 
@@ -793,8 +766,7 @@ The intermediate `Nat.Coprime a N` and `Nat.Coprime ainv N` follow from
 `a * ainv % N = 1` via `coprime_of_mul_mod_one` and
 `coprime_inv_of_mul_mod_one` (`ModExpCorrectness`).
 
-No countercondition: every per-iterate hypothesis genuinely follows
-from coprimality + the inverse relation; none are weakened or faked. -/
+-/
 
 /-- **Qubit counts of the verified family against SQIR's layout.**
 

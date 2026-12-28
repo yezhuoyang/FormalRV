@@ -64,9 +64,8 @@ def surgeryLine (b : BoardStyle) (ws : List IdxExpr) : String :=
   "merge " ++ renderPatchSet b ws ++ " ; " ++ toString b.d
     ++ " rounds syndrome extraction ; split"
 
-/-- Statements print as an aligned block.  A frame update prints `no physical operations` — it is
-classical bookkeeping, and saying so is what keeps it distinguishable from a measurement that
-happens to be cheap. -/
+/-- Statements print as an aligned block. A frame update prints `no physical operations`, because it
+is classical bookkeeping and not a measurement. -/
 def renderStmtS (b : BoardStyle) : QecStmtS → List String
   | .meas dst op =>
       [ "LOGICAL  measure " ++ renderLogicalOp b op ++ "  → c[" ++ dst.pretty ++ "]"

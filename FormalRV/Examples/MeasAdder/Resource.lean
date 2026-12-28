@@ -1,5 +1,4 @@
--- `MeasAdderStructure`, not `MeasAdder`: the eleven `*_defines` this file uses are declared
--- there, once.
+-- `Structure.lean` declares the eleven `*_defines` that this file uses.
 import FormalRV.Examples.MeasAdder.Structure
 import FormalRV.Examples.DJ.GadgetSpec
 import FormalRV.Examples.Grover.GadgetSpec
@@ -455,8 +454,7 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
   -- The guards are eliminated as `if`s, not as `Bool`s.  Rewriting only the condition lets `simp`
   -- normalise `true = true` to `True` before the branch is taken, and the fold body then stays a
   -- `Cost` expression rather than a constant — at which point
-  -- `FormalRV.Examples.DJ.Spec.foldl_const_cliff` does not match.  Same ordering trap
-  -- `DJ.lean:1240` records for `cost_add_eq`.
+  -- `FormalRV.Examples.DJ.Spec.foldl_const_cliff` does not match.
   have hIfN : ∀ a b : Cost,
       (if GPred.eval env [] (GPred.nonzero (GExpr.sub (GExpr.var "n") (GExpr.lit 1))) = true
        then a else b) = a := by
@@ -539,21 +537,19 @@ theorem measAdder_R_count_at_the_admitted_point :
       = some { t := 14, toff := 2, cliff := 22, rot := 0, meas := 2 } :=
   measAdder_peval_costN [("n", 2)] (Nat.le_refl 2)
 
-
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_same_object_at_the_admitted_point
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_count_at_the_admitted_point
 
-/-! ## §R5. Negative controls, type-level pins, and the record
+/-! ## §R5. Negative controls, type checks, and the record
 
-Attributable: `measAdder_W`'s `2 ≤ n` is load-bearing on the resource side too.  At `n = 1` the
-single carry is released twice — `gidneyMeasLastRev 0` and `gidneyMeasFirstRev` are the same cell —
-so `meas = 2` against `toff = 1`, and the invariant "one release per Toffoli" that every `n ≥ 2`
-satisfies is broken.  `measAdder_cost_at_width_one` and `measAdder_R_count_is_false_at_width_one`
-are limb 1 of `measAdder_N_false_at` and are declared in `GadgetSpec.lean` §5c, because the record's
-`N_refuted` slot is discharged there and a theorem downstream of `measAdderSpec` cannot fill a
-field of it. -/
+The resource lines need the clause `2 ≤ n` of `measAdder_W`. At `n = 1` the single carry is released
+twice — `gidneyMeasLastRev 0` and `gidneyMeasFirstRev` are the same cell — so `meas = 2` against
+`toff = 1`, and the invariant "one release per Toffoli" that every `n ≥ 2` satisfies is broken.
+`measAdder_cost_at_width_one` and `measAdder_R_count_is_false_at_width_one` are limb 1 of
+`measAdder_N_false_at` and are declared in `GadgetSpec.lean` §5c, because the record's `N_refuted`
+slot is discharged there and a theorem downstream of `measAdderSpec` cannot fill a field of it. -/
 
-/-- Type-level pin: this is exactly `measAdderSpec`'s `hR` hypothesis, not a lookalike. -/
+/-- `measAdder_R_holds`, stated with the type of the hypothesis `hR` of `measAdderSpec`. -/
 theorem hR_discharged :
     ∃ ce : CostExpr,
       Circ.costSym (Circ.pevalAt genv [] [] rFuel measAdder) = some ce ∧ measAdder_R_count ce :=
@@ -561,7 +557,6 @@ theorem hR_discharged :
 
 /-- Type-level pin: this is exactly `measAdderSpec`'s `hRsame` hypothesis. -/
 theorem hRsame_discharged : measAdder_R_same_object := measAdder_R_same_object_holds
-
 
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyFirst_elab_cost
@@ -584,10 +579,8 @@ theorem hRsame_discharged : measAdder_R_same_object := measAdder_R_same_object_h
 #verify_clean FormalRV.Examples.MeasAdder.Spec.hR_discharged
 #verify_clean FormalRV.Examples.MeasAdder.Spec.hRsame_discharged
 
-/-- **The record accepts both, in its own slots.**  `measAdderSpec`'s nine hypotheses with
-    `hR` (5th) and `hRsame` (8th) supplied and the other seven open (`hNrefuted` is discharged
-    inside `measAdderSpec`) — the record's own application, positionally, so no lookalike type can
-    pass. -/
+/-- `measAdderSpec` with `hR` and `hRsame` supplied. The other seven of its nine hypotheses remain
+arguments. -/
 noncomputable def measAdderSpec_resourceSlotsFilled
     (h1 : ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∃ C : BaseCom dim, lowerProg dim env = some C ∧ 0 < comOps C)
@@ -600,7 +593,6 @@ noncomputable def measAdderSpec_resourceSlotsFilled
     (h7 : measAdder_N_moves) :
     GadgetSpec :=
   measAdderSpec h1 h2 h3 h4 measAdder_R_holds h6 h6b measAdder_R_same_object_holds h7
-
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_resourceSlotsFilled
 
@@ -739,7 +731,6 @@ theorem measAdder_wires_merged_form_is_still_false :
     (Circ.wires [("n", 2)] [] (elabProg [("n", 2)])).all (fun w => Nat.blt w 6) = false
   ∧ (Circ.wires [("n", 2)] [] (elabProg [("n", 2)])).all (fun w => Nat.blt w 8) = true :=
   ⟨rfl, rfl⟩
-
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_space_split_measured
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gadget_record_column_follows_cb
@@ -1007,9 +998,9 @@ theorem measAdder_R_depth_supports (dim : Nat) (env : VarEnv) (_hw : measAdder_W
 theorem measAdder_R_depth_supports_is_not_free (env : VarEnv) :
     (opSupports env [] 0 [] [] measAdder).isSome = false := rfl
 
-/-- **What remains of `hRdepth`, exactly.**  With conjunct 1 discharged, `measAdder_R_depth`
-    reduces to the two numeric equations and nothing else.  Same shape as `DJ.lean:2801`'s
-    `dj_R_depth_of_depth_eq`.  Neither equation is proved here — see the report. -/
+/-- `measAdder_R_depth` follows from its two numeric equations, the ASAP depth `hd` and the
+operation count `ho`; its first conjunct is `measAdder_R_depth_supports`. `ho` is proved in §R9
+(`measAdder_R_depth_ops`) and `hd` in `Depth.lean`. -/
 -- `hd` carries no record-base guard.  The ASAP depth depends on the record base
 -- (`Layering.opSupports` merges qubits and record slots into one index space, so an aliasing `cb`
 -- serialises a cell), but the program passes `cb = 3n`, above the qubit band
@@ -1023,7 +1014,6 @@ theorem measAdder_R_depth_of_depth_and_ops
   fun dim env hw =>
     ⟨measAdder_R_depth_supports dim env hw, hd dim env hw, ho dim env hw⟩
 
-
 #verify_clean FormalRV.Examples.MeasAdder.Spec.release_elab_sups
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyForwardProp_elab_sups
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyMeasReverse_elab_sups
@@ -1032,20 +1022,13 @@ theorem measAdder_R_depth_of_depth_and_ops
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_supports_is_not_free
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_of_depth_and_ops
 
-/-! ## §R8. The two columns, composed — `measAdder` is 5 of 10 (4 here + the `N` line)
+/-! ## §R8. The structural and the resource hypotheses together
 
-`measAdderSpec_structuralSlotsFilled` (`FormalRV/Examples/MeasAdder/Structure.lean`) fills
-`hLowers`/`hLoopsLive` and leaves the resource pair open; `measAdderSpec_resourceSlotsFilled` (§R4)
-fills `hR`/`hRsame` and leaves the structural pair open.  Neither shows the two columns compose —
-each is consistent with the other lane's slots being unfillable.  This does, and it is the only
-place the number "4 of 10" is a type rather than a tally: the five hypotheses below are exactly what
-`measAdder` owes (`hNrefuted` is discharged inside `measAdderSpec`, `GadgetSpec.lean` §5c).
-
-Read the five honestly.  `hS` and `hA` are the semantic column and nothing in either file touches
-`c_eval`.  `hRdepth` is reduced, not open — `measAdder_R_depth_supports` (§R7) already discharges
-its non-vacuity conjunct, so `measAdder_R_depth_of_depth_and_ops` takes it to the two numeric
-conjuncts `12n−5` and `14n−6`.  `hRspace` has two of its rungs landed (§R6).  `hNmoves` is an
-instance of `hS`.  So the five are really "two hard (S, A), two reduced, one derived". -/
+`measAdderSpec_structuralSlotsFilled` (`Structure.lean`) supplies `hLowers` and `hLoopsLive`, and
+`measAdderSpec_resourceSlotsFilled` (§R5) supplies `hR` and `hRsame`.
+`measAdderSpec_fourSlotsFilled` supplies all four and keeps the other five as arguments. Those are
+proved in the files that import this one: `hRdepth` in `Depth.lean`, `hRspace` in `Space.lean`, `hS`
+and `hNmoves` in `Classical.lean`, `hA` in `Ancilla.lean`. -/
 noncomputable def measAdderSpec_fourSlotsFilled
     (hS : ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C)
@@ -1055,7 +1038,6 @@ noncomputable def measAdderSpec_fourSlotsFilled
     GadgetSpec :=
   measAdderSpec measAdder_lowers_holds measAdder_loopsLive_holds hS hA
     measAdder_R_holds hRdepth hRspace measAdder_R_same_object_holds hNmoves
-
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_fourSlotsFilled
 
@@ -1076,7 +1058,7 @@ accident of this program, not by construction, and neither is derivable from the
 /-- **The supports walk accepts `c` and emits exactly `k` operations.**  Stated as `some L` with a
     length rather than as `(supportsOf …).length`: `supportsOf` is `(opSupports …).getD []`, so a
     refused walk would read as length `0` and every count claim would be refusal-satisfiable —
-    the `supportsof-getd` defect class.  `isSome` is built into the shape here. -/
+    so the shape used here includes `isSome`. -/
 def SupLen (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat)
     (c : Circ) (k : Nat) : Prop :=
   ∃ L : List (Bool × List Nat),
@@ -1099,7 +1081,7 @@ theorem SupLen_skip {env : VarEnv} {aenv : ArrEnv} {off : Nat} {ctrls deps : Lis
     SupLen env aenv off ctrls deps Circ.skip 0 := ⟨[], rfl, rfl⟩
 
 /-- **`SupLen` is an instance of the one traversal** (`FormalRV/QParamSpec/Core/Ledger.lean`) — the
-    `Nat` addition ledger, the same carrier `GroverInit`'s amplitude-iterate column uses. -/
+    `Nat` addition ledger, which `Examples/Grover/Init.lean` uses for its amplitude iterate. -/
 def supLenLedger (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat) :
     FormalRV.QParamSpec.Core.Ledger Nat :=
   FormalRV.QParamSpec.Core.Ledger.ofNat (SupLen env aenv off ctrls deps) SupLen_skip
@@ -1275,8 +1257,8 @@ theorem gidneyMeasFirstRev_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
       (release_elab_len eenv lenv f _ _ _ _ _ _))
 
 /-- **The forward propagation loop**, at an abstract trip count `j + 1`: head `gidneyFirst`
-    (3 operations), tail `gidneyInterior` (4).  `1 ≤ trips` is load-bearing exactly as in
-    `gidneyForwardProp_elab_cost` — at zero trips there is no head to charge. -/
+    (3 operations), tail `gidneyInterior` (4).  The loop must run at least once, as in
+    `gidneyForwardProp_elab_cost`: at zero trips there is no head to charge. -/
 theorem gidneyForwardProp_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (mE : GExpr)
     (m : MapExpr) (hm : m.isId = true) (j : Nat) (hmE : mE.eval eenv aenv = j + 1)
     (off : Nat) (deps : List Nat) :
@@ -1409,17 +1391,16 @@ theorem measAdder_R_depth_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim e
 -- emits `16` at `n = 1`, not `14·1 − 6 = 8`) is limb 3 of `measAdder_N_false_at`, in
 -- `GadgetSpec.lean` §5c.
 
-/-- Type-level pin: this is exactly the `ho` hypothesis of `measAdder_R_depth_of_depth_and_ops`,
-    not a lookalike. -/
+/-- `measAdder_R_depth_ops`, stated with the type of the hypothesis `ho` of
+`measAdder_R_depth_of_depth_and_ops`. -/
 theorem ho_discharged :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       (opWires env [] (elabProg env)).length = 14 * nOf env - 6 :=
   measAdder_R_depth_ops
 
-/-- **And `ho` is not vacuous either** — spent at the `W` witness, with the numeral written out.
-    `14 · 2 − 6 = 22`, measured (`opWires.length` is 16 / 22 / 36 / 50 / 64 at `n = 1..5`, so `22`
-    is the `n = 2` entry and the `n = 1` entry is not `14 · 1 − 6 = 8` — which is limb 3 of
-    `measAdder_N_false_at`, and the reason `2 ≤ n` is load-bearing on this column).  See §R4b. -/
+/-- The operation count at the admitted point `n = 2`, `dim = 8`: `14 · 2 − 6 = 22`. At `n = 1` the
+walk emits `16` operations and not `14 · 1 − 6 = 8` (limb 3 of `measAdder_N_false_at`), so the
+formula needs `2 ≤ n`. -/
 theorem measAdder_R_depth_ops_at_the_admitted_point :
     (opWires [("n", 2)] [] (elabProg [("n", 2)])).length = 22 :=
   measAdder_R_depth_ops 8 [("n", 2)] measAdder_W_inhabited
@@ -1445,7 +1426,6 @@ noncomputable def measAdderSpec_ofDepthEq
     (hNmoves : measAdder_N_moves) :
     GadgetSpec :=
   measAdderSpec_fourSlotsFilled hS hA (measAdder_R_depth_of_depth hd) hRspace hNmoves
-
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_ops_at_the_admitted_point
 

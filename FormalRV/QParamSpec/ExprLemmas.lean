@@ -70,7 +70,7 @@ theorem foldl_setAt_false_eq : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = 
   funext j
   rw [foldl_setAt_false ws g j (hg j), hg j]
 
-/-! ## Anti-vacuity — the hypotheses are load-bearing. -/
+/-! ## The hypotheses are needed. -/
 
 /-- Without the zero at `w` the conclusion is false: a fold that never touches `w` returns what
 was there, and what was there can be `true`. -/

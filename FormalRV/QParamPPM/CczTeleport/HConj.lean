@@ -7,7 +7,7 @@ import FormalRV.QParamPPM.CczTeleport.Capsule
 sequence (`HRel.useq`) and under a guard on another wire (`HRel.meas`); a command that does not
 touch `t` is related to itself (`HRel.fresh`); and the X-basis pieces of a template are related
 to its Z-basis pieces: a recorded parity measurement (`hrel_meas_x1`, `hrel_meas_x2`,
-`hrel_meas_x3`) and a frame (`hrel_frame_x`).
+`hrel_meas_x3`) and a frame (`hrel_frame`).
 -/
 
 set_option autoImplicit false

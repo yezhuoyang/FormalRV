@@ -1,7 +1,5 @@
 import FormalRV.QParamPPM.Quarter.QuarterRotChannel
--- (b1) too.  `QuarterRotAlgebra` had no importer in the whole tree — the XOR-parity theorem was
---   unreachable from every build target.  §3 below cites `neg_arm_flips_parity`; importing it makes
---   that citation a dependency instead of prose, and puts (b1) back in a build.
+-- `QuarterRotAlgebra` contains `neg_arm_flips_parity`, which §3 cites.
 import FormalRV.QParamPPM.Quarter.QuarterRotAlgebra
 
 /-!
@@ -221,8 +219,8 @@ def xzOp : Matrix (Fin 4) (Fin 4) ℂ :=
      1, 0, 0,  0;
      0, -1, 0, 0]
 
-/-- The projectors are the halves of `1 ± A` — so §2's `(1 ± A)` really is twice
-`QuarterRotChannel`'s projector and not a differently-normalised lookalike. -/
+/-- The projector is half of `1 + A`, so the `(1 ± A)` of §2 is twice `QuarterRotChannel`'s
+projector. -/
 theorem projZZ0_eq : projZZ0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4) ℂ) + zzOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
     simp [projZZ0, zzOp, Matrix.smul_apply] <;> norm_num
@@ -333,9 +331,7 @@ example : (∀ ψ : StateVec 1,
   rw [hb, rot_target_Z, smul_smul]
   norm_num
 
-/- **And it is the same statement as the shipped one**, not a lookalike: the derivation above and
-`QuarterRotChannel.quarterRot_00` are checked against one written type, so if `quarterRot_00` ever
-changes shape this goes red rather than quietly describing something else. -/
+/- `QuarterRotChannel.quarterRot_00` has the same type as the derivation above. -/
 example : (∀ ψ : StateVec 1,
     projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet)) := quarterRot_00
 

@@ -20,9 +20,7 @@ set_option relaxedAutoImplicit false
 
 /-! ## §5 Statements
 
-One block rule: a block opens with a trailing `:` and nothing else.  The previous grammar had
-two openers (`:` and ` do`), and testing only for `:` silently dropped every loop into the leaf
-path — a defect its own acceptance harness caught, on 3 of 5 files. -/
+One block rule: a block opens with a trailing `:` and nothing else. -/
 
 /-- Net unclosed `(`/`[` on a line. -/
 private def netOpen (s : String) : Int :=
@@ -54,11 +52,9 @@ partial def joinOpenBrackets (t : String) (rest : List String) : String × List 
 def opensUnit (t : String) : Bool :=
   t.startsWith "gadget " || t.startsWith "program" || t.startsWith "spec "
 
-/-- **A wrapped block header.**  Brackets alone are not enough: a `gadget`/`program` header
-ends with `:`, and its three parts (`[widths]`, `(formals)`, `:`) can each sit on their own line.
-`Gidney2025.prog`'s `ventPhaseup` has exactly that shape, and its brackets balance at the end of
-the second line while the header is still incomplete - joining on brackets alone stopped there and
-handed the width reader a header with no formals. -/
+/-- A block header that wraps over several lines. It ends with `:`, and its parts (`[widths]`,
+`(formals)`, `:`) may each stand on a line of their own, as in `ventCorrectAt` of `Gidney2025.prog`.
+So balanced brackets alone do not show that a header is complete. -/
 partial def joinHeaderLine (t : String) (rest : List String) : String × List String :=
   if netOpen t ≤ 0 && t.endsWith ":" then (t, rest)
   else match rest with
@@ -127,32 +123,19 @@ where
         | [] => throw s!"malformed record parity: {head}"
       if head.startsWith "when " then
         return (Circ.cif (← parseSlot (drp head 5)) inner, rem)
-      -- the old spelling is a parse error that names its replacement
+      -- `when` without a record slot is an error that names the right form.
       if head.startsWith "when" && !(head.startsWith "when c[") then
         throw s!"`when` reads a CLASSICAL REGISTER SLOT — write `when c[k]:`, not `{head}`"
       -- `ctrl q:` — quantum control.
       if head.startsWith "ctrl " then
         return (Circ.ctrl (← parseExpr (drp head 5)) inner, rem)
-      -- `inv:` is gone, and so is the block form.  Reversal is now a property of a call
-      -- (`uncompute g(...) @ m(...)`, below), for two reasons that are not stylistic:
-      --   (1) `Circ.reverse` cannot produce the adjoint of an `Rz` — the sign in
-      --       `diag(1, e^{−iπ/2^k})` is fixed — so a reversed region must be checked
-      --       `reverseOk`.  On a call the checker can do that: it knows the callee and can
-      --       close over its body transitively.  On an arbitrary block it could too, but
-      --       the block form had no need to exist once the call form did.
-      --   (2) an `inv:` block reversed source; a reversed call reverses the inlined body,
-      --       which is the only order that gets a nested call's direction right.
+      -- There is no `inv:` block. Reversal is a property of a call, `uncompute g(...) @ m(...)`
+      -- (below). `Circ.reverse` does not give the adjoint of an `Rz`, so what is reversed must pass
+      -- `reverseOk`, and on a call the checker can follow the callee's body.
       if head == "inv" then
         throw "`inv:` is gone — reverse a CALL instead: `uncompute g(args) @ m(args)`"
-      -- `@ shift(e):` — a placed block.  Only `shift` is expressible: `Circ.embed` is a
-      -- translation and nothing else, which `Lang/EmbedIsAMap.lean`'s `MapTranslatesBy` is
-      -- exactly the statement of.  A `table`/permutation map on a block is refused rather than
-      -- silently approximated.
-      -- A placed block is not syntax.  `@ map` is a postfix on a gadget call (`GRAMMAR.md`:
-      -- "`f(a) @ id()` is `(f(a)) @ (id())`"), never a prefix header over a region, so this
-      -- production refuses it.
-      --
-      -- To place a region at `base` without a new construct:
+      -- A placed block is not syntax. `@ map` is a postfix on a gadget call (`GRAMMAR.md` §9.5) and
+      -- not a header over a region. To place a region at `base`:
       --     a call keeps its arguments and takes the map      `g(args) @ shift(base)`
       --     a gate adds the offset to each of its wires       `CX(base+a, base+b)`
       --     a record slot is not shifted -- a placement addresses qubits, and the `c` register
@@ -163,9 +146,7 @@ where
       --                    / `for hi > v >= 0:`
       if head.startsWith "for " then
         let d := (drp head 4).trimAscii.copy
-        -- `GRAMMAR.md:540`: "Both are now the Unicode form: `for 0 ≤ i < n:`".  The splitter
-        --   below splits on `"<"`, so the Unicode form yielded two parts and every corpus file
-        --   was refused.
+        -- The surface form is Unicode, `for 0 ≤ i < n:`, and the splitter below splits on `"<"`.
         let d := (d.replace "≤" "<=").replace "≥" ">="
         -- descending: `for hi > v >= 0`
         if d.endsWith ">= 0" then
@@ -208,7 +189,7 @@ where
     -- classical register slot stores the outcome.  Neither is inferred and neither is optional.
     if t.startsWith "measure " then
       let body := (drp t 8).trimAscii.copy
-      -- `GRAMMAR.md:540`: the measure arrow is `↦`.
+      -- `GRAMMAR.md`: the measure arrow is `↦`.
       match (body.replace "↦" "->").splitOn "->" with
       | [qs, cs] => return (Circ.measure (← parseExpr qs.trimAscii.copy)
         (← parseSlot cs.trimAscii.copy), rest)
@@ -232,21 +213,12 @@ where
           let inside := drpR (String.intercalate "(" restParts) 1
           let nm := nm.trimAscii.copy
           if rev then return (Circ.callRev nm (← argsOf inside) m, rest)
-          -- **A pure shift desugars to `embed`, and that is the canonical form.**
-          --
-          -- `@ shift(b)` on a call means "place the callee at offset `b`" -- which is exactly what
-          -- `Circ.embed b` is, and `embed` is the node every rail already handles: `toGate?` shifts
-          -- at its own `.embed` arm, `toBaseCom`/`runAt`/`denote` agree on it, and the proofs
-          -- `show` it (`Audit/Vanilla/Proof.lean` `modMulMCP_toGate`).
-          --
-          -- Without this the elaboration silently changes shape.  `Circ.instantiate`'s `.call`
-          -- arm is `(Circ.place m body).getD (.call n args m)`: `place` distributes the offset into
-          -- every leaf where `embed` wraps.  The two agree semantically but not structurally, so
-          -- routing a shift through `place` breaks every `show` that names the wrapper -- and
-          -- worse, `place` can refuse, in which case `.getD` quietly leaves the call un-inlined.
-          --
-          -- `@ id()` is not a shift and stays a plain call: `embed 0` would be noise.  A
-          -- non-shift map (a `table`) also stays, because only a shift is a window.
+          -- A shift becomes `embed`. `@ shift(b)` on a call places the callee at offset `b`, which
+          -- is what `Circ.embed b` is. `Circ.instantiate` would use `Circ.place` for a call with a
+          -- map, which distributes the offset into every leaf. The result means the same but has
+          -- another structure, so proofs that name the wrapper would not apply, and `place` can
+          -- refuse, which leaves the call in place. `@ id()` stays a plain call, and so does a map
+          -- that is not a shift.
           let args ← argsOf inside
           match m with
           | .gen (.add off i) =>
@@ -397,7 +369,7 @@ def takeIndented (ind : Nat) : List String → List String × List String
     a malformed assertion is an error. -/
 private def specLinesNotYet : List String := ["outcomes", "resource", "∀", "∃"]
 
-/-! ### A `define` declaration — `SpecTem/GRAMMAR.md` §5 -/
+/-! ### A `define` declaration (`GRAMMAR.md` §5) -/
 
 /-- The index of the `)` matching the `(` at `i`. -/
 private def matchParen (cs : List Char) (i : Nat) : Option Nat := Id.run do
@@ -510,17 +482,12 @@ private def ketOverC : FormalRV.QParamSpec.QParamSpec.Ket → Bool
 
 /-- **One `assumes` / `ensures` line, parsed and checked.**
 
-The `Assertion` is discarded on purpose: `Core/SpecAst.lean`'s `SpecDecl` has three fields
-(`unit`, `requires`, `binders`) and no place to put a ket, and inventing one here would put a
-half-read spec column on the program rail beside the fully-read one on the spec rail
-(`QParamParser.SpecBlock.assumes`).  What is bought is the refusal: a line that does not parse, or
-that parses into an assertion the grammar bans, now stops the file instead of being skipped.
+The `Assertion` itself is discarded: `SpecDecl` (`Core/SpecAst.lean`) has no place for a ket, and
+the spec reader keeps it (`QParamParser.SpecBlock.assumes`). What this function adds is the refusal
+of a line that does not parse, or that parses into an assertion the grammar bans.
 
-**`|v⟩_c[…]` is banned and was accepted by every reader in the tree.**  `setAt` in
-`FormalRV/QParamSpec/QParam/QParamAst.lean` states the rule — *"`|x⟩_c[…]` remains illegal (§7) …
-and the checker refuses it rather than silently accepting a ket over the classical register"* — and
-`Assertion.creg` repeats it: a record is not a quantum state, so what a record holds is written as
-an equation (`∧ c[lo, hi) = e`), never as a ket.  There was no such checker.  This is it. -/
+`|v⟩_c[…]` is banned (`GRAMMAR.md` §7): a record is not a quantum state, so what it holds is written
+as an equation (`∧ c[lo, hi) = e`, `Assertion.creg`) and not as a ket. -/
 private def readAssertionLine (amps : List String) (unit kw body : String) : ExpM Unit := do
   let pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx := { amps := amps }
   match FormalRV.QParamSpec.QParamSpec.Parser.parseAssertion pc body with
@@ -587,12 +554,8 @@ def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : Lis
       canGive := false
     else
       match specLinesNotYet.find? (fun k => t.startsWith k) with
-      -- Skipped, and safe only because another reader now owns them.  This arm used to throw,
-      --   with the correct reasoning that "a dropped line is a spec that claims less than it
-      --   appears to".  That held while nothing read the four lines.  `QParamParser` now reads all
-      --   five columns (6/6 corpus files, 75/75 blocks) and `QParamMeaning` gives them meaning on
-      --   the canonical rail, so refusing here instead stops the shipped `.prog` files from ever
-      --   Carrying them — the opposite of the intent.
+      -- These lines are skipped here. `QParamParser` reads them, and `QParamMeaning` gives them
+      -- their meaning.
       | some _ =>
           -- a `∀`/`∃` prefix still binds, even though this reader stores only `requires`.
           if t.startsWith "∀" || t.startsWith "∃" then bnds := bnds ++ prefixBinders t

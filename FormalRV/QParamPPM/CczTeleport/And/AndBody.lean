@@ -12,7 +12,7 @@ under the records 5 and 6; and the 27 guarded frames `andFramesL`.  The fix-ups 
 blocks with a capsule (a `CNOT` into the target, then junk), as the `CZ` blocks of `cczCom`.
 
 `and_tail_branch`: on one branch of the measurements, the blocks and the frames give the branch
-operator `andK`.  `and_body`: after the resets, the cell is the sum over the 2¹² outcomes of
+operator `andK`.  `and_tail`: after the resets, the cell is the sum over the 2¹² outcomes of
 `andK` with the records written and the fired blocks' junk.
 -/
 

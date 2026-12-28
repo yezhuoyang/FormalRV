@@ -19,21 +19,15 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §8 The nat-value calculus — an `SExpr` that *means* a natural number
+/-! ## §8 The value of an `SExpr` as a natural number
 
-**`toN` is lossy, so a `toN`-only lemma cannot compose.**  Every corpus `define` computes on ℕ,
-but `SExpr.evalF` computes in ℂ and `toN = ⌊·.re⌋.toNat` collapses everything negative to `0`.  A
-`define` whose argument is another `define` — `cxV(u,w,x) = xorInto(x, w, bit(x,u))` is the corpus's
-own shape — needs the argument's ℂ value, not its `toN`.  So the composable statement is the
-ℂ-level one, `evalF … = (n : ℂ)`, and `toN` is read off at the very end (`valN_toN`).
+A `define` computes on ℕ, while `SExpr.evalF` computes in ℂ, and `toN = ⌊·.re⌋.toNat` sends every
+negative value to `0`. A `define` whose argument is another `define`, such as
+`cxV(u,w,x) = xorInto(x, w, bit(x,u))`, needs the value of that argument in ℂ. So the lemmas state
+`evalF … = (n : ℂ)`, one for each arithmetic arm of `SExpr`, and `toN` is read off at the end
+(`valN_toN`).
 
-The payoff: every arithmetic arm of `SExpr` gets one lemma here, and every `define` in every
-corpus file is then a chain of them.  `MeasAdder`'s six `define`s cost six applications; nothing
-about ℂ, `Int.fdiv` or `⌊·⌋` reaches a lane again.
-
-`.sub` is the one arm with a side condition: ℂ subtraction is honest and ℕ subtraction is monus,
-so they agree only under `y ≤ x`.  That is where `2^k ≤ x` enters the `flip` chain, discharged from
-`Nat.testBit x k = true` by `two_pow_le_of_testBit` above. -/
+Subtraction in ℕ is truncated, so the lemma for `.sub` needs `y ≤ x`. -/
 
 /-- read a natural value back out as a `toN` — the last step of every `define` chain. -/
 theorem valN_toN {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
@@ -44,7 +38,7 @@ theorem valN_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (n : Nat)
     (h : c.lookupVar s = (n : ℂ)) : SExpr.evalF de fuel c (SExpr.var s) = (n : ℂ) := by
   simp only [SExpr.evalF]; exact h
 
-/-- The one arm with a side condition — ℂ subtraction is honest, ℕ subtraction is monus. -/
+/-- Subtraction as a value. Subtraction in ℕ is truncated, so the two agree only under `y ≤ x`. -/
 theorem valN_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ))
     (hle : y ≤ x) :
@@ -84,22 +78,14 @@ theorem valN_xor (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     SExpr.evalF de fuel c (SExpr.xor a b) = ((Nat.xor x y : Nat) : ℂ) := by
   simp only [SExpr.evalF, ha, hb, toN_natCast]
 
-/-! ## §6d The `requires` column, in both directions — the one canonical copy
+/-! ## §6d The comparisons of a `requires`, in both directions
 
-**These four constructors were proved in four files, ten copies, byte for byte**
-(`Audit/Vanilla/ProgramRow.lean`, `Corpus/Grover/Proof.lean`, `Corpus/Lookup/Proof.lean`, and —
-under the primed names `holds_eq'`/`holds_ne'` a name-keyed duplicate scan cannot see —
-`Corpus/Lookup/SegCohFreeOffsets.lean`).  That last file's own docstring named the cause:
-*"`=` and `≠` are only in `Audit/Vanilla/ProgramRow.lean`, so they are re-stated here rather than
-importing the Shor lane into the Lookup one."*  The lanes were right to refuse the cross-import;
-what was missing is a shared home, and this is it — beside the `valN_*` family they are stated over.
+The `holds_*` lemmas prove a comparison and the `*_of_holds` lemmas read one back out, so that a row
+can use its own precondition. `FormalRV/Audit/Textbook/Semantic/Contracts/RequiresDecode.lean` is an
+example.
 
-And the eliminators are new.  The tree could only ever satisfy a `requires` (the anti-vacuity
-witnesses); reading one back out — which is what a row must do to use its own precondition instead
-of restating it in ℕ — had no lemma at all.  See `Audit/Vanilla/RequiresDecode.lean`.
-
-`SProp'.holds` compares at **ℤ** (`CmpOp.rel` over `toI`), which is precisely why a ℕ
-restatement of a conjunct is a different proposition that happens to read the same. -/
+`SProp'.holds` compares in ℤ (`CmpOp.rel` over `toI`), so the same comparison stated in ℕ is a
+different proposition. -/
 
 theorem holds_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ))
@@ -168,7 +154,7 @@ theorem ne_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Na
   exact_mod_cast h'
 
 /-- the `=`-tested conditional.  `cmpHolds .eq` compares in ℂ, and `Nat.cast_inj` is what makes
-    that the same test as the ℕ one — which is the whole reason a lane may reason on ℕ. -/
+    that the same test as the ℕ one — which is the whole reason a proof may reason on ℕ. -/
 theorem valN_iteCmp_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
     (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
     (hthen : x = y → SExpr.evalF de fuel c a = (n : ℂ))
@@ -185,12 +171,8 @@ theorem valN_iteCmp_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
   · rw [ite_eq_left (by simp [h])]; exact hthen h
   · rw [ite_eq_right (by simp [h])]; exact helse h
 
-/-- `//` as a value — floor division.
-
-Had no consumer until now.  `Shor.prog`'s `cfDen` is the first `define` in the corpus to use
-`//` (`cfDen(k+1,o,d,qp,qc) = … cfDen(k, d, o % d, qc, ((o // d) * qc) + qp)`), so the `.fdiv` arm
-of `SExpr.evalF` had no `valN_` eliminator.  Same shape as `valN_mod`: the arm guards on `y = 0`,
-so `0 < y` is required, and the `Int.fdiv` bridge goes into the rewrite the way `valN_shr` does. -/
+/-- `//` as a value: floor division. The arm `.fdiv` of `SExpr.evalF` guards on `y = 0`, so `0 < y`
+is required. `cfDen` of `Shor.prog` uses it. -/
 theorem valN_fdiv (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ))
     (hy : 0 < y) :
@@ -200,11 +182,8 @@ theorem valN_fdiv (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
   rw [ite_eq_right hyz, ← Int.ofNat_fdiv]
   norm_cast
 
-/-- The `≠`-tested conditional as a value.
-
-Also had no consumer: `.iteCmp CmpOp.ne` appears in no Lean file today.  `Shor.prog`'s
-`ofIter` is its first — it tests `ofIter(k,…) ≠ 0` where SQIR's `OF_post'` tests `= 0` with the
-branches swapped, so this eliminator is what lets the two be reconciled without restating either. -/
+/-- The conditional with a `≠` test as a value. `ofIter` of `Shor.prog` uses it: it tests
+`ofIter(k,…) ≠ 0`, where SQIR's `OF_post'` tests `= 0` with the branches swapped. -/
 theorem valN_iteCmp_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
     (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
     (hthen : ¬ x = y → SExpr.evalF de fuel c a = (n : ℂ))
@@ -229,7 +208,7 @@ Stated over any `DefEnv` that declares it, using only §7's `div_mod_two_eq_bit`
 
 def bitN (e k : Nat) : Nat := if Nat.testBit e k then 1 else 0
 
-/-- `bit` is 0 or 1.  Lives here, with the `bitN` it is about, not in whichever lane needed
+/-- `bit` is 0 or 1.  Lives here, with the `bitN` it is about, not in whichever proof needed
 it first: `GE2021.prog`'s `xorBitAt` chain and its `ppSpec` product both spend it, and a
 ℕ-subtraction side condition somewhere else will want it next. -/
 theorem bitN_lt_two (x k : Nat) : bitN x k < 2 := by
@@ -266,16 +245,11 @@ theorem bit_value_gen (de : DefEnv)
   rw [div_mod_two_eq_bit]
   rfl
 
-/-! ### §8a′ `xorN` — the corpus's low-`k` bitwise XOR, over any `DefEnv`
+/-! ### §8a′ `xorN`, the XOR of the low `k` bits, over any `DefEnv`
 
-It lives on the shared rail for the reason §8a gives for `bit_value_gen`: a `DefEnv`-general value
-chain kept in one corpus's proof file is unreachable from the others.  `primer` / `Grover` /
-`MeasAdder` / `Shor` and `FormalRV/Arithmetic/Adder/{cuccaro,gidney}.prog` all declare the same
-`define xorN(k+1,x,y) = xorN(k,x,y) + ((bit(x,k) ⊕ bit(y,k)) * 2^k)`.
-
-The `shDefs` instances (`xorN_lookup`, `sh_xorN_unfold`, `sh_xorN_value`,
-`sh_xorN_value_is_satisfiable`) name the Shor file's own `DefEnv` and live with it, as
-`sh_bit_value` does. -/
+Several programs declare the same
+`define xorN(k+1,x,y) = xorN(k,x,y) + ((bit(x,k) ⊕ bit(y,k)) * 2^k)`, among them `Grover.prog`,
+`MeasAdder.prog` and `Shor.prog`. -/
 
 def xorNN : Nat → Nat → Nat → Nat
   | 0,     _, _ => 0
@@ -289,16 +263,10 @@ abbrev xorNBody : SExpr :=
                    (SExpr.app "bit" [.var "y", SExpr.sub (.var "k") (.lit 1)]))
         (SExpr.pow (.lit 2) (SExpr.sub (.var "k") (.lit 1)))))
 
-/-! ### The value chain, over any `DefEnv` that declares these two `define`s
+/-! ### The value of `xorN`, over any `DefEnv` that declares `bit` and `xorN`
 
-**This was `shDefs`-specific, and that blocked the `FormalRV/Arithmetic/` port.**  Every `.prog`
-declaring the same `define bit` / `define xorN` — `Shor.prog`, `Grover.prog`, and now
-`FormalRV/Arithmetic/Adder/cuccaro.prog` — needs this chain, and a per-file copy would be a second
-rail for one lemma.  Generalising costs two hypotheses and no proof change; the `shDefs` versions
-below are instances, exactly as `sh_bit_value` is of `bit_value_gen`.
-
-`xorNN`, `xorNN_lt`, `bitN_xor_eq` and `testBit_xorNN` were already `DefEnv`-free — they are
-statements about `Nat`, not about a parse — so only these two needed the treatment. -/
+The two table entries are hypotheses, so the lemmas apply to every program that declares these
+`define`s. -/
 
 theorem xorN_unfold_gen (de : DefEnv)
     (hlk : de.find? (fun p => p.1 == "xorN")
@@ -399,7 +367,6 @@ theorem xorN_value_at (de : DefEnv)
           (evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
             (valN_pow _ _ _ _ _ 2 K (evalF_lit_any _ _ _ _) (hpred _)))
 
-
 /-- the `∀ f` form, kept so every existing caller (`CorpusShor`, `CorpusArithCuccaro`,
 `CorpusArithGidney`, …) is unchanged.  It is `xorN_value_at` with each hypothesis instantiated at
 the one fuel the proof uses. -/
@@ -466,16 +433,13 @@ theorem testBit_xorNN (x y : Nat) :
           rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
 
-/-! ### §8a‴ A word built from an arbitrary bit family
+/-! ### §8a‴ A word built from a family of bits
 
-**`xorNN` above is this, at one family.**  So is `andNN` below, and so is `CainXu2026.prog`'s
-`cWordPG(n, p, g) = Σ j < n+1 . cFromPG(j, p, g) * 2^j`.  Each was about to grow its own
-`_lt` / `testBit_` pair by copy — three copies of one induction.  The general one is here; when
-`xorNN` or `andNN` is next touched, derive it from `bitWord` rather than editing its copy.
+`xorNN` above, `andNN` below and `cWordPG(n, p, g) = Σ j < n+1 . cFromPG(j, p, g) * 2^j` of
+`CainXu2026.prog` are words of this kind.
 
-The two facts a row actually spends are `testBit_bitWord` (bit `j < w` is `b j`) and
-`testBit_bitWord_high` (everything at or above `w` is clear) — a band's `ensures` needs both,
-because `writeBits` fixes the band and the `assumes` fixes the rest. -/
+A band's `ensures` needs two facts: bit `j < w` is `b j` (`testBit_bitWord`), and every bit from `w`
+on is clear (`testBit_bitWord_high`). -/
 
 /-- bit `j` of `bitWord b w` is `b j` for `j < w`, and `false` above. -/
 def bitWord (b : Nat → Bool) : Nat → Nat
@@ -634,7 +598,6 @@ theorem andN_value_at (de : DefEnv)
         exact evalF_add_nat _ _ _ _ _ (andNN K x y) ((bitN x K * bitN y K) * 2^K) hrec
           (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hbx hby)
             (valN_pow _ _ _ _ _ 2 K (evalF_lit_any _ _ _ _) (hpred _)))
-
 
 /-- the `∀ f` form of §8a″, for symmetry with `xorN_value_gen`. -/
 theorem andN_value_gen (de : DefEnv)

@@ -50,17 +50,14 @@ open FormalRV.QParam (elabAt)
 /-!
 ## §0. The parameter reader, and the program's own environment
 
-`W` must speak about the values elaboration reads, not about a parallel bookkeeping of the
-same names.  `look` is `GExpr.eval` at the language's own reader, so an unbound parameter is `0`
-here for exactly the reason it is `0` there — the failure mode the repo records as *"an unbound
-name evaluates to `0` and silently empties a loop"* is visible in `W`, not hidden behind it. -/
+`W` must speak about the values that elaboration reads. `look` is `GExpr.eval` at the language's own
+reader, so an unbound parameter is `0` here as it is there, where it makes a loop empty. -/
 
 /-- Read a parameter exactly as elaboration does.  `look env s = 0` when `s` is unbound. -/
 def look (env : VarEnv) (s : String) : Nat := (GExpr.var s).eval env
 
-/-- Where `FormalRV.QParamSpec.Programs.shor`'s `call`s resolve.  Cited, not restated:
-`FormalRV.QParamSpec.GadgetLibrary.fullEnv` (`FormalRV/QParamSpec/Emit.lean:63`) is the single
-environment the `.qprog` emitter, `ParserCheck` and this spec all use. -/
+/-- The environment in which the `call`s of `FormalRV.QParamSpec.Programs.shor` resolve:
+`FormalRV.QParamSpec.GadgetLibrary.fullEnv` (`FormalRV/QParamSpec/GadgetLibrary.lean`). -/
 def shorGenv : GadgetEnv := FormalRV.QParamSpec.GadgetLibrary.fullEnv
 
 /-- No array parameters: vanilla Shor reads no table (contrast `§4 Lookup`). -/
@@ -121,7 +118,7 @@ def recBand (env : VarEnv) : Nat → Prop :=
 /-!
 ## §2. The input state — a `W` clause, because the program has no preparation stage
 
-See the module doc (S2): `SPECS_SHOR.md` §I V1 bills an inline `X` that no shipped term contains.
+See the module doc (S2): `SPECS_SHOR.md` §I V1 has an inline `X` that the program does not contain.
 The accumulator therefore has to arrive holding `1`, and saying so is `W`'s job. -/
 
 /-- Bit `w` of a basis index, under the repo's own big-endian convention
@@ -132,17 +129,17 @@ def wireBitAt (dim w k : Nat) : Nat := k / 2 ^ (dim - 1 - w) % 2
 
 /-- The value a record band carries, big-endian, from a base the caller supplies — `rec + m` for
     this program (see `recBand`), and parametric here so the base is never baked in.
-    **Sharpening SC-S2** — the prose says only *"Born distribution on the phase register"*.
-    Big-endian is not a free choice: the program's own `revIdx = m−1−j` puts the exponent's most
-    significant bit on phase wire `0`, `measurePhase` writes wire `i` to slot `cb+i` in order, and
-    `qftInv` ends with the bit reversal that restores the standard ordering.  If that composite is
-    in fact reversed, `shor_S` is false as written and the spec changes, not the proof. -/
+    `SPECS_SHOR.md` says only *"Born distribution on the phase register"*. The big-endian order
+    comes from the program: its own `revIdx = m−1−j` puts the exponent's most significant bit on
+    phase wire `0`, `measurePhase` writes wire `i` to slot `cb+i` in order, and `qftInv` ends with
+    the bit reversal that restores the standard ordering.  If that composite is in fact reversed,
+    `shor_S` is false as written and the spec changes, not the proof. -/
 def recValueAt (dim m rec k : Nat) : Nat :=
   (List.range m).foldl (fun acc i => acc + wireBitAt dim (rec + i) k * 2 ^ (m - 1 - i)) 0
 
 /-- The basis state the program is run on: `0` everywhere except the accumulator, which holds the
-    residue `1`.  Big-endian on `[m, m+bits)` ⇒ the single set wire is `m+bits−1`.  §8 checks that
-    this really decodes to `1`. -/
+    residue `1`.  Big-endian on `[m, m+bits)` ⇒ the single set wire is `m+bits−1`.  §11 checks that
+    this decodes to `1`. -/
 def shorInputFun (m bits : Nat) : Nat → Bool := fun w => w == m + bits - 1
 
 /-- …as a density operator.  A state, not a semantics: no evaluator is defined here. -/
@@ -150,14 +147,11 @@ def shorInputRho (dim : Nat) (env : VarEnv) : DensityMat dim :=
   let k0 : Nat := funbool_to_nat dim (shorInputFun (look env "m") (look env "bits"))
   fun i j => if i.val = k0 ∧ j.val = k0 then 1 else 0
 
-/-- **The born read-off.**  Probability that the record band reads `y`, as the sum of the diagonal
+/-- **The Born read-off.** Probability that the record band reads `y`, as the sum of the diagonal
     of the output density operator over the basis states whose record band decodes to `y`.
 
-    **Residual (a) of `Norm.lean` §5, discharged here.**  `FormalRV/QParam/` ships no probability
-    read-off and `circUnitary?` is `none` on any measuring program by design, so §1 DJ, §3
-    MeasAdder and §5 Shor all need this.  It is the Born rule on `c_eval`'s own output, not a new
-    semantics.  Move me to `FormalRV/QParamSpec/Norm.lean` the moment a second lane needs it — one
-    read-off, one place. -/
+    This is the Born rule on the output of `c_eval`. A row about a measuring program needs it,
+    because `circUnitary?` is `none` there. -/
 noncomputable def recProb (dim m rec : Nat) (ρ : DensityMat dim) (y : Nat) : ℝ :=
   ∑ k : Fin (2 ^ dim), if recValueAt dim m rec k.val = y then (ρ k k).re else 0
 
@@ -169,8 +163,8 @@ Cited, not restated: the arithmetic half is `FormalRV.BQAlgo.BasicSettingRelaxed
 the one `SPECS_SHOR.md` §I V0 names, imported so the citation resolves.
 
 **The strict bundle is never written here.**  `BasicSetting`'s `2^bits ≤ 2N` with
-`2N ≤ 2^bits` forces `N = 2^(bits−1)` and excludes odd `N` — `SPECS_SHOR.md` §I V0's own
-``.  That degeneracy is `shor_N_false_at`'s first disjunct, below.
+`2N ≤ 2^bits` forces `N = 2^(bits−1)` and excludes odd `N > 1` (`SPECS_SHOR.md` §I V0). `NF1` below
+records that it fails at `N = 15`, `bits = 8`.
 
 The layout half is exercise-specific and has no counterpart in §I, for a structural reason: §I is
 stated through `denoteU`, which takes register widths as type indices and therefore never has to
@@ -297,8 +291,7 @@ theorem shor_W_mk {dim : Nat} {env : VarEnv}
     (h3 : ∃ r : Nat, r < 2 ^ look env "m" ∧
             FormalRV.Arithmetic.BasicSettingRelaxed (look env "a") r (look env "N")
               (look env "m") (look env "bits"))
-    -- `h3` carries the bound because the call sites supply it; it is dropped immediately,
-    -- and `shor_W_mk'` below is the same constructor without it.
+    -- `h3` carries the bound `r < 2^m`, which the proof does not use.
     (h4 : FormalRV.Arithmetic.VerifiedCircuitSizing (look env "N") (look env "bits"))
     (h5 : look env "a" * look env "ainv" % look env "N" = 1)
     (h6 : look env "m" + arithWidth (look env "bits") ≤ look env "rec")
@@ -393,20 +386,20 @@ else 0` (`ofPost_at_zero`): the classical post-processor returns the order `1` f
 measurement outcome `0`.  The program is correct there — the order is `1` and the QPE register
 reads `y = 0` with probability 1 — but there is nothing to find, and Shor's algorithm is specified
 for a non-trivial base (one tests `a ≡ 1` classically and never runs the circuit).  The excluded
-configuration is `FormalRV.Examples.Shor.NF4.witnessEnv` (`dim = 17, m = 3, bits = 2, N = 2, a = 1,
-ainv = 1, rec = 14`): `witnessEnv_satisfies_W1_through_W5` proves it clears every other clause, and
-`witnessEnv_is_excluded_and_only_by_W6` proves the exclusion is this clause and no other.
+configuration is `FormalRV.Examples.Shor.NF4.witnessEnv` (`dim = 20, m = 3, bits = 2, N = 2, a = 1,
+ainv = 1, rec = 14`): `witnessEnv_satisfies_W1_through_W5` proves that it satisfies every other
+clause, and `witnessEnv_is_excluded` that `W` excludes it.
 
 `W` is inhabited: `shor_W_inhabited` (§3a) exhibits `dim = 47` at the repo's own witness
 `a = 2, N = 15, r = 4, ainv = 8, m = 8, bits = 5`, so every `W`-conditioned obligation (`lowers`,
 `loopsLive`, `S_holds`, `A_holds`, `R_depth`) has content.
 -/
 
-/-! ### §3a. The narrowed `W` is still inhabited — the mandatory check after a precondition
-change.  `W` is a precondition, so narrowing it makes `lowers`, `loopsLive`, `S_holds`, `A_holds`
-and `R_depth_holds` easier.  a narrowing that emptied `W` would make all five vacuous and would be
-the "fix by making the obligation unsatisfiable" the norm forbids.  It does not: the witness below
-is the repo's own Shor instance, and it is a non-degenerate one (`Order 2 4 15`, order four). -/
+/-! ### §3a. `W` is inhabited
+
+`W` is a hypothesis of `lowers`, `loopsLive`, `S_holds`, `A_holds` and `R_depth_holds`, so an empty
+`W` would make all five vacuous. The witness below is a Shor instance with a non-trivial order
+(`Order 2 4 15`). -/
 
 /-- **The `W`-admitted witness**, at the repo's own modulus.  `a = 2, N = 15, ainv = 8` (so
     `2·8 = 16 ≡ 1`), `r = 4`, `m = 8` (`15² = 225 < 256 ≤ 450`), `bits = 5` (`2·15 = 30 ≤ 32`),
@@ -417,9 +410,8 @@ is the repo's own Shor instance, and it is a non-degenerate one (`Order 2 4 15`,
 def shorWitnessEnv : VarEnv :=
   [("m", 8), ("bits", 5), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 31)]
 
-/-- **`shor_W` is inhabited after the `W6` narrowing.**  Every one of the six clauses, at a
-    real Shor instance with a non-trivial order.  ⇒ none of the five `W`-conditioned obligations
-    is vacuous. -/
+/-- **`shor_W` is inhabited**: all six clauses hold at a Shor instance with a non-trivial order, so
+none of the five obligations conditioned on `W` is vacuous. -/
 theorem shor_W_inhabited : shor_W 47 shorWitnessEnv := by
   have hm : look shorWitnessEnv "m" = 8 := rfl
   have hb : look shorWitnessEnv "bits" = 5 := rfl
@@ -443,21 +435,21 @@ theorem shor_W_inhabited : shor_W 47 shorWitnessEnv := by
   · rw [ha, hai, hN]
   · rw [ha, hN]; norm_num
 
-/-- …and the same fact in the shape the vacuity question is asked in. -/
+/-- The same fact as an existential statement. -/
 theorem shor_W_is_satisfiable : ∃ (dim : Nat) (env : VarEnv), shor_W dim env :=
   ⟨47, shorWitnessEnv, shor_W_inhabited⟩
 
-/-- **`W6`, as a projection.**  This is the only thing `shor_N_refuted` needs from the narrowing
+/-- **`W6`, as a projection.** This is what the proof of `shor_N_refuted` uses from `W`
     (`FormalRV.Examples.Shor.NF4.shor_N_refuted_of_W_excluding_the_degenerate_base` consumes exactly
     this type). -/
 theorem shor_W_excludes_the_degenerate_base (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     look env "a" % look env "N" ≠ 1 :=
   ((shor_W_eq dim env).mp hw).2.2.2.2.2.2.2.2
 
-/-- …and the narrowing is separating, not decorative: `W1`–`W5` do not imply `W6`.  The witness is
-    `FormalRV.Examples.Shor.NF4.witnessEnv`, and `ShorNF4` proves both halves.  Recorded here as the
-    statement the exclusion has to satisfy, so that a future edit that makes `W6` derivable is
-    caught. -/
+/-- If some point satisfies `W1`–`W5` and has `a ≡ 1 (mod N)`, then `shor_W` fails at some point.
+The hypothesis holds at `FormalRV.Examples.Shor.NF4.witnessEnv`
+(`witnessEnv_satisfies_W1_through_W5`, `witnessEnv_is_degenerate` in `NF4.lean`), so `W1`–`W5` do
+not imply `W6`. -/
 theorem shor_W6_is_not_implied_by_W1_to_W5
     (h : ∃ (dim : Nat) (env : VarEnv),
       (0 < look env "m" ∧ 0 < look env "bits"
@@ -480,34 +472,27 @@ theorem shor_W6_is_not_implied_by_W1_to_W5
 `SPECS_SHOR.md` §I V0's `S` reads
 `∃ p, denoteProbU cfg shorProgram = some p ∧ p ≥ κ/(log₂ N)⁴`, `κ = 4e⁻²/π²`.
 
-**Sharpening SC-S1 — the rail changes, and that is the point of the exercise.**  `denoteProbU`
-denotes a `Circ` straight into `BaseUCom` (`denoteU` in
-`FormalRV/Shor/ProgramAdapters/DenoteU.lean`), bypassing `Circ.toBaseCom`; it is a second rail and
-`shorProgram_succeedsU_relaxed` lives on it.  The statement below is the same inequality on the one
-path.  It is neither stronger nor weaker as a mathematical claim; it is about a different (indeed, a
-*lowerable*) object, and the two are connected by no theorem in the tree.  See `provability_risk`.
+`shor_S` is the same inequality about a different object. `denoteProbU` denotes a `Circ` straight
+into `BaseUCom` (`denoteU` in `FormalRV/Shor/ProgramAdapters/DenoteU.lean`), without
+`Circ.toBaseCom`, and `shorProgram_succeedsU_relaxed` is about it; `shor_S` is about the lowered
+`BaseCom`. The step from one to the other is the proposition `ShorRailBridge`
+(`FormalRV/Examples/Shor/Slots.lean`), which is not proved.
 
-**SC-S3 — the draft also changed the success *event*, and did not declare it.  Repaired.**
-The draft's `S` summed over `phaseGood` (continued-fraction closeness).  §I V0's `S` sums against
-`r_found` (*the post-processor returns `r`*).  The two are not the same set and neither contains
-the other: `phaseGood` accepts `y = 0` and `y = 2^(m−1)`, from which no order is recovered.  With
-`phaseGood`, `shor_S` was satisfied by the identity channel — see `phaseGood`'s docstring and
-§11's census.  `shorSuccessProb` uses `FormalRV.SQIRPort.r_found`, so the rail is the only
-declared difference from §I V0.
+**The success event** is that of §I V0: `shorSuccessProb` sums against `FormalRV.SQIRPort.r_found`
+(the post-processor returns `r`). Continued-fraction closeness (`phaseGood`) is a different event:
+it accepts `y = 0` at every order, and the identity channel would satisfy an `S` stated on it.
 
 **Bound shape.**  §I V0 / `shorProgram_succeedsU_relaxed` write `κ / (Nat.log2 N : ℝ)^4`;
 `shor_S` writes `Nat.log 2 N`.  They agree pointwise (`Nat.log2_eq_log_two`, checked on a grid in
-§11), but they are different functions and consuming §I V0 needs that rewrite.  Recorded here so
-it is not discovered inside a proof. -/
+§11), but they are different functions, and a proof from §I V0 needs that rewrite. -/
 
 /-- `κ = 4·e⁻²/π²`.  Verbatim `SPECS_SHOR.md` §I V0. -/
 noncomputable def shorKappa : ℝ := 4 * Real.exp (-2) / Real.pi ^ 2
 
-/-- **A success event that is not used, because it is content-free.**
+/-- **Continued-fraction closeness, a success event that `S` does not use.**
 
     `y` is "good" when `y/2^m` is within `1/2^(m+1)` of some `s/r`, `s ∈ [0,r)`.  It is not the
-    object `SPECS_SHOR.md` §I V0 bounds, and the difference is the difference between a spec and
-    no spec:
+    event of `SPECS_SHOR.md` §I V0, and it is too weak for a spec:
 
     * `phaseGood m r 0` is true for every `r ≥ 1` (take `s = 0`: `2·|0 − 0| = 0 ≤ r`).  The
       reading `y = 0` recovers no order at all.
@@ -518,24 +503,21 @@ noncomputable def shorKappa : ℝ := 4 * Real.exp (-2) / Real.pi ^ 2
     * `shorInputRho`'s record band is all-zero (`rec ≥ m + 4·bits + 3 > m + bits − 1`, §11),
       `c_eval Com.cskip ρ = ρ` (`rfl`), and `κ/(log₂N)⁴ ≤ κ < 1`.  So the do-nothing program would
       satisfy an `S` stated on `phaseGood`: all weight lands on `y = 0`, which `phaseGood` calls a
-      success.  A spec the identity channel passes is content-free — the defect `N` exists to
-      catch, and `NF4` (§7) is that check.
-
-    It is kept as a record (`SPEC_NORM.md` rule 8: a weakening is a spec change). -/
+      success.  `NF4` (§7) is the check that `S` excludes this program. -/
 abbrev phaseGood (m r y : Nat) : Prop :=
   ∃ s ∈ Finset.range r, 2 * |(y : ℤ) * (r : ℤ) - (s : ℤ) * 2 ^ m| ≤ (r : ℤ)
 
-/-- **The success event — the repo's own, circuit-free object.**
+/-- **The success probability**: the probability on the record band, summed over the values `y` from
+which the post-processor returns the order `r`.
 
-    `FormalRV.SQIRPort.r_found y m r a N` (`FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ContinuedFractionBridgeAndOrderFinding.lean`) is
+`FormalRV.SQIRPort.r_found y m r a N` (`FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ContinuedFractionBridgeAndOrderFinding.lean`) is
     the `0/1` indicator `OF_post a N y m = r`: *the classical order-finding post-processor,
-    run on the measured value `y`, returns the order*.  It is the very indicator the shipped
-    `bornPhaseSum` (`FormalRV/Shor/ProgramAdapters/DenoteU.lean`) sums against, so `S` below is now
-    the same event as §I V0 — the two statements differ in the rail and in nothing else, which is
-    the whole point of §5.
+    run on the measured value `y`, returns the order*.  `bornPhaseSum`
+    (`FormalRV/Shor/ProgramAdapters/DenoteU.lean`) sums against the same indicator, so `S` has the
+    success event of §I V0.
 
-    `SPEC_NORM.md` rule 2 is satisfied more strictly than by `phaseGood`, not less: `OF_post`
-    is a classical post-processor on a natural number.  It names no circuit.
+    `OF_post` is a classical post-processor on a natural number and names no circuit, as
+    `SPEC_NORM.md` rule 2 asks.
 
     `noncomputable`, exactly as `r_found` is; `OF_post a N y m = r` is `Nat` equality, so the
     `if` inside `r_found` uses `Nat.decEq` and no classical choice enters. -/
@@ -545,17 +527,15 @@ noncomputable def shorSuccessProb (dim : Nat) (env : VarEnv) (C : BaseCom dim) (
       * recProb dim (look env "m") (look env "rec" + look env "m")
           (c_eval C (shorInputRho dim env)) y
 
-/-- **`S`.**  ∀ `dim`, ∀ `env`, ∀ order `r` of `a` mod `N`: the record band reads a
-    continued-fraction-good value with probability at least `κ/(log₂ N)⁴`.
+/-- **`S`.**  ∀ `dim`, ∀ `env`, ∀ order `r` of `a` mod `N`: with probability at least `κ/(log₂ N)⁴`
+the record band reads a value from which the post-processor recovers `r`.
 
     `Order`
     (`FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/OrderAndContinuedFractionDefs.lean`)
     pins `r` uniquely, so the `∀ r` is a citation of the number-theoretic object, not a weakening.
 
-    The factoring corollary of §I V0 (`∃ d ∣ N, 1<d<N`, `VanillaFactoring.lean:150`) is not a
-    clause here: it mentions no circuit and no state, so it is post-processing, not `S`.  Stated
-    in `SPECS.md` §5 as the cited corollary; restating it in a field about `C` would be the
-    category error `SPEC_NORM.md` §2 warns against. -/
+    The factoring corollary of §I V0 (`∃ d ∣ N, 1<d<N`) is not a clause here: it mentions no circuit
+    and no state, so it is classical post-processing and not part of `S`. -/
 def shor_S (dim : Nat) (env : VarEnv) (C : BaseCom dim) : Prop :=
   ∀ r : Nat, FormalRV.SQIRPort.Order (look env "a") r (look env "N") →
     shorKappa / (Nat.log 2 (look env "N") : ℝ) ^ 4 ≤ shorSuccessProb dim env C r
@@ -580,7 +560,7 @@ parametrically"*.  Two clauses here, and one deliberate non-claim:
 /-- **`A`.**  Stated on the output of the canonical path: no basis state carrying a `1` on a
     workspace or phase wire has any diagonal weight.  Quantifies over `C` inside, because the
     record's `A` field is `Nat → VarEnv → Prop` — `A` may not depend on a `C` handed to it, or a
-    lane could satisfy it by choosing a convenient lowering. -/
+    proof could satisfy it by choosing a convenient lowering. -/
 def shor_A (dim : Nat) (env : VarEnv) : Prop :=
   ∀ C : BaseCom dim, shorLower dim env = some C →
     ∀ k : Fin (2 ^ dim), (c_eval C (shorInputRho dim env)) k k ≠ 0 →
@@ -618,7 +598,7 @@ theorem embed_does_not_shield_the_control (c o a b d : GExpr) :
 /-- Toffolis in one **uncontrolled** `modMulMCP`: `16·bits²`.
     Four `2·bits`-Toffoli chains per `cAddModN` (`condAdd`, `compareConst`, `condSub`,
     `ctrlCompare`), `bits` of those per `modMulConst`, two `modMulConst` per `modMulInPlace`.
-    §8 pins it at `bits ∈ {2,3,4,8}`.  An exact count only while no constant is `0 mod N`;
+    §11 checks it at `bits ∈ {2,3,4,8}`.  An exact count only while no constant is `0 mod N`;
     `cAddModN`'s `ite (isZero c)` can only lower it, hence `≤` in `shor_R_count`. -/
 def modMulToffoli (bits : Nat) : Nat := 16 * bits ^ 2
 
@@ -669,7 +649,7 @@ def modMulCnot (bits : Nat) : Nat := 44 * bits ^ 2 + 15 * bits
 def modMulToffoliCtrl (bits : Nat) : Nat := 6 * modMulToffoli bits + modMulCnot bits
 
 /-- Synthesis-needing rotations in `qftInv m`: the ladder's `cphase` at angle index `k = i−t`
-    costs two `rot` exactly when `k ≥ 2`.  ⇒ `(m−1)(m−2)`.  §8 pins it for `m < 8`. -/
+    costs two `rot` exactly when `k ≥ 2`.  ⇒ `(m−1)(m−2)`.  §11 checks it for `m < 8`. -/
 def iqftRot (m : Nat) : Nat := (m - 1) * (m - 2)
 
 /-- T gates in `qftInv m`: only the `k = 1` rungs are `T`s, two apiece.  ⇒ `2(m−1)`. -/
@@ -736,10 +716,8 @@ def shorModexpBody : Circ :=
             (GExpr.sub (GExpr.sub (GExpr.var "m") (GExpr.lit 1)) (GExpr.var "j"))))
           (GExpr.var "N") ] MapExpr.idM))
 
-/-- **The anchor — `shor_R_depth` speaks about the program, not about a lookalike.**
-    The draft's `R_depth` inlined this body and never mentioned `FormalRV.QParamSpec.Programs.shor`;
-    deleting the program left it typechecking and provable, which is the deletion-test failure that
-    made a capstone in this repo content-free.  `rfl` here is what re-attaches it. -/
+/-- **`shorModexpBody` is the loop body of the program**, by `rfl`. It connects `shor_R_depth`,
+which is stated on `shorModexpBody`, to `FormalRV.QParamSpec.Programs.shor`. -/
 theorem shorModexp_is_the_body :
     FormalRV.QParamSpec.Programs.shor
       = (Circ.call "nparH" [GExpr.var "m", GExpr.lit 0] MapExpr.idM
@@ -785,9 +763,8 @@ def shor_R_depth : Prop :=
 ## §7. `N` — non-vacuity.  Guards all of the above. -/
 
 /-- **`N_moves`.**  A state the program moves, on the canonical semantics: at some `W`-admitted
-    point the lowering exists and its channel is not the identity.  Deliberately on `c_eval`,
-    not on `0 < comOps` — `Norm.lean`'s `probeSpec` marks the latter as the weakest honest
-    reading, and this lane is not entitled to it. -/
+    point the lowering exists and its channel is not the identity.  It is stated on `c_eval` and not
+    on `0 < comOps`, because a program with gates can still act as the identity. -/
 def shor_N_moves : Prop :=
   ∃ (dim : Nat) (env : VarEnv) (C : BaseCom dim),
     shor_W dim env ∧ shorLower dim env = some C ∧ ∃ ρ : DensityMat dim, c_eval C ρ ≠ ρ
@@ -829,7 +806,7 @@ def shor_N_false_at : Prop :=
 /-! ### §7a. `N_refuted` reduced to one disjunct
 
 `shor_N_refuted` is an obligation of `shorSpec` and it is a five-way disjunction.  Four of the five
-limbs are discharged here: `NF1`–`NF3` are `W`-consistency checks with no gadget content, `NF5` is a
+limbs are refuted here: `NF1`–`NF3` are `W`-consistency checks with no gadget content, `NF5` is a
 projection out of `R_count`, and `NF4` is the only limb that says something about `S` on the real
 program.  `shor_N_refuted_of_NF4` below reduces `shor_N_refuted` to the refutation of `NF4`, in the
 same shape as Grover's `groverRdepthFixed_of_ripple`;
@@ -873,8 +850,7 @@ theorem shor_NF5_refuted :
   exact absurd hc (by simp [CostExpr.eval])
 
 /-- **The reduction.**  `shor_N_refuted` — an obligation of `shorSpec` — follows from the
-refutation of `NF4` alone.  Four limbs discharged, one residual, and the residual is the only limb
-about this program's semantics.
+refutation of `NF4` alone.  The other four limbs are refuted above.
 
 `NF4` is `∃ dim env, shor_W dim env ∧ shor_S dim env Com.cskip` — *the do-nothing program
 satisfies `S`*.  `FormalRV.Examples.Shor.NF4.ofPost_at_zero` gives
@@ -892,23 +868,22 @@ theorem shor_N_refuted_of_NF4
   · exact shor_NF5_refuted h
 
 /-!
-## §8. The `loopsLive` field is vacuous as shipped — reported, and worked around here
+## §8. The `loopsLive` field is vacuous on an elaborated program
 
 `GadgetSpec.loopsLive` (`FormalRV/QParamSpec/Norm.lean`) asks
 `loopsRun aenv env (elabAt … prog) = true`.  But `Circ.instantiate` unrolls every loop into a `.seq`
 chain, so the elaborate contains no `forRange` at all and `loopsRun` returns `true` vacuously —
-including at `m = 0`, where the elaborate is gate-free.  §8's census shows exactly that.  ⇒ the
-field cannot exclude the zero-trip point it was built to exclude.
+including at `m = 0`, where the elaborate is gate-free.  §8's census shows exactly that.  So the
+field does not exclude a zero-trip loop.
 
-The non-vacuous form is `loopsRun` on the source, and it does discriminate: `false` at `m = 0`,
-`true` at `m > 0`.  It is stated below as an extra obligation, not as a replacement — replacing a
-field silently is the failure the norm exists to prevent.
+`loopsRun` on the source does: it is `false` at `m = 0` and `true` at `m > 0`. It is stated below as
+an extra obligation beside the field.
 
 `loopsRun` returns `true` on `.call`, so at source level it checks only the modexp loop; the
 loops inside `nparH`/`qftInv`/`measurePhase` are behind calls and are unchecked. -/
 
-/-- **The non-vacuous zero-trip guard**, on the source program.  Extra — `GadgetSpec` has no
-    field for it, and this is the honest place to say so. -/
+/-- **No loop of the source program is zero-trip.** `GadgetSpec` has no field for this obligation.
+`FormalRV.Examples.Shor.Slots.shor_loopsLiveSource_holds` proves it. -/
 def shor_loopsLive_source : Prop :=
   ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
     loopsRun shorAenv env FormalRV.QParamSpec.Programs.shor = true
@@ -916,15 +891,15 @@ def shor_loopsLive_source : Prop :=
 /-!
 ## §9. The eight obligations — each is exactly a `GadgetSpec` field type
 
-`abbrev`, so §10's assembler matches them definitionally.  A line that drifts from the record's
-shape is a type error at `shorSpec`, which is the whole point of turning prose into a record. -/
+They are `abbrev`s, so §10's assembler matches them definitionally: an obligation that does not have
+the shape of the field is a type error at `shorSpec`. -/
 
 /-- `lowers` — the elaborate lowers, and does at least one operation. -/
 abbrev shor_lowers : Prop :=
   ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
     ∃ C : BaseCom dim, shorLower dim env = some C ∧ 0 < comOps C
 
-/-- `loopsLive` — vacuous as shipped (§8).  Kept because omitting it is not an option. -/
+/-- `loopsLive`. It holds vacuously on an elaborated program (§8). -/
 abbrev shor_loopsLive : Prop :=
   ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
     loopsRun shorAenv env (elabAt shorGenv shorAenv (shorFuel env) env
@@ -968,8 +943,9 @@ lowers the body and applies `Com.control?` per `embedU` leaf over `{R, CNOT}`
 (`GateLangLower.lean`), which is closed under one control.
 `FormalRV.Examples.Shor.Slots.controlled_toffoli_lowers` proves it ∀-parametrically at four
 abstract wires and `FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers` at this cell at every
-`dim`.  The cell is accepted by the canonical compiler; no theorem says the compiled term means
-the controlled channel (`GateLangLower.lean` records this), which is a separate open obligation.
+`dim`.  These two theorems say only that the cell is accepted. That a term compiled by
+`Com.control?` is the controlled channel is `c_eval_control?_eq`
+(`FormalRV/QPE/ControlCompileChannel.lean`), under its hypotheses on the wires.
 
 The cost model (`GateLang` §9a) prices what `Com.control?` → `BaseUCom.control` emits, per
 `embedU` leaf, so `Circ.costSym` of this program is `some`.  Under one control the multiplier is
@@ -1044,7 +1020,7 @@ theorem shor_R_count_uncontrolled_is_false :
 
     `shor_R_count` is `∀ env`, and one point is one point: this is the anti-vacuity control, showing
     the clauses are satisfiable at the environment where the uncontrolled ones fail.  §11 sweeps
-    12 960 environments including every degenerate corner (`N ∈ {0,1}`, `a = 0`, `ainv = 0`). -/
+    1440 environments, including the degenerate corners (`N ∈ {0,1}`, `a = 0`, `ainv = 0`). -/
 theorem shor_R_count_controlled_holds_at_pin :
     (shorCE.eval rPinEnv []).meas = look rPinEnv "m"
     ∧ (shorCE.eval rPinEnv []).toff
@@ -1126,7 +1102,7 @@ noncomputable def shorSpec
   N_false_at  := shor_N_false_at
   N_refuted   := hNf
 
-/-- …and the record really carries the exercise's program, not a lookalike. -/
+/-- The record carries the program `FormalRV.QParamSpec.Programs.shor` and its environment. -/
 theorem shorSpec_carries_the_circuit
     (hLow : shor_lowers) (hLoops : shor_loopsLive) (hS : shor_S_holds) (hA : shor_A_holds)
     (hR : shor_R_holds) (hRd : shor_R_depth_holds) (hN : shor_N_moves_holds)
@@ -1253,7 +1229,7 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
   | none   => false)
 
 -- The five `shor_R_count` clauses, swept.  A `#guard` is never the claim (project rule 3);
--- `shor_R_count` is `∀ env` and this is 4 320 of them.  It rules out a closed form that is right
+-- `shor_R_count` is `∀ env` and this is 1440 of them.  It rules out a closed form that is right
 -- for a circuit the program does not run.  The sweep includes the degenerate corners `N ∈ {0,1}`,
 -- `a = 0`, `ainv = 0` that `W` excludes but `shor_R_count` does not — they are exactly where
 -- `cAddModN`'s `if not c = 0` guard fires, and they are why `R3` is a sandwich and not an equality.
@@ -1270,9 +1246,7 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
       && (c.rot ≤ 36 * m * modMulToffoli bits + iqftRot m)
       && (iqftT m ≤ c.t))))))).all id
 
--- …and the old `R2`/`R3` FAIL on that same sweep wherever the guard does not fire, which is what
--- makes the change a correction rather than a widening.  (At `a = 0` the old `R3` accidentally
--- holds, so the witness is taken at a non-degenerate point.)
+-- The uncontrolled forms of `R2` and `R3` fail at a point where the guard does not fire.
 #guard (let e : VarEnv := [("m", 3), ("bits", 3), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 100)]
         let c := shorCE.eval e []
         (! (c.toff ≤ 3 * modMulToffoli 3)) && (c.rot != iqftRot 3))
@@ -1286,12 +1260,8 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
   ((Circ.cost? (cenv m 4) []
     (elabAtC m 4 (Circ.call "qftInv" [GExpr.var "m", GExpr.lit 0] MapExpr.idM)))
      == some { t := iqftT m, toff := 0, cliff := iqftCliff m, rot := iqftRot m, meas := 0 }))
--- `cliff` fell from `2·m` to `m` — one Clifford per measurement site, and it is the record
--- migration measured.  `measurePhase` released each phase wire with `Circ.mzRecord`, whose
--- `CX q (rec+i)` copied the outcome to a durable wire; that copy existed only because
--- `Circ.toBaseCom` discarded `measure`'s record index.  The lowering now writes the record
--- directly, so the copy is gone and the cell is `Circ.mzInto` — measure into the slot, reset.
--- Re-measured, not adjusted to fit: `#eval` gave cliff = 0,1,2,3 at m = 0,1,2,3.
+-- `cliff` is `m`, one Clifford per measurement: `Circ.mzInto` measures into the record slot and
+-- resets the wire, and only the reset costs a gate.
 #guard (List.range 8).all (fun m =>
   ((Circ.cost? (cenv m 4) []
       (elabAtC m 4 (Circ.call "measurePhase" [GExpr.var "m", GExpr.lit 0, GExpr.var "rec",
@@ -1301,27 +1271,26 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 -- §7 witness 1  the strict bundle really is uninhabitable at the repo's own N = 15
 #guard ¬ ((2 : Nat) ^ 8 ≤ 2 * 15)
 
--- §3 W6  the census environments are all non-degenerate, so nothing above was checked at a
---    base the narrowed `W` now excludes.  (`cenv` fixes `a = 2`, `N = 15`.)
+-- §3 W6 the census environments are all non-degenerate.  (`cenv` fixes `a = 2`, `N = 15`.)
 #guard (List.range 6).all (fun m => look (cenv m 4) "a" % look (cenv m 4) "N" != 1)
 #guard look shorWitnessEnv "a" % look shorWitnessEnv "N" = 2      -- …and the §3a witness
 
 -- Compiled checks of the statements above.
 
--- SC-S3  why `phaseGood` is not the success event: it calls useless outcomes successes
+-- §4 why `phaseGood` is not the success event: it accepts outcomes that recover no order
 -- At the repo's own witness (`VanillaRelaxed.witness15`: a=2, N=15, r=4, m=8) `phaseGood`'s set
 -- is `{0, 64, 128, 192}`.  `y=0` (s=0) and `y=128` (s/r = 1/2, CF denominator 2, and 2²=4≢1 mod 15)
--- recover no order — so half the "successes" are failures under the shipped `r_found`.
+-- recover no order — so half the "successes" are failures under `r_found`.
 #guard ((List.range 256).filter (fun y => decide (phaseGood 8 4 y))) = [0, 64, 128, 192]
 #guard (List.range 12).all (fun r => decide (phaseGood 8 (r + 1) 0))   -- y = 0 is always "good"
 
 -- NF4  the premise of the identity-passes-`S` argument, on the spec's own input state
--- The record band `[rec, rec+m)` carries no set wire, so the do-nothing channel reads `y = 0`.
+-- The input state sets no wire of `[rec, rec+m)`.
 #guard (List.range 5).all (fun k =>
   let m := k + 3; let bits := 5
   (List.range m).all (fun i => ! shorInputFun m bits (m + arithWidth bits + i)))
 
--- §6  the draft's `R_depth` was a false `Prop`: three counterexamples at `0<m ∧ 0<bits`
+-- §6 `R_depth` is false under `0<m ∧ 0<bits` alone: three counterexamples
 -- With `gcd(a,N) ≠ 1` the constant `a^(2^k) mod N` is `0`, `cAddModN`'s `ite (isZero c)` deletes
 -- the chains, and the comparison flag `m+bits+1` is never touched.  `W3` is what excludes these.
 private def flagAt (m bits N a ainv j : Nat) : Bool :=
@@ -1337,18 +1306,13 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
 -- P8: the R column must not elaborate.  `Circ.wires` is blind to `.call`, so `pevalAt` has to
 -- inline completely or the reading above is an under-report rather than a fact.
 #guard (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody).hasCall = false
--- **And `hasCall` is not the whole guard here either** — the very failure this line exists to
--- prevent (`Circ.wires` under-reporting) is also caused by a free variable, which `hasCall`
--- cannot see: `Circ.wires [] [] (X (var "nope")) = [0]`, a wire silently invented.
--- `groundIn` is the right predicate and `groundClosed` would be wrong here: after `pevalAt` at
--- `rknown = []` this term legitimately carries its own parameters free, to be supplied by the
--- `VarEnv` the reading is taken under.  Measured: `freeVars [] = ["j","m","bits","a","N","ainv"]`
--- — `j` from the enclosing `forRange` (`shor_R_depth` reads under `("j", j₁) :: env`) and the
--- other five from `cenv`.  So the honest claim is *call-free, and every free name is supplied*:
+-- `hasCall = false` is not enough: a free variable also makes `Circ.wires` under-report, since
+-- `Circ.wires [] [] (X (var "nope")) = [0]`. After `pevalAt` at `rknown = []` the term still has
+-- its own parameters free: `j` from the enclosing `forRange` and the others from `cenv`. So the
+-- check is that every free name is one the `VarEnv` supplies (`groundIn`), not `groundClosed`.
 #guard (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody).groundIn
          ["j", "m", "bits", "N", "a", "ainv", "rec"] = true
--- The negative control for that line — drop `j` from the supplied set and it must refuse,
--- otherwise `groundIn` is reading nothing and the `known` list is decoration.
+-- Negative control: without `j` in the supplied set the check fails.
 #guard (Circ.pevalAt shorGenv shorAenv [] 24 shorModexpBody).groundIn
          ["m", "bits", "N", "a", "ainv", "rec"] = false
 -- …and the whole program on the same route, whose free set is the five `cenv` names (no `j`).

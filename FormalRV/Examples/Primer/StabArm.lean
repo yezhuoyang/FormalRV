@@ -18,8 +18,8 @@ strict full-density equality fails for this channel on every non-zero input.
 
 `specTriple`'s `| none =>` arm (in `QParamMeaning`) is `satisfiesKetStab`: the output must equal the
 target only after `forgetRest` resets every wire the `ensures` does not name, which is the partial
-trace built from `Com.meas` without partial-trace theory. The strict full-density form is kept as
-`specTripleTooStrong`; §K shows this block cannot meet it. Under this arm sequential composition
+trace built from `Com.meas` without partial-trace theory. §K shows that
+this block cannot meet the full density equality. Under this arm sequential composition
 needs a blindness hypothesis (`SpecTriple.seqBlind`), which `SpecTriple.seqFull` discharges when the
 middle assertion names every wire. The Rail drivers producing this arm are
 `specTriple_of_phase_eigen` and `specTriple_of_conjugation`.
@@ -335,8 +335,8 @@ theorem Xw_conjTranspose (dim w : Nat) :
 
 /-! ## §H The channel, at generic `n` -/
 
-/-- **`gadgetPaper`'s lowered channel, as a family in `n`.**  Pinned to the corpus's own
-    lowering by `gp_lower_pin` (`rfl`) at two independent points. -/
+/-- **`gadgetPaper`'s lowered channel, as a family in `n`.**  `gp_lower_pin1` and `gp_lower_pin2`
+check by `rfl`, at two points, that it is the lowering of the gadget in `primer.prog`. -/
 noncomputable def gpChanN (dim d a n cb : Nat) : BaseCom dim :=
   Com.useq (cxCom dim d a n)
     (Com.useq (Com.embedU (BaseUCom.H a))
@@ -352,8 +352,8 @@ On any input whose ancilla and record wires read `|0⟩`, `gadgetPaper`'s channe
 — the two measurement branches, differing by an `X` on the record wire, each carrying half the
 weight, and each carrying the input back unchanged on the data band.
 
-The Rz cascade is load-bearing.  `O2` is what supplies the parity sign, and `O3` is what cancels
-it; reading `Rz(d+i, 0)` as the identity breaks the data marginal, not just a phase. -/
+The Rz cascade is needed: `O2` supplies the parity sign and `O3` cancels it. Reading `Rz(d+i, 0)` as
+the identity gives a wrong data marginal. -/
 theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     (hne : ∀ i, i < n → d + i ≠ a) (hnc : ∀ i, i < n → d + i ≠ cb)
     (hlt : ∀ i, i < n → d + i < dim)
@@ -438,7 +438,7 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
 The arm itself is in `QParamMeaning.lean` §1c′: `resetAt` / `resetChain` / `forgetRest` /
 `satisfiesKetStab` and its two congruences live there, and `specTriple`'s `| none =>` line is
 `satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
-to state the obligation but a measuring lane needs in order to discharge it: that `forgetRest` is
+to state the obligation but a measuring proof needs in order to discharge it: that `forgetRest` is
 blind to an `X` on a wire it forgets, wherever that wire sits in the rest-set.
 
 The notion is the partial trace, and it needs no partial-trace theory: resetting the wires the
@@ -484,7 +484,7 @@ theorem forgetRest_blind_mem (dim w : Nat) :
 
 /-! ### §I-b The obligation -/
 
-/-! ### §I-d The driver a one-bit-record measuring lane owes -/
+/-! ### §I-d The driver a one-bit-record measuring proof owes -/
 
 /-- **Two branches differing by an `X` on a forgotten wire.**  Needs no fact about the
     record wire's own state, and works at any position of that wire inside the rest-set — which is
@@ -758,24 +758,15 @@ theorem gp_restWires_mem (g : ℕ → ℂ)
 
 end Row
 
-/-- **The `gadgetPaper` row — closed, at generic `n`, `d`, `a`, `cb` and `dim`.**
+/-- **The `gadgetPaper` row**, at generic `n`, `d`, `a`, `cb` and `dim`.
 
-The row the full `dim`-wide equality made false — measured off by `9.36e-01` on the record wire,
-and refuted in terms by `gp_strict_arm_is_false` below at every `n` on every non-zero input — is
-true as a marginal, and this is its proof.
+The `ensures` is a superposition on the data band and the ancilla and does not name the record wire,
+so `specTriple` compares the states after forgetting the unnamed wires (`satisfiesKetStab`). The
+full equality on `dim` wires is false for this channel on every non-zero input
+(`gp_strict_arm_is_false`).
 
-**This row could not have been closed any other way, and no `.prog` edit reaches it.**  The
-`ensures` already names exactly the wires it means (data band ⊗ ancilla) and no others; the falsity
-came entirely from `Assertion.toVec` padding the unnamed record wire with `|0⟩` while the old arm
-demanded full-`dim` equality.  A `Writer` cannot express this block's superposition, so the sound
-writer arm was unreachable by construction too.  Correcting the semantics was forced, not chosen.
-
-**The name matters.**  A `<block>_correct` theorem concludes a `specTriple`, and this one's
-conclusion really is `specTriple gadgetPaperReq …`, not a synonym such as `specTripleStabilises`.
-
-Nothing here evaluates an amplitude.  `gp_runN` is stated at an arbitrary vector in the ancilla-
-and-record-zero subspace, and the parsed `Σ x < 2^n . α(x) · …` lands in it whatever `α` is —
-which is why the `∀α` binder costs one `intro`. -/
+The proof applies `gp_runN`, which holds for every vector whose ancilla and record wires read `|0⟩`,
+so the amplitudes `α` stay arbitrary. -/
 theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
     (hd : c.lookupVar "d" = (d : ℂ)) (ha : c.lookupVar "a" = (a : ℂ))
     (hn : c.lookupVar "n" = (n : ℂ))
@@ -841,11 +832,10 @@ theorem gadgetPaper_row_is_about_the_corpus_circuit :
                    ("n", ((1 : Nat) : ℂ)), ("cb", ((2 : Nat) : ℂ))] } 3 (gpChanN 3 0 1 1 2) :=
   ⟨gp_lower_pin1, gadgetPaper_row_is_satisfiable⟩
 
-/-! ## §K The negative control — the strict arm is false of this very channel
+/-! ## §K The full equality is false for this channel
 
-A row that passed both arms would prove the change bought nothing.  This is not a numerical
-measurement: it is a theorem that `gadgetPaper`'s channel cannot satisfy `specTriple`'s current
-`| none =>` line on any non-zero input, at every `n`. -/
+`gadgetPaper`'s channel does not send a non-zero input to the pure state that `Assertion.toVec`
+writes on all `dim` wires, at any `n`: it leaves the record wire mixed. -/
 
 theorem uc_eval_X_sq (dim cb : Nat) (hcb : cb < dim) :
     uc_eval (BaseUCom.X cb : BaseUCom dim) * uc_eval (BaseUCom.X cb : BaseUCom dim) = 1 := by
@@ -866,10 +856,8 @@ theorem outer_eq_zero (dim : Nat) (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (h : 
   rw [Fin.eq_zero j]
   simpa using hw0
 
-/-- **The row is not satisfied by the old arm.**  If it were, the record wire would have to
-    come back at `|0⟩` — and the run leaves it maximally mixed.  ⇒ the corrected arm is not a
-    weakening for convenience: it is the only arm this block can meet, and the block is the
-    corpus's own `primer.prog` text. -/
+/-- **The full equality on `dim` wires is false.** It would require the record wire to return to
+`|0⟩`, and the run leaves that wire maximally mixed. -/
 theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     (hne : ∀ i, i < n → d + i ≠ a) (hnc : ∀ i, i < n → d + i ≠ cb)
     (hlt : ∀ i, i < n → d + i < dim)
@@ -919,9 +907,8 @@ theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < d
 
 end FormalRV.QParamSpec.StabArm
 
-/-- Anti-drift: this file's `qparmspec_def` and the lane's (`CorpusPrimer.gadgetPaperReq`,
-    added in 36e5c2c0) are the same parsed block, by `rfl`.  Two `qparmspec_def`s of one block are
-    harmless only while this holds; if the `.prog` gains a second `gadgetPaper` this goes red. -/
+/-- This file's `gadgetPaperReq` and `CorpusPrimer.gadgetPaperReq` are the same parsed block, by
+`rfl`. -/
 theorem gadgetPaperReq_is_the_lane_one :
     FormalRV.QParamSpec.StabArm.gadgetPaperReq
       = FormalRV.QParamSpec.CorpusPrimer.gadgetPaperReq := rfl

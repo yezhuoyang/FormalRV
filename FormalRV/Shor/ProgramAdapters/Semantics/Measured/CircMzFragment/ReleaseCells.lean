@@ -33,11 +33,11 @@ open scoped Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. The recognisers — the three shipped release cells, and nothing else -/
+/-! ## §1. The recognisers of the three release cells -/
 
 /-- Recognise exactly `Circ.mz q = .seq (.measure q q) (.cif q (.X q))`.  Deliberately narrower
-than `CircEGateBridge.mzPeep?`, which accepts `mzPeepOf q c` for any classical slot `c`; see the
-module header for why that is unsound on the density rail. -/
+than `CircEGateBridge.mzPeep?`, which accepts `mzPeepOf q c` for any classical slot `c`. When
+`c ≠ q` the density channel also writes wire `c`, so the cell does more than clear `q`. -/
 def isMz : Circ → Option GExpr
   | .seq (.measure q c) b => if Circ.seq (Circ.measure q c) b = Circ.mz q then some q else none
   | _ => none
@@ -48,7 +48,7 @@ theorem isMz_mz (q : GExpr) : isMz (Circ.mz q) = some q := by
   have h : Circ.seq (Circ.measure q q) (Circ.cif q (Circ.X q)) = Circ.mz q := rfl
   rw [h, ite_eq_left rfl]
 
-/-- Inversion: the recogniser fires only on the shipped cell. -/
+/-- Inversion: the recogniser fires only on `Circ.mz q`. -/
 theorem isMz_eq_some {c : Circ} {q : GExpr} (h : isMz c = some q) : c = Circ.mz q := by
   unfold isMz at h
   split at h
@@ -61,8 +61,7 @@ theorem isMz_eq_some {c : Circ} {q : GExpr} (h : isMz c = some q) : c = Circ.mz 
       · exact absurd h (by simp)
   · exact absurd h (by simp)
 
-/-- Recognise the X-basis release cell `H q ; mz q` (`Release.mxCell`).  `Circ.denote` sends this to
-the identity, so it is exactly the construct the value rail cannot see. -/
+/-- Recognise the X-basis release cell `H q ; mz q`. -/
 def isMx : Circ -> Option GExpr
   | .seq (.H q) b => if b = Circ.mz q then some q else none
   | _ => none
@@ -86,20 +85,20 @@ theorem isMx_eq_some {c : Circ} {q : GExpr} (h : isMx c = some q) :
 
 /-- The paper's `mx_rz` cell, as a `Circ`.
 
-Transcribed from the frozen `powerProductRelease` (`gidneyGadgets` in
+It is the cell of `powerProductRelease` (`gidneyGadgets` in
 `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`):
 
     H q ⨾ measure q q ⨾ cif q ( CZ (pp+S) (addr+i) ⨾ X q )
 
-i.e. an X-basis measure-and-clear whose classical fixup carries a diagonal phase correction `P` in
+an X-basis measure-and-clear whose classical fixup carries a diagonal phase correction `P` in
 front of the reset `X`.  `⨾` is `infixr` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the
-association is exactly the right-nesting below.  This is the cell `mzPeep?` cannot see. -/
+association is the right-nesting below. `CircEGateBridge.mzPeep?` does not recognise this cell. -/
 def mxRzCell (q : GExpr) (P : Circ) : Circ :=
   Circ.seq (Circ.H q) (Circ.seq (Circ.measure q q) (Circ.cif q (Circ.seq P (Circ.X q))))
 
 /-- Recognise the `mx_rz` cell, returning the released wire and its phase fixup.  Every one of the
-four index positions is checked against `q`: a cell that measured one wire and conditioned on
-another would be a different circuit on this rail (§10 `isMxRz_refuses_crossed_cell`). -/
+four index positions is checked against `q`, because a cell that measures one wire and conditions on
+another is a different circuit (`isMxRz_refuses_crossed_cell`, §10). -/
 def isMxRz : Circ → Option (GExpr × Circ)
   | .seq (.H q) (.seq (.measure q1 c1) (.cif c2 (.seq P (.X q2)))) =>
       if Circ.seq (Circ.H q) (Circ.seq (Circ.measure q1 c1) (Circ.cif c2 (Circ.seq P (Circ.X q2))))
@@ -127,8 +126,8 @@ theorem isMxRz_eq_some {c : Circ} {q : GExpr} {P : Circ} (h : isMxRz c = some (q
 
 /-! ### The three recognisers are pairwise disjoint on the cells they accept
 
-Needed because `dFrag`/`dSafe`/`dSem` consult them in a fixed order: if two could fire on the same
-term the later arms would be unreachable and the fragment's meaning would depend on that order. -/
+`dFrag`, `dSafe` and `dSem` consult the recognisers in a fixed order. Disjointness means that their
+results do not depend on that order. -/
 
 theorem isMz_none_of_mxRzCell (q : GExpr) (P : Circ) : isMz (mxRzCell q P) = none := rfl
 
@@ -148,20 +147,16 @@ theorem isMxRz_none_of_mx (q : GExpr) : isMxRz (Circ.seq (Circ.H q) (Circ.mz q))
 
 /-! ## §2. The phase sub-language
 
-The `mx_rz` cell's fixup and the vent's `cif` body are both diagonal sub-circuits.  They get their
-own tiny grammar (`dPhase`) and their own wire conditions (`pSafe`), kept separate from `dFrag` /
-`dSafe` for two reasons:
-
-* layering — the phase layer's channel theorem (§4c) is proved on its own, so `dFrag_channel_pureOf`
-  may consume it in the `mx_rz` arm without circularity;
-* recursion — `isMxRz` returns the fixup `P` from inside the matched subterm, which the equation
-  compiler cannot see as structurally smaller, so `dSafe` could not recurse into it. -/
+The fixup of the `mx_rz` cell is a diagonal sub-circuit. It has its own grammar (`dPhase`) and its
+own wire conditions (`pSafe`), separate from `dFrag` and `dSafe`. The channel theorem of the phase
+layer (§4c) can then be used in the proof of `dFrag_channel_dSem`. Also, `isMxRz` returns the fixup
+from inside the matched subterm, which the equation compiler does not see as structurally smaller,
+so `dSafe` cannot recurse into it. -/
 
 /-- Circuits that are pure phase: `Rz`, controlled phase, and their sequences, conditionals and
-loops.  The `.ite` arm is load-bearing: the frozen `maskedPhaseFlips`
-(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is
-`forRange / forRange / ite / ctrl _ (Circ.Z _)`, and without `.ite` the vent's phase body is refused
-(measured, §10). -/
+loops. The `.ite` arm is needed for `maskedPhaseFlips` (`gidneyGadgets` in
+`FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`), which is a double loop over a
+conditional controlled phase. -/
 def dPhase : Circ → Bool
   | .skip => true
   | .Rz _ _ => true
@@ -187,7 +182,7 @@ def pSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
         pSafe dim off b ((v, lo.eval env aenv + k) :: env) aenv
   | _, _, _, _ => False
 
-/-! ## §3. `EGate` plumbing — the shift and the fold -/
+/-! ## §3. The shift and the fold on `EGate` -/
 
 theorem shiftEGate_seq (m : Nat) (a b : EGate) :
     shiftEGate m (EGate.seq a b) = EGate.seq (shiftEGate m a) (shiftEGate m b) := rfl
@@ -230,11 +225,11 @@ theorem shiftEGate_comp (m m' : Nat) : ∀ e : EGate,
   | mz q => show EGate.mz _ = EGate.mz _; rw [EGate.mz.injEq]; omega
   | seq _ _ ih1 ih2 => show EGate.seq _ _ = EGate.seq _ _; rw [ih1, ih2]
 
-/-- The bounded loop-lowering rung, list-general.
-`CircBaseComBridge.toBaseCom_forRange_foldl` asks for the body's lowering at every `k`; a caller
-that only knows its layout inside the loop cannot supply that.  Asking for it anyway is the vacuity
-trap — this is the rung to use.  Stated over an arbitrary index list so that both `forRange` (over
-`List.range n`) and `forRangeDown` (over `(List.range n).reverse`) instantiate it. -/
+/-- The lowering of a loop over a list of indices, given the lowering of the body at each index of
+the list. `CircBaseComBridge.toBaseCom_forRange_foldl` asks for the body's lowering at every `k`,
+which a caller that knows its layout only inside the loop cannot supply. It is stated over an
+arbitrary index list so that both `forRange` (over `List.range n`) and `forRangeDown` (over
+`(List.range n).reverse`) instantiate it. -/
 theorem toBaseCom_foldl_mem (dim : Nat) (aenv : ArrEnv) (off : Nat) (b : Circ)
     (envOf : Nat → VarEnv) (cell : Nat → BaseCom dim) :
     ∀ (ks : List Nat),
@@ -280,8 +275,8 @@ theorem toBaseCom_forRangeDown_foldl_mem (dim : Nat) (aenv : ArrEnv) (env : VarE
 
 /-! ## §4. The leaf rule
 
-Every reversible leaf goes through `CircTwoRailBridge.straightLine_c_eval_pureOf`, which is already
-offset- and `aenv`-general.  The only new content is that `gateShift` and `shiftGate` agree
+Every reversible leaf goes through `CircTwoRailBridge.straightLine_c_eval_pureOf`, which holds at
+every offset and `aenv`. `gateShift` and `shiftGate` agree
 (`CircGateBridge.gateShift_eq_shiftGate`), so the `Gate` side and the `EGate` side name the same
 shifted gate. -/
 
@@ -298,8 +293,8 @@ theorem leaf_channel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
 /-! ## §4b. A diagonal gate is invisible on the `pureOf` column
 
 `CircTwoRailBridge.c_eval_embedU_pureOf` needs the unitary to map a basis vector to a basis vector
-on the nose.  A phase gate does not: it scales.  But the channel conjugates, so a unit-modulus
-scalar cancels — which is the whole reason `dSem` may erase `Rz` here. -/
+exactly. A phase gate multiplies it by a scalar of modulus one. The channel conjugates, so that
+scalar cancels, and `dSem` may erase `Rz`. -/
 
 /-- The phase-tolerant conjugation rule. -/
 theorem c_eval_embedU_pureOf_phase (dim : Nat) (u : BaseUCom dim) (f f' : Nat -> Bool) (z : ℂ)
@@ -314,9 +309,8 @@ theorem c_eval_embedU_pureOf_phase (dim : Nat) (u : BaseUCom dim) (f f' : Nat ->
   rw [h1, hu, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hz,
     one_smul, pureOf]
 
-/-- `Circ.Rz`'s density channel is the identity on basis states — so the `EGate` rail's
-erasure of it is sound here.  This is a statement about the diagonal of the channel only; a phase
-that is invisible on `pureOf` is emphatically not invisible to interference. -/
+/-- `Circ.Rz`'s density channel is the identity on basis states — so `dSem` may erase it. This is a
+statement about basis states only: the phase does matter to interference. -/
 theorem rz_channel_pureOf (dim : Nat) (j : Nat) (hj : j < dim) (lam : ℝ) (f : Nat -> Bool) :
     c_eval (Com.embedU (BaseUCom.Rz lam j : BaseUCom dim)) (pureOf dim f) = pureOf dim f := by
   refine c_eval_embedU_pureOf_phase dim _ f f
@@ -332,10 +326,7 @@ theorem rz_channel_pureOf (dim : Nat) (j : Nat) (hj : j < dim) (lam : ℝ) (f : 
 
 /-- …and so is a controlled phase.  `Circ.ctrl q (.Rz t k)` — the language's `CZ`/`cphase` —
 lowers to `BaseUCom.controlled_Rz`, which `QPE.controlled_Rz_acts_on_basis_correct` shows scales a
-basis vector by a unit-modulus phase.  Same conjugation argument as §4b.
-
-⇒ Every `ctrl` in the frozen G25 tree is a controlled phase (measured: no general `ctrl` occurs), so
-this one arm removes `ctrl` as a blocker entirely. -/
+basis vector by a unit-modulus phase.  The conjugation argument is the same. -/
 theorem cphase_channel_pureOf (dim : Nat) (cq ct : Nat) (hq : cq < dim) (ht : ct < dim)
     (hqt : cq ≠ ct) (lam : ℝ) (f : Nat → Bool) :
     c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz cq ct lam : BaseUCom dim))
@@ -351,23 +342,16 @@ theorem cphase_channel_pureOf (dim : Nat) (cq ct : Nat) (hq : cq < dim) (ht : ct
     simp
   · rw [ite_eq_right h]; simp
 
-/-! ## §4c. The phase layer's channel — proved on its own
+/-! ## §4c. The phase layer's channel
 
 A circuit built only from `Rz` and controlled phases is diagonal, so its density channel fixes every
-`|f⟩⟨f|`.  §4c is that statement for a whole sub-circuit rather than one gate.
-
-It is proved by a direct induction on `dPhase`'s six arms, deliberately not as a corollary of
-§8's `dFrag_channel_pureOf`.  That is the layering: §8's `mx_rz` arm consumes this theorem, so
-routing this one through §8 would be circular.  Six arms is also less work than the corollary. -/
+`|f⟩⟨f|`. The proof is a direct induction on `dPhase` and not a corollary of `dFrag_channel_dSem`
+(§8), whose `mx_rz` arm uses this theorem. -/
 
 /-- **A phase sub-circuit's density channel fixes every basis state.**
 
-On the diagonal only.  This is precisely the content that makes `mx_rz`'s phase fixup inert for a
-`pureOf → pureOf` claim, and precisely the content that would be wrong to quote for interference.
-
-No `0 < dim` hypothesis, deliberately: `pSafe` carries a bound at every leaf (`.skip` asks for
-`0 < dim` itself), so dimension-positivity is already implied wherever the statement is inhabited.
-Carrying it as well would read as a real requirement and is not one. -/
+This is a statement about basis states only and says nothing about interference. There is no
+`0 < dim` hypothesis, because `pSafe` already implies it (`.skip` asks for `0 < dim` itself). -/
 theorem pSafe_channel_id (dim : Nat) :
     ∀ c : Circ, dPhase c = true →
       ∀ (aenv : ArrEnv) (env : VarEnv) (off : Nat), pSafe dim off c env aenv →
@@ -454,27 +438,20 @@ theorem dPhase_fixes_smul_pureOf (dim : Nat) (P : Circ) (hP : dPhase P = true)
   have hEq : Pc' = Pc := by rw [hPc'] at hPc; exact Option.some.inj hPc
   rw [← hEq, c_eval_smul, hid g]
 
-/-! ## §5. The `mz` cell on the two rails, and the `cif` rung
+/-! ## §5. A conditional with a phase body
 
 `update` (QuantumLib) and `Function.update` (`EGate.applyNat`) are the same map
-(`update_eq_Function_update`) — the one place the release cell's two descriptions meet. -/
+(`update_eq_Function_update`). -/
 
 /-- **A conditional whose body fixes every basis state is the identity on the diagonal.**
 
-The rung the vent needs.  `Circ.cif c b` lowers to `Com.meas (off+c) b' Com.cskip`
-(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), i.e. it branches on the quantum
-wire.  When the body is a phase network both branches are the identity, so the two rails agree —
-whichever way the branch falls, and therefore without any claim about what the wire holds.
+`Circ.cif c b` lowers to `Com.meas c b' Com.cskip` (`Circ.toBaseCom` in
+`FormalRV/Shor/Program/GateLangLower.lean`), so it branches on wire `c`. When the body fixes every
+basis state, both branches are the identity on `|f⟩⟨f|`, whatever the wire holds.
 
-This lemma is for a body that acts as a phase (`ventPhaseup`). `dSem` (§7c) has a conditional arm,
-so a body that moves amplitude is admitted too, by `cif_channel_pureOf`.
-
-What this does not say.  The vent (`ventPhaseup`) exists to apply a phase correction conditioned
-on a measurement outcome.  This theorem says that correction moves no probability mass, which is why
-the diagonal cannot distinguish the vent from a no-op.  It is emphatically not a proof that the vent
-is correct; that is a coherence claim and this column cannot see it.
-
-Assembled from the existing `CircMeasuredRailBridge.c_eval_meas_pureOf` — no projector algebra. -/
+A phase correction conditioned on a measurement outcome is of this form. The theorem says that such
+a correction does not change a basis state. It does not say that the correction is the right one,
+which is a claim about coherence. -/
 theorem cifPhase_channel_pureOf (dim j : Nat) (hj : j < dim) (A : BaseCom dim)
     (hA : ∀ f, c_eval A (pureOf dim f) = pureOf dim f) (f : Nat → Bool) :
     c_eval (Com.meas j A Com.cskip) (pureOf dim f) = pureOf dim f := by
@@ -486,15 +463,12 @@ theorem cifPhase_channel_pureOf (dim j : Nat) (hj : j < dim) (A : BaseCom dim)
 /-! ## §6. The `mx_rz` cell
 
 `CircMeasuredRailBridge.mxCell_channel_pureOf` proves the X-basis release `H q ; mz q` clears its
-wire, by an explicit projector argument.  The frozen `powerProductRelease` release is the paper's
-`mx_rz`, which differs in one place: its classical-feedback body is `⟨phase network⟩ ; X q` rather
-than `X q`.
+wire, by an explicit projector argument. The paper's `mx_rz` release (`mxRzCell`) differs in one
+place: its classical-feedback body is `⟨phase network⟩ ; X q` and not `X q`.
 
-§6 says that difference is invisible on the diagonal: if the conditional's extra prefix fixes the
-on-branch state, the whole conditional has the same channel.  So the `mx_rz` cell's channel reduces
-to `mxCell`'s without redoing the projector algebra — the prefix is discharged by §4c and
-`c_eval_smul` (`FormalRV/Core/DensitySem.lean`), because the on-branch state is a scalar multiple of
-a basis state. -/
+`meas_body_swap` and `mxOnBranch` show that a prefix which fixes the on-branch state does not change
+the channel of the conditional. §6c does not use them, because at `off = 0` the conditional of the
+aliased cell does not run. -/
 
 /-- **A conditional's body may be prefixed by anything that fixes the on-branch state.** -/
 theorem meas_body_swap (dim j : Nat) (A B : BaseCom dim) (rho : DensityMat dim)
@@ -521,12 +495,10 @@ theorem meas_body_swap (dim j : Nat) (A B : BaseCom dim) (rho : DensityMat dim)
 
 /-! ### §6b. The on-branch state of an X-basis measurement
 
-The last computation the `mx_rz` cell needs.  After `H` and the bare measurement, projecting onto
-outcome 1 leaves a scalar multiple of a basis state — `½ · |f[j:=1]⟩⟨f[j:=1]|`.  That is exactly the
-shape `dPhase_fixes_smul_pureOf` consumes, so §6's swap applies and the phase prefix drops out.
-
-Stages 1–2 mirror `CircMeasuredRailBridge.mxCell_channel_pureOf`; only the final projection is
-new. -/
+After `H` and a bare measurement, projecting onto
+outcome 1 leaves a scalar multiple of a basis state — `½ · |f[j:=1]⟩⟨f[j:=1]|`.
+`dPhase_fixes_smul_pureOf` applies to that state, so a phase prefix can be dropped by
+`meas_body_swap`. -/
 
 theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
     FormalRV.Framework.BaseUCom.proj j dim true
@@ -591,35 +563,29 @@ theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
 
 /-! ### §6c. The `mx_rz` cell's channel
 
-`lookupPP` and `ventPhaseup` release with the paper's `mx_rz`, whose frozen shape is `mxRzCell`.
-§6c proves its channel clears the wire, at `off = 0`.
+The channel of `mxRzCell` clears the wire, at `off = 0`. `Circ.measure q c` lowers to
+`Com.meas (off + q) (embedU (X c)) cskip`: the outcome is written to record slot `c`, which is not
+shifted by `off`. For `mxRzCell q P = H q ⨾ measure q q ⨾ cif q (P ⨾ X q)` this has three
+consequences.
 
-`Circ.measure q c` lowers to `Com.meas (off + q) (embedU (X c)) cskip`: the outcome is written to
-record slot `c`, and the record index is not shifted by `off` (`GateLangLower.lean`, matching
-`Circ.runAt`'s `rd s.c`).  For `mxRzCell q P = H q ⨾ measure q q ⨾ cif q (P ⨾ X q)` that has
-three consequences.
-
-1. **At `off = 0` the reset is the first node.**  `measure q q` writes its own wire, i.e. it is
-   `CircMeasuredRailBridge.resetCell`, so `H q ⨾ measure q q` already lands on
-   `pureOf (update f j false)` (`resetCell_after_H_pureOf`) and the trailing `cif q …` reads a wire
-   that reset drove to `0` and skips.  ⇒ the phase prefix is discharged by the guard being off;
-   `meas_body_swap`, `mxOnBranch` and `dPhase_fixes_smul_pureOf` (§4c/§6/§6b) are not on this path.
+1. **At `off = 0` the measurement is already the reset.**  `measure q q` writes its own wire
+   (`CircMeasuredRailBridge.resetCell`), so `H q ⨾ measure q q` maps `|f⟩⟨f|` to
+   `pureOf (update f j false)` (`resetCell_after_H_pureOf`), and the trailing `cif q …` reads `0`
+   and skips.
 
 2. **At `off ≠ 0` no `pureOf → pureOf` statement holds.**  `H` puts wire `off + q` in an equal
    superposition; `measure q q` then records the outcome on the different wire `q`, and the `cif`
    resets `off + q` from it.  Both branches end with `off + q = 0` but with wire `q` holding
-   different bits, so the output is the mixture `½·|…q=0…⟩⟨…| + ½·|…q=1…⟩⟨…|`.  (Contrast the
-   Z-basis release: there the outcome is deterministic on a basis state, so
-   `CircMeasuredRailBridge.mz_channel_general` gives an exact pure image at every offset.)  §8's
-   `dSafe` records the restriction as a wire condition.
+   different bits, so the output is the mixture `½·|…q=0…⟩⟨…| + ½·|…q=1…⟩⟨…|`. `dSafe` (§7)
+   therefore asks for `off = 0`. The Z-basis release has a deterministic outcome on a basis state,
+   and `CircMeasuredRailBridge.mz_channel_general` gives its image at every offset.
 
-3. **The fixup does not run on the `toBaseCom` rail.**  Because the record slot of `measure q q` is
-   the qubit, the reset in the first node clears the record, so on the `toBaseCom` rail the cell's
-   phase fixup `P` never runs.  `Circ.runAt` keeps its record in a separate classical store and does
-   run it.  This theorem cannot see the divergence, because `P` is a `dPhase` circuit and fixes
-   every basis state on the diagonal either way (§4c); it is a real rail divergence of the aliased
-   cell, and the ∀-record form is `Circ.mzInto q rec`.  ⇒ Do not quote this theorem as evidence that
-   the fixup fires. -/
+3. **The fixup does not run under `Circ.toBaseCom`.**  The record slot of `measure q q` is the
+   qubit, so the reset clears the record and the phase fixup `P` never runs. `Circ.runAt` keeps its
+   record in a separate classical store and does run it. The theorem below cannot see the
+   difference, because `P` fixes every basis state (§4c), so it is not evidence that the fixup is
+   applied. A release that applies a fixup needs a separate record slot, as in `Circ.mzInto q
+   rec`. -/
 
 theorem mxRzCell_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (q : GExpr) (P : Circ) (hP : dPhase P = true)

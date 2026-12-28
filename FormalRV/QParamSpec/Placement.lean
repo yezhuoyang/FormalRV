@@ -50,7 +50,7 @@ open FormalRV.QParamSpec.Oracles (exerciseGadgets)
 def callId : Circ := Circ.call "andChain" [.lit 5, .lit 8] MapExpr.idM
 def callAt3 : Circ := Circ.call "andChain" [.lit 5, .lit 8] (MapExpr.shift (.lit 3))
 
--- §1  the map is load-bearing: it changes the circuit.  `rfl` on a closed Bool, not `decide`.
+-- §1  The map changes the circuit. The proof is `rfl` on a closed `Bool`.
 theorem placement_changes_the_circuit :
     (elabAt exerciseGadgets [] 20 [] callId == elabAt exerciseGadgets [] 20 [] callAt3) =
     false := by rfl
@@ -101,9 +101,8 @@ theorem mzInto_is_inside_the_transport {dim : Nat} (aenv : ArrEnv) (q r : GExpr)
     ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ (by intro v hv; exact absurd hv (by simp [Circ.mzInto,
       Circ.loopBinders])) hp
 
-/-- …and the old fact is kept, because it is what the removed hypothesis said: `mzInto` really
-    does fail `RecordFree` at both constructors.  Keeping it makes the re-signing checkable — the
-    theorem above is not vacuous precisely because this one is still true. -/
+/-- `mzInto` fails `RecordFree` at both constructors, so the theorem above covers a circuit that a
+`RecordFree` hypothesis would exclude. -/
 theorem mzInto_would_have_been_excluded (q r : GExpr) : ¬ RecordFree (Circ.mzInto q r) := by
   intro h; exact h.1.elim
 

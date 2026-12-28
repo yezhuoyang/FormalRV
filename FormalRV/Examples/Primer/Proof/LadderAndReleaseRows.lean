@@ -164,8 +164,8 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 `n = 1` and `j = 0`, not `n = 0`: at `n = 0` the chain is `cskip` and the row holds for the
 trivial reason.  At `j = 0` the angle is `-π` — the gate is `Z` — and `ω(-1, 2) = exp(-iπ) = -1`,
-so the instance really says `|0⟩ + |1⟩ ↦ |0⟩ − |1⟩`.  That is the phase surviving, which is the
-whole point of stating this row on a superposition. -/
+so the instance really says `|0⟩ + |1⟩ ↦ |0⟩ − |1⟩`.  The phase is visible because the row is stated
+on a superposition. -/
 theorem rzLadder_row_is_satisfiable (F : Nat) :
     specTriple rzLadderReq primerDefs F
       { vars := [("q0", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ)), ("j", ((0 : Nat) : ℂ))] } 1
@@ -500,24 +500,19 @@ theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
   rw [valN_var _ _ _ _ (1 : Nat) (by simp [Ctx.lookupVar])]
   simp [toN, toI]
 
-/-! ## §Z  `gadgetPaper` — the last corpus block that could not be *stated*.
+/-! ## §Z The shape of the `gadgetPaper` block
 
-The row of this block is stated and not proved: `gp_none_arm` records that its `ensures` is a
-genuine superposition (`Σ x < 2^n . α(x) · (…)`), so `Assertion.asWriter` is `none` and `specTriple`
-dispatches to the full-`dim` density equality — which is false for this block, because it measures
-and leaves its record wire in a `[0.5, 0.5]` mixture while the data marginal is exact.
-A `Writer` cannot express a superposition, so the sound `some w` arm is unreachable for this
-block by construction and no `.prog` rewrite can move it there — unlike `groverProgram`/`shor`,
-whose `ensures` could be (and were) repaired as writers.  The `none` arm itself has to be
-corrected; that is what `QParamMeaning.lean`'s own §1c docstring prescribes and what its dangling
-pointer to the never-written `specTripleStabilises` was for. -/
+The `ensures` is a superposition (`Σ x < 2^n . α(x) · (…)`), so `Assertion.asWriter` is `none` and
+`specTriple` uses `satisfiesKetStab`, which compares the states after forgetting the wires the
+`ensures` does not name. The row is proved in `FormalRV/Examples/Primer/StabArm.lean`
+(`gadgetPaper_correct`). -/
 
 qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog" for "gadgetPaper"
 
 /-- the `∀α` binder, and nothing else. -/
 theorem gadgetPaper_binders : gadgetPaperReq.binders.map Prod.fst = ["α"] := rfl
 
-/-- The arm.  `false` = the known-wrong full-`dim` density equality. -/
+/-- The `ensures` is not a bare writer, so `specTriple` takes its `none` arm. -/
 theorem gadgetPaper_is_on_the_none_arm :
     (gadgetPaperReq.ensures.bind Assertion.asWriter).isSome = false := rfl
 

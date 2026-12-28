@@ -13,9 +13,9 @@ This module holds the Cain–Xu part of `cosetPrepFromZero`. `GE2021.prog` decla
 over the same body (it names the offset `k` where Cain–Xu names it `kOff`), so the shared module
 `CosetPrepBasis` carries the algorithm and the row driver. What stays here are the three lowerings
 at `cxGadgets`: `hadamards_lower` (the Hadamard layer, reached through a call), `addConstInto_lower`
-and `cosetPrepFromZero_lower` (the parse is `cosetCom`). The row is the first in the lane whose
-`assumes` is a superposition, which is why the shared module gives the multiplier a `Gate` form: the
-density bridge `c_eval C (pureOf f) = pureOf (act f)` is phase-blind.
+and `cosetPrepFromZero_lower` (the parse is `cosetCom`). The row's `assumes` is a superposition, so
+the shared module gives the multiplier a `Gate` form: the density bridge
+`c_eval C (pureOf f) = pureOf (act f)` is phase-blind.
 -/
 
 set_option autoImplicit false

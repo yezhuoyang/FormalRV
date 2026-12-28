@@ -4,11 +4,11 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program.SpecHalf
 # CainXu2026 resource proof: the whole-program column, the weld and its controls
 
 The weld (`cainxu2026_R_count_parsed_holds`): the circuit's price and the line's value agree at
-the measured point (`cxTopCost_at_the_point`). The controls: the lookup table is load-bearing
-(`cliffDecQROM_sees_the_table`), and the point violates the program's own `requires`
-(`cainxu2026_point_violates_its_own_requires`, `three_has_no_nontrivial_factor_pair`). The
-column at a point the parsed `requires` admits is in `Program/AdmissiblePoint.lean`, which also
-uses `zoneStrideN`, the ℕ model of `cxLayout`'s one `define` that §21b does not cover.
+the measured point (`cxTopCost_at_the_point`). The controls: the Clifford count depends on the
+lookup table (`cliffDecQROM_sees_the_table`), and the point violates the program's own `requires`
+(`cainxu2026_point_violates_its_own_requires`, `three_has_no_nontrivial_factor_pair`). The column at
+a point the parsed `requires` admits is in `Program/AdmissiblePoint.lean`, which also uses
+`zoneStrideN`, the ℕ model of `cxLayout`'s one `define` that §21b does not cover.
 -/
 
 set_option autoImplicit false
@@ -30,9 +30,9 @@ open FormalRV.QParamSpec.BasisRail
 /-! ### §21h The weld — `cainxu2026`'s column, at §20's point
 
 `SpecCost.intro` of §20a's `rfl` (the circuit prices) and §21g (the line reads the same five
-numbers).  The `∃` is load-bearing and is doing work here:
-`cainxu2026_program_at_thirty_peels_refuses` shows the same subject at 30 peels is `none`, so a
-`∀`-shaped wrapper would have been satisfied by a program that refuses to price. -/
+numbers).  The `∃` in `SpecCost` matters: `cainxu2026_program_at_thirty_peels_refuses` shows that
+the same subject at 30 peels is `none`, so a `∀`-shaped statement would also hold of a program that
+does not price. -/
 
 /-- The bridge from §21f's closed forms to the five numerals §20a measured.  `decide`, not
     `rfl`: `binWeight` is `(Nat.digits 2 ·).sum` and the three `Σ`s are `Finset.range` folds. -/
@@ -60,13 +60,12 @@ theorem cainxu2026_R_count_parsed_holds :
 
 /-! ### §21i The controls — including the one that refutes the point
 
-These are not decoration.  The first two show the column is not vacuous in the lookup data; the
-third shows that §21h is not an anti-vacuity certificate. -/
+The first two theorems show that the column depends on the lookup data. The third shows that §21h's
+point is not admissible, so §21h is not an anti-vacuity certificate. -/
 
-/-- The lookup table is load-bearing.  A `T ≡ 1` table adds one Clifford per address per output
-    bit — `2^d · ww` of them — so the QROM column is genuinely a function of the data.
-    The table's contribution is the invariant here (`+4` for this lookup, `+8` for the two
-    of the whole program); the base is `29 = 9·3 + 2` with the decoded lookup. -/
+/-- The Clifford count of the QROM depends on the lookup table. A `T ≡ 1` table adds one Clifford
+per address per output bit, `2^d · ww` of them: `+4` for this lookup, `+8` for the two of the whole
+program. The base is `29 = 9·3 + 2` with the decoded lookup. -/
 theorem cliffDecQROM_sees_the_table :
     cliffDecQROMN (fun _ => 0) 2 1 0 0 = 29 ∧ cliffDecQROMN (fun _ => 1) 2 1 0 0 = 33 :=
   ⟨by decide, by decide⟩
@@ -106,7 +105,6 @@ theorem cainxu2026_point_subcounts :
     pieceCountN 3 4 = 1 ∧ measLaChainN 1 1 1 1 1 = 8 ∧ regWidthN 3 4 5 = 11
       ∧ cxTopToffN 3 2 4 5 2 1 1 1 1 = 118 :=
   ⟨by decide, by decide, by decide, by decide⟩
-
 
 /-! ### §21j Why `cxProgEnv` cannot be made admissible
 

@@ -14,8 +14,7 @@ only.  This module is its Lean mirror, term for term:
   sent through the composed placement (`#i` of the outer map replaced by the inner map), an
   `embed` folded into the placement;
 * every binder keeps its name and shadows the formals it rebinds; a record slot, a rotation index
-  and a loop bound are not wires and are not placed.  On a call-free body the walk is the
-  elaborator's own `Circ.substE` followed by `Circ.place` (`inl_callFree`).
+  and a loop bound are not wires and are not placed.
 
 `mapInline` refuses (`none`) where the OCaml refuses: a table placement, a recursive mapped closure,
 an unknown callee or a wrong arity, a binder that would capture an actual expression or the

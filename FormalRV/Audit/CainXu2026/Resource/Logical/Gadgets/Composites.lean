@@ -36,27 +36,22 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-/-! ## §11 The first measuring column — `cxExpMeasure`
+/-! ## §11 A measuring column — `cxExpMeasure`
 
-**The context changes here, and it has to.**  Every column in §4–§9 reads a `resource` line
-written in `n` alone, so `cxCtx dim n` sufficed.  `cxExpMeasure`'s line is written in `numMults`
-and `wExp` — the gadget's own parameters — and `ctxOf`'s environment argument is exactly where a
-lane supplies them.  A column stated in `cxCtx dim n` would evaluate both to `0` (an unbound name
-reads as `0`, `lookupVar` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`) and would then be a true
-statement about `2·0·0 = 0`.  ⇒ the new context below is not cosmetic; it is what stops the column
-being vacuous.
+The columns of §4–§9 read a `resource` line written in `n` alone, so they use `cxCtx dim n`. The
+line of `cxExpMeasure` is written in its own parameters `numMults` and `wExp`, so the context below
+binds these two. In `cxCtx dim n` both would read as `0` (`lookupVar` in
+`FormalRV/QParamSpec/QParam/QParamExpr.lean`), and the column would only say `2·0·0 = 0`.
 
-And this is the one gadget in the file that owns records (`c: cb + numMults*wExp`), so §1's
-caveat about `ctxOf`'s `rbase` finally has a subject.  It still does not bite: `specCostOK` reads
-only the `resource` list, `cxExpMeasure`'s `resource` contains no `c[…]` band, and the `Space.c`
-band is never touched.  The `outcomes` column — which does read `c[cb, cb + numMults*wExp)` — is
-**not proved here**, and `gadget-slot-base-is-added-twice-by-the-spec-reader` must be re-read before
-anyone states it.
+This is the one gadget in the file that owns records (`c: cb + numMults*wExp`), so §1's caveat about
+`ctxOf`'s `rbase` applies to it. The column does not depend on `rbase`: `specCostOK` reads only the
+`resource` list, `cxExpMeasure`'s `resource` contains no `c[…]` band, so no `Space.c` band is read.
+The `outcomes` column, which reads `c[cb, cb + numMults*wExp)`, is not proved here, and there the
+value of `rbase` does matter.
 
-Nothing new is derived.  `Grover.cost_call_forRange_const` again; the only difference from §7 is
-that the cell is four constructors deep (`seq → {measure, cif → seq → {CX, X}}`) rather than a
-single leaf, so the cell fuel is `f + 4` and the peel is spelled out with `elab_seq` /
-`elab_measure` / `elab_cif` / `elab_CX` / `elab_X` instead of `fun k => rfl`. -/
+The proof uses `Grover.cost_call_forRange_const` as in §7. The cell is four constructors deep
+(`seq → {measure, cif → seq → {CX, X}}`) , so the cell fuel is `f + 4` and the peel is spelled out
+with `elab_seq` / `elab_measure` / `elab_cif` / `elab_CX` / `elab_X` instead of `fun k => rfl`. -/
 
 /-- The `resource` context for a block written in `numMults` and `wExp`.  Same `cxTopReq` as
     `cxCtx`, for the same reason: `ctxOf` reads `rbase` off the block it is given, and `rbase` is
@@ -196,8 +191,7 @@ theorem cxExpMeasure_R_count_parsed_holds (dim numMults wExp : Nat) (env : VarEn
 
 `requires 0 < numMults*wExp ∧ expWire + numMults*wExp ≤ recBase ∧ recBase + numMults*wExp ≤ dim`.
 At `wExp = 2`, `numMults = 3`, `expWire = 0`, `recBase = 8`, `dim = 64`: `0 < 6`,
-`0 + 6 = 6 ≤ 8`, `8 + 6 = 14 ≤ 64`.  Every conjunct checked numerically, which is the
-discipline `unsatisfiable-hypothesis-passes-every-gate` asks for. -/
+`0 + 6 = 6 ≤ 8`, `8 + 6 = 14 ≤ 64`.  So the hypotheses hold at this point. -/
 
 theorem cxExpMeasure_column_is_satisfiable :
     SpecCost [("wExp", 2), ("numMults", 3)] []
@@ -216,35 +210,30 @@ theorem cxExpMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "cxExpMeasure" [.lit 2, .lit 0, .lit 8, .lit 3, .lit 0] MapExpr.idM))
       = none := rfl
 
-/-! ## §12 `relocAdder` — the first composite column, and the first `define`-valued line
-
-Three firsts, and each is the reason this column was worth doing before the QCLA composites:
+/-! ## §12 `relocAdder` — a composite column with a `define`-valued line
 
 1. **The obligation is written in `define`s.**  `toffoli: toffRelocAdder(n)`, not `2*n`.  §4–§11
    all read `resource` lines built from `SExpr` arithmetic alone; this one has to go through
    `SExpr.evalF`'s `.app` arm, which is the only fuel-consuming arm and the one that returns `0`
    both when the name is missing and when the fuel runs out (`SExpr.evalF` in
    `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  A column proved against `de := []` would be a
-   true statement about the constant `0` — that is `prog-defines-never-reach-lean`, already paid for
-   once — so the recipe is `FormalRV/QParamSpec/Basis/Rail.lean` §3's: a `rfl` lookup pin, then
-   `conv_lhs => rw [SExpr.evalF]`.  `rfl` reduces the `find?`; `simp`/`decide` do not, because
-   `"a" == "b"` is `Bool`-valued.
+   statement about the constant `0`. The proofs follow `FormalRV/QParamSpec/Basis/Rail.lean` §3's: a
+   `rfl` lookup pin, then `conv_lhs => rw [SExpr.evalF]`.  `rfl` reduces the `find?`;
+   `simp`/`decide` do not, because `"a" == "b"` is `Bool`-valued.
 2. **The cell is an `ite` whose two arms are different circuits with the same cost.**
    `relocMajChain`'s `k = 0` trip places the carry-in at `addBase + n` and every other trip at
-   `addBase + k − 1`; the predicate is therefore not decided here at all —
-   `Core.Ledger.elab_ite_any` reads the branch when both arms read the same, and that is exactly
-   the situation.  It would be wrong to `decide` it: the cell's cost is constant, the cell is not.
-3. **The body is a `⨾` of two gadget calls**, so `Grover.cost_seq` finally does what
-   `SpecCost.seq` does on the spec side — and `relocMajChain` / `relocUmaChainRev` ship with **no
-   `spec` block at all**, which is why their costs appear below as pricing lemmas and not as
-   columns.  There is nothing to prove about them; do not invent blocks.
+   `addBase + k − 1`; the predicate is not decided here. `Core.Ledger.elab_ite_any` reads the branch
+   when both arms read the same: the cell's cost is constant, although the cell is not.
+3. **The body is a `⨾` of two gadget calls**, so `Grover.cost_seq` does what `SpecCost.seq` does on
+   the spec side. `relocMajChain` and `relocUmaChainRev` have no `spec` block, so their costs appear
+   below as pricing lemmas and not as columns.
 
-**This is our count, not DRAPER's, and not Cain–XU's either.**  `relocAdder` is the Cuccaro
+This count is the audit's own. `relocAdder` is the Cuccaro
 ripple adder relocated so the carry-in sits at the top of the addend register; `log-adder.tex`
 quotes nothing for it (it is the adder Draper's QCLA replaces), and Cain–Xu's own text quotes only
 the runway totals.  The line is `toffRelocAdder(n) = 2n` / `cliffRelocAdder(n) = 4n`, i.e. `n`
-`cuccaroMAJ`s plus `n` `cuccaroUMA`s at `{ t := 7, toff := 1, cliff := 2 }` each — a consistency
-column, and it is labelled as such. -/
+`cuccaroMAJ`s plus `n` `cuccaroUMA`s at `{ t := 7, toff := 1, cliff := 2 }` each . So the column is
+a consistency check and not a comparison with a paper. -/
 
 /-! ### §12a The `define` lookups and their values
 
@@ -338,13 +327,12 @@ theorem relocAdder_R_count_parsed (dim n : Nat) :
 
 /-! ### §12d The `*_defines` pins — `rfl` against `cxGadgets`
 
-The placement is `MapExpr.gen (.var "#i")`, not `MapExpr.idM`.  `@ id()` in a `.prog` body
-parses to the generator form; the two are different terms with the same `isId`, and writing
-`MapExpr.idM` here would not close by `rfl`.  Measured.
+`@ id()` in a `.prog` body parses to the placement `MapExpr.gen (.var "#i")`. It has the same `isId`
+as `MapExpr.idM` but is a different term, so a pin written with `MapExpr.idM` does not close by
+`rfl`.
 
-And the `k = 0` arm is a different circuit: it carries in from `addBase + n`, the relocated
-carry wire, while every other trip carries in from `addBase + k − 1`.  That is the whole point of
-`relocAdder` and it is why §12e reads the branch rather than deciding it. -/
+The `k = 0` arm carries in from `addBase + n`, the relocated carry wire, while every other trip
+carries in from `addBase + k − 1`. §12e therefore prices both arms of the branch. -/
 
 theorem relocMajChain_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "relocMajChain" = some d
@@ -533,10 +521,9 @@ theorem relocAdder_column_is_satisfiable :
 
 /-! ### §12h The negative controls
 
-The first is the usual one.  The second is specific to this section and is the reason §12a
-exists: `SExpr.evalF` at the empty `DefEnv` reads `toffRelocAdder(n)` as `0`, silently — so a
-column that had been stated with `de := []` would have been proving `0 = 0` while looking
-identical.  Measured here rather than asserted. -/
+The first control refutes a wrong count. The second shows that `SExpr.evalF` at the empty `DefEnv`
+reads `toffRelocAdder(n)` as `0`, so a column stated with `de := []` would only say `0 = 0`. §12a
+has the lookups that avoid this. -/
 
 theorem relocAdder_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
@@ -548,32 +535,32 @@ theorem toffRelocAdder_at_empty_defenv_reads_zero (dim n : Nat) :
   conv_lhs => rw [show (64 : Nat) = 63 + 1 from rfl, SExpr.evalF]
   rfl
 
-/-! ## §13 `cPrepConst` and `cPrepMasked` — the first data-dependent columns
+/-! ## §13 `cPrepConst` and `cPrepMasked` — data-dependent columns
 
 **The cell's cost is not constant, and no `requires` can make it so.**  Both bodies are
 `for 0 ≤ i < n: if (cst >> i) % 2 = 1: <one gate>`, so trip `i` costs one Clifford or nothing
 depending on a bit of a compile-time constant.  `Grover.cost_unrollAsc_const`'s hypothesis
-`∀ k, … = some c` is unsatisfiable here (`FormalRV/QParamSpec/Basis/CostAlgebra.lean` §13.2b ships
-the counterexample at `C = 5`), so this is the file's first consumer of
-**`Grover.cost_call_forRange_sum`** — the varying-cell rule.
+`∀ k, … = some c` is unsatisfiable here (`FormalRV/QParamSpec/Basis/CostAlgebra.lean` §13.2b has the
+counterexample at `C = 5`), so the proofs use `Grover.cost_call_forRange_sum`, the rule for a
+varying cell.
 
-And the parsed line agrees by construction, not by luck: it is `popCount(cst, n)`, a `define`
+The parsed line is `popCount(cst, n)`, a `define`
 whose body is `Σ i < n . bit(x, i)`.  The circuit rail produces `∑_{k<n} (if testBit cst k then 1
-else 0)` and the spec rail produces `QParamEval.popCount cst n`; §13a is the bridge, and it is one
-induction with `popCount_succ` — the two rails were written to be the same function.
+else 0)` and the spec rail produces `QParamEval.popCount cst
+n`; §13a proves that the two are equal, by one induction with `popCount_succ`.
 
-**Two `define`s deep, so the fuel matters twice.**  `popCount` calls `bit`, and `.app` is the
+`popCount` calls `bit`, and `.app` is the
 only fuel-consuming arm of `SExpr.evalF`: at fuel `1` the inner `bit` would read as `0` and the
-whole column would silently claim `clifford = 0`.  The block's fuel is `64`, which is `62 + 2`;
-§13a carries that arithmetic explicitly rather than hiding it in a numeral.
+column would claim `clifford = 0`. The block's fuel is `64`, which is `62 + 2`, and §13a states its
+lemmas at that form.
 
 On the circuit side (§13g), at two peels the loop is
 unrolled but the `ite` is not yet resolved, and `Circ.costN?` then evaluates the predicate in the
 cost walk's environment where `i` is unbound — reading `i = 0` for every trip and returning `n`
 instead of `popCount(cst, n)`. This is why the fuel is `f + 4`.
 
-Neither column is DRAPER's or Cain–XU's: constant-preparation is stated in both papers only as
-"XOR in the constant", and `popCount(cst, n)` is our count.  Labelled as ours. -/
+Draper and Cain–Xu state constant preparation only as "XOR in the constant", so `popCount(cst, n)`
+is the audit's own count. -/
 
 /-! ### §13a The `define` chain — `popCount` over `bit`, and the ℕ it reads to -/
 
@@ -856,14 +843,14 @@ theorem cPrepMasked_R_count_parsed_holds (dim cst n : Nat) (env : VarEnv) (off :
     (cPrepMasked_elab_cost env env off ctrlE addBaseE cstE nE m hm cst n hcE hnE)
     (cPrepMasked_R_count_parsed dim cst n)
 
-/-! ### §13h Anti-vacuity, and the fuel control that makes `f + 4` real
+/-! ### §13h Anti-vacuity, and the fuel control for `f + 4`
 
 `cPrepConst`'s `requires` is `addBase + n ≤ dim`; `cPrepMasked` adds
 `(∀ i < n . ctrlIdx ≠ addBase + i) ∧ ctrlIdx < dim`.  At `addBase = 8`, `n = 5`, `dim = 64`,
 `ctrlIdx = 0`: `8 + 5 = 13 ≤ 64`, and `0 ∉ {8,…,12}`, `0 < 64`.
 
-The constant is `cst = 13 = 0b01101`, whose popcount over 5 bits is **3, not 5 and not 0** — so
-the column is known to be about a number that neither degenerate reading produces. -/
+The constant is `cst = 13 = 0b01101`, whose popcount over 5 bits is 3. This differs from 5 and from
+0, the values of the two degenerate readings. -/
 
 theorem cPrepConst_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -884,14 +871,12 @@ theorem cPrepMasked_column_is_satisfiable :
 /-- …and the popcount really is `3`, not the trip count. -/
 theorem popCount_thirteen_over_five : popCount 13 5 = 3 := by decide
 
-/-- **The fuel control: at two peels the cost walk returns the wrong number, `5` not `3`.**
+/-- At two peels the cost walk returns `5`, not the popcount `3`.
 
-At fuel `2` the `call` and the `for` are peeled but the cells are not elaborated, so the surviving
-`Circ.ite` is decided by `Circ.costN?` — which evaluates the predicate in the cost walk's
-environment, where the loop variable `i` is unbound and therefore reads `0`.  Every trip then tests
-bit `0` of `13`, which is set, and the walk charges five Cliffords.  ⇒ `f + 4` in §13f is
-load-bearing, and a column stated at a smaller fuel would have been false rather than merely weak.
-Measured here rather than asserted, which is the only way this class of error is ever caught. -/
+At fuel `2` the `call` and the `for` are peeled but the cells are not elaborated, so `Circ.costN?`
+decides the surviving `Circ.ite` in its own environment, where the loop variable `i` is unbound and
+reads `0`. Every trip then tests bit `0` of `13`, which is set, and the walk charges five Cliffords.
+The fuel `f + 4` in §13f is therefore needed: the column is false at two peels. -/
 theorem cPrepConst_at_two_peels_reads_five_not_three :
     Circ.cost? [] []
       (elabAt cxGadgets [] 2 [] (Circ.call "cPrepConst" [.lit 8, .lit 13, .lit 5] MapExpr.idM))

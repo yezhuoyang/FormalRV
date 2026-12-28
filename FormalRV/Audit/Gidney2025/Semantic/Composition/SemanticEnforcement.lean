@@ -44,15 +44,12 @@ theorem gTop_ensures : gTopReq.ensures = some { ket := .w gTopPost } := rfl
 
 /-- **The empty circuit satisfies `Gidney2025.prog`'s top-level row.**
 
-`hwires` is the only hypothesis, and it is implied by the block's own `requires` (every wire
-the `ensures` names is a wire of the register).  Under it, `Com.cskip` — which computes nothing —
-discharges the semantic column of the paper's headline program.
-
-This is not a defect in `specTriple`.  The obligation is exactly what the artifact wrote: the
-`ensures` names all-`|0⟩` bands and the `assumes` already put them at `|0⟩`.  **The artifact asks
-for cleanliness, so cleanliness is all a green row can mean.**  The algorithmic content lives in
-`outcomes` (`Pr[ehGoodPair(…)] ≥ 1/8`), which `specTriple` does not read — and in
-`MultiplyCircuitProperty`, which no `ensures` in the three papers currently names. -/
+`hwires` is the only hypothesis, and it is implied by the block's own `requires` (every wire the
+`ensures` names is a wire of the register). Under it `Com.cskip`, which computes nothing, satisfies
+the semantic column of the top-level program: the `ensures` names bands at `|0⟩` only, and the
+`assumes` already puts them at `|0⟩`. The row therefore states only that these bands end clean. The
+algorithmic content is in `outcomes` (`Pr[ehGoodPair(…)] ≥ 1/8`), which `specTriple` does not
+read. -/
 theorem cskip_satisfies_the_gidney2025_row (F : Nat) (c : Ctx) (dim : Nat)
     (hwires : ∀ p ∈ writerCells gDefs F c gTopPost, p.1 < dim) :
     specTriple gTopReq gDefs F c dim Com.cskip := by

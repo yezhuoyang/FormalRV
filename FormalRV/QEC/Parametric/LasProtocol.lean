@@ -34,7 +34,7 @@ open FormalRV.QEC.Parametric
 violated so far. -/
 structure LasState where
   held    : Bool   -- an OS request is outstanding (routing + ancillas granted)
-  merging : Bool   -- a seam is currently open
+  merging : Bool   -- a seam is open
   ok      : Bool   -- no violation seen
   deriving DecidableEq, Repr
 
@@ -120,9 +120,9 @@ theorem stripRouting_realizable : RoutingRealizable stripRouting := by
   intro k d hk hd
   exact Nat.mul_pos hk hd
 
-/-! ## §4. Negative controls — the bugs a count-based check waves through.
+/-! ## §4. Negative controls.
 
-Each program below has *balanced counts* and is *rejected* by the protocol verifier. -/
+Each program below has balanced counts and is rejected by the protocol verifier. -/
 
 def dummyReq : HelperReq := ⟨none, 0, 1⟩
 

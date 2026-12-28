@@ -3,37 +3,21 @@ import FormalRV.QParamSpec.Basis.CostAlgebra
 /-!
 # Cost of a gadget that calls itself twice
 
-This module proves the cost of gadgets that recurse by calling themselves twice on `d - 1`, such as
-`phPhaseWalkSkeleton` and `bqTree`, for which no loop rule applies: with node cost `p` and leaf cost
-`l` the cost is `(2^d - 1)·p + 2^d·l`. `Cost.scale` (`CostSym`) multiplies a `Cost` by a natural
-number, and `cost_selfrec_binary` is the rule, with skip, fuel-indexed and leaf-sum variants
-(`cost_selfrec_binary_fueled`, `cost_selfrec_binary_leafsum_fueled`). The controls show that the
-adequacy bound is needed and that the closed form is not the depth.
+Gadgets such as `phPhaseWalkSkeleton` and `bqTree` call themselves twice at `d - 1`, so no loop rule
+applies to them. With node cost `p` and leaf cost `l` their cost satisfies `T 0 = l` and
+`T (d+1) = p + (T d + T d)`, so it is `(2^d - 1)·p + 2^d·l`. `cost_selfrec_binary` is the rule. It
+has variants with an empty leaf, with the fuel as an index (`cost_selfrec_binary_fueled`), and with
+a leaf that depends on the site (`cost_selfrec_binary_leafsum_fueled`).
 
-## §0 Why an induction, and why the fuel is an index
+The rules are stated for an abstract family `C`, indexed by the depth and a site `σ`, the arguments
+that change in the recursion but not in the cost. The caller supplies `h0`, the cost of a leaf at
+every site, and `hs`, one unfolding of a node.
 
-Every loop rule (`cost_unrollAsc_*`, `cost_call_forRange_*`, `CostCallLoop`) walks a `forRange`
-constructor; these gadgets (`phPhaseWalkSkeleton`, `bqTree`, `ulGrayWalk`) have none. Up to the
-order of the non-recursive gates, which cost cannot see, they share one shape: with `T d` the
-depth-`d` cost, `T 0 = l` and `T (d+1) = p + (T d + T d)`. One node of `phPhaseWalkSkeleton` is
-`2 CCX + 2 X + 1 CX`, so `p = {toff 2, t 14, cliff 3}`, and its `else` branch is empty, so `l = 0`;
-for `bqTree`, `p = {toff 1, t 7}`.
-
-`groundAfter`, which `CostCallLoop` uses for its side condition, returns `false` for a
-self-recursive gadget at every numeral fuel: it is substitution-blind, cannot see `d` decrease, and
-re-enters the same body until the fuel runs out. That is the conservative direction. What
-terminates the recursion is arithmetic, so it arrives as an induction, done once here.
-
-The rules are stated over an abstract family `C`, indexed by depth and a site `σ` (the arguments
-that move with the recursion but not the cost). The lane supplies `h0`, the leaf price at every
-site, and `hs`, one unfolding (`elab_call_idM`, `elab_ite` decided at `GExpr.lit (d+1)`, then
-`elab_seq`/`cost_seq` down the node), and instantiates `C` with its own fuel schedule, e.g.
-`C d x := elabAt genv aenv (fu d) env (call name (args d x) idM)`. A self-recursion of depth `d`
-cannot elaborate at constant fuel, and the two children of a node need not land at the same fuel:
-`elab_seq` spends one fuel per level of a right-nested chain, so `phPhaseWalkSkeleton`'s node
-`X ⨾ (CCX ⨾ (X ⨾ (REC₁ ⨾ (CX ⨾ (REC₂ ⨾ CCX)))))` puts its recursive calls at `f − 6` and `f − 8`.
-`cost_selfrec_binary` takes both children at one index; §2b makes the fuel an index of the family
-with an adequacy bound, so that mismatch is discharged by `omega`.
+A self-recursion of depth `d` does not elaborate at constant fuel, and the two children of a node
+need not have the same fuel. In `phPhaseWalkSkeleton`, whose node is
+`X ⨾ (CCX ⨾ (X ⨾ (REC₁ ⨾ (CX ⨾ (REC₂ ⨾ CCX)))))`, the recursive calls sit at `f − 6` and `f − 8`.
+This is why §2b makes the fuel an index. `groundAfter`, which `CostCallLoop` uses, returns `false`
+on a self-recursive gadget at every fuel.
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -57,20 +41,16 @@ attribute [simp] cost_scale_zero
 /- `Cost` has no `OfNat 0`; its unit is the anonymous-constructor `{}` (`cost_zero_add`). -/
 attribute [simp] cost_zero_add
 
-/-- **The arithmetic of the recurrence, once.**  This is the whole content of the closed
-    form: doubling the subtree and paying one more node is the next power of two.
-    `2^d - 1` is ℕ monus and the identity is false without `1 ≤ 2^d`; `Nat.one_le_two_pow`
-    supplies it, and that is why the proof is `omega` under a `have` and not `ring`. -/
+/-- The arithmetic step of the recurrence: doubling the subtree and paying one more node is the next
+power of two. `2^d - 1` is truncated subtraction, so the identity needs `1 ≤ 2^d`. -/
 theorem scale_step (d : Nat) (p l : Cost) :
     p + (scale (2^d - 1) p + scale (2^d) l + (scale (2^d - 1) p + scale (2^d) l))
       = scale (2^(d+1) - 1) p + scale (2^(d+1)) l := by
   have h : 1 ≤ 2^d := Nat.one_le_two_pow
   have h2 : 2^(d+1) = 2^d + 2^d := by rw [pow_succ]; omega
   rw [h2]
-  -- `omega` cannot close this.  `scale n c` is `n * c.t` — a product of two variables — so the
-  --   goal is nonlinear and `omega` reports a spurious counterexample rather than failing loudly.
-  --   Peeling the monus (`2^d = M + 1`, available because `1 ≤ 2^d`) turns it into a pure `ring`
-  --   identity, which is what it always was.
+  -- `omega` cannot close this, because `scale n c` is `n * c.t`, a product of two variables.
+  -- Writing `2^d = M + 1` removes the subtraction and leaves a `ring` identity.
   generalize 2^d = N at h ⊢
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   have e1 : M + 1 - 1 = M := by omega
@@ -82,12 +62,11 @@ theorem scale_step (d : Nat) (p l : Cost) :
 
 /-! ## §2 The rule -/
 
-/-- **A binary self-recursion prices as `(2^d − 1)·p + 2^d·l`.**
+/-- The cost of a binary self-recursion is `(2^d − 1)·p + 2^d·l`.
 
-`C d x` is the elaborated call at depth `d` and site `x`; `kidL`/`kidR` are the two child sites.
-`hs` is stated as an implication from the children's prices rather than as an equation about
-them, because the two children sit at different sites and the lane proves each by its own `rfl` —
-handing the rule an equation would force the lane to name a common form the sites do not share. -/
+`C d x` is the elaborated call at depth `d` and site `x`, and `kidL` and `kidR` are the sites of the
+two children. `hs` is an implication from the costs of the children, because they sit at different
+sites and each cost is proved separately. -/
 theorem cost_selfrec_binary {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     (C : Nat → σ → Circ) (p l : Cost) (kidL kidR : Nat → σ → σ)
     (h0 : ∀ x, (C 0 x).costN? 0 env aenv = some l)
@@ -104,7 +83,7 @@ theorem cost_selfrec_binary {aenv : ArrEnv} {env : VarEnv} {σ : Type}
       rw [hs t x _ _ (ih (kidL t x)) (ih (kidR t x))]
       rw [scale_step t p l]
 
-/-- **The empty-leaf instance** — the shape of every `Phaseup` row, whose `else` branch is absent
+/-- The case of an empty leaf, the shape of every `Phaseup` row, whose `else` branch is absent
     so the recursion bottoms out at `Circ.skip`. -/
 theorem cost_selfrec_binary_skip {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     (C : Nat → σ → Circ) (p : Cost) (kidL kidR : Nat → σ → σ)
@@ -118,27 +97,15 @@ theorem cost_selfrec_binary_skip {aenv : ArrEnv} {env : VarEnv} {σ : Type}
   have := cost_selfrec_binary C p ({} : Cost) kidL kidR h0 hs d x
   simpa [scale] using! this
 
+/-! ## §2b The rule with the fuel as an index
 
-/-! ## §2b The fuel-indexed rule — what §0 said was owed
+`cost_selfrec_binary` asks for both children at one index, while a right-nested node gives them
+different fuels. Here the family is `C d f x`, with depth, fuel and site. `dropL` and `dropR` are
+the amounts of fuel that the children lose, `thr d` is a fuel that suffices at depth `d`, and `hthr`
+says that this bound survives both drops. -/
 
-**The obstruction recorded above is real and this is the fix.**  `cost_selfrec_binary` asks for
-both children at one index, and a right-nested node lands them at `f − 6` and `f − 8`.  The way out
-is not a joint groundness induction: it is to make the fuel an index of the family, exactly as `d`
-already is, and to carry an adequacy bound through the induction.
-
-`C d f x` — depth, fuel, site.  `dropL`/`dropR` are how much fuel each child loses, which the
-lane reads off its own node once.  `thr` is the lane's adequacy schedule.  `hthr` is the one
-arithmetic obligation and it is always `omega`.
-
-Why this is the right shape rather than a workaround.  A self-recursion of depth `d` cannot
-elaborate at constant fuel — §0 says so — so a rule that hides the fuel can only ever be
-instantiated by a lane that has already solved the problem.  Making it an index is what lets the
-lane discharge the gap with `omega` instead of with a second induction. -/
-
-/-- **A binary self-recursion prices as `(2^d − 1)·p + 2^d·l`, at every adequate fuel.**
-
-The two children may sit at different fuels (`f − dropL`, `f − dropR`) and at different sites;
-that is the whole point.  `hthr` says the adequacy bound survives both drops. -/
+/-- The cost of a binary self-recursion is `(2^d − 1)·p + 2^d·l` at every adequate fuel. The two
+children may have different fuels (`f − dropL`, `f − dropR`) and different sites. -/
 theorem cost_selfrec_binary_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     (C : Nat → Nat → σ → Circ) (p l : Cost) (kidL kidR : Nat → σ → σ)
     (dropL dropR : Nat) (thr : Nat → Nat)
@@ -159,8 +126,8 @@ theorem cost_selfrec_binary_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
       rw [hs t f x _ _ hf (ih (f - dropL) (kidL t x) hL) (ih (f - dropR) (kidR t x) hR),
         scale_step t p l]
 
-/-- **The empty-leaf, fuel-indexed instance** — the shape of every `Phaseup` row, whose `else`
-    branch is absent so the recursion bottoms out at `Circ.skip`. -/
+/-- The case of an empty leaf with the fuel as an index, the shape of every `Phaseup` row, whose
+    `else` branch is absent so the recursion bottoms out at `Circ.skip`. -/
 theorem cost_selfrec_binary_skip_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     (C : Nat → Nat → σ → Circ) (p : Cost) (kidL kidR : Nat → σ → σ)
     (dropL dropR : Nat) (thr : Nat → Nat)
@@ -175,31 +142,23 @@ theorem cost_selfrec_binary_skip_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Typ
   have := cost_selfrec_binary_fueled C p ({} : Cost) kidL kidR dropL dropR thr h0 hs hthr d f x hf
   simpa [scale] using! this
 
-/-- Anti-vacuity for the fuel index — the bound is load-bearing, not bookkeeping.  A
-    self-recursive gadget at inadequate fuel does not merely price differently: `elabAt` bottoms
-    out leaving a `Circ.call`, and `Circ.cost?` returns **`none`**.  So a version of the rule
-    without `thr` would be false, and this is the witness. -/
+/-- Why the rule has the bound `thr`. When the fuel runs out, `elabAt` leaves a `Circ.call`, and a
+call has no cost. The witness is a family that consists of one unresolved call. -/
 theorem selfrec_needs_the_adequacy_bound :
     ∃ (C : Nat → Nat → Unit → Circ) (f : Nat),
       (C 1 f ()).costN? 0 [] [] = none := by
   refine ⟨fun _ _ _ => Circ.call "nope" [] MapExpr.idM, 0, ?_⟩
   decide
 
+/-! ## §2c Leaves that depend on the site
 
-/-! ## §2c The Σ-leaf variant — what the other fifteen rows actually need
+The recursion of `phPhaseWalkSkeleton` ends in `skip`. Others end in a table read: the leaf of
+`ulGrayWalk` is `popc(W, T[tOff + vPrefix])` and that of `bqTree` is `popc(nWord, T[tOff + v])`, so
+its cost depends on the site.
 
-**A constant leaf is the exception, not the rule.**  `phPhaseWalkSkeleton`'s recursion bottoms
-out in `skip`, so §2b sufficed.  Every other self-recursive row in this tree bottoms out in a
-table read — `ulGrayWalk`'s leaf is `popc(W, T[tOff + vPrefix])` and `bqTree`'s is
-`popc(nWord, T[tOff + v])` — and the leaf therefore depends on the site.  Their declared blocks say
-so in exactly those characters (`Σ k < 2^d . popc(W, T[tOff + vPrefix + k·2^i])`).
-
-The generalisation is smaller than it looks.  Instead of a constant `l`, the rule takes a
-leaf-sum `S : Nat → σ → Cost` and one algebraic law — `S (d+1) x = S d (kidL d x) + S d (kidR d x)`
-— which says the subtree's leaf total splits over the two children.  The lane then identifies
-`S d x` with its own `Σ` separately, where the index arithmetic belongs.  Stating it that way is
-what keeps the rule free of `Finset` reasoning: the recursion and the summation are different
-obligations and this file only owns the first. -/
+The rule takes the total of the leaves as a function `S : Nat → σ → Cost` with the law
+`S (d+1) x = S d (kidL d x) + S d (kidR d x)`: the total splits over the two children. The caller
+identifies `S d x` with its own `Σ`. -/
 
 /-- the `p`-part of the recurrence, with an arbitrary pair of subtree totals riding along.
     `omega` cannot close this — `scale n c` is `n * c.t`, a product of two variables — so the
@@ -219,11 +178,8 @@ theorem scale_step_leaf (d : Nat) (p : Cost) (A B : Cost) :
   simp only [cost_add_eq, scale, Cost.mk.injEq]
   refine ⟨by ring, by ring, by ring, by ring, by ring⟩
 
-/-- **A binary self-recursion with a site-dependent leaf.**
-
-`S d x` is the total of the `2^d` leaves under `x`; `hS` is the only thing the rule needs to know
-about it.  The lane owns the `Σ`: `hS` is where a Gray walk's `k ↦ 2m` / `k ↦ 2m+1` split is
-discharged, and that is `Finset` arithmetic, not circuit reasoning. -/
+/-- The cost of a binary self-recursion whose leaf depends on the site. `S d x` is the total of the
+`2^d` leaves under `x`, and `hS` says that it splits over the two children. -/
 theorem cost_selfrec_binary_leafsum_fueled {aenv : ArrEnv} {env : VarEnv} {σ : Type}
     (C : Nat → Nat → σ → Circ) (p : Cost) (S : Nat → σ → Cost)
     (kidL kidR : Nat → σ → σ) (dropL dropR : Nat) (thr : Nat → Nat)
@@ -245,12 +201,11 @@ theorem cost_selfrec_binary_leafsum_fueled {aenv : ArrEnv} {env : VarEnv} {σ : 
       rw [hs t f x _ _ hf (ih (f - dropL) (kidL t x) hL) (ih (f - dropR) (kidR t x) hR),
         scale_step_leaf t p (S t (kidL t x)) (S t (kidR t x)), ← hS t x]
 
-/-! ### §2c′ The index split the lanes need for `hS`
+/-! ### §2c′ The index split for `hS`
 
-A Gray walk's `2^(d+1)` leaves are its two children's `2^d` each, and the enumeration that
-matches is even/odd in the low bit: leaf `k = 2m` lies under the `kidL` subtree and `k = 2m+1`
-under `kidR`.  Every self-recursive `.prog` row in this tree writes its leaf sum as
-`Σ k < 2^d . f(base + k·2^i)`, so this is the identity all of them reduce to. -/
+The `2^(d+1)` leaves of a Gray walk are the `2^d` leaves of each child, split by the low bit: leaf
+`k = 2m` lies under `kidL` and leaf `k = 2m+1` under `kidR`. The self-recursive rows write their
+leaf sum as `Σ k < 2^d . f(base + k·2^i)`, and this identity splits it. -/
 
 theorem sum_range_two_mul_split (n : Nat) (f : Nat → Nat) :
     ∑ k ∈ Finset.range (2*n), f k
@@ -263,23 +218,19 @@ theorem sum_range_two_mul_split (n : Nat) (f : Nat → Nat) :
         Finset.sum_range_succ, Finset.sum_range_succ]
       omega
 
-/-- Anti-vacuity — the split really separates the two halves.  At `f = id` over `range 4` the
-    evens give `0 + 2 = 2` and the odds `1 + 3 = 4`; a lemma that had merged them would read `6`
-    on both sides and prove nothing. -/
+/-- Check of the split for `f = id` over `range 4`: the even indices give `0 + 2 = 2` and the odd
+ones `1 + 3 = 4`. -/
 theorem the_split_separates :
     (∑ m ∈ Finset.range 2, (2*m)) = 2 ∧ (∑ m ∈ Finset.range 2, (2*m+1)) = 4
       ∧ (∑ k ∈ Finset.range 4, k) = 6 := by decide
 
-/-! ## §3 The anti-vacuity controls
+/-! ## §3 Checks
 
-A rule whose hypotheses cannot be met proves nothing, and `cost_selfrec_binary`'s `hs` is
-exactly the kind that can be unsatisfiable (it constrains `C` at `d+1` in terms of `C` at `d`).
-These exhibit an inhabitant. -/
+`hs` constrains `C` at `d+1` in terms of `C` at `d`. The first theorem shows that the hypotheses can
+be met. -/
 
 /-- **The hypotheses are satisfiable**, on the smallest circuit family with the right shape: a node
-    is one `CX` (`p = {cliff := 1}`), the leaf is `skip`.  And the answer is the one the closed
-    form predicts — `2^d − 1` Cliffords — so the rule is checked against an independent
-    computation, not just applied. -/
+    is one `CX` (`p = {cliff := 1}`), the leaf is `skip`.  The cost is `2^d − 1` Cliffords. -/
 theorem selfrec_is_satisfiable (env : VarEnv) (aenv : ArrEnv) :
     ∃ C : Nat → Unit → Circ,
       (∀ d x, (C d x).costN? 0 env aenv = some (scale (2^d - 1) ({ cliff := 1 } : Cost))) := by
@@ -292,20 +243,18 @@ theorem selfrec_is_satisfiable (env : VarEnv) (aenv : ArrEnv) :
   exact cost_seq (rfl : (Circ.CX (GExpr.lit 0) (GExpr.lit 1)).costN? 0 env aenv
       = some ({ cliff := 1 } : Cost)) (cost_seq ha hb)
 
-/-- **And the closed form is not vacuously true of every `p`.**  At `d = 3` a node costing one
-    Clifford gives `7`, not `3` and not `8` — so the rule distinguishes `2^d − 1` from both the
-    depth and the leaf count, which are the two numbers a hand-written row is most likely to
-    confuse. -/
+/-- At `d = 3` a node that costs one Clifford gives `7`, which is neither the depth `3` nor the
+number of leaves `8`. -/
 theorem selfrec_closed_form_is_not_the_depth :
     (scale (2^3 - 1) ({ cliff := 1 } : Cost)).cliff = 7
   ∧ (scale (2^3 - 1) ({ cliff := 1 } : Cost)).cliff ≠ 3
   ∧ (scale (2^3 - 1) ({ cliff := 1 } : Cost)).cliff ≠ 2^3 := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-- And it agrees with `phPhaseWalkSkeleton`'S declared block at four depths.  One node of that
-    gadget is `2 CCX + 2 X + 1 CX`, so `p = {toff 2, t 14, cliff 3}`; the block declares
-    `toffoli: 2·(2^d − 1)`, `t: 14·(2^d − 1)`, `clifford: 3·(2^d − 1)`.  This is arithmetic
-    agreement, not the row — the row needs `hs` from the elaborator. -/
+/-- The closed form agrees with the declared block of `phPhaseWalkSkeleton` at every depth.  One
+    node of that gadget is `2 CCX + 2 X + 1 CX`, so `p = {toff 2, t 14, cliff 3}`; the block
+    declares `toffoli: 2·(2^d − 1)`, `t: 14·(2^d − 1)`, `clifford: 3·(2^d − 1)`.  This is an
+    equality of the two formulas only. The row itself also needs `hs` from the elaborator. -/
 theorem selfrec_matches_the_phaseup_block (d : Nat) :
     scale (2^d - 1) ({ t := 14, toff := 2, cliff := 3 } : Cost)
       = { t := 14 * (2^d - 1), toff := 2 * (2^d - 1), cliff := 3 * (2^d - 1),

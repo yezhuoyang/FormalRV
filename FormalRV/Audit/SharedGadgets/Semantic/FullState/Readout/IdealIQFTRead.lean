@@ -18,8 +18,9 @@ set_option autoImplicit false
 `gIdealIQFTRead` (GE2021) and `cxIQFTRead` (CainXu2026) have the same parameters and body, and
 the sources give them the same full-state spec text. The row below takes the gadget table, the
 define table and the parsed spec as hypotheses, so each paper instantiates it once. The circuit
-facts are GE2021's `iqr_lower`, `c_eval_iqrCom` and `iqr_acts`. The value lemmas generalise GE2021's
-`ge_rev_value` and `ge_ladderLen_value` from `geDefs` to any table with the same defines. -/
+facts are GE2021's `iqr_lower`, `c_eval_iqrCom` and `iqr_acts`. The value lemmas for `rev` and
+`ladderLen` hold for any table with the same defines, where GE2021's `ge_rev_value` is stated for
+`geDefs`. -/
 
 namespace CxIQFT
 

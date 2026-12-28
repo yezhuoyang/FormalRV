@@ -35,7 +35,8 @@ theorem step_windows (cfg : Config) (env : Environment) (state : State) (op : Op
       refine ⟨?_, ?_, ?_, Window.empty _ _, Window.empty _ _⟩
       all_goals
         simp [Ordered, Window, bases, next, action, rotationAction, rotationSpec, rotationBand,
-          DynamicFileScope.collect, Band.at, Environment.eval, nexpr_eval] <;> omega
+          DynamicFileScope.collect, Band.at, Environment.eval, nexpr_eval]
+      omega
   | prepare species source =>
       refine ⟨?_, Window.empty _ _, Window.empty _ _, Window.empty _ _, ?_⟩
       · simp [Ordered, bases, next, CompilerContext.State.prepare,

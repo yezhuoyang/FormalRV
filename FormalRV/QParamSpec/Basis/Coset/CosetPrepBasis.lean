@@ -196,7 +196,7 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
 /-! ## §4 The row, once, for both papers
 
 The two blocks differ only in the offset's name (`kOff` in `CainXu2026.prog`, `k` in
-`GE2021.prog`), so the value expression is a parameter here and each lane pins it. -/
+`GE2021.prog`), so the value expression is a parameter here and each proof pins it. -/
 
 /-- the whole gadget's `Com`: the Hadamard layer, then the `Gate`. -/
 noncomputable def cosetCom (dim bits cm N Ninv kOff regBase accBase addBase : Nat) : BaseCom dim :=

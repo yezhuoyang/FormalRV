@@ -3,11 +3,11 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 /-!
 # Parsed spec obligations of DJ, Grover and vanilla Shor, inhabited
 
-This module shows that a lane can prove something against a parsed obligation: it binds the spec
+This module shows how a proof is stated against a parsed obligation: it binds the spec
 blocks and `define` tables parsed from the `.prog` files of Deutsch-Jozsa, Grover and vanilla Shor
 and proves each `requires` inhabited at a witness (`dj_W_inhabited'`, `grover_W_inhabited'`,
 `shor_W_inhabited'`). Further checks show that the constants are the parse (`dj_is_the_parse`), that
-the `define` tables are read (`grover_defs_are_the_parse`), that every lane's `qWidth` parses
+the `define` tables are read (`grover_defs_are_the_parse`), that every example's `qWidth` parses
 (`every_lane_qWidth_parses`), that the record band is offset from the quantum band
 (`dj_c_band_is_offset`), and that the strided-span clause is live
 (`lookup_strided_span_clause_is_live`).
@@ -39,7 +39,7 @@ the file's own functions.  Against `de := []`, `SExpr.evalF`'s `.app` arm is `| 
 the file's own functions would mean `0`: Grover's `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)`
 would read `Pr[…] = 0`, with no error and no warning.
 
-One file, one pair.  `<lane>Req` and `<lane>Defs` are two reads of the same path; a consumer that
+One file, one pair.  `<name>Req` and `<name>Defs` are two reads of the same path; a consumer that
 crosses them (`specOutcomes groverReq lookupDefs …`) is reading one file's line against another
 file's functions, and no type stops it.  §0c pins each table to a distinguishing member of its own
 file, so a crossed pair goes red instead of going unnoticed. -/
@@ -50,11 +50,10 @@ qparmspec_defs shorDefs   from "FormalRV/Examples/Shor/ShorLegacy.spec"
 qparmspec_defs measDefs   from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec"
 qparmspec_defs lookupDefs from "FormalRV/Examples/Lookup/LookupLegacy.prog"
 
-/-! ## §0c The tables are the parse — and Grover's is the one that is not empty -/
+/-! ## §0c The tables are the parse of the files -/
 
-/-- **Grover's five spec functions, in file order.**  This is the control that the `define`
-    column reaches Lean at all: before the fix this list was `[]` for every lane, and every call
-    to any of these names evaluated to `0`. -/
+/-- Grover's five spec functions, in file order. With an empty table every call to one of these
+names would evaluate to `0`. -/
 theorem grover_defs_are_the_parse :
     groverDefs.map (fun p => (p.1, p.2.params)) =
       [ ("binom", ["m", "j"]), ("grvSin", ["n"]), ("grvCos", ["n"])
@@ -67,40 +66,32 @@ theorem grover_defs_are_not_empty : groverDefs ≠ [] := by
   rw [h] at hp
   simp at hp
 
-/-- **The other three lanes declare no `define`, and that is recorded, not assumed.**  Prose
-    goes stale silently.  When a lane gains its spec functions this theorem goes red and must be
-    updated — which is the point. -/
+/-- The spec files of Deutsch-Jozsa, Shor and the measured adder declare no `define`. -/
 theorem the_other_three_lanes_declare_no_defines :
     djDefs = [] ∧ shorDefs = [] ∧ measDefs = [] :=
   ⟨rfl, rfl, rfl⟩
 
-/-- Lookup is not one of them: `FormalRV/Examples/Lookup/LookupLegacy.prog` carries the corpus's
-    nine spec functions, two of them recursive pairs. -/
+/-- Lookup's table is not empty. `FormalRV/Examples/Lookup/LookupLegacy.prog` has nine `define`
+lines, among them two recursive pairs. -/
 theorem lookup_defs_are_not_empty : lookupDefs ≠ [] := by
   intro h
   have hw : (lookupDefs.find? (fun p => p.1 == "wordPop")).isSome = true := by rfl
   rw [h] at hw
   simp at hw
 
-/-! ## §0d Every lane's `qWidth` parses — and one of them did not
+/-! ## §0d The `qWidth` of every example parses
 
-`Ctx.rbase` is `match b.qWidth with | some w => … | none => 0`.  So a declaration line the spec
-reader cannot parse does not fail: it yields `qWidth = none`, `rbase = 0`, and `c[j]` silently names
-wire `j` — the data band.  That is the DJ record-base bug (`§VI` below) arriving by a completely
-different route: not a guess this time, but a silent parse failure with a `0` default.
-
-Multiplication in a declaration is written `*`: `FormalRV/QParamSpec/Parser.lean` accepts `·` too,
-and `QParamParser` does not.
-
-This theorem is the gate.  A lane whose declaration line drifts back out of the spec grammar
-takes it red instead of quietly defaulting to `0`. -/
+`Ctx.rbase` is the value of `b.qWidth`, or `0` when that is `none`. A declaration line that the spec
+reader cannot parse therefore gives `rbase = 0` without an error, and `c[j]` names wire `j` of the
+data band. The theorem below checks that the five declaration lines parse. Multiplication is written
+`*` in them: `FormalRV/QParamSpec/Parser.lean` accepts `·` too, and `QParamParser` does not. -/
 theorem every_lane_qWidth_parses :
     djReq.qWidth.isSome = true ∧ groverReq.qWidth.isSome = true
       ∧ shorReq.qWidth.isSome = true ∧ measReq.qWidth.isSome = true
       ∧ lookupReq.qWidth.isSome = true :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- …and MeasAdder's is the fixed one, `3*n`, spelled out so the fix cannot silently revert. -/
+/-- The measured adder's declared width is `3*n`. -/
 theorem meas_qWidth_is_three_n :
     measReq.qWidth = some (SExpr.mul (.lit 3) (.var "n")) := rfl
 
@@ -112,7 +103,7 @@ def natEnv (e : List (String × Nat)) : List (String × ℂ) :=
 
 /-- **The context a block is read in — record base included, from the file.**
     `c[j]` is wire `qWidth + j`, and `qWidth` is the `q:` expression of the unit's own declaration
-    line.  A lane never supplies it. -/
+    line.  A proof never supplies it. -/
 noncomputable def ctxOf (b : SpecBlock) (dim : Nat) (e : List (String × Nat)) : Ctx :=
   let base : Ctx := { vars := ("dim", ((dim : ℕ) : ℂ)) :: natEnv e }
   { base with rbase := match b.qWidth with
@@ -149,31 +140,27 @@ theorem grover_W_inhabited' :
 
 /-! ## §3 Vanilla Shor — the logical level
 
-**The shipped block has no prefix binder.**  Its `requires` carries its order existentially —
-`(∃ r < 2^m . …)` — inside the conjunction, not as a `∀ r < N .` prefix.  Both are grammatical;
-they are different statements, and a lane that assumed the prefix would introduce `r` where it
-must provide one. -/
+The block has no prefix binder. Its `requires` carries the order as `(∃ r < 2^m . …)` inside the
+conjunction, not as a prefix `∀ r < N .`, so a proof provides `r` and does not introduce it. -/
 
-/-- **The parsed vanilla-Shor precondition is inhabited, from the shipped file.**
-    `m = 8`, `bits = 5`, `N = 15`, `a = 2`, `ainv = 8`, `rec = 31`, `dim = 47` — the lane's own
-    witness (`FormalRV/Examples/Shor/GadgetSpec.lean`'s `shorWitnessEnv`), and the order is `r = 4`
-    (`2⁴ = 16 ≡ 1 mod 15`, and no smaller positive power is). -/
+/-- The parsed precondition of vanilla Shor is inhabited, at `m = 8`, `bits = 5`, `N = 15`, `a = 2`,
+`ainv = 8`, `rec = 31`, `dim = 47`, which is `shorWitnessEnv` of
+`FormalRV/Examples/Shor/GadgetSpec.lean`. The order is `r = 4`: `2⁴ = 16 ≡ 1 mod 15`, and no smaller
+positive power is `1`. -/
 theorem shor_W_inhabited' :
     preAt shorReq 47 [("m", 8), ("bits", 5), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 31)] := by
   refine ⟨?_, ?_, ⟨4, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [natEnv, toI, toN, Ctx.lookupVar,
           Ctx.withVar, SProp'.holds, CmpOp.rel, SExpr.evalF] <;>
-    norm_num <;>
-    -- the order-MINIMALITY clause `∀ s < r . 0 < s → a^s % N ≠ 1` cannot go by `decide`: the
-    -- exponent sits under `⌊(·).re⌋` and ℂ is noncomputable, so the instance gets stuck rather
-    -- than deciding.  It is a four-case check, done by hand.
-    first
-      | decide
-      | (intro k hk hkp
-         have h3 : k = 1 ∨ k = 2 ∨ k = 3 := by omega
-         rcases h3 with rfl | rfl | rfl <;> norm_num)
+    norm_num
+  -- the minimality clause `∀ s < r . 0 < s → a^s % N ≠ 1` cannot go by `decide`: the
+  -- exponent sits under `⌊(·).re⌋` and ℂ is noncomputable, so the instance gets stuck.
+  -- Its three cases are checked one by one.
+  intro k hk hkp
+  have h3 : k = 1 ∨ k = 2 ∨ k = 3 := by omega
+  rcases h3 with rfl | rfl | rfl <;> norm_num
 
-/-! ## §V Anti-vacuity — these are the parse, not a lookalike -/
+/-! ## §V The constants are the parse -/
 
 theorem dj_is_the_parse     : djReq.unit = "program" := rfl
 theorem grover_is_the_parse : groverReq.unit = "program" := rfl
@@ -181,8 +168,8 @@ theorem shor_is_the_parse   : shorReq.unit = "program" := rfl
 theorem meas_is_the_parse   : measReq.unit = "program" := rfl
 theorem lookup_is_the_parse : lookupReq.unit = "program" := rfl
 
-/-- …and each carries a real precondition, not `tt`.  A parser that silently produced `SProp'.tt`
-    would make every `inhabited` theorem above trivially true. -/
+/-- Each block carries a precondition other than `tt`. A parser that produced `SProp'.tt` would make
+every `inhabited` theorem above trivially true. -/
 theorem dj_requires_is_not_trivial     : djReq.requires ≠ SProp'.tt :=
   fun h => SProp'.noConfusion h
 theorem grover_requires_is_not_trivial : groverReq.requires ≠ SProp'.tt :=
@@ -198,7 +185,7 @@ theorem lookup_requires_is_not_trivial : lookupReq.requires ≠ SProp'.tt :=
 
 `Band.wires` distinguishes the `Space`: matching it with `_` would make `c[0,n)` and `q[0,n)`
 return the same wires, and DJ's `outcomes Pr[c[0,n) = a]` would measure the three data qubits
-instead of the record — well-typed, green, silently wrong.  These two pin the distinction. -/
+instead of the record, without a type error. The theorems below show that the two bands differ. -/
 
 /-- DJ's environment: `rec = 4`, `n = 3`, and the record base read from `DJLegacy.prog`'s
     `program[q: rec + n, c: n]` — so `rbase = 7`. -/
@@ -249,17 +236,17 @@ theorem c_band_ne_q_band :
       ≠ (Band.range .q (.lit 0) (.var "n")).wires [] 64 djCtx := by
   rw [dj_c_band_is_offset, dj_q_band_is_not_offset]; decide
 
-/-! ## §VII The strided-span clause is live — the control for a silent-zero parse
+/-! ## §VII The strided-span clause is read
 
 `FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride*W ≤ ctrl` must be
 written with `*`.  Written with U+00B7 (`posStride·W`), it would lex as one identifier (`isIdent`
 admits non-ASCII characters so `α` can be a variable), `Ctx.lookupVar` would return `0` for the
-unknown name without failing, and the clause would silently read `posBase + 0 ≤ ctrl`.
+unknown name without failing, and the clause would read `posBase + 0 ≤ ctrl`.
 
-This witness discriminates.  At `posBase = 2`, `posStride = 3`, `W = 4`, `ctrl = 3`:
-  • the buggy reading is `2 + 0 ≤ 3` — true, so the precondition would be inhabited here;
+The witness separates the two readings. At `posBase = 2`, `posStride = 3`, `W = 4`, `ctrl = 3`:
+  • that reading is `2 + 0 ≤ 3` — true, so the precondition would be inhabited here;
   • the correct reading is `2 + 12 ≤ 3` — false.
-So this theorem is exactly the statement that the multiplication is being read. -/
+So the theorem shows that the multiplication is read. -/
 theorem lookup_strided_span_clause_is_live :
     ¬ preAt lookupReq 100
         [("d", 1), ("W", 4), ("posStride", 3), ("addrBase", 0), ("ancBase", 1),
@@ -270,7 +257,7 @@ theorem lookup_strided_span_clause_is_live :
   -- get at their conjuncts too.
   obtain ⟨-, -, -, -, -, h6, -⟩ := h
   simp [natEnv, toI, Ctx.lookupVar, CmpOp.rel, SExpr.evalF] at h6
-  -- `h6 : 2 + ⌊3 * 4⌋ ≤ 3` — the multiplication is read; `12` is what the buggy parse read as `0`.
+  -- `h6 : 2 + ⌊3 * 4⌋ ≤ 3` — the multiplication is read.
   norm_num at h6
 
 end FormalRV.QParamSpec.QParamSpec.Binding

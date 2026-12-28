@@ -14,7 +14,7 @@ namespace FormalRV.Framework
 open Matrix Complex
 open scoped Kronecker
 
-/-! ## f-coordinate `f_to_vec_H` -/
+/-! ## The Hadamard gate in f-coordinates -/
 
 /-- `f_to_vec dim (update f n false)` in `padEquiv` form (middle bit = 0). -/
 theorem f_to_vec_update_false_eq_padEquiv (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
@@ -291,6 +291,5 @@ theorem f_to_vec_SWAP (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠
     · rw [hkb]
       simp [update, hab, Ne.symm hab]
     · simp [update, hka, hkb]
-
 
 end FormalRV.Framework

@@ -62,10 +62,10 @@ theorem bounds :
 
 /-- The paper's estimate per shot: 12.07 h (`Library/2505.15917/source/main.tex:1215`), the attempt
 its success estimate also uses (`Gidney2025.success`).  The published code does not give it: at the
-paper's own parameter row (n = 2048: s = 8, ℓ = 21, w₁ = 6, w₃ = 3, w₄ = 5, f = 33, m = 1280) its
-`total_costs` and the paper's durations (2 ms an addition or a lookup, 1 ms a phaseup) give
-10,759,215 · 2 + 7,565,952 · 2 + 1,586,196 · 1 = 38,236,530 ms (10.62 h), and
-`main4_print_cost_breakdown_table.py`, which fixes s = 6 (m = 1366, 7 shots), 44,017,744 ms
+paper's own parameter row (n = 2048: s = 8, ℓ = 21, w₁ = 6, w₃ = 3, w₄ = 5, f = 33, m = 1280) the
+total-cost function of the authors' Python code and the paper's durations (2 ms an addition or a
+lookup, 1 ms a phaseup) give 10,759,215 · 2 + 7,565,952 · 2 + 1,586,196 · 1 = 38,236,530 ms (10.62
+h), and `main4_print_cost_breakdown_table.py`, which fixes s = 6 (m = 1366, 7 shots), 44,017,744 ms
 (12.227 h). -/
 def paperNs : ℚ := 43452000000000
 

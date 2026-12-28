@@ -17,16 +17,15 @@ ground instructions (a `cond` or `embed` keeps a ground body).  The resource dis
 VM's: the resource scoper `inlineAt`, run on the ground list, gives every preparation a fresh
 site, and the record allocator gives every write a fresh wire.
 
-Why a second target semantics.  The symbolic scoper (`ScopedInterpretation.denote`) scopes both
+The symbolic scoper (`ScopedInterpretation.denote`) scopes both
 branches of an `if` and inlines calls syntactically, so it cannot interpret a recursive gadget:
 `unaryQROMSegCoh` recurses under `if d != 0`, and the symbolic scoper refuses the GE2021 and
 CainXu2026 artifacts at every fuel.  At a parameter point the recursion is decided, as it is in
 the source semantics.
 
-What is proved here is syntax: `inst` is monotone in its fuel, and it does not see the printer —
-neither the verified index normaliser nor the flattening of `App` chains changes the ground list
-(`inst_mapExprs_canon`, `inst_normApp`).
--/
+What is proved here is syntax: `inst` is monotone in its fuel (`inst_mono`), and an index means the
+same after the verified normaliser (`litE_canon` and the lemmas beside it). `GroundPrint` extends
+this to whole printed bodies (`inst_canon`, `inst_normApp`). -/
 
 set_option autoImplicit false
 

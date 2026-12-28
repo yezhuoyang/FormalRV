@@ -222,12 +222,10 @@ i.e. at every wire — so the missing half is that off the targets nothing moves
 Both writers build from `fun _ => false` over the same three bands, so away from them the two sides
 are `false` for the same reason. -/
 
-/-- the composite touches only its own targets.
-
-The hypotheses are the target sets, not the bands, and the difference is load-bearing: wire
-`qz + 0` lies in the `qz` band and is written by nothing — the G levels start at `qz + 2^(e+1)` and
-the C levels at `qz + 3·2^e`.  A version phrased over the band would be unusable exactly there, and
-`qz + 0` is where the carry-in lives. -/
+/-- The composite writes only its own targets. The hypotheses are the target sets, not the bands:
+wire `qz + 0` holds the carry-in, lies in the `qz` band and is written by nothing (the G levels
+start at `qz + 2^(e+1)`, the C levels at `qz + 3·2^e`), so a version stated over the band could not
+be used there. -/
 theorem carryGate_off (n lg qb st qz qx : Nat) (f : BasisFn) (w : Nat)
     (hx : ∀ t k, k < n / 2 ^ (t + 1) - 1 → w ≠ qx + pBase n t + 1 + k)
     (hzG : ∀ e k, k < n / 2 ^ (e + 1) → w ≠ qz + 2 ^ (e + 1) * (k + 1))

@@ -4,32 +4,19 @@ import FormalRV.QEC.Instances
 /-!
 # Addressing a subset of the logical qubits of a code block
 
-In a qLDPC block the `k` logical qubits are not physically separable, so addressing a subset `S`
-for a PPM is a compilation concern. Given the user's `LogicalBasis` as the trusted address book,
-this module defines `selectZ` and `selectX`, the support of the product of the selected logical
-`Z̄_i` (or `X̄_i`) as the GF(2) sum of their supports, and `addressedTargetZ` and
-`addressedTargetX`, the surgery target for that product, with the characterization lemmas
-`selectZ_nil`, `selectZ_cons`, `selectZ_single` and their X-side forms. Synthesizing an ancilla
-system that addresses exactly `S` is not done here; checking that a given gadget measures the
-addressed product is decidable through `SurgeryGadget.targets_logical_correctly`.
-`addressing_demo` works the construction out on the `[[4,2,2]]` block, and the module uses no
-Mathlib.
+The `k` logical qubits of a qLDPC block are not physically separable, so a Pauli product measurement
+on a subset `S` of them needs the support of that product. Given a `LogicalBasis`, this module
+defines `selectZ` and `selectX`, the support of the product of the selected `Z̄_i` (or `X̄_i`) as
+the GF(2) sum of their supports, and `addressedTargetZ` and `addressedTargetX`, the surgery target
+of that product. The lemmas `selectZ_nil`, `selectZ_cons`, `selectZ_single` and their X-side forms
+characterize the selection, and `addressing_demo` works it out on the `[[4,2,2]]` block.
 
-## Trust and verification split
-
-- Trusted input: the `LogicalBasis` maps index `i` to the physical supports of `X̄_i` and `Z̄_i`
-  (e.g. the subset `{2,5,7}` of a `[[144,12,12]]` block). Its `valid` check, in particular the
-  δ_ij pairing `pairs_delta`, is what makes index `i` a genuine separable logical qubit.
-- Synthesis (not here): building the ancilla system and connection `f_X'` so that `ker(H_X'^T)`
-  addresses exactly `S` is the hard compilation step (qianxu's dynamic ancilla, `O(exp k)`
-  gadgets), left to the implementer.
-- Verification (decidable): for a provided gadget, `SurgeryGadget.targets_logical_correctly`
-  checks `row_combination span_witness merged_hx = target_pauli` with
-  `target_pauli = addressedTargetZ S ancilla_n`; `surgery_readout_operator` and
-  `surgery_eigenvalue` then give the measured operator and its outcome parity.
-
-So once the user supplies the logical-Z definitions, addressed-PPM verification is decidable,
-even though synthesis is hard.
+The `LogicalBasis` is the trusted input. Its `valid` check, in particular the pairing `pairs_delta`,
+makes index `i` a separable logical qubit. The module does not construct an ancilla system that
+addresses `S`. For a given gadget with `target_pauli = addressedTargetZ S ancilla_n`,
+`SurgeryGadget.targets_logical_correctly` decides whether it measures the addressed product, and
+`surgery_readout_operator` and `surgery_eigenvalue` give the measured operator and its outcome
+parity.
 -/
 
 namespace FormalRV.QEC

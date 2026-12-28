@@ -15,8 +15,8 @@ All four defines are the same operation `lowRepl`: keep the bits at and above `M
 ones below by a shift of themselves mod `M`. The two shifts are exact inverses mod `M`
 (`add_sub_mod`, `sub_add_mod`), and the conditional halves (`l2fix` and `u2borrow`) both test bit
 `n`, which neither can move because both write only bits `< n`; so this is one pair of lemmas
-(`u2borrow_inverts_l2fix`, `u2add_inverts_l2sub`) and not four. The forward lane's `thr < 2^n` is
-spare here, and the statements take neither it nor any bound on `x`
+(`u2borrow_inverts_l2fix`, `u2add_inverts_l2sub`) and not four. The forward direction's `thr < 2^n`
+is not needed here, and the statements take neither it nor any bound on `x`
 (`inverse_holds_where_the_forward_threshold_fails`). A numerical check over every `cl ∈ [2,5]`,
 every `modulus` including values `≥ 2^cl`, every `n ∈ [cl,8)` and every `x < 2^(n+3)` finds no
 exception.
@@ -29,7 +29,7 @@ namespace FormalRV.Audit.Gidney2025.Loop2Inverse
 
 open FormalRV.Audit.Gidney2025.Loop2Arith
 
-/-! ## §1 The one operation both lanes are made of -/
+/-! ## §1 The one operation of both directions -/
 
 /-- replace the low `M`-part of `y` by `v`. -/
 def lowRepl (M y v : Nat) : Nat := (y - y % M) + v
@@ -163,16 +163,14 @@ theorem unloop2Step_inverts_loop2Step (cl md x n : Nat) :
   show u2addNat cl md (u2borrowNat cl md (l2fixNat cl md (l2subNat cl md x n) n) n) n = x
   rw [u2borrow_inverts_l2fix cl md (l2subNat cl md x n) n, u2add_inverts_l2sub]
 
-
 /-! ## §6 The whole loop inverts the whole loop
 
-The two folds run their indices in opposite orders, and that is the point.  `pyLoop2` applies
+The two folds run their indices in opposite orders: `pyLoop2` applies
 `loop2Step` at `D-1, D-2, …, cl`; `pyUnloop2` applies `unloop2Step` at `cl, cl+1, …, D-1`.  So the
 composite is perfectly nested, and the pair that cancels first is the loop's last trip against the
 unloop's first — both at index `cl`.
 
-That is why the induction peels the forward fold at its tail and the inverse fold at its head.
-Peeling both at the same end would never bring a cancelling pair together. -/
+The induction therefore peels the forward fold at its tail and the inverse fold at its head. -/
 
 /-- **`unloop2Step`'s ascending fold inverts `loop2Step`'s descending fold.**
 
@@ -242,9 +240,9 @@ theorem loop2Step_moves : loop2StepNat 2 3 0 3 = 8 := by decide
 theorem inverse_returns_it : unloop2StepNat 2 3 (loop2StepNat 2 3 0 3) 3 = 0 :=
   unloop2Step_inverts_loop2Step 2 3 0 3
 
-/-- Control — **the forward lane's threshold hypothesis is genuinely spare here.**  At
+/-- Control: the forward direction's threshold hypothesis is not needed here. At
 `cl=2, modulus=7, n=3` the forward `modulus * 2^(n-cl) < 2^n` is false (`14 ≥ 8`), and the inverse
-still holds.  So this is not the forward lemma in disguise. -/
+still holds. -/
 theorem inverse_holds_where_the_forward_threshold_fails :
     ¬ (l2thrNat 2 7 3 < 2 ^ 3) ∧ unloop2StepNat 2 7 (loop2StepNat 2 7 5 3) 3 = 5 :=
   ⟨by decide, unloop2Step_inverts_loop2Step 2 7 5 3⟩

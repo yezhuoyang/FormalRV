@@ -153,10 +153,10 @@ theorem depth_and_width_of_rippleC (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   · show (layerWidths env aenv c).foldl max 0 ≤ 1
     rw [h]; exact FormalRV.Core.foldl_max_replicate_one _ 0 (Nat.zero_le 1)
 
-/-! ## §3 This is a widening, not a second rail
+/-! ## §3 `RippleC` generalises `Ripple`
 
-Every existing `Ripple` proof lifts.  Without this, `RippleC` would be a second rail, and the ~15
-Grover/MeasAdder depth proofs would have to be rewritten to use it. -/
+Every `Ripple` proof gives a `RippleC` proof, so the depth proofs of Grover and MeasAdder, which are
+stated with `Ripple`, also apply here. -/
 
 /-- **Every `Ripple` derivation is a `RippleC` derivation**, at frontier `lastTagged`. -/
 theorem RippleC_of_Ripple (bound : Nat) :
@@ -175,11 +175,10 @@ theorem RippleC_of_Ripple (bound : Nat) :
       | false =>
           exact RippleC.keep (ih p ((Ripple_false bound p s t).mp hrip))
 
-/-! ### §V The control that shows the rung is load-bearing
+/-! ### §V A schedule that separates the two rules
 
-A widening that changes nothing provable is decoration.  This is the miniature of Lookup's real
-schedule: two Toffolis whose supports are **disjoint**, joined only through an interposed Clifford.
-`Ripple` cannot serialise it; `RippleC` can. -/
+This is a miniature of Lookup's schedule: two Toffolis whose supports are disjoint, joined only
+through a Clifford between them. `Ripple` cannot serialise it; `RippleC` can. -/
 
 /-- **`Ripple` fails on the Lookup shape** — `[0,1]` and `[2,3]` share no wire, so the `(true,·)`
     clause is unsatisfiable however the Clifford in between is scheduled. -/

@@ -12,7 +12,7 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Program
 /-!
 # Gidney 2025 `resource` column, gadget by gadget
 
-This module is the entry point of the Gidney 2025 resource lane. It declares nothing itself: it
+This module is the entry point of the Gidney 2025 resource proof. It declares nothing itself: it
 imports the ten modules under `Resource/Logical/Gadgets/`, so importing it brings the 25 welded
 resource columns of `Gidney2025.prog` into scope, every declaration in
 `FormalRV.Audit.Gidney2025.ResourceProof`. The columns are the `*_R_count_parsed_holds` theorems of
@@ -26,8 +26,8 @@ Every theorem has one of two shapes:
   `SpecCost env aenv <the elaborated call> <parsedReq> …`   and the circuit prices to it
 
 The existential in `SpecCost` matters: `Circ.cost?` is `none` on any surviving `.call`, so a
-`∀`-shaped wrapper would be satisfied by a program that refuses to price; the lane checks this on
-its own subject terms. The lane follows the Cain–Xu resource lane.
+`∀`-shaped wrapper would be satisfied by a program that refuses to price; the audit checks this on
+its own subject terms. The proof follows the Cain–Xu resource proof.
 
 ## The columns
 
@@ -40,7 +40,7 @@ its own subject terms. The lane follows the Cain–Xu resource lane.
 ## Keys and tables
 
 `specCostOK` constrains five of the nine keys: `toffoli`, `t`, `clifford`, `rot` and `meas` are
-checked, while `depth`, `width`, `ops` and `qubits` read as `True`, so the lane does not prove the
+checked, while `depth`, `width`, `ops` and `qubits` read as `True`, so the audit does not prove the
 depth, width, ops or qubit columns of any gadget. Gidney's blocks write different numbers of keys
 (`cxCascade` six, `scatterBand` nine, `mxDescending`/`mzDescending`/`ventCorrectAt` seven), so the
 `rcases` chains differ in length per gadget.

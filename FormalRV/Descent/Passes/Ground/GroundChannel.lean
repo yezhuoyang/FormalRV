@@ -142,6 +142,7 @@ def CallTracePres (admC : String → List GExpr → MapExpr → VarEnv → Nat �
   ∀ (g : String) (as : List GExpr) (m : MapExpr) (env : VarEnv) (off : Nat) (C : BaseCom dim),
     admC g as m env off → GAt gs ae dim env off (callSrc g as m) C → TracePres C
 
+set_option linter.unusedSectionVars false in -- the other half of the pair uses it
 include hD in
 mutual
 /-- **An admitted IR list executes to a trace-preserving command.** -/

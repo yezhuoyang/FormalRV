@@ -211,8 +211,8 @@ theorem source_row_closed (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → 
     rwa [valN_toN (evalF_lit_any gDefs _ _ 2)] at hm
   exact row_at Q aenv cs vs hv ht hr a m hm' hreq
 
-/-- The same row in the universal form the `gLoop3` parent consumes
-(`HoareLoop3ParentRow.block_of_step_rows`, premise `steps`). -/
+/-- The same row in the universal form that the coherent `gLoop3` row reads
+(`HoareLoop3CohStepRows`). -/
 theorem step_rows (Q : Nat) (aenv : ArrEnv) :
     ∀ (cs : Ctx) (vs : String → Nat), (∀ s, cs.lookupVar s = (vs s : ℂ)) →
       (∀ n, cs.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) → cs.recBase = vs "top" →

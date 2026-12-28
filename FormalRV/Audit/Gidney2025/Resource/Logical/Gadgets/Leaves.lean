@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 
 /-!
-# Gidney 2025 resource lane: the five leaf columns, welded
+# Gidney 2025 resources: the five leaf columns, welded
 
 This module proves the resource columns of the five Gidney 2025 leaf gadgets `cxCascade`,
 `scatterBand`, `mxDescending`, `mzDescending` and `ventCorrectAt`. §5 is the spec half
@@ -63,8 +63,7 @@ theorem scatterBand_R_count_parsed (dim n maskBits W width : Nat) :
   · trivial   -- ops
   · trivial   -- qubits
 
-/-- **`mxDescending`'s `resource` column holds** — the first measuring column in this lane,
-    so `meas` carries content rather than being a `lit 0` waved through. -/
+/-- **`mxDescending`'s `resource` column holds.** Its `meas` line is not `0`. -/
 theorem mxDescending_R_count_parsed (dim n maskBits W width : Nat) :
     specCostOK gMxDescReq gDefs 64 (gCtx dim n maskBits W width) (mxDescCost W) := by
   intro key val hmem
@@ -137,11 +136,10 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §6a The `*_defines` pins — `rfl` against `gGadgets`  **`scatterBand` takes no
 parameters** — `maskBits` and `accBase` are file-level params, free in the body, so they are
-resolved against the elaboration environment, not by substitution. That is why its pricing lemma
-below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and not on an argument.
-`gadget-body-free-names-are-silently-wrong-circuits` is the memory that says a free name can also
-elaborate to `0`; here the caller (`gApproxModexp`) is in scope of the same file-level params, so
-the name is bound — but the hypothesis makes that a stated fact, not an assumption. -/
+resolved against the elaboration environment, not by substitution. So its pricing lemma below has a
+hypothesis on `(GExpr.var "maskBits").eval eenv aenv` and not on an argument. An unbound free name
+would elaborate to `0`. The caller `gApproxModexp` is in the scope of the same file-level params and
+binds it. -/
 
 theorem cxCascade_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "cxCascade" = some d
@@ -402,10 +400,8 @@ theorem ventCorrectAt_R_count_parsed_holds (dim n maskBits W width : Nat) (env :
 
 /-! ### §6d Anti-vacuity: the hypotheses are satisfiable at a nonzero point
 
-Every theorem in §6c is hypothesised on `hm : m.isId = true` and a trip-count equation.  Had either
-been unsatisfiable the five columns would be vacuous with the build green
-(`unsatisfiable-hypothesis-passes-every-gate`).  The lines below instantiate them at concrete
-nonzero points, so the welds are known to have an inhabitant and not merely a type. -/
+Every theorem in §6c assumes `hm : m.isId = true` and a trip-count equation. The lines below
+instantiate both at concrete nonzero points, so the hypotheses are satisfiable. -/
 
 theorem cxCascade_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -447,12 +443,10 @@ theorem ventCorrectAt_column_is_satisfiable :
   ventCorrectAt_R_count_parsed_holds 128 5 4 6 7 [("width", 7)] 0 (.lit 0) (.lit 1)
     (.var "width") (.lit 64) (.lit 1) MapExpr.idM rfl rfl
 
-/-! ### §6e The negative control — `Circ.cost?` really does refuse an un-inlined call
+/-! ### §6e The negative control — `Circ.cost?` refuses an un-inlined call
 
-The header says the `∃` in `SpecCost` is load-bearing because `Circ.cost?` is `none` on a surviving
-`.call`.  Here it is checked, on this file's own subject terms.  At fuel `0` the elaborator leaves
-the call standing and the cost walk refuses — so §6c's five theorems are evidence that **no `.call`
-survives**, not a consequence of the definition being easy to satisfy. -/
+At fuel `0` the elaborator leaves the call standing and `Circ.cost?` is `none`, so the `∃` in the
+`SpecCost` of §6c's five theorems does exclude a surviving `.call`. -/
 
 theorem cxCascade_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
@@ -485,9 +479,8 @@ theorem ventCorrectAt_unelaborated_call_refuses_to_price (env : VarEnv) :
 /-! ### §6f The second negative control — the five costs are not the same number
 
 `mxDescending` and `mzDescending` differ by exactly the `H`, and `cxCascade`/`scatterBand`
-differ from both by having no `meas`.  If the walk were charging by something coarser than the
-constructor these would collapse together and every column above would still be green.  Measured,
-at `W = 6`, on the elaborated calls themselves. -/
+differ from both by having no `meas`.  So the walk charges by the constructor. The theorem is at
+`W = 6`, on the elaborated calls. -/
 
 theorem mx_and_mz_do_not_cost_the_same :
     Circ.cost? [("W", 6)] []
@@ -503,7 +496,7 @@ theorem mx_and_mz_do_not_cost_the_same :
 `Circ.costN?` charges a `cif` by its body, so a static count is the branch-taken count, and
 `gLoop4Step` declares its `c:` band counting the conditional block's slots unconditionally.
 Gidney's published column is an expectation over 50 % measurement branches (`detailed:242-244`,
-`:290-292`, `:316-318`), a different quantity; halving the lines to match it would trade a provable
+`:290-292`), a different quantity; halving the lines to match it would trade a provable
 bound for an average. -/
 
 end FormalRV.Audit.Gidney2025.ResourceProof

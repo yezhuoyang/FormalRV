@@ -243,9 +243,8 @@ theorem mult_input_F_eq_install_with_j_qstart
 /-! ## One-step target decode -/
 
 /-- **`cuccaro_target_val` is invariant under installing multiplier bits
-on the gate-applied state.**  Each installed update is at position
-`controlIdx_k` (outside workspace), so by
-`style_controlledModAddConst_gate_commute_update_outside_fun` +
+on the gate-applied state.**  Each installed update is at a position `mult_control_idx bits k`
+outside the workspace, so by `style_controlledModAddConst_gate_commute_update_outside_fun` +
 `cuccaro_target_val_update_outside_workspace`, the target
 register's decoded value is unchanged. -/
 theorem cuccaro_target_val_through_install_mult
@@ -265,7 +264,7 @@ theorem cuccaro_target_val_through_install_mult
     · rw [ite_eq_left h_kj]
       exact ih
     · rw [ite_eq_right h_kj]
-      -- Commute the gate with the update at controlIdx_k.
+      -- Commute the gate with the update at `mult_control_idx bits k`.
       have h_out : mult_control_idx bits k < 2
             ∨ 2 + (2 * bits + 1) ≤ mult_control_idx bits k := by
         right; unfold mult_control_idx; omega

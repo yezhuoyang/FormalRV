@@ -261,10 +261,10 @@ theorem gApproxModexp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §32e The spec half — the three `Approx` lines, off the parse
 
-**The Σ is the whole point.**  `toffApprox(nP) = (Σ i < nP . toffOnePrime(i)) + toffTail(…)`,
-and the circuit side is `cost_call_forRange_sum_bdd`'s field-wise `Σ` over the same range.  The two
-`Σ`s are the same function of `i` term for term — which is exactly what §31b's `Ctx`-general
-`*OnePrime_app_value` lemmas buy: a `Ctx`-pinned value lemma cannot be spent under a binder. -/
+`toffApprox(nP) = (Σ i < nP . toffOnePrime(i)) + toffTail(…)`, and the circuit side is the
+field-wise `Σ` of `cost_call_forRange_sum_bdd` over the same range. The two agree term by term, by
+§31b's `*OnePrime_app_value` lemmas, which hold at an arbitrary `Ctx` and so apply under the
+binder. -/
 
 qparmspec_def gApproxReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gApproxModexp"
 
@@ -742,34 +742,21 @@ def gAMEnv : VarEnv :=
   , ("trunc", 4), ("primeStride", 8192)
   , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096) ]
 
-/-- **`Pmod` and `Pm1` are `pAt` and `pAt − 1` here, and that is the precondition, not a
-    convenience.**  `spec gOnePrime`'s conjuncts 4 and 5 say exactly this; `spec gApproxModexp`
-    does not say it, which is why it is a hypothesis of the theorem above and a table here. -/
+/-- The witness tables. `Pmod` and `Pm1` are `pAt` and `pAt − 1`, as the `requires` of `gOnePrime`
+and `gApproxModexp` ask. -/
 def gAMArr : ArrEnv :=
   [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
   , ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1) ]
 
-/-- **Anti-vacuity, at a point where all 24 conjuncts of `spec gApproxModexp`'s own `requires`
-    hold — and all 9 of its callee's that it does not state.**
-
-`python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --approx` prints both lists, labelled, at
+/-- The hypotheses of `gApproxModexp_R_count_parsed_holds` hold at
 
     P = 2  maskBits = 1  D = 17  cl = 16  ell = 16  w3 = 2  W3a = 8  W3b = 8
     w1 = 2  W1 = 1  m = 2  w4 = 2  W4 = 1  f = 2
-    expBase 0  dlogBase 2  accBase 59  resBase 71  helpBase 125  addrBase 179
-    ppBase 187  top 203  cb 0  recBase 27295  recTop 27345  dim 27345
 
-and reports **33 of 33 true — 24 from the block's own `requires`, 9 from its CALLEE's and absent
-from its own**.  `--i 1` separately confirms `spec gOnePrime` is admissible at the second prime,
-both `∀`-conjuncts over their own full range — so the chain is real at every link this witness
-uses, not only at `i = 0`.
-
-**`spec gApproxModexp` has no binder prefix** — the block opens straight into `requires`.
-Checked, not assumed.
-
-`P = 2` and `D > cl` and `W3a > 2` are all load-bearing.  `P = 1` would let a ledger that
-dropped `cliffOnePrime`'s `i`-dependence pass; `D = cl` empties the `gLoop2`/`gUnloop2` loops;
-`W3a = 2` empties the `gLoop3`/`gUnloop3` round loops. -/
+with two primes, `D > cl` and `W3a > 2`, so that the sum over the primes and the loops of `gLoop2`,
+`gUnloop2`, `gLoop3` and `gUnloop3` are not trivial. The point is not admissible under the whole
+`requires` of `spec gApproxModexp`: `m < 2^(D-cl)` reads `2 < 2` and `ell + 1 ≤ W4*w4` reads
+`17 ≤ 2`. -/
 theorem gApproxModexp_column_is_satisfiable :
     SpecCost gAMEnv gAMArr
       (elabAt gGadgets gAMArr (1 + 62) gAMEnv

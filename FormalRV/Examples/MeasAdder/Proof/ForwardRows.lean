@@ -27,14 +27,11 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §9 `finalCxCascade` — the first `for` row and the first recursive `define`
-
-Two firsts land together here, because the corpus pairs them: a `for` in the program column is
-specified by a recursive `define` in the spec column, and neither half was reachable before.
+/-! ## §9 `finalCxCascade`: a `for` loop specified by a recursive `define`
 
 The program half is `for 0 ≤ i < n: CX(3*i, 3*i+1)` — `elab_forRange` is a `rfl`, so the
 elaboration is `unrollAsc`, and `BasisRail` §10 turns that into a `Com` fold at a symbolic trip
-count.  Nothing is unrolled at a numeral.
+count.
 
 The spec half is `vCas`, written in the file as two source lines:
 
@@ -43,19 +40,16 @@ define vCas(0, x)   = x
 define vCas(m+1, x) = cxV(3*m, 3*m+1, vCas(m, x))
 ```
 
-**They parse to one entry, not two.**  `QParamParser.collectDefines` folds a recursive pair into
+The two lines parse to one entry. `QParamParser.collectDefines` folds a recursive pair into
 a single body whose base case is the `iteCmp` guard, substituting `m := m-1` through the step body:
-`vCas(m,x) = if m = 0 then x else cxV(3*(m-1), 3*(m-1)+1, vCas(m-1, x))`.  A row that expected two
-entries would be proving a claim about whichever line won the name lookup.  `vCas_lookup` pins the
-folded body, so the assumption is checked and not made.
+`vCas(m,x) = if m = 0 then x else cxV(3*(m-1), 3*(m-1)+1, vCas(m-1, x))`.  `vCas_lookup` states the
+folded body.
 
-**The fold directions agree — checked, not assumed.**  `(List.range n).foldl` applies `k = 0`
-first; `vCasNat (m+1)` applies `cxNat (3*m) (3*m+1)` outermost, i.e. Last, at `k = m = n-1`.  Same
-order.  (Had they disagreed the row would need `List.reverse`, and
-`inverse-folds-peel-opposite-ends` is the memory of that going wrong elsewhere.)
+The two folds run in the same order: `(List.range n).foldl` applies `k = 0` first, and
+`vCasNat (m+1)` applies `cxNat (3*m) (3*m+1)` outermost, so last.
 
-**The band is `q[0, 3*n-1)`, which is monus.**  `valN_sub` cannot be applied without `1 ≤ 3*n`,
-so the block's `requires 1 ≤ n` is load-bearing here exactly as it is in `gidneyInterior`. -/
+The band is `q[0, 3*n-1)` with ℕ-subtraction. `valN_sub` needs `1 ≤ 3*n`, which comes from the
+block's `requires 1 ≤ n`. -/
 
 /-- the Nat reading of the file's `vCas` — pinned to the parse by `ma_vCas_value`. -/
 def vCasNat : Nat → Nat → Nat
@@ -86,10 +80,9 @@ theorem ma_vCas_unfold (F : Nat) (c : Ctx) (M X : SExpr) :
 
 /-- **A recursive `define`, as a value — and the fuel closes exactly.**
 
-`recursive-defines-are-fuel-bounded`: a `∀ m` claim about a recursive `define` is false past its
-fuel, so the fuel is part of the statement.  Entering `vCas` costs 1 and its `cxV` costs 4, giving
-`fuel 0 = 1` and `fuel m = fuel (m-1) + 2`; `2*m+5` is the smallest bound that carries, with no
-slack anywhere:
+A `∀ m` claim about a recursive `define` is false past its fuel, so the fuel is part of the
+statement.  Entering `vCas` costs 1 and its `cxV` costs 4, giving `fuel 0 = 1` and
+`fuel m = fuel (m-1) + 2`; `2*m+5` is the smallest bound that carries, with no slack anywhere:
 
 | step                          | fuel      |
 |-------------------------------|-----------|
@@ -216,9 +209,9 @@ theorem finalCxCascade_lower (dim off N : Nat) :
 
 /-- the arithmetic half of the row: `m` trips of the cell carry the band write of `x` to the
     band write of `vCasNat m x`.
-    `m ≤ N` is load-bearing.  Trip `k` writes wire `3*k+1`, which is inside `q[0, 3*N-1)` exactly
-    while `k < N`; past that the cell would write outside the band and the two sides would differ
-    on a wire the band pins to `false`. -/
+    The hypothesis `m ≤ N` is needed. Trip `k` writes wire `3*k+1`, which is inside `q[0, 3*N-1)`
+    exactly while `k < N`; past that the cell would write outside the band and the two sides would
+    differ on a wire the band pins to `false`. -/
 theorem vCas_fold_eq (N jx : Nat) :
     ∀ m, m ≤ N →
       (List.range m).foldl
@@ -293,11 +286,8 @@ theorem finalCxCascade_meets_its_spec (F : Nat) (c : Ctx) (dim N : Nat)
   cases hC
   simpa using finalCxCascade_correct F c dim N hNc hN1 hdim
 
-/-- **The anti-vacuity witness for the row.**  `1 ≤ n`, `3*n-1 ≤ dim` and `hC` could in
-    principle be jointly unsatisfiable, and the row would still be green
-    (`unsatisfiable-hypothesis-passes-every-gate`).  Here they are all discharged at once, and `hC`
-    is supplied by the corpus's own lowering rather than assumed — so there is no circuit
-    hypothesis left at all. -/
+/-- **The anti-vacuity witness for the row.**  `1 ≤ n`, `3*n-1 ≤ dim` and `hC` hold together at
+`n = 2`, `dim = 5`, with `hC` supplied by `finalCxCascade_lower`. -/
 theorem finalCxCascade_row_is_satisfiable (F : Nat) (c : Ctx)
     (hc : c.lookupVar "n" = ((2 : Nat) : ℂ)) :
     specTriple maFinalCxCascadeReq maDefs (F + (2*2+5)) c 5
@@ -316,16 +306,15 @@ gadget gidneyForwardProp[q: 3*m+2](m):
 ensures {{ |vFwd(m-1, x)⟩_q[0, 3*m+2) }}
 ```
 
-`finalCxCascade` (§9) had one cell shape repeated; this one alternates, and the two branches do
-not even have the same gate count (3 vs 4).  The `if` is a compile-time branch — `GPred.nonzero`
-does not reduce at a variable — but inside `unrollAsc` the trip index is a bound `k`, so a single
-`cases k` makes both branches `rfl`.  That is the whole trick, and it is why `fpCell`/`fpAct` are
-defined by cases on the trip rather than as one expression.
+`finalCxCascade` (§9) repeats one cell; here the first trip runs `gidneyFirst` (3 gates) and the
+others run `gidneyInterior` (4 gates).  The `if` is a compile-time branch — `GPred.nonzero` does not
+reduce at a variable — but inside `unrollAsc` the trip index is a bound `k`, so a single `cases k`
+makes both branches `rfl`. This is why `fpCell` and `fpAct` are defined by cases on the trip.
 
 `elab_forRange` binds the body at `lo + k`, so the wires arrive as `3*(0+k)`.  `Nat.zero_add` is
 the only step of the lowering that is not `rfl`.
 
-The spec half is `vFwd`, the corpus's second recursive `define`, read exactly as `vCas` was:
+The spec half is `vFwd`, a recursive `define` read in the same way as `vCas`:
 
 ```
 define vFwd(0, x)   = vFirst(x)
@@ -333,8 +322,8 @@ define vFwd(m+1, x) = vInt(m+1, vFwd(m, x))
 ```
 
 The trip counts line up one off: `m` trips of the loop realise `vFwd(m-1, ·)`, because trip `0`
-is `vFirst` (which is `vFwd`'s base case, not a step).  The block's `ensures` says `vFwd(m-1, x)`
-and that is what makes it true; `requires 1 ≤ m` is what makes `m-1` meaningful. -/
+is `vFirst` (which is `vFwd`'s base case, not a step).  The block's `ensures` says `vFwd(m-1, x)`,
+and its `requires 1 ≤ m` makes `m-1` meaningful. -/
 
 /-- the Nat reading of the file's `vFwd` — pinned to the parse by `ma_vFwd_value`. -/
 def vFwdNat : Nat → Nat → Nat
@@ -652,7 +641,7 @@ theorem gidneyForwardProp_row_is_satisfiable (F : Nat) (c : Ctx)
   gidneyForwardProp_meets_its_spec F c 8 2 hc (by omega) (by omega) _
     (gidneyForwardProp_lower 8 0 2)
 
-/-! ## §11 `gidneyForward` — the first composite row, and it needs no frame rule
+/-! ## §11 `gidneyForward`: a composite row, proved without a frame rule
 
 ```
 gadget gidneyForward[q: 3*n](n):
@@ -665,18 +654,16 @@ The body of this row is two gadget calls.  `elabAt` inlines
 both — `Circ.seq` of the two elaborations, `rfl` — and `Circ.toBaseCom`'s `.seq` arm turns that into
 one `Com.useq`.
 
-**And it is deliberately *not* proved by composing the two sub-triples.**  `gidneyForwardProp`'s
-own band is `q[0, 3*(n-1)+2)` = `q[0, 3*n-1)` — one wire narrower than this block's `q[0, 3*n)`.
-Chaining the two `specTriple`s would therefore need a band-widening (frame) rule, which does not
-exist and would be a second rail if written here.  Proved directly on the outer band instead, the
-row costs one `c_eval_loop_basis` and one cell: the loop's `hcell` and `vFwd_fold_eq` are reused
-verbatim from §10 at the wider `W`, because both were stated at an arbitrary band width for exactly
-this reason.
+The row is not proved by composing the triples of the two callees. The band of `gidneyForwardProp`
+is `q[0, 3*(n-1)+2)` = `q[0, 3*n-1)` — one wire narrower than this block's `q[0, 3*n)`. So chaining
+them would need a rule that widens a band. The proof works on the outer band directly, with one
+`c_eval_loop_basis` and one cell; `vFwd_fold_eq` of §10 applies because it is stated at an arbitrary
+band width.
 
-The `ensures` is a nested `define` call, `vLast(n-1, vFwd(n-2, x))`, which is the shape §8 was
-built for: `toN` is lossy, so the inner `vFwd` must deliver an ℂ value to the outer `vLast`, not a
-`toN`.  Fuel `F + (2*J+9)` at `n = J+2`: `ma_vLast_value` wants its arguments at `+5`, and
-`(F + (2*J+3)) + 5 = F + (2*J+8)` is `ma_vFwd_value`'s bound at `m = J` exactly.
+The `ensures` is a nested `define` call, `vLast(n-1, vFwd(n-2, x))`. `toN` is lossy, so the inner
+`vFwd` must deliver an ℂ value to the outer `vLast`, not a `toN`.  Fuel `F + (2*J+9)` at `n = J+2`:
+`ma_vLast_value` wants its arguments at `+5`, and `(F + (2*J+3)) + 5 = F + (2*J+8)` is
+`ma_vFwd_value`'s bound at `m = J` exactly.
 
 `n` is written `J+2`, which is the block's `requires 2 ≤ n` — the same device `gidneyLast` uses
 for `1 ≤ i`, and what makes `n-1` and `n-2` reduce instead of staying monus. -/

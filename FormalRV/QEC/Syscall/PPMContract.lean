@@ -156,7 +156,7 @@ def serve (S : SurgeryProvider) (B : LogicalBasis) (r : PPMRequest) : Option Res
          , codeDistance := r.codeDistance }
   else none
 
-/-- **The certificate is honest — time.**  A served request finishes by its deadline. -/
+/-- A served request finishes by its deadline. -/
 theorem serve_meets_deadline (S : SurgeryProvider) (B : LogicalBasis) (r : PPMRequest)
     (res : Reservation) (h : serve S B r = some res) : res.cycles ≤ r.deadline := by
   unfold serve at h
@@ -247,9 +247,8 @@ theorem serveBatch_one_slot (S : SurgeryProvider) (B : LogicalBasis) (rs : List 
   · cases h; rfl
   · exact absurd h (by simp)
 
-/-- **The batch respects the provider's degree.**  A batch wider than the construction's
-parallelism is refused, rather than silently served.  This is the clause that keeps the
-`1000×` speedup honest: it can only be claimed by a provider that exhibits the `t`. -/
+/-- A batch wider than the provider's parallelism is refused. A speedup by a factor `t` therefore
+needs a provider whose parallelism is at least `t`. -/
 theorem serveBatch_refuses_overwide (S : SurgeryProvider) (B : LogicalBasis)
     (rs : List PPMRequest) (d : Nat) (h : S.parallelism < rs.length) :
     serveBatch S B rs d = none := by
@@ -282,16 +281,12 @@ theorem serveBatch_accepts_disjoint (S : SurgeryProvider) (B : LogicalBasis) (d 
   rw [hd, hl, decide_eq_true h2]
   rfl
 
-/-! ## §5. Admission control — making the dead `Device` fields live.
+/-! ## §5. Admission control
 
-`ResourceKernel.kernOK` reads `maxPatches` and `maxCells`.  It never reads `factoryCount` or
-`decoderChecksPerRound`, so a program can be space-safe at every step and still demand more
-syndrome bandwidth than the decoder can absorb or more magic states than the factories
-produce.  Classically this is the difference between a best-effort scheduler and one with an
-admission test: without the test you get safety but not progress.
-
-The test below is a window test in the hard-real-time sense: peak demand over a window
-against capacity over the same window. -/
+The kernel invariant `ResourceKernel.KernOK` bounds patches and cells, that is `maxPatches` and
+`maxCells`. A program can satisfy it at every step and still demand more syndrome bandwidth than the
+decoder has, or more magic states than the factories produce. The admission test below compares the
+peak demand over a window with the capacity over the same window, on every axis. -/
 
 /-- What a compiled program demands of a machine. -/
 structure Workload where
@@ -324,10 +319,8 @@ theorem admit_sound (M : Device) (W : Workload) (mf dl : Nat) (h : admit M W mf 
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
-/-- **The gap, exhibited.**  A workload that is space-safe and still inadmissible,
-because the decoder cannot absorb its syndrome rate.  `kernOK` accepts the space demand;
-`admit` rejects the program.  This is the system-level failure a space-only invariant cannot
-see, and the reason the two `Device` fields must be read. -/
+/-- A workload whose ancilla demand fits the board is still refused by `admit`, because its syndrome
+rate exceeds the decoder's. -/
 theorem admission_catches_decoder_overrun :
     admit ge2021Board ⟨100, 500, 8_000_000, 0⟩ 1 1000 = false
     ∧ (500 : Nat) ≤ ge2021Board.maxCells := by
@@ -373,10 +366,8 @@ theorem lowRateSequential_tau_s :
     lowRateSequential.cyclesFor 20 = 14 ∧ lowRateSequential.cyclesFor 18 = 12 :=
   ⟨rfl, rfl⟩
 
-/-- **And it is honest about its own limit.**  Being sequential, it refuses every batch of
-two or more — so no figure computed through it can silently claim the paper's parallel
-speedup.  The `1000×` has to come from a provider that exhibits `t > 1`, and none is
-constructed here or in the paper. -/
+/-- This provider refuses every batch of two or more requests, so no figure computed through it can
+include a parallel speedup. A provider with `t > 1` is not constructed here or in the paper. -/
 theorem lowRateSequential_refuses_batches (B : LogicalBasis) (rs : List PPMRequest) (d : Nat)
     (h : 2 ≤ rs.length) : serveBatch lowRateSequential B rs d = none := by
   refine serveBatch_refuses_overwide _ _ _ _ ?_

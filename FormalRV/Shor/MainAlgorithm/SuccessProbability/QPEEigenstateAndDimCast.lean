@@ -14,7 +14,7 @@ measurement probability equals that of `shor_orbit_state`.
 
 namespace FormalRV.SQIRPort
 
-/-! ## §11. `QPE_var_on_eigenstate` at `m = 0`
+/-! ## §11. `QPE_var` on an eigenstate at `m = 0`
 
 For an eigenstate `ψ` of the family `f` with phase `θ`, `QPE_var m anc f` maps `|0^m⟩ ⊗ ψ` to
 `kron_vec (qpe_phase_state m θ) ψ`; the general statement is
@@ -131,17 +131,10 @@ theorem prob_partial_meas_cast {m_dim a b : Nat} (h_eq : a = b)
 /-! ## §13. Tightened conditional: `QPE_MMI_correct_modulo_qpe_semantics`
 
 `QPE_MMI_correct_assuming_orbit_factorization` (§10.x) takes the entire
-`h_orbit_exists` existential as a single hypothesis, packaging both
-the (now-proven) orbit-side requirements and the (still-blocked) QPE
-circuit-semantics step.
-
-With the orbit-side infrastructure of
-`FormalRV/Shor/OrderFinding/Eigenstate.lean`, we can substitute the proven β family
-(`modmult_eigenstate_combined`) and the orbit-superposition state
-(`shor_orbit_state` below) into the existential, leaving only the
-single state-equality hypothesis `h_qpe_semantics` — which is the
-4.B circuit-semantics step. This narrows the "what's left to prove"
-surface to one named identity. -/
+`h_orbit_exists` existential as a single hypothesis, which contains the facts about the orbit states
+and the semantics of the QPE circuit. `QPE_MMI_correct_modulo_qpe_semantics` supplies the orbit
+facts from `FormalRV/Shor/OrderFinding/Eigenstate.lean` (`modmult_eigenstate_combined`,
+`shor_orbit_state` below) and leaves one hypothesis, the state equality `h_qpe_semantics`. -/
 
 /-- **Shor orbit-superposition state**: the closed-form
 `(1/√r) · ∑_{k<r} qpe_phase_state_m(k/r) ⊗ ψ_k^{combined}` that the
@@ -158,23 +151,15 @@ noncomputable def shor_orbit_state (a r N m n anc : Nat) :
          (modmult_eigenstate_combined a r N n anc j_idx))
       i j)
 
-/-- **`QPE_MMI_correct_modulo_qpe_semantics`** (Phase 4 tightened
-conditional): strictly stronger than
-`QPE_MMI_correct_assuming_orbit_factorization` because it discharges
-the orbit-side conjuncts (orthonormality + state factorization) using
-the now-proven `modmult_eigenstate_combined` + its orthonormality
-theorem.
+/-- **`QPE_MMI_correct` from the QPE circuit semantics.** Compared with
+`QPE_MMI_correct_assuming_orbit_factorization`, the orbit-side facts are proved here: the
+eigenstates `modmult_eigenstate_combined` are orthonormal, and `shor_orbit_state` is their
+superposition.
 
-The only remaining hypothesis is the genuine 4.B QPE circuit-semantics
-step: the equality
-`prob_partial_meas Shor_final_state = prob_partial_meas shor_orbit_state`,
-i.e., that QPE_var applied to the Shor input state actually produces
-the orbit-superposition closed form (modulo measurement-probability
-equivalence).
-
-This is the maximal closure achievable without fixing the `control`
-stub at `Framework/UnitaryOps.lean:972`. Closing the `h_qpe_semantics`
-hypothesis ⟹ closing `QPE_MMI_correct`. -/
+The remaining hypothesis `h_qpe_semantics` says that the circuit's final state and the orbit state
+give the outcome `s_closest m k r` the same probability:
+`prob_partial_meas Shor_final_state = prob_partial_meas shor_orbit_state`.
+`Shor/PostQFT/PostQFTCompletion.lean` proves it and obtains `QPE_MMI_correct`. -/
 theorem QPE_MMI_correct_modulo_qpe_semantics
     (a r N m n anc k : Nat) (f : Nat → BaseUCom (n + anc))
     (h_basic : BasicSetting a r N m n)

@@ -50,34 +50,20 @@ def flatIdx (D : QecDecl) (a : Addr) : Option Nat :=
 
 /-! ## §2. The builders target `QECStmt`.
 
-*"Lattice Surgery / Physical qubits / Syndrome Extractions / Ancilla qubits must be explicit."*
+A `.qec` program states its merges, syndrome extractions, splits and decodes explicitly, so the
+builders target `QECStmt`, where each of these is a node of its own (`mergeOp`, `extract`, `split`,
+`decode`). In `QecStmtS`, a measurement is one node (`meas`) that implies the extraction, the split
+and the decoding.
 
-Measured: **neither QEC IR alone can express that.**
+Because `decode` is a node, decoding is counted, and `Decode.ffSafe` can state that a conditional
+operation does not run on an undecoded syndrome.
 
-| | `QecStmtS` (6) | `QECStmt` (11) |
-|---|---|---|
-| merge | `meas` | `mergeOp` |
-| **syndrome extraction** | *implied by the arm* | `extract (rounds)` |
-| **seam close** | | `split` |
-| **decoding** | | `decode (rounds)` |
-| magic draw | `magicT`/`magicCCZ` | `magic (kind) (count)` |
-| Pauli frame | `frameUpd`/`condFrame` | none |
+A Pauli-frame update is classical bookkeeping. It has nodes in `QECStmt` (`frameUpd`, `condFrame`)
+and emits no surgery: `Kernel/Compile.compileStmt` sends the two frame statements of `QecStmtS` to
+`.skip`.
 
-⇒ `QECStmt` is the target: it is the only one where extraction and decoding are nodes rather than
-implications.  Its own `decode` docstring gives the argument — *"Making it a node rather than an
-implicit background service is what lets both be counted, and lets `decodeBeforeFeedforward` state
-the discipline that a conditional operation may not run on undecoded syndrome."*
-
-**And that costs the Pauli-frame arm — deliberately, with the citation.**  `QECStmt` has no frame
-node because a Pauli-frame update is classical bookkeeping costing zero physical operations, and
-this is a resource-only layer.  The tree already rules the same way: `Kernel/Compile.compileStmt`
-sends both `frameUpd` and `condFrame` to `.skip`, under a docstring saying *"the two classical ones
-emit no surgery, which is correct rather than a gap"*.  Frame corrections therefore belong to the
-PPM layer above, where they are not free.  If that reading is wrong the fix is a `QECStmt` frame
-arm, not a silent re-encoding here.
-
-`LFactor` carries `patch` and `logical` separately, so the block/logical split survives into the
-IR — better than the flat index `QecStmtS.LogicalOp` would have forced. -/
+`LFactor` carries `patch` and `logical` separately, so the address of a logical qubit inside its
+block is kept. -/
 
 /-- Patches contributed by all families declared before `nm`. -/
 def famPatchOffset (D : QecDecl) (nm : String) : Nat :=
@@ -105,9 +91,8 @@ def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QECStmt :=
 
 /-- One target of a batch, with per-factor axes.
 
-Deliberately not `commonAxis`-based: `File.lean`'s `targetAt`
-(`FormalRV/QParamQEC/File/Addresses.lean`) maps `factorAt` per factor, so forcing a uniform axis
-here would make the two readers disagree about the same text — which is a defect in itself. -/
+The axis is read per factor, as `targetAt` of `FormalRV/QParamQEC/File/Addresses.lean` does, so that
+the two readers agree on the same text. -/
 def targetOfFactors (D : QecDecl) (fs : List (PKind × Addr)) : Option LTarget :=
   fs.mapM (fun p => factorAt D p.1 p.2)
 
@@ -136,21 +121,12 @@ def decodeStmt (r : Nat) : QECStmt := QECStmt.decode (.lit r)
 
 /-- **`syscall magic |T> xn`** — draw `n` magic states from the factory bank.
 
-`QECStmt.magic` and `QECCost.magic` both existed and the `.qec` grammar had no production for
-them, so every generated `.qec` declared `magic: 0` while its own header recorded the injections
-its source needed — `GE2021.qec` said 378 and wrote none.  A cost model that counts a node no
-surface syntax can produce charges nothing, which is exactly what `QECStmt.magic`'s own docstring
-says this node exists to prevent. -/
+The statement is a `QECStmt.magic` node, which the `magic` column of the cost counts. -/
 def magicStmt (k : MagicKind) (n : Nat) : QECStmt := QECStmt.magic k (.lit n)
 
 /-- **`frame <P>`** — A Pauli-frame update, as a node.
 
-The same defect `magicStmt` above records, one constructor over.  `QECStmt.frameUpd` exists and
-the `.qec` grammar had no production for it, so a frame was a node no `.qec` file could contain —
-which is why the corpus carried 2978 frame statements at `.qppm`, zero at `.qec`, and 2291 at
-`.sysprog`, the bottom layer's frames being manufactured from data its own source did not hold.
-A grammar that cannot express its own IR's constructor is not a smaller language; it is a language
-with a hole that something else routes around. -/
+`none` if the factors do not form a target. -/
 def frameStmt (D : QecDecl) (fs : List (PKind × Addr)) : Option QECStmt :=
   (targetOfFactors D fs).map QECStmt.frameUpd
 

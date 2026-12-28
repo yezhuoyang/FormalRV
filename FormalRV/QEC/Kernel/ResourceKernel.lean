@@ -63,7 +63,7 @@ theorem disjointR_iff (a b : Region) : disjointR a b = true ↔ ∀ c ∈ a, c �
   · intro h c hc; exact of_decide_eq_true (h c hc)
   · intro h c hc; exact decide_eq_true (h c hc)
 
-/-- Disjointness is symmetric.  Load-bearing: the kernel checks a new patch against the grant in
+/-- Disjointness is symmetric.  The invariant needs this: the kernel checks a new patch against the grant in
 one direction while the invariant records the grant against the live set in the other. -/
 theorem disjointR_symm (a b : Region) (h : disjointR a b = true) : disjointR b a = true := by
   rw [disjointR_iff] at h ⊢
@@ -133,16 +133,15 @@ def ge2021Board : Device :=
 
 The invariant is deliberately global (pairwise disjointness over the whole live set, total area
 against the device) while §5's transition guards are local (one new region against the live set).
-Keeping the two different is what makes §6 a theorem rather than a guard restating its own input —
-this repository has shipped guards that certified exactly the defect they were written to catch. -/
+§6 proves that the guards preserve the invariant. -/
 
 /-- The kernel's view of the machine at one instant. -/
 structure Kern where
-  /-- Footprints of the currently live logical patches, most recent first. -/
+  /-- Footprints of the live logical patches, most recent first. -/
   live    : List Region
   /-- The outstanding routing grant — the capability `request` hands back. -/
   grant   : Option Region
-  /-- Is a seam currently open. -/
+  /-- Whether a seam is open. -/
   merging : Bool
   /-- Syndrome-extraction rounds elapsed. -/
   cycle   : Nat
@@ -478,11 +477,10 @@ theorem admits_of_run (M : Device) (ops : List QECOp) (s s' : Kern)
   simp only [admits, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨h.patches, h.area⟩, Nat.zero_le _⟩
 
-/-! ## §9. The four attacks, refuted — and a positive control.
+/-! ## §9. Four programs that must be refused, and one that is accepted.
 
-Each attack below differs from `baseline_accepted` in exactly one way, so a refusal is
-attributable to the defect it targets.  A negative control that differs in two places proves
-nothing about either. -/
+Each refused program differs from `baseline_accepted` in one way, so the refusal is due to that
+difference. -/
 
 def tinyBoard : Device :=
   { name := "tiny"

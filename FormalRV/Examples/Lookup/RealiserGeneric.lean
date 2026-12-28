@@ -155,14 +155,13 @@ theorem CtlOp_ctlMat (dim an : Nat) (δ : BasisFn → BasisFn)
     CtlOp dim an (ctlMat dim an δ) δ :=
   basisPermMat_basis dim _ (LocalMap_cond dim an δ (fun f => f) han hδ (LocalMap_id dim))
 
-/-! ### §2b `LocalMap` is a real side condition, not decoration -/
+/-! ### §2b `LocalMap` is a necessary side condition -/
 
 /-- a map that reads wire `dim` — one wire outside the register — and flips wire `0` accordingly. -/
 def peeker (dim : Nat) (f : BasisFn) : BasisFn := cond (f dim) (flipAt 0 f) f
 
-/-- **The control on the hypothesis: A non-local map has *no* realiser at all.**  So
-    `basisPermMat_basis` could not have been stated without `LocalMap`, and `RealiserFamily_generic`
-    is not assuming something for free. -/
+/-- The map `peeker`, which is not local, has no realiser at all. So `basisPermMat_basis` is false
+without the hypothesis `LocalMap`. -/
 theorem no_realiser_for_a_nonlocal_map (dim : Nat) (hd : 0 < dim) :
     ¬ ∃ M : Square dim, BasisOp dim M (peeker dim) := by
   rintro ⟨M, hM⟩

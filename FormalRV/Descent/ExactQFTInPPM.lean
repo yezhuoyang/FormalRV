@@ -46,8 +46,8 @@ bit-reversal SWAP cascade (`bit_reversal_swaps_eq_revPerm`), as in `real_QFTinv_
 
 * `exactIQFTRots m` holds every rotation and Hadamard of the countdown half of
   `bit_reversal_swaps m ; countdown m m` (`real_QFTinv_layer_decomp`) and no SWAPs; the SWAP half is
-  the remaining `revPerm m`. Identifying the rotation rendering `bitRevRots` with `revPerm m` is not
-  done here.
+  the remaining `revPerm m`. That the rotation list `bitRevRots` denotes `revPerm m` is not proved
+  here.
 * Rotations at depth `e ≥ 4` are expressible and exactly denoted but are not Clifford+T; realizing
   them needs magic-state synthesis (`O(log(1/ε))` T gates each). §5 proves they leave the alphabet
   (`exactIQFT_escapes_RAngle`); it does not discharge their cost.
@@ -75,8 +75,8 @@ Defined before §1 so that §1 can measure the actual objects rather than a para
 `λ = −π/2^d` on wires `x < y`, written in the depth-parametric rotation IR: three `Z`-type
 rotations at full angle `π/2^(d+2)` with signs `−, −, +`.
 
-The exponent `d + 2` is the whole point (see §A.4): `d = 1` gives `π/8`, the last angle the
-four-constructor `RAngle` can name; `d ≥ 2` leaves it. -/
+The exponent is `d + 2` (see §A.4): `d = 1` gives `π/8`, the last angle the four-constructor
+`RAngle` can name, and `d ≥ 2` leaves it. -/
 def cpRungRots (d x y : Nat) : List RotN :=
   [⟨true,  ⟨d + 2⟩, [⟨x, PKind.z⟩]⟩,
    ⟨true,  ⟨d + 2⟩, [⟨y, PKind.z⟩]⟩,
@@ -111,10 +111,9 @@ def exactCountdownRots (n : Nat) : Nat → List RotN
 Hadamard kept.  (The circuit's leading bit-reversal SWAP cascade is not here — see §C.) -/
 def exactIQFTRots (m : Nat) : List RotN := exactCountdownRots m m
 
-/-! ## §1. Numeric validation first (before any proof).
+/-! ## §1. Numeric validation
 
-Per the repo's standing rule, and because the object under test is exactly where a factor-4
-convention collision was shipped before. -/
+The checks fix the angle convention, where a factor of 4 is easy to miss. -/
 
 private def piF : Float := 3.14159265358979323846
 private def angF (e : Nat) : Float := piF / (2.0 ^ e.toFloat)
@@ -477,19 +476,18 @@ theorem uc_eval_QFTinv_countdownLSB (m : Nat) (hm : 0 < m) :
   rw [← FormalRV.SQIRPort.real_QFTinv_layer_bridge m]
   exact FormalRV.Descent.RealDictionary.real_QFTinv_layer_dictionary m hm
 
-/-- **The headline — the exact inverse QFT, in the rotation IR, on the nose.**
+/-- **The exact inverse QFT, in the rotation IR.**
 
-`exactIQFTRots m` is a list of Pauli rotations over the depth-parametric angle alphabet — the PPM
-rotation layer's own objects, denoted by the layer's own `rotOf`/`axisMat` — and its denotation is
-exactly the repo's shipped inverse QFT `BaseUCom.QFTinv m`, bit-reversal-conjugated, times one
-nonzero scalar.  **There is no ε and no dropped rung**: contrast every previous rotation-level
-inverse QFT in this repo, which is banded and carries `LayerWeld`'s `m·2π/2^c` error budget.
+`exactIQFTRots m` is a list of Pauli rotations over the depth-parametric angle alphabet, denoted by
+the `rotOf` and `axisMat` of the PPM rotation layer. Its denotation is the inverse QFT
+`BaseUCom.QFTinv m`, conjugated by the bit reversal, times one nonzero scalar. There is no
+approximation error and no dropped rung, unlike in the banded inverse QFT `aqft2Rots`.
 
 The `revPerm m` is the MSB/LSB convention bridge every dictionary entry in `Descent/` carries; one
 of the usual two is consumed by the circuit's own bit-reversal SWAP cascade (§B, §C).
 
-Expressibility and semantics only.  §5 shows the angles leave Clifford+T for `m ≥ 3`; realizing
-them costs magic-state synthesis, a named contract this theorem neither prices nor discharges. -/
+This is about expressibility and semantics only. §5 shows that the angles leave Clifford+T for
+`m ≥ 3`; realizing them needs magic-state synthesis, whose cost this theorem does not treat. -/
 theorem exactIQFT_denote (m : Nat) (hm : 0 < m) :
     denoteSeq m (exactIQFTRots m)
       = (exactIQFTPhase m / (Real.sqrt 2 / 2 : ℂ) ^ m)
@@ -529,7 +527,7 @@ theorem magicDepth_cpLadderRots_le (n t : Nat) : magicDepth (cpLadderRots n t) �
 
 theorem magicDepth_hRots (t : Nat) : magicDepth (hRots t) = 2 := rfl
 
-/-- `1 ≤ n` is required, not decoration: at `n = 0` the target's Hadamard already sits at
+/-- `1 ≤ n` is required: at `n = 0` the target's Hadamard already sits at
 exponent `2 > n + 1`, so the bound is false there. -/
 theorem magicDepth_exactLadderRots_le (n t : Nat) (hn : 1 ≤ n) :
     magicDepth (exactLadderRots n t) ≤ n + 1 := by
@@ -600,9 +598,9 @@ theorem exactIQFT_in_RAngle_iff (m : Nat) (hm : 2 ≤ m) :
   omega
 
 /-- The negative form, with the `RAngle` obstruction spelled out: for `m ≥ 3` the exact inverse
-QFT contains an angle that no `RAngle` constructor denotes.  (Honest scope, as in
-`Descent/RotN.lean`: this is a statement about a single angle / the `ofRot` image, not the claim
-that no sequence of `Rot`s has the same denotation.) -/
+QFT contains an angle that no `RAngle` constructor denotes.  As in
+`Descent/RotN.lean`, this is a statement about a single angle (the image of `ofRot`), not the claim
+that no sequence of `Rot`s has the same denotation. -/
 theorem exactIQFT_escapes_RAngle (m : Nat) (hm : 3 ≤ m) :
     ¬ (magicDepth (exactIQFTRots m) ≤ 3) ∧ (∀ a : RAngle, a.val ≠ Real.pi / 2 ^ (m + 1)) := by
   refine ⟨?_, fun a ha => ?_⟩

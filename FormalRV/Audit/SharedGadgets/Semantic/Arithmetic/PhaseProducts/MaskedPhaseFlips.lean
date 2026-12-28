@@ -41,11 +41,7 @@ noncomputable def mpfCom (dim : Nat) (msk : Nat → Nat → Bool) (ppLow ppHigh 
     BaseCom dim :=
   czGridCom dim msk (fun i => ppLow + i) (fun j => ppHigh + j) nL nH
 
-/-! ## §3 The encoded input
-
-Two contiguous bands, and the only thing the row needs of them is what each wire holds.  `hsep`
-is the block's own `ppLow + 2^kL ≤ ppHigh`; without it the high band's write would sit on top of
-the low band's and `mpfEnc_low` would be false. -/
+/-! ## §3 The sign of one cell -/
 
 /-- One cell of the exponent.  The circuit contributes a minus sign exactly when all three bits
     are set; the `.prog` writes that as a product of three `bit`s.  Same number, and this is the

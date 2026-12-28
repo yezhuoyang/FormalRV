@@ -55,8 +55,9 @@ private theorem col_sq (s : ℂ) (hs : s * star s = 1) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [FormalRV.Compile.Passes.Fusion.col, proj0, Matrix.mul_apply, Fin.sum_univ_two,
-    Matrix.conjTranspose_apply] <;>
-    (rw [hs']); norm_num
+    Matrix.conjTranspose_apply]
+  rw [hs']
+  norm_num
 
 /-- One ancilla's readout state, against an observable that commutes on its wire. -/
 theorem trace_conj_col {O : Square dim} {w : Nat} (hO : CommutesAt O w) (s : ℂ)

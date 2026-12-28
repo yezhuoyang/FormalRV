@@ -381,7 +381,7 @@ theorem maCasCom_zero (dim N : Nat) : maCasCom dim 0 N = maCasCom0 dim N := by
 theorem maRevComAt_zero (dim J CB : Nat) : maRevComAt dim 0 J CB = maRevCom dim J CB := rfl
 
 /-- the final `CX` cascade on a contiguous band is `vCasNat` on the value, at any band width the
-    cells fit in.  the lane's `vCas_fold_eq` is pinned to `3*n-1`; this row needs `3*n`. -/
+    cells fit in. `vCas_fold_eq` is stated at width `3*n-1`; this row needs `3*n`. -/
 theorem vCas_fold_W (W jx : Nat) : ∀ m, 3*m ≤ W →
     (List.range m).foldl (fun g k => cxAct (3*k) (3*k+1) g)
         (writeBits (List.range W) jx (fun _ => false))

@@ -63,12 +63,10 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate)
 
 /-!
-## §0. The program — taken from the frozen source, not invented here
+## §0. The program
 
-`SPEC_NORM.md` rule 2 and the standing rule *"never prove a paper-unfaithful program"* both say the
-object is fixed.  It is `FormalRV/Shor/Program/ShorFull.lean : shorProgram`.  §0 names its two
-arithmetic pieces and then pins them: `shorProgram_factors` is `rfl`, so nothing below is about a
-private lookalike.
+The object is `shorProgram` of `FormalRV/Shor/Program/ShorFull.lean`. §0 names its two arithmetic
+pieces, and `shorProgram_factors` proves by `rfl` that they are the pieces of that program.
 -/
 
 /-- The exponent index at phase qubit `j`, LSB-first: `m − 1 − j`.  Verbatim `ShorFull.revIdx`. -/
@@ -93,9 +91,8 @@ def shorMulCall : Circ :=
 /-- **K — modular exponentiation**, as the composition of J over the exponent register. -/
 def modExpStage (M : Circ) : Circ := .forRange "j" (.lit 0) (.var "m") (ctrlMulCell M)
 
-/-- **The pin.**  The frozen vanilla-Shor program factors with `modExpStage shorMulCall` as its
-    arithmetic stage — by `rfl`.  Every theorem below about `modExpStage` is therefore a theorem
-    about the shipped program's stage, not about a lookalike. -/
+/-- `shorProgram` has `modExpStage shorMulCall` as its arithmetic stage, by `rfl`. Every theorem
+below about `modExpStage` therefore applies to the stage of that program. -/
 theorem shorProgram_factors :
     FormalRV.Shor.Program.shorProgram
       = (Circ.prim "npar_H" [.var "m"]
@@ -129,11 +126,9 @@ theorem elab_ctrlMulCell (M : Circ) :
 /-- **The J cell at a trip.**  With the loop binder bound to `k` the control lands on wire `k`,
     while the placement offset still reads the exponent width.
 
-    That second half is the load-bearing one and it is exactly D1's `W` condition (*"for `ctrl`
-    over a loop the control index must avoid the loop binder, because `instantiate` evaluates the
-    control in the extended environment"*).  Here the binder is `"j"` and the offset is `"m"`: if
-    the two names collided, the multiplier would be placed at the trip index and every later claim
-    would be about a different circuit.  The `rfl` below is where that is checked. -/
+    The second half needs the binder `"j"` and the offset parameter `"m"` to have different names,
+    because `instantiate` evaluates the offset in the extended environment. With one name the
+    multiplier would be placed at the trip index. The final `rfl` checks this. -/
 theorem elab_ctrlMulCell_at (M : Circ) (k : Nat) :
     elabAt genv aenv (f + 2) (("j", k) :: env) (ctrlMulCell M)
       = groundCell k ((GExpr.var "m").eval env aenv)
@@ -342,9 +337,8 @@ theorem ladder_moves (g N m : Nat) (hN : 1 < N) (hg : g < N) (hm : 1 ≤ m) :
     omega
   rw [ladder_eq_pow g N m 1 hN h2, pow_one, Nat.mod_eq_of_lt hg]
 
-/-- **K1's `N` line, negative half — the ladder claim is false at `N = 1`.**  Every residue is `0`
-    there, so `g^e mod N = 0` for every `e`, while the accumulator starts at `1`.  ⇒ `1 < N` in `W`
-    is not decoration: the invariant genuinely fails there, it is not merely unproved. -/
+/-- K1's `N` line, negative half: the ladder claim is false at `N = 1`. Every residue is `0` there,
+while the accumulator starts at `1`, so `W` needs `1 < N`. -/
 theorem ladder_false_at_N_one (g m : Nat) : ladder g 1 m 0 0 ≠ g ^ 0 % 1 := by
   simp [ladder]
 
@@ -429,11 +423,9 @@ private theorem gateHasToffoli_gateShift (o : Nat) :
 
 /-! ### §3.2 `Gate.ctrlBy` — the arm that refuses a controlled Toffoli -/
 
-/-- **`Gate.ctrlBy` refuses any gate containing a Toffoli — ∀ control wire, ∀ gate.**
-
-    `Gate` is `{I, X, CX, CCX, seq}`: a control raises `X ↦ CX ↦ CCX` and there is no next step, so
-    the lowering is honest and returns `none` rather than dropping the control.  It is why
-    `Circ.toBaseCom`'s `.ctrl` arm does not use `Gate`. -/
+/-- `Gate.ctrlBy` refuses every gate that contains a Toffoli, at every control wire. `Gate` is
+`{I, X, CX, CCX, seq}` and has no gate with three controls, so the result is `none` and the control
+is not dropped. The `.ctrl` arm of `Circ.toBaseCom` therefore does not use `Gate`. -/
 theorem ctrlBy_eq_none_of_gateHasToffoli (c : Nat) :
     ∀ g : Gate, gateHasToffoli g = true → Gate.ctrlBy c g = none := by
   intro g
@@ -620,10 +612,8 @@ its place. -/
 theorem unitaryFrag_modExpStage (M : Circ) (hM : unitaryFrag M = true) :
     unitaryFrag (modExpStage M) = true := hM
 
-/-- **The shipped gadget library is in the fragment** — every one of its bodies, so a `.call` can
-    never inline a measurement into the stage.  This is the hypothesis `unitaryFrag_elabAt` calls
-    load-bearing: elaboration is the only place in the pipeline where a measurement can appear from
-    nowhere. -/
+/-- Every body of the gadget library `shorGadgets` is in the unitary fragment, so a `.call` never
+inlines a measurement into the stage. This is the hypothesis `hgenv` of `unitaryFrag_elabAt`. -/
 theorem shorGadgets_unitaryFrag :
     ∀ d ∈ FormalRV.Shor.Program.Gadgets.shorGadgets, unitaryFrag d.body = true := by
   have h : FormalRV.Shor.Program.Gadgets.shorGadgets.all (fun d => unitaryFrag d.body) = true := rfl
@@ -653,17 +643,11 @@ leaf with `BaseUCom.control` over `{R, CNOT}` — a closed set.  The cost model 
 emitted (`GateLang` §9a), so the counts below are real, not refusals, and the resource path and
 the lowering agree on the controlled cell. -/
 
-/-- **A gate count under a control, at every depth — the CCX arm, ∀ controls.**
+/-- The count of a `.CCX` under `n + 1` accumulated controls is `xCtrlCost (n + 3)`, the `CCX` tree
+with `n + 1` further controls on each leaf: `blocksCost (ctrlBlocks (n + 1) (0, 1))`.
 
-    A `.CCX` under `n + 1` accumulated controls is
-    `xCtrlCost (n + 3)`, and that is the `CCX` tree with `n + 1` further per-leaf controls applied:
-    `blocksCost (ctrlBlocks (n + 1) (0, 1))`.
-
-    The statement is about the arm, not about `hasToffoli` bodies: no positive theorem of that
-    shape is true, because `hasToffoli (CCX ⨾ call f) = true` while the
-    `call` still refuses.  The honest statement is about the arm, and the composition rules
-    (`.seq`, `.embed`, `.ctrl`, the loop folds) carry it upward — which is what
-    `FormalRV.QParamSpec.cost_is_total_on_lowerable` does once and for all. -/
+The theorem is about the `.CCX` arm only. `FormalRV.QParamSpec.cost_is_total_on_lowerable` proves
+that every circuit that lowers has a count. -/
 theorem costN?_ctrl_CCX (n : Nat) (env' : VarEnv) (aenv' : ArrEnv) (a b c : GExpr) :
     Circ.costN? (n + 1) env' aenv' (Circ.CCX a b c)
       = some (blocksCost (ctrlBlocks (n + 1) (0, 1))) := rfl
@@ -714,18 +698,14 @@ theorem costN?_unrollAsc_const (g : Nat → Circ) (c : Cost) (n' : Nat)
       rw [ih, hg n]
       rfl
 
-/-! ### §4.3 Depth — the parallelism obligation, discharged in the negative direction
+/-! ### §4.3 Depth
 
-`SPEC_NORM.md` §4: *"where depth is below the gate count, the wire-disjointness is part of the
-obligation"*.  For K the answer is that the disjointness argument fails, and §4.3 proves it does:
-every trip places the multiplier at the same offset, so any wire the multiplier touches is touched
-by every trip, and no two trips can share a layer.
+A depth below the gate count needs trips that act on disjoint wires. That fails for K: every trip
+places the multiplier at the same offset, so a wire that the multiplier touches is touched by every
+trip. §4.3 proves this.
 
-**The depth number is a path gap and is not claimed here.**  `Shor/Program/Layering.lean` does
-have a scheduler (`toffoliDepth`, `layerWidths`, `maxLayerWidth`), but there is no rule for it at an
-abstract trip count, so `depth K = n_e · depth J` is not provable today — it would need an
-induction over the scheduler state that does not exist.  What is provable is the disjointness
-premise any such rule would rest on, and that is what follows. -/
+The depth itself, `depth K = n_e · depth J`, is not proved here. It needs a rule for the scheduler
+of `Shor/Program/Layering.lean` at an abstract trip count. -/
 
 /-- **The trips are not wire-disjoint.**  If the multiplier touches wire `w` at every trip,
     then every trip of K touches `off + w`.  ∀ trip indices, ∀ width, ∀ offset.
@@ -868,10 +848,9 @@ theorem ctrl_majCell_cost (aenv' : ArrEnv) (q : GExpr) (a b c : Nat) (env' : Var
     Circ.cost? env' aenv' (Circ.ctrl q (majCellGround a b c))
       = some { t := 56, toff := 8, cliff := 18, rot := 36 } := rfl
 
-/-- **Attributable — the control is what costs, and by how much.**  The very same cell without
-    the outer control is one Toffoli (7 T) plus two Cliffords; with it, `ctrl_majCell_cost` above.
-    The pair is now a measurement of the control's price (8 Toffolis against 1, plus 36 rotations
-    that did not exist). -/
+/-- The same cell without the outer control: one Toffoli (7 T) and two Cliffords. With
+`ctrl_majCell_cost` above, this gives the price of the control: 8 Toffolis against 1, and 36
+rotations against none. -/
 theorem majCell_alone_is_fine (aenv' : ArrEnv) (a b c : Nat) (env' : VarEnv) :
     Circ.cost? env' aenv' (majCellGround a b c) = some { t := 7, toff := 1, cliff := 2 } := rfl
 

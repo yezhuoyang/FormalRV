@@ -8,27 +8,27 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 speak only about `pureOf dim f`, while the Σ lift in `WorkBandLinearity` needs the off-diagonal
 pairs. This module proves their pair-level twins for every offset:
 `straightLine_c_eval_outerRelabel`, `embed_c_eval_outerRelabel`, `embed_channel_outerRelabel` and
-`embed_embed_c_eval_outerRelabel`, which compose (`embed_seq_outerRelabel`). Nothing is traded away:
+`embed_embed_c_eval_outerRelabel`, which compose (`embed_seq_outerRelabel`).
 `pureOf_of_outerRelabel` turns each into the diagonal statement
 (`CircTwoRailBridge.straightLine_c_eval_pureOf`, `CircTwoRailBridge.embed_c_eval_pureOf`), and
 `outerRelabel_strictly_stronger_than_pureOf` shows the upgrade is strict (the full-dephasing channel
 `dephase` satisfies the `pureOf` conclusion with relabel `id` and refutes `OuterRelabel _ _ id`).
 
-## Why the upgrade is cheap
+## Why the proof carries over
 
 `straightLine_collapses` concludes `BaseCom.c_equiv`, which is function equality of `c_eval`, so
-`congrFun` applies at any density matrix, not only at a `pureOf`. The `pureOf` restriction was only
-in the leaf lemma cited afterwards; swapping `c_eval_embedU_pureOf` for
+`congrFun` applies at any density matrix, not only at a `pureOf`. The `pureOf` restriction is only
+in the leaf lemma, so replacing `c_eval_embedU_pureOf` by
 `MeasuredStageCoherence.embedU_toUCom_outer` (the same algebra through `conj_outer_product₂`), which
 is `outerRelabel_embedU_gate`'s leaf, carries the proof over.
 
-## Scope: this does not close (G2-2)
+## Scope
 
-`ProgramRow` names (G2-2) as generalising to a fragment closed under `.embed`. Every theorem here
+Every theorem here
 carries `hfrag : straightLine b = true`, and `straightLine` rejects `.embed`. `modMulMCP`'s
 elaboration is `Circ.seq _ (Circ.seq (Circ.embed _ _) _)`, so
-`modMulMCP_shape_is_never_straightLine` and `hfrag_is_false_at_the_modMulMCP_body` show the `hfrag`
-slot is unsatisfiable at exactly the circuit (G2-2) is about; the fragment-closure repair remains.
+`modMulMCP_shape_is_never_straightLine` and `hfrag_is_false_at_the_modMulMCP_body` show that `hfrag`
+cannot hold at that body. `SlEmbedClosure` has the fragment closed under `.embed` and applies to it.
 
 ## Controls (§5)
 
@@ -90,7 +90,7 @@ theorem straightLine_c_eval_outerRelabel_zero (dim : Nat) (hd : 0 < dim) (aenv :
   rw [gateShift_zero] at h
   exact h
 
-/-! ## §2  …and through an `.embed` — the (G2-2) shape -/
+/-! ## §2 The transport through an `.embed` -/
 
 /-- **The off-diagonal twin of `embed_c_eval_pureOf`.**  ∀-offset.  Proof verbatim: rewrite by the
 `embed` arm of the lowering (`embed_toBaseCom`, a `rfl`) and re-apply §1 at the shifted offset. -/
@@ -134,17 +134,17 @@ theorem embed_embed_c_eval_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
   exact straightLine_c_eval_outerRelabel dim hd aenv b hfrag env
     (off + o₁.eval env aenv + o₂.eval env aenv) g hg hwt C hC
 
-/-! ## §3  The upgrade is a strengthening — the old theorems are corollaries -/
+/-! ## §3  The upgrade is a strengthening — the `pureOf` theorems are corollaries -/
 
 /-- `OuterRelabel` specialised at `f' = f` is the `pureOf` statement. -/
 theorem pureOf_of_outerRelabel {dim : Nat} (C : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool)) (h : OuterRelabel dim C g) (f : Nat → Bool) :
     c_eval C (pureOf dim f) = pureOf dim (g f) := h f f
 
-/-! ## §4  It composes — which is the whole point of targeting `OuterRelabel`
+/-! ## §4 Composition
 
-`outerRelabel_useq` is already proved in `WorkBandLinearity`.  So an embedded straight-line leaf now
-plugs into a `Com.useq` chain without redoing anything. -/
+`outerRelabel_useq` (`WorkBandLinearity`) composes embedded straight-line leaves along a `Com.useq`
+chain. -/
 
 /-- Two embedded straight-line blocks, sequenced on the density rail: the composite relabels. -/
 theorem embed_seq_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv)
@@ -167,8 +167,8 @@ theorem embed_seq_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv)
 /-! ## §5  Non-vacuity
 
 Two obligations.  (a) the hypothesis bundle of §2 is jointly satisfiable at a concrete embed, and
-(b) the conclusion really is off-diagonal — i.e. it says something at `f ≠ f'` and the two output
-labels are distinct, so §1/§2 are not silently the diagonal statement again. -/
+(b) the conclusion covers an off-diagonal pair, i.e. it applies at `f ≠ f'` and the two output
+    labels are distinct. -/
 
 /-- (a) A concrete `.embed`: `@ shift(4) (CX 0 1)` lowers at `dim = 16`, ambient offset `3`, and all
 five hypotheses of §2 hold.  So §2 is not vacuous. -/
@@ -197,9 +197,9 @@ theorem embed_transport_fires :
   show (3 + 4) + 0 < 16 ∧ (3 + 4) + 1 < 16 ∧ (3 + 4) + 0 ≠ (3 + 4) + 1
   exact ⟨by omega, by omega, by omega⟩
 
-/-- (b) The off-diagonal control.  A genuinely off-diagonal pair: `f ≠ f'`, and the two output
+/-- (b) The off-diagonal control. An off-diagonal pair: `f ≠ f'`, and the two output
 labels are distinct too.  So the equation §1/§2 supply at this pair is a statement about
-`|u⟩⟨v|` with `u ≠ v` — not a disguised `pureOf` claim.
+`|u⟩⟨v|` with `u ≠ v`.
 
 Take `f = 0…0` and `f' = ` "wire 7 set".  Under `CX 7 8` the control wire 7 is never written, so
 wire 7 still separates the two output labels. -/
@@ -218,21 +218,17 @@ theorem outerRelabel_is_genuinely_off_diagonal :
     have h7 : (false : Bool) = true := congrFun h 7
     exact absurd h7 (by simp)
 
-/-- Negative control — the fragment hypothesis is load-bearing here exactly as in the `pureOf`
-version: `straightLine` refuses the inner block if it contains an `H`, so §2 cannot be quietly
-applied to a non-permutation. -/
+/-- Negative control for the fragment hypothesis: `straightLine` refuses an `H`, so §2 does not
+apply to a non-permutation. It also refuses an `.embed`. -/
 theorem embed_still_refuses_H :
     straightLine (Circ.H (GExpr.lit 0)) = false
     ∧ straightLine (Circ.embed (GExpr.lit 4) (Circ.X (GExpr.lit 0))) = false := ⟨rfl, rfl⟩
 
-/-! ## §6  The upgrade is not free — `OuterRelabel` is strictly stronger than the `pureOf` form
+/-! ## §6 `OuterRelabel` is strictly stronger than the `pureOf` form
 
-A control for the standing rule.  Had `OuterRelabel dim C g` followed from
-`∀ f, c_eval C (pureOf dim f) = pureOf dim (g f)`, §1–§2 would be restating what they replace.
-
-The full-dephasing channel on wire `q` — `Com.meas q cskip cskip`, a legal `BaseCom` — satisfies the
-`pureOf` conclusion with relabel `id` and **violates** `OuterRelabel dim _ id`.  ⇒ the pair-level
-conclusion carries strictly more information, so §1/§2 are load-bearing. -/
+The `pureOf` form is `∀ f, c_eval C (pureOf dim f) = pureOf dim (g f)`. The full-dephasing channel
+on wire `q` — `Com.meas q cskip cskip`, a legal `BaseCom` — satisfies the `pureOf` conclusion with
+relabel `id` and violates `OuterRelabel dim _ id`. -/
 
 /-- The channel that measures wire `q` and forgets the result. -/
 noncomputable def dephase (dim q : Nat) : BaseCom dim := Com.meas q Com.cskip Com.cskip
@@ -295,20 +291,17 @@ theorem dephase_not_outerRelabel (dim q : Nat) (hq : q < dim) :
   rw [hzero] at hval
   exact outer_ne_zero dim (fun _ => false) (update (fun _ => false) q true) hval.symm
 
-/-- ⇒ the strictness, packaged: a channel satisfying the `pureOf` form and refuting the pair form.
-So promoting `embed_c_eval_pureOf` to `OuterRelabel` genuinely adds content. -/
+/-- Some channel satisfies the `pureOf` form and refutes the pair form. -/
 theorem outerRelabel_strictly_stronger_than_pureOf :
     ∃ (dim : Nat) (C : BaseCom dim),
       (∀ f, c_eval C (pureOf dim f) = pureOf dim (id f)) ∧ ¬ OuterRelabel dim C id :=
   ⟨4, dephase 4 0, dephase_pureOf 4 0 (by omega), dephase_not_outerRelabel 4 0 (by omega)⟩
 
-/-! # §Z Reach — what this file does *not* cover, proved
+/-! # §Z The body of `modMulMCP` is outside the fragment
 
-An adversarial re-check produced these.  They are kept because a transport lemma whose hypothesis
-cannot be discharged at the circuit it exists for is the vacuity class this tree keeps paying for,
-and the only defence is to state the reach in terms.  `modMulMCP`'s elaboration is spelled out at
-`Audit/Textbook/Proof.lean:7733` as
-`Circ.seq encodeAdapter (Circ.seq (Circ.embed (lit bits) modMulInPlace) encodeAdapter)`. -/
+`modMulMCP` elaborates to
+`Circ.seq encodeAdapter (Circ.seq (Circ.embed (lit bits) modMulInPlace) encodeAdapter)`, so `hfrag`
+is false for it. `SlEmbedClosure` covers this body. -/
 
 /-- `straightLine` rejects `.embed` through its catch-all, so a `seq` containing an `embed` is
     never straight-line — at any `A B C o`. -/
@@ -318,8 +311,8 @@ theorem modMulMCP_shape_is_never_straightLine (A B C : Circ) (o : GExpr) :
   show (straightLine A && (false && straightLine C)) = false
   simp
 
-/-- ⇒ `embed_c_eval_outerRelabel`'s `hfrag` slot at `modMulMCP`'s body is a proof of
-    `false = true`.  The lemma is true and unusable there. -/
+/-- The `hfrag` hypothesis of `embed_c_eval_outerRelabel` is false at a body of `modMulMCP`'s
+shape. -/
 theorem hfrag_is_false_at_the_modMulMCP_body (A B C : Circ) (o : GExpr) :
     ¬ (straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = true) := by
   rw [modMulMCP_shape_is_never_straightLine A B C o]

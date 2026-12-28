@@ -58,17 +58,12 @@ noncomputable def djCtx (dim : Nat) (env : VarEnv) : Ctx :=
 theorem djCtx_vars (dim : Nat) (env : VarEnv) :
     (djCtx dim env).vars = (FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env).vars := rfl
 
-/-- **The one bridge between the two environments.**  The spec language looks a variable up in
-ℂ and floors it; the lane looks the same variable up in ℕ.  They agree.
+/-- **The bridge between the two environments.** The spec language looks a variable up in ℂ and
+floors it; the DJ proofs look the same variable up in ℕ. The two agree on every variable but `dim`.
 
-This is the entire cost of the migration, and it is one lemma.  Every clause of every parsed
-obligation bottoms out here — `Band.wires` evaluating `n`, `SpecBlock.pre` comparing `rec + n`, all
-of it.  Naming it once is what stops it being rediscovered per lane and per column.
-
-**And it factors through A ℂ-level form, which is the one that composes.**  `toN` floors, and a
-floored lookup cannot be added: `⌊(x+y).re⌋ ≠ ⌊x.re⌋ + ⌊y.re⌋` in general.  The record base is
-`rec + n`, so the sum has to happen in ℂ and be floored once — which needs `djCtx_lookupC` below,
-not this. -/
+The statement is at the ℂ level because flooring does not commute with addition:
+`⌊(x+y).re⌋ ≠ ⌊x.re⌋ + ⌊y.re⌋` in general. For the record base `rec + n` the sum is taken in ℂ and
+floored once. `djCtx_lookup` is the floored form. -/
 theorem lookupVar_of_vars (c : Ctx) (dim : Nat) (env : VarEnv)
     (hv : c.vars = ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ))))
     (s : String) (hs : s ≠ "dim") :
@@ -122,26 +117,25 @@ noncomputable def dj_A_parsed (dim : Nat) (env : VarEnv) : Prop :=
       FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C →
         specTriple djReq [] 64 (djCtx dim env) dim C
 
-/-! ### §3b The two lines, as constants — and they are `rfl`, so they are the parse
+/-! ### §3b The two lines, as constants
 
-These are load-bearing for the proof below, not decoration: `specTriple` matches on
-`djReq.assumes` and `djReq.ensures`, and `djReq` is an opaque `qparmspec_def` constant with no
-equation lemmas.  Rewriting with these is what lets the match reduce — a `show` would force `whnf`
-through the whole reflected term and exceed the heartbeat cap. -/
+Both equations are `rfl`, so they state the parse. The proof below rewrites with them: `specTriple`
+matches on `djReq.assumes` and `djReq.ensures`, `djReq` has no equation lemmas, and a `show` would
+unfold the whole reflected term. -/
 
 /-- The `assumes` line exists, and is the zero band. -/
 theorem dj_assumes_is_the_zero_band :
     djReq.assumes = some { ket := .w (.ketConst false
       (.range .q (.lit 0) (.add (.var "n") (.lit 1)))) } := rfl
 
-/-- …and the `ensures` line is the tensor writer.  Without it `specTriple` is `False` by
-    construction (not `True`) — but a lane could still have been reading the wrong file. -/
+/-- The parsed `ensures` line is the tensor writer. Without an `ensures` line `specTriple` is
+`False`. -/
 theorem dj_ensures_is_the_tensor_writer :
     djReq.ensures = some { ket := .w (.tensor
       (.ketConst false (.range .q (.lit 0) (.var "n")))
       (.ketMinus (.one .q (.var "n")))) } := rfl
 
-/-! ## §4 …and it is proved, by reusing the lane's existing proof -/
+/-! ## §4 The obligation is proved, from `dj_A_holds` -/
 
 /-- A two-factor stabilisation, which is what `⊗` denotes. -/
 theorem stabilises_mul {dim : Nat} (P Q : Square dim) (ρ : DensityMat dim)
@@ -150,7 +144,7 @@ theorem stabilises_mul {dim : Nat} (P Q : Square dim) (ρ : DensityMat dim)
         simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
     _ = ρ := by rw [hQ, hP]
 
-/-- **The parsed obligation holds**, from `dj_A_holds` — the lane's proof, carried across. -/
+/-- **The parsed obligation holds**, from `dj_A_holds`. -/
 theorem dj_A_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.Spec.dj_W dim env) :
     dj_A_parsed dim env := by
   intro C hC
@@ -212,26 +206,9 @@ theorem dj_outcomes_is_the_band_read :
 
 /-- **DJ's `S` column, as the parsed obligation.**
 
-**This is strictly stronger than `FormalRV/Examples/DJ/GadgetSpec.lean`'s `dj_S`**, and that is the
-point of sourcing obligations from the file rather than from Lean.  `dj_S`
-(`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`) reports only the all-zeros outcome —
-`probAllRecordsZero … = if a = 0 then 1 else 0` — whereas the shipped line says the record reads `a`
-itself, with certainty, for every `a`.  A lane that had only ever proved `dj_S` would have been
-reporting a weaker fact under the same name.
-
-The strength is available, and the three ingredients are named so the next step is mechanical:
-  * `FormalRV.Examples.DJ.Spec.dj_channel` (`FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`) —
-    the whole channel, at abstract `dim, n, a, rec`:
-    `c_eval C (pureOf dim ⊥) = minusAt dim n (djFinal env) * (…)ᴴ`.
-  * `FormalRV.Examples.DJ.Spec.djFinal_rec` (`FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`) —
-    record wire `rec+n+i` carries `testBit a i`, which is exactly `bandProj … (Nat.testBit a)`'s
-    cell condition on that band.
-  * `FormalRV.Examples.DJ.Spec.trace_minusAt`
-    (`FormalRV/Examples/DJ/GadgetSpec/KickbackAndReadOff.lean`) — `trace (minusAt … * (…)ᴴ) = 1`.
-So the read-off is: the band projector stabilises the final state (by `djFinal_rec`, wire by wire,
-via `Meaning.padBand_stabilises`), hence `trace (P ρ) = trace ρ = 1`.
-
-It is proved in §6b, by exactly that route. -/
+This is strictly stronger than `dj_S` (`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`). `dj_S`
+gives only the probability of the all-zeros record (`if a = 0 then 1 else 0`), while the `outcomes`
+line of the file says that the record reads `a` with certainty, for every `a`. §6b proves it. -/
 noncomputable def dj_S_parsed (dim : Nat) (env : VarEnv) : Prop :=
   ∀ C : BaseCom dim,
     (FormalRV.QParam.elabAt FormalRV.Examples.DJ.Spec.djGenv []
@@ -239,9 +216,9 @@ noncomputable def dj_S_parsed (dim : Nat) (env : VarEnv) : Prop :=
       FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C →
         specOutcomes djReq [] 64 (djCtx dim env) dim (c_eval C (pureOf dim (fun _ => false)))
 
-/-! ## §6b …and the `S` column is discharged
+/-! ## §6b The `S` column
 
-The route is the one §6 names, and every step is a lemma that already existed or is one line:
+The route is the one of §6:
 
   1. `FormalRV.Examples.DJ.Spec.dj_channel` gives the whole channel as
      `minusAt dim n (djFinal env) * (…)ᴴ`;
@@ -252,13 +229,11 @@ The route is the one §6 names, and every step is a lemma that already existed o
   5. `Meaning.bandReadsProb_of_support` collapses the Born read to `trace ρ`;
   6. `FormalRV.Examples.DJ.Spec.trace_minusAt` is `1`.
 
-Note the shape that was missing and is now named.  An `outcomes` read is `trace (P * ρ)`, so what
+An `outcomes` read is `trace (P * ρ)`, so what
 it needs is the one-sided `P * ρ = ρ` — not the conjugation `P * ρ * Pᴴ = ρ` that an `ensures`
-needs.  `prod_stabilises` served the second and there was nothing for the first; `prod_support` is
-that lemma, and it is why this column closes in twenty lines instead of a hundred. -/
+needs.  `prod_stabilises` gives the second and `prod_support` the first. -/
 
-/-- **The record base is `rec + n`, parametrically.**  `QParamBinding` pins this at one
-    witness (`= 7`); a lane needs it at every environment. -/
+/-- **The record base is `rec + n`, parametrically.** -/
 theorem dj_rbase (dim : Nat) (env : VarEnv) :
     (djCtx dim env).recBase = FormalRV.Examples.DJ.Spec.djRecBase env := by
   have hlk : ∀ s : String, s ≠ "dim" →
@@ -324,33 +299,24 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
     FormalRV.Examples.DJ.Spec.trace_minusAt dim n (by omega) f]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-! ## §7 The `resource` column — and DJ is the first 5/5 lane
+/-! ## §7 The `resource` column
 
-`FormalRV/Examples/DJ/DJLegacy.prog` now carries all five surface lines.  Its `resource` block is
-six keys: the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
-`FormalRV.QParam.ExH.circDepth` — *"ASAP depth over all operations"*, which is precisely what §7's
-`depth:` key means).  This is `specLayeringOK`'s first `depth:` consumer in the tree.
+The `resource` block of `FormalRV/Examples/DJ/DJLegacy.prog` has six keys: the five `Cost` ones
+(`specCostOK`) and `depth` (`specLayeringOK`, against `FormalRV.QParam.ExH.circDepth` — *"ASAP depth
+over all operations"*, which is what the `depth:` key means). `dj_R_holds`
+(`FormalRV/Examples/DJ/GadgetSpec/LoweringAndCount.lean`) and `dj_R_depth_holds` prove the numbers.
 
-**And every number agrees with Lean, character for character** — unlike Grover, whose corpus
-`clifford` was short by `4*k` and whose verbatim port would have been false
-(`FormalRV.Examples.Grover.Parsed.grover_corpus_clifford_is_refuted`).  `dj_R_holds`
-(`FormalRV/Examples/DJ/GadgetSpec/LoweringAndCount.lean`) and `dj_R_depth_holds` (`:3623`) are both
-`#verify_clean`.
-
-**But `popCountBelow` and `djDepth` are inlined, and the reason is a live corpus defect.**
+`popCountBelow` and `djDepth` are written inline, because the reader does not include other files.
 `FormalRV/Examples/DJ/DJ.prog` opens `use ../Primer/primer.prog` and takes `popCountBelow` from
-there — and **`use` is not file inclusion**.  The only `"use"` in the reader is a line-head marker
-in `logicalLines` (`parseSpecFile` in `FormalRV/QParamSpec/QParam/QParamParser.lean`); nothing reads
-the named file.  So the corpus's own DJ block, read by the shipped reader, means
-`clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses to `.app` and `evalF`'s `.app`
-arm returns `0`.  A verbatim port would have imported that vacuity.  The inlined
-`Σ i < n . (a >> i) % 2` is the same function in §1 leaves, and costs no fuel where a recursive
-`define` would (`QParamEval`'s header).
+there. The only `"use"` in the reader is a line-head marker in `logicalLines` (`parseSpecFile` in
+`FormalRV/QParamSpec/QParam/QParamParser.lean`); nothing reads the named file.  So that DJ block,
+read by this reader, means `clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses to
+`.app` and `evalF`'s `.app` arm returns `0`.  The inlined `Σ i < n . (a >> i) % 2` is the same
+function in §1 leaves, and costs no fuel where a recursive `define` would (`QParamEval`'s header).
 
 `width`, `ops`, `qubits` are omitted: `resKeyHasMeaning = false` for all three. -/
 
-/-- **DJ's six resource keys, as the file writes them.**  `rfl`, so it is the parse — delete
-    the line and this goes red. -/
+/-- **DJ's six resource keys, as the file writes them.**  By `rfl`. -/
 theorem dj_resource_is_the_parse :
     djReq.resource =
       [ (ResKey.toffoli, .lit 0)
@@ -397,8 +363,8 @@ theorem dj_evalF_pop (dim : Nat) (env : VarEnv) :
 
 /-- **DJ's `R_count` column, as the parsed obligation, holds.**
 
-The `∃ cost, … = some cost` is load-bearing: `Circ.cost?` returns `none` on any un-inlined
-`call`, so a `∀`-shaped wrapper would be satisfied by a program that refuses to price. -/
+The statement has the form `∃ cost, … = some cost` because `Circ.cost?` returns `none` on any
+un-inlined `call`: a `∀` over the costs would hold vacuously for a program that has no cost. -/
 theorem dj_R_count_parsed_holds (dim : Nat) (env : VarEnv) :
     ∃ cost : Cost,
       Circ.cost? env [] (Circ.pevalAt FormalRV.Examples.DJ.Spec.djGenv []
@@ -434,14 +400,13 @@ theorem dj_R_count_parsed_holds (dim : Nat) (env : VarEnv) :
 
 /-- **DJ's `R_depth` column, as the parsed obligation, holds** — from `dj_R_depth_holds`.
 
-The first `depth:` claim in the tree.  `specLayeringOK`'s `.depth` arm reads
+`specLayeringOK`'s `.depth` arm reads
 `FormalRV.QParam.ExH.circDepth`, documented as *"ASAP depth over all operations"* — which is exactly
 what §7's `depth:` key means, and not what `Layering.toffoliDepth` (Toffoli layers, Grover's key)
 measures.  Two keys, two functions, no overlap.
 
 Only `W1` and `W4` are assumed, matching `dj_R_depth` — a depth claim does not need the whole
-precondition, and `dj_R_depth` in `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean` says so
-deliberately.  Both are conjuncts of the shipped `requires`. -/
+precondition. Both are conjuncts of the parsed `requires`. -/
 theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
     (h1 : 0 < FormalRV.Examples.DJ.Spec.djN env)
     (h2 : FormalRV.Examples.DJ.Spec.djN env < FormalRV.Examples.DJ.Spec.djRec env) :
@@ -493,7 +458,7 @@ rather than renaming one to the other.  The spec language has no negative assert
 property — the oracle leaves wire `n` in `|−⟩` — and not the full phase kickback, because the
 kickback's `ensures` would need the post-state as an explicit `2ⁿ`-term superposition.
 
-The proof is an instantiation of the two lane-independent rules, not new mathematics:
+The proof is an instantiation of the two general rules, not new mathematics:
 `frame_of_commuting_replacement` per cell (from `cnot_minusProj` + `pad_comm_minusProj`), lifted
 over the loop by `foldl_useq_preserves`. -/
 
@@ -528,14 +493,14 @@ theorem cnot_preserves_minusProj (dim b c : Nat) (hb : b < dim) (hc : c < dim) (
     (FormalRV.Examples.DJ.Spec.cnot_minusProj dim b c hb hc hbc)
     (FormalRV.Examples.DJ.Spec.pad_comm_minusProj dim b c hbc _)
 
-/-- **The gadget's frame obligation, discharged — `spec djOracle:`'s `ensures`.**
+/-- **The gadget's frame obligation**, the `ensures` of `spec djOracle:`.
 
 The `for` loop lowers to a left fold of `Com.useq` (`djOracle_lower_eq`), so this is
 `foldl_useq_preserves` over `List.range n`, with each cell discharged by
 `cnot_preserves_minusProj` and the `else` branch trivial because `c_eval Com.cskip` is the identity.
 
-The `k ∈ List.range n` restriction is load-bearing: at `k = n` the cell would be
-`CNOT (off+n) (off+n)`, a self-loop, and `cnot_minusProj` rightly refuses it (`b ≠ c`). -/
+The restriction `k ∈ List.range n` is needed: at `k = n` the cell would be `CNOT (off+n) (off+n)`,
+and `cnot_minusProj` assumes `b ≠ c`. -/
 theorem djOracle_preserves_minus (dim off n a : Nat) (hd : off + n < dim)
     (ρ : DensityMat dim)
     (hstab : FormalRV.Examples.DJ.Spec.minusProj (off + n) dim * ρ
@@ -595,35 +560,26 @@ theorem writer_minus_one_is_minusProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
 -- budgeted.  It is a computation, not a mathematical gap.  Deliberately not left as a `sorry`:
 -- an unproved theorem in the file would be counted by the ledger as an obligation that exists.
 
-/-! ## §T The transplant — the record's `A` field is the parse
+/-! ## §T The record whose `A` field is the parse
 
-The record's obligation field has to be the parse itself.  A `*_parsed_holds` theorem sitting
-beside a record whose field points at a hand-written Lean `def` is not a migrated column —
-`the-obligation-must-BE-the-parse-not-a-lean-def` is exactly that distinction.
-
-**Why it is not done in `FormalRV/Examples/DJ/GadgetSpec.lean`.**  `djSpec` lives there;
-`dj_A_parsed` lives here, in a module that imports it.  Re-pointing the field in place would be an
-import cycle.  A record update from this side has neither problem and duplicates nothing: every
-other field, including the program, the environment and the fuel, is inherited from `djSpecProved`
-unchanged.
-
-The types meet with nothing to adapt:
+`djSpecParsed` is `djSpecProved` with the field `A` replaced by the parsed obligation `dj_A_parsed`.
+Every other field, including the program, the environment and the fuel, is that of `djSpecProved`.
+It is a record update in this file because this file imports `FormalRV/Examples/DJ/GadgetSpec.lean`.
+The types agree:
   * `GadgetSpec.A       : Nat → VarEnv → Prop`      and `dj_A_parsed (dim) (env) : Prop`
   * `GadgetSpec.A_holds : ∀ dim env, W dim env → A dim env`
     and `dj_A_parsed_holds (dim) (env) (hw : dj_W dim env) : dj_A_parsed dim env`,
     with the inherited `W` still `dj_W`.
 
-`S`, `R_count` and `R_depth` are not re-pointed here and the reason is a shape mismatch, not a
-missing proof: `GadgetSpec.S` is `∀ dim, VarEnv → BaseCom dim → Prop` while `dj_S_parsed dim env`
-quantifies `∀ C` internally.  Re-pointing them needs a `C`-taking form of each parsed def, which is
-a change of those three definitions rather than a record update. -/
+`S`, `R_count` and `R_depth` are not replaced, because their shapes differ: `GadgetSpec.S` is
+`∀ dim, VarEnv → BaseCom dim → Prop` while `dj_S_parsed dim env` quantifies `∀ C` internally.
+Replacing them needs a form of each parsed definition that takes `C`. -/
 noncomputable def djSpecParsed : FormalRV.QParamSpec.GadgetSpec :=
   { FormalRV.Examples.DJ.Spec.djSpecProved with
     A       := dj_A_parsed
     A_holds := dj_A_parsed_holds }
 
-/-- **And it is the same program.**  `rfl`, so the transplant cannot have quietly changed the
-    circuit the spec is about — the failure mode `spec-must-carry-the-circuit-as-a-field` names. -/
+/-- The parsed spec is about the same program, by `rfl`. -/
 theorem djSpecParsed_prog : djSpecParsed.prog = FormalRV.QParamSpec.Programs.dj := rfl
 
 /-- **And its `A` field is the parse, not a Lean `def`.**  `rfl` against `dj_A_parsed`, whose

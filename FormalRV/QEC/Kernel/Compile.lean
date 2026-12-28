@@ -198,8 +198,8 @@ theorem compileStmt_cycle_count (L : Layout) (d : IdxExpr) (env : String → Nat
       = Resource.progMerges env (compileStmt L d s) * d.eval env := by
   cases s <;>
     simp [compileStmt, surgeryBlock, surgeryBlockCond, tBlock, Resource.progCycles,
-          Resource.stmtCycles, Resource.progMerges, Resource.stmtMerges, QECStmt.merge] <;>
-    omega
+          Resource.stmtCycles, Resource.progMerges, Resource.stmtMerges, QECStmt.merge]
+  omega
 
 /-! ## §4. Structure preservation.
 

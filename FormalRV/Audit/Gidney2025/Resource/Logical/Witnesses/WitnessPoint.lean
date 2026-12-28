@@ -5,7 +5,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 # Gidney 2025 admissibility witness point
 
 This module fixes the point at which the parsed Gidney 2025 top `requires` is shown to hold. It
-re-binds the top spec and define table and pins them to the resource lane's
+re-binds the top spec and define table and pins them to the resource proof's
 (`gAdmTopReq_is_gTopReq`, `gAdmDefs_is_gDefs`), indexes the conjuncts of the parsed `requires`
 (`leaves`, `leaf`, `conjunct_count`), and builds the witness: the layout names `admLayout`, the
 instance parameters `admParams` (the fixture's modulus, shift and two bases), the stored logarithms

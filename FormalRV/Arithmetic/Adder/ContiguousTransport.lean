@@ -35,8 +35,7 @@ def relabelGate (σ : Nat → Nat) : Gate → Gate
 
 /-- **The relabel transport.**  For an injective `σ`, the relabeled gate acts on
     the image positions exactly as the original gate acts on the state pulled
-    back along `σ`.  Proved by the same structural induction as
-    `GateShift.applyNat_shiftBy`. -/
+    back along `σ`.  The proof is the structural induction of `applyNat_shiftGate`. -/
 theorem applyNat_relabelGate (σ : Nat → Nat) (hσ : Function.Injective σ) (g : Gate) :
     ∀ (f : Nat → Bool) (p : Nat),
       Gate.applyNat (relabelGate σ g) f (σ p)

@@ -55,41 +55,22 @@ def costOf (p : PPMProg) : PPMCost :=
 
 /-- Elaborate a QParamPPM program at an environment and lower it to a ground `PPMProg`.
 
-**This used `QParamPPMAST.events`, which deletes every `.call`.**  `QppmFile.gadgets` was parsed,
-stored — and never read, so a `.qppm` that calls a gadget was counted with its calls removed.
-Measured on `GadgetLoop.qppm` at `n = 3`: the shipped route lowered the whole program to
-**0 statements** (its only statement is a gadget call in a loop) while the file's own `resource`
-line correctly claims `meas: n, correct: n`.  Threading `f.gadgets` through `eventsIn` gives
-6 statements, `meas = 3`, `correct = 3` — which is what the file says. -/
+The elaboration uses `eventsIn` with the file's gadget table `f.gadgets`, so a gadget call is
+counted through its body. -/
 def lowerAt (f : QppmFile) (env : VarEnv) (dataW : Nat) : PPMProg :=
   (alloc dataW ⟨dataW + 1, 0, [], 0⟩ (QParamPPMAST.eventsIn f.gadgets env [] 0 f.prog)).1
 
-/-! **Three counters are needed and no two of them are sound.**  `refusals` takes a
-`List Event`, so anything the elaboration drops is invisible to it — the events never exist to be
-counted.  That is how `GadgetLoop.qppm` could lower to the empty program with `refusalsAt = 0`
-(unresolved call), and how every Clifford-bearing program in the corpus reports zero today
-(dropped `frameC`).  Both fixes are AST walks: `callRefusals`, and `frameRefusals` below. -/
+/-! Three counters are needed. `refusals` takes a `List Event`, so it does not see what the
+elaboration drops: an unresolved gadget call, or a `frameC`, produces no event. `callRefusals` and
+`frameRefusals` (below) walk the program itself and count these two cases. -/
 
-/-- **Clifford frame updates the lowering silently deletes.**
+/-- The number of Clifford frame updates that the lowering drops.
 
-`QParamPPMAST.events`/`eventsIn` both carry the arm `| .frameC _ => []`, and `injectT` turns every
-π/4 rotation into a `.frameC`.  A `CNOT` is three π/4 rotations and an `H` is three more, so **every
-Clifford in a program vanishes on the way to the ground layer.**  Measured on `DJ.qppm` at
-`n = 3`: nine `frameC` in, zero Cliffords out — `eventsIn` returns the measurement skeleton and
-nothing else.
-
-And `refusals` cannot see it, for exactly the reason it cannot see a dropped gadget call: it
-takes a `List Event`, and a dropped `frameC` produces no event to count.  So this walks the AST,
-which is the same fix `callRefusals` already is — `refusals` and `callRefusals` were paired for
-this defect class and needed a third member.
-
-"A Clifford is free" means zero cost, not zero effect.  A frame that is dropped rather than
-carried is a frame that was never applied, and a resource line computed over the remains prices a
-program nobody wrote.  Counting them here makes `specPPMCostOK` refuse rather than answer.
-
-This is a detector, not a fix.  The real repair is to carry the frame and conjugate subsequent
-measurement axes by it (`P ↦ F P F†`, closed because a Clifford conjugates a Pauli to a Pauli) —
-which needs a ground constructor for a Clifford frame, since `PPMStmt.frame` holds a Pauli. -/
+`QParamPPMAST.events` and `eventsIn` map `.frameC _` to `[]`, because `PPMStmt.frame` holds a Pauli
+and there is no ground statement for a Clifford frame. A dropped frame was never applied, so a
+resource count over what remains would price a different program. `specPPMCostOK` therefore refuses
+a program with a nonzero count. The event list does not show the loss, so this function walks the
+program. -/
 partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
     QParamPPMAST → Nat
   | .frameC _ => 1
@@ -116,9 +97,7 @@ partial def frameRefusals (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) :
 def refusalsAt (f : QppmFile) (env : VarEnv) : Nat :=
   refusals (QParamPPMAST.eventsIn f.gadgets env [] 0 f.prog)
     + QParamPPMAST.callRefusals f.gadgets env [] f.prog
-    -- The third member: without it a Clifford-bearing program lowered to a measurement skeleton
-    --   would report zero refusals and its resource line would be checked against the remains.
-    --   See `frameRefusals`.
+    -- Clifford frames that the lowering drops, see `frameRefusals`.
     + frameRefusals f.gadgets env [] f.prog
 
 /-- Look up a declared key. -/
@@ -147,27 +126,16 @@ def specPPMCostOK (f : QppmFile) (env : VarEnv) (dataW : Nat) : Bool :=
     && ok "meas" c.meas && ok "correct" c.correct
     && ok "magicT" c.magicT && ok "magicCCZ" c.magicCCZ && ok "stmts" c.stmts
 
-/-- **The obligation, with the relation it actually means: `actual ≤ declared`.**
+/-- The obligation with an inequality: every declared figure is at least the counted one, and the
+lowering dropped nothing.
 
-**`specPPMCostOK` above tests `==`, and that is the wrong relation for a compiled figure.**
-The emitter derives every `resource` key with `QParamPPMAST.countsWith`, whose `.ite` arm is
-`x + y` — **a deliberate resource ceiling**, because which arm of a compile-time branch survives
-depends on the parameter point and an allocator that under-counts hands out a wire twice.  The
-ground count takes the branch that runs.  So on any program with an `ite` the two differ by
-construction, and `==` reports a defect that is not one.
+`QParamPPMAST.countsWith`, from which the `resource` keys are derived, adds the two arms of an
+`.ite`, while the ground count takes the arm that runs. On a program with an `ite` the declared
+figure is therefore an upper bound, and the equality test `specPPMCostOK` fails.
 
-Measured, on `DJLegacy.qppm`, whose oracle is `for i < n: if (a >> i) % 2 = 1: CX(i, n)`:
-
-      ground meas  =  declared meas  −  6 · (n − popcount(a below n))
-
-  attained (gap 0) exactly when every bit of `a` below `n` is set, and loose by `6` per clear bit —
-  one skipped `CX`, which is three π/4 rotations at two measurements each.  Eleven points, both
-  parameters varied.  `Examples/DJ/PPMResource.lean` carries them.
-
-This is a weakening of the obligation and it is not free.  `≤` alone is satisfied by a declared
-figure of any size, so a file could pass by claiming a huge number.  A unit is only meaningfully
-checked when it also exhibits a point where the bound is tight — which is why `ExDJResource`
-proves attainment at `a = 2^n − 1` rather than only the inequality. -/
+The inequality alone holds for any large enough declared figure, so a file should also show a point
+where the bound is attained. `Examples/DJ/PPMResource.lean` does this for `DJLegacy.qppm` at
+`a = 2^n − 1`. -/
 def specPPMCostLE (f : QppmFile) (env : VarEnv) (dataW : Nat) : Bool :=
   let c := costOf (lowerAt f env dataW)
   let le (k : String) (actual : Nat) : Bool :=

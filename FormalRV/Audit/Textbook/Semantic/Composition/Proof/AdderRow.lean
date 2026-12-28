@@ -23,11 +23,10 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §N The verified arithmetic layer, speaking on the corpus rail
+/-! ## §N The verified arithmetic layer on the corpus rail
 
-**Do not re-prove the adder.**  `FormalRV/Arithmetic/Cuccaro/` already carries the semantic
-correctness of the previous design's Vanilla Shor arithmetic, and it is the same circuit this file's
-`.prog` describes:
+`FormalRV/Arithmetic/Cuccaro/` proves the semantic correctness of the Cuccaro adder, the circuit
+that `Shor.prog` describes:
 
 | `Shor.prog`                                    | `FormalRV/Arithmetic/Cuccaro/`                |
 |---------------------------------------------------|-----------------------------------------------|
@@ -38,17 +37,17 @@ correctness of the previous design's Vanilla Shor arithmetic, and it is the same
 
 `cuccaro_adder_correct` gives `(a + b) % 2^bits` on the target register, with the read register
 preserved and the carry restored (`cuccaro_adder_correct_full`).  `BasisRail` §12's
-`c_eval_gateCom` carries that from `Gate.applyNat` onto `c_eval`, because the two layers already
-agree on the basis action — `Gate.applyNat (CX c t) f = update f t (xor (f t) (f c))` is
-`c_eval_cx_basis`'s right-hand side.
+`c_eval_gateCom` carries that from `Gate.applyNat` onto `c_eval`, because the two layers agree on
+the basis action: `Gate.applyNat (CX c t) f = update f t (xor (f t) (f c))` is `c_eval_cx_basis`'s
+right-hand side.
 
-So the `adder` row's remaining job is **shape, not semantics**: an induction relating the
-lowering of `Circ`'s `unrollHead` / `unrollDown` to `cuccaro_maj_chain` /
-`cuccaro_uma_chain_reverse`'s recursion, and then §9e's strided-band reader to move between
-`cuccaro_target_val` and `|·⟩_q[base+1, base + 2*n : 2)`.  That is the next row, and it is bounded.
+The `adder` row (`adder_correct` below) adds two things: an induction relating the lowering of
+`Circ`'s `unrollHead` / `unrollDown` to the recursion of `cuccaro_maj_chain` /
+`cuccaro_uma_chain_reverse`, and §9e's strided-band reader to move between `cuccaro_target_val` and
+`|·⟩_q[base+1, base + 2*n : 2)`.
 
 The theorem below is the arithmetic half, at an arbitrary well-typed `dim`. It does not mention the
-parsed rows `maAdderReq` and `shAdderReq`. -/
+parsed row `shAdderReq`. -/
 
 theorem cuccaro_meets_the_corpus_rail (bits q_start a b dim : Nat)
     (ha : a < 2 ^ bits) (hb : b < 2 ^ bits)
@@ -176,8 +175,7 @@ abbrev cellArgs : List GExpr :=
    GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 2)]
 
 /-- Fuel-generalised at `F+4` — the body is `seq _ (seq _ _)`, so four `+1`s are needed before
-    every leaf literalises.  A cell lemma at a literal fuel cannot be reused inside a composite,
-    which is the `gidneyForward` lesson. -/
+    every leaf literalises.  A cell lemma at a literal fuel cannot be reused inside a composite. -/
 theorem majCell_lower (dim N B k F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
         (Circ.call "MAJ" cellArgs MapExpr.idM)).toBaseCom [] dim [("n", N), ("base", B)] 0
@@ -207,9 +205,7 @@ theorem umaChainRev_unroll_lower (dim N B F : Nat) :
   umaChainRev_unroll_lower_G dim N B F _ _
 
 /-- the pin, fuel-general.  A composite gadget hands its inner calls whatever fuel is left
-    over, never the literal `8`, so every pin a composite quotes has to stay open in `F`.
-    Nothing in the proof changed — the reduction was structural in the fuel all along; the literal
-    `8` was an accident of how the first row was written, not a constraint. -/
+    over, never the literal `8`, so every pin a composite quotes has to stay open in `F`. -/
 theorem adder_lower_F (dim N B F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
         (Circ.call "adder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
@@ -261,7 +257,7 @@ band owns it; §9e's `writeBits_stride_at` / `_off` give that.
 
 The encodings agree: `cuccaro_input_F` puts the carry at offset `0`, `b` on the odd offsets and `a`
 on the even ones, so Cuccaro's `b` is the corpus's `v` and Cuccaro's `a` is the corpus's `u`, wire
-for wire.  The binder bounds `u < 2^n` and `v < 2^n` are load-bearing off the band: past
+for wire.  The binder bounds `u < 2^n` and `v < 2^n` are needed off the band: past
 `base + 2*n` the corpus writes nothing (`false`) while `cuccaro_input_F` still reads
 `v.testBit ((i-1)/2)`, and only the bound makes those agree.  `omega` does the parity and range
 arithmetic because the stride is the literal `2`; at a symbolic stride it could not (see §9e).

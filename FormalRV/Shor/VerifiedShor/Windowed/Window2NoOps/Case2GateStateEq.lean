@@ -8,8 +8,8 @@ This module proves that the case-2 selected-add gate forces the Cuccaro internal
 to `false` (`toyWindow2Case2Gate_internalFlagFalse`), restores the carry-in at position 2
 (`toyWindow2Case2Gate_carryInRestored`), and gives its output at the target and read positions
 (`toyWindow2Case2Gate_targetBit`, `toyWindow2Case2Gate_readBit`). With the per-position helpers of
-`Case2StateEquality` it assembles `toyWindow2Case2Gate_state_eq`, the full state equality of the
-gate.
+`Case2PerPositionHelpers` it assembles `toyWindow2Case2Gate_state_eq`, the full state equality of
+the gate.
 -/
 
 namespace FormalRV.Shor.VerifiedShor
@@ -328,7 +328,6 @@ theorem toyWindow2Case2Gate_state_eq
           h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag ((q - 4) / 2) hi_lt]
     rw [cuccaro_input_F_at_a 2 ((q - 4) / 2) false 0 acc']
     exact (Nat.zero_testBit _).symm
-
 
 end Windowed
 end FormalRV.Shor.VerifiedShor

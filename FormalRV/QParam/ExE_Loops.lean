@@ -232,15 +232,12 @@ theorem unrollDown_ne_unrollAsc (g : Nat → Circ) (hne : g 0 ≠ g 1) :
 claims are about something.  This is the spec's own §B1 gadget, and its Layer-1 elaboration is
 proved here — where it belongs — not down in the resource section. -/
 
-/-- **The `B1` band, elaborated.**  `for iv in 0 ..< nv do H (bv + iv)` elaborates to the `n`-fold
-ascending composition of `H (base + k)`, at an abstract environment, abstract identifiers and
-abstract fuel.
+/-- The `B1` band, elaborated: `for iv in 0 ..< nv do H (bv + iv)` becomes the `n`-fold ascending
+composition of `H (base + k)`, for every environment and fuel and for all identifiers with
+`iv ≠ bv`. A binder with the name of the base parameter would shadow it
+(`Ex1_ParallelH.elab_hLayer_capture`).
 
-`iv ≠ bv` is load-bearing: `instantiate` conses `(iv, …)` before elaborating the body, so a binder
-sharing the base parameter's name shadows it (`Ex1_ParallelH.elab_hLayer_capture`).
-
-Reuse: this is `Ex1_ParallelH.elab_hLayer`, restated because that module is a sibling exercise and
-is not imported. -/
+This is `Ex1_ParallelH.elab_hLayer`, restated because this file does not import that module. -/
 theorem elab_hBandLoop (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (bv nv iv : String) (hne : (iv == bv) = false) :
     elabAt genv aenv (f + 2) env
@@ -388,10 +385,9 @@ noncomputable def matProd {dim : Nat} (u : Nat → BaseUCom dim) : Nat → Squar
   | 0     => 1
   | k + 1 => uc_eval (u k) * matProd u k
 
-/-- `0 < dim` is load-bearing and is not decoration: `BaseUCom.SKIP = ID 0`, whose matrix is
-`pad_u dim 0 σi` — the identity only when the register is non-empty (`uc_eval_SKIP_eq_one`).  Both
-chains carry exactly one `SKIP`, so at `dim = 0` both would be the zero matrix and the theorem would
-be true for the wrong reason. -/
+/-- The unitary of the ascending chain `ucAsc u n` is the product `matProd u n`. `0 < dim` is needed
+because the chain contains one `BaseUCom.SKIP = ID 0`, whose matrix `pad_u dim 0 σi` is the identity
+only for a non-empty register (`uc_eval_SKIP_eq_one`). -/
 theorem uc_eval_ucAsc {dim : Nat} (hd : 0 < dim) (u : Nat → BaseUCom dim) :
     ∀ n, uc_eval (ucAsc u n) = matProd u n := by
   intro n
@@ -477,18 +473,14 @@ theorem toBaseCom_unrollAsc {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Na
       rw [ih, h n]
       rfl
 
-
 /-- **The ascending bridge, with the cell hypothesis bounded by the trip count.**
 
-The unbounded form above is unusable for a real parametric loop, and not marginally so.  Its
-`∀ k` demands a lowering for cells the loop never runs, and a `.prog` loop's body typically has no
-lowering there: `gLoop2`'s trip `u` calls `gLoop2Step(D-1-u, …)`, whose argument `Nat`-truncates to
-`0` past `u = D-1`, so the body at those indices is a different circuit — not merely an unproved
-case but a false one.  The bound `k < n` is exactly the artifact's own loop bound.
+The unbounded form above demands a lowering for cells that the loop never runs, and the body of a
+`.prog` loop often has none there. In `gLoop2`, trip `u` calls `gLoop2Step(D-1-u, …)`, whose
+argument truncates to `0` past `u = D-1`, so the body at those indices is a different circuit. The
+bound `k < n` is the loop bound of the program.
 
-Same defect, same shape, as `BasisMxLCFold.MxLC_foldl`'s: a lemma over an unrolled loop must
-quantify its per-trip hypotheses by the trip count, or it silently asks about trips off the end.
-Both were found by trying to use the lemma, not by reading it. -/
+`BasisMxLCFold.MxLC_foldl` bounds its per-trip hypotheses for the same reason. -/
 theorem toBaseCom_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (cell : Nat → BaseCom dim) :
     ∀ n, (∀ k, k < n → Circ.toBaseCom aenv dim (g k) env off = some (cell k)) →
@@ -650,7 +642,7 @@ Independent of §1–§4: nothing below mentions a state, a matrix or a `BaseCom
 /-! ## §5.1 The count — through the shipped symbolic walk
 
 **The resource path already treats the two ascending loops as one.**  `Circ.costSymN`'s
-`forRange` and `forRangeH` arms emit the same `CostExpr.sum` (`CostSym.lean:131-132`), and
+`forRange` and `forRangeH` arms emit the same `CostExpr.sum` (`CostSym.lean`), and
 `Circ.costN?` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) and `Circ.wires`
 (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) go further: there the two constructors
 literally share one match arm.  So the count half of the R-spec cannot distinguish them even in
@@ -1039,22 +1031,15 @@ end Sched
 
 /-! ### §5.2.3 The bridge — a `Circ`'s gate sequence
 
-`cellsOf` is a static analysis of the syntax: `Circ → Option (List (List Nat))`.  It is in exactly
-the class `NORM.md` §2 exempts (`cost?`, `wires`, `footprint`, `wireBound`) — its result is a list
-of `Nat`s, not a state, a matrix, a probability or a rival IR.
+`cellsOf` is a static analysis of the syntax, `Circ → Option (List (List Nat))`: one wire list per
+gate, in program order. The `.ctrl` arm adds the control wire, and the `.cif` arm the condition
+wire, to every cell of the body, because each gate of the body uses that wire. The result is `none`
+on `.call` and `.prim`, so a gadget that was not inlined is never counted as free.
 
-It is `none` on precisely the three constructors `Circ.toBaseCom` refuses (`.call`, `.prim`,
-`.inv`), so a gadget that was never inlined can never be reported as free.  The `.ctrl` and `.cif`
-arms put the control / condition wire into every cell of the body, which is the honest reading:
-a controlled block's gates all touch the control, so none of them can be scheduled in parallel with
-anything else on that wire.
-
-**Scope, stated so it is not over-read.**  The three loop arms mirror `Circ.wires`'
-(`Circ.wires` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) folds so that `cellsOf` is
-total on the `comReady` fragment, but nothing below uses them: every depth theorem in this file is
-stated on the elaborated circuit, where no loop node survives, and the agreement between the loop
-arms and the elaborated form is not proved.  Do not rely on `cellsOf` of an un-elaborated loop.
-(Finding **E-1**.) -/
+The loop arms follow those of `Circ.wires` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), but
+their agreement with the elaborated circuit is not proved. Every depth theorem in this file is
+stated on the elaborated circuit, which has no loop node. Do not rely on `cellsOf` of an
+un-elaborated loop. (Finding **E-1**.) -/
 
 /-- **The gate sequence of a circuit** — one wire list per gate, in program order. -/
 def cellsOf (aenv : ArrEnv) : Circ → VarEnv → Option (List (List Nat))
@@ -1433,84 +1418,67 @@ theorem circLayerDepth_forRange_call_none (v : String) (lo hi : GExpr) (nm : Str
   rw [List.range_succ, hnone]
   simp
 
-/-! # §7. Findings — what this exercise exposed
+/-! # §7. Findings
 
-Each entry names the theorem in this file that witnesses it, or says explicitly that it is a reading
-of the source rather than a proof.
+Each entry names the theorem of this file that shows it, or says that it is a reading of the source.
 
-* **E-1 — the tree had no layering, so the R-spec's depth column was unstatable.**  `Cost` is a
-  five-field tally (`t`, `toff`, `cliff`, `rot`, `meas`); `Circ.costSymN` sums it; nothing anywhere
-  schedules.  `FormalRV/QParam/Unitary.lean` §7 names this as an open path gap.  §5.2 closes it for
-  the loop fragment: `Sched.layerDepth` is an ASAP scheduler over gate footprints, `cellsOf` is the
-  `Circ` side, and `Sched.layerDepth_append_of_disjoint` is the parallelism theorem everything rests
-  on. **What is not closed**, three things, none of them worked around:
-  (i) `layerDepth` is not proved subadditive
-      (`layerDepth (l₁ ++ l₂) ≤ layerDepth l₁ + layerDepth l₂`),
-  which is what a general "depth of a loop `≤ n · depth b`" upper bound would need.  The disjoint
-  case is proved exactly (`layerDepth_concatUpto_of_disjoint`), the fully-shared single-wire case is
-  proved exactly (`sameWire_ladder_depth_n`), and the general shared case is proved only as a lower
-  bound (`loop_depth_ge_of_shared_wire`).
-  (ii) `cellsOf`'s three loop arms are written (mirroring `Circ.wires`) but never used and never
-  proved to agree with the elaborated form; every theorem here goes through `elabAt` first.
-  (iii) `cellsOf` treats a `.ctrl`/`.cif` body as a sequence of cells each carrying the control
-  wire.  That is the right reading for the source, but `Circ.toBaseCom` lowers a `.ctrl` to a single
-  `Com.embedU`, so for that constructor the scheduler is a model of the source, not of the lowered
-  term.  No theorem here relates the two.
+* **E-1. Depth.** `Cost` is a tally (`t`, `toff`, `cliff`, `rot`, `meas`) and carries no layering.
+  §5.2 supplies depth for loops: `Sched.layerDepth` is an ASAP scheduler over gate footprints,
+  `cellsOf` extracts the footprints of a `Circ`, and `Sched.layerDepth_append_of_disjoint` is the
+  parallelism theorem. Three things are not proved:
+  (i) `layerDepth` is not shown subadditive, which a general upper bound "depth of a loop
+      `≤ n · depth b`" would need. The disjoint case (`layerDepth_concatUpto_of_disjoint`) and the
+      shared single-wire case (`sameWire_ladder_depth_n`) are exact. The general shared case is a
+      lower bound (`loop_depth_ge_of_shared_wire`).
+  (ii) The loop arms of `cellsOf` are not shown to agree with the elaborated form. The theorems here
+       go through `elabAt` first.
+  (iii) `cellsOf` reads a `.ctrl` or `.cif` body as a sequence of cells that each carry the control
+        wire, while `Circ.toBaseCom` lowers a `.ctrl` to a single `Com.embedU`. For that constructor
+        the scheduler models the source and not the lowered term.
 
-* **E-2 — `forRangeH` is indistinguishable from `forRange` on every rail this repo has, and costs
-  a duplicate proof of every parametric lemma.**  Same channel (`forRangeH_same_channel`, no side
-  condition, measured bodies included), same unitary matrix (`forRangeH_same_unitary`), same gate
-  sequence and therefore same depth (`cellsOf_unrollHead`, `circLayerDepth_forRangeH_eq`), and
-  literally the same cost expression (`costSym_forRange_eq_forRangeH`, by `rfl`).  The only thing
-  that distinguishes them is `Circ.instantiate`'s association
-  (`Elab.unrollAsc_ne_unrollHead`).  ⇒ **delete `forRangeH`.**  The concrete cost of keeping it
-  is visible in this file: `toBaseCom_unrollHead` needs an induction that generalises the cell
-  function, because `unrollHead_succ` peels the front while `unrollAsc_succ` peels the back — two
-  different inductions for one gadget.  `Ex1_ParallelH.lean` records the same thing as its defect
-  **D4**, and `comHead_preserves` shows the alternative: prove it once, transport by
-  `c_eval_comAsc_eq_comHead`.
+* **E-2. `forRangeH` and `forRange` agree in every semantics and cost of this file.** They have the
+  same channel (`forRangeH_same_channel`, without a side condition and with measured bodies
+  included), the same unitary (`forRangeH_same_unitary`), the same gate sequence and depth
+  (`cellsOf_unrollHead`, `circLayerDepth_forRangeH_eq`) and the same cost expression
+  (`costSym_forRange_eq_forRangeH`, by `rfl`). They differ in the association of `Circ.instantiate`
+  (`Elab.unrollAsc_ne_unrollHead`), so a parametric lemma needs two inductions: `unrollHead_succ`
+  peels the front and `unrollAsc_succ` the back. `comHead_preserves` shows the alternative, which
+  transports the ascending lemma by `c_eval_comAsc_eq_comHead`. See also defect D4 in
+  `Ex1_ParallelH.lean`.
 
-* **E-3 — `forRangeDown` is a re-indexing, not a combinator.**  `unrollDown_eq_unrollAsc_rev`:
-  `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n`, unconditionally and at an abstract cell
-  function.  Every descending-loop theorem is therefore an ascending-loop theorem — witnessed by
-  `toBaseCom_unrollDown`, which is a one-line reuse of `toBaseCom_unrollAsc` rather than a third
-  induction.
+* **E-3. `forRangeDown` is a re-indexing.** `unrollDown_eq_unrollAsc_rev` states
+  `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n` for every cell function. So a theorem about
+  descending loops follows from the ascending one, as in `toBaseCom_unrollDown`.
 
-* **E-4 — …but the collapse cannot be performed in the source.**  The reflection `k ↦ n-1-k` lives
-  in the environment (the binder is bound to `n-1-k`), so rewriting `forRangeDown v hi b` into
-  `forRange v 0 hi (b[v := hi-1-v])` needs `Circ.substE` to commute with `Circ.instantiate`.  That
-  commutation is not available in this development, so `elab_forRangeDown_as_unrollAsc` is stated at
-  the cell level.  ⇒ A source-level `forRangeDown`-elimination pass is a path gap, named, not worked
-  around.  Until it exists, `forRangeDown` must stay in the language — but its meaning should be
-  defined by `elab_forRangeDown_as_unrollAsc`, so that no proof is written a third time.
+* **E-4. The re-indexing is not performed in the source.** The reflection `k ↦ n-1-k` lives in the
+  environment, where the binder is bound to `n-1-k`. Rewriting `forRangeDown v hi b` into
+  `forRange v 0 hi (b[v := hi-1-v])` would need `Circ.substE` to commute with `Circ.instantiate`,
+  which is not proved. `elab_forRangeDown_as_unrollAsc` is therefore stated for cells.
 
-* **E-5 — the ascending/descending separation is proved structurally, not semantically.**
-  `unrollDown_ne_unrollAsc` refutes the identification at Layer 1 (two trips, `g 0 ≠ g 1`).  The
-  semantic separation — that the two channels genuinely differ — holds only for cells that fail to
-  commute, and exhibiting the matrix witness is not attempted here.  Stated so that nobody reads the
-  structural refutation as more than it is.
+* **E-5. Ascending and descending loops are separated as terms, not as channels.**
+  `unrollDown_ne_unrollAsc` refutes the identification for two trips with `g 0 ≠ g 1`. The channels
+  can differ only for cells that do not commute, and no matrix witness is given here.
 
-* **E-6 — three independent ways to get a zero-trip loop, none of them detectable.**
-  (i) a misspelled bound (`elab_loops_unbound_bound`: `GExpr.eval`'s `var` arm ends in `.getD 0`);
-  (ii) a backwards range (`elab_forRange_backwards`: `hi - lo` is truncated `Nat` subtraction);
-  (iii) a bound that mentions the binder (`elab_forRange_bound_reads_outer`: `lo`/`hi` are evaluated
-  in the outer environment, before `(v, …)` is consed).  All three elaborate to `Circ.skip`, which
-  `isGround` accepts and every downstream guard accepts.  ⇒ The `W` obligation of the E1 spec is
-  **unstatable inside `Circ`** and must be carried as an external hypothesis, exactly as
-  `Ex1_ParallelH.lean`'s defect **D3** records for the wire-range condition.
+* **E-6. Three mistakes give a loop with no trips, and no guard reports them.**
+  (i) A misspelled bound (`elab_loops_unbound_bound`: the `var` arm of `GExpr.eval` ends in
+      `.getD 0`).
+  (ii) A backwards range (`elab_forRange_backwards`: `hi - lo` is truncated `Nat` subtraction).
+  (iii) A bound that mentions the binder (`elab_forRange_bound_reads_outer`: `lo` and `hi` are
+        evaluated in the outer environment).
+  All three elaborate to `Circ.skip`, which `isGround` accepts. The `W` obligation of the E1 spec
+  cannot be stated inside `Circ` and is an external hypothesis, like the wire range in defect D3 of
+  `Ex1_ParallelH.lean`.
 
-* **E-7 — the resource path already identifies the two ascending loops, the correctness path does
-  not.**  `Circ.costSymN`, `Circ.costN?` and `Circ.wires` all give `forRange` and `forRangeH` a
-  shared match arm; only `Circ.instantiate` and `Circ.toBaseCom` split them.  So the language is
-  already inconsistent about whether the two constructors are one object, and the inconsistency runs
-  in the direction that makes a resource theorem transfer while a correctness theorem does not.
+* **E-7. The resource path identifies the two ascending loops and the correctness path does not.**
+  `Circ.costSymN`, `Circ.costN?` and `Circ.wires` give `forRange` and `forRangeH` a shared match
+  arm. `Circ.instantiate` and `Circ.toBaseCom` split them. So a resource theorem transfers between
+  the two by `rfl` and a correctness theorem does not.
 
-* **E-8 — `cellsOf` refuses what `Circ.wires` silently zeroes.**  `Circ.wires` has no `.call` arm
-  and returns `[]` (`WiresFootprint.Circ.wires_call_is_empty`), so an un-inlined gadget has an empty
-  footprint and a confinement claim about it is vacuously true.  `cellsOf` is `none` on exactly the
-  three constructors `Circ.toBaseCom` refuses (`cellsOf_call`, `circLayerDepth_call`,
-  `circLayerDepth_forRange_call_none`), so a loop over an un-inlined body has no depth rather than
-  depth `0`. -/
+* **E-8. `cellsOf` refuses what `Circ.wires` reads as empty.** `Circ.wires` returns `[]` on a
+  `.call` (`WiresFootprint.Circ.wires_call_is_empty`), so a confinement claim about a gadget that is
+  not inlined is vacuous. `cellsOf` is `none` on the three constructors that `Circ.toBaseCom`
+  refuses (`cellsOf_call`, `circLayerDepth_call`, `circLayerDepth_forRange_call_none`), so a loop
+  over such a body has no depth, rather than depth `0`. -/
 
 end FormalRV.QParam.ExE
 

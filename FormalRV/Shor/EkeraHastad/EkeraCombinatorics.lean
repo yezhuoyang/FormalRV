@@ -356,9 +356,9 @@ theorem count_good_j_odd_d (d m ℓ : ℕ) :
 
 /-- **Ekerå–Håstad count lemma** (1702.00249, Lemma `count-good-pairs`), the clean `κ = 0` case.
     For `d` odd, at least `2^{ℓ+m-1}` outcomes `j ∈ [0, 2^{ℓ+m})` satisfy `|{dj}_{2^m}| ≤ 2^{m-2}`
-    — equivalently (by `eh_good_pair_iff`) admit a good pair `(j,k)`.  This is the count factor
-    that, multiplied by the per-pair amplitude `≥ 2^{-(m+ℓ+2)}` (Lemma 7), yields the `≥ 1/8`
-    per-run success floor (`eh_count_times_prob`). -/
+    — equivalently (by `eh_good_pair_iff`) admit a good pair `(j,k)`. Multiplied by the per-pair
+    probability bound `2^{-(m+ℓ+2)}` of Lemma 7, this count gives the success bound `1/8` per
+    run. -/
 theorem count_good_j_lower_bound (d m ℓ : ℕ) (hm : 2 ≤ m) (hd : Odd d) :
     2 ^ (ℓ + m - 1) ≤
       (Finset.filter (fun j : ℕ => |Int.bmod ((d : ℤ) * (j : ℤ)) (2 ^ m)| ≤ 2 ^ (m - 2))

@@ -35,15 +35,14 @@ open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §1 The program's own `VarEnv` — the seven `params` of `Lookup.prog`, and no more. -/
 
-/-- exactly the file's `params  d, W, addrBase, ancBase, posBase, posStride, ctlW` line, at the
-    packed layout.  It does not bind `segLen`/`segStride`/`base`/`tOff`/`cb` — those are supplied
-    by the call, which is the whole point of this file. -/
+/-- The line `params d, W, addrBase, ancBase, posBase, posStride, ctlW` of `Lookup.prog` at the
+packed layout. It does not bind `segLen`, `segStride`, `base`, `tOff` or `cb`, which the call
+supplies. -/
 def lkProgEnvP (extra : VarEnv) (d W : Nat) : VarEnv :=
   ("d", d) :: ("W", W) :: ("addrBase", 0) :: ("ancBase", d) :: ("posBase", 2*d) ::
   ("posStride", 1) :: ("ctlW", 2*d + W) :: extra
 
-/-- it is not `segEnvP` — the caller's environment is genuinely poorer than the callee's, so
-    nothing below is smuggling the callee's twelve bindings into the program. -/
+/-- It is not `segEnvP`: the program's environment has seven of the callee's twelve bindings. -/
 theorem lkProgEnvP_is_not_segEnvP : lkProgEnvP [] 1 2 ≠ segEnvP [] 1 2 := by decide
 
 /-- …and it is the environment the shipped `d = 1` point uses. -/
@@ -66,14 +65,10 @@ theorem lkProgC_elab_gen (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
           (elabAt lkGadgets aenv (6*d + 7) (lkProgEnvP extra d W)
             (segB d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1))) := rfl
 
-/-- **The classical-offset step, as one `rfl`, at a symbolic depth.**
-
-`Lookup.prog:26` writes the `cb` argument `0`; the reader injects the unit's declared `q:` width
-`ctlW + 1`.  At the packed layout that is `2d + W + 1` — which is exactly the `cb` slot `segEnvP`
-carries, i.e. the record base every one of the three proved rows is stated at.  So the program line
-and the gadget call do reconcile: the `cb` literal that reaches `unaryQROMSegCoh` through the
-program is `2d + W + 1`.  **This is stated on the call node `lkProgC_pin` exhibits**, so it is
-about the reader's injected argument and not about a hand-written lookalike. -/
+/-- The `cb` argument that reaches `unaryQROMSegCoh` through the program, at a symbolic depth.
+`Lookup.prog` writes the literal `0`, and the reader injects the unit's declared `q:` width
+`ctlW + 1`. At the packed layout this is `2d + W + 1`, the `cb` of `segEnvP` and the record base at
+which the three rows are stated. The left side is the call node that `lkProgC_pin` exhibits. -/
 theorem lkProgC_cb_is_ctlW_succ (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
     elabAt lkGadgets aenv (6*d + 9) (lkProgEnvP extra d W)
         (Circ.call "unaryQROMCoh"
@@ -83,9 +78,8 @@ theorem lkProgC_cb_is_ctlW_succ (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
       = elabAt lkGadgets aenv (6*d + 7) (lkProgEnvP extra d W)
           (segB d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1)) := rfl
 
-/-- **And the `.prog` text's `0` really is not what is elaborated.**  Replacing the injected
-    `ctlW + 1` by the literal `0` the source line writes gives a different term — so
-    `lkProgC_cb_is_ctlW_succ` is load-bearing, not a restatement. -/
+/-- The injected `cb` matters: with the literal `0` of the source line in place of `ctlW + 1` the
+elaborated term is different, here at `d = 1`, `W = 2`. -/
 theorem the_source_line_cb_zero_is_a_different_term :
     elabAt lkGadgets (aenvOf (fun k => k + 1)) 15 (lkProgEnvP [] 1 2)
         (Circ.call "unaryQROMCoh"

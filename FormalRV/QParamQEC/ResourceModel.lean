@@ -10,8 +10,7 @@ it gives the CNOT count `stabCx`, the extraction ancillas `extractionAnc`, the p
 measurements `stabPrep` and `stabMeas`, the patch qubits `patchPhys` and the bundle `roundCost`,
 with parametric laws such as `stabCx_uniform`. It also defines the per-logical-qubit weights
 `xLogicalWt` and `zLogicalWt`, on which a gadget's surgery cost depends, and the chain ancilla
-counts `chainAncData` and `chainAncCheck`. The design is `docs/design/QEC_SURFACE_DESIGN.md`; the
-checks are in `ResourceModelPins.lean`.
+counts `chainAncData` and `chainAncCheck`. The checks are in `ResourceModelPins.lean`.
 
 ## Where the per-round cost comes from
 

@@ -170,7 +170,7 @@ theorem antiCount_mul_left :
           rcases Bool.eq_false_or_eq_true (Pauli.commutes y z) with hyz | hyz <;>
             simp [hxz, hyz] <;> omega
 
-/-- The load-bearing stabilizer fact: a product commutes with `c`
+/-- The stabilizer fact the invariants below rest on: a product commutes with `c`
     iff the two factors agree on whether they commute with `c`. -/
 theorem commutes_mul_left (a b c : PauliString)
     (hab : a.ops.length = b.ops.length) (hac : a.ops.length = c.ops.length) :

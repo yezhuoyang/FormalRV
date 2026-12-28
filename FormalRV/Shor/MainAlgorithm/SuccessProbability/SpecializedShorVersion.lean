@@ -33,20 +33,11 @@ it defines the ancilla count `modmult_rev_anc`, the modular inverse `modinv` and
 
 namespace FormalRV.SQIRPort
 
-/-- **`Shor_correct_var_conditional`**: the fully-conditional
-form of `Shor_correct_var`. Takes `QPE_MMI_correct` and
-`phi_n_over_n_lowerbound` as explicit universally-quantified hypotheses,
-so the theorem's own axiom dependence is exactly the standard kernel
-(`propext`, `Classical.choice`, `Quot.sound`).
-
-This is the right shape for callers who can supply weaker, problem-
-specific versions of the two hypotheses (e.g., a smaller `r` range
-where the totient bound is decidable, or an alternative QPE
-correctness theorem). It separates the quantum + post-processing chain
-proved here from the two deep results (the QPE 4/π² distribution and
-the totient density bound). `Shor_correct_var` in
-`Shor/PostQFT/PostQFTCompletion.lean` discharges both hypotheses with
-the theorems `QPE_MMI_correct` and `phi_n_over_n_lowerbound_proved`. -/
+/-- **Shor's success bound from its two analytic inputs.** The hypotheses are the QPE peak bound
+`4/(π² r)` (`h_QPE_MMI_correct`) and the totient bound `φ(r)/r ≥ exp(-2)/(log₂ N)^4`
+(`h_phi_n_over_n_lowerbound`), both universally quantified. `Shor_correct_var` in
+`Shor/PostQFT/PostQFTCompletion.lean` supplies them with `QPE_MMI_correct` and
+`phi_n_over_n_lowerbound_proved`. -/
 theorem Shor_correct_var_conditional
     (a r N m n anc : Nat) (u : Nat → BaseUCom (n + anc))
     (h_basic : BasicSetting a r N m n)

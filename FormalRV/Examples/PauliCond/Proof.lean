@@ -1,9 +1,9 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- `GroverMcz` for `c_eval_embedU_pure`.
+-- Basis-state semantics of the `andChain` and `mcz` gadgets.
 import FormalRV.Examples.Grover.Mcz
--- `Corpus.Rail` for §9d's driver (`specTriple_of_range_row`) and the `valN_*` evaluators.
+-- `specTriple_of_range_row` and the `valN_*` evaluators.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
 
@@ -35,12 +35,9 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
-
 qparmspec_def condReq from "FormalRV/Examples/PauliCond/PauliCond.prog" for "program"
 
-
 theorem cond_binders : condReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
-
 
 theorem cond_requires :
     condReq.requires
@@ -48,23 +45,19 @@ theorem cond_requires :
           (SProp'.and (.cmp .le (.var "n") (.var "dim"))
             (.cmp .lt (.var "cst") ((SExpr.lit 2).pow (.var "n")))) := rfl
 
-
 theorem cond_assumes :
     condReq.assumes
       = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none,
       []⟩ := rfl
-
 
 theorem cond_ensures :
     condReq.ensures
       = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "cst"))
                         (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none, []⟩ := rfl
 
-
 /-- the per-trip basis action: flip wire `k` exactly when bit `k` of the constant is set. -/
 abbrev condAct (CST : Nat) : Nat → BasisFn → BasisFn :=
   fun k g => if Nat.testBit CST k then update g k (!g k) else g
-
 
 /-- **A wire at or above `N` is untouched** — trip `k` names only wire `k`, in either arm. -/
 theorem condflip_ge (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
@@ -172,12 +165,9 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`PauliCond`'s program satisfies its file's spec**, at a symbolic trip count and a
 symbolic constant — so neither the loop bound nor the conditional is instantiated away.
 
-Stated over the `Com`-level fold, the form `Circ.toBaseCom`'s `forRange` arm produces; that is
-rung 3's convention and `Rail.toBaseCom_unrollAsc` is what connects it to the `Circ` side.
-The `DefEnv` is an explicit parameter here.  `loop_correct` one rung down takes `loopDefs`, which
-is nowhere defined in this file — it is an auto-bound implicit, so that row is silently stated over
-an arbitrary environment.  Sound, because rung 3's `ensures` calls no `define`; but it is an
-accident rather than a decision, and this row does not repeat it. -/
+It is stated over the `Com`-level fold that the `forRange` arm of `Circ.toBaseCom` produces;
+`Rail.toBaseCom_unrollAsc` connects the two. The `ensures` calls no `define`, so the row holds for
+every `DefEnv`. -/
 
 theorem cond_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N CST : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hCc : c.lookupVar "cst" = (CST : ℂ))
@@ -186,15 +176,13 @@ theorem cond_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N CST : Nat)
       ((List.range N).foldl
         (fun acc k => Com.useq acc
           (if Nat.testBit CST k then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip) :=
-  -- Cites the contract.  Nothing about what a constant-load means is re-derived here;
-  --   only this block's own two value facts are supplied.
+  -- An instance of the general row for loading a constant.
   constLoad_row _ de F c dim N CST "v" "n" "cst"
     cond_binders cond_assumes cond_ensures
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
-/-- **Anti-vacuity — a witness where both arms of the conditional fire.**  `cst = 2` at `n = 2`
-has bit 0 clear and bit 1 set, so the `else` arm is exercised at trip 0 and the `then` arm at trip
-1.  A witness at `cst = 3` would take the `then` arm twice and prove nothing about the `else`. -/
+/-- **The precondition is satisfiable**, at `n = 2`, `cst = 2`: bit 0 is clear and bit 1 is set, so
+both arms of the conditional occur. -/
 
 theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
     condReq.pre de fuel
@@ -209,25 +197,5 @@ theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   --   `pauli`/`seq` never met this because their `requires` carries no `pow`.
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI]
   norm_num
-
-
-/-! ## §9 Rung 5 — `PauliCall`, a gadget call.  both rows.
-
-This rung is rung 4's body moved behind a gadget boundary, so anything that changes is
-attributable to the call and not to the content.  Both the gadget (`loadConst`) and the program
-that calls it are proved, and they are the same circuit — which is the honest statement of what a
-call costs at this layer: nothing.
-
-**`94` is now respelled fuel-free too, and that changed these two rows.**  An earlier draft
-kept `xorN` — a recursive `define` — and carried the bound in the statement (`F + (W+1)`), which is
-the repo's documented pattern and is sound.  But `ppmSpecSat` takes a fixed `fuel`, so a row that
-needs `fuel > w` cannot close the `.qppm` obligation at every `w`; it proves the `.prog` row and
-stops there.
-`v ⊕ k` is primitive — no `.app`, hence no fuel at all — so the rows below are stated at a bare
-`F` and the obligation closes at every parameter point.  The `xorN` route was not wrong; it was
-the one that could not be finished.
-
-The cell machinery is §8's, unchanged.  `condAct`/`condflip_lt`/`condflip_ge` are reused
-verbatim — the body is rung 4's, so a second copy would be the duplication this repo forbids. -/
 
 end FormalRV.Examples.PauliCond

@@ -86,9 +86,8 @@ def oneOp : LTarget := [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.
 /-- A second, on disjoint sites. -/
 def twoOp : LTarget := [⟨.lit 2, .lit 0, PKind.z⟩, ⟨.lit 3, .lit 0, PKind.z⟩]
 
-/-- **The duplicate batch is one operator.**  `BatchSurgery`'s measured hole — five copies
-scoring `progPPMs = 5` — reports `1` in the honest unit.  No hypothesis, no gate: the number is
-simply right, so the fake speedup is not expressible rather than merely refused. -/
+/-- A batch that lists the same operator five times has rank 1. `Resource.progPPMs` counts it
+as 5. -/
 theorem duplicate_batch_has_rank_one :
     batchRank env0 [oneOp, oneOp, oneOp, oneOp, oneOp] = 1 := by rfl
 
@@ -200,21 +199,15 @@ theorem good_batch_passes_both :
     batchRank env0 [oneOp, twoOp] = 2 ∧ batchDisjointAt env0 [oneOp, twoOp] = true := by
   refine ⟨by rfl, by rfl⟩
 
-/-! ## §7. The program column — `ppmrank`, beside `Resource.progPPMs`.
+/-! ## §7. The program column `ppmrank`, beside `Resource.progPPMs`
 
-`Resource.progPPMs` counts what the text declares (`ts.length`); this counts what is independent
-(`dim⟨L⟩`).  §2 measured the gap: the duplicate batch declares 3 and is worth 1.
+`Resource.progPPMs` counts the products that the text declares (`ts.length`); `progPPMRank` counts
+the independent ones (`dim⟨L⟩`). A batch `mergeBatch [P,P,P]` declares 3 and has rank 1.
 
-**Both columns ship, and neither alone is enough.**  A single length-backed `ppms` would let a
-`.qec` certify a fabricated speedup off its own `resource` line — `mergeBatch [P,P,P]` writes
-`ppms: 3` and is worth 1.  `ppmrank` alone would make the declared width unstatable and re-conflate
-the two quantities this module's header exists to separate.  With both,
-`batchRank_le_length` (§3) is the law between them, and `ppms == ppmrank` in a file's own text is
-exactly the rank clause of `BatchWitness.witnessedBatch` — the file states its independence.
-
-`merges` stays **1** per seam and is not touched: a batch is one seam measuring several products.
-That difference is the speedup; inflating the seam count would hide it again in a conflated column.
--/
+Both columns are kept. The declared width alone would let a `.qec` file claim a speedup in its
+`resource` line that the batch does not have. `batchRank_le_length` (§3) relates the two, and
+`ppms == ppmrank` in a file states that its batches are independent. `merges` counts 1 per seam,
+because a batch is one seam that measures several products. -/
 
 /-- Independent logical Pauli products one statement measures.  Agrees with `Resource.stmtPPMs`
 — and so with `Resource.stmtMerges` — on every arm but `mergeBatch`. -/
@@ -238,10 +231,6 @@ def progPPMRank (env : String → Nat) : QECProg → Nat
         (fun i => progPPMRank (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
-  -- The arm is not optional, and its absence is not a compile-time nuisance but the live
-  --   defect this column was written next to: `BatchWitness.progWitnessed` omitted it and that
-  --   module had not compiled since `.call` landed, with its `.olean` absent while the stale
-  --   `.trace`/`.hash` survived — a partial build that looked green.
   | .call _ _ => 0
 
 /-! ### §7a. The columns, on real programs. -/
@@ -256,24 +245,21 @@ def serialProg : QECProg :=
 def batch3 : QECProg := .stmt (.mergeBatch [oneOp, twoOp, threeOp])
 def batch3dup : QECProg := .stmt (.mergeBatch [oneOp, oneOp, oneOp])
 
-/-- **The serial property.**  With no batch anywhere, all three columns are the same number — so
-adding two columns changes nothing a pre-existing file could observe. -/
+/-- **The serial property.**  With no batch anywhere, all three columns are the same number — so the
+two PPM columns matter only for programs with batches. -/
 theorem serial_ppms_is_merges :
     Resource.progMerges env0 serialProg = 2
     ∧ Resource.progPPMs env0 serialProg = 2
     ∧ progPPMRank env0 serialProg = 2 := ⟨rfl, rfl, rfl⟩
 
-/-- **And the speedup, made checkable.**  One seam, three products.  Before these columns the
-number `3` appeared nowhere a `resource` line could name. -/
+/-- A batch of three independent products is one seam that measures three products. -/
 theorem width3_batch_is_one_seam :
     Resource.progMerges env0 batch3 = 1
     ∧ Resource.progPPMs env0 batch3 = 3
     ∧ progPPMRank env0 batch3 = 3 := ⟨rfl, rfl, rfl⟩
 
-/-- **The fabricated speedup dies on the honest column, and only there.**  Same width, same
-claim shape as `width3_batch_is_one_seam` — only the operators changed.  `merges` and `ppms` are
-identical to the good batch's; `ppmrank` is `1`.  This is why `ppms` alone would be a column a file
-could inflate from its own text. -/
+/-- A batch that repeats one operator three times has the same `merges` and `ppms` as `batch3`; only
+`ppmrank`, which is 1, tells them apart. -/
 theorem duplicate_batch_is_caught_by_the_honest_column :
     Resource.progMerges env0 batch3dup = 1
     ∧ Resource.progPPMs env0 batch3dup = 3
@@ -287,18 +273,12 @@ theorem progPPMRank_forRange_uniform (env : String → Nat) (v : String) (lo hi 
     progPPMRank env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c :=
   Resource.sumOver_uniform (fun i => progPPMRank (Symbolic.Env.update env v i) b) c huni _ _
 
-/-- **Grounding first is not a style choice — it is what makes the ∀-env pin elaborate.**
+/-- The factors of this batch are all `.lit`, so its ground targets do not depend on the
+environment.
 
-`batchRank env0 [oneOp, twoOp, threeOp] = 3` closes by `rfl`; the same equation at a free `e` blows
-the heartbeat budget at `whnf`.  Measured, and the discriminating variable is both size and
-openness: at width **one** the free-`e` form closes by `rfl`, at width **three** it does not, while
-the closed-env form closes at both.  With `e` free, every `IdxExpr.eval e [] (.lit k)` stays a
-redex that the GF(2) reduction re-enters once per bit of a 12-wide vector.
-
-So the grounding is done once, here, where it is cheap — the factors are all `.lit`, so the result
-does not mention `e` at all — and the rank is then computed on a closed term.  This lemma is
-about this batch: a batch with a `.var` patch does not ground env-independently, which is the whole
-content of `symbolic_aliasing_is_real`. -/
+The rank is computed on the grounded term because reducing `batchRank e [oneOp, twoOp, threeOp]` at
+a free `e` exceeds the heartbeat limit. A batch with a `.var` patch does not ground independently of
+the environment (`symbolic_aliasing_is_real`). -/
 theorem batch3_grounds (e : String → Nat) :
     [oneOp, twoOp, threeOp].map (groundTarget e)
       = [[⟨0, 0, PKind.z⟩, ⟨1, 0, PKind.z⟩], [⟨2, 0, PKind.z⟩, ⟨3, 0, PKind.z⟩],
@@ -311,13 +291,10 @@ theorem loop_of_batches (n : Nat) :
     (.forRange "j" (.lit 0) (.var "k") batch3) = n
     ∧ progPPMRank (Symbolic.Env.update env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) =
     3 * n := by
-  -- The body's rank is env-independent **here** — every patch in `batch3` is a `.lit`, so no
-  --   `IdxExpr.eval` reads the environment.  Discharging it once at a universally quantified `e`
-  --   is what keeps the uniformity hypothesis cheap; inlining `(fun _ => rfl)` at the loop's own
-  --   environment made the kernel re-run the whole GF(2) reduction under a non-closed
-  --   `Symbolic.Env.update` chain and blew the heartbeat budget.
-  --   Env-independence is a property of this batch, not of the column: `symbolic_aliasing_is_real`
-  --   is a batch whose rank is 1 at `j = 0` and 2 at `j = 7`.
+  -- Every patch in `batch3` is a `.lit`, so the rank of the body does not depend on the
+  -- environment. It is proved once at a free `e`; inlining `(fun _ => rfl)` at the loop's own
+  -- environment exceeds the heartbeat limit. This is a property of this batch: the rank of the
+  -- batch in `symbolic_aliasing_is_real` is 1 at `j = 0` and 2 at `j = 7`.
   have hb : ∀ (e : String → Nat), progPPMRank e batch3 = 3 := by
     intro e
     show rank (([oneOp, twoOp, threeOp].map (groundTarget e)).map
@@ -333,8 +310,7 @@ theorem loop_of_batches (n : Nat) :
   rw [hk, hl] at h1 h2
   omega
 
-/-- **The law between the two columns**, per statement: the honest count can never exceed the
-declared one, so substituting it is safe in the conservative direction. -/
+/-- Per statement, the number of independent products is at most the declared number. -/
 theorem stmtPPMRank_le_stmtPPMs (env : String → Nat) (s : QECStmt) :
     stmtPPMRank env s ≤ Resource.stmtPPMs s := by
   cases s <;> simp only [stmtPPMRank, Resource.stmtPPMs] <;> try exact Nat.le_refl _

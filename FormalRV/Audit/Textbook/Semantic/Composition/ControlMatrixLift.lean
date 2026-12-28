@@ -186,11 +186,10 @@ private def wOff : Nat → Bool := fun _ => false
 private theorem wOn1 : wOn 1 = true := by simp [wOn]
 private theorem wOff1 : wOff 1 = false := by simp [wOff]
 
-/-- **Anti-vacuity.**  The identified channel is genuinely non-trivial: on the coherence
+/-- **Anti-vacuity.**  The identified channel is non-trivial: on the coherence
     `|wOn⟩⟨wOff|` (control set on the left, clear on the right) it produces the negation, and
-    that is a different matrix.  So `witness_negI_channel` is not the identity map in disguise —
-    and this relative sign is precisely what `OuterRelabel` could not survive
-    (`ControlLift.outerRelabel_is_NOT_enough`). -/
+    that is a different matrix.  So `witness_negI_channel` is not the identity map. `OuterRelabel`
+    does not determine this relative sign (`ControlLift.outerRelabel_is_NOT_enough`). -/
 theorem witness_negI_nonvacuous :
     c_eval (Com.embedU (control 1 negI)) (f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ)
         = -(f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ)
@@ -326,11 +325,10 @@ theorem witness_negI_nonvacuous_bundle :
           ≠ f_to_vec 2 wOn * (f_to_vec 2 wOff)ᴴ :=
   ⟨negI_control?, negI_not_relabels_any, witness_negI_channel, witness_negI_nonvacuous.2⟩
 
-/-! # §8  Satisfiability of the general theorem on a `useq` — the arm (G2-1) is about
+/-! # §8 The general theorem on a `useq` body
 
-Both §7 witnesses are single `embedU` leaves, so on their own they exercise only
-`control_compile_adequate`.  The `useq` arm — the actual missing step — needs a composite body,
-and it must be one `Relabels` cannot reach or the exercise is circular.  `negI ⨾ H 0` is both. -/
+Both §7 witnesses are single `embedU` leaves, so they use only `control_compile_adequate`.
+`negI ⨾ H 0` is a composite body, so it uses the `useq` arm, and `Relabels` cannot reach it. -/
 
 /-- The composite body: a global phase then a Hadamard, both at wire 0, control at wire 1. -/
 noncomputable def mixBody : BaseCom 2 :=
@@ -369,11 +367,11 @@ theorem mixBody_not_relabels_any : ∀ g, ¬ Relabels mixBody g := by
     (relabels_useq_iff (Com.embedU negI) (Com.embedU (BaseUCom.H 0)) g).mp hg
   exact negI_not_relabels_any g1 h1
 
-/-! # §9  The witness on a lowering output, not a hand-built lookalike
+/-! # §9 A witness from the lowering
 
-§7/§8's bodies are hand-written `BaseCom`s.  This one is not: `gateCom 3 (Gate.CX 0 1)` is the
-corpus's own `Gate → BaseCom` lowering, and `ControlLift.cx_control?` shows the compiler turns it
-into the shipped 15-gate `CCX 2 0 1` tree.  The matrix lift then identifies that tree's channel. -/
+The bodies of §7 and §8 are hand-written `BaseCom`s. Here the body is `gateCom 3 (Gate.CX 0 1)`, the
+output of the `Gate → BaseCom` lowering. `ControlLift.cx_control?` shows that `Com.control?` turns
+it into the 15-gate `CCX 2 0 1` tree, and the matrix lift gives the channel of that tree. -/
 
 theorem comMat_gateCom_CX :
     comMat (FormalRV.QParamSpec.BasisRail.gateCom 3 (Gate.CX 0 1))

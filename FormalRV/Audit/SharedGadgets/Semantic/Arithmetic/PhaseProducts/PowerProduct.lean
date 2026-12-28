@@ -94,7 +94,7 @@ these say that is exactly right, for every `S < 2^i`. -/
 
 /-- a selector below `2^m` does not select index `m`, so extending the range changes nothing. -/
 theorem ppUpto_lt (a S m : Nat) (hS : S < 2 ^ m) : ppUpto a S (m + 1) = ppUpto a S m := by
-  -- The parens are load-bearing.  `show A && B = C` parses as `(A && (B = C)) = true` under
+  -- The parentheses are needed: `show A && B = C` parses as `(A && (B = C)) = true` under
   --   Bool coercion, which is not the goal.
   show (ppUpto a S m && (!Nat.testBit S m || Nat.testBit a m)) = ppUpto a S m
   rw [Nat.testBit_lt_two_pow hS]

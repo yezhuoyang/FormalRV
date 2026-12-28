@@ -22,17 +22,12 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed
 
-/-! ## §7. The windowed in-place modular multiplier — unconditional.
+/-! ## §7. The windowed in-place modular multiplier.
 
-    With `h_tw` (`swapTargetWindows_h_tw`) and `h_unload`
-    (`windowed_unload_concrete`) both now proven, the 5-stage in-place
-    composition `windowedInplaceModMul_roundTrip` becomes an
-    unconditional Boolean round-trip of the canonical `encodeDataZeroAnc`
-    layout: `|x⟩|0⟩ ↦ |(c·x) % N⟩|0⟩`.  This is the windowed (Pipeline C)
-    analogue of `modmult_inplace_candidate`, and the exact
-    `EncodeRoundTripModMul.roundTrip` obligation for the windowed
-    multiplier (for any constant `c` equipped with a modular inverse
-    `ainv`). -/
+    `swapTargetWindows_h_tw` and `windowed_unload_concrete` give the two swap hypotheses `h_tw` and
+    `h_unload` of `windowedInplaceModMul_roundTrip`. The composition then maps
+    `|x⟩|0⟩ ↦ |(c·x) % N⟩|0⟩` in the `encodeDataZeroAnc` layout, for any constant `c` with a
+    modular inverse `ainv`. This is the condition `EncodeRoundTripModMul.roundTrip`. -/
 
 /-- The windowed in-place multiply-by-`c`-mod-`N` gate at the concrete
     layout: forward (load+selected-add) ; SWAP target↔windows ; clear `x`
@@ -47,10 +42,8 @@ noncomputable def windowedInplaceModMulGate (c N ainv bits : Nat) : Gate :=
           bits 0 (wb0Idx bits) (wb1Idx bits) (wnumWin bits))
         (windowedSwapLoadAdapter bits (wb0Idx bits) (wb1Idx bits) (wnumWin bits))))
 
-/-- **The windowed in-place modular multiplier is correct — unconditional.**
-    Discharges the two swap obligations of `windowedInplaceModMul_roundTrip`
-    with the now-proven `swapTargetWindows_h_tw` and
-    `windowed_unload_concrete`. -/
+/-- **The windowed in-place modular multiplier is correct**: it maps `encodeDataZeroAnc` of `x` to
+that of `(c * x) % N`, when `ainv` is an inverse of `c` modulo `N` and `bits` is even. -/
 theorem windowedInplaceModMulGate_roundTrip
     (c N ainv bits anc x : Nat)
     (hbits : 1 ≤ bits) (h_even : 2 ∣ bits) (hN_pos : 0 < N)
@@ -129,7 +122,7 @@ theorem windowedSwapLoadAdapter_wellTyped
            qubit_swap_wellTyped dim _ _ (h_src0 n hlt) (h_b0 n hlt) (h_src0_ne n hlt),
            qubit_swap_wellTyped dim _ _ (h_src1 n hlt) (h_b1 n hlt) (h_src1_ne n hlt)⟩
 
-/-! ## §8b. Well-typedness of the window selected-add (discharges `h_sel_wt`).
+/-! ## §8b. Well-typedness of the window selected-add.
 
     The window selected-add cascade is well-typed at `bits + anc` for
     `anc ≥ 2·bits+11`.  Each window step `toyWindow2SelectedAddGate` is
@@ -200,9 +193,8 @@ theorem windowed2SelectedAddGate_wellTyped
              (h_b0_lt n hlt) (h_b1_lt n hlt) (h_b0_ne_b1 n hlt)
              (h_b0_ne_flag n hlt) (h_b1_ne_flag n hlt)⟩
 
-/-- `h_sel_wt` at the concrete layout: the window
-    selected-add gate is well-typed at `bits + anc` for `anc ≥ 2·bits+11`,
-    -/
+/-- At the concrete layout the window
+    selected-add gate is well-typed at `bits + anc` for `anc ≥ 2·bits+11`. -/
 theorem windowedSelectedAdd_wellTyped_concrete
     (bits N anc : Nat) (hbits : 1 ≤ bits) (h_even : 2 ∣ bits) (hN_pos : 0 < N)
     (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (h_anc : 2 * bits + 11 ≤ anc) (c' : Nat) :

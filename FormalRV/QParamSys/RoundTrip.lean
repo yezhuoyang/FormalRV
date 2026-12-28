@@ -25,11 +25,7 @@ known to parse anything (§5).
 namespace FormalRV.QParamSys.RoundTrip
 
 open FormalRV.System.SysProg FormalRV.QParamSys.Parser FormalRV.QEC.Parametric
--- `parseIdx` lives in `QParamQEC` now, not here.  `Parser.lean` §1 records the move ("moved, not
---   Copied … the reader belongs to the language, not to the IR"), and this file's §3 — the pins
---   holding `IdxExpr.fmt` and its reader to being inverse — was left naming an identifier that had
---   gone.  It went unnoticed because nothing in the tree imports this file, so the one place the
---   printer/reader pair is checked at all was silently not compiling.
+-- `parseIdx` is defined in `QParamQEC`.
 open FormalRV.QParamQEC
 
 /-! ## §0. The two directions. -/
@@ -92,8 +88,7 @@ def pClauses : SysProg :=
     .op { kind := .decodeSyndrome (.var "d"),
           qubits := ([.lit 0] : List IdxExpr).map Site.dataAt, startAt := cy 39,
           reads := [⟨.lit 0, .mul (.var "d") (.var "checks"), .syndrome⟩] },
-    -- An op with no sites at all, which the older reader refused outright
-    --   ("instruction names no sites") and every listing that schedules magic contains.
+    -- An instruction without sites, as in every listing that schedules magic states.
     .op { kind := .requestMagic 1, qubits := [], startAt := cy 66 } ]
 
 #guard rt pClauses
@@ -178,15 +173,13 @@ def pLoops : SysProg :=
 #guard rt pLoops
 #guard rtText pLoops
 
-/-! The loop really is printed once — the property `SysProg.pretty` exists for.  A reader that
-silently unrolled would blow this up. -/
+/-! A loop is printed once, whatever its trip count. -/
 #guard (pLoops.pretty.splitOn "\n").length == 9
 
-/-! ## §4b. The second printer is the same printer.
+/-! ## §4b. The two printers agree.
 
-`Parser.prettySafe` exists because `SysProg.pretty` overflows the stack on the largest listing.  A
-second printer is a second rail, so it is pinned equal to the first on every program here -- all ten
-opcodes, the clause grammar, compound index expressions, and nested loops. -/
+`Parser.prettySafe` prints with an explicit worklist, because `SysProg.pretty` overflows the stack
+on large listings. The checks below compare the two on the programs of §1 to §4 and on `skip`. -/
 
 #guard prettySafe pAllOps  == pAllOps.pretty
 #guard prettySafe pClauses == pClauses.pretty
@@ -203,18 +196,13 @@ those too. -/
 #guard refuses "@0 µs  frobnicate  data[0]"            -- unknown opcode
 #guard refuses "0 µs  measure  basis=X  data[0]"       -- no `@`
 #guard refuses "@0  measure  basis=X  data[0]"        -- a bare number is not a time
--- [!] "Names no sites" is not a refusal, and that is the grammar, not a weak check:
---   `request_magic  state=|T>` draws from a supply and touches no qubit, and every listing
---   that schedules magic contains one.  A reader that refused them could not read those
---   listings at all.  The sharper control is an opcode whose argument is malformed, which no
---   listing may contain.
+-- [!] An instruction may name no site: `request_magic  state=|T>` draws from a supply and touches
+-- no qubit. An opcode with a malformed argument is refused.
 #guard !refuses "@0 µs  request_magic  state=|T>"     -- an op may name no sites
--- The state is not optional: `factory=0` alone does not parse.  A reader that accepted a
---   `factory=` label carrying the state code would silently read a `|CCZ>` listing as a `|T>`
---   one.
+-- The state is required: `factory=0` alone does not parse.
 #guard refuses "@0 µs  request_magic  factory=0"
--- And a factory index is not a field of this instruction.  A factory is a virtual supply,
---   counted by `machine { factories: N }`; naming a bank position was a placement claim.
+-- A factory index is not a field of this instruction. Factories are counted by
+-- `machine { factories: N }`.
 #guard refuses "@0 µs  request_magic  state=|T>  factory=0"
 -- And an unknown state is refused, not defaulted to `|T>`.
 #guard refuses "@0 µs  request_magic  state=|W>"
@@ -226,7 +214,7 @@ those too. -/
 #guard refuses "@0 µs  measure  basis=X  data[(0]"     -- unbalanced parenthesis
 -- clause repeated
 #guard refuses "@0 µs  measure  basis=X  data[0]  -> syndrome[0:1]  -> syndrome[2:1]"
-#guard refuses "skip\n  skip"                        -- indentation is structure, not decoration
+#guard refuses "skip\n  skip"                        -- indentation is structure
 #guard refuses "for 0 ≤ i < 4 every 27 µs:"           -- empty loop body
 #guard refuses "for 0 ≤ i < 4 27cy:\n  skip"         -- no `every` period
 #guard refuses "for 0 ≤ i < 4 every 27cy\n  skip"    -- no trailing colon
@@ -297,11 +285,8 @@ missing `spans` are all refusals. -/
 #guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:"
 #guard refusesFile "gadget g(a):\n  @0 µs  measure  basis=X  data[a]"
 
-/-! **An argument may contain parentheses**, and this is a regression control rather than a
-hypothetical.  `IdxExpr.fmt` emits them whenever precedence demands — `9*(Qbase + 1)` — and a reader
-that split on every `(` refused every such call as an *unknown opcode*.  `QParamQEC/File.lean`
-records the identical defect one layer up ("`.qppm`'s `parseCall` found this by parsing its own
-printer's output"), and it recurred here anyway. -/
+/-! An argument may contain parentheses, which `IdxExpr.fmt` prints where precedence demands them,
+as in `9*(Qbase + 1)`. The reader must not split a call at every `(`. -/
 #guard !refusesFile ("gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 3 µs:\n  @0 µs  measure  basis=X  data[a]\n" ++
                      "@0 µs  call g(9*(1 + 2))")
 #guard (Parser.parseFile ("gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 3 µs:\n  @0 µs  measure  basis=X  data[a]\n" ++

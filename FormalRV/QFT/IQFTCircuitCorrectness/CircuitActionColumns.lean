@@ -324,11 +324,10 @@ theorem real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct
 
 /-! ### Recursive-layer-level building blocks for arbitrary-n IQFT correctness
 
-These lemmas are the layer-level interface used by the arbitrary-n
-correctness proof (deferred to a later pass). The matrix-level
-decomposition `IQFT_matrix_succ_decomp` is the central recursion;
-the circuit-level decomposition uses `real_QFTinv_layer` together
-with the per-target `inverse_qft_phase_ladder` ladders. -/
+Index splits and phase identities for the correctness proof at arbitrary `n`
+(`uc_eval_real_QFTinv_layer_eq_IQFT_matrix`). They describe one level of the recursion on
+`IQFT_matrix`; the circuit side of the recursion is `real_QFTinv_layer` with the per-target ladders
+`inverse_qft_phase_ladder`. -/
 
 /-- **Named entry formula for `IQFT_matrix`.** Definitional unfolding,
 exposed as a reusable theorem for the recursive correctness proof. -/
@@ -415,6 +414,5 @@ theorem inv_sqrt_pow_two_succ_factor (n : Nat) :
   rw [h_sqrt_mul]
   push_cast
   field_simp
-
 
 end FormalRV.SQIRPort

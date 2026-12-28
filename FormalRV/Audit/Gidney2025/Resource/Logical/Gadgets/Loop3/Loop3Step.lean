@@ -6,7 +6,7 @@ import FormalRV.QParamSpec.Cost.CostEnvCongr
 /-!
 # Gidney2025 resource proof: `gLoop3Step`
 
-The column of the repaired third step `gLoop3Step`, which retains the lookup products until the
+The column of the third step `gLoop3Step`, which retains the lookup products until the
 measured lookup value has been phase-corrected; the explicit vent contributes one additional
 `cxTable` term, and the checked call uses fuel `G+45` with no minimal-fuel claim. The parse pin
 and the circuit half (`gLoop3Step_defines`, `l3StepCost`, `gLoop3Step_elab_cost`); the spec half,
@@ -29,8 +29,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-
-/-! The repaired third step retains the lookup products until the measured
+/-! The third step retains the lookup products until the measured
 lookup value has been phase-corrected. The explicit vent contributes one
 additional cxTable term. The checked call uses G+45; no minimal-fuel claim is made. -/
 
@@ -186,7 +185,7 @@ theorem measL3Step_app_value (F : Nat) (c : Ctx) (wE eE : SExpr) (wv ev : Nat)
 
 /-- `cliffL3Step(wW, ellW, md, tOff)` at arbitrary arguments and an arbitrary context, with
     the table read through `Ctx.arrs`.  Written at `ellW = e + 1` so that `cliffAdd(ellW+1)`'s
-    ℕ-monus `14·(e+2) − 15` is honest without a side condition. -/
+    ℕ-monus `14·(e+2) − 15` does not truncate and needs no side condition. -/
 theorem cliffL3Step_app_value (F : Nat) (c : Ctx) (wE eE mE tE : SExpr)
     (wv e mv tv : Nat) (tb : Nat → Nat)
     (harr : ∀ j, c.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ))
@@ -404,15 +403,15 @@ theorem gLoop3Step_witness_cost_is_nonzero :
   simp only [l3StepCost, lookupPPCost, cxTableN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- And the table is load-bearing: with the empty table the `clifford` key drops by
-    `2 * Σ_{s<16} popCount(s, 3) = 48`.  A table-blind column would be green at both. -/
+/-- The Clifford count depends on the table: with the empty table the `clifford` key drops by
+`2 * Σ_{s<16} popCount(s, 3) = 48`. -/
 theorem gLoop3Step_column_is_not_table_blind :
     (l3StepCost 2 1 0 3 (fun i => i)).cliff = 188
   ∧ (l3StepCost 2 1 0 3 (fun _ => 0)).cliff = 140 := by
   constructor <;> · simp only [l3StepCost, lookupPPCost, cxTableN]; decide
 
-/-- And the modulus is load-bearing too — `popCount 3 3 = 2` vs `popCount 7 3 = 3`, so the two
-    columns differ by exactly `2`. -/
+/-- The Clifford count depends on the modulus: `popCount 3 3 = 2` and `popCount 7 3 = 3`, so the two
+columns differ by `2`. -/
 theorem l3StepCost_moves_with_modulus :
     (l3StepCost 2 1 0 3 (fun i => i)).cliff = 188
   ∧ (l3StepCost 2 1 0 7 (fun i => i)).cliff = 190 := by

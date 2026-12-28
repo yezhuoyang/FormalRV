@@ -72,8 +72,8 @@ def wfAddr (L : BlockLayout) (a : LogicalAddr) : Bool :=
   | some b => decide (a.idx < b.k)
   | none   => false
 
-/-- The structural half of the layout obligation: every mapped address in
-    range and the map injective — cheap to decide at any scale. -/
+/-- The structural half of the layout obligation: every mapped address is in range and the map is
+injective. It is fast to decide at any scale. -/
 def wfStructural (L : BlockLayout) : Bool :=
   L.map.all L.wfAddr && decide L.map.Nodup
 
@@ -85,8 +85,8 @@ def wfStructural (L : BlockLayout) : Bool :=
 def wf (L : BlockLayout) : Bool :=
   L.wfStructural && L.blocks.all (fun b => b.basis.valid)
 
-/-- Assemble `wf` from the cheap structural check plus per-block basis
-    validity (the hypothesis-passing form for paper-scale imported bases). -/
+/-- Assemble `wf` from the structural check and the validity of each block's basis. Use this form
+for paper-scale imported bases, whose validity is passed as a hypothesis. -/
 theorem wf_of (L : BlockLayout) (hs : L.wfStructural = true)
     (hb : L.blocks.all (fun b => b.basis.valid) = true) : L.wf = true := by
   rw [wf, hs, hb]

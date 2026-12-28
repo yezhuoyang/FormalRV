@@ -19,10 +19,10 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- Counting-model chain of `m` out-of-place `const_gate` multipliers (step `k` multiplies by
-    `a^(2^k)`).  Not a valid modular-exponentiation circuit (out-of-place = no feedback) and
-    not the verified Shor oracle term — kept only for its per-step Toffoli structure.  For the
-    verified-oracle chain use `shorModExpVerified`. -/
+/-- A chain of `m` out-of-place multipliers `modmult_const_gate`, where step `k` multiplies by
+`a^(2^k)`. It is a counting model: an out-of-place multiplier has no feedback, so the chain is not a
+modular exponentiation, and it is not the oracle of the verified Shor theorem. `shorModExpVerified`
+chains the multiplier of that oracle. -/
 def shorModExpChain (m bits N a : Nat) : Gate :=
   match m with
   | 0 => Gate.I
@@ -61,14 +61,12 @@ theorem tcount_shorModExp (bits N a : Nat)
 example : tcount (shorModExp 4 15 7) = 112 * 4 ^ 3 :=
   tcount_shorModExp 4 15 7 (by decide) (by decide) (by decide)
 
-/-! ## The mod-exp on the actual verified oracle term (in-place MCP multiplier).
+/-! ## The chain of the in-place multiplier
 
-    `shorModExp` above chains the out-of-place `const_gate`.  The verified Shor algorithm
-    instead uses the in-place `modmult_MCP_gate` (forward + uncompute = 2 const_gates).
-    This chain counts exactly that verified building block, so the arithmetic Toffoli total
-    is on the term the verified Shor theorem actually uses.  (Each oracle has identical count
-    `112·bits²` regardless of the specific valid constant `a^(2^k)`, so we may chain a fixed
-    `(a,ainv)`; the count is the same as the constant-varying real circuit.) -/
+The verified Shor theorem uses the in-place `modmult_MCP_gate`, which has two `modmult_const_gate`
+(forward and uncompute). The chain below repeats this gate with one fixed pair `(a, ainv)`. The
+T-count `112·bits²` of the gate is the same for every valid constant, so the count of the chain is
+that of a chain whose constants vary. -/
 def shorModExpMCPChain (m bits N a ainv : Nat) : Gate :=
   match m with
   | 0 => Gate.I
@@ -85,9 +83,8 @@ theorem tcount_shorModExpMCPChain (m bits N a ainv : Nat)
       rw [ih, modmult_tcount bits N a ainv hcop hcopinv hpos hlt hodd h1]
       ring
 
-/-- Mod-exp-shaped chain of `2·bits` verified in-place MCP oracles — the honest arithmetic
-    figure (each step is the term the verified Shor theorem uses).  Count-only/scaffolded:
-    no proof yet that the chain computes `a^x mod N` (header); `2·bits` is structural. -/
+/-- A chain of `2·bits` in-place multipliers `modmult_MCP_gate`, the gate that the verified Shor
+theorem uses. Only its T-count is proved here, and not that the chain computes `a^x mod N`. -/
 def shorModExpVerified (bits N a ainv : Nat) : Gate := shorModExpMCPChain (2 * bits) bits N a ainv
 
 /-- **Exact** T-count of the verified-oracle chain `shorModExpVerified`: `224·bits³`

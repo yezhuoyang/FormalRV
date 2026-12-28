@@ -691,8 +691,8 @@ theorem mcz_row_holds_at_the_witness :
 /-! ## §M15 The other arm — `n = 2`, where the gadget's compile-time `if` takes the bare `CZ`
 
 `mcz`'s `requires` is `2 ≤ n`, and at `n = 2` the body is `CZ(0,1)` with no ancilla: the whole
-AND-chain is compiled away.  Stating the row only at `n = m0+3` would leave a third of the
-`requires` unproved, so the second arm is discharged here from the same driver. -/
+AND-chain is compiled away.  The row at `n = m0+3` does not cover this case, so it is proved here
+from the same driver. -/
 
 theorem mcz_lower_G_n2 (dim anc F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt grGadgets [] (F+8) env
@@ -845,8 +845,8 @@ constructed rather than hypothesised while the lowering is supplied rather than 
 abbrev mczWitCtxL : Ctx :=
   { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))] }
 
-/-- The load-bearing anti-vacuity witness: `n = 4`, so `m0 = 1` and the chain's `List.range m0`
-    really has a cell.  The lowering is produced here, not assumed. -/
+/-- The anti-vacuity witness with a nonempty loop: `n = 4`, so `m0 = 1` and the chain's
+    `List.range m0` really has a cell.  The lowering is produced here, not assumed. -/
 theorem mcz_row_holds_at_a_real_loop_cell :
     ∃ C : BaseCom 8,
       (FormalRV.QParam.elabAt grGadgets [] 8 []

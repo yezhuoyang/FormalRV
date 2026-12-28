@@ -62,14 +62,11 @@ def anfFoldBody : SExpr :=
 theorem g_anfFold_lookup : gDefs.find? (fun p => p.1 == "anfFold")
     = some ("anfFold", { params := ["s","a","W","tOff","addr"], body := anfFoldBody }) := rfl
 
-
 /-! ## §1.  `bitXor` as a value — `xorNN`, at fuel `F + (n+1)`.
 
-A mirror of `BasisRail.xorN_value_at`, not a reuse of it.  The two bodies are identical up to
-renaming `k` to `n`, but `xorN_value_at`'s hypothesis pins `("xorN", {params := ["k","x","y"],
-body := xorNBody})` — the name and the recursion variable are inside the term, so the lemma does not
-apply to `bitXor`.  (A version generic over both would serve `xorN` ×5, `xorLow` ×2, `andN` ×2,
-`bitAnd` and `bitXor` — 11 of the corpus's live Σ-fold defines. Worth extracting; not done here.) -/
+The proof follows `BasisRail.xorN_value_at`. The two bodies are identical up to renaming `k` to `n`,
+but `xorN_value_at`'s hypothesis fixes `("xorN", {params := ["k","x","y"], body := xorNBody})`, with
+the name and the recursion variable inside the term, so the lemma does not apply to `bitXor`. -/
 
 theorem bitXor_unfold (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) :
     SExpr.evalF gDefs (F+1) c (SExpr.app "bitXor" [Ne, Xe, Ye])
@@ -140,13 +137,12 @@ theorem bitXor_value_at (x y : Nat) :
           (evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
             (valN_pow _ _ _ _ _ 2 K (evalF_lit_any _ _ _ _) (hpred _)))
 
-
 /-! ## §2.  `anfFold` as a value.
 
-**The fuel is `s*(W+2) + a + 1`, and that is the point of this section.**  Each level of the
+The fuel is `s*(W+2) + a + 1`. Each level of the
 recursion costs `W + 2` — one to enter `anfFold`, and `W + 1` for the `bitXor` call that combines
 the accumulator with this monomial's contribution — plus a one-off `a + 1` for the `isSubmask` call
-sitting under every level.  Read the cost off the body, never guess it. -/
+under every level. -/
 
 /-- the Lean model of the fold.  Argument order: the `.prog` writes `isSubmask(a, s, addr)`,
 whose formals are `(n, s, a) = (bound, mask, address)` — so it is `subProd addr s a`, address first
@@ -216,7 +212,7 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
         have h := valN_sub gDefs f c' (SExpr.var "s") (SExpr.lit 1) (K+1) 1 (hvs f)
           (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
-      -- The fuel algebra, read off the body and checked here rather than guessed.
+      -- The fuel arithmetic of the body.
       --   Entering `anfFold` costs 1; the `bitXor` that combines the accumulator with this
       --   monomial costs `W + 1`.  So one level costs `W + 2`, and the base carries the `a + 1`
       --   the `isSubmask` under every level needs.
@@ -260,33 +256,30 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
           (hvw _) hrec
           (evalF_mul_nat _ _ _ _ _ (subProd addr K a) (tanf (tOff + K)) hsub (hTanf _))
 
-
 /-! ## §3.  `lookupVal` — and its fuel is exponential in `a`.
 
     define lookupVal(a, W, tOff, addr) = anfFold(2^a, a, W, tOff, addr)
 
-`lookupPP`'s `ensures` cites `lookupVal`.  Substituting `s := 2^a` into §2's bound, the fuel it
-needs is
+`lookupPP`'s `ensures` cites `lookupVal`.  At `s := 2^a`, §2's bound is
 
         F + 2^a * (W + 2) + a + 2
 
-— **exponential in the window size `a`**, because the ANF fold runs over all `2^a` monomials and
-each trip costs a `bitXor` over `W` bits.
+and the call of `lookupVal` needs one more. This is exponential in the window size `a`, because the
+ANF fold runs over all `2^a` monomials and each trip costs a `bitXor` over `W` bits.
 
-**What that means for the row, stated plainly.**  `SExpr.evalF` returns `0` for a `define` call
-once the fuel runs out (`RecursiveDefinesAndFuel.app_at_zero_fuel_is_zero`).  So a consumer that
-evaluates this block's `ensures` at a numeral fuel — 64 is the tree's usual choice — gets the true
-value only while `2^a * (W + 2) + a + 2 < 64`, i.e. for very small windows.  At `a = 4, W = 4`
-that is `16 * 6 + 6 = 102 > 64`.
+`SExpr.evalF` returns `0` for a `define` call
+once the fuel runs out (`RecursiveDefinesAndFuel.app_at_zero_fuel_is_zero`).  So a proof that
+evaluates this block's `ensures` at a numeral fuel, such as 64, gets the true value only while
+`2^a * (W + 2) + a + 2 < 64`, i.e. for very small windows.  At `a = 4, W = 4` that is
+`16 * 6 + 6 = 102 > 64`.
 
-This is not a defect in the proof below — the bound is in the statement, which is exactly the
-discipline (`a-rows-fuel-is-its-ensures-text-not-its-circuit`).  It is a constraint on how the
-`lookupPP` row may be consumed, and it is recorded here so the next lane does not discover it by
-finding a green row that means `0 = 0`.
+The bound is part of the statement below, and a use of the `lookupPP` row must supply this fuel.
+With less, the `ensures` can read `0 = 0`.
 
-⇒ The fuel-flat respelling is available and is the fix if it is ever wanted:
+The following spelling needs no such fuel:
 `Σ s < 2^a . isSubmask(a, s, addr) * Tanf[tOff + s]` accumulated per output bit, which
-`Audit/RecursiveDefinesAndFuel.xorNSigma_value` shows costs `F + 1` regardless of the bound. -/
+`RecursiveDefinesAndFuel.xorNSigma_value` evaluates a sum of this kind at fuel `F + 1`, whatever the
+bound. -/
 
 def lookupValBody : SExpr :=
   SExpr.app "anfFold"
@@ -298,7 +291,7 @@ theorem g_lookupVal_lookup : gDefs.find? (fun p => p.1 == "lookupVal")
 
 /-- **`lookupVal(a, W, tOff, addr)` is the ANF fold over all `2^a` monomials** — the value
 `lookupPP`'s `ensures` writes into the output band.  Fuel `F + anfFuel a W (2^a) + 2`, i.e.
-`F + 2^a*(W+2) + a + 3`: exponential in `a`, and in the statement where it belongs. -/
+`F + 2^a*(W+2) + a + 3`: exponential in `a`. -/
 theorem lookupVal_value_at (tanf : Nat → Nat) (a W tOff addr F : Nat) (c : Ctx)
     (harr : ∀ j, c.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ))
     (Ae We Te ADe : SExpr)
@@ -340,20 +333,11 @@ theorem lookupVal_value_at (tanf : Nat → Nat) (a W tOff addr F : Nat) (c : Ctx
   exact anfFold_value_at tanf a W tOff addr (2^a) F c' _ _ _ _ _ harr'
     (hpow _) (hva _) (hvw _) (hvt _) (hvad _)
 
-/-! ## §4.  What `lookupPP` still needs.
+/-! ## §4. Where `lookupPP` uses this
 
-Done: the `powerProduct` stage (GE2021's lane, reused), the `isSubmask` bridge
-(`SubmaskIsPowerProduct`), and now the whole value side — `bitXor`, `anfFold`, `lookupVal`.
-
-Remaining, in order:
-  1. the table loop `for S . for jOut . if bit(Tanf[tOff+S], jOut) = 1 : CX(ppBase+S, …)` as a
-     `BasisFn` map — a doubly-nested `forRange` with a parameter `ite`.
-  2. `powerProductRelease` — the measuring half, and the real remaining cost.  `H ; measure ;
-     when c : CZ, X` per cell ⇒ driver `specTriple_of_basis_mixture`, ledger an `MxLC`.
-     GE2021 has no row for it either (its `.prog` declares the gadget with no `spec`), so
-     nothing transports and it is new in both lanes.
-  3. assembly through `SpecTriple.seqWriter` (its `hpres` is probed —
-     `Audit/CompositionRuleHasTeeth.seqWriter_hpres_has_teeth`). -/
+`LookupTableLoop` identifies the table loop's accumulator with this fold (`tblAcc_eq_anfFold_bit`),
+`HoarePowerProductRelease` has the row of the measured release, and `HoareLookupRow` proves the row
+of `lookupPP` (`source_row`). -/
 
 #verify_clean FormalRV.Audit.Gidney2025.AnfFold.g_bitXor_lookup
 #verify_clean FormalRV.Audit.Gidney2025.AnfFold.g_anfFold_lookup

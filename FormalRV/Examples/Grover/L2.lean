@@ -55,9 +55,8 @@ open Matrix
 /-! ## §1.  Two-valued amplitude vectors
 
 The only shape L2 claims is preserved: `a` at the single marked label `s`, `b` at every other
-label.  `s` is a singleton and the unmarked set has `2ⁿ − 1` elements — the recorded failure
-mode on this lane is getting that count wrong, and `n = 2` (where `groverAmp 2 1 = (1,0)`) does not
-detect it.  `§6` therefore controls at `n = 3`. -/
+label.  There is one marked label, so the unmarked set has `2ⁿ − 1` elements. A wrong count would
+not show at `n = 2`, where `groverAmp 2 1 = (1,0)`, so the controls of §8 use `n = 3`. -/
 
 /-- `twoVal s a b` — the amplitude vector that is `a` at `s` and `b` elsewhere. -/
 noncomputable def twoVal (s : Nat) (a b : ℂ) : Nat → ℂ := fun x => if x = s then a else b
@@ -81,10 +80,10 @@ theorem sum_twoVal (s M : Nat) (hs : s < M) (a b : ℂ) :
 
 /-! ## §2.  L1's amplitude update on a two-valued vector -/
 
-/-- **L1's amplitude update, verbatim.**  This is the amplitude function on the right-hand side
-of `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional`, character for character; §3 proves
-it is also the right-hand side of `grover_iterate_on_superOf_unconditional` once the mark is known
-to be the singleton `{s}`. -/
+/-- **The amplitude update of one Grover iterate.** This is the amplitude function on the right-hand
+side of `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional`. §3 proves it is also the
+right-hand side of `grover_iterate_on_superOf_unconditional` once the mark is known to be the
+singleton `{s}`. -/
 noncomputable def l1Update (n s : Nat) (α : Nat → ℂ) : Nat → ℂ :=
   fun x => (if x = s then -(α x) else α x)
     - 2 * ((∑ y ∈ Finset.range (2 ^ n), (if y = s then -(α y) else α y)) / ((2 : ℂ) ^ n))
@@ -246,9 +245,10 @@ noncomputable def groverG {dim : Nat} (base n s : Nat) (D Dmid : Square dim) : S
   (bandMat dim base n * Dmid * bandMat dim base n)
     * (maskMat dim base (Nat.testBit s) n * D * maskMat dim base (Nat.testBit s) n)
 
-/-- `L1Step` from `grover_iterate_on_superOf_unconditional`.  `hDmid` here is the full
-`MidSpec`; `GroverDiffusion.mcz_masked_body_is_not_a_MidSpec` shows no ancilla gadget meets it, so
-`nonvacuous_at_n2` is the honest witness for this inhabitant.  §7 is the ∀-`n` one. -/
+/-- `L1Step` from `grover_iterate_on_superOf_unconditional`.  `hDmid` is the full `MidSpec`. The
+`mcz` body at `n = 3` does not meet it (`mcz_masked_body_is_not_a_MidSpec` in
+`Grover/Diffusion.lean`); `nonvacuous_at_n2` gives a witness at width 2, and §7 covers every `n ≥ 2`
+with the restricted spec. -/
 theorem l1Step_groverG
     (dim base n : Nat) (hfit : base + n ≤ dim) (s : Nat) (hs : s < 2 ^ n)
     {D : Square dim} {mark : (Nat → Bool) → Bool} (hD : BasisAct dim D (signFlip mark) id)
@@ -366,8 +366,8 @@ theorem control_sum_count_three (a b : ℂ) :
     sum_twoVal 5 (2 ^ 3) (by norm_num) (-a) b]
   norm_num
 
-/-- **Negative control on the denominator** — the recorded failure mode of this lane.  Using
-`2ⁿ` unmarked labels instead of `2ⁿ − 1` makes the sum false. -/
+/-- **Negative control on the denominator.** Using `2ⁿ` unmarked labels instead of `2ⁿ − 1` makes
+the sum false. -/
 theorem control_sum_count_is_not_two_pow :
     ¬ (∀ a b : ℂ, (∑ y ∈ Finset.range (2 ^ 3),
         (if y = 5 then -(twoVal 5 a b y) else twoVal 5 a b y)) = -a + 8 * b) := by

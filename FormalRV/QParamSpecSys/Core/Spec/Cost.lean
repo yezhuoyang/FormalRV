@@ -50,8 +50,7 @@ structure SysCost where
   /-- Pauli-frame updates. -/
   frameUpds  : Nat
   /-- `opSyscalls` — draws from a supply, which is deliberately not the instruction count.
-  `System/Compile.lean` records why `route` and `alloc_ancilla` count zero: their cost is a
-  latency, charged by `opHold`, and counting them here would make `sched_matches_compiled` false. -/
+  `route` counts zero, because its cost is time, which `opHoldNsAt` gives. -/
   syscalls   : Nat
   deriving DecidableEq, Repr
 
@@ -72,62 +71,43 @@ def kindCost (k : SysOpKind) : SysCost :=
   | .gate1q _         => { base with gate1q := 1 }
   | .gate2q _         => { base with gate2q := 1 }
   | .requestAncilla _ => { base with ancillas := 1 }
-  -- An op and nothing else.  It returns a resource; counting it as an allocation would make
-  --   `ancillas` mean "allocations plus deallocations", which is not a resource figure.
+  -- An op and nothing else. It returns ancillas, so it is not counted as an allocation.
   | .releaseAncilla _ => base
   | .route            => { base with routes := 1 }
   | .pauliFrameUpdate => { base with frameUpds := 1 }
-  -- The five the compiler emits that this walk had no arm for.  Three return a resource
-  --   (`release_route` a route group, `free_patch` a patch's qubits, `seam` a surgery whose
-  --   cost is latency), so they are ops and nothing else.  `inject_state` places a state the
-  --   `request_magic` before it already paid for - counting it again would double the magic
-  --   column.  `ppm_rotate` declares its own `magic=`, so it is a draw.
+  -- `ppm_rotate` declares its own `magic=`, so it counts as a draw.
   | .ppmRotate _ _ _ _ => { base with magic := 1 }
   | .ppmRotateNeg _ _ _ _ => { base with magic := 1 }
   -- Counted as **one** instruction, not as `patches * rounds` decodes.  `SysCost` is a `Nat`
   --   record and `patches` is an `IdxExpr`; multiplying here would need a parameter point, which
-  --   `costOf` does not take.  The per-patch figure is available — `idleDecodes` below, at an
-  --   `env` — and `Pins` must quote that beside `decodes`, or a listing whose whole decoder load is
-  --   idle extraction reports one decode.
+  --   `costOf` does not take.  The decoder load per patch is in `wDecodeAt`
+  --   (`Spec/Invariants.lean`), at an `env`.
   | .idleExtract _ _ => { base with decodes := 1 }
 
-/-! ### The walks are stack-safe, and that is not a micro-optimisation.
+/-! ### The walks are stack-safe.
 
-A `.sysprog` is a right-nested `seq` spine one node deep per instruction, so the obvious structural
-walk `costOf (.seq a b) = add (costOf a) (costOf b)` recurses once per instruction.  At 9,350
-instructions that survived; at 9,728 — after `GE2021` gained its 378 `request_magic` calls — it
-overflowed the stack (Windows `0xC0000409`) and the whole obligation went dark on the largest
-listing in the corpus, which is exactly the one whose numbers matter most.
-
-A walk that dies on big inputs is a walk that silently stops checking the interesting cases.  So
-every walk below goes through `opsOf`, which flattens with an explicit worklist and is a genuine
-tail call. -/
+A `.sysprog` is a right-nested `seq` spine one node deep per instruction, so the structural walk
+`costOf (.seq a b) = add (costOf a) (costOf b)` would recurse once per instruction and overflow the
+stack on a listing of about ten thousand instructions. Every walk below goes through `opsOf`, which
+flattens with an explicit worklist and is tail-recursive. -/
 
 /-! `opsOf` and `countLoopsOf` live in `QParamSys.Parser` — one flattener, shared with
 `#sys_roundtrip`, rather than a second copy here that could drift from it. -/
 
-/-! ## §0b. `resolve` — what a call costs.
+/-! ## §0b. `resolve`: what a call costs.
 
-**Every column in this file is built on `opsOf`, and `opsOf` yields nothing for a `.call`.**  That
-is not a defect in `opsOf`: the callee's body is deliberately not in the node, which is the whole
-reason a listing with gadgets is a few hundred nodes at every scale.  But it means a listing whose
-work sits inside gadgets prices at **all zeros**, satisfies every invariant by having nothing to
-check, and can state a `resource` line that agrees with its own emptiness.
+Every column in this file is built on `opsOf`, and `opsOf` yields nothing for a `.call`, because the
+callee's body is not part of the node. A listing whose work sits inside gadgets would therefore cost
+zero.
 
-⇒ `resolve` is the cost identity, and it is the same one the layer above uses.  `QECProg.call`'s
-docstring states it exactly: *"`callProg` is not deleted.  It stops being how a call is represented
-and stays what it always was semantically: the cost identity."*  Here it rewrites each `.call`
-against the gadget table into the callee's body with the formals bound and the body shifted to the
-call's start time — so every column above keeps its meaning, unchanged, on the resolved program.
-
-**`.call` represents; `resolve` costs.**  Two objects, one arrow between them, and
-`SysProg.hasCall` is the predicate that says which one you are holding. -/
+`resolve` replaces each `.call` by the callee's body from the gadget table, with the formals bound
+and the body shifted to the call's start time. Every column is applied to the resolved program.
+`SysProg.hasCall` tells whether a program still contains a call. -/
 
 /-- Substitute an environment of index expressions through an `IdxExpr`.
 
-The arms are written out.  `IdxExpr` gained `div`/`mod`/`arr` after this rail was first built, and
-a catch-all here would have sent a `div` to itself — dropping the substitution on exactly the
-expressions most likely to carry a formal. -/
+The arms are written out.  A catch-all arm would leave a `div`, `mod` or `arr` without the
+substitution. -/
 def substIdx (σ : List (String × IdxExpr)) : IdxExpr → IdxExpr
   | .lit n => .lit n
   | .var v => (σ.find? (fun p => p.1 == v)).map Prod.snd |>.getD (.var v)
@@ -166,9 +146,8 @@ def substOp (σ : List (String × IdxExpr)) (o : SysOp) : SysOp :=
     startAt  := ⟨substIdx σ o.startAt.value, o.startAt.unit⟩
     writes   := o.writes.map (fun b => ⟨substIdx σ b.base, substIdx σ b.hi, b.reg⟩)
     reads    := o.reads.map (fun b => ⟨substIdx σ b.base, substIdx σ b.hi, b.reg⟩)
-    -- `work` is substituted too, and it was not.  `{ o with … }` copies an unlisted field, so a
-    --   `request_magic`'s workspace kept the CALLEE's formals through a call that rewrote every
-    --   other operand.  Harmless today only because `fresh_pa` hands out literal bands.
+    -- `work` must be substituted too: `{ o with … }` copies an unlisted field unchanged, so the
+    -- workspace of a `request_magic` would keep the callee's formals.
     work     := o.work.map (fun q => ⟨q.reg, substIdx σ q.idx, q.hi.map (substIdx σ), q.pauli⟩)
     consumes := o.consumes.map
       (fun q => ⟨q.reg, substIdx σ q.idx, q.hi.map (substIdx σ), q.pauli⟩) }
@@ -197,49 +176,28 @@ def substProg (σ : List (String × IdxExpr)) (off : IdxExpr) : SysProg → SysP
 
 /-! ### Resolve every call against the gadget table.
 
-`/-! … -/`, not `/-- … -/`: this note now documents the pair below, not one definition.
+This note is a `/-! … -/` and not a docstring `/-- … -/` because it documents the definitions below
+together.
 
-**Fuel is the gadget count, and it cannot bind.**  A call may name only a gadget declared earlier
-(`Parser.parseBlockAcc` refuses otherwise), so the call graph is a DAG whose longest chain is at
-most the number of gadgets.  Running out is therefore a reader defect, not a file defect — and it is
-reported as one rather than returning a partially-resolved program, which would price a listing at
-whatever depth the budget happened to reach.
+The fuel is the number of gadgets plus one. A call may name only a gadget declared earlier
+(`Parser.parseBlockAcc` refuses otherwise) or the gadget itself, and self-calls are not followed, so
+the longest chain of calls is at most the number of gadgets and the fuel does not run out.
 
 A call to an undeclared gadget is left as a `.call`, so `hasCall` still answers `true` on the
-result and no caller can mistake an unresolvable listing for a resolved one.  The parser refuses
-that case outright; this is the belt to its braces.
+result. The parser refuses that case.
 
-**Split into one-step and iterate, and that is not style — it is what makes a spec provable.**
+`resolveStep` is structural on the program and `resolve` is structural on the fuel, so both reduce,
+and facts about the resource columns of a listing can be proved by `rfl` or `decide`. One function
+recursing on both would be compiled by well-founded recursion and would not reduce. -/
 
-The first version was one function matching on `(fuel, program)` together, with `.seq a b =>
-.seq (resolve G (f+1) a) (resolve G (f+1) b)`.  That is terminating, but the fuel does not decrease
-and the program is not the recursion argument, so **Lean compiled it by well-founded recursion** —
-`#print axioms resolve` showed `Classical.choice`, the tell.  A WF definition does not reduce, so
-every downstream figure became opaque to `rfl`, to `decide`, and even to `decide +kernel`: not one
-fact about a listing's spec could be stated as a theorem rather than evaluated by a `#guard`.
+/-! ### A gadget that calls itself is not inlined.
 
-`resolveStep` is structural on the program and `resolve` is structural on the fuel.  Both reduce.
-This is the `expand1`/`expand` shape `Circ` already uses one layer down, for the same reason. -/
+The parser admits a self-call: `unaryQROMSegCoh`, the address-decode tree of a unary QROM, calls
+itself twice per level. `resolveStep` does not follow it, because inlining a self-call does not
+terminate and with two self-calls the program doubles at each step.
 
-/-! ### A self-recursive gadget is not inlined — it is priced.
-
-`QParamSys.Parser` now admits a self-call, and it had to: `unaryQROMSegCoh`, the
-address-decode tree of a unary QROM, calls itself twice per level, and while the parser refused
-that both `GE2021.sysprog` and `CainXu2026.sysprog` were unreadable — so any obligation
-believed to have been discharged against them was discharged against something this reader could
-not parse.
-
-But `resolveStep` must not follow a self-call.  Inlining it does not terminate, and the fuel does
-not save you: `resolveStep` inlines every call at once, so a gadget with two self-calls doubles on
-each of `resolveFuel = |G| + 1` steps.  Measured on the acyclic `Gidney2025` — whose call graph
-is depth 13 and merely deep, not cyclic — `resolveStep` grows 217 → 1945 → 6517 → 19482 nodes and
-the fixed point is **434 163 instructions**.  With a self-loop there is no fixed point at all.
-
-⇒ A call to a recursive gadget survives resolution, and `windows` gives it a window of the callee's
-declared `spans`.  That is the same identity this file already states for `.call` — *"`.call`
-represents; `resolve` costs"* — applied to the one case where costing by expansion is impossible.
-The declaration is not a free lunch: the emitter solves the recurrence `S(d) = A + K·S(d−1)` into a
-closed form, and `gadgetSpanOK` holds the declaration to the body. -/
+A call to a recursive gadget therefore stays in the resolved program and is priced from the `spans`
+the callee declares (`callEnds`). `gadgetSpanOK` checks the declaration against the body. -/
 
 /-- Does this gadget call itself?  Direct self-reference only — which is exactly what the parser
 admits, so the two predicates agree by construction.  A mutual cycle cannot be written: a callee
@@ -279,8 +237,7 @@ def resolveAux (G : List SysGadget) (R : List String) : Nat → SysProg → SysP
   | 0, p => p
   | f + 1, p => resolveAux G R f (resolveStep G R p)
 
-/-- The recursive set is computed here, once, so every existing call site of `resolve` keeps its
-shape and picks the new behaviour up for free. -/
+/-- `resolveAux` at the set of recursive gadgets, which is computed here once. -/
 def resolve (G : List SysGadget) (fuel : Nat) (p : SysProg) : SysProg :=
   resolveAux G (recursiveNames G) fuel p
 
@@ -296,18 +253,13 @@ def resolved (f : SysFile) : SysProg :=
 def costOf (p : SysProg) : SysCost :=
   (opsOf p).foldl (fun acc o => SysCost.add acc (kindCost o.kind)) SysCost.zero
 
-/-! ## §1b. Which level is this listing actually at?
+/-! ## §1b. The level of a listing.
 
-The six shipped listings are **logical**, NOT physical, and they were presented as system-level.
-A line reading `measure basis=0 [q[0], q[13]]` is not a measurement of two qubits — no such physical
-operation exists.  It is a lattice-surgery merge of two code patches, measuring Z̄⊗Z̄, whose `d`
-rounds of syndrome extraction are folded into an opaque 27-cycle hold.  The give-away is in the
-resource line: `gate1q: 0, gate2q: 0` on every one of them, while a genuine physical schedule is
-dominated by CNOTs.
-
-So the level stops being a matter of interpretation and becomes a count.  `SysOp.space` tags each
-instruction's index space and these read it off; `#sys_resource` reports both, and a listing that
-claims to be lowered can be held to it. -/
+A program is logical when its instructions name code patches (`Reg.patch`) and physical when they
+name data and ancilla qubits. A logical `measure` of two patches is a lattice-surgery merge, and its
+rounds of syndrome extraction are part of the duration of the instruction. The level is counted from
+the registers of the sites. The parser never produces a `patch` site, so on a parsed listing every
+instruction with a site counts as physical. -/
 
 /-- Instructions naming at least one code patch.
 Read off the sites, since that is where the register lives — an op-level tag could not express a
@@ -315,13 +267,11 @@ Read off the sites, since that is where the register lives — an op-level tag c
 def logicalOps (p : SysProg) : Nat :=
   ((Parser.opsOf p).filter (fun o => o.qubits.any (fun q => q.reg == .patch))).length
 
-/-- Instructions naming at least one physical qubit — data or syndrome ancilla.
+/-- Instructions that name at least one site and only physical sites.
 
-These two do not sum to `ops`, and the gap is a finding.  An instruction naming no site at all is
-in neither census, and the shipped corpus has some: `DJ` carries six (`measure []`,
-`decode_syndrome []`), which come from `PPMStmt.record` statements whose `stmtQubits` is empty — a
-record names classical slots and touches no qubit, so the lowering emitted a merge and a decode over
-nothing.  `siteless` counts them rather than letting the two columns quietly not add up. -/
+`logicalOps` and `physicalOps` need not add up to `ops`. An instruction that names no site is in
+neither, and `siteless` counts those. Such instructions come for example from `PPMStmt.record`
+statements, which name classical slots only. -/
 def physicalOps (p : SysProg) : Nat :=
   ((Parser.opsOf p).filter (fun o => !o.qubits.isEmpty && o.qubits.all Site.isPhysical)).length
 
@@ -336,8 +286,8 @@ def fullyPhysical (p : SysProg) : Bool :=
   let ops := Parser.opsOf p
   !ops.isEmpty && ops.all (fun o => !o.qubits.isEmpty && o.qubits.all Site.isPhysical)
 
-/-- Instructions naming no site.  `logicalOps + physicalOps + siteless = ops` is the accounting
-identity; `Pins` checks it so the three cannot drift. -/
+/-- Instructions naming no site. `logicalOps + physicalOps + siteless = ops` for every program,
+since an instruction with sites either names a patch or names only physical qubits. -/
 def siteless (p : SysProg) : Nat :=
   ((Parser.opsOf p).filter (fun o => o.qubits.isEmpty)).length
 
@@ -403,10 +353,8 @@ structure SysParams where
   routeLatencyNs : Nat
   decoderLatencyNs : Nat
   magicLatencyNs : Nat
-  /-- Nonzero by construction at the reader.  A Pauli-frame update is classical bookkeeping, but a
-  zero duration is an occupancy that overlaps nothing — the exact cheat `VM.Occ.OK`'s `0 < dur`
-  forbids and `VM.zero_duration_hides_conflicts` exhibits.  `Compile.opHold` sets it to `1` for
-  precisely this reason, after being caught at `0`. -/
+  /-- A Pauli-frame update is classical bookkeeping, but its duration must not be zero, because an
+  interval of length zero overlaps nothing (`VM.zero_duration_hides_conflicts`). -/
   frameUpdateNs : Nat
   deriving DecidableEq, Repr
 
@@ -435,28 +383,17 @@ def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
   | .gate2q _         => P.gate2qNs
   | .measure _        => P.measureNs
   | .requestAncilla _ => P.resetNs
-  -- **Zero, and that is the point.**  `release_ancilla` is a declaration, not an operation:
-  --   it tells the VM and the prover when an ancilla's life ends.  Had the instruction never
-  --   been added, the ancilla would be released silently all the same — so writing it down
-  --   must change nothing except `peak_qubits`.
-  -- It was `frameUpdateNs`, and that one wrong constant moved every schedule.  Giving a
-  --   declaration a 25 ns body made 45 of them into 45 real delays: `achievedMakespan` on the
-  --   demo fixture went 6525 → 15725, `scheduleTight` went false, and three `idleExtractOK`
-  --   negative controls stopped refusing.  A cost on a bookkeeping line is not conservative —
-  --   it is a different program.
+  -- Zero: `release_ancilla` states when an ancilla's life ends and takes no time. It changes
+  -- `peak_qubits` only.
   | .releaseAncilla _ => 0
   | .route            => P.routeLatencyNs
   | .decodeSyndrome _ => P.decoderLatencyNs
   | .decodeSyndromeInput _ input => P.decoderLatencyNs + input.eval (fun (_ : String) ↦ 0)
   | .requestMagic _   => P.magicLatencyNs
   | .pauliFrameUpdate => P.frameUpdateNs
-  -- The three that return a resource cost a frame update's time - a bookkeeping write,
-  --   not a physical operation.  A `seam` is a surgery and holds for a route's latency.
   -- Synthesis is followed by decoding while the same operands remain live.
   | .ppmRotate _ _ _ _ => P.magicLatencyNs + P.decoderLatencyNs
   | .ppmRotateNeg _ _ _ _ => P.magicLatencyNs + P.decoderLatencyNs
-  -- A transit is a move between zones and this corpus contains none; priced as a route, which is
-  --   the same mechanism-free "bring things together" cost.  Stated rather than defaulted silently.
   -- `rounds` rounds of the surface cycle, and the cycle is derived from the atomic latencies
   --   (4 CNOT layers + measure + reset) rather than declared.  `rounds` is symbolic; a hold is a
   --   `Nat`, so this arm prices one round and `windows` multiplies at the parameter point.
@@ -464,10 +401,8 @@ def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
 
 /-- **The hold, where a symbolic field can be evaluated.**
 
-`opHoldNs` takes no `env`, so `idle_extract`'s `rounds` was read by nothing.  A census of the
-constructor found `rounds` bound as `_` at every site: `kindCost`, `opHoldNs`, `occsOf`, `dropIdle`.
-It parsed, pretty-printed and round-tripped, and no code consulted it — the same
-written-in-every-listing-and-parsed-by-nothing shape `cycle_ns` had.
+`opHoldNs` takes no `env`, so it prices one round of `idle_extract`. This function multiplies by the
+number of rounds at the parameter point.
 
 And `opHoldNs`'s own comment asserted a compensation that did not exist: "this arm prices one
 round and `windows` multiplies at the parameter point".  `windows` never multiplied.  So
@@ -485,15 +420,11 @@ def opHoldNsAt (P : SysParams) (env : String → Nat) (k : SysOpKind) : Nat :=
 
 /-! ## §3. Timing.
 
-Reused, not re-derived.  `System/Compile.lean` already owns the timing model — `opHold` is the
-per-opcode hold and `lastEndAt` the makespan — and it is the model the emitted `# holds` header
-line reports.  A second timing walk here would be a rival rail for the resource judgment to
-disagree with. -/
+The hold of an instruction is `opHoldNsAt`, in nanoseconds. -/
 
 /-- Every instruction's `[start, start + hold)` window, at its absolute time.
 
-The hold model is `Compile.opHold` — reused, not re-chosen.  It is the same table the listing's
-own `# holds` header reports.
+The hold of an instruction is `opHoldNsAt`.
 
 A loop body is visited at its last trip's offset, because inside a `forRange` an operation's
 `startAt` is relative to its trip: a loop of 4 trips of period 54 takes 216.
@@ -514,21 +445,11 @@ where
     | [] => acc.reverse
     | (_, .skip) :: rest => go rest acc
     | (off, .op o) :: rest =>
-      -- **`Time.toNs`, not `.value.eval` — the unit is part of the number.**  This walk read
-      --   the numeral and discarded the unit, while `opHoldNs` returns nanoseconds; a listing
-      --   timed in µs therefore had its starts read as ns and its holds in ns, compressing the
-      --   whole schedule by 1000×.  `ParallelExtraction_d3` peaked at **32** concurrent gates
-      --   and **32** routing corridors under that reading against a supply of 4 — an entirely
-      --   manufactured over-subscription.  `Time.toNs` had been proved correct at
-      --   `conversion_is_exact` in `FormalRV/System/SysProg.lean` and had zero callers on this
-      --   rail, which is the shape this repo keeps finding: the fix was written, verified, and
-      --   never wired in.
+      -- `Time.toNs` converts the declared unit. The holds are in nanoseconds, so the starts must be
+      -- too.
       let s := off + Time.toNs env o.startAt
-      -- `opHoldOf`, not `opHold`: a `route` costs `base + 3·n` and an `allocAncilla`
-      --   `base + n`, so pricing them by opcode alone under-charges every multi-qubit route.
-      --   `Compile.opHold`'s own comment demanded this the moment a lowering emits either.
-      -- `opHoldNsAt`, so `idle_extract`'s `rounds` is finally read.  Every other opcode is
-      --   unchanged: `opHoldNsAt` falls through to `opHoldNs` for all of them.
+      -- `opHoldNsAt` reads the `rounds` of an `idle_extract`. It agrees with `opHoldNs` on every
+      -- other opcode.
       go rest ((s, s + opHoldNsAt P env o.kind, o) :: acc)
     | (off, .seq a b) :: rest => go ((off, a) :: (off, b) :: rest) acc
     -- Reserve the enabled branch; runtime control remains in the program AST.
@@ -536,8 +457,7 @@ where
     | (off, .forRange _ lo hi period body) :: rest =>
       let n := hi.eval env - lo.eval env
       if n == 0 then go rest acc
-      -- The period carries a unit too, and a loop is where discarding it compounds by the
-      --   trip count.  `primer.sysprog` writes `every 47100 µs` over an ns value.
+      -- The period carries a unit too.
       else go ((off + (n - 1) * Time.toNs env period, body) :: rest) acc
     -- An unresolved call contributes no window, so `makespan` under-reports by the callee's whole
     --   span and `serialFits`/`siteExclusive` see nothing to conflict.  This walk takes no gadget
@@ -546,31 +466,18 @@ where
     --   result is what proves they did.
     | (_, .call _ _ _) :: rest => go rest acc
   termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
-/-- **The end of every residual `.call`, at its absolute time.**
+/-- The end of every `.call` that remains in a resolved program, at its absolute time.
 
-**`windows` yields nothing for a `.call`, and after `resolveStep` stopped following self-calls
-that became a hole in the makespan.**  A window is a `(start, end, SysOp)` and a call is not a
-`SysOp` — there is no such opcode — so a call cannot be given a window without inventing an
-instruction.  This walk answers the one question the makespan actually needs instead: *when does
-this call finish?*  It repeats `windows`' offset arithmetic exactly, including visiting a
-`forRange` body at its last trip, so the two agree about what "absolute time" means.
+`windows` yields nothing for a `.call`, so the makespan needs this second walk. It uses the offsets
+of `windows` and visits a `forRange` body at its last trip. The duration is the callee's declared
+`spans` with the call's own arguments substituted. A callee that is not in the table contributes
+nothing: the parser refuses one, and `SysVerdict.fullyResolved` reports whether any remains.
 
-The duration is the callee's **declared** `spans`, with the call's own arguments substituted
-through it.  That substitution is not optional: `unaryQROMSegCoh` spans
-`(2^d - 1)*4631975 + 2^d*(W*282725)` — a function of two of its formals — so a span read without
-instantiating the call site is a number about a different call.
-
-An unknown callee contributes nothing, exactly as before.  The parser refuses one, and
-`SysVerdict.fullyResolved` is the companion that says whether any survived.
-
-What this does **not** repair, said plainly: only the makespan.  A residual call still
-contributes no sites to `siteExclusive`, no live qubits to `peakLive`, no decoder lanes to
-`peakDecode` and no instructions to `costOf`.  Those need the callee's own peaks composed at the
-call site — a compositional spec, not an expansion — and it is not written yet.  A `peak_qubits`
-figure on a listing with a recursive gadget is therefore a lower bound on that column, and must be
-quoted as one. -/
+Only the makespan accounts for these calls. They add no sites to `siteExclusive`, no live qubits to
+`peakLive`, no decoders to `peakDecode` and no instructions to `costOf`. On a listing with a
+recursive gadget those columns are lower bounds. -/
 def callEnds (env : String → Nat) (G : List SysGadget) (p : SysProg) : List Nat :=
   go [(0, p)] []
 where
@@ -593,21 +500,15 @@ where
         let sp := Time.toNs env ⟨substIdx (g.formals.zip args) g.span.value, g.span.unit⟩
         go rest ((s + sp) :: acc)
   termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
 /-- The listing's makespan: the last window to close, or the last residual call to finish.
 
-This is not literally `Compile.lastEndAt`, and the difference is stated rather than hidden.
-`lastEndAt` recurses structurally on the `seq` spine — which overflows the stack on `GE2021` —
-and it answers **0** on a `forRange`, leaving loop bodies to `Compile.sched_forRange_ops_fit`.  This
-folds `Compile.opHold` over `opsOf` instead, so it is stack-safe and it does see loop bodies.
-On any loop-free program the two agree, and `Pins.lean` checks that agreement against
-`lastEndAt` directly rather than asserting it.
+`Compile.lastEndAt` recurses on the `seq` spine and answers `0` on a `forRange`. This function folds
+over `windows` instead, so it is stack-safe and includes loop bodies.
 
-`G` is optional and defaults to `[]`, so every existing call site keeps its exact meaning: with
-no gadget table there are no residual calls to price and this is the old fold verbatim.  A caller
-that has the table — `verdictOf`, `gadgetSpanOK` — passes it and gets the recursive callees
-counted. -/
+`G` is the gadget table used to price calls that remain after resolution. With the default `[]` they
+are not counted. -/
 def makespan (P : SysParams) (env : String → Nat) (p : SysProg)
     (G : List SysGadget := []) : Nat :=
   max ((windows P env p).foldl (fun acc w => max acc w.2.1) 0)

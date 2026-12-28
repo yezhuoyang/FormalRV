@@ -34,14 +34,14 @@ open Matrix
 
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 
-/-! ### §12.8 `R_depth` — the non-vacuity clause discharged, and the residual made arithmetic
+/-! ### §12.8 `R_depth`: the non-vacuity clause, and the depth equation as arithmetic
 
-**`R_depth_holds` is a conjunction, and only one half closes here** (§12.10 closes the other).
-What this section does is make the other half a statement with no `Circ` in it:
+`R_depth_holds` is a conjunction. This section proves one half and turns the other, which §12.10
+proves, into a statement with no `Circ` in it:
 
   * `dj_R_depth_sups` — the `∃ sups` clause, ∀ `env`.  §9 finding 2 showed `circDepth` reports `0`
-    on a program `opSupports` refused; this is the guard that the depth claim is about a program
-    that was analysed, and it is a theorem rather than a hope.
+    on a program `opSupports` refused; this clause says that the depth claim is about a program that
+    was analysed.
   * `opWires_djPeval` — the scheduler's input, `djWires env`, written out at abstract `n`, `a` and
     `rec`: `n` single-wire `H`s, the `X`/`H` on the target, `p` oracle `CNOT`s sharing that target,
     `n` more `H`s, and two operations per record cell.  `4n + 2 + p` in all, matching §6's count.
@@ -174,11 +174,9 @@ theorem opSupports_recBand (env : VarEnv) :
       -- the reset.  The slot is `rec + n + k` (`djRecBase`), not `rec + k`.
       -- At `n = 2, rec = 5`: `[(false,[0,7]),(false,[0,7]),(false,[1,8]),(false,[1,8])]`.
       --
-      -- `Layering.opSupports` still adds `off` to the record index while `Circ.toBaseCom` no
-      -- longer does.  Invisible here (DJ lowers at `off = 0`) and everywhere in the suite
-      -- (measured: no measurement sits under an `embed`), but it is a real divergence between the
-      -- depth walk and the semantics, and it should be closed when a placed measurement first
-      -- appears.
+      -- `Layering.opSupports` adds `off` to the record index and `Circ.toBaseCom` does not.  The
+      -- two agree here because DJ lowers at `off = 0`; they differ for a measurement under an
+      -- `embed`.
       = some (concatMap
           (fun k => [(false, [k, djRecBase env + k]), (false, [k, djRecBase env + k])])
           (djN env)) := by
@@ -207,8 +205,7 @@ theorem djPeval_opSupports (env : VarEnv) :
         (opSupports_seq (opSupports_oracle env)
           (opSupports_seq (opSupports_hBand env) (opSupports_recBand env)))))
 
-/-- **Discharged — the first conjunct of `dj_R_depth`.**  The depth model is not looking at a
-    program it failed to analyse (§9 finding 2). -/
+/-- **The first conjunct of `dj_R_depth`**: the depth model analyses the program (§9 finding 2). -/
 theorem dj_R_depth_sups (env : VarEnv) :
     ∃ sups, opSupports env [] 0 [] []
       (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg) = some sups :=
@@ -258,11 +255,8 @@ theorem opWires_djPeval (env : VarEnv) :
 /-! #### §12.8.5 The remaining hypothesis is the depth equation and nothing else -/
 
 /-- **`dj_R_depth` reduces to its second conjunct.**  The `∃ sups` non-vacuity clause is
-    discharged above, so a lane closing this field owes only the ASAP-schedule equation.
-
-    Not a discharge of the field: `dj_R_depth` is a conjunction and half of it is not it.  What
-    this buys is that the remaining work is one arithmetic statement about `djWires`, with the
-    guard already in hand. -/
+    discharged above, so what remains is the ASAP-schedule equation, an arithmetic statement about
+    `djWires`. -/
 theorem dj_R_depth_of_depth_eq
     (h : ∀ env : VarEnv, 0 < djN env → djN env < djRec env →
       circDepth env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
@@ -292,10 +286,7 @@ theorem circDepth_djPeval (env : VarEnv) :
 #verify_clean FormalRV.Examples.DJ.Spec.dj_R_depth_of_depth_eq
 #verify_clean FormalRV.Examples.DJ.Spec.circDepth_djPeval
 
-
-
-/-- The bundle, taking the depth equation rather than the whole `R_depth` field — the form a lane
-    closing §12.8 will actually produce. -/
+/-- All nine obligations from the depth equation alone, in place of the whole `R_depth` field. -/
 theorem djObligations_of_depth_eq
     (h : ∀ env : VarEnv, 0 < djN env → djN env < djRec env →
       circDepth env [] (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg)
@@ -303,19 +294,16 @@ theorem djObligations_of_depth_eq
            else popCountBelow (djN env) (djA env) + 5)) : DJObligations :=
   djObligations_of_R_depth (dj_R_depth_of_depth_eq h)
 
+/-! ### §12.9 The ASAP scheduler: the band lemmas
 
-
-/-! ### §12.9 The ASAP scheduler — the three load-bearing band lemmas
-
-The pieces of `R_depth_holds`'s depth equation, including the two §12.8 names as needing real
-work — the `popCountBelow`-indexed oracle invariant, and the maximum over set bits
-(`popCountBelow_last`, the argmax).  §12.10 composes them over the six bands of `djWires`.
+These are the parts of the depth equation of `R_depth_holds`. §12.10 composes them over the six
+bands of `djWires`.
 
   * `sched_singleWireBand` — a band of `n` operations on pairwise-disjoint wires: every wire
     advances by one and the depth is the running max.  This is `B1` and `B5`.
   * `popCountBelow_{succ,mono,lt_of_testBit,last}` — the bit-counting facts.  `popCountBelow_last`
-    is the one that pins the peak of the schedule: a nonzero population below `n` has a last set
-    bit, and the count strictly below it is `p − 1`.
+    gives the peak of the schedule: a nonzero population `p` below `n` has a last set bit, and the
+    count strictly below it is `p − 1`.
   * `sched_oracleBand` — `B4`.  Every oracle `CNOT` touches the shared target, so they serialise:
     the `j`-th runs at `ready c + j`, and set-bit wire `k` is left at
     `ready c + popCountBelow k a + 1`. Its `hdom` hypothesis (the target is never earlier than any
@@ -323,7 +311,7 @@ work — the `popCountBelow`-indexed oracle invariant, and the maximum over set 
     while the inputs have had one `H`.
 
 The record band `B6` (two operations per wire, each on the pair `{k, rec + k}` —
-`Circ.mzInto`'s measurement writes the record slot itself, so the cell contains no `CX` copy) is
+the measurement of `Circ.mzInto` writes the record slot itself) is
 `sched_recordBand` (§12.10), and the composition of the six bands through `schedAll_append`,
 evaluating the running max at each stage, is `dj_depth_eq`.
 -/
@@ -533,8 +521,6 @@ theorem sched_oracleBand (st : Sched) (a c : Nat)
 #verify_clean FormalRV.Examples.DJ.Spec.popCountBelow_mono
 #verify_clean FormalRV.Examples.DJ.Spec.popCountBelow_lt_of_testBit
 #verify_clean FormalRV.Examples.DJ.Spec.popCountBelow_last
-
-
 
 /-! ### §12.10 `R_depth_holds`
 
@@ -764,7 +750,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
   -- B5: the second H band
   rw [sched_singleWireBand _ n]
   -- B6: the readout band
-  -- the record band now reads `rec + q` on its first operation, so the hypothesis is the
+  -- the record band reads `rec + q` on its first operation, so the hypothesis is the
   -- outright domination `ready (rec + q) ≤ ready q`, not `≤ ready q + 1`.  It holds because no
   -- band before `B6` has ever touched a record wire: `ready (rec + q)` is still `0`.
   rw [sched_recordBand _ rec n (by omega) (fun q hq => by
@@ -831,13 +817,13 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
     rw [ite_eq_right hp]
     omega
 
-/-- **Discharged — `DJObligations.R_depth_holds`, the last field.** -/
+/-- **`dj_R_depth` holds** (`DJObligations.R_depth_holds`). -/
 theorem dj_R_depth_holds : dj_R_depth :=
   dj_R_depth_of_depth_eq (fun env hn hnr => by
     rw [circDepth_djPeval env]
     exact dj_depth_eq env hn hnr)
 
-/-- **All nine obligations, discharged.**  No hypothesis remains. -/
+/-- **All nine obligations hold**, with no hypothesis. -/
 theorem djObligations_proved : DJObligations := djObligations_of_R_depth dj_R_depth_holds
 
 /-- **The Deutsch–Jozsa specification** as an inhabited `GadgetSpec` —
@@ -868,7 +854,6 @@ theorem dj_decides_constancy_final (dim : Nat) (env : VarEnv) (hw : dj_W dim env
 -- under the verifier is not a closed obligation, however green the build looks.
 #verify_clean FormalRV.Examples.DJ.Spec.djObligations_proved
 #verify_clean FormalRV.Examples.DJ.Spec.djSpecProved
-
 
 /-! ## §13. DJ's read-off and `|−⟩` projector are the core's
 

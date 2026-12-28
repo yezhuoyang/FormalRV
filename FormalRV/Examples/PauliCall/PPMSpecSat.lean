@@ -52,22 +52,20 @@ theorem call_columns :
 
 /-! ## §8 Rung 5 — `PauliCall`, a gadget call
 
-This rung tests `inlineCalls`, and nothing else new.  `PauliCall.qppm`'s program is a single
+This example tests `inlineCalls`. `PauliCall.qppm`'s program is a single
 `call loadConst(n, cst)`; the callee's parameters are `w`/`k` and the caller passes `n`/`cst`, so
 what the substitution has to get right is the renaming.  It does: the inlined circuit is
-`PauliCond`'s, letter for letter, with the caller's names in place of the callee's — which is
-why §8 reuses §7's leaf and fold lemmas rather than repeating them.
+`PauliCond`'s, with the caller's names in place of the callee's, so the leaf and fold lemmas of
+`PauliCond` apply.
 
 **The `.prog` side fixes the `DefEnv`.**  `callProg_correct` is stated at `callDefs`, the
 `define` table parsed out of `PauliCall.prog`, not at an arbitrary `de`.  So this obligation is
-too — and `call_defs_transfer` below is the `rfl` that the artifact's own table is that same table.
-Without it the statement would be about a table the `.qppm` does not carry. -/
+too — and `call_defs_transfer` below is the `rfl` that the artifact's own table is that same
+table. -/
 
-/-- **The `define` table rode across too.**  The emitter copies the `.prog` header verbatim; this
-is that claim, mechanised, and it is what lets the `.prog`-side row be cited at all.
-
-It is not decoration.  `SExpr.evalF`'s `.app` arm is `| none => 0`, so a spec evaluated against
-the wrong table denotes the zero vector — with no error and every text gate still green. -/
+/-- The artifact's `define` table is the table of the `.prog` file, so the row proved for the
+`.prog` applies to the artifact. A wrong table would not be reported as an error: `SExpr.evalF`
+gives `0` for an unknown `define`. -/
 theorem call_defs_transfer : callSpec_defs = callDefs := rfl
 
 theorem call_pre_gives_le (fuel : Nat) (dim : Nat) (env : VarEnv) (aenv : ArrEnv)
@@ -144,9 +142,9 @@ theorem call_is_satisfiable (fuel : Nat) :
 
 prog_def callProgC  from "FormalRV/Examples/PauliCall/PauliCall.prog"
 
-/-- `94`'s source is a `call`, so `compilePPM` produces a `.call` and the artifact keeps it —
-the gadget is not inlined into the file.  That is the property the rung exists to test: inlining
-happens at `toCircFreshInlined` (§8), not at emission. -/
+/-- The source is a `call`, so `compilePPM` produces a `.call` and the artifact keeps it —
+the gadget is not inlined into the file.  Inlining happens at `toCircFreshInlined` (§8), not at
+emission. -/
 theorem call_artifact_is_the_compilation :
     (compilePPM callProgC).map railNorm = some callQppm.prog := by decide
 
@@ -156,12 +154,12 @@ qppm_file_def badArgQppm   from "FormalRV/Examples/PauliCall/PauliCallBadArg.qpp
 
 Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
-SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
-(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
-kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
-logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
-rows. -/
+source's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); the constant with the suffix `_artifact` is the row the artifact prints
+(`SpecText.artRow`).  The kernel checks that the printed row is `SpecText.transportRow` of the exact
+one with the unit's own logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`
+(`L = pL * N_L + pT * N_T + pI * N_I` for the program) and no synthesis budget.  Everything proved
+above is about the exact rows. -/
 
 open FormalRV.Descent.Passes in
 theorem callSpec_transport :

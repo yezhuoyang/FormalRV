@@ -1,7 +1,6 @@
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
--- §7's Born column: `recWires` + `bandProj_recWires_support` — the record-band fold both lanes
--- had written by hand.  Imported for the `outcomes` proof, not for the `specTriple` one.
+-- `recWires` and `bandProj_recWires_support`, for the `outcomes` proof of §7.
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
@@ -38,16 +37,13 @@ prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_defs djCDefs from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_def djCReq from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-! ## §2 The measurement — how `DJ.prog` differs from the shipped
-`FormalRV/Examples/DJ/DJLegacy.prog`
+/-! ## §2 How `DJ.prog` differs from `FormalRV/Examples/DJ/DJLegacy.prog`
 
-**The bodies are character-identical and the programs are still not the same term.**  Read the
-two files side by side and every statement matches (`for 0 ≤ i < n: H(i)`, `X(n)`, `H(n)`,
-`djOracle(n, a) @ id()`, the second `H` band, the `measure`/`when` loop).  What differs is the
-Header:
+The two programs have the same statements (`for 0 ≤ i < n: H(i)`, `X(n)`, `H(n)`,
+`djOracle(n, a) @ id()`, the second `H` band, the `measure`/`when` loop) but different headers:
 
-    programs/DJLegacy.prog   :  params n, a, rec   program[q: rec + n, c: n]
-    DJ.prog         :  params n, a        program dj[q: n + 1, c: n]
+    DJLegacy.prog  :  params n, a, rec   program[q: rec + n, c: n]
+    DJ.prog        :  params n, a        program dj[q: n + 1, c: n]
 
 and `c` is a private, 0-based register that the parser places immediately above the qubit width.
 So the record base is baked into the parsed term, and the two parses differ in exactly one place:
@@ -55,11 +51,9 @@ So the record base is baked into the parsed term, and the two parses differ in e
     `Programs.dj`  measures into  `(rec + n) + i`
     `djProgC`      measures into  `(n + 1) + i`
 
-Everything else — including `MapExpr.gen (GExpr.var "#i")` on the oracle call — is identical.
-So the results of `FormalRV/Examples/DJ/GadgetSpec.lean` transplant at any environment where `rec`
-reads as `1`, and not otherwise; at an environment with no `rec` binding the shipped program's base
-collapses to `0 + n = n` (`gadget-body-free-names-are-silently-wrong-circuits`), which is the wrong
-wire and would go unnoticed. -/
+So the results of `FormalRV/Examples/DJ/GadgetSpec.lean` carry over at an environment where `rec`
+reads as `1`, and not otherwise. In an environment that does not bind `rec`, the record base of
+`Programs.dj` is `0 + n = n`, which is the target wire. -/
 
 /-- **The parse, pinned.**  `rfl`, so a drifting `.prog` moves this line. -/
 theorem djProgC_pin :
@@ -324,7 +318,7 @@ theorem djC_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
   unfold specTriple
   rw [djC_binders]
   -- the residual `underBinders … []` is definitionally the body, but `rw` is syntactic and
-  -- cannot see through it (same trap as `CorpusPrimer.kickbackCX_correct`).
+  -- cannot see through it.
   show satisfiesWriter de F c dim
       ((Writer.ketConst false (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))).tensor
         (Writer.ketMinus (Band.one Space.q (SExpr.var "n"))))
@@ -420,7 +414,7 @@ theorem djC_outcomes_pin :
 
 open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis in
 /-- The record band of `DJ.prog` is `[n+1, n+1+n)` — the corpus program's record base is `n+1`,
-    not the shipped lane's `rec + n` (§2).  `hRec` is a hypothesis on the caller's `Ctx` because
+    not the shipped program's `rec + n` (§2).  `hRec` is a hypothesis on the caller's `Ctx` because
     `Ctx.rbase` is a field, not a lookup of a variable called `rec` (`QParamAst:72`). -/
 theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
     (hNc : SExpr.evalF de F c (SExpr.var "n") = ((djN env : Nat) : ℂ))
@@ -476,8 +470,8 @@ theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv
 
 open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
 /-- **Anti-vacuity for the born column**, at `n = 1`, `a = 1`, `dim = 3`, with the lowering
-    supplied rather than assumed.  `a = 1` again, not `0`: at `a = 0` the record band reads all
-    zeros and `Pr[…] = 1` would hold of a program that never ran the oracle. -/
+    supplied rather than assumed.  The witness uses `a = 1`, because at `a = 0` the record band
+    reads all zeros and `Pr[…] = 1` would hold of a program that never ran the oracle. -/
 theorem djC_outcomes_is_satisfiable (de : DefEnv) (F : Nat) :
     ∃ C : BaseCom 3, specOutcomes djCReq de F
       { vars := [("n", ((1 : Nat) : ℂ)), ("a", ((1 : Nat) : ℂ))], rbase := 2 } 3

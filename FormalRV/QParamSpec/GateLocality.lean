@@ -157,10 +157,9 @@ theorem gIn_xLevel (P : Nat → Prop) (ta ts : Nat) :
 /-! ## §3  The two shapes of a lowered loop, identified
 
 `toBaseCom_unrollAsc` lowers an ascending `Circ` loop to a `Com` fold; `toBaseCom_unrollAsc_gate`
-lowers the same loop to `gateCom dim (ascGate gt n)`.  A leaf row stated against the fold
-(`qclaInitP_correct`, `qclaInitG_correct`) and a caller whose circuit is the gate tree
-(`qclaComputeInv_lower`) therefore could not be composed at all — not for want of a proof, but
-because no lemma said the two terms were equal.  This is that lemma. -/
+lowers the same loop to `gateCom dim (ascGate gt n)`. `foldl_gateCom_eq_ascGate` proves the two
+terms equal, so a leaf row stated against the fold composes with a caller whose circuit is the gate
+tree, such as `qclaComputeInv_lower`. -/
 
 theorem foldl_gateCom_eq_ascGate (dim : Nat) (gt : Nat → Gate) :
     ∀ n, (List.range n).foldl (fun acc k => Com.useq acc (gateCom dim (gt k))) Com.cskip
@@ -177,7 +176,7 @@ theorem gateCom_ascGate_eq_foldl (dim : Nat) (gt : Nat → Gate) (n : Nat) :
       = (List.range n).foldl (fun acc k => Com.useq acc (gateCom dim (gt k))) Com.cskip :=
   (foldl_gateCom_eq_ascGate dim gt n).symm
 
-/-- the `CCX` loop, in the shape `qclaInitG_correct` states its circuit. -/
+/-- The `CCX` loop `ccxLevel` as the `Com` fold over its gates. -/
 theorem gateCom_ccxLevel_eq_foldl (dim ca cs da ds ta ts m : Nat) :
     gateCom dim (ccxLevel ca cs da ds ta ts m)
       = (List.range m).foldl
@@ -187,7 +186,7 @@ theorem gateCom_ccxLevel_eq_foldl (dim ca cs da ds ta ts m : Nat) :
   rw [gateCom_ascGate_eq_foldl]
   congr 1
 
-/-- the `CX` loop, in the shape `qclaInitP_correct` states its circuit. -/
+/-- The `CX` loop `cxLevel` as the `Com` fold over its gates. -/
 theorem gateCom_cxLevel_eq_foldl (dim ca cs ta ts m : Nat) :
     gateCom dim (cxLevel ca cs ta ts m)
       = (List.range m).foldl

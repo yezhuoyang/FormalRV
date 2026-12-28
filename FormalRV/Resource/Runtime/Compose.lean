@@ -122,8 +122,8 @@ theorem valid_shift {c : Contract} {ready ready' : List ℕ} {ts : List Timed}
 
 /-- The factories' entry offsets `next` for a unit started `T` ticks after this one: every
 factory this unit leaves untouched is no later, and every factory it draws from is one period
-after its last draw. The OCaml checker's `exit_state` (ready tick minus makespan, at least 0)
-satisfies it. -/
+after its last draw. The offsets of the OCaml checker, ready tick minus makespan and at least 0,
+satisfy it. -/
 def ExitLE (c : Contract) (ready : List ℕ) (ts : List Timed) (T : ℕ) (next : List ℕ) : Prop :=
   next.length = ready.length ∧ (∀ f, ready.getD f 0 ≤ T + next.getD f 0) ∧
     ∀ a ∈ requests c ts, a.start + c.period ≤ T + next.getD a.fac 0

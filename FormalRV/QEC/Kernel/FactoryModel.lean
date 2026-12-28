@@ -188,11 +188,10 @@ theorem bank_syndrome_matches_geometry :
 
 /-! ### Feasibility with the bank charged. -/
 
-/-- **The corrected admission test.**  Every conjunct of `Feasible`, plus the bank: its tiles are
-on the board, its syndrome is on the link and in the decoder.
-
-This is what `DeviceContract.Feasible` should have been — it charged one factory's tiles through
-`progFactoryTiles` and never looked at the count, the bank's syndrome, or its decoder demand. -/
+/-- The admission test with the factory bank charged: the data patches and the bank's tiles fit on
+the board together, their joint syndrome fits the link and the decoder, the bank's own decoder
+demand fits the decoder, and the run finishes inside the budget. `DeviceContract.Feasible` charges a
+single factory's tiles and none of the bank's syndrome. -/
 def FeasibleWithBank (M : Device) (H : Hardware) (S : Resource.SyscallSpec) (F : FactorySpec)
     (env : String → Nat) (d dataLoad budgetNs : Nat) (p : QECProg) : Prop :=
   Residency.progBoardPatches env p + F.bank ≤ M.maxPatches
@@ -206,14 +205,15 @@ def FeasibleWithBank (M : Device) (H : Hardware) (S : Resource.SyscallSpec) (F :
 def physWithBank (patches : Nat) (F : FactorySpec) (d : Nat) : Nat :=
   physOf (patches + F.bank) d
 
-/-- **The corrected RSA-2048 figure, from the contract.** -/
+/-- The RSA-2048 qubit count with the bank: 10 240 data patches plus the GE2021 bank at `d = 27`. -/
 theorem phys_with_bank_2048 : physWithBank 10240 ge2021Bank 27 = 20051584 := by
   rw [physWithBank, show ge2021Bank.bank = 2548 from by decide]
   decide
 
-/-! ### The factory parameters bite.
+/-! ### Each factory parameter can change the verdict
 
-Each field flips the verdict, so none is decoration. -/
+The theorems below change one field of `tinyBank` at a time and flip one conjunct of
+`FeasibleWithBank`. -/
 
 def tinyBank : FactorySpec := ⟨"tiny", 4, 2, 135, 100, 100⟩
 def hugeBank : FactorySpec := { tinyBank with count := 4000 }
@@ -221,7 +221,7 @@ def loudBank : FactorySpec := { tinyBank with syndromePerRound := 100000 }
 def greedyBank : FactorySpec := { tinyBank with decoderDemand := 100000 }
 
 /-- **The factory count bites** — a bank of 2 fits a 64-patch board; a bank of 4 000 does not.
-This is the conjunct the old `Feasible` did not have. -/
+`DeviceContract.Feasible` has no such conjunct. -/
 theorem factory_count_flips (M : Device) (env : String → Nat) (p : QECProg)
     (hM : M.maxPatches = 64) :
     ¬ (Residency.progBoardPatches env p + hugeBank.bank ≤ M.maxPatches) := by
@@ -260,17 +260,16 @@ theorem bank_feasible_instance :
   · decide
   · decide
 
-/-! ### The old test is strictly weaker — the defect, as a theorem. -/
+/-! ### `DeviceContract.Feasible` is weaker than `FeasibleWithBank`. -/
 
 /-- **`DeviceContract.Feasible` can pass where `FeasibleWithBank` fails.**
 
-Same machine, same program, same budget: the old test charges one factory through
-`Resource.progFactoryTiles` and never looks at the count, so a 4 000-factory bank sails through it
-and is refused by the corrected one.
+With the same machine, program and budget, `Feasible` charges one factory through
+`Resource.progFactoryTiles`, whatever their number. It accepts a bank of 4 000 factories, which
+`FeasibleWithBank` refuses.
 
-This is why the two must not both be exported as "the feasibility test".  `Feasible` is retained
-because `Sensitivity` and `ShorFeasible` are stated against it and its per-parameter flips remain
-valid; it should be read as space-AND-time-only, and `FeasibleWithBank` is the complete test. -/
+So `Feasible` does not check that the factory bank fits. `Sensitivity` and `ShorFeasible` are stated
+with `Feasible`. -/
 theorem old_test_is_strictly_weaker :
     Feasible ⟨"host", 100, 4096, 8, 100000⟩ ⟨"hw", 1000, 10000, 100000, 100000, 1⟩
         ge2021Syscalls ShorFeasible.tinyEnv 27 100 4000000 ShorFeasible.tinyShorB

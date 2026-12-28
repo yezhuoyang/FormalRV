@@ -25,8 +25,8 @@ noncomputable def tMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
 theorem rotation_T : rotation 0 0 (Real.pi / 4) = tMatrix := by
   unfold rotation tMatrix
   ext i j
-  fin_cases i <;> fin_cases j <;> simp <;>
-    rw [show ((Real.pi : ℂ) / 4) * I = I * ((Real.pi : ℂ) / 4) from mul_comm _ _]
+  fin_cases i <;> fin_cases j <;> simp
+  rw [show ((Real.pi : ℂ) / 4) * I = I * ((Real.pi : ℂ) / 4) from mul_comm _ _]
 
 /-- The S-gate matrix: `!![1, 0; 0, I]`. -/
 noncomputable def sMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -193,13 +193,8 @@ private theorem sqrt2_div2_sq_C : ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : �
 /-- Hadamard involution: H · H = I. -/
 theorem hMatrix_mul_hMatrix : hMatrix * hMatrix = σi := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    · simp [hMatrix, σi, Matrix.mul_apply, Fin.sum_univ_two]
-      first
-        | (try ring_nf
-           try linear_combination 2 * sqrt2_div2_sq_C
-           try linear_combination sqrt2_div2_sq_C - sqrt2_div2_sq_C
-           try linear_combination -sqrt2_div2_sq_C)
+  fin_cases i <;> fin_cases j <;> simp [hMatrix, σi, Matrix.mul_apply, Fin.sum_univ_two]
+  all_goals linear_combination 2 * sqrt2_div2_sq_C
 
 /-- `H⁴ = I`. Hadamard is involutive (H² = I), so its fourth power is identity. -/
 theorem hMatrix_pow_four : hMatrix * hMatrix * hMatrix * hMatrix = σi := by
@@ -239,8 +234,7 @@ theorem rotation_H : rotation (Real.pi / 2) 0 Real.pi = hMatrix := by
   unfold rotation hMatrix
   ext i j
   fin_cases i <;> fin_cases j <;>
-    · simp [pi_div_two_div_two, Real.cos_pi_div_four, Real.sin_pi_div_four]
-      try ring
+    simp [pi_div_two_div_two, Real.cos_pi_div_four, Real.sin_pi_div_four]
 
 /-! ## Padding: embed a 1- or 2-qubit gate in a `dim`-qubit system
 

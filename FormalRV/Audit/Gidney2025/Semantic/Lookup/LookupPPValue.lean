@@ -73,7 +73,7 @@ theorem FixesOn_tblAll (addrBase : Nat) (tanf : Nat → Nat)
 /-! ## §7.  The three bands of `lookupPPAct`. -/
 
 /-- `powerProduct`'s act on the two bands the row reads — `ppPrefix_bands` then `ppFold_bands`,
-both from GE2021's lane, at `m := a - 1`. -/
+both from GE2021's audit, at `m := a - 1`. -/
 theorem ppAct_bands (a addrBase ppBase addr : Nat) (ha : 0 < a) (hsep : addrBase + a ≤ ppBase)
     (g : BasisFn)
     (hz : ∀ S, S < 2 ^ a → g (ppBase + S) = false)

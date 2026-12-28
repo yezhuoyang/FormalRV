@@ -376,7 +376,7 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
     refine FormalRV.QParamSpec.lower_seq_eq aenv
       (andChain_lowered_eq aenv env envL (fu + 2) off _ _) ?_
     refine FormalRV.QParamSpec.lower_seq_eq aenv hkicklow ?_
-    -- Fuel shifted by one — see `GroverDepth.mcz_supports_chain`.
+    -- `elab_callRev` keeps the fuel of the call, so the helper is used at `fu + 1`.
     rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
     exact andChain_reverse_lowered_eq aenv env envL (fu + 1) off _ _
 
@@ -618,7 +618,7 @@ theorem diffusion_from_bandSpan_clean (dim base n : Nat) (hfit : base + n ≤ di
   module
 
 /-- **The diffusion half, on `BandSpan` alone plus the restricted middle.**
-    Conclusion identical to `diffusion_half_of_bandSpan`'s, character for character. -/
+    The conclusion is that of `diffusion_half_of_bandSpan`. -/
 theorem diffusion_half_of_bandSpan_clean (hBS : BandSpan)
     (dim base n : Nat) (hfit : base + n ≤ dim) (Dmid : Square dim)
     (hDmid : MidSpecOffBandZero dim base n Dmid) (α : Nat → ℂ) :
@@ -655,9 +655,9 @@ theorem grover_iterate_on_superOf_clean (hBS : BandSpan)
 /-! ## §M4. The `mcz` gadget as an unconditional `BasisAct`, both arms -/
 
 /-- **The gadget's own lowering is a diagonal sign flip, ∀ label, ∀ width `n ≥ 2`.**
-    `mark` is the honest mark (no ancilla assumption inside the `BasisAct`), and the last conjunct
-    identifies it with the band conjunction exactly on the clean-ancilla labels.  Both arms of
-    `mcz`'s compile-time `ite` are covered: `n = 2` is the bare `CZ` (no ancilla, so the clean
+    `mark` is defined at every label, with no ancilla assumption inside the `BasisAct`, and the last
+    conjunct identifies it with the band conjunction exactly on the clean-ancilla labels.  Both arms
+    of `mcz`'s compile-time `ite` are covered: `n = 2` is the bare `CZ` (no ancilla, so the clean
     hypothesis is vacuous there), `n ≥ 3` is the AND chain. -/
 theorem mcz_gadget_basisAct {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -731,8 +731,8 @@ theorem midSpecOffBandZero_mcz {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
   exact ⟨M, U, hM, hU,
     midSpecOffBandZero_of_masked_gadget (anc := ancE.eval env aenv) h2 hna (by omega) hact hmark⟩
 
-/-- The pure-existence form: `∃ D, MidSpecOffBandZero …` at abstract `n` — the honest analogue of
-    `midSpec_one` / `midSpec_two`, which only ever reached `n ≤ 2`. -/
+/-- The existence form at every `n ≥ 2`: `∃ D, MidSpecOffBandZero …`. `midSpec_one` and
+`midSpec_two` give the stronger `MidSpec` at widths 1 and 2. -/
 theorem midSpecOffBandZero_forall_n {dim : Nat} (base anc n : Nat)
     (h2 : 2 ≤ n) (hna : n ≤ anc) (hdim : base + anc + n < dim) :
     ∃ D : Square dim, MidSpecOffBandZero dim base n D := by
@@ -750,7 +750,7 @@ theorem superOf_congr {dim : Nat} {ι : Type} (S : Finset ι) (α β : ι → �
   refine Finset.sum_congr rfl (fun x hx => Finset.sum_congr rfl (fun y hy => ?_))
   rw [h x hx, h y hy]
 
-/-- **The oracle marks exactly the label `s`.**  The gadget's honest mark, X-masked by
+/-- **The oracle marks exactly the label `s`.** The gadget's mark, X-masked by
     `Nat.testBit s`, holds at `bandAssign base n x` iff `x = s`. -/
 theorem mcz_masked_marks_exactly_one {base anc n : Nat} {mark : (Nat → Bool) → Bool}
     (h2 : 2 ≤ n) (hna : n ≤ anc)
@@ -850,8 +850,7 @@ theorem control_midSpecOffBandZero_both_branches (base n : Nat) (hn : 1 ≤ n) :
     exact Bool.noConfusion h0
 
 /-- Control C: `MidSpecOffBandZero` really is strictly weaker than `MidSpec` — the `mcz` body at
-    `n = 3` satisfies the restricted one and provably not the full one.  So the restriction is
-    load-bearing, not decoration. -/
+    `n = 3` satisfies the restricted one and provably not the full one. -/
 theorem control_restriction_is_strict (dim : Nat) (hdim : 4 < dim) :
     MidSpecOffBandZero dim 0 3
         (maskMat dim 0 (fun _ => false) 3 * uc_eval (mczBodyU dim 0 4 0)

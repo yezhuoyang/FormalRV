@@ -241,13 +241,14 @@ theorem parsed_copy_channel {ι : Type} (F fuel : Nat) (c : Ctx) (v : String →
   exact ⟨_, parsed_copy_lower fuel (v "dim") j (callEnv v),
     copy_pre_of_tail F c v hv hr j hj, copy_family _ _ _ _ _ _ j hW hj hsep hfit S α f⟩
 
-/-- A concrete admitted window used to read wire 3 outside the three-bit exponent. -/
+/-- With `m = 3` and `w1 = 2`, the full window width `w1` in window `j = 1` would read wire
+`1*2 + 1 = 3`, outside the three-bit exponent. The width `min w1 (m − j·w1)` excludes it. -/
 theorem partial_window_regression :
     2 * 2 < 3 + 2 ∧ 1 < 2 ∧ 1 * 2 + 1 = 3 ∧
       1 < 2 ∧ ¬ 1 < min 2 (3 - 1 * 2) := by decide
 
-/-- Same three-bit exponent and clean address, but a set padding bit outside the exponent.
-The old width copied that padding into the phase address; the corrected width leaves zero. -/
+/-- The same three-bit exponent with a set padding bit at wire `3`. The full width `2` copies the
+padding bit into the address; the width `min 2 (3 − 1·2)` leaves zero. -/
 theorem padding_bit_regression :
     cascActS 2 1 16 1 2 (fun q ↦ q == 3) 17 = true ∧
       cascActS 2 1 16 1 (min 2 (3 - 1 * 2)) (fun q ↦ q == 3) 17 = false := by decide

@@ -56,8 +56,7 @@ These congruence lemmas make this dependence formal and unlock the
 substitution `bitReversedBasisFun (n+1) x ≡ bitReversedBasisFun n (iqftLowBits n x)`
 inside `countdown_output n n` (needed for the successor entry decomposition). -/
 
--- `f_to_vec_congr` was moved to `FormalRV/Arithmetic/Correctness.lean` (same namespace
--- `FormalRV.SQIRPort`, same name) so the generic congruence lives in a low reusable file.
+-- `f_to_vec_congr` is in `FormalRV/Core/QuantumLib.lean`.
 
 /-- Congruence for `inverse_qft_ladder_phase_from` when `target < n`. -/
 theorem inverse_qft_ladder_phase_from_congr (n target : Nat) (htarget : target < n)
@@ -736,7 +735,6 @@ theorem wellTyped_real_QFTinv_layer (n : Nat) (hn : 0 < n) :
   rw [real_QFTinv_layer_decomp]
   exact UCom.WellTyped.seq (bit_reversal_swaps_well_typed n hn)
     (real_QFTinv_layer_countdown_well_typed n hn n (le_refl n))
-
 
 /-! ### Bridge: SQIRPort vs Framework `real_QFTinv_layer`
 

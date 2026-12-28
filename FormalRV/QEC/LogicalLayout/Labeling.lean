@@ -158,7 +158,8 @@ joint measurement touching ≥ 2 blocks is an inter-block surgery). -/
 def blocksTouched (blocks : List CodeBlock) (P : PauliProduct) : List Nat :=
   ((labeledProduct blocks P).map (fun (a, _) => a.block)).dedup
 
-/-- Every labeled factor is the label of its wire (the view is honest). -/
+/-- Every labeled factor is the label of its wire: for each factor `f` of `P`, `labeledProduct`
+contains the address of `f.qubit` with the kind of `f`. -/
 theorem labeledProduct_spec (blocks : List CodeBlock) (P : PauliProduct)
     (f : PFactor) (hf : f ∈ P) :
     (addrOf blocks f.qubit, f.kind) ∈ labeledProduct blocks P :=

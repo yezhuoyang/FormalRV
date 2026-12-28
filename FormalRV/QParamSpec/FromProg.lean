@@ -155,13 +155,11 @@ def elabProgDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-- `prog_env name from "FormalRV/Examples/DJ/DJLegacy.prog"` — declare `name : GadgetEnv` as the
-    gadget blocks of that file.
+/-- `prog_env name from "FormalRV/Examples/DJ/DJLegacy.prog"` declares `name : GadgetEnv` as the
+gadget blocks of that file.
 
-    Why this exists.  `prog_def` takes only the `program:` section and discards the file's
-    `gadget` blocks, so on its own it leaves the gadget definitions sourced from Lean.  That gap is
-    real and was caught by a negative control: editing `djOracle`'s body inside `DJ.qprog` did not
-    move `qprog_def`'s output at all.  With both commands the whole file is the source. -/
+`prog_def` takes only the `program:` section, so both commands are needed for the whole file to be
+the source. -/
 syntax (name := progEnv) "prog_env " ident " from " str : command
 
 open Lean.Elab.Command in

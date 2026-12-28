@@ -20,23 +20,12 @@ open FormalRV.Framework (Gate update)
 
 These per-position helpers prove that `toyWindow2Case3Gate` preserves
 the values at the external multiplier register positions `b0Idx`
-and `b1Idx`.  They are the cleanest "outside workspace" cases and
-a step toward the full state-equality theorem
-`toyWindow2Case3Gate_state_eq` (`Case3StateEqAndCase1Companion`).
+and `b1Idx`.  The state equality `toyWindow2Case3Gate_state_eq` (`Case3StateEqAndCase1Companion`)
+uses them.
 
-Proof pattern (used by both):
-1. Unfold the gate's 3-gate seq structure.
-2. `change` to convert layout-form mod-add to SQIR-form (def-eq).
-3. `simp only [Gate.applyNat_seq]` to expose the nested `Gate.applyNat`s.
-4. Peel the outer CCX via `Gate.applyNat_CCX` + `update_neq` (direction:
-   `h_bX_ne_flag`, since the pattern is `update _ flagIdx _ bXIdx`).
-5. Peel the inner CCX via `Gate.applyNat_CCX`.
-6. Substitute input reads at the three positions.
-7. Simplify `xor false (true && true) = true`.
-8. Reorder updates via `update_comm` (twice) to bring flagIdx innermost.
-9. Push b0Idx/b1Idx outside the mod-add via
-   `style_controlledModAddConst_gate_commute_update_outside_fun`.
-10. Finish with `update_eq`. -/
+Both proofs peel the outer and the inner CCX, which write only `flagIdx`, and then move the updates
+at `b0Idx` and `b1Idx` outside the modular addition
+(`style_controlledModAddConst_gate_commute_update_outside_fun`). -/
 
 /-- The case-3 gate preserves the value `true` at the external
 multiplier register position `b0Idx`. -/
@@ -283,7 +272,6 @@ theorem toyWindow2Case3Gate_preserves_b1Idx
   rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
         (tableValue a N 2 k 3) flagIdx b1Idx true _ h_b1_out h_b1_ne_one h_b1_ne_flag]
   rw [FormalRV.Framework.update_eq]
-
 
 end Windowed
 end FormalRV.Shor.VerifiedShor

@@ -4,12 +4,12 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamBinding
 
 /-!
-# Cain–Xu semantic lane: the artifact, bound
+# Cain–Xu semantic proof: the artifact, bound
 
-This module binds `CainXu2026.prog` for the semantic lane in
+This module binds `CainXu2026.prog` for the semantic proof in
 `FormalRV.Audit.CainXu2026.SemanticProof`: `cxGadgets` is the gadget environment parsed by
-`prog_env`, and `cxDefs` the `define` table parsed by `qparmspec_defs`. The row modules of the lane,
-from `Cuccaro` on, read the program through these two constants.
+`prog_env`, and `cxDefs` the `define` table parsed by `qparmspec_defs`. The row modules, from
+`Cuccaro` on, read the program through these two constants.
 -/
 
 set_option autoImplicit false

@@ -30,11 +30,9 @@ open FormalRV.Framework
 
 /-! ## (1) Purpose-tagged ancilla budget
 
-    At the system level these are all just ancilla qubits from the one
-    `RequestFreshAncilla` syscall (it provisions `.total`).  The tags are a
-    verification aid: they let an audit check each purpose's rule independently,
-    and they force the physical QEC / surgery compilation to remember to allocate
-    ancilla for each purpose. -/
+    At the system level these are all ancilla qubits: the system provisions the sum
+    `AncillaBudget.total`. The tags are a verification aid. They let an audit check the rule for
+    each purpose separately. -/
 
 /-- Ancilla qubits broken down by purpose, for verification.  `total` is the flat
     count the system actually requests (purpose-agnostic); the two tags attribute
@@ -49,17 +47,15 @@ structure AncillaBudget where
   surgery  : Nat
   deriving Repr, DecidableEq, Inhabited
 
-/-- The total ancilla the system requests = sum over purposes.  This is what the
-    purpose-agnostic `RequestFreshAncilla` syscall provisions. -/
+/-- The total ancilla the system requests: the sum over the purposes. -/
 def AncillaBudget.total (a : AncillaBudget) : Nat :=
   a.syndrome + a.surgery
 
 /-! ## (2) The pluggable cost model
 
-    Mirrors `SpaceTimeInvariant`: a named bundle of computable rules.  Instances
-    are *values*; the composition theorem is proven once over `∀ m`.  No
-    `deriving` (the fields are functions — no `DecidableEq`/`Repr`); we never
-    compare models, we quantify over them. -/
+    A cost model is a named bundle of computable rules. Instances are values, and the composition
+    theorem is proved once, for every model. The fields are functions, so the structure derives
+    neither `DecidableEq` nor `Repr`. -/
 
 /-- A resource cost model: the pluggable rules that turn a code (+ workload +
     measured-operator weight + parallel-PPM count) into the architecture numbers
@@ -72,7 +68,7 @@ def AncillaBudget.total (a : AncillaBudget) : Nat :=
     `n_logical` where a rule needs it.  (Surface's per-logical routing area lives
     in `physPer`, not here — see the module docstring.) -/
 structure CostModel where
-  /-- Human-readable tag (mirrors `SpaceTimeInvariant.name`). -/
+  /-- Human-readable tag. -/
   name    : String
   /-- code-cycles to execute one logical Toffoli, from the code. -/
   tauToff : QECCode → Nat
@@ -96,9 +92,8 @@ def CostModel.toArch (m : CostModel) (w : Workload) (c : QECCode)
     ancilla_qubits   := (m.ancilla c w op_weight parallel).total
     factory_qubits   := m.factory c }
 
-/-- System-level view: the architecture's flat `ancilla_qubits` (what
-    `RequestFreshAncilla` provisions) is exactly the budget `total` — the
-    purpose tags do not change the system interface; they are a verification aid. -/
+/-- The architecture's flat `ancilla_qubits` is the budget's `total`: the purpose tags do not reach
+the system interface. -/
 theorem toArch_ancilla_total (m : CostModel) (w : Workload) (c : QECCode)
     (op_weight parallel : Nat) :
     (m.toArch w c op_weight parallel).ancilla_qubits
@@ -177,7 +172,7 @@ def surfaceModel (factory : Nat) : CostModel :=
     see the code's area `n`.  Qubit routing is atom transport — a time cost in
     the schedule layer, not an ancilla-qubit tag here.
 
-    Honest residues (documented, not hidden):
+    Not covered:
     • syndrome extraction schedule.  We charge qianxu's `(n-k)/2` — one basis of
       stabilizer ancilla — because X- and Z-stabilizers are measured sequentially
       (the X/Z ancilla time-multiplexed; "reuse-over-time is a time cost", same

@@ -26,20 +26,10 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.Arithmetic
 
-/-! ## §16 The three remaining Grover blocks, bound — and their arms, pinned
+/-! ## §16 The blocks `groverStep`, `groverIterate` and `groverProgram`
 
-**These three rows were not "unproved". They were unstatable.**  `specTriple <Req> …` needs a
-`Req`, and until this section `Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
-had no `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
-all.  An unstatable row and an unproved row are two different grades.
-
-Binding them is also the only compiled proof that the blocks parse.  All three elaborate.
-
-**The pins below are the point, not decoration.**  Each is `rfl` against the `qparmspec_def`
-constant, so it states what the file says — and it is what turns a `.prog` edit, or a change to
-`Parser.lean` underneath, from a silent re-meaning into a red build.  (`Grover.prog` was edited
-at `e4bb41dc` and `prog-edit-does-not-invalidate-the-olean` means a green build can be reading the
-old text; these pins are the counter-measure.) -/
+The `rfl` theorems below state what the file says, so an edit of `Grover.prog` or of the parser that
+changes the meaning of a row breaks them. -/
 
 qparmspec_def grStepReq    from "FormalRV/Examples/Grover/Grover.prog" for "groverStep"
 qparmspec_def grIterReq    from "FormalRV/Examples/Grover/Grover.prog" for "groverIterate"
@@ -118,31 +108,21 @@ theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders
   rw [grStep_binders, grProgram_binders]
   simp
 
-/-! ## §L `l1Update` as a value — the piece `groverStep`/`groverIterate` were missing
+/-! ## §L `l1Update` as a value
 
-`l1Update` appeared nowhere in this file: no lookup pin, no unfold, no value lemma — while
-every other Grover define has all three.  That, and not the physics, is what left the two step
-rows open.
+`l1Update` is `grvMark` minus twice the mean of the marked family, that is, `grvNegDiffuse` applied
+to the marked family: `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`. This is why one Grover iteration is
+`groverOracle ⨾ groverDiffusion`.
 
-And the reason it was missing is one generalisation.  `l1Update`'s body sums `grvMark(s,α)(y)`
-over the `Σ`-binder `y`, but the shipped `gr_grvMark_value` is pinned to the variable `x`, so it
-does not apply to the cell.  `gr_grvMark_unfold` already takes the argument as an arbitrary
-`SExpr`, so `gr_grvMark_value_gen` below is the same proof with `X` free.
+The body of `l1Update` sums `grvMark(s,α)(y)` over the variable `y` of the `Σ`, so
+`gr_grvMark_value_gen` gives the value of `grvMark` at an arbitrary argument expression.
 
-What it says: `l1Update` is `grvMark` minus twice the marked mean — i.e. `grvNegDiffuse` applied
-to the marked family, since `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is exactly why one
-Grover iteration is `groverOracle ⨾ groverDiffusion`, and it was checked numerically (0.000e+00
-over 109200 points) before any of this was written.
-It is not the nested call `grvNegDiffuse(n, grvMark(s,α))(x)` — that parses with the inner
-`grvMark` as a scalar `.app` and silently drops the oracle, which is the defect `e4bb41dc` deleted.
-The values coincide; the spellings must not. -/
+The `.prog` file must not write `l1Update` as the nested call `grvNegDiffuse(n, grvMark(s,α))(x)`:
+that parses with the inner `grvMark` as a scalar `.app` and drops the oracle. -/
 
 /-- `gr_grvMark_value` at an arbitrary argument expression.
 
-The shipped `gr_grvMark_value` is pinned to the variable `x`.  `l1Update`'s `Σ` binds `y`, so
-its cell is `grvMark(s,α)(y)` and that lemma does not apply.  `gr_grvMark_unfold` already takes
-the argument as an arbitrary `SExpr`, so this is the same proof with `X` free — the generalisation
-the `Σ` needed and the reason `l1Update` had no value chain. -/
+`gr_grvMark_value` is stated at the variable `x`; the `Σ` in `l1Update` needs it at `y`. -/
 theorem gr_grvMark_value_gen (F : Nat) (c : Ctx) (X : SExpr) (sv j : Nat)
     (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
     (hx : SExpr.evalF grDefs (F+1) c X = ((j : Nat) : ℂ)) :
@@ -275,20 +255,14 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
 §16a already said the route: the `none` arm is an equality and an equality composes by
 transitivity.  Both neighbours go through `specTriple_of_conjugation`, so the composition happens
 at the matrix level — `M_step = gdMat ∘ (maskMat·mczMat·maskMat)`, with `conjBy_useq` supplying the
-`ConjBy` for the sequence.  Nothing is added to the rail.
-
-The one thing that was missing was §L's `l1Update` value chain, and with it the branch algebra is
-the diffusion driver's, instantiated at the marked amplitudes instead of at `α`: `oracle_branch`
-turns `α j` into `grvMark`'s value, `hact` applies the reflection, and `gd_sum_identity` collects
-the sum.  `gr_l1Update_value` is what makes the right-hand side meet it.
-
-The maths was settled numerically before any of it was written — `l1Update ≡ negDiffuse ∘ mark`
-to 0.000e+00 over 109200 points, one iteration reproducing `l1Update` to 1.6e-15, and a `+diffusion`
-control breaking by 3.0.  That is why the driver landed on the first compile.
+`ConjBy` for the sequence.  The branch algebra is the diffusion driver's, instantiated at the marked
+amplitudes instead of at `α`: `oracle_branch` turns `α j` into `grvMark`'s value, `hact` applies the
+reflection, and `gd_sum_identity` collects the sum.  `gr_l1Update_value` is what makes the
+right-hand side meet it.
 
 Fuel: the row sits at `F+3` because `l1Update` needs three levels; `oracle_branch` is
-instantiated at `F+1` so its own `F'+2` lands on the same `F+3`.  One off and the `l1Update` call
-bottoms out at `0` and the row would be a well-typed false claim. -/
+instantiated at `F+1` so its own `F'+2` lands on the same `F+3`.  With one level less the `l1Update`
+call evaluates to `0` and the row is false. -/
 
 theorem grStep_assumes : grStepReq.assumes
     = some { ket := mczKet (SExpr.amp "α" (SExpr.var "x")) } := rfl

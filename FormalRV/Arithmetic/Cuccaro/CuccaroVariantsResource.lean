@@ -69,8 +69,8 @@ theorem tcount_cuccaro_subConstGate (bits q_start N : Nat) :
 
 /-! ## §3. Comparator / mod-reduce halves: one MAJ chain = `7·bits`. -/
 
-/-- **Forward comparator T-count = 7·bits** — the object verified by
-`cuccaro_compareConstGate_top_carry`. -/
+/-- **The T-count of the forward comparator is `7·bits`.** `cuccaro_compareConstForward_top_carry`
+proves what this gate computes. -/
 theorem tcount_cuccaro_compareConstForwardGate (bits q_start N : Nat) :
     tcount (cuccaro_compareConstForwardGate bits q_start N) = 7 * bits := by
   show tcount (seq (cuccaro_prepareConstRead bits q_start (2 ^ bits - N))

@@ -266,7 +266,7 @@ structure SpecDecl where
 **A `define` is a macro and its body is already-parsed data.**  `define f(x, …) = e` is stored
 here as its formals and its body; a call is expanded by `SProp.substE` / `GExpr.subst` (§4b) at
 parse time, so nothing downstream of the parser ever sees a `define` — not `holdsIn`, not `ToExpr`,
-not a lane.  That is the design ruling, and its two consequences are the reason for it: `SProp`
+not a proof.  That is the design ruling, and its two consequences are the reason for it: `SProp`
 gains no constructor (§0.1 rule 1) and the reflected proposition is the expanded one, so a
 consumer's `Iff.rfl` against hand-written conjuncts keeps working.
 

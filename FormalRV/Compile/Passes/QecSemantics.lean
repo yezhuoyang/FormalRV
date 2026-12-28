@@ -378,7 +378,7 @@ noncomputable def stmt (env : Env) : Stmt → Step d
       -- logical, one branch per outcome, the band written canonically (`readoutRecords`).  The
       -- block's physical state is destroyed, which this logical model does not represent: the
       -- layout rule (`Lays.readout`) puts a barrier on the port, so no validated program
-      -- addresses the block again, and `readout_template` (CodeModel) relates it to the
+      -- addresses the block again.  `ReadoutTemplate.readout_observes` relates this branch to the
       -- per-qubit readout.
       match s.seam, logicalOf M env [f] with
       | .idle, .ok P =>

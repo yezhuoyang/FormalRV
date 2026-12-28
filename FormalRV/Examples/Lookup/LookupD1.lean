@@ -190,10 +190,8 @@ theorem lookup_row_of_run_bounded (C : BaseCom 6)
     rw [show (2 ^ 1 : Nat) = 2 from rfl]
     exact lkup_branch_core_always_exists _
 
-/-- **The exact remaining obligation for `lookup`**, against the real lowering `lkupC`.
-    Numerically true: worst residual `2.7e-15` over `jy < 4` and seven `α`
-    (`δ₀`, `δ₁`, uniform, real, complex, an unnormalised `α`, and `α ≡ 0`), and `5.3e-15` over
-    200 random complex `α` × 4 `jy`. -/
+/-- The circuit fact to which the `lookup` row at `d = 1` reduces, stated for the real lowering
+`lkupC`. `LookupD1Run` proves it (`lookupResidual_holds`). -/
 noncomputable def lookupResidual : Prop :=
   ∀ jy < 4, ∀ g : ℕ → ℂ,
     c_eval lkupC (inVecL jy g * (inVecL jy g)ᴴ)
@@ -255,13 +253,13 @@ theorem lkup_record_band_separated :
       ∧ restWires 6 (Ket.wires lkDefs 64 (ctxAtL 0 (fun _ => 1)) lkupKet) = [5] :=
   ⟨rfl, lkup_recLits, lkup_restWires 0 _⟩
 
-/-! ## §7 The hypothesis is not self-contradictory — no `lkSeg`-style target collision
+/-! ## §7 Distinct binder points give distinct inputs
 
-`lkSeg_row_at_d2_of_run` was vacuous because its `assumes` wrote `|u⟩` into a one-wire band
-while the hypothesis ranged over all `u : Nat`: `inVec jy 0 = inVec jy 2` while the two targets
-differed, so no channel satisfied it.  The analogous check here: `lookup`'s only value binder is
-`y < 2^W = 4` and the `assumes` writes `|y⟩` into the two-wire band `[2,3]` — `4 = 2^2`, so
-`writeBits` sees every bit of every admitted `y`, and distinct `y` give distinct inputs. -/
+A hypothesis that fixes the channel's output at every binder point is unsatisfiable when two points
+share an input state and have different targets. This happens for `unaryQROMSegCoh` without its
+bound on `u` (`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`). Here the only value binder is
+`y < 2^W = 4`, and the `assumes` writes `|y⟩` into the two-wire band `[2,3]`, so `writeBits` sees
+every bit of every admitted `y`. -/
 
 /-- the `y` band is exactly `W = 2` wires wide, and the binder admits exactly `2^2` values. -/
 theorem lkup_y_band_is_tight (jy : Nat) (g : ℕ → ℂ) :

@@ -195,24 +195,15 @@ def Circ.loopBinders : Circ → List String
   | .cifPar v _ _ _ b => v :: Circ.loopBinders b
   | _ => []
 
-/-- **When `.inv b` costs exactly what `b` costs.**
+/-- A sufficient condition for `b.reverse` to cost exactly what `b` costs.
 
-    `Circ.reverse` is cost-preserving except on three shapes, and this is the decision procedure
-    for "none of them occurs":
+It fails on an ascending loop whose bounds read its own binder, or whose body rebinds that binder or
+a name that the bounds read. `Circ.reverse` mirrors the trip index with `v ↦ (lo + hi) - 1 - v`, and
+that expression is evaluated inside the loop. `forRangeDown` needs no condition, because its reverse
+has no substitution.
 
-    * a nested `.inv` — `Circ.reverse (.inv b) = b` peels the node, so the two sides differ;
-    * an ascending loop whose bounds read its own binder, or whose bounds mention a name the body
-      rebinds.  `Circ.reverse` mirrors the trip index by substituting `v ↦ (lo + hi) - 1 - v`, and
-      that expression is evaluated inside the loop, where an inner loop may have rebound one of
-      `lo`/`hi`'s variables.
-
-    `forRangeDown` needs neither loop condition — its reverse carries no substitution at all,
-    which is the payoff of keeping the descending constructor.
-
-    This is not `Circ.reverseOk` (§8 above).  That one asks whether a term is reversible at all
-    (it refuses `measure`, `Rz`, `call`, `prim`); this one asks whether reversal preserves the cost
-    tally, which is a weaker and different question — `Rz` reverses to a different angle but the
-    same `rot` count. -/
+This is weaker than `Circ.reverseOk` (§8), which asks whether the term is reversible: `Rz` fails
+`reverseOk`, but its reverse has the same `rot` count. -/
 def Circ.revCostOk : Circ → Bool
   | .cif _ b | .ctrl _ b | .embed _ b => Circ.revCostOk b
   | .ite _ a b | .seq a b => Circ.revCostOk a && Circ.revCostOk b
@@ -338,11 +329,8 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
       obtain ⟨c', hc', rfl⟩ := h
       simp only [Circ.loopBinders, ih c' m hc']
 
-/-- **Placement preserves reversal-safety.**  This is the obligation the `.inv` widening
-    Creates: `Circ.costN?`'s `.inv` arm now reads `revCostOk` of its body, so a theorem relating
-    `costN?` of a placed term to `costN?` of its source needs the guard to survive placement.  It
-    does, and for the same reason as `loopBinders_place`: `place` touches wires, and every clause
-    of `revCostOk` reads binders and bounds. -/
+/-- Placement preserves `revCostOk`, for the same reason as in `loopBinders_place`: `place` touches
+    wires, and every clause of `revCostOk` reads binders and bounds. -/
 theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
     Circ.place m b = some c → c.revCostOk = b.revCostOk := by
   intro b
@@ -469,12 +457,8 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .measure _ _ => if n == 0 then some { meas := 1 } else none
   | .prim _ _    => none
   | .call _ _ _    => none
-  -- Reversal preserves the tally, so an `.inv` over a reversal-safe body costs its body.  This
-  -- arm used to be `none` outright, which made `Circ.costSym` refuse every uncompute — the reason
-  -- `FormalRV/QParamSpec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes
-  -- its AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is false on a nested
-  -- `.inv` and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does
-  -- change the tally.
+  -- A `cif` is charged as its body, whatever its record reads. Under a quantum control it is
+  -- refused.
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
   -- A record parity charges its body once — the compiler emits one classical `parity` step and
   --   One `when`, and a `when` charges its body unconditionally.  This arm is why `cifPar` is a
@@ -527,8 +511,8 @@ def Circ.cost? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Cost := c.cost
 def Circ.costDefined (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
   (c.cost? env aenv).isSome
 
-/-- Cost of a program, with `{}` as the explicit default. Pair every use with a
-    `#guard c.costDefined env aenv`; `cost?` is the honest form. -/
+/-- Cost of a program, with `{}` where `cost?` is undefined. Pair every use with a
+`#guard c.costDefined env aenv`, or use `cost?`. -/
 def Circ.cost (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Cost := (c.cost? env aenv).getD {}
 
 /-! ### §9c. The agreement pins
@@ -545,21 +529,19 @@ Not pinned here, because their own consumers pin them: `rzCost`, `crzCost`, `Cos
 structural arm (`.skip`, `.seq`, `.ite`, `.embed`, `.ctrl`, `.cif`-at-0, `.measure`-at-0, `.inv`,
 the three loop arms). -/
 
-/-- `X` at zero controls — frozen. -/
+/-- The cost of `X` at zero controls. -/
 theorem xCtrlCost_zero : xCtrlCost 0 = some { cliff := 1 } := rfl
 
-/-- `CX` — frozen. -/
+/-- The cost of `CX`. -/
 theorem xCtrlCost_one : xCtrlCost 1 = some { cliff := 1 } := rfl
 
-/-- `CCX` — frozen, and now the `k = 0` instance of `ctrlBlocks`. -/
+/-- The cost of `CCX`, the `k = 0` instance of `ctrlBlocks`. -/
 theorem xCtrlCost_two : xCtrlCost 2 = some { t := 7, toff := 1 } := rfl
 
-/-- `H` at zero controls — frozen. -/
+/-- The cost of `H` at zero controls. -/
 theorem hCtrlCost_zero : hCtrlCost 0 = some { cliff := 1 } := rfl
 
-/-- **The widening is conservative on `xCtrlCost`'s old domain.**  Stated as an inclusion over
-    the old domain `{0, 1, 2}` — which is exactly what "no published number moved" means for the
-    arm that carried three quarters of the tree's cost equations. -/
+/-- The values of `xCtrlCost` at `0`, `1` and `2` controls (`X`, `CX`, `CCX`), in one statement. -/
 theorem xCtrlCost_agrees_on_old_domain :
     ∀ n, n ≤ 2 → xCtrlCost n = (match n with
       | 0 => some ({ cliff := 1 } : Cost)
@@ -579,12 +561,11 @@ theorem costN?_H_zero (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 theorem costN?_Rz_zero (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (Circ.Rz q k).costN? 0 env aenv = some (rzCost (k.eval env aenv)) := rfl
 
-/-- `Rz`'s indexed cost at one control, through the walk — still `crzCost`, still index-sensitive.
-    Only `n ≥ 2` is new. -/
+/-- `Rz`'s indexed cost at one control, through the walk: `crzCost`, which depends on the index. -/
 theorem costN?_Rz_one (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (Circ.Rz q k).costN? 1 env aenv = some (crzCost (k.eval env aenv)) := rfl
 
-/-! ### §9d. The new values, pinned so a later edit to `ctrlBlocks` cannot move them silently. -/
+/-! ### §9d. The costs with more controls -/
 
 /-- **A controlled Toffoli costs 6 Toffolis and 9 controlled rotations — no ancilla.**
     (Contrast `Descent/CtrlElim.lean`'s `R_CtrlCCX`: 3 Toffolis with a borrowed ancilla.  That is
@@ -608,10 +589,9 @@ theorem rzCtrlCost_zero : rzCtrlCost 0 = { t := 14, toff := 2, cliff := 6, rot :
 
 theorem rzCtrlCost_one : rzCtrlCost 1 = { t := 126, toff := 18, cliff := 60, rot := 120 } := rfl
 
-/-- **The three widened arms are now total.**  Together with the `.CCX`/`.CX` offsets this is
-    what makes `FormalRV.QParamSpec.Norm.cost_is_total_on_lowerable` reachable: no leaf the compiler
-    accepts is refused by depth any more.  The `none`s that remain — `.prim`, `.call`,
-    `.measure`/`.cif` under a control — are refusals the lowering shares. -/
+/-- `xCtrlCost` is defined at every number of controls.
+    `FormalRV.QParamSpec.Norm.cost_is_total_on_lowerable` uses this. The `none`s of the cost walk —
+    `.prim`, `.call`, `.measure`/`.cif` under a control — are refusals the lowering shares. -/
 theorem xCtrlCost_isSome (n : Nat) : (xCtrlCost n).isSome := by
   match n with
   | 0 => rfl
@@ -640,8 +620,7 @@ theorem hCtrlCost_isSome (n : Nat) : (hCtrlCost n).isSome := by
   | 0 => rfl
   | _ + 1 => rfl
 
-/-- `blocksCost` never charges a measurement — the control compiler emits unitaries only.  Consumed
-    by `GE2021/IdealQFT/Cost.lean`, whose `meas = 0` lemmas used to close on the `none` arms. -/
+/-- `blocksCost` never charges a measurement: the control compiler emits unitaries only. -/
 @[simp] theorem blocksCost_meas (p : Nat × Nat) : (blocksCost p).meas = 0 := by
   obtain ⟨r, x⟩ := p; rfl
 

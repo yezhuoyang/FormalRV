@@ -22,8 +22,8 @@ open FormalRV.QEC.Kernel FormalRV.QParamQEC
 /-- The resource of a parsed `.qec` program.  Every field is a tree-walk over the statements the
 parser produced — nothing here is declared, assumed, or transcribed. -/
 structure QECCost where
-  /-- Seams opened: one per `mergeOp`, `condMerge` **or** `mergeBatch`.  A batch is one seam —
-  see `ppms` for the products it measures, and `stmtCost` for why this used to say otherwise. -/
+  /-- Seams opened: one per `mergeOp`, `condMerge` **or** `mergeBatch`.  A batch is one seam. `ppms`
+  counts the products it measures. -/
   merges   : Nat
   /-- Logical Pauli products measured: 1 per `mergeOp`/`condMerge`, `ts.length` per
   `mergeBatch`.  This is the column a high-rate seam's width appears in; `merges` is not. -/
@@ -46,17 +46,8 @@ def QECCost.add (x y : QECCost) : QECCost :=
 
 /-- One statement's contribution.  Field order: `merges, ppms, extracts, decodes, allocs, magic`.
 
-**A `mergeBatch` is one merge, and the width goes in `ppms`.**  This arm used to read
-`⟨tgts.length, …⟩` under a docstring asserting the opposite doctrine — *"`mergeBatch` contributes
-one per target … counting the statement would price a batch as a single seam and make the whole
-point of batching invisible in the number"*.  That flatly contradicted
-`Kernel.Resource.stmtMerges`, which prices `.mergeBatch _ => 1` and is what
-`QParamQEC.File.checkClaims` compares a `resource` line against: the same file would have needed
-`merges: 1` on one rail and `merges: 3` on the other.  It was unreachable only because the ground
-reader had no `mergeBatch` production at all, and it went live the moment that production landed.
-
-The batching is visible — in the second column, which is the whole reason there are two.  Conflating
-them into one number is what made the width unstatable in the first place. -/
+A `mergeBatch` is one merge, and its width is counted in `ppms`. This agrees with
+`Kernel.Resource.stmtMerges`, which `QParamQEC.File.checkClaims` uses for the same key. -/
 def stmtCost : QECStmt → QECCost
   | .mergeOp _ _        => ⟨1, 1, 0, 0, 0, 0⟩
   | .condMerge _ _ _  => ⟨1, 1, 0, 0, 0, 0⟩
@@ -123,35 +114,19 @@ def specQECCostOK (body : QecBody) (rs : List (String × Nat)) : Bool :=
 /-- Which of the six keys the file actually writes.  The anti-vacuity companion: a file claiming
 nothing satisfies `specQECCostOK` trivially.
 
-**`ppmrank` is deliberately absent and must stay absent.**  `QParamQEC.File`'s rail carries it —
-`dim⟨L⟩`, the honest operator count that a duplicated batch cannot inflate — but this rail's
-`costOf : QecBody → QECCost` has no `env`, and `BatchRank.batchRank` is env-relative because two
-syntactically different `IdxExpr`s can name the same site.  Feeding it `fun _ => 0` would be the
-exact "an unbound name reads 0" trap.  So this list reports what this rail can actually check, and a
-file wanting `ppmrank` checked must go through `File.checkClaims`. -/
+`ppmrank` is not in the list. It is the number of independent products, and computing it needs an
+environment, because two different `IdxExpr`s can name the same site, while `costOf` takes none.
+`File.checkClaims` checks that key. -/
 def resourceKeysPresent (rs : List (String × Nat)) : List String :=
   (["merges", "ppms", "extracts", "decodes", "allocs", "magic"]).filter
     (fun k => (declared rs k).isSome)
 
-/-! ## §4. The claim must be the file's own line — it was being transcribed.
+/-! ## §4. The claim is the file's own line.
 
-`parseResource` (§2) had **zero callers**.  `Pins.lean` hand-wrote
+`qec_resource_def` declares a constant that is the parse of the file's `resource` line, as `qec_def`
+declares the parse of its program. Both sides of the check then come from the same file.
 
-    def djRes : List (String × Nat) := [("merges", 16), ("extracts", 46), …]
-
-under a comment saying *"the declared numbers below are the ones written in `DJ.qec`"* — and
-nothing checked that they were.  So the obligation compared a cost counted off the file against a
-list typed by a human, and `DJ.qec:192`'s own `resource { … }` was read by nothing in the tree.
-A file declaring `merges: 999` would have left every gate green.
-
-That is the standing rule violated in the one place it is most expensive: this module's own header
-claims *"the numbers are counted off the parsed program, never supplied"*.  True of the left
-operand.  False of the right.
-
-`qec_resource_def` closes it — the constant is the parse of the file's `resource` line, exactly as
-`qec_def` is the parse of its program.  Both operands then come from the same bytes.
-
-The staleness trap applies, as it does to `qec_def`: editing a `.qec` changes nothing Lake tracks,
+As with `qec_def`: editing a `.qec` changes nothing Lake tracks,
 so after such an edit make a content change to the reading `.lean` before believing any result. -/
 
 -- A file-level `open`, not `open … in`: the latter scopes to the next declaration only, so the

@@ -39,7 +39,7 @@ name = "FormalRVChallenge"
 globs = ["FormalRVChallenge.+"]
 
 # The verified normaliser as a service for the OCaml compiler (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md
-# §3.6): `lake build nexpr_canon`, then `qppmc … --canon` talks to .lake/build/bin/nexpr_canon.
+# §3.6): after `lake build nexpr_canon` the compiler runs .lake/build/bin/nexpr_canon.
 # It imports only FormalRV.Core.Symbolic.Poly, so it links without Mathlib objects.
 [[lean_exe]]
 name = "nexpr_canon"

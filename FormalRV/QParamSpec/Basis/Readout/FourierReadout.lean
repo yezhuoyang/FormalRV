@@ -51,7 +51,7 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
           (if (∀ p ∈ ws.zipIdx, bas t p.1 = Nat.testBit v p.2)
                 ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')
             then coeff t * (starRingEnd ℂ) (coeff t') else 0) := by
-  -- `Matrix.conjTranspose_smul` emits `star c`, the `outcomes` lane (and `Complex.mul_conj`)
+  -- `Matrix.conjTranspose_smul` emits `star c`, the `outcomes` proofs (and `Complex.mul_conj`)
   --   speak `starRingEnd ℂ`.  `starRingEnd_apply` is `rfl`, but converting once here beats
   --   relying on `rw`'s closing `rfl` to see through the `DFunLike.coe`.
   --   No `classical`: it would make `ite_eq_left` below synthesise `Classical.propDecidable` and

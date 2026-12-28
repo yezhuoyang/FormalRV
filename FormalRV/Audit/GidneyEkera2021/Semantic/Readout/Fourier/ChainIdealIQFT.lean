@@ -7,24 +7,25 @@ import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.ChainIdealIQFT
 /-!
 # The `gIdealIQFT` loop as two inverse-QFT ladders
 
-The top gadget of the IQFT arm of `GE2021.prog` runs one read per exponent window:
+`gIdealIQFT` of `GE2021.prog` runs one read per exponent wire:
 
-    gadget gIdealIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
-      for 0 ≤ m < numMults:
-        gIdealIQFTRead(wExp, expWire, m, nA) @ id()
+    gadget gIdealIQFT[q: expWire + nE](expWire, nE, nA):
+      for 0 ≤ p < nE:
+        gIdealIQFTRead(1, expWire, p, nA) @ id()
 
-This module proves the circuit side of its block, parsed from the source as `geIQFTReq`. The
-composed circuit is `giqftCom` with matrix `giqftMat` (`c_eval_giqftCom`); its loop body is the
-callee's own circuit, trip `m` being `iqrCom` at the floor `iqrFloor` and depth `iqrDepth`
-(`giqft_lower`). Under the block's `requires` the trips splice into the two swap-free inverse-QFT
-ladders on `[expWire, expWire+nA)` and `[expWire+nA, expWire+nT)` (`giqft_mat_splits`), which act
-through the callee's `iqr_acts` (`giqft_ladder_acts`). The module also states the block's coherent
-writers and coefficient (`giqftPreKet`, `giqftPostKet`, `giqft_eval_COEF`) and shows that the post
+This module proves the circuit side of its block. `giqftCom`, with matrix `giqftMat`
+(`c_eval_giqftCom`), is a loop of `numMults` reads of `wExp` wires, and trip `m` is the callee's
+circuit `iqrCom` at the floor `iqrFloor` and depth `iqrDepth`. The parsed call lowers to it at
+`wExp = 1` and `numMults = nE` (`giqft_lower`). Write `nT = numMults*wExp`. Under the conditions
+below the trips splice into the two swap-free inverse-QFT ladders on `[expWire, expWire+nA)` and
+`[expWire+nA, expWire+nT)` (`giqft_mat_splits`), which act through the callee's `iqr_acts`
+(`giqft_ladder_acts`). The module also states coherent writers and a coefficient in terms of
+`numMults` and `wExp` (`giqftPreKet`, `giqftPostKet`, `giqft_eval_COEF`) and shows that the post
 state is the matrix applied to the pre state (`giqft_post_eq_mat_pre`).
 
 ## The ladder split
 
-Under the `requires` (`nA % wExp = 0`, `0 < nT - nA`, `nT - nA ≤ nA`) the floor `iqrFloor wExp m nA`
+Under `nA % wExp = 0`, `0 < nT - nA` and `nT - nA ≤ nA` the floor `iqrFloor wExp m nA`
 is `0` for the first `nA / wExp` trips and `nA` for the rest, so the `numMults` chunks of `wExp`
 stages are exactly the two ladders (`giqft_phase1`, `giqft_phase2`). The coefficient
 `1/sqrt(2^nT) · ω(-rev(e%2^nA,nA)·a, 2^nA) · ω(-rev(e//2^nA,nB)·b, 2^nB)` is
@@ -40,8 +41,8 @@ density equality after forgetting, from which no vector equation can be recovere
 
 ## Scope
 
-The sections for the row itself, the callee row cited at every trip and anti-vacuity (§7–§9) hold no
-declarations in this module.
+The module does not prove the block's row, and it does not compare its writers with the parsed
+`assumes` and `ensures`.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.ChainIdealIQFT`.
@@ -123,14 +124,13 @@ def giqftBandFull : Band := .range .q (SExpr.var "expWire") giqftHI
 def giqftBandLow : Band := .range .q (SExpr.var "expWire") giqftMID
 def giqftBandHigh : Band := .range .q giqftMID giqftHI
 
-/-! ### §5a The coherent row's syntax
+/-! ### §5a The coherent writers
 
-The row is `∀α .` over a full-register family: the binder `z` supplies every wire outside
+The family is `∀α .` over the full register: the binder `z` supplies every wire outside
 the exponent band (`|z⟩_q[0, expWire)` and `|z >> (expWire + numMults*wExp)⟩_q[…, dim)`), `e`
-is the exponent word, and the amplitude is `α(z + 2^dim*e)`.  A basis-input row cannot fix the
-relative phases between different `e`, so it could not be substituted inside the coherent Shor
-computation; this row can, and its `ensures` names every wire, so `satisfiesKetStab` is a
-full density equality. -/
+is the exponent word, and the amplitude is `α(z + 2^dim*e)`.  A row about basis inputs cannot fix
+the relative phases between different `e`, and a row about this family can. The post writer names
+every wire, so `satisfiesKetStab` of it is a full density equality. -/
 
 def giqftBandPre : Band := .range .q (SExpr.lit 0) (SExpr.var "expWire")
 def giqftBandPost : Band := .range .q giqftHI (SExpr.var "dim")
@@ -234,15 +234,10 @@ theorem giqft_wires_high (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
   congr 1
   omega
 
-/-! ### §6b The `requires` column, decoded
+/-! ### §6b The coefficient -/
 
-`a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
-side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two theorems close that
-gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so
-`gIdealIQFT_correct_of_requires` holds at every point the block's own `requires` admits. -/
-
-/-- **The `ensures` coefficient is the two ladders' weights.**  `1/sqrt(2^nT)` splits as
-    `(√2/2)^nA · (√2/2)^nB`, and each `ω(-rev·k, 2^n)` is the corresponding `ph`. -/
+/-- The coefficient `giqftCOEF` is the product of the two ladders' weights.  `1/sqrt(2^nT)` splits
+    as `(√2/2)^nA · (√2/2)^nB`, and each `ω(-rev·k, 2^n)` is the corresponding `ph`. -/
 theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) (hnA : 0 < nA)
     (hle : nA ≤ numMults * wExp)

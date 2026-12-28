@@ -14,9 +14,9 @@ accumulator and the y-register (`accYSwap_apply`). For `a` invertible mod `2^bit
 y-register `y` to the `MulReady` state with y-register `(a·y) mod 2^bits`, accumulator and ancillas
 clean (`windowedMulInPlace_correct`). The k-fold product `windowedMulInPlaceSeq` computes
 `y ← (Π aₖ)·y mod 2^bits` (`windowedMulInPlaceSeq_correct`), and with classical exponent windows
-`windowedExpInPlace` computes `y ← g^e·y mod 2^bits` (`windowedExpInPlace_correct`); the closing
-note describes the quantum-selected exponent windows that `WindowedExpCorrect` would need as the
-next step.
+`windowedExpInPlace` computes `y ← g^e·y mod 2^bits` (`windowedExpInPlace_correct`). The
+quantum-selected exponent windows that `WindowedExpCorrect` needs are not proved here; the closing
+section says what they require.
 
 The replayed algorithm is `modMultInPlace` of `ModularAdder/Gidney/Def.lean`. The generalized pass
 is instantiated by the concrete nonzero-accumulator input `mulInputAccOf`; `accYSwap` frames every
@@ -593,8 +593,8 @@ theorem windowedMulInPlaceSeq_correct (A : Adder) (w bits numWin : Nat)
 /-- **The in-place windowed modular exponentiation, classical exponent.**
     One in-place multiply per exponent window `k < nE`, by the constant
     `g^((2^wE)^k · windowₖ(e))` (the `k`-th windowed factor of `g^e`).
-    The quantum-selected version — windows read from an exponent register via
-    `expWindowPassOf`-style selection — is the documented next step. -/
+    The windows are classical constants; reading them from an exponent register is not done in this
+    file (see its closing section). -/
 def windowedExpInPlace (A : Adder) (w bits numWin wE nE g e : Nat)
     (ainvs : Nat → Nat) : Gate :=
   windowedMulInPlaceSeq A w bits numWin

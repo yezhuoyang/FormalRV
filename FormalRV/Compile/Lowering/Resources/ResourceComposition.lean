@@ -33,8 +33,7 @@ theorem schedule_check (base pitch trips : Nat) (localBands : Nat → List (Nat 
       apply List.pairwise_map.mpr
       exact (localValid i (List.mem_range.mp hi)).2.imp (fun h ↦ same_trip h)
     · apply List.pairwise_iff_get.mpr
-      intro i j hij
-      intro x hx y hy
+      intro i j hij x hx y hy
       obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
       obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hy
       have hi := List.get_mem (List.range trips) i

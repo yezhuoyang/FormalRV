@@ -13,10 +13,10 @@ on the raw arithmetic of the model's fold body, and this module does not cite th
 ## Fuel
 
 A recursive `define` is fuel-bounded, and the bound is in the statement. `SExpr.evalF`'s `.app` arm
-is the only fuel-consuming one, so past the fuel the recursion bottoms out at `0` and the clause
-silently reads `= 0` (`pyLoop2At_at_zero_fuel_reads_zero`). Here the cost is exactly two per level
-(the `.app "pyLoop2At"` and the `.app "loop2Step"` carrying it) on top of `loop2Step`'s own four,
-which is why every statement is at `2*k + F + 5` and never at a numeral; `iteCmp` consumes none.
+is the only fuel-consuming one, so past the fuel the recursion ends at `0` and the clause reads
+`= 0` (`pyLoop2At_at_zero_fuel_reads_zero`). Here the cost is exactly two per level (the
+`.app "pyLoop2At"` and the `.app "loop2Step"` carrying it) on top of `loop2Step`'s own four, which
+is why every statement is at `2*k + F + 5` and never at a numeral; `iteCmp` consumes none.
 
 ## Numerical check
 
@@ -39,9 +39,9 @@ open FormalRV.Audit.Gidney2025.Loop2Arith
 
 /-! ## §1 The reference model's trip is `loop2StepNat`
 
-The two spellings were written independently — one transcribing the paper's Python, one the
-`.prog`'s `define` chain — and they agree on the nose.  The only gap is how the sign bit is read:
-the model tests `(y / 2^n) % 2 == 1`, the define calls `bit(y, n)`. -/
+The left side transcribes the paper's Python and `loop2StepNat` the `.prog`'s `define` chain. They
+differ only in how the sign bit is read: the model tests `(y / 2^n) % 2 == 1`, the define calls
+`bit(y, n)`. -/
 
 theorem pyLoop2_trip_is_loop2StepNat (cl md x n : Nat) :
     (let thr := md * 2 ^ (n - cl)
@@ -83,7 +83,6 @@ theorem gPyLoop2_lookup :
            SExpr.var "md", SExpr.var "x0"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-
 /-! ## §3 The recursion, evaluated -/
 
 /-- **`pyLoop2At(k, D, cl, md, x0)` is the `k`-prefix of the `loop2StepNat` fold.**
@@ -91,15 +90,15 @@ theorem gPyLoop2_lookup :
 Induction on `k`, peeling the outermost application — the one the parser's `iteCmp` guard selects,
 so the base case is the `then` branch and needs no arithmetic at all.
 
-The fuel `2*k + F + 5` is exact, and every part of it is load-bearing: `+1` for the
+The fuel is `2*k + F + 5`: `+1` for the
 `.app "pyLoop2At"`, `+4` for the `loop2Step` chain under it (`gLoop2Step_value`'s own budget), and
-`2` more per level because the recursive call sits inside that `loop2Step`'s argument list.  State
-it at a numeral and the clause silently reads `= 0` past the bound.
+`2` more per level because the recursive call sits inside that `loop2Step`'s argument list.  At a
+fixed numeral fuel the value would read `0` for large `k`.
 
 `clv + kv ≤ Dv` is what the ℂ arithmetic needs.  `SExpr.sub` is genuine subtraction, not `Nat`
 monus, so `(DW-1)-(k-1)` is `Dv - kv` only while `kv ≤ Dv`; and `gLoop2Step_value`'s own `cl ≤ n`
-becomes `clv ≤ Dv - 1 - j` at every level.  At the artifact's own trip count `kv = D - cl` the
-hypothesis is tight — it reads `cl ≤ cl`. -/
+becomes `clv ≤ Dv - 1 - j` at every level.  At the artifact's own trip count `kv = D - cl` it holds
+with equality. -/
 theorem gPyLoop2At_value :
     ∀ (kv F : Nat) (c : Ctx) (K DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat),
       SExpr.evalF gDefs (2 * kv + F + 4) c K = ((kv : Nat) : ℂ) →
@@ -181,7 +180,6 @@ theorem gPyLoop2At_value :
         ((List.range k).foldl (fun x t => loop2StepNat clv mdv x (Dv - 1 - t)) x0v)
         (Dv - 1 - k) (vcl _) (vmd _) hrec (vN _) (by omega)
 
-
 /-! ## §4 `pyLoop2` — what `gLoop2`'s `ensures` actually cites -/
 
 /-- **`pyLoop2(D, cl, md, x0)` is the full `D-cl`-trip fold.**
@@ -225,9 +223,8 @@ theorem gPyLoop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v
 /-! ## §5 Controls -/
 
 /-- Control — **past the fuel the clause reads `0`, it does not fail.**  `evalF`'s `.app` arm at
-zero fuel returns `0`, so an `ensures` citing a recursive define at insufficient fuel is not an
-error — it is a different, silently satisfiable clause.  That is why §3/§4 carry `2*k + F + …` and
-never a numeral. -/
+zero fuel returns `0`, so an `ensures` that cites a recursive define at insufficient fuel is a
+different clause and not an error. So §3/§4 state the fuel as `2*k + F + …` and not as a numeral. -/
 theorem pyLoop2At_at_zero_fuel_reads_zero (c : Ctx) (args : List SExpr) :
     SExpr.evalF gDefs 0 c (SExpr.app "pyLoop2At" args) = 0 := by
   simp only [SExpr.evalF]

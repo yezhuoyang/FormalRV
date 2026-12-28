@@ -119,9 +119,8 @@ theorem verified_layer_licenses_batching (L : Layer g)
   refine ⟨batch_cycles Lay d env ts, ?_, batch_seams Lay d env ts⟩
   rw [serial_cycles, hwidth]
 
-/-- **The speedup, in the honest unit.**  A schedule of `w`-wide verified layers extracting `B`
-bits uses `B / w` merges where the serial form uses `B`.  Stated as a product so no `Nat` division
-can truncate silently. -/
+/-- If every layer has width `w`, the number of extracted bits is the number of merges times `w`. A
+serial schedule uses one merge per bit. -/
 theorem sum_widths (w : Nat) : ∀ (ls : List (Layer g)), (∀ L ∈ ls, L.width = w) →
     (ls.map Layer.width).sum = ls.length * w
   | [], _ => by simp
@@ -131,9 +130,8 @@ theorem sum_widths (w : Nat) : ∀ (ls : List (Layer g)), (∀ L ∈ ls, L.width
       simp only [List.map_cons, List.sum_cons, List.length_cons, hL, hr]
       ring
 
-/-- **The speedup, in the honest unit.**  A schedule of `w`-wide verified layers extracting `B`
-bits uses `B / w` merges where the serial form uses `B`.  Stated as a product so no `Nat` division
-can truncate silently. -/
+/-- If every layer has width `w`, the number of extracted bits is the number of merges times `w`. A
+serial schedule uses one merge per bit. -/
 theorem schedule_merge_count (S : Schedule g) (w : Nat)
     (huniform : ∀ L ∈ S.layers, L.width = w) :
     S.bits = S.merges * w :=
@@ -214,9 +212,8 @@ theorem cycles_scale_in_d (j d : Nat) :
   rw [cyclesFor_two, cyclesFor_two]
   ring
 
-/-- **And the width is `2`, not `k`.**  `lp15` carries three logical qubits and the verified
-gadget batches two of them; a `t = 3` layer on this code is not shipped, so the halving is the
-honest figure and not an asymptotic claim. -/
+/-- The layer has width 2, although `lp15` carries three logical qubits. No layer of width 3 on this
+code is constructed here. -/
 theorem width_is_two_not_three : lp15Layer.width = 2 ∧ lp15Layer.width ≠ 3 := by
   refine ⟨rfl, by decide⟩
 

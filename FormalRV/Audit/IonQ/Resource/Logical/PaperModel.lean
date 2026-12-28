@@ -9,7 +9,7 @@ Exact arithmetic on the totals that Häner, Tripier, Young et al. state (arXiv:2
 component rows of `tab:component-accounting` (`components`, `layers_per_window`, `layers_total`),
 the conversion of layers to time at the mean duration of a `CCZ` injection (`layerSeconds`,
 `runtime_total`, `runtime_rows`), the device footprint of `tab:ecc-architecture-components`
-(`footprint_total`, `magic_factory_qubits`) and the figures of the introduction that the paper
+(`footprint_total`, `magicFactoryQubits`) and the figures of the introduction that the paper
 compares itself with (`naive_toffoli_time`). Every input is a number the paper prints; the theorems
 say that its sums, products and rounded entries follow from them, and `subtotal_hours_entry` records
 the one printed entry that does not. Nothing here measures a circuit: the layer counts are the

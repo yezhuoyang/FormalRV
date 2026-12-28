@@ -48,9 +48,8 @@ open FormalRV.Examples.MeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_bas
   fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
   MxLC MxLC_pure_seq cxAct)
 open FormalRV.QParamSpec.CorpusArithModularAdder (maPrepConst_wt)
--- `shiftMap` and its algebra live in `MeasAdder` (MeasAdderShift); the `*At` cells live in
---   `CorpusMeasAdder` (ShiftedLedger).  Splitting them matters: one bad name kills a whole
---   `open` list.
+-- `shiftMap` and its algebra are in `Examples/MeasAdder/Shift.lean`, the `*At` cells in
+-- `Examples/MeasAdder/ShiftedLedger.lean`
 open FormalRV.Examples.MeasAdder.Spec
   (shiftMap shiftMap_comp shiftMap_id Frames_shiftMap Frames_mono)
 open FormalRV.Examples.MeasAdder (MxLC_seq')
@@ -207,25 +206,24 @@ theorem MxLC_addNoCarry (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J
     (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f))) (le_refl CB)
     (fun f => ncFwd_chan dim J hdim f) hinner (Frames_vFwd CB J (by omega))
 
-
 /-! ## §8 The carry-free adder's data map is the carry-computing one's, off the carries
 
 §7 gives `gidneyAddNoCarry`'s data map as `vMFirst ∘ vRevSeg J J ∘ vCas (J+2) ∘ vFwd J`.  This
-identifies it with `vAll J` — the map `MeasAdderLegacy.prog`'s row is about, and the one whose
-addition property is proved — at every wire that is not a carry.
+section identifies it with `vAll J`, the map of `MeasAdderLegacy.prog`'s row, whose addition
+property is proved, at every wire that is not a carry.
 
-Every step is a citation:
+The steps:
 
   vFwd_eq / vCas_eq                    the two `.prog` defines are the Gate post-states
   vRevSeg_eq_applyNat                  `vMFirst ∘ vRevSeg j j` is `gidneyMeasPropReverse (j+1)`
-                                       — the carry-free tail, already welded in `MeasAdderClassical`
+                                       — the carry-free tail (`Examples/MeasAdder/Classical.lean`)
   gidneyMeasPropReverse_rt             that measured cascade = the unitary one off the carries
   noCarry_post_eq_full_post            the matched `last`/`last_reverse` pair cancels
                                        (`Arithmetic/MeasuredAdder/MeasuredAdderNoCarry.lean`)
   vAll_eq_unitary_off_carry            and `vAll J` is that unitary chain, off the carries
 
-Off the carries, and that is the honest claim — the two adders differ exactly on the top carry
-wire, which is why they own `n` and `n-1` record slots.  See `MeasuredAdderNoCarry` §V. -/
+The restriction is needed: the two adders differ on the top carry wire, and they own `n` and `n-1`
+record slots.  See `MeasuredAdderNoCarry` §V. -/
 
 theorem ncAll_eq_vAll_off_carry (J : Nat) (f : BasisFn) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
@@ -239,17 +237,12 @@ theorem ncAll_eq_vAll_off_carry (J : Nat) (f : BasisFn) (q : Nat)
       noCarry_post_eq_full_post J f q hq,
       ← vAll_eq_unitary_off_carry J f q hq]
 
+/-! ## §8b Off the in-band carries only
 
-/-! ## §8b …and off the in-band carries only — which is what a real flag needs
-
-§8's hypothesis excludes every carry index, and that is stronger than the truth.  The two maps
-agree at every wire above the band as well, because both fix it: `Frm_vAll` for one and
-`Frm_ncChain` for the other.
-
-**And the stronger form is unusable where it matters.**  `gidneyModAddBack` puts its flag at
-`3*(J+2)+2`, which is `carry_idx (J+2)` — a carry index, sitting one slot above the width-`J+2`
-adder.  §8 as stated cannot speak about it, so a row over that gadget cannot use §8 at all.  The
-refinement below is what unblocks it: only carries with `m < J+2` are excluded. -/
+§8 excludes every carry index. The two maps also agree at every wire above the band, because both
+fix it (`Frm_vAll` for one, `Frm_ncChain` for the other). `gidneyModAddBack` puts its flag at
+`3*(J+2)+2`, which is `carry_idx (J+2)`, one slot above the width-`J+2` adder, so §8 does not apply
+to it. The version here excludes only the carries with `m < J+2`. -/
 
 theorem Frm_ncChain (J : Nat) :
     Frm (3 * (J + 2)) (fun f => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f)))) := by
@@ -315,7 +308,6 @@ theorem MxLC_seq_pure {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
   rw [ha f hf]
   exact cEval_bandMix_pure B Fb Bw base hBw hb hFb m (Fa f)
 
-
 /-! ## §10 `prepareConstRead` frames the record band
 
 The conjugation's two outer gates write only read wires `3k`, `k < W`, so they leave every wire
@@ -358,7 +350,6 @@ theorem Frames_prepareConstRead (B : Nat) :
         (Gate.applyNat (prepareConstRead p c) f))
       exact Frames_comp B _ _ (ih c (by omega)) hstep
 
-
 /-! ## §11 `addConstNoCarry`'s mixture ledger — the conjugation, composed
 
 `g_addConstNoCarry_lower` (§2) puts the gadget at `prep ; (adder ; prep)`.  §7 gives the adder's
@@ -368,9 +359,8 @@ with one rule each:
     inner  = adder ; prep      `MxLC_seq_pure`   (mixture, then pure)
     outer  = prep  ; inner     `MxLC_pure_seq`   (pure, then mixture)
 
-The data map is the conjugate, not yet "addition".  §8 says the middle factor is `vAll J` off
-the carries, and `Corpus/CorpusArithModularAdder.maAddConstG_applyNat` is the same conjugation
-identified with `addConstGate` for the unmeasured adder — that identification is the next step. -/
+The data map is the conjugate. `AddConstIsAddition` identifies it with `addConstGate` off the
+carries, from §8 and `maAddConstG_applyNat` (`Arithmetic/Corpus/CorpusArithModularAdder.lean`). -/
 
 theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
     (hcb : 3 * J + 6 ≤ CB) (hcbd : CB + (J + 1) ≤ dim) :
@@ -398,7 +388,6 @@ theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
       (MxLC_addNoCarry dim J CB hdim hcb hcbd) hprepCh hprepFr :)
   exact (MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
     (Gate.applyNat (prepareConstRead (J + 2) D)) _ (le_refl CB) hprepCh hinner hprepFr :)
-
 
 /-! ## §12 `prepareMaskedConstRead` frames the record band too — but needs one more thing
 
@@ -433,7 +422,7 @@ theorem Frames_prepareMaskedConstRead (B FL : Nat) (hfl : FL < B) :
         · rw [ite_eq_left hb]
           exact Frames_applyNat_CX B FL (read_idx p) hfl (by unfold read_idx; omega)
         · rw [ite_eq_right hb]; exact Frames_id B
-      -- both factors pinned: with `_ _` the unifier takes `F := id` (same trap as
+      -- both factors pinned: with `_ _` the unifier takes `F := id` (as in
       --   `AddConstIsAddition` §3).
       exact Frames_comp B (Gate.applyNat (prepareMaskedConstRead p P FL))
         (Gate.applyNat (if P.testBit p then Gate.CX FL (read_idx p) else Gate.I))
@@ -557,13 +546,12 @@ theorem MxLC_addNoCarryAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim
 
 /-! ## §15 The conjugation, at a base
 
-The last piece `gLoop2Step`'s first statement needs.  Two observations make it short.
+The ledger of `gLoop2Step`'s first statement, at an arbitrary base.
 
-**`Frames` is `applyNat_commute_update_above_dim`.**  `Frames B F` unfolds to
-`∀ g s b, B ≤ s → F (update g s b) = update (F g) s b`, and that lemma has exactly that statement
-for `F = Gate.applyNat g` under `Gate.WellTyped B g`.  So §10's and §12's hand-rolled inductions
-(`Frames_prepareConstRead`, `Frames_prepareMaskedConstRead`) are both instances of a one-liner —
-and the shifted preps need no new induction at all.
+`Frames B F` unfolds to `∀ g s b, B ≤ s → F (update g s b) = update (F g) s b`, which is the
+statement of `applyNat_commute_update_above_dim` for `F = Gate.applyNat g` under
+`Gate.WellTyped B g`. So `Frames_prepareConstRead` and `Frames_prepareMaskedConstRead` (§10, §12)
+are also instances of `Frames_of_wellTyped`, and the shifted preparations need no induction.
 
 The shifted prep's `WellTyped` comes from `shiftGate_wellTyped` composed with
 `prepareConstRead_wt_at` (the tight bound from `CondAddTightFlag` §1), so the band is
@@ -800,9 +788,9 @@ The masked prep's band is `3*m+8`, not `3*(m+2)`: its flag sits at `3*n+1 = 3*m+
 read wires, so the band has to reach the flag.  `prepareMaskedConstRead_wt_at` takes exactly that
 plus the flag/read disjointness, and `3*m+7 ≠ 3*j` settles the latter.
 
-The four pieces are named, not inlined, and that is load-bearing.  With `MxLC_seq' … _ _ _ _`
-the higher-order unifier splits the composite map at the wrong point — it took
-`Fb := applyNat prepMasked` and swept the rest into `Fa`.  Naming them pins the split. -/
+The four pieces are named definitions. With `MxLC_seq' … _ _ _ _` the higher-order unifier splits
+the composite map at the wrong point (`Fb := applyNat prepMasked`, with the rest in `Fa`); the names
+fix the split. -/
 
 noncomputable def l2sCom1 (dim dlogBase m cl modulus cb : Nat) : BaseCom dim :=
   Com.useq (gateCom dim (shiftGate dlogBase
@@ -835,18 +823,14 @@ noncomputable def l2sMap2 (dlogBase m cl modulus : Nat) : BasisFn → BasisFn :=
 
 /-! ## §18b The step's two maps frame at any separated bound
 
-**Why this exists: one variable was playing two roles.**  `MxLC_gLoop2Step` uses its record base
-`cb` for both the mixture ledger's band and the `Frames` bound of its two maps.  For a single step
-those coincide.  For `gLoop2` they do not: the loop composes trips through
-`Corpus.MxLCFold.MxLC_foldl`, whose `Frames` hypothesis is at the LOOP's base `cb`, while trip `k`'s
-own band sits at `cb + bandOffset k`.  `Frames` is antitone in its bound — a smaller bound is the
-stronger statement — so the trip-local facts do not transport upward.
+`MxLC_gLoop2Step` uses its record base `cb` for the mixture ledger's band and for the `Frames` bound
+of its two maps. `gLoop2` needs the two apart: it composes trips through `MxLC_foldl`, whose
+`Frames` hypothesis is at the loop's base `cb`, while trip `k`'s own band is at `cb + bandOffset k`.
+`Frames` at a smaller bound is the stronger statement, so the trip-local facts do not give it. Here
+the `Frames` bound `B` is a separate parameter.
 
-Same shape as the Gidney-2025 mask defect: a variable serving two roles reads fine until a
-consumer needs them apart.  Here the fix is to give the `Frames` bound its own name.
-
-They hold at the loop's base precisely because of the `.prog` repair (`dlogBase + 3*(D+2) ≤ cb`),
-which makes the separation available at every trip, since each trip's `m` is at most `D-3`. -/
+The maps frame at the loop's base because of `gLoop2`'s conjunct `dlogBase + 3*(D+2) ≤ cb`, since
+each trip's `m` is at most `D-3`. -/
 
 theorem Frames_l2sMap1 (dlogBase m cl modulus B : Nat)
     (hqcb : dlogBase + (3 * m + 12) ≤ B) :
@@ -881,7 +865,7 @@ theorem Frames_l2sMap1 (dlogBase m cl modulus B : Nat)
     (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus))) f)) (Gate.applyNat (shiftGate dlogBase
     (prepareConstRead (m + 1 + 2) (l2D (m + 2) cl modulus)))) hFrA1 hpC
 
-/-- …and the masked half, at the same arbitrary bound. -/
+/-- `Frames` for the second map of the step, at the same arbitrary bound. -/
 theorem Frames_l2sMap2 (dlogBase m cl modulus B : Nat)
     (hqcb : dlogBase + (3 * m + 12) ≤ B) :
     Frames B (l2sMap2 dlogBase m cl modulus) := by

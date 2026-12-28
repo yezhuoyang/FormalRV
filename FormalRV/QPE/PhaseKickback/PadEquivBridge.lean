@@ -73,8 +73,7 @@ Proof outline:
    both `r` and the combined index in `padEquiv (m+anc) (m+n)` form.
 5. Apply `pad_u_apply_reindex` to both LHS entry and RHS pad_u entry.
 6. Case split (2x2x2 = 8 cases) on `kron_vec_high r = x`, `lrH = yH`,
-   `lrL = yL`. Each case reduces to `combine_kron`-injectivity
-   arithmetic + `simp`. -/
+   `lrL = yL`. Each case reduces to the injectivity of `kron_vec_combine` and `simp`. -/
 theorem pad_u_shifted_kron_basis_factors
     {m anc n : Nat} (hn : n < anc)
     (M : Matrix (Fin 2) (Fin 2) ℂ)
@@ -382,6 +381,5 @@ theorem lifted_oracle_eigen_on_kron_basis_control_vec {m anc : Nat}
       = ζ • kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
   rw [uc_eval_map_qubits_shift_kron_basis_control_vec f h_wt x ψ]
   rw [h_eig, kron_vec_smul_right]
-
 
 end FormalRV.SQIRPort

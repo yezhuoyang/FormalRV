@@ -351,9 +351,8 @@ theorem sqir_style_modAddConst_dirtyFlag_carry_in_restored
       (decide (N ≤ x + c)) hbits (by omega) (by omega) h_flag_distinct hflag_out
 
 /-- **Flag holds `decide (N ≤ x + c)`.**
-The flag is dirty: it stores the comparison result, not the input
-`false`.  Naming the field `dirtyFlag` is mandatory; do not advertise
-this as clean modular addition. -/
+The flag is dirty: it stores the result of the comparison and does not return to its input value
+`false`, so this gate is not a clean modular addition. -/
 theorem sqir_style_modAddConst_dirtyFlag_flag_value
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -443,6 +442,5 @@ theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag
       hbits hN_pos hN hN2 hx hc h_flag_distinct h_flag_above
   · exact sqir_style_modAddConst_dirtyFlag_flag_value bits q_start N c x flagPos
       hbits hN_pos hN hN2 hx hc h_flag_distinct h_flag_above
-
 
 end FormalRV.Arithmetic

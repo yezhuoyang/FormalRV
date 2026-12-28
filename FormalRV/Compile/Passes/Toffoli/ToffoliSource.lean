@@ -9,8 +9,8 @@ Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.12.  The source side of `fuse-to
 program `toffV` (a negative quarter on `Z_t` for each absent bracket, the teleported `CCZ` with
 the factor `X_t`).  Both run to explicit branch lists (`runGItems_toff`, `vevalBody_toffV`),
 and every branch of either, its ports reset, is a weight times `U ρ U†` for one operator `U`
-(`quarter_ccz`), so each source branch is a fixed multiple of the program branch it is paired
-with (`toff_resets`).
+(`quarter_ccz`), so each source branch is a fixed multiple of the program branch it is paired with
+(`resets_compare`).
 
 * §1: quarters, evaluated (`QV`), and optional ones (`optB`).
 * §2: the two runs.

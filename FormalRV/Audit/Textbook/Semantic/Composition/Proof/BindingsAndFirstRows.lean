@@ -1,13 +1,10 @@
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
--- The release calculus.  `measurePhase` (§17) is a measure-and-fix-up band, which is exactly
---    what `FormalRV.Examples.Grover.Readout.ez_recordBandAt` is about.  Do not re-derive it here —
---    the same import is what `Corpus/MeasAdder/Proof.lean` and `Corpus/Primer/Proof.lean` already
---    do.
+-- for `ez_recordBandAt`, which gives the measured band of `measurePhase` (§17)
 import FormalRV.Examples.Grover.Readout
--- The previous design's verified arithmetic.  `Shor.prog`'s `MAJ`/`majChain`/
---    `umaChainRev`/`adder` are the Cuccaro tree; reuse it, never re-derive it.
+-- for the verified Cuccaro adder: `Shor.prog`'s `MAJ`/`majChain`/`umaChainRev`/`adder` are this
+-- circuit.
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
 -- for `cuccaro_target_val_testBit` / `cuccaro_read_val_testBit`: the bitwise form
 -- the corpus's `ensures` cells are written in.
@@ -50,7 +47,7 @@ open FormalRV.QParamSpec.BasisRail
 
 Rebuild marker: a `.prog` edit does not invalidate this olean — the file is not a Lean
 dependency. After editing `Shor.prog`, change this file (not just `touch` it: lake hashes
-content) or the constants below silently keep the old parse. -/
+content) or the constants below keep the earlier parse. -/
 
 prog_env shGadgets from "FormalRV/Examples/Shor/Shor.prog"
 qparmspec_defs shDefs from "FormalRV/Examples/Shor/Shor.prog"
@@ -135,19 +132,14 @@ theorem shMajChainInvReq_present :
 theorem shMAJinvReq_present : (shMAJinvReq.assumes.isSome && shMAJinvReq.ensures.isSome) = true :=
   rfl
 
-/-! ## §4 The first Shor rows, discharged
+/-! ## §4 The first Shor rows
 
 Three cells, all `basis → basis`, all through `BasisRail.specTriple_of_basis_relabel`.
 `swapW` and `qubitSwap` are the same three-CNOT cell under two names; `MAJ` is the primer's cell
 with `cw` for `cin` and its `define` table taken from this file (`shDefs`).
 
-These rows are the reason `Shor.prog`'s seventeen bad wire references were found: the
-lowering pins below do not hold against the old bodies.  `MAJ` lowered to `CCX (off+A) (off+B) 0`
-— carry wire pinned to qubit 0 — and `shMaj_lower` is what refused it.
-
-And a build trap: a `.prog` edit does not invalidate this module's olean, and `lake` hashes
-content so a bare `touch` does not either.  The pins passed against a stale parse until this file
-itself was changed. -/
+The lowering pins below fix every wire of these cells, so a wrong wire reference in the `.prog`
+breaks them. A `.prog` edit alone does not rebuild this module (§1). -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
@@ -481,9 +473,8 @@ Same three-gate shape as `MAJ`, and neither needs a `define`: their `ensures` is
 and `*` directly.  `val_xor` / `val_mul_var` / `val_var` below reduce any such expression to a `Nat`
 one, and are reusable across the whole corpus — every `⊕`/`*` `ensures` goes through them.
 
-`u * v` is and only because the binders bound `u`,`v` below 2.  The proof does not assume it: the
-eight-way `rcases` on `u,v,w ∈ {0,1}` is what discharges it, so a binder that ever widened would
-break this and not silently mean something else. -/
+`u * v` is the conjunction only because the binders bound `u`, `v` below 2. The proof uses these
+bounds in the eight-way `rcases` on `u,v,w ∈ {0,1}`, so it breaks if a binder is widened. -/
 
 -- the three ensures expressions, as the file writes them
 abbrev eA : SExpr := (SExpr.var "u").xor ((SExpr.var "w").xor

@@ -13,11 +13,10 @@ rows that read `GE2021.prog`.
 
 set_option autoImplicit false
 
-/-! ## Resource columns: a multiplication (two passes) and the modular exponentiation
+/-! ## The cost of a multiplication of two passes
 
-`gMultiplicationRwLoaded` is two runway passes; `gModExpIdealLoaded` repeats it over the
-multiplications. Their `resource` lines are the passes' lines doubled and the `laChain` defines,
-which now carry the fold pairs. -/
+`gMultiplicationRwLoaded` is two runway passes, and its `resource` line is the pass's line
+doubled. -/
 
 namespace GERunway
 

@@ -9,14 +9,14 @@ This module is the mirror of `Loop2FoldState`: the state column's bit-action, re
 own band, is the `unloop2StepNat` fold that `Unloop2LoopValue.gPyUnloop2_value` identifies with the
 program's `pyUnloop2` (`u2Base_fold_is_unloop2StepNat_fold`, `foldMap_u2F_is_shift`). `u2Base` is
 the base-zero bit-action of a trip: the step's two constant-adder maps in the inverse order. The
-module then takes one step the forward lane does not need: `gUnloop2`'s `assumes` is the forward
+module then takes one step the forward proof does not need: `gUnloop2`'s `assumes` is the forward
 fold and its `ensures` is `x0`, so the row needs the composite to collapse, which is exactly
 `Loop2Inverse.pyUnloop2_inverts_pyLoop2`. `u2Fold_target_inverts` returns `x0` on the forward fold's
 output and `u2Fold_target_carry` returns the carry residue to `|0⟩`.
 
 ## Side conditions
 
-Both side conditions are trivial here, unlike the forward lane's. `u2sBoth_state_at`'s threshold is
+Both side conditions are trivial here, unlike the forward proof's. `u2sBoth_state_at`'s threshold is
 `l2thrNat cl modulus (cl+u) < 2^(cl+u)`, and `cl ≤ cl+u` holds outright; its width condition
 `(cl+u-2)+3 ≤ W` is tightest at the last trip, not the first, and reads `D ≤ W`.
 -/
@@ -135,7 +135,7 @@ theorem u2Fold_target_inverts (dlogBase D cl modulus W x0 j : Nat)
   rw [u2Fold_target dlogBase D cl modulus W _ j hcl hclD hW hmd hj,
     FormalRV.Audit.Gidney2025.Loop2Inverse.pyUnloop2_inverts_pyLoop2 D cl modulus x0 hclD]
 
-/-- the carry residue comes back to `|0⟩` — free, for the same reason as the forward lane. -/
+/-- the carry residue comes back to `|0⟩` — free, for the same reason as the forward proof. -/
 theorem u2Fold_target_carry (dlogBase D cl modulus W x0 j : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
     foldMap (u2F dlogBase cl modulus) (D - cl)

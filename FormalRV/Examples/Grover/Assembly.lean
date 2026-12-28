@@ -85,12 +85,13 @@ theorem seq_lower_inv (a b : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (o
           rw [ha, hb] at h
           exact ⟨x, y, rfl, rfl, (Option.some.inj h).symm⟩
 
-/-! ## §2.  The two still-missing pieces, as named `Prop`s
+/-! ## §2.  The two pieces, as named `Prop`s
 
-Each is stated on the program's own sub-block, at the fuel `groverFuel = 32` actually forces, and
-each is quantified exactly as `grover_S` quantifies.  Nothing below weakens `grover_S`. -/
+Each is stated on one of the program's blocks, at the fuel that `groverFuel = 32` leaves it, and has
+the quantifiers of `grover_S`. `hBandUniform_holds` proves the first; the second stays a hypothesis
+in this file. -/
 
-/-- ⛔ **owed piece 1 — the opening H-band makes the uniform band superposition.**
+/-- **Piece 1: the opening H-band makes the uniform band superposition.**
 
 `|0…0⟩ ↦ superOf dim (range (2ⁿ)) (uniformAmp n) (bandAssign 0 n)`, on the lowering of the
 program's own `for i in 0..<n do H(i)` at the fuel the top-level `⨾` leaves it (31).
@@ -105,12 +106,12 @@ def HBandUniform : Prop :=
       c_eval CH (pureOf dim (fun _ => false))
         = superOf dim (Finset.range (2 ^ n)) (L2.uniformAmp n) (bandAssign 0 n)
 
-/-! ### Piece 1 is `Ex1_ParallelH` and a bridge of three lemmas.
+/-! ### Piece 1, from `Ex1_ParallelH`
 
-`FormalRV/QParam/Ex1_ParallelH.lean` already proves the H-band's lowering (`toBaseCom_unrollAsc_H`)
-and its action on `|0…0⟩⟨0…0|` (`hBandCom_makes_uniform`), ∀-parametrically.  What was missing is
-only that Grover's band is written `H(i)`, not `H(base + i)`, and that the two files spell the
-output state differently (`uniformBand * uniformBandᴴ` vs `superOf`). -/
+`FormalRV/QParam/Ex1_ParallelH.lean` proves the lowering of the H-band (`toBaseCom_unrollAsc_H`) and
+its action on `|0…0⟩⟨0…0|` (`hBandCom_makes_uniform`) at every width. The lemmas below match
+Grover's band, written `H(i)` instead of `H(base + i)`, and the two forms of the output state,
+`uniformBand * uniformBandᴴ` and `superOf`. -/
 
 /-- Grover's H-band elaborates to `Ex1_ParallelH`'s `unrollAsc` shape at base `0`. -/
 theorem elab_gH (aenv : ArrEnv) (f : Nat) (env : VarEnv) (n : Nat)
@@ -156,9 +157,7 @@ theorem hBandUniform_holds : HBandUniform := by
     have := hw.hanc; have := hw.hrec; have := hw.hdim; omega
   rw [pureOf_false, hBandCom_makes_uniform dim 0 n hfit, uniformBand_outer]
 
-/-- ⛔ **owed piece 2 — the `k`-loop is `k`-fold conjugation by one `L1Step` matrix.**
-
-Two things at once, and they are the two structurally hard ones:
+/-- **Piece 2: the `k`-loop is `k`-fold conjugation by one `L1Step` matrix.** It says two things:
 
   * the `forRange "t"` lowering is the `k`-fold composite of one body (loop unrolling), and
   * one body — `groverOracle ⨾ groverDiffusion` — acts on band superpositions as conjugation by a
@@ -178,9 +177,7 @@ def LoopIsIterate : Prop :=
 
 /-! ## §3.  The assembly -/
 
-/-- **`grover_S` from the two owed pieces.**
-
-Everything else is landed and used directly:
+/-- **`grover_S` from the two pieces.** The proof uses:
 
   * `L2.from_uniform_of_l1Step` (which is `L2.iterate_of_l1Step` ∘ `L2.l1Step_twoValR`, and via
     `L2.l1Update_twoValR` rests on `GroverBandSpan.bandSpan_holds` — the unconditional L1),
@@ -204,7 +201,7 @@ theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S :
   -- the band-layout facts
   have hfit : rec + n + n ≤ dim := hw.hdim
   have hs : s < 2 ^ n := hw.hs
-  -- the two owed pieces
+  -- the two pieces
   obtain ⟨G, hG, hiter⟩ := h2 dim n k s anc rec hw CK hCK
   have hH := h1 dim n k s anc rec hw CH hCH
   -- the state after the H band and the k-loop
@@ -218,21 +215,20 @@ theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S :
       Complex.conj_ofReal _,
     ← Complex.ofReal_mul, L3.groverProb_eq_sq hw.hn k, sq]
 
-/-- **The honest residual, in one hypothesis.**  Piece 1 is discharged above, so
-`grover_S` now rests on `LoopIsIterate` alone. -/
+/-- `grover_S` from `LoopIsIterate` alone: the first piece is `hBandUniform_holds`. This hypothesis
+is not proved in this file; `SClose.grover_S_holds` proves `grover_S` without it, through
+`Init.GroverTripBody`. -/
 theorem grover_S_of_loop (h2 : LoopIsIterate) : grover_S :=
   grover_S_of_pieces hBandUniform_holds h2
 
-/-! ## §4.  The owed pieces are not vacuous — piece 2's `∃ G` interface is met by the real gadget
+/-! ## §4.  Piece 2 is not vacuous
 
-`L2.mcz_l1Step` produces exactly an `L1Step G 0 n s` from the `mcz` gadget's own lowering, at every
-`n ≥ 2`.  So the only thing `LoopIsIterate` adds beyond what is already proved is
-(i) the loop unrolling and (ii) the identification of `groverOracle ⨾ groverDiffusion`'s lowering
-with the `mczG` sandwich.
+`L2.mcz_l1Step` gives an `L1Step G 0 n s` from the lowering of the `mcz` gadget, at every `n ≥ 2`,
+so the matrix `G` of `LoopIsIterate` exists. What `LoopIsIterate` adds is the unrolling of the loop
+and the identification of the lowering of `groverOracle ⨾ groverDiffusion` with that matrix.
 
-And it exposes a real hypothesis gap: `mcz_l1Step` needs `base + anc + n < dim` strictly, while
-`GroverW` gives only `anc + (n−2) + n ≤ dim`.  At `n = 2` those differ (`anc + 2 ≤ dim` vs
-`anc + 2 < dim`), so the `mcz` inhabitant does not cover the whole of `GroverW` as stated. -/
+`L2.mcz_l1Step` needs the strict bound `base + anc + n < dim`. `GroverW` implies it
+(`SClose.groverW_supplies_the_strict_dim_bound`). -/
 theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
     (h2 : 2 ≤ n) (hna : n ≤ anc) (hdim : anc + n < dim) (hs : s < 2 ^ n) :
     ∃ G : Square dim, L2.L1Step G 0 n s := by
@@ -245,8 +241,7 @@ theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
 
 /-- **`LoopIsIterate` is not vacuously true.**  Its `∀ CK, lowering = some CK → …` premise is
 satisfied at every `W`-admitted point: `grover_W_holds` says the whole program lowers, and
-`seq_lower_inv` splits that into the three blocks.  So a lane cannot "close" `grover_S` by
-arranging for `gK` not to lower. -/
+`seq_lower_inv` splits that into the three blocks. -/
 theorem loop_lowers_at_every_W (dim n k s anc rec : Nat) (hw : GroverW dim n k s anc rec) :
     ∃ CK : BaseCom dim,
       (elabAt groverGenv [] 30 (groverEnv n k s anc rec) gK).toBaseCom [] dim

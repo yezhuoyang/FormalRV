@@ -91,10 +91,8 @@ theorem windowedSwapLoadAdapter_update_frame
     (over windows `0..numWin-1`) commutes with `qubit_swap a b` when
     `a, b` are disjoint from all of the loader's source/window
     positions.  Proven from the update-frame (both swapped values
-    slide through the loader) plus `preserves_disjoint` (the loader
-    leaves `a, b` fixed).  This is the step that lets each new
-    window's swap block move past the recursive loader in the
-    involution induction. -/
+    slide through the loader) and from the fact that the loader leaves `a, b` fixed. The induction
+    for the involution uses this to move each window's swap past the loader. -/
 theorem windowedSwapLoadAdapter_comm_swap
     (bits : Nat) (b0Idx b1Idx : Nat → Nat) (numWin a b : Nat) (g : Nat → Bool)
     (hab : a ≠ b)
@@ -216,11 +214,10 @@ theorem windowedSwapLoadAdapter_involutive
     rw [qubit_swap_involutive (bits - 1 - (2 * n + 1)) (b1Idx n) _
           (by have := h_b1_above n hlt; omega)]
 
-/-- **gap-1 `h_unload` — closed at the concrete layout.** Combining
-    `windowedUnload_of_involutive` (§5c) with the now-proven loader
-    involution, with every disjointness/bound hypothesis discharged by
-    `omega` at the layout `wb0Idx k = 2·bits+3+2k`,
-    `wb1Idx k = 2·bits+4+2k`, `wnumWin = bits/2`.  Requires `2 ∣ bits`. -/
+/-- **The unload step at the concrete layout** (the hypothesis `h_unload` of
+    `windowedInplaceModMul_roundTrip`), from `windowedUnload_of_involutive` and the loader
+    involution. The layout is `wb0Idx k = 2·bits+3+2k`, `wb1Idx k = 2·bits+4+2k`,
+    `wnumWin = bits/2`.  Requires `2 ∣ bits`. -/
 theorem windowed_unload_concrete (bits anc y : Nat)
     (h_even : 2 ∣ bits) (h_anc_pos : 0 < anc) (hy : y < 2 ^ bits) :
     Gate.applyNat (windowedSwapLoadAdapter bits (wb0Idx bits) (wb1Idx bits) (wnumWin bits))
@@ -247,6 +244,5 @@ theorem windowed_unload_concrete (bits anc y : Nat)
       (fun i j _ _ _ => by unfold wb1Idx wb0Idx; omega)
       (fun i j _ _ hij => by unfold wb1Idx; omega)
       g)
-
 
 end FormalRV.Arithmetic.WindowedShorConnection

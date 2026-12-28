@@ -56,9 +56,9 @@ def gcount : Gate → Nat
   | CCX _ _ _    => 1
   | seq g₁ g₂    => gcount g₁ + gcount g₂
 
-/-- Sequential depth (sum of primitive depths).
-    True parallel depth would require a `par` constructor and a different
-    cost — a Cuccaro adder is sequential, so this suffices for now. -/
+/-- Sequential depth: the sum of the primitive depths. `Gate` has no parallel constructor, so this
+is an upper bound on the parallel depth. For a sequential circuit such as the Cuccaro adder the two
+agree. -/
 def depth : Gate → Nat
   | I            => 0
   | X _          => 1

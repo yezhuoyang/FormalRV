@@ -5,52 +5,24 @@ import FormalRV.Core.FoldMax
 /-!
 # `Circ.embed` as a placed wire map
 
-This module proves that `Circ.embed o b` is the shift map applied to `b`, the fact that lets the
-`embed` constructor be replaced by `Circ.place`. The resource half is unconditional
-(`embed_place_cost`), and the correctness half, `embed_is_a_wire_map`, holds on the canonical
-`toBaseCom` rail under the side conditions `EmbedsCaptureFree` and `CtrlArmStable`. It also defines
-wire renaming for `UCom` and `Com` (`UCom.renameWires`, `Com.renameWires`), the shape a theorem for
-general maps would need. A placement moves wires but not classical record slots, exactly as `embed`
-does (`place_rdBody_moves_the_wire_not_the_slot`), and a controlled phase over an embedded `Rz` is
-the one shape the theorem must refuse (`ctrlArm_rejects_embed_over_Rz`).
+`Circ.embed o b` is the shift map applied to `b`: it costs and lowers exactly as
+`Circ.place (MapExpr.shift o) b`.
 
-## Why the theorem is needed
+The resource half, `embed_place_cost`, needs no side condition; it is an instance of `place_costN`,
+which holds for every map. The correctness half, `embed_is_a_wire_map`, is an instance of
+`place_toBaseCom`. That theorem is stated on `Circ.toBaseCom` for every map that translates
+(`MapTranslatesBy`), because a composition of shifts is not syntactically a shift. Its side
+conditions are capture freedom (`EmbedsCaptureFree`), an offset that ignores the loop binders of the
+body, and stability of the `ctrl q (Rz t k)` arm of `toBaseCom` (`CtrlArmStable`), which refuses a
+controlled phase over an embedded `Rz` (`ctrlArm_rejects_embed_over_Rz`).
 
-The `Circ.call` node carries a mandatory `place : MapExpr` and `Circ.place` applies an arbitrary map
-to a circuit, so `Circ.embed o b` is redundant: it is the shift map applied to `b`. Deleting a
-constructor from a frozen tree is safe only if that redundancy is a theorem.
+A placement moves wires and leaves classical record slots alone, as `embed` does
+(`place_rdBody_moves_the_wire_not_the_slot`). §5 checks this on `toBaseCom`, `runAt` and `denote`.
 
-## Records
-
-The record namespace is global and a placement addresses qubits only. Under `embed o`, the rails
-`Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` move wires by the offset and leave the record slot
-`c` of a `measure` or `cif` unshifted, and `Circ.place` does the same. So record-reading and
-record-writing bodies are inside the transport (`migration_covers_a_record_reading_body`,
-`migration_covers_a_record_writing_body`, `runAt_rail_accepts_the_migration`,
-`denote_rail_accepts_the_migration`); `Audit/Semantic/Shared/Composition/PlacementFixesRecords.lean`
-enforces the record rule. `RecordFree` is kept only to show this is a widening
-(`recordFree_still_rejects_rdBody`).
-
-## Two independent halves
-
-- §3, resource: `place m b` costs exactly what `b` costs, for every map `m`, with no side condition
-  (`place_costN`).
-- §4, correctness: `place_toBaseCom` says a placed circuit lowers to the original at the
-  accumulated offset. It is stated for any translation (`MapTranslatesBy`), since
-  `shift o ∘ shift o'` is not syntactically a `shift`, so nested `embed`s migrate in one pass. Its
-  side conditions are capture freedom (loop capture and the `#i` map binder, `EmbedsCaptureFree`),
-  stability of `toBaseCom`'s `ctrl q (Rz t k)` arm (`CtrlArmStable`), and an offset that ignores
-  the body's loop binders.
-  `translates_gen` shows a `table` map is never a translation; for such maps (`MapMapsBy`) no
-  `toBaseCom` theorem is proved here.
-
-## Opaque calls
-
-The file does not use `wireShiftC`. It is stated over `Circ.place`, whose `call` arm composes the
-placement into the call's own `MapExpr`. `toBaseCom` refuses a `call`, so the `call` case of §4 is
-`none = none`: for a program containing an opaque call, such as the frozen Shor stage 2
-`ctrl j (embed m (call "modMulMCP" …))`, only the resource half carries content. §6 records this
-boundary in the `embed` census, and §5 holds the anti-vacuity witnesses and negative controls.
+Not proved: a `toBaseCom` theorem for maps that are not translations (`MapMapsBy`), such as tables.
+`toBaseCom` refuses a `call`, so for a program with an opaque call only the resource half has
+content (§6). The file also defines wire renaming for `UCom` and `Com` (`UCom.renameWires`,
+`Com.renameWires`).
 -/
 
 namespace FormalRV.QParam.EmbedMap
@@ -209,8 +181,8 @@ def MapTranslatesBy (aenv : ArrEnv) (m : MapExpr) (d : VarEnv → Nat) : Prop :=
   ∀ (q : GExpr) (env : VarEnv),
     (m.apply q).map (fun e => e.eval env aenv) = some (d env + q.eval env aenv)
 
-/-- `shift o` translates by `o`.  The hypothesis is not decoration: `MapExpr.apply` is
-    `GExpr.subst` at the map binder `#i`, so an `o` mentioning `#i` would be captured. -/
+/-- `shift o` translates by `o`. The offset must not mention the map binder `#i`: `MapExpr.apply`
+substitutes for `#i` and would capture it. -/
 theorem shift_translates (aenv : ArrEnv) (o : GExpr) (ho : idxVar ∉ o.freeVars []) :
     MapTranslatesBy aenv (MapExpr.shift o) (fun env => o.eval env aenv) := by
   intro q env
@@ -596,18 +568,15 @@ theorem translation_fixes_a_record_only_if_zero {aenv : ArrEnv} {m : MapExpr} {d
   have := translate_eval h hc env
   omega
 
-/-! ## Wire renaming — the operation `BaseCom` was missing, and why the transport needed it
+/-! ## Wire renaming on `BaseCom`
 
-`place_toBaseCom` below is stated for `MapTranslatesBy` — a map that is a translation by
-`d : VarEnv → Nat` — and `translates_gen` proves a `table` map can never satisfy it (it refuses a
-non-closed wire at `q := var "z"`).  So the placement transport covers `shift` and nothing else,
-which is exactly the gap `FormalRV/QParamSpec/Placement.lean` records: for a
-`pair`/`table`/permutation map there is no `toBaseCom` theorem, and those are the maps the placement
-field was introduced for.
+`place_toBaseCom` below is stated for `MapTranslatesBy`, a map that is a translation by
+`d : VarEnv → Nat`. A `table` map does not satisfy it (it refuses a non-closed wire at
+`q := var "z"`), so that transport covers `shift` only.
 
-The obstruction was never the induction; it was that the conclusion had no shape.  For a
-translation you can say "lowers at a shifted offset"; for a permutation you cannot, because
-`BaseCom` had no wire-renaming operation to state the answer with.  It has one now. -/
+For a translation the conclusion is "lowers at a shifted offset". For a `pair`, a `table` or a
+permutation there is no such offset, and the conclusion has to rename the wires of the lowered
+command. This section defines that renaming. -/
 
 namespace FormalRV.Framework
 
@@ -619,10 +588,9 @@ def UCom.renameWires {U : Nat → Type} {dim : Nat} (f : Nat → Nat) : UCom U d
   | .app2 u m n   => .app2 u (f m) (f n)
   | .app3 u m n p => .app3 u (f m) (f n) (f p)
 
-/-- Rename every wire of a program, including the measured wire of a `meas` node.
-    The `meas` wire is not decoration: `Com.meas c` re-measures wire `c`, so a rename that
-    skipped it would silently condition feed-forward on the wrong wire — the same defect class
-    `Circ.classicalOK` exists to exclude. -/
+/-- Rename every wire of a program, including the measured wire of a `meas` node. `Com.meas c`
+measures wire `c`, so a renaming that skipped it would condition the two branches on the wrong
+wire. -/
 def Com.renameWires {U : Nat → Type} {dim : Nat} (f : Nat → Nat) : Com U dim → Com U dim
   | .cskip      => .cskip
   | .useq a b   => .useq (Com.renameWires f a) (Com.renameWires f b)
@@ -694,7 +662,7 @@ theorem translatesBy_mapsBy {aenv : ArrEnv} {m : MapExpr} {d : VarEnv → Nat}
 
     **This is the measuring-callee transport.**  It never mentions a `Gate`, so unlike
     `EmbedOuterRelabel`'s `straightLine` route it applies to a body that measures and reads
-    `when c[…]` — which is what `Gidney2025.prog:732` actually places. -/
+    `when c[…]` — which is what `Gidney2025.prog` actually places. -/
 theorem place_toBaseCom (aenv : ArrEnv) (dim : Nat) :
     ∀ (b : Circ) (m : MapExpr) (d : VarEnv → Nat) (c : Circ),
       MapTranslatesBy aenv m d →
@@ -971,7 +939,6 @@ theorem embed_is_a_wire_map (aenv : ArrEnv) (dim : Nat) (o : GExpr) (b c : Circ)
   rw [this]
   rfl
 
-
 /-! ## §5. Anti-vacuity and the negative controls
 
 §4 is an `Option`-valued equation, so it would be satisfied by a placement that never succeeds or a
@@ -1089,9 +1056,8 @@ theorem migration_theorem_applies :
     record-reading body, the exact shape `straightLine` also refuses.  §4 covers it, so the
     transport is stated and proved on a body that reads a classical slot.
 
-    This is the theorem the whole `@ map` question turned on: a placed callee that measures or
-    reads `when c[…]` now has a lowering identity, hence a channel identity, without any fragment
-    hypothesis. -/
+    So a placed callee that measures or reads `when c[…]` has a lowering identity, hence a channel
+    identity, without a fragment hypothesis. -/
 theorem migration_covers_a_record_reading_body :
     plcRdBody.toBaseCom [] 8 [] 0 = (Circ.embed (GExpr.lit 5) rdBody).toBaseCom [] 8 [] 0 :=
   embed_is_a_wire_map [] 8 (GExpr.lit 5) rdBody plcRdBody
@@ -1152,8 +1118,7 @@ theorem runAt_rail_accepts_the_migration :
     Circ.runOn [] [] 8 8 embRd = Circ.runOn [] [] 8 8 plcRd := rfl
 
 /-- **`denote` agrees too**, for the same reason: its `embed` arm slides the qubit window by `o`
-and passes the classical component `s.2` through untouched — which is now exactly what `place`
-does. -/
+and passes the classical component `s.2` through untouched, which is what `place` does. -/
 theorem denote_rail_accepts_the_migration :
     (Circ.denote [] [] embRd (fun j => j == 3, fun _ => false)).1 6
       = (Circ.denote [] [] plcRd (fun j => j == 3, fun _ => false)).1 6 := rfl
@@ -1178,11 +1143,11 @@ theorem ctrlArm_rejects_embed_over_Rz :
           = headIsRz (Circ.embed (GExpr.lit 5) (Circ.Rz (GExpr.lit 1) (GExpr.lit 3))) := h.1
   exact Bool.noConfusion h1
 
-/-- …and the shape the whole refactor exists for — the frozen Shor stage 2,
+/-- The shape of stage 2 of the Shor program,
     `ctrl j (embed m (call "modMulMCP" …))` — is admitted.  The placed head is a `call`, not an
     `Rz`, so both sides take the general arm.  Its lowering is `none` (see §6): `toBaseCom`
     refuses an opaque call, so §4 covers stage 2's shape but says nothing about its value until the
-    callee is inlined.  §3, the resource half, covers it unconditionally. -/
+    callee is inlined.  §3, the resource half, covers it without this condition. -/
 theorem ctrlArm_admits_frozen_stage_two :
     CtrlArmStable (Circ.ctrl (GExpr.var "j")
       (Circ.embed (GExpr.var "m")
@@ -1197,8 +1162,8 @@ theorem embedsCaptureFree_frozen_stage_two :
   · simp [FormalRV.Symbolic.NExpr.freeVars, idxVar]
   · intro v hv; simp [Circ.loopBinders] at hv
 
-/-- And the capture condition is load-bearing: `embed j (forRange j …)` is rejected.  Under
-    `embed` the offset `j` is the outer `j`; under a placement it is the loop index. -/
+/-- The capture condition is needed: `embed j (forRange j …)` is rejected. Under `embed` the offset
+`j` is the outer `j`; under a placement it is the loop index. -/
 theorem embedsCaptureFree_rejects_loop_capture :
     ¬ EmbedsCaptureFree (Circ.embed (GExpr.var "j")
         (Circ.forRange "j" (GExpr.lit 0) (GExpr.lit 4) (Circ.X (GExpr.var "j")))) := by
@@ -1217,7 +1182,6 @@ three side conditions hold (§5 shows all three are syntactic).  A term containi
 * `ctrl _ (embed _ … (Rz _ _))`, which `CtrlArmStable` rejects (§5 says why);
 * an `embed` over an opaque `call`: `toBaseCom` refuses a `call`, so both lowerings are `none` and
   the semantic half is `none = none`.  The resource half (§3) is unconditional and covers it. -/
-
 
 /-! ## §7. The gate — every theorem above, axiom-checked -/
 

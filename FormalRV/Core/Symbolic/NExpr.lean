@@ -6,7 +6,7 @@ environments (`ScalarEnv`, `Env`, `VarEnv`, `ArrEnv`), its one evaluator `NExpr.
 structural order `NExpr.compare` that fixes canonical term order in the normal form of `Poly.lean`.
 The module has no FormalRV imports, so every layer may import it: `FormalRV/QEC` (rule R2 forbids it
 from importing `FormalRV.Shor.*`), the QParam circuit language, the readers of the generated stages
-and the audit lanes. `GExpr` (`FormalRV/QParam/GateLang.lean`) and `IdxExpr`
+and the paper audits. `GExpr` (`FormalRV/QParam/GateLang.lean`) and `IdxExpr`
 (`FormalRV/QParamQEC/IdxExpr.lean`) are `abbrev`s of this type, with their constructor names and
 methods re-exported in their own namespaces, so there is one inductive, one evaluator and one normal
 form. See `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.1 and §9.
@@ -59,9 +59,9 @@ inductive NExpr where
       Array-valued parameters (`P[k]`, `w[j]`, `tSynth[e]`) have no closed form; they are data,
       supplied by an `ArrEnv`, and an unbound table reads `0`. -/
   | idx (name : String) (i : NExpr)
-  /-- `if x < y then a else b` — the one conditional, and it exists for exactly one reason: a
-      multi-band wire map `i ↦ if i < n then i else anc + (i - n)`.  It does not fold at a
-      symbolic comparison (`QParamSpec/Core/PlacementLimit.lean` §1), which is the point. -/
+  /-- `if x < y then a else b`, the only conditional. It exists for the multi-band wire map
+  `i ↦ if i < n then i else anc + (i - n)`. It does not fold when the comparison is symbolic
+  (`QParamSpec/Core/PlacementLimit.lean` §1). -/
   | ifLt (x y a b : NExpr)
   /-- the exact maximum of a table's entries strictly below `bound`; empty means zero -/
   | tableMax (name : String) (bound : NExpr)
@@ -143,14 +143,14 @@ def sumBelow (f : Nat → Nat) : Nat → Nat
 
 /-! ### The reserved supplier of record contents -/
 
-/-- **the reserved `ArrEnv` key a `recBand` reads** — slot `j` ↦ its bit (`0`/nonzero).
-**record-indexed, NOT wire-indexed.**  `Ctx.regs` is indexed by wire and `Ctx.rbase` is the
-record base — `c[j]` is wire `rbase + j` (`Ctx.recBase` in
-`FormalRV/QParamSpec/QParam/QParamAst.lean`).  The offset is applied once, by the supplier
-`recRegsEnv` below, at the one place that knows the base; the node itself is 0-based and private,
-exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`). an unsupplied key decodes to
-`0`, the same honest neutral `Ctx.regs` already declares for itself.  `#` cannot occur in a surface
-identifier, so `#regs` is unforgeable from program text — the same guarantee `idxVar` relies on. -/
+/-- **The reserved `ArrEnv` key a `recBand` reads**: slot `j` maps to its bit (`0` or nonzero).
+
+The table is indexed by record, not by wire. `Ctx.regs` is indexed by wire and `Ctx.rbase` is the
+record base, so `c[j]` is wire `rbase + j` (`Ctx.recBase` in
+`FormalRV/QParamSpec/QParam/QParamAst.lean`). The supplier `recRegsEnv` below applies this offset
+once; the node itself counts from 0, as a `c[k]` slot in a circuit does (`parseSlot` in
+`Parser.lean`). A key that is not supplied decodes to `0`, the default of `Ctx.regs`. `#` cannot
+occur in a surface identifier, so program text cannot name `#regs`. -/
 def recRegsArr : String := "#regs"
 
 /-- The `ArrEnv` entry a consumer supplies for `c[band]`, built from a wire-indexed register

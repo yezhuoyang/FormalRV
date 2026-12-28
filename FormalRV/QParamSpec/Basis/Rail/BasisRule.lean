@@ -28,10 +28,10 @@ import FormalRV.QParamSpec.ExprLemmas
 # The basis-action rule, the driver and the loop rule
 
 The rule every basis-writer row needs from the density semantics (`c_eval_pure_of_basis_action`)
-and its gate instances (`c_eval_x_pure`, `c_eval_cx_pure`, `c_eval_ccx_pure`); reading a `define`
-(`NAME_unfold`); the driver `specTriple_of_basis_relabel`; the loop rule `c_eval_loop_basis`, by
-which a `for` loop is a fold; reading a value out of a band write (`foldl_setAt_eq`); and `flip` as
-XOR (`flip_eq_xor`, `testBit_flip`).
+and its gate instances (`c_eval_x_pure`, `c_eval_cx_pure`, `c_eval_ccx_pure`); reading a `define`;
+the driver `specTriple_of_basis_relabel`; the loop rule `c_eval_loop_basis`, by which a `for` loop
+is a fold; reading a value out of a band write (`foldl_setAt_eq`); and `flip` as XOR (`flip_eq_xor`,
+`testBit_flip`).
 -/
 
 namespace FormalRV.QParamSpec.BasisRail
@@ -61,10 +61,10 @@ theorem c_eval_pure_of_basis_action {dim : Nat} (U : BaseUCom dim) (f f' : Basis
       = f_to_vec dim f' * (f_to_vec dim f')ᴴ := by
   rw [c_eval_embedU_pure, h]
 
-/-! ## §2 The gates — each a two-line instance of §1
+/-! ## §2 The gates, each an instance of §1
 
-These are the only place `Gate.toUCom_*` is unfolded on the corpus rail.  A row that reaches for
-`gate_cx_acts_on_basis` directly is building a second rail. -/
+Rows should use these lemmas. They should not unfold `Gate.toUCom_*` or use `gate_cx_acts_on_basis`
+directly. -/
 
 /-- CNOT: XOR the control into the target. -/
 theorem c_eval_cx_basis (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hne : c ≠ t) (f : BasisFn) :
@@ -150,7 +150,7 @@ noncomputable def pureOf (dim : Nat) (f : BasisFn) : DensityMat dim :=
 because `pureOf` is defined here and they come earlier in the file.  The two are defeq but `rw`
 matches syntactically, so every row that works at `pureOf` — which is every row, since §4's driver
 and §5's loop rule both speak `pureOf` — has to cross the gap.  Crossing it once, here, is the
-alternative to each lane keeping its own three-line restatement (two already had). -/
+alternative to each proof keeping its own three-line restatement (two already had). -/
 
 theorem c_eval_x_pure (dim n : Nat) (h : n < dim) (f : BasisFn) :
     c_eval (Com.embedU (BaseUCom.X n)) (pureOf dim f) = pureOf dim (update f n (!f n)) :=

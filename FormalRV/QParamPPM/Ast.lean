@@ -31,7 +31,7 @@ open FormalRV.Descent (GateS)
 /-! # The QParamPPM abstract syntax — its one and only home
 
 QParamPPM owns the language; a compiler imports it and targets it, so a `.qppm` program can be
-spoken about without importing a compiler lane or another PPM encoding.  Nothing here mentions a
+spoken about without importing a compiler or another PPM encoding.  Nothing here mentions a
 compiler, a lowering, or a semantics.
 
 `RotSym.eval : RotSym → RotN` is not here.  It converts a symbolic rotation into `LowerRotN`'s
@@ -42,20 +42,15 @@ ground `RotN` -- a bridge to another model, not syntax of this one -- and lives 
 `QParamPPMAST` is `PPMSym` (`FormalRV/Descent/Parametric.lean`) with four leaves added.  Its qubit
 indices are `GExpr`, so it is the program's own indexing — nothing is evaluated at compile time. -/
 
-/-- **Which register a site names.**
+/-- The register that a qubit site names.
 
-The register is on the site, not on the operation -- the same correction the system layer
-already forced, and for the same reason.  T-injection's joint measurement `measure Z q[c] Z q[t] Z
-anc[0]` touches a data qubit and a resource qubit in one Pauli product, so an op-level tag could not
-say which was which.
+The register belongs to the site and not to the operation, because one Pauli product may touch both
+kinds: T-injection measures `Z q[c] Z q[t] Z anc[0]`. It also decides placement. A call's
+`@ shift(k)` moves `q` sites by `k` and leaves `anc` sites where they are (`PReg.offset`); an
+injection ancilla in the `q` space would be moved onto another gadget's data.
 
-And it is load-bearing, not cosmetic.  `RotSym.eval` adds a call's `@ shift(k)` offset to
-every factor index (`off + f.qubit.eval`).  Put the injection ancilla in the `q` space and any
-gadget invoked under a shift moves its ancilla by `k` -- directly into another gadget's data.  An
-`anc` site is immune to the offset: the resource register is not what a placement map places.
-
-The classical side needs no such tag: `.meas q c` already offsets the qubit and not the
-destination bit, so a record index is shift-immune today. -/
+The classical side needs no such tag for placement: `.meas q c` offsets the qubit and not the record
+index. -/
 inductive PReg where
   | q      -- the program's own qubits: placed by `@ shift`
   | anc    -- resource qubits (magic-state injection sites): not placed
@@ -111,16 +106,12 @@ instance : CoeHead GExpr CSite := ⟨fun e => ⟨e, .c⟩⟩
 
 def CSite.pretty (s : CSite) : String := s.reg.pretty ++ "[" ++ s.idx.pretty ++ "]"
 
-/-- **Where the `m` register starts in the ground classical space.**
+/-- Where the `m` register starts in the ground classical space.
 
-A parameter-point binding, not a number invented here -- the same mechanism `ppmRot` already
-uses for `tSynth`/`synthAnc`/`synthBits`.  The ground `PPMStmt` layer has one classical space, so
-`m[i]` has to land somewhere definite, and the only honest source for that base is the program's
-own record width, which is a `GExpr` over the program's parameters.
-
-Unbound, this returns 0 and the `m` bits collide with the records.  That is the
-`supportsOf`-`.getD` defect shape and it is not defended by a default -- a wrong base is a wrong
-base.  It is defended by `needsMBase`, which a consumer must check before grounding. -/
+The ground `PPMStmt` layer has one classical space, so `m[i]` needs a base above the program's own
+records. The base is the parameter binding `mBase`, supplied like `tSynth`, `synthAnc` and
+`synthBits` for `ppmRot`. If it is not bound, this returns 0 and the `m` bits collide with the
+records. A consumer must check `needsMBase` before grounding. -/
 def mBaseOf (aenv : ArrEnv) : Nat :=
   match aenv.lookup "mBase" with | some f => f 0 | none => 0
 
@@ -370,14 +361,8 @@ def QParamPPMAST.substEWithAvoid (avoid : List String) (σ : List (String × GEx
   | .app a b        => .app (QParamPPMAST.substEWithAvoid avoid σ a)
                             (QParamPPMAST.substEWithAvoid avoid σ b)
   | .embed o b      => .embed (o.subst σ) (QParamPPMAST.substEWithAvoid avoid σ b)
-  -- **The predicate is substituted too, and it was not.**  This arm read `.ite p …`, leaving
-  -- the guard in terms of the callee's formals while the body around it had been rewritten to the
-  -- caller's arguments.  `eventsIn` then evaluated that guard in the CALLER's environment, so a
-  -- compile-time `if` inside a gadget branched on whatever the caller happened to bind to a name
-  -- the callee owns — wrong whenever it terminates, and non-terminating when it does not:
-  -- `Lookup.prog`'s `unaryQROMSegCoh` is self-recursive under `if d != 0`, and with `d` never
-  -- decreasing the expansion ran forever (measured: no result at a 2,000,000-frame stack).
-  -- `Circ.substE` has always done this correctly (`.ite (p.subst σ) …`); the PPM copy dropped it.
+  -- The predicate is substituted as well as the branches. A guard left in terms of the formals of
+  -- the callee would be evaluated in the environment of the caller.
   | .ite p x y      => .ite (p.subst σ) (QParamPPMAST.substEWithAvoid avoid σ x)
                             (QParamPPMAST.substEWithAvoid avoid σ y)
   | .forRange v l h b =>
@@ -431,7 +416,6 @@ def QParamPPMAST.seqAll : List QParamPPMAST → QParamPPMAST
   | [p]     => p
   | p :: ps => .app p (QParamPPMAST.seqAll ps)
 
-
 /-- The AST of a QParamPPM program is `QParamPPMAST`, defined above. `Body` is the name the
 parser, the renderer and the spec layer use. -/
 abbrev Body := QParamPPMAST
@@ -444,19 +428,13 @@ structure QppmFile where
   /-- `params n, a, rec` — the symbolic parameters. -/
   params  : List String := []
   /-- **The `amps` names the artifact declares** — e.g. `amps α`.
-  **Without this field every spec citing an amplitude is vacuous, and silently so.**
-  `SExpr.evalF`'s `.app` arm is `| none => 0`, so `ensures {{ Σ x . α(x) * … }}` over an artifact
-  that cannot resolve `α` denotes the **zero vector** — no error, no warning, and every text gate
-  still byte-green.  Measured before the table was carried: 65 of 126 transferred triples had an
-  unresolved name, including all 8 of `Grover`'s. -/
+  `SExpr.evalF` gives `0` for a name it cannot resolve. Without this table a specification such as
+  `ensures {{ Σ x . α(x) * … }}` would denote the zero vector, with no error. -/
   amps    : List String := []
-  /-- **The `define` table, as the raw lines on disk** — the other half of what a spec means.
-  Kept as text for the same reason `specs` is: folding it and re-printing would need a `Defn`
-  printer agreeing with the reader exactly, a round-trip this corpus has been bitten by nine times.
-  `QParamSpecPPM.SpecParse.envOf` folds them; this only carries.
-  Continuations included — a `define` body may wrap onto an indented next line (`Grover`'s
-  `grvAmp` does), and taking only the `define` line would truncate the body into a different,
-  well-formed expression. -/
+  /-- The `define` table, as the raw lines of the file. It is kept as text because no `Defn` printer
+  is available that agrees with the reader. `QParamSpecPPM.SpecParse.envOf` folds the lines.
+  Continuation lines are included, because the body of a `define` may wrap onto an indented next
+  line. -/
   defines : List String := []
   /-- `program[q: …, c: …]` — declared qubit and classical widths. -/
   qubits  : GExpr := .lit 0

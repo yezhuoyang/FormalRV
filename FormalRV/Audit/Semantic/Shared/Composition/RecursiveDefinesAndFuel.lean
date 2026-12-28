@@ -31,7 +31,7 @@ Fuel cannot simply be replaced by `Nat.rec` either: the recursion measure is the
 argument, which `evalF` itself computes, and the parser fuses the two clauses into one
 `iteCmp .eq n 0` fixpoint.
 
-## The migration list (§3)
+## Which defines have a closed spelling (§3)
 
 The `Σ` class: `xorN`, `xorLow`, `andN`, `bitAnd`, `bitXor`, `winSum`, `zeroBits`, `revBits`; the
 `Π` class: `isSubmask` (whose `Π` spelling in `GE2021.prog` is proved equal by `subProd_eq_ppProd`)
@@ -61,7 +61,7 @@ theorem xorNN_eq_foldl (x y : Nat) : ∀ k : Nat,
       rw [ih, List.range_succ, List.foldl_append]
       rfl
 
-/-! ## §1.  The migration — the `Σ` spelling, and its fuel bound has no `k`.
+/-! ## §1. The `Σ` spelling, whose fuel bound has no `k`.
 
 `Σ j < k . (bit(x,j) ⊕ bit(y,j)) * 2^j` is the fuel-free respelling of
 
@@ -86,7 +86,7 @@ def xorNSigma : SExpr :=
 
 Compare `BasisRail.xorN_value_at`, which proves the same value for the recursive spelling at fuel
 `F + (k + 1)`.  Same function, and the `k` is gone from the bound — so a row citing this spelling
-carries no hidden bound inside a numeral, and cannot silently read `= 0` past its fuel. -/
+does not read `= 0` past a fuel that grows with `k`. -/
 theorem xorNSigma_value (de : DefEnv)
     (hlkB : de.find? (fun p => p.1 == "bit")
       = some ("bit", { params := ["e","k"],
@@ -117,18 +117,18 @@ theorem xorNSigma_value (de : DefEnv)
       (bit_value_gen de hlkB F _ _ _ y j hyj hjj)
   · exact valN_pow de (F + 1) _ _ _ 2 j (evalF_lit_any de (F + 1) _ 2) hjj'
 
-/-! ## §2.  The vacuity is real — the under-fuelled recursive spelling reads `0`.
+/-! ## §2. An under-fuelled recursive spelling reads `0`.
 
-This is the defect of every recursive define (`xorN` is live in `cuccaro`, `powerproduct`,
-`gidney`, `CainXu2026` and `Shor`).  A row whose `ensures` cites a recursive define and whose
-consumers pass `fuel := 64` is true only for `k < 64` — a hidden bound inside a numeral. -/
+This holds of every recursive define (`xorN` is one in `cuccaro`, `powerproduct`, `gidney`,
+`CainXu2026` and `Shor`).  A row whose `ensures` cites a recursive define and whose consumers pass
+`fuel := 64` is true only for `k < 64` — a hidden bound inside a numeral. -/
 
 /-- **At zero fuel every `define` call is `0`** — whatever it denotes, whatever its arguments.
 This is the arm that makes `evalF` total, and it is also the vacuity. -/
 theorem app_at_zero_fuel_is_zero (de : DefEnv) (c : Ctx) (nm : String) (args : List SExpr) :
     SExpr.evalF de 0 c (SExpr.app nm args) = 0 := by rw [SExpr.evalF]
 
-/-- …and the value it should have had is not `0`, so the two genuinely differ.  `3 ⊕ 1 = 2`. -/
+/-- …and the value it should have had is not `0`, so the two differ.  `3 ⊕ 1 = 2`. -/
 theorem the_under_fuelled_value_is_wrong :
     SExpr.evalF ([] : DefEnv) 0 (default : Ctx)
         (SExpr.app "xorN" [SExpr.lit 5, SExpr.lit 3, SExpr.lit 1]) = 0
@@ -137,8 +137,8 @@ theorem the_under_fuelled_value_is_wrong :
   decide
 
 /-- **The contrast, in one statement.**  The `Σ` spelling's fuel bound is `F + 1` at every `k`
-(§1); the recursive spelling is `0` whenever the fuel runs out (§2).  A row that migrates therefore
-loses a hypothesis it could never discharge uniformly in `k`. -/
+(§1); the recursive spelling is `0` whenever the fuel runs out (§2).  A row that uses the `Σ`
+spelling therefore needs no fuel hypothesis that depends on `k`. -/
 theorem sigma_spelling_has_no_k_in_its_fuel_bound (de : DefEnv)
     (hlkB : de.find? (fun p => p.1 == "bit")
       = some ("bit", { params := ["e","k"],
@@ -150,24 +150,20 @@ theorem sigma_spelling_has_no_k_in_its_fuel_bound (de : DefEnv)
       SExpr.evalF de (F + 1) c xorNSigma = ((xorNN k x y : Nat) : ℂ) :=
   fun k hk => xorNSigma_value de hlkB F c k x y hk hx hy
 
-/-! ## §3.  The migration list — the 16 live defines this applies to.
+/-! ## §3. The defines that have a `Σ` or `Π` spelling.
 
-Σ class (14 live): `xorN` (`cuccaro`, `powerproduct`, `gidney`, `CainXu2026`, `Shor`),
-`xorLow` (`GE2021`, `Lookup`), `andN` (`gidney`, `CainXu2026`), `bitAnd` and `bitXor`
-(`Gidney2025`), `winSum` (`windowed`), `zeroBits` (`Grover`), `revBits` (`Shor`).
+Σ class: `xorN` (`cuccaro`, `powerproduct`, `gidney`, `CainXu2026`, `Shor`), `xorLow` (`GE2021`,
+`CainXu2026`, `Lookup`), `andN` (`gidney`, `CainXu2026`), `bitAnd` (`Gidney2025`), `bitXor`
+(`Gidney2025`, `CainXu2026`), `winSum` (`windowed`), `zeroBits` (`Grover`), `revBits` (`Shor`).
 
-Π class (2 live): `isSubmask` (`Gidney2025`) — already done, and by the best possible route:
-`GE2021.prog` independently spells the same function as `Π j < k . (…)`, and
-`Audit/Gidney2025/Semantic/SubmaskIsPowerProduct.subProd_eq_ppProd` proves the two equal.  Also
-`andPrefix` (`unarylookup`).
+Π class: `isSubmask` (`Gidney2025`), which `GE2021.prog` spells as `Π j < k . (…)`;
+`subProd_eq_ppProd` in `Audit/Gidney2025/Semantic/Arithmetic/PhaseProducts/SubmaskIsPowerProduct`
+proves the two equal. Also `andPrefix` (`unarylookup`).
 
-Not in the class, and each for a real reason: `djF` folds with `⊕` (a parity, so it needs
-restructuring as `(Σ …) % 2`, not a `+`→`Σ` swap), `anyRowBit` folds with `max`, `subMul` squares.
-My first pass called those three respellable by inspection; the machine classification says
-otherwise, and the machine is right.
+Not in either class: `djF` folds with `⊕` (a parity, which would be `(Σ …) % 2`), `anyRowBit` folds
+with `max`, and `subMul` squares.
 
-A `.prog` edit obliges re-emitting its `.qppm`; the equivalence theorems here are safe
-regardless, because they touch no artifact. -/
+A `.prog` edit obliges re-emitting its `.qppm`. The equivalence theorems here touch no artifact. -/
 
 #verify_clean FormalRV.Audit.RecursiveFuel.xorNN_eq_foldl
 #verify_clean FormalRV.Audit.RecursiveFuel.xorNSigma_value

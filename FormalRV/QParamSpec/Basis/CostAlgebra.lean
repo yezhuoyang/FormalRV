@@ -33,11 +33,10 @@ theorem cost_add_comm (a b : Cost) : a + b = b + a := by
   simp only [cost_add_eq, Cost.mk.injEq]
   omega
 
-/-! #### §13.2 Cost is invariant under `Circ.reverse`, on the fragment the uncompute lives in
+/-! #### §13.2 Cost is invariant under `Circ.reverse`
 
-`elab_inv` is elaborate-then-reverse, so the `mcz` uncompute reaches `Circ.cost?` as a reversed
-term.  `reverse` swaps `seq` operands, so cost invariance is exactly commutativity of `Cost` `+` —
-which is why it is a theorem and not a `rfl`. -/
+An uncompute reaches `Circ.cost?` as a reversed term. `reverse` swaps the operands of `seq`, so the
+invariance follows from commutativity of `+` on `Cost`. It is proved on the fragment `cRev`. -/
 
 /-- The fragment `reverse` acts on by leaf-identity and `seq`-swap (mirrors §11's `revOK`). -/
 def cRev : Circ → Bool
@@ -77,10 +76,7 @@ theorem cRev_unrollAsc {g : Nat → Circ} (hg : ∀ k, cRev (g k) = true) :
 
 /-! #### §13.3 The and chain's cost: `n − 2` Toffoli, at abstract `n` -/
 
-/-- Cost is additive along `seq` — the composition step every band below uses.
-
-    Moved up from §13.4 so that `costLedger` (immediately below) can be stated here: it is the
-    `seq` field of the resource column's ledger, and the loop rules must come after it. -/
+/-- Cost is additive along `seq`. -/
 theorem cost_seq {a b : Circ} {n : Nat} {env : VarEnv} {aenv : ArrEnv} {x y : Cost}
     (ha : a.costN? n env aenv = some x) (hb : b.costN? n env aenv = some y) :
     (a ⨾ b).costN? n env aenv = some (x + y) := by
@@ -88,11 +84,8 @@ theorem cost_seq {a b : Circ} {n : Nat} {env : VarEnv} {aenv : ArrEnv} {x y : Co
         | some u, some v => some (u + v) | _, _ => none) = _
   rw [ha, hb]
 
-/-- **The resource column is an instance of the one traversal**
-    (`FormalRV/QParamSpec/Core/Ledger.lean`). Carrier `Cost`, unit `{}` (`cost_zero_add`), compose
-    `+` (`cost_seq`).  The `unrollAsc` rules below — the head/rest variant included — are that
-    generic walk, not a second induction: the same theorem that carries `KZ`'s projector fact and
-    `StL`'s state map. -/
+/-- The cost as an instance of the generic `Ledger` (`FormalRV/QParamSpec/Core/Ledger.lean`), with
+carrier `Cost`, unit `{}` and composition `+`. The `unrollAsc` rules below are its loop rule. -/
 def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Core.Ledger Cost where
   P := fun c x => c.costN? n env aenv = some x
   one := {}
@@ -101,17 +94,12 @@ def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Co
   seq := fun ha hb => cost_seq ha hb
   one_mul := cost_zero_add
 
-/-- **The loop rule — `m` cells whose cost moves with the trip index.**
+/-- The cost of a loop of `m` cells whose cost depends on the trip index: the componentwise sum of
+the costs of the trips.
 
-**This is the general form, and `cost_unrollAsc_const` below is its constant instance — not a
-second rail.**  `cost_unrollAsc_const` demands `∀ k, (g k).costN? … = some c`: one cost for every
-trip.  A Draper carry-tree round (`⌊n/2ⁱ⌋` Toffolis at round `i`) and `Gidney2025`'s
-`gLoop2`/`gUnloop2` (whose step runs at `n = D−1−u`) both have a cell whose cost depends on the
-index, and the constant rule cannot see them.
-
-Not a new induction.  It is `FormalRV.QParamSpec.Core.Ledger.unrollAsc` at `F := x` and the
-componentwise partial sum for `G` — exactly the constant rule's shape, with `F` not forced to
-ignore its argument.  The `skip`/`⨾`/`unrollAsc` walk is derived once, in `Core/Ledger`. -/
+`cost_unrollAsc_const` below is the case of one cost for every trip. A carry-tree round of Draper's
+adder (`⌊n/2ⁱ⌋` Toffolis at round `i`) and the loops `gLoop2` and `gUnloop2` of `Gidney2025` need
+the general form. -/
 theorem cost_unrollAsc_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some (x k)) :
     ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv
@@ -189,29 +177,18 @@ theorem cost_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) (nc : Nat) (c0 c
       omega)
     m h0 (fun k _ => hs k)
 
-/-! #### §13.2a′ The descending loop, and why it needed its own walk
+/-! #### §13.2a′ The descending loop
 
-**`for n > k ≥ 0` is a different fold, not a reversed one.**  `elabAt` sends `forRangeDown` to
-`FormalRV.QParam.unrollDown`, whose peel rule changes the **seed** rather than the tail
-(`downFrom_succ` in `FormalRV/QParam/Elab.lean`: *"the descending shape has no seed-independent peel
-rule"* — `unrollDown g (m+1) = downFrom g (skip ⨾ g m) m`).  `Ledger.unrollAsc` cannot be
-instantiated at it: that rule's induction keeps the accumulator fixed and appends at the end, which
-is exactly what a descending fold does not do.
+`elabAt` sends `forRangeDown` to `FormalRV.QParam.unrollDown`, whose peel rule changes the seed and
+not the tail: `unrollDown g (m+1) = downFrom g (skip ⨾ g m) m` (`downFrom_succ` in
+`FormalRV/QParam/Elab.lean`). The induction of `Ledger.unrollAsc` keeps the accumulator fixed and
+appends at the end, so it does not apply here.
 
-So the induction below generalises the seed, which is the one thing `Elab.lean`'s own docstring
-says any descending induction must do.  It is stated over `downFrom` at an arbitrary seed — that is
-what makes it provable — and `unrollDown` is the `seed := skip` instance, not a second walk.
+The induction below generalises the seed. It is stated over `downFrom` at an arbitrary seed, and
+`unrollDown` is the instance `seed := skip`.
 
-Why it was worth building.  `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean`
-§10 names the absence of this rule as one of exactly two blockers on `qclaFanoutInv`'s column (the
-other, a varying cell, is `cost_unrollAsc_sum`'s business and was already discharged).
-`FormalRV/Arithmetic/` has descending uncompute loops in the same shape.  Nothing about `Cost` is
-re-derived: the step is `cost_seq` and the arithmetic is `Finset.sum_range_succ`.
-
-And the answer is the **same** sum as the ascending rule's, because `Cost` addition is
-commutative — the descending fold visits the same cells in the other order.  That is a fact about
-the carrier, not about the loop, and stating the answer over `Finset.range m` rather than over a
-reversed list is where it is spent. -/
+The result is the same sum as for the ascending loop, because `Cost` addition is commutative and the
+descending fold visits the same cells in the other order. -/
 
 /-- **A descending fold from an explicit seed prices as the seed plus the cell sum.**
     The seed is universally quantified inside the induction — `downFrom_succ` moves it, so an
@@ -254,10 +231,8 @@ theorem cost_unrollDown_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat �
   have h := cost_downFrom_sum env aenv n x hg m Circ.skip {} rfl
   simpa [FormalRV.QParam.unrollDown] using h
 
-/-- Anti-vacuity, and it distinguishes the two folds.  At a cell that costs `k` Cliffords on
-    trip `k`, three trips cost `0 + 1 + 2 = 3` — the same total as ascending, which is the point of
-    the commutativity remark above.  What it does not show is that the two circuits are equal;
-    they are not, and the rule never claims it. -/
+/-- Check of the descending loop. With a cell that costs `k` Cliffords on trip `k`, three trips cost
+`0 + 1 + 2 = 3`, the same total as the ascending loop. The two circuits are not equal. -/
 example (env : VarEnv) (aenv : ArrEnv) :
     (FormalRV.QParam.unrollDown
       (fun k => FormalRV.QParam.unrollAsc (fun _ => Circ.X (.lit 0)) k) 3).costN? 0 env aenv
@@ -319,30 +294,18 @@ example (w : Nat) (hw : w ≠ 0) :
   rw [show Nat.testBit 5 0 = true from by decide, show Nat.testBit 5 1 = false from by decide]
   simpa using hw
 
-/-! #### §13.3a The `call → forRange → leaf` descent, once
+/-! #### §13.3a The cost of a call to a gadget whose body is one `for` loop
 
-**The evidence.**  `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean` carries
-seven pricing lemmas (`qclaInitG_elab_cost`, `qclaInitP_`, `hadamards_`, `qclaSumOut_`,
-`qclaSumIn_`, `qclaNotB_`, `qclaMask_`) whose proof scripts are identical modulo the gadget name,
-the argument list and the leaf: `obtain … := *_defines` → `show` at `f + 2 + 1` →
-`rw [elab_call_idM, hparams, hbody]` → `simp only [Circ.substE, …, elab_forRange]` → a second `show`
-transcribing the substituted cell → `rw [Nat.sub_zero, hnE]` →
-`cost_unrollAsc_const … (fun k => rfl)` → `and_intros <;> omega`. About twenty lines, seven times,
-for one descent.  `FormalRV/Examples/MeasAdder/Resource.lean`'s `*_elab_cost` family walks the same
-path.
+`cost_call_forRange_sum` combines `elab_call_idM`, `elab_forRange` and `cost_unrollAsc_sum`. The
+caller supplies `hbody`, the body after parameter substitution, and `hcell`, the cost of each
+cell. -/
 
-The rule below is that descent.  The only lane-specific input left is `hbody` — the substituted
-body, which the lane already writes down in its `show` — and `hcell`, which every one of the seven
-discharges with `fun k => rfl`.  Nothing is re-derived: the loop step is `cost_unrollAsc_sum`. -/
+/-- The cost of a call to a gadget whose body is one `for` loop is the sum of the costs of its
+cells.
 
-/-- **A gadget whose body is one `for` loop prices as the sum of its cells.**
-
-`hbody` is the gadget's body after parameter substitution — the term `elab_call_idM` hands back —
-so it is `rfl` at any literal gadget, and it is the only place a lane transcribes its own circuit.
-
-`lo`/`hi` are arbitrary `GExpr`s: the trip count is `hi.eval − lo.eval`, ℕ-monus and all, exactly
-as `elab_forRange` produces it.  `hrev` is explicit because `name` is a variable here; at a
-literal name it is `rfl`. -/
+`hbody` gives the body after parameter substitution, the term that `elab_call_idM` returns. It is
+`rfl` at a literal gadget, and so is `hrev`. The trip count is `hi.eval - lo.eval` with truncated
+subtraction, as `elab_forRange` produces it. -/
 theorem cost_call_forRange_sum {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     {name : String} {d : GadgetDef} (hfind : GadgetEnv.find genv name = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = true)
@@ -365,9 +328,7 @@ theorem cost_call_forRange_sum {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : V
       FormalRV.QParam.elab_forRange genv aenv f eenv v lo hi cell]
   exact cost_unrollAsc_sum lenv aenv 0 x hcell _
 
-/-- **The constant-cell instance** — the shape all seven Cain–Xu pricing lemmas have.
-    `hn` names the trip count so the caller never touches `Nat.sub_zero` or the argument's
-    evaluation by hand. -/
+/-- `cost_call_forRange_sum` for cells of equal cost. `hn` names the trip count. -/
 theorem cost_call_forRange_const {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     {name : String} {d : GadgetDef} (hfind : GadgetEnv.find genv name = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = true)

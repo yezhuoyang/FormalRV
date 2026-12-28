@@ -92,16 +92,13 @@ theorem bb18_css_condition : bb18.css_condition = true :=
 
     Each seed `A` is a `3×7` (or `3×5`) polynomial matrix over
     `R = F2[x]/(x^ℓ+1)`; every entry is a single monomial `x^k ↦ [k]`.
-    The lifted product `LP(A, A†)` has `n = (3² + 7²)·ℓ` qubits.
+    The lifted product `LP(A, A†)` of a `3×7` seed has `n = (3² + 7²)·ℓ` qubits.
 
-    Residue (honest, flagged): `css_condition` is not checked for
-    `lp16`/`lp20`/`lp24`/`lpproc` — the orthogonality test over `~2600`
-    columns is infeasible to elaborate here.  These are CSS codes: the
-    `liftedProduct` constructor's CSS commutation is verified on the
-    tiny-LP oracle (`Algebraic.lpTiny`, `css_condition = true` by
-    `decide`) and holds for all `A` by the ring algebra
-    (`transpose (lift A†) = lift A`, so `hx · hzᵀ = lift(A⊗A† + A⊗A†) = 0`).
-    Only the `n`-check is discharged at this scale. -/
+The `css_condition` of `lp16`, `lp20`, `lp24` and `lpproc` is not proved: the orthogonality test
+over about 2600 columns is too large to elaborate. Only `n` is checked for them here. The general
+argument is `hx · hzᵀ = lift(A⊗A† + A⊗A†) = 0`; `LPCssCondition` reduces it to the statement
+`LPOverlapEven`, which is not proved either. On the small code `Algebraic.lpTiny`, `css_condition`
+is decided. -/
 
 /-- LP seed for the `[[2610, 744, ≤16]]` code (qianxu App. A), `3×7` over ℓ=45. -/
 def A_lp16 : List (List Circ) :=

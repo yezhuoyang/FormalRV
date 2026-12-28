@@ -4,19 +4,14 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LoadedWords
 # Helper quantities for the `ge2021Ideal` top row
 
 This module defines quantities the top row of `ge2021Ideal` reads: the mod-exp records' count
-`topMR` and the address zones' length `topNZ`. It proves that the rows' prepared amplitude is
-production's (`topB4_eq`) and that the zero ket is the zero word (`zeroKet_word`).
+`topMR` and the address zones' length `topNZ`. It evaluates the amplitude of the prepared state,
+`1/2^cm · (√2/2)^n` (`topB4_eq`), and proves and that the zero ket is the zero word
+(`zeroKet_word`).
 -/
 
 set_option autoImplicit false
 
-/-! ## `ge2021Ideal` from its eight statements' rows
-
-The whole parsed program lowers to the eight commands its calls export; each command meets its
-callee's row, and nothing else about it is used (besides the two measuring leaves'
-well-formedness, which their calls export). Every callee `requires` is derived from the top
-`requires`. The retained state is the production reference state, whose exponent distribution
-the production bound `iqft_pure_bound_of_requires` controls. -/
+/-! ## Record count, zone length and prepared amplitude -/
 
 namespace GEFullStatePilot
 
@@ -39,7 +34,7 @@ abbrev topMR (v : String → Nat) : Nat :=
 /-- the address zones' length -/
 abbrev topNZ (v : String → Nat) : Nat := lwS (v "wExp") (v "wMul")
 
-/-- the rows' prepared amplitude is production's -/
+/-- the amplitude of the prepared state is `1/2^cm · (√2/2)^n` -/
 theorem topB4_eq (cm n : Nat) :
     topB4 cm n = (1 / (2 ^ cm : Nat) : ℂ) * (Real.sqrt 2 / 2 : ℂ) ^ n := by
   have h2 : ((Real.sqrt 2 : ℂ)) ^ 2 = 2 := by

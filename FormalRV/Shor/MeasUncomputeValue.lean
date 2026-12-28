@@ -277,10 +277,10 @@ theorem unaryQROM_selects_word (W : Nat) (T : Nat → Nat) (addrBase ancBase out
 /-! ## §5. The guarded value-spec and the clean-input family. -/
 
 /-- **The guarded value-spec** — `BabbushLookupAddValueSpec`'s step field
-restricted to a family `P` of well-formed inputs.  The unguarded original
-quantifies over all `f : Nat → Bool` with a mod-free RHS and is uninstantiable
-for every decoder pair (`babbushLookupAddValueSpec_unsatisfiable` below); this
-is the honest per-primitive statement, instantiated in §6. -/
+restricted to a family `P` of well-formed inputs. The unguarded `BabbushLookupAddValueSpec`
+quantifies over all `f : Nat → Bool` with a mod-free right-hand side and has no instance for an
+everywhere-positive table (`babbushLookupAddValueSpec_unsatisfiable` below). §6 instantiates this
+guarded form. -/
 structure BabbushLookupAddValueSpecOn (P : (Nat → Bool) → Prop)
     (w W : Nat) (T : Nat → Nat) (bits addrBase ancBase outBase q_start : Nat)
     (decAcc decAddr : (Nat → Bool) → Nat) where
@@ -313,10 +313,9 @@ def CleanLookupAddInput (w bits addrBase ancBase q_start : Nat) (T : Nat → Nat
 /-! ## §6. Headline: the guarded spec holds on the true regime (`W = 1`,
 `outBase = q_start + 2`). -/
 
-/-- **Headline — the guarded value-spec holds.**  At the (unique, see §7)
-honest layout — `W = 1`, `outBase = q_start + 2` — with the QROM registers
-off the adder block, the measured lookup-add `babbushLookupAdd` realises one
-lookup-add step on every clean input, with the honest decoders
+/-- **The guarded value-spec holds** at the layout `W = 1`, `outBase = q_start + 2` (§7 shows why
+wider words fail). With the QROM registers off the adder block, the measured lookup-add
+`babbushLookupAdd` realises one lookup-add step on every clean input, with the decoders
 
 * `decAcc  = decodeReg (fun i => q_start + 2*i + 1) bits`  (Cuccaro augend),
 * `decAddr = decodeReg (fun i => addrBase + i) w`          (QROM address):
@@ -459,23 +458,18 @@ example (w bits q_start : Nat) (T : Nat → Nat) (hbits : 1 ≤ bits) :
 /-! ## §7. The layout finding: with the output word disjoint from the adder
 block, the accumulator update is independent of the table. -/
 
-/-- **The layout finding, proven.**  `unaryQROM` deposits the looked-up word
-at the stride-1 positions `outBase + j`, while the Cuccaro adder consumes
-its addend at the stride-2 positions `q_start + 2j + 2`; a contiguous word
-can meet a stride-2 register in at most one position, so for `W ≥ 2` the
-output word cannot coincide with the addend register (and any overlap with
-the block puts an out-word position on an augend bit, which the trailing
-`mzList` then wipes).  Concretely: whenever the output word and the
-AND-ancillas are disjoint from the adder block — the natural reading of the
-parameter list — the accumulator update is
+/-- **The looked-up word misses the adder.** `unaryQROM` writes the word at the stride-1 positions
+`outBase + j`, while the Cuccaro adder reads its addend at the stride-2 positions
+`q_start + 2j + 2`, so for `W ≥ 2` the output word cannot coincide with the addend register.
+Whenever the output word and the AND-ancillas are disjoint from the adder block, the accumulator
+update is
 
   `acc ↦ (acc + addend_f) % 2^bits`,
 
-the state's own addend register, with the table `T` nowhere in the result
-(the read is written at `outBase`, never consumed, and measured away).  So
-in this regime no decoder pair can satisfy the `acc ↦ acc + T addr` spec
-for a non-trivial `T` — the only honest regime is `W = 1`,
-`outBase = q_start + 2` (§6). -/
+where the second summand is the state's own addend register. The table `T` does not appear in the
+result: the read is written at `outBase`, never consumed, and measured away. So in this regime no
+decoder pair satisfies `acc ↦ acc + T addr` for a non-trivial `T`. §6 treats the layout `W = 1`,
+`outBase = q_start + 2`. -/
 theorem babbushLookupAdd_misses_table
     (w W : Nat) (T : Nat → Nat) (bits addrBase ancBase outBase q_start : Nat)
     (f : Nat → Bool)
@@ -649,15 +643,11 @@ theorem babbushLookupAdd_const_false
     = (fun _ => false)
   rw [unaryQROM_const_false, cuccaro_full_const_false, mzList_const_false]
 
-/-- **The unguarded named obligation is uninstantiable.**  For any
-everywhere-positive table (e.g. `T = fun _ => 1`) and any parameters, no
-decoder pair satisfies `BabbushLookupAddValueSpec`: the all-`false` state is
-a fixed point of the circuit, so the `∀ f` step at `f₀ = const false` would
-force `decAcc f₀ = decAcc f₀ + T (decAddr f₀)` with a positive increment.
-(For honest decoders the spec also fails on overflow states — its RHS has no
-`% 2^bits` — and, for `W ≥ 2`, on the layout grounds of
-`babbushLookupAdd_misses_table`.  This theorem is the cheapest certificate
-that the guarded `BabbushLookupAddValueSpecOn` is the right statement.) -/
+/-- **The unguarded spec has no instance.** For any everywhere-positive table (for example
+`T = fun _ => 1`) and any parameters, no decoder pair satisfies `BabbushLookupAddValueSpec`. The
+all-`false` state is a fixed point of the circuit, so the step at `f₀ = const false` would give
+`decAcc f₀ = decAcc f₀ + T (decAddr f₀)` with a positive increment. The guarded form is
+`BabbushLookupAddValueSpecOn`. -/
 theorem babbushLookupAddValueSpec_unsatisfiable
     (w W : Nat) (T : Nat → Nat) (bits addrBase ancBase outBase q_start : Nat)
     (hT : ∀ v, 0 < T v)

@@ -1,7 +1,7 @@
 import FormalRV.QParamSpec.Basis.Rail
 
 /-!
-# GE2021 resource lane: program bindings, contexts, parse pins and cost witnesses: the part that reads no program
+# GE2021 resource proof: bindings, contexts and cost witnesses that read no program
 
 The declarations of `FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings` that read no
 program: `hadamardsCost`. GidneyEkera2021 and Zhou2025 use them.

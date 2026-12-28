@@ -42,15 +42,13 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1. Extracting the operation supports.
 
-**Clifford gates must be extracted too, even though they cost nothing.**  They carry data
-dependencies: GE2021's lookup writes its table rows through CNOTs, so the adder that consumes those
-rows depends on the lookup through gates that are not Toffolis.  A Toffoli-only walk cannot see
-that edge and reports the two stages running concurrently — which is how an early version of this
-module measured the lookup-addition's depth as `max(lookup, adder)` rather than their sum.
+Clifford gates are extracted too, although they cost nothing, because they carry data dependencies.
+GE2021's lookup writes its table rows through CNOTs, so the adder that consumes those rows depends
+on the lookup through gates that are not Toffolis. A Toffoli-only walk would report the two stages
+as concurrent.
 
-So the walk emits every costable operation with a `isToff` flag.  Cliffords occupy no layer (the
-paper neglects their time — main.tex:760) but they propagate ready-times, which is exactly the
-"free but not instantaneous-in-causal-order" treatment their own model implies. -/
+So the walk emits every operation with a Boolean tag, `true` for a Toffoli. Clifford operations
+occupy no layer (the paper neglects their time, main.tex:760), but they propagate ready-times. -/
 
 /-- **The supports one control-compiled operation contributes**, one entry per emitted block.
 
@@ -237,9 +235,8 @@ def stepSched (st : SchedSt) (op : Bool × List Nat) : SchedSt :=
 
 /-- **The layer-width histogram**: `w_ℓ` for `ℓ = 1 … depth`, in order.
 
-    `bound` must exceed every wire the circuit touches — pass `Circ.wireBound`.  Wires at or above
-    it are silently not tracked, which would under-report depth, so §4's `sum = toff` check and the
-    explicit bound check below are what keep this honest. -/
+    `bound` must exceed every wire the circuit touches; `layerWidths` passes `Circ.wireBound + 1`.
+    Wires at or above `bound` are not tracked, so a smaller bound under-reports the depth. -/
 def layerWidthsOf (bound : Nat) (sups : List (Bool × List Nat)) : List Nat :=
   (sups.foldl stepSched { ready := Array.replicate bound 0, counts := #[] }).counts.toList
 
@@ -308,9 +305,8 @@ private def disjointCXLayer (n : Nat) : Circ :=
 /-- The same `n` disjoint `CX`s under one shared quantum control — so `n` Toffolis, exactly as many
     as `disjointLayer n`, but every one of them touching wire 9999.
 
-    This is the controlled-adder situation in miniature, and the reason `toffSupports` carries
-    `ctrls`: the gates still commute, but they are no longer disjoint, so no two can share a
-    layer. -/
+    This is the situation of a controlled adder, and the reason `opSupports` carries `ctrls`: the
+    gates commute but are not disjoint, so no two can share a layer. -/
 private def sharedControlLayer (n : Nat) : Circ :=
   Circ.ctrl (lit 9999) (disjointCXLayer n)
 
@@ -353,10 +349,10 @@ private def sharedControlLayer (n : Nat) : Circ :=
 --     with each of its 6 CNOTs promoted to a `CCX` tree and each of its 9 single-qubit gates to a
 --     `controlled_R` block.
 --
---     This does not license the Cain–Xu reading: "control every gate of the QCLA on the same
---     wire" is a circuit with a cost, but that cost is ~9.36× per control level, so it is not the
---     `4 log n` Cain–Xu quote for the controlled case (main.tex:760).  A cheap controlled QCLA has
---     to be built (fan-out, or a redesigned adder); the naive version is expensive.
+--     This cost is about 9.36 times the uncontrolled cost per control level, so controlling every
+--     gate of the QCLA on the same wire does not give the `4 log n` layers that Cain–Xu quote for
+--     the controlled case (main.tex:760). That needs a different circuit, such as a fan-out of the
+--     control or a redesigned adder.
 #guard
   let ctrlToff : Circ := Circ.ctrl (lit 9999) (Circ.CCX (lit 1) (lit 2) (lit 3))
   rep s!"a controlled Toffoli COSTS: supports={(opSupports [] [] 0 [] [] ctrlToff).isSome} cost={repr (Circ.cost? [] [] ctrlToff)}"

@@ -25,14 +25,13 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSpecSys
 
 These are the theorems that make `resolved` the right object to price.  `Spec.lean` argues in
 prose that a cost is only meaningful on a program with `hasCall = false`; these are that argument as
-statements.  They are also the reason `resolve` had to stop being a well-founded definition — none
-of them can be proved about a function that does not reduce. -/
+statements.  They hold because `resolve` is structural on its fuel and reduces. -/
 
 /-- `resolve` with no fuel is the identity. -/
 theorem resolve_zero (G : List SysGadget) (p : SysProg) : resolve G 0 p = p := rfl
 
-/-- One unit of fuel is one `resolveStep`, then the rest.  `rfl` — the definition is structural on
-the fuel, which is the whole point of the `resolveStep`/`resolve` split. -/
+/-- One unit of fuel is one `resolveStep`, then the rest.  `rfl`, because the definition is
+structural on the fuel. -/
 theorem resolve_succ (G : List SysGadget) (f : Nat) (p : SysProg) :
     resolve G (f + 1) p = resolve G f (resolveStep G (recursiveNames G) p) := rfl
 -- `recursiveNames G` is spelled out rather than quantified.  `resolve` computes the recursive
@@ -88,8 +87,8 @@ theorem resolve_id_of_noCall (G : List SysGadget) :
 the `Bool` reports that a listing does not fit; these say the failure list is the reason, and that
 the verdict behaves the way a reader assumes it does. -/
 
-/-- **The verdict is the failure list.**  `rfl` — but worth stating, because it is what licenses
-`#sys_resource` to print `overSupply` as the explanation of a refusal. -/
+/-- **The verdict is the failure list.**  So `overSupply` gives the reasons whenever the fit check
+refuses. -/
 theorem machineFits_iff_no_oversupply (P : SysParams) (env : String → Nat) (p : SysProg)
     (ms : List (String × Nat)) :
     machineFits P env p ms = (overSupply P env p ms).isEmpty := rfl
@@ -209,17 +208,15 @@ private theorem sum_le_of_sublist : ∀ {l₁ l₂ : List Nat}, l₁.Sublist l�
 
 /-- **Soundness: the load at *any* instant is at most the peak.**
 
-This is what `peak ≤ supply` was supposed to mean all along, and until now it was prose.
-
-The argument.  Take an instant `t`.  If nothing holds there the load is `0`.  Otherwise let `x` be
+Take an instant `t`.  If nothing holds there the load is `0`.  Otherwise let `x` be
 a covering window whose start is latest.  Every window covering `t` also covers `x.1`: it began no
 later than `x` (because `x` is the latest such) and it ends after `t`, which is at or after `x.1`.
 So the covering set at `x.1` contains the one at `t` — as a sublist, since both are filters of the
 same list — and the sums compare.  `x.1` is a start of a member of `ws`, so `peakSpec` is at least
 the load there.
 
-The half-open convention is load-bearing: `t < y.2.1` together with `x.1 ≤ t` is what gives
-`x.1 < y.2.1`.  On closed intervals the maximum need not be attained at a start at all. -/
+The proof uses that windows are half-open: `t < y.2.1` together with `x.1 ≤ t` gives `x.1 <
+y.2.1`. -/
 theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
     loadAt w ws t ≤ peakSpec w ws := by
   cases hf : ws.filter (covers t) with
@@ -378,30 +375,18 @@ theorem sortBy_sorted (le : α → α → Bool)
   rw [List.pairwise_reverse]
   exact foldl_insertDesc_pairwise le htot htrans l [] (by simp)
 
-/-! ## §3d. The third prerequisite is a side-condition, and it is reachable.
+/-! ## §3d. The third prerequisite: windows of positive length.
 
-**A zero-length window breaks the sweep, and `Nat` subtraction is why.**  At equal time the sweep
-processes ends before starts — `peakOf`'s own comment calls that ordering load-bearing, and it is:
-it stops back-to-back windows reading as overlapping.  But on a window `[t, t)` it means the end is
-processed before the start, so `cur - w` truncates at `0` and the weight is then added and never
-taken away.  The window contributes to the peak for the rest of the sweep.
+At equal time the sweep processes ends before starts, so that back-to-back windows do not count as
+overlapping. For a window `[t, t)` the end is then processed before the start: `cur - w` is
+truncated at `0`, and the weight is added and never removed. Each window of length zero therefore
+raises the reported peak, although it covers no instant. §3d' shows this at three sizes. The error
+is always an over-report, so `demand ≤ supply` stays sound, but the column no longer means "decoders
+busy at once".
 
-This is not hypothetical — §3d' exhibits it at three sizes.  One zero-length decode window makes
-`peak_decoders` report `1`, two report `2`, three report `3`, while the instantaneous load is `0` at
-every instant.  A single witness would have been consistent with an off-by-one; three points fix
-the shape as "one full unit of over-report per degenerate window".
-
-The direction is towards over-report, so this is not a soundness hole in `demand ≤ supply` — a
-listing is charged for a decoder it does not use.  It is a hole in the claim that the column means
-"decoders busy at once", which is the claim §3 exists to establish.
-
-And the corpus is safe, proved rather than assumed: the side-condition follows from every
-atomic latency being positive, and the machine block the corpus carries declares eight positive
-latencies.  Nothing refuses a zero latency — `paramsOf` demands that each be declared, not that it
-be positive — so the hypothesis is discharged by what the artifact says, not by the checker.
-`frameUpdateNs` is not independently declared: `paramsOf` sets it to the `gate1q_ns` field, which
-is why a positive `gate1q_ns` is what keeps the Pauli-frame update off zero.  That is the same entry
-`Compile.opHold` was once caught reading `0` at. -/
+Windows have positive length when every atomic latency is positive (`DurationsPositive`). `paramsOf`
+demands that each latency be declared, not that it be positive, so this is a condition on the
+listing. `frameUpdateNs` is not declared separately: `paramsOf` sets it to the `gate1q_ns` field. -/
 
 /-- **Every atomic latency the timing model reads is positive.**  A property of the parsed
 parameters, so it is a statement about what a listing declares. -/
@@ -422,13 +407,9 @@ theorem opHoldNs_pos {P : SysParams} (h : DurationsPositive P) (k : SysOpKind)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   cases k <;> simp_all only [opHoldNs, ServiceKind] <;> omega
 
-/-- **And the `env`-aware hold is positive too.**
-
-`windows` now uses `opHoldNsAt` so that `idle_extract`'s `rounds` is read — it was bound as `_`
-at every site and the instruction occupied one cycle regardless.  The `idleExtract` arm is
-`max 1 (rounds) * (one derived cycle)`, and `max 1 _` is what keeps it positive when a listing
-declares `rounds=0`: a zero-length window makes `peakOf` invent load, which this rail has already
-been bitten by (`peakof-overreports-on-degenerate-windows`). -/
+/-- The hold with an environment, `opHoldNsAt`, is positive too. For `idleExtract` it is
+`max 1 rounds` cycles, so it stays positive when a listing declares `rounds=0`. A window of length
+zero would make `peakOf` over-report the load. -/
 theorem opHoldNsAt_pos {P : SysParams} (h : DurationsPositive P) (env : String → Nat)
     (k : SysOpKind) (hk : ServiceKind k) : 0 < opHoldNsAt P env k := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
@@ -600,16 +581,10 @@ this restates it at the point of use so the two cannot drift apart silently. -/
 theorem bank_windows_are_about_the_parsed_block :
     paramsOf bankBlock = some ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := bank_params_parse
 
-/-! ## §5. The space dimension — and it is the one that had no theorem.
+/-! ## §5. Space: two operations may not hold one qubit at once.
 
-Verification here has two dimensions and only one of them was proved.  `loadAt_le_peakSpec`
-gives time: the sweep bounds the instantaneous load at every instant.  Space — *two operations may
-not hold one qubit at once* — had a decidable `O(n²)` scan and a negative control, and nothing
-saying what a `true` from it means.
-
-This is that.  Parallelism is expressible precisely because two operations at the same `@t` are
-legal when their resources are disjoint; `occDisjoint` is the predicate that decides it, and this is
-the theorem that it decides what it claims to. -/
+`loadAt_le_peakSpec` above bounds the load at every instant. This section is about the sites. Two
+operations may overlap in time when their sites are disjoint, and `occDisjoint` decides that. -/
 
 /-! `OccupancyProofs` proves the head and full pairwise soundness properties of this checker,
 including the connection to `siteExclusive`. Its site projection includes full declared ranges

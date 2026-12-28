@@ -18,8 +18,7 @@ open Lean Lean.Elab FormalRV.System.SysProg FormalRV.QParamSys.Parser
 
 /-! ## Reflection instances.
 
-Derived here rather than by editing `System/SysProg.lean`, which sits under 40+ downstream
-modules; an instance may live anywhere, so it lives with the command that needs it. -/
+They are derived here because only `sys_def` needs them. -/
 deriving instance Lean.ToExpr for TimeUnit
 deriving instance Lean.ToExpr for Time
 deriving instance Lean.ToExpr for CReg
@@ -77,23 +76,14 @@ def elabSysDef : CommandElab := fun stx => do
 
 /-! ## The text-level fidelity check, run at build time.
 
-`sys_def` proves a listing parses.  It does not prove the parse is faithful — a reader that dropped
-every clause it did not recognise would still bind a term.  This command closes that: it re-prints
-what it read and demands the original characters back, line for line.
+`sys_def` shows that a listing parses. It does not show that the parse is faithful, since a reader
+could drop a clause it does not recognise. The command `#sys_roundtrip` prints the parsed file again
+and compares the result with the source line by line. Only the outcome is reported, and the source
+text is not stored in the `.olean`. -/
 
-Nothing is stored.  The alternative — carrying the source text in the `olean` so a `#guard` could
-compare it — would put half a megabyte of `GE2021.sysprog` into the build for a check that only
-ever needs to run once, at the moment the file is read. -/
-
-/-- The lines a listing's program occupies.  Uses `Parser.isBodyLine` rather than repeating the
-predicate: a second copy that drifted would make a listing fail to round-trip against itself. -/
+/-- The lines of a listing that belong to its program, as `Parser.significantLines` selects them. -/
 private def bodyLines (src : String) : List String :=
-  -- `Parser.splitLines`, not `splitOn "\n"` — and this exact bug had already happened once.
-  --   `splitLines` is CRLF-tolerant and its own docstring records why: "a tool that rewrote a
-  --   listing on Windows converted every line ending, and `#sys_roundtrip` then reported that the
-  --   text differed while printing two lines that looked identical".  This function bypassed it, so
-  --   the check that exists to catch invisible differences was itself failing on one —
-  --   `PhysExtraction_d3.sysprog` carries `\r` in its body and re-printed identically.
+  -- `Parser.significantLines` also accepts CRLF line ends.
   Parser.significantLines src
 
 namespace RoundTrip

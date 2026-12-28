@@ -21,8 +21,7 @@ open Matrix FormalRV.Arithmetic
 
 /-! ### §8b the Σ arm
 
-**The `.sum` arm folds over a `List ℂ`, not a `List Nat` — and the `.prog` grammar never says
-so.**  `QParamExpr.lean:409` reads
+The `.sum` arm folds over a `List ℂ`, not a `List Nat`. `QParamExpr.lean` reads
 
 ```
 | f, c, .sum v bd bo => (List.range n).foldl (fun acc k => acc + evalF de f (c.withVar v (k : ℂ)) bo) 0
@@ -31,11 +30,10 @@ so.**  `QParamExpr.lean:409` reads
 and the `(k : ℂ)` is a type ascription, so the elaborator assigns the fold's element type `ℂ` and
 coerces `List.range n` to `List ℂ` — the binder `k` is a complex number, and the list arrives as
 `do let a ← List.range n; pure ↑a`.  A Σ lemma stated over `List Nat` therefore does not match, and
-neither does one stated over `.map`: the bridge is `simp [List.map_eq_flatMap]`.  Paid for once;
-this is why §8 had no Σ arm.
+neither does one stated over `.map`: the bridge is `simp [List.map_eq_flatMap]`.
 
-Needed by every Σ-`define` in the corpus — `Grover`'s `andChainOut`, `Shor`'s `majWord` /
-`popc` / `nzCnt`, `primer`'s `popCountBelow`. -/
+Every `define` with a Σ uses this arm, for example `andChainOut` in `Grover`, `majWord`, `popc` and
+`nzCnt` in `Shor`, and `popCountBelow` in `primer`. -/
 
 /-- the ℂ fold of a ℕ-valued body is the ℕ fold, cast — the induction the Σ arm needs.
     Bounded: `hg` is required only on the list.  See `valN_sum`. -/
@@ -84,24 +82,14 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
         (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
   congr 1
 
-/-! ### §8b′ The Π arm — the twin `SExpr.prod` never had
+/-! ### §8b′ The Π arm
 
-**`SExpr.prod` has existed since the grammar was written and had no value lemma.**
-`SExpr` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`) declares it, `SExpr.evalF` folds it — and §8b
-shipped `valN_sum` alone, so every `Π`-`define` in the corpus was unreadable.  There are two, one
-per paper, and they are the same formula: `GE2021.prog:ppSpec` and `Gidney2025.prog`'s power-product
-spec
+The value lemma of `SExpr.prod`. The power-product specs of `GE2021.prog` and `Gidney2025.prog` use
+it, as `define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))`.
 
-    define ppSpec(k, a, S) = Π j < k . (1 - bit(S, j) + bit(S, j)*bit(a, j))
-
-⇒ `powerProduct`'s `ensures` evaluated to whatever the missing arm left it as, and no row could
-touch it.  Same defect class as `andN` having no chain (§8a″), one constructor over.
-
-The proof is `valN_sum`'s with `+ ↦ *` and `0 ↦ 1`; the two folds differ only in their monoid,
-which is why this is a copy of the structure and not of an argument.
-
-`hbo` is bounded by `k < n` for the reason §8b records at length: an unbounded `hbo` is unmeetable
-by any fuel-bounded body, i.e. by every recursive `define` in the corpus. -/
+The proof is that of `valN_sum` with `*` for `+` and `1` for `0`. The hypothesis `hbo` is bounded by
+`k < n` for the reason given in §8b: a body with bounded fuel, such as a recursive `define`, does
+not satisfy an unbounded one. -/
 
 /-- the ℂ product-fold of a ℕ-valued body is the ℕ fold, cast. -/
 theorem foldl_mul_castC (bo : ℂ → ℂ) (g : Nat → Nat) :
@@ -195,30 +183,26 @@ theorem foldl_range_add_eq_sum (g : Nat → Nat) : ∀ m : Nat,
 **`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`** — `log-adder.tex:137-138`, eq. `wn-eqn`.  The QCLA circuits produce
 the Σ (one carry-tree round per `i`), and Draper's closed forms are stated in `w(n)` and `⌊log n⌋`.
 
-**The arithmetic is Mathlib's, and it was checked before any induction was written.**
-`Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits` (`Mathlib/Data/Nat/Digits/Lemmas.lean:199`)
-reads `(p − 1) * ∑ i ∈ range (log p n).succ, n / p ^ i.succ = n − (p.digits n).sum`; at `p = 2` the
-left factor is `1` and the digit sum is the popcount.  Nothing about ℕ is re-proved below.  What
-is built is the two things Mathlib cannot supply:
+The arithmetic is Mathlib's. `Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits`
+(`Mathlib/Data/Nat/Digits/Lemmas.lean`) reads
+`(p − 1) * ∑ i ∈ range (log p n).succ, n / p ^ i.succ = n − (p.digits n).sum`; at `p = 2` the left
+factor is `1` and the digit sum is the popcount.  This section adds two things:
 
 1. **the stationary-bound generalisation** — the paper's Σ runs to `⌊log n⌋`, but a `.prog` loop
    runs to whatever bound its own `for` says, so the identity is needed at any `b` with `n < 2ᵇ`;
-2. **the transport into `evalF`** — the hard half.  `SExpr.evalF` lands in ℂ and `toN` is
-   `noncomputable` (`toN` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), so this can never be
-   `#eval`'d; it is discharged symbolically through §8b's Σ arm, §8's
-   `valN_shr`/`evalF_add_nat`/`valN_var`, and nothing else.
+2. **the transport into `evalF`**. `SExpr.evalF` lands in ℂ and `toN` is
+   `noncomputable` (`toN` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), so `#eval` does not run
+   it. The proof uses the Σ arm of §8b and `valN_shr`, `evalF_add_nat` and `valN_var` of §8.
 
-**`w` is not in the grammar and cannot be added** (`never-add-spec-syntax-and-fix-defective-specs`).
 `SExpr` has `sum`, `shr` and `ilog2` and no popcount, so a `.prog` `resource` line cannot be
-written as `n - w(n)`: it must be written as the Σ.  ⇒ the deliverable is the closed form of the Σ
-arm, and `binWeight` below exists to name that closed form on the Lean side so a Draper column can
-be compared with the paper — it is not, and must not become, a spec-language leaf. -/
+written as `n - w(n)`: it is written as the Σ. `binWeight` below names the closed form on the Lean
+side, so that a row can be compared with Draper's formula. -/
 
-/-- `w(n)` — the binary weight (popcount), as the base-2 digit sum.  Lean-side only; see §8b′'s
-    header for why this is deliberately not an `SExpr` leaf. -/
+/-- `w(n)` — the binary weight (popcount), as the base-2 digit sum.  It is a Lean function and not
+part of the spec language. -/
 def binWeight (n : Nat) : Nat := (Nat.digits 2 n).sum
 
-/-- `w(n) ≤ n`, so `n − w(n)` is honest under ℕ monus. -/
+/-- `w(n) ≤ n`, so the truncated subtraction `n − w(n)` is exact. -/
 theorem binWeight_le (n : Nat) : binWeight n ≤ n := Nat.digit_sum_le 2 n
 
 /-- **The identity, at any bound past which the terms vanish.**
@@ -275,16 +259,12 @@ theorem toI_sum_shr_succ (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String)
       = ((n - binWeight n : Nat) : ℤ) := by
   rw [valN_sum_shr_succ de fuel c v bd nE n b hbd hnE hb, toI_natCast]
 
-/-- **§8b meets the loop rule: A Σ line *is* the sum of its cell lines.**
+/-- A Σ line reads as the sum of the lines of its cells. This is the equation that
+`Meaning.ResourceSumOver` demands.
 
-This is the equation `Meaning.ResourceSumOver` demands, and it is the only thing standing
-between a Σ-valued `resource` line and a `SpecCost.unrollAscSum` column.  Without it every lane
-with a varying loop re-derives the Σ arm; with it, a lane supplies `hbo` (what one trip's line
-reads to) and nothing else.
-
-Body-agnostic.  `bo` is arbitrary — the Draper carry tree's `N >> (v+1)` is one instance, and the
-closed form of that instance is `toI_sum_shr_succ`.  `hbo` is bounded by `k < b` for the reason
-`valN_sum`'s docstring gives: an unbounded cell equation is unmeetable by a fuel-bounded body. -/
+The body `bo` is arbitrary. For the body `N >> (v+1)` of a carry tree, `toI_sum_shr_succ` gives the
+closed form. `hbo` is bounded by `k < b`, because a body evaluated with bounded fuel cannot satisfy
+it at every `k`. -/
 theorem toI_sum_eq_sum_toI_body (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String)
     (bd bo : SExpr) (b : Nat) (g : Nat → Nat)
     (hbd : SExpr.evalF de fuel c bd = (b : ℂ))
@@ -295,11 +275,11 @@ theorem toI_sum_eq_sum_toI_body (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String
   rw [valN_sum de fuel c v bd bo b g hbd hbo, foldl_range_add_eq_sum, toI_natCast, Nat.cast_sum]
   exact Finset.sum_congr rfl (fun i hi => by rw [hbo i (Finset.mem_range.mp hi), toI_natCast])
 
-/-- **…and the side condition itself, discharged.**  `hmem` is the lane's only input: the
-    composite's line for key `k` is the Σ, and the cell's line for that key is the Σ's body.  Every
-    other ingredient is §8b's.  The per-trip contexts are `c.withVar v i` — which is exactly what
-    `elab_forRange` binds on the circuit side, so the two halves of the loop rule agree by
-    construction rather than by a lane's choice of `cc`. -/
+/-- `ResourceSumOver` for a composite whose line for each key is a Σ.
+
+`hmem` says that the composite's line for a key is the Σ and that the cell's line for that key is
+the body of the Σ. The context of trip `i` is `c.withVar v i`, the binding that `elab_forRange`
+makes on the circuit side. -/
 theorem resourceSumOver_of_sum_line (de : DefEnv) (c : Ctx) (v : String)
     {B1 B : SpecBlock} (bd bo : SExpr) (b : Nat) (g : Nat → Nat)
     (hbd : SExpr.evalF de 64 c bd = (b : ℂ))
@@ -332,27 +312,19 @@ theorem valN_sum_shr_succ_is_satisfiable (de : DefEnv) (fuel : Nat) :
         (by norm_num)]
   norm_num [binWeight]
 
-/-! ### §8b″ `w(n)` as the `.prog` actually writes it — and the three carry-tree sums
+/-! ### §8b″ `w(n)` as a `.prog` writes it, and the three carry-tree sums
 
-§8b′ names the closed form `binWeight` on the Lean side and says, correctly, that `w` is not a
-grammar leaf.  What it did not supply is the bridge to the way a `.prog` is forced to write the
-weight: `define wgt(n) = popCount(n, n)` over the corpus-wide `popCount` — i.e. `Σ i < n . bit(n,i)`
-— because that is the only popcount the grammar has.  `Audit/CainXu2026/ResourceProof.lean` §13
-already transports `popCount(X,N)` through `evalF`; what was missing, and is supplied here, is that
-**`popCount n n` and `binWeight n` are the same natural number**, so a Draper line written in
-`wgt(n)` and a Σ-of-shifts produced by a loop meet.
+A `.prog` writes the weight as `define wgt(n) = popCount(n, n)`, that is `Σ i < n . bit(n,i)`. The
+lemmas here show that this sum and `binWeight n` are the same natural number.
 
-And the three sums the carry tree actually produces.  Draper's reversible carry-status circuit
-(`log-adder.tex:370/379/389`) is three round families whose trip counts are
-`⌊n/2ˢ⌋ − 1`, `⌊n/2ˢ⌋` and `⌈⌊n/2ˢ⌋/2⌉ − 1`; the closed forms are `n − w(n) − ⌊log n⌋`,
-`n − w(n)` and `n − ⌊log n⌋ − 1`.  All three are stated additively below — `A + w(n) + lg = n`
-rather than `A = n − w(n) − lg` — because ℕ monus is not what a `resource` line means: the line is
-read through `toI` into ℤ, and the additive form is the one that `push_cast` can move across that
-boundary without a side condition.  That choice is load-bearing, not cosmetic.
+Draper's reversible carry-status circuit (`log-adder.tex:370/379/389`) has three families of rounds,
+with trip counts `⌊n/2ˢ⌋ − 1`, `⌊n/2ˢ⌋` and `⌈⌊n/2ˢ⌋/2⌉ − 1`. Their sums are `n − w(n) − ⌊log n⌋`,
+`n − w(n)` and `n − ⌊log n⌋ − 1`. They are stated additively, as in `A + w(n) + lg = n`, because a
+`resource` line is read through `toI` into ℤ, and `push_cast` moves the additive form there without
+a side condition.
 
-The hypothesis is always `2^lg ≤ n < 2·2^lg`, which is exactly the `requires` every QCLA gadget
-in `CainXu2026.prog` carries, and it pins `lg = ⌊log₂ n⌋` (`log_eq_of_pow_le` below).  Nothing
-here needs a caller-supplied log to be honest. -/
+The hypothesis `2^lg ≤ n < 2·2^lg` is in the `requires` of the QCLA gadgets of `CainXu2026.prog`,
+and it gives `lg = ⌊log₂ n⌋` (`log_eq_of_pow_le` below). -/
 
 /-- `Σ_{k<b} [bit k of s] = w(s)` once `b` is past the top set bit.  The induction peels at the
     bottom (`Finset.sum_range_succ'`) because `Nat.digits` recurses on `s / 2`, not on `s`'s top
@@ -550,38 +522,23 @@ theorem valN_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
   valN_iteCmp_eq de fuel c _ _ _ _ 1 1 7 (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
     (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
 
-/-! ### §8c The array-Σ bridge — a `Σ` whose cell reads a table, over any `DefEnv`
+/-! ### §8c A `Σ` whose cell reads a table
 
-**The premise this section was built on was already false, and that is the finding.**  Three
-separate handoffs carried *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`'s entries evaluate
-a `Σ` over an array read (`T`/`Tbar`), which needs the `.idx` arm of `evalF_sum_nat` bridged to
-`GPred.testBit` on the circuit side — a real gap, not effort."*  **There is no such gap and there
-never was.**  `evalF_idx_any` (`QParamEval` §1), `bit_value_gen` (§8a) and `valN_sum` (§8b) already
-compose to exactly that bridge, and `v_leaf` in
-`FormalRV/Arithmetic/Corpus/CorpusArithResourceBabbushQROM.lean` already spends the composition on a
-real `T` read.  What was missing was not a rule but a name: the composition had to be re-derived by
-hand, at a hard-wired `Ctx`, in every lane that wanted it (`GidneyEkera2021/ResourceProof.lean` §13
-and §15a are two such derivations, ~60 lines each).
+The lemmas combine `evalF_idx_any` (`QParamEval` §1), `bit_value_gen` (§8a) and `valN_sum` (§8b).
+They hold for any `DefEnv` that declares `bit` and any `Ctx` that carries the table, so the caller
+supplies its table and its row index.
 
-**This section is the name.**  It adds no mathematics — every step below is a `rw` through §8a/§8b
-— and it is stated `DefEnv`-general and `Ctx`-general so a lane supplies only (a) its table and
-(b) its row index, exactly as §0 of `CorpusArithResourceSmall` does for `popc`.
+The circuit reads a table through `ArrEnv = List (String × (ℕ → ℕ))` and branches on
+`GPred.testBit`. The spec reads it through `Ctx.arrs = List (String × (ℕ → ℂ))` and sums `bit(e,k)`
+in ℂ. This section is about the spec side only. That the circuit's `aenv` holds the same table `tb`
+is a separate obligation.
 
-**`ArrEnv` and `Ctx.arrs` are different objects and this section does not conflate them.**  The
-circuit reads a table through `ArrEnv = List (String × (ℕ → ℕ))` and branches on `GPred.testBit`;
-the spec reads it through `Ctx.arrs = List (String × (ℕ → ℂ))` and sums `bit(e,k)` in ℂ.  Everything
-below is on the **spec** side only.  `harr` is the single place the lane's `tb : ℕ → ℕ` enters here,
-and a column is the claim that the same `tb` also satisfies the circuit's `aenv.find?` hypothesis —
-two obligations, deliberately not one.
+The hypothesis `harr` is needed. `Binding.ctxOf` builds `vars` only, so in its context `lookupArr`
+returns `0`, every `A[…]` reads as `0`, and the `Σ` collapses to a smaller number
+(`arrRowPop_is_not_table_blind` below).
 
-**`harr` is load-bearing and its absence is silent.**  `Binding.ctxOf` builds `vars` only, so
-`Ctx.arrs = []` and `lookupArr` returns the constant `0`.  A column proved in that context reads
-every `A[…]` as `0`, collapses the `Σ`, and asserts a smaller, false number that no build flags.
-`arrRowPop_is_not_table_blind` below is the check that this cannot pass unnoticed.
-
-**The fuel grows by one, NOT two.**  `.sum` is fuel-transparent (only `.app` consumes), so the
-single `bit` application is the whole cost — unlike §0's `popc`, which pays a second unit for its
-own `.app`. -/
+The fuel grows by one, for the application of `bit`. Only `.app` consumes fuel, and `.sum` does
+not. -/
 
 /-- one row of a table, popcounted over a window — the ℕ-side name for what §8c's `Σ` reads to. -/
 def arrRowPop (tb : Nat → Nat) (row w : Nat) : Nat :=
@@ -596,11 +553,9 @@ def arrRowPop (tb : Nat → Nat) (row w : Nat) : Nat :=
 /-- **`Σ v < B . bit(A[ie], v)` is the popcount of row `ie`**, over any `DefEnv` declaring
 `bit` and any `Ctx` carrying the table.
 
-`hie` is the clause that does the real work: it demands the index expression `ie` read to the
-same row `row` at every trip — i.e. that `ie` does not depend on the binder `v`.  A `Σ` whose array
-index moves with its own binder is a different quantity (a diagonal, not a row) and this rule must
-not close it; `valN_sum_bit_idx_refuses_a_moving_index` is that negative control, and it fails on
-`hie` specifically rather than on any syntactic mismatch. -/
+`hie` says that the index expression `ie` reads to the same row at every trip, so `ie` does not
+depend on the binder `v`. With an index that moves with its own binder the `Σ` is a diagonal and not
+a row, and the rule does not apply (`valN_sum_bit_idx_refuses_a_moving_index`). -/
 theorem valN_sum_bit_idx (de : DefEnv)
     (hlkB : de.find? (fun p => p.1 == "bit")
       = some ("bit", { params := ["e","k"],
@@ -620,11 +575,11 @@ theorem valN_sum_bit_idx (de : DefEnv)
       foldl_range_add_eq_sum]
   rfl
 
-/-- **The double array-Σ** — `Σ vO < BO . (Σ vI < BI . bit(A[ie], vI))`, the shape a
-windowed table lookup's `clifford` line actually has (`czMasked`, `cliffQROM`).
+/-- The double `Σ` over a table, `Σ vO < BO . (Σ vI < BI . bit(A[ie], vI))`, the shape of the
+`clifford` line of a windowed table lookup (`czMasked`, `cliffQROM`).
 
-The inner index `ie` may depend on the outer binder — that is the point: `rowf m` is the row trip
-`m` reads.  It may not depend on the inner binder, for the reason `valN_sum_bit_idx` gives. -/
+The index `ie` may depend on the outer binder, and `rowf m` is the row that trip `m` reads. It may
+not depend on the inner binder, as in `valN_sum_bit_idx`. -/
 theorem valN_sum_sum_bit_idx (de : DefEnv)
     (hlkB : de.find? (fun p => p.1 == "bit")
       = some ("bit", { params := ["e","k"],
@@ -646,10 +601,9 @@ theorem valN_sum_sum_bit_idx (de : DefEnv)
           nI (rowf m) tb (hbdI m hm) (fun j => harr j) (fun k hk => hie m hm k hk)),
       foldl_range_add_eq_sum]
 
-/-! #### §8c′ The sanity checks and the negative controls
+/-! #### §8c′ Checks and negative controls
 
-Two controls in this campaign were "refused" for a syntax error, never reached the clause under
-test, and printed green anyway.  Each control below therefore asserts **which** clause fired. -/
+The negative controls state which hypothesis fails. -/
 
 /-- The test table: row `0` is `7 = 111₂`, every other row is empty.  Chosen so the diagonal read
     (`1`) equals no row's popcount (`3`, `0`, `0`) — a bit-symmetric or constant table would let the
@@ -662,9 +616,8 @@ theorem arrRowPop_at_three_widths :
     arrRowPop nqProbe 0 1 = 1 ∧ arrRowPop nqProbe 0 2 = 2 ∧ arrRowPop nqProbe 0 3 = 3 :=
   ⟨by decide, by decide, by decide⟩
 
-/-- **Negative control 1 — the table-blind reading is a different number.**  This is the
-    `ctxOf`-alone defect §8c's header warns about, made numeric: had `harr` been dischargeable
-    against an empty `Ctx.arrs`, the column would assert `0` where the truth is `3`. -/
+/-- Negative control 1: a table that reads `0` everywhere gives the count `0`, where the count for
+`nqProbe` is `3`. This is what a context without the table would give. -/
 theorem arrRowPop_is_not_table_blind :
     arrRowPop (fun _ => 0) 0 3 = 0 ∧ arrRowPop nqProbe 0 3 = 3
       ∧ arrRowPop (fun _ => 0) 0 3 ≠ arrRowPop nqProbe 0 3 :=

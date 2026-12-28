@@ -1,9 +1,9 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- `GroverMcz` for `c_eval_embedU_pure`.
+-- Basis-state semantics of the `andChain` and `mcz` gadgets.
 import FormalRV.Examples.Grover.Mcz
--- `Corpus.Rail` for §9d's driver (`specTriple_of_range_row`) and the `valN_*` evaluators.
+-- `specTriple_of_range_row` and the `valN_*` evaluators.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
 
@@ -33,27 +33,22 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
-
 /-! ## §1 The spec, bound as the parse of the file -/
 
 qparmspec_def pauliReq from "FormalRV/Examples/Pauli/Pauli.prog" for "program"
 
-
 /-! ## §2 What the file says — each `rfl` against the parse, so these state the FILE's content -/
 
 theorem pauli_binders : pauliReq.binders = [("v", some (.lit 2))] := rfl
-
 
 /-- The `requires` column, pinned — needed to reach the conjunction inside `SProp'.holds`. -/
 theorem pauli_requires :
     pauliReq.requires
       = SProp'.and (.cmp .lt (.lit 0) (.var "n")) (.cmp .le (.var "n") (.var "dim")) := rfl
 
-
 theorem pauli_assumes :
     pauliReq.assumes
       = some ⟨.w (.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 0))), none, []⟩ := rfl
-
 
 theorem pauli_ensures :
     pauliReq.ensures
@@ -147,15 +142,7 @@ theorem pauli_pre_gives_dim_pos (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5 Rung 2 — `PauliSeq`, the spec of a sequence
-
-The obligation is now a tensor of two band writers, and the channel is a `Com.useq`.  `c_eval` is
-functorial over `useq`, so the two gate actions compose by rewriting twice — the spec-level image of
-`ExactLowering.cEq_useq`.
-
-Two different wires, so `1 < dim` as well as `0 < dim`; the file's `requires 1 < n ∧ n ≤ dim`
-supplies both. -/
-
+/-! ## §5 The precondition is satisfiable -/
 
 theorem pauli_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
     pauliReq.pre de fuel

@@ -117,12 +117,9 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           first
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he]
-               try simp)
+               rw [he])
             | (obtain rfl := Option.some_inj.mp hL
                exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -136,12 +133,9 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           first
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he]
-               try simp)
+               rw [he])
             | (obtain rfl := Option.some_inj.mp hL
                exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨a.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -158,12 +152,9 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           first
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he]
-               try simp)
+               rw [he])
             | (obtain rfl := Option.some_inj.mp hL
                exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨a.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -184,12 +175,9 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           first
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he]
-               try simp)
+               simp [he])
             | (obtain rfl := Option.some_inj.mp hL
                exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -203,12 +191,9 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
           first
             | (obtain rfl := Option.some_inj.mp hL
                simp only [List.mem_singleton] at he
-               rw [he]
-               try simp)
+               rw [he])
             | (obtain rfl := Option.some_inj.mp hL
                exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -218,16 +203,11 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
   | measure q c =>
       intro _ off ctrls deps L hL e he w hw
       have hs : e.2 = (off + q.eval env aenv) :: (off + c.eval env aenv) :: deps := by
-        rcases ctrls with _ | ⟨c1, ct⟩ <;>
-          first
-            | (obtain rfl := Option.some_inj.mp hL
-               simp only [List.mem_singleton] at he
-               rw [he]
-               try simp)
-            | (obtain rfl := Option.some_inj.mp hL
-               exact FormalRV.Shor.Program.Layering.mem_blockSupports_snd he)
-            | (have hnone : (none : Option (List (Bool × List Nat))) = some L := hL
-               simp at hnone)
+        rcases ctrls with _ | ⟨c1, ct⟩
+        · obtain rfl := Option.some_inj.mp hL
+          simp only [List.mem_singleton] at he
+          rw [he]
+        · exact nomatch (show (none : Option (List (Bool × List Nat))) = some L from hL)
       rw [hs] at hw
       rcases List.mem_cons.mp hw with rfl | h
       · exact Or.inl ⟨q.eval env aenv, by simp [Circ.wires], rfl⟩
@@ -343,8 +323,8 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
   | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h
 
-/-- **A support wire is below the board**, at the top of the walk.  This is the rung the four
-    block lanes left open: every `w < bound` side condition in the ledger is discharged from it. -/
+/-- **A support wire is below the board**, at the top of the walk.  Every `w < bound` side condition
+in the ledger follows from it. -/
 theorem supports_wire_succ_le_wireBound (env : VarEnv) (aenv : ArrEnv) (c : Circ)
     (hg : FormalRV.QParam.isGround c = true) (L : List (Bool × List Nat))
     (hL : opSupports env aenv 0 [] [] c = some L) (e : Bool × List Nat) (he : e ∈ L)
@@ -585,7 +565,7 @@ theorem grover_supports_value (n k s anc rec : Nat) (h3 : 3 ≤ n) :
   exact opSupports_seq_eq _ [] 0 [] [] _ _ H _ hHval
     (opSupports_seq_eq _ [] 0 [] [] _ _ _ R (grover_kLoop_value n k s anc rec h3) hRval)
 
-/-! ### §24.7  The board is wide enough — the wire-range side condition, discharged. -/
+/-! ### §24.7 The wire-range side condition -/
 
 /-- **`anc + (n−2)` is below the board** whenever the chain actually exists (`3 ≤ n`,
     `1 ≤ k`).  Proved, not assumed: the `mcz` phase kick reads wire `anc + n − 3`, its support
@@ -612,7 +592,7 @@ theorem grover_anc_lt_bound (n k s anc rec : Nat) (h3 : 3 ≤ n) (hk : 1 ≤ k) 
     (List.mem_cons_of_mem _ (List.mem_cons_self ..))
   omega
 
-/-! ### §24.8  `hrip` — the hypothesis of `groverRdepthFixed_of_ripple`, discharged. -/
+/-! ### §24.8 `hrip`, the hypothesis of `groverRdepthFixed_of_ripple` -/
 
 theorem grover_ripple_core (n k s anc rec : Nat) (h3 : 3 ≤ n) (hk : 1 ≤ k) :
     Ripple (Circ.wireBound (groverEnv n k s anc rec) [] (groverElab n k s anc rec) + 1) none
@@ -626,16 +606,13 @@ theorem grover_ripple_core (n k s anc rec : Nat) (h3 : 3 ≤ n) (hk : 1 ≤ k) :
   exact (Ripple_cliff_wrap _ H _ R none hHc hRc).mpr
     (grover_kLoop_ripple _ n k s anc rec h3 (grover_anc_lt_bound n k s anc rec h3 hk))
 
-/-- **`hrip` — proved, at abstract `n`, `k`, `s`, `anc`, `rec`.**
-
-    Three regimes, and only one of them has content:
+/-- **`hrip` holds**, at abstract `n`, `k`, `s`, `anc`, `rec`. There are three cases:
     * `n = 2` — `mcz`'s compile-time `ite` erases the chain, no Toffoli survives
       (`grover_ripple_at_n_two`);
     * `k = 0` — the loop has no trips, no Toffoli survives (`grover_ripple_at_k_zero`);
-    * `3 ≤ n ∧ 1 ≤ k` — the real claim (`grover_ripple_core`).
+    * `3 ≤ n ∧ 1 ≤ k` — the general case (`grover_ripple_core`).
 
-    The first two are discharged from the Toffoli count alone and therefore constrain no
-    schedule; they are stated separately rather than folded in so that the vacuity is visible. -/
+In the first two there is no Toffoli, so the statement says nothing about a schedule. -/
 theorem grover_hrip : ∀ n k s anc rec : Nat, 2 ≤ n →
     Ripple (Circ.wireBound (groverEnv n k s anc rec) [] (groverElab n k s anc rec) + 1) none
       (supportsOf (groverEnv n k s anc rec) [] (groverElab n k s anc rec)) := by
@@ -650,13 +627,13 @@ theorem grover_hrip : ∀ n k s anc rec : Nat, 2 ≤ n →
 
 /-! ### §24.9  The obligation. -/
 
-/-- **`groverRdepthFixed` — discharged.**  All three conjuncts, at every parameter point
+/-- **`groverRdepthFixed` holds.** All three conjuncts, at every parameter point
     with `2 ≤ n`. -/
 theorem groverRdepthFixed_holds : groverRdepthFixed := groverRdepthFixed_of_ripple grover_hrip
 
-/-- **`grover_R_depth` — discharged.**  The shipped field, verbatim and unweakened:
-    Toffoli depth `= 4·k·(n−2)` and `maxLayerWidth ≤ 1`, at every `n ≥ 2`, every `k`, every `s`,
-    every ancilla and record base — including the degenerate layouts `groverW` forbids. -/
+/-- **`grover_R_depth` holds**: Toffoli depth `= 4·k·(n−2)` and `maxLayerWidth ≤ 1`, at every
+    `n ≥ 2`, every `k`, every `s`, every ancilla and record base — including the degenerate layouts
+    `groverW` forbids. -/
 theorem grover_R_depth_holds : grover_R_depth := by
   intro n k s anc rec hn
   obtain ⟨-, hd, hw⟩ := groverRdepthFixed_holds n k s anc rec hn
@@ -694,8 +671,8 @@ program and computes the ASAP depth of that same list.  No depth number is re-pr
 added. -/
 
 /-- **The `.getD []` never fires on Grover.**  `supportsOf` is what `toffoliDepth` and
-    `maxLayerWidth` fold, and here it is the walk's value, not the `[]` default — so both shipped
-    conjuncts are readings of a walk that succeeded.  Transported from `grover_R_depth_sups`. -/
+    `maxLayerWidth` fold, and here it is the walk's value, not the `[]` default — so both conjuncts
+    of `grover_R_depth` read a walk that succeeded.  Transported from `grover_R_depth_sups`. -/
 theorem grover_supportsOf_is_the_accepted_walk (n k s anc rec : Nat) (hn : 2 ≤ n) :
     opSupports (groverEnv n k s anc rec) [] 0 [] [] (groverElab n k s anc rec)
       = some (supportsOf (groverEnv n k s anc rec) [] (groverElab n k s anc rec)) := by
@@ -717,7 +694,7 @@ theorem grover_circDepth_canonical (n k s anc rec : Nat) (hn : 2 ≤ n) :
   rw [grover_supportsOf_is_the_accepted_walk n k s anc rec hn]
   rfl
 
-/-- **`grover_R_depth`, with its walk.**  The shipped pair, plus the two facts that say the
+/-- **`grover_R_depth`, with its walk.**  The two conjuncts, plus the two facts that say the
     pair is about an analysed circuit: the walk accepted (so `supportsOf` is its value) and the
     canonical refusing depth object does not refuse.  `groverRdepthFixed`'s conjunct 1 is the same
     content in `∃`-form; this is the version stated on `Layering.circDepth?`. -/
@@ -731,7 +708,6 @@ theorem grover_R_depth_on_the_accepted_walk (n k s anc rec : Nat) (hn : 2 ≤ n)
     (grover_R_depth_holds n k s anc rec hn).1, (grover_R_depth_holds n k s anc rec hn).2⟩
   rw [grover_circDepth_canonical n k s anc rec hn]
   rfl
-
 
 end FormalRV.Examples.Grover.Spec
 

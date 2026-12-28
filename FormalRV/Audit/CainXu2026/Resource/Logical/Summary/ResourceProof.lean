@@ -9,34 +9,33 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program.AdmissiblePoin
 /-!
 # Cain–Xu `resource` column, gadget by gadget
 
-This module is the entry point of the Cain–Xu resource lane. It declares nothing itself: it imports
-the seven modules under `Resource/Logical/Gadgets/`, so importing it brings every column of the lane
-into scope, and every declaration lives in `FormalRV.Audit.CainXu2026.ResourceProof`.
+This module is the entry point of the Cain–Xu resource proof. It declares nothing itself: it imports
+the modules under `Resource/Logical/Gadgets/`, whose declarations all live in
+`FormalRV.Audit.CainXu2026.ResourceProof`.
 
 ## The two judgments
 
-Every theorem of the lane has one of two shapes:
+Every column theorem has one of two shapes:
 
   `specCostOK <parsedReq> cxDefs 64 <ctx> <cost>`   the parsed `resource` block holds of a cost
   `SpecCost env aenv <circ> <parsedReq> cxDefs 64 <ctx>`   and the circuit prices to it
 
 The second is the welded judgment of `QParamCompose`,
 `∃ cost, Circ.cost? env aenv circ = some cost ∧ specCostOK …`. The existential matters: `Circ.cost?`
-is `none` on any un-inlined `.call`, so a `∀`-shaped wrapper would be satisfied by a program that
-refuses to price.
+is `none` on any un-inlined `.call`, so a `∀`-shaped statement would also hold of a program that
+does not price.
 
-## What is reused
+## Composition
 
-`SpecCost.intro`, `.seq`, `.unrollAsc` and `.conseq` (`QParamCompose`) are the whole composition
-story and mention no lane. A lane's only input is `ResourceSum` / `ResourceScale`, arithmetic facts
-about what parsed lines read to, discharged by `push_cast`/`omega`; the lane re-derives no cost
-walk, loop rule or sequence rule.
+The columns compose with `SpecCost.intro`, `.seq`, `.unrollAsc` and `.conseq` (`QParamCompose`),
+which are independent of the program. The proofs here supply `ResourceSum` / `ResourceScale`,
+arithmetic facts about the values of the parsed lines, discharged by `push_cast`/`omega`.
 
 ## Nine keys, five constrained
 
-Cain–Xu writes nine `resource` keys (`toffoli t clifford rot meas depth width ops qubits`), so every
-`rcases` chain is nine long. `specCostOK` constrains only the first five (`depth`, `width`, `ops`
-and `qubits` are `True`), so the lane does not prove the depth, width, ops or qubit columns.
+Cain–Xu writes nine `resource` keys (`toffoli t clifford rot meas depth width ops qubits`).
+`specCostOK` constrains only the first five (`depth`, `width`, `ops` and `qubits` are `True`), so
+the depth, width, ops and qubit columns are not proved.
 
 ## Leaf costs
 
@@ -64,7 +63,6 @@ conditions (`cainxu2026_R_count_at`). The nine gadgets inside the carry tree (`q
 `qclaGLevel`, `qclaCLevel` and the six families of rounds) have no spec block, so they have a cost
 lemma and no column.
 
-The anti-vacuity witnesses and negative controls stay beside the column each one guards:
-`specCostOK` is not conditioned on `requires`, so a column can be true and vacuous, and the only
-place to check that it is not is next to the statement.
+`specCostOK` is not conditioned on `requires`, so a column can be true and vacuous. The anti-vacuity
+witnesses and negative controls stand beside the column each one guards.
 -/

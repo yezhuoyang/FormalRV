@@ -20,8 +20,7 @@ open FormalRV.Framework.BaseUCom
 
 /-! ## §1. Ideal inverse-QFT matrix and its action on Fourier-weighted states
 
-This section is pure linear algebra — the matrix-level target that
-any honest `QFTinv` circuit must reproduce. -/
+This section is linear algebra: the matrix that a `QFTinv` circuit must implement. -/
 
 /-- **Ideal inverse-QFT matrix.** `IQFT_matrix m y x = (1/√2^m) ·
 exp(-2πi · x · y / 2^m)`. This is the matrix-level target for any
@@ -92,8 +91,7 @@ noncomputable def real_QFTinv2_candidate : BaseUCom 2 :=
 
 SQIRPort-namespaced n-qubit version. Coexists with the
 `{dim}`-polymorphic `Framework.BaseUCom.inverse_qft_phase_ladder`.
-Equivalence between the two is established by
-`SQIRPort_inverse_qft_phase_ladder_eq_Framework`. -/
+`inverse_qft_phase_ladder_bridge` proves that the two agree. -/
 noncomputable def inverse_qft_phase_ladder
     (n target : Nat) : FormalRV.Framework.BaseUCom n :=
   let rec loop (j : Nat) : FormalRV.Framework.BaseUCom n :=

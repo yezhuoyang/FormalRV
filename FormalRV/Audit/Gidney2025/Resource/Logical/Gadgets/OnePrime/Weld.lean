@@ -71,8 +71,7 @@ theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
 
 qparmspec_def gOnePrimeReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gOnePrime"
 
-/-- Pinned off the parse, `rfl`, so a drifting `.prog` moves this line rather than quietly
-    certifying a stale one. -/
+/-- The parsed `resource` line, pinned by `rfl`, so a changed `.prog` breaks this theorem. -/
 theorem gOnePrime_resource_is_the_parse :
     gOnePrimeReq.resource =
       [ (ResKey.toffoli, .app "toffOnePrime" [.var "i"])
@@ -210,17 +209,14 @@ theorem cliffOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v 
 
 /-! #### §31e-iii The block holds of the ledger -/
 
-/-- Five keys, all five `specCostOK`-constrained.
+/-- The parsed `resource` block of `gOnePrime` holds of `onePrimeCost`; all five keys are
+constrained by `specCostOK`.
 
-**The seven hypotheses are the block's own `requires`, written out** — and one of them,
-`hmdlt`, is conjunct 2 (`pAt(i) - 1 < 2^cl`) with `pAtN` in place of the `define`.  Saying "no
-hypothesis" would be false; `gOnePrime_column_is_satisfiable` evaluates all seven, and the other
-seventeen conjuncts of the block, numerically at the witness.
-
-`hm2` (`W1*w1 < m + w1`) is not in `spec gOnePrime`'s own `requires` — it is in `spec gLoop1`'s
-and in `spec gApproxModexp`'s, and `cliffL1` needs it to keep `min(w1, m − j·w1)` from clamping.
-It is carried here as a hypothesis rather than smuggled in, and it holds at the witness
-(`1·2 = 2 < 2 + 2`). -/
+Six of the seven hypotheses are conjuncts of the block's own `requires` (`hmdlt` is
+`pAt(i) - 1 < 2^cl` with `pAtN` in place of the `define`), and `hWb : 1 ≤ W3b` follows from its
+conjuncts `ell ≤ W3b*w3` and `2 ≤ ell`. `hm2` (`W1*w1 < m + w1`) keeps `min(w1, m − j·w1)` in
+`cliffL1` from truncating. `gOnePrime_column_is_satisfiable` discharges all seven at a concrete
+point. -/
 theorem gOnePrime_R_count_parsed (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
     (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv)
@@ -336,44 +332,23 @@ def gOPEnv : VarEnv :=
   , ("trunc", 4), ("primeStride", 8192)
   , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096) ]
 
-/-- Four array channels, not two.  `Tanf`/`Tbar` are the tables; `Pmod`/`Pm1` are the RNS prime
-    and its predecessor, and they carry `pAt(0) = 35597` — a five-digit value that
-    `ProbeSpecPreflight.arrFn` (`fun j => (7j + 3 + 5k) % 8`, range `[0,8)`) cannot produce.  That
-    is the whole reason the pre-flight discards this block at every one of its 12000 points. -/
+/-- The witness arrays: `Tanf` and `Tbar` are the tables, `Pmod` and `Pm1` the RNS prime and its
+predecessor, at `pAt(0) = 35597`. -/
 def gOPArr : ArrEnv :=
   [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
   , ("Pmod", fun _ => 35597), ("Pm1", fun _ => 35596) ]
 
-/-- **Anti-vacuity, at a point where `spec gOnePrime`'s `requires` is true — and the point
-    could not be found by the pre-flight.**
-
-`ProbeSpecPreflight --only gOnePrime` reports `12000 tried / 12000 DISCARDED`, refused most often
-by `pAt(i)−1 < 2^cl` (7810×), `pAt(i) ≤ 2^ell` (2910×) and **`Pmod[i] = pAt(i)` (1280×)**.  The
-third is not a search-budget problem: `arrFn` produces values in `[0,8)` and `pAt(i)` is one of six
-five-digit primes.  So this witness was built by hand and checked by
-`scripts/checks/ProbeG25OnePrimeAdmissible.py`, which evaluates every conjunct at
+/-- The hypotheses of `gOnePrime_R_count_parsed_holds` hold at
 
     i = 0   D = 17   cl = 16   ell = 16   w3 = 2   W3a = 8   W3b = 8
     w1 = 2  W1 = 1   m = 2     w4 = 2     W4 = 1   f = 2
-    expBase 0  dlogBase 2  accBase 59  resBase 71  helpBase 125  addrBase 179
-    ppBase 187  top 203  cb 0  recBase 13622  recTop 13672  dim 13672
 
-and reports **24 of 24 conjuncts true — verdict admissible**, with both `∀`-conjuncts run over
-their full `(pAt(0)−1)·2^(D−cl) = 71192` points, not a window.
-
-**`spec gOnePrime` has no binder prefix** — no `∀ y < 2^W .`, no `∀ u < 2 .`; the block opens
-straight into `requires`.  This is checked here: a witness can meet every conjunct under the wrong
-prefix.
-
-**`D = 17 > cl = 16` and `W3a = 8 > 2` are the point, not rounding.**  At `D = cl` the `gLoop2`
-and `gUnloop2` columns run `for u < D − cl = 0` — zero trips — and two of the six callees would be
-exercised by nothing.  At `W3a = 2` the `gLoop3` and `gUnloop3` round loops are both empty and two
-more would be.  Every conjunct would still hold and the witness would test a third of the gadget.
-
-**And the checker was verified before its green was believed.**  `--controls` runs four
-perturbed transcriptions; all four go red.  One of them (`pyLoop2 := identity`) is silent at a
-4000-point window and fires only at `x0 = 65536 = 2^(W3a·w3)` — a control window shorter than the
-property's own modulus proves nothing. -/
+with `D > cl` and `W3a > 2`, so that the loops of `gLoop2` and `gUnloop2` (`D − cl` trips) and the
+round loops of `gLoop3` and `gUnloop3` (`W3a − 2` rounds) are not empty.
+`scripts/checks/ProbeG25OnePrimeAdmissible.py` evaluates 24 conditions at this point, among them the
+two `∀ x0` conjuncts on `pyLoop2` and `pyLoop3` over their full range of
+`(pAt(0)−1)·2^(D−cl) = 71192` points. The point is not admissible under the whole `requires` of
+`spec gOnePrime`: `ell + 1 ≤ W4*w4` reads `17 ≤ 2`. -/
 theorem gOnePrime_column_is_satisfiable :
     SpecCost gOPEnv gOPArr
       (elabAt gGadgets gOPArr (1 + 57) gOPEnv
@@ -390,9 +365,9 @@ theorem gOnePrime_column_is_satisfiable :
     (by norm_num) (by norm_num) (by norm_num [pAtN]) (by norm_num) (by norm_num)
     (by norm_num)
 
-/-- **The elaborated call is the only thing that prices.**  `Circ.cost?` is `none` on a
-    surviving `.call`, so the `∃` in `SpecCost` is load-bearing: a `∀`-shaped wrapper would be
-    satisfied by a program that refuses to price.  Checked on this column's own subject term. -/
+/-- `Circ.cost?` is `none` on a surviving `.call`, here on this column's own subject term. The `∃`
+in `SpecCost` excludes this case; a `∀`-shaped statement would also hold of a program that does not
+price. -/
 theorem gOnePrime_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
     Circ.cost? env aenv (Circ.call "gOnePrime" [.lit 0, .lit 0] MapExpr.idM) = none :=
   rfl

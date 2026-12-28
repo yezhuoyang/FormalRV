@@ -50,12 +50,10 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
       (List.range (n.eval env aenv)).flatMap (fun k =>
         if q.eval ((v, k) :: env) aenv then b.measSlots ((v, k) :: env) aenv else [])
   | .ctrl _ b,    env, aenv => b.measSlots env aenv
-  -- Not shifted by the offset: `runAt`/`denote` do not shift classical slots.  (The deleted
-  -- `Instr.shiftQ` recorded the same asymmetry on the instruction side; the semantics it was
-  -- describing is `Circ.runAt` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), which applies
-  -- the accumulated `embed` offset to the qubit `q` and not to the slot, and `Circ.denote` (:981),
-  -- which likewise returns `inner.2` unshifted.  `Circ.wires` (:714) shifts classical indices too;
-  -- it over-approximates relative to the semantics it is supposed to describe.)
+  -- Not shifted by the offset: `Circ.runAt` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`)
+  -- applies the accumulated `embed` offset to the qubit and not to the classical slot, and
+  -- `Circ.denote` returns the slots of the body unshifted. `Circ.wires` does shift classical
+  -- indices, so it over-approximates.
   | .embed _ b,   env, aenv => b.measSlots env aenv
   | .ite p a b,   env, aenv =>
       if p.eval env aenv then a.measSlots env aenv else b.measSlots env aenv

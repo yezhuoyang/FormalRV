@@ -8,7 +8,7 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseL
 # `powerProductRelease`'s body, lowered from the parse
 
 This module shows that the parsed body of `powerProductRelease`, read from
-`GadgetEnv.find gGadgets "powerProductRelease"` through the resource lane's `prog_env`, lowers to
+`GadgetEnv.find gGadgets "powerProductRelease"` through the resource proof's `prog_env`, lowers to
 the command whose semantics `PPReleaseCell` proves. It pins the parse (`pprel_is_the_parse`,
 `pprel_params`), lowers the cell, the two measured loops and the trailing pure loops
 (`pprel_cell_lower`, `pprel_inner_lower`, `pprel_outer_lower`, `pprel_undo_lower`,
@@ -191,7 +191,7 @@ theorem pprel_cell_lower (dim k addrBase ppBase cb i s gf : Nat) (kE abE pbE cbE
 loop cannot supply one: the cell at trip `i` is the inner loop, whose slot arithmetic (§1) needs
 `i < k`, and `i < k` is exactly the artifact's own loop bound.  Same defect, same shape, as
 `ExE.toBaseCom_unrollAsc_lt` — but that one lands in `comAsc`, not the `List.range` fold every
-`MxLC` rule in this lane is stated over. -/
+`MxLC` rule is stated over. -/
 theorem toBaseCom_unrollAsc_lt (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
     (g : Nat -> Circ) (cell : Nat -> BaseCom dim) :
     ∀ n, (∀ j, j < n → (g j).toBaseCom aenv dim env off = some (cell j)) →

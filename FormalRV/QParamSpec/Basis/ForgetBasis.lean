@@ -97,10 +97,8 @@ theorem forgetRest_pure (dim : Nat) :
 
 /-! ## §3 The arm, for two assignments that agree on the named band -/
 
-/-- **Two basis states agreeing outside `rs` have the same marginal.**  This is the
-whole of `satisfiesKetStab` for a block whose `assumes` and `ensures` are basis writers over
-different wire sets — the commonest remaining shape in the paper lanes, and the one no existing
-producer covered. -/
+/-- Two basis states that agree outside `rs` have the same marginal. This gives `satisfiesKetStab`
+for a block whose `assumes` and `ensures` write basis states on different sets of wires. -/
 theorem forgetRest_pure_congr (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w < dim)
     (f g : BasisFn) (h : ∀ w, w ∉ rs → f w = g w) :
     forgetRest dim rs (pureOf dim f) = forgetRest dim rs (pureOf dim g) := by
@@ -116,7 +114,7 @@ theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (h : w ∈ restWires
 theorem restWires_lt (dim : Nat) (ws : List Nat) : ∀ w ∈ restWires dim ws, w < dim :=
   fun w hw => (mem_restWires dim ws w hw).1
 
-/-- the contrapositive shape a lane actually cites: outside the rest-band and inside `[0,dim)`
+/-- the contrapositive shape a proof actually cites: outside the rest-band and inside `[0,dim)`
 means the assertion names the wire. -/
 theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w < dim)
     (h : w ∉ restWires dim ws) : w ∈ ws := by
@@ -127,7 +125,7 @@ theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w 
 
 `forgetRest` is not an abstract map: it is `c_eval (resetChain dim rs)`, a program.  Over
 on-device wires that program is well formed (`ComOK`), hence trace-preserving
-(`Shor/ProgramAdapters/BaseComCPTP.c_eval_trace_preserving`).  That is what lets a lane refute a
+(`Shor/ProgramAdapters/BaseComCPTP.c_eval_trace_preserving`).  That is what lets a proof refute a
 zero channel without opening a ket: a state of trace `1` and the state `0` cannot forget to the
 same place, so a row whose `.prog` side is satisfied refutes a `.qppm` side that annihilates
 (`QParamSpecPPM/WriterArmVacuity.satisfiesKetStab_zero_false_of_trace_ne_zero`, used at
@@ -152,8 +150,8 @@ theorem trace_forgetRest (dim : Nat) (rs : List Nat) (h : ∀ w ∈ rs, w < dim)
     (ρ : DensityMat dim) : Matrix.trace (forgetRest dim rs ρ) = Matrix.trace ρ :=
   c_eval_trace_preserving (comOK_resetChain dim rs h) ρ
 
-/-- The shape a `satisfiesKetStab` lane actually cites: the rest-set of a ket is on-device by
-construction (`restWires_lt`), so no side condition is owed. -/
+/-- `trace_forgetRest` for the wires that a ket does not name. They are below `dim` by construction
+(`restWires_lt`), so there is no side condition. -/
 theorem trace_forgetRest_restWires (dim : Nat) (ws : List Nat) (ρ : DensityMat dim) :
     Matrix.trace (forgetRest dim (restWires dim ws) ρ) = Matrix.trace ρ :=
   trace_forgetRest dim _ (restWires_lt dim ws) ρ

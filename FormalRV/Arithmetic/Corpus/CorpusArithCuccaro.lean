@@ -43,9 +43,9 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
--- `FormalRV.BQAlgo` is where the prior design's gates live (`cuccaro_MAJ`, `cuccaro_maj_chain`,
---   `cuccaro_n_bit_adder_full`, …).  `CorpusShor.lean:144` opens it for the same reason; without
---   it every gate name here becomes an autoImplicit variable of unknown type rather than an error.
+-- The library gates (`cuccaro_MAJ`, `cuccaro_maj_chain`, `cuccaro_n_bit_adder_full`, …) are in
+-- `FormalRV.Arithmetic`. Without this `open` each of these names becomes an auto-bound variable
+-- instead of an error.
 open FormalRV.Arithmetic
 open FormalRV.Framework.BaseCom Matrix
 
@@ -59,10 +59,7 @@ qparmspec_def ccMajChainReq from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for 
 qparmspec_def ccUmaChainRevReq from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccUmaChainRev"
 qparmspec_def ccPrepReq from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccPrepareConstRead"
 
-/-- Anti-drift: the file's gadget count, pinned.  A gadget added or removed breaks the build
-    here rather than silently changing what the rows below are about. -/
--- It fired, and that is the point: 18 → 23 when `cuccaro.prog` gained the five SQIR mod-add
---   blocks.  A silent count would have let the rows below drift onto a different file.
+/-- The number of gadgets in the file. Adding or removing a gadget breaks this theorem. -/
 theorem ccGadgets_count : ccGadgets.length = 23 := rfl
 
 theorem ccAdderReq_present : (ccAdderReq.assumes.isSome && ccAdderReq.ensures.isSome) = true := rfl
@@ -199,18 +196,16 @@ theorem ccAdder_ensures : ccAdderReq.ensures
             (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "n"))) (.lit 1))
             (.lit 2)))) } := rfl
 
-/-! ## §4 The row — through §12c, and it proves no arithmetic
+/-! ## §4 The row of `ccAdder`
 
-Compare `CorpusShor.adder_correct`, which is the same row hand-rolled through §4's
-`specTriple_of_basis_relabel`: that version carries the channel as a second obligation and closes
-it with `c_eval_gateCom _ hwt _`.  Here §12c takes `hwt` up front and the channel never appears.
-
-What is left is `TRANSPLANT.md`'s two obligations and nothing else:
-  (A) `adder_basisOf` — already proved, and DefEnv-general, so it is quoted at `ccDefs`;
-  (B) the three `ensures` cell families, each read straight off `cuccaro_adder_correct_full`:
-        the carry wire   — its fourth conjunct;
-        the sum band     — `cuccaro_target_val_testBit` composed with `_target_val = (u+v) % 2^n`;
-        the read band    — `cuccaro_read_val_testBit` composed with `_read_val = u`. -/
+The row goes through the transplant rule `specTriple_of_gate_transplant` (`BasisRail` §12c) and
+proves no new arithmetic. Two obligations remain:
+* the `assumes` ket is the input encoding of the library theorem (`adder_basisOf`, stated for every
+  `DefEnv` and used here at `ccDefs`);
+* the three cell families of `ensures`, each read off `cuccaro_adder_correct_full`: the carry wire
+  is its fourth conjunct, the sum band is `cuccaro_target_val_testBit` composed with
+  `_target_val = (u+v) % 2^n`, and the read band is `cuccaro_read_val_testBit` composed with
+  `_read_val = u`. -/
 
 theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
@@ -323,23 +318,17 @@ theorem ccAdder_two_bit_meets_its_spec (F : Nat) (c : Ctx)
     specTriple ccAdderReq ccDefs F c 5 (gateCom 5 (cuccaro_n_bit_adder_full 2 0)) :=
   ccAdder_meets_its_spec F c 5 2 0 hnc hbc (by omega) _ (ccAdder_lower 5 2 0)
 
-/-! ## §5 The second row — `ccPrepareConstRead`, and what it cost
+/-! ## §5 The row of `ccPrepareConstRead`
 
-The body is `Shor.prog`'s `prepConst` verbatim (a loop whose cell is a compile-time branch on
-a parameter), so `pcCell` and `pcFold_eq_gateCom` are quoted from `CorpusShor` unchanged — both are
-statements about `BaseCom`/`Gate` with no env in them.  Only the cell lowering is restated, because
-its statement names the gadget env; its proof is the same three lines.
+The body is a loop whose cell is a compile-time branch on a parameter, the same as `prepConst` of
+`Shor.prog`. `pcCell` and `pcFold_eq_gateCom` are statements about `BaseCom` and `Gate` with no
+gadget environment in them, so they are used unchanged; only the lowering of the cell is restated,
+because it names the gadget environment. The value of `xorN` comes from `xorN_value_gen`, which
+takes the `DefEnv` and the two `define` lookups as hypotheses.
 
-What this row cost, and it is the point of the section: **one generalisation, no new proof.**
-`sh_xorN_value` was pinned to `shDefs` and would otherwise have had to be copied here.  Instead
-`xorN_value_gen` now takes the `DefEnv` and the two `define` lookups as hypotheses — two extra
-arguments, zero proof changes — and serves `Shor.prog`, `Grover.prog` and this file at once.
-That is the treatment `bit_value_gen` already had, applied to the corpus's most-reused `define`.
-
-The loop-invariant problem does not arise here, and that is §12c doing its job.  A hand-rolled
-proof of this loop needs `xorLow` — the partial value after `k` steps — because the `ensures` value
-`xorN bits u cst` is false at every intermediate step.  Through the transplant driver the loop
-collapses to one `Gate` and `cuccaro_prepareConstRead_at_read` is read per cell. -/
+No loop invariant is needed. The `ensures` value `xorN bits u cst` is false at every intermediate
+step, but the transplant rule turns the whole loop into one `Gate`, and
+`cuccaro_prepareConstRead_at_read` gives its value on each cell. -/
 
 theorem cc_bit_lookup : ccDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
@@ -561,8 +550,8 @@ theorem ccCondAdd_lower (dim bits B C ctl F : Nat) (env venv : List (String × N
       (ccPrepMasked_lower_G dim bits B C ctl (F+1) env venv))
 
 /-- `ccCondSub` is a one-line wrapper and the library is too:
-`sqir_conditionalSubConstGate bits q N flag = sqir_conditionalAddConstGate bits q (2^bits - N) flag`
-(`:200`).  So the row is `ccCondAdd_lower` at a shifted argument. -/
+`sqir_conditionalSubConstGate bits q N flag = sqir_conditionalAddConstGate bits q (2^bits - N)
+flag`.  So the row is `ccCondAdd_lower` at a shifted argument. -/
 theorem ccCondSub_lower (dim bits B N ctl F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt ccGadgets [] (F+13) env
         (Circ.call "ccCondSub" [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit ctl]
@@ -672,19 +661,18 @@ theorem ccMajChainInv_lower_G (dim N B F : Nat) (env venv : List (String × Nat)
       = some (gateCom dim (cuccaro_maj_chain_inv N B)) :=
   ccMajChainInv_unroll_lower dim N B (F+2) env venv
 
-/-! ## §M5 `ccCompareConst` — four statements, and no library composite to pin to
+/-! ## §M5 `ccCompareConst`: four statements
 
-There is no `cuccaro_compareConstGate` in the prior design — only the forward half
-(`cuccaro_compareConstForwardGate`, `:102`) and its top-carry theorem.  The full comparator
-(forward, copy the carry out, then uncompute) exists only as this corpus block.  So the pin is to
-the composite defined here, and that is stated rather than dressed up as reuse.
+The library defines the forward half of the comparator (`cuccaro_compareConstForwardGate`) and
+proves its top-carry theorem. The full comparator (forward, copy the carry out, uncompute) is
+defined here as `ccCompareConstG`, and the parse is pinned to that definition.
 
-The uncompute is why the block is four statements.  The forward half deliberately leaves the read
-register dirty (uncomputing would erase the flag), so the carry must be copied to `flag` first and
-only then may `ccMajChainInv` + the const wall restore the workspace.  The order is load-bearing.
+The order of the four statements matters. The forward half leaves the read register dirty, and
+uncomputing it erases the flag, so the carry is copied to `flag` before `ccMajChainInv` and the
+constant preparation restore the workspace.
 
-Fuel: outer 12 ⇒ s₁ at 10, s₂ at 9, s₃ and s₄ at 8 — which is exactly what
-`ccCompareConstForward_lower` (10) and the two `F+8` lemmas want. -/
+Fuel: from an outer 12, the four statements are at 10, 9, 8 and 8, which is what
+`ccCompareConstForward_lower` (10) and the two `F+8` lemmas need. -/
 
 def ccCompareConstG (bits B N flag : Nat) : Gate :=
   Gate.seq (cuccaro_compareConstForwardGate bits B N)
@@ -788,8 +776,8 @@ theorem ccCtrlModAddConst_lower (dim bits B N C ctl flag F : Nat)
          GExpr.lit flag] rfl]
   -- `elab_ite` cannot fire on the raw goal: after `elab_call_idM` the body is still wrapped in
   --   `Circ.substE`, so its head is not syntactically a `Circ.ite` and `rw` reports "did not find
-  --   an occurrence".  This `show` performs the substitution — and writing it out is the statement
-  --   that the parse is what the source reads as, which is the whole point of the port.
+  --   an occurrence".  This `show` performs the substitution and writes the body out as the source
+  --   has it.
   show (FormalRV.QParam.elabAt ccGadgets [] (F+18) env
       (Circ.ite (GPred.isZero (GExpr.lit C)) Circ.skip
         (Circ.seq

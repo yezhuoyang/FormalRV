@@ -60,7 +60,7 @@ theorem specTriple_fields_congr (b1 b2 : SpecBlock) (de : DefEnv) (fuel : Nat) (
   unfold specTriple
   rw [hbnd, hA, hE]
 
-/-- the `mp` direction, for a lane that only ever transports one way. -/
+/-- the `mp` direction, for a proof that only ever transports one way. -/
 theorem specTriple_of_fields (b1 b2 : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim)
     (hbnd : b1.binders = b2.binders)
@@ -70,17 +70,13 @@ theorem specTriple_of_fields (b1 b2 : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
     specTriple b2 de fuel c dim C :=
   (specTriple_fields_congr b1 b2 de fuel c dim C hbnd hA hE).mp h
 
-/-! ## §V Anti-vacuity — each of the three fields is load-bearing
+/-! ## §V Each of the three hypotheses is needed
 
-A congruence that held of any two blocks would be a licence to transport a proved row onto a
-block that says something else — the `a-proved-spec-can-assert-nothing-about-the-computation`
-failure mode, at the transport layer.  Each control below drops one hypothesis and exhibits two
-blocks whose obligations then disagree, so none of the three can be weakened away.
+Each control below drops one hypothesis and gives two blocks whose obligations differ.
 
-The witnesses need no matrix computation.  Two facts of `specTriple` do all the work: an omitted
-`ensures` (or `assumes`) reads as **`False`** — `QParamMeaning`'s deliberately inverted default —
-and a block whose `assumes` and `ensures` are the same assertion is satisfied by `cskip`, by `rfl`.
-A zero-bound binder then makes even a `False` body vacuously true, which separates `binders`. -/
+The witnesses use two facts of `specTriple`: an omitted `ensures` or `assumes` reads as `False`, and
+a block whose `assumes` and `ensures` are the same assertion is satisfied by `cskip`. A binder with
+bound zero makes even a `False` body vacuously true, which separates `binders`. -/
 
 /-- a block with the three state fields set and every other column blank. -/
 private def fcBlk (bs : List (String × Option SExpr)) (A E : Option Assertion) : SpecBlock :=
@@ -109,13 +105,10 @@ theorem fields_congr_needs_hA (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
         ↔ specTriple (fcBlk [] none (some fcKet)) de fuel c dim (Com.cskip : BaseCom dim)) :=
   fun h => h.mp (fc_self de fuel c dim)
 
-/-- **Drop `hbnd` and the congruence is false — and this is the one a reader will doubt.**
-    Both blocks below carry the same `assumes` and the same (absent) `ensures`, so both bodies are
-    `False`; they differ only in the binder prefix.  A binder with bound `0` quantifies over an
-    empty range, so `underBinders` makes the first block vacuously true while the second is `False`.
-
-    That is not an artefact of the witness — it is why `specTriple` applies `underBinders` at all,
-    and why a rule may not silently re-bind one block's prefix to another's. -/
+/-- Without `hbnd` the congruence is false. Both blocks below have the same `assumes` and no
+`ensures`, so both bodies are `False`, and they differ only in their binders. A binder with bound
+`0` ranges over nothing, so `underBinders` makes the first block vacuously true, while the second is
+`False`. -/
 theorem fields_congr_needs_hbnd (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
     ¬ (specTriple (fcBlk [("j", some (.lit 0))] (some fcKet) none) de fuel c dim
           (Com.cskip : BaseCom dim)

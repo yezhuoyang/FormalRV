@@ -4,7 +4,7 @@ import Mathlib.Data.Matrix.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 
 /-!
 # Pauli matrices and a placeholder logical state for two [[4,2,2]] patches
@@ -279,9 +279,7 @@ theorem PauliString.toMatrix_replicate_I (n : Nat) :
     `Fin.sum_univ_two` to expand the 2×2 product and `simp` for the
     complex arithmetic (`Complex.I * Complex.I = -1`, etc.).
 
-    This is the load-bearing identity for projection-onto-±1-eigenspace
-    reasoning downstream: `(I ± P)/2` is idempotent precisely because
-    `P² = I`. -/
+    The projectors onto the ±1 eigenspaces use it: `(I ± P)/2` is idempotent because `P² = I`. -/
 theorem Pauli.toMatrix_mul_self (p : Pauli) :
     Pauli.toMatrix p * Pauli.toMatrix p = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   cases p <;> ext i j <;> fin_cases i <;> fin_cases j <;>
@@ -337,24 +335,11 @@ theorem PauliString.toMatrix_mul_self (P : PauliString) :
         Matrix.kroneckerMap_one_one (· * ·) zero_mul mul_zero (one_mul 1)]
     exact Matrix.submatrix_one _ finProdFinEquiv.symm.injective
 
-/-- **Single-qubit Pauli commutation at the matrix level**:
-    if `commutes p q = true` (Pauli-algebra commutation), then the
-    matrix products commute: `p.toMatrix * q.toMatrix = q.toMatrix *
-    p.toMatrix`. Proof by 16-case analysis (`cases p <;> cases q`).
-    For the 10 commuting cases (same Pauli, or one of them is `.I`),
-    the 2×2 matrix-element equality discharges via `simp` + the
-    standard `Matrix.mul_apply` / `Fin.sum_univ_two` expansion. For
-    the 6 anti-commuting cases (X/Y, X/Z, Y/Z and their swaps), the
-    hypothesis `h : commutes p q = true` reduces to `False` under
-    `simp [commutes, Pauli.mul]` and closes by contradiction.
-
-    **Why it matters**: this is the matrix-level instantiation of
-    the Pauli-algebra commutation predicate (PPM.lean line 109). It
-    is the building block for lifting `PauliString.commutes` (the
-    abstract commutation predicate on n-qubit Pauli strings) to a
-    real matrix-product commutation — needed for proving that two
-    PPMs of mutually commuting Pauli strings can be performed in
-    either order with the same operational effect. -/
+/-- **Single-qubit Pauli commutation at the matrix level**: if `commutes p q = true`, the matrices
+commute, `p.toMatrix * q.toMatrix = q.toMatrix * p.toMatrix`. The proof runs over the 16 pairs: the
+10 commuting ones (equal Paulis, or one of them `.I`) by computing the 2×2 products, the 6
+anti-commuting ones because the hypothesis reduces to `False`.
+`PauliString.toMatrix_comm_of_pointwise` lifts it to Pauli strings. -/
 theorem Pauli.toMatrix_comm_of_commutes (p q : Pauli)
     (h : commutes p q = true) :
     Pauli.toMatrix p * Pauli.toMatrix q
@@ -500,10 +485,8 @@ theorem Pauli.commutes_comm (p q : Pauli) :
     Pauli.commutes p q = Pauli.commutes q p := by
   cases p <;> cases q <;> decide
 
-/-- **Every PauliString commutes pointwise with itself**.
-    Reflexivity of `PointwisePauliCommutes`: any PauliString trivially
-    commutes with itself position-by-position because each Pauli
-    commutes with itself (`Pauli.commutes_self` in PPM.lean). -/
+/-- **Every PauliString commutes pointwise with itself**, because each Pauli commutes with itself
+(`Pauli.commutes_self`). -/
 theorem PointwisePauliCommutes.self :
     ∀ (P : PauliString), PointwisePauliCommutes P P
   | [] => .nil
@@ -522,11 +505,9 @@ theorem PointwisePauliCommutes.symm :
       .cons (by rw [Pauli.commutes_comm]; exact hpq)
             (PointwisePauliCommutes.symm h)
 
-/-- **All-identity Pauli string commutes with anything (left)**.
-    If `P` is `List.replicate Q.length Pauli.I` (all-`I` of the right
-    length), it commutes pointwise with `Q`. Direct consequence of
-    `Pauli.commutes_I_left` (PPM.lean line 128) applied at every
-    position. -/
+/-- **The all-identity Pauli string commutes with anything (left)**:
+`List.replicate Q.length Pauli.I` commutes pointwise with `Q`, by `Pauli.commutes_I_left` at every
+position. -/
 theorem PointwisePauliCommutes.replicate_I_left :
     ∀ (Q : PauliString),
     PointwisePauliCommutes (List.replicate Q.length Pauli.I) Q
@@ -592,24 +573,12 @@ theorem PointwisePauliCommutes.disjoint_left_right (P Q : PauliString) :
     (PointwisePauliCommutes.replicate_I_right P)
     (PointwisePauliCommutes.replicate_I_left Q)
 
-/-- **Pointwise commutation implies abstract Pauli-string commutation**
-    The `PointwisePauliCommutes` predicate is a sufficient
-    condition for the abstract symplectic `PauliString.commutes` (PPM.lean
-    line 271): if every position commutes pointwise, then the parity of
-    anti-commuting positions is zero (trivially even).
+/-- **Pointwise commutation implies Pauli-string commutation**: if `P` and `Q` commute at every
+position, then `PauliString.commutes P Q = true`.
 
-    **Note**: the converse is false — `PauliString.commutes` is the
-    weaker parity condition (even number of anti-commuting positions
-    suffices), so two strings can `commutes` without pointwise-commuting.
-    Example: `[X, Y]` and `[Y, X]` both anti-commute pointwise (2
-    anti-commuting positions, even total), so they `commutes` but not
-    `PointwisePauliCommutes`.
-
-    **Why this lemma**: bridges our predicate-level abstraction to the
-    `PauliString.commutes` symplectic predicate used in PPM.lean's
-    stabilizer-code proofs: any consumer that has a
-    `PointwisePauliCommutes P Q` witness can also conclude
-    `PauliString.commutes P Q = true`. -/
+The converse is false, because `PauliString.commutes` only asks for an even number of anti-commuting
+positions. For example, `[X, Y]` and `[Y, X]` anti-commute at both positions, so they satisfy
+`commutes` but not `PointwisePauliCommutes`. -/
 theorem PauliString.commutes_of_pointwise :
     ∀ {P Q : PauliString}, PointwisePauliCommutes P Q →
     PauliString.commutes P Q = true
@@ -620,23 +589,11 @@ theorem PauliString.commutes_of_pointwise :
       simp only [PauliString.mul]
       rw [hpq, ih]
 
-/-- **[[4,2,2]] left/right disjoint-patch stabilizers commute pointwise**
-    Concrete application of the `disjoint_left_right`
-    pattern to the 2-patch [[4,2,2]] system's stabilizer pair
-    `XXXX_L` (acts on qubits 0-3) and `ZZZZ_R` (acts on qubits 4-7).
-
-    Decomposition: `Code4Code4_XXXX_L = [X, X, X, X] ++ List.replicate 4
-    Pauli.I` and `Code4Code4_ZZZZ_R = List.replicate 4 Pauli.I ++ [Z, Z,
-    Z, Z]`. The two strings have disjoint Pauli support (one acts only
-    on positions 0-3, the other only on 4-7), so every position has at
-    least one identity, and pointwise commutation follows directly from
-    `PointwisePauliCommutes.disjoint_left_right`.
-
-    This applies the `PointwisePauliCommutes` layer to a paper-defined
-    surgery stabilizer: with the pointwise witness,
-    `PauliString.commutes_of_pointwise` gives `PauliString.commutes
-    Code4Code4_XXXX_L Code4Code4_ZZZZ_R = true`. This grounds the abstraction in the
-    actual surgery schedule's correctness chain. -/
+/-- **[[4,2,2]] disjoint patches: `XXXX` on the left patch commutes with `ZZZZ` on the right
+patch.** `Code4Code4_XXXX_L` is `[X, X, X, X] ++ List.replicate 4 Pauli.I` and `Code4Code4_ZZZZ_R`
+is `List.replicate 4 Pauli.I ++ [Z, Z, Z, Z]`, so every position holds at least one identity and
+`PointwisePauliCommutes.disjoint_left_right` applies. `PauliString.commutes_of_pointwise` then gives
+`PauliString.commutes` for the pair. -/
 theorem Code4Code4_XXXX_L_pointwise_commutes_ZZZZ_R :
     PointwisePauliCommutes Code4Code4_XXXX_L Code4Code4_ZZZZ_R := by
   show PointwisePauliCommutes
@@ -645,9 +602,8 @@ theorem Code4Code4_XXXX_L_pointwise_commutes_ZZZZ_R :
   exact PointwisePauliCommutes.disjoint_left_right
     [Pauli.X, .X, .X, .X] [Pauli.Z, .Z, .Z, .Z]
 
-/-- **[[4,2,2]] disjoint-patch: `XXXX_L` commutes with `XXXX_R`**.
-    Same proof pattern as `XXXX_L_pointwise_commutes_ZZZZ_R`,
-    with `[Z,Z,Z,Z]` swapped to `[X,X,X,X]` on the right-patch side. -/
+/-- **[[4,2,2]] disjoint patches: `Code4Code4_XXXX_L` commutes with `Code4Code4_XXXX_R`**, by the
+same disjoint-support argument. -/
 theorem Code4Code4_XXXX_L_pointwise_commutes_XXXX_R :
     PointwisePauliCommutes Code4Code4_XXXX_L Code4Code4_XXXX_R := by
   show PointwisePauliCommutes
@@ -656,7 +612,7 @@ theorem Code4Code4_XXXX_L_pointwise_commutes_XXXX_R :
   exact PointwisePauliCommutes.disjoint_left_right
     [Pauli.X, .X, .X, .X] [Pauli.X, .X, .X, .X]
 
-/-- **[[4,2,2]] disjoint-patch: `ZZZZ_L` commutes with `XXXX_R`**. -/
+/-- **[[4,2,2]] disjoint patches: `Code4Code4_ZZZZ_L` commutes with `Code4Code4_XXXX_R`.** -/
 theorem Code4Code4_ZZZZ_L_pointwise_commutes_XXXX_R :
     PointwisePauliCommutes Code4Code4_ZZZZ_L Code4Code4_XXXX_R := by
   show PointwisePauliCommutes
@@ -665,9 +621,8 @@ theorem Code4Code4_ZZZZ_L_pointwise_commutes_XXXX_R :
   exact PointwisePauliCommutes.disjoint_left_right
     [Pauli.Z, .Z, .Z, .Z] [Pauli.X, .X, .X, .X]
 
-/-- **[[4,2,2]] disjoint-patch: `ZZZZ_L` commutes with `ZZZZ_R`**.
-    Final entry in the disjoint-patch quadrant of the [[4,2,2]] 4×4
-    stabilizer-commutation matrix. -/
+/-- **[[4,2,2]] disjoint patches: `Code4Code4_ZZZZ_L` commutes with `Code4Code4_ZZZZ_R`.** With the
+three pairs above, every left-patch stabilizer commutes with every right-patch stabilizer. -/
 theorem Code4Code4_ZZZZ_L_pointwise_commutes_ZZZZ_R :
     PointwisePauliCommutes Code4Code4_ZZZZ_L Code4Code4_ZZZZ_R := by
   show PointwisePauliCommutes
@@ -695,40 +650,17 @@ private lemma toMatrix_cons_cast {q : Pauli} {qs ps : PauliString}
   subst hsym
   rfl
 
-/-- **PauliString commutation at the matrix level via pointwise**.
-    If every position of `P` and `Q` commutes (and lengths match —
-    both implied by `PointwisePauliCommutes P Q`), then the n-qubit
-    matrices commute as operators.
+/-- **Pauli-string commutation at the matrix level.** If `P` and `Q` commute at every position
+(`PointwisePauliCommutes P Q`, which also gives equal lengths), their `2^n × 2^n` matrices commute.
 
-    **Statement note**: the matrix product `P.toMatrix * Q.toMatrix`
-    requires `P.length = Q.length` to type-check. The predicate
-    enforces this, but Lean's elaborator doesn't see the equality
-    until pattern-matching. We thread the `length_eq` cast explicitly
-    via `h.length_eq.symm ▸ Q.toMatrix`, turning `Q.toMatrix`'s type
-    from `Matrix (Fin (2^Q.length)) ...` into `Matrix (Fin (2^P.length))
-    ...`. After this cast, the multiplication type-checks.
+The product `P.toMatrix * Q.toMatrix` needs `P.length = Q.length` to type-check, so the statement
+casts `Q.toMatrix` along `h.length_eq.symm`. The proof is by recursion on the predicate: the head
+pair commutes by `Pauli.toMatrix_comm_of_commutes`, the tails by induction, and the Kronecker
+product factors.
 
-    **Proof structure**: structural recursion on the predicate.
-    - `nil` case: both toMatrix's are `(1 : Matrix (Fin 1) (Fin 1) ℂ)`,
-      cast is identity, closes by `simp`.
-    - `cons p q ps qs hpq h_tail` case:
-      1. Apply IH to get commutation on `ps`/`qs`.
-      2. Use `toMatrix_cons_cast` helper to push the outer cast
-         (`(cons _ _).length_eq.symm`) inward to a cast on `qs.toMatrix`.
-      3. `simp only [Matrix.reindex_apply]` converts reindex to submatrix.
-      4. `submatrix_mul_equiv` (×2) combines factors under shared middle equiv.
-      5. `← Matrix.mul_kronecker_mul` (×2) factors kron of muls.
-      6. `IH` and `Pauli.toMatrix_comm_of_commutes` swap the inner factors.
-
-    **Why it matters**: this is the general PauliString-level
-    commutation lift. The PPM measurement-order independence theorem
-    needs this. The pointwise specialization (every position commutes
-    outright) sidesteps the parity argument required by full
-    `PauliString.commutes` (PPM.lean line 271) but covers
-    practically-important cases:
-    - Disjoint-support stabilizers (`XXXX_L` and `XXXX_R` on
-      qubits 0-3 and 4-7).
-    - Stabilizer-with-identity commutation. -/
+The hypothesis is stronger than `PauliString.commutes`, which only asks for an even number of
+anti-commuting positions. It covers strings with disjoint support, such as `Code4Code4_XXXX_L` and
+`Code4Code4_XXXX_R`, and strings paired with the identity. -/
 theorem PauliString.toMatrix_comm_of_pointwise :
     ∀ {P Q : PauliString} (h : PointwisePauliCommutes P Q),
       PauliString.toMatrix P *
@@ -801,9 +733,7 @@ structure LogicalState_4_2_2_pair where
   vector : JointStateVector
   in_codespace : in_Code4Code4_codespace vector
 
-/-- **Structural sanity**: the codespace predicate is currently
-    trivially satisfied. This decide-witness confirms `True`
-    holds, anchoring the stub at the right type. -/
+/-- The placeholder codespace predicate holds for every vector. -/
 example (v : JointStateVector) : in_Code4Code4_codespace v := trivial
 
 /-- Constructor from a vector, using the trivial placeholder
@@ -831,8 +761,8 @@ def LogicalState_4_2_2_pair.mk_trivial (v : JointStateVector) :
     here equates it with the surgery schedule. -/
 
 /-- **Logical-CNOT unitary on the [[4,2,2]] 2-patch codespace**.
-    The 256×256 complex matrix that implements the logical CNOT from
-    `L1_left` (control) to `L1_right` (target). Built from:
+    The 256×256 complex matrix of the logical CNOT whose control is the first logical qubit of the
+    left patch and whose target is the first logical qubit of the right patch. Built from:
 
     - `Z_L1 := Code4Code4_Z_L1_left.toMatrix` — logical Z on the left
       patch's L1 qubit, embedded in the 256-dim joint space.
@@ -935,7 +865,7 @@ example :
 /-- **Apply a PPM to a LogicalState**: produces a measurement
     outcome and a post-measurement state.
 
-    **Specification** (`TODO_apply_PPM_specification`), not implemented:
+    **Intended specification, not implemented:**
     1. When the PPM operator commutes with all 4 extended
        stabilizers of `Code4Code4`, the post-state remains in
        the codespace (preserves `in_codespace`).
@@ -949,9 +879,8 @@ example :
     `apply_PPM_projector` is the matrix-level operation. -/
 def apply_PPM (s : LogicalState_4_2_2_pair) (_ppm : PPM) :
     MeasurementOutcome × LogicalState_4_2_2_pair :=
-  -- TODO_apply_PPM_specification: implement via PauliString.toMatrix
-  -- projections (I ± P)/2 applied to s.vector, with outcome chosen
-  -- by Born's rule sample (or refactored to be a relation, not function).
+  -- Not implemented: the projections (I ± P)/2 of PauliString.toMatrix applied to s.vector, with
+  -- the outcome distributed by Born's rule.
   (MeasurementOutcome.plus, s)
 
 /-- **Apply a PPM projector with given outcome.**
@@ -1038,9 +967,8 @@ example (s : LogicalState_4_2_2_pair) (ppm : PPM) :
     derived from the surgery literature; placeholder here. -/
 def Code4Code4_CNOT_correction_fn (_outcomes : List MeasurementOutcome) :
     PauliString :=
-  -- TODO_correction_fn_specification: derive from surgery literature.
-  -- Standard form: case-analysis on outcome list maps to one of
-  -- {I⊗8, Z_L1·Z_R1, X_L1·X_R1, Y_L1·Y_R1} (Pauli-frame correction
+  -- Not implemented. The standard form from the surgery literature: case-analysis on outcome list
+  -- maps to one of {I⊗8, Z_L1·Z_R1, X_L1·X_R1, Y_L1·Y_R1} (Pauli-frame correction
   -- for the 4 possible logical Pauli corrections after CNOT).
   PauliString.id 8
 
@@ -1054,30 +982,20 @@ def apply_schedule (s : LogicalState_4_2_2_pair) :
       let (outs_rest, s_final) := apply_schedule s_after_head rest
       (out_head :: outs_rest, s_final)
 
-/-- **Apply surgery with corrections**: applies the schedule,
-    collects outcomes, computes the correction Pauli string,
-    and applies it to the post-state.
+/-- **Apply surgery with corrections**: applies the schedule and returns the post-state. The
+correction is not implemented: `_correction_fn` is ignored and the collected outcomes are dropped.
 
-    **Specification** (`TODO_apply_surgery_specification`):
-    1. The output state lies in the joint codespace
-       (`in_codespace` preserved).
-    2. For input `s` representing a tensor-product logical state
-       `|ψ_L⟩ ⊗ |φ_R⟩`, the output represents
-       `CNOT_L1,R1 (|ψ_L⟩ ⊗ |φ_R⟩)`.
-    3. Outcome 1 above is the structural commitment; outcome 2
-       is the operational claim that
-       `Code4Code4_surgery_implements_logical_CNOT` states.
-
-    The definition applies the schedule (collecting outcomes) and
-    returns the post-state uncorrected: the correction-function
-    multiplication is not implemented. -/
+**Intended specification:**
+1. The output state lies in the joint codespace (`in_codespace` preserved).
+2. For an input `s` that represents a tensor-product logical state `|ψ_L⟩ ⊗ |φ_R⟩`, the output
+   represents `CNOT_L1,R1 (|ψ_L⟩ ⊗ |φ_R⟩)`. `Code4Code4_surgery_implements_logical_CNOT` states this
+   claim for the placeholder definitions. -/
 def apply_surgery_with_corrections (s : LogicalState_4_2_2_pair)
     (schedule : List PPM)
     (_correction_fn : List MeasurementOutcome → PauliString) :
     LogicalState_4_2_2_pair :=
-  -- TODO_apply_surgery_specification: combine apply_schedule's
-  -- post-state with the Pauli correction from correction_fn (via
-  -- PauliString.toMatrix, not yet available).
+  -- Not implemented: the Pauli correction from the correction function, applied to the post-state
+  -- through PauliString.toMatrix.
   (apply_schedule s schedule).2
 
 /-- **Structural sanity for the 5-PPM schedule**: applying
@@ -1096,20 +1014,14 @@ example (outs : List MeasurementOutcome) :
 
 /-! ## Operational emergent-action theorem
 
-    **The headline claim**: the 5-PPM CNOT surgery schedule, when
-    applied to a tensor-product LogicalState with the standard
-    Pauli correction function, implements a **logical CNOT** on
-    the encoded logical qubits.
+    The intended claim is that the 5-PPM CNOT surgery schedule, applied to a tensor-product
+    LogicalState with the standard Pauli correction function, implements a **logical CNOT** on the
+    encoded logical qubits.
 
-    Stated using `LogicalState_4_2_2_pair`,
-    `apply_surgery_with_corrections` and
-    `Code4Code4_CNOT_correction_fn`. A proof with content requires the
-    operational specifications of each placeholder
-    (`TODO_apply_PPM_specification`,
-    `TODO_apply_surgery_specification`,
-    `TODO_correction_fn_specification`) to be tightened to their
-    actual matrix-level semantics, which itself requires
-    `PauliString.toMatrix`. -/
+The theorem below states it for `LogicalState_4_2_2_pair`, `apply_surgery_with_corrections` and
+`Code4Code4_CNOT_correction_fn`. All three are placeholders, so the theorem has no operational
+content: that would need `apply_PPM`, the correction function and the logical CNOT to be defined
+through `PauliString.toMatrix`. -/
 
 /-- **Abstract logical-CNOT image on the joint LogicalState**:
     placeholder for the function `|ψ⟩ ↦ CNOT_L1,R1 |ψ⟩` on
@@ -1117,8 +1029,7 @@ example (outs : List MeasurementOutcome) :
     identity); `Code4Code4_CNOT_L1L_R1_matrix` is the logical-CNOT
     matrix it does not use. -/
 def logical_CNOT_L1_R1 (s : LogicalState_4_2_2_pair) : LogicalState_4_2_2_pair :=
-  -- TODO_logical_CNOT_specification: implement via codespace-restricted
-  -- CNOT matrix on the 16-dim subspace of JointStateVector.
+  -- Not implemented: the CNOT matrix restricted to the 16-dimensional codespace.
   s
 
 /-- **The emergent-action statement for the CNOT surgery**:
@@ -1137,8 +1048,8 @@ theorem Code4Code4_surgery_implements_logical_CNOT
         Code4Code4_CNOT_correction_fn
       = logical_CNOT_L1_R1 s := by
   -- Both sides are placeholders that return `s`, so this holds by rfl.
-  -- TODO_emergent_CNOT_operational: real proof requires
-  --   (a) PauliString.toMatrix and matrix-level apply_PPM,
+  -- A proof with operational content requires
+  --   (a) a matrix-level apply_PPM through PauliString.toMatrix,
   --   (b) Pauli correction multiplication on JointStateVector,
   --   (c) reduction of the post-corrected schedule to logical_CNOT.
   rfl

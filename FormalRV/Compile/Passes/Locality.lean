@@ -4,11 +4,10 @@ import FormalRV.Compile.Passes.Encoding.EncodingInstanceM
 /-!
 # The locality law of a code model, and its support facts for `codeModelM`
 
-`Model.Local`
-and `Model.Local.check_comm_logical` discharge the fan-out's commutation of extra checks
-(`LayoutSoundFanM.comm_of_local`).
-
-Step 1 of instantiating `Model.Local` (LocalityDraft.lean) for the concrete multi-family model:
+`Model.Local` says that a check acts on its own block only. Its consequence
+`Model.Local.check_comm_logical` gives the commutation of the extra checks of a fused fan-out
+(`LayoutSoundFanM.comm_of_local`). This module proves the support facts needed to instantiate the
+law for the multi-family model `codeModelM`:
 - the support of a placed (`ambient`) Pauli string lies on its block's wires;
 - Pauli strings with disjoint supports commute, as matrices;
 - `onW W`, the scalar multiples of products of unsigned Pauli tensors supported in the wire set

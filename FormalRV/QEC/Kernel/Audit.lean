@@ -56,7 +56,7 @@ structure SysReport where
   cycles         : Nat
   /-- Cycles spent waiting on system calls — routing setup, decoder reaction, magic supply. -/
   syscallLatency : Nat
-  /-- The honest runtime: extraction plus syscall latency. -/
+  /-- Runtime in cycles: extraction plus syscall latency. -/
   totalCycles    : Nat
   syscalls       : Nat
   merges         : Nat
@@ -84,22 +84,14 @@ def audit (S : SyscallSpec) (env : String → Nat) (d : Nat) (p : QECProg) : Sys
 
 /-! ## §2. The audit is `O(syntax)`.
 
-The loop arm of `progPeakTiles` is the BODY's peak, so the dominant space figure is read off the
-program text without knowing any trip count.  This is the property that makes an RSA-scale audit
-finite. -/
+The loop arm of `progPeakTiles` is the maximum of the body's peak over the trips. When every trip
+has the same peak, the space figure is read off the body without walking the loop, which keeps an
+RSA-scale audit finite. -/
 
-/-- **The space figure now sees the trip count and the parameters — deliberately.**
-
-Two theorems stood here: `audit_space_is_loop_invariant` (a loop's space equals its body's) and
-`audit_space_is_parameter_free` (two environments, same space figure).  Both were `rfl`, and both
-were artefacts of `RegionE` being a concrete cell list: a footprint could not mention a parameter,
-so of course the space figure did not read one.  That is exactly how a data register came to occupy
-no tiles.  With `RegionE.rect` they are false, and they are gone rather than weakened.
-
-What survives is the honest version: the loop arm is a `maxOver`, so a loop's space is its body's
-only when the body is uniform — `Resource.peak_is_loop_invariant_of_uniform`, which carries that
-hypothesis.  The audit of a uniform loop still costs the audit of its body, which is what kept an
-RSA-scale audit finite; nothing about that changed. -/
+/-- The space of a uniform loop is the space of its body: if the body has the same peak `c` on every
+trip and the loop runs at least once, the loop's `tilesPeak` is `c` plus the body's factory tiles.
+The uniformity hypothesis `h` is needed because a footprint (`RegionE.rect`) may depend on the loop
+variable. -/
 theorem audit_space_of_uniform_loop (S : SyscallSpec) (env : String → Nat) (d : Nat) (v : String)
     (lo hi : IdxExpr) (b : QECProg) (c : Nat) (hpos : lo.eval env < hi.eval env)
     (h : ∀ i, progPeakTiles (Symbolic.Env.update env v i) b = c) :
@@ -183,8 +175,7 @@ theorem auditDemo_cycles (k d : Nat) :
   rw [auditDemo, progCycles_forRange_uniform _ _ _ _ _ d (auditDemo_body_uniform k d), hk]
 
 /-- **The syscall latency scales with the loop.**  Two calls per round — a `request` and a
-`release` — each costing a cycle, so the program waits `2k` cycles on the OS.  This column was
-identically zero before. -/
+`release` — each costing a cycle, so the program waits `2k` cycles. -/
 theorem auditDemo_latency (k d : Nat) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).syscallLatency = k * 2 := by
   have hk : (IdxExpr.var "k").eval (demoEnv k d) - (IdxExpr.lit 0).eval (demoEnv k d) = k := by
@@ -211,8 +202,8 @@ it is not restated here.) -/
 theorem auditDemo_no_factory (k d : Nat) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).factoryTiles = 0 := rfl
 
-/-- **The honest runtime** is extraction plus the time spent waiting on system calls.  At
-`d = 25` that is `25k + 2k` cycles, not `25k`: charging zero for the OS understated it by 8%. -/
+/-- The runtime is extraction plus the time spent waiting on system calls: `25k + 2k` cycles at
+`d = 25`. The syscall latency adds 8% to the extraction cycles. -/
 theorem auditDemo_total (k : Nat) :
     (audit demoSyscalls (demoEnv k 25) 25 auditDemo).totalCycles = k * 25 + k * 2 := by
   show progCycles (demoEnv k 25) auditDemo + progSyscallLatency demoSyscalls (demoEnv k 25)

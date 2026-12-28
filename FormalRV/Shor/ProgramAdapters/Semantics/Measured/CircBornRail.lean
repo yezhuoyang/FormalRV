@@ -4,14 +4,14 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Outcome probability of a density matrix and the trace laws behind it
 
-`c_eval` yields a `DensityMat`, and this module defines the map to a probability: `outcomeProb`, the
+This module maps the `DensityMat` that `c_eval` yields to a probability: `outcomeProb`, the
 probability `Tr(P_b ρ P_bᴴ)` of reading `b` on one wire, and `totalWeight`, the trace. It proves the
 trace laws that make it computable on the pair rail: `Tr |f⟩⟨g|` is the Kronecker delta on labels
 (`trace_outerOf`, `trace_outerOf_of_ne`, `trace_outerOf_delta`), a basis state has trace and total
 weight `1` (`trace_pureOf`, `totalWeight_pureOf`), and the trace of a superposition `superOf S α F`
-is `∑ |α x|²` (`trace_superOf`). Together with `CircPairRail`'s superposition transport, the outcome
-probability of a shipped circuit's final state is a sum of squared amplitudes over the branches
-whose label matches the reading; connecting it to `EkeraDLPSuccess.successProb` is not done here.
+is `∑ |α x|²` (`trace_superOf`). Together with `CircPairRail`'s superposition transport, the total
+weight of a circuit's final state is a sum of squared amplitudes over its branches (§3). The success
+probability of Ekerå 2023 is not derived here.
 -/
 
 set_option autoImplicit false
@@ -24,7 +24,7 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf outerOf_self f_to_vec_unit)
 open Matrix
 
-/-! ## §1. The definition the repository was missing -/
+/-! ## §1. The definitions -/
 
 /-- **The outcome probability of a density matrix on one wire.**  `Tr(P_b ρ P_bᴴ)`, the Born rule.
 
@@ -51,11 +51,8 @@ theorem trace_outerOf (dim : Nat) (f g : Nat → Bool) :
   show Matrix.trace (f_to_vec dim f * (f_to_vec dim g)ᴴ) = _
   exact Matrix.trace_mul_comm (f_to_vec dim f) ((f_to_vec dim g)ᴴ)
 
-/-- **`Tr |f⟩⟨f| = 1`.**  The diagonal case, which is the one the Born weight needs: a pure
-    basis state carries unit weight.
-
-    ⇒ Combined with `IsPair`'s `κ f f = 1`, this is what makes the shipped circuit's outcome
-    probabilities equal `|α x|²` with nothing assumed. -/
+/-- **`Tr |f⟩⟨f| = 1`.**  The diagonal case, which the Born weight needs: a pure basis state has
+weight 1. -/
 theorem trace_pureOf (dim : Nat) (f : Nat → Bool) :
     Matrix.trace (pureOf dim f) = 1 := by
   rw [← outerOf_self, trace_outerOf, f_to_vec_unit]
@@ -68,12 +65,9 @@ theorem totalWeight_pureOf (dim : Nat) (f : Nat → Bool) : totalWeight dim (pur
   rw [trace_pureOf]
   simp
 
-
 /-- **Step 1 — `Tr |f><g| = 0` for distinct labels.**
 
-    Reuse note: the vector-side computation exists but only inline, as a `have key` inside
-    `QuantumLib.probability_of_outcome_basis_orth` (`:718`) -- it is not an exported lemma, so it
-    could not be applied.  This mirrors its argument at the trace. -/
+    The argument is that of `QuantumLib.probability_of_outcome_basis_orth`, stated for the trace. -/
 theorem trace_outerOf_of_ne (dim : Nat) (f g : Nat → Bool)
     (h : funbool_to_nat dim f ≠ funbool_to_nat dim g) :
     Matrix.trace (outerOf dim f g) = 0 := by
@@ -112,12 +106,10 @@ theorem trace_outerOf_delta (dim : Nat) (f g : Nat → Bool) :
 /-- **`Tr (superOf S α F) = ∑ |α x|²`.**
 
     On a superposition with distinct branch labels, the total weight is the sum of the squared
-    amplitudes — the Born rule, on exactly the object `CircPairFragment.dFrag_superposition`
-    produces.
+    amplitudes — as in the Born rule.
 
     The off-diagonal terms vanish by step 1; the diagonal ones contribute `α x · conj(α x)` by
-    `trace_pureOf`.  No assumption about `ρ` beyond label-distinctness, which is a property of the
-    branch indexing, not of the circuit. -/
+    `trace_pureOf`.  The hypothesis `hinj` says that the branch labels are distinct. -/
 theorem trace_superOf (dim : Nat) {ι : Type} [DecidableEq ι] (S : Finset ι) (α : ι → ℂ)
     (F : ι → (Nat → Bool))
     (hinj : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → funbool_to_nat dim (F x) ≠ funbool_to_nat dim (F y)) :
@@ -140,13 +132,11 @@ theorem trace_superOf (dim : Nat) {ι : Type} [DecidableEq ι] (S : Finset ι) (
 
 `outcomeProb` is a definition over exactly the objects `c_eval` produces, and §2 evaluates it on the
 pair rail's output terms, so "the circuit yields outcome `o` with probability `p`" is a proposition
-about the frozen program.  By `trace_outerOf_delta` and `trace_superOf`, the total Born weight of a
+about a lowered program. By `trace_outerOf_delta` and `trace_superOf`, the total Born weight of a
 superposition with distinct branch labels is the sum of `|α x|²` over its branches.
 
 Not proved here: the identification of that sum with the success probability of Ekerå 2023,
-Theorem 1.  The sum runs over lattice-good outcomes, and bounding it is the paper's analysis, not
-circuit work.  A per-shot error rate composes with `outcomeProb` because `outcomeProb` is a
-definition. -/
+Theorem 1.  The sum runs over lattice-good outcomes, and bounding it is the paper's analysis. -/
 
 /-! ## §4. Verifier gate -/
 

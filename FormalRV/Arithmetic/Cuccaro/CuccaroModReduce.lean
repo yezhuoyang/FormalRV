@@ -98,18 +98,12 @@ theorem cuccaro_subConstForwardOnly_top_carry
 
 /-! ## Symbolic flag-controlled action theorem
 
-For any candidate modular-reduction skeleton that consumes the flag
-between forward and reverse, the control qubit's value at the moment
-it is consumed must equal `decide (N ≤ x)`: querying the top carry
-position of the forward gate's output, before any inserted gate
-touches it, yields the flag. -/
+A modular reduction uses the flag between the forward gate and its reverse. After the forward gate,
+and before any inserted gate, the top carry position holds `decide (N ≤ x)`. -/
 
-/-- **Headline — flag-controlled action specification.**  At the point
-of any "use the flag" operation that is inserted between forward and
-reverse, the qubit at `q_start + 2 * bits` holds `decide (N ≤ x)`.
-
-This is the contract any candidate modular-reduction skeleton must
-satisfy. -/
+/-- **The flag after the forward gate.** The output of the forward gate holds `decide (N ≤ x)` at
+the qubit `q_start + 2 * bits`. A gate inserted between the forward gate and its reverse reads this
+value. -/
 theorem cuccaro_subConstSkeleton_flag_value_at_use_point
     (bits q_start N x : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits) :

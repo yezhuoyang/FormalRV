@@ -25,14 +25,14 @@ read. The field pins (`c.arrs = [("T", tf)]`, `c.amps = []`, `c.regs = fun _ => 
 `c.rbase = 0`) are needed because `SExpr.varsOf` drops the array name in `.idx` and the family name
 in `.amp`, and `Band.varsOf` records no register. Both constrain the shape of the context, not the
 block's mathematics; `SegCohArbCtx` discharges them at four structurally different contexts and
-shows them load-bearing (`the_named_equations_are_load_bearing`,
+shows that contexts violating them exist (`the_named_equations_are_load_bearing`,
 `the_shadow_condition_is_refutable`). Removing them would mean mirroring the congruence chain behind
 `specTriple_of_agreeOn` with a name predicate in place of the name list; no new mathematics.
 
 ## Other hypotheses
 
-`base = tOff = 0` in `lookup_row_at_an_arbitrary_ctx` is not a gap: the channel is `lkProgC`'s own
-`toBaseCom`. `0 < posStride` is the block's own `requires` conjunct and is load-bearing
+`base = tOff = 0` in `lookup_row_at_an_arbitrary_ctx` comes from the program: the channel is
+`lkProgC`'s own `toBaseCom`. `0 < posStride` is the block's own `requires` conjunct and is necessary
 (`SegCohStridedLeaf.strideBasisClaim_fails_at_posStride_zero`: at stride 0 every trip targets the
 same wire, so a two-bit table row emits `CX;CX`, the identity, while the law claims one flip).
 `posB + posS * W ≤ ct` is supplied by the callers, not by `unaryQROMSegCoh`'s `requires`

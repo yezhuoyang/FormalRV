@@ -26,19 +26,19 @@ ports it is `R` itself (`dataWiring_full`).  At a call budget above the program'
 both runs succeed, and the QEC branches have the mixture of branches related
 one-to-one to the source branches, in the source's outcome order.  In each related pair:
 
-* the physical state encodes an extended state whose view, through the current wiring of source
-  ports to logical-ancilla blocks, is the source state;
+* the physical state encodes an extended state whose view, through the wiring of source ports to
+  logical-ancilla blocks at that point, is the source state;
 * the seam is idle;
 * every live source record equals the parity of its band.
 
-The fragment is the one L5 currently covers: sequence, surgery measurement, frame, conditional
-frame, runtime guard, parameter branch, ascending and descending loops, calls and preparations,
-with data and port operands.  Rotations are the next rule.  The data family must differ from the
-logical-ancilla family.  Two obligations remain at the parameter point: the source operands and
-ports fit the register (`LeavesOK`), and the printed program's operands are represented and its
-deliveries provided by the model (`QOK`).  With gadgets: every gadget layout is summarised
-(`GadgetsLaid`), gadget bodies mention only their formals, the data base and the globals their
-cones read (`VClosed R`), and no formal or loop binder is a name read below it.
+The fragment is the one L5 covers: sequence, surgery measurement, frame, conditional frame, runtime
+guard, parameter branch, ascending and descending loops, calls and preparations, with data and port
+operands. Rotations are outside it. The data family must differ from the logical-ancilla family.
+Two obligations remain at the parameter point: the source operands and ports fit the register
+(`LeavesOK`), and the printed program's operands are represented and its deliveries provided by the
+model (`QOK`).  With gadgets: every gadget layout is summarised (`GadgetsLaid`), gadget bodies
+mention only their formals, the data base and the globals their cones read (`VClosed R`), and no
+formal or loop binder is a name read below it.
 
 `compile_sound_conv` transfers the conclusion to any program that converts from the rules'
 output (`Conv.conv`): the compiler's printed program, read back from its `.qec` file.

@@ -1,5 +1,5 @@
 import Mathlib.Data.Matrix.Block
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 
 /-!
 # Controlled ladders compose (C2's representative argument)

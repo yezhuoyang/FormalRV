@@ -232,8 +232,7 @@ theorem evalF_defEnv_congr (de1 de2 : DefEnv) (S : List String)
                 ihf d.2.body (fun y hy => hcl nm hnm d ((hag nm hnm).trans hfd) y hy) cc
               simp only [hvals, hxv, hbody]
 
-
-/-! ## §3 Anti-vacuity — the hypotheses are inhabited, and `DefAgreeOn` is load-bearing -/
+/-! ## §3 The hypotheses can be met, and `DefAgreeOn` is needed -/
 
 /-- `dbl(x) = x + x`, plus a second entry the two tables disagree on. -/
 def deA : DefEnv :=
@@ -449,9 +448,8 @@ theorem ket_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       simp only [Ket.appsOf] at h
       simp only [Ket.denote, E i h c]
 
-/-- **The one a row actually quotes.**  `Assertion.toVec` is what `specTriple`'s `assumes`
-    and `ensures` are, so this is the statement that lets a proof about one artifact's assertion be
-    a proof about another's. -/
+/-- `specTriple` reads its `assumes` and `ensures` through `Assertion.toVec`, so this carries a
+proof about an assertion of one program to the same assertion under another table. -/
 theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) (dim : Nat)
     (a : Assertion) (h : ∀ x ∈ Assertion.appsOf a, x ∈ S) :
@@ -461,7 +459,7 @@ theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
 
 /-! ## §5 Anti-vacuity for the lift — a band whose width is a `define` call
 
-**An agreement at `[]` would prove nothing.**  Every arm of §4 would hold trivially if both
+Every arm of §4 would hold trivially if both
 sides collapsed — a band whose bound misses the table denotes zero wires, and `[] = []` is not
 evidence that the `DefEnv` was carried correctly.  So the witness pins the value too: the band is
 `q[0, dbl(3))`, its width is `6`, and a table miss would have made it `[]`.
@@ -477,7 +475,7 @@ theorem bandCall_calls_dbl : ∀ x ∈ Band.appsOf bandCall, x ∈ ["dbl"] := by
   intro x hx
   simpa [bandCall, Band.appsOf, SExpr.appsOf] using hx
 
-/-- **The lift moves a real value.**  Same six wires under both tables — and six, not zero. -/
+/-- The band has the same six wires under both tables. -/
 theorem band_wires_defEnv_congr_is_satisfiable (c : Ctx) :
     Band.wires deA 4 c bandCall = Band.wires deB 4 c bandCall
     ∧ Band.wires deB 4 c bandCall = [0, 1, 2, 3, 4, 5] := by

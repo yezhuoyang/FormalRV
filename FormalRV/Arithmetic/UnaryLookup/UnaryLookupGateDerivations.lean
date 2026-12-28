@@ -276,10 +276,9 @@ theorem gcount_unary_lookup_multi_iteration (n_addr : Nat)
     theorems below certify the `14 · n_addr · 2^q_a` upper bound and
     identify the `2 · n_addr` factor as the optimization gap. -/
 
-/-- **Lookup review finding theorem**: the no-measurement / no-Gray-code
-    T-count of the n_addr-bit unary lookup with `addr_count`
-    iterations is `2 · n_addr ·` the paper's per-iteration T-count.
-    At `addr_count = 2^q_a`, this gives the full two-factor gap. -/
+/-- Without measurement-based uncomputation and without Gray-code ordering, the T-count of the unary
+lookup with `n_addr` address bits is `2 * n_addr` times `7 * iters.length`, the paper's count of 7 T
+per iteration. With `2^q_a` iterations this is the product of the two factors above. -/
 theorem unary_lookup_two_factor_gap (n_addr : Nat)
     (iters : List (List Nat × List Nat)) :
     tcount (unary_lookup_multi_iteration n_addr iters)
@@ -685,10 +684,8 @@ theorem gray_code_residual_eq_n_addr_minus_one (n_addr q_a : Nat) (h : 0 < n_add
   unfold gray_code_unary_lookup_toffoli_count
          qianxu_E9_lookup_gate_derived_count
   -- Goal: n_addr + (2^q_a - 1) = 2^q_a + (n_addr - 1)
-  -- The `_hq : 0 < q_a` hypothesis is preserved in the signature for
-  -- semantic clarity (q_a represents the address-bit count, which must
-  -- be positive in any meaningful lookup) but is not load-bearing for
-  -- the arithmetic — `2^q_a ≥ 1` holds for all q_a including 0.
+  -- The proof does not use `_hq : 0 < q_a`, because `2^q_a ≥ 1` also holds for
+  -- `q_a = 0`. The hypothesis records that an address has at least one bit.
   have h2 : 1 ≤ 2 ^ q_a := Nat.one_le_two_pow
   omega
 

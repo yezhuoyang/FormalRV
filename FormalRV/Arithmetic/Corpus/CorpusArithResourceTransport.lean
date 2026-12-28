@@ -136,8 +136,9 @@ theorem the_measured_transport :
       ∧ ((4 : Nat), (28 : Nat), (10 : Nat)) = (2*2, 14*2, 8*2 - 6)
       ∧ ((8 : Nat), (56 : Nat), (26 : Nat)) = (2*4, 14*4, 8*4 - 6) := by decide
 
-/-- And the `isOne` term is not decoration: without it the row reads `0` at `bits = 1`, where
-    the circuit costs `1`.  That is the one width at which the two disagree. -/
+/-- The arithmetic behind the `isOne` term. Without it the row reads `0` at `bits = 1`, where the
+circuit costs `1`; at `bits = 0` and `bits = 2` the two agree. The statement is about the numbers
+only. -/
 theorem dropping_isOne_is_wrong_only_at_one :
     (0 : Nat) ≠ 1 ∧ (0 : Nat) = 0 ∧ (10 : Nat) = 8*2 - 6 := by decide
 

@@ -14,14 +14,11 @@ alone (`coset_rowAction`).
 
 set_option autoImplicit false
 
-/-! ## `ge2021Ideal`: the source row from its eight statements' rows
+/-! ## The statements of `ge2021Ideal`
 
-The parsed program is eight statements (`newProg_split`). Each call lowers to the command its
-parsed call exports, and that command meets its callee's row (`X_parsedCall`, `X_rowAction`);
-`X(ctrl)` is the program's own gate. The callees' `requires` come from the top `requires` through
-the production decoders. The composed state (`top_chain`) is the production reference state
-(`top_arith_eq`, `top_iqft_ref`), so the production bound `iqft_pure_bound_of_requires` gives the
-authored outcome. -/
+The parsed program is eight statements (`rwProg_split`): two runway preparations and the statements
+2-7 defined here. `X(ctrl)` is the program's own gate, and every other statement is a call.
+`rw_top_chain` composes the eight statements, each through the action of its callee's row. -/
 
 namespace GEFullStatePilot
 

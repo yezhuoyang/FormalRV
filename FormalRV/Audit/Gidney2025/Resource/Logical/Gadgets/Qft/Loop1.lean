@@ -23,22 +23,21 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §21 `gLoop1` — the fifteenth column, and the first composite over `lookupPP`
+/-! ## §21 `gLoop1`, a composite over `lookupPP`
 
-`gLoop1` is the first composite over `lookupPP` (§20).  It is the windowed-exponent loop: one `for
+`gLoop1` is the windowed-exponent loop: one `for
 0 ≤ j < W1` whose cell is TWO `cxCascade`s, one `lookupPP`, one `gidneyAddNoCarry` under an
 `@ shift`, and one `mxDescending`.
 
-No new rule is needed.  §15a's bounded `cost_call_forRange_sum_bdd` takes the loop, §14d's
+§15a's bounded `cost_call_forRange_sum_bdd` takes the loop, §14d's
 `cost_embed` takes the `@ shift`, and the four callee cost lemmas (§6b `cxCascade`/`mxDescending`,
-§12c `gidneyAddNoCarry`, §20g `lookupPP`) are used as shipped.
+§12c `gidneyAddNoCarry`, §20g `lookupPP`) price the cell.
 
-**The `min`'s second argument is a monus trap, and the block's own `requires` is what shuts
-it.**  `cliffL1`'s cell reads `min(w1, m − j·w1)`.  `SExpr.evalF` subtracts in ℂ, where `m − j·w1`
-can be negative; ℕ clamps it to `0`; the two `min`s then differ.  `requires W1·w1 < m + w1` gives
-`(W1−1)·w1 < m`, so on every live trip `j < W1` we have `j·w1 < m` and the two agree.  `l1_trip_lt`
-is that step and it is the only place the hypothesis is spent.  The circuit half needs no window
-hypothesis at all — ℕ-monus is exactly what the circuit computes — which is why
+The second argument of the `min` needs the block's own `requires`. `cliffL1`'s cell reads
+`min(w1, m − j·w1)`.  `SExpr.evalF` subtracts in ℂ, where `m − j·w1` can be negative; ℕ clamps it to
+`0`; the two `min`s then differ.  `requires W1·w1 < m + w1` gives `(W1−1)·w1 < m`, so on every live
+trip `j < W1` we have `j·w1 < m` and the two agree.  `l1_trip_lt` is that step. The circuit half
+needs no window hypothesis at all — ℕ-monus is exactly what the circuit computes — which is why
 `gLoop1_elab_cost` carries `1 ≤ w1` and `2 ≤ D` and nothing else.
 
 **The five fuels inside the cell are five different numbers**, because the `seq` spine spends one
@@ -57,7 +56,6 @@ falls to `96`.
 publishes Toffolis and qubits only, so `toffoli` (`toffL1 = W1·(2^w1 − w1 − 1 + D − 1)`) is the
 paper-facing line; `t` / `clifford` / `meas` are internal-consistency theorems against our own
 `resource` line and must not be described as paper agreement. -/
-
 
 /-! ### §21a The two `lookupPP` spec functions at arbitrary argument expressions
 
@@ -415,11 +413,10 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §21c The spec half — three lines, one of them a `Σ` over `cliffLk`
 
-**The `min`'s second argument is the monus trap, and the block's own `requires` is what shuts
-it.**  `SExpr.evalF` subtracts in ℂ, so `m − j·w1` may be negative there while ℕ clamps it to `0`;
+`SExpr.evalF` subtracts in ℂ, so `m − j·w1` may be negative there while ℕ clamps it to `0`;
 `min` then reads two different numbers.  `requires W1·w1 < m + w1` gives `(W1−1)·w1 < m`, so on
-every live trip `j < W1` we have `j·w1 < m` and the two agree.  Measured, not waved: `l1_trip_lt`
-below is that step, and it is the only place `hm2` is spent. -/
+every live trip `j < W1` we have `j·w1 < m` and the two agree. `l1_trip_lt` below is that step, and
+it is the only use of `hm2`. -/
 
 noncomputable def gCtxL1 (dim W1 w1 m D tOff : Nat) (tb : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim
@@ -708,8 +705,8 @@ theorem gLoop1_witness_cost_is_nonzero :
   simp only [l1Total, l1Trip, lookupPPCost, cxTableN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- The table is load-bearing one level up too — with the empty table the two trips collapse to
-    the same number and the total drops by `2 · Σ_{s<8} popCount(s, 3) = 24`. -/
+/-- The Clifford count of `gLoop1` depends on the table: with the empty table the two trips cost the
+same and the total drops by `2 · Σ_{s<8} popCount(s, 3) = 24`. -/
 theorem gLoop1_column_is_not_table_blind :
     (l1Total 2 2 4 3 0 (fun i => i)).cliff = 120
   ∧ (l1Total 2 2 4 3 0 (fun _ => 0)).cliff = 96

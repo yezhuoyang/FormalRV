@@ -10,9 +10,9 @@ carry at `addBase + n`, valid when `accBase + n ≤ addBase`; it generalizes `co
 `relocate`, which also fills the gap `[accBase+n, addBase)` bijectively and is injective via the
 left inverse `relocateInv` (`relocate_injective`). The transported obligations include
 `relocated_sumCorrect`, `relocated_frame` and `relocated_gap_frame`, which shows the gap is left
-untouched. Section 4 instantiates the two passes of the product-add layout of
-`Shor/GidneyInPlace/Adder/Def/ProductAddLayout` (`relocated_pass1_valid`, `relocated_pass2_valid`,
-`relocated_pass2_multiplicand_preserved`); the module proves no product-add arithmetic.
+untouched. Section 4 instantiates the two passes of an in-place product-add layout
+(`relocated_pass1_valid`, `relocated_pass2_valid`, `relocated_pass2_multiplicand_preserved`); the
+module proves no product-add arithmetic.
 -/
 
 namespace FormalRV.Arithmetic
@@ -189,11 +189,10 @@ theorem relocated_frame (n accBase addBase : Nat) (f : Nat → Bool) (p : Nat)
   show f (relocate accBase addBase n p) = f p
   rw [hrel]
 
-/-- **Gap-frame (the load-bearing preservation fact).**  The gap `[accBase+n, addBase)`
-    — which for the faithful pass-2 layout is register `b`, used as the multiplicand —
-    is left untouched by the relocated adder, even though it lies inside the coarse
-    bounding frame.  Proof: a gap position `p` is `relocate (p+n+1)`, and `p+n+1` lies
-    in the fill domain above the Cuccaro support, so Cuccaro's frame-above applies. -/
+/-- **Frame on the gap.** The gap `[accBase+n, addBase)`, which in the pass-2 layout of §4 is the
+    register `b` used as the multiplicand, is left untouched by the relocated adder, even though it
+    lies inside the coarse bounding frame.  Proof: a gap position `p` is `relocate (p+n+1)`, and
+    `p+n+1` lies in the fill domain above the Cuccaro support, so Cuccaro's frame-above applies. -/
 theorem relocated_gap_frame (n accBase addBase : Nat) (f : Nat → Bool) (p : Nat)
     (hv : accBase + n ≤ addBase) (h1 : accBase + n ≤ p) (h2 : p < addBase) :
     Gate.applyNat (relocatedAdderCircuit accBase addBase n) f p = f p := by
@@ -257,9 +256,9 @@ def relocatedContiguousAdder : TwoBaseBoundedAdder where
     rw [← hagree (addBase + n) hp hne]
     exact hclean
 
-/-! ## §4. Faithful-layout instantiation (pass 1 packed, pass 2 spread).
+/-! ## §4. Instantiation at the product-add layout (pass 1 packed, pass 2 spread)
 
-The faithful `cosetDim` layout (`Shor/GidneyInPlace/Adder/Def/ProductAddLayout`): lookup zone,
+The layout of the in-place product-add is: lookup zone,
 then register `a` at `1+2w`, register `b` at `1+2w+bits`, shared addend-temp at
 `1+2w+2bits`, carry at `1+2w+3bits`.  Both passes use `relocatedContiguousAdder`
 with `addBase = 1+2w+2bits` (the shared temp) and carry `= addBase+bits = 1+2w+3bits`. -/

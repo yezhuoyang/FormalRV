@@ -55,8 +55,9 @@ theorem gLoop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [List.map_cons, List.map_nil, h0, h1, h2, h3, h4, h10]
   exact gLoop3_elab_cost eenv lenv f mm hm w3v W3av W3bv e mdv _ _ _ _ _ tv _ _ tb haenv hw
 
-/-- §30d's deliberate narrowing, re-opened — same bridge, fifteen arguments, six of them
-    load-bearing (`w3`, `W3a`, `W3b`, `ell`, `Pmod[i]`, and the `offL3b` and `offL3c` offsets). -/
+/-- `gUnloop3_elab_cost` (§30d) at arbitrary argument expressions, through `elab_call_lit_args`. Of
+the fifteen arguments only seven carry a value hypothesis: `w3`, `W3a`, `W3b`, `ell`, `Pmod[i]` and
+the `offL3b` and `offL3c` offsets. -/
 theorem gUnloop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : GExpr)
     (mm : MapExpr) (hm : mm.isId = true)
@@ -307,10 +308,9 @@ theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
   simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   omega
 
-/-- `measOnePrime(i)` — the same shape, and the `gLoop2`/`gUnloop2` slots read `toffL2`/
-    `toffU2`, not a `measL2`.  That is the artifact's own line: both blocks measure exactly once
-    per Toffoli, so `Gidney2025.prog:587` and `:591` already write their `meas:` as `toffL2` /
-    `toffU2`, and `l2Total`'s `.meas` field is definitionally the same `Σ`. -/
+/-- `measOnePrime(i)`, in the same shape. The `gLoop2`/`gUnloop2` slots read `toffL2`/`toffU2`: both
+blocks measure exactly once per Toffoli, so `Gidney2025.prog` writes their `meas:` as `toffL2` /
+`toffU2`, and `l2Total`'s `.meas` field is definitionally the same `Σ`. -/
 theorem measOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
     (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv : Nat)
     (pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat)

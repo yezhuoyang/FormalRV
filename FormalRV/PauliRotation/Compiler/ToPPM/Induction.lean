@@ -313,8 +313,8 @@ theorem lowerRot_low (m c : Nat) (r : Rot)
         ∨ st = PPMStmt.measureSel [c] (c + 1) [⟨m, .y⟩] [⟨m, .x⟩]
         ∨ st = PPMStmt.correct (if r.neg then [c, c + 1] else [c + 1])
             r.axis []) with h | h | h | h <;> subst h <;>
-      simp [stmtLow, hjs, hjw, hs, sortedStrict, PauliProduct.width] <;>
-      omega
+      simp [stmtLow, hjs, hjw, hs, sortedStrict, PauliProduct.width]
+    omega
 
 /-! ## §6. The preservation theorem. -/
 

@@ -74,11 +74,9 @@ def stmtScanE (d : IdxExpr) : QECStmt → ExState → Option ExState
   | .decode r _, σ =>
       if σ.owed then (if r = d then some ⟨σ.seam, σ.extracted, false⟩ else none) else some σ
   | .magic _ _ _, σ => some σ
-  -- A frame is always permitted and changes nothing.  It opens no seam, extracts nothing and
-  --   owes no decode, so it is `some σ` exactly as `alloc`/`request`/`release` are.
-  -- It must not be `none`.  `none` here means "a discipline violation", and a Pauli-frame update
-  --   between a merge and its decode is not one — it is classical bookkeeping.  Rejecting it would
-  --   make `decodeBeforeFeedforward` refuse the very programs R1 now emits.
+  -- A Pauli-frame update is classical bookkeeping. It opens no seam, extracts nothing and owes no
+  -- decode, so it leaves the state unchanged, as `alloc`, `request` and `release` do. Returning
+  -- `none` would reject a frame update between a merge and its decode, which is not a violation.
   | .frameUpd _, σ => some σ
   | .condFrame _ _, σ => some σ
   | .ppmRot .., σ => some σ
@@ -167,9 +165,8 @@ theorem wrong_round_count_rejected :
       false := by
   simp [extractionOK, scanE, stmtScanE, quiet]
 
-/-- **An extracted but undecoded seam is rejected.**  This is the one that matters: the program
-text looks complete — request, merge, `d` rounds, split, release — and the syndrome is never handed
-to the decoder.  Nothing else in this repository catches it. -/
+/-- A seam that is extracted but not decoded is rejected: the program has the merge, its `d` rounds
+and the split, but the syndrome never reaches the decoder. -/
 theorem undecoded_seam_rejected :
     extractionOK (.lit 25)
       (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]))
@@ -197,13 +194,9 @@ def idleChecks (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p
 
 /-- **The compiler's idle charge is zero — because nothing is ever allocated.**
 
-Not an approximation and not a modelling choice: `compileStmt` emits no `QECStmt.alloc`, so the
-board is empty, so the idle term vanishes identically. Every check figure this layer reports is
-therefore the active merge's extraction alone, and the whole-board syndrome — which is most of what
-a real machine spends its rounds on — is missing.
-
-This composes `Residency.noAlloc_board_zero` with the definition above; it is the defect stated as a
-theorem rather than as a header caveat. -/
+`compileStmt` emits no `QECStmt.alloc`, so the board is empty and the idle term is zero. The check
+figures of such a program count the extraction of the active merge only. The syndrome of the idle
+patches is not included. -/
 theorem idle_charge_is_zero_when_nothing_is_allocated
     (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p : QECProg)
     (h : Residency.touchesBoard p = false) :

@@ -138,12 +138,9 @@ theorem elab_CCX_lit_distinct (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env 
       ∧ b.eval env aenv ≠ c.eval env aenv :=
   ⟨elab_CCX genv aenv f env a b c, hab, hac, hbc⟩
 
-/-- **D-A3-N, the layer-1 half — `Circ.reverseOk` cannot see the defect.** The spec says
-    `CX q q` "falsifies `Circ.reverseOk`". It does not: `reverseOk` is a constructor-level walk
-    (`Circ.reverseOk` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) whose `CX` case is the
-    catch-all `| _ => true`, so it accepts `CX q q` at ∀ `q` — including `q` an arbitrary symbolic
-    expression it could not evaluate anyway. The semantic refutation is `CX_self_not_involutive`
-    (§2.4); the point here is that nothing in the language layer detects it. -/
+/-- **D-A3-N, at layer 1.** `Circ.reverseOk` accepts `CX q q` for every index expression `q`. It
+checks constructors only, so it does not see that the two wires are equal, although the gate is then
+not its own inverse (`CX_self_not_involutive`, §2.4). -/
 theorem reverseOk_CX_self (q : GExpr) : Circ.reverseOk (Circ.CX q q) = true := rfl
 
 /-- …and the same blindness for `CCX` with all three wires equal. -/
@@ -178,15 +175,14 @@ theorem X_target {dim : Nat} (hd : 0 < dim) (w : Nat) (hw : w < dim) (f : Nat �
       = pureOf dim (update f w (!f w)) :=
   c_eval_embedU_toUCom_pureOf hd (Gate.X w) hw f
 
-/-- `CX a b : |x⟩ ↦ |x ⊕ x_a · e_b⟩`. `hab : a ≠ b` is load-bearing — see §2.4. -/
+/-- `CX a b : |x⟩ ↦ |x ⊕ x_a · e_b⟩`, for `a ≠ b`. At `a = b` the gate resets the wire (§2.4). -/
 theorem CX_target {dim : Nat} (hd : 0 < dim) (a b : Nat) (ha : a < dim) (hb : b < dim)
     (hab : a ≠ b) (f : Nat → Bool) :
     c_eval (Com.embedU (BaseUCom.CNOT a b) : BaseCom dim) (pureOf dim f)
       = pureOf dim (update f b (xor (f b) (f a))) :=
   c_eval_embedU_toUCom_pureOf hd (Gate.CX a b) ⟨ha, hb, hab⟩ f
 
-/-- `CCX a b c : |x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`. all three pairwise-distinctness hypotheses are
-    load-bearing. -/
+/-- `CCX a b c : |x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`, for three pairwise distinct wires. -/
 theorem CCX_target {dim : Nat} (hd : 0 < dim) (a b c : Nat) (ha : a < dim) (hb : b < dim)
     (hc : c < dim) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
     c_eval (Com.embedU (BaseUCom.CCX a b c) : BaseCom dim) (pureOf dim f)
@@ -195,9 +191,9 @@ theorem CCX_target {dim : Nat} (hd : 0 < dim) (a b c : Nat) (ha : a < dim) (hb :
 
 /-! ### §2.3 `A1.S` and `A2.S` on the target — identity and composition -/
 
-/-- **The unit laws, on the target.** `SKIP` is a two-sided unit for `uc_eval` — this is the
-    semantic content §1.1 refutes syntactically. `0 < dim` is required and is not decoration:
-    `SKIP = ID 0` acts on wire `0`, which must exist. -/
+/-- The unit laws on the target: `SKIP` is a left unit for `uc_eval`, and by the next theorem a
+right unit, although `skip` is not a unit for `Circ` terms (§1.1). `0 < dim` is needed because
+`SKIP = ID 0` acts on wire `0`. -/
 theorem uc_eval_SKIP_left {dim : Nat} (hd : 0 < dim) (u : BaseUCom dim) :
     uc_eval (UCom.seq BaseUCom.SKIP u) = uc_eval u := by
   rw [uc_eval_seq, uc_eval_SKIP_eq_one hd, Matrix.mul_one]
@@ -387,9 +383,8 @@ theorem X_S {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (off : Nat) (g
     (circUnitary?_X q env off genv aenv f) bits _
     (uc_eval_toUCom_acts_on_basis dim (Gate.X (off + q.eval env aenv)) hq bits)
 
-/-- **`A3.S` for `CX`** — `|x⟩ ↦ |x ⊕ x_a · e_b⟩`.
-    `hab` is load-bearing: at `a = b` the realised permutation is a reset (§2.4), so this
-    statement is about a different operator there. -/
+/-- `A3.S` for `CX`: `|x⟩ ↦ |x ⊕ x_a · e_b⟩`. The hypothesis `hab` is needed: at `a = b` the gate
+resets the wire (§2.4). -/
 theorem CX_S {dim : Nat} (hd : 0 < dim) (a b : GExpr) (env : VarEnv) (off : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
     (ha : off + a.eval env aenv < dim) (hb : off + b.eval env aenv < dim)
@@ -406,8 +401,8 @@ theorem CX_S {dim : Nat} (hd : 0 < dim) (a b : GExpr) (env : VarEnv) (off : Nat)
       (Gate.CX (off + a.eval env aenv) (off + b.eval env aenv))
       ⟨ha, hb, by omega⟩ bits)
 
-/-- **`A3.S` for `CCX`** — `|x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`. All three distinctness hypotheses are
-    load-bearing (`Gate.WellTyped` demands them and §2.4 shows why). -/
+/-- `A3.S` for `CCX`: `|x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`. The three wires must be pairwise distinct
+(`Gate.WellTyped`, §2.4). -/
 theorem CCX_S {dim : Nat} (hd : 0 < dim) (a b c : GExpr) (env : VarEnv) (off : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
     (ha : off + a.eval env aenv < dim) (hb : off + b.eval env aenv < dim)
@@ -609,11 +604,9 @@ private theorem foldl_max_const_zero :
   | nil => intro m; rfl
   | cons w r ih => intro m; simp only [List.foldl_cons]; rw [ih]; exact Nat.max_zero m
 
-/-- Renamed from `foldl_max_le`.  It shares nothing with `FormalRV.Core.foldl_max_le`
-(`Core/FoldMax.lean`) but the old name: that one bounds one fold by a constant, this one
-compares two folds with an offset.  Six other files proved the bound lemma under the shared
-name; a seventh proving a different proposition under it is the reason a name collision is a
-hazard and not a tidiness question. -/
+/-- Two folds of `max` whose summands differ by at most `c` differ by at most `c`. It is a different
+statement from `FormalRV.Core.foldl_max_le` (`Core/FoldMax.lean`), which bounds one fold by a
+constant. -/
 private theorem foldl_max_mono_offset (st₁ st₂ : Nat → Nat) (c : Nat) (h : ∀ w, st₁ w ≤ st₂ w + c) :
     ∀ (s : List Nat) (m₁ m₂ : Nat), m₁ ≤ m₂ + c →
       s.foldl (fun m w => max m (st₁ w)) m₁ ≤ s.foldl (fun m w => max m (st₂ w)) m₂ + c := by
@@ -946,14 +939,11 @@ theorem CX_N_false_at_self (q : Nat) (f : Nat → Bool) (hf : f q = true) (qe : 
   ⟨CX_self_resets q f, CX_self_not_involutive q f hf, reverseOk_CX_self qe,
     fun a b hab => applyNat_CX_involution a b hab f⟩
 
-/-- **The entry point is not vacuously total.** `circUnitary?` refuses an un-inlined `call`,
-    so none of §3's `∃ C` statements can be satisfied by a lowering that quietly emitted nothing.
+/-- `circUnitary?` refuses a sequence with an un-inlined `call`, although the other operand
+elaborates and lowers. So a lowering that drops the call cannot satisfy the `∃ C` statements of §3.
 
-    Stated at fuel `f + 2`, not at fuel `0`: at zero fuel elaboration is the identity and every
-    program is un-elaborated, so a `none` there would prove nothing. Here the good operand really
-    is elaborated and the composite is still `none` — the bad operand is not carried by the good
-    one. The empty gadget library is what makes the call unresolvable (`Elab.elab_call_unknown`:
-    an unknown name elaborates to itself, silently). -/
+The fuel is `f + 2` because at fuel 0 nothing is elaborated. The gadget environment is empty, so the
+call elaborates to itself (`Elab.elab_call_unknown`). -/
 theorem seq_call_eq_none {dim : Nat} (q : GExpr) (n : String) (args : List GExpr) (env : VarEnv)
     (off : Nat) (aenv : ArrEnv) (f : Nat) :
     circUnitary? dim (Circ.X q ⨾ Circ.call n args MapExpr.idM) env off [] aenv (f + 2) = none := by
@@ -967,30 +957,18 @@ theorem seq_call_cost_none (q : GExpr) (n : String) (args : List GExpr) (env : V
     Circ.cost? env aenv (Circ.X q ⨾ Circ.call n args MapExpr.idM) = none := rfl
 
 /-!
-    ## §6. What is and is not closed
+## §6. Scope
 
-    * Closed: `A1`, `A2`, `A3` and `W`/`S`/`A`/`R`/`N`, parametric, on the canonical path. `A` is
-      `none borrowed` for all three constructors: no theorem above introduces a workspace wire,
-      and `Circ.wires` of each leaf (§4.3) is exactly its declared operands.
+* `A1`, `A2` and `A3` are proved with their `W`, `S`, `A`, `R` and `N` clauses, for all parameters
+  and on the canonical path. No constructor borrows a wire, and `Circ.wires` of each leaf is its
+  declared operands (§4.3).
 
-    * Closed: the depth entry point for the reversible fragment. `circDepth?` is the ASAP depth
-      over `Layering.opSupports`, with the concatenation bound proved at abstract operation lists
-      (`asapDepth_append_le`), so it applies to every gadget.
+* `circDepth?` is the ASAP depth over `Layering.opSupports`, and `asapDepth_append_le` bounds the
+  depth of a concatenation. ASAP keeps the gate order as written. It is not proved that this depth
+  is minimal, and nothing is proved about reordered circuits.
 
-    * Not proved: that `asapDepth` is minimal. Every depth theorem above is about the ASAP number;
-      that no wire-disjoint layering of the same gate list is shorter would need a `ValidLayering`
-      predicate and a lower-bound induction. Nothing above depends on it.
-
-    * Not proved: depth under reordering. ASAP schedules a fixed gate order, so `circDepth?` is
-      the depth of the circuit as written, which is what the R-spec prices; a reordering bound
-      needs a commutation theorem on `BaseCom`.
-
-    * Not proved: `space` as a number for composites. §4.3 gives the union law for `seq` and exact
-      `Nodup`/`length` for the leaves; a composite's cardinality needs an inclusion-exclusion rule
-      on `(wires a ++ wires b).eraseDups.length`, the same rule `G1`'s ancilla-reuse claim needs.
-
-    * Path gap: `Circ.ctrl` over a `CCX`. `Gate.ctrlBy` has no three-control gate, so
-      `toBaseCom` refuses it, and `A3` does not compose with `D1`.
+* §4.3 gives the union law of `Circ.wires` for `seq`, and `Nodup` and `length` for the leaves. The
+  number of distinct wires of a composite is not derived.
 -/
 
 end FormalRV.QParam.ExA

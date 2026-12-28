@@ -31,16 +31,15 @@ def startsMonotone (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :
 
 /-- **No two consecutive instructions overlap.**  This is a serial-schedule property, not a
 soundness requirement: a genuinely parallel listing should violate it, and the parallel-PPM work
-exists to produce exactly that.  It is stated because every shipped listing is serial, and a
-regression that started overlapping windows would otherwise be invisible. -/
+exists to produce exactly that.  -/
 def serialFits (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
   let ws := windows P env p
   (ws.zip (ws.drop 1)).all (fun q => q.1.2.1 ≤ q.2.1)
 
 /-! ### Instructions sharing a named site must not hold it at the same time.
 
-O(n²) in the worst case — it compares each instruction against later ones sharing a site.  Use
-it on listings of a few thousand instructions; `Pins.lean` records which corpora it was run on. -/
+O(n²) in the worst case — it compares each instruction against later ones sharing a site.  Use it on
+listings of a few thousand instructions. -/
 
 /-- A window reduced to what exclusivity needs: `(start, end, the sites it holds)`.
 A site is `(register, index)` — `a[0]` and `d[0]` are different qubits, and exclusivity must not
@@ -64,12 +63,8 @@ def operandKeysAt (env : String → Nat) (o : SysOp) : List (Reg × Nat) :=
     | _ => 1
   o.qubits.flatMap (siteKeysAt env count)
 
-/-- **The pairwise check, as a top-level function.**
-
-Extracted from inside `siteExclusive`, where it was a `let rec` and therefore unnameable.  A
-property of it could not be stated at all, so the space dimension had a decidable check and no
-theorem while the time dimension had `loadAt_le_peakSpec`.  `Laws.exclusive_sound` is what this
-extraction is for. -/
+/-- Instructions whose time windows overlap name disjoint sites, checked for every pair in the list.
+`siteExclusive_sound` in `Core/OccupancyProofs.lean` states what it proves. -/
 def occDisjoint : List Occ → Bool
   | [] => true
   | (s, e, qs) :: rest =>
@@ -95,33 +90,15 @@ def occsOf (P : SysParams) (env : String → Nat) (p : SysProg) : List Occ :=
 def siteExclusive (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
   occDisjoint (occsOf P env p)
 
-/-- **Magic supply.**  `F` factories each yield one state every `distillPeriod` cycles, so a
-schedule of makespan `M` may draw at most `F · ⌊M / distillPeriod⌋`.
-
-`135` is `System/Compile.lean`'s own distillation period — the constant in `strideF`'s
-`(135 + F - 1) / F`.  Quoted from there rather than re-chosen, so the two cannot drift.
-Refusal-satisfiable: trivially true when `magic = 0`, which is every shipped listing.  Always
-quote `SysWitness.magicDraws` beside it. -/
-def distillPeriod : Nat := 135
-
 /-- **The supply check at a declared period.**
 
-`distillPeriod := 135` is a Lean constant and was the only period any listing could be checked
-at.  It is quoted from `Compile.strideF`, which is right for the GE2021 surface presets and wrong
-for any machine with a different factory latency — and a listing had no way to say otherwise.  The
-period is a `machine { distill_period: … }` key now, and this is the arm that reads it. -/
+`F` factories each yield one state every `period`, in the unit of `makespan` (nanoseconds). The
+check holds trivially when the program draws no magic state. -/
 def magicSupplyOKAt (P : SysParams) (F period : Nat) (env : String → Nat) (p : SysProg) : Bool :=
   (costOf p).magic ≤ F * (makespan P env p / period)
 
-/-- The check at the built-in period; every file-level path goes through `magicSupplyOKAt` with the
-listing's own `distill_period`. -/
+/-- The supply check at the machine's own factory latency, `P.magicLatencyNs`. -/
 def magicSupplyOK (P : SysParams) (F : Nat) (env : String → Nat) (p : SysProg) : Bool :=
-  -- **`P.magicLatencyNs`, not `distillPeriod`.**  `distillPeriod := 135` is a count of
-  --   Cycles and `makespan` is in nanoseconds, so this divided a nanosecond makespan by 135 and
-  --   credited a 1 ms schedule with 7 444 distillation slots against 30 draws.  The check had
-  --   Stopped refusing — silently, at the ns migration, on a listing that had not changed.
-  -- `magicLatencyNs` is the machine's own factory latency, read from its `machine` block, so
-  --   the period and the makespan are now the same kind of number by construction.
   magicSupplyOKAt P F P.magicLatencyNs env p
 
 /-- **Decoder backlog.**  A decode must finish within the reaction budget before anything may
@@ -144,14 +121,11 @@ def reactionOK (P : SysParams) (env : String → Nat) (p : SysProg) : Bool :=
 
 /-- **A gadget's declared span must cover its body.**
 
-**This is the one number in a `.sysprog` that a human supplies and nothing else derives**, which
-makes it the free-lunch shape this repo keeps finding: an author who writes `spans 1 µs` over a
-300 µs body gets a listing whose every call is priced at a three-hundredth of its cost, and every
-downstream figure — makespan, serial fit, reaction budget — inherits it.  Nothing else in the file
-can catch that, because the caller cannot see the body and the body cannot see the caller.
+The span is a claim of the author. If a 300 µs body declared `spans 1 µs`, every call of it would be
+priced too low, and the makespan and the other timing figures would be wrong.
 
 So the span is checked against the body's own makespan, at the file's parameter point, with the same
-`opHoldOf` model every other timing figure uses.  `≤`, not `=`: a gadget may declare slack (a
+durations as every other timing figure (`opHoldNsAt`).  `≤`, not `=`: a gadget may declare slack (a
 caller wanting round numbers, a body whose last op is a `pauli_frame_update`), and slack is safe in
 the direction that over-charges.  An under-declared span is what this refuses.
 
@@ -159,50 +133,28 @@ A gadget whose body contains a call is resolved first — otherwise its span wou
 a body priced at zero, which is the vacuity that would let the check pass on exactly the nested
 gadgets it matters most for. -/
 def gadgetSpanOK (P : SysParams) (env : String → Nat) (G : List SysGadget) (g : SysGadget) : Bool :=
-  -- `Time.toNs`, not `.value.eval` — the same defect `windows` carried.  Harmless only while
-  --   every listing happens to write `ns`; a gadget declaring `spans 4 µs` was compared against a
-  --   nanosecond makespan and refused for being 1000× too short.
-  -- `G` is passed to `makespan`, so a recursive gadget's body is charged for its own self-calls
-  --   at the declared span.  Without it the check would compare a recursive gadget's declaration
-  --   against a body whose recursion costs nothing — and pass, on exactly the gadget whose whole
-  --   cost is the recursion.
+  -- `Time.toNs` converts the declared unit to nanoseconds. `G` is passed to `makespan`, so a
+  -- recursive gadget's body is charged for its own self-calls
+  --   at the declared span.  Without it the recursion would cost nothing in the comparison.
   makespan P env (resolve G (resolveFuel G) g.body) G ≤ Time.toNs env g.span
 
 def gadgetSpansOK (P : SysParams) (env : String → Nat) (G : List SysGadget) : Bool :=
   G.all (gadgetSpanOK P env G)
 
-/-! ### `gadgetSpanOK` is vacuous on every parametric gadget, and the clock fix made that
-the common case.
+/-! ### Checking declared spans at the call sites.
 
-`gadgetSpanOK` evaluates a gadget's declared span and its body's makespan at `env` — the FILE's
-parameter point — in which a gadget's own formals are unbound, and an unbound name is `0`.  A leaf
-whose span is a literal is therefore checked for real (`surfaceRound`: 15700 both sides).  A gadget
-whose span depends on a formal is not: `Gidney2025`'s `mxDescending` declares
+`gadgetSpanOK` evaluates a gadget's declared span and its body's makespan at the file's parameter
+point, where the gadget's own formals are unbound and read as `0`. A span that is a literal is
+checked. For a span such as `W*294200 ns`, where `W` is a formal, both sides evaluate to `0` and the
+check holds vacuously.
 
-    spans W*294200 ns
+The check below binds the callee's formals to the arguments of each call and compares there. It
+walks the body once and prices the calls inside it from their declared spans, so unlike
+`gadgetSpanOK` it does not expand the call graph.
 
-where `W` is its first formal — a name no `witness` can ever bind, because it is not a file
-parameter.  At the check `W → 0`, the declared span evaluates to 0, every loop in the body runs zero
-trips so its makespan is 0, and the gate compares `0 ≤ 0` and passes.
-
-This got worse with the clock repair, not better.  Before it, a gadget wrapping an n-trip loop
-declared a constant span and the comparison was at least between two numbers.  Making the span
-honest — `W*294200` rather than `294200` — is what moved it into the vacuous class.  A repair that
-makes a quantity correct and its check vacuous has to say so.
-
-**The fix is to check at the call sites, which is where the answer is needed anyway.**  A span is
-a promise to a caller, and every caller supplies the arguments that make it a number.  The file
-records them.  So bind the callee's formals to the call's own arguments and compare there.
-
-And it is cheap, which `gadgetSpanOK` is not.  `gadgetSpanOK` calls `resolve` on the body, and on
-a deep call graph that inlines exponentially — `badSpans` does not terminate on `Gidney2025`.
-This walks the body once and prices its calls from their declarations, so it is O(body) per site.
-
-It is an induction, and the base case is the leaves.  "The body fits, with its own calls priced
-by their declared spans" is sound exactly when those declarations are themselves sound — which is
-what the same check establishes for them, bottoming out at gadgets that call nothing.  The parser's
-declared-earlier rule is what makes that induction well-founded, and a self-recursive gadget is the
-one shape it does not cover: its own span appears on both sides.  `recursiveNames` names them. -/
+It is sound by induction over the call graph: a gadget may call only gadgets declared earlier, and
+the same check covers their spans. A gadget that calls itself (`recursiveNames`) is not covered,
+because its own span appears on both sides. -/
 
 /-- `env`, extended by binding a callee's formals to the call's evaluated arguments.
 The arguments are evaluated in the **caller's** `env`, which is the file point — a formal of an
@@ -241,9 +193,8 @@ def badSpanSites (P : SysParams) (env : String → Nat) (f : SysFile) :
 def spanFitsEverywhere (P : SysParams) (env : String → Nat) (f : SysFile) : Bool :=
   (badSpanSites P env f).isEmpty
 
-/-- **The anti-vacuity companion: how many of the comparisons were `0 ≤ 0`.**
-A site whose callee declares a span of `0` at its own arguments compared nothing.  Quoting
-`spanFitsEverywhere` without this is quoting a `true` that may be about no site at all. -/
+/-- The number of call sites whose callee declares a span of `0` at the call's arguments. At those
+sites the comparison is `0 ≤ 0` and `spanFitsEverywhere` checks nothing. -/
 def vacuousSpanSites (P : SysParams) (env : String → Nat) (f : SysFile) : Nat :=
   ((callSitesOf f).filter (fun q =>
     match f.gadgets.find? (fun g => g.name == q.1) with
@@ -291,45 +242,24 @@ instruction contributes.  A separate walk per column is how six numbers come to 
 /-- One instruction's occupancy interval `[start, end)` and the instruction itself. -/
 abbrev Window := Nat × Nat × SysOp
 
-/-! ### The sort is insertion, not `List.mergeSort`, and that is what makes a spec provable.
+/-! ### The sort is insertion sort, not `List.mergeSort`.
 
-`List.mergeSort` **does not reduce in the kernel** — measured, and not at scale: `decide +kernel`
-fails on `[3,1,2].mergeSort (· ≤ ·) = [1,2,3]`.  Every column built on it was therefore opaque to
-`rfl`, to `decide` and to `decide +kernel`, so not one fact about a listing's spec could be a
-theorem; only a `#guard`.  `windows` and `costOf` reduce fine, so the sort was the whole remainder.
-
-Insertion sort is structural on the list and reduces.
-
-**And it is O(n²) in the worst case, which is acceptable here for a reason that is about the data,
-not about the algorithm.**  `windows` yields events in program order, and a listing's start times
-are non-decreasing down the text — `startsMonotone` is checked, and every serial listing satisfies
-it — so the input is already sorted and `sortBy` is O(n) on it: `sortBy (x :: xs)` sorts the tail
-and inserts `x`, and on ascending input `x` belongs at the front.  The listings that are not sorted
-are the deliberately-parallel ones, and they are tiny (212 and 8 instructions).  A future listing
-that is both large and badly out of order would degrade, and this is the note that says so. -/
+`List.mergeSort` does not reduce in the kernel, so no fact about a column built on it could be
+proved by `rfl` or `decide`. Insertion sort is structural on the list and reduces. It is O(n²) in
+the worst case and O(n) on input that is already sorted. -/
 
 /-- Insert into a descending list.  `le` is a `Bool`, so no `Decidable` instance has to reduce. -/
 def insertDesc {α : Type} (le : α → α → Bool) (x : α) : List α → List α
   | [] => [x]
   | y :: ys => if le y x then x :: y :: ys else y :: insertDesc le x ys
 
-/-! ### And `insertDesc`'s depth is the insertion position, which is *not* 1 on real data.
+/-! ### A tail-recursive version of `insertDesc`.
 
-The docstring above argues the depth is `1` because `windows` yields events in program order and
-`startsMonotone` holds.  **That argument is about `windows`, and `peakOf` does not sort `windows`.**
-It sorts the start/end event stream — `ws.flatMap (fun x => [(x.1, true, …), (x.2.1, false, …)])` —
-and the ends are interleaved out of order the moment two instructions have different holds.  This
-corpus spans `pauli_frame_update = 25 ns` to `request_magic = 135 000 ns`, a factor of 5 400, so a
-decode's end sinks thousands of positions below the starts that follow it.
-
-Measured: `Gidney2025.sysprog` at a real parameter point died with *"deep recursion was detected
-at 'interpreter'"* inside `insertDesc._redArg`, on a listing that had just been made parseable.
-
-**The fix is a `@[csimp]` twin, not an edit to `insertDesc`.**  `Laws.insertDesc_perm`,
-`Laws.insertDesc_sorted` and `Laws.sortBy_perm` induct on the shape above, and `BoundsProofs`
-cites `sortBy_perm`; rewriting the definition would put four verified theorems at risk to fix a
-stack.  `csimp` replaces the compiled code — which is what `#sys_resource` runs — and leaves the
-kernel, `decide`, and every proof looking at exactly the definition they were written against. -/
+The recursion depth of `insertDesc` is the insertion position. `peakOf` sorts the stream of start
+and end events, in which the ends are out of order when instructions have different durations, so
+the position can be large and the interpreter's stack can overflow. `insertDescTR` is
+tail-recursive, and the `@[csimp]` theorem below makes the compiler use it. The kernel and every
+proof still see `insertDesc`. -/
 
 /-- The accumulator loop.  `acc` holds the skipped prefix reversed; `reverseAux` puts it back and
 is itself tail-recursive, so nothing is reintroduced at the join. -/
@@ -363,41 +293,21 @@ the kernel sees, which is exactly the split this fix needs. -/
   --   is `reverseAux`'s first equation, so both sides are defeq to the lemma's.
   exact (insertDescGo_eq le x l []).symm
 
-/-- **Insertion sort, descending-accumulator then reversed.**
-
-**The shape is forced by a stack overflow, not chosen.**  The obvious
-`sortBy le (x :: xs) = insertBy le x (sortBy le xs)` recurses once per element, and `Grover`
-resolves to 38 879 instructions = 77 758 sweep events: Lean died with `0xC0000409` — the very
-failure this rail already documents for `prettyAt`, `costOf` and `parseBlock`.
-
-So the outer loop is a `foldl` (tail-recursive, no stack growth) over a **descending**
-accumulator, reversed at the end.  `List.reverse` is tail-recursive too, so the only recursion left
-is `insertDesc`, whose depth is the insertion position.
-
-And that depth is `1` on the data this actually runs on, which is why descending-then-reverse
-rather than ascending.  `windows` yields events in program order and `startsMonotone` — checked on
-every serial listing — says start times are non-decreasing down the text.  So each new event is the
-new maximum, `le y x` holds at the head, and it is placed in O(1) without recursing.  An ascending
-accumulator would put every element at the end and recurse the full length: the same overflow,
-moved.
-
-A listing that is both large and badly out of time order would still recurse deeply.  That listing
-would already have failed `startsMonotone`, and this note is the record that the bound is a property
-of the data, not of the algorithm. -/
+/-- Insertion sort. The outer loop is a tail-recursive `foldl` over a descending accumulator, which
+is reversed at the end. A structural recursion over the list would overflow the stack on a long
+listing. On input that is already ascending each element is inserted at the head. -/
 def sortBy {α : Type} (le : α → α → Bool) (l : List α) : List α :=
   (l.foldl (fun acc x => insertDesc le x acc) []).reverse
 
 /-- **The sweep line.**  The maximum, over all instants, of the total weight of the windows covering
 that instant.
 
-**At equal time, ends are processed before starts, and that is load-bearing.**  A window is
-half-open `[s, e)`, so an instruction ending at `t` does not overlap one starting at `t`.  Ordering
-starts first would report an overlap of one on every back-to-back pair — which is to say it would
-make every serial listing in this corpus look parallel, and every column below would be off by one
-in the direction that flatters.
+At equal time, ends are processed before starts. A window is half-open `[s, e)`, so an instruction
+ending at `t` does not overlap one starting at `t`, and processing starts first would count every
+back-to-back pair as overlapping.
 
-`O(n log n)`, not the obvious `O(n²)` "for each start, sum the covering windows".  `Grover`
-resolves to 38 879 instructions; the quadratic form is 1.5 × 10⁹ steps and does not elaborate. -/
+The result comes from one sweep over the sorted events. Summing the covering windows at each start
+would be quadratic. -/
 def peakOf (w : SysOp → Nat) (ws : List Window) : Nat :=
   -- (time, isStart, weight)
   let evs : List (Nat × Bool × Nat) :=
@@ -410,25 +320,20 @@ def peakOf (w : SysOp → Nat) (ws : List Window) : Nat :=
     let cur := if e.2.1 then acc.1 + e.2.2 else acc.1 - e.2.2
     (cur, max acc.2 cur)) (0, 0)).2
 
-/-- **The anti-vacuity companion — how many windows overlap any other.**
+/-- The number of windows that overlap another one.
 
 `0` means the schedule is serial and every peak above is a maximum over one instruction at a time.
 A `peak_decoders: 1` beside an `overlap: 0` is a statement about a single decode, not about a
 decoder farm.
 
-**A sweep, not the obvious `ws.filter (ws.any …)`.**  At 38 879 windows the quadratic form is 1.5 ×
-10⁹ interval tests and does not finish.
-
-Sorted by start, one pass.  A window overlaps something earlier iff its start precedes the
-greatest end seen so far; it overlaps something later iff the next window's start precedes its own
-end — and because the starts are sorted, the next start is the earliest of all later starts, so that
-single comparison covers every later window. -/
+The windows are sorted by start and read in one pass.  A window overlaps something earlier iff its
+start precedes the greatest end seen so far; it overlaps something later iff the next window's start
+precedes its own end — and because the starts are sorted, the next start is the earliest of all
+later starts, so that single comparison covers every later window. -/
 def overlapWitness (ws : List Window) : Nat :=
   let sorted := sortBy (fun a b => decide (a.1 ≤ b.1)) ws
   -- `decide`, not `<`: `Nat`'s `<` is a `Prop`, and a `List Prop` is not a `List Bool`.
-  -- **Consed and reversed, not `acc ++ [x]`.**  A list append inside a fold is O(n²) — the same
-  --    quadratic this function was rewritten to avoid, reintroduced two lines below the comment
-  --    explaining it.  At 38 879 windows the append form does not terminate in any useful time.
+  -- The list is built by cons and reversed, because an append inside a fold is O(n²).
   let earlier : List Bool :=
     (sorted.foldl (fun (acc : Nat × List Bool) x =>
       (max acc.1 x.2.1, decide (x.1 < acc.1) :: acc.2)) (0, [])).2.reverse
@@ -438,10 +343,8 @@ def overlapWitness (ws : List Window) : Nat :=
 
 /-! ### The six weights. -/
 
-/-- **An `idle_extract` occupies one decoder lane per patch, concurrently.**  That is the whole
-reason the instruction exists: `Grover` holds ~76 patches live, so its real decoder demand is ~76
-continuous lanes, while counting only explicit decodes would report `peak_decoders: 1`.
-Needs the parameter point to evaluate `patches`, which is why this weight takes `env`. -/
+/-- The decoder weight. An explicit decode occupies one decoder, and an `idle_extract` occupies one
+per patch at the same time. The weight takes `env` to evaluate `patches`. -/
 def wDecodeAt (env : String → Nat) (o : SysOp) : Nat :=
   match o.kind with
   | .decodeSyndrome _ | .decodeSyndromeInput _ _ => 1
@@ -564,7 +467,7 @@ where
       else go ((guarded, off + (n - 1) * Time.toNs env period, body) :: rest) acc
     | (_, _, .call _ _ _) :: rest => go rest acc
   termination_by (stack.map (fun q => SysProg.nodes q.2.2)).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
 /-- Peak for annotated liveness events. Opens reserve space even in guarded blocks; conditional
 measurements, releases, and explicit `consumes` never close an outer live allocation. This is a
@@ -625,8 +528,7 @@ units."*  A spec that a machine is sized by must not repeat that. -/
 declares `# cycle = 1000 ns`; a listing at another cycle duration must convert at its own header. -/
 def makespanTime (P : SysParams) (env : String → Nat) (p : SysProg) : Time :=
   -- `.ns`, not `.us`.  `makespan` is a fold over `windows`, whose ends are `opHoldNs` —
-  --   Nanoseconds.  Stamping `.us` on it multiplied every downstream `Time.toNs` of this value by
-  --   1000.  It was invisible while `windows` discarded units; wiring `Time.toNs` in made it live.
+  --   Nanoseconds.
   ⟨.lit (makespan P env p), .ns⟩
 
 /-! ### The six columns, over a program. -/
@@ -634,17 +536,13 @@ def makespanTime (P : SysParams) (env : String → Nat) (p : SysProg) : Time :=
 structure SysSpec where
   /-- Peak bits/µs into the decoder. -/
   bandwidth   : Nat
-  /-- Makespan, in **nanoseconds**.
-It was called `runtimeUs` and reported under the key `runtime_us`, and it was never µs —
-`makespan` folds `opHoldNs`.  The name was the only thing saying otherwise, and a name is exactly
-what a reader trusts instead of checking.  Renamed rather than divided: dividing would lose the
-resolution the ns model exists to provide. -/
+  /-- Makespan, in nanoseconds. -/
   runtimeNs   : Nat
   /-- Peak simultaneously-live qubits. -/
   peakQubits  : Nat
   /-- Peak instantaneous width — sites named at once. -/
   peakWidth   : Nat
-  /-- Peak concurrent decoder lanes. -/
+  /-- Peak number of decoders busy at once. -/
   peakDecode  : Nat
   /-- Peak concurrent factory draws. -/
   peakMagic   : Nat
@@ -652,8 +550,8 @@ resolution the ns model exists to provide. -/
   peakRoute   : Nat
   /-- Peak concurrent gates — the control-plane demand.  Bounded by `max_parallel_gates`. -/
   peakGates   : Nat
-  /-- The companion.  `0` ⇒ the schedule is serial and every peak above is a maximum over one
-  instruction; the columns are true and they are about nothing interesting. -/
+  /-- The number of windows that overlap another. At `0` the schedule is serial and every peak above
+  is a maximum over single instructions. -/
   overlap     : Nat
   deriving DecidableEq, Repr
 
@@ -700,15 +598,8 @@ protect and passes trivially.  `patchesNamed` is the companion and must be quote
 def idleExtractOK (env : String → Nat) (p : SysProg) : Bool :=
   patchesNamed env p ≤ idleCover env p
 
-/-- **The negative control's instrument.**  The same program with its idle extraction deleted.
-
-A gate that no listing can fail is not a gate.  `idleExtractOK` is checked on nine shipped listings
-and passes on all nine — which is exactly the shape of a check that cannot fail.  `dropIdle`
-produces the counterexample from the artifact itself rather than from a hand-built term, so the
-control is about the real corpus and not about a fiction.
-
-It is not a repair.  Nothing calls it outside the controls; a listing is fixed by writing the
-instruction, never by relaxing the obligation. -/
+/-- The program without its `idle_extract` instructions. It is used only in checks, to show that
+`idleExtractOK` refuses a listing that does not protect its patches. -/
 def dropIdle : SysProg → SysProg
   | .skip => .skip
   | .op o => match o.kind with

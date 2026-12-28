@@ -62,9 +62,7 @@ theorem cf_of_div_succ_step (o m n : Nat) (h_mod_pos : 0 < o % m) :
   congr 2
   rw [Int.fract_div_natCast_eq_div_natCast_mod, inv_div]
 
-/-- **Joint base case**:
-combines `cf_bridge_nums_zero` and `cf_bridge_dens_zero` into the
-conjunction form needed by the joint induction (`cf_bridge_full` below). -/
+/-- **Joint base case**: `cf_bridge_nums_zero` and `cf_bridge_dens_zero` as one conjunction. -/
 theorem cf_bridge_full_zero (o m : Nat) (h_m_pos : 0 < m) :
     let q : ℚ := (o : ℚ) / m
     let g := GenContFract.of q

@@ -208,7 +208,7 @@ def gadgetLterm (g : String) (xs : List String) : SExpr :=
     (.mul (.var "pT") (.app ("NT_" ++ countIdent g) (xs.map SExpr.var))))
     (.mul (.var "pI") (.var "N_I"))
 
-/-- The program's logical-error term `pL * N_L + pT * N_T + pI * N_I` (`LocatedNoise.lsumE`). -/
+/-- The program's logical-error term `pL * N_L + pT * N_T + pI * N_I`. -/
 def programLterm : SExpr :=
   .add (.add (.mul (.var "pL") (.var "N_L")) (.mul (.var "pT") (.var "N_T")))
     (.mul (.var "pI") (.var "N_I"))

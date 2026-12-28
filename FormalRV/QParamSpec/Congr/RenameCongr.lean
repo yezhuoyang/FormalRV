@@ -87,7 +87,7 @@ def SExpr.rename (a b : String) : SExpr → SExpr
 /-- the two contexts differ in one name: `c₁` reads `b` where `c₂` reads `a`, and they agree
     everywhere else.  This is `CtxAgreeOff [a, b]` plus the one crossing equation. -/
 structure Renamed (a b : String) (c1 c2 : Ctx) : Prop where
-  /-- the crossing equation — the whole point. -/
+  /-- The crossing equation. -/
   hit : c1.lookupVar b = c2.lookupVar a
   /-- and nothing else moves. -/
   off : CtxAgreeOff [a, b] c1 c2
@@ -426,14 +426,11 @@ theorem assertion_toVec_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh d
   simp only [Assertion.toVec, Assertion.rename, Ket.toVec,
     ket_denote_rename de a b hde as.ket has fuel c1 c2 h (fun _ => false)]
 
-/-! ## §4 Anti-vacuity — the rename moves a value, and the freshness side condition is load-bearing
+/-! ## §4 The rename moves a value, and the freshness condition is needed
 
-**A rename theorem is easy to state vacuously.**  If both sides evaluated to `0` — an unbound
-name reads `0`, silently — every arm of §2 and §3 would hold and none of them would mean anything.
-So the witnesses below pin the value, and pin it at the two names this file exists for.
-
-The two contexts are the real situation: `Lookup.prog` binds the control wire as `ctlW`,
-`GE2021.prog` binds the same wire as `ctrl`. -/
+An unbound name reads `0`, so the equations of §2 and §3 could hold with `0` on both sides. The
+witnesses below fix the value. Their contexts are those of two programs: `Lookup.prog` binds the
+control wire as `ctlW`, and `GE2021.prog` binds it as `ctrl`. -/
 
 /-- Lookup's spelling. -/
 def cLK : Ctx := { (default : Ctx) with vars := [("ctlW", (7 : ℂ))] }
@@ -471,7 +468,7 @@ theorem evalF_rename_is_satisfiable :
   simp only [SExpr.evalF]
   exact cGE_ctrl
 
-/-- **And `b ∉ e.varsOf` is not bookkeeping — drop it and the theorem is false.**
+/-- Without `b ∉ e.varsOf` the theorem is false.
 
 `Σ ctlW < 2 . ctrl` renamed `ctrl ↦ ctlW` becomes `Σ ctlW < 2 . ctlW`, whose body is now captured
 by the binder: it sums the loop index, `0 + 1 = 1`.  The original sums the control value twice and
@@ -489,8 +486,8 @@ theorem evalF_rename_needs_freshness :
   rw [hl, hr]
   norm_num
 
-/-- **And the `Renamed` hypothesis is load-bearing too** — against a context that binds `ctlW`
-    to something else, the renamed expression reads that something else. -/
+/-- The hypothesis `Renamed` is needed. In a context that binds `ctlW` to another value, the renamed
+expression reads that value. -/
 theorem evalF_rename_needs_the_crossing :
     SExpr.evalF [] 4 { (default : Ctx) with vars := [("ctlW", (9 : ℂ))] }
         (SExpr.rename "ctrl" "ctlW" (.var "ctrl"))
@@ -505,25 +502,21 @@ theorem evalF_rename_needs_the_crossing :
   rw [hl, hr]
   norm_num
 
-/-! ## §6 The whole obligation transports — `specTriple` under a rename
+/-! ## §6 `specTriple` under a rename
 
-Structurally identical to `QParamCtxCongr` §4d–§4e, which is the point: a rename is a third way two
-artifacts can state the same thing, alongside a different context and a different `DefEnv`, and it
-plugs into the same three places (`underBinders`, `satisfiesWriter`, `satisfiesKetStab`).
-
-The `requires` column is not here, and that is not an omission: `specTriple` reads `binders`,
-`assumes` and `ensures` only.  `requires` is `SpecBlock.pre`, a separate obligation. -/
+The structure follows `QParamCtxCongr` §4d–§4e: the rename passes through `underBinders`,
+`satisfiesWriter` and `satisfiesKetStab`. `specTriple` reads `binders`, `assumes` and `ensures`
+only, so `requires` does not occur here. It is the separate obligation `SpecBlock.pre`. -/
 
 def bindersRename (a b : String) :
     List (String × Option SExpr) → List (String × Option SExpr)
   | []                 => []
   | (v, some bd) :: bs =>
       ((if v = a then b else v), some (SExpr.rename a b bd)) :: bindersRename a b bs
-  -- The `∀α` binder is **not** renamed, and that is the correct choice, not the easy one.
-  -- Amplitude and array names live in a different namespace from variables (`Ctx.amps` /
-  -- `Ctx.arrs`, looked up by `.amp`/`.idx`, which `SExpr.rename` leaves untouched by design).
-  -- Renaming the binder here while the body's `α(…)` references stay put would silently unbind
-  -- every one of them — and an unbound amplitude reads `0`.
+  -- The `∀α` binder is not renamed. Amplitude and array names live in a different namespace from
+  -- variables (`Ctx.amps` and `Ctx.arrs`, looked up by `.amp` and `.idx`), and `SExpr.rename`
+  -- leaves them untouched. Renaming the binder here would unbind the body's `α(…)` references, and
+  -- an unbound amplitude reads `0`.
   | (v, none) :: bs    => (v, none) :: bindersRename a b bs
 
 def SpecBlock.rename (a b : String) (bl : SpecBlock) : SpecBlock :=
@@ -703,7 +696,6 @@ theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
 end RenameCongr
 
 end FormalRV.QParamSpec.QParamSpec
-
 
 /-! ## §5 Axiom audit -/
 

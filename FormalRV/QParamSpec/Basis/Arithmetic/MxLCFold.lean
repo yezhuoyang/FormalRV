@@ -77,20 +77,15 @@ theorem Frames_foldMap (Bw : Nat) (Fc : Nat → BasisFn → BasisFn) :
       exact Frames_comp Bw (foldMap Fc n) (Fc n)
         (ih (fun k hk => hFc k (Nat.lt_succ_of_lt hk))) (hFc n (Nat.lt_succ_self n)) g s b hs
 
-/-- **The n-fold mixture ledger.**
+/-- The mixture ledger of a loop of `n` trips.
 
-If trip `k` (for `k < n`) is a mixture ledger of width `w k` at the abutting base
-`base + bandOffset w k`, and every such trip's bit-action fixes the wires below `Bw ≤ base`, then
-the whole `unrollAsc`-shaped fold is a mixture ledger of the summed width, with the composed action.
+If trip `k` (for `k < n`) is a mixture ledger of width `w k` at the base `base + bandOffset w k`,
+and its action on bits fixes the wires below `Bw ≤ base`, then the whole fold is a mixture ledger of
+the summed width, with the composed action. `MxLC_seq'` is the rule for two trips.
 
-This is the loop rule the measuring `for` loops need: `MxLC_seq'` gives two trips, this gives `n`.
-Induction on `n`, peeling the last trip (`unrollAsc`'s good end).
-
-The per-trip hypotheses are bounded by `n`, and that is not cosmetic.  The first version asked
-for them at every `k`.  That is unusable: a real loop's widths are `Nat`-truncated past its trip
-range — `gLoop2`'s trip `k` has width `2*(D-3-k)+3`, which stops shrinking at `k = D-3` and then
-makes `bandOffset` grow without bound, so the unbounded form demands ledgers that overflow `dim`
-and cannot be supplied.  Caught by trying to use the lemma, not by reading it. -/
+The hypotheses are bounded by `n`. At every `k` they could not be met, because the widths of a loop
+are truncated past its trip range: trip `k` of `gLoop2` has width `2*(D-3-k)+3`, which stays at `3`
+from `k = D-3` on, so `bandOffset` grows without bound. -/
 theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
     (Fc : Nat → BasisFn → BasisFn) (w : Nat → Nat)
     (hBw : Bw ≤ base) :
@@ -123,13 +118,11 @@ theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
         (Frames_foldMap Bw Fc n (fun k hk => hFc k (Nat.lt_succ_of_lt hk)))
         (hFc n (Nat.lt_succ_self n))
 
-
-
 /-! ## §2b The shape a lowered `for` loop actually lands on
 
 §2 states the ledger over `(List.range n).foldl …`.  But `ExE_Loops.toBaseCom_unrollAsc` — the
 lemma that lowers a `.prog` `for` loop cell by cell — emits `comAsc`, a recursive definition.  The
-two are equal, and the bridge belongs here rather than in any one lane's file: every measuring loop
+two are equal, and the bridge belongs here rather than in one gadget's file: every measuring loop
 row needs it. -/
 
 /-- `comAsc` is the left fold.  One induction, pure list algebra. -/

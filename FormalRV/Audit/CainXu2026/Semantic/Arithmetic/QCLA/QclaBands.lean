@@ -56,19 +56,17 @@ these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e re
 
 /-! ### §4c The loop's basis fold — `m` trips flip the low `m` bits
 
-Stated at a general `m ≤ n`, exactly as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is: the induction
-cannot run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which
-is a cell of the band only while `k < n`.  Past that the cell would write outside the band and the
-two sides would differ on a wire the band pins to `false`. -/
+Such a fold is stated at a general `m ≤ n`, as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is,
+because the induction cannot run at `m = n` alone. `m ≤ n` is needed: trip `k` writes wire
+`qb + st*k`, which is a cell of the band only while `k < n`. -/
 -- `nat_xor_eq` / `nat_land_eq`, the `Nat`-vs-notation spelling bridges used by every band row,
 --   are in `BasisRail` §9e.
 
-/-! ### §4d Reading `xorN` — Rail §8a′, instantiated, not copied
+/-! ### §4d Reading `xorN` — an instance of Rail §8a′
 
-`xorN_value_gen` is stated over an arbitrary `DefEnv` precisely so a second `.prog` over the
-same `define` is nearly free.  These two `rfl` pins are the whole cost of using it here, and they
-also prove the claim that would otherwise be a comment: **Cain–Xu's `xorN`/`bit` lines are the
-same terms `Shor.prog` and `Grover.prog` declare.**  If either ever drifts, this breaks. -/
+`xorN_value_gen` is stated over an arbitrary `DefEnv`, so these two `rfl` pins are enough to use it
+here. They also show that **Cain–Xu's `xorN`/`bit` lines are the same terms `Shor.prog` and
+`Grover.prog` declare.**  A change of either line breaks them. -/
 
 theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
@@ -76,17 +74,17 @@ theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
 
 /-! ## §5 The two-band loop — one lemma for `qclaInitP`, `qclaSumOut` and `qclaSumIn`
 
-Written once, on purpose.  All three blocks are `for 0 ≤ k < n: CX(<src cell k>, <tgt cell k>)`
+All three blocks are `for 0 ≤ k < n: CX(<src cell k>, <tgt cell k>)`
 over two strided bands; they differ only in which band carries which stride:
 
     qclaInitP   CX(qa + st*k, qb + st*k)     src stride st, tgt stride st
     qclaSumOut  CX(qb + st*k, qz + k)        src stride st, tgt stride 1
     qclaSumIn   CX(qz + k,    qb + st*k)     src stride 1,  tgt stride st
 
-The disjointness `requires` is load-bearing, not hygiene.  It is what keeps the source band
-readable after the target band has been written over it — without it the `k`-th trip could read a
-wire the `(k-1)`-th trip had already flipped, and the `ensures` would be false, not merely
-unprovable.  Each of the three blocks ships it as `∀ i < n . ∀ j < n . <src i> ≠ <tgt j>`.
+The disjointness `requires` keeps the source band readable after the target band has been written
+over it. Without it the `k`-th trip could read a wire that the `(k-1)`-th trip had flipped, and the
+`ensures` would be false. Each of the three blocks ships it as
+`∀ i < n . ∀ j < n . <src i> ≠ <tgt j>`.
 
 The accumulated value is `tv ^^^ (su % 2^m)` — the target xored with the source's low `m` bits.
 `% 2^m` is what makes the induction step local: one more trip adds exactly bit `m`. -/

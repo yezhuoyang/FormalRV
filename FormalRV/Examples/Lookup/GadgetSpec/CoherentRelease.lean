@@ -35,22 +35,19 @@ open Matrix
 This section proves the parts of the coherent-load argument that hold of the shipped program at
 the demo point; `lookupS` itself does not hold there (§10a-ter-bis).
 
-**The release leaves a receipt, so `lookupS`'s rank-one equation is unsatisfiable.**
+**The release leaves its outcome in the record, so `lookupS`'s rank-one equation is false.**
 `Circ.toBaseCom` honours `Circ.measure`'s record index, so the release is
 
     H q ⨾ meas q (X s) cskip ⨾ meas s (P ⨾ X q) cskip
 
 — `MeasuredLookupUncompute.measBitUncompute` plus a recorded outcome on wire `s`, which differs
 from `MeasuredANDUncompute.measANDUncompute` in a way no `c_equiv` can absorb: wire `s` is set
-when the outcome is 1.  `Circ`'s record slots and its qubit wires are one index space, so the
-receipt is a wire of the same register, and the output of the release is a rank-two cq state: two
-half-weight branches carrying the same data label and differing exactly on `s`.  `RecordedRelease`
-says this in its own words (§5, on `mxAtCell`): *"`c_eval` of a `Com.meas` returns the sum of the
-two branches, so the output of §4 is a rank-2 cq state.  A postcondition of the form
-`BranchOnRecord …` is therefore false for every `A`, `B` … The record-branch content is recovered
-by conditioning on the record wire"*.  `lookupS` (§4) asks for `c_eval C ρ_in = pureVec (outVec …)`,
-a rank-one density in which the record wire reads `f`'s value, so no recording release satisfies
-it, at any layout.  The record-sliced reading that can be satisfied is `lookupS_recorded` (§4-bis).
+when the outcome is 1.  `Circ`'s record slots and its qubit wires are one index space, so the output
+of the release is a rank-two classical-quantum state on the same register: two half-weight branches
+carrying the same data label and differing exactly on `s`.  `lookupS` (§4) asks for
+`c_eval C ρ_in = pureVec (outVec …)`, a rank-one density in which the record wire reads `f`'s value,
+so no recording release satisfies it, at any layout.  The record-sliced reading that can be
+satisfied is `lookupS_recorded` (§4-bis).
 
 **The record slot is private.**  The record base is the program's own qubit width
 `ctrl + 1 = 4`; the recording `X` targets wire `4` and the guard measures wire `4`, both above the
@@ -66,9 +63,8 @@ the demo point by the layout; it is unproved.
    `meas 4 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` (the guard, on the record slot).
 2. `demo_release_is_measStep` (`rfl`) — that release is
    `measStep (lit 1) (lit 4) (czBody (lit 3) (lit 0))`, the term the adapter
-   column reasons about, record slot included.  This is the anti-lookalike anchor: `⨾` is
-   `infixr`, so the parenthesisation is load-bearing and `rfl` pins it, and it pins the slot.
-   `czBody`'s `lit 0` is `addrBase`.
+   column reasons about, record slot included.  The operator `⨾` is `infixr`, so the parentheses
+   matter, and `rfl` checks them and the slot. `czBody`'s `lit 0` is `addrBase`.
 3. `demoPrefix_transports_the_superposition` — the reversible prefix (`X 3`, `CCX 3 0 1`, the two
    leaves, the two `CNOT 3 1`) carries `Σ_k α_k |g_k⟩` to `Σ_k α_k |π g_k⟩` with no phase at all:
    each factor is `Com.embedU` of a permutation, so `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` /
@@ -123,9 +119,8 @@ noncomputable def demoCom : BaseCom 5 :=
 /-- **Proved — `demoCom` is the canonical path's own output.**  `rfl` on `elab → lower`. -/
 theorem demoCom_is_the_lowering : lookupLower demoTbl 5 1 1 0 1 2 1 3 = some demoCom := rfl
 
-/-- **Proved — the anti-lookalike anchor.**  The elaborate's release is exactly the term the
-frozen adapter column reasons about, parentheses included.  `MeasuredRelease.lean` §4 records that
-this is the check a previous lane got wrong. -/
+/-- The release of the elaborated program is `measStep … (czBody …)`, the term that
+`MeasuredRelease.lean` reasons about, with the same parentheses. -/
 theorem demo_release_is_measStep :
     lookupElab demoTbl 1 1 0 1 2 1 3
       = Circ.seq (Circ.X (GExpr.lit 3))
@@ -314,31 +309,30 @@ theorem demoLab5_released_is_the_load (f : Nat → Bool) (hf1 : f 1 = false) (hf
 
 /-! #### §10a-ter-bis. `S` at the demo point: what is claimed and what is missing
 
-This file does not claim `c_eval demoCom (pureVec 5 (inVec …)) = pureVec 5 (outVec …)` or
-`lookupS 1 demoTbl 4 demoEnv demoCom`.  Both are false: `Circ` puts record slots and qubit wires in
-one index space, so the receipt is a wire of the same register, and the release's output is a
-rank-two cq state (two half-weight branches on the same data label, differing exactly on the
-record wire), while `lookupS` demands the rank-one `pureVec (outVec …)` in which that wire reads
-`f`'s value.  The release is `measBitUncompute` plus a recorded outcome, and no `c_equiv` absorbs
-the set wire, so `measANDUncompute_perfect` gives no route either.  `lookupS_recorded` (§4-bis) is
-the record-sliced reading that a recording release can satisfy.
+The equation `c_eval demoCom (pureVec 5 (inVec …)) = pureVec 5 (outVec …)` and
+`lookupS 1 demoTbl 5 demoEnv demoCom` are false: `Circ` puts record slots and qubit wires in one
+index space, so the release's output is a rank-two classical-quantum state on the same register (two
+half-weight branches on the same data label, differing exactly on the record wire), while `lookupS`
+demands the rank-one `pureVec (outVec …)` in which that wire reads `f`'s value.  The release is
+`measBitUncompute` plus a recorded outcome, and no `c_equiv` absorbs the set wire, so
+`measANDUncompute_perfect` gives no route either.  `lookupS_recorded` (§4-bis) is the record-sliced
+reading that a recording release can satisfy.
 
-At the demo point: the refutation of the superseded program (§10a-bis) is proved; the shipped
-program's `lookupS` is refuted by `LookupStructure.lookupS_fails_at_the_shipped_lowering`, on the
-record, not on the layout; there is no positive result.  `lookup_S_stands_open` below records this
-as a theorem.
+At the demo point `lookupS` is refuted for the Z-basis program `lookupProgOLD` (§10a-bis) and for
+`lookupProg`, the latter by `lookupS_fails_at_the_shipped_lowering`; there is no positive result.
+`lookup_S_stands_open` below states the refutations for the Z-basis program.
 
 Toward `lookupS_recorded`:
 
 * The well-formedness it needs is in place: the record band is in `LookupW`
   (`hdim : ctrl + 2^d ≤ dim`) and record cleanliness in `cleanInput` (third conjunct) —
-  `RecordedRelease.ff_mxAtCell_records_and_releases`'s `hclear`/`hne`, both load-bearing; `hne`
-  is structural here, since the record base is the qubit width.  The demo layout is
+  `RecordedRelease.ff_mxAtCell_records_and_releases`'s `hclear` and `hne`; `hne` holds for every
+  layout here, since the record base is the qubit width.  The demo layout is
   `addrBase = 0, ancBase = 1, posBase = 2, ctrl = 3`, at `dim = 5`.
 * Not proved: the recorded release's channel on the two-branch superposition, following
   `RecordedRelease` §3–§5 (`h_branch_density`, then `recSlice`), with `czBody_c_equiv_embedU_CZ`
   collapsing the `H ; CX ; H` correction to one `embedU (CZ 3 0)`.  The `d = 1` basis-state half is
-  `LookupStructure.demoRelease_on_basis`, and it has the shape `ff_mxAtCell_records_and_releases`
+  `demoRelease_on_basis`, and it has the shape `ff_mxAtCell_records_and_releases`
   wants — the two branches share their data label and differ only on wire `4`.  The superposition
   version and every `d ≥ 2` are missing.
 
@@ -348,17 +342,12 @@ coherences, and even the `d = 1` demo instance needs it, because the two address
 the ancilla wire the release measures.  A unitary-conjugation result for a release that writes no
 private record wire would be a statement about a different circuit. -/
 
-/-- **The `S` column at the demo point: refutations, and no positive result.**
+/-- Refutations at the demo point. The Z-basis lowering `demoComOLD` fails `lookupS`; it is
+different from `demoCom`, the lowering of `lookupProg`; and it also fails `lookupS_recorded`, so the
+`S` field of the record is not trivially true.
 
-The first conjunct: the superseded lowering fails `lookupS`.  The second: the two lowerings are
-different objects, so that refutation is not a statement about the shipped one.  The third: the
-superseded lowering fails `lookupS_recorded` too — the negative control that keeps the record's
-`S` field from being satisfiable for free.
-
-The shipped lowering's `lookupS` is refuted downstream, by
-`LookupStructure.lookupS_fails_at_the_shipped_lowering` (and `lookupS_holds_is_refuted_at_demoTbl`
-reads `¬ S_holds` off it); "stands open" refers to `lookupS_recorded`, which is unproved at every
-point, of the shipped lowering and in general. -/
+For `lookupProg`, `lookupS` is refuted by `lookupS_fails_at_the_shipped_lowering`
+(`Examples/Lookup/Structure.lean`), and `lookupS_recorded` is not proved at any point. -/
 theorem lookup_S_stands_open :
     ¬ lookupS 1 demoTbl 5 demoEnv demoComOLD ∧ demoCom ≠ demoComOLD
       ∧ ¬ lookupS_recorded 1 demoTbl 5 demoEnv demoComOLD :=

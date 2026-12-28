@@ -22,7 +22,7 @@ cell that contains calls is certified by `groundAfter` (`FormalRV/QParam/Elab.le
 decidable check whose `.call` arm looks up the callee and recurses into its body;
 `isGround_of_groundAfter` is its soundness and `elab_ge_of_groundAfter` saturates its fuel up to the
 row's fuel. The certificate never evaluates an index, loop bound or predicate, so it closes by `rfl`
-at symbolic width, provided its fuel `fc` is a numeral. A lane writes
+at symbolic width, provided its fuel `fc` is a numeral. A proof writes
 
 ```
 cost_call_forRange_sum_env eenv lenv f fc hfind args rfl rfl hbody (by omega) rfl x
@@ -64,9 +64,9 @@ theorem cost_cell_transport {genv : GadgetEnv} {aenv : ArrEnv} (f fc : Nat) (cel
 
 /-- **A `for` loop with a call cell, priced from the callee's lemma.**
 
-    Identical to `Grover.cost_call_forRange_sum` except that `hcell` now prices the cell at the
-    same environment it is elaborated under — the shape every `<g>_cost` lemma in this tree has.
-    `hga`/`hfc` are the groundness certificate and its saturation; both are mechanical. -/
+    It is `Grover.cost_call_forRange_sum` with `hcell` pricing the cell at the environment it is
+    elaborated under, which is the form of a gadget's cost lemma. `hga` and `hfc` are the groundness
+    certificate and its saturation. -/
 theorem cost_call_forRange_sum_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv)
     (f fc : Nat) {name : String} {d : GadgetDef}
     (hfind : GadgetEnv.find genv name = some d)
@@ -107,15 +107,14 @@ theorem cost_call_forRange_const_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv le
   cost_call_forRange_const eenv lenv f hfind args hm hrev hbody c nv hn
     (fun k => cost_cell_transport f fc cell hga hfc _ lenv c (hcell k))
 
-/-! ## §3 The negative control — the groundness hypothesis is load-bearing
+/-! ## §3 Negative control: the groundness hypothesis is needed
 
-`cost_cell_transport` without `hga` is false, and the counterexample is one gate: `Rz` reads
-its angle out of the `VarEnv`, so a non-ground cell genuinely prices differently at two
-environments.  Without this, `hga` reads as bureaucracy that a future consolidation would delete. -/
+`Rz` reads its angle from the `VarEnv`, so a cell that is not ground can have different costs in two
+environments. -/
 
-/-- **The transport is false without groundness.**  `Circ.Rz q (GExpr.var "θ")` costs a rotation
-    whose class is read from the environment; at `θ = 0` it is free and at `θ = 3` it is a genuine
-    `rot`.  So `costN? 0 e1 ≠ costN? 0 e2` for the very same circuit. -/
+/-- One circuit with different costs in two environments. `Circ.Rz q (GExpr.var "θ")` is costed by
+the index it reads from the environment: at `θ = 0` it is one Clifford, and at `θ = 3` it is one
+`rot`. -/
 theorem transport_needs_groundness :
     ∃ (c : Circ) (e1 e2 : VarEnv),
       c.costN? 0 e1 [] ≠ c.costN? 0 e2 [] := by

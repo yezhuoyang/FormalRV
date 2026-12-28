@@ -81,8 +81,8 @@ theorem controlled_X_acts_on_basis (n q t : Nat) (f : Nat → Bool)
 
 /-! ## Step 4: `controlled_Rz` — the controlled-Z-axis-phase gate
 
-This is the smallest nontrivial controlled-rotation. Rotation convention
-verified by inspection of `Framework/UnitarySem.lean:170`:
+This is the smallest nontrivial controlled rotation. The rotation convention (`rotation` in
+`Core/UnitarySem/MatrixFoundations.lean`) is
 
   `rotation θ φ λ = !![cos(θ/2),       -exp(iλ)·sin(θ/2);
                        exp(iφ)·sin(θ/2), exp(i(φ+λ))·cos(θ/2)]`
@@ -375,9 +375,8 @@ reusable helper lemmas: the projector-phase identities and the
 **control-phase absorption** lemma here, and the 5-gate-collapse
 lemma `pad_ctrl_circuit_collapse` in the next block.
 
-`UCom.seq` order (verified by inspection of `Framework/UnitarySem.lean:1191`):
-`uc_eval (UCom.seq c₁ c₂) = uc_eval c₂ * uc_eval c₁`. Right-to-left
-matrix composition. So the circuit
+`UCom.seq` composes matrices from right to left (`Core/UnitarySem.lean`):
+`uc_eval (UCom.seq c₁ c₂) = uc_eval c₂ * uc_eval c₁`. So the circuit
   `seq (Rz α q) (seq C_t (seq CNOT (seq B_t (seq CNOT A_t))))`
 yields the matrix
   `pad_u t A * pad_ctrl q t σx * pad_u t B * pad_ctrl q t σx *
@@ -811,12 +810,9 @@ Proof by induction on `c`:
 - **`app2 CNOT m n`**: directly `uc_eval_control_app2_CNOT_eq_proj_decomp`.
 - **`app3`**: vacuous since `BaseUnitary 3` is empty.
 
-This is the user-facing surface of the `control`-stub fix: any place
-that uses `control q U` for an arbitrary well-typed circuit `U`
-(modular-multiplier oracle, QFT, etc.) now has clean controlled-U
-matrix semantics. Downstream, this directly enables phase-kickback
-chaining for `controlled_powers` and the `QPE_var_on_eigenstate` step
-of `QPE_MMI_correct`. -/
+It gives the controlled-U semantics of `control q U` for every well-typed circuit `U`, such as a
+modular multiplier or a QFT. Phase kickback for `controlled_powers`, and through it
+`QPE_MMI_correct`, uses it. -/
 theorem uc_eval_control_eq_proj_decomp {dim : Nat} (q : Nat) (c : BaseUCom dim)
     (hq : q < dim) (h_fresh : is_fresh q c) (h_wt : UCom.WellTyped dim c) :
     uc_eval (control q c)

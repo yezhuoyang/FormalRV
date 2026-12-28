@@ -197,7 +197,7 @@ theorem forgetRest_branchSum (dim : Nat) (rs : List Nat) (A : DensityMat dim) :
 /-- **The driver.**  The `2^d - 1`-fold analogue of
 `satisfiesKetStab_of_two_branches`: an arbitrary branch list over an arbitrary record band.
 
-What a measuring lane owes is now exactly three things, none of them about the record band's own
+What a measuring proof owes is now exactly three things, none of them about the record band's own
 state: (1) the branches only ever flip wires the `ensures` does not name; (2) the run is the branch
 sum of a common core `A`; (3) `|bs| • A` is the target.  (3) is where the block's real content
 lives — it is the data claim, and the driver does not weaken it. -/

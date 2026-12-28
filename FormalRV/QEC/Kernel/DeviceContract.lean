@@ -113,27 +113,16 @@ the theorem list rather than only in a header. -/
 theorem reaction_model_is_faster :
     27 * ge2021HW.cycleTimeNs = 27000 ∧ ge2021HW.reactionNs = 10000 := ⟨rfl, rfl⟩
 
-/-! ## §3. Feasibility — every column gated, not just two. -/
+/-! ## §3. Feasibility -/
 
-/-- **Can this machine run this program?**
+/-- Whether the machine can run the program at distance `d`: the board fits, in patches and in
+cells; one factory fits; the syndrome load per cycle is within both the link and the decoder; and
+the run finishes inside the time budget.
 
-`Audit.auditFits` gates only `tilesPeak` and `totalCycles`.  It computes `magicStates` and
-`factoryTiles` and never tests them, and it never looks at the board or the decoder.  This is the
-complete test:
-
-* the board fits, in patches and in cells;
-* the factory bank fits;
-* the syndrome load per cycle is within both the link and the decoder;
-* the run finishes inside the time budget.
-
-`Feasible` is stated over an arbitrary `QECProg`, so a different program plugs in unchanged.
-
-**This is the space-AND-time test, not the complete one.**  It charges one factory through
-`Resource.progFactoryTiles` and never reads the factory count, so a bank of any size passes.
-`FactoryModel.FeasibleWithBank` is the complete test, and
-`FactoryModel.old_test_is_strictly_weaker` exhibits a machine and program where this one passes and
-that one fails.  Kept because `Sensitivity`'s per-parameter flips are stated against it and remain
-valid; read the name as `FeasibleOnSpaceAndTime`. -/
+The test charges one factory through `Resource.progFactoryTiles` and does not read the factory
+count, so a bank of any size passes. `FactoryModel.FeasibleWithBank` also charges the bank, and
+`FactoryModel.old_test_is_strictly_weaker` exhibits a machine and a program that pass here and fail
+there. -/
 def Feasible (M : Device) (H : Hardware) (S : SyscallSpec) (env : String → Nat)
     (d : Nat) (checksPerCycle : Nat) (budgetNs : Nat) (p : QECProg) : Prop :=
   let r := audit S env d p
@@ -167,8 +156,8 @@ theorem feasible_accepts_skip (M : Device) (H : Hardware) (S : SyscallSpec) (env
     simp [audit, wallClockNs, Resource.progPeakTiles, Resource.progFactoryTiles,
           Resource.progCycles, Resource.progSyscallLatency]
 
-/-- **The decoder gate binds.**  A syndrome load above the decoder's service rate is infeasible —
-the conjunct `Audit.auditFits` does not have, on a machine that would otherwise pass. -/
+/-- A syndrome load above the decoder's service rate is infeasible: with a load of 4 000 001 checks
+per cycle, `ge2021HW` (service 4 000 000) refuses every program. -/
 theorem decoder_gate_binds (M : Device) (S : SyscallSpec) (env : String → Nat) (d budget : Nat)
     (p : QECProg) :
     ¬ Feasible M ge2021HW S env d 4000001 budget p := by

@@ -7,19 +7,15 @@ This module proves the generic branch `TODO_r_found_1_core_generic`
 (`s_closest m k r · r ≠ k · 2^m`) of the claim that the continued-fraction post-processor `OF_post`
 returns `r` on the outcome `s_closest m k r` when `gcd(k, r) = 1`, and combines it with the
 exact-rational branch in `TODO_r_found_1_core`. `r_found_1` follows by unfolding the indicator
-`r_found`. The module also states `phi_n_over_n_lowerbound` from `phi_n_over_n_lowerbound_proved`
-and proves `prob_partial_meas_nonneg`.
+`r_found`. The module also proves `prob_partial_meas_nonneg`.
 -/
 
 namespace FormalRV.SQIRPort
 
-/-- **Generic branch of `r_found_1_core`**: case when
-`s_closest m k r * r ≠ k * 2^m` (i.e., `v ≠ k/r` as ℝ). Khinchin returns
-a smallest N_step < T_v (CF termination index) with `convs N_step = k/r`.
-At this N_step, `¬ TerminatedAt N_step` and (usually) `¬ TerminatedAt
-(N_step + 1)`. The spine proof goes through. The two non-termination
-TODOs are now scoped to this branch and tractable via smallest-N_step
-arguments using `h_ne`. -/
+/-- **Generic branch of `TODO_r_found_1_core`**: `s_closest m k r * r ≠ k * 2^m`, that is, the
+measured fraction is not exactly `k/r`. The proof takes the smallest step `N_step` whose convergent
+is `k/r`, shows that the continued fraction has not terminated there, and concludes that `OF_post'`
+returns `r` at that step and keeps it. -/
 theorem TODO_r_found_1_core_generic
     (a r N m n k : Nat)
     (h_basic : BasicSetting a r N m n)
@@ -27,7 +23,7 @@ theorem TODO_r_found_1_core_generic
     (h_coprime : Nat.gcd k r = 1)
     (h_ne : s_closest m k r * r ≠ k * 2^m) :
     OF_post a N (s_closest m k r) m = r := by
-  -- Extract BasicSetting components (duplicated from core; could refactor further).
+  -- Extract BasicSetting components.
   obtain ⟨⟨h_a_pos, h_a_lt⟩, h_ord, h_pow_m, h_pow_n⟩ := h_basic
   have h_N_pos : 0 < N := by omega
   have h_r_pos : 0 < r := h_ord.1

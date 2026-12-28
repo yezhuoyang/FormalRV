@@ -1,19 +1,18 @@
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComFF
--- §7 compares the record-aware recogniser with `CircMzFragment.isMx`, the record-blind one that
--- `dFrag` actually uses.  Import only; nothing in that file is edited.
+-- §7 compares the record-aware recogniser with `CircMzFragment.isMx`, which `dFrag` uses.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment.ReleaseCells
 import FormalRV.Verifier.ProofGate
 
 /-!
 # The recorded X-basis release on the feed-forward rail
 
-The frozen `gLoop3Step` ends its limb `gidneyModAddBackRec` with `H q ⨾ measure q s ⨾ cif s (X q)`,
-where the slot `s` differs from the wire `q`; this module gives that cell, `mxAtCell`, its
-classical-quantum semantics on the feed-forward rail `toBaseComFF`, which copies the outcome onto a
-record wire (`toBaseComFF_mxAtCell`). At the vector level the two post-measurement branches are
-`(√2/2)|f[q:=0]⟩` and `(−1)^{f q}·(√2/2)|f[q:=1]⟩`, with the sign named (`h_branch_vector`,
-`mxAt_named_sign`), and each projected branch is pure with weight `½` (`h_branch_density`). The main
-theorem `ff_mxAtCell_records_and_releases` maps `pureOf f` to
+In the Gidney 2025 program, `gLoop3Step` uses `gidneyModAddBackRec`, which ends with
+`H q ⨾ measure q s ⨾ cif s (X q)`, where the slot `s` differs from the wire `q`; this module gives
+that cell, `mxAtCell`, its classical-quantum semantics on the feed-forward rail `toBaseComFF`, which
+copies the outcome onto a record wire (`toBaseComFF_mxAtCell`). At the vector level the two
+post-measurement branches are `(√2/2)|f[q:=0]⟩` and `(−1)^{f q}·(√2/2)|f[q:=1]⟩`, with the sign
+named (`h_branch_vector`, `mxAt_named_sign`), and each projected branch is pure with weight `½`
+(`h_branch_density`). The main theorem `ff_mxAtCell_records_and_releases` maps `pureOf f` to
 `½ • pureOf g + ½ • pureOf (update g rec true)` with `g = update f (off+q) false`, so the branches
 differ only in the record wire; `ff_mxAtCell_branchOnRecord` states it after slicing by the record
 (`recSlice`). The non-vacuity checks show the hypotheses are jointly satisfiable, the postcondition
@@ -21,16 +20,15 @@ depends on the record, and the cell releases the wire (`mxAtCell_hypotheses_inha
 `mxAtCell_postcondition_is_record_dependent`, `ff_mxAtCell_is_not_identity`), and `isMxAt` is a
 record-aware recogniser for the shape.
 
-The output is a classical-quantum state, not a mixture: the program keeps the record (the paper's
-pass-2 XOR guard reads slot `s`), so each record branch is subnormalised and pure, and the data
-label `g` is the same in both summands. The theorem is an equation, not a bound.
+The output is a classical-quantum state, not a mixture: the program keeps the record, which a later
+guard reads at slot `s`, so each record branch is subnormalised and pure, and the data label `g` is
+the same in both summands. The theorem is an equation, not a bound.
 
 Scope: the statements are about the cell, quantified over `dim`, `recBase`, `off`, `q`, `s` and `f`,
-not about the frozen `gLoop3Step` term, which would need the limb expanded and a prefix- and
-suffix-tolerant statement. The sign is named at the vector level only; on a basis input it is a
-global phase within each branch and invisible in `pureOf`, so §4 does not see it, and showing it on
-the density rail would need a superposition input. There is no partial trace: that the data marginal
-is record-independent is stated only as the shared label off the record wire.
+not about the `gLoop3Step` term. The sign is named at the vector level only; on a basis input it is
+a global phase within each branch and invisible in `pureOf`, so §4 does not see it, and showing it
+on the density rail would need a superposition input. There is no partial trace: that the data
+marginal is record-independent is stated only as the shared label off the record wire.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.RecordedRelease
@@ -49,14 +47,12 @@ set_option autoImplicit false
 
 noncomputable section
 
-/-! ## §1. The cell, and its ff image
+/-! ## §1. The cell and its feed-forward image
 
-`mxAtCell q s` is the frozen limb's release shape with the slot named separately from the wire.  The
-anchor below is `rfl`, so if `toBaseComFF` ever drifts every theorem in this file fails with it. -/
+`mxAtCell q s` is the release with the slot named separately from the wire. -/
 
 /-- **The recorded X-basis release.**  `H q ⨾ measure q s ⨾ cif s (X q)` — the slot `s` is a
-    separate expression from the wire `q`, which is exactly what the frozen `gidneyModAddBackRec`
-    limb does and exactly what `Circ.toBaseCom` cannot express. -/
+separate expression from the wire `q`, as in `gidneyModAddBackRec`. -/
 def mxAtCell (q s : GExpr) : Circ :=
   Circ.seq (Circ.H q) (Circ.seq (Circ.measure q s) (Circ.cif s (Circ.X q)))
 
@@ -178,25 +174,22 @@ theorem h_branch_density (dim j : Nat) (hj : j < dim) (f : Nat → Bool) (bit : 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density
 
-/-! ## §4. The main theorem — the cq semantics of the recorded release
-
-Read the conclusion carefully; the shape is the content.
+/-! ## §4. The main theorem: the classical-quantum semantics of the recorded release
 
     c_eval C (pureOf f) = ½ • pureOf g  +  ½ • pureOf (update g (recBase+s) true)
                                 with  g = update f (off+q) false
 
-* the data label `g` is literally the same term in both summands — the two branches agree
-  everywhere except the record wire, so there is no data decoherence;
+* the data label `g` is the same in both summands: the two branches agree everywhere except the
+  record wire;
 * the wire `off + q` is `false` in both — it is released;
 * the record wire `recBase + s` is `false` in the first and `true` in the second — the record
   carries the branch bit;
-* each summand has weight ½ — subnormalised, exactly as a cq state should be.
+* each summand has weight ½.
 
-`hclear` (`f (recBase+s) = false`) is `RecBandClear`'s content at this wire and it is load-bearing:
-without it the recording `X` flips a wire that already read 1 and the record is the negation of the
-outcome — measured, not assumed, at `CircBaseComFF` §FF-H.4's `#guard`s.
-`hne` is `RecBandDisjoint`'s content at this wire and is equally load-bearing: at
-`off+q = recBase+s` the recording `X` would hit the measured wire itself. -/
+`hclear` (`f (recBase+s) = false`) is the content of `RecBandClear` at this wire. Without it the
+recording `X` flips a wire that already read 1, and the record is the negation of the outcome (see
+the `#guard`s in `CircBaseComFF` §FF-H.4). `hne` is the content of `RecBandDisjoint` at this wire:
+at `off+q = recBase+s` the recording `X` would hit the measured wire itself. -/
 
 /-- **The recorded X-basis release, on the FF rail.**  Two pure, half-weight branches, the
     same data label in both, distinguished by the record wire. -/
@@ -268,16 +261,15 @@ theorem ff_mxAtCell_records_and_releases (dim recBase off : Nat) (aenv : ArrEnv)
 
 /-! ## §5. The same fact in `BranchOnRecord` form — after slicing by the record
 
-**The slice is not decoration, and the brief's spelling needed this fix.**  `c_eval` of a
+`c_eval` of a
 `Com.meas` returns the sum of the two branches (`c_eval` in `FormalRV/Core/DensitySem.lean`), so the
-output of §4 is a rank-2 cq state.  A postcondition of the form
+output of §4 is a rank-2 state. A postcondition of the form
 
     BranchOnRecord dim (recBase+s) A B m (c_eval C (pureOf f))
 
 is therefore false for every `A`, `B`: it asserts that the whole output equals one pure state.  The
-record-branch content is recovered by conditioning on the record wire, which is exactly conjugation
-by its projector.  `recSlice` is that conditioning, and it is the smallest change that makes the
-brief's intended statement true. -/
+record-branch content is recovered by conditioning on the record wire, that is, by conjugation with
+its projector. `recSlice` is that conditioning. -/
 
 /-- Conditioning on the record wire reading `bit`: the subnormalised state of that branch. -/
 def recSlice (dim w : Nat) (bit : Bool) (ρ : DensityMat dim) : DensityMat dim :=
@@ -302,8 +294,7 @@ theorem recSlice_pureOf (dim w : Nat) (hw : w < dim) (bit : Bool) (g : Nat → B
     This is `CircBaseComFF.BranchOnRecord` with
       `A` (the record-`1` state)  = `½ • pureOf (update g (recBase+s) true)`
       `B` (the record-`0` state)  = `½ • pureOf g`,           `g = update f (off+q) false`.
-    Note `BranchOnRecord dim w A B` puts the record-`1` state first; the brief's "A = record bit 0
-    branch" is the opposite convention. -/
+    `BranchOnRecord dim w A B` puts the record-`1` state first. -/
 theorem ff_mxAtCell_branchOnRecord (dim recBase off : Nat) (aenv : ArrEnv) (env : VarEnv)
     (q s : GExpr) (f : Nat → Bool)
     (hq : off + q.eval env aenv < dim)
@@ -342,23 +333,22 @@ theorem ff_mxAtCell_branchOnRecord (dim recBase off : Nat) (aenv : ArrEnv) (env 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.ff_mxAtCell_branchOnRecord
 
-/-! ## §6. Non-vacuity — three separate obligations, none of them decoration -/
+/-! ## §6. Non-vacuity -/
 
 /-! ### §6a. The hypotheses are jointly satisfied, together with the record band's side conditions
 
 `dim = 4`, `recBase = 2`, `off = 0`, `q = s = lit 0`, `f = fun _ => false`.  So the data wire is `0`
-and the record wire is `2`.  `RecBandDisjoint`/`RecBandClear` are `CircBaseComFF`'s own side
-conditions, discharged here at the same point — so this is not a private set of hypotheses. -/
+and the record wire is `2`.  `RecBandDisjoint` and `RecBandClear` are the side conditions of
+`CircBaseComFF`, discharged here at the same point. -/
 
-/-- `measWires` and `cifGuardWires` of the cell, by `rfl` — the auditor's own enumerations. -/
+/-- `measWires` and `cifGuardWires` of the cell, by `rfl`. -/
 theorem mxAtCell_wires :
     measWires [] (mxAtCell (GExpr.lit 0) (GExpr.lit 0)) [] 0 = [0]
     ∧ cifGuardWires [] (mxAtCell (GExpr.lit 0) (GExpr.lit 0)) [] 0 = [0] :=
   ⟨rfl, rfl⟩
 
 /-- **The hypotheses are jointly satisfiable** — every hypothesis of §4, plus both of
-    `CircBaseComFF`'s record-band side conditions, at one concrete point.  So §4 is not a theorem
-    about an empty class. -/
+    `CircBaseComFF`'s record-band side conditions, at one concrete point. -/
 theorem mxAtCell_hypotheses_inhabited :
     (0 + (GExpr.lit 0).eval [] [] < 4)
     ∧ (2 + (GExpr.lit 0).eval [] [] < 4)
@@ -377,10 +367,9 @@ theorem mxAtCell_hypotheses_inhabited :
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_wires
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_hypotheses_inhabited
 
-/-! ### §6b. The postcondition is genuinely record-dependent
+/-! ### §6b. The postcondition depends on the record
 
-`BranchOnRecord` is only worth its extra index if the two branch states differ.  They do, and the
-proof is the projector itself: the record-`1` state survives conjugation by `proj w true` and the
+The two branch states differ: the record-`1` state survives conjugation by `proj w true` and the
 record-`0` state is annihilated by it, so equating them would force a basis state to be `0`, which
 `CircPairRail.outerOf_self_ne_zero` refutes. -/
 
@@ -397,12 +386,9 @@ theorem pureOf_ne_of_bit (dim w : Nat) (hw : w < dim) (g₀ g₁ : Nat → Bool)
   rw [h, e0] at e1
   exact FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero dim g₀ e1.symm
 
-/-- **The postcondition is record-dependent.**  At the concrete point of §6a, the two states
-    §5 hands to `BranchOnRecord` are different, so `branchOnRecord_is_record_dependent` applies and
-    the record index carries content: two records disagree about the very same state.
-
-    ⇒ This is what distinguishes the recorded release from the record-blind `isMx` cell, whose
-    postcondition is a bare `DensityMat → Prop` and cannot mention the outcome at all. -/
+/-- **The postcondition is record-dependent.**  When `g` reads `0` on the record wire `w`, the two
+states that §5 passes to `BranchOnRecord` are different, so two records disagree about the same
+state (`branchOnRecord_is_record_dependent`). -/
 theorem mxAtCell_postcondition_is_record_dependent (dim w : Nat) (hw : w < dim) (g : Nat → Bool)
     (hg : g w = false) :
     ∃ m₁ m₂ : Nat → Bool, ∃ ρ : DensityMat dim,
@@ -423,12 +409,12 @@ theorem mxAtCell_postcondition_is_record_dependent (dim w : Nat) (hw : w < dim) 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_postcondition_is_record_dependent
 
-/-! ### §6c. The cell is not the identity — the wire really is released
+/-! ### §6c. The cell is not the identity
 
-Two controls, because two different things could be vacuous.  The first is about the label: on an
-input whose data wire reads 1, the output labels differ from the input.  The second is about the
-State: the output is not `pureOf f`, because conditioning it on the record wire reading `1` is
-nonzero, while conditioning `pureOf f` on the same event is `0` (the record wire starts clear). -/
+The first theorem is about the label: on an input whose data wire reads 1, the output labels differ
+from the input. The second is about the state: the output is not `pureOf f`, because conditioning it
+on the record wire reading `1` is nonzero, while conditioning `pureOf f` on the same event is `0`
+(the record wire starts clear). -/
 
 /-- **The release acts.**  Both output labels clear the data wire, so on an input where it
     read `1` neither equals the input label. -/
@@ -450,7 +436,7 @@ theorem mxAtCell_releases_the_wire (j r : Nat) (f : Nat → Bool) (hf : f j = tr
     output is `½ • pureOf (…rec := true)`, which is nonzero; the record-`1` slice of the input is
     `0`, because `hclear` says the record wire starts at `0`.
 
-    ⇒ So the cell genuinely moved the state: no `c_eval C = id` reading survives this. -/
+    So the channel is not the identity. -/
 theorem ff_mxAtCell_is_not_identity (dim recBase off : Nat) (aenv : ArrEnv) (env : VarEnv)
     (q s : GExpr) (f : Nat → Bool)
     (hq : off + q.eval env aenv < dim)
@@ -482,30 +468,23 @@ theorem ff_mxAtCell_is_not_identity (dim recBase off : Nat) (aenv : ArrEnv) (env
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_releases_the_wire
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.ff_mxAtCell_is_not_identity
 
-/-! ## §7. What a record-aware fragment predicate has to look like
+/-! ## §7. Recognising the recorded release
 
-`CircMzFragment.dFrag` admits a `.seq` only when it is recognised by `isMz`, `isMx` or `isMxRz`.
-All three recognisers require the measurement's slot to be the same expression as its wire, because
-on the `toBaseCom` rail there is nowhere else for the outcome to live.  That is why `gLoop3Step`'s
-limb 6 falls out of `dFrag`, and it is a property of the lowering, not of the physics.
+The recognisers `isMz`, `isMx` and `isMxRz` of `CircMzFragment` accept a release only when its
+record slot is the same expression as its wire, so `CircMzFragment.dFrag` does not admit a release
+with a separate slot. `isMxAt` accepts it. It is not part of `dFrag`, and no channel theorem for a
+fragment that contains it is given here. -/
 
-`dFragR` is the record-aware analogue: one extra arm for the recorded release, whose semantic
-obligation is §4.  Stated and exercised on the cell here; not threaded through `gLoop3Step`, and
-not accompanied by a `dFragR_sound` covering every arm.  Saying so is the point. -/
-
-/-- The record-aware recogniser for the shape §4 discharges.  It deliberately does not compare
-    the slot with the wire — that comparison is exactly what `isMx` imposes and what the frozen
-    limb violates. -/
+/-- Recognise a recorded X-basis release, returning the wire of the `H` and the record slot. It
+compares no indices: the measured wire, the guard slot and the reset wire are not checked, so it
+also accepts circuits that are not an `mxAtCell`. -/
 def isMxAt : Circ → Option (GExpr × GExpr)
   | .seq (.H q) (.seq (.measure _ s) (.cif _ (.X _))) => some (q, s)
   | _ => none
 
 /-- **The recogniser separates the two cells.**  `isMxAt` accepts the recorded release for
-    every slot `s`, including `s ≠ q`; `CircMzFragment.isMx` — the record-blind recogniser `dFrag`
-    actually uses — returns `none` on the same term once the slot differs from the wire.
-
-    ⇒ So the gap `dFrag` reports at `gLoop3Step` limb 6 is attributable to the slot/wire comparison
-    and to nothing else. -/
+    every slot `s`, including `s ≠ q`; `CircMzFragment.isMx` returns `none` on the cell with wire 0
+    and slot 1. -/
 theorem isMxAt_accepts_what_isMx_rejects (q s : GExpr) :
     isMxAt (mxAtCell q s) = some (q, s)
     ∧ FormalRV.Shor.ProgramAdapters.CircMzFragment.isMx

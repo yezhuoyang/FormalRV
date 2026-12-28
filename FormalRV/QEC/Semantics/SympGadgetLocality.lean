@@ -154,8 +154,8 @@ this equation. -/
 /-- **The hand-transcribed matrix is the constructed code's.**  Closed instance. -/
 theorem lpS_eq_lp15S : lpS 15 = lp15S := by decide
 
-/-- **Hence the suite's gadgets are gadgets on the lifted-product code**, not on a lookalike:
-their declared data stabilizers are `lp15`'s own, via the constructor. -/
+/-- The declared data stabilizers of `lpBatch2` are `lp15`'s own, so it is a gadget on the
+lifted-product code. -/
 theorem lpBatch2_dataS_is_lp15 : lpBatch2.dataS = lp15S := by
   show lpS 15 = lp15S
   exact lpS_eq_lp15S
@@ -164,12 +164,12 @@ theorem lpX0_dataS_is_lp15 : lpX0.dataS = lp15S := by
   show lpS 15 = lp15S
   exact lpS_eq_lp15S
 
-/-! ## §5. The payoff: membership without an uninterpreted primitive.
+/-! ## §5. Membership from a checked recipe
 
-`measuresOK` says `inRowspace g.mergedS (lift target) = true` — a Boolean produced by a Gaussian
-elimination with no soundness theorem.  The decode recipe says something strictly better and
-already checked: `row_combination rec g.mergedS = lift target`.  That is a `memWitness`, so it
-yields the mathematical statement. -/
+`measuresOK` states `inRowspace g.mergedS (lift target) = true`, a Boolean computed by Gaussian
+elimination for which no soundness theorem is proved. The decode recipe states
+`row_combination rec g.mergedS = lift target`. This is a `memWitness`, so it gives the mathematical
+statement of membership. -/
 
 /-- **A checked recipe is a membership proof.**  ∀ gadget, ∀ recipe, ∀ target index. -/
 theorem recipe_gives_membership (g : SympGadget) (rec : List BoolVec)

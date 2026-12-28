@@ -69,8 +69,8 @@ theorem merge_count_correct (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
     emittedMergeCount (compileStmt S d s) = stmtMerges s := by
   cases s <;> simp [compileStmt, oneSurgery, mergeBlock, emittedMergeCount, stmtMerges]
 
-/-- ...and the two really do differ, exactly at `measureSel`.  Recording it as a theorem keeps the
-distinction from being quietly lost later. -/
+/-- A `measureSel` opens one seam but has two intended merges, one for each operator it may measure.
+The seam count and the length of `intendedMerges` therefore differ on this statement. -/
 theorem selective_has_one_seam_two_candidates (S : RoutingSpec) (d : Nat)
     (dst : IdxExpr) (sel : List IdxExpr) (opT opE : LogicalOp) :
     emittedMergeCount (compileStmt S d (.measSel dst sel opT opE)) = 1

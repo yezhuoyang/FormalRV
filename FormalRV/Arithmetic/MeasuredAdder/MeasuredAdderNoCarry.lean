@@ -7,15 +7,14 @@ import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.PropagationInvariant
 # Carry-free measured adder agrees with the carry-computing one
 
 `Gidney2025.prog` ships two measured adders, `gidneyAddMeasured` and the carry-free
-`gidneyAddNoCarry`, whose agreement had been checked only numerically for `n = 2..5`; this module
-proves it at every width, on every read/target wire. `noCarry_post_eq_full_post` states
-it on post-states: the two adders differ by the matched last forward and last reverse steps, which
-write only `carry_idx (n+1)`, the final CX cascade between them never touches a carry
-(`cascade_post_update_carry`), and the propagation reverse cannot see that wire
-(`propagation_reverse_clear_carry_insensitive`). `measNoCarry_eq_measFull` carries it to the
-measured circuits through `gidneyMeasPropReverse_rt` and `gidneyMeasFullReverse_rt`. The hypothesis
-`∀ m, q ≠ carry_idx m` is needed, since the two adders differ on the carry band
-(`forward_halves_differ_at_the_top_carry`).
+`gidneyAddNoCarry`. This module proves that they agree at every width, on every read/target wire.
+`noCarry_post_eq_full_post` states it on post-states: the two adders differ by the matched last
+forward and last reverse steps, which write only `carry_idx (n+1)`, the final CX cascade between
+them never touches a carry (`cascade_post_update_carry`), and the propagation reverse cannot see
+that wire (`propagation_reverse_clear_carry_insensitive`). `measNoCarry_eq_measFull` carries it to
+the measured circuits through `gidneyMeasPropReverse_rt` and `gidneyMeasFullReverse_rt`. The
+hypothesis `∀ m, q ≠ carry_idx m` excludes the carry band, where only the carry-computing adder
+writes `carry_idx (n+1)`.
 
 The two adders are
 
@@ -40,8 +39,7 @@ open FormalRV.Shor.MeasUncompute
 
 /-! ## §1 Two small frames -/
 
-/-- a function that agrees with `f` off `c` is `f` updated at `c`.  The shape every
-    `preserves_outside` lemma turns into. -/
+/-- A function that agrees with `f` everywhere except at `c` is `f` updated at `c`. -/
 theorem eq_update_of_preserves_outside {f h : Nat → Bool} {c : Nat}
     (H : ∀ q, q ≠ c → h q = f q) : h = update f c (h c) := by
   funext q
@@ -135,7 +133,7 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
 with its unitary counterpart off the carry band, so §2 transfers with two rewrites. -/
 
 /-- **The carry-free measured adder agrees with the carry-computing one** at every
-    read/target wire — `Gidney2025.prog:1658`'s numerically-checked claim, at every width. -/
+    read/target wire — `Gidney2025.prog`'s numerically-checked claim, at every width. -/
 theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
     EGate.applyNat (gidneyMeasPropReverse (n + 1))
@@ -147,15 +145,15 @@ theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
   rw [gidneyMeasPropReverse_rt (n + 1) _ q hq, gidneyMeasFullReverse_rt n _ q hq]
   exact noCarry_post_eq_full_post n f q hq
 
-/-! ## §V Anti-vacuity
+/-! ## §V The carry band
 
-`hq` is load-bearing: the two adders do not agree on the carry band.  The carry-computing form
-releases a top carry the carry-free form never computes, which is why they own `n` and `n-1` record
-slots.  Dropping `hq` would make the theorem false, not merely unprovable. -/
+The hypothesis `hq` excludes the carry wires. The carry-computing adder writes and then releases the
+top carry `carry_idx (n+1)`, and the carry-free one never computes it; this is why they own `n` and
+`n-1` record slots. -/
 
-/-- the two forward halves really do differ — at `carry_idx (n+1)` the carry-computing one has
-    run its last step and the carry-free one has not.  So §2 is not an equality of functions that
-    happens to be restricted for tidiness. -/
+/-- At `carry_idx (n+1)` the forward half of the carry-computing adder is the propagation cascade
+followed by one more step, the last-bit step, which the carry-free adder does not have. The
+statement unfolds the carry-computing half; it does not compare the values of the two. -/
 theorem forward_halves_differ_at_the_top_carry (n : Nat) (f : Nat → Bool) :
     gidney_forward_faithful_full_post_state (n + 2) f (carry_idx (n + 1))
       = gidney_last_bit_post_state (n + 1) (gidney_propagation_post_state (n + 1) f)

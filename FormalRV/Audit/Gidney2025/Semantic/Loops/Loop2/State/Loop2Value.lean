@@ -15,10 +15,9 @@ This module bridges `gLoop2Step`'s `ensures`, which names `loop2Step(cl, modulus
 
 Every `SExpr.sub` costs a side condition: `evalF` subtracts in ℂ and `Loop2Arith` subtracts in ℕ, so
 `valN_sub` demands `y ≤ x` at each of the four occurrences. Three are free (`m % k ≤ m`, and
-`thr % 2^(n+1) < 2^(n+1)`); the fourth, `clW ≤ n` inside `l2thr`, is a genuine hypothesis, the
-block's own `requires` conjunct `cl ≤ n`, so that conjunct is load-bearing too
-(`l2thr_exponent_diverges_without_cl_le_n`).
--/
+`thr % 2^(n+1) < 2^(n+1)`); the fourth, `clW ≤ n` inside `l2thr`, is a hypothesis, the block's own
+`requires` conjunct `cl ≤ n`. Without it the two readings differ
+(`l2thr_exponent_diverges_without_cl_le_n`). -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -218,8 +217,8 @@ theorem gLoop2Step_lookup :
   ⟨_, rfl, rfl, rfl⟩
 
 /-- **The `.prog`'s `loop2Step` is `Loop2Arith.loop2StepNat`.**
-`cl ≤ n` is the block's own `requires` conjunct and it is spent here, on the `SExpr.sub` inside
-`l2thr` — a second, independent reason that conjunct is load-bearing. -/
+`cl ≤ n` is the block's own `requires` conjunct. It is needed here for the `SExpr.sub` inside
+`l2thr`. -/
 theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
     (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
     (hMD : SExpr.evalF gDefs (F + 3) c MD = ((mdv : Nat) : ℂ))
@@ -440,10 +439,10 @@ theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv n
 
 section AntiVacuity
 
-/-- Control.  `cl ≤ n` is really spent, and on the `SExpr.sub` inside `l2thr`: ℕ subtraction is
+/-- Control. `cl ≤ n` is needed for the `SExpr.sub` inside `l2thr`: ℕ subtraction is
 monus and ℂ subtraction is not.  At `clW = 1, n = 0` the artifact's exponent is `-1` and
-`l2thrNat`'s is `0`, so the two readings differ by a factor of two.  `valN_sub`'s `hle` is the
-only thing keeping them together, and it is the block's own `requires` conjunct. -/
+`l2thrNat`'s is `0`, so the two readings differ by a factor of two.  `valN_sub`'s `hle` excludes
+this case, and it is the block's own `requires` conjunct. -/
 theorem l2thr_exponent_diverges_without_cl_le_n :
     ((0 : ℤ) - 1) ≠ (((0 - 1 : Nat)) : ℤ)
       ∧ (2 : ℚ) ^ ((0 : ℤ) - 1) ≠ ((2 ^ (0 - 1 : Nat) : Nat) : ℚ) := by

@@ -157,7 +157,7 @@ theorem bandSpan_holds : FormalRV.Examples.Grover.Spec.L1.BandSpan := by
   rw [hc]
   exact Finset.sum_congr rfl (fun y _ => by rw [bandUpd_bandAssign])
 
-/-! ## §5. The payoff — the unconditional forms -/
+/-! ## §5. The unconditional forms -/
 
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.Program.GateLang
@@ -203,8 +203,8 @@ theorem grover_iterate_on_superOf_unconditional
           (bandAssign base n) :=
   grover_iterate_on_superOf bandSpan_holds dim base n hfit p hD Dmid hDmid α
 
-/-- `GroverIterate` §6.4's `grover_iterate_language_n2` — whose only hypothesis was `BandSpan` —
-    is now a theorem with no hypotheses at all beyond `base + 2 ≤ dim`. -/
+/-- `grover_iterate_language_n2` (`Grover/Iterate.lean` §6.4) without its hypothesis `BandSpan`;
+only `base + 2 ≤ dim` remains. -/
 theorem grover_iterate_language_n2_unconditional (dim base : Nat) (hfit : base + 2 ≤ dim)
     (p : Nat → Bool) (α : Nat → ℂ) :
     ∃ Orc Dif : Square dim,
@@ -221,10 +221,9 @@ theorem grover_iterate_language_n2_unconditional (dim base : Nat) (hfit : base +
             (bandAssign base 2) :=
   grover_iterate_language_n2 bandSpan_holds dim base hfit p α
 
-/-- **The real payoff.**  `GroverDiffusion`'s `grover_iterate_mcz_forall_n` was
-    "one Grover iterate at abstract band width `n`, both halves from the `mcz` gadget's own
-    lowering, conditional on `BandSpan` and nothing else".  `BandSpan` is discharged, so this is
-    now unconditional. -/
+/-- **One Grover iterate at every band width `n ≥ 2`**, with both halves from the lowering of the
+`mcz` gadget: `grover_iterate_mcz_forall_n` (`Grover/Diffusion.lean`) without its hypothesis
+`BandSpan`. -/
 theorem grover_iterate_mcz_forall_n_unconditional {dim : Nat} (aenv : ArrEnv)
     (env envL : VarEnv) (fu base : Nat) (nE ancE : GExpr) (s : Nat)
     (h2 : 2 ≤ nE.eval env aenv) (hna : nE.eval env aenv ≤ ancE.eval env aenv)
@@ -263,7 +262,6 @@ theorem control_capstone_chain_setting_unconditional (α : Nat → ℂ) :
           (Circ.call "mcz" [GExpr.lit 6, GExpr.lit 7] MapExpr.idM)).toBaseCom [] 20 [] 0 = some M
       ∧ comUnitary M = some U :=
   FormalRV.Examples.Grover.Mcz.control_capstone_chain_setting bandSpan_holds α
-
 
 #verify_clean FormalRV.Examples.Grover.Spec.L1.BandSpanProof.bandSpan_holds
 #verify_clean FormalRV.Examples.Grover.Spec.L1.BandSpanProof.diffusion_half_unconditional

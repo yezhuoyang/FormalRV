@@ -7,19 +7,17 @@ import FormalRV.QParamSpec.Core.SourceLoad
 This module defines the commands `qparmspec_def` and `qparmspec_defs` (`elabQParamDef`,
 `elabQParamDefs`), which read a `.prog` file at elaboration time and declare a Lean constant equal
 to the parse of one of its spec blocks (`blockOf`) or of its `define` table (`defenvOf`). It follows
-the mechanism of `prog_def` in `FormalRV/QParamSpec/FromProg.lean`, so that a lane proves against
-the parsed obligation rather than a Lean restatement.
+the mechanism of `prog_def` in `FormalRV/QParamSpec/FromProg.lean`, so that a theorem is stated on
+the parsed obligation and not on a Lean restatement of it.
 
-This is layer 5 of the spec language, the consumer that makes the parser of layers 1 to 4
-load-bearing: proof obligations are not written in Lean but parsed from `.prog` files. The mechanism
-is the same three steps as `prog_def` and `spec_def`: read the file at elaboration time, parse it,
-reflect the result with `ToExpr` and install a constant with `addAndCompile` (not `addDecl`, which
-installs it for the kernel only, without compiled code). The trust boundary is therefore the same:
-the parser and the `ToExpr` reflection, nothing else.
+The commands take the three steps of `prog_def` and `spec_def`: read the file at elaboration time,
+parse it, reflect the result with `ToExpr` and install a constant with `addAndCompile` (not
+`addDecl`, which installs it for the kernel only, without compiled code). The trust boundary is
+therefore the same: the parser and the `ToExpr` reflection, nothing else.
 
-## Known limitation
+## Two parsers
 
-Two parsers and two spec types are live at once: `FormalRV/QParamSpec/Parser.lean` reads the program
+There are two parsers and two spec types: `FormalRV/QParamSpec/Parser.lean` reads the program
 dialect (`·`, ` mod `, `<=`) into `GExpr`/`SProp`, while this reads the spec grammar (`*`, `%`, `≤`)
 into `SExpr`/`SProp'`.
 -/
@@ -51,9 +49,7 @@ def defenvOf (src : String) : Except String DefEnv := do
 /-- `qparmspec_def name from "FormalRV/Examples/Shor/Shor.prog" for "shor"` — declare
     `name : SpecBlock` as the parse of that file's `spec shor:` block.
 
-    The whole block, not just `requires`: `assumes`, `ensures`, `outcomes` and `resource` are
-    the S, A and R columns, and the law is that all of them are parsed.  `spec_def` could only
-    ever emit `requires`, because those four lines were refused by the shipped parser. -/
+    The constant is the whole block: `requires`, `assumes`, `ensures`, `outcomes` and `resource`. -/
 syntax (name := specTemDef) "qparmspec_def " ident " from " str " for " str : command
 
 open Lean.Elab.Command in
@@ -89,7 +85,7 @@ cleanly and mean `Pr[…] = 0`, with no error and no warning.
 The pairing is the risk this command creates: a consumer that writes
 `specOutcomes groverReq lookupDefs …` is reading one file's line against another file's functions,
 and nothing here can prevent that.  `FormalRV/QParamSpec/QParam/QParamBinding.lean` §0c pins each
-lane's `DefEnv` to a distinguishing member of its own file with a `rfl` control, so a mismatch
+proof's `DefEnv` to a distinguishing member of its own file with a `rfl` control, so a mismatch
 fails the build. -/
 
 /-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/GroverLegacy.prog"` — declare

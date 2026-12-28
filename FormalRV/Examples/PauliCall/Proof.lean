@@ -1,9 +1,9 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- `GroverMcz` for `c_eval_embedU_pure`.
+-- Basis-state semantics of the `andChain` and `mcz` gadgets.
 import FormalRV.Examples.Grover.Mcz
--- `Corpus.Rail` for §9d's driver (`specTriple_of_range_row`) and the `valN_*` evaluators.
+-- `specTriple_of_range_row` and the `valN_*` evaluators.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Examples.PauliCond.Proof
@@ -39,28 +39,20 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
-
 qparmspec_defs callDefs from "FormalRV/Examples/PauliCall/PauliCall.prog"
 
 qparmspec_def loadConstReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for "loadConst"
 
 qparmspec_def callProgReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for "program"
 
-
--- `call_bit_lookup` / `call_xorN_lookup` deleted: with the `⊕` spelling nothing resolves a
---   `define` any more, so both had zero consumers.  Deleted by consumer count, per the repo rule;
---   they are in git if the `xorN` route is ever revived.
-
 /-! ### the gadget row -/
 
 theorem lc_binders : loadConstReq.binders = [("v", some ((SExpr.lit 2).pow (.var "w")))] := rfl
-
 
 theorem lc_assumes :
     loadConstReq.assumes
       = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "w"))), none,
       []⟩ := rfl
-
 
 theorem lc_ensures :
     loadConstReq.ensures
@@ -76,7 +68,7 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
       ((List.range W).foldl
         (fun acc i => Com.useq acc
           (if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) :=
-  -- Cites the contract.  Nothing about what a constant-load means is re-derived here;
+  -- An instance of the general row for loading a constant;
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim W K "v" "w" "k"
     lc_binders lc_assumes lc_ensures
@@ -87,12 +79,10 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
 
 theorem cp_binders : callProgReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
 
-
 theorem cp_assumes :
     callProgReq.assumes
       = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none,
       []⟩ := rfl
-
 
 theorem cp_ensures :
     callProgReq.ensures
@@ -108,13 +98,12 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
       ((List.range N).foldl
         (fun acc i => Com.useq acc
           (if Nat.testBit CST i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) :=
-  -- Cites the contract.  Nothing about what a constant-load means is re-derived here;
+  -- An instance of the general row for loading a constant;
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim N CST "v" "n" "cst"
     cp_binders cp_assumes cp_ensures
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hCc)) hdim
-
 
 theorem cp_requires :
     callProgReq.requires
@@ -122,10 +111,8 @@ theorem cp_requires :
           (SProp'.and (.cmp .le (.var "n") (.var "dim"))
             (.cmp .lt (.var "cst") ((SExpr.lit 2).pow (.var "n")))) := rfl
 
-/-- **Anti-vacuity for rung 5 — and it must be witnessed at the CALLER's names.**  The same
-`n = 2, cst = 2` point as rung 4 (bit 0 clear, bit 1 set, so both arms of the callee's conditional
-fire).  Without this, `call_qppm_spec_holds` could be green on an unsatisfiable `requires` and say
-nothing — exactly the pattern `unsatisfiable-hypothesis-passes-every-gate` records. -/
+/-- **The precondition is satisfiable**, at `n = 2`, `cst = 2`: bit 0 is clear and bit 1 is set, so
+both arms of the callee's conditional occur. -/
 
 theorem callProg_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
     callProgReq.pre de fuel

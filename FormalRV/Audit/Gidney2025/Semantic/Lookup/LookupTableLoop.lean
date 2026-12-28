@@ -151,13 +151,12 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
             exact ihat j (by omega)
           · rw [ite_eq_right hb]; exact ihat j (by omega)
 
-
 /-! ## §3.  The outer fold — the loop accumulates.
 
-Across `S` every trip writes the same output band, so unlike the inner loop this one genuinely
-reads what earlier trips wrote.  What it does not disturb is the power-product register: the
-`requires` puts the whole output band strictly below `ppBase`, so `g (ppBase + S)` is the same at
-every trip — which is what makes the accumulation a clean XOR fold. -/
+Across `S` every trip writes the same output band, so unlike the inner loop this one reads what
+earlier trips wrote.  What it does not disturb is the power-product register: the `requires` puts
+the whole output band strictly below `ppBase`, so `g (ppBase + S)` is the same at every trip — which
+is what makes the accumulation a clean XOR fold. -/
 
 /-- the XOR of the selected table bits, over the first `A` monomials.  `sel S` is the
 power-product register's cell `S`. -/
@@ -256,33 +255,15 @@ theorem tblAcc_eq_anfFold_bit (tanf : Nat → Nat) (a W tOff addr : Nat) (sel : 
         · simp
       rw [hcontrib]
 
+/-! ## §5. The other parts of `lookupPP`
 
-/-! ## §5.  Where `lookupPP` stands after this file.
+`SubmaskIsPowerProduct.isSubmask_is_the_power_product` relates `isSubmask` to the power product, and
+`AnfFoldValue` evaluates `bitXor`, `anfFold` and `lookupVal`. `LookupPPRow.lookupPP_call_lower`
+lowers the whole call, and `HoareLookupRow.source_row` proves the row from the rows of
+`powerProduct` and `powerProductRelease`.
 
-Done — the whole value side and both unitary stages of the body:
-  * `powerProduct` — reused from GE2021's lane (`SemanticProof.ppWhole_basis`, `ppFold_bands`,
-    `pp_lower`); the gadget is declared byte-for-byte identically in the two `.prog`s.
-  * the `isSubmask` ↔ `ppProd` bridge, arithmetic and `evalF`
-    (`SubmaskIsPowerProduct.isSubmask_is_the_power_product`).
-  * `bitXor` / `anfFold` / `lookupVal` as numbers (`AnfFoldValue`).
-  * This file: the ANF table loop as a `BasisFn` map, and its accumulator identified with bit `j`
-    of the ANF fold.
-
-Remaining:
-  1. **`powerProductRelease` — the measuring half, and the real remaining cost.**  Per cell it is
-     `H ; measure ↦ c[…] ; when c[…] : CZ, X`, so the row's output is a mixture, its driver is
-     `specTriple_of_basis_mixture`, and its ledger is an `MxLC`.  GE2021 has no row for it
-     either — `GE2021.prog` declares the gadget with no `spec` block — so nothing transports and
-     it is new in both lanes.  On the `gLoop2` calibration this is the ~1,400-line "new shape".
-  2. the lowering of `lookupPP`'s own body (`elab_call_idM` → `elab_forRange_at` twice → the
-     `Circ.ite` on a `GPred`), joining the three stages.
-  3. assembly through `SpecTriple.seqWriter` — its `hpres` is probed
-     (`Audit/CompositionRuleHasTeeth.seqWriter_hpres_has_teeth`) and the `⊗` split is available
-     (`satisfiesWriter_tensor`).
-
-And the consumption constraint stands: `AnfFoldValue` §3 shows `lookupVal` needs fuel
-`F + 2^a*(W+2) + a + 3`, exponential in the window size.  A consumer at a numeral fuel gets the
-true value only for very small `a`. -/
+`AnfFoldValue` §3 shows that `lookupVal` needs fuel `F + 2^a*(W+2) + a + 3`, exponential in the
+window size. At a numeral fuel the `ensures` has its true value only for very small `a`. -/
 
 #verify_clean FormalRV.Audit.Gidney2025.TableLoop.tbl_inner_fold
 #verify_clean FormalRV.Audit.Gidney2025.TableLoop.tbl_outer_fold

@@ -251,13 +251,11 @@ theorem ehTtot (ℓ m d : ℕ) (hdlt : d < 2 ^ m) :
     _ = ((2 ^ (2 * ℓ + m) : ℕ) : ℝ) := by rw [hNat]
     _ = (2 : ℝ) ^ (2 * ℓ + m) := by push_cast; ring
 
-/-- **Ekerå–Håstad Lemma 7, unconditional on the combinatorics. **  For distinct-prime / short-DLP
-    parameters (`ℓ ≥ 1`, `m ≥ 2`, `0 < d < 2^m`) and a good pair (balanced residue `c` with
-    `|c| ≤ 2^{m-2}`), the Ekerå–Håstad measurement probability is `≥ 2^{-(m+ℓ+2)}` — with the two
-    counting claims `claim-interval-e` and `claim-sum-Te` now discharged (`ehE_card_le`, `ehTtot`).
-    The only remaining (circuit-level) step is identifying this probability expression with the
-    physical Born probability (the paper's steps 1–4 QFT algebra, on
-    `short_dlp_orbit_joint_eigen`). -/
+/-- **Ekerå–Håstad Lemma 7, with both counting claims proved.** For `ℓ ≥ 1`, `m ≥ 2`, `d < 2^m` and
+a good pair (balanced residue `c` with `|c| ≤ 2^{m-2}`), the measurement-probability expression of
+Ekerå and Håstad is at least `2^{-(m+ℓ+2)}`. The paper's counting claims `claim-interval-e` and
+`claim-sum-Te` are `ehE_card_le` and `ehTtot`. The theorem is about this expression. It does not
+identify it with the Born probability of the circuit (steps 1–4 of the paper's proof). -/
 theorem ekera_lemma7_unconditional (ℓ m d : ℕ) (hℓ : 1 ≤ ℓ) (hm : 2 ≤ m) (hdlt : d < 2 ^ m)
     (c : ℤ) (hc : |c| ≤ 2 ^ (m - 2)) :
     (2 : ℝ) ^ (-(ℓ + m + 2 : ℤ))

@@ -6,7 +6,7 @@ import FormalRV.QEC.Codes.LiftedProduct.LPSurgeryCostModel
 /-!
 # Checks for the `.qec` physical resource model
 
-This module checks the figures of `ResourceModel` against `QEC_SURFACE_DESIGN.md` §3: the round
+This module checks the figures of `ResourceModel`: the round
 costs of the rotated surface code at three distances with their closed forms
 (`surface_cx_closed_form`), the Steane code's cost, and a large code's cost from the parametric laws
 without instantiating it (`bb_cost_from_law`). Two controls show that extraction cost is not
@@ -43,7 +43,7 @@ theorem surface_phys_closed_form :
     ∧ patchPhys (rotatedSurface 5) = 2 * 25 - 1
     ∧ patchPhys (rotatedSurface 7) = 2 * 49 - 1 := ⟨rfl, rfl, rfl⟩
 
-/-! ## §2. The Steane code — a second stabilizer structure, cheap enough to check. -/
+/-! ## §2. The Steane code — a second stabilizer structure. -/
 
 theorem steane_roundCost : roundCost steaneCSS = ⟨7, 6, 13, 24, 6, 6⟩ := rfl
 
@@ -112,8 +112,7 @@ theorem lp39_chain_ancillas_spread :
 
 /-! ## §5. The convention gap, computed rather than described.
 
-Both-bases vs one-basis ancilla counting.  The two differ by a factor of two on the ancilla term
-(`QEC_SURFACE_DESIGN.md` §6.1). -/
+Both-bases vs one-basis ancilla counting.  The two differ by a factor of two on the ancilla term. -/
 
 theorem convention_gap_surface5 :
     extractionAnc (rotatedSurface 5) = 24 ∧ extractionAncOneBasis (rotatedSurface 5) = 12 :=

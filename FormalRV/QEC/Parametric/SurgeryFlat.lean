@@ -3,14 +3,14 @@ import FormalRV.QEC.Parametric.SurgeryCorrect
 /-!
 # Lattice-surgery compiler on flat PPM programs and its correctness
 
-This module compiles the ground program type `PPMProg = List PPMStmt`, which `exactShorPPMFrame`
-inhabits, to the `LSPhase` vocabulary of `Surgery`, embedding a ground wire `q` as `IdxExpr.lit q`
-(`wireOf`, `productWires`, `productAxis`, `compileStmtP`, `compileFlat`), so that the readers and
-append lemmas of `SurgeryCorrect` apply unchanged. Because that program cannot be evaluated, every
-theorem is proved by structural induction over the statement list: attribution, merge count,
-merge/split balance and rounds, per statement and per program (`attributionP`, `attribution_prog`,
-`merge_count_prog`, `rounds_prog`, `balanced_prog`). T and CCZ states are counted separately and
-correctly (`stmtTStates`, `stmtCczStates`, `tStates_prog`, `cczStates_prog`, `species_do_not_leak`,
+This module compiles the ground program type `PPMProg = List PPMStmt` to the `LSPhase` vocabulary of
+`Surgery`, embedding a ground wire `q` as `IdxExpr.lit q` (`wireOf`, `productWires`, `productAxis`,
+`compileStmtP`, `compileFlat`), so that the readers and append lemmas of `SurgeryCorrect` apply
+unchanged. Every theorem is proved by structural induction over the statement list, because the
+programs of interest are too large to evaluate: attribution, merge count, merge/split balance and
+rounds, per statement and per program (`attributionP`, `attribution_prog`, `merge_count_prog`,
+`rounds_prog`, `balanced_prog`). T and CCZ states are counted separately (`stmtTStates`,
+`stmtCczStates`, `tStates_prog`, `cczStates_prog`, `species_do_not_leak`,
 `ccz_one_state_three_seams`), and negative controls such as `attributionP_refutes_constant` and
 `seam_count_separates` show that the theorems depend on the compiler.
 -/
@@ -141,8 +141,8 @@ theorem stmt_roundsP (S : RoutingSpec) (d magicBase : Nat) (st : PPMStmt) :
       = d * emittedMergeCount (compileStmtP S d magicBase st) := by
   cases st <;> simp [compileStmtP, oneSurgery, mergeBlock, emittedRounds, emittedMergeCount]; omega
 
-/-- **Whole-program attribution.**  For any flat PPM program — including `exactShorPPMFrame` —
-the compiled lattice surgery opens exactly the seams the program names, in order. -/
+/-- For any flat PPM program, the compiled lattice surgery opens exactly the seams the program
+names, in order. -/
 theorem attribution_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
     emittedMerges (compileFlat S d magicBase p) = intendedMergesProg magicBase p := by
   induction p with
@@ -205,11 +205,10 @@ theorem attributionP_refutes_constant (c : List LSPhase)
   rw [h1] at h2
   simp [intendedMergesP] at h2
 
-/-! ## §5. Magic-state accuracy — T and CCZ counted separately, and correctly.
+/-! ## §5. Magic states, with `|T⟩` and `|CCZ⟩` counted separately.
 
-The compiled object's magic demand must equal the source program's, per species.  These are the
-theorems that would have caught the defect this design started with, where a `useCCZ` emitted three
-`|T⟩`-shaped requests. -/
+The demand of the compiled object equals the demand of the source program for each of the two
+states. -/
 
 /-- |T⟩ states a ground statement consumes. -/
 def stmtTStates : PPMStmt → Nat

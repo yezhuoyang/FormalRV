@@ -91,12 +91,9 @@ theorem PreservesInvariant.mono_pre {φ : Interp Cfg C S} {Pre Pre' : Cfg → Pr
 /-- **Invariant weakening.**  A gadget certified at a strong invariant is
 certified at every weaker one.
 
-This is the companion `mono_pre` above is not: `mono_pre` moves the
-precondition, this moves the invariant, and a consumer that holds a certificate
-stated at an opaque gadget-local predicate (`Adder.ancClean`, `kCleanAt`) needs
-exactly this to spend it against the invariant its own composite declares.
-Without it, `PreservesInvariant` certificates cannot be combined at all unless
-every gadget happens to have been stated at the same `inv`. -/
+`mono_pre` above changes the precondition; this changes the invariant. It is what a consumer needs
+to use a certificate stated at a gadget-local predicate (for example `Adder.ancClean`) against the
+invariant of its own composite. -/
 theorem PreservesInvariant.imp {φ : Interp Cfg C S} {Pre : Cfg → Prop}
     {inv inv' : Cfg → S → Prop} {impl : Cfg → C}
     (h : PreservesInvariant φ Pre inv impl)
@@ -106,26 +103,16 @@ theorem PreservesInvariant.imp {φ : Interp Cfg C S} {Pre : Cfg → Prop}
 
 /-! ## §1b. Configuration reindexing
 
-The third structural dimension, and the one the layer was missing.  §1 moves the
-precondition and §2 moves the interpretation; neither moves a certificate
-between two different *configuration types*.
+§1 changes the precondition and §2 the interpretation. This section changes the configuration type.
+A gadget is certified once at its own natural parameter record (a table reader at its table shape,
+an adder at its width) and is consumed at a caller's configuration `Cfg₂`, together with a function
+`r : Cfg₂ → Cfg` that says which gadget instance each call site invokes.
 
-Every real seam does exactly that.  A gadget is certified once at its own
-natural parameter record — GE2021's QROM reader at `SegCfg`, an adder at its
-width, a modular addition at its `Spec` — and is then consumed at a caller's
-configuration `Cfg₂` together with a function `r : Cfg₂ → Cfg` saying which
-gadget instance each call site invokes.  Before this section every such consumer
-re-`intro`d the certificate and re-applied it by hand, which is why GE2021 grew
-four `*_of_lowersToReader` transports and Gidney2025 grew five `*_of_weld` ones
-that differ only in this bookkeeping.
+Each rule below is `fun h c hc => h (r c) hc`, because `(φ.comap r).out (impl ∘ r) c` and
+`φ.out impl (r c)` are the same term (`comap_out`).
 
-Each rule below is `fun h c hc => h (r c) hc` — reindexing is definitionally
-free, because `(φ.comap r).out (impl ∘ r) c` and `φ.out impl (r c)` are the same
-term.  `comap_out` records that, and is the only reason the rest are one-liners.
-
-The cost and layout rules are here too, and they need no `Interp` at all: a
-resource fact about the emitted term survives any reindexing, which is the same
-asymmetry §3 records for refinement. -/
+The cost and layout rules are here too. They need no `Interp`, since a resource fact about the
+emitted term survives any reindexing. -/
 
 section Reindex
 
@@ -246,8 +233,7 @@ theorem AncillaRestored.restoresBorrowed {φ : Interp Cfg C S} {Pre roles impl}
 theorem AncillaRestored.resetSafe {φ : Interp Cfg C S} {Pre roles impl}
     (h : AncillaRestored φ Pre roles impl) : ResetSafe φ Pre roles impl := h.2.2
 
-/-- A gadget with no declared reset workspace satisfies `ResetSafe` vacuously —
-the honest reading of an empty role, proved rather than assumed. -/
+/-- A gadget with no declared reset workspace satisfies `ResetSafe` vacuously. -/
 theorem resetSafe_of_no_reset {φ : Interp Cfg C S} {Pre : Cfg → Prop}
     {roles : WorkspaceRoles Cfg S} {impl : Cfg → C}
     (h : ∀ c o v, ¬ roles.reset c o v) : ResetSafe φ Pre roles impl :=
@@ -293,9 +279,8 @@ theorem out_eq (h : SameAction φ₁ φ₂ Pre i₁ i₂)
   unfold Interp.out
   rw [h c hc, hin c]
 
-/-- **Functional correctness transports across IRs.**  This is the lemma that
-makes a weld cheap: prove the actions agree once, and the source's correctness
-certificate is the target's. -/
+/-- **Functional correctness transports across IRs.** Once the actions agree, the source's
+correctness certificate is the target's. -/
 theorem functionalCorrect (h : SameAction φ₁ φ₂ Pre i₁ i₂)
     (hin : ∀ c, φ₂.inState c = φ₁.inState c) {decode : Cfg → S → V} {eval : Cfg → V}
     (hf : FunctionalCorrect φ₁ Pre decode eval i₁) :
@@ -341,24 +326,19 @@ end SameAction
 
 /-! ### §2b. Transport along agreement modulo a state projection
 
-`SameAction` equates two `run` functions, so it needs both interpretations to
-share one state type.  The repo's real cross-IR seams do not: the program
-language's `denote` carries `(qubits, classical bits)` while the measured IR
-`EGate` carries qubits alone, and `EGate.mz` discards the bit it measures, so no
-faithful classical component exists to compare against.  `SimulatesVia π` is the
-honest relation there — the coarse IR reproduces the fine one on the projection
-`π` and makes no claim off it.
+`SameAction` equates two `run` functions, so both interpretations must share one state type. Two IRs
+of this library often do not. The program language's `denote` carries `(qubits, classical bits)`,
+while the measured IR `EGate` carries qubits alone, and `EGate.mz` discards the bit it measures.
+`SimulatesVia π` is the relation for that case: the coarse IR reproduces the fine one on the
+projection `π`, and nothing is claimed about the rest of the state.
 
-Every semantic obligation still rides it, landing at the decoder / observation /
-invariant composed with `π`, and the roles come along via `WorkspaceRoles.pull`.
-`SameAction` is recovered at `π = id` (`sameAction_iff_simulatesVia_id`), so
-this generalises the §2 rail rather than duplicating it.
+Every semantic obligation transports along it, with the decoder, observation or invariant composed
+with `π`, and the roles through `WorkspaceRoles.pull`. `SameAction` is the case `π = id`
+(`sameAction_iff_simulatesVia_id`).
 
-Scope, by construction: only obligations that factor through `π` transport.
-An obligation about the part of the fine state `π` forgets — a measured outcome
-in the classical register, a feed-forward decision — is outside the image of
-`WorkspaceRoles.pull` and cannot be stated here, let alone proved.  That is the
-honest reach of a projection rail, and it is enforced by the types. -/
+Only obligations that factor through `π` transport. An obligation about the part of the fine state
+that `π` forgets, such as a measured outcome in the classical register or a feed-forward decision,
+cannot be stated here. -/
 
 namespace SimulatesVia
 
@@ -459,9 +439,8 @@ theorem out_eq (h : Refines φ Pre high low) {c : Cfg} (hc : Pre c) :
     φ.out low c = φ.out high c :=
   SameAction.out_eq h (fun _ => rfl) hc
 
-/-- **Functional correctness descends along a refinement** — the payoff of
-separating certificates: a lowering step reuses the high-level functional proof
-instead of redoing it. -/
+/-- **Functional correctness descends along a refinement**: a lowering step reuses the functional
+proof of the high-level circuit. -/
 theorem functionalCorrect {decode : Cfg → S → V} {eval : Cfg → V}
     (h : Refines φ Pre high low) (hf : FunctionalCorrect φ Pre decode eval high) :
     FunctionalCorrect φ Pre decode eval low :=
@@ -642,35 +621,21 @@ end Sequential
 
 /-! ## §4b. Loop / fold composition
 
-§4 is binary.  A binary law does not compose a loop, and every real program in
-this repo is a `forRange` — over windows, over bits, over primes.  Until this
-section each paper carried its own copy of the same three-line `List.foldl`
-induction, once per column: GE2021 has one for the value column
-(`Fold/Functional.mulAddFold_accumulates`) and another for the workspace column
-(`Fold/Workspace.mulAddFold_preserves`), and Gidney2025 needs the same shape
-again.  This repo's own audit records the gap as "no ancilla loop rule anywhere
-= the real blocker".
+§4 is binary, and a binary law does not compose a loop. There are two rules, for the two kinds of
+fact that cross a loop:
 
-Two rules, because a loop crosses in exactly two ways:
+* an invariant, true before and after each iteration;
+* an accumulation, where each iteration changes a reading by an amount that depends on the index, so
+  that a sum crosses the loop.
 
-* **an invariant** — something true before each iteration and true after it;
-* **an accumulation** — a reading that each iteration *moves* by a per-index
-  amount, so what crosses the loop is a sum.
+The accumulation rule carries an invariant because most bodies need a precondition. With
+`inv = fun _ => True` the step hypothesis ranges over all states, and for such a body it holds only
+at `word ≡ 0`: at the all-`false` state the control of a lookup is low, the read writes nothing, and
+the hypothesis would assert `X = X + word k`. `accumulates_foldRun_trivial` is that degenerate
+instance.
 
-The accumulation rule carries the invariant, and that is not decoration.  The
-∀-state accumulation rule (`inv = fun _ => True`) is true and, on any body whose
-value theorem needs a precondition, instantiable only at `word ≡ 0` — GE2021
-found this adversarially, not from the type checker: at the all-`false` state a
-lookup's control is low, the read writes nothing, and the ∀-state hypothesis
-then asserts `X = X + word k`.  `accumulates_foldRun_trivial` records the
-degenerate form as the `inv = True` instance so that the trap is on the record
-rather than in a comment.
-
-The accumulator is `Nat` rather than an arbitrary `AddCommMonoid` deliberately:
-both audited papers accumulate wire-decodes, and admitting an algebra typeclass
-here would put `Mathlib.Algebra` underneath every module that merely wants to
-state a loop obligation.  `Contract/Obligation.lean`'s import surface is
-`Mathlib.Order.Basic` and nothing else, and it stays that way. -/
+The accumulator is `Nat`, since the audited programs accumulate decoded registers. A general
+`AddCommMonoid` would make every module that states a loop obligation import `Mathlib.Algebra`. -/
 
 section Loop
 
@@ -682,18 +647,13 @@ variable {S' : Type w}
 theorem foldRun_cons (step : Nat → S' → S') (k : Nat) (ks : List Nat) (s : S') :
     foldRun step (k :: ks) s = foldRun step ks (step k s) := rfl
 
-/-- **An invariant crosses a loop — with the step hypothesis restricted to
-the indices actually visited.**
+/-- **An invariant crosses a loop**, with the step hypothesis restricted to the indices visited.
 
-The `k ∈ ks` guard is not decoration.  A loop body's precondition routinely
-depends on the index — "this window's wires avoid that band", "this stage's
-source register is below that base" — and holds for the trip range and for no
-other `k`.  Demanding preservation at every `k : Nat` would then be unprovable,
-and a caller would fall back to a hand-rolled induction.
+The guard `k ∈ ks` is needed because the precondition of a loop body often depends on the index
+("the wires of this window avoid that band") and holds only for the trip range.
 
-`S'` is any type, not just a state space.  Gidney2025's consumer folds over
-`Gate` — the accumulated term — with `Avoids p` as the invariant, so this rule
-crosses a syntactic fold as readily as a semantic one. -/
+`S'` is any type, not only a state space, so the rule also crosses a syntactic fold, for example one
+that accumulates a `Gate` term. -/
 theorem invariant_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop} :
     ∀ (ks : List Nat), (∀ k, k ∈ ks → ∀ t, inv t → inv (step k t)) →
       ∀ (s : S'), inv s → inv (foldRun step ks s) := by
@@ -737,16 +697,9 @@ theorem accumulates_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
 /-- **The bounded accumulation rule** — `hpres`/`hstep` required only at the indices the fold
 visits.
 
-`invariant_foldRun_mem` (`:714`) already exists for the invariant column; this is the missing twin
-for the accumulation column, and the asymmetry was load-bearing.  A per-iteration step whose proof
-rests on a layout bound holds for the indices a loop actually visits and fails beyond them — so with
-the ∀-`k` rule above it cannot be fed to the fold at all, even though the fold never reaches the
-failing index.
-
-Concretely, in GE2021: the loaded window geometry frames the sub-tree control wire at every window
-except `k = 71`, where the control coincides with that window's high power-product base.
-`numWin = 2`, so the fold never goes near it — but `accumulates_foldRun`'s ∀-`k` hypothesis is
-unsatisfiable regardless. -/
+This is the counterpart of `invariant_foldRun_mem` for accumulation. A step whose proof rests on a
+layout bound holds for the indices the loop visits and may fail beyond them, so it satisfies these
+hypotheses but not those of `accumulates_foldRun`, which quantify over every `k`. -/
 theorem accumulates_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop}
     {d : S' → Nat} {word : Nat → Nat} :
     ∀ (ks : List Nat),
@@ -1131,9 +1084,8 @@ theorem ApproxCompiles.seq {T : Type v} {P : Type x} [Preorder P] [Add P]
 
 /-! ### §7g. The parametric route inherits the ground route's certificates
 
-This is the payoff of `ParametricSquare`: the parametric compiler is proved
-correct with no new semantics, by composing the square with whatever the ground
-route already carries. -/
+With `ParametricSquare`, the parametric compiler is proved correct without a semantics of its own,
+by composing the square with the certificates of the ground route. -/
 
 /-- **Soundness is inherited.**  The parametric route, elaborated, is sound
 against the ground route's own reference — one-directionally, which is exactly

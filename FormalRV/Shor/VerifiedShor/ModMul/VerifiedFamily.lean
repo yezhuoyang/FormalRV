@@ -32,7 +32,6 @@ open FormalRV.Framework (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
-
 /-! ## Verified Shor success-probability theorems -/
 
 /-- **Primary verified Shor theorem** (canonical bits).  Kernel-clean:
@@ -79,41 +78,16 @@ theorem correct_parametric
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
   FormalRV.Arithmetic.Shor_correct_var_relaxed a r N m n anc u h_setting h_modmul h_wt
 
-/-! ## Framework interface: pluggable verified modular multipliers
+/-! ## The interface of a verified modular multiplier
 
-`VerifiedModMulFamily` is the first reusable framework contract.  Any
-future verified modular-multiplier implementation (Cuccaro/SQIR,
-Gidney, QFT-based, lookup-table-windowed, measurement-and-reuse,
-etc.) should expose itself as a `VerifiedModMulFamily`.
+The Shor success theorem `VerifiedModMulFamily.shorCorrect` depends only on the contract
+`VerifiedModMulFamily`. To use another multiplier, give a term of type
+`VerifiedModMulFamily a N bits anc` with its `family`, `mmi` and `wellTyped`, and apply
+`shorCorrect`. The number of ancillas `anc` is a parameter of the type. The iterates are unitary
+circuits (`BaseUCom`), so a multiplier that uses measurement does not fit this interface. -/
 
-The Shor success-probability theorem `VerifiedModMulFamily.shorCorrect`
-depends only on the contract — not on any particular implementation —
-so swapping implementations is a one-line change at the application
-site.
-
-### To add a new multiplier
-1. Pick concrete `(a N bits anc)` parameters (or generalize over them).
-2. Construct a term of type `VerifiedModMulFamily a N bits anc`,
-   providing `family`, `mmi`, and `wellTyped`.
-3. Apply `VerifiedModMulFamily.shorCorrect` to get the Shor bound.
-
-### To use a different ancilla count
-The structure carries `anc` as a type parameter, so implementations
-with different ancilla budgets are different types.  The Shor wrapper
-is `anc`-generic.
-
-### Future implementation targets
-- Gidney AND-based modular multiplier.
-- Windowed lookup-table multiplier (will require a small extension
-  of the contract: a sum-of-window-contributions correctness lemma).
-- Measurement-and-reuse multiplier (will require a future
-  `CircuitBackend` abstraction; the `family` field's `BaseUCom` type
-  is the current backend signature). -/
-
-/-- **`VerifiedModMulFamily a N bits anc`** — the reusable framework
-contract for a verified modular-multiplier oracle family.  Any
-implementation that produces this structure can plug directly into
-`shorCorrect`. -/
+/-- **`VerifiedModMulFamily a N bits anc`**: a family of modular-multiplication circuits, one for
+each QPE iterate, with the proofs that `VerifiedModMulFamily.shorCorrect` needs. -/
 structure VerifiedModMulFamily (a N bits anc : Nat) where
   /-- The QPE-iterate-indexed oracle family. -/
   family : Nat → FormalRV.SQIRPort.BaseUCom (bits + anc)

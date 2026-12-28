@@ -44,14 +44,12 @@ def Circ.comReady : Circ → Bool
 
 /-- **Lowering into the repo's `BaseCom`.**  `off` accumulates `embed` shifts, exactly as in
     `runAt`.  Returns `none` only when the program still contains an un-inlined `call`/`inv`
-    or a `prim`, or a quantum `ctrl` whose body either does not itself lower, lowers to a
-    measurement (a controlled measurement is not a controlled unitary — refusing is the
-    correct semantics, not a limitation), or has the control wire inside one of its own
-    gates' wire footprints (where the projector semantics of a control is provably false —
+    or a `prim`, or a quantum `ctrl` whose body does not itself lower, lowers to a measurement (a
+    controlled measurement is not a controlled unitary), or has the control wire inside the wire
+    footprint of one of its gates (where the projector formula for a control is false,
     `Framework.control_formula_fails_on_support_wire`).
 
-    `Rz q k` carries the angle `-π/2^k`, matching the language's documented meaning and the
-    repo's own QFT ladder angle `ladderAngleAt`. -/
+    `Rz q k` carries the angle `-π/2^k`, the language's documented meaning. -/
 noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
     Circ → VarEnv → Nat → Option (BaseCom dim)
   | .skip,      _,   _   => some Com.cskip

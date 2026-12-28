@@ -35,12 +35,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.Obligation
 
-/-! ## §1 The three units (b2) already covers — single-qubit rotation axis
-
-`primer` and `DJ` carry these blocks byte-identically (12 of their 13 units are the same
-text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
-both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
-holds that claim to the artifacts instead of to this comment. -/
+/-! ## §1 The single-factor rows `nparH`, `hLayerCollapsed` and `mz` -/
 
 qppm_source_row_def nparH from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "nparH"
@@ -51,10 +46,7 @@ qppm_source_row_def hLayerCollapsed from "FormalRV/Examples/Primer/primer.qppm"
 qppm_source_row_def mz from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "mz"
 
-/-! ## §2 The multi-factor targets — stated, and blocked on (b2)'s open case
-
-Stated anyway, and that is not padding: a proposition that exists can be measured, pinned and
-attacked; a comment cannot.  Each one is `∃`-free, resolves every name, and its program lowers. -/
+/-! ## §2 The rows with several factors -/
 
 qppm_source_row_def probe from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "probe"
@@ -80,10 +72,6 @@ example : nparH.unit = "nparH" := by rfl
 example : nparH.resource = [] := by rfl
 
 example : (nparH_defs.map Prod.fst).contains "hIter" := by decide
-
-/-! **The 12 shared blocks are one obligation, not two.**  `primer.qppm` and `DJ.qppm`
-declare the same 13 unit names and 12 of the bodies are byte-identical.  Held to the artifacts by
-`rfl` rather than asserted in prose: counting units file by file counts the shared blocks twice. -/
 
 /-- **The witness is `dim = 14` at `n = 1, base = 0`**, the least `dim` that the row's third
 conjunct `base + 13*n + 1 ≤ dim` admits there.  That conjunct reserves the wires the compiled
@@ -168,12 +156,12 @@ theorem mz_is_satisfiable : ppmSpecSat_nonvacuous mz mz_defs 64 := by
 
 Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
-SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
-(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
-kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
-logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
-rows. -/
+source's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); the constant with the suffix `_artifact` is the row the artifact prints
+(`SpecText.artRow`).  The kernel checks that the printed row is `SpecText.transportRow` of the exact
+one with the unit's own logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`
+(`L = pL * N_L + pT * N_T + pI * N_I` for the program) and no synthesis budget.  Everything proved
+above is about the exact rows. -/
 
 open FormalRV.Descent.Passes in
 theorem nparH_transport :

@@ -76,11 +76,11 @@ private theorem lower_CCX_ops {dim : Nat} (aenv : ArrEnv) (a b c : GExpr) (env :
   simp only [comOps]
   omega
 
-/-! ## §S1. The eleven gadgets of `measAdder`'s call closure, doc-insensitively
+/-! ## §S1. The eleven gadgets of `measAdder`'s call closure
 
-`GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
-and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params = … ∧ d.body = …` shape
-(`DJ.lean:930`) is the one to use, and this is it.
+`GadgetDef` carries `doc : String`, so an equation `genv.find nm = some ⟨…⟩` would depend on the
+documentation text of the gadget. The lemmas therefore have the shape
+`∃ d, find = some d ∧ d.params = … ∧ d.body = …`.
 
 `v`, `n0`–`n3`, `gc`, `nz` and `measANDNRelease` are `private def`s of
 `FormalRV.Shor.Program.GidneyPrograms`, so the bodies are spelled out here in raw constructors.
@@ -98,16 +98,13 @@ pass runs cell `n−1` first and cell `0` last, and
   to First.
 So slot `cb+k` is written by cell `n−1−k`, and `Circ.measSlots (elabProg [("n",n)])` is
 `[3,3]` / `[6,7]` / `[9,10,11]` / `[12,13,14,15]` / `[15..19]` / `[18..23]` at n = 1..6, i.e.
-ascending `[3n, 4n)` (§S6).  These are `rfl` equations against the shipped `genv`, so they cannot
-be adjusted to fit.
+ascending `[3n, 4n)` for `n ≥ 2` (§S6).
 
 The fuel budgets (`+4`/`+5`/`+8`/`+10`/`+11`/`+12`/`+16`/`+19`) do not depend on the slot
-expression: `FormalRV.QParam.depth_substE` makes `Circ` depth blind to the GExpr an argument
-carries, so `measure q (.var "cb")`, `measure q (cb+i)` and `measure q q` have the same constructor
-depth.  The negative control `measAdder_elab_is_not_ground_at_18` below is `false` at fuel `18`, so
-`19` is the floor and not slack.  `cb` is a `.var` here, so §S2/§S4 are ∀-parametric in it — the
-gadget `gidneyAddMeasured` has a free base even though the program does not, and no `cb` is
-evaluated anywhere in this file. -/
+expression: `FormalRV.QParam.depth_substE` says that the depth of a `Circ` does not depend on the
+`GExpr` of an argument. The negative control `measAdder_elab_is_not_ground_at_18` below shows that
+fuel `18` is not enough. `cb` is a variable here, so §S2 and §S4 hold for every record base,
+although the program itself passes `3n`. -/
 
 theorem gidneyFirst_defines :
     ∃ d : GadgetDef, genv.find "gidneyFirst" = some d
@@ -449,30 +446,20 @@ theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
          finalCxCascade_elab_isGround aenv env (f + 13) _ _ rfl,
          gidneyMeasReverse_elab_isGround aenv env f _ _ _ rfl⟩
 
-/-! ## §S3. `hLoopsLive` — one line, and honestly vacuous -/
+/-! ## §S3. `hLoopsLive` -/
 
-/-- **Discharged — `measAdderSpec`'s `hLoopsLive`.**  Immediate from
-    `measAdderProg_elab_isGround` and `Norm.lean`'s `loopsRun_of_isGround`:
-    `elabFuel = 24 = 5 + 19`, so the elaborate is ground and a ground circuit has no loop to run.
+/-- The hypothesis `hLoopsLive` of `measAdderSpec`, from `measAdderProg_elab_isGround` and
+`loopsRun_of_isGround`: `elabFuel = 24 = 5 + 19`, so the elaborated program is ground and has no
+loop left.
 
-    And that is exactly why the field is vacuous — the same finding `DJ.lean:1044` records for
-    `dj_loopsLive_holds`, and the same one `measAdder_cost_at_width_one`,
-    `measAdder_R_count_is_false_at_width_one` in `FormalRV/Examples/MeasAdder/GadgetSpec.lean`
-    already states in prose.  The proof never mentions `n`, never uses `hw`, and would go through
-    verbatim at `n = 0`.  It is bookkeeping, not a guard.
-
-    Worse here than in DJ, and worth saying: DJ carries a second, non-vacuous field
-    `DJObligations.loopsLiveSource` on the source program, where the `forRange`s still exist.
-    `measAdderSpec` has no source-side field, so on this lane nothing at all constrains the trip
-    counts — and on the object that does keep loops symbolic (`Circ.pevalAt genv [] [] rFuel
-    measAdder`) `loopsRun` is FALSE at `n = 2`, because the interior loop is genuinely empty there
-    (`FormalRV/Examples/MeasAdder/GadgetSpec.lean` §7).  Repairing that is a change to
-    `FormalRV/QParamSpec/Norm.lean`'s record, not to this file, and this docstring is the honest
-    statement of the gap, not its concealment. -/
+The field is therefore vacuous for this program: the proof uses neither `n` nor `_hw`.
+`measAdderSpec` has no field about the loops of the source program, which
+`DJObligations.loopsLiveSource` provides for Deutsch–Jozsa, so nothing in the record constrains the
+trip counts. On the object that keeps the loops symbolic, `Circ.pevalAt genv [] [] rFuel measAdder`,
+`loopsRun` is `false` at `n = 2`, where the interior loop is empty (`GadgetSpec.lean` §7). -/
 theorem measAdder_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W dim env) :
     loopsRun [] env (elabProg env) = true :=
   loopsRun_of_isGround _ (measAdderProg_elab_isGround [] env 5) [] env
-
 
 /-! ## §S4. `lowers` — by composition, using `Norm.lean` §1b.2's introduction rules
 
@@ -702,13 +689,10 @@ theorem gidneyMeasReverse_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
 /-- **The whole measured adder lowers, and does at least one operation** — ∀ `dim`, ∀ `env`,
     ∀ offset, ∀ fuel ≥ 19.
 
-    `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
-    would satisfy `= some C` and prove nothing (`comOps` in
-    `FormalRV/QParamSpec/LoweringDomain.lean`).  The positive witness is `gidneyLast (n−1)`'s
-    unconditional `CCX`, whose lowering is a single `Com.embedU` leaf — so the count is positive
-    independently of `n`, and this survives even the `n ≤ 1` points `W` excludes. `measAdder_W`'s
-    `2 ≤ n` is therefore not needed here; it is load-bearing for `S`/`A`/`R`, not for this, and
-    saying so is part of the discharge. -/
+    The clause `0 < comOps C` excludes a lowering to `cskip` or to a chain of `cskip`s (`comOps` in
+    `FormalRV/QParamSpec/LoweringDomain.lean`). The operation that is always there is
+    `gidneyLast (n−1)`'s unconditional `CCX`, so the count is positive for every `n`, and the clause
+    `2 ≤ n` of `measAdder_W` is not needed here. -/
 theorem measAdderProg_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (off : Nat) :
     ∃ C : BaseCom dim,
@@ -782,8 +766,8 @@ theorem ctrlFree_admits_the_release_fixup {dim : Nat} (aenv : ArrEnv) (env : Var
       ∧ ((Circ.CZ r t).toBaseCom aenv dim env off).isSome = true :=
   ⟨rfl, rfl⟩
 
-/-- Type-level pin: this is exactly `measAdderSpec`'s `hLowers` hypothesis, not a lookalike.
-    If the record's field type moves, this breaks. -/
+/-- `measAdder_lowers_holds`, stated with the type of the hypothesis `hLowers` of
+`measAdderSpec`. -/
 theorem hLowers_discharged :
     ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∃ C : BaseCom dim, lowerProg dim env = some C ∧ 0 < comOps C :=
@@ -824,7 +808,6 @@ theorem measAdder_loopsLive_at_the_inhabited_point :
     loopsRun [] [("n", 2)] (elabProg [("n", 2)]) = true :=
   hLoopsLive_discharged 8 [("n", 2)] measAdder_W_inhabited
 
-
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderProg_elab_isGround
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderProg_elab_isGround_at_shipped_fuel
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderProg_elab_lower_ops
@@ -844,10 +827,8 @@ theorem measAdder_loopsLive_at_the_inhabited_point :
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_lowers_at_the_inhabited_point
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_loopsLive_at_the_inhabited_point
 
-/-- **The record accepts both, in its own slots.**  `measAdderSpec`'s nine hypotheses, with
-    `hLowers` and `hLoopsLive` supplied and the other seven open (`hNrefuted` is discharged inside
-    `measAdderSpec` by `measAdder_N_refuted_holds`, `GadgetSpec.lean` §5a–§5c).  This is the pin
-    that no lookalike type can pass: it is the record's own application, positionally. -/
+/-- `measAdderSpec` with `hLowers` and `hLoopsLive` supplied. The other seven of its nine hypotheses
+remain arguments. -/
 noncomputable def measAdderSpec_structuralSlotsFilled
     (h3 : ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env →
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C)
@@ -859,14 +840,12 @@ noncomputable def measAdderSpec_structuralSlotsFilled
     GadgetSpec :=
   measAdderSpec measAdder_lowers_holds measAdder_loopsLive_holds h3 h4 h5 h6 h6b h6c h7
 
-
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_structuralSlotsFilled
 
-/-! ## §S6. The measurements this file's prose rests on
+/-! ## §S6. Evaluations of the elaborated program
 
-Measured with `#eval` on the elaborate.  The two numbers this file's proofs depend on — the
-per-gadget fuel budgets and the `19` floor — are also compiled facts (`measAdderProg_elab_isGround`
-and `measAdder_elab_is_not_ground_at_18`), so the measurements corroborate them.
+The values below come from `#eval`; they are not theorems, except that `measAdderProg_elab_isGround`
+and `measAdder_elab_is_not_ground_at_18` prove the fuel floor `19`.
 
 * **The fuel floor is `19`, and it steps at `n = 3`.**  Minimal `f` with
   `elabAt genv [] f [("n",n)] measAdder = elabAt genv [] 256 …`:  `15` at `n = 2` (14 fails),
@@ -885,16 +864,16 @@ and `measAdder_elab_is_not_ground_at_18`), so the measurements corroborate them.
   positionally equal to `[3n, 3n+1, …, 4n−1]` at `n = 2..8`.
 * **The gadget's slots are `[cb, cb+n)` ascending at every base** — `n = 3` at `cb ∈ {0,1,5,37}`
   gives `[0,1,2]` / `[1,2,3]` / `[5,6,7]` / `[37,38,39]`; `cb = 7` at `n = 2,4,5` gives `[7,8]` /
-  `[7,8,9,10]` / `[7,8,9,10,11]`.  So the allocator in `gidneyMeasReverse_defines` is base-uniform,
-  which is what makes §S2/§S4's abstract `cbE` an honest quantifier.
+  `[7,8,9,10]` / `[7,8,9,10,11]`.  So the allocation in `gidneyMeasReverse_defines` works the same
+  way at every base, and §S2 and §S4 quantify over the base `cbE`.
 * **The program is its callee at base `3n`** — `elabProg [("n",3)]` and
   `elabAt genv [] elabFuel [] (call "gidneyAddMeasured" [lit 3, lit 9] idM)` are the same term;
   compiled below as `measAdder_elab_is_its_callee_at_base_3n`.
 * **A `"cb"` binding in the environment is inert** — `elabAt genv [] f [("n",n),("cb",c)] measAdder`
   equals `elabAt genv [] f [("n",n)] measAdder` at `f ∈ {18, 24}`, `c ∈ {0, 37}`, `n = 1..4`.
 
-Not measured here, and not claimed: cost, depth, `opWires`, `Circ.qubitWires`, `Circ.denote`.
-Those are `GadgetSpec.lean`'s columns (§4, §7). -/
+Cost, depth, `opWires`, `Circ.qubitWires` and `Circ.denote` are treated in `GadgetSpec.lean` (§4,
+§7). -/
 
 /-- **The program is its callee at base `3n`, compiled.**  At `n = 3` the program elaborates to
     exactly its own callee with both parameters literalised at `n = 3`, `cb = 9 = 3n`.  A pin at one
@@ -905,7 +884,6 @@ theorem measAdder_elab_is_its_callee_at_base_3n :
     elabProg [("n", 3)]
       = elabAt genv [] elabFuel []
           (Circ.call "gidneyAddMeasured" [GExpr.lit 3, GExpr.lit 9] MapExpr.idM) := rfl
-
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_elab_is_its_callee_at_base_3n
 

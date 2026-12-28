@@ -24,43 +24,37 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ## §30 `gUnloop3` — the twenty-second column, and the first with a reflected Σ
+/-! ## §30 `gUnloop3` — a column with a reflected Σ
 
-**The degenerate point is `W3a = 2`, and it is forbidden here.**  `gUnloop3Rounds` runs
-`for 0 ≤ u2 < W3a - 2`, so at `W3a = 2` both loop levels run zero trips and every count reduces
-to the ten-statement tail alone — the Σs are empty and the `Finset.sum_range_reflect` that is the
-whole content of this column is never exercised.  `gUnloop3_column_is_satisfiable` is therefore
-stated at `W3a = 3`.
+`gUnloop3Rounds` runs `for 0 ≤ u2 < W3a - 2`, so at `W3a = 2` both loop levels are empty and every
+count reduces to the tail. `gUnloop3_column_is_satisfiable` is therefore stated at `W3a = 3`.
 
-**The one piece of mathematics is a double `Finset.sum_range_reflect`, and it is forced by the
-artifact, not chosen.**  `cliffU3`'s two Σs are written forward, over `(u+2)` and `k`:
+`cliffU3`'s two Σs are written forward, over `(u+2)` and `k`:
 
     Σ u < WA-2 . Σ k < WB . cliffU3Step(…, tOff + 2*((u+2)*(2*WB) + k     )*2^(2*wW))
     Σ u < WA-2 . Σ k < WB . cliffU3Step(…, tOff + 2*((u+2)*(2*WB) + WB + k)*2^(2*wW))
 
-while the circuit — this is an UNcompute — runs backward, at `W3a-1-u2` and `W3b-1-k2`:
+while the circuit, an uncomputation, runs backward, at `W3a-1-u2` and `W3b-1-k2`:
 
     gUnloop3HalfA trip (u2,k2):  tOff + 2*((W3a-1-u2)*(2*W3b) + W3b - 1 - k2      )*2^(2*w3)
     gUnloop3HalfB trip (u2,k2):  tOff + 2*((W3a-1-u2)*(2*W3b) + W3b + W3b - 1 - k2)*2^(2*w3)
 
 Reflecting `u2 ↦ (W3a-2)-1-u2` sends `W3a-1-u2` to `u2+2`, and reflecting `k2 ↦ W3b-1-k2` sends
-`W3b-1-k2` to `k2`.  `u3_double_reflect` below is exactly that, stated once at `g : Nat → Nat` and
-spent on the one key that sees the table.  **No new induction**: `Finset.sum_range_reflect` is
-Mathlib's, and the two `Finset.sum_congr`s that precede it discharge the ℕ-monus arithmetic under
-the `u2 < W3a-2` / `k2 < W3b` the loop bounds already supply.
+`W3b-1-k2` to `k2`.  `u3_double_reflect_A` and `u3_double_reflect_B` prove this for any
+`g : Nat → Nat`. They are used for `clifford`, the one key that reads the table. The ℕ subtractions
+are exact under the loop bounds `u2 < W3a-2` and `k2 < W3b`.
 
-Five gadgets, one column.  `gUnloop3HalfA`/`HalfB` (a `for` over `gUnloop3Step`, §29) →
-`gUnloop3Round` (HalfA ⨾ ventCorrectAt ⨾ accYSwapG ⨾ HalfB) → `gUnloop3Rounds` (a `for` over
-`gUnloop3Round`) → `gUnloop3` (Rounds ⨾ a ten-statement tail).  Every leaf is already priced:
-`gUnloop3Step_elab_cost` (§29), `ventCorrectAt_elab_cost`/`accYSwapG_elab_cost`/
-`mzDescending_elab_cost`/`cxCascade_elab_cost` (§6/§23), `gPowerProduct_elab_cost`/
-`gPowerProductRelease_elab_cost` (§20), `gParityGrid_cost` (§25).
+The column covers five gadgets: `gUnloop3HalfA` and `gUnloop3HalfB` (a `for` over `gUnloop3Step`,
+§29), `gUnloop3Round` (`gUnloop3HalfA`, `ventCorrectAt`, `accYSwapG`, `gUnloop3HalfB`),
+`gUnloop3Rounds` (a `for` over `gUnloop3Round`) and `gUnloop3` (the rounds, then nine more
+statements). The leaf prices are `gUnloop3Step_elab_cost` (§29), `ventCorrectAt_elab_cost`,
+`accYSwapG_elab_cost`, `mzDescending_elab_cost` and `cxCascade_elab_cost` (§6, §23),
+`gPowerProduct_elab_cost` and `gPowerProductRelease_elab_cost` (§20) and `gParityGrid_cost` (§25).
 
-Faithfulness.  Gidney 2025 publishes Toffolis and qubits (`tbl:logical-costs`) and
-`Additions|Lookups|Phaseups|Toffolis` (`tbl:subroutine-tallies`) — **there is no Clifford, T or
-measurement column anywhere in the paper**.  So `clifford`, `t` and `meas` here are internal
-consistency — the elaborated circuit agrees with our own `resource` line — and are never a claim of
-agreement with Gidney.  Only `toffoli` is a paper-facing key. -/
+Gidney 2025 publishes Toffolis and qubits (`tbl:logical-costs`) and additions, lookups, phaseups and
+Toffolis (`tbl:subroutine-tallies`), and no Clifford, T or measurement column. So `clifford`, `t`
+and `meas` state that the elaborated circuit agrees with our own `resource` line, not that it agrees
+with the paper. Only `toffoli` can be compared with the paper. -/
 
 /-! ### §30a The parse pins — not hand-transcribed
 
@@ -97,10 +91,8 @@ theorem gUnloop3HalfA_defines :
                roE, cbE] MapExpr.idM) :=
   ⟨_, rfl, rfl, _, _, _, _, rfl⟩
 
-/-- `HalfB`'s cube has one more `+ W3b` than `HalfA`'s, and that is the whole difference in
-    price.  It also carries a `ventA` parameter that this column never reads — see the artifact's
-    own note at `Gidney2025.prog:1063`: the third vent contributor is in another unit's band and
-    is unstatable, so `ventA` is dead here by design, not by omission. -/
+/-- `gUnloop3HalfB`'s cube has one more `+ W3b` than `gUnloop3HalfA`'s, which is the whole
+difference in price. This column does not read its `ventA` parameter. -/
 theorem gUnloop3HalfB_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gUnloop3HalfB" = some d
       ∧ d.params = ["w3", "W3a", "W3b", "ell", "modulus", "dlogBase", "resBase", "addrBase",
@@ -178,8 +170,8 @@ def sumCost (n : Nat) (x : Nat → Cost) : Cost :=
   , meas  := ∑ k ∈ Finset.range n, (x k).meas }
 
 /-- the table cube `gUnloop3HalfA` hands `gUnloop3Step` at outer trip `u2`, inner trip `k2`.
-    Written in the circuit's own, descending indexing — `W3a-1-u2`, `W3b-1-k2`.  Putting the
-    reflection in here would hide the very thing this column has to prove. -/
+    Written in the circuit's own, descending indexing — `W3a-1-u2`, `W3b-1-k2`.  The reflection is a
+    separate lemma. -/
 def u3CubeA (w3 W3a W3b tv u2 k2 : Nat) : Nat :=
   tv + 2 * ((W3a - 1 - u2) * (2 * W3b) + W3b - 1 - k2) * 2 ^ (2 * w3)
 
@@ -192,17 +184,11 @@ def u3TripA (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 k2 : Nat) :
 def u3TripB (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 k2 : Nat) : Cost :=
   u3StepCost w3 e md (u3CubeB w3 W3a W3b tv u2 k2) tanf tbar
 
-/-- One round: `W3b` `HalfA` steps, `ventCorrectAt(ell+1)` = `e+2` Cliffords,
-    `accYSwapG(ell+1)` = `3·(e+2)` Cliffords, then `W3b` `HalfB` steps.  The `4·(ell+1)` of
-    `cliffU3`'s `(WA-2)*4*(ellW+1)` is those two middle statements and nothing else.
-
-The two middle statements are summed **here**, as `4*(e+2)`, and that is a tactic decision with
-a measured cause.  Written as `+ (e+2) + 3*(e+2)`, `Finset.sum_const` produces two products
-`(W3a-2)*(e+2)` and `(W3a-2)*(3*(e+2))` that have to be recombined into `cliffU3`'s
-`(WA-2)*4*(ellW+1)` — and `omega` atomises the second one without distributing while distributing
-the first, so the recombination is not available to it and the supplied `ring` equation does not
-close the gap.  Measured: the failure report lists `↑(W3a-2) * ↑(3*(e+2))` and `↑(W3a-2) * ↑e`
-as unrelated atoms.  Summing at the round removes the nonlinearity instead of arguing with it. -/
+/-- One round: `W3b` steps of `gUnloop3HalfA`, `ventCorrectAt(ell+1)` (`e+2` Cliffords),
+`accYSwapG(ell+1)` (`3·(e+2)` Cliffords), then `W3b` steps of `gUnloop3HalfB`. The two middle
+statements give the `4·(ell+1)` of `cliffU3`'s `(WA-2)*4*(ellW+1)`. They are summed here as
+`4*(e+2)`, because with `(e+2) + 3*(e+2)` the sum over the rounds contains two products that `omega`
+treats as unrelated atoms. -/
 def u3Round (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 : Nat) : Cost :=
   { t     := (sumCost W3b (u3TripA w3 W3a W3b e md tv tanf tbar u2)).t
              + (sumCost W3b (u3TripB w3 W3a W3b e md tv tanf tbar u2)).t
@@ -218,7 +204,7 @@ def u3Round (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 : Nat) : Co
 
 /-- **The whole `gUnloop3`.**  `Rounds` plus the ten-statement tail, written summand by summand
     in the tail's own execution order so that a reader can put each term against a line of
-    `Gidney2025.prog:1108-1156`:
+    `Gidney2025.prog`:
 
       `mzDescending(ell+1)`      `e+2` cliff, `e+2` meas
       the inlined `mxDescending` `2·(e+2)` cliff, `e+2` meas
@@ -275,9 +261,9 @@ theorem u3_reflect_outer (W3a : Nat) (hWa : 2 ≤ W3a) (g : Nat → Nat) :
   congr 1
   omega
 
-/-- **The `HalfA` double Σ, reflected onto the spec's forward indexing.**  The outer
-    reflection has to happen after the inner one, because the inner one is what removes `k2` from
-    the cube and leaves a function of `W3a-1-u2` alone for the outer `sum_range_reflect` to see. -/
+/-- The double Σ of `gUnloop3HalfA`, reflected onto the spec's forward indexing. The inner
+reflection comes first: it removes `k2` from the cube and leaves a function of `W3a-1-u2` for the
+outer one. -/
 theorem u3_double_reflect_A (w3 W3a W3b tv : Nat) (hWa : 2 ≤ W3a) (hWb : 1 ≤ W3b)
     (g : Nat → Nat) :
     ∑ u2 ∈ Finset.range (W3a - 2), ∑ k2 ∈ Finset.range W3b,
@@ -294,11 +280,9 @@ theorem u3_double_reflect_A (w3 W3a W3b tv : Nat) (hWa : 2 ≤ W3a) (hWb : 1 ≤
   exact u3_reflect_outer W3a hWa
     (fun a => ∑ k ∈ Finset.range W3b, g (tv + 2 * (a * (2 * W3b) + k) * 2 ^ (2 * w3)))
 
-/-- **The `HalfB` double Σ.**  The inner `A` is `(W3a-1-u2)*(2*W3b) + W3b`, not
-    `(W3a-1-u2)*(2*W3b)` — the extra `+ W3b` is the second half of the round, and reading it as
-    part of `k2`'s reflection instead of part of `A` is exactly the off-by-`W3b` that would make
-    `HalfB` price at `HalfA`'s cubes and still be a true-looking equation on the four keys that do
-    not read the table. -/
+/-- The double Σ of `gUnloop3HalfB`. The inner offset is `(W3a-1-u2)*(2*W3b) + W3b`: the extra
+`+ W3b` is the second half of the round. Without it `gUnloop3HalfB` would be priced at
+`gUnloop3HalfA`'s cubes, which the four keys that do not read the table cannot detect. -/
 theorem u3_double_reflect_B (w3 W3a W3b tv : Nat) (hWa : 2 ≤ W3a) (hWb : 1 ≤ W3b)
     (g : Nat → Nat) :
     ∑ u2 ∈ Finset.range (W3a - 2), ∑ k2 ∈ Finset.range W3b,
@@ -316,28 +300,18 @@ theorem u3_double_reflect_B (w3 W3a W3b tv : Nat) (hWa : 2 ≤ W3a) (hWb : 1 ≤
     (fun a => ∑ k ∈ Finset.range W3b,
       g (tv + 2 * (a * (2 * W3b) + W3b + k) * 2 ^ (2 * w3)))
 
-/-! ### §30d The circuit half — four loop levels, and a fuel floor computed at each
+/-! ### §30d The circuit half — four loop levels, and the fuel at each
 
-**The fuel floor is computed from the parsed body at every level, not guessed and not an
-up-set.**  Writing `F₀` for the fuel at the call, `elab_call_idM` puts the body at `F₀−1`, and an
-`n`-statement right-nested `⨾` spine puts statement `i` at `F₀−2−i` (the last two share `F₀−1−n`).
-`cost_call_forRange_sum_bdd` concludes at `F+2` with its cell at `F`.  Level by level:
+Writing `F₀` for the fuel at the call, `elab_call_idM` puts the body at `F₀−1`, and an `n`-statement
+right-nested `⨾` spine puts statement `i` at `F₀−2−i` (the last two share `F₀−1−n`).
+`cost_call_forRange_sum_bdd` concludes at `F+2` with its cell at `F`.
 
-  `gUnloop3HalfA`/`HalfB`  cell = `gUnloop3Step` (+37, §29) ⇒ **+39**.
-  `gUnloop3Round`          four statements: `HalfA`(+39) at `F₀−2`, `ventCorrectAt`(+5) at `F₀−3`,
-                           `accYSwapG`(+6) at `F₀−4`, `HalfB`(+39) at `F₀−4`.  The binding demand
-                           is the last statement, `F₀−4 ≥ 39` ⇒ **+43** — not the first, which
-                           only needs `41`.
-  `gUnloop3Rounds`         cell = `gUnloop3Round` (+43) ⇒ **+45**.
-  `gUnloop3`               ten statements: `Rounds`(+45) at `F₀−2` ⇒ `F₀ ≥ 47`; every other demand
-                           is smaller (the next largest is `powerProductRelease`(+13) at `F₀−10`,
-                           i.e. `F₀ ≥ 23`) ⇒ **+47**.
-
-The pre-flight independently reports `fuel 48, GROUND, fuel-stable` at both live points.  That
-is a measurement of the same floor by another program, and it agrees. -/
+The lemmas are stated at fuel `f + 37` for `gUnloop3Step` (§29), `f + 39` for `gUnloop3HalfA` and
+`gUnloop3HalfB`, `f + 43` for `gUnloop3Round`, `f + 45` for `gUnloop3Rounds` and `f + 47` for
+`gUnloop3`, all with `5 ≤ f`. The least fuel they cover for `gUnloop3` is therefore `52`. -/
 
 /-- The inlined `mxDescending`, as a band.  It is inlined in the artifact and the artifact
-    says why (`Gidney2025.prog:1126-1132`): the vent loop further down reads this band, and the
+    says why (`Gidney2025.prog`): the vent loop further down reads this band, and the
     checker credits a read only against a `measure` in the same unit.  `Circ.costN?` prices by
     constructor, so the inlined band costs exactly what the call costs — `mxDescCost` — and this
     theorem is that sentence rather than a remark. -/
@@ -411,8 +385,8 @@ theorem gUnloop3HalfA_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
     hwE, hWaE, hWbE, htE, hu2E, u3CubeA, Nat.zero_add]
 
-/-- `gUnloop3HalfB` — identical to `HalfA` but for the extra `+ W3b` in the cube, which is what
-    puts the second half of each round on the second `W3b` block of cubes. -/
+/-- The cost of `gUnloop3HalfB`'s elaborated call. It differs from `gUnloop3HalfA`'s by the extra
+`+ W3b` in the cube, which puts the second half of each round on the second `W3b` block of cubes. -/
 theorem gUnloop3HalfB_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (wE WaE WbE elE mdE dbE rbE adE pbE hbE u2E tE vaE roE cbE : GExpr) (mm : MapExpr)
     (hm : mm.isId = true)
@@ -662,14 +636,13 @@ theorem gUnloop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       mzDescCost, mxDescCost, cxCascadeCost, ppCost, ppRelCost, Cost.mk.injEq]
     and_intros <;> omega
 
-/-! ### §30f The ledger reductions — and where the reflection is actually spent
+/-! ### §30f The ledger reductions — and where the reflection is used
 
 Four of the five keys do not see the cube.  `u3StepCost`'s `t`, `toff`, `rot` and `meas` fields
-do not mention `tv` at all, so their double Σs collapse by `Finset.sum_const` and the reflection is
-not needed — and, more to the point, would not be detectable on them.  `clifford` is the only key
-that reads a table through the cube, so it is the only place `u3_double_reflect_A`/`_B` are spent.
-That asymmetry is checked, not asserted: §30i's table-not-blind control shows the four collapse to
-the same numbers with the tables zeroed and `clifford` does not. -/
+do not mention `tv` at all, so their double Σs collapse by `Finset.sum_const` and do not need the
+reflection. `clifford` is the only key that reads a table through the cube, so it is the only one
+that uses `u3_double_reflect_A`/`_B`. §30i's table-not-blind control shows the four collapse to the
+same numbers with the tables zeroed and `clifford` does not. -/
 
 theorem u3Total_toff_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) :
     (u3Total w3 W3a W3b e md tv vC tanf tbar).toff
@@ -702,8 +675,8 @@ theorem u3Total_rot_eq (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) :
   simp only [u3Total, sumCost, u3Round, u3TripA, u3TripB, u3StepCost, Finset.sum_const,
     Finset.card_range, smul_eq_mul, Nat.mul_zero, Nat.add_zero]
 
-/-- **The Clifford key, with both reflections spent.**  The hypotheses `2 ≤ W3a` and
-    `0 < W3b` are conjuncts 3 and 4 of `spec gUnloop3`'s own `requires`, not conveniences: without
+/-- **The Clifford key, with both reflections.** The hypotheses `2 ≤ W3a` and
+    `0 < W3b` are conjuncts 3 and 4 of `spec gUnloop3`'s own `requires`. Without
     them the ℕ-monus indices `W3a-1-u2` and `W3b-1-k2` clamp and the two `Finset.sum_congr`s inside
     `u3_double_reflect_A`/`_B` are false.  `gUnloop3_column_is_satisfiable` checks both numerically
     along with the other twelve. -/

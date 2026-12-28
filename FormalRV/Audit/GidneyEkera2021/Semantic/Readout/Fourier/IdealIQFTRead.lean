@@ -18,7 +18,7 @@ The unit is the gadget of `GE2021.prog`
         H(expWire + m*wExp + i)
 
 with its block `spec gIdealIQFTRead` in the same source. The circuit is a suffix of the inverse-QFT
-ladder of the textbook lane, so nothing new is proved about rotations: `iqrCom` and `iqrMat` are
+ladder of the textbook audit, so nothing new is proved about rotations: `iqrCom` and `iqrMat` are
 `ascCom` and `ascMat` over the `QftInv` stages based at `expWire + L`, with
 `L = iqrFloor wExp m nA`, running stages `D … D + wExp - 1` with
 `D = iqrDepth wExp m nA = m*wExp - L`. This module proves the lowering of the parsed call rung by

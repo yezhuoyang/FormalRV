@@ -403,8 +403,8 @@ theorem Gidney.propagation_step_invariant_k1
 /-- **Inductive step `k → k+1` of the forward propagation cascade.** For
     `k ≥ 1`, if the post-state after `k` steps satisfies the step-`k`
     propagation invariant, then applying the interior step at position `k`
-    yields the step-`(k+1)` invariant. The workhorse of the cascade induction
-    in `gidney_propagation_step_invariant_holds`. -/
+    yields the step-`(k+1)` invariant. `Gidney.propagation_step_invariant_holds` uses it in its
+    induction. -/
 theorem gidney_propagation_step_invariant_step
     (k n a b : Nat) (hk : 1 ≤ k) (hk_n : k + 1 < n)
     (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n)

@@ -29,15 +29,13 @@ The three `gidney_*_correct` theorems (interior, first, last)
 are stated in the `uc_eval (Gate.toUCom dim _) * f_to_vec dim f
 = f_to_vec dim (post_state f)` form.  The matching `Gate.applyNat`
 identities follow by definitional unfolding alone — they are `rfl`
-proofs.  Their value lies in giving downstream modular-multiplier
-correctness proofs a *Boolean-level* description of the adder that
-needs no matrix/`f_to_vec` machinery.
+proofs. They give the correctness proofs of modular multipliers a Boolean description of the adder
+that needs no matrices and no `f_to_vec`.
 
 Together with `Gate.applyNat_oob` (in `FormalRV/Arithmetic/Correctness.lean`) and
 `Gate.applyNat_eq_encodeDataZeroAnc_of_data_anc` (in
-`FormalRV/Arithmetic/MCPBridge.lean`), these wrappers complete the route from the
-Gidney bit-step corpus to the `MultiplyCircuitProperty`
-obligation of `f_modmult_circuit_MMI`. -/
+`FormalRV/Arithmetic/MCPBridge.lean`), these wrappers lead from the Gidney bit steps to the
+`MultiplyCircuitProperty` that SQIR states for its modular multiplier. -/
 
 /-- `Gate.applyNat` form of `gidney_adder_bit_step_0_correct`.  The
 i=0 step is a single CCX; its applyNat semantics matches the
@@ -88,10 +86,9 @@ of the Gidney faithful adder: propagation cascade (`n` faithful interior
 bit-steps), full forward pass (propagation + last-bit step), and final
 CX cascade (`read[i] → target[i]` XOR for `i = 0..n-1`).  The reverse
 half (needed for the full no-measurement adder) follows the same
-pattern (below).  The arithmetic semantics that connects the chained
-`post_state` to `(read, target, carry) ↦ (read, read+target mod 2^n, 0)`
-is separate: for this adder the read and target parts hold
-(`gidney_adder_full_faithful_no_measurement_read_correct`,
+pattern (below).  The arithmetic meaning of the composed post-state functions,
+`(read, target, carry) ↦ (read, read+target mod 2^n, 0)` is separate: for this adder the read and
+target parts hold (`gidney_adder_full_faithful_no_measurement_read_correct`,
 `gidney_adder_full_faithful_no_measurement_target_correct`) and the
 carry part fails (`gidney_adder_full_does_not_clear_carries_in_general`);
 the carry-clearing patched adder satisfies all three
@@ -288,19 +285,15 @@ theorem gidney_adder_full_faithful_no_measurement_applyNat
 
 /-! ## `Gate.applyNat` lift of the arithmetic-correctness theorems
 
-The headline arithmetic-correctness theorem `gidney_classical_action_with_reverse`
-is stated against the chained `post_state`
-expression
-`gidney_full_reverse_post_state n (gidney_final_cx_cascade_post_state n
+The arithmetic-correctness theorem `gidney_classical_action_with_reverse` is stated for the composed
+post-state `gidney_full_reverse_post_state n (gidney_final_cx_cascade_post_state n
   (gidney_forward_faithful_full_post_state n (adder_input_F n a b)))`.
 
 The wrapper `gidney_adder_full_faithful_no_measurement_applyNat`
-shows that this chained `post_state` equals `Gate.applyNat
+shows that this post-state equals `Gate.applyNat
 (gidney_adder_full_faithful_no_measurement n) (adder_input_F n a b)`.
 Combining the two gives `Gate.applyNat`-form correctness for the
-target and read registers (both proved in chained-post_state form).
-
-The matching carry statement is false in general — see
+target and read registers registers. The matching carry statement is false in general — see
 `gidney_adder_full_does_not_clear_carries_in_general` below: this
 adder does not return its carry register to zero. -/
 

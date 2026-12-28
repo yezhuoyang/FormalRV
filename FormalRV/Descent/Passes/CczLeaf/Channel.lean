@@ -5,9 +5,8 @@ import FormalRV.QParamPPM.CczTeleport.Ideal
 /-!
 # The `|CCZ>` template at one parameter point: its channel
 
-The allocated command `cczAllocCom` is the committed template command `CczTeleport.cczCom` at the
-layout's wires (`cczAllocCom_eq`).
--/
+The allocated command `cczAllocCom` has the channel of the template command `CczTeleport.cczCom` at
+the layout's wires (`cczAllocCom_channel`): a `CCZ` on its operands, then junk (`ccz_lowering`). -/
 
 set_option autoImplicit false
 

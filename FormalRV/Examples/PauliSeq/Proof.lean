@@ -1,9 +1,9 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- `GroverMcz` for `c_eval_embedU_pure`.
+-- Basis-state semantics of the `andChain` and `mcz` gadgets.
 import FormalRV.Examples.Grover.Mcz
--- `Corpus.Rail` for §9d's driver (`specTriple_of_range_row`) and the `valN_*` evaluators.
+-- `specTriple_of_range_row` and the `valN_*` evaluators.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
 
@@ -33,24 +33,19 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
-
 qparmspec_def seqReq from "FormalRV/Examples/PauliSeq/PauliSeq.prog" for "program"
-
 
 theorem seq_binders :
     seqReq.binders = [("v", some (.lit 2)), ("w", some (.lit 2))] := rfl
-
 
 theorem seq_requires :
     seqReq.requires
       = SProp'.and (.cmp .lt (.lit 1) (.var "n")) (.cmp .le (.var "n") (.var "dim")) := rfl
 
-
 theorem seq_assumes :
     seqReq.assumes
       = some ⟨.w ((Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 0))).tensor
                   (Writer.ketE (SExpr.var "w") (Band.one Space.q (SExpr.lit 1)))), none, []⟩ := rfl
-
 
 theorem seq_ensures :
     seqReq.ensures
@@ -130,7 +125,6 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
           * (f_to_vec dim G)ᴴ := by simp [Matrix.mul_assoc]
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
-
 /-- `PauliSeq` acts on wires 0 and 1, so it needs `1 < dim`; its `requires 1 < n ∧ n ≤ dim`
 supplies it.  Two binders to instantiate here, not one. -/
 theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List (String × ℂ))
@@ -143,21 +137,7 @@ theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : Lis
   simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI] at hn hnd
   omega
 
-/-! ## §5b Rung 3 — `PauliLoop`, a parametric loop
-
-The first row that is not a fixed circuit: one theorem for every `n` at once, at a symbolic trip
-count.  It goes through `BasisRail` §9d's driver, so the binder/band/matrix plumbing is absorbed
-and what is left is the content — the band width, the `ensures` value, and the loop's basis action.
-
-**The `ensures` had to be `v ⊕ (2^n - 1)`, and that is forced, not cosmetic.**  The driver's
-`hrun` is `∀ j` **unbounded** (it has `j < bd` in scope and discards it), so the `ensures` value
-must be correct at every `j`, not only below the binder's bound:
-* `xorN(n, v, 2^n-1)` — a recursive define, so true only for `n < fuel`;
-* `2^n - 1 - v` — Nat subtraction, so `0` at `j ≥ 2^n` while the X-chain gives the complement of
-  `j`'s low bits.  **Unprovable**, not merely awkward;
-* `v ⊕ (2^n - 1)` — flips the low `n` bits and leaves the rest, which is exactly what the circuit
-  does, at every `j`.  It is also what the primer already writes for a `CNOT`. -/
-
+/-! ## §5b The precondition is satisfiable -/
 
 theorem seq_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
     seqReq.pre de fuel

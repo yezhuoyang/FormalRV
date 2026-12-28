@@ -29,18 +29,12 @@ open Matrix
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability
   (zeros_record_fails_the_event evalF_one_eighth)
 
-/-! ## §1.  A band projector on a basis state — now on the rail.
+/-! ## §1. A band projector on a basis state.
 
 `bandProj` folds one `BaseUCom.proj` per band wire.  Against `f_to_vec dim f` each factor either
 acts as the identity (its bit agrees with `f`) or annihilates (it disagrees) — so the fold is the
-identity exactly when every cell agrees, and `0` otherwise.  There is no third case.
-
-`projFold_mul_f_to_vec` and `bandProj_mul_f_to_vec` are facts about `bandProj` and `f_to_vec`, and
-nothing in either mentions a program, a lane or an artifact, so they live in the layer that defines
-those: `FormalRV/QParamSpec/Basis/BandProjBasis.lean` (`FormalRV.QParamSpec.BasisBandProj`).  This
-file sits above the lane aggregators (`→ Audit.SemanticEnforcement →
-Audit.GidneyEkera2021.SemanticProof`), so a `Semantic/` module cannot import it without a build
-cycle; this file and `UnlookPhaseup` both read the one copy from `BandProjBasis`. -/
+identity exactly when every cell agrees, and `0` otherwise.  `projFold_mul_f_to_vec` and
+`bandProj_mul_f_to_vec`, which state this, are in `FormalRV/QParamSpec/Basis/BandProjBasis.lean`. -/
 
 open FormalRV.QParamSpec.BasisBandProj (projFold_mul_f_to_vec bandProj_mul_f_to_vec)
 
@@ -61,13 +55,12 @@ theorem bandReadsProb_zeros_eq_zero (dim : Nat) (ws : List Nat) (v : Nat)
 /-! ## §3.  `eventProb = 0` when the predicate excludes the all-zero record.
 
 `eventProb` sums the band's Born weight over every record value the predicate accepts.  Against the
-all-`|0⟩` state exactly one value carries weight — `v = 0` — and that is the one value the repaired
-`outcomes` predicate rejects.  So the sum is empty of mass: every term is `0`, for one of two
-different reasons, and neither reason covers the other. -/
+all-`|0⟩` state exactly one value carries weight — `v = 0` — and the predicate rejects it (`hfail`).
+So every term is `0`. -/
 
 /-! `eventWidth` is `Meaning.eventWidth` (`QParamSpec/QParam/QParamMeaning.lean`), declared beside
-`eventProb`, whose window it gives; this file opens it and keeps no copy.  The window is the maximum
-band extent, not the maximum band width, so a band written at a nonzero offset is inside it. -/
+`eventProb`, whose window it gives. The window is the maximum band extent, not the maximum band
+width, so a band written at a nonzero offset is inside it. -/
 
 open Classical in
 /-- **A circuit that outputs zeros gives the event probability zero.** -/
@@ -167,9 +160,9 @@ Every hypothesis is read off the parsed block, and §5 discharges each of them a
 from `zeros_record_fails_the_event`, one from `evalF_one_eighth`.  Nothing is a new column and
 nothing is assumed about the program beyond its being `Circ.skip`. -/
 
-/-- The trivial program elaborates to itself, at every fuel.  `QParam.elab_skip` is the shipped
-form and covers `f + 1` only; `specSat` quantifies over an arbitrary `efuel`, which includes the
-fuel floor, so the zero case has to be taken too. -/
+/-- The trivial program elaborates to itself, at every fuel.  `QParam.elab_skip` covers `f + 1`
+only; `specSat` quantifies over an arbitrary `efuel`, which includes the fuel floor, so the zero
+case has to be taken too. -/
 private theorem elabAt_skip (genv : GadgetEnv) (aenv : ArrEnv) (efuel : Nat) (env : VarEnv) :
     elabAt genv aenv efuel env Circ.skip = Circ.skip := by
   cases efuel <;> rfl
@@ -204,8 +197,7 @@ theorem trivial_program_fails_a_positive_outcomes_bound
     ¬ specSat b de fuel genv aenv Circ.skip efuel := by
   intro hsat
   -- `specSat` has eight components, with a `specCregOf` conjunct after `specOutcomesOf`, so the
-  --   trailing `-` is load-bearing: without it `hOutcomesOf` binds the pair and the `≤` below no
-  --   longer typechecks.
+-- trailing `-` is needed: without it `hOutcomesOf` binds the pair.
   obtain ⟨C, hLowers, -, -, -, -, hOutcomesOf, -⟩ := hsat dim env hRequiresHolds
   -- (i) the trivial program elaborates to itself and lowers to the empty command.
   have hC : C = Com.cskip := by
@@ -295,13 +287,11 @@ theorem blockCtx_dim_value (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (env :
     SExpr.evalF de fuel (blockCtx b de fuel dim env) (SExpr.var "dim") = ((dim : Nat) : ℂ) := by
   simp [SExpr.evalF, Ctx.lookupVar, blockCtx]
 
-/-! ### §6b.  The control — and it discriminates.
+/-! ### §6b. The hypothesis `hBoundIsPositive` matters.
 
-House rule: ship the witness where the two readings disagree.  §4's `hBoundIsPositive` is exactly
-that hinge.  Against the same all-zero output state and the same predicate, a bound of `0` is
-satisfied and a bound of `1/8` is refuted.  So the theorem is not true for a structural reason
-about `Circ.skip` — it is true because the artifact declares a positive bound, and it would go away
-if anyone weakened that line to `≥ 0`. -/
+Against the same all-zero output state and the same predicate, a bound of `0` is
+satisfied and a bound of `1/8` is refuted.  So §4's theorem depends on the artifact's positive bound
+and would fail for a line `≥ 0`. -/
 
 open Classical in
 /-- At bound `0` the very same `outcomes` line passes: `Pr[…] ≥ 0` holds of every state,
@@ -319,8 +309,8 @@ theorem a_zero_bound_is_satisfied_by_the_trivial_output
     hEventRejectsAllZeroRecord]
   simp [SExpr.evalF]
 
-/-- …and at the artifact's own `1/8` it does not.  One state, one predicate, two bounds, opposite
-verdicts — which is what makes `hBoundIsPositive` load-bearing rather than decorative. -/
+/-- …and at the artifact's own `1/8` it does not.  The state and the predicate are the same as
+above, so `hBoundIsPositive` is needed. -/
 theorem the_one_eighth_bound_is_not_satisfied_by_the_trivial_output
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (pr : SProp')
     (hRecordBandFitsRegister : ∀ j, j < eventWidth de fuel c pr → c.recBase + j < dim)

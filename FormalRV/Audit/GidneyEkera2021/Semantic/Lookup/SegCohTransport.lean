@@ -7,12 +7,10 @@ import FormalRV.Examples.Lookup.Rows
 /-!
 # GE QROM circuit transport and the straight-layout specialization
 
-The actual GE QROM and Lookup QROM elaborate to the same circuit at every depth.
-The corrected GE contract uses `segWord` over the full segmented target region, including
-zero gap wires, and permits targets before the address workspace. Lookup's existing row
-instead uses a strided writer and an ordered layout. Its prepared result is retained below
-under those explicit restrictions; it is not a proof of the corrected GE source contract.
-The former field-equality transport and its now-inapplicable GE row wrapper were removed.
+GE2021's QROM and the QROM of `Lookup.prog` elaborate to the same circuit at every depth. GE2021's
+contract uses `segWord` over the full segmented target region, including zero gap wires, and permits
+targets before the address workspace. The row of `Lookup.prog` uses a strided writer and an ordered
+layout. The result below holds under those restrictions and does not prove GE2021's source contract.
 -/
 
 set_option autoImplicit false
@@ -27,8 +25,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt isGround elab_ge_of_ground)
 open FormalRV.Examples.Lookup (lkGadgets lkSegBody lkSegReq lkDefs)
 
-/-- GE2021's `unaryQROMSegCoh` body, read off its parse.  Not a Lean restatement of the gadget:
-    the only thing named here is `geGadgets`, which is `prog_env`'s reading of the `.prog` file. -/
+/-- GE2021's `unaryQROMSegCoh` body, read off its parse.  `geGadgets` is `prog_env`'s reading of the
+`.prog` file. -/
 def geSegBody : Circ :=
   ((geGadgets.find? (fun g => g.name == "unaryQROMSegCoh")).map (·.body)).getD Circ.skip
 
@@ -44,7 +42,7 @@ def geSigma (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : List (
 def geSegB (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : Circ :=
   geSegBody.substE (geSigma d W addrB ancB posB posS segL segS ctl base tOff cb)
 
-/-- `geSegB` is what a call elaborates to — the pin that stops it being a lookalike. -/
+/-- A call elaborates to `geSegB`. -/
 theorem geSegB_is_the_call_body (f : Nat)
     (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
@@ -57,8 +55,8 @@ theorem geSegB_is_the_call_body (f : Nat)
 
 /-- **One level of GE2021's recursion is `Lookup.prog`'s `segElabStep`, verbatim.**
 
-Same shape, same wires, same record slots, same two sub-calls at the same two fuels — and the
-`segElabStep` cited is `Corpus/Lookup/SegCohLowering`'s own, not a copy.  At a symbolic `d`. -/
+The shape, the wires, the record slots and the two sub-calls agree, at a symbolic `d`. `segElabStep`
+is defined in `Examples/Lookup/SegCohLowering`. -/
 theorem geSegB_succ_elab (f : Nat)
     (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat)
     (env : VarEnv) (aenv : ArrEnv) :

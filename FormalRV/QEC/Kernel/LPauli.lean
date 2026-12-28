@@ -186,9 +186,8 @@ agree (commute) and the processor factors differ — one odd site. -/
 theorem cainxu_same_memory_anticommutes :
     commutes [mem 0, proc PKind.z] [mem 0, proc PKind.x] = false := by decide
 
-/-- **And the `logical` field is load-bearing.**  Erasing it — collapsing both memory factors to
-logical qubit 0 — turns a commuting pair into an anticommuting one.  A language indexed by patch
-alone would give the wrong answer here. -/
+/-- Three pairs of targets with a `Z̄` memory factor. The memory factors commute whether or not they
+name the same logical qubit, so in each pair the processor factors decide. -/
 theorem logical_field_is_load_bearing :
     commutes [mem 0, proc PKind.z] [mem 1, proc PKind.x] = false
       ∧ commutes [mem 0, proc PKind.z] [mem 0, proc PKind.x] = false
@@ -207,9 +206,8 @@ theorem mixed_merge_examples :
       ∧ commutes [Z 0, X 1] [Z 1, Z 2] = false := by
   refine ⟨by decide, by decide⟩
 
-/-- **And a near-miss worth recording.**  `Z̄₀X̄₁` and `X̄₁Z̄₂` commute: they meet only at site 1,
-where both factors are `X`.  Overlapping supports say nothing on their own — the kinds at the
-overlap decide. -/
+/-- `Z̄₀X̄₁` and `X̄₁Z̄₂` commute: they meet only at site 1, where both factors are `X`. Overlapping
+supports alone do not decide commutation; the kinds at the overlap do. -/
 theorem overlap_with_equal_kinds_commutes :
     commutes [Z 0, X 1] [X 1, Z 2] = true := by decide
 
@@ -237,9 +235,9 @@ theorem zz_and_xx_commute :
 
 /-! ## §5. Self-commutation and the well-formedness side condition. -/
 
-/-- **Every product commutes with itself** — on the instances above.  (Stated as examples rather
-than in general: for a target naming a site twice the sparse count can double-count, which is what
-`wellFormed` excludes.  The general theorem is left to the next increment rather than asserted.) -/
+/-- Three instances of a product that commutes with itself. The general statement is not proved
+here. It would need `wellFormed`, because the sparse count can double-count a target that names a
+site twice. -/
 theorem self_commutation_examples :
     commutes [Z c, Z anc] [Z c, Z anc] = true
       ∧ commutes [Z 0, X 1] [Z 0, X 1] = true

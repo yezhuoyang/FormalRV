@@ -19,8 +19,8 @@ Obligation 4 of the compilation: *system calls are injected, and injected correc
 The program is the pass's output over *named* virtual groups (VSC), before any index is chosen,
 so the judgement needs no arithmetic.  Loop trip counts are parameters and guards are runtime
 records, so a program denotes a *set* of traces (`Runs`).  The dynamic property is a fold of
-`step` over a trace, the rule set the Python resource VM enforces (`ROUTE_REQUIRED`,
-`USE_BEFORE_ALLOCATION`, `ANCILLA_LEAK`).  A gate names the route that licenses it; the checker
+`step` over a trace, the rules behind the resource VM's refusals `USE_BEFORE_ALLOCATION` and
+`ANCILLA_LEAK`, and the rule that a gate needs a route.  A gate names the route that licenses it; the checker
 knows it (the route most recently issued over both operands), and a gate licensed by *some*
 live route is all the VM asks.  States are finite sets, so operations that do not interfere
 commute exactly (`SysPasses.SyscallOrder`).

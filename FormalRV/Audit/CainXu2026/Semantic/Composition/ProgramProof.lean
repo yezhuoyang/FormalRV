@@ -10,7 +10,7 @@ This module binds `CainXu2026.prog` and its declared specification blocks in
 `cxProgC` (the program body, by `prog_def`), `cxDefs` (the `define` table) and one `qparmspec_def`
 constant per spec block, from the top row `cxTopReq` through the QCLA family to the GE2021
 scaffolding the program keeps. These constants are parsed data, not semantic correctness
-certificates. The resource lane and the Hoare program target import this module.
+certificates. The resource proof and the Hoare program target import this module.
 
 ## Refreshing the parse
 

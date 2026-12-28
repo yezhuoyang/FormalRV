@@ -1015,11 +1015,11 @@ theorem wordMap_word2_ne_wordMap_const (addrB p0 p1 : Nat)
     exact hx
   exact h01 (hp0.trans hp1.symm)
 
-/-- **And it is not a lookalike: the real `d = 1` lookup lowering *is* `X 4` followed by
-    the generic channel at `T = [1,2]`.**  `LookupD1.lkupC` is the `Option.get` of the actual
-    `elabAt … |>.toBaseCom` (see `LookupD1Run.lkupCom_pin`); `segChanG` differs from it only by the
-    leading `X(ctlW)` and the `Com.cskip`s the `for`-loop leaves where `T`'s bit is `0`.
-    This is the `segChan_is_the_lowering` analogue for the non-constant table. -/
+/-- The real `d = 1` lowering of `lookup` is `X 4` followed by the generic channel at `T = [1,2]`.
+    `LookupD1.lkupC` is the `Option.get` of the actual `elabAt … |>.toBaseCom` (see
+    `LookupD1Run.lkupCom_pin`); `segChanG` differs from it only by the leading `X(ctlW)` and the
+    `Com.cskip`s the `for`-loop leaves where `T`'s bit is `0`.
+    -/
 theorem lkupC_is_X_then_segChanG (ρ : DensityMat 6) :
     c_eval LookupD1.lkupC ρ
       = c_eval (Com.useq (Com.embedU (BaseUCom.X 4 : BaseUCom 6))

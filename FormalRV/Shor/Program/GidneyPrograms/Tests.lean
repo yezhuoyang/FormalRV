@@ -52,18 +52,16 @@ def tbarGE (T : Nat → Nat) (kL kH : Nat) : Nat → Nat := fun row =>
 table at `S + (h' <<< kL) + l'` rather than at `(h' <<< kL) + l'`.
 `tbarGEAt T kL kH 0 = tbarGE T kL kH` definitionally on every row.
 
-Why this exists.  The measured unlookup's phase fixup is a function of the table that was read.
-Gidney 2019's own reference implementation makes that structural — the fixup loop reads `table[j]`,
-the very argument the lookup was given
+The phase fixup of a measured unlookup depends on the table that was read. In Gidney 2019's
+reference implementation the fixup loop reads `table[j]`, the argument the lookup was given
 (`Library/1905.07682/source/anc/qsharp/WindowedArithmetic/Lookup.qs:113-149`:
-`if ((table[j] &&& (1 <<< i)) != 0) { fixups[j >>> n_low] ^^^= 1 <<< (j &&& ...) }`), so the slice
-cannot be lost in it.  GE2021 itself specifies no fixup circuit — it gives a cost claim
-(1905.09749 main.tex:595) and delegates.  ⇒ the defect this repairs was ours, not the paper's.
+`if ((table[j] &&& (1 <<< i)) != 0) { fixups[j >>> n_low] ^^^= 1 <<< (j &&& ...) }`). GE2021
+specifies no fixup circuit; it gives a cost claim (1905.09749 main.tex:595) and refers to
+Gidney 2019.
 
-This repo flattens the table family into one array, slice `(m·numWin + k)` at offset
-`tOff = (m·numWin + k)·tSize` (`GE2021Paper.lean:574`).  So "the fixup depends on the table" becomes
-"the fixup must depend on `tOff`" — and the old global `Tbar = tbarGE tSrc 1 2` was built from slice
-0 alone, making every window but the first un-read with the wrong fixup. -/
+Here the table family is flattened into one array, with slice `(m·numWin + k)` at offset
+`tOff = (m·numWin + k)·tSize`, so the fixup must depend on `tOff`. A table built from slice 0 alone
+would give every other window the wrong fixup. -/
 def tbarGEAt (T : Nat → Nat) (kL kH S : Nat) : Nat → Nat := fun row =>
   let j := row / (2 ^ kL)
   let l := row % (2 ^ kL)
@@ -78,74 +76,55 @@ def tbarGEAt (T : Nat → Nat) (kL kH S : Nat) : Nat → Nat := fun row =>
 
 /-- **The table-slice-indexed `Tbar` family.**
 
-`Tbar` is bound to a function `Nat → Nat`, not a finite list, so the slice can ride in the row index
-and no second parameter has to be threaded through `gLaRwAt`/`gLaRunwayAt`.  The row encoding is
+`Tbar` is a function `Nat → Nat`, so the row index can encode the slice:
 
     row = tOff * rowsPerSlice + j * 2^kL + l
 
-so `row / rowsPerSlice` recovers the table offset and `row % rowsPerSlice` the old row.
-
-Conservative by construction: at `tOff = 0` the reachable rows are `0 … rowsPerSlice-1`, and there
-`tbarFamGE T kL kH rowsPerSlice row = tbarGEAt T kL kH 0 row = tbarGE T kL kH row`.  So every
-existing slice-0 fact — including `MaskedPhaseDischarge`'s measured mask — is unchanged. -/
+Then `row / rowsPerSlice` is the table offset and `row % rowsPerSlice` the row of `tbarGE`. At
+`tOff = 0` the family is `tbarGE T kL kH` (`tbarFamGE_below`). -/
 def tbarFamGE (T : Nat → Nat) (kL kH rowsPerSlice : Nat) : Nat → Nat := fun row =>
   tbarGEAt T kL kH (row / rowsPerSlice) (row % rowsPerSlice)
 
-/-- `tbarGEAt` at slice `0` **is** the original `tbarGE` — definitionally, by `rfl`.
-The `+ S` sits last in the address precisely so this is a reduction and not a computation. -/
+/-- `tbarGEAt` at slice `0` is `tbarGE`, by `rfl`: the `+ S` stands last in the address, so the
+equation holds by reduction. -/
 theorem tbarGEAt_zero (T : Nat → Nat) (kL kH : Nat) :
     tbarGEAt T kL kH 0 = tbarGE T kL kH := rfl
 
-/-- **The conservativeness theorem.**  Below one slice's worth of rows the family binding is the
-old binding, row for row.  This is what makes swapping `arrs`' `Tbar` safe: every existing fact that
-only ever reaches rows `< rowsPerSlice` — which is every slice-0 fact in the repo, including
-`MaskedPhaseDischarge`'s measured mask — is untouched by the swap. -/
+/-- **Slice 0 of the family is `tbarGE`**: on the rows below `rowsPerSlice` the family agrees with
+`tbarGE`, row for row. -/
 theorem tbarFamGE_below (T : Nat → Nat) (kL kH rowsPerSlice row : Nat)
     (h : row < rowsPerSlice) :
     tbarFamGE T kL kH rowsPerSlice row = tbarGE T kL kH row := by
   unfold tbarFamGE
   rw [Nat.div_eq_of_lt h, Nat.mod_eq_of_lt h, tbarGEAt_zero]
 
--- Anti-vacuity for the theorem above: the family is not globally equal to `tbarGE`.  At the
--- shipped shape a nonzero slice really does produce different rows — otherwise the repair would be
--- a no-op and the defect would have been unobservable.
+-- Negative control for the theorem above: the family is not equal to `tbarGE` everywhere. Slice 8
+-- has different rows.
 #guard (List.range 10).any (fun r => tbarFamGE tSrc 1 2 10 (8 * 10 + r) != tbarGE tSrc 1 2 r)
 
--- …and the matching positive check at the shipped shape: slice 0 agrees on every reachable row
--- (`W = 5`, `kL = 1` ⇒ rows `0..9`).  Concrete companion to `tbarFamGE_below`.
+-- Slice 0 agrees on every reachable row (`W = 5`, `kL = 1`, so rows `0..9`), an instance of
+-- `tbarFamGE_below`.
 #guard (List.range 10).all (fun r => tbarFamGE tSrc 1 2 10 r == tbarGE tSrc 1 2 r)
 
 /-- Concrete array parameters. -/
 def arrs : ArrEnv :=
     -- `w` is indexed at `off[r]-1-t` for `t < off[r]`, i.e. over `0 … max off - 1` = `0 … 3`.
-    -- The default is 2 and not 0, so that no window has width 0 (`w_positive` below).
+    -- The default is 2 and not 0, so that no window has width 0.
   [ ("w",  fun k => [2,2,3,2].getD k 2)        -- per-window exponent widths
   , ("off", fun k => [4,2].getD k 0)           -- the two register widths (a prefix sum)
   , ("Pf", fun k => [3,5,7,11,13].getD k 0)    -- RNS primes
-    -- `T` must not be periodic in the table strides, or the per-prime threading is untestable.
-    -- It was `(5·a+3) % 16`, which is 16-periodic.  With `tStr3 = 64` and the tail offset
-    -- `tBase1 + P·tStr1 = 16` both multiples of 16, those two rows were bit-identical to row 0:
-    -- loop3's `lookup3a[i,j,k]` and the final `loop1(i=len(periods))` were threaded in the AST
-    -- and changed not a single gate.  The `9·(a/16)` term breaks the period so every axis is
-    -- observable.
+    -- `T` must not be periodic in the table strides, or a test cannot tell the slices apart. The
+    -- term `9·(a/16)` breaks the period 16 of `(5·a+3) % 16`.
   , ("T",  tSrc)
     -- `Tbar`, the EXOR-polynomial table.
     --
     -- `maskedPhaseFlips` reads `bitOf (idx "Tbar" (tOff + mL)) mH`, and `GExpr.eval` resolves a
-    -- Missing array to 0 (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`).  With
-    -- no binding every masked phase flip was skipped, so `phaseupPP` computed the power products,
-    -- applied zero phases, and uncomputed them -- an elaborate identity, of the same class as the
-    -- recorded "loop4 is an identity" defect. Slice-indexed, as of the measured-unlookup repair.
+    -- missing array to 0 (`FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`).  Without this binding
+    -- every masked phase flip would be skipped and `phaseupPP` would be the identity.
     --
     -- `rowsPerSlice = W * 2^kL = 5 * 2 = 10` at the shipped shape (`W = 5`, `w = 3`,
     -- `kL = w/2 = 1`), matching the row layout `row = tOff*rowsPerSlice + i*2^kL + l` that
     -- `ge2021Unlookup` emits.
-    --
-    -- The SWAP is provably conservative: `tbarFamGE_below` shows that for `row < rowsPerSlice`
-    -- this is the old binding row-for-row, and `tbarGEAt_zero` is `rfl`.  Slice 0 is exactly what
-    -- it was, so every existing slice-0 fact — `MaskedPhaseDischarge`'s measured mask included —
-    -- stands. The `#guard`s beside those theorems pin both directions: slice 0 agrees, slice 8
-    -- differs.
   , ("Tbar", tbarFamGE tSrc 1 2 10) ]
 
 -- Every measurement in the library stores into its own wire's slot (`c = q`).
@@ -244,21 +223,18 @@ private def truncatedChainCxControl (i : GExpr) : Circ :=
     ((aliasingGates (instAdder 2)).isEmpty && (aliasingGates (instAdder 3)).isEmpty
       && (aliasingGates (instAdder 8)).isEmpty)
 
--- Pin (2a) — the fixup is detectable, i.e. Deleting it gives a different term.  Three cells,
--- pairwise distinct: the shipped one, the same cell with the fixup deleted (`P := skip` — same
--- basis, same `H`, same reset, so the difference is attributable to the fixup alone), and the
--- Z-basis `Circ.mz`.
+-- Pin (2a): three pairwise distinct cells. They are the release cell, the same cell without the
+-- fixup (`P := skip`, same basis change and same reset) and the Z-basis `Circ.mz`.
 #guard
   chk! "release cell ≠ (same cell with the phase fixup deleted) ≠ (superseded Z-basis `mz`)"
     (measANDNRelease n0 n1 n2 (lit 3) != measNoFixupRelease n2
       && measANDNRelease n0 n1 n2 (lit 3) != zBasisReleaseControl n2
       && measNoFixupRelease n2 != zBasisReleaseControl n2)
 
--- Pin (2b) — the association.  `⨾` is `infixr:25`, so this pins that the `cif` body is
--- `seq (X t ⨾ CZ r t ⨾ X t) (X c)` — `X c` last, at the top `seq`.  That is exactly
--- `CircMzFragment.mxRzCell c (X t ⨾ CZ r t ⨾ X t)` and `measStep` (`QParam/GateLang`), the
--- only shape `isMxRz` recognises.  Get this wrong and every downstream `c_equiv` proof is about a
--- lookalike (the mistake recorded at §2 `:268-274`).
+-- Pin (2b), the association. `⨾` is `infixr:25`; the `cif` body must be
+-- `seq (X t ⨾ CZ r t ⨾ X t) (X c)`, with `X c` last at the top `seq`. This is the shape of
+-- `CircMzFragment.mxRzCell c (X t ⨾ CZ r t ⨾ X t)` and of `measStep` (`QParam/GateLang`), the only
+-- one `isMxRz` recognises.
 #guard
   chk! "release cell = mxRzCell c (X t ⨾ CZ r t ⨾ X t) — `X c` LAST, at the TOP seq"
     (measANDNRelease n0 n1 n2 (lit 3)
@@ -425,14 +401,8 @@ So no Toffoli count depends on the release: `Gidney2025PaperCost.lean`'s `lookup
 `addCost` / `phaseupCost` are Toffoli models, and `Resource/` counts Toffolis; none of them can see
 a Clifford.  The one column that differs is `cliff`, by the phase fixup the paper specifies. -/
 
--- Pin (3d) — the frozen copy of `gidneyLast`'s body is re-synced.
--- `GE2021/StraightLineLeafSemantics.gidneyLastL` is a written-out copy of this body, pinned there
--- by `rfl` inside `the_four_are_library`.  The truncation guard changed the body, so the copy had
--- to change with it.  That module cannot currently be built — it reaches `QROM/LeafBridge` →
--- `CircEGateBridge`, and a concurrent lane's `Circ.call` placement field has not been swept through
--- that file yet — so the `rfl` is unverified there.  This `#guard` carries the same content here,
--- where it does build: the library body is exactly the term that copy now spells, constructor for
--- constructor.  If this passes and the copy matches it, the `rfl` cannot fail for a shape reason.
+-- Pin (3d): the body of the library gadget `gidneyLast` is exactly the term below, constructor for
+-- constructor.
 #guard
   chk! "gidneyLast's body = the term StraightLineLeafSemantics.gidneyLastL spells"
     ((gidneyGadgets.find "gidneyLast").map (·.body)
@@ -449,22 +419,21 @@ a Clifford.  The one column that differs is `cliff`, by the phase fixup the pape
 private def measAdderCost (n : Nat) : Cost :=
   costOf [("n", n), ("cb", 100)] (gc "gidneyAddMeasured" [lit n, lit 100])
 
--- Pin (3a) — the Toffoli headline did not move.  If this ever fails, the "correction" has
--- stopped being Clifford-only and something is wrong with it.
+-- Pin (3a): `n` Toffolis, `7n` T gates, no rotation and `n` measurements, so the release cell adds
+-- only Clifford gates.
 #guard
   chk! s!"Toffoli/T/rot/meas unchanged: {[2,3,5,8,16].map (fun n => (measAdderCost n).toff)} vs n"
     ([2,3,5,8,16].all (fun n =>
       let c := measAdderCost n
       c.toff == n && c.t == 7 * n && c.rot == 0 && c.meas == n))
 
--- Pin (3b) — and the Clifford column moved by exactly `+6n`, `8n−6` → `14n−6`.
+-- Pin (3b): the Clifford count is `14n−6`. With the Z-basis cell `Circ.mz` it would be `8n−6`.
 #guard
   chk! s!"Clifford is 14n-6: {[2,3,5,8,16].map (fun n => (measAdderCost n).cliff)} (old 8n-6 = {[2,3,5,8,16].map (fun n => 8 * n - 6)})"
     ([2,3,5,8,16].all (fun n => (measAdderCost n).cliff == 14 * n - 6))
 
--- Pin (3c) — attribution, so (3b) is a statement about the fixup and not about arithmetic luck:
--- the single cell's own tally is `+6` against `Circ.mz`, and the fixup-deleted
--- control sits between them at `+1` (the bare `H`).
+-- Pin (3c): the same difference for a single cell. The release cell has 6 Clifford gates more than
+-- `Circ.mz`, and the control without the fixup has 1 more (the `H`).
 #guard
   let shipped := (measANDNRelease n0 n1 n2 (lit 3)).cost [] []
   let nofix   := (measNoFixupRelease n2).cost [] []
@@ -476,8 +445,7 @@ private def measAdderCost (n : Nat) : Cost :=
       && shipped.rot == 0 && shipped.t == 0)
 
 -- A quantum control raises the gate class.  `ctrl (CX)` is a Toffoli — seven T — not one
--- Clifford.  `cost?`'s `ctrl` case used to cost the body unchanged, under-counting every
--- controlled CX by a whole Toffoli in a repo whose deliverable is a Toffoli count.
+-- Clifford.
 #guard
   let c := (Circ.ctrl (lit 0) (Circ.CX (lit 1) (lit 2))).cost [] []
   chk! s!"ctrl(CX) costs a Toffoli: t={c.t}, cliff={c.cliff}" (c.t == 7 && c.cliff == 0)
@@ -497,10 +465,9 @@ private def measAdderCost (n : Nat) : Cost :=
   chk! s!"ctrl(CCX) is 6 Toffolis + 9 controlled rotations: toff={c.toff} t={c.t} cliff={c.cliff} rot={c.rot}"
     (c.toff == 6 && c.t == 42 && c.cliff == 18 && c.rot == 36)
 
--- Regression guard 1.  `CZ` and `cphase` are derived as `ctrl _ (Rz _ _)`.  A `ctrl` cost that
--- refuses `Rz` makes both cost `none`, and `Circ.cost`'s `.getD {}` then reports every coherent
--- controlled phase as all zeros — precisely the silent zero this module forbids.  An earlier
--- version of `ctrlCost?` did exactly that.
+-- Regression guard 1. `CZ` and `cphase` are derived as `ctrl _ (Rz _ _)`. A `ctrl` cost that
+-- refused `Rz` would make both cost `none`, and the `.getD {}` of `Circ.cost` would then report
+-- every coherent controlled phase as zero.
 #guard
   chk! "CZ is costable" ((Circ.CZ (lit 0) (lit 1)).costDefined [] [])
 #guard
@@ -627,7 +594,7 @@ private def loopEnv : VarEnv := [("q", 0)]
      let c := (Circ.forRangeDown "k" (lit 4) loopCell).runOn loopEnv [] 4 x
      a == b && b == c))
 
--- reversing a descending loop needs no index mirroring at all — that is the payoff of keeping it
+-- Reversing a descending loop needs no index mirroring.
 #guard chk! "reverse (forRangeDown v hi b) = forRange v 0 hi (reverse b), no mirrored index"
   (Circ.reverse (Circ.forRangeDown "k" (lit 3) loopCell)
      == Circ.forRange "k" n0 (lit 3) (Circ.reverse loopCell))
@@ -643,10 +610,9 @@ private def loopEnv : VarEnv := [("q", 0)]
 
 -- C11 variable capture (regression).  The caller binds "j" and passes `j` as an argument; the
 -- callee also binds "j".  Naive substitution lets the inner binder capture the caller's `j`, so
--- every iteration would target the same wire.  `instantiate` resolves arguments to literals
--- before substituting, so the three iterations must hit three different wires.
--- Found by the weld: capture silently made every window of Gidney-2025's loop1 read window 0's
--- lookup table — which no gate count would have revealed.
+-- every iteration would target the same wire. `instantiate` resolves arguments to literals before
+-- substituting, so the three iterations must hit three different wires. A gate count does not
+-- detect a capture.
 #guard
   let genv : GadgetEnv :=
     [ { name := "inner", params := ["t"]
@@ -668,10 +634,8 @@ private def loopEnv : VarEnv := [("q", 0)]
 
 /-! ## §5b. The coset prep: a real circuit, and what it costs
 
-The repo's `cosetStatePrep` routes `npar_H cm` through `permGate`, i.e. Mathlib's generic
-`Equiv.Perm.swapFactors` decomposition of a permutation of `Fin (2^(cm+rest))`.  That is up to
-`2^(cm+rest) - 1` transpositions, it is `noncomputable`, and nothing in the repo counts it.
-Written as an actual circuit the same state costs a polynomial number of gates. -/
+The coset state `(1/√2^cm) Σ_{j<2^cm} |k + j·N⟩` prepared from `|0…0⟩` by `cosetPrepFromZero`, with
+a polynomial number of gates. -/
 
 -- The prep is a real, call-free, basis-meaningful circuit (H aside).
 #guard chk! "cosetPrepFromZero instantiates to a call-free concrete circuit"

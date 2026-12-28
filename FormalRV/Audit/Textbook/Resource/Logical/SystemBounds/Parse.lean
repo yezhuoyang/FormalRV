@@ -3,14 +3,14 @@ import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
 import FormalRV.Shor.Program.CostSym
 
 /-!
-# The parse-bound cost handle of vanilla Shor
+# The cost expression of the parsed `Shor.prog`
 
-This module binds the cost object the vanilla-Shor system-bounds lane prices: `shCE`, the symbolic
+This module binds the cost object of the system bounds of textbook Shor: `shCE`, the symbolic
 cost of the parsed, partially evaluated `Shor.prog`, and `shCEfree`, that of its control-removed
 program, which is what the PPM emitter sees. It defines the parameter point `ShorPt` with its
-environment `ShorPt.env` and its legality `ShorPt.legalAt`, which is exactly the conclusion of
-`shCons_decode` (the artifact's own `requires` read back as ℕ facts) and is never restated, and the
-witness point `witnessPt`. `Papers` builds on it.
+environment `ShorPt.env` and its legality `ShorPt.legalAt`, which is the conclusion of
+`shCons_decode` (the artifact's own `requires` read back as ℕ facts), and the witness point
+`witnessPt`. `Papers` builds on it.
 
 ## What it reads
 
@@ -87,7 +87,7 @@ theorem ctlClose_isSome : (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).isSome 
 /-- **The control-free cost handle** — the cost of what the PPM emitter actually sees.
 `shProgCtrlFree = (elimCtrlG shSlots shAnc shProgC).getD .skip`
 (`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) and `shGadgetsCtl` is its
-twin-closed gadget environment (`:96`).  Fuel 40, as in the bridge probe.
+twin-closed gadget environment.  Fuel 40, as in the bridge probe.
 
 Its `t` column is the emitted π/8 site count up to the IQFT's synthesised rotations; its `rot`
 column is the IQFT ladder alone. -/
@@ -166,10 +166,9 @@ theorem legalAt_of_holds (de : DefEnv) (F : Nat) (c : Ctx) (p : ShorPt) (dim : N
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.legalAt_of_holds
 
-/-- **The witness point** — the smallest setting the artifact's own `requires` admits, and the
-point every `rfl`/`decide` pin in this lane is taken at.  It is the same point
-`Shor.qppm`'s `witness` line declares, so Lean and the OCaml compiler ground in one place.
-`2·3 ≤ 2³`, `(2·2) % 3 = 1`, `4 + 4·3 + 3 = 19`. -/
+/-- **The witness point** — the smallest setting the artifact's own `requires` admits, and the point
+at which the `rfl`/`decide` checks of these modules are taken. It is also the point that the
+`witness` line of `Shor.qppm` declares. `2·3 ≤ 2³`, `(2·2) % 3 = 1`, `4 + 4·3 + 3 = 19`. -/
 def witnessPt : ShorPt := ⟨4, 3, 3, 2, 2, 19⟩
 
 /-- the witness point is legal — the anti-vacuity inhabitant of `legalAt`, without which every
@@ -225,8 +224,8 @@ theorem shCE_costSym_eq :
 
 /-- **The same numbers, about `Circ.cost?` of the parsed program.**  Routed through
 `costSym_sound` (`FormalRV/Shor/Program/CostSym.lean`), so the claim is about the repo's concrete
-cost walk over the partially evaluated parse, not only about the symbolic expression `shCE`.  This
-is the pin that makes `shCE` unable to be a second, independently drifting cost model. -/
+cost walk over the partially evaluated parse, not only about the symbolic expression `shCE`.  So
+`shCE` agrees with that walk at this point. -/
 theorem shCE_cost?_witness :
     (Circ.pevalAt shGadgets [] [] 24 shProgC).cost? witnessPt.env []
       = some { t := 35370, toff := 5052, cliff := 10494, rot := 20742, meas := 4 } := by
@@ -238,15 +237,14 @@ theorem shCE_cost?_witness :
 
 /-- **The rotation column of the control-full handle is a phantom.**
 
-One theorem, three conjuncts, so the two lowerings can never be silently swapped:
+The three conjuncts compare the two lowerings:
 * the control-free handle — what the PPM emitter sees — has `rot = 6` at the witness;
 * the control-full handle has `rot = 20742`, a 3457× inflation produced entirely by the ABC
   decomposition's 36 rotations per controlled Toffoli, which the emitter never emits;
 * and the 6 is the IQFT ladder's own closed form `(m − 1)(m − 2)` at `m = 4` — the `k ≥ 2`
   diagonal of `crzCost`, the only rotations `Shor.prog` actually contains.
 
-The design note wrote the ladder as `3·m·(m−1)/2`, which is 18 at `m = 4`, not 6; the ladder
-count is `(m−1)(m−2)`, and the third conjunct here is stated in the form the kernel confirms. -/
+The ladder has `(m−1)(m−2)` rotations and not `3·m·(m−1)/2`, which is 18 at `m = 4`. -/
 theorem rot_is_phantom_witness :
     (shCEfree.eval witnessPt.env []).rot = 6
       ∧ (shCE.eval witnessPt.env []).rot = 20742
@@ -273,9 +271,8 @@ theorem shCE_fuel23_eq :
 
 /-! ### Computed, not verified
 
-The two lines below are `#guard`s: they are compiled-code computations, not kernel-checked
-theorems, and are recorded only because the control-free cost vector's remaining four columns are
-consumed downstream (`Model.lean`'s `magicDemand`/`magicFloor`) before §2 pins them. -/
+The two lines below are `#guard`s: they are compiled-code computations and not kernel-checked
+theorems. -/
 
 #guard shCEfree.eval (shorEnv 4 3 3 2 2 19) []
         == { t := 23274, toff := 3324, cliff := 142, rot := 6, meas := 4 }

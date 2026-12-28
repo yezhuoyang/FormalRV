@@ -5,12 +5,12 @@ import FormalRV.Verifier.ProofGate
 # One structural traversal of an elaborated `Circ`
 
 This module defines `Ledger`, a carrier-generic structural traversal of an elaborated circuit, which
-replaces the per-lane walks that transported different contents over the same structure. It derives
+carries different contents over one structure. It derives
 the loop rules once (`Ledger.unrollAsc`, `Ledger.unrollAsc_head_rest`) and the compile-time branch
 rules (`Ledger.elab_ite_pos`, `Ledger.elab_ite_neg`), and provides named constructors for the
 carriers in use (`Ledger.ofList`, `Ledger.ofNat`, `Ledger.ofProp`, `Ledger.ofEndo`).
 
-Each per-lane walk differs in content, not in traversal: it is a fold with a unit at `Circ.skip` and
+Such walks differ in content, not in traversal: each is a fold with a unit at `Circ.skip` and
 a binary composition at `⨾`, and the loop rules follow from those two facts alone. A `Ledger M` is
 the reading `P : Circ → M → Prop`, the composition `one`/`mul`, the two facts `skip`/`seq`, and the
 single law `one_mul`. Nothing else about the carrier is assumed: `P` may be universally quantified
@@ -60,7 +60,7 @@ variable {M : Type u}
 (`unrollAsc_succ`).  So a loop's ledger value is the left-nested fold `G`, given by its own
 recursion `G 0 = one`, `G (m+1) = mul (G m) (F m)` — supplied by the caller as a closed form plus
 the two equations it satisfies, which is what lets every instance state its answer in the shape
-its lane already uses (`m * c`, `wCas n`, `(l1Update n s)^[m]`, …) rather than as an opaque fold.
+its proof already uses (`m * c`, `wCas n`, `(l1Update n s)^[m]`, …) rather than as an opaque fold.
 -/
 
 /-- **The loop rule.**  Abstract trip count `m`: nothing is unrolled at a number. -/

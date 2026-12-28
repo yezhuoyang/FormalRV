@@ -147,7 +147,7 @@ theorem var_u_fresh (nm : String) (h : nm ≠ "u") : FreshOff ["u"] (SExpr.var n
 
 /-- **`unaryQROMCoh`'s row is `unaryQROMSegCoh`'s at `u = 1` — at every point.**
 
-The two side conditions are honest, and neither is about the circuit:
+Neither side condition is about the circuit:
 * `hde` — no `define` body in the environment mentions the segment block's own binder `u`.  It is
   decidable, and true of `Lookup.prog`'s own `lkDefs`.  Without it a `define` could read `u`
   and the coherent block's assertions would not be `u`-blind.
@@ -298,10 +298,9 @@ theorem lookup_row_of_lkSeg_row_generic
   LookupGeneric.lookup_row_of_coh_row_of_offsets de fuel dim w c C hfuel hw hctl ht hb
     (lkCoh_row_of_lkSeg_row_generic de fuel dim c C hde hfuel hseg)
 
-/-- **The `u` binder is load-bearing, not decorative** — the segment block's control wire
-    carries bit `0` of `u`'s value, so the `ju = 1` instantiation is doing work.  (Compare
-    `LookupGeneric.ctl_flip_is_observable`, which refutes the same thing for the `X(ctlW)`
-    prefix.) -/
+/-- The segment block's control wire carries bit `0` of `u`'s value, so the instantiation `ju = 1`
+    matters.  (Compare `LookupGeneric.ctl_flip_is_observable`, which refutes the same thing for the
+    `X(ctlW)` prefix.) -/
 theorem ctl_bit_reads_u (de : DefEnv) (fuel : Nat) (c : Ctx) (e ue : SExpr) (f : BasisFn) :
     basisOf de fuel c (wrapWU e ue) f (toN (SExpr.evalF de fuel c (SExpr.var "ctlW")))
       = Nat.testBit (toN (SExpr.evalF de fuel c ue)) 0 := by

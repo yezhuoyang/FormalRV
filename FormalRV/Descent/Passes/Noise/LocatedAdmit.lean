@@ -1039,6 +1039,7 @@ variable {admC : String → List GExpr → MapExpr → VarEnv → Nat → Prop}
 variable (hcall : CallW genv ae D admC)
 include hcall
 
+set_option linter.unusedSectionVars false in -- the other half of the pair uses it
 mutual
 /-- **The compiled body has the data condition at every admitted parameter point** (list
 form, with pending runs). -/

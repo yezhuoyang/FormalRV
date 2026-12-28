@@ -80,13 +80,11 @@ private theorem c12 (n : Nat) (hn : 2 ≤ n) :
     ((12 : ℕ) : ℂ) * ((n : ℕ) : ℂ) - ((5 : ℕ) : ℂ) = (((12 * n - 5 : ℕ) : ℕ) : ℂ) := by
   rw [Nat.cast_sub (by omega : 5 ≤ 12 * n)]; push_cast; ring
 
-/-- **MEASADDER'S `R_count` column, as the parsed obligation, holds.**
-
-The `∃ cost, … = some cost` is load-bearing — `Circ.cost?` is `none` on any un-inlined `call`,
-so a `∀`-shaped wrapper is satisfied by a program that refuses to price.
-
-And it is stated about `elabProg env`, the object the depth column is also about — the weld
-`measAdder_R_same_object_holds` is what makes that legitimate rather than a convenient choice. -/
+/-- The elaborated program satisfies the count part of the parsed `resource` block at every admitted
+point. The statement says that the cost exists: `Circ.cost?` is `none` on a `call` that is not
+inlined, and a program without a cost would satisfy a statement of the form "for every cost". It is
+about `elabProg env`, as the depth line is; `measAdder_R_same_object_holds` relates this object to
+the symbolic one. -/
 theorem ma_R_count_parsed_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env) :
     ∃ cost : Cost,
       Circ.cost? env [] (elabProg env) = some cost
@@ -148,7 +146,7 @@ theorem ma_resource_refutes_a_wrong_clifford (dim n : Nat) (hn : 2 ≤ n) (c : C
   exact hc (by exact_mod_cast hEq)
 
 /-- **And the design corpus's own number is one of the refused ones.**
-`FormalRV/Examples/MeasAdder/MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is
+`FormalRV/Examples/MeasAdder/MeasAdder.prog` writes `clifford: 12*n - 6`.  At `n = 2` that is
 `18` against the proved `22`.  The gap is `2*n`, so it grows — this is a per-cell miscount, not
 Grover's per-`CZ` misprice. -/
 theorem measAdder_corpus_clifford_is_refuted :

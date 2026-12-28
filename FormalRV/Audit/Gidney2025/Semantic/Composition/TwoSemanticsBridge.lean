@@ -55,8 +55,8 @@ open FormalRV.Framework.BaseCom
 /-- **A `dPhase` circuit is the identity on `denote`'s qubit component.**
 
     The `denote`-side counterpart of `pSafe_channel_id`.  It is also why `dSem`'s `.ctrl` arm —
-    which runs its body unconditionally, discarding the control (`CircMzFragment.lean:1387`) — is
-    sound inside `dFrag`: `dFrag` admits `.ctrl` only with an `.Rz` body (`:737`), and both rails
+    which runs its body unconditionally, discarding the control (`CircMzFragment.lean`) — is
+    sound inside `dFrag`: `dFrag` admits `.ctrl` only with an `.Rz` body, and both rails
     send that to the identity. -/
 theorem denote_dPhase_id (aenv : ArrEnv) :
     ∀ (c : Circ), dPhase c = true →
@@ -204,30 +204,26 @@ theorem dSem_denote_agree_at_mxRz (aenv : ArrEnv) (env : VarEnv) (q : GExpr) (P 
     · subst hj; simp [Function.update, hq]
     · simp [Function.update, hj]
 
-/-! ## §3. And they diverge at a genuine feed-forward `cif`
+/-! ## §3. They diverge at a feed-forward `cif`
 
-`dSem`'s conditional reads the qubit wire `off + c.eval` (`CircMzFragment.lean:1390`); `denote`'s
-reads the classical slot `c.eval` (`GateLang.lean:940`).  Inside an `mz` cell §2 shows this is
-harmless, because the cell's own `measure` has just written that slot from that wire.  For a `cif`
-that is not part of a cell — `gLoop4Step`'s and `gUnloop3Step`'s guards, `ventCorrectAt`,
-`ventPhaseup` — the two reads are of different things and the rails part. -/
+`dSem`'s conditional reads the qubit wire `off + c.eval` (`CircMzFragment.lean`); `denote`'s reads
+the classical slot `c.eval` (`GateLang.lean`). Inside an `mz` cell the two agree (§2), because the
+cell's own `measure` has just written that slot from that wire. A `cif` that is not part of such a
+cell, as in `gLoop4Step`, `gUnloop3Step` and `ventCorrectAt`, reads different things in the two
+semantics. -/
 
-/-- **The divergence, exhibited.**  At a state whose qubit `0` is `false` and whose
-    classical slot `0` is `true`, `dSem` skips the guarded body and `denote` runs it — so they
-    disagree on wire `1`.
-
-    ⇒ A general `dSem = denote` theorem is false.  Any bridge must carry a side condition tying the
-    classical slot to the qubit wire (the `mz` idiom supplies one; feed-forward does not).  This is
-    the precise obstruction, and it is why the M4 keystone is a construction rather than an
-    induction. -/
+/-- The divergence. At a state whose qubit `0` is `false` and whose classical slot `0` is `true`,
+`dSem` skips the guarded body and `denote` runs it, so they disagree on wire `1`. A general
+`dSem = denote` theorem is therefore false, and a bridge needs a side condition that ties the
+classical slot to the qubit wire. -/
 theorem dSem_denote_diverge_at_cif :
     dSem [] 0 (Circ.cif (GExpr.lit 0) (Circ.X (GExpr.lit 1))) [] (fun _ => false) 1 = false
   ∧ (Circ.denote [] [] (Circ.cif (GExpr.lit 0) (Circ.X (GExpr.lit 1)))
       ((fun _ => false), (fun _ => true))).1 1 = true :=
   ⟨rfl, rfl⟩
 
-/-- …and the divergence is attributable to the guard convention alone: with the classical slot
-    agreeing with the qubit wire, the same cell agrees. -/
+/-- With the classical slot equal to the qubit wire the two semantics agree on the same cell, so the
+guard convention is the only cause of the divergence. -/
 theorem dSem_denote_agree_at_cif_when_slot_matches
     (aenv : ArrEnv) (env : VarEnv) (c : GExpr) (b : Circ) (f cl : Nat → Bool)
     (hmatch : cl (c.eval env aenv) = f (c.eval env aenv))
@@ -240,16 +236,14 @@ theorem dSem_denote_agree_at_cif_when_slot_matches
   · rw [ite_eq_left h, ite_eq_left h]; exact hbody
   · rw [ite_eq_right h, ite_eq_right h]
 
-/-! ## §4. M4 step 3 — the slot/wire invariant, named
+/-! ## §4. The slot/wire invariant
 
-§3 showed the obstruction is the guard convention alone: `dSem` reads the qubit wire `off + c`,
-`denote` reads the classical slot `c`, and supplying `cl c = f c` makes the case agree.  So the
-missing object is an invariant over the guards a circuit actually reads.
+`dSem` reads the qubit wire `off + c`, `denote` reads the classical slot `c`, and `cl c = f c` makes
+the case agree (§3). The invariant states this for every guard a circuit reads.
 
-Reused, not re-derived: `CircBaseComFF.cifGuardWires` (`:573`) already computes exactly that index
-set — every `cif` guard, through `seq`/`ite`/`embed`/`ctrl` and all three loop forms.  At `off = 0`,
-where the agreement theorems live, `denote`'s slot `c` and `dSem`'s wire `0 + c` are the same index,
-so the set is directly usable. -/
+`CircBaseComFF.cifGuardWires` computes that index set: every `cif` guard, through
+`seq`/`ite`/`embed`/`ctrl` and all three loop forms. At `off = 0`, where the agreement theorems are
+stated, `denote`'s slot `c` and `dSem`'s wire `0 + c` have the same index. -/
 
 /-- **The invariant.**  Every guard the circuit will read has its classical slot mirroring its
     qubit wire. -/
@@ -269,8 +263,8 @@ theorem slotMirrors_head (aenv : ArrEnv) (env : VarEnv) (c : GExpr) (b : Circ)
     simp
   exact h _ hmem
 
-/-- **And hence the `cif` case agrees under the invariant** — §3's lemma, now driven by a
-    property of the whole circuit rather than a hand-supplied equation at one guard. -/
+/-- The `cif` case agrees under the invariant. This is §3's lemma with its equation at the guard
+taken from `SlotMirrors`. -/
 theorem dSem_denote_agree_at_cif_of_invariant
     (aenv : ArrEnv) (env : VarEnv) (c : GExpr) (b : Circ) (f cl : Nat → Bool)
     (h : SlotMirrors aenv (Circ.cif c b) env (f, cl))
@@ -279,42 +273,31 @@ theorem dSem_denote_agree_at_cif_of_invariant
   dSem_denote_agree_at_cif_when_slot_matches aenv env c b f cl (slotMirrors_head aenv env c b _ h)
     hbody
 
-/-- **And this is why feed-forward needs a record band: `mz` breaks the invariant.**
+/-- `mz` breaks the invariant. `Circ.mz q` writes slot `q` from wire `q` and then resets wire `q` to
+`|0⟩`, so afterwards the slot holds the outcome and the wire holds `false`. They disagree when the
+outcome is `1`, here at `q = 0` from an all-ones qubit state.
 
-    `Circ.mz q` writes slot `q` from wire `q` and then resets wire `q` to `|0⟩`.  So immediately
-    afterwards the slot holds the outcome while the wire holds `false` — they disagree by
-    construction whenever the outcome was `1`.  Exhibited at `q = 0` from an all-ones qubit state.
-
-    ⇒ `SlotMirrors` is not an invariant a measured program preserves; it is a precondition that
-    something must re-establish.  In the frozen program that something is the FF record band
-    (`CircBaseComFF.toBaseComFF`'s `recBase`), whose wires are written once and never reset — which
-    is exactly the design `RecBandDisjoint`/`RecBandClear` exist to constrain.
-
-    ⇒ So M4's remaining work is not "prove the invariant propagates" (it does not) but "carry the
-    record band alongside", and the FF rail already has the machinery. -/
+So `SlotMirrors` is a precondition and is not preserved by a measured program. The feed-forward rail
+`CircBaseComFF.toBaseComFF` uses a record band at `recBase` instead, whose wires are written once
+and never reset (`RecBandDisjoint`, `RecBandClear`). -/
 theorem mz_breaks_slotMirrors :
     (Circ.denote [] [] (Circ.mz (GExpr.lit 0)) ((fun _ => true), (fun _ => false))).2 0 = true
   ∧ (Circ.denote [] [] (Circ.mz (GExpr.lit 0)) ((fun _ => true), (fun _ => false))).1 0 = false :=
   ⟨rfl, rfl⟩
 
-/-! ## §5. M4 step 4 — the ff record band *is* `denote`'s classical register
+/-! ## §5. The feed-forward record band is `denote`'s classical register
 
-§4 showed `SlotMirrors` is a precondition a measured program destroys.  The fix is not to repair the
-invariant but to change the rail — and the FF rail already has the right convention built in.
-
-Compare the three lowerings' treatment of the guard index `c`:
+The guard index `c` in the three lowerings:
 
 | rail | `.measure q c` writes | `.cif c` reads | linked? |
 |---|---|---|---|
-| `Circ.denote` (`GateLang.lean:938-940`) | classical slot `c` | classical slot `c` | by construction |
-| `toBaseComFF` (`CircBaseComFF.lean:122-129`) | record wire `recBase + c` | record wire `recBase + c` | by construction |
+| `Circ.denote` (`GateLang.lean`) | classical slot `c` | classical slot `c` | by construction |
+| `toBaseComFF` (`CircBaseComFF.lean`) | record wire `recBase + c` | record wire `recBase + c` | by construction |
 
 | `toBaseCom` | record wire `c` (`X` on 1) | record wire `c` | by construction |
 
-⇒ **`toBaseComFF`'s guard convention is `denote`'s, transported onto wires.**  That is why the `mz`
-idiom agrees on the plain rail (there `q = c`, so the data wire briefly serves as the slot) and why
-genuine feed-forward does not.  ⇒ The M4 arrow belongs on the FF rail, and the record band is
-precisely the missing classical register. -/
+`toBaseComFF`'s guard convention is `denote`'s, transported onto wires: the record band is the
+classical register. -/
 
 /-- **The FF rail links the measure to the guard at the same index.**  Reuses
     `toBaseComFF_measure` and `toBaseComFF_cif` unchanged — the content is that the two indices are
@@ -343,28 +326,23 @@ theorem plain_rail_records_the_slot (aenv : ArrEnv) (dim off : Nat) (env : VarEn
       = some (Com.meas (off + q.eval env aenv)
           (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip) := rfl
 
-/-! ## §6. M4 step 5 — the ff measure *establishes* the mirror
+/-! ## §6. The feed-forward measurement establishes the mirror
 
-§4 proved `mz` destroys the plain rail's slot/wire agreement.  §5 showed the FF rail links the
-measure to the guard at the same index.  §6 supplies the positive counterpart: on the FF rail the
-measurement **writes the record wire to the outcome**, which is exactly `denote`'s effect on the
-classical slot — so the mirror is created, not destroyed.
-
-Reused unchanged: `CircMeasuredRailBridge.c_eval_meas_pureOf` (`:71`) — which branches on the
-label, exactly matching `denote`'s `if s.2 c` — and `CircTwoRailBridge.c_eval_embedU_pureOf` (`:71`)
+On the feed-forward rail the measurement writes the outcome to the record wire, which is `denote`'s
+effect on the classical slot. The proof uses `CircMeasuredRailBridge.c_eval_meas_pureOf`, which
+branches on the label, as `denote` does on `s.2 c`, and `CircTwoRailBridge.c_eval_embedU_pureOf`
 with `f_to_vec_X_uc_eval` for the recording `X`.
 
-And it shows why `RecBandClear` exists.  The FF measure applies `X` to the record wire, i.e. it
-XORs the outcome in.  That equals the outcome only if the record wire started at `false` — which is
-precisely the hypothesis `RecBandClear` (`CircBaseComFF.lean:764`) carries.  Without it the record
-band accumulates rather than records. -/
+The measurement applies `X` to the record wire, so it XORs the outcome in. This equals the outcome
+only if the record wire starts at `false`, which is the hypothesis `RecBandClear`
+(`CircBaseComFF.lean`). -/
 
 /-- **The FF measurement records the outcome onto the record wire.**
 
     On a basis state, `toBaseComFF`'s measure arm leaves the record wire holding `f (off + q)` — the
     measured bit — which is exactly what `denote`'s `.measure q c` writes into classical slot `c`.
 
-    ⇒ The mirror `record wire = classical slot` is established here, where §4's `mz` broke it. -/
+    So the record wire equals the classical slot after the measurement. -/
 theorem ff_measure_establishes_the_mirror (dim recBase off : Nat) (aenv : ArrEnv) (env : VarEnv)
     (q c : GExpr) (f : Nat → Bool)
     (hq : off + q.eval env aenv < dim)
@@ -394,26 +372,20 @@ theorem ff_measure_establishes_the_mirror (dim recBase off : Nat) (aenv : ArrEnv
       rw [hupd]
       rfl
 
-/-- **And the clear-band hypothesis is load-bearing** — without it the record wire is XORed
-    rather than set, so a second measurement onto the same record index cancels the first.
-    Exhibited: starting from a set record wire, recording a `1` yields `0`. -/
+/-- Why §6 needs a clear record wire: the recording `X` XORs the outcome into the wire, so a set
+wire that records a `1` becomes `0`. The theorem states only this Boolean fact. -/
 theorem ff_record_without_clear_cancels :
     (!true) = false ∧ (!false) = true :=
   ⟨rfl, rfl⟩
 
-/-! ## §7. M4 step 6 — the `cif` case *agrees* on the ff rail
+/-! ## §7. The `cif` case agrees on the feed-forward rail
 
-§3 exhibited the divergence; §5 showed `toBaseCom` can never repair it (the slot index is dropped);
-§6 showed the FF measure creates the record.  §7 closes the loop: given the record wire mirrors the
-classical slot, the FF `cif` and `denote`'s `cif` **take the same branch**, so the case that is
-irreparably broken on the plain rail is proved on the FF rail.
+If the record wire equals the classical slot, the feed-forward `cif` and `denote`'s `cif` take the
+same branch: `c_eval_meas_pureOf` branches on the label `f (recBase + c)`, `denote` on the slot
+`s.2 c`, and §6 makes the two equal. -/
 
-The mechanism is `c_eval_meas_pureOf` branching on the label `f (recBase + c)`, against `denote`'s
-branch on the slot `s.2 c` — and §6 is exactly what keeps those two equal. -/
-
-/-- **The feed-forward `cif`, agreeing.**  This is the G25 gadgets' guard —
-    `gLoop4Step`'s and `gUnloop3Step`'s conditional comparison, `ventCorrectAt`, `ventPhaseup` —
-    and it is the case §3 proved false on the plain rail. -/
+/-- The feed-forward `cif` agrees with `denote`'s if the record wire holds the classical slot
+(`hmirror`) and the bodies agree (`hbody`). For `dSem` the same case fails (§3). -/
 theorem ff_cif_agrees_with_denote (dim recBase off : Nat) (aenv : ArrEnv) (env : VarEnv)
     (c : GExpr) (b : Circ) (b' : BaseCom dim) (f cl : Nat → Bool)
     (hrec : recBase + c.eval env aenv < dim)
@@ -433,92 +405,51 @@ theorem ff_cif_agrees_with_denote (dim recBase off : Nat) (aenv : ArrEnv) (env :
   case isTrue _ => exact hbody
   case isFalse _ => rfl
 
-/-- **And the mirror hypothesis is load-bearing, not decoration.**  Drop it and the two
-    rails branch oppositely — the same witness §3 used, now read on the FF rail: record wire
-    `false`, classical slot `true`.
-
-    ⇒ So `ff_cif_agrees_with_denote` is not vacuously true of any state; it is exactly the record
-    band doing its job. -/
+/-- The labels of §3's witness, record wire `false` and classical slot `true`, violate the mirror
+hypothesis of `ff_cif_agrees_with_denote`. With these labels the two semantics take opposite
+branches. -/
 theorem ff_cif_needs_the_mirror :
     (fun _ : Nat => false) 0 = false ∧ (fun _ : Nat => true) 0 = true
   ∧ ((fun _ : Nat => false) 0 = (fun _ : Nat => true) 0) = False := by
   refine ⟨rfl, rfl, ?_⟩
   simp
 
-/-! ## §8. Scope audit — the pre-existing bridge does not reach the frozen program
+/-! ## §8. Scope of `denote_is_channel_label`
 
-`CircTwoRailBridge.denote_is_channel_label` (`:157`) already joins `Circ.denote` to
-`Circ.toBaseCom`, and its docstring says *"`Circ.denote` and `Circ.toBaseCom` now share a theorem.
-That is the gap the audit named."*  **Read its hypotheses before quoting that.**  It requires
+`CircTwoRailBridge.denote_is_channel_label` joins `Circ.denote` to `Circ.toBaseCom` under two
+hypotheses, `straightLine c = true` and `c.classicalFree = true`. `Circ.classicalFree` is `false` on
+`.measure` and on `.cif` (`GateLang.lean`), so the theorem covers only circuits with no measurement
+and no feed-forward. The Gidney 2025 gadgets that measure are outside it. §2–§7 treat the excluded
+constructors.
 
-    hfrag : straightLine c = true      and      hcf : c.classicalFree = true
+This file does not join the two semantics for the whole program. The channel column reaches the
+gadgets through their parsed-source channel theorems, for example `HoareVent.source_channel` and
+`HoareTailWindow.parsed_copy_channel`. `gOnePrime` is outside the `dFrag` fragment, because
+`gLoop3Step` records its X-basis release to a classical slot, so no `dFrag` pair-channel theorem
+covers it. -/
 
-and `Circ.classicalFree` is `false` on `.measure` and on `.cif` (`GateLang.lean:574-575`).
-
-⇒ It holds precisely on the fragment with **no measurement and no feed-forward** — where the two
-rails could hardly disagree.  The repo has already proved the frozen program is outside it:
-`DensityFF.gShor_is_not_classicalFree` (`:112`), `gLoop4Step_is_not_classicalFree` (`:118`),
-`gUnloop3Step_is_not_classicalFree` (`:123`), and `mxDescending`'s body likewise
-(`CascadeCircuitValue.lean:1753`).
-
-⇒ **So the two-semantics gap was not closed for Gidney-2025 by that theorem**, and
-`g25-two-semantics-no-arrow` was right to call it open.  §2–§7 of this file are exactly the
-constructors it excludes: the measured release cells and the feed-forward `cif`.
-
-## Read this before quoting §8 — it is **not** A regression
-
-Measured repo-wide: `denote_is_channel_label` has **zero consumers** (the only reference is this
-docstring).  Its sibling `straightLine_channel_is_applyNat` is consumed, once, at
-`DensityValue.lean:88` for `cxCascadeBody` — a straight-line classical-free gadget, its legitimate
-domain.  So §8 reports an unconsumed lemma with an overclaiming docstring; no proof rests on it and
-nothing regressed.
-
-**And both columns reach the frozen program independently:**
-
-  * Value — `Audit.Gidney2025.EndToEndSemantics` is stated on `Circ.denote`, which is total on every
-    `Circ`; `gLoop2_limb_value` and `prime_loop_computes_the_fold` are at the shipped syntax and the
-    program's real argument list (`idx "Pm1" i`).
-  * Channel — `gOnePrime` is outside the `dFrag` fragment (`gLoop3Step`'s limb 6 records its
-    X-basis release to a classical slot), so no `dFrag` pair-channel theorem covers it.  The channel
-    column reaches the shipped gadgets through their parsed-source channel theorems (for example
-    `HoareVent.source_channel` and `HoareTailWindow.parsed_copy_channel`).
-
-⇒ What is missing is only the arrow between them.  **The spec-driven chain does target the frozen
-program**; §8 says a particular pre-existing lemma is not that arrow, nothing more. -/
-
-/-- **The exclusion, at the constructor level.**  `classicalFree` is `false` on precisely the
-    two constructors this file's §2–§7 are about — so the pre-existing bridge's `hcf` hypothesis
-    rules out every theorem proved here, and vice versa.  The two results are complementary, not
-    overlapping. -/
+/-- `classicalFree` is `false` on measurement and on feed-forward, the constructors of §2–§7, so
+`denote_is_channel_label` does not apply to a circuit that contains them. -/
 theorem classicalFree_excludes_measurement_and_feedforward :
     Circ.classicalFree (Circ.measure (GExpr.lit 0) (GExpr.lit 0)) = false
   ∧ Circ.classicalFree (Circ.cif (GExpr.lit 0) Circ.skip) = false
   ∧ Circ.classicalFree (Circ.mz (GExpr.lit 0)) = false :=
   ⟨rfl, rfl, rfl⟩
 
-/-- …and the fragment it does cover is non-empty, so the scope statement above is a genuine
-    restriction rather than a claim of emptiness. -/
+/-- The fragment that `denote_is_channel_label` covers is not empty. -/
 theorem classicalFree_is_inhabited :
     Circ.classicalFree (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true := rfl
 
-/-! ## §9. The boundary of the basis-state column — on every rail
+/-! ## §9. The basis-state column is confined to the `H`-free fragment
 
-Before attempting a whole-circuit induction from §2–§7, check the one constructor that settles how
-far it can go.  `Circ.denote` sends `H` to the identity (`GateLang.lean:936`); `toBaseComFF` lowers
-it to a real gate (`CircBaseComFF.lean:115`).  So a `pureOf`-transport theorem
-`c_eval C (pureOf f) = pureOf (denote c s).1` on an `H`-bearing circuit would require `H` to act
-trivially on the state — which is exactly what it does not do.
+`Circ.denote` sends `H` to the identity (`GateLang.lean`); `toBaseComFF` lowers it to a gate
+(`CircBaseComFF.lean`). So a theorem `c_eval C (pureOf f) = pureOf (denote c s).1` for a circuit
+with an `H` would need `H` to act trivially on the state, which it does not. The record band (§5–§7)
+does not change this.
 
-⇒ **The basis-state value column is confined to the `H`-free fragment, on every rail** — `denote`,
-`dSem`, `toBaseCom` and `toBaseComFF` alike.  Adding the record band fixes the guard convention
-(§5–§7); it does not and cannot fix this.
-
-And `CircuitLiftBoundary.hAcquiring` already pins that `gLoop1`, `gLoop3`, `gLoop4` and `gUnloop3`
-all acquire an `H` on inlining.  **So no basis-state induction will ever reach the G25 loops.**
-
-⇒ Coherence for those four must come from the channel column — `PairChan`, and the named-κ vent
-phases in `CircPairRail` (`embedU_Rz_pair` → `ventCell_pair` → `ventCorrectAt_pair` →
-`ventLoop_pair`).  That is not a detour around M4; it is where M4 lands. -/
+The loops `gLoop1`, `gLoop3`, `gLoop4` and `gUnloop3` contain an `H` after inlining. Their coherence
+comes from the channel column, with the vent phases of `CircPairRail` (`embedU_Rz_pair`,
+`ventCell_pair`, `ventCorrectAt_pair`, `ventLoop_pair`). -/
 
 /-- **`H` splits the rails by construction.**  `denote` erases it, the FF lowering emits it.
     Both by `rfl`, so this is a fact about the definitions rather than about any particular

@@ -512,12 +512,11 @@ theorem evalFloorR_congr (aenv : ArrEnv) :
 /-- **The refined floor is a lower bound — ∀ expression, ∀ environment, under the side
     condition.**
 
-    The `iteE` case is the whole point.  When the predicate is true, `eval` takes the `then` arm
-    and `GPred.floorCombine_le_then` applies — vacuously for an `isZero` predicate, because
-    `zeroTestsFalse` says that predicate is false.  When the predicate is false, `eval` takes the
-    `else` arm and `GPred.floorCombine_le_else` applies unconditionally, including for `isZero`,
-    where the combinator is the `else` arm and the inequality is an equality.  That is where the
-    refinement's extra tightness comes from: no `Cost.min` is taken at those nodes at all.
+    In the `iteE` case, when the predicate is true, `eval` takes the `then` arm and
+    `GPred.floorCombine_le_then` applies. For an `isZero` predicate this cannot happen, because
+    `zeroTestsFalse` says that it is false. When the predicate is false, `eval` takes the `else` arm
+    and `GPred.floorCombine_le_else` applies. At an `isZero` node the combinator is the `else` arm
+    itself and no `Cost.min` is taken, so the refined floor is tighter there.
 
     The `sum` cases are `CostBounds`'s, with the fold hypothesis restricted to the binder values
     the fold visits (`foldl_add_le_mem` / `scale_le_foldl_add_mem`) — `zeroTestsFalse` promises
@@ -682,9 +681,9 @@ theorem evalFloorR_sandwich (e : CostExpr) (env : VarEnv) (aenv : ArrEnv)
 `evalFloorR_le_eval` above is the semantic half of the refinement: given that every `isZero` guard
 the evaluation reaches is false, the refined floor is a floor.  Discharging that hypothesis at a
 concrete parameter point is a `decide` (§5b).  At symbolic parameters — the papers' point, where
-the folds are thousands wide and nothing reduces — it needs a reflection: a purely syntactic check
-that every `isZero` node of the expression is one of the two guard trees the artifact actually
-contains, so that §1's two arithmetic lemmas discharge all of them at once.
+the folds are thousands wide and nothing reduces — it needs a reflection: a syntactic check that
+every `isZero` node of the expression is one of the two guard trees of the artifact, so that §1's
+two arithmetic lemmas discharge all of them at once.
 
 The check lives here, in the language's namespace, because it mentions no arithmetic; its
 soundness proof is §5b″, because that is where §1's lemmas are. -/
@@ -693,9 +692,8 @@ soundness proof is §5b″, because that is where §1's lemmas are. -/
     modular multiplier's "is this window's constant zero?" test, written as a literal `GExpr`.
 
     It is compared with `==` (`GExpr` derives `DecidableEq`), so the check on the parse is one
-    `decide` and no pattern-match subtlety can widen it by accident.  The tree was extracted from
-    `shCEparse`, not copied from the paper: the parse's `isZero` predicates are exactly this tree
-    and the next one, in that order. -/
+    `decide`. The parse's `isZero` predicates are exactly this tree and the next one, in that
+    order. -/
 def unitWindowGuard : GExpr :=
   .mod (.mul (.mod (.pow (.var "a") (.pow (.lit 2) (.sub (.sub (.var "m") (.lit 1)) (.var "j"))))
                    (.var "N"))
@@ -724,11 +722,11 @@ def GPred.isUnitWindowGuard : GPred → Bool
 /-- **The syntactic check.**  Every `isZero` node of the expression is one of the two guard
     trees, and no `sum`/`sumDown` binder shadows `N`, `a` or `ainv`.
 
-    The second conjunct is not decoration: a binder rebinding `N` under a guard would make the
-    guard's modulus a fold index rather than the program's parameter, and the coprimality
-    hypothesis would then be a fact about a different number.  `shadowingSumProbe_is_refused`
-    (§5b″) is the control that this conjunct is live.  The binders `m`, `j` and `w` may be shadowed
-    freely — §1's lemmas quantify over their values, so nothing depends on them. -/
+    The second conjunct is needed because a binder that rebinds `N` under a guard would make the
+    guard's modulus a fold index, and the coprimality hypothesis would then be about a different
+    number. `shadowingSumProbe_is_refused` (§5b″) shows an expression that this conjunct refuses.
+    The binders `m`, `j` and `w` may be shadowed freely — §1's lemmas quantify over their values, so
+    nothing depends on them. -/
 def CostExpr.guardsAreUnitWindows : CostExpr → Bool
   | .lit _         => true
   | .rzAt _        => true
@@ -751,14 +749,13 @@ open FormalRV.QParamSpec.CorpusShorRow
 
 /-- **The subject — the symbolic cost of the parsed `Shor.prog`.**
 
-    Character for character the expression
-    `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean` binds as `shCE`; it is
-    rebound here under its own name only because `Parse` imports this file and the reverse import
-    would be a cycle.  The two are definitionally equal, so a downstream `rfl` moves any pin between
-    them.
+    It is the expression that `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean`
+    binds as `shCE`. It has its own name here because `Parse` imports this file and the reverse
+    import would be a cycle.  The two are definitionally equal, so a downstream `rfl` moves any pin
+    between them.
 
-    Delete the `prog_env shGadgets` / `prog_def shProgC` binding and this definition — hence
-    every control below — stops elaborating.  There is no Lean-side copy of the program. -/
+    It is built from `prog_env shGadgets` and `prog_def shProgC`, not from a copy of the program in
+    Lean. -/
 def shCEparse : CostExpr :=
   (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).getD (CostExpr.lit {})
 
@@ -770,13 +767,10 @@ def shCEparse : CostExpr :=
     condition is inhabited below. -/
 def floorRWitnessEnv : VarEnv := shorEnv 4 3 3 2 2 19
 
-/-! ### §5a. Ctrl-9 — the bracket is non-degenerate on the parse -/
+/-! ### §5a. The bracket is non-degenerate on the parse -/
 
 /-- The refined floor is strictly below the ceiling at the parse's own witness point:
-    `33522 < 36546` on the `t` column.  Had `evalFloorR` collapsed onto `evalCeil` — the way a
-    floor built from a `Cost.min` that was secretly `Cost.max`, or an `isZero` resolution that
-    picked the wrong arm, would — the two-sided bracket every downstream headline reports would be
-    a single point dressed up as an interval, and `#verify_clean` could not see it. -/
+    `33522 < 36546` on the `t` column, so the bracket is not a single point. -/
 theorem floorR_not_eq_ceil_witness :
     (shCEparse.evalFloorR floorRWitnessEnv []).t ≠ (shCEparse.evalCeil floorRWitnessEnv []).t := by
   decide
@@ -791,9 +785,8 @@ theorem floorR_lt_ceil_witness :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_lt_ceil_witness
 
-/-- **The other degeneracy.**  If the `isZero` resolution had done nothing, `evalFloorR` would
-    equal `evalFloor` and this file would have bought exactly zero tightening.  `33522 > 762`
-    refuses that: the refinement moves the `t` floor by a factor of 44 at the witness. -/
+/-- The refined floor is strictly above the unconditional floor at the witness: `33522 > 762` on the
+`t` column, a factor of 44. -/
 theorem floorR_strictly_above_unconditional_floor_witness :
     (shCEparse.evalFloor floorRWitnessEnv []).t < (shCEparse.evalFloorR floorRWitnessEnv []).t := by
   decide
@@ -801,8 +794,8 @@ theorem floorR_strictly_above_unconditional_floor_witness :
 #verify_clean
   FormalRV.Audit.Vanilla.SystemBounds.floorR_strictly_above_unconditional_floor_witness
 
-/-- The refined floor's `t` column at the witness, pinned.  The full five-field vector is
-`shCE_floorR_witness` in `SystemBounds/Parse.lean`. -/
+/-- The refined floor's `t` column at the witness. The five-field vector is a `#guard` at the end of
+this file. -/
 theorem floorR_t_at_witness : (shCEparse.evalFloorR floorRWitnessEnv []).t = 33522 := by
   decide
 
@@ -883,13 +876,11 @@ theorem floorR_sandwich_at_second_point :
 
 /-! ### §5b″. The side condition at symbolic parameters — the reflection
 
-§5b and §5b′ inhabit `zeroTestsFalse` by `decide`, at two small concrete points.  That is enough to
-show the headline is not vacuous and not enough for anything else: at the papers' point nothing
-reduces (the folds are thousands wide, and `eval` would have to compute `a^(2^4095) mod N`), so a
-`decide` cannot reach it and the refined floor as a lower bound at the RSA-2048 point would stay out
-of reach.
+§5b and §5b′ inhabit `zeroTestsFalse` by `decide`, at two small concrete points.  That shows only
+that the theorem is not vacuous: at the papers' point nothing reduces (the folds are thousands wide,
+and `eval` would have to compute `a^(2^4095) mod N`), so a `decide` cannot reach it.
 
-This section closes that gap.  It is a two-step composition, and neither step is new mathematics:
+This section proves the side condition at symbolic parameters, in two steps:
 
   1. `shCEparse_guardsAreUnitWindows` — a syntactic `decide` (the expression is closed; it does not
      mention the parameters at all) saying every `isZero` node of the parse is one of §4b's two
@@ -899,10 +890,9 @@ This section closes that gap.  It is a two-step composition, and neither step is
      any environment binding `N`, `a`, `ainv` to an odd modulus `> 1` and two of its units.
 
 The composition is `shCEparse_zeroTestsFalse_symbolic`, and `shCEparse_floorR_le_eval` is then the
-headline applied to the parse under the arithmetic hypotheses — `N` odd (NOT in the
-parsed `requires`; see the module docstring's "Provenance of the hypotheses" and
-`floorR_needs_N_odd`), `N > 1`, and the coprimality pair (which is in it, via
-`coprime_of_mul_mod_eq_one`). -/
+theorem applied to the parse under the arithmetic hypotheses — `N` odd (not in the parsed
+`requires`; see the module docstring's "Provenance of the hypotheses" and `floorR_needs_N_odd`),
+`N > 1`, and the coprimality pair (which is in it, via `coprime_of_mul_mod_eq_one`). -/
 
 /-- `GExpr.eval` on a variable is the named lookup — spelled once so the guard-tree cases below can
     be stated in terms of `envLook` and rewritten with the environment hypotheses. -/
@@ -994,8 +984,7 @@ theorem shCEparse_guardsAreUnitWindows :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_guardsAreUnitWindows
 
-/-- **The side condition on the parse, at symbolic parameters.**  This is the theorem the
-    open note in the previous revision of this file recorded as missing.  It says: at every
+/-- **The side condition on the parse, at symbolic parameters.**  At every
     `shorEnv m bits N a ainv rec` with `N` odd and `> 1` and `a`, `ainv` units mod `N` — hypotheses
     of which `N` odd is not a parsed-`requires` fact — every `isZero` guard `Shor.prog`'s cost
     expression reaches is false.  No parameter is concrete; nothing is evaluated. -/
@@ -1096,32 +1085,26 @@ theorem floorR_le_eval_at_rsa_shaped_points (k m bits rec : Nat) :
 
 /-! ### §5b⁗. Controls on the reflection itself
 
-The reflection could be green and empty in three ways: the syntactic check could accept
+The reflection could say nothing in three ways: the syntactic check could accept
 everything, the symbolic route could prove something weaker than the `decide` route already had,
 or the shadowing conjunct could be dead.  One control each.
 
-The first of the three — `zeroGuardProbe_is_refused_by_the_shape_check` — is stated in §5c
-below rather than here, beside the `zeroGuardProbe` definition it names: Lean needs that
-definition in scope before the theorem, and stating it above turns the name into an
-auto-bound free variable that `decide` cannot see. -/
+The control for the first, `zeroGuardProbe_is_refused_by_the_shape_check`, is in §5c, after the
+definition of `zeroGuardProbe`. -/
 
-/-- **The symbolic route reaches the pinned point.**  `k = 0, m = 4, bits = 3, rec = 19` is the
-    artifact's witness environment (`N = 3, a = 2, ainv = 2`), where §5a pins the floor at 33522
-    and the value at 35370 by `decide`.  So the ∀-theorem's hypotheses are satisfiable, and the
-    conclusion it delivers there is the same `Cost.le` the concrete route delivered — the
-    reflection did not quietly prove a different, weaker statement. -/
+/-- The symbolic theorem at the witness. `k = 0, m = 4, bits = 3, rec = 19` is the artifact's
+witness environment (`N = 3, a = 2, ainv = 2`), where the floor is 33522 and the value 35370 on the
+`t` column. The theorem's hypotheses are therefore satisfiable, and its conclusion there is that of
+`floorR_le_eval_at_witness`. -/
 theorem floorR_le_eval_at_witness_via_symbolic :
     Cost.le (shCEparse.evalFloorR floorRWitnessEnv []) (shCEparse.eval floorRWitnessEnv []) :=
   floorR_le_eval_at_rsa_shaped_points 0 4 3 19
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_le_eval_at_witness_via_symbolic
 
-/-- **The shadowing conjunct is live.**  This probe's `isZero` is the first guard tree — the shape
-    half of the check passes — but a `sum` binder named `"N"` rebinds the modulus underneath it, so
-    the guard would be tested at a fold index rather than at the program's `N` and §1's arithmetic
-    would say nothing about it.  `guardsAreUnitWindows` refuses it.  Delete the `v != "N"`
-    conjunct from §4b and this theorem fails; `zeroTestsFalse_of_unitWindowGuards` would then be
-    unprovable, which is the honest signal. -/
+/-- An expression that only the shadowing conjunct refuses. Its `isZero` is the first guard tree, so
+the shape half of the check passes, but a `sum` binder named `"N"` rebinds the modulus. The guard
+would be tested at a fold index, and §1's arithmetic says nothing about that. -/
 def shadowingSumProbe : CostExpr :=
   .sum "N" (.lit 0) (.lit 1) (.iteE (.isZero unitWindowGuard) (.lit {}) (.lit {}))
 
@@ -1137,13 +1120,12 @@ theorem shadowingSumProbe_passes_the_shape_half :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shadowingSumProbe_passes_the_shape_half
 
-/-! ### §5c. Negative controls — the hypotheses are doing work -/
+/-! ### §5c. Negative controls: the hypotheses are needed -/
 
 /-- **The side condition is necessary.** This two-node expression refutes `evalFloorR_le_eval`
     without it: its `isZero` predicate is true (`0 = 0`), `eval` takes the empty `then` arm,
     `evalFloorR` takes the `{t := 5}` `else` arm, and `5 ≤ 0` is false — at every parameter point,
-    however odd and coprime.  So the `zeroTestsFalse` hypothesis of the headline is not
-    decoration. -/
+    however odd and coprime.  So `evalFloorR_le_eval` needs its `zeroTestsFalse` hypothesis. -/
 def zeroGuardProbe : CostExpr :=
   .iteE (.isZero (.lit 0)) (.lit {}) (.lit { t := 5 })
 
@@ -1209,15 +1191,14 @@ theorem evenLegalEnv_meets_the_parsed_requires_arithmetic :
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.evenLegalEnv_meets_the_parsed_requires_arithmetic
 
 /-- **`N` odd is necessary, on the parse.**  At `evenLegalEnv` the refined floor is not below
-    the exact cost: refined `t = 33522` against exact `t = 23610` (`#eval`'d below).  The reason is
-    the modulus: `3·2^w ≡ 0 (mod 4)` for `w ≥ 2`, so the first `isZero` guard is true at some
-    windows, `eval` takes its cheap `then` arm, and the resolved `else` arm overshoots.
+    the exact cost: refined `t = 33522` against exact `t = 23610` (the `#guard`s at the end of this
+    file).  The reason is the modulus: `3·2^w ≡ 0 (mod 4)` for `w ≥ 2`, so the first `isZero` guard
+    is true at some windows, `eval` takes its cheaper `then` arm, and the resolved `else` arm is
+    above it.
 
-    Consequences for every consumer of this file: (1) `∀ p, p.legalAt dim → Cost.le (floorR) (eval)`
-    is false, since this point is `legalAt 27`; (2) `hodd` in `shCEparse_floorR_le_eval` cannot be
-    dropped or derived from the parsed `requires`; (3) an RSA-point bracket must be reported as
-    holding under `N` odd (there: `two_pow_succ_add_one_odd 2046`), never "under the artifact's own
-    `requires`". -/
+The point is `legalAt 27`, so `hodd` in `shCEparse_floorR_le_eval` cannot be dropped or derived from
+the parsed `requires`. A bracket at the RSA point holds under `N` odd (there
+`two_pow_succ_add_one_odd 2046`) and not under the `requires` alone. -/
 theorem floorR_needs_N_odd :
     ¬ Cost.le (shCEparse.evalFloorR evenLegalEnv []) (shCEparse.eval evenLegalEnv []) := by
   decide
@@ -1248,8 +1229,8 @@ theorem modexp_zero_test_needs_N_gt_one :
 
 /-! ### Computed, not verified
 
-`#eval`/`#guard` — "compiles and counts", not kernel-checked theorems. Every one of them that a
-headline depends on has a `decide`-proved twin above. -/
+`#eval`/`#guard` — "compiles and counts", not kernel-checked theorems. Those that a main theorem
+depends on are also proved by `decide` above. -/
 
 #guard shCEparse.evalFloorR floorRWitnessEnv [] ==
   { t := 33522, toff := 4788, cliff := 10398, rot := 20742, meas := 4 }

@@ -10,8 +10,8 @@ the same placement rule `Circ.place` follows, so a caller can relabel a callee's
 instead of re-deriving them, which is how a placed call can cite its callee rather than inline it.
 It defines `Band.shiftQ off`, which adds `off` to a `Space.q` band's endpoints and is the identity
 on a `Space.c` band, and `Writer.shiftQ`, which shifts a writer band by band and leaves the written
-value untouched. `wires_shiftQ_range` shows that a shifted qubit band is the old one translated,
-`shiftQ_fixes_c_range` and its companions that record bands are fixed,
+value untouched. `wires_shiftQ_range` shows that a shifted qubit band is the original one
+translated, `shiftQ_fixes_c_range` and its companions that record bands are fixed,
 `shiftQ_fixes_every_classical_band` and `writer_shiftQ_fixes_a_classical_ketE` are the enforcement
 pair matching the circuit side, and `shiftQ_moves_a_qubit_band` and
 `the_two_spaces_are_treated_differently` show the shift is not the identity.
@@ -62,7 +62,7 @@ def Writer.shiftQ (off : SExpr) : Writer → Writer
 
 /-! ## §2  What it does to wires. -/
 
-/-- **A shifted qubit band is the old one, translated.** -/
+/-- **A shifted qubit band is the original one, translated.** -/
 theorem wires_shiftQ_range (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) (d a b : Nat)
     (hoff : SExpr.evalF de F c off = ((d : Nat) : ℂ))
     (hlo : SExpr.evalF de F c lo = ((a : Nat) : ℂ))
@@ -90,7 +90,7 @@ theorem wires_shiftQ_range (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr)
   show 0 + (d + a) + j = d + (0 + a + j)
   omega
 
-/-- **A record band is untouched — the whole point.** -/
+/-- A shift leaves a record band unchanged. -/
 theorem shiftQ_fixes_c_range (off lo hi : SExpr) :
     Band.shiftQ off (.range Space.c lo hi) = .range Space.c lo hi := rfl
 
@@ -108,9 +108,9 @@ theorem wires_shiftQ_c (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) :
 
 /-! ## §3  The enforcement pair — the spec side matches the circuit side, theorem for theorem.
 
-`Audit/PlacementFixesRecords.place_cif_fixes_slot` says the CIRCUIT's record slot survives a
-placement.  `shiftQ_fixes_every_classical_band` says the SPEC's does.  If the two ever disagree
-again, a row proved at the shifted bands would be about a different circuit than the one placed. -/
+`PlacementFixesRecords.place_cif_fixes_slot` says that a placement keeps the circuit's record slot,
+and `shiftQ_fixes_every_classical_band` says that it keeps the spec's. If the two disagreed, a row
+proved at the shifted bands would be about a different circuit than the one placed. -/
 
 /-- **No classical band moves, in any shape.** -/
 theorem shiftQ_fixes_every_classical_band (off : SExpr) :
@@ -139,8 +139,8 @@ theorem shiftQ_moves_a_qubit_band :
   injection h1 with _ hlo _
   exact SExpr.noConfusion hlo
 
-/-- …and the two shapes are genuinely different at the same offset: qubit moves, record does
-not.  This is the pair the circuit side must keep matching. -/
+/-- The two shapes differ at the same offset: the qubit band moves and the record band does not.
+This is the pair the circuit side must keep matching. -/
 theorem the_two_spaces_are_treated_differently :
     Band.shiftQ (SExpr.lit 5) (.range Space.q (SExpr.lit 1) (SExpr.lit 3))
         ≠ Band.range Space.q (SExpr.lit 1) (SExpr.lit 3)

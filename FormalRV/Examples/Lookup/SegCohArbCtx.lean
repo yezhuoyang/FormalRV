@@ -41,7 +41,7 @@ open FormalRV.Framework
 `lookupVar_off_keys`, `CoversOn` and `specTriple_of_agreeOn` mention no corpus block, so they live
 beside the rest of the congruence family in `FormalRV/QParamSpec/QParam/QParamCtxCongr.lean` §5
 (namespace `FormalRV.QParamSpec.QParamSpec.CtxCongr`, `open`ed above).  Everything below is the
-Lookup lane's use of them. -/
+lookup proof's use of them. -/
 
 /-! ## §2 The covering list for `Lookup.prog`'s three blocks -/
 
@@ -138,11 +138,11 @@ theorem agreeOn_segCtxGen
   · exact hsh "rows" (by decide)
   · exact hsh "wd" (by decide)
 
-/-- the four non-`vars` fields, pinned at their `segCtxGen` values.  These are equalities and
-    not weaker `lookupArr`/`lookupAmp` conditions by necessity: `SExpr.varsOf` does not record the
-    name of an array (`.idx nm i ↦ i.varsOf`) or of an amplitude family (`.amp nm i ↦ i.varsOf`),
-    so the congruence has no way to localise either lookup to a name list, and `Band.varsOf`
-    records no register at all.  `c.arrs = [("T", tf)]` is therefore the honest hypothesis. -/
+/-- The four fields other than `vars`, fixed at their `segCtxGen` values. They are equalities and
+not the weaker `lookupArr`/`lookupAmp` conditions, because `SExpr.varsOf` does not record the name
+of an array (`.idx nm i ↦ i.varsOf`) or of an amplitude family (`.amp nm i ↦ i.varsOf`), and
+`Band.varsOf` records no register. So the congruence cannot restrict these lookups to a list of
+names. -/
 structure FieldsPinned (c : Ctx) (tf : ℕ → ℂ) : Prop where
   arrs  : c.arrs = [("T", tf)]
   amps  : c.amps = []
@@ -430,9 +430,8 @@ theorem all_three_rows_at_a_junk_context_unconditional :
   · exact transport_to_c lkLookupReq lkLookup_covered _ 1 2 0 2 5 2 2 0 12 0 0 14 16 tfNC
       (lkCtxAt_segCtxJunk 1 2 0 2 5 2 2 0 12 0 0 14 16 tfNC) _ h3
 
-/-- **And the shadow list is load-bearing, not decorative.**  A context that binds one of the
-    seventeen — here the ket's own `Σ k` binder name — fails `LkCtxAt`, so §4 does not silently
-    apply to it. -/
+/-- A context that binds one of the seventeen names, here the ket's own `Σ k` binder `k`, does not
+satisfy `LkCtxAt`, so §4 does not apply to it. -/
 theorem the_shadow_condition_is_refutable
     (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ) :
     ¬ (∀ s ∈ lkShadowNames,
@@ -511,10 +510,9 @@ theorem segCtxShadowed_ne_segCtxGen (d W addrB ancB posB posS sl ss ct base tOff
   have hk := congrArg (fun x => (Ctx.vars x).length) h
   simp [segCtxShadowed, segCtxGen] at hk
 
-/-- **What was actually gained, stated honestly**: at any single `c` satisfying `LkCtxAt` the
-    two forms are equivalent — the transport is an `Iff`.  The strengthening is in the
-    Quantifier: `SegCohStride`'s rows speak about one constructed context, this one about every
-    context that satisfies nine named equations. -/
+/-- At a single `c` that satisfies `LkCtxAt` the two forms are equivalent. The rows of
+`SegCohStride` speak about one constructed context; those of §4 speak about every context that
+satisfies `LkCtxAt`. -/
 theorem the_two_forms_are_equivalent_at_a_fixed_context
     (c : Ctx) (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ)
     (hc : LkCtxAt c d W addrB ancB posB posS ct base tOff tf) (C : BaseCom dim) :
@@ -528,9 +526,8 @@ theorem the_two_forms_are_equivalent_at_a_fixed_context
     (by rw [hc.fields.arrs]; rfl) (by rw [hc.fields.amps]; rfl)
     (by rw [hc.fields.regs]; rfl) (by rw [hc.fields.rbase]; rfl)
 
-/-- **The nine named equations are load-bearing, not decorative** — `LkCtxAt` at the wrong
-    depth is refutable, so `lkSeg_row_at_an_arbitrary_ctx` cannot be aimed at a context whose `d`
-    disagrees with the `d` of its own lowering hypothesis. -/
+/-- `LkCtxAt` at the wrong depth is false, so `lkSeg_row_at_an_arbitrary_ctx` cannot be aimed at a
+    context whose `d` disagrees with the `d` of its own lowering hypothesis. -/
 theorem the_named_equations_are_load_bearing
     (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ) :
     ¬ LkCtxAt (segCtxGen d W addrB ancB posB posS sl ss ct base tOff cb dim tf)
@@ -543,7 +540,7 @@ theorem the_named_equations_are_load_bearing
 /-! ### §7b …and `CoversOn` is not trivially true
 
 Both halves of it bite.  A list carrying only the block's own nine parameters fails on the
-`define` lane, so the seventeen shadowed names in `lkShadowNames` are forced by the conservative
+`define` table, so the seventeen shadowed names in `lkShadowNames` are forced by the conservative
 `SExpr.varsOf` / `DefEnvFresh` analysis and are not padding. -/
 
 theorem CoversOn_is_refutable : ¬ CoversOn ["d"] lkSegReq lkDefs := by

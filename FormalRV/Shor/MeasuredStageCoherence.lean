@@ -306,9 +306,10 @@ theorem MeasCompatible_of_agree_except (c : Nat) (eg : EGate) (h_avoid : AvoidsW
   rw [← hf1] at key
   exact key
 
-/-! ## §9. The phase-perfect frontier — the honest interface for measured wires that do depend on
-    the branch bit (e.g. a controlled adder's carries), which `MeasCompatible` provably cannot
-    supply. -/
+/-! ## §9. Phase-perfect subgadgets
+
+The interface for measured wires that depend on the branch bit, such as a controlled adder's
+carries, which `MeasCompatible` does not cover. -/
 
 /-- `PhasePerfectPreserving dim B f₁ f₂` — the measured `EGate` `B` preserves the off-diagonal outer
     product `|f₁⟩⟨f₂|` (mapping it to `|applyNat B f₁⟩⟨applyNat B f₂|`).  This is the density fact a
@@ -421,20 +422,14 @@ theorem measANDUncompute_pure_step₂ {dim : Nat} (a b c : Nat)
       h0₁, h0₂, h1₁, h1₂, smul_outer_product₂, sqrt2_half_mul_star, ← add_smul]
   norm_num
 
-/-- **The off-diagonal phase-perfect measured-AND slice ** — Gidney's measurement-based
-    AND-uncompute preserves the off-diagonal outer product `|f₁⟩⟨f₂|`, mapping it to
-    `|update f₁ c 0⟩⟨update f₂ c 0|`, provided each branch independently satisfies its AND
-    constraint `f_k c = f_k a ∧ f_k b` — with no requirement that `f₁ c = f₂ c`.  This is exactly
-    the coherence `measReset_outer` / `MeasCompatible` cannot supply: the measured wire `c` may
-    carry different values on the two branches, yet coherence survives because the
-    classically-controlled `CZ` fixup makes both measurement outcomes land on the same cleaned
-    state.  The correct model for a temporary-AND uncompute whose ancilla is data-dependent — e.g.
-    the Babbush lookup's `ctrl ∧ address` AND-ancilla on any pair with differing address (formally
-    not `MeasCompatible`, see `MeasuredBabbushCoherence`; whether the QPE prefix supplies such pairs
-    is an open bridge), or the controlled adder's carries.  A first step toward a phase-perfect
-    `EGate` measurement model (the `mz` constructor is currently modelled by the decohering
-    `measReset`, which is why the value-layer `MeasCompatible` route only closes same-measured-value
-    pairs). -/
+/-- **Gidney's measured AND-uncompute preserves off-diagonal outer products.** It maps `|f₁⟩⟨f₂|` to
+`|update f₁ c 0⟩⟨update f₂ c 0|` when each branch satisfies its own AND constraint `f_k c = f_k a ∧
+f_k b`. The branches may disagree on the measured wire `c`, which `measReset_outer` and
+`MeasCompatible` do not allow: the classically controlled `CZ` fixup brings both measurement
+outcomes to the same cleaned state. This is the case of an AND ancilla that depends on the data,
+such as `ctrl ∧ address` in a lookup or the carries of a controlled adder. The lemma is about the
+density program `measANDUncompute`; the `EGate` constructor `mz` is modelled by `measReset`, which
+has no phase fixup. -/
 theorem measANDUncompute_outer {dim : Nat} (a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)

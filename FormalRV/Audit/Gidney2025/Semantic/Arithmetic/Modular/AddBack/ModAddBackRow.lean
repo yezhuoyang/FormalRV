@@ -18,7 +18,7 @@ with `F = 3*(bits+1)+2`, which computes
 `gModAddBack_lower` (§2), the channel as a `J+2`-slot mixture `MxLC_modAddBack` (§3), that the data
 map is `modAddBackValNat` (§4: `dataMap_target`, `cx_makes_the_flag`; §5: `gModAddBackVal_value`),
 that the assumed state is the adder's input shape (`input_is_adder_input_F`, §6), the row
-`gidneyModAddBack_correct` (§7) and its binding to the resource lane's parse
+`gidneyModAddBack_correct` (§7) and its binding to the parse of the resource proof
 (`gBackReqRow_is_gBackReq`, §8).
 
 ## Flag, records and fuel
@@ -187,8 +187,8 @@ theorem MxLC_modAddBack (dim J P CB : Nat)
 
     modAddBackVal(bits, p, b) = (b + bit(b, bits) * p) % 2^(bits+1)
 
-and at `bits = J+1` that is `modAddBackValNat J P b` below.  §3's data map computes it on the
-target register, and every step is a citation:
+and at `bits = J+1` that is `modAddBackValNat J P b` below.  §3's data map computes it on the target
+register, in three steps:
 
     the CX             writes `bit(b, J+1)` onto the flag, which is `carry_idx (J+2)` and reads
                        `target_idx (J+1)` -- so the input becomes exactly the shape
@@ -196,13 +196,12 @@ target register, and every step is a citation:
     §9                 the conjugation is `conditionalAddConstGate`, off the in-band carries
     the shipped lemma  `(x + (if flag then N else 0)) % 2^bits` on the target register
 
-**This is why §9 had to exist.**  The flag is `carry_idx (J+2)`, so `AddConstIsAddition` §7 --
-which excludes every carry index -- cannot speak about this gadget at all.  §9 excludes only
-`m < J+2`, and `modAddBack_flag_off_band` is the discharge.
+The flag is `carry_idx (J+2)`, so `AddConstIsAddition` §7, which excludes every carry index, does
+not apply to this gadget. §9 there excludes only `m < J+2`, and `modAddBack_flag_off_band` supplies
+this.
 
-And the flag placement is the one that works: `adder_n_qubits (J+2) = 3*(J+2)+2` is the flag, so
-`conditionalAddConstGate_state_eq` applies with equality and none of the off-by-one recorded in
-`AddConstIsAddition` §8 is in play. -/
+`adder_n_qubits (J+2) = 3*(J+2)+2` is the flag, so
+`conditionalAddConstGate_state_eq` applies with equality. -/
 
 /-- the `.prog`'s `modAddBackVal(bits, p, b)` as a `Nat`, at `bits = J+1`. -/
 def modAddBackValNat (J P b : Nat) : Nat :=
@@ -305,11 +304,10 @@ theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat
 
 /-! ## §6 The assumed state is the adder's input shape
 
-`assumes` prepares `|b⟩` on the stride-3 target band and `|0⟩` on the flag.  `Corpus/Rail`'s
-`strideWires a st n` is literally what `StridedBand` §1 computes, so `writeBits_stride_at` /
-`_off` apply unchanged -- the strided `writeBits` side was already built, only `Band.wires` was
-missing.  What is left is that the resulting `BasisFn` is `adder_input_F (J+2) 0 b`, which is what
-every shipped arithmetic lemma takes. -/
+`assumes` prepares `|b⟩` on the stride-3 target band and `|0⟩` on the flag.  `strideWires a st n`
+(`QParamSpec/Basis/Rail`) is what `StridedBand` §1 computes, so `writeBits_stride_at` / `_off`
+apply. The section shows that the resulting `BasisFn` is `adder_input_F (J+2) 0 b`, the input of the
+arithmetic lemmas. -/
 
 theorem input_is_adder_input_F (J bv : Nat) :
     setAt (writeBits (strideWires 1 3 (J + 2)) bv (fun _ => false)) (3 * (J + 2) + 2) false
@@ -478,12 +476,10 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
     rw [hbasis]
     exact hchan
 
-/-! ## §8 The ledger binding
+/-! ## §8 The binding to the parsed block
 
-A proved row is uncounted unless its own file binds the block.  The survey's corpus is one
-directory plus every file containing a `qparmspec_def`; `gBackReq` lives in
-`FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean`, so without this the row above
-would be proved and invisible.  Same lesson as `SegCohTransport`. -/
+`gBackReqRow` is read from the `.prog` in this file and equals `gBackReq`, the block that
+`Resource/Logical/Gadgets/Adders.lean` reads. -/
 
 qparmspec_def gBackReqRow from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "gidneyModAddBack"

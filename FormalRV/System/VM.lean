@@ -96,15 +96,14 @@ the footprint fits. -/
 def admits (B : Board) (t : Trace) : Bool :=
   traceOK t && t.all (fun o => decide (0 < o.dur)) && decide ((footprint t).length ≤ B.qubits)
 
-/-! ## §3. The adversarial tests — every cheat, blocked. -/
+/-! ## §3. Traces the VM must refuse or accept. -/
 
 /-- Two gates on one qubit at the same time are refused, whatever the operations are for. -/
 theorem rejects_simultaneous_use :
     traceOK [⟨[0, 1], 0, 5⟩, ⟨[0, 2], 3, 5⟩] = false := by decide
 
 /-- **The same two gates, disjoint in time — accepted.**  Reuse is legitimate; simultaneity is
-not.  Stated beside the previous theorem so the rejection is attributable to the overlap and not to
-the sharing. -/
+not.  So the refusal in the previous theorem is due to the overlap in time. -/
 theorem accepts_sequential_reuse :
     traceOK [⟨[0, 1], 0, 3⟩, ⟨[0, 2], 3, 5⟩] = true := by decide
 
@@ -117,9 +116,7 @@ theorem accepts_parallel_disjoint :
 
 A prover that wants two owners of qubit 0 at time 0 declares one of them instantaneous: `traceOK`
 alone accepts it, because a zero-length interval overlaps nothing.  `admits` refuses, because
-`0 < dur` is required of every operation.
-
-Without this the whole ownership check is defeatable in one line. -/
+`0 < dur` is required of every operation. -/
 theorem zero_duration_hides_conflicts :
     traceOK [⟨[0], 0, 0⟩, ⟨[0], 0, 5⟩] = true
       ∧ admits ⟨"b", 100⟩ [⟨[0], 0, 0⟩, ⟨[0], 0, 5⟩] = false := by
@@ -132,15 +129,15 @@ theorem finite_qubits_bind :
       ∧ admits ⟨"small", 2⟩ [⟨[0, 1], 0, 5⟩, ⟨[2], 6, 5⟩] = false := by
   refine ⟨by decide, by decide⟩
 
-/-- **And the VM is semantics-blind.**  Two traces differing only in which qubits they name — a
-"data" qubit and an "ancilla", say — are treated identically.  The VM has no way to prefer one. -/
+/-- Two traces that differ only in which qubits they name get the same verdict. -/
 theorem vm_is_semantics_blind :
     traceOK [⟨[0], 0, 5⟩, ⟨[1], 0, 5⟩] = traceOK [⟨[42], 0, 5⟩, ⟨[99], 0, 5⟩] := by decide
 
 /-! ## §4. The lifting — one body, any trip count.
 
-The only reason this VM reaches RSA scale.  Trips are sequential, so cross-trip conflict is
-impossible; conflict-freedom of the loop reduces to conflict-freedom of one body. -/
+A shifted trace is conflict-free exactly when the trace is, so one check of a loop body covers every
+trip. This is how the VM handles large trip counts. Trips that do not overlap in time cannot
+conflict with each other. -/
 
 /-- Shift a trace forward in time — what the `k`-th trip of a loop looks like. -/
 def shift (Δ : Nat) : Trace → Trace
@@ -171,42 +168,37 @@ theorem conflictsAny_shift (Δ : Nat) (o : Occ) : ∀ t : Trace,
       simp only [shift, conflictsAny, conflict_shift, conflictsAny_shift Δ o xs]
 
 /-- **Time-shifting preserves conflict-freedom — exactly.**  A body that is safe is safe whenever
-it runs, and a body that is unsafe stays unsafe: an equality, not an implication, so the lifting
-cannot launder a broken body. -/
+it runs, and a body that is unsafe stays unsafe: the statement is an equality. -/
 theorem traceOK_shift (Δ : Nat) : ∀ t : Trace, traceOK (shift Δ t) = traceOK t
   | [] => rfl
   | o :: os => by
       simp only [shift, traceOK, conflictsAny_shift, traceOK_shift Δ os]
 
 /-- **One body check suffices for every trip.**  A conflict-free body remains conflict-free at
-trip `k`, at every `k` — so the VM checks the body once and the loop is safe at `10¹¹` trips.
-
-This is what replaces the FTQ-VM's `_expand_repeat`: a proof obligation instead of an
-enumeration. -/
+trip `k`, at every `k` — so the VM checks the body once. The statement is about each trip alone.
+That consecutive trips do not conflict with each other is
+`Schedule.body_fits_no_cross_trip_conflict`. -/
 theorem loop_safe_of_body_safe (body : Trace) (h : traceOK body = true) (k Δ : Nat) :
     traceOK (shift (k * Δ) body) = true := by
   rw [traceOK_shift]; exact h
 
-/-- **And the footprint does not grow with trips.**  A shifted body names the same qubits, so a
-loop's space demand is its body's — the space/time asymmetry that makes a finite board sufficient
-for an unbounded computation. -/
+/-- A shifted trace has the same footprint, so the space a loop needs does not grow with the number
+of trips. -/
 theorem footprint_shift (Δ : Nat) : ∀ t : Trace, footprint (shift Δ t) = footprint t
   | [] => rfl
   | o :: os => by simp only [shift, footprint, footprint_shift Δ os]
 
-/-! ## §5. What this core deliberately omits.
+/-! ## §5. What this core does not cover.
 
-Named so nothing is mistaken for covered:
-
-* **Cross-trip qubit reuse across a non-sequential composition.**  `loop_safe_of_body_safe` assumes
-  trips do not overlap in time.  A parallel loop is a different theorem and this VM has no `par`.
+* **Trips that overlap in time.** `loop_safe_of_body_safe` is about one trip at a time, and this VM
+  has no parallel composition.
 * **The schedule itself.**  This core decides whether a given trace is admissible; choosing start
   times is a compiler's job, and a bad schedule is rejected, not repaired.
-* **Everything semantic.**  Whether the program computes anything is not a question this layer can
-  ask, and `vm_is_semantics_blind` is the proof that it cannot. -/
+* **Everything semantic.**  The VM does not check what the program computes
+  (`vm_is_semantics_blind`). -/
 
-/-- **The lifting hypothesis is load-bearing.**  Two trips that do overlap in time can conflict
-even though the body is conflict-free — so sequentiality is doing real work, not decoration. -/
+/-- Two trips that overlap in time can conflict although the body is conflict-free, so the condition
+that trips run one after the other is needed. -/
 theorem overlapping_trips_can_conflict :
     traceOK [⟨[0], 0, 5⟩] = true
       ∧ traceOK ([⟨[0], 0, 5⟩] ++ shift 2 [⟨[0], 0, 5⟩]) = false := by

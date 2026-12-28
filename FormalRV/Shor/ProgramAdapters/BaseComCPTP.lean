@@ -154,12 +154,11 @@ theorem comOK_foldr {dim : Nat} (cells : Nat → BaseCom dim) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.comOK_foldr
 
-/-! ## §5. Controls — the well-formedness premise is load-bearing -/
+/-! ## §5. Control: the well-formedness premise is necessary -/
 
-/-- **The device bound is load-bearing for trace.**  At `dim = 1` measuring wire `1` — one
-    past the device — the projectors do not sum to the identity: `proj 1 1 true + proj 1 1 false`
-    is not `1`.  So `c_eval_trace_preserving`'s `n < dim` premise is not decoration, and a caller
-    who drops it is not proving a channel property. -/
+/-- **Trace preservation needs the device bound.**  At `dim = 1`, measuring wire `1`, one past the
+device, the projectors do not sum to the identity: `proj 1 1 true + proj 1 1 false ≠ 1`. The premise
+`n < dim` of `c_eval_trace_preserving` therefore cannot be dropped. -/
 theorem meas_off_device_breaks_completeness :
     BaseUCom.proj 1 1 true + BaseUCom.proj 1 1 false ≠ (1 : Square 1) := by
   intro h
@@ -168,7 +167,6 @@ theorem meas_off_device_breaks_completeness :
   simp [BaseUCom.proj, pad_u, Matrix.one_apply_eq] at h0
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.meas_off_device_breaks_completeness
-
 
 end
 

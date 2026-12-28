@@ -10,17 +10,16 @@ This module proves two facts about checked PPM layerings. §1 is the layer-count
 `⌈n/w⌉` merges (`layers_ge_of_layeringOK`, `layeredPPM_layers_ge`, `merges_ge_ceil`,
 `merges_ge_ceil_of_width_le`). §2 is the LP admissibility relation `lpOpCompat`: on the three-LP
 architecture the tree's parallelism-maximising scheduler returns the serial layering
-(`lp_greedy_is_serial`), so width one is forced by a relation, not chosen (`lp_width_one_forced`);
-§2 has its own banner at its head.
+(`lp_greedy_is_serial`), so width one follows from the relation (`lp_width_one_forced`).
 
 ## The floor
 
-The lower half of the Vanilla-Shor runtime bracket rests on one arithmetic fact: a schedule is a
+The lower half of the runtime bracket of textbook Shor rests on one arithmetic fact: a schedule is a
 `layeringOK`-checked certificate, its layers are capped at `width`, and its flatten is the program,
 so the layer count is bounded below by the program length divided by the width. The rest of the
-lower side multiplies this floor by a per-merge period. The floor is derived, not assumed: no depth
-is hypothesised, the only inputs are `LayeredPPM.hlayer` (the commutation/width obligation a
-`LayeredPPM` carries as a field) and `0 < w`, and the bound holds for every admissible execution.
+lower side multiplies this floor by a per-merge period. No depth is assumed. The only inputs are
+`LayeredPPM.hlayer` (the commutation/width obligation a `LayeredPPM` carries as a field) and
+`0 < w`, and the bound holds for every admissible execution.
 
 ## What it reads
 
@@ -45,7 +44,7 @@ open FormalRV.System.PPMBridge
 
 /-- **Any checked layering of width `w` has at least `|p| / w` layers.**
 
-Stated as a product (`p.length ≤ ls.length * w`) so no `Nat` division can truncate silently; §1.3
+Stated as a product (`p.length ≤ ls.length * w`) so no `Nat` division truncates; §1.3
 converts it to the ceiling form the runtime bound consumes.
 
 The two clauses of `layeringOK` that carry the content are `layeringOK_flatten` (the layering runs
@@ -98,8 +97,8 @@ theorem ceilDiv_le_of_le_mul {n layerCount w : Nat} (hw : 0 < w) (h : n ≤ laye
     omega
   omega
 
-/-- **The merge floor, in ceiling form.**  A width-`B.width` schedule of `B.prog` costs at
-least `⌈|B.prog| / B.width⌉` merges — the quantity §B.4 X3/X5 multiplies by the per-merge period. -/
+/-- **The merge floor, in ceiling form.**  A width-`B.width` schedule of `B.prog` costs at least
+`⌈|B.prog| / B.width⌉` merges. A runtime lower bound multiplies this by the per-merge period. -/
 theorem merges_ge_ceil (B : LayeredPPM) (hw : 0 < B.width) :
     (B.prog.length + B.width - 1) / B.width ≤ merges B.layers :=
   ceilDiv_le_of_le_mul hw (layeredPPM_layers_ge B)
@@ -110,7 +109,7 @@ theorem merges_ge_ceil (B : LayeredPPM) (hw : 0 < B.width) :
 
 The runtime bound is stated against a `CodeModel`'s maximum admissible width `w`, not against the
 particular schedule's `B.width`; a schedule narrower than the cap only costs more merges, so the
-`w`-ceiling is still a floor.  This is the form §B.4 X5 composes with `hM1 : B.width ≤ M.width`.
+`w`-ceiling is still a floor.
 
 `0 < w` is required but `0 < B.width` is not: a `LayeredPPM` of width `0` can only have an empty
 layering, hence an empty program, and the bound is then trivially satisfied. -/
@@ -135,12 +134,11 @@ theorem layers_ge_tight :
 
 #verify_clean layers_ge_tight
 
-/-- **And the floor bites: no width-2 schedule of a four-measurement program has fewer than
+/-- **No width-2 schedule of a four-measurement program has fewer than
 two layers.**
 
-Derived from `layers_ge_of_layeringOK`, not re-`decide`d — so it tests the headline rather than the
-checker.  `LayerSchedule.overwide_rejected` is the checker-side counterpart on one candidate
-layering; this quantifies over all of them. -/
+It is derived from `layers_ge_of_layeringOK`. `LayerSchedule.overwide_rejected` is the checker-side
+counterpart on one candidate layering; this quantifies over all of them. -/
 theorem no_four_measurement_width2_layering_below_two
     (ls : List (List Nat)) (h : layeringOK allCompat 2 [0, 1, 2, 3] ls = true) :
     2 ≤ ls.length := by
@@ -161,67 +159,34 @@ computation, not a kernel-checked theorem about the artifact). -/
 -- …and an odd program length does not round down: 5 statements at width 2 need 3 merges.
 #guard (5 + 2 - 1) / 2 == 3
 
-/-! ## §2 The LP admissibility relation, and why the parallelism-maximising scheduler returns the
-serial layering on it
+/-! ## §2 The LP admissibility relation and the serial layering
 
-  ## What §2 is
-  §1 bounds the layer count from below for a schedule of a given width.  §2 fixes the width on the
-  three-LP side, and it fixes it **at 1** — not by convention but by a relation, `lpOpCompat`, whose
-  consequence `lp_greedy_is_serial` is a theorem: run the tree's own width-2 greedy scheduler
-  (`greedyLayers`, `FormalRV/QEC/Semantics/LayerSchedule.lean`, certified by `greedy_layering_ok`)
-  with the LP-admissible relation and it returns `q.map (fun s => [s])` — the serial layering, for
-  every program.  So the upper bound is attained by the greedy scheduler, because the greedy and the
-  serial schedule coincide on LP codes.
+§1 bounds the layer count from below for a schedule of a given width. §2 fixes the width at 1 on the
+three-LP side through a relation, `lpOpCompat`, that permits no pair of statements. With it the
+width-2 greedy scheduler (`greedyLayers`, `FormalRV/QEC/Semantics/LayerSchedule.lean`, certified by
+`greedy_layering_ok`) returns `q.map (fun s => [s])` for every program (`lp_greedy_is_serial`).
 
-  ## Why `lpOpCompat` is `fun _ _ => false` — the architecture's own arithmetic
-  Two facts of this tree, both `#verify_clean`-gated where they live, and neither re-proved here
-  (§2 cites them; it does not import the CainXu lane, which would pull the whole LP ledger into the
-  build of a file whose subject is the layering algebra):
+## Why `lpOpCompat` permits no pair
 
-  * `operation_zone_refuses_two_processor_gadgets`
-    (`FormalRV/Audit/CainXu2026/LPNeutralAtomLedger.lean:195`, gate at :418) — two `lp₂₀^{3,5}`
-    processor gadgets exceed the whole balanced operation zone by exactly **672** sites (642 at the
-    lp₂₄ memory budget).  Its clauses 3–4 are the discriminating control: two `bb₁₈` gadgets do fit
-    the space-efficient zone with 308 to spare, and stop fitting — short by exactly **293** — once
-    `𝒜_m` and `𝒜_f` are held co-resident, which the dominant `Z̄ᵢP̄` instruction requires.  The
-    paper's own words, quoted in that docstring: PPMs are implemented "such that one logical
-    operator … is measured at a time using a single surgery gadget" (main.tex:446).
-  * `T3d_same_block_parallel_rejected`
-    (`T3d_same_block_parallel_rejected` in
-    `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean`, gate at :635) — two surgery gadgets
-    placed on one block are refused by `CycleSchedule.wellFormed`, whatever the logicals they
-    measure do.
+`lpOpCompat := fun _ _ => false` is an assumption about the architecture and not a theorem. Two
+facts motivate it:
 
-  Every PPM `Shor` emits is a `Z̄ᵢP̄` across the memory and processor blocks, so every pair of
-  them contends for the single operation zone.  Hence the relation that permits **no** pair.
+* Cain–Xu implement the PPMs "such that one logical operator … is measured at a time using a single
+  surgery gadget" (`main.tex:446`), and every PPM that `Shor` emits is a `Z̄ᵢP̄` across the memory
+  and processor blocks.
+* `T3d_same_block_parallel_rejected` (`FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean`):
+  `CycleSchedule.wellFormed` refuses two surgery gadgets placed on one block, whatever logicals they
+  measure.
 
-  ## The counterfactual is carried, labelled, and never a headline
-  `ppmCompatLP blockOf := differentBlock blockOf && sitesDisjoint` is the width-2 reading someone
-  would write if they took `sitesDisjoint` over logical/SSA wires at face value.  It is kept here
-  for exactly two reasons: it is the object the LP `width = 2` claim would need, and its behaviour
-  at the artifact's witness point is a required control (§2.5).  It is strictly stronger
-  than `sitesDisjoint` alone — it additionally refuses two PPMs of one code block, which is what
-  `T3d_same_block_parallel_rejected` demands and what a bare `sitesDisjoint` over logical wires
-  cannot see.
+## The width-2 relation
 
-  ## What §2 reads
-  * `LayerSchedule.lean` — `greedyLayers` (:342), `greedyLayers_pair`/`_split` (:350/:357),
-    `greedyLayers_of_never` (:451), `layeringOK_pairwise` (:115), `layeringOK_nodup` (:130),
-    `layeringOK_mono` (:185), `pairable` (:334).
-  * `System/PPMBridge.lean` — `sitesDisjoint` (:421), `ppmCompat_of_sitesDisjoint` (:439).
-  * `QEC/Semantics/PPMLayerCompat.lean` — `ppmCompat` (:73).
-  * `QEC/LogicalLayout/Labeling.lean` — `stmtQubits` (:38).
-
-  ## Anti-vacuity
-  `lp_greedy_is_serial` is the anti-vacuity statement of the LP side: the parallelism-maximising
-  scheduler on LP returns the serial layering, so no LP speed-up can be claimed by accident.  The
-  danger runs the other way here — a relation that permits nothing makes every "collapse" theorem
-  cheap — so §2.6 carries the opposite control: `ppmCompatLP` is not identically false
-  (`ppmCompatLP_admits_a_cross_block_pair`), and greedy really does merge that pair
-  (`greedy_ppmCompatLP_pairs_across_blocks`), while `lpOpCompat` refuses the very same pair
-  (`lpOpCompat_refuses_what_ppmCompatLP_admits`).  So the width-2 machinery is live, and the
-  collapse at the witness is attributable to the one-block fact, not to a dead definition.
--/
+`ppmCompatLP blockOf` is `differentBlock blockOf` together with `sitesDisjoint`. It is the relation
+that a width-2 LP claim would need. It is stronger than `sitesDisjoint` alone, because it also
+refuses two PPMs of one code block. §2.5 shows that it gives the serial layering when all wires lie
+in one block, and §2.6 that it admits a pair across blocks
+(`ppmCompatLP_admits_a_cross_block_pair`), which greedy merges
+(`greedy_ppmCompatLP_pairs_across_blocks`) and `lpOpCompat` refuses
+(`lpOpCompat_refuses_what_ppmCompatLP_admits`). -/
 
 open FormalRV.PPM.Prog
 open FormalRV.QEC.LogicalLayout
@@ -229,20 +194,18 @@ open FormalRV.QEC.Semantics.NoPair
 
 /-! ### §2.1 The LP relation and its two immediate consequences. -/
 
-/-- **The LP admissibility relation.**  The three-LP operation zone hosts one surgery gadget
-at a time (`operation_zone_refuses_two_processor_gadgets`, deficit 672 / 293), and every PPM this
-program emits uses that zone — so no two of them are ever concurrent.
+/-- **The LP admissibility relation.** It models a three-LP operation zone that hosts one surgery
+gadget at a time. Every PPM of the program uses that zone, so no two run concurrently.
 
-This is a statement about the architecture, not about the measurements: `ppmCompat` (commutation)
-and `sitesDisjoint` (logical-wire disjointness) may both hold of a pair that this relation still
-refuses, and §2.6 exhibits exactly such a pair. -/
+This is an assumption about the architecture and not about the measurements: `ppmCompat`
+(commutation) and `sitesDisjoint` (logical-wire disjointness) may both hold of a pair that this
+relation still refuses, and §2.6 exhibits exactly such a pair. -/
 def lpOpCompat : PPMStmt → PPMStmt → Bool := fun _ _ => false
 
 /-- **The LP relation is sound for the downstream obligation.**
 
-`LayeredPPM.hlayer` is stated against `ppmCompat` alone; a scheduler must refuse for every reason at
-once.  This is the `hrq` hypothesis of `layeringOK_mono`, discharged vacuously — which is the whole
-point: a relation that licenses nothing licenses nothing unsound either. -/
+`LayeredPPM.hlayer` is stated for `ppmCompat`. This is the `hrq` hypothesis of `layeringOK_mono`,
+and it holds vacuously because `lpOpCompat` admits no pair. -/
 theorem lpOpCompat_le_ppmCompat : ∀ s t : PPMStmt, lpOpCompat s t = true → ppmCompat s t =
     true := by
   intro s t hlp
@@ -259,48 +222,30 @@ theorem lp_layering_transports {w : Nat} {q : List PPMStmt} {ls : List (List PPM
 
 #verify_clean lp_layering_transports
 
-/-! ### §2.2 The headline: greedy = serial on LP. -/
+/-! ### §2.2 Greedy equals serial on LP. -/
 
 /-- **The parallelism-maximising scheduler, run on the LP relation, returns the serial
 layering — for every program, at every parameter point.**
 
-`greedyLayers` is the tree's certified width-2 scheduler (`greedy_layering_ok` :404 proves its
-output passes `layeringOK` at width 2).  Run it with `lpOpCompat` and it emits one statement per
-layer.  Consequences, all of them stated rather than implied:
-
-* LP's verified parallel gain is **1×** — an architectural fact, not a measurement gap.
-* The LP runtime interval's *schedule* contribution collapses to the per-merge period convention
-  alone: lower `merges · periodLo`, upper `merges · periodHi`.
-* Nothing downstream may quote a width-2 LP layer count; §2.5 shows even the counterfactual
-  relation collapses at this artifact's witness point.
-
-This theorem is the LP side's anti-vacuity control in the direction that matters: it
-makes an accidental LP speed-up unstatable. -/
+`greedyLayers` is the width-2 scheduler whose output passes `layeringOK` at width 2
+(`greedy_layering_ok`). With `lpOpCompat` it emits one statement per layer, so under this relation a
+width-2 schedule gives no speed-up. -/
 theorem lp_greedy_is_serial (q : List PPMStmt) :
     greedyLayers lpOpCompat q = q.map (fun s => [s]) :=
   greedyLayers_of_never (fun _ _ => rfl) q
 
 #verify_clean lp_greedy_is_serial
 
-/-! ### §2.3 Width one is forced — not declared (docstring re-export). -/
+/-! ### §2.3 Width one follows from the relation. -/
 
 /-- **Every LP-admissible layer holds at most one measurement**, whatever width `w` the
 checker was run at.
 
-This is the layering-algebra form of the architecture's own refusal.  It is a **docstring
-re-export**: the physical content is `operation_zone_refuses_two_processor_gadgets`
-(`Audit/CainXu2026/LPNeutralAtomLedger.lean:195` — two `lp₂₀^{3,5}` processor gadgets overrun the
-balanced operation zone by 672 sites; 293 short even for `bb₁₈` once `𝒜_m` and `𝒜_f` are
-co-resident) and `T3d_same_block_parallel_rejected`
-(`T3d_same_block_parallel_rejected` in `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean` —
-two gadgets on one block are refused by `CycleSchedule.wellFormed`).  Neither is restated as a
-hypothesis here, and neither is re-proved: this theorem says only what follows *inside the schedule
-algebra* once `lpOpCompat` is the relation.
+The theorem says only what follows in the schedule algebra once `lpOpCompat` is the relation.
 
-Passing `w = 2` to the checker does not buy a width-2 LP schedule.  The width cap and the
-compatibility relation are independent clauses of `layeringOK`, and it is the relation that binds:
-`layeringOK_pairwise` plus `layeringOK_nodup` leave no room for a second, distinct statement in a
-layer.  That is why the LP `width` field may be set to `1` without weakening anything. -/
+The width cap and the compatibility relation are independent clauses of `layeringOK`. Here the
+relation binds: `layeringOK_pairwise` and `layeringOK_nodup` leave no room for a second, distinct
+statement in a layer, so the LP `width` field may be set to `1`. -/
 theorem lp_width_one_forced {w : Nat} {q : List PPMStmt} {ls : List (List PPMStmt)}
     (hlp : layeringOK lpOpCompat w q ls = true) : ∀ c ∈ ls, c.length ≤ 1 := by
   intro c hc
@@ -321,7 +266,7 @@ theorem lp_width_one_forced {w : Nat} {q : List PPMStmt} {ls : List (List PPMStm
 
 #verify_clean lp_width_one_forced
 
-/-! ### §2.4 The counterfactual width-2 relation — labelled, never a headline. -/
+/-! ### §2.4 The width-2 relation, for comparison. -/
 
 /-- Two statements touch no common code block: every wire of `s` and every wire of `t` are mapped by
 `blockOf` to different blocks.
@@ -333,23 +278,19 @@ carries the non-empty-support hypothesis explicitly; that is not a technicality,
 def differentBlock (blockOf : Nat → Nat) (s t : PPMStmt) : Bool :=
   (stmtQubits s).all (fun a => (stmtQubits t).all (fun b => !(blockOf a == blockOf b)))
 
-/-- **The counterfactual width-2 LP relation — A labelled second reading, not the LP model.**
+/-- **A width-2 LP relation, for comparison only.** It is not the LP model. `sitesDisjoint` over
+logical wires is not enough for a width-2 LP schedule, because two logical wires of one lp₂₀ block
+share the block's ancilla footprint and `T3d_same_block_parallel_rejected` refuses that pair
+whatever the wires do.  `ppmCompatLP` is the conjunction: different blocks and disjoint sites.
 
-`sitesDisjoint` over logical/SSA wires is what a naive width-2 LP schedule would rest on; it is not
-enough, because two logical wires of one lp₂₀ block share the block's ancilla footprint and
-`T3d_same_block_parallel_rejected` refuses that pair whatever the wires do.  `ppmCompatLP` is the
-conjunction: different blocks and disjoint sites.
-
-It exists so that the width-2 claim can be examined rather than asserted, and its verdict at this
-artifact's witness point is §2.5.  No headline of this development quotes a layer count computed
-from it. -/
+No bound of this development uses a layer count computed from it. -/
 def ppmCompatLP (blockOf : Nat → Nat) (s t : PPMStmt) : Bool :=
   differentBlock blockOf s t && sitesDisjoint s t
 
 /-- **The counterfactual relation is also sound for the downstream obligation** — through its
 `sitesDisjoint` conjunct and `ppmCompat_of_sitesDisjoint` (`FormalRV/System/PPMBridge.lean`).  So
-the width-2 reading is not rejected here for unsoundness; it is rejected in §2.5 because it does not
-fire on this artifact. -/
+the width-2 relation is sound for `ppmCompat`, and §2.5 shows that it admits no pair on a one-block
+program. -/
 theorem ppmCompatLP_le_ppmCompat (blockOf : Nat → Nat) :
     ∀ s t : PPMStmt, ppmCompatLP blockOf s t = true → ppmCompat s t = true := by
   intro s t hcompat
@@ -357,7 +298,7 @@ theorem ppmCompatLP_le_ppmCompat (blockOf : Nat → Nat) :
 
 #verify_clean ppmCompatLP_le_ppmCompat
 
-/-! ### §2.5 Ctrl-13 — even the counterfactual is serial at the witness. -/
+/-! ### §2.5 The width-2 relation is serial on a one-block program. -/
 
 /-- A pair of statements whose wires all sit in one block is refused by `differentBlock`, provided
 both actually touch a wire. -/
@@ -384,9 +325,9 @@ theorem differentBlock_eq_false_of_one_block {blockOf : Nat → Nat} {blk : Nat}
 
 /-- **At the witness point the counterfactual relation refuses every pair.**
 
-With `blockOf ≡ 0` — which is what `blockOf w := w / lp20_k` becomes at this
+With `blockOf ≡ 0` — which is what `blockOf w := w / 1224` becomes at this
 artifact's witness, where the whole program's logical width (23 wires; 187 SSA wires) is far below
-`lp20_k = 1224`, so every wire lands in block 0 — the width-2 counterfactual is false for every pair
+`1224`, so every wire lands in block 0 — the width-2 counterfactual is false for every pair
 of statements that actually touch a qubit. -/
 theorem ppmCompatLP_refuses_every_same_block_pair :
     ∀ s t : PPMStmt, stmtQubits s ≠ [] → stmtQubits t ≠ [] →
@@ -402,15 +343,13 @@ theorem ppmCompatLP_refuses_every_same_block_pair :
 /-- **The scheduler form: even the width-2 counterfactual returns the serial
 layering on a one-block program.**
 
-Stated over any `blockOf` that is constant on the program's wires, so it covers the witness
-instantiation (`blockOf w := w / lp20_k`, every wire below `lp20_k`) without importing the LP code
-registry.  The witness instance is **C** (computed): that all 187 SSA wires of the emitted witness
-program sit below `lp20_k = 1224` is a fact about the lowered `.qppm` artifact, not of this theorem.
-What is verified here is the implication.
+Stated over any `blockOf` that is constant on the program's wires, so it covers
+`blockOf w := w / 1224`, the LP20 block of 1224 logical qubits, whenever every wire is below 1224.
+That the 187 wires of the lowered witness program are below 1224 is a fact about the `.qppm`
+artifact and is not proved here.
 
-`hsupport` is not decoration: a statement with empty support (`record`) is compatible with anything
-under `differentBlock`, so a program containing two adjacent records really would be merged by
-greedy.  Every statement `Shor` emits into the surgery stream measures something. -/
+`hsupport` is needed: a statement with empty support (`record`) is compatible with anything under
+`differentBlock`, so greedy would merge two adjacent records. -/
 theorem lp_counterfactual_also_serial_at_witness {blockOf : Nat → Nat} {blk : Nat}
     (q : List PPMStmt)
     (honeBlock : ∀ s ∈ q, ∀ w ∈ stmtQubits s, blockOf w = blk)
@@ -439,17 +378,16 @@ theorem lp_counterfactual_also_serial_at_witness {blockOf : Nat → Nat} {blk : 
 
 #verify_clean lp_counterfactual_also_serial_at_witness
 
-/-! ### §2.6 The opposite control — the width-2 machinery is not dead.
+/-! ### §2.6 The width-2 relation admits a pair across blocks.
 
-A relation that refuses everything makes every collapse theorem cheap, so §2.5 on its own proves
-nothing about the artifact: it must be shown that `ppmCompatLP` can fire, and that greedy can merge
-under it.  The probe scales the blocks down (`probeBlockOf w := w / 8`) so that two statements land
-in different blocks.
+§2.5 would hold trivially for a relation that refuses everything, so this section shows that
+`ppmCompatLP` admits a pair and that greedy merges it. The probe scales the blocks down
+(`probeBlockOf w := w / 8`) so that two statements land in different blocks.
 
-This is a model probe, not an LP number.  `w / 8` is not `w / lp20_k`; nothing here licenses a
+This is a model probe, not an LP number.  `w / 8` is not `w / 1224`; nothing here licenses a
 width-2 LP layer count. -/
 
-/-- Eight wires per block — a scaled-down stand-in for `blockOf w := w / lp20_k`, chosen only so a
+/-- Eight wires per block — a scaled-down stand-in for `blockOf w := w / 1224`, chosen only so a
 two-statement program can straddle a block boundary. -/
 def probeBlockOf : Nat → Nat := fun w => w / 8
 
@@ -459,8 +397,7 @@ def probeStmtInBlock0 : PPMStmt := .measure 0 [⟨0, .z⟩, ⟨1, .z⟩]
 /-- Two wires in probe block 1 — disjoint sites, different block. -/
 def probeStmtInBlock1 : PPMStmt := .measure 1 [⟨8, .z⟩, ⟨9, .z⟩]
 
-/-- **The counterfactual relation is not identically false.**  Without this, §2.5 would be a
-theorem about a dead definition and would say nothing about the artifact. -/
+/-- The width-2 relation is not identically false. -/
 theorem ppmCompatLP_admits_a_cross_block_pair :
     ppmCompatLP probeBlockOf probeStmtInBlock0 probeStmtInBlock1 = true := by decide
 
@@ -480,10 +417,8 @@ theorem greedy_ppmCompatLP_pairs_across_blocks :
 
 /-- **And the LP relation refuses the very pair the counterfactual admits.**
 
-The two relations are therefore genuinely different objects, and `lp_greedy_is_serial` is a claim
-about the architecture rather than a restatement of `ppmCompatLP`'s behaviour.  Cross-block,
-site-disjoint, commuting — and still not co-schedulable, because both need the single operation
-zone. -/
+The pair is across blocks and site-disjoint, and `lpOpCompat` still refuses it, because both
+statements need the single operation zone. -/
 theorem lpOpCompat_refuses_what_ppmCompatLP_admits :
     lpOpCompat probeStmtInBlock0 probeStmtInBlock1 = false
     ∧ ppmCompatLP probeBlockOf probeStmtInBlock0 probeStmtInBlock1 = true :=
@@ -516,7 +451,7 @@ counterfactual halves it. -/
 -- …and with every wire in one block (the witness situation) the counterfactual serialises too.
 #guard (greedyLayers (ppmCompatLP (fun _ => 0))
           [probeStmtInBlock0, probeStmtInBlock1, probeStmtInBlock0, probeStmtInBlock1]).length == 4
--- The LP layer count is strictly worse than the counterfactual's — so the ruling is not free.
+-- The LP layer count is strictly larger than that of the width-2 relation.
 #guard 4 > 2
 
 end FormalRV.Audit.Vanilla.SystemBounds

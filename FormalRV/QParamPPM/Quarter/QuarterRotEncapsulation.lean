@@ -155,8 +155,8 @@ theorem pad_half (dim w : Nat) (hw : w < dim) (s : ℂ) (N : Matrix (Fin 2) (Fin
 
 /-! ## §3 The compiled command, as `BaseCom`
 
-Each piece is written exactly as `Circ.toBaseCom` produces it from `PPMSyntaxPins`'s pinned
-`Circ` (skips and all — see `quarterRotZ_lowers`), so the pin is `rfl` after unfolding. -/
+Each piece is written exactly as `Circ.toBaseCom` produces it, with every `skip`. That the allocator
+emits this command for a `Z` quarter rotation is `BuiltinRotationCapsules.quarter_z_allocated`. -/
 
 /-- `Circ.mzInto A rr` lowered: measure `A` into `rr`, then `X_A` if `rr`. -/
 noncomputable def mzIntoComC (dim A rr : Nat) : BaseCom dim :=
@@ -169,7 +169,7 @@ noncomputable def prepYComC (dim A : Nat) : BaseCom dim :=
     (Com.useq (Com.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : ℕ))) A))
               (Com.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (1 : ℕ))) A)))
 
-/-- `measP2CircAt` lowered: the `Z_Q Z_A` parity ladder onto `M`, recorded in `r0`. -/
+/-- The joint measurement of `Z_Q Z_A`, lowered: the parity ladder onto `M`, recorded in `r0`. -/
 noncomputable def measP2ComC (dim Q A M r0 : Nat) : BaseCom dim :=
   Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) Com.cskip)
     (Com.useq
@@ -181,7 +181,7 @@ noncomputable def measP2ComC (dim Q A M r0 : Nat) : BaseCom dim :=
                     (Com.embedU (BaseUCom.CNOT Q M)))
           (Com.useq (Com.useq Com.cskip Com.cskip) Com.cskip))))
 
-/-- `measP1CircAt` lowered: `X_A` measured through `M`, recorded in `r1`. -/
+/-- The measurement of `X_A`, lowered: `X_A` is measured through `M` and recorded in `r1`. -/
 noncomputable def measP1ComC (dim A M r1 : Nat) : BaseCom dim :=
   Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H A)))
     (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT A M)))
@@ -201,10 +201,7 @@ noncomputable def quarterRotZComC (dim Q A M rr r0 r1 : Nat) : BaseCom dim :=
       (Com.useq (measP1ComC dim A M r1)
         (Com.useq (corrZComC dim Q r0) (corrZComC dim Q r1))))
 
-/-! The pin `quarterRotZ_lowers` — `PPMSyntaxPins.quarterRotZCirc` lowers to `quarterRotZComC` at
-the evaluated wires — lives in `FormalRV.QParamPPM.QuarterRotPin`, so that this file (the
-semantics, at abstract wires) does not depend on any one paper's artifact. -/
-
+/-! This file gives the semantics at abstract wires and does not depend on any program artifact. -/
 
 /-! ## §4 Operator calculus — `conjBy`, `halfProj`, support transport
 
@@ -378,10 +375,10 @@ theorem prepY_channel (dim A : Nat) (ρ₁ : DensityMat dim) (hρ₁ : SuppAt di
   rw [← conjBy_mul, pad_u_mul_pad_u]
   rfl
 
-/-! ### §5c  `measP2` — the joint `Z_Q Z_A Z_M` measurement, recorded in `r0` -/
+/-! ### §5c `measP2ComC`: the joint `Z_Q Z_A Z_M` measurement, recorded in `r0` -/
 
-/-- `measP2` is the projective measurement of `Z_A Z_Q Z_M` with the outcome copied into `r0`
-by `X_{r0}` — unconditionally, at every input.  (`ladder2_conj_proj` does the ladder.) -/
+/-- `measP2ComC` is the projective measurement of `Z_A Z_Q Z_M` with the outcome copied into `r0` by
+`X_{r0}`, at every input. `ladder2_conj_proj` gives the effect of the ladder. -/
 theorem measP2_channel (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) (hr0Q : r0 ≠ Q) (hr0A : r0 ≠ A) (hr0M : r0 ≠ M)
     (ρ : DensityMat dim) :
@@ -439,7 +436,7 @@ theorem conjBy_pauliProjZZZ_clean {dim Q A M : Nat} (b : Bool) {τ : DensityMat 
   conjBy_reduce_herm _ _ _ τ (BaseUCom.proj_conjTranspose M dim false) (suppAt_conjBy_eq hτ)
     (pauliProjZZZ_mul_proj0 dim Q A M b)
 
-/-- `measP2` on an `M`-clean input measures `Z_A Z_Q` into `r0`. -/
+/-- `measP2ComC` on an `M`-clean input measures `Z_A Z_Q` into `r0`. -/
 theorem measP2_channel_clean (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) (hr0Q : r0 ≠ Q) (hr0A : r0 ≠ A) (hr0M : r0 ≠ M)
     (τ : DensityMat dim) (hτ : SuppAt dim M false τ) :
@@ -449,7 +446,7 @@ theorem measP2_channel_clean (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) 
   rw [measP2_channel dim Q A M r0 hQ hA hM hQA hQM hAM hr0Q hr0A hr0M τ,
       conjBy_pauliProjZZZ_clean true hτ, conjBy_pauliProjZZZ_clean false hτ]
 
-/-! ### §5e  `measP1` — the `X_A` measurement, recorded in `r1` -/
+/-! ### §5e `measP1ComC`: the `X_A` measurement, recorded in `r1` -/
 
 /-- `U · halfProj(N) · U = halfProj(U N U)` for an involution `U`. -/
 theorem halfProj_conj {dim : Nat} (U : Square dim) (hU : U * U = 1) (s : ℂ) (N : Square dim) :
@@ -467,7 +464,7 @@ theorem ladder1_conj_proj (dim A M : Nat) (hA : A < dim) (hM : M < dim) (hAM : A
   rw [← Matrix.mul_assoc]
   exact cnot_conj_padZ dim A M hA hM hAM
 
-/-- `measP1`, unconditionally: `H_A Λ_b H_A`, recorded into `r1`. -/
+/-- `measP1ComC` at every input: the operators `H_A Λ_b H_A`, recorded into `r1`. -/
 theorem measP1_channel (dim A M r1 : Nat) (hA : A < dim) (hM : M < dim) (hAM : A ≠ M)
     (hr1A : r1 ≠ A) (hr1M : r1 ≠ M) (ρ : DensityMat dim) :
     c_eval (measP1ComC dim A M r1) ρ
@@ -522,7 +519,7 @@ theorem conjBy_measX_clean {dim A M : Nat} (hA : A < dim) (hAM : A ≠ M) (b : B
   rw [halfProj_conj _ (pad_u_hMatrix_sq hA), padH_padZ_padH]
   rfl
 
-/-- `measP1` on an `M`-clean state is the `X_A` measurement, recorded into `r1`. -/
+/-- `measP1ComC` on an `M`-clean state is the `X_A` measurement, recorded into `r1`. -/
 theorem measP1_channel_clean (dim A M r1 : Nat) (hA : A < dim) (hM : M < dim) (hAM : A ≠ M)
     (hr1A : r1 ≠ A) (hr1M : r1 ≠ M) (τ : DensityMat dim) (hτ : SuppAt dim M false τ) :
     c_eval (measP1ComC dim A M r1) τ
@@ -607,7 +604,7 @@ theorem corr_on_split {dim : Nat} (Z P1 P0 : Square dim) (σt σf : DensityMat d
 
 /-! ### §6a  The record-only `X_A` measurement — the junk's own command -/
 
-/-- `H_A ; measure A → r1 ; H_A` — what `measP1` is once `M` is known clean. -/
+/-- `H_A ; measure A → r1 ; H_A`, to which `measP1ComC` reduces when `M` is clean. -/
 noncomputable def measXrecComC (dim A r1 : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H A))
     (Com.useq (Com.meas A (Com.embedU (BaseUCom.X r1)) Com.cskip) (Com.embedU (BaseUCom.H A)))
@@ -857,7 +854,7 @@ theorem quarterRot_after_prep (dim Q A M r0 r1 : Nat)
     suppAt_conjBy _ (pad_comm_proj dim A r0 (Ne.symm hr0A) prepY false) h0
   have h2r1 : SuppAt dim r1 false (conjBy (pad_u dim A prepY) ρ₁) :=
     suppAt_conjBy _ (pad_comm_proj dim A r1 (Ne.symm hr1A) prepY false) h1
-  -- `measP2`: the `Z_A Z_Q` measurement into `r0`
+  -- `measP2ComC`: the `Z_A Z_Q` measurement into `r0`
   rw [measP2_channel_clean dim Q A M r0 hQ hA hM hQA hQM hAM hr0Q hr0A hr0M _ h2M]
   -- supports of the two `r0` branches
   have hσt_M : SuppAt dim M false
@@ -886,7 +883,7 @@ theorem quarterRot_after_prep (dim Q A M r0 r1 : Nat)
     at hσt_M hσt_r0 hσt_r1 ⊢
   generalize hσf : conjBy (projZZ dim Q A false) (conjBy (pad_u dim A prepY) ρ₁) = σf
     at hσf_M hσf_r0 hσf_r1 ⊢
-  -- `measP1`: the `X_A` measurement into `r1`
+  -- `measP1ComC`: the `X_A` measurement into `r1`
   rw [measP1_channel_clean dim A M r1 hA hM hAM hr1A hr1M _ (suppAt_add hσt_M hσf_M)]
   -- the four branches `T_{r0 r1}`, regrouped by `r0`
   have hS : conjBy (pad_u dim r1 σx) (conjBy (projX dim A true) (σt + σf))
@@ -995,18 +992,16 @@ theorem quarterRotZ_encapsulates (dim Q A M rr r0 r1 : Nat)
   refine congrArg (fun M ↦ (1 / 2 : ℂ) • M) ?_
   abel
 
+/-! ## §9 The `X`-axis leaf, by conjugation with `H_Q`
 
-/-! ## §9 The `X`-axis leaf — `H_Q`-conjugation transport, not a second branch collapse
+`quarterRotXComC` differs from `quarterRotZComC` in two places: the parity ladder is wrapped in
+`H_Q` (`measP2XComC`), and the two corrections are `X_Q` instead of `Z_Q`. Both are the `H_Q`
+conjugates of the `Z` pieces, and every other stage does not touch `Q`. As a channel the `X` gadget
+is therefore the `Z` gadget conjugated by `H_Q` (`quarterRotX_eq_conjH`), and its encapsulation
+follows from that of the `Z` gadget. -/
 
-`quarterRotX` differs from `quarterRotZ` in exactly two places: the parity ladder is wrapped in
-`H_Q` (`measP2XCircAt`), and the two corrections are `X_Q` instead of `Z_Q`.  Both are the `H_Q`
-conjugates of the `Z` pieces, and every other stage is `Q`-fresh — so the compiled `X` gadget is
-`H_Q ∘ quarterRotZ ∘ H_Q` as a channel (`quarterRotX_eq_conjH`), and its encapsulation is the `Z`
-one transported.  No branch is re-examined here: the four-way collapse of §7 is used, not
-repeated. -/
-
-
-/-- `measP2XCircAt` lowered: the parity ladder wrapped in `H_Q`. -/
+/-- The joint measurement of `X_Q Z_A`, lowered: the parity ladder of `measP2ComC` wrapped in
+`H_Q`. -/
 noncomputable def measP2XComC (dim Q A M r0 : Nat) : BaseCom dim :=
   Com.useq (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H Q))) Com.cskip)
     (Com.useq
@@ -1200,8 +1195,8 @@ theorem cleanOn_conjBy_pad {dim Q : Nat} (N : Matrix (Fin 2) (Fin 2) ℂ) {W : L
   intro w hw
   exact suppAt_conjBy _ (pad_comm_proj dim Q w (hQW w hw) N false) (hρ w hw)
 
-/-- **The `X` leaf: `quarterRotX` encapsulates `H_Q S_Q H_Q` on clean ancillas** — with
-the same junk as the `Z` leaf, because the junk never sees `Q`. -/
+/-- `quarterRotXComC` encapsulates `H_Q S_Q H_Q` on clean ancillas, with the same junk as the `Z`
+leaf, because the junk does not act on `Q`. -/
 theorem quarterRotX_encapsulates (dim Q A M rr r0 r1 : Nat)
     (hQ : Q < dim) (hA : A < dim) (hM : M < dim) (hrr : rr < dim) (hr0 : r0 < dim)
     (hr1 : r1 < dim)

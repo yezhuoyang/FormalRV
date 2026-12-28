@@ -3,9 +3,8 @@ import FormalRV.Audit.Textbook.Semantic.Composition.ModexpInduction
 import FormalRV.Audit.Textbook.Semantic.Composition.SlEmbedClosure
 import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
 -- `recLoop` / `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC` — the record-band measurement
--- calculus.  `measurePhase`'s lowering is
---   `recLoop` (see `mpLoop_is_recLoop`), so Grover's read-off lemmas apply verbatim and none of
---   them is re-derived here.
+-- calculus.  `measurePhase` lowers to `recLoop` (see `mpLoop_is_recLoop`), so Grover's read-off
+-- lemmas apply here.
 import FormalRV.Examples.Grover.Read
 
 /-!
@@ -14,18 +13,17 @@ import FormalRV.Examples.Grover.Read
 `ProgramRow` leaves the `shor` row on one hypothesis, `ShorWorkClean` (goal 2). This module
 discharges it (`shorWorkClean_proved`) and proves the row `shor_correct`, wiring goal 2 to the real
 controlled-modmult loop through `ControlLift`. It binds the block locally as `shShorReqRow` and pins
-it to the corpus's `shShorReq` by `rfl` (`shShorReqRow_is_the_corpus_req`), so the survey that scans
-files binding a `.prog` counts the row.
+it to the corpus's `shShorReq` by `rfl` (`shShorReqRow_is_the_corpus_req`).
 
-## The missing piece (§1)
+## The lowering as a `gateCom` (§1)
 
 `ControlLift.outerRelabel_control?` consumes the vector-level `Relabels C g` and `Com.LeafWT C`, not
 `OuterRelabel`, which is too weak (a control turns a global phase into a relative one).
 `SlEmbedClosure`'s `.embed`-closed transport at `OuterRelabel` and `c_equiv` strength feeds neither,
 since `c_equiv` is a channel equivalence and says nothing about the term `Com.control?` is handed.
-§1 closes the gap: `slEmbed_toBaseCom_gateCom` shows that on the `slEmbed` fragment the lowering is
+In §1, `slEmbed_toBaseCom_gateCom` shows that on the `slEmbed` fragment the lowering is
 syntactically `gateCom dim (gateShift off g)`, so `relabels_gateCom` and `leafWT_gateCom` fill the
-two remaining slots. `outerRelabel_control?_gate` is not used and could not be: it routes through
+two remaining slots. `outerRelabel_control?_gate` does not apply: it routes through
 `Gate.ctrlBy`, whose `.CCX` arm is `none`, and `modmult_MCP_gate` contains Toffolis.
 
 ## The compile succeeds (§2)
@@ -61,15 +59,13 @@ namespace FormalRV.QParamSpec.CorpusShorRow.WireA
 /-! ## §0 The block this file closes, bound here
 
 This file inherits `shShorReq` through an import; the line below binds the block here as well.
-The `rfl` pin is the point: it proves the locally bound `Req` is the one
-`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` binds, so the binding is documentation,
-not a second source of truth. -/
+The `rfl` below proves that this `Req` is the one that
+`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` binds. -/
 
 qparmspec_def shShorReqRow from "FormalRV/Examples/Shor/Shor.prog" for "shor"
 
 theorem shShorReqRow_is_the_corpus_req :
     shShorReqRow = FormalRV.QParamSpec.CorpusShor.shShorReq := rfl
-
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
@@ -379,7 +375,7 @@ noncomputable def shCell (dim m bits N aa ainv : Nat) (k : Nat) : BaseCom dim :=
     (gateShift m (modmult_MCP_gate bits N (mcpCst m N aa k) (mcpCst m N ainv k)))
 
 /-- **The cell lowers** — `Circ.toBaseCom`'s general `.ctrl` arm does not refuse here.
-    the bound `k < m` is load-bearing: at `k ≥ m` the control wire can land inside the body's
+    the bound `k < m` is needed: at `k ≥ m` the control wire can land inside the body's
     own footprint and `Com.control?` answers `none`. -/
 theorem cell_lowers (dim m bits N aa ainv rec F k : Nat) (hk : k < m) (venv : VarEnv) :
     (elabAt shGadgets [] (F + 29) (envJ m bits N aa ainv rec k) shModCell).toBaseCom
@@ -475,9 +471,9 @@ open FormalRV.QParam.Ex1 (hBandCom bandAssign hBandCom_makes_uniform_over) in
 /-- **`nparH(m,0)` then the loop — the first two statements of `Shor.prog`, composed.**
 
 The `assumes` state is `|0⟩_q[0,m) ⊗ |rev(bits,1)⟩_q[m,m+bits) ⊗ |0⟩`, i.e. `bandAssign m bits R`
-with `R = rev(bits,1)` — the control band is `|0⟩` and the data band is already loaded.  That is
-why the zero-background Hadamard theorem does not apply and
-`Ex1.hBandCom_makes_uniform_over` had to exist.
+with `R = rev(bits,1)` — the control band is `|0⟩` and the data band is already loaded.  So the
+zero-background Hadamard theorem does not apply, and the proof uses
+`Ex1.hBandCom_makes_uniform_over`.
 
 Chain: `hBandCom_makes_uniform_over` (the layer on a loaded register) → `bandOver_eq_bandOverW`
 (contiguous = wire-family) → `bandOver_eq_mcpState` (the corpus's big-endian `rev` is the
@@ -615,11 +611,8 @@ theorem recLoop_eq_loopCom (dim rec : Nat) :
   | succ k ih => show Com.useq _ _ = Com.useq _ _; rw [ih]
 
 open FormalRV.Examples.Grover.Spec.Read (recLoop recLoop_eq_foldl) in
-/-- One `mzInto` cell at wire **expressions** — the generalisation of
-    `mzInto_lowers_to_recCell` (:587) that a call site needs, and it is a bare `rfl`.
-    The literal-wire version needed `Nat.zero_add` only because it pinned `off = 0` and then
-    wrote `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim q r`; naming the emitted
-    `off + q` removes the mismatch instead of repairing it. -/
+/-- One `mzInto` cell at wire **expressions** — the generalisation of `mzInto_lowers_to_recCell`
+that a call site needs. The qubit wire is the emitted `off + q`, so the proof is `rfl`. -/
 theorem mzInto_lowers_to_recCell_at {dim : Nat} (aenv : ArrEnv) (venv : VarEnv)
     (off : Nat) (qE cE : GExpr) :
     (Circ.mzInto qE cE).toBaseCom aenv dim venv off
@@ -629,9 +622,8 @@ theorem mzInto_lowers_to_recCell_at {dim : Nat} (aenv : ArrEnv) (venv : VarEnv)
 open FormalRV.Examples.Grover.Spec.Read (recLoop recLoop_eq_foldl) in
 /-- **The readout band lowers to a fold of `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`s
     — at an arbitrary gadget environment and an arbitrary qubit expression.**
-    `Grover.Read.recordBand_lowers_eq` (GroverRead.lean:516) is exactly the `genv = groverGenv`,
-    `qE = .lit 0` slice of this; Shor needs `shGadgets` and a `base` expression, and those two freed
-    parameters are the whole content of the generalisation — the proof script is unchanged. -/
+    `recordBand_lowers_eq` (`Examples/Grover/Read`) is the case `genv = groverGenv`, `qE = .lit 0`.
+    Shor needs `shGadgets` and a `base` expression. -/
 theorem recordBandAt_lowers_eq {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv)
     (env venv : VarEnv) (g off : Nat) (nE qE cE : GExpr) :
     (elabAt genv aenv (g + 5) env
@@ -650,7 +642,7 @@ theorem recordBandAt_lowers_eq {dim : Nat} (genv : GadgetEnv) (aenv : ArrEnv)
 
 open FormalRV.Examples.Grover.Spec.Read (recLoop recLoop_eq_foldl) in
 /-- **A `measurePhase` call lowers to `recLoop`**, at arbitrary argument expressions.
-    `hbase` is not decoration: `recLoop dim rec n` releases wire `k`, so the callee's `base`
+    `hbase` is needed: `recLoop dim rec n` releases wire `k`, so the callee's `base`
     must evaluate to `0`.  At a nonzero base the lowering is still a fold of
     `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`s — of
     `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (base + k) (cb + k)` — and that is
@@ -685,8 +677,7 @@ theorem measurePhase_call_lowers {dim : Nat} (env venv : VarEnv) (fu : Nat)
   simp only [Nat.sub_zero, Nat.zero_add, hbase]
 
 open FormalRV.Examples.Grover.Spec.Read (recLoop) in
-/-- **`mpLoop_is_recLoop`** — the pin `RowClose.lean:43` has been citing since the file
-    was written.  The `shor` program's own `measurePhase` call, at its own elaboration and its
+/-- The `shor` program's own `measurePhase` call, at its own elaboration and its
     own lowering, is Grover's record loop over `[rec+m, rec+2m)`. -/
 theorem mpLoop_is_recLoop (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
     (elabAt shGadgets [] (F + 6) (shorEnv m bits N aa ainv rec)
@@ -698,49 +689,27 @@ theorem mpLoop_is_recLoop (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
   measurePhase_call_lowers (dim := dim) (shorEnv m bits N aa ainv rec) venv F
     (.var "m") (.lit 0) (.var "rec") ((GExpr.var "rec").add (GExpr.var "m")) rfl
 
-/-
-   why each step is licensed (checked against the definitions, not the docstrings)
+/- Why each step of `measurePhase_call_lowers` holds.
 
-   1. `elab_call_idM` (Elab.lean:285) consumes one fuel and inlines the callee body with its
-      formals replaced by literals: n ↦ .lit m, base ↦ .lit 0, rec ↦ .lit rec, cb ↦ .lit (rec+m).
-      Body/params come from `measurePhase_defines` (ProgramRow.lean:311).  The two `show`s are
-      byte-for-byte the ones `kz_measurePhase_call` (ProgramRow.lean:420) already uses, which is
-      why the definitional reductions they need are known to go through.
-   2. `elab_forRange` (Elab.lean:367) unrolls to `unrollAsc` with the binder at `lo.eval + k`.
-      Same step `shModLoop_lowers` (RowClose.lean:626) takes.
-   3. Per trip: `Circ.mzInto q r = .seq (.measure q r) (.cif r (.X q))` (GateLang.lean:548).
-      `Circ.toBaseCom` (GateLangLower.lean:67) emits, for `.measure`,
-      `Com.meas (off + q.eval) (Com.embedU (BaseUCom.X (r.eval))) Com.cskip` — the record index is
-      not shifted by `off` — and for `.cif r (.X q)`,
-      `Com.meas (r.eval) (Com.embedU (BaseUCom.X (off + q.eval))) Com.cskip`; the `.seq` arm joins
-      them with `Com.useq`.  That is
-      `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (off + q.eval) (r.eval)`
-      (GroverRead.lean:72) definitionally.
-   4. `FormalRV.QParamSpec.lower_unrollAsc_eq` (Grover.lean:1323) lifts the per-trip equation to the
-      fold.  It demands `∀ k`, not `∀ k < n` — legitimate here because `mzInto` lowers
-      unconditionally. The bounded `toBaseCom_unrollAsc_bounded` (RowClose.lean:611) is needed only
-      where `Com.control?` can refuse, i.e. on the modmult loop, not on the readout.
-   5. `recLoop_eq_foldl` (GroverRead.lean:489) puts `recLoop` in exactly that fold shape;
-      `simp only [Nat.sub_zero, Nat.zero_add, hbase]` closes the index bookkeeping.
+   1. `elab_call_idM` uses one fuel and inlines the callee body with its formals replaced by
+      literals: n ↦ .lit m, base ↦ .lit 0, rec ↦ .lit rec, cb ↦ .lit (rec+m). The body and the
+      parameters come from `measurePhase_defines` (`ProgramRow`).
+   2. `elab_forRange` unrolls to `unrollAsc` with the binder at `lo.eval + k`.
+   3. `Circ.mzInto q r` is `.seq (.measure q r) (.cif r (.X q))`, and `Circ.toBaseCom` lowers it to
+      `mzIntoComC dim (off + q.eval) (r.eval)`. The record index is not shifted by `off`.
+   4. `FormalRV.QParamSpec.lower_unrollAsc_eq` (`QParamSpec/LoweringDomain`) lifts the per-trip
+      equation to the fold. It asks for the equation at every `k`, which holds because `mzInto`
+      always lowers. The modmult loop needs `toBaseCom_unrollAsc_bounded`, because there
+      `Com.control?` can refuse.
+   5. `recLoop_eq_foldl` (`Examples/Grover/Read`) puts `recLoop` in the shape of that fold.
 
-   Steps 2–5 are the proof of `grover_recordBand_is_recLoop` (GroverRead.lean:541) with the gadget
-   env and the qubit expression freed.
+   Fuel: `shProgC_elab_split` elaborates the tail `qftInv ⨾ measurePhase` at `F + 20 + 9 + 1`, and
+   one `elab_seq` leaves the call at `F + 29`. The lemma needs `fu + 6`, so `fu := F + 23`. -/
 
-   Fuel.  `shProgC_elab_split` (RowClose.lean:678) elaborates the tail `qftInv ⨾ measurePhase` at
-   `F + 20 + 9 + 1`; one `elab_seq` leaves the call at `F + 29`.  The pin needs `fu + 6`, so
-   `fu := F + 23`.  `F` is universally quantified in every row theorem on this lane.
+/-! # §6 The loop relabels by `modexpLoop`
 
-   Fallback.  If the term-mode pin fails, the cause is the defeq
-   `((GExpr.var "rec").add (.var "m")).eval (shorEnv …) [] ≡ rec + m`.  It does reduce —
-   `envJ_m` (RowClose.lean:298) proves the same shape by `rfl` at a longer environment — but if
-   elaboration balks, use `by exact measurePhase_call_lowers …` or
-   `by simpa [nexpr_eval, shorEnv] using measurePhase_call_lowers …`.
--/
-
-/-! # §6  The loop — `(R2_Residual)`, discharged
-
-the cell hypothesis is **bounded** (`∀ k < n`), matching `outerRelabel_modexpLoop`.  The two
-shipped `toBaseCom_unrollAsc`s both demand `∀ k`, which is false here past `k = m`. -/
+The cell hypothesis is bounded (`∀ k < n`), as in `outerRelabel_modexpLoop`. The form for every `k`
+is false here from `k = m` on. -/
 
 theorem toBaseCom_unrollAsc_bounded {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (cell : Nat → BaseCom dim) :
@@ -767,7 +736,7 @@ theorem shModLoop_lowers (dim m bits N aa ainv rec F : Nat) (venv : VarEnv) :
   exact toBaseCom_unrollAsc_bounded [] venv 0 _ _ m
     (fun k hk => cell_lowers dim m bits N aa ainv rec F k hk venv)
 
-/-- **(R2_Residual).**  The `shor` program's controlled-modmult loop, at its own
+/-- The `shor` program's controlled-modmult loop, at its own
     elaboration and lowering, relabels every basis pair by `Modexp.modexpLoop`. -/
 theorem shModLoop_outerRelabel (dim m bits N aa ainv rec F : Nat) (venv : VarEnv)
     (hb1 : 1 ≤ bits) (hdim : m + (4 * bits + 3) ≤ dim) (C2 : BaseCom dim)
@@ -822,7 +791,7 @@ theorem shProgC_elab_split (m bits N aa ainv rec F : Nat) :
                          (GExpr.var "rec").add (GExpr.var "m")]
                         (MapExpr.gen (GExpr.var "#i"))))) := rfl
 
-/-- **The open half of the `shor` row, closed.**  Generic in `dim m bits N a ainv rec R F`.
+/-- **`ShorWorkClean` holds for the lowered program.** Generic in `dim m bits N a ainv rec R F`.
     Every hypothesis is either the block's own `requires` or the row's own reading of `R`. -/
 theorem shorWorkClean_proved (dim m bits N aa ainv rec R F : Nat) (C : BaseCom dim)
     (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
@@ -881,11 +850,11 @@ theorem shor_correct (de : DefEnv) (Fs : Nat) (c : Ctx)
 
 /-! # §10  Anti-vacuity
 
-Four things could make the above green and empty, and each gets a witness:
+Four things could make the theorems above say nothing, and each has a witness:
   (a) the loop might not lower at all — `KZ`/`ShorWorkClean` both read `∀ C, lowering = some C → …`,
       and `Circ.toBaseCom`'s `.ctrl` arm returns `none` whenever `Com.control?` refuses;
   (b) `Com.control?` might refuse at some trip — §2's bound `k < m` is what rules that out, and a
-      negative control shows the bound is not decoration;
+      negative control shows that the bound is needed;
   (c) the relabel might be the identity, making (R2) a statement about a channel that does nothing;
   (d) `hRv : R = rev(bits,1)` might be an extra assumption rather than the row's own binder. -/
 
@@ -903,8 +872,8 @@ theorem sh_workClean_at_the_smallest_legal_setting :
     shorWorkClean_proved 27 4 3 3 2 2 19 (revN 3 1) 8 C (by omega) (by omega) (by omega)
       (by omega) (by norm_num) (by norm_num) rfl hC⟩
 
-/-- (a′) …and the loop itself lowers and relabels — so `Com.control?` really did succeed at
-    all four trips, on a body of 722 gates full of Toffolis. -/
+/-- (a′) The loop itself lowers and relabels, so `Com.control?` succeeds at all four trips. The body
+has 722 gates and contains Toffolis. -/
 theorem sh_loop_relabels_at_the_smallest_legal_setting :
     ∃ C2 : BaseCom 27,
       (elabAt shGadgets [] (8 + 20 + 10) (shorEnv 4 3 3 2 2 19) shModLoop).toBaseCom
@@ -917,7 +886,7 @@ theorem sh_loop_relabels_at_the_smallest_legal_setting :
 
 /-- (b) **The negative control for §2** — drop `k < m` and `Com.control?` refuses.  At `m = 1`,
     `G = X 0`, the shifted gate is `X 1` and the control wire `1` is inside its own footprint, so
-    the compile is `none` and the cell would not lower.  ⇒ the bound is load-bearing. -/
+    the compile is `none` and the cell would not lower.  So the bound is needed. -/
 theorem control?_gateCom_gateShift_needs_the_bound :
     Com.control? 1 (gateCom 4 (gateShift 1 (Gate.X 0))) = (none : Option (BaseCom 4)) :=
   Com.control?_embedU_of_mem 1 (BaseUCom.X 1) (by simp [BaseUCom.X])
@@ -941,8 +910,8 @@ theorem shor_hRv_from_the_rows_own_binder (F : Nat) (c : Ctx) (bits R : Nat)
   rw [← hR 0]
   exact Modexp.shor_R_is_revN F (c.withVar "r" 0) bits (hn 0)
 
-/-- (e) **§1 is strictly stronger than the shipped collapse**, and fires on `modMulMCP`'s own
-    body: the lowering is a `gateCom`, not merely `c_equiv` to a single `Com.embedU`. -/
+/-- (e) §1 applies to `modMulMCP`'s own body: the lowering is a `gateCom`, which says more than
+`c_equiv` to a single `Com.embedU`. -/
 theorem slEmbed_gateCom_fires_on_modMulMCP :
     (Circ.embed (GExpr.lit 4)
       (elabAt shGadgets [] (0 + 27) ([] : VarEnv)

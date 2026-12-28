@@ -32,8 +32,7 @@ invariant is therefore an indexed family `S k` with `{S k} g k {S (k+1)}`, the s
 of the indexed contexts of `SpecCost.unrollAscSum`, hence `loopChain` rather than one invariant. The
 proof rests on `c_eval (Com.useq C₁ C₂) ρ` being definitionally `c_eval C₂ (c_eval C₁ ρ)`. The cell
 hypothesis is bounded (`k < m`), because trip `k` may address wires that only `k < m` keeps inside
-`dim`, so an unbounded hypothesis would be false of the lanes; `S` is indexed by `Nat`, never
-re-bound.
+`dim`, so an unbounded hypothesis would be false of such cells.
 
 ## Map
 
@@ -45,8 +44,9 @@ re-bound.
 - §5 `SpecTriple.loopChainBlind`: the form a loop over calls needs, since a callee's row pins its
   state only up to the wires it never names.
 - §6 `SpecTriple.unrollAscKet`: assembled from the `Circ` `for` via `BasisRail.toBaseCom_unrollAsc`;
-  this is what a lane cites.
-- §V anti-vacuity: `hstep` is inhabited at a moving cell and load-bearing; `hblind` is inhabited.
+  this is the form for a loop of a program.
+- §V: `hstep` is satisfiable at a cell that moves the state, and it is needed; `hblind` is
+  satisfiable.
 -/
 
 namespace FormalRV.QParamSpec.QParamSpec.Meaning
@@ -61,7 +61,7 @@ open FormalRV.QParamSpec.BasisRail (pureOf c_eval_x_pure)
 /-! ## §1 The chain lemma — a fold of cells carries a chain of states
 
 Nothing here mentions a `SpecBlock`, a `Ctx`, a `DefEnv` or a band: it is the density semantics and
-one induction.  That is what stops it becoming a per-lane theorem.
+one induction.  That is what stops it becoming a theorem per program.
 
 The fold is spelled exactly as `Rail.toBaseCom_unrollAsc` produces it and as
 `QParamCompose.foldl_useq_preserves` (§F) consumes it —
@@ -104,14 +104,10 @@ theorem c_eval_foldl_useq_chain_det {dim : Nat} (g : Nat → BaseCom dim)
 /-! ## §2 The block rule
 
 The block's `∀` prefix is part of the claim (`specTriple` applies `underBinders`), so all three
-inputs sit under the same binder list and are combined there by `underBinders_mp2` — the discipline
-`SpecTriple.seqBlind` established.  A rule that silently re-bound one block's `u` to another's
-would be composing two different claims; here there is only one block, so the binders are `B`'s
-throughout and the question does not arise. -/
+inputs sit under the same binder list and are combined there by `underBinders_mp2`, as in
+`SpecTriple.seqBlind`. There is one block, so the binders are those of `B` throughout. -/
 
--- `underBinders` makes the `Ctx` argument appear under a binder-indexed fold, so `whnf` on
---   `specTriple` does more work than the default budget allows.  Same `set_option` as §S's
---   `SpecTriple.seqWriter`, for the same reason: the proof is short, the unfolding is not.
+--
 /-- **The loop rule for the semantic column.**
 
 Give an indexed invariant `S`, and the loop's block follows from
@@ -119,8 +115,9 @@ Give an indexed invariant `S`, and the loop's block follows from
 * `hstep`  — each cell carries `S k` to `S (k+1)`, for `k < m` **only**;
 * `hfin`   — the `ensures` holds of `S m`.
 
-Nothing here is lane-specific: the cell `g`, the trip count `m`, the invariant `S`, the block,
-the environment and the context are all arbitrary.  The lane supplies the cell triples and the
+Nothing here is specific to one program: the cell `g`, the trip count `m`, the invariant `S`, the
+block,
+the environment and the context are all arbitrary.  The caller supplies the cell triples and the
 endpoint reads, never a rule.
 
 `hfin` is written as the same `match` `specTriple` dispatches on, rather than as a new predicate:
@@ -159,7 +156,7 @@ theorem SpecTriple.loopChain {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx
   | none   => simp only [hpw] at hr ⊢; rw [hkey]; exact hr
   | some w => simp only [hpw] at hr ⊢; rw [hkey]; exact hr
 
-/-! ## §3 The endpoint-exact corollary — the case every lane actually meets
+/-! ## §3 The endpoint-exact corollary — the case every proof actually meets
 
 `hfin` in §2 is general because the `ensures` may be a bare writer (a band) or a general ket (a
 state).  When the invariant's last state is exactly the state the `ensures` names — which is the
@@ -168,7 +165,7 @@ shape of `gLoop2`, `gUnloop2`, `gLoop4` and every arithmetic loop — the ket ar
 
 There is deliberately no writer-arm twin.  `satisfiesWriter` is `P σ Pᴴ = σ`, and getting it from
 `σ = toVec post * (toVec post)ᴴ` needs the projector to stabilise its own ket — a fact about the
-writer, not about the loop.  A lane with a writer `ensures` passes `hfin` directly, which is
+writer, not about the loop.  A proof with a writer `ensures` passes `hfin` directly, which is
 exactly where that obligation belongs. -/
 theorem SpecTriple.loopChainKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {g : Nat → BaseCom dim} {pre post : Assertion}
@@ -190,27 +187,17 @@ theorem SpecTriple.loopChainKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   simp only [hket]
   exact satisfiesKetStab_of_eq de fuel c' dim post.ket _ h
 
-/-! ## §4 The blind chain — the one a caller can actually feed
+/-! ## §4 The blind chain
 
-**§1 is not enough to let a caller cite a callee, and the reason is structural.**  §1's `hstep`
-is an exact density equation.  What a lane has about a cell is the callee's own row — a
-`specTriple` — and neither of `specTriple`'s two arms is an exact equation:
+The `hstep` of §1 is an exact density equation. What is known about a call is the callee's own row,
+a `specTriple`, and neither of its two arms is an exact equation. A bare writer `ensures` gives
+`P σ Pᴴ = σ`, which many states satisfy. A general ket `ensures` gives equality only after
+forgetting the wires that the assertion does not name.
 
-  * a bare writer `ensures` gives `satisfiesWriter`, i.e. `P σ Pᴴ = σ`, a statement about support
-    that many densities satisfy;
-  * a general ket `ensures` gives `satisfiesKetStab`, i.e. equality only after forgetting the wires
-    the assertion never names.
-
-So a callee's proved row pins the state entering the next trip only up to those forgotten wires,
-and an exact chain cannot be assembled from it.  **This is the same weakening that cost
-`SpecTriple.seqBlind` its `hblind` hypothesis**
-(`spectriple-none-arm-is-known-wrong-and-never-fixed`), and it reappears here for the same reason:
-at a cell that reads a forgotten wire the exact rule is not merely unprovable, it is false.
-
-So the loop rule gains the same honest hypothesis, once per cell: cell `k` cannot see what the
-assertion describing its input forgets.  `fs k` is that forgotten set.  §1 is the special case
-`fs ≡ []` (`forgetRest_nil`), and it is kept because a basis-level lane — where the states really
-are exact `pureOf`s — should not pay for machinery it does not need. -/
+So this chain takes the hypothesis `hblind` of `SpecTriple.seqBlind`, once per cell: cell `k` cannot
+see `fs k`, the wires that the assertion at its input forgets. §1 is the case `fs ≡ []`
+(`chain_blind_generalises_chain`), and it serves basis-level proofs, where the states are exact
+`pureOf`s. -/
 
 /-- **The blind chain.**  Steps that hold only up to forgetting still compose, provided each
     cell is blind to what the assertion at its input forgets.
@@ -293,17 +280,15 @@ theorem SpecTriple.loopChainBlind {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
   rw [← hlast c', hchain, hen]
   rfl
 
+/-! ## §6 From the `for` of the program to the block
 
-/-! ## §6 Assembled — from the `for` in the artifact to the block
-
-§2, §3 and §5 speak about the fold.  A lane holds a `Circ` (what `elabAt` produced from the `for`)
-and an `Option (BaseCom dim)` (what `toBaseCom` lowered it to).  `Rail.toBaseCom_unrollAsc` §10
-already crosses that gap for the ascending fold; this composes the two so a loop row owes exactly
-what a straight-line row owes plus the chain.
+The rules of §2, §3 and §5 speak about the fold of lowered cells. This one starts from the `Circ`
+that `elabAt` makes of a `for`, and from the `BaseCom` that `toBaseCom` lowers it to.
+`toBaseCom_unrollAsc` (`FormalRV/QParamSpec/Basis/Rail.lean` §10) relates the two.
 
 `Elab.elab_forRange` gives
-`elabAt … (.forRange v lo hi b) = unrollAsc (fun k => elabAt … ) (hi - lo)` by `rfl`, so the `gc`
-below is the lane's loop body with the trip variable bound — no unrolling. -/
+`elabAt … (.forRange v lo hi b) = unrollAsc (fun k => elabAt … ) (hi - lo)`, so `gc` below is the
+loop body with the trip variable bound. -/
 theorem SpecTriple.unrollAscKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {pre post : Assertion} {S : Ctx → Nat → DensityMat dim}
     (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -325,30 +310,21 @@ theorem SpecTriple.unrollAscKet {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   cases hC
   exact SpecTriple.loopChainKet m hA hE hket hstart hstep hend
 
-/-! ## §V Anti-vacuity — the rule is true of something, and not of everything
+/-! ## §V The hypotheses are satisfiable and needed
 
-Standing discipline (`unsatisfiable-hypothesis-passes-every-gate`,
-`a-proved-spec-can-assert-nothing-about-the-computation`): a rule whose hypotheses no lane can meet
-is green and useless, and a rule whose conclusion holds automatically proves nothing.  Both
-directions are checked here, on a cell that genuinely moves the state — one `X` on wire `0`, run at
-every trip, which is the smallest cell for which `hstep` is a real equation and not `rfl`.
+The cell is one `X` on wire `0`, run at every trip. It changes the state, so `hstep` relates
+different states. -/
 
-This is the §V discipline `unrollAscSum_fires_at_a_varying_cell` applies to the resource loop
-rule, transposed to the state column. -/
-
-/-- Two `pureOf` spellings, one definition.  `BasisRail.pureOf` is what `c_eval_x_pure` speaks;
-    `CircTwoRailBridge.pureOf` is what `ExA.pureOf_ne_of_flip` speaks.  They are the same term, and
-    this line is what lets the control below cite the existing distinctness proof rather than
-    become a fourth copy of it (`a-definition-can-have-a-rfl-twin-that-no-census-finds`). -/
+/-- `BasisRail.pureOf`, which `c_eval_x_pure` uses, and `CircTwoRailBridge.pureOf`, which
+`ExA.pureOf_ne_of_flip` uses, are the same term. -/
 private theorem pureOf_bridge (dim : Nat) (f : BasisFn) :
     pureOf dim f = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim f := rfl
 
 /-- the alternating assignment: wire `0` carries the trip's parity, every other wire stays `|0⟩`. -/
 private def xFn (k : Nat) : BasisFn := update (fun _ => false) 0 (decide (k % 2 = 1))
 
-/-- **`hstep` is inhabited, at a cell that moves.**  ∀ trip count, ∀ `dim` above the wire —
-    nothing here is instantiated at a numeral, so the control exercises the rule's own
-    generality. -/
+/-- `hstep` holds at a cell that changes the state, for every trip count and every `dim` above the
+wire. -/
 theorem loopChain_hstep_is_inhabited (dim : Nat) (hdim : 0 < dim) (m : Nat) :
     ∀ k, k < m →
       c_eval (Com.embedU (BaseUCom.X 0) : BaseCom dim) (pureOf dim (xFn k))
@@ -363,8 +339,8 @@ theorem loopChain_hstep_is_inhabited (dim : Nat) (hdim : 0 < dim) (m : Nat) :
     rcases hk with hk | hk <;> simp [xFn, update, Nat.add_mod, hk]
   · simp [xFn, update, hw]
 
-/-- **And the endpoint really moves.**  After an odd number of trips the state is a
-    different density operator from the one the loop started at. -/
+/-- One trip changes the state: the invariant at trips `1` and `0` gives different density
+operators. -/
 theorem loopChain_endpoint_really_moves (dim : Nat) (hdim : 0 < dim) :
     pureOf dim (xFn 1) ≠ pureOf dim (xFn 0) := by
   have h : xFn 1 = update (xFn 0) 0 (!(xFn 0) 0) := by
@@ -372,13 +348,10 @@ theorem loopChain_endpoint_really_moves (dim : Nat) (hdim : 0 < dim) :
   rw [h, pureOf_bridge, pureOf_bridge]
   exact FormalRV.QParam.ExA.pureOf_ne_of_flip hdim (xFn 0)
 
-/-- **The negative control — `hstep` is the hypothesis carrying the content.**
-
-The constant family `T k := pureOf dim (xFn 0)` satisfies `hstart`, and would satisfy an `hfin`
-whose `ensures` merely repeated the `assumes`.  It is not what the loop computes: run the rule's
-own fold for one trip and the output differs from the input.  So a use of `SpecTriple.loopChain`
-that dropped `hstep` — or supplied a chain that does not step — would be proving something false,
-which is exactly what an anti-vacuity control has to exhibit. -/
+/-- Negative control for `hstep`. The constant family `T k := pureOf dim (xFn 0)` satisfies
+`hstart`, and an `ensures` that repeats the `assumes` would hold of it. It is not what the loop
+computes: after one trip the output differs from the input. So `SpecTriple.loopChain` needs
+`hstep`. -/
 theorem loopChain_hstep_is_load_bearing (dim : Nat) (hdim : 0 < dim) :
     c_eval ((List.range 1).foldl
         (fun a _ => Com.useq a (Com.embedU (BaseUCom.X 0) : BaseCom dim)) Com.cskip)
@@ -388,18 +361,8 @@ theorem loopChain_hstep_is_load_bearing (dim : Nat) (hdim : 0 < dim) :
         (loopChain_hstep_is_inhabited dim hdim 1)]
   exact loopChain_endpoint_really_moves dim hdim
 
-
-/-- **§1 is §4 at `fs ≡ []` — the two chain rules are one rule.**
-
-Two things at once, and both are anti-vacuity obligations:
-
-* `hblind` is **inhabited** — at the empty forget-set it is `forgetRest_nil`, i.e. `rfl`.  A
-  hypothesis no lane can meet would make §4 green and unusable
-  (`unsatisfiable-hypothesis-passes-every-gate`).
-* §4 is a genuine **generalisation** of §1, not a second rule beside it.  This repository's
-  standing complaint against per-case theorems (`resource-needs-meta-rules-not-per-case-theorems`)
-  applies to composition rules too: had these been independent, a lane would have had to guess
-  which of the two to cite. -/
+/-- §1 is the case of §4 in which nothing is forgotten (`fs ≡ []`). It also shows that `hblind` is
+satisfiable: at the empty set it is `forgetRest_nil`. -/
 theorem chain_blind_generalises_chain {dim : Nat} (g : Nat → BaseCom dim)
     (S : Nat → DensityMat dim) (acc : BaseCom dim) (ρ : DensityMat dim)
     (h0 : c_eval acc ρ = S 0) (m : Nat)
@@ -410,6 +373,5 @@ theorem chain_blind_generalises_chain {dim : Nat} (g : Nat → BaseCom dim)
       (fun k hk => by rw [forgetRest_nil, forgetRest_nil]; exact hstep k hk)
   rw [forgetRest_nil, forgetRest_nil] at h
   exact h
-
 
 end FormalRV.QParamSpec.QParamSpec.Meaning

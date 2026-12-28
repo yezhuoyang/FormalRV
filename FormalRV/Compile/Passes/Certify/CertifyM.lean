@@ -9,10 +9,11 @@ import FormalRV.Compile.Passes.EndToEnd.EndToEndMultiPad
 The multi-family form of `FormalRV/Compile/Passes/Certify/Certify.lean` (up to its final theorems):
 the same lemmas over a family table.
 
-`compile_sound_programM` leaves three obligations at a parameter point; this module decides them.
-The source operands (`leavesB`, `callB`, `operandsB`; calls only for the gadgets with a summary,
-`CallOKs`), the layout's point check (`Select.famsB`) and the model obligations of the printed
-program (`qokB`, with `codeLogicalBM`, the test for the stabilizer model of a family table).
+`LayoutM.compile_sound_program` leaves three obligations at a parameter point, and this module
+decides them: the source operands (`leavesB`, `callB`, `operandsB`, with calls only for the gadgets
+that have a summary, `CallOKs`), the layout's point check (`Select.famsB`), and the model
+obligations of the printed program (`qokB` with `codeLogicalB`, the test for the stabilizer model of
+a family table).
 -/
 
 set_option autoImplicit false

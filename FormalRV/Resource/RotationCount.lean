@@ -13,7 +13,7 @@ namespace FormalRV.Resource
 
 open FormalRV.PauliRotation
 
-/-! ## §1. Per-layer counters (honest structural walks). -/
+/-! ## §1. Per-layer counters -/
 
 /-- Rotations at angle `a` in one layer. -/
 def countAngleL (a : RAngle) (L : RotLayer) : Nat :=

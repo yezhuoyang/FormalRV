@@ -93,14 +93,10 @@ theorem surface3_zzz_merge_verifies :
 
 /-! ## §5. CCX (Toffoli) magic injection — assuming a logical magic state at a port
 
-    Model: a logical |C̄CZ̄⟩ (equivalently four |T̄⟩) is assumed present at the port patch.
-    The injection is the verified joint Z̄Z̄Z̄ measurement (`surface3_zzz_merge`) coupling the
-    data to the port — the `measure ZZZ` step of the PPM-level CCX lowering
-    `compileArithmeticGateToPPM (CCX a b t) = [useMagicT t, measurePauliKind Z [a,b,t],
-    applyFrameUpdate t]` — followed by the outcome-controlled Pauli (X-frame) correction.
-    The teleportation identity it realises (given the magic state) is
-    `PPM.CCZGadgetTeleport.ccz_teleport_outcome_000`; the port's magic state is an assumed
-    input, not verified-prepared. -/
+    A logical |C̄CZ̄⟩ (equivalently four |T̄⟩) is assumed present at the port patch. The injection
+    is the verified joint Z̄Z̄Z̄ measurement `surface3_zzz_merge`, which couples the data to the
+    port. The outcome-controlled Pauli correction that follows it is classical and is not in the
+    gadget list. The preparation of the port's magic state is not verified. -/
 def surface3_ccx_injection : List SurgeryGadget := [surface3_zzz_merge]
 
 /-- **The CCX magic-injection measurement is verified** (the joint ZZZ port-merge passes the

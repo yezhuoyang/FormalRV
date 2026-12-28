@@ -9,8 +9,8 @@ LSB-first `Nat.testBit` encoding: reading an LSB-encoded register `fun j => e.te
 `f_to_vec` gives the basis state at the bit-reversed value `bitReverseVal n e`, not at `e`
 (`f_to_vec_lsb_testBit_eq_basis_bitReverse`). It proves `funbool_to_nat_testBit` (bit `i` of
 `funbool_to_nat n f` is `f (n-1-i)`), `bitReverseVal_testBit`, `bitReverseVal_lt` and
-`bitReverseVal_involutive`, which recovers `e` from a bit-reversed index. `funbool_to_nat_testBit`
-restates `RunwayPrepCore.fbn_testBit` here so that the bridge needs no Shor import.
+`bitReverseVal_involutive`, which recovers `e` from a bit-reversed index. The module imports nothing
+from `Shor`.
 -/
 
 namespace FormalRV.Framework
@@ -43,9 +43,8 @@ def bitReverseVal (n e : Nat) : Nat := funbool_to_nat n (fun j => e.testBit j)
 
 theorem bitReverseVal_lt (n e : Nat) : bitReverseVal n e < 2 ^ n := funbool_to_nat_lt n _
 
-/-- **The honest bit-order bridge.**  `f_to_vec n (fun j => e.testBit j) = |bitReverseVal n e⟩` —
-    the LSB-encoded register is the basis vector at the bit-reversed value, explicitly not
-    `basis_vector … e`. -/
+/-- **The bit-order bridge.** `f_to_vec n (fun j => e.testBit j) = |bitReverseVal n e⟩`: the
+LSB-first register is the basis vector at the bit-reversed value, not at `e`. -/
 theorem f_to_vec_lsb_testBit_eq_basis_bitReverse (n e : Nat) :
     f_to_vec n (fun j => e.testBit j) = basis_vector (2 ^ n) (bitReverseVal n e) := rfl
 

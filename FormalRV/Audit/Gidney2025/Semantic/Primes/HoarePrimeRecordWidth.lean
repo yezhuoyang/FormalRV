@@ -6,8 +6,8 @@ import FormalRV.Verifier.ProofGate
 
 This module shows that the parsed prime-loop record width is a nonnegative linear function of the
 iteration count, which connects a loop's allocation to each callee interval. `widthInt` is the
-integer form, which keeps honest subtraction while checking the source expression; `width_app_value`
-evaluates the source count and `widthInt_nonneg` proves it nonnegative.
+integer form, in which subtraction does not truncate; `width_app_value` evaluates the source count
+and `widthInt_nonneg` proves it nonnegative.
 -/
 
 set_option autoImplicit false
@@ -18,7 +18,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 
-/-- Integer form retains honest subtraction while checking the source expression. -/
+/-- The record width of one prime in the integers, where subtraction does not truncate. -/
 def widthInt (v : String → Nat) : Int :=
   (v "W1" : Int) * (2 ^ v "w1" - v "w1" + 2 * v "D" - 2) +
   (v "D" - (v "cl" : Int)) * (v "D" + v "cl" - 2) +

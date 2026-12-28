@@ -33,11 +33,8 @@ open FormalRV.Framework (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Framework (Gate update)
 
-
-
-
 /-- **Ancilla width** for the verified modular multiplier at width
-`bits` (currently `3*bits + 11` per the SQIR-faithful layout). -/
+`bits` (`3*bits + 11`, the SQIR layout). -/
 def ancillaWidth (bits : Nat) : Nat := sqir_modmult_rev_anc bits
 
 /-- **Total dimension** of the verified modular multiplier:

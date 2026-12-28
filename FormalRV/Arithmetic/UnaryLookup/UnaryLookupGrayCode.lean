@@ -3,16 +3,17 @@ import FormalRV.Arithmetic.Windowed.WindowedLookupSelect
 /-!
 # Gate-level Gray-code (sawtooth) QROM lookup
 
-This module builds the babbush2018 unary-iteration tree walk `grayWalk` with the branch-switch CX trick, and
-the table read `grayLookupReadAt`, on the same ctrl, address and AND-ladder wires as the faithful per-row
-read `lookupReadAt`: each internal node computes `parent ∧ ¬a_i` with one Toffoli, switches to
-`parent ∧ a_i` with a single CX, and clears the ladder wire with a second Toffoli. It proves
-`grayLookupReadAt_selects_word` and `grayLookupReadAt_frame`, which have the same shape as the faithful
-read's `lookupReadAt_selects_word` and `lookupReadAt_frame`, so the Gray-code read can replace the faithful
-read inside the windowed multiplier. A read costs `2·(2^w − 1)` Toffolis (`toffoliCount_grayLookupReadAt`)
-against the faithful read's `2·w·2^w`, with the exact relation `tcount_lookupReadAt_eq_w_mul_gray`. The
-remaining factor 2 against the paper's `2^w` Toffolis is the measurement-based uncompute, which the
-reversible `Gate` IR cannot express and which lives in `FormalRV/Shor/MeasUncompute.lean`.
+This module builds the babbush2018 unary-iteration tree walk `grayWalk` with the branch-switch CX
+trick, and the table read `grayLookupReadAt`, on the same ctrl, address and AND-ladder wires as the
+faithful per-row read `lookupReadAt`: each internal node computes `parent ∧ ¬a_i` with one Toffoli,
+switches to `parent ∧ a_i` with a single CX, and clears the ladder wire with a second Toffoli. It
+proves `grayLookupReadAt_selects_word` and `grayLookupReadAt_frame`, which have the same shape as
+the faithful read's `lookupReadAt_selects_word` and `lookupReadAt_frame`, so the Gray-code read can
+replace the faithful read inside the windowed multiplier. A read costs `2·(2^w − 1)` Toffolis
+(`toffoliCount_grayLookupReadAt`) against the faithful read's `2·w·2^w`, with the exact relation
+`tcount_lookupReadAt_eq_w_mul_gray`. The remaining factor 2 against the paper's `2^w` Toffolis is
+the measurement-based uncompute, which the reversible `Gate` IR cannot express and which lives in
+`FormalRV/Shor/MeasUncompute.lean`.
 
 ## Node gates
 
@@ -30,10 +31,11 @@ recompute of the ladder. Each of the `2^w − 1` internal nodes costs exactly 2 
 ## Paper counts
 
 Gidney–Ekerå 2021 and Cain, Xu et al. (bibkey qianxu, p. 23, claim E9,
-`qianxu_E9_lookup_gate_derived_count`) charge `2^w` Toffolis per lookup. Within the reversible IR, `2·(2^w − 1)` is what this construction
-reaches; `toffoliCount_lookupReadAt_eq_w_mul_gray` quantifies the factor-`w` saving over the
-faithful read, and `toffoliCount_grayLookupReadAt_vs_formula` places the circuit within a factor 2
-of the cost formula `gray_code_unary_lookup_toffoli_count`.
+`qianxu_E9_lookup_gate_derived_count`) charge `2^w` Toffolis per lookup. Within the reversible IR,
+`2·(2^w − 1)` is what this construction reaches; `toffoliCount_lookupReadAt_eq_w_mul_gray`
+quantifies the factor-`w` saving over the faithful read, and
+`toffoliCount_grayLookupReadAt_vs_formula` places the circuit within a factor 2 of the cost formula
+`gray_code_unary_lookup_toffoli_count`.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit
@@ -558,14 +560,12 @@ theorem toffoliCount_grayLookupReadAt_vs_formula
   have hlt : w < 2 ^ w := Nat.lt_two_pow_self
   omega
 
-/-! ## §7.5 Well-typedness of the Gray-code read.
+/-! ## §7.5 Well-typedness of the Gray-code read
 
-Required by the `uc_eval_toUCom_acts_on_basis` bridge (`h_wt : Gate.WellTyped dim g`).  Same wire budget as
-the faithful `lookupReadAt_wellTyped` (`2·w+1 ≤ dim`, word positions `< dim` and above the ladder), but a
-different gate structure (Gray sawtooth walk, not the unary-iteration cascade), so it needs its own proof. -/
+The bridge `uc_eval_toUCom_acts_on_basis` needs `h_wt : Gate.WellTyped dim g`. The Gray-code read
+satisfies it when `2·w+1 ≤ dim` and every word position lies below `dim` and above the ladder. -/
 
-/-- Well-typedness of a CX fan-out layer.  (The shared `cx_gates_from_indices_wellTyped` is `private`, so we
-    prove a local copy over the same def.) -/
+/-- Well-typedness of a CX fan-out layer `cx_gates_from_indices`. -/
 theorem cx_gates_from_indices_wt (ctrl dim : Nat) (h0 : 0 < dim) (hc : ctrl < dim)
     (xs : List Nat) (hx : ∀ t ∈ xs, t < dim ∧ ctrl ≠ t) :
     Gate.WellTyped dim (cx_gates_from_indices ctrl xs) := by
@@ -575,8 +575,9 @@ theorem cx_gates_from_indices_wt (ctrl dim : Nat) (h0 : 0 < dim) (hc : ctrl < di
     exact ⟨ih (fun t' ht' => hx t' (List.mem_cons.mpr (Or.inr ht'))), hc,
       (hx t (List.mem_cons.mpr (Or.inl rfl))).1, (hx t (List.mem_cons.mpr (Or.inl rfl))).2⟩
 
-/-- The Gray-walk subtree is well-typed: from `2·(i+d) < dim` every ladder/address wire is `< dim`, and the
-    word positions are `< dim` and above the ladder (`2·(i+d) < pos j`) so they differ from the controls. -/
+/-- The Gray-walk subtree is well-typed: from `2·(i+d) < dim` every ladder/address wire is `< dim`,
+    and the word positions are `< dim` and above the ladder (`2·(i+d) < pos j`) so they differ from
+    the controls. -/
 theorem grayWalk_wellTyped (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (dim : Nat) :
     ∀ (d i parent vPrefix : Nat), parent ≤ 2 * i → 2 * (i + d) < dim →
       (∀ j, j < W → pos j < dim ∧ 2 * (i + d) < pos j) →
@@ -604,8 +605,8 @@ theorem grayWalk_wellTyped (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (dim 
         (fun j hj => ⟨(hpos j hj).1, by have := (hpos j hj).2; omega⟩)
     exact ⟨⟨⟨⟨⟨⟨haddr, hccx⟩, haddr⟩, hsub vPrefix⟩, hcx⟩, hsub (vPrefix + 2 ^ i)⟩, hccx⟩
 
-/-- **Well-typedness of the Gray-code QROM read** — the obligation `uc_eval_toUCom_acts_on_basis` needs.
-    Same wire budget as the faithful `lookupReadAt_wellTyped`. -/
+/-- Well-typedness of the Gray-code QROM read, the hypothesis that `uc_eval_toUCom_acts_on_basis`
+needs. -/
 theorem grayLookupReadAt_wellTyped (w W : Nat) (pos : Nat → Nat) (T : Nat → Nat) (dim : Nat)
     (hw : 0 < w) (hdim : 2 * w + 1 ≤ dim) (hpos : ∀ j, j < W → pos j < dim ∧ 2 * w < pos j) :
     Gate.WellTyped dim (grayLookupReadAt w pos W T) := by

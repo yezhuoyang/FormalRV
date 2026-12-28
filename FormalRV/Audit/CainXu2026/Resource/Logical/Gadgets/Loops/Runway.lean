@@ -30,31 +30,25 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail
   (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
-/-! ## §18 The runway adders — `qclaRunwayAdd` and `qclaRunwayAddC`, the substitution
-itself
+/-! ## §18 The runway adders — `qclaRunwayAdd` and `qclaRunwayAddC`
 
-`qclaRunwayAddC` is the one `GadgetDef` App. F replaces.  GE2021's `gRunwayAdd` is a `for` over
+`qclaRunwayAddC` is the one `GadgetDef` App. F replaces. GE2021's `gRunwayAdd` is a `for` over
 `pieceCount(bits, gSep)` trips of the ripple-carry `relocAdder`; Cain–Xu's is the same loop over
-`qclaPieceAddC → qclaInPlace`, the verified QCLA.  Both are a `for` over a constant cell, so the
-circuit half is `Grover.cost_call_forRange_const` at a cell that is itself **a call with a proved
-cost lemma** (§17d's `qclaPieceAdd_elab_cost` / `qclaPieceAddC_elab_cost`).  Nothing is unrolled and
-no cost induction is written.
+`qclaPieceAddC → qclaInPlace`, the verified QCLA. The circuit half is `cost_call_forRange_const` at
+a cell that is a call with a proved cost lemma (§17d's `qclaPieceAdd_elab_cost` /
+`qclaPieceAddC_elab_cost`).
 
-No `costN?_env_congr` / `CostCallLoop` transport is needed here, and that is worth recording
-because the rail note calls that lemma "the hole under every loop whose cell is a call".  It is —
-for a `<g>_cost` lemma stated with one environment in both positions.  **Every `*_elab_cost` in this
-file takes `(eenv lenv : VarEnv) SEPARATELY`**, so `hcell`'s
-`elabAt … ((v, lo + k) :: eenv) … |>.costN? 0 lenv` instantiates verbatim.  That is the reason to
-keep the two-environment statement, and a future consolidation that collapses `eenv`/`lenv` into one
-would break these two columns.
+Every `*_elab_cost` in this file takes two separate environments `(eenv lenv : VarEnv)`, one for the
+elaboration and one for the cost walk. The loop rule elaborates its cell under an extended `eenv`
+and prices it under `lenv`, so a statement with one environment in both positions would not apply
+here.
 
-The division runs on two rails, and §18d is where they meet.  The circuit's trip count is
-`(bits + gSep − 1) / gSep` in ℕ — the `.prog` spells the `ceilDiv` out inline, because a `define`
-call is refused inside a gadget body — while the `resource` line writes `pieceCount(bits, gSep)`,
-which unfolds through `ceilDiv` to `SExpr.fdiv` in ℂ.  `QParamEval.evalF_fdiv_nat` is the bridge.
-`hbs : 1 ≤ bits + gSep` is load-bearing: `ceilDiv`'s body subtracts `1`, `evalF` subtracts in ℂ
-and ℕ truncates, so the ℕ subtraction has to be exact.  Both gadgets' own `requires` assert
-`0 < bits ∧ 0 < gSep`, strictly stronger, so this is the precondition carried — not a new one. -/
+The circuit's trip count is `(bits + gSep − 1) / gSep` in ℕ; the `.prog` spells the `ceilDiv` out
+because a `define` call is refused inside a gadget body. The `resource` line writes
+`pieceCount(bits, gSep)`, which unfolds through `ceilDiv` to `SExpr.fdiv` in ℂ. `evalF_fdiv_nat`
+relates the two in §18d. `hbs : 1 ≤ bits + gSep` is needed there: `ceilDiv`'s body subtracts `1` in
+ℂ and the circuit subtracts it in ℕ, so the ℕ subtraction must not truncate. Both gadgets' own
+`requires` assert `0 < bits ∧ 0 < gSep`, which implies it. -/
 
 /-! ### §18a The `*_defines` pins — `rfl` against `cxGadgets`
 (`qclaRunwayAddC`'s addend argument repeats the whole `ceilDiv` sub-tree inline, because the
@@ -487,11 +481,11 @@ theorem qclaRunwayAddC_unelaborated_call_refuses_to_price (env : VarEnv) :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = none := rfl
 
-/-- …and the fuel is real.  Measured, not guessed: at 20
-    peels the inner `qclaPieceAdd → qclaInPlace` chain is still un-inlined and the walk refuses; at
-    21 it reads two pieces of `qclaInPlace(5, 2)` — `2 · {t := 140, toff := 20, cliff := 23}`.
-    `f + 24` in §18c is therefore a sufficient fuel, three peels of slack over the threshold at
-    this width; the columns are stated at the polymorphic fuel, not at this numeral. -/
+/-- The fuel control: at 20 peels the inner `qclaPieceAdd → qclaInPlace` chain is still un-inlined
+    and the walk refuses; at 21 it reads two pieces of `qclaInPlace(5, 2)` —
+    `2 · {t := 140, toff := 20, cliff := 23}`. `f + 24` in §18c is therefore a sufficient fuel,
+    three peels of slack over the threshold at this width; the columns are stated at the polymorphic
+    fuel, not at this numeral. -/
 theorem qclaRunwayAdd_at_twenty_peels_refuses :
     Circ.cost? [] []
       (elabAt cxGadgets [] 20 []

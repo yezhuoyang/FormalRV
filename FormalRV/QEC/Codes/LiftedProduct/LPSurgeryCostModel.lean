@@ -46,19 +46,15 @@ open FormalRV.LatticeSurgery.SurfaceShorResourceCount
 open FormalRV.QEC.Time
 open FormalRV.QEC.Parametric
 
-/-! ## §1. Footprint of the canonical surgery gadget — reused, not re-derived.
+/-! ## §1. Footprint of the canonical surgery gadget
 
-`SyscallStudy.Calibration` §1 already establishes the builder's merged-code shape for
-every data code and every target: `canonicalX_merged_n` (`merged_n = n + 1`) and
-`canonicalX_check_count` (`|H̃_X| + |H̃_Z| = |H_X| + |H_Z| + 2`).  The two lines below
-are all this study needs to add. -/
+The shape of the merged code is known for every data code and every target:
+`Compile.CanonicalProduct.merged_n` gives `merged_n = n + 1`, and
+`SyscallStudy.canonicalX_check_count` gives `|H̃_X| + |H̃_Z| = |H_X| + |H_Z| + 2`. The two theorems
+below combine them. -/
 
-/-- **The footprint formula.**  The compiled extraction circuit's physical-qubit
-count, in closed form, for every code and every support.  This is the `②` column of
-the numerical study — a model prediction with no free parameters.
-
-Derived directly from `Compile.CanonicalProduct.merged_n` and
-`SyscallStudy.canonicalX_check_count`; the content is theirs, the packaging is ours. -/
+/-- The footprint formula: the physical-qubit count of the compiled extraction circuit in closed
+form, for every code and every support. It has no free parameters. -/
 theorem canonicalX_footprint (qec : QECCode) (ℓ : BoolVec) (tau bound : Nat) :
     surgeryPhysQubits (canonicalXSurgery qec ℓ tau bound)
       = (qec.n + 1) + (qec.hx.length + qec.hz.length + 2) := by
@@ -370,10 +366,9 @@ The repository's model cannot see this, for a reason that is structural rather t
 tuning error: `canonicalXSurgery` sets `ancilla_n := 1`, so its footprint is a function
 of the code alone. -/
 
-/-- **T5a — the model is blind to the logical.**  Two surgeries on the same code, at
-the same distance, over the same single block, measuring different logical operators,
-are assigned the same footprint — for every code and every pair of supports.  Immediate
-from §1, and that is the point: the blindness is in the builder's shape. -/
+/-- T5a: the footprint does not depend on the measured logical. Two surgeries on the same code that
+measure different logical operators are assigned the same footprint, for every code and every pair
+of supports. It follows from `canonicalX_footprint`, which reads only the size of the code. -/
 theorem T5a_footprint_ignores_the_logical (qec : QECCode) (ℓ₁ ℓ₂ : BoolVec)
     (tau bound : Nat) :
     surgeryPhysQubits (canonicalXSurgery qec ℓ₁ tau bound)
@@ -437,10 +432,9 @@ theorem T5b_no_bounded_ratio (L : AncillaLaw) (qec : QECCode) (tau bound α : Na
   rw [hfoot]
   omega
 
-/-- **T5c — and the model is not merely conservative.**  The reported footprint is the
-same number for the cheap and the expensive logical, so the error is an under-count on
-one side rather than a uniform safety margin.  Together with T5b: the reported figure
-is a lower bound of unbounded slack, not an estimate. -/
+/-- T5c: for every `c` there are two supports with the same reported footprint, one of which needs
+at least `c` ancilla qubits. The model therefore under-counts the heavy logical, and by T5b no
+constant factor corrects it. -/
 theorem T5c_same_report_unbounded_truth (L : AncillaLaw) (qec : QECCode)
     (tau bound c : Nat) :
     ∃ ℓ₁ ℓ₂ : BoolVec,
@@ -524,13 +518,11 @@ theorem T5f_two_parallel_ppms_cost_two_blocks (qec : QECCode) (ℓ₁ ℓ₂ : B
       canonicalX_footprint] at hsum
   omega
 
-/-! ## §6. T2 — realisability.  The model prediction is the compiled count.
+/-! ## §6. T2: the model prediction is the compiled count
 
-T5 says the model's shape is wrong for qLDPC ancilla systems.  T2 says the model is
-nonetheless an honest description of the object the repository actually compiles: the
-closed-form prediction of §1 equals the counted footprint of the verified gadget,
-parametrically and then on three LP instances.  Without T2 the criticism in T5 would be
-aimed at nothing. -/
+T5 shows that the shape of the model is wrong for qLDPC ancilla systems. T2 shows that the model is
+exact for the gadgets that this library compiles: the closed form of §1 equals the counted footprint
+of the gadget, for every code and then on three LP instances. -/
 
 /-- **T2a — the prediction is exact, for every LP code.**  This is `canonicalX_footprint`
 read as a contract: supply `(n, |S_X|, |S_Z|)` and the model returns the compiled

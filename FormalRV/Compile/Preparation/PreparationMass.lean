@@ -33,6 +33,7 @@ theorem mass_append (first second : List (TargetExecution.State (Matrix d d ℂ)
     mass (first ++ second) = mass first + mass second := by
   simp only [mass, List.map_append, List.sum_append]
 
+omit [DecidableEq d] in
 theorem mass_flatMap (step : TargetExecution.Step (Matrix d d ℂ))
     (states : List (TargetExecution.State (Matrix d d ℂ)))
     (h : ∀ state ∈ states, mass (step state) = Matrix.trace state.quantum) :

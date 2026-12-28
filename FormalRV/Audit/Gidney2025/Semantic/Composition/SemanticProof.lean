@@ -11,7 +11,7 @@ import FormalRV.Examples.Grover.Readout
 /-!
 # Gidney2025 semantic column: bindings and the `mzDescending` parse
 
-This module binds the semantic lane of Gidney 2025 to `FormalRV/Audit/Gidney2025/Gidney2025.prog`:
+This module binds the semantic proofs of Gidney 2025 to `FormalRV/Audit/Gidney2025/Gidney2025.prog`:
 every theorem here is bound to the file by a `qparmspec_def` constant read off it by the elaborator,
 so nothing is restated as a Lean `def` and the obligation is the parse. It fixes the gadget and
 define tables `gGadgets` and `gDefs` (52 gadgets, `gGadgets_count`) and the parsed rows
@@ -76,12 +76,9 @@ qparmspec_def gMzDescendingReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 qparmspec_def gMxDescendingReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "mxDescending"
 
-/-- The census, pinned.  A `.prog` edit that adds or drops a gadget breaks here, loudly, rather
-than silently re-pointing every theorem below at a different circuit.  And this line is only a
-real test under `lake env lean` — a stale olean will replay the old number without complaint
-(`a-mid-inductive-constructor-shifts-stale-olean-reads`). -/
+/-- The number of gadgets in the parsed program. A `.prog` edit that adds or drops a gadget breaks
+this theorem. -/
 theorem gGadgets_count : gGadgets.length = 52 := rfl
-
 
 /-! ## §1 The parse pins — `mzDescending`'s body, binders and the two assertions -/
 
@@ -93,9 +90,9 @@ def mzLoop : Circ :=
     (Circ.mzInto ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
       ((GExpr.var "cb").add (.var "k")))
 
-/-- **The body pin — `mzLoop` is what the file parses to**, not a hand-built lookalike.
-`Circ.mzInto q c` is `seq (measure q c) (cif c (X q))`; this `rfl` is what says the `.prog`'s
-`measure … ↦ c[…]` / `when c[…]: X(…)` pair really is that combinator. -/
+/-- `mzLoop` is the parsed body of `mzDescending`. `Circ.mzInto q c` is
+`seq (measure q c) (cif c (X q))`, so the `.prog`'s pair `measure … ↦ c[…]` / `when c[…]: X(…)` is
+that combinator. -/
 theorem mz_is_the_parse :
     (GadgetEnv.find gGadgets "mzDescending").map (·.body) = some mzLoop := rfl
 
@@ -188,9 +185,7 @@ The conjunct is in the `requires` of both readout blocks and in the `.qppm`;
 `mz_requires_is_the_parse` pins it as part of the parsed block, and `mz_requires_gives_hsep`
 derives the rows' hypothesis from it, so the rows assume exactly what `Gidney2025.prog` says. -/
 
-/-- **The `requires`, pinned** — the separation conjunct is the last one, and it is in the
-parse.  Only `lake env lean` runs this line; a stale olean replays the old text
-(`prog-edit-does-not-invalidate-the-olean`). -/
+/-- The parsed `requires` of `mzDescending`. The separation conjunct is the last one. -/
 theorem mz_requires_is_the_parse : gMzDescendingReq.requires
     = .and (.cmp .lt (.lit 0) (.var "stride"))
        (.and (.allLt "k" (.var "W")
@@ -206,7 +201,7 @@ theorem mz_requires_is_the_parse : gMzDescendingReq.requires
 
 The two value hypotheses are stated at the context the `∀ i . ∀ j .` opens, not at `c` — a
 `requires`' inner bound and body are evaluated in the extended context, and a pin stated at `c`
-simply does not match (the `_at`-vs-`_gen` trap, in its `SProp'` form). -/
+simply does not match. -/
 theorem mz_requires_gives_hsep (de : DefEnv) (F : Nat) (c : Ctx) (W base stride cb : Nat)
     (hWc : toN (SExpr.evalF de F c (SExpr.var "W")) = W)
     (hWi : ∀ z : ℂ, toN (SExpr.evalF de F (c.withVar "i" z) (SExpr.var "W")) = W)
@@ -227,11 +222,7 @@ theorem mz_requires_gives_hsep (de : DefEnv) (F : Nat) (c : Ctx) (W base stride 
   simp only [SProp'.holds, CmpOp.rel, hL a b, hR a b] at h
   exact h (by exact_mod_cast congrArg (fun n : Nat => (n : ℤ)) hcontra)
 
-/-- **The dual check, and it is not optional.**  Adding a conjunct to a `requires` strengthens
-the hypothesis, which weakens the obligation — and a `requires` strengthened until it is
-unsatisfiable makes the block vacuous while every gate stays green
-(`unsatisfiable-hypothesis-passes-every-gate`).  So the repair owes a witness that the repaired
-`requires` is still inhabited.
+/-- `mzDescending`'s `requires` is satisfiable, so its row is not vacuous.
 
 At `W = 2, base = 1, stride = 3, cb = 8, dim = 12`: band wires `1, 4`, record slots `8, 9`,
 disjoint. -/

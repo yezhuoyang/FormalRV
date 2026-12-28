@@ -95,7 +95,6 @@ theorem gfp_rest_cell17 (k : Nat) (env : List (String × Nat)) :
     (FormalRV.QParam.elabAt mmG [] 17 (("i", 0+(k+1)) :: env) gfpCell).costN? 0 env []
       = some { t := 7, toff := 1, cliff := 3, rot := 0, meas := 0 } := rfl
 
-
 /-! ## §3 The three structural rows — all six pieces each -/
 
 /-! ### §3a `finalCxCascade` — parametric, `clifford = n`, one `cost_unrollAsc_const` -/
@@ -341,9 +340,7 @@ theorem gfwd_refutes_twelve_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK gfwdR mmGD F c { cliff := 12 } :=
   gfwd_refutes_a_wrong_clifford F c 2 (by exact_mod_cast hn) { cliff := 12 } (by decide)
 
-
-/-! ## §4 The diagnosis, isolated — five facts that name the responsible arm.
-    (The verdict itself is already written in the `.prog` by `c9448205`; these machine-check it.) -/
+/-! ## §4 Five facts about the Clifford cost of a release -/
 
 /-- Fact 1 — `Circ.CZ` is a controlled `Rz`, and the model prices it at three.
     No `measure`, no `cif`, no gadget, no `elabAt`.  That is what makes the `cif` hypothesis
@@ -376,9 +373,7 @@ theorem cif_over_three_X_costs_three (s a b d : GExpr) (env : List (String × Na
 theorem measure_charges_no_clifford (q s : GExpr) (env : List (String × Nat)) :
     Circ.cost? env [] (Circ.measure q s) = some { meas := 1 } := rfl
 
-
-/-! ## §5 The four repaired leaves — all six pieces each, plus a regression pin naming the
-    pre-`c9448205` value so a revert cannot pass silently. -/
+/-! ## §5 The four leaves: six pieces each, and one theorem that refutes a smaller Clifford count -/
 
 /-! ### §5a `measANDNRelease` — `clifford 7`, and the 7 is itemised -/
 
@@ -544,9 +539,8 @@ theorem gmi_refutes_the_pre_repair_eight (F : Nat) (c : Ctx) :
 
 /-! ### §5d `gidneyMeasLastRev` — `clifford 8`, stated at `i = j+1` (the row's `requires 1 ≤ i`).
 
-This is the row `CorpusArithResourceMeas.lean` deferred.  The `if i ≠ 0` guard does not decide
-definitionally at symbolic `i`; stating the row at `j+1` — which is what `requires 1 ≤ i` means —
-makes it decide, and `gml_cost_at_zero_drops_a_CX` measures why the guard is load-bearing. -/
+The guard `if i ≠ 0` does not reduce at a symbolic `i` and does at `j+1`. At `i = 0` the cost is
+different (`gml_cost_at_zero_drops_a_CX`). -/
 
 qparmspec_def gmlR from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasLastRev"
 
@@ -566,8 +560,8 @@ theorem gml_cost (j cb : Nat) (env : List (String × Nat)) :
         (Circ.call "gidneyMeasLastRev" [GExpr.lit (j+1), GExpr.lit cb] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := 8, rot := 0, meas := 1 } := rfl
 
-/-- The guard is load-bearing: at `i = 0` the leading `CX` is dropped and the price is 7.  A
-    symbolic-`i` statement of this row would be false, not merely unprovable. -/
+/-- At `i = 0` the guard drops the leading `CX` and the `clifford` count is 7, so the row does not
+hold for every `i`. -/
 theorem gml_cost_at_zero_drops_a_CX (cb : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mmG [] 16 env
         (Circ.call "gidneyMeasLastRev" [GExpr.lit 0, GExpr.lit cb] MapExpr.idM))
@@ -602,7 +596,6 @@ theorem gml_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.clif
 theorem gml_refutes_the_pre_repair_six (F : Nat) (c : Ctx) :
     ¬ specCostOK gmlR mmGD F c { t := 0, toff := 0, cliff := 6, rot := 0, meas := 1 } :=
   gml_refutes_a_wrong_clifford F c _ (by decide)
-
 
 /-! ## §6 The two rows the repair missed — refuted at abstract `n`, not at a sample -/
 
@@ -737,15 +730,6 @@ theorem gmr_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
         (by simp only [evalF_sub_any, evalF_mul_any, evalF_lit_any, evalF_var_any, hn];
             push_cast; ring)] at h2
   exact hk (by exact_mod_cast h2)
-
-/-- The smoking gun, as arithmetic.  The number still declared is exactly the sum of the four
-    leaves' pre-repair values; the priced number is exactly the sum of their repaired values.  The
-    wrapper was derived from the leaves and was not carried along when they moved. -/
-theorem gmr_declared_is_the_sum_of_the_PRE_REPAIR_leaves (n : Nat) (hn : 2 ≤ n) :
-    6 + 8 * (n - 2) + 7 = 8 * n - 3 := by omega
-
-theorem gmr_priced_is_the_sum_of_the_REPAIRED_leaves (n : Nat) (hn : 2 ≤ n) :
-    8 + 10 * (n - 2) + 9 = 10 * n - 3 := by omega
 
 /-! ### §6b `gidneyAddMeasured` — declared `12*n − 6`, priced `14*n − 6`.
     This is `measAdder`'s entire body, so the same `2n` shortfall stands on the program row too —
@@ -909,7 +893,6 @@ theorem gam_priced_is_forward_plus_cascade_plus_reversal (n : Nat) (hn : 2 ≤ n
 
 theorem gam_declared_is_forward_plus_cascade_plus_the_OLD_reversal (n : Nat) (hn : 2 ≤ n) :
     (3*n - 3) + n + (8*n - 3) = 12*n - 6 := by omega
-
 
 /-! ## §7 Every negative control, inhabited at a concrete `Ctx`.
 

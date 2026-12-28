@@ -27,7 +27,7 @@ refused, not silently reinterpreted. -/
 #guard (parseCodeType "Steane [[7,1,3]]").toOption.isSome
 #guard ((parseCodeType "Surface [[9,1,3]]").toOption.map CodeType.tyName) == some "Surface"
 #guard ((parseCodeType "Surface [[9,1,3]]").toOption.map CodeType.k) == some 1
--- The old global-block form is refused.
+-- A type line that also declares a register is refused.
 #guard (parseCodeType "P : 2*n x rotatedSurface[[9,1,3]]").toOption.isNone
 -- …and a mis-stated [[n,k,d]] still is, so the type check did not get weaker.
 #guard (parseCodeType "Surface [[8,1,3]]").toOption.isNone
@@ -53,8 +53,8 @@ be satisfied, and that satisfying it is exactly a matter of writing the group do
 is in the registry, and the artifact must still say what its group is. -/
 #guard (resolveRegs ((parseCodeType "Surface [[9,1,3]]").toOption.toList)
           [⟨"Surface", .lit 1, "P"⟩]).toOption.isNone
-/-! Declaring it is sufficient — the [[3,1,1]] repetition code, group written out, no registry
-entry anywhere.  This is the case that keeps the two refusals above honest. -/
+/-! Writing the group is sufficient: the `[[3,1,1]]` repetition code has no registry entry and is
+accepted. -/
 private def repDecl : StabDecl :=
   { stabs := [[(PKind.z, 0), (PKind.z, 1)], [(PKind.z, 1), (PKind.z, 2)]],
     logX  := [(0, [(PKind.x, 0), (PKind.x, 1), (PKind.x, 2)])],
@@ -90,8 +90,8 @@ clauses, which is what keeps them from being one control written twice. -/
 #guard (parseCodeType "LPTiny [[15,4,?]]").toOption.isNone     -- the k clause
 #guard (parseCodeType "LPTiny [[16,3,?]]").toOption.isNone     -- the n clause
 /-! `declOfCode` reproduces the imported `LPTiny` basis exactly — an independent Lean computation
-agreeing with the external solver, which is the only registry entry where that comparison is cheap
-enough to run at build time. -/
+agreeing with the external solver. `LPTiny` is the only registry entry small enough for this
+comparison at build time. -/
 #guard ((declOfCode FormalRV.QEC.Algebraic.lpTiny).map BasisMasks.ofDecl).map BasisMasks.x
         == some [(0, 12), (1, 17), (2, 34)]
 
@@ -238,7 +238,7 @@ private def pinOK (K : Nat) (seam : String) (blk : Bool) : Bool :=
 #guard !pinOK 1 "mergeBatch Z[R[0][0]] & Z[R[0][1]] & Z[R[0][2]]" true
 -- t = 4 > Σ k = 3: the monus guard, a different clause.  Without it `Σ k − t = 0` and this passes.
 #guard !pinOK 0 "mergeBatch Z[R[0][0]] & Z[R[0][1]] & Z[R[0][2]] & Z[R[0][0]]" true
--- The flat batch reads too — the shape the ground reader can also read (§13, Lane 4).
+-- The flat batch reads too — the shape the ground reader can also read (§13).
 #guard  pinOK 1 "mergeBatch Z[R[0][0]] & Z[R[0][1]]" false
 
 /-! ### `when … merge` passes one pseudo-target, and this is what pins it.
@@ -315,12 +315,10 @@ declared representatives do not share a qubit. -/
 /-! Accept, inter-block: the same operator on a different block.  This is what proves the block
 key discriminates blocks at all — keying by family alone would still pass every other pin. -/
 #guard (bt [[(.z, AA 0 0)], [(.z, AA 1 0)]]).isNone
-/-! Refuse — the fabricated speedup: the same operator twice.  This parsed and reported a width-2
-seam before §9a existed. -/
+/-! Refuse — the fabricated speedup: the same operator twice.  -/
 #guard (bt [[(.z, AA 0 0)], [(.z, AA 0 0)]]).isSome
-/-! Refuse — commuting but physically overlapping, and this is the pin that shows
-`LPauli.sameSite`'s logical-address equality is the cheap wrong criterion: these are two different
-addresses, so `sameSite` calls them parallel, and they share physical qubit 3. -/
+/-! Refused: the two operators commute and have different logical addresses, but they share physical
+qubit 3. The equality test `LPauli.sameSite` does not see this overlap. -/
 #guard (bt [[(.z, AA 0 0)], [(.z, AA 0 1)]]).isSome
 /-! Attribution.  The refused pair commutes — so it was refused by disjointness and by nothing
 else — and the accepted pair commutes too, as disjoint supports must.  Together these are why no
@@ -328,8 +326,7 @@ commutation obligation is registered: disjointness is strictly stronger, and it 
 the algebra, that is the binding constraint. -/
 #guard commutes [(PKind.z,1),(PKind.z,3)] [(PKind.z,2),(PKind.z,3)] == true
 #guard commutes [(PKind.x,0),(PKind.x,1)] [(PKind.z,2),(PKind.z,3)] == true
-/-! Refuse — a logical index outside the declared basis.  Reachable from a file: `stabOK` checks
-only `logX.length == k`, never that the written indices are a permutation of `0 … k-1`. -/
+/-! Refuse — a logical index outside the declared basis.  -/
 #guard (bt [[(.z, AA 0 0)], [(.z, AA 0 5)]]).isSome
 /-! Refuse — no declared group.  Unit-level only: `resolveRegs` already refuses a register-backing
 type with `stab = none`, so this branch is unreachable through the surface.  It keeps the function
@@ -375,7 +372,7 @@ private def intra (t0 t1 : String) : String :=
 /-! Accept: `X̄₀` on `{0,1}` beside `Z̄₁` on `{2,3}`. -/
 #guard (parseQecSource (intra "X[P[0][0]]" "Z[P[0][1]]")).toOption.isSome
 /-! Refuse: `Z̄₀` on `{1,3}` beside `Z̄₁` on `{2,3}` — one qubit in common, and nothing else
-changed. Measured before §9a: this file was accepted and reported a width-2 seam. -/
+changed. -/
 #guard (parseQecSource (intra "Z[P[0][0]]" "Z[P[0][1]]")).toOption.isNone
 /-! Refuse, on C12 and not on C11: a single target whose factors cancel to the identity.  `t = 1`
 here, so `k = 2 − 1 = 1` and `obMergedK` is satisfied — this pin can only be dying on independence.

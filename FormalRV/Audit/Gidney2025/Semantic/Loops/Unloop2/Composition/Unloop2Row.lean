@@ -50,9 +50,9 @@ open FormalRV.Audit.Gidney2025.Unloop2StepRow
 
 /-! ## §1 The step, lowered
 
-`gLoop2Step` had this (`ConstAdders.gLoop2Step_lower`); `gUnloop2Step` did not, so the inverse
-lane could not reach the artifact at all.  Same two callees, in the other order, with the other
-constants — `conditionalAddPNC` first here, at the wider `n`. -/
+This is the counterpart of `ConstAdders.gLoop2Step_lower`. `gUnloop2Step` has the same two callees
+in the other order and with the other constants: `conditionalAddPNC` comes first, at the wider
+`n`. -/
 
 theorem gUnloop2Step_lower (dim m cl modulus dlogBase cb F : Nat)
     (env venv : List (String × Nat)) :
@@ -107,8 +107,8 @@ theorem gUnloop2Step_lower (dim m cl modulus dlogBase cb F : Nat)
 
 Trip `u` runs at `n = cl+u`, i.e. at `m = cl+u-2`, owning `2m+3 = 2*(cl+u)-1` slots.
 
-No truncation anywhere, because `cl ≥ 2` makes `2*(u2M cl u)+3` the honest width at every `u`.
-That is why every statement below is unconditional in `k`, unlike `gLoop2`'s. -/
+Nothing truncates, because `cl ≥ 2` makes `2*(u2M cl u)+3` equal to `2*(cl+u)-1` at every `u`. The
+layout statement below is therefore unconditional in `k`, unlike `gLoop2`'s. -/
 
 def u2M (cl : Nat) : Nat → Nat := fun u => cl + u - 2
 def u2W (cl : Nat) : Nat → Nat := fun u => 2 * (u2M cl u) + 3

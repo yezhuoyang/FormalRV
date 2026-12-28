@@ -4,8 +4,8 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Checks for the `sexpr_nat` tactic
 
-This module checks `sexpr_nat` on expression shapes from the audit lanes, ending with the `toffL3`
-body (`toffL3Body`), whose value `toffL3_body_value` is evaluated in one tactic call.
+This module checks `sexpr_nat` on expression shapes that occur in the paper audits, ending with the
+`toffL3` body (`toffL3Body`), whose value `toffL3_body_value` is evaluated in one tactic call.
 -/
 
 namespace FormalRV.QParamSpec.BasisRail.SExprNatPins

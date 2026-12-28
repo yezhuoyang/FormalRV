@@ -598,16 +598,14 @@ The proof structure (per the docstring of `modmult_eigenstate`):
      `character_vector_diagonal_norm_sum` (k = k' case) or
      `character_vector_orthogonality` (k ≠ k' case). -/
 
-/-- **Modular-multiplier eigenstate orthonormality** (Phase 4.A
-headline / Layer-(1) × Layer-(2) combined):
+/-- **Modular-multiplier eigenstates are orthonormal**:
 
     ⟨ψ_{k'} | ψ_k⟩_{Fin (2^n)}  =  if k = k' then 1 else 0.
 
 Assembles the character-vector orthonormality (`character_vector_*`)
 with the orbit-distinctness fact (`modmult_orbit_injective`) via the
-bilinear-indicator helper (`orbit_indicator_bilinear_orth`). This is
-the column-vector / data-register version; the combined-register
-extension (kron with ancilla) is the next-tick deliverable. -/
+bilinear-indicator helper (`orbit_indicator_bilinear_orth`). This is the statement on the data
+register; with the ancilla register it is `modmult_eigenstate_combined_orthonormal`. -/
 theorem modmult_eigenstate_orthonormal (a r N n : Nat)
     (h_r_pos : 0 < r) (h_arN : a^r % N = 1)
     (h_min : ∀ s, 0 < s → s < r → a^s % N ≠ 1)
@@ -1064,9 +1062,7 @@ theorem a_pow_mod_periodic_in_n (a N r n : Nat) (h_arN : a^r % N = 1) :
 /-- **Modular-multiplier eigenstate as a sum**: the pointwise definition
 `ψ_k(y) = ∑_j character_vector r k j · [y = a^j mod N]` admits the matrix
 form `ψ_k = ∑_j character_vector r k j • basis_vector (2^n) (a^j mod N)`.
-Trivial pointwise unfolding via `Matrix.sum_apply` + `Matrix.smul_apply`
-+ `basis_vector_apply`. Needed to apply `Matrix.mul_sum` / `Matrix.mul_smul`
-linearity in the upcoming `modmult_eigenstate_eigen_lsb` proof. -/
+In this form a matrix acts on `ψ_k` by linearity (`Matrix.mul_sum`, `Matrix.mul_smul`). -/
 theorem modmult_eigenstate_as_sum (a r N n : Nat) (k : Fin r) :
     modmult_eigenstate a r N n k
     = ∑ j : Fin r, character_vector r k j • basis_vector (2^n) (a^j.val % N) := by

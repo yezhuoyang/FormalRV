@@ -73,8 +73,8 @@ weld is four rewrites and no induction:
     patched_full_reverse_eq_unpatched_at_read/_at_target   the patch is invisible off the carries
     the three `…_applyNat` bridges  `Gate.applyNat` is the post-state
 
-This is the link the two lanes never had: `Arithmetic/` proved the unitary adder adds, and
-`QParamSpec/MeasAdder` proved the measured one matches the program.  Neither cited the other. -/
+`Arithmetic/` proves that the unitary adder adds, and `Examples/MeasAdder` proves that the measured
+one matches the program. This section connects them. -/
 
 theorem vAll_eq_gidAdderG_off_carry (J : Nat) (f : BasisFn) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
@@ -276,19 +276,16 @@ flag value the masked preparation is the unmasked one (`masked_is_const_flag_tru
 `_state_eq_general` carries no flag hypothesis; the tight `WellTyped (3*bits)` for the final commute
 comes from `RippleCarryAdder/UncomputeCascade/WellTypedTight.lean`. -/
 
-/-! ## §9 Off the in-band carries — the form a real flag placement needs
+/-! ## §9 Off the in-band carries
 
-§2 and §7 exclude every carry index.  That is stronger than the truth and, where it matters,
-Unusable: `gidneyModAddBack` puts its flag at `3*(J+2)+2`, which is `carry_idx (J+2)` — one slot
-above the width-`J+2` adder — so §7's `hflag` is unsatisfiable there and the row cannot use it.
+§2 and §7 exclude every carry index. `gidneyModAddBack` puts its flag at `3*(J+2)+2`, which is
+`carry_idx (J+2)`, one slot above the width-`J+2` adder, so §7's `hflag` does not hold there. The
+two maps also agree above the band, because both fix it (`Frm_vAll` and
+`gidney_adder_full_faithful_no_measurement_patched_preserves_above`), so it is enough to exclude the
+carries with `m < J+2`.
 
-The two maps also agree above the band, because both fix it: `Frm_vAll` on one side and the
-patched adder's `preserves_above` on the other.  So the honest exclusion is `m < J+2`, and §9
-is what a measuring row over this gadget actually consumes.
-
-`CngOCW` is `CngOC` with the same widening.  It has to be a separate definition, not a
-corollary: the quantifier that changed is inside the hypothesis as well as the conclusion, so
-`CngOC W` neither implies nor follows from it. -/
+`CngOCW W` is `CngOC` with this narrower exclusion. It is a separate definition because the
+exclusion occurs in the hypothesis and in the conclusion, so neither implies the other. -/
 
 theorem vAll_eq_gidAdderG_off_band (J : Nat) (f : BasisFn) (q : Nat)
     (hq : ∀ m, m < J + 2 → q ≠ carry_idx m) :
@@ -358,20 +355,16 @@ theorem modAddBack_flag_off_band (J : Nat) :
     ∀ m, m < J + 2 → 3 * (J + 2) + 2 ≠ carry_idx m := by
   intro m hm; unfold carry_idx; omega
 
-/-! ## §V Anti-vacuity — the two hypotheses, each refuted when dropped
+/-! ## §V Anti-vacuity — the hypotheses, each refuted when dropped
 
-**Control 1 — "off the carries" is load-bearing on half of all states.**  `vAll` is the measured
-adder and `gidAdderG` the patched unitary one; at width 2 they disagree at carry wire `2` on 32 of
-the 64 basis states — exactly those with wire `2` set.  So §2 without `hq` is not merely unproved,
-it is false, and §4 and §5 inherit the restriction honestly.  (Found by `#eval` over all 64 states;
-one witness is pinned below so the file itself carries the refutation.)
-
-**Control 2 — §3 is not a corollary of `ConstAdders` §10.**  `Frames` says a map does not write
-the band; `Ptw` says it does not read another wire.  `frameNotPtw` below is `Frames 2` and not
-`Ptw`, so the two are independent and §3 had to be proved.
-
-**Control 3 — §1's hypothesis is exactly what makes it true.**  A carry wire is neither a read
-nor a target, so the conclusion fails at `q = 2` without `hq`. -/
+ 1. `vAll` (the measured adder) and `gidAdderG` (the patched unitary one) differ on carry wires. At
+    width 2 they differ at carry wire `2` on 32 of the 64 basis states, those with wire `2` set
+    (counted with `#eval`; one state is proved below). So §2 is false without `hq`, and §4 and §5
+    have the same restriction.
+ 2. §3 does not follow from `ConstAdders` §10. `Frames` says that a map does not write the band,
+    `Ptw` that it does not read another wire. `frameNotPtw` is `Frames 2` and not `Ptw`.
+ 3. A carry wire is neither a read nor a target, so §1's conclusion fails at `q = 2` without
+    `hq`. -/
 
 section AntiVacuity
 

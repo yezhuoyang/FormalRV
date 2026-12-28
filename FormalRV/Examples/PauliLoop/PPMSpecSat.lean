@@ -52,12 +52,11 @@ theorem loop_columns :
 
 /-! ## §6 Rung 3 — `PauliLoop`, a parametric loop
 
-The first rung that is not a fixed circuit.  `n` is symbolic, so the lowering is a fold over
-`List.range n` and the theorem holds at every `n` at once — §3's two inductions are what carry it.
+`n` is symbolic, so the lowering is a fold over `List.range n` and the theorem holds at every `n`,
+by the two inductions of §3.
 
 The value of `n` is read out of the environment the circuit is built at, not chosen.  That is
-what `ctxOfEnv_lookupVar` is for: the spec and the circuit must be at the same point, and making
-that possible is the whole reason `ppmSpecSat` has the shape it does. -/
+what `ctxOfEnv_lookupVar` is for: the spec and the circuit must be at the same point. -/
 
 /-- The precondition is the only source of `n ≤ dim`, and it must be read through the binder:
 `SpecBlock.pre` wraps `requires` in `underBinders`, so the conjunction is reachable only after
@@ -141,12 +140,12 @@ qppm_file_def badBoundQppm from "FormalRV/Examples/PauliLoop/PauliLoopBadBound.q
 
 Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
-SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
-(`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
-kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
-logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
-rows. -/
+source's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
+(`qppm_source_row_def`); the constant with the suffix `_artifact` is the row the artifact prints
+(`SpecText.artRow`).  The kernel checks that the printed row is `SpecText.transportRow` of the exact
+one with the unit's own logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`
+(`L = pL * N_L + pT * N_T + pI * N_I` for the program) and no synthesis budget.  Everything proved
+above is about the exact rows. -/
 
 open FormalRV.Descent.Passes in
 theorem loopSpec_transport :

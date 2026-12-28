@@ -178,7 +178,7 @@ theorem comUnitary_of_measFreeB {dim : Nat} (C : BaseCom dim) (h : measFreeB C =
 
 /-! ## §2. Adequacy — density agrees with unitary on pure states
 
-This is the point of the whole module. §2 mentions no `Circ` and no lowering; it is a fact about
+This section mentions no `Circ` and no lowering; it is a fact about
 the target IR alone. -/
 
 /-- **The adequacy theorem.** On a measurement-free `BaseCom`, the density channel of the
@@ -186,20 +186,17 @@ program is the unitary acting on the ket — at ∀ vector, not just at basis st
 
     c_eval C (v vᴴ) = (u v) (u v)ᴴ
 
-⇒ "this program is unitary" is now a statement whose right-hand side is a matrix product. Nothing
-in it mentions a density operator, so a Layer-2 fact proved about `uc_eval u` transfers verbatim.
-
-Reuse: this is `c_eval_of_comUnitary` (the superoperator form, already proved in
-`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean` by induction)
-composed with the conjugation step of `CircTwoRailBridge.c_eval_embedU_pureOf`. No new induction. -/
+So a fact about the matrix `uc_eval u` transfers to the channel. The proof combines
+`c_eval_of_comUnitary` (`FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean`), the superoperator
+form, with the conjugation step of `CircTwoRailBridge.c_eval_embedU_pureOf`. -/
 theorem c_eval_pure_of_comUnitary {dim : Nat} (hd : 0 < dim) (C : BaseCom dim) (u : BaseUCom dim)
     (h : comUnitary C = some u) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     c_eval C (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ := by
   rw [c_eval_of_comUnitary hd C u h, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- **The basis-state form** — the shape the lane names, with `pureOf` the repo's own
-`|f⟩⟨f|` (`pureOf` in `FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge.lean`). -/
+/-- The basis-state form: `pureOf dim f` is the density matrix `|f⟩⟨f|`
+(`FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge.lean`). -/
 theorem c_eval_pureOf_of_comUnitary {dim : Nat} (hd : 0 < dim) (C : BaseCom dim)
     (u : BaseUCom dim) (h : comUnitary C = some u) (f : Nat → Bool) :
     c_eval C (pureOf dim f)
@@ -247,13 +244,9 @@ theorem circUnitary?_eq (dim : Nat) (c : Circ) (env : VarEnv) (off : Nat)
     circUnitary? dim c env off genv aenv fuel
       = ((elabAt genv aenv fuel env c).toBaseCom aenv dim env off).bind comUnitary := rfl
 
-/-- **The entry point is adequate.** One hypothesis — the one-call extraction succeeded —
-and out come both halves: the lowering is total at that point, and its density channel is
-conjugation by `u`, on kets.
-
-The conclusion names the lowering, not only `u`. A version whose conclusion mentioned only `u`
-would carry the `Circ` decoratively; `SignedCircBridge` records that as the shape its own first
-draft had, and it is the "prose two layers above the Lean" failure. -/
+/-- `circUnitary?` is sound. If it returns `u`, the elaborated circuit lowers to a command `C`, and
+the density channel of `C` is conjugation by `u`, on density matrices and on kets. The conclusion
+names the lowering, so it is a statement about the `Circ` and not only about `u`. -/
 theorem circUnitary?_sound {dim : Nat} (hd : 0 < dim) (c : Circ) (env : VarEnv) (off : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (u : BaseUCom dim)
     (h : circUnitary? dim c env off genv aenv fuel = some u) :
@@ -313,7 +306,7 @@ read-off, and §4 proves it suffices. -/
 /-- The unitary fragment of the language: no `.measure`, no `.cif`, anywhere.
 
 `.cif` is excluded and that is the whole content of this definition. `Circ.toBaseCom` lowers
-`.cif c b` to `Com.meas (off + c) b' cskip` (`GateLangLower.lean:80-83`), so a `cif` is a
+`.cif c b` to `Com.meas (off + c) b' cskip` (`GateLangLower.lean`), so a `cif` is a
 measurement in the target however "classical" it looks in the source. The costing predicate
 `GE2021.IdealQFT.Cost.measFree` accepts `.cif` — correctly, for costing — and is therefore not
 reusable here; see `unitaryFrag_stricter_than_cost_measFree` (§6). -/
@@ -431,11 +424,11 @@ private theorem measFreeB_ctrl {dim : Nat} (aenv : ArrEnv) (q : GExpr) (b : Circ
       | (exact measFreeB_control? _ _ _ hC)
       | simp at hC
 
-/-- **The syntactic condition suffices.** A `Circ` in the unitary fragment that lowers at all
-lowers to a measurement-free command — at ∀ environment, ∀ offset, ∀ width.
+/-- If a `Circ` in the unitary fragment lowers, its lowering is measurement-free, for every
+environment, offset and width.
 
-The induction follows `Circ.toBaseCom` arm for arm; the three loop arms share `measFreeB_foldl` /
-`measFreeB_foldr` and the two `ctrl` arms share `measFreeB_ctrl_general`. -/
+The induction follows the arms of `Circ.toBaseCom`: the loop arms use `measFreeB_foldl` and
+`measFreeB_foldr`, and the `ctrl` arms use `measFreeB_ctrl`. -/
 theorem measFreeB_toBaseCom {dim : Nat} (aenv : ArrEnv) :
     ∀ c : Circ, unitaryFrag c = true →
       ∀ (env : VarEnv) (off : Nat) (C : BaseCom dim),
@@ -588,14 +581,9 @@ private theorem unitaryFrag_foldr_seq (g : Nat → Circ) (hg : ∀ k, unitaryFra
   | nil => rfl
   | cons k ks ih => simp [unitaryFrag, hg k, ih]
 
-/-- **Placement preserves the unitary fragment.**  `Circ.place` moves wires; it never introduces
-a `.measure` or a `.cif`.  ∀ body, ∀ map, ∀ result.
-
-This lemma is not decoration and it did not exist before the placement field did.  A call with a
-non-identity map inlines its placed body (`Elab.elab_call_placed`), so the `.call` arm of
-`unitaryFrag_elabAt` below has a branch whose subject is `Circ.place m (callee body)` — and without
-this the arm would have to assume exactly what it is proving.  The `prim` and `table`-refusal arms
-of `place` return `none` and so are discharged by the hypothesis, not by a catch-all. -/
+/-- `Circ.place` preserves the unitary fragment: it moves wires and introduces no `.measure` and no
+`.cif`. The `.call` arm of `unitaryFrag_elabAt` uses this for a call with a non-identity map, whose
+placed body is inlined (`Elab.elab_call_placed`). -/
 theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
     Circ.place m b = some b' → unitaryFrag b = true → unitaryFrag b' = true := by
   intro b
@@ -699,13 +687,9 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
           cases Option.some.inj hp
           exact ih m bd' hb (by simpa [unitaryFrag] using hu)
 
-/-- **Elaboration preserves the unitary fragment.** If the source has no `.measure` and no
-`.cif`, and no gadget in the environment does either, then neither does the elaborate — at ∀ fuel,
-∀ environment.
-
-The `hgenv` hypothesis is load-bearing and is not decoration: `.call` inlines a gadget body, and
-a body containing a `cif` would carry a measurement into an otherwise measurement-free program.
-Elaboration is the only place in the pipeline where that can happen. -/
+/-- Elaboration preserves the unitary fragment, at every fuel and in every environment: if neither
+the source nor any gadget body contains a `.measure` or a `.cif`, the elaborated circuit contains
+none. The hypothesis `hgenv` is needed because `.call` inlines a gadget body. -/
 theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
     (hgenv : ∀ d ∈ genv, unitaryFrag d.body = true) :
     ∀ (fuel : Nat) (env : VarEnv) (c : Circ), unitaryFrag c = true →
@@ -937,9 +921,9 @@ theorem circUnitary?_isSome_of_source_inhabited {dim : Nat} (q : GExpr) (env : V
       = some (flattenU (Com.embedU (BaseUCom.H (off + q.eval env aenv)) : BaseCom dim)) :=
   circUnitary?_isSome_of_source (Circ.H q) env off [] aenv (f + 1) rfl (by simp) _ rfl
 
-/-- **The lowering's own refusal is still live.** `unitaryFrag` accepts a `.call` (it contains
-no measurement), but `Circ.toBaseCom` refuses it — so §4's `hC` hypothesis is load-bearing and the
-entry point returns `none`, not a wrong unitary. -/
+/-- `unitaryFrag` accepts a `.call`, because it contains no measurement, but `Circ.toBaseCom`
+refuses it. So `circUnitary?` returns `none` on a call that is not inlined, and the theorems of §4
+need the hypothesis `hC` that the lowering succeeds. -/
 theorem circUnitary?_call_eq_none {dim : Nat} (n : String) (args : List GExpr)
     (env : VarEnv) (off : Nat) (genv : GadgetEnv) (aenv : ArrEnv) :
     circUnitary? dim (Circ.call n args MapExpr.idM) env off genv aenv 0 = none := rfl
@@ -958,36 +942,25 @@ theorem circCostSym?_call_eq_none (n : String) (args : List GExpr) (env : VarEnv
     (genv : GadgetEnv) (aenv : ArrEnv) :
     circCostSym? (Circ.call n args MapExpr.idM) env genv aenv 0 = none := rfl
 
-/-! ## §7. What is and is not closed
+/-! ## §7. Scope
 
-* Closed: `Ex1_ParallelH`'s defect D6 (no unitary-fragment target for the lowering).
-  `comUnitary` + `c_eval_pure_of_comUnitary` give, for every unitary gadget, what
-  `c_eval_hBandCom` and `conj_pure` prove by hand for one; the `n`-ary fusion is
-  `c_eval_of_comUnitary`.
+* `c_eval_of_comUnitary` and `c_eval_pure_of_comUnitary` give, for every measurement-free command,
+  the conjugation that `c_eval_hBandCom` derives for one gadget (`Ex1_ParallelH`, D6). `comUnitary`
+  and `flattenU` are one function on the measurement-free fragment (§1.2).
 
-* Closed: the two-extractor split (§1.2). `comUnitary` and `flattenU` are proved to be one
-  function on one fragment.
-
-* Not covered here: depth. §5 delivers counts only — `Cost` is a five-field tally (`t`, `toff`,
-  `cliff`, `rot`, `meas`) with no layering. The ASAP depth is `circDepth?` in
+* Depth is not covered: §5 gives counts only. The ASAP depth is `circDepth?` in
   `FormalRV/Shor/Program/Layering.lean`.
 
-* Not covered: measured programs. `comUnitary` is `none` at `Com.meas` by design, so §3 says
-  nothing about a gadget containing `.measure` or `.cif`; the measured column goes through
-  `nd_eval`.
+* Measured programs are not covered. `comUnitary` is `none` at `Com.meas`, so §3 says nothing about
+  a gadget with a `.measure` or a `.cif`; its semantics is `nd_eval`.
 
-* Not covered: `.prim` and recursive gadget environments. `toBaseCom` refuses `.prim`, and
-  `depth` cannot bound the fuel a recursive `GadgetEnv` needs (`Elab.elab_saturates`' scope note),
-  so `circUnitary?`'s default fuel suffices only for the call-free fragment. Both show as `none`,
-  never as a wrong answer.
+* `circUnitary?` returns `none` on a `.prim`, which `toBaseCom` refuses. Its default fuel suffices
+  for call-free circuits only, because `depth` does not bound the fuel that a recursive `GadgetEnv`
+  needs (`Elab.elab_saturates`).
 
-* Not proved: the lowering's totality. Every §4 theorem takes `hC`, i.e. the caller proves
-  `toBaseCom … = some C`. `unitaryFrag` does not imply the lowering succeeds: the general `.ctrl`
-  arm (through `Com.control?`, so `CCX`/`H`/`Rz`/loop bodies are in range) refuses a body that does
-  not itself lower, a body whose lowering carries a measurement, and a control wire inside one of
-  the body's own leaves' supports, and `.prim` fails outright. There is no `Circ → Bool` predicate
-  implying totality of `toBaseCom`, so `circUnitary?_isSome_of_source` concludes
-  `some (flattenU C)` and the caller names the lowered command. -/
+* It is not proved that the lowering succeeds. Every theorem of §4 assumes `toBaseCom … = some C`,
+  and `unitaryFrag` does not imply it: the general `.ctrl` arm refuses a body that does not lower or
+  that measures, and a control wire that the body uses. -/
 
 end FormalRV.QParam
 

@@ -563,22 +563,18 @@ theorem lookupResidual_holds : lookupResidual := by
       (inVecL_supp jy g 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)),
     outVecL_is_wD jy hjy g]
 
-/-- **The `lookup` row at `d = 1`.**  `specTriple` at the program's own `Req`, the file's
-    own `DefEnv`, the separated `d = 1` point (`LookupD1.lkup_requires_holds_at_the_point`), and
-    the real lowering `lkupC` — with no hypothesis.
-
-    **Deliberately *not* `lookup_correct`.**  `ctxL` pins `d = 1`, `W = 2`, `dim = 6` and the
-    table `T[k] = k+1`.  Every `<block>_correct` in this corpus is generic over `c : Ctx`, `dim`
-    and the block's parameters, and this point is not; the row is `lookup_correct` only once it is
-    generic in `d`, `W` and `T`. -/
+/-- The `lookup` row at `d = 1`: `specTriple` at the program's own `Req` and `DefEnv`, the point of
+`LookupD1.lkup_requires_holds_at_the_point`, and the real lowering `lkupC`, with no hypothesis. The
+context `ctxL` fixes `d = 1`, `W = 2`, `dim = 6` and `T[k] = k+1`; the row at an arbitrary context
+is `lookup_row_at_an_arbitrary_ctx` (`SegCohArbCtx.lean`). -/
 theorem lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC :=
   lookup_row_of_residual lookupResidual_holds
 
-/-! ## §L Controls — the row is not about a trivial channel
+/-! ## §L Controls: the channel is not trivial
 
-`lookupResidual_holds` is an equation that is proved, not a hypothesis, so it cannot be vacuous
-in the `unsatisfiable-hypothesis-passes-every-gate` sense.  The risk that remains is that the row
-is about a channel that does nothing.  Both halves of "it does something" are below. -/
+`lookupResidual_holds` is a proved equation and not a hypothesis. The theorems below show that the
+channel it is about acts: the write depends on the address, and the leading `X(ctlW)` changes the
+state. -/
 
 /-- **The write is address-dependent.**  With the control at `|1⟩`: address `0` flips pos wire
     `posBase = 2` and leaves `3`; address `1` does the opposite.  A constant table cannot do this,
@@ -635,70 +631,31 @@ theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g 
 theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fun _ => 1) :=
   lkup_flips_the_control _ one_ne_zero
 
-/-! ## §M What generalising costs — measured, not guessed
+/-! ## §M What is specific to `d = 1`
 
-**The layout half is already generic.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
-`vU2`, `vU2_basis`, `branch0`, `branch1`, `recC1`–`recC4` and `block_run`, with the record step
-`SegCohGeneric.bodyMg`, `SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg`,
-`SegCohGeneric.blockComg` and `SegCohGeneric.recC5g` (`Proof.lean`), are universally quantified
-over the width `n` and over the six wire indices `an, ct, ad, t1, t2, r`, with side conditions that
-are only `< n` and pairwise distinctness — exactly what `lookup`'s own `requires` supplies
-(`addrBase + d ≤ ancBase`, `ancBase + d ≤ posBase`, `posBase + posStride*W ≤ ctlW`, `ctlW < dim`,
-`ctlW + 2^d ≤ dim`).
-**No numeral appears before §I.**  So `addrBase, ancBase, posBase, posStride, ctlW, dim` cost
-nothing to generalise; `block_run_at_another_layout` below fires the same lemma at `dim = 12` and
-a disjoint wire assignment, so this is a checked claim and not a reading of the source.
-
-⇒ **the three things that are not generic, in increasing cost:**
-
-1. **`d`** — at `d = 1` the recursion is one block; at depth `d` it is a `2^d − 1`-node binary
-   tree of them and the record band is `2^d − 1` wires wide, so `allMasks` has `2^(2^d−1)`
-   branches.  Measured on `lkProgC` itself at the non-constant table `T[k] = k+1`
-   (`lkup_fuel_and_band_grow_with_d`, plus `#eval` at `d = 3`):
-   record band `[5]` / `[7,8,9]` / `[9,10,11,12,13,14,15]` at `d = 1,2,3`.
-   `SegCohD2Run` already shows the shape of the answer: instantiate `block_run` once
-   per node and fold with `branchSum_allMasks_cons`.  That is bookkeeping, not new mathematics —
-   but it is bookkeeping that must be done by induction on `d`, and see (3).
-
-2. **`W` and the table `T`** — the recursion's base case is
-   `for 0 ≤ j < W: if (T[tOff+base] >> W−1−j) % 2 = 1: CX(ctlW, …)`.
-   The `if` is a `GPred` on the bits of the table entry, so **the circuit's shape is a function of
-   `T`**, and `elabAt` cannot produce a ground term at a symbolic `T` at all.  Generic `W`/`T`
-   therefore does not mean "a harder proof of the same lemma": `wD` stops being a fixed
-   three-gate product and becomes a `wordPop(W, T[k])`-long fold, and `wD_basis` becomes an
-   induction over bit positions whose spec-side partner is the `xorLow` recursion (`xorValL` is
-   the `W = 2` instance of exactly that induction, done by `interval_cases`).
-   **This is the real blocker, and it is structural, not effort.**
-
-3. **The fuel** — `lkupC` is `((elabAt lkGadgets aenvL 16 envL lkProgC).toBaseCom …).get h` with
-   `h` a `rfl`-proof of `isSome`.  `16` is a numeral (`elabat-fuel-must-be-a-numeral`); the ground
-   fuel is measured to be exactly `6d + 10` — 16 / 22 / 28 at `d = 1,2,3` — so at symbolic `d`
-   `elabAt` does not reduce and even stating the generic row needs (i) a fuel-monotonicity step
-   and (ii) totality of `toBaseCom` proved by induction rather than by `rfl`.  `Elab.lean` §7b has
-   the monotonicity; the totality induction does not exist.
-
-⇒ the cheapest genuine strengthening from here is **`d = 1`, `W = 2`, `T = [1,2]`, layout
-generic** — a new `lookupResidual`-shaped `Prop` over a symbolic `envL`/`ctxL` pair.  §A–§H are
-already the whole proof of it; only §I–§K would be re-run.  It would still not be
-`lookup_correct`, because `d` is what the ledger keys on. -/
+The lemmas of §A–§H, together with the record step of `SegCohGeneric` (`Proof.lean`), hold for every
+width `n` and any six pairwise distinct wires below `n`; `block_run_at_another_layout` uses
+`block_run` at `dim = 12`. The depth, the word width and the table are fixed here. At depth `d` the
+recursion has `2^d − 1` nodes and as many record wires, and elaboration needs more fuel
+(`lkup_fuel_and_band_grow_with_d`). The gates of its base case depend on the bits of the table
+entries. The rows generic in all three are in `SegCohAssemble.lean`, `SegCohStride.lean` and
+`SegCohArbCtx.lean`. -/
 
 /-- the `d = 2` layout of the same program (`ctlW = 6`, `dim = 10`, records `[7,8,9]`). -/
 def envL2 : VarEnv :=
   [("d", 2), ("W", 2), ("addrBase", 0), ("ancBase", 2), ("posBase", 4), ("posStride", 1),
    ("ctlW", 6)]
 
-/-- **The fuel and the record band both grow with `d`, measured on `lkProgC` itself** at the
-    non-constant table.  Ground fuel `6d + 10` (16 at `d = 1` by `LookupD1.lkup_ground_fuel`,
-    22 here, 28 at `d = 3` by `#eval`); record band `2^d − 1` wires (`[5]` / `[7,8,9]` /
-    `[9,…,15]`).  This is the arithmetic behind blockers (1) and (3) above. -/
+/-- At `d = 2` the program `lkProgC` becomes ground at fuel 22 and not at 21, against 16 at `d = 1`
+(`LookupD1.lkup_ground_fuel`), and it writes the three record wires `[7,8,9]`. -/
 theorem lkup_fuel_and_band_grow_with_d :
     (isGround (elabAt lkGadgets aenvL 21 envL2 lkProgC) = false
         ∧ isGround (elabAt lkGadgets aenvL 22 envL2 lkProgC) = true)
       ∧ ListDriverLane.recLits (elabAt lkGadgets aenvL 22 envL2 lkProgC) = [7, 8, 9] :=
   ⟨⟨rfl, rfl⟩, by decide⟩
 
-/-- **The block machinery is layout-generic — demonstrated, not asserted.**  The same
-    `block_run` at `dim = 12`, `an = 7`, `ct = 9`, `ad = 3`, targets `5` and `2`, record `11`. -/
+/-- `block_run` at another layout: `dim = 12`, `an = 7`, `ct = 9`, `ad = 3`, targets `5` and `2`,
+record `11`. -/
 theorem block_run_at_another_layout (v : Matrix (Fin (2 ^ 12)) (Fin 1) ℂ)
     (hva : BaseUCom.proj 7 12 false * v = v) (hvr : BaseUCom.proj 11 12 false * v = v) :
     c_eval (SegCohGeneric.blockComg 12 7 9 3 11)

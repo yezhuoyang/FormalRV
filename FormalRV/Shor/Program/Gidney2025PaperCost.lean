@@ -22,7 +22,7 @@ parameters vary independently between rows, so a fit to the single 6.5 billion h
 pass.
 
 tbl:subroutine-tallies lists the loop3 and unloop3 body address size as `w₃`, but the reference code
-(`assets/gen/detailed_example_code.py:190-193`) builds the body's lookup address by merging two
+(`assets/gen/detailed_example_code.py`) builds the body's lookup address by merging two
 `w₃`-bit windows, `Q_l = (Q_l1 << window3b) | Q_l0`, so the body reads `2·w₃` bits (startup and
 cleanup read `2·w₃` in the table too). The cost table decides it: with `w₃` the model is low on
 every row by a factor that drifts from row to row, the signature of a wrong exponent, while with
@@ -33,13 +33,8 @@ namespace FormalRV.Shor.Program.Gidney2025PaperCost
 
 /-! ## §1. Per-operation Toffoli costs, exactly as the paper states them -/
 
-/-- An `a`-qubit-address lookup: `2^a − a − 1` Toffoli (main.tex:996, citing babbush2018).
-
-    This used to read `2^a − 1` here, justified by main.tex:1204's "need at least
-    `2^6 − 6 − 1 = 57` CCZ states" being read as a *lower bound* in a timing argument rather than
-    as the cost. main.tex:996 states the same expression flatly as the cost of the operation, in
-    the section that defines the cost model. The `− a` is the standard unary-iteration saving of
-    one AND per address level. -/
+/-- An `a`-qubit-address lookup: `2^a − a − 1` Toffoli (main.tex:996, citing babbush2018). The `− a`
+is the unary-iteration saving of one AND per address level. -/
 def lookupCost (a : Nat) : Nat := 2 ^ a - a - 1
 
 /-- An addition into an `r`-qubit register: `r − 1` Toffoli (main.tex:993, citing
@@ -195,9 +190,8 @@ def withinPct (pct target ours : Nat) : Bool :=
     rep s!"n={r.n}: model {t} vs paper {r.paperToffoli} (per-shot {perShot r})"
       (withinPct 3 r.paperToffoli t)
 
--- ...and the failure mode is recorded too: reading the loop3-body address as the table's `w₃`
--- instead of the code's `2·w₃` misses every row low, by a drifting amount.  Kept as a guard so
--- the resolution above cannot be quietly reverted.
+-- Negative control: with the loop3-body address `w₃` of the paper's tally table, instead of the
+-- `2·w₃` of its reference code, the model misses every row low, by an amount that varies.
 #guard
   let wrong (r : Row) : Nat :=
     let R := r.ell + lenm r
@@ -230,7 +224,8 @@ def paperPerShotToffoli : Nat := perShot rsa2048
 def withinFactor (k ours : Nat) : Bool :=
   decide (paperPerShotToffoli ≤ ours * k) && decide (ours ≤ paperPerShotToffoli * k)
 
-/-- The deleted program's count, kept only as a regression witness: it must not pass. -/
+/-- Negative control: a per-shot count about 98 times the target, which the acceptance test must
+reject. -/
 def deletedProgramPerShot : Nat := 69697938880
 
 #guard
@@ -240,11 +235,10 @@ def deletedProgramPerShot : Nat := 69697938880
 #guard rep "sanity: the paper's own number passes its own criterion"
   (withinFactor 2 paperPerShotToffoli)
 
-/-! ## §6. What our gadgets cost, and therefore what our AST must come out at
+/-! ## §6. The same tally at this repository's gadget costs
 
-Our gadgets are honest circuits, and they do not implement two of the optimizations the paper
-charges for. Recording the difference here, per gadget, means the AST total can be *predicted*
-rather than merely compared — see `Gidney2025Paper.astPerShotToffoli`. -/
+The gadgets of this repository do not implement two of the optimisations the paper charges for. The
+per-gadget differences below predict the total count of a program built from them (`ourPerShot`). -/
 
 /-- Our `unaryQROM`: a full binary unary-iteration tree, `T(d) = 1 + 2T(d−1)`, so `2^a − 1`.
     The paper's `2^a − a − 1` saves one AND per address level. -/
@@ -253,11 +247,9 @@ def ourLookupCost (a : Nat) : Nat := 2 ^ a - 1
 /-- Our `gidneyAddMeasured n`: `n` Toffoli. The paper's `n − 1` drops the final carry. -/
 def ourAddCost (r : Nat) : Nat := r
 
-/-- The `splitPhaseLookupSkeleton` cost, kept only so the saving of `ourPhaseupCost` can be
-    stated as a number rather than asserted. The program does not call that gadget; see
-    `ourPhaseupCost` below.
-
-    Our `splitPhaseLookupSkeleton`: an explicit select-swap, `4(2^⌈a/2⌉ − 1) + 2(2^⌊a/2⌋ − 1)`. -/
+/-- The cost of a phase lookup that splits its address and reads each half by an explicit
+select-swap, `4(2^⌈a/2⌉ − 1) + 2(2^⌊a/2⌋ − 1)`. It is only a comparison for `ourPhaseupCost`; the
+program does not use this gadget. -/
 def oldSplitPhaseupCost (a : Nat) : Nat :=
   4 * (2 ^ ((a + 1) / 2) - 1) + 2 * (2 ^ (a / 2) - 1)
 
@@ -319,7 +311,7 @@ def ourPerShot (r : Row) : Nat :=
   let R := r.ell + lenm r
   let ba := bodyAddr r
   -- loop2/unloop2: the long-division register shrinks one bit per step
-  -- (detailed_example_code.py:144-153), so step `t` costs `add(R-t) + add(R-t-1)`.
+  -- (detailed_example_code.py), so step `t` costs `add(R-t) + add(R-t-1)`.
   let loop2 : Nat :=
     ((List.range (lenm r)).map (fun t => ourAddCost (R - t) + ourAddCost (R - t - 1))).foldl
       (· + ·) 0

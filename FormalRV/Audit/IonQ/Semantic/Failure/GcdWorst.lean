@@ -17,8 +17,9 @@ worst case, that runs `2n` steps and swaps zero and `p` in the replays' first `n
   `u ≤ w ≤ 2x + p`, coprime, `u·(w − u)·2^k ≤ p·2x` (the product halves at each step), and either
   no subtraction has happened (`u = p`, `w = p + 2x/2^k`) or `u < p` and `w ≤ p`, `w = p` only
   before step `n + 1`;
-* `exUW_end`, `exUW_fits`, `exUW_noWrap`: the record is `(1, 1)` from step `2n` on, fits
-  `min(n + 2, 2n + 2 − k)` bits at step `k` and does not wrap;
+* `exUW_end`, `exUW_sum`, `exUW_lt`: the record is `(1, 1)` from step `2n` on; at every step `k` it
+  is `(1, 1)` or its two registers sum below `2^min(n + 2, 2n + 2 − k)`, and at the parameters of
+  `WorstPar` they sum below `2^D`;
 * `WorstPar`, `recExact_worst`, `recGen_worst`, **`rb_worst`**: at such parameters every input
   `u ≠ 0` has an exact and generic record, so `RB = 0`.
 -/

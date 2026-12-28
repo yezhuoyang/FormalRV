@@ -1,6 +1,5 @@
 import FormalRV.QParamSpec.Basis.Rail
--- the separated-band adder and the register-decode bridge.  Both are `#verify_clean` where they
---   live; re-proving either here would be a second rail.
+-- The separated-band adder and the register-decode bridge.
 import FormalRV.Arithmetic.Adder.RelocatedTransport
 import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
 
@@ -138,24 +137,22 @@ theorem relocMajCell_matches_the_prog_text :
      FormalRV.Arithmetic.relocate 0 4 3 6) = (4 + 1, 0 + 2, 4 + 2) := by
   refine ⟨?_, ?_, ?_⟩ <;> (unfold FormalRV.Arithmetic.relocate; norm_num)
 
-/-! ### §12b The two chain folds — and they need different nestings, which is the point
+/-! ### §12b The two chain folds have different nestings
 
-Measured off the library definitions, not assumed:
+The library defines them as follows:
 
     cuccaro_maj_chain (n+1) q         = seq (MAJ q …) (cuccaro_maj_chain n (q+2))
     cuccaro_uma_chain_reverse (n+1) q = seq (cuccaro_uma_chain_reverse n (q+2)) (UMA q …)
 
-The MAJ chain is right-nested with the cell first — `headGate`'s shape.  The UMA chain is
-left-nested with the cell last and the indices descending — which is `ascGate`'s shape with the
-cell family reversed.  So:
+The MAJ chain is right-nested with the cell first, as `headGate` is. The UMA chain is left-nested
+with the cell last and the indices descending, as `ascGate` is over the reversed cell family. So:
 
 * the MAJ half needs §12b⁗'s nesting bridge (the `.prog` loop is ascending, the library is
   head-first);
-* the UMA half needs no bridge at all — `ascGate (fun k => cell (n-1-k)) n` is the library term.
+* the UMA half needs no bridge: `ascGate (fun k => cell (n-1-k)) n` is the library term.
 
-And the `.prog` already reverses its UMA indices: `relocUmaChainRev`'s trip `k` fires at Cuccaro
-index `n-1-k` (`if n - 1 - k = 0` … `addBase + n - 2 - k`, `accBase + n - 1 - k`).  Substituting
-`i := n-1-k` into §12a's cell turns those two branches into §12a's two branches exactly.  -/
+The `.prog` reverses its UMA indices: trip `k` of `relocUmaChainRev` fires at Cuccaro index `n-1-k`.
+Substituting `i := n-1-k` into the cell of §12a turns its two branches into those of §12a.  -/
 
 /-- the MAJ chain, relabelled, is the head-first tree over §12a's cells.
 The induction generalises the base (`q ↦ q+2`), because the library recursion shifts it. -/
@@ -418,13 +415,10 @@ theorem encReloc_setAt (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBa
 
 /-! ### §12c′ The lowering, over an arbitrary gadget table
 
-**The seven hypotheses below are each `rfl` at a concrete `genv`, and that is the whole point.**
-A lowering is a fact about a particular gadget table — `elabAt genv … (Circ.call "cuccaroMAJ" …)`
-reduces only when `genv.find` computes — so it cannot be proved once for all tables.  What can be
-shared is everything after: the `if k = 0` split, `toBaseCom_unrollAsc_gate`, and the index
-arithmetic.  So the table facts are hypotheses and the reasoning is here.
-
-A lane supplies them with `rfl`, `rfl`, `fun _ => rfl`, … — see either paper's `RelocAdder.lean`. -/
+`elabAt genv … (Circ.call "cuccaroMAJ" …)` reduces only when `genv.find` computes, so the facts
+about the gadget table are hypotheses here. Each is `rfl` at a concrete `genv`, and the file
+`RelocAdder.lean` of each paper supplies them. What is shared is the `if k = 0` split,
+`toBaseCom_unrollAsc_gate` and the index arithmetic. -/
 
 theorem relocMajChain_lower_gen {aenv : ArrEnv}
     (genv : GadgetEnv) (dim n accBase addBase F : Nat)
@@ -562,7 +556,7 @@ theorem relocUmaChainRev_lower_gen {aenv : ArrEnv}
 `gateCom` distributes over `seq` definitionally, so the two folds compose into one `Gate`.
 
 This one takes the two chain lowerings as hypotheses rather than their seven table facts, so a
-lane discharges it with the two theorems it just proved plus one `rfl` for the `seq`. -/
+proof discharges it with the two theorems it just proved plus one `rfl` for the `seq`. -/
 theorem relocAdder_lower_gen {aenv : ArrEnv}
     (genv : GadgetEnv) (dim n accBase addBase F : Nat)
     (env venv : List (String × Nat))

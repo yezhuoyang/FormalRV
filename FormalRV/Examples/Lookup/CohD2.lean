@@ -16,20 +16,9 @@ binder fits its band (`lkCoh_requires_holds_at_d2`, `lkCoh_binder_fits_its_band`
 
 Every theorem concluding `specTriple lkCohReq …` is conditional; none is named `*_correct`. The
 residual `lkCohResidual` is about the concrete channel `lkSegC`, not `∀ C`, so it cannot be vacuous,
-but the evidence that it holds is numerical, not a proof. Against the lowering
-`elabAt lkGadgets aenvT 20 env2 lkCohBody` (`dim = 10`), the exact branch-sum residual is 1.804e-16
-over `y < 4` and five `α` (2.443e-15 over 60 random complex `α`), and the marginal owed by
-`satisfiesKetStab` is 8.882e-16 (1.243e-14). The record band `[7, 8, 9]` ends maximally mixed
-(diagonal 0.125), so a full-`dim` density equality fails by 0.875: the row holds only because the
-ensures is checked on the marginal, with the record band forgotten. The hypothesis of
-`lkCoh_row_at_d2_of_lkSeg_row` is satisfiable at the real channel: the sibling's residual gives the
-same figures at `u = 0` and `u = 1`.
-
-Controls: each mutation that must break the marginal does (dropping the `when` block, its CZ or its
-`X`, the `CCX` or one table `CX`; swapping the table; `assumes` at `|0⟩` on `ctlW`; moving the top
-record slot to a data wire: residual 0.69 to 1.0), while relabelling record slots 7 and 9, invisible
-once the band is forgotten, stays at 8.882e-16.
--/
+and `SegCohD2Run` proves it. The record band `[7, 8, 9]` ends maximally mixed, so a full-`dim`
+density equality is false at this point: the row holds because the ensures is checked on the
+marginal, with the record band forgotten. -/
 
 open FormalRV.QParamSpec
 
@@ -206,12 +195,11 @@ theorem cohOutVec_eq (jy : Nat) (g : ℕ → ℂ) : cohOutVec jy g = outVec jy 1
     Band.wires, SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits,
     find_bit, find_xorLow, cmpHolds]
 
-/-! ## §5 The row, three ways — and none of them hides an unbounded binder
+/-! ## §5 The row, in three forms
 
-**The bound is part of the claim.**  `specTriple`'s prefix here is `∀ y < 2^W . ∀α`; the sibling
-lane shipped, and then deleted, a reduction whose proof opened that prefix with `intro jy _ …` and
-threw the bound away — at which point no channel satisfied the hypothesis
-(`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`).  Every `intro` below keeps its bound. -/
+Every reduction below keeps the bound of `specTriple`'s prefix `∀ y < 2^W . ∀α` in its hypothesis.
+The bounds matter: the corresponding hypothesis for `unaryQROMSegCoh`, taken over all `y` and `u`,
+has no model (`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`). -/
 
 /-- **The row is a corollary of the sibling row — for every channel.**
     No circuit fact, no numerics, no extra hypothesis: `unaryQROMCoh` at `d = 2` is exactly the
@@ -234,9 +222,9 @@ theorem lkCoh_row_at_d2_of_lkSeg_row (C : BaseCom 10)
   rw [lkCoh_restWires_at_d2 jy g, cohInVec_eq, cohOutVec_eq]
   exact hs'
 
-/-- **The direct reduction**, for a lane that would rather discharge the circuit fact than
-    the sibling row.  Identical to `SegCohD2.lkSeg_row_at_d2_of_run_bounded` with the `u` binder
-    dropped.  `h`'s `jy` is bounded. -/
+/-- The direct reduction, from the circuit fact and not from the sibling row. It is
+    `SegCohD2.lkSeg_row_at_d2_of_run_bounded` with the `u` binder dropped.  `h`'s `jy` is
+    bounded. -/
 theorem lkCoh_row_at_d2_of_run_bounded (C : BaseCom 10)
     (h : ∀ jy < 4, ∀ g : ℕ → ℂ,
       c_eval C (cohInVec jy g * (cohInVec jy g)ᴴ)
@@ -254,10 +242,9 @@ theorem lkCoh_row_at_d2_of_run_bounded (C : BaseCom 10)
     rw [show (2 ^ 3 : Nat) = 8 from rfl]
     exact lkSeg_branch_core_always_exists _
 
-/-- **The exact remaining obligation for `unaryQROMCoh` at `d = 2`**, against the block's
-    own channel `lkSegC` (`lkCohC_is_lkSegC`) — not `∀ C`.
-    Numerically true: worst residual `1.804e-16` over `jy < 4` and five `α`, `2.443e-15` over 60
-    random complex `α`. -/
+/-- The circuit fact to which the `unaryQROMCoh` row at `d = 2` reduces, stated for the block's own
+channel `lkSegC` (`lkCohC_is_lkSegC`) and not for all `C`. It follows from `SegCohD2.lkSegResidual`
+(`lkCohResidual_of_lkSegResidual`), which `SegCohD2Run` proves. -/
 noncomputable def lkCohResidual : Prop :=
   ∀ jy < 4, ∀ g : ℕ → ℂ,
     c_eval lkSegC (cohInVec jy g * (cohInVec jy g)ᴴ)
@@ -279,9 +266,8 @@ theorem lkCoh_row_at_d2_of_lkSeg_residual (h : lkSegResidual) :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=
   lkCoh_row_at_d2_of_residual (lkCohResidual_of_lkSegResidual h)
 
-/-- **The same residual in the sibling lane's own vocabulary** — not one name from §2
-    occurs, so this is the form the `unaryQROMSegCoh` lane (and, through `lkProgC_pin`'s
-    `cb = ctlW + 1`, the `lookup` lane) can paste without importing this file's definitions. -/
+/-- The same residual in terms of `inVec` and `outVec` at `u = 1`, the states of the
+`unaryQROMSegCoh` row, without the definitions of §2. -/
 noncomputable def lkCohResidualShared : Prop :=
   ∀ jy < 4, ∀ g : ℕ → ℂ,
     c_eval lkSegC (inVec jy 1 g * (inVec jy 1 g)ᴴ)
@@ -347,13 +333,11 @@ theorem lkCoh_requires_holds_at_d2 : SProp'.holds lkDefs 64 ctx2 lkCohReq.requir
         (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) hd)) (evalF_lit_any _ _ _ _) (by omega))
       hdim (by omega)
 
-/-- **The binder cannot overflow the band its value is written into.**
-    `y` ranges over `[0, 2^W)` and the `assumes` writes it into the `posStride`-strided band, which
-    has exactly `W` wires — so `writeBits` loses no bit of `y` and two distinct binder points never
-    share an input state.  That is the exact property the deleted `lkSeg_row_at_d2_of_run` broke:
-    its `∀ ju : Nat` reached `ju = 2` while `|u⟩_q[ctlW]` is one wire (`2^1 = 2 ≤ 2`), so
-    `inVec jy 0 = inVec jy 2` with two different targets and no channel satisfied it
-    (`SegCohD2.lkSeg_inVec_collides_u0_u2`). -/
+/-- At `ctx2` the bound `2^W` of the binder `y` is `2` to the number of wires in the
+`posStride`-strided band that the `assumes` writes `y` into. So `writeBits` loses no bit of `y`, and
+two distinct binder points never share an input state. Without such a bound they can: the one-wire
+control band of `unaryQROMSegCoh` gives the same input state at `u = 0` and `u = 2`
+(`SegCohD2.lkSeg_inVec_collides_u0_u2`). -/
 theorem lkCoh_binder_fits_its_band :
     toN (SExpr.evalF lkDefs 64 ctx2 ((SExpr.lit 2).pow (SExpr.var "W")))
       = 2 ^ (Band.wires lkDefs 64 ctx2

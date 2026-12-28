@@ -67,9 +67,8 @@ theorem wellTyped_map_qubits_shift {m anc : Nat}
 
 /-- **Block-disjoint commutation.** For any control-register qubit
 `q < m`, the matrix `pad_u (m + anc) q U` commutes with the matrix
-semantics of a shift-lifted data-register circuit. This is the crucial
-lemma validating the `h_comm_all` hypothesis of the abstract cascade
-theorem for QPE's specific block layout.
+semantics of a shift-lifted data-register circuit. This is the commutation hypothesis of the
+abstract cascade theorem, for QPE's block layout.
 
 Proof by induction on `c`:
 - `seq`: by IH on both sides + reassociation;
@@ -147,8 +146,7 @@ theorem uc_eval_controlled_powers_shifted_on_common_eigenstate
 The next layer up is the pre-QFT composition: H on the control
 register, followed by `controlled_powers`, on a common eigenstate.
 
-This composition depends on two pieces of `pad_u`/`kron_vec` interaction
-infrastructure that the framework currently lacks:
+The theorems of this section take two facts about `pad_u` and `kron_vec` as explicit hypotheses:
 
 1. **`KronVecShiftHyp`** — the shifted oracle's action on `kron_vec χ ψ`
    factors through `ψ`: it acts as `f` on the data register and leaves
@@ -158,11 +156,10 @@ infrastructure that the framework currently lacks:
    produces the uniform-superposition state on the control register
    while leaving the data register `ψ` untouched.
 
-Both reduce to the same fundamental `pad_u`-on-`kron_vec` interaction
-lemma (flagged at `Shor.lean:4843-4845` as a known multi-file gap).
-Once that infrastructure is in place, both hypotheses become provable
-auxiliary lemmas; until then they are exposed as explicit hypotheses
-on the conditional theorems below. -/
+The later parts of `PhaseKickback` prove both: `uc_eval_map_qubits_shift_kron_basis_control_vec`
+(`PadEquivBridge.lean`) is the first for a basis vector on the control register, and
+`npar_H_kron_zeros_eq_uniform_sum` (`UniformSuperpositionEigenstate.lean`) is the second for
+`0 < m`. `QPE_pre_QFT_on_eigenstate` is the composition without these hypotheses. -/
 
 /-- **The shifted-oracle / kron-vec interaction hypothesis.**
 
@@ -170,11 +167,8 @@ on the conditional theorems below. -/
 act on a `kron_vec` state by leaving the control component `χ`
 unchanged and applying the unshifted oracle to the data component `ψ`.
 
-This abbreviation packages the statement so the conditional
-theorems below can require it as an explicit hypothesis. Proving it
-unconditionally (i.e., for every `f : BaseUCom anc`) requires the
-`pad_u`-on-`kron_vec` interaction infrastructure (a known
-multi-file gap in the framework). -/
+This abbreviation packages the statement so that the conditional theorems below can take it as an
+explicit hypothesis. -/
 abbrev KronVecShiftHyp (m anc : Nat) (f : FormalRV.Framework.BaseUCom anc)
     (χ : Matrix (Fin (2^m)) (Fin 1) ℂ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) : Prop :=
@@ -226,8 +220,7 @@ This is the pre-QFT half of QPE; combining it with `QFTinv k` on the
 phase-projector-product form yields the `qpe_phase_state k θ ⊗ ψ`
 that QPE measurement projects against.
 
-The conditional version takes two explicit hypotheses for the missing
-`pad_u`/`kron_vec` infrastructure:
+It takes two explicit hypotheses:
 
 - `h_npar_H : NparHKronZerosUniformHyp m anc ψ` — the H-on-zeros step;
 - `h_shift_kron_eig_uniform` — the shifted-oracle eigen-relation on
@@ -235,8 +228,8 @@ The conditional version takes two explicit hypotheses for the missing
   `h_eig_data` + a `KronVecShiftHyp` lemma for the uniform sum;
   exposed here as a single hypothesis for the conditional form.)
 
-Once the `pad_u`-on-`kron_vec` infrastructure lands, both hypotheses
-become provable and the conditional becomes unconditional. -/
+`QPE_pre_QFT_on_eigenstate` (`UniformSuperpositionEigenstate.lean`) proves the composition from the
+data-register eigen-relation alone, for `0 < m`. -/
 theorem QPE_pre_QFT_on_eigenstate_conditional
     {m anc : Nat} (hmanc : 0 < m + anc)
     (f : Nat → FormalRV.Framework.BaseUCom anc)
@@ -270,38 +263,5 @@ theorem QPE_pre_QFT_on_eigenstate_conditional
       ∑ x : Fin (2^m),
         kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
     ζ h_shift_kron_eig_uniform
-
-/-! ## Toward the unconditional pad_u-on-kron_vec interaction
-
-The current obstacle to unconditional pre-QFT QPE: prove
-
-    pad_u (m + anc) (m + n) M * kron_vec χ ψ
-      = kron_vec χ (pad_u anc n M * ψ)
-
-for arbitrary `χ : Matrix (Fin (2^m)) (Fin 1) ℂ` and
-`ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ`. This is hard because:
-
-- `pad_u` is defined via `Matrix.kronecker` + a 3-way `padEquiv` reindex
-  splitting `Fin (2^(m+anc))` into `(Fin (2^(m+n)) × Fin 2) × Fin (2^(anc-n-1))`.
-- `kron_vec` is defined via a 2-way `kronEquiv` reindex splitting
-  `Fin (2^(m+anc))` into `Fin (2^m) × Fin (2^anc)`.
-- The two reindexings are compatible but expressing the compatibility
-  requires explicit index arithmetic.
-
-The cleanest path forward leverages `Matrix.mul_kronecker_mul`
-(`(A ⊗ₖ B) * (v ⊗ₖ w) = (A v) ⊗ₖ (B w)`):
-
-1. Prove `pad_u (m + anc) (m + n) M = reindex_e (Iₙ (2^m) ⊗ₖ pad_u anc n M)`
-   for some explicit equiv `e` — the "shifted-pad_u decomposition".
-2. Prove `kron_vec χ ψ = reindex_e (χ ⊗ₖ ψ)` for the same `e`.
-3. Apply `Matrix.mul_kronecker_mul` and the reindex identity.
-
-Estimated scope: comparable to existing `pad_u_pad_u_disjoint_decomp`
-chains in `UnitarySem.lean` (~200-500 LOC of mathlib Kronecker /
-reindex work).
-
-Single-deliverable seed proved here: the explicit-basis form of the
-kron-of-basis identity, which feeds into the future entry-wise proof. -/
-
 
 end FormalRV.SQIRPort

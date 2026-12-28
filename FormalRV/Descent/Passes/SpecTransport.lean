@@ -16,9 +16,7 @@ of the source itself.
 Its outcome columns follow with the error `ε` itself.  A `Pr[…]` line reads records through a
 0/1 diagonal projector (`eventProj`), which is an observable on the data when its record window
 lies below `D`.  So every probability the source bounds is, in the compiled program, within `ε`
-of a value meeting the same bound (`outcomes_transport`).  The existing operator-norm route
-(`OutcomeBudget`) charges `2^(2*dim)·ε` for the same step.
--/
+of a value meeting the same bound (`outcomes_transport`). -/
 
 set_option autoImplicit false
 

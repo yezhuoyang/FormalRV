@@ -32,9 +32,8 @@ The sequence rule lets the whole-program lowering hypothesis of `ppmSpecSat_of_r
 proved gadget by gadget, and it is false without the second relation: composing two lowerings gives
 `J₂ (c_eval Cs₂ (J₁ (c_eval Cs₁ ρ)))`, and `J₁` comes out only if the second source step cannot see
 it. `J₁` acts on the first gadget's spent ancilla, which the source never mentions; a compiler that
-recycled that wire would break the hypothesis, so strict SSA for ancillas is load-bearing for the
-proof. A loop needs its own rule, `lowersUpToJunk_foldl`, because `toBaseCom` builds a `for` with
-`List.foldl`.
+recycled that wire would break the hypothesis, so the proof needs ancillas to be used once. A loop
+needs its own rule, `lowersUpToJunk_foldl`, because `toBaseCom` builds a `for` with `List.foldl`.
 
 ## Discharging the commutation (§3 to §8)
 
@@ -310,14 +309,10 @@ theorem junkCommutesWith_mixOnList {dim : Nat} (C : BaseCom dim) :
         (junkCommutesWith_mixOn (h A (by simp)).1 C (h A (by simp)).2)
         (junkCommutesWith_mixOnList C As (fun B hB => h B (by simp [hB])))
 
-/-- **The rule a gadget chain is actually proved by.**
-
-Read: gadget 1 lowers its source step leaving junk on the band `As`; the rest of the compiled
-program lowers the rest of the source leaving junk `J₂`; the source never touches `As`; therefore
-the whole compiled program lowers the whole source, leaving `J₂` after the band.
-
-`hfresh` is about `Cs₂`, the **rest of the source** — not about gadget 1.  That is the honest
-placement: it is the later source steps that must not see the spent ancilla. -/
+/-- The sequence rule for a chain of gadgets. If gadget 1 lowers its source step leaving junk on the
+band `As`, the rest of the compiled program lowers the rest of the source leaving junk `J₂`, and the
+rest of the source (`Cs₂`) does not touch `As`, then the whole compiled program lowers the whole
+source, leaving `J₂` after the band. -/
 theorem lowersUpToJunk_useq_mixOnList {dim : Nat} {As : List Nat}
     {Cp₁ Cp₂ Cs₁ Cs₂ : BaseCom dim} {J₂ : DensityMat dim → DensityMat dim}
     (h₁ : LowersUpToJunk Cp₁ Cs₁ (mixOnList dim As)) (h₂ : LowersUpToJunk Cp₂ Cs₂ J₂)
@@ -327,11 +322,10 @@ theorem lowersUpToJunk_useq_mixOnList {dim : Nat} {As : List Nat}
 
 /-! ## §6 The first proved leaf — a discarded ancilla measurement
 
-§§1–5 are a spine with nothing on it, and a spine with nothing on it is indistinguishable from
-a vacuous one.  This section hangs a real leaf on it: `LowersUpToJunk Cp Cs J` with a `J` that is
-demonstrably not `id`, for a `Cp` that is genuinely a fragment of compiled output.
+This section proves `LowersUpToJunk Cp Cs J` for a fragment `Cp` of compiled output, with a `J` that
+is not `id`.
 
-And it is the **right** leaf to do first.  Every PPM gadget ends by measuring its ancilla into a
+Every PPM gadget ends by measuring its ancilla into a
 record wire that the source program never reads.  In `BaseCom` that fragment is
 `Com.meas A cskip cskip` — both continuations are the identity, because nothing branches on the
 outcome — and the source counterpart is `cskip`, because the source has no such wire at all.
@@ -429,9 +423,8 @@ theorem dephaseOn_kills_padX {dim A : Nat} :
   show BaseUCom.proj A dim true * _ * _ + BaseUCom.proj A dim false * _ * _ = 0
   rw [hkill true, hkill false, add_zero]
 
-/-- **And `X_A` is not zero**, so `dephaseOn A` is genuinely not `id`.  `A < dim` is
-load-bearing: at `A ≥ dim` the padding is zero and `dephaseOn` collapses to the zero map — the
-`WriterArmVacuity` phenomenon again, one layer down. -/
+/-- **And `X_A` is not zero**, so `dephaseOn A` is genuinely not `id`.  The hypothesis `A < dim` is
+needed: at `A ≥ dim` the padding is zero and `dephaseOn` is the zero map. -/
 theorem padX_ne_zero {dim A : Nat} (hA : A < dim) : pad_u dim A σx ≠ 0 := by
   intro h
   have hone : pad_u dim A σx * pad_u dim A σx = (1 : Square dim) := by
@@ -537,24 +530,22 @@ theorem mixOn_not_resourceLocal_at_its_own_wire {dim A : Nat} (hA : A < dim) :
 
 /-! ## §7 The junk half of every gadget, discharged once
 
-§6 proved one junk channel by hand (`dephaseOn`, for the discard).  Doing that per fragment —
-the `|Y+⟩` preparation, the parity ladder, the ancilla measurement, the record write — is the shape
-that made the deleted density lane four thousand lines.  **It is unnecessary, and the reason is a
-symmetry nobody had spotted.**
+§6 computed one junk channel explicitly (`dephaseOn`, for the discarded measurement). For the other
+fragments, that is the `|Y+⟩` preparation, the parity ladder, the ancilla measurement and the record
+write, no such computation is needed.
 
 `ResourceLocal P (c_eval Cp)` and `JunkCommutesWith (conjBy P) Cp` are the same statement:
 
     ResourceLocal P (c_eval Cp)      :  ∀ σ, P * (c_eval Cp σ) * Pᴴ = c_eval Cp (P * σ * Pᴴ)
     JunkCommutesWith (conjBy P) Cp   :  ∀ ρ, c_eval Cp (P * ρ * Pᴴ) = P * (c_eval Cp ρ) * Pᴴ
 
-— one is the other read right-to-left.  So §3's induction, which was built to push a junk channel
-through a source command, equally proves that a compiled command *is* a junk channel.
+One is the other read right-to-left. So the induction of §3, which pushes a junk channel through a
+source command, also proves that a compiled command is a junk channel.
 
-⇒ **A compiled fragment supported off the data band needs no channel computation at all.**  Its
-`hLower` is `rfl` (its source counterpart is `cskip` — the source has no such wire), and its `hJ`
-follows from a wire count.  What is left of the rotation leaf is only the part that genuinely
-touches the data: the `Z_Q` factor of the joint measurement and the two `when m[k]: frame Z q`
-corrections. -/
+A compiled fragment that does not touch the data band therefore needs no channel computation. Its
+source counterpart is `cskip`, so `hLower` is `rfl`, and `hJ` follows from a wire count. What
+remains of the rotation leaf is the part that touches the data: the `Z_Q` factor of the joint
+measurement and the two `when m[k]: frame Z q` corrections. -/
 
 /-- Conjugation by a fixed operator, as a channel. -/
 noncomputable def conjBy {dim : Nat} (P : Square dim) (σ : DensityMat dim) : DensityMat dim :=

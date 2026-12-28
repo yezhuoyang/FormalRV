@@ -24,14 +24,10 @@ and the gadget runs `addConstNoCarry(n+1, 2^(n+1) - l2thr, cb)` then
 
 ## The core identity
 
-The whole content is one `Nat` fact (`addConst_eq_sub_core`). The circuit adds `D = 2^(n+1) − thr`
-and reduces; the define subtracts `thr % 2^(n+1)` after adding `2^(n+1)`. Those agree exactly
-because `thr < 2^n < 2^(n+1)`, which is the block's own `requires` conjunct
-`modulus * 2^(n-cl) < 2^n`, so that conjunct is load-bearing; the anti-vacuity controls show that
-beyond the bound the two readings differ. A numerical check over 173,712 states across 498
-admissible `(n, cl, md)` settings finds zero mismatches, and four mutation controls (statements
-swapped, `stmt1` omitted, `stmt2` omitted, wrong width) all reject.
--/
+The proof rests on one `Nat` fact (`addConst_eq_sub_core`). The circuit adds `D = 2^(n+1) − thr`
+and reduces; the define subtracts `thr % 2^(n+1)` after adding `2^(n+1)`. Those agree because
+`thr < 2^n < 2^(n+1)`, which is the block's own `requires` conjunct `modulus * 2^(n-cl) < 2^n`. The
+controls in §V show that beyond the bound the two readings can differ. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -117,13 +113,8 @@ The same two units as `gLoop2Step`, in the other order, with other constants —
 
 Its `requires` does not list `modulus * 2^(n-cl) < 2^n`, and it does not have to:
 `modulus < 2^cl ∧ cl ≤ n` gives it (`thr_lt_of_modulus_lt`), because
-`(2^cl − 1)·2^(n−cl) = 2^n − 2^(n−cl) < 2^n`.  So the two blocks state the same content with
-different redundancy, and the derivation is proved here rather than assumed.
-
-Numerically validated before proved: 43,152 states over 243 admissible settings, zero
-mismatches, four mutation controls rejecting (stmt1 omitted 20,048; stmt2 omitted 40,096;
-statements swapped 25,380; stmt1 at the wrong width 30,072) — and, independently,
-`unloop2Step ∘ loop2Step = id` on all 43,152 states. -/
+`(2^cl − 1)·2^(n−cl) = 2^n − 2^(n−cl) < 2^n`.  `Loop2Inverse.unloop2Step_inverts_loop2Step` proves
+that the step is undone. -/
 
 def u2borrowNat (cl md x n : Nat) : Nat :=
   if x.testBit n then
@@ -181,19 +172,19 @@ theorem unloop2Step_is_composite (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 
   rw [u2borrow_is_condAdd cl md x n hthr]
   exact u2add_is_addConst cl md (u2borrowNat cl md x n) n
 
-/-! ## §V Anti-vacuity — the `requires` conjunct is spent, and the false branch is not free
+/-! ## §V Anti-vacuity — the `requires` conjunct is needed, and the false branch reduces
 
 `modulus * 2^(n-cl) < 2^n` is exactly `hthr`, and §2 is false without it: at `thr = M` the
 circuit adds `M - M = 0` while the define computes `(a + M - 0) % M = a % M` — the same here, but
 at `thr > M` the Nat subtraction saturates and the two part company.  The control below exhibits
 the saturation directly.
 
-And §4's `else` branch is real content, not a no-op: the circuit adds `0` and reduces, so the
+§4's `else` branch is not a no-op: the circuit adds `0` and reduces, so the
 step needs `y % 2^n < 2^n`.  Dropping the reduction would be a different function. -/
 
 section AntiVacuity
 
-/-- Control.  Beyond the bound the two readings genuinely differ: at `M = 4`, `thr = 6`,
+/-- Control.  Beyond the bound the two readings differ: at `M = 4`, `thr = 6`,
 `a = 0`, the circuit's `M - thr` saturates to `0` while the define subtracts `thr % M = 2`. -/
 example : (0 + (4 - 6)) % 4 ≠ (0 + 4 - 6 % 4) % 4 := by decide
 

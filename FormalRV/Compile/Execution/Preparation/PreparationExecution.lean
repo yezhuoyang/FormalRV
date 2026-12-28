@@ -161,6 +161,7 @@ theorem respects_branch (S K ρ : Matrix d d ℂ) (h : Respects S K)
     · rw [Matrix.mul_assoc, hr, Matrix.mul_assoc K ρ, ← Matrix.mul_assoc ρ S,
         hρ.2, ← Matrix.mul_assoc]
 
+omit [DecidableEq d] in
 /-- Preparation preserves every admitted global check from explicit Kraus/encoder laws. -/
 theorem Carrier.preserves (carrier : Carrier d species) (checks : List (Matrix d d ℂ))
     (hlaws : ∀ S ∈ checks, ∀ old, Respects S (carrier.kraus old))

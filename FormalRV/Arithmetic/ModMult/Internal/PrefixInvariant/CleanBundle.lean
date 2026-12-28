@@ -283,7 +283,7 @@ theorem modmult_acc_spec_from_lt
     · rw [ite_eq_left h]; exact Nat.mod_lt _ hN_pos
     · rw [ite_eq_right h]; exact ih
 
-/-- **Closed form for `acc_spec_from`**: equals `(acc + a * (m % 2^k)) % N`
+/-- **Closed form for `modmult_acc_spec_from`**: equals `(acc + a * (m % 2^k)) % N`
 for `acc < N`. -/
 theorem modmult_acc_spec_from_eq_mod_pow
     (N a m acc k : Nat) (hN_pos : 0 < N) (hacc : acc < N) :
@@ -347,36 +347,19 @@ theorem modmult_const_gate_state_eq_from
   rw [modmult_prefix_state_eq_from bits N a m acc bits hbits hN_pos hN hN2 hacc (le_refl _)]
   rw [modmult_acc_spec_from_eq_add_mul_mod bits N a m acc hN_pos hacc hm]
 
-/-! ## q_start-parametric in-place modular multiplier
-       infrastructure.
+/-! ## Lemmas for the in-place multiplier at a general `q_start`
 
-The full in-place state-equality
-`modmult_inplace_candidate_state_eq_qstart` needs the swap-position
-helpers and the `funext q` case split
-`modmult_swap_acc_mult_apply_qstart`.
+This section proves, for an arbitrary `q_start`:
+- the state equality of the forward multiplier from an arbitrary starting accumulator
+  (`modmult_const_gate_state_eq_from_qstart`, from `modmult_prefix_state_eq_from_qstart`);
+- the distinctness of the indices and the unfolding of the recursions for the swap registers of
+  `Internal.QStart` (`modmult_target_idx_qstart`, `modmult_swap_acc_mult_aux_qstart`,
+  `modmult_swap_acc_mult_qstart`, `modmult_inplace_candidate_qstart`).
 
-This section gives the *prerequisite layer*:
-- forward-compute generalised state-equality lifted to arbitrary
-  starting accumulator (`modmult_const_gate_state_eq_from_qstart`
-  and its prefix ancestor);
-- for the q_start swap-register definitions in `Internal.QStart`
-  (`modmult_target_idx_qstart`, `modmult_swap_acc_mult_aux_qstart`,
-  `modmult_swap_acc_mult_qstart`, and the in-place candidate
-  `modmult_inplace_candidate_qstart`), the trivial index-distinctness
-  and recursion-unfold lemmas.
-
-The `acc_spec_from` arithmetic chain
-(`modmult_acc_spec_from`, `_from_lt`, `_from_eq_add_mul_mod`)
-is q_start-independent and reused as-is.
-
-Proved elsewhere:
-- the 5 swap-position case helpers ported to qstart: `_at_mult_out_range`
-  at the end of this file, and `_at_target_out_range`, `_at_target_in_range`,
-  `_at_mult_in_range`, `_at_other` in `AccumulatorRange/SwapQStart.lean`;
-- `modmult_swap_acc_mult_apply_qstart` (`funext q` case split,
-  `AccumulatorRange/SwapQStart.lean`);
-- `modmult_inplace_candidate_state_eq_qstart`
-  (`AccumulatorRange/InverseAndInPlace.lean`). -/
+The arithmetic of `modmult_acc_spec_from` does not depend on `q_start` and is used as it is. The
+swap lemmas `modmult_swap_acc_mult_apply_qstart` are in `AccumulatorRange/SwapQStart.lean`, and the
+state equality `modmult_inplace_candidate_state_eq_qstart` is in
+`AccumulatorRange/InverseAndInPlace.lean`. -/
 
 /-- q_start-parametric: prefix state-eq generalised to an arbitrary
 starting accumulator.  Port of `modmult_prefix_state_eq_from`.

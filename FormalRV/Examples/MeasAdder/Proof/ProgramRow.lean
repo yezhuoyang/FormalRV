@@ -256,7 +256,7 @@ theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
         (Writer.ketConst false (maBand 2))) (fun _ => false)
       = maG0 (J+2) av bv := by
     simp only [basisOf, hw0, hw1, hw2, valN_toN (hva F), valN_toN (hvb F), maG0]
-  -- the classical content, from `MeasAdderClassical`
+  -- the classical content, from `Examples/MeasAdder/Classical.lean`
   obtain ⟨htgtv, hreadv, _⟩ :=
     measAdder_classical_S_holds J av bv (maG0 (J+2) av bv) hav2 hbv2
       (fun i hi => maG0_read (J+2) av bv i hi)

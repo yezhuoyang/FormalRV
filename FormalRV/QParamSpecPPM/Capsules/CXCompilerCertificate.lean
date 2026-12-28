@@ -273,8 +273,7 @@ theorem closed (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
       ⟨cxRotsSym c t, [(c,t)], site⟩ (clean cfg st env aenv)
       (command cfg st env aenv dim site c t) (junk cfg st env aenv dim site) 0 := by
     refine ⟨Axis c t, ?_, ?_, axes_commute dim env aenv _ c t h.control_lt h.target_lt h.distinct _⟩
-    · change FlushCertificate.Certificate dim env aenv _ (RotMerge.mergeCliffords _ _) _ _ _ 0
-      rw [merge_cx]
+    · rw [merge_cx]
       exact capsule cfg st env aenv dim site c t h
     · intro r hr
       simp only [cxRotsSym, List.mem_cons, List.not_mem_nil, or_false] at hr

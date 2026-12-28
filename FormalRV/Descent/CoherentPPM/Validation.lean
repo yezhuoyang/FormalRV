@@ -94,8 +94,8 @@ denotation (the factors commute), different representative — and only one of t
         == some ⟨0, 3, 0, 0, 3, 0, 0⟩
 
 /-! **A depth-4 rung leaves the Clifford+T alphabet.**  `cphase _ _ 2` sits at rotation
-depth 4: three rotations, three `|T⟩`, and three *further* magic states that nothing in this repo
-prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a resource statement. -/
+depth 4: three rotations, three `|T⟩`, and three *further* magic states, whose cost this library
+does not model. -/
 #guard (circCensus (Circ.cphase (.lit 0) (.lit 1) (.lit 2)))
         == some ⟨0, 3, 3, 3, 4, 0, 0⟩
 
@@ -106,17 +106,14 @@ prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a re
 /-! `mz` = one measurement + one conditional block. -/
 #guard (circCensus (Circ.mz (.lit 3))) == some ⟨1, 0, 0, 0, 1, 1, 1⟩
 
-/-! **The refused arms really refuse** — a `call`, a `prim`, an `inv`, and a quantum control over
-a non-`Rz` body all give `none` rather than a silently empty program. -/
---  These two once asserted `.call` was refused; they now assert it is
--- Preserved, which is the exit criterion for L0.  Rewritten rather than deleted: a phase that
--- removes its own detector has removed the evidence it worked.
+/-! A `prim` and a quantum control over a body other than `Rz` give `none`, not an empty program. -/
+--  A `call` is preserved by the compiler; a `prim` and a controlled `X` are refused.
 #guard (Circ.toQParamPPMAST (.call "f" [] MapExpr.idM)) ==
   some (QParamPPMAST.call "f" [] MapExpr.idM)
 #guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
 #guard (Circ.toQParamPPMAST (.ctrl (.lit 0) (.X (.lit 1)))).isNone
 #guard (Circ.toQParamPPMAST (.seq (.X (.lit 0)) (.call "f" [] MapExpr.idM))).isSome
--- And `.prim` is still refused -- the refusal set shrank by exactly one constructor, not two.
+-- `.prim` is refused.
 #guard (Circ.toQParamPPMAST (.prim "QFTinv" [])).isNone
 
 /-! ### §7d′. The sign of a parametric rotation survives compilation.
@@ -136,18 +133,14 @@ it, a fix that threaded `!r.neg` would satisfy the inequality above and still in
 #guard (match rotToPPM (.lit 0) (rzRotSym (.var "q") (.var "k")) with
         | .ppmRot b _ _ _ _ _ _ _ => b | _ => false)
 
-/-! ### §7d″. The merge is actually wired in — and the barriers actually block it.
+/-! ### §7d″. Adjacent rotations merge, and a barrier prevents the merge
 
-These are the tripwires for §2f″, and nothing else in this file can see it.  Every other `#guard`
-here reads either a leaf rule (unchanged by the merge) or `circCensus`, which walks the source
-circuit and deliberately does not merge.  So if `Circ.toPPMPending` ever stops gathering runs — or,
-worse, if a barrier is quietly moved into the run set and rotations start commuting across a
-measurement — every one of them stays green.  Only a figure that differs between a merged run and
-two separated ones can catch it.
+These guards check §2f″: `Circ.toPPMPending` gathers runs of rotations, and a run ends at a barrier
+such as a measurement. The other guards of this file do not see the merge, because they read a leaf
+rule or `circCensus`, which walks the source circuit and does not merge.
 
-Each positive pin is paired with the separated control that must not collapse, and the wires are
-symbolic (`a`, `b`), which is the case the distinctness witness is needed for — a literal-wire pin
-would pass with an empty witness and prove nothing about `Circ.runDistinct`. -/
+Each guard for a merged run is paired with one for two separated runs. The wires are symbolic (`a`,
+`b`), so the guards also use the distinctness witness of `Circ.runDistinct`. -/
 
 /-- Charged magic states, Pauli-product measurements and free frames in a compiled program.
 `.yState` is not charged (`MagicSpecies.isMagic`), so the first component is the T/Toffoli figure
@@ -177,8 +170,8 @@ private def wC : GExpr := .var "c"
 #guard tallyOf (.CX wA wB) == (0, 6, 8)
 
 /-! **Two in a row collapse completely.**  `CX·CX = I`, and the merge sees it: every gadget
-and every measurement is gone, leaving three free Pauli frames.  This is the pin that goes red if
-the emitter stops gathering runs. -/
+and every measurement is gone, leaving three free Pauli frames.  The check fails if the emitter
+stops gathering runs. -/
 #guard tallyOf (.seq (.CX wA wB) (.CX wA wB)) == (0, 0, 3)
 
 /-! **And a barrier between them prevents it** — exactly twice one `CX`, for each barrier kind.

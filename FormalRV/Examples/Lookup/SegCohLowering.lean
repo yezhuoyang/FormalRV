@@ -57,7 +57,7 @@ def segσ (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : List (St
    ("cb", .lit cb)]
 
 /-- **The term the elaborator actually recurses on** — the gadget body with every parameter a
-    literal.  Not a lookalike: `segB_unfold` and `segB_is_the_call_body` pin it to the parse. -/
+    literal.  `segB_unfold` ties it to the parse. -/
 def segB (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : Circ :=
   lkSegBody.substE (segσ d W addrB ancB posB posS segL segS ctl base tOff cb)
 
@@ -613,9 +613,9 @@ theorem generic_at_d3_really_unrolls :
       ∧ (cxLits (elabAt lkGadgets aenvT (6 * 3 + 7) env3 lkSegBody)).length
           = (2 ^ 3 - 1) * 3 + 2 ^ 3 := ⟨by decide, by decide, by decide⟩
 
-/-- **Why `1 ≤ W` is not decoration.**  At `W = 0` the `for` loop has no trips, the leaf lowers
-    to `Com.cskip`, and the conclusion would say the identity channel equals `CNOT ctlW posBase`.
-    So the hypothesis is load-bearing, and it is exactly the block's own `requires 1 ≤ W`. -/
+/-- The hypothesis `1 ≤ W` is needed. At `W = 0` the `for` loop has no trips and the leaf lowers to
+`Com.cskip`, while the conclusion would make it `CNOT ctlW posBase`. It is the block's own
+`requires` clause `1 ≤ W`. -/
 theorem leaf_at_W0_is_the_identity_channel (posB posS segL segS ctl base tOff dim : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
     (elabAt lkGadgets aenv 3 env (segLeaf 0 posB posS segL segS ctl base tOff)).toBaseCom
@@ -625,30 +625,26 @@ theorem leaf_at_W0_is_the_identity_channel (posB posS segL segS ctl base tOff di
 
 `segChan_is_the_lowering_at_generic` is generic in
 
-  * the depth `d` — this is the whole point; the induction is on `d`;
+  * the depth `d`, by induction;
   * `dim`, and every wire parameter: `addrBase`, `ancBase`, `posBase` (= `tg`), `posStride`,
     `segLen`, `segStride`, `ctlW` (= `ct`), `base`, `tOff`, `cb`;
   * the word width `W`, under `1 ≤ W` (`leaf_at_W0_is_the_identity_channel` shows why);
   * the array environment, under `∀ k < 2^d . T[tOff+base+k] = 1` — the window the depth-`d`
     instance actually reads.  `segChan_is_the_lowering_generic` is the `aenvT` instance.
 
-No wire-separation, ordering or `< dim` hypothesis appears, and that is correct: this statement
-is about the elaborator and `Circ.toBaseCom`, both of which are index-blind.  The separation
-hypotheses live one layer up, in `SegCohGeneric.segChan_run`, which is what gives `segChan` its
-quantum meaning.
+No hypothesis on wire separation, ordering or `< dim` appears, because the elaborator and
+`Circ.toBaseCom` do not look at the values of the indices. The separation hypotheses are those of
+`SegCohGeneric.segChan_run`, which gives `segChan` its quantum meaning.
 
-**What is still pinned: the shape of the `VarEnv`.**  `env` must be the twelve parameters in
-the order the gadget declares them, optionally followed by anything (`segEnv extra …`).  `env2` is
-of that shape (`env2_is_segEnv`, `rfl`), so the corpus point is covered — but a permuted or
-partial environment is not, because the top-level unfolding (`lkSegBody_succ_elab`) is `rfl` and
-therefore reads the list positionally.  Lifting that needs an "elaboration is invariant under
-environments agreeing on the free variables" lemma, which does not exist in `QParam/Elab.lean`.
+The shape of the `VarEnv` is fixed:  `env` must be the twelve parameters in
+the order the gadget declares them, optionally followed by anything (`segEnv extra …`).  A permuted
+or partial environment is not covered, because the unfolding `lkSegBody_succ_elab` is by `rfl` and
+reads the list by position.
 
-**And `T ≡ 1` on the window is not removable — it is not a proof convenience.**  At a
-non-constant table the `d = 0` leaf is a fold of `CX`s, one per set bit of `T[tOff+base]`, not the
-single `CX(ctlW, posBase)` that `segChan`'s `d = 0` arm is.
-`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` pins that on the real parse.  So the
-residual that remains after this file is not "generalise the table in the lowering" but
-"generalise `segChan` itself", which is Target A. -/
+The condition `T ≡ 1` on the window is needed for `segChan`. At a non-constant table the `d = 0`
+leaf is a fold of `CX`s, one per set bit of `T[tOff+base]`, and not the single `CX(ctlW, posBase)`
+of `segChan` (`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`).
+`SegCohAssemble.segChanG_is_the_lowering_at_generic` is the corresponding theorem for an arbitrary
+table. -/
 
 end FormalRV.Examples.Lookup.SegCohLowering

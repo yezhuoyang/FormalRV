@@ -92,16 +92,10 @@ theorem iqftLadder_unfold :
               (Circ.ctrl (.var "j") (Circ.Rz (.var "t") (.sub (.var "j") (.var "t")))))
             ⨾ Circ.H (.var "t")) := rfl
 
-/-! ### Environment lookup — the two facts the binder discipline needs.
+/-! ### Environment lookup: the facts for the loop binders. -/
 
-Restated locally (two lines each) rather than imported: `FormalRV/QParam/Ex1_ParallelH.lean` proves
-the same two facts for its own gadget, and importing a whole exercise for them would couple two
-independent exercises. These are lemmas about `GExpr.eval`, not a spec, so `SPEC_NORM` rule 4 does
-not apply. -/
-
--- the three variable-lookup facts every loop-body proof needs are stated once on the carrier
--- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own
--- copies
+-- The variable-lookup facts of `Core/Symbolic/EvalSimpEnvSet.lean`, members of the simp set
+-- `nexpr_env`.
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
 /-! ## §2. Layer 1 — elaboration
@@ -115,15 +109,11 @@ def rungCell (t k : Nat) : Circ := Circ.cphase (.lit (t + 1 + k)) (.lit t) (.lit
 /-- One ladder: the rung chain for target `t`, then `H t`. `n` is the register width. -/
 def ladderCell (n t : Nat) : Circ := unrollAsc (rungCell t) (n - (t + 1)) ⨾ Circ.H (.lit t)
 
-/-- **The layer-1 theorem.** Elaborating the gadget gives the descending composition of the
-    ladders, each of which is the accumulate composition of its rungs. Proved at an abstract
-    `env`, `aenv`, `genv`, abstract fuel and abstract identifiers, by the Layer-1 rules of
-    `FormalRV/QParam/Elab.lean` (`elab_forRangeDown`, `elab_seq`, `elab_forRange`, `elab_ctrl`,
-    `elab_Rz`, `elab_H`) — no loop is unrolled at a number and no `GExpr` is evaluated at a
-    constant.
+/-- The layer-1 theorem. Elaborating the gadget gives the descending composition of the ladders,
+each of which is the ascending composition of its rungs. Environments, fuel and identifiers are
+arbitrary, and no loop is unrolled at a number.
 
-    The two binder hypotheses are load-bearing, not decoration: §7 refutes the theorem at
-    `tv = nv`. -/
+Both binder hypotheses are needed: `elab_iqftLadder_capture` shows the gadget at `tv = nv`. -/
 theorem elab_iqftLadder (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (nv tv jv : String) (htn : (tv == nv) = false) (hjt : (jv == tv) = false) :
     elabAt genv aenv (f + 5) env (iqftLadder nv tv jv)
@@ -166,13 +156,9 @@ theorem elab_iqftLadder_zero (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
     elabAt genv aenv (f + 5) env (iqftLadder nv tv jv) = Circ.skip := by
   rw [elab_iqftLadder genv aenv f env nv tv jv htn hjt, h0, unrollDown_zero]
 
-/-- **The `W` condition is load-bearing — and its failure is silent.** Drop the binder
-    condition `tv ≠ nv` and the gadget still elaborates, still lowers, still costs — but every rung
-    has vanished: the inner loop's upper bound `nv` now reads the loop binder, so its trip count is
-    `t − (t+1) = 0` at every target. The captured gadget is exactly `SPECS.md` §B1's Hadamard layer,
-    and it satisfies §B1's uniform-superposition claim, so nothing downstream notices.
-
-    ∀ n, ∀ env — this is not a witness at one width. -/
+/-- What the gadget is without `tv ≠ nv`. The inner loop's upper bound `nv` reads the outer binder,
+so its trip count is `t − (t+1) = 0` and every rung disappears. Elaboration reports nothing, and the
+result is the Hadamard layer of `SPECS.md` §B1. This holds for every width and environment. -/
 theorem elab_iqftLadder_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (nv jv : String) (hjn : (jv == nv) = false) :
     elabAt genv aenv (f + 5) env (iqftLadder nv nv jv)
@@ -330,13 +316,10 @@ theorem uc_eval_rungCom (dim : Nat) (hd : 0 < dim) (t : Nat) :
       simp only [List.foldl_cons, List.foldl_nil, Nat.zero_add]
       rw [show t + 1 + m - t = m + 1 from by omega]
 
-/-- **The tree has two `controlled_Rz`s.** `FormalRV.SQIRPort.controlled_Rz`
-    (`FormalRV/QPE/ControlledGates.lean`) and `FormalRV.Framework.BaseUCom.controlled_Rz`
-    (`controlled_Rz` in `FormalRV/QPE/QPE.lean`) are separate constants with identical bodies — the
-    QFT column's fold lemma is stated about the first, and `Circ.toBaseCom`'s controlled-phase arm
-    emits the second. They are `rfl`-equal, and this is the bridge; it is recorded rather than
-    papered over, because a duplicated definition is how two provably-different objects usually
-    start. -/
+/-- `FormalRV.SQIRPort.controlled_Rz` (`FormalRV/QPE/ControlledGates.lean`) and
+`FormalRV.Framework.BaseUCom.controlled_Rz` (`FormalRV/QPE/QPE.lean`) are equal by `rfl`. The fold
+lemma for the QFT ladder is stated about the first, and the controlled-phase arm of `Circ.toBaseCom`
+emits the second. -/
 private theorem controlled_Rz_bridge {dim : Nat} (q t : Nat) (lam : ℝ) :
     (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim)
       = BaseUCom.controlled_Rz q t lam := rfl
@@ -514,11 +497,9 @@ theorem qft_S_density (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv
 
 /-! ## §6. The A-spec — `none borrowed`, and the `space` half of `R`
 
-`SPEC_NORM` makes this its own category because no value proof detects its failure. Here it is a
-confinement statement on the resource path: every wire the elaborated gadget touches is `< n`, so
-there is no ancilla, nothing outside the band is written, and the qubit count is `n` — the `space:
-n, no reuse` clause of `R`. Proved by the shipped fold lemma `Circ.mem_wires_foldl_seq_iff`
-(`Circ.mem_wires_foldl_seq_iff` in `FormalRV/Shor/Program/WiresFootprint.lean`), not re-derived. -/
+Every wire that the elaborated gadget touches is `< n`, so there is no ancilla and nothing outside
+the band is written. This is also the clause `space: n, no reuse` of `R`. The proof uses the fold
+lemma `Circ.mem_wires_foldl_seq_iff` (`FormalRV/Shor/Program/WiresFootprint.lean`). -/
 
 /-- A rung touches exactly its control and its target — `Circ.wires` on `ctrl`/`Rz`,
 definitional. -/
@@ -1255,22 +1236,14 @@ theorem qft_R_depth_closed (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
   have hr : 2 * n * n + n = n * (n + 1) + n * n := by ring
   omega
 
-/-! ## §10. The path gaps — what the canonical path cannot express, stated precisely
+/-! ## §10. What the canonical path cannot express
 
-`NORM.md` §3: anything the path cannot reach is a **merge to be made**, never a second rail. Two
-gaps are open after this exercise, and neither is worked around anywhere above. -/
+Two gaps are open after this exercise. No theorem above depends on closing them. -/
 
-/-- **Path gap 1 — `Circ` cannot write the forward QFT, and `.inv` does not help.**
-
-    `SPECS.md` §H1's `S` also asks for `IQFT_n ∘ QFT_n = id`. The obstruction is exact and is
-    proved here, not asserted:
-
-    * `Circ.reverse` is the identity on `Rz` — reversal does not conjugate a phase; and
-    * `Circ.reverseOk` refuses `Rz`, so the language itself records `Rz` as outside the fragment
-      `.inv` is sound on.
-
-    So `elabAt … (.inv gadget)` reverses the order of the ladder while leaving every phase index
-    unchanged: it is not the adjoint. -/
+/-- Path gap 1: reversing the gadget does not give the forward QFT. `Circ.reverse` returns `Rz`
+unchanged, so it does not conjugate a phase, and `Circ.reverseOk` refuses `Rz`. The reversed ladder
+therefore has its gates in the opposite order with the same phase indices, which is not the adjoint,
+and the clause `IQFT_n ∘ QFT_n = id` of `SPECS.md` §H1 is not proved here. -/
 theorem inv_does_not_conjugate_Rz (q k : GExpr) :
     Circ.reverse (Circ.Rz q k) = Circ.Rz q k ∧ Circ.reverseOk (Circ.Rz q k) = false :=
   ⟨rfl, rfl⟩

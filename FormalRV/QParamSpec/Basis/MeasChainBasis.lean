@@ -40,38 +40,28 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
-/-! ## §1 `bandMix` — the record band
+/-! ## §1 `bandMix`, the record band
 
-`bandMix dim cb m g` is the `2^m`-fold, properly normalised mixture over the outcomes of the `m`
-record slots `[cb, cb+m)`, on top of the core assignment `g`.  It depends on the program through
-`cb` and `m` only: its recursion generates all `2^m` assignments of that slot set with equal
-weight, so it is a symmetric function of the set and says nothing about which release wrote which
-slot.  The corollary is worth stating plainly: nothing in this definition pins which outcome
-lands in which slot; if that is wanted it is a new clause. -/
+`bandMix dim cb m g` is the mixture, with equal weights and normalised, over the `2^m` outcomes of
+the record slots `[cb, cb+m)`, on top of the assignment `g`. It depends on the program through `cb`
+and `m` only, so it does not say which measurement wrote which slot. -/
 
 /-- The record band: `m` clean slots at `cb`, mixed. -/
 noncomputable def bandMix (dim cb : Nat) : Nat → (Nat → Bool) → DensityMat dim
   | 0,   g => FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim g
   | m+1, g => ((1 : ℂ) / 2) • (bandMix dim cb m g + bandMix dim cb m (update g (cb + m) true))
 
-/-- At zero releases the mixture is the pure state, so a pure ledger is the `m = 0` instance of
-a mixture ledger and nothing has been traded away. -/
+/-- At zero releases the mixture is the pure state, so a pure ledger is the case `m = 0` of a
+mixture ledger. -/
 theorem bandMix_zero (dim cb : Nat) (g : Nat → Bool) :
     bandMix dim cb 0 g = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim g := rfl
 
-/-- **The band peels from the bottom too, at *every* width.**
+/-- The band can be peeled from the bottom as well. `bandMix` is defined by peeling the top slot
+`cb + m`. Peeling the bottom slot `cb`, with the remaining band at `[cb+1, cb+1+m)`, gives the same
+matrix.
 
-`bandMix` is defined peeling the top slot `cb + m`.  This says the bottom slot `cb` may be peeled
-instead, re-basing the residual band to `[cb+1, cb+1+m)`, and the two land on the same matrix.
-∀ `m`, ∀ `g`, ∀ `cb`, ∀ `dim` — no width instantiated, nothing decided.
-
-**This is the order-blindness statement.**  A measuring program's release order is not the
-definition's peel order: a reverse sweep that allocates record slots in time order writes the
-bottom slot first and the top slot last, while `bandMix` peels the top first.  This lemma is
-exactly what lets the ledger be composed in the PROGRAM's direction — it carries `MxL_push'` and
-hence `MxLC_seq'`, the ascending composition rule ("first in time writes the bottom slots").  ⇒ the
-descending rule and the ascending rule have the same conclusion; that identity is the
-order-blindness, and it is proved parametrically rather than asserted in a docstring. -/
+A reverse sweep that allocates record slots in time order writes the bottom slot first. This lemma
+lets ledgers compose in that order (`MxL_push'`, `MxLC_seq'`). -/
 theorem bandMix_succ_low (dim cb : Nat) :
     ∀ (m : Nat) (g : Nat → Bool),
       bandMix dim cb (m + 1) g

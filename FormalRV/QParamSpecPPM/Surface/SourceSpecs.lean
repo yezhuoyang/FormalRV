@@ -15,13 +15,10 @@ namespace FormalRV.QParamSpecPPM.SourceSpecs
 
 /-- The source `.prog`'s spec blocks, by unit, as text.
 
-Why text and not `parseSpecBlock`.  The clauses are transferred unchanged, so re-parsing them
-into `Assertion` only to print them back would need an `Assertion` printer that agrees with the
-reader exactly -- a round-trip this corpus has already been bitten by nine times.  Reading the
-lines out and writing the same lines cannot disagree with itself. -/
+The clauses are transferred unchanged as text. Parsing them into `Assertion` and printing them back
+would need a printer that agrees exactly with the reader. -/
 def specBlocksOf (src : String) : List (String × List String) := Id.run do
-  -- CRLF-TOLERANT: a corpus file has been committed with CRLF before, and a stray carriage
-  --   return would then ride into every emitted spec line.
+  -- A carriage return at the end of a line is dropped, so files with CRLF line ends are read too.
   let ls := (src.splitOn "\n").map (fun l => l.replace "\r" "")
   let mut out : List (String × List String) := []
   let mut cur : Option String := none
@@ -44,11 +41,7 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
           inRes := !tl.endsWith "}"
         else if inRes then
           if tl.endsWith "}" then inRes := false
-        -- A `#` comment must not ride into the artifact.  `Render.lean`'s directive is that a
-        --   `.qppm` carries no comments — it is read as a program — and the reader enforces that
-        --   by stripping `#` to end-of-line.  Ten commentary lines were being copied verbatim out
-        --   of `Gidney2025.prog`'s spec blocks, and the reader then deleted them: the one file
-        --   in the corpus that still would not round-trip after the reader was fixed.
+        -- A `#` comment is not copied, because a `.qppm` carries no comments.
         else if !tl.isEmpty && !tl.startsWith "#" then acc := acc ++ ["  " ++ tl]
     else
       if let some u := cur then out := out ++ [(u, acc)]
@@ -56,33 +49,22 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
   if let some u := cur then out := out ++ [(u, acc)]
   return out
 
-/-- **The `amps` line and the `define` table, as text — the other half of what a spec means.**
+/-- The `amps` line and the `define` table of a source header, as text.
 
-Without these the transferred clauses are vacuous, and silently so.  `specBlocksOf` moves the
-clause text across unchanged, which is necessary and is not sufficient: a clause is a term over a
-`define` table, and `SExpr.evalF`'s `.app` arm is `| none => 0` while `parseAtom` emits `.app f ps`
-for any name, declared or not.  So a `.qppm` carrying `ensures {{ Σ x . l1Update(…)(x) * … }}` and
-no table for `l1Update` states that the gadget produces the zero vector — with no error, no warning,
-and every text gate still byte-green.
+The clauses that `specBlocksOf` transfers use the names of this table, and `SExpr.evalF` reads an
+unknown name as `0`. Without the table, a clause such as `ensures {{ Σ x . l1Update(…)(x) * … }}`
+would state that the gadget produces the zero vector, with no error.
 
-Measured before the table was carried: 65 of 126 transferred triples had at least one unresolved
-name, including all 8 of `Grover`'s.
-
-Verbatim text, for `specBlocksOf`'s own reason: folding the table here and re-printing it would
-need a `Defn` printer agreeing with the reader exactly — the round-trip this corpus has been bitten
-by nine times.  Lines out, same lines in.  The reader folds them.
-
-A `define` body may wrap.  `Grover.prog`'s `grvAmp` and five lines of `MeasAdder.prog`
-continue onto an indented next line; taking only the `define` line would truncate the body into a
-different, well-formed expression.  Continuations are collected until the first unindented line. -/
+The lines are copied verbatim, for the same reason as in `specBlocksOf`. A `define` body may
+continue on indented lines (`grvAmp` in `Grover.prog`), which are collected up to the first
+unindented line. -/
 def headerTablesOf (src : String) : List String × List String := Id.run do
   let ls := (src.splitOn "\n").map (fun l => l.replace "\r" "")
   let mut amps : List String := []
   let mut defs : List String := []
   let mut inDef := false
   for l in ls do
-    -- A `#` comment must not ride into the artifact — `Render.lean`'s directive is that a `.qppm`
-    --   carries none, and the reader enforces it by stripping `#` to end of line.
+    -- A `#` comment is not copied, because a `.qppm` carries no comments.
     let noc := (l.splitOn "#").headD l
     let tl := noc.trimAscii.copy
     if noc.startsWith "amps" then
@@ -100,9 +82,7 @@ def headerTablesOf (src : String) : List String × List String := Id.run do
 
 /-- **The `Examples/` subject folder — the one place that knows where an example lives.**
 
-Every example lives in its own folder under `FormalRV/Examples/`.  This file's header states why a
-wrong path matters: *"a stale entry does not fail loudly — it reads as a missing source, which the
-emitter reports and skips, so the artifact silently keeps its old contents."*  The OCaml port of
+Every example lives in its own folder under `FormalRV/Examples/`. The OCaml port of
 this table is `compiler/lib/prog_to_qppm/progc.ml`.
 
 `srcOf` and `dstOf` are both derived from this function, so they stay duals: adding an example is
@@ -125,14 +105,14 @@ def subjectOf (nm : String) : String :=
   else if nm == "PauliLoop" then "PauliLoop"
   else if nm == "PauliCond" then "PauliCond"
   else if nm == "PauliCall" then "PauliCall"
-  -- the three papers are a separate lane under `Audit/<Paper>/`
+  -- the three papers are separate, under `Audit/<Paper>/`
   else if nm == "GE2021" then "GidneyEkera2021"
   else if nm == "Gidney2025" then "Gidney2025"
   else if nm == "CainXu2026" then "CainXu2026"
   else nm
 
 /-- The three paper units live under `FormalRV/Audit/<Paper>/` beside the proofs that audit them.
-`Examples/README.md`: *"`FormalRV/Audit/` is a separate lane and is not part of this tree."* -/
+`Examples/README.md`: *"`FormalRV/Audit/` is separate and is not part of this tree."* -/
 def isPaper (nm : String) : Bool :=
   nm == "GE2021" || nm == "Gidney2025" || nm == "CainXu2026"
 

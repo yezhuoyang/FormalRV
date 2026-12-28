@@ -62,8 +62,8 @@ noncomputable def gCK (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) : Ctx :=
   (gCtxAt d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g).withVar "k" ((j:Nat):ℂ)
 
-/-- **Control — the general context *is* the packed one at the packed parameters**, by `rfl`.
-    So nothing below is about a lookalike of `segCtxG`. -/
+/-- At the packed parameters the general context is the packed one, `segCtxG`, by `rfl`.
+    -/
 theorem gCtx_is_segCtxG (d W sl ss : Nat) (tf : ℕ → ℂ) :
     gCtx d W 0 d (2*d) sl ss (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tf
       = segCtxG d W sl ss tf := rfl
@@ -428,8 +428,8 @@ theorem g_outVec_nf (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
     mul_one]
 
 /-- **Term `k` of the `ensures` is term `k` of the `assumes`, moved by the fold of `CX`s
-    the bits of `T[tOff+base+k]` name** — at the general separated layout.
-    `u < 2` is load-bearing: the ctl band is one wire. -/
+    the bits of `T[tOff+base+k]` name** at the general separated layout. The bound `u < 2` is needed
+    because the control band is one wire. -/
 theorem g_segTerm_is_cxFold (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (hcd : ct < dim)
     (hju : ju < 2) (j : Nat) :
     cxFold dim ct posB (tv (tOff + base + j)) W

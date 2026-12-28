@@ -103,16 +103,14 @@ measurement are both correct (the per-merge correctness, at GE2021 scale). -/
 theorem rotatedXMerge27_fully_correct : MergeFullyCorrect (rotatedXMerge 27 18 40) :=
   mergeFullyCorrect_of (rotatedXMerge 27 18 40)
 
-/-- The d=27 merge runs `tau = 18` surgery rounds (the code-depth-limited
-fault-tolerant count, honestly modeled, not verified for FT). -/
+/-- The `d = 27` merge runs `tau = 18` surgery rounds, the smallest count with `3·tau ≥ 2·27`. Fault
+tolerance at this round count is not proved. -/
 theorem rotatedXMerge27_rounds : (rotatedXMerge 27 18 40).tau_s = 18 := rfl
 
 /-! ## §4. The rotated-surface logical-Z measurement merge (completeness). -/
 
-/-- **The merge that measures the logical Z̄ of a rotated `[[d²,1,d]]`
-patch**: `canonicalZSurgery` (= X-surgery on the CSS dual) with the genuine
-logical-Z support (`logicalZ d`).  Closes the pure-Z measurement case as a
-first-class builder (no more hand-rolled dual). -/
+/-- The merge that measures the logical Z̄ of a rotated `[[d²,1,d]]` patch: `canonicalZSurgery`,
+which is X-surgery on the CSS dual, with the logical-Z support `logicalZ d`. -/
 def rotatedZMerge (d tau bound : Nat) : SurgeryGadget :=
   canonicalZSurgery ((rotatedSurface d).toQECCode 1 d) (logicalZ d) tau bound
 

@@ -69,32 +69,17 @@ noncomputable def ppmDenote (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv) 
 
 /-! ## §2 The obligation -/
 
-/-- **The parameter point — one, derived from the circuit's own environment.**
+/-- The context of the specification at the parameter point of the circuit.
 
-**This fixes a defect that made `ppmSpecSat` unprovable for every parametric program.**  The
-previous shape quantified the two environments independently:
-
-    ∀ dim (e : List (String × ℂ)), b.pre … {vars := ("dim",dim) :: e} →
-      ∀ (env : VarEnv), ∃ C, ppmDenote … env p = some C ∧ specTriple b … {vars := … e} dim C
-
-`env` (ℕ-valued) builds the circuit; `e` (ℂ-valued) reads the spec; nothing tied them.  So the
-obligation demanded the triple even when `env` says `n = 5` and `e` says `n = 3` — at which point
-the loop's trip count and the band's width disagree and the triple is false.
-
-It was invisible on the only units that had been closed.  `Pauli`'s program is
-`frame X q[0]` and `PauliSeq`'s is `frame X q[0]; frame X q[1]` — literal wires, so `ppmDenote`
-does not depend on `env` at all and the free quantifier was harmless.  Every one of the twelve real
-`PPM/Examples` artifacts is parametric, so all of them were unprovable and nothing said so.
-
-⇒ the spec now reads the same point the circuit is built at.  A name the spec mentions and the
-environment does not still evaluates to `0`, exactly as before — this weld fixes the agreement of
-the two environments, not the totality of either. -/
+The circuit reads its parameters from `env` with natural-number values and the specification reads
+complex values. Both must use the same point: with `n = 5` in the circuit and `n = 3` in the
+specification the triple is in general false. A name that the environment does not bind evaluates to
+`0`. -/
 def ctxOfEnv (dim : Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ))) }
 
-/-- **The weld, usable.**  A name the circuit reads out of `env` and the spec reads out of
-`ctxOfEnv dim env` are the same number.  This is the lemma every parametric row needs, and it is
-what the old shape could not have had.
+/-- A name the circuit reads out of `env` and the spec reads out of
+`ctxOfEnv dim env` are the same number.
 
 `s ≠ "dim"` because `ctxOfEnv` puts the width first: a program parameter actually called `dim`
 would be shadowed by it.  `Ctx.lookupVar` and `GExpr.eval`'s `.var` arm are the same `find?` with
@@ -170,10 +155,8 @@ not on this file.  `primer`'s `probe` and `kickbackCX` are exactly that case. -/
 /-- **The transport obligation, as a proposition.**  If the PPM program's denotation agrees with
 the source circuit's, the `.prog` triple carries to the `.qppm` one — for the same parsed block.
 
-Stated as a hypothesis rather than proved here on purpose: it is the (a)+(b1)+(b2)+(c) theorem
-above, and writing it down separates "the obligation exists and is the right shape" from "the
-obligation is discharged".  Conflating those two is how this lane has three times reported reach as
-correctness. -/
+The agreement `hAgree` is a hypothesis and is not proved here: it is the combination of (a), (b1),
+(b2) and (c) above. -/
 theorem ppmSpecSat_of_denote_eq
     {b : SpecBlock} {de : DefEnv} {fuel : Nat} {genv : PPMGadgetEnv} {ifuel : Nat}
     {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : QParamPPMAST}

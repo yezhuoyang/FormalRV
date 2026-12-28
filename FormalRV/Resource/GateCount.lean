@@ -14,7 +14,7 @@ namespace FormalRV.Resource
 
 open FormalRV.Framework
 
-/-! ## §1. The Gate-IR counters (honest recursive tree-walks). -/
+/-! ## §1. The Gate-IR counters, by recursion on the circuit -/
 
 /-- **T-count.**  7 per Toffoli (textbook decomposition); Cliffords and identity
 are T-free.  Sums over `seq`. -/

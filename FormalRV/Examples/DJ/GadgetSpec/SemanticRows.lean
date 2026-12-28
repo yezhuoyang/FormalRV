@@ -160,8 +160,8 @@ theorem hband_sandwich (dim a : Nat) : ∀ n, n ≤ dim →
 noncomputable def oMat (dim a c : Nat) : Nat → Square dim :=
   fun k => if a.testBit k then uc_eval (BaseUCom.CNOT k c : BaseUCom dim) else 1
 
-/-- **The oracle *is* the `Z`-product, on the `|−⟩` eigenspace.**  ∀ width — the induction
-    never leaves the operator level, which is the whole point. -/
+/-- **On the `|−⟩` eigenspace the oracle is the `Z`-product**, at every width. The induction is on
+operators, not on basis states. -/
 theorem oracle_eq_zprod (dim a c : Nat) (hc : c < dim) : ∀ n, (∀ k, k < n → k < dim ∧ k ≠ c) →
     prodAsc (oMat dim a c) n * minusProj c dim = prodAsc (zMat dim a) n * minusProj c dim := by
   intro n
@@ -316,10 +316,9 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
         BaseCom.c_eval_useq,
         ih (by omega) (fun i hi => hw i (by omega)) f (fun i hi => hclear i (by omega))]
       show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k)) _ = _
-      -- The |0> contract, discharged cell by cell.  Slot `rec + k` is still clear when cell `k`
-      -- runs: the earlier cells wrote slots `rec + j` for `j < k` and cleared qubits `j < k`, and
-      -- `rec + k` is neither.  `recBandAssign_unchanged` is exactly that statement, and it already
-      -- existed — the record migration is what made it load-bearing.
+      -- The record slot has to start at |0>.  Slot `rec + k` is still clear when cell `k` runs: the
+      -- earlier cells wrote slots `rec + j` for `j < k` and cleared qubits `j < k`, and `rec + k`
+      -- is neither (`recBandAssign_unchanged`).
       have hslot : recBandAssign f rec k (rec + k) = false := by
         rw [recBandAssign_unchanged f rec k (by omega) (rec + k) (by omega)
               (fun i hi => by omega)]
@@ -411,15 +410,11 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
 /-- The readout band, over an **arbitrary** gadget environment and an arbitrary record-base
 expression.
 
-`FormalRV/Examples/DJ/DJ.prog` needs both generalisations.  Its header is
-`program dj[q: n + 1, c: n]` where this file's is `program[q: rec + n, c: n]`, and the parser bakes
-the record base into the parsed term — so the corpus program measures into `(n + 1) + i` where this
-one measures into `(rec + n) + i`.  See `CorpusDJ` §2: the two bodies are character-identical and
-the two parses are still not the same term.
+`FormalRV/Examples/DJ/DJ.prog` needs both generalisations: it measures into `(n + 1) + i`, where the
+program of this file measures into `(rec + n) + i` (`Examples/DJ/Proof.lean` §2).
 
-`hrb` is what the original's closing `rfl` was silently using: the base expression must not
-mention the loop binder.  At `rec + n` and at `n + 1` alike it holds, but it is a real side
-condition — a base that mentioned `i` would make the record index move with the cell. -/
+`hrb` says that the base expression does not mention the loop binder; otherwise the record index
+would move with the cell. It holds for `rec + n` and for `n + 1`. -/
 theorem recordBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (rb : GExpr)
     (hrb : ∀ m : Nat, rb.eval (("i", m) :: env) [] = rb.eval env []) :
     (elabAt genv [] (g + 5) env
@@ -606,14 +601,11 @@ def djFinal (env : VarEnv) : Nat → Bool :=
 
 /-- **The whole channel, over the lowered form and an arbitrary record base.**
 
-`dj_channel` below reads as though it depends on `djGenv`/`djProg`, but the dependency is one
-rewrite: `djProg_lower_eq` turns `hC` into the explicit six-component `Com`, and every step after
-that is about that `Com` alone.  Stated here over the lowered form directly, so a program that
-lowers to the same shape at a different record base gets the same theorem —
-`FormalRV/Examples/DJ/DJ.prog` is exactly that program, with base `n + 1` where this file has
-`rec + n` (`CorpusDJ` §2).
+The statement is about the explicit six-component `Com` that `djProg_lower_eq` gives, so it applies
+to every program that lowers to this shape. `FormalRV/Examples/DJ/DJ.prog` is one, with record base
+`n + 1` where this file has `rec + n` (`Examples/DJ/Proof.lean` §2).
 
-The hypotheses are the numeric content of `dj_W`, nothing more: the band is non-empty, the target
+The hypotheses are the numeric content of `dj_W`: the band is non-empty, the target
 wire fits, the record band sits strictly above the data band, and it fits.  `djN env < rb` must be
 strict — at `rb = djN env` the first record slot is the `|−⟩` wire and `recBand_minusAt`'s
 `rec + i ≠ c` fails at `i = 0`. -/
@@ -770,7 +762,6 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
 #verify_clean FormalRV.Examples.DJ.Spec.djFinal_rec
 #verify_clean FormalRV.Examples.DJ.Spec.dj_S_holds
 
-
 /-! ### §12.7 `A_holds`, `N_moves_holds`, and the bundle — eight of nine
 
 Both fall out of `§12.6`'s channel: `A` is three projector facts about
@@ -844,13 +835,9 @@ theorem dj_N_moves_holds : dj_N_moves := by
     have hc : (21 : Nat) = 20 := congrArg (comOps (dim := 10)) h
     omega
 
-/-- **The bundle, modulo one field.**  Eight of the nine `DJObligations` are now theorems;
-    `R_depth_holds` is the only hypothesis left, and it is the ASAP-scheduler line — a resource
-    obligation on the independent path, with no semantic content.
-
-    ⇒ `djSpec (djObligations_of_R_depth h)` is a `GadgetSpec` for Deutsch–Jozsa under exactly that
-    one assumption, so every §8 payoff theorem (`djSpec_S_on_the_circuit`, `djSpec_R_at_every_env`,
-    `dj_decides_constancy`) now says something about the circuit and not only about a hypothesis. -/
+/-- **The bundle, given the depth field.** The other eight fields of `DJObligations` are proved
+above. `dj_R_depth_holds` (`DepthRow.lean`) supplies the hypothesis, and `djObligations_proved` is
+the closed bundle. -/
 theorem djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
   lowers          := dj_lowers_holds
   loopsLive       := dj_loopsLive_holds
@@ -862,7 +849,7 @@ theorem djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
   N_moves_holds   := dj_N_moves_holds
   N_refuted       := dj_N_refuted_holds
 
-/-- **The payoff, now about the circuit.**  Under `dj_R_depth` alone: at every `W`-admitted
+/-- **The program decides constancy.** Under `dj_R_depth` alone: at every `W`-admitted
     parameter point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least one
     operation, and its record band reads all-zero with probability `1` iff `f_a` is constant — with
     one oracle query.  ∀ `dim`, ∀ `n`, ∀ `a`, ∀ `rec`. -/

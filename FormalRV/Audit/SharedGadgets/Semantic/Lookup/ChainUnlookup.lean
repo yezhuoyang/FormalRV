@@ -53,9 +53,8 @@ open FormalRV.Framework.BaseCom (c_eval)
 `meets_ofRW` (§5) needs, per callee, a read window `W` (what the action may look at) and a write
 window `V ⊆ W` (what it may change).  For `ge2021UnlookPhaseup` both halves are free (`phAct_at`
 makes the congruence unconditional).  For `powerProduct` and `powerProductRelease` the frame half is
-already on the shelf — `FixesOn_ppAct` below `ppBase`, `Frames_ppAct` at and above `ppBase + 2^k` —
-and only the congruence half is new; it is one induction through the same four combinators the
-`FixesOn_*` family uses. -/
+`FixesOn_ppAct` below `ppBase` and `Frames_ppAct` at and above `ppBase + 2^k`, and the congruence
+half is an induction through the four combinators that the `FixesOn_*` family uses. -/
 
 open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct FixesOn_ppAct FixesOn_relAct Frames_ppAct)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndoAll
@@ -63,10 +62,9 @@ open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndo
 
 /-! ### §3a the two windows of a `powerProduct` / `powerProductRelease` call -/
 
-/-- the write window: the power-product band alone.  This is the whole point of the two-window
-rule — the address band is read (every `CX`/`CCX` control) and never written, so the caller's
-`ensures |a⟩_q[addrBase, addrBase+w)` rides the call instead of having to be a member of the
-callee's own `ensures`, which is silent about it. -/
+/-- the write window: the power-product band alone.  The address band is read (every `CX`/`CCX`
+control) and never written, so the caller's `ensures |a⟩_q[addrBase, addrBase+w)` holds after the
+call although the callee's `ensures` does not mention it. -/
 def ppOut (ppBase k : Nat) : Nat → Prop := fun q => ∃ S, S < 2 ^ k ∧ q = ppBase + S
 
 /-! ### §3b the frame half at the smaller window — the address band rides -/
@@ -108,11 +106,8 @@ theorem relAct_off (k addrBase ppBase : Nat) (hsep : addrBase + k ≤ ppBase)
 
 `MxStep`'s cell half (`SpecTripleMeasFrame.lean` §4) is a statement about basis functions —
 `∀ f meeting L, ∀ p ∈ M, F f p.1 = p.2` — while `CellStep.ofCallRW` delivers a density statement.
-The rail has no arrow from a callee row to the function-level half, so here it is.
-
-**It is not a second path.**  It is exactly `CellStep.ofCallRW`'s `hmeet`, and §4a re-proves the
-shipped `CellStep.ofCallRW` from it with a statement copied character for character, then pins the
-two with `rfl` (`ofCallRW_is_a_meets_ofRW_instance`). -/
+This section goes from a callee row to the function-level half. It is `CellStep.ofCallRW`'s `hmeet`,
+and §4a proves `CellStep.ofCallRW`'s statement from it (`ofCallRW_is_a_meets_ofRW_instance`). -/
 
 theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
     (hcongr : ∀ f f' : BasisFn, (∀ q, W q → f q = f' q) → ∀ q, V q → π f q = π f' q)
@@ -133,10 +128,10 @@ theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
   · rw [hcongr f g0 hagree p.1 hv]; exact hpostV p hp hv
   · rw [hframe f p.1 hv]; exact hf p (hpostF p hp hv)
 
-/-! ### §4a The anti-duplication pin — the shipped rule is this one plus the density argument -/
+/-! ### §4a `CellStep.ofCallRW` is this rule plus the density argument -/
 
-/-- **The shipped two-window call rule is this file's `meets_ofRW` plus `CellStep.ofMeet`** —
-the same proposition, so no second path was introduced. -/
+/-- **`CellStep.ofCallRW` is `meets_ofRW` followed by `CellStep.ofMeet`.** The statement is the same
+proposition. -/
 theorem ofCallRW_is_a_meets_ofRW_instance :
     @FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW
       = @QParamSpec.CallFrame.CellStep.ofCallRW := rfl

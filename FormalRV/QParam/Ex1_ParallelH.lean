@@ -68,8 +68,7 @@ theorem hLayer_owner :
 /-! ### Environment lookup — the two facts the binder discipline needs -/
 
 -- the three variable-lookup facts every loop-body proof needs are stated once on the carrier
--- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own
--- copies
+-- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`)
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unbound)
 
 /-! ## §2. Layer 1 — elaboration
@@ -77,13 +76,12 @@ export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unb
 Every statement in this section is an equation between `Circ`s. Nothing here knows what a qubit
 is; `dim` does not appear, and could not. -/
 
-/-- **The layer-1 theorem.** Elaborating `hLayer` gives the accumulate composition
-    `((skip ⨾ H base) ⨾ H (base+1)) ⨾ … ⨾ H (base + n - 1)`, where `base` and `n` are whatever the
-    ambient environment says. Proved at an abstract `env`, abstract `aenv`, abstract `genv`,
-    abstract fuel and abstract identifiers — nothing is instantiated, no loop is unrolled at a
-    number. It is `Elab.elab_forRange` (the core loop rule) composed with `Elab.elab_H`.
+/-- The layer-1 theorem. Elaborating `hLayer` gives the composition
+`((skip ⨾ H base) ⨾ H (base+1)) ⨾ … ⨾ H (base + n - 1)`, where `base` and `n` are the values of the
+two parameters in the environment. Environments, fuel and identifiers are arbitrary, and no loop is
+unrolled at a number.
 
-    The hypothesis `iv ≠ bv` is not decoration: see `elab_hLayer_capture`. -/
+The hypothesis `iv ≠ bv` is needed: `elab_hLayer_capture` shows what happens without it. -/
 theorem elab_hLayer (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (bv nv iv : String) (hne : (iv == bv) = false) :
     elabAt genv aenv (f + 2) env (hLayer bv nv iv)
@@ -212,9 +210,8 @@ theorem basis_vector_inj (n j k : Nat) (hj : j < n) (h : basis_vector n j = basi
   rw [basis_vector_apply, basis_vector_apply, ite_eq_left rfl, ite_eq_right hne] at hc
   exact one_ne_zero hc
 
-/-- **The sum is over `2^n` distinct basis states.** Together with the `2^(-n/2)` coefficient this
-    is what makes `uniformBand` deserve the name: `2^n` states, each with equal weight. Needs
-    `base + n ≤ dim` — the same load-bearing hypothesis as everywhere else. -/
+/-- Different values below `2^n` on the band give different basis states, so the sum in
+`uniformBand` is over `2^n` distinct states of equal weight. Needs `base + n ≤ dim`. -/
 theorem f_to_vec_bandAssign_inj (dim base n x y : Nat) (hfit : base + n ≤ dim)
     (hx : x < 2 ^ n) (hy : y < 2 ^ n)
     (h : f_to_vec dim (bandAssign base n x) = f_to_vec dim (bandAssign base n y)) : x = y := by
@@ -325,11 +322,10 @@ theorem bandMat_zero_base_eq_npar_H (dim : Nat) (hd : 0 < dim) (n : Nat) :
   funext k
   rw [Nat.zero_add]
 
-/-- **The side condition is not decoration — negative control, parametric in `n`.** If the band
-    starts at or past the register width, the circuit's matrix is literally `0`, because
-    `pad_u` returns `0` out of range (`pad_u_ill_typed`). So `base + n ≤ dim` in the theorems below
-    is load-bearing, and dropping it makes them false, not vacuous. `Circ` cannot express this
-    hypothesis at all — see defect D3 in §6. -/
+/-- Negative control for the side condition, for every `n`. If the band starts at or past the
+register width, the circuit's matrix is `0`, because `pad_u` returns `0` out of range
+(`pad_u_ill_typed`). So the theorems below are false without `base + n ≤ dim`. `Circ` itself cannot
+state this hypothesis (D3 in §6). -/
 theorem bandMat_out_of_range (dim base : Nat) (h : dim ≤ base) (n : Nat) :
     bandMat dim base (n + 1) = 0 := by
   rw [bandMat_succ, pad_u_ill_typed hMatrix (Nat.le_trans h (Nat.le_add_right base n)),
@@ -529,83 +525,36 @@ theorem hLayer_zero_trip
   rw [c_eval_hBandCom dim base 0, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product,
     bandMat_zero, Matrix.one_mul]
 
-/-! ## §6. The defect register — what this exercise exposed
+/-! ## §6. Limitations of the language met in this file
 
-Each entry names the theorem in this file that witnesses it, or says explicitly that it is a
-reading of the source rather than a proof.
-
-* **D1 — A misspelled width parameter silently gives the empty circuit.**
-  `GExpr.eval`'s `var` arm ends in `.getD 0`, so an unbound name is `0`, not an error. A loop whose
-  upper bound is an unbound name therefore makes zero trips and elaborates to `Circ.skip` —
-  a fully "successful" elaboration of nothing. Witnessed by `elab_hLayer_unbound_width` below.
-  Combined with the fact that `hi - lo` is truncated `Nat` subtraction, a backwards range
-  (`lo > hi`) is equally invisible. This is the vacuity hazard the zero-trip warning is about, and
-  it is a language defect: the environment lookup cannot fail.
-
-* **D2 — the loop binder captures a parameter of the same name, silently.**
-  `instantiate` conses `(v, lo + k)` onto the environment before elaborating the body
-  (`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), so if the binder name equals
-  a parameter name, the parameter is shadowed and the gadget quietly means something else. Witnessed
-  by `elab_hLayer_capture`: `hLayer bv nv bv` elaborates to `H (k + k)` — the base parameter has
-  been replaced by the loop index, and nothing anywhere reports it. `elab_hLayer`'s `iv ≠ bv`
-  hypothesis is exactly this hazard made explicit; the language provides no such check.
-
-* **D3 — the wire-range side condition cannot be stated in `Circ` at all.**
-  Nothing in `Circ` carries a register width, so `base + n ≤ dim` is unstatable at Layer 1 and has
-  to be carried as an external hypothesis into every Layer-2 theorem. It is load-bearing:
-  `bandMat_out_of_range` proves the circuit's matrix is literally `0` when the band starts past
-  the register, so a gadget theorem that forgot the hypothesis would be false. `pad_u`'s
-  out-of-range convention (return `0`) means the failure is silent at the matrix level too.
-
-* **D4 — two loop constructors that are "identical in action" force two different proofs.**
-  `Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` documents `forRange` and `forRangeH` as
-  identical in action, and at Layer 2 they are. At Layer 1 they are not
-  (`Elab.unrollAsc_ne_unrollHead`), so no theorem in this file transfers to the `forRangeH` spelling
-  of the same gadget. Worse, the shapes dictate the Layer-2 combinatorics: `unrollAsc` peels the
-  last cell, which forced the induction in `bandMat_on_zeros` to peel the top wire of the band and
-  therefore to use the `2^n + x` bit split (`Nat.testBit_two_pow_add_eq`). The `forRangeH` version
-  would peel the bottom wire and need a different bit split. A purely presentational choice at Layer
-  1 propagates into the arithmetic of the Layer-2 proof.
-
-* **D5 — the language's empty loop and the core library's empty column disagree.**
-  `Circ.skip` lowers to `Com.cskip`, whose `c_eval` is the identity superoperator for every `dim`.
-  Core's `npar 0 = SKIP = UCom.app1 U_I 0`, whose matrix is `pad_u dim 0 σi` — the identity only
-  when `0 < dim`, and the zero matrix at `dim = 0`. So the reuse link `bandMat_eq_npar` needs a
-  `0 < dim` hypothesis that the language-side statement does not, and `bandMat` had to be defined
-  recursively (base case `1`) rather than as `uc_eval (npar …)` to keep the zero-trip case
-  unconditional. A degenerate corner, but it is exactly the corner the zero-trip audit lives in.
-
-* **D6 — the shipped lowering has no unitary-fragment target.**
-  This gadget is purely unitary, but `Circ.toBaseCom` emits `Com.useq` of `Com.embedU`, i.e. a
-  `BaseCom`, so the only semantics reachable from the shipped path is the density semantics
-  `c_eval`. A `uc_eval` statement about the band is not directly reachable: `c_eval_hBandCom` had
-  to re-derive the conjugation `M ρ M†` by hand, and the pure-state form needed
-  `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product`. Core does have a two-at-a-time fusion
-  (`c_equiv_useq_embedU_embedU` in `FormalRV/Core/DensitySem.lean`), but no `n`-ary one, so a
-  unitary gadget of `n` gates cannot be handed to the unitary layer without a bespoke induction.
-  Consequence for the layer discipline: Layer 2 for any unitary gadget is forced through density
-  matrices, or through a hand-written second lowering — which is how seventeen semantics happen.
-
-* **D7 — elaboration does not flatten `embed`, so the lowering's `off` is load-bearing.**
-  Already recorded in `FormalRV/QParam/Elab.lean` (`elab_embed_is_not_flattened`); this file shows
-  the downstream cost. `toBaseCom_unrollAsc_H` has to be stated at an arbitrary `off` and lands on
-  `hBandCom dim (off + b) n`, so the "ground" circuit's wire numbers are not the wires it acts on.
-  The `Nat.zero_add` at the end of `hLayer_lowers` is that seam.
-
-* **D8 — the reusable layer-2 fact is trapped behind the Shor column.**
-  `npar_H_kron_zeros_pure_eq_uniform_sum` (QPE/PhaseKickback) is exactly "H^⊗n on |0…0⟩ = uniform
-  superposition", but its module transitively imports `FormalRV.Shor.MainAlgorithm`, so a clean
-  language-layer file cannot use it; and it is stated in `kron` coordinates at `base = 0` only, so
-  it could not express an arbitrary band inside a wider register in any case. The genuinely
-  reusable piece turned out to be the single-wire fact `f_to_vec_H_proved`, which is in `Core`.
-  This is a packaging defect, not a mathematical one — but it is why this file contains an
-  induction that the repo had, in a weaker form, already done.
-
-* **D9 — fuel is invisible at the call site.** `elab_hLayer` needs `f + 2` and would silently
-  return the un-elaborated `forRange` term at fuel `0` or `1` (`Elab.elab_fuel_zero`), with no
-  error. The `+ 2` here is `Elab.depth (hLayer …)`; there is no way to ask the language for it at
-  a call site, and `Elab.elab_saturates` shows a `depth` bound exists only for the call-free
-  fragment. -/
+* **D1.** `GExpr.eval` gives an unbound name the value `0`. A loop whose upper bound is misspelled
+  makes no trips, and the gadget elaborates to `Circ.skip` without an error
+  (`elab_hLayer_unbound_width`). A range with `lo > hi` is empty as well, because `hi - lo` is `Nat`
+  subtraction.
+* **D2.** A loop binder that has the name of a parameter captures it: `hLayer bv nv bv` elaborates
+  to `H (k + k)` at trip `k` (`elab_hLayer_capture`). The hypothesis `iv ≠ bv` of `elab_hLayer`
+  excludes this; elaboration does not check it.
+* **D3.** `Circ` carries no register width, so `base + n ≤ dim` is a hypothesis of every layer-2
+  theorem. When the band starts at or past the register width, the circuit's matrix is `0`
+  (`bandMat_out_of_range`).
+* **D4.** `forRange` and `forRangeH` have the same meaning but unroll to different terms
+  (`Elab.unrollAsc_ne_unrollHead`), so the theorems here do not apply to the `forRangeH` spelling.
+  `unrollAsc` peels the last cell, so the induction in `bandMat_on_zeros` peels the top wire of the
+  band and splits off the bit `2^n` (`Nat.testBit_two_pow_add_eq`).
+* **D5.** `Circ.skip` lowers to `Com.cskip`, the identity for every `dim`. The matrix of
+  `npar 0 = SKIP` is the identity only for `0 < dim`. Hence the hypothesis `0 < dim` of
+  `bandMat_eq_npar`, and the recursive definition of `bandMat` with base case `1`.
+* **D6.** `Circ.toBaseCom` targets `BaseCom`, whose semantics `c_eval` acts on density matrices, so
+  `c_eval_hBandCom` derives the conjugation `M ρ M†` for this gadget. `FormalRV/QParam/Unitary.lean`
+  extracts the unitary of any measurement-free lowering.
+* **D7.** Elaboration does not flatten `embed` (`elab_embed_is_not_flattened`), so
+  `toBaseCom_unrollAsc_H` is stated at an arbitrary offset `off`.
+* **D8.** `npar_H_kron_zeros_pure_eq_uniform_sum` (`FormalRV/QPE/PhaseKickback`) states the uniform
+  superposition in `kron` coordinates for a band at `base = 0`. This file proves it for a band
+  anywhere in a wider register, from the single-wire fact `f_to_vec_H_proved`.
+* **D9.** `elab_hLayer` needs fuel `f + 2`, which is `Elab.depth (hLayer …)`. With too little fuel
+  elaboration stops early and reports no error (`Elab.elab_fuel_zero`); `Elab.elab_saturates` bounds
+  the fuel only for call-free circuits. -/
 
 /-- **D1, witnessed.** An unbound width parameter elaborates the whole gadget to `skip`. -/
 theorem elab_hLayer_unbound_width (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)

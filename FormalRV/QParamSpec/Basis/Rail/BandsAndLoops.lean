@@ -28,7 +28,7 @@ contiguous `q[0, E)`, where wire `w` holds bit `w` and nothing else is touched.
 `gidneyFirst` could enumerate its five wires by hand.  Nothing parametric can — `gidneyInterior`'s
 band is `q[0, 3*i+5)` and its wires are `3*i-1 … 3*i+4`.  These two rules are what make a
 parametric row cost the same as a literal one, and they are stated on `List.range` so that
-`Band.wires` reduces to them once, here, rather than in every lane. -/
+`Band.wires` reduces to them once, here, rather than in every proof. -/
 
 /-- **Reading a wire out of a contiguous band write.**  `q[0, n)` puts bit `w` of the value
     at wire `w`, and leaves every wire at or above `n` exactly as it found it. -/
@@ -99,17 +99,15 @@ theorem writerCells_range_mem (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n
   simp only [List.getElem_range, Nat.sub_zero] at hget
   exact ⟨by omega, by simp [hget]⟩
 
-/-! ### §9c Writing one wire of a contiguous band — what a straight-line row open-coded
+/-! ### §9c Writing one wire of a contiguous band
 
-`gidneyFirst`, `gidneyInterior` and `gidneyLast` each end with a `funext k` and a case split
-proving "the update chain equals the band write of the arithmetic value".  All three are instances
-of one fact: a band write is determined by the bits of the value it writes, so updating wire `t` to
-`w`'s bit `t` turns the band write of `v` into the band write of `w` — provided `v` and `w` agree
-off `t`.  That side condition is exactly what a `testBit_*` lemma supplies, and it is the whole
-content of those three case splits.
+A band write is determined by the bits of the value it writes. So updating wire `t` to bit `t` of
+`w` turns the band write of `v` into the band write of `w`, provided `v` and `w` agree off `t`. A
+`testBit_*` lemma supplies that side condition. `gidneyFirst`, `gidneyInterior` and `gidneyLast` are
+instances.
 
-It also says why the band cannot be dropped: outside the band both sides are `false`, so a cell
-whose target escaped `W` would break the equality on a wire nothing writes. -/
+The target must lie in the band. Outside it both sides are `false`, so a cell whose target is not
+below `W` would break the equality. -/
 
 /-- **One update on a contiguous band.**  If `w` agrees with `v` on every bit but `t`, then
     writing `w`'s bit `t` onto `v`'s band write yields `w`'s band write. -/
@@ -125,11 +123,9 @@ theorem update_writeBits_range (W t v w : Nat) (ht : t < W)
     · rw [ite_eq_left hlt, ite_eq_left hlt]; exact (hO k hk).symm
     · rw [ite_eq_right hlt, ite_eq_right hlt]
 
-/-- Anti-vacuity for §9c: `hO` is inhabited at a value that really does differ in one bit —
-    `0` and `1` agree everywhere but bit `0` — and the rule then computes.
-    The load-bearing discharge is at the intended caller, which is what actually detects a
-    vacuous hypothesis (`unsatisfiable-hypothesis-passes-every-gate`): `CorpusMeasAdder` §4c's
-    `cxAct_band` / `ccxAct_band` meet `hO` from `testBit_cxNat` / `testBit_ccxNat`. -/
+/-- Check of §9c: `hO` holds for `0` and `1`, which agree on every bit but bit `0`. In
+`FormalRV/Examples/MeasAdder/Proof`, `cxAct_band` and `ccxAct_band` discharge it from
+`testBit_cxNat` and `testBit_ccxNat`. -/
 theorem update_writeBits_range_is_satisfiable (W : Nat) (hW : 0 < W) :
     update (writeBits (List.range W) 0 (fun _ => false)) 0 (Nat.testBit 1 0)
       = writeBits (List.range W) 1 (fun _ => false) :=
@@ -137,7 +133,6 @@ theorem update_writeBits_range_is_satisfiable (W : Nat) (hW : 0 < W) :
     intro j hj
     obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j-1, by omega⟩
     simp [Nat.testBit_succ])
-
 
 /-! ### §9d The second driver — the corpus's dominant row shape, in one theorem
 
@@ -198,10 +193,9 @@ theorem specTriple_of_range_row
     simp only [hin, hVj]
     exact hrun j
 
-/-- Anti-vacuity for §9d.  A driver with five hypotheses could be met by nothing and still be
-    green; here every one is discharged at a real parse — `MeasAdder`'s `finalCxCascade` —
-    in `CorpusMeasAdder` §9.  This local witness only shows the shape is inhabited at all: the
-    identity channel on a one-wire band, with `vNat = id`. -/
+/-- Check of §9d: the hypotheses hold for the identity channel on a band of one wire, with
+`vNat = id`. `finalCxCascade_correct` in `FormalRV/Examples/MeasAdder/Proof/ForwardRows.lean` is a
+use on a parsed gadget. -/
 theorem specTriple_of_range_row_is_satisfiable
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 1 ≤ dim)
     (hB : b.binders = [("x", some (SExpr.lit 2))])
@@ -213,20 +207,15 @@ theorem specTriple_of_range_row_is_satisfiable
     (fun j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
     hd (fun _ => rfl)
 
-/-! ### §9e The strided band — `q[lo, hi : s)`, which §9 could not read
+/-! ### §9e The strided band `q[lo, hi : s)`
 
-§9's `writeBits_range` reads a contiguous band at base 0.  That is `MeasAdder`'s shape and
-essentially nothing else's: `Shor`'s adder writes `|v⟩_q[base+1, base + 2*n : 2)` — a band at a
-non-zero base with stride 2 — and 17 of the corpus's 19 remaining basis rows are in that file.
-Without this section none of them can even state its `assumes`.
+`strideWires a st n` is the band of `n` cells at base `a` with stride `st`. The adder of `Shor.prog`
+writes `|v⟩_q[base+1, base + 2*n : 2)`, which the contiguous band at base 0 of §9 does not cover.
+The contiguous band is the case `st = 1`, and `strideWires_zero_one` identifies `List.range n` with
+`a = 0`, `st = 1`.
 
-One notion, not two.  `strideWires a st n` covers both: the contiguous band is `st = 1`, and
-`strideWires_zero_one` pins §9's `List.range n` as the `a = 0, st = 1` case, so this is a
-generalisation of §9 rather than a second rail beside it.
-
-Stated as the two facts a row actually uses — read at a cell and untouched off the band — rather
-than as one `if` over a divisibility test.  Both avoid division entirely, which matters because
-`omega` cannot reason about `/` or `%` by a variable stride. -/
+The band write is described by two facts: the value read at a cell, and that wires off the band are
+unchanged. This avoids a divisibility test, which `omega` cannot handle for a variable stride. -/
 
 /-- the wires a band of `n` cells at base `a` and stride `st` names, LSB-first. -/
 def strideWires (a st n : Nat) : List Nat := (List.range n).map (fun j => a + st * j)
@@ -426,16 +415,14 @@ theorem writeBits_stride_is_satisfiable :
   have h := writeBits_stride_at 1 2 5 (by omega) 3 (fun _ => false) 2 (by omega)
   simpa using! h
 
-/-! ## §10 The loop, lowered — the last gap between `elabAt` and `c_eval_loop_basis`
+/-! ## §10 The loop, lowered
 
-§5 already proves that a fold of relabelling cells relabels by the corresponding fold
-(`c_eval_loop_basis`), and `Elab.elab_forRange` already proves — by `rfl` — that elaborating a
-`for` is `unrollAsc`.  What nothing connected was the lowering in between: `unrollAsc` builds a
-`Circ` fold and `c_eval_loop_basis` consumes a `Com` fold, and `Circ.toBaseCom` is an `Option`, so
-the two could not meet.  That gap is why every `for` row in the corpus was unreachable.
+`Elab.elab_forRange` proves that elaborating a `for` gives `unrollAsc`, a fold of `Circ`s, and
+`c_eval_loop_basis` (§5) is about a fold of `Com`s. `Circ.toBaseCom` relates the two and returns an
+`Option`. This section lowers the fold, at a symbolic trip count.
 
-Once this exists a loop row owes exactly what a straight-line row owes: each cell lowers, and
-each cell relabels.  The trip count stays symbolic throughout — nothing is unrolled at a numeral. -/
+A row about a loop then needs what a straight-line row needs: each cell lowers, and each cell
+relabels. -/
 
 /-- **A `Circ` fold lowers to the matching `Com` fold.**  Induction on the trip count; the
     `.seq` arm of `toBaseCom` is what makes the step go through, and `some`-ness is preserved
@@ -494,22 +481,16 @@ theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : 
     (fun _ h => update h 0 (!h 0)) (fun _ => rfl) 2
     (fun _ _ h => c_eval_x_basis dim 0 h0 h) f C hC
 
+/-! ### §10b The descending loop, lowered
 
-/-! ### §10b The descending loop, lowered — the `Com`-level twin of §10
+`toBaseCom_downFrom_gate` (§12b) concludes at `gateCom dim (downGate …)`, so it serves a row that
+starts from a `Gate` tree. This lemma is the general form for `for hi > k ≥ lo`, as
+`toBaseCom_unrollAsc` is for the ascending loop. An example is `qclaFanoutInv` of Cain–Xu, whose
+cell is an `if` over a tree index.
 
-**§12b shipped `toBaseCom_downFrom_gate` and nothing at the plain `Com` level.**  That one
-concludes at `gateCom dim (downGate …)`, i.e. it is only usable by a row that is transplanting from
-an existing `Gate` tree.  A row whose descending loop has no `Gate` twin — Cain–Xu's
-`qclaFanoutInv`, whose cell is an `if` over a tree index — had nothing: §10's `toBaseCom_unrollAsc`
-covers `for lo ≤ k < hi` and there was no `for hi > k ≥ lo` counterpart.
-
-A third distinct induction, and `Elab.lean` says so outright: `downFrom_succ` changes the seed,
-not the tail, so the seed must be generalised.  `unrollAsc` appends at the end (seed-independent),
-`unrollHead` prepends and shifts, `downFrom` changes the seed.  Three shapes, three lemmas.
-
-The fold it produces is over `(List.range n).reverse`, which is exactly what §5's
-`c_eval_foldl_basis` already consumes — that rule was stated over an arbitrary list precisely so
-the loop's direction is not baked into it.  So the semantics half needs no new induction at all. -/
+`downFrom_succ` changes the seed and not the tail, so the induction generalises the seed. The
+resulting fold is over `(List.range n).reverse`, and `c_eval_foldl_basis` (§5), which is stated for
+an arbitrary list, gives its semantics. -/
 
 theorem toBaseCom_downFrom {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (cell : Nat → BaseCom dim)

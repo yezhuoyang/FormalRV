@@ -509,7 +509,7 @@ def matchCcz (d : PauliAlgebra.DistinctWires) :
       | _, _, _ => none
   | _ => none
 
-/-! ## §4c. The window rules `S-CCX` and `S-ACCX` (OCaml `Pass_select.match_accx`) -/
+/-! ## §4c. The window rules `S-CCX` and `S-ACCX` (OCaml module `Pass_select`) -/
 
 /-- A closed depth of the given value. -/
 def depthIs (k : Nat) (e : GExpr) : Bool := closedE e && e.eval [] [] == k

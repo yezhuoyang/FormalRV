@@ -4,13 +4,12 @@ import FormalRV.Audit.Textbook.Semantic.Composition.EmbedOuterRelabel
 # The straight-line fragment closed under `.embed` (G2-2)
 
 `EmbedOuterRelabel` §Z proves its own reach limit: `straightLine` rejects `.embed`, so the `hfrag`
-slot of every transport there is unsatisfiable at `modMulMCP`'s actual body. `ProgramRow` names the
-repair, a fragment closed under `.embed`; this module builds it as `slEmbed` (`straightLine` plus
-the arm `| .embed _ b => slEmbed b`) and applies it to that body. Its main results are
-`slEmbed_c_eval_outerRelabel`, the transport for every offset at pair strength, and
-`modMulMCP_outerRelabel`, which upgrades `modMulMCP_channel`'s conclusion from the diagonal `pureOf`
-form to the off-diagonal `OuterRelabel` at the same hypotheses, without splitting the body into
-pieces by hand.
+slot of every transport there is unsatisfiable at `modMulMCP`'s actual body. This module defines a
+fragment closed under `.embed`, `slEmbed` (`straightLine` plus the arm `| .embed _ b => slEmbed b`)
+and applies it to that body. Its main results are `slEmbed_c_eval_outerRelabel`, the transport for
+every offset at pair strength, and `modMulMCP_outerRelabel`, which upgrades `modMulMCP_channel`'s
+conclusion from the diagonal `pureOf` form to the off-diagonal `OuterRelabel` at the same
+hypotheses, without splitting the body into pieces by hand.
 
 ## Section map
 
@@ -77,8 +76,7 @@ theorem slEmbed_embed (o : GExpr) (b : Circ) (hb : slEmbed b = true) :
 
 /-! ## §2  It is an extension -/
 
-/-- **Every `straightLine` circuit is in the new fragment.**  ⇒ nothing that used to transport
-stops transporting. -/
+/-- Every `straightLine` circuit is in the fragment `slEmbed`. -/
 theorem slEmbed_of_straightLine : ∀ c : Circ, straightLine c = true → slEmbed c = true := by
   intro c
   induction c with
@@ -463,7 +461,7 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
       exact foldl_collapse_free dim off _ _ hcell _ Com.cskip Gate.I
         (cskip_c_equiv_embedU_ID 0 hd)
   | embed o b ih =>
-      -- The new case — the whole of (G2-2) in five lines.  The density side shifts the
+      -- The `.embed` case. The density side shifts the
       -- Offset (`embed_toBaseCom`); the gate side applies `gateShift`; `gateShift_gateShift` joins
       -- them.
       intro hfrag env off g hg
@@ -494,8 +492,7 @@ theorem slEmbed_collapses (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
 /-! ## §4  The transport, ∀-offset, at pair strength
 
 This is `EmbedOuterRelabel.straightLine_c_eval_outerRelabel` with `slEmbed_collapses` in place of
-`straightLine_collapses` — i.e. The named residual of that file, with the `hfrag` slot now
-satisfiable at a `.embed`. -/
+`straightLine_collapses`, so `hfrag` is satisfiable at a `.embed`. -/
 
 /-- **(G2-2).**  For any circuit in the `.embed`-closed fragment: the lowering's channel
 relabels every basis pair by the `Gate` the same term parses to, shifted by the ambient offset. -/
@@ -542,7 +539,7 @@ theorem slEmbed_c_eval_pureOf (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Ci
 
 /-! ## §5  The point — it accepts `modMulMCP`'s actual body, and fires there
 
-`Proof.lean:7729-7740` spells out that the elaboration of the `modMulMCP` call at fuel `F+27` is
+`Proof.lean` spells out that the elaboration of the `modMulMCP` call at fuel `F+27` is
 `Circ.seq A (Circ.seq (Circ.embed (lit bits) M) A')` with `A`,`A'` the `encodeAdapter`
 elaborations and `M` the `modMulInPlace` one.  §Z of `EmbedOuterRelabel.lean` proves
 `straightLine` of that is `false`.  `slEmbed` of it is `true`. -/
@@ -563,7 +560,7 @@ theorem slEmbed_accepts_modMulMCP (bits N a ainv F : Nat) (env1 : VarEnv) :
 
 /-- **The row's channel, at pair strength, in one application.**
 
-`modMulMCP_channel` (`Proof.lean:7697`) is the diagonal statement, and it had to be assembled by
+`modMulMCP_channel` (`Proof.lean`) is the diagonal statement, and it had to be assembled by
 hand: split the body with `c_eval_useq_basis`, lower the two adapters as `gateCom`s, and give the
 middle to `embed_c_eval_pureOf`.  With the fragment closed under `.embed` the whole body goes
 through one transport, and the conclusion is the off-diagonal `OuterRelabel`. -/
@@ -579,8 +576,8 @@ theorem modMulMCP_outerRelabel (dim bits N a ainv F : Nat) (env venv : VarEnv)
   slEmbed_c_eval_outerRelabel_zero dim hd [] _ (slEmbed_accepts_modMulMCP bits N a ainv F env)
     venv _ (modMulMCP_toGate bits N a ainv F env venv) hwt Cm hC
 
-/-- …and the `WellTyped` side condition is discharged from the shipped arithmetic bounds, so the
-hypothesis bundle is not a place to hide a false green.  `modmult_total_dim bits = 4*bits+11`. -/
+/-- …and the `WellTyped` side condition follows from the arithmetic bounds.
+`modmult_total_dim bits = 4*bits+11`. -/
 theorem modMulMCP_outerRelabel_of_bounds (dim bits N a ainv F : Nat) (env venv : VarEnv)
     (hd : 0 < dim) (hb1 : 1 ≤ bits) (hN0 : 0 < N) (hN : N ≤ 2^bits) (h2N : 2*N ≤ 2^bits)
     (hdim : modmult_total_dim bits ≤ dim)
@@ -593,13 +590,12 @@ theorem modMulMCP_outerRelabel_of_bounds (dim bits N a ainv F : Nat) (env venv :
   modMulMCP_outerRelabel dim bits N a ainv F env venv hd
     (Gate.WellTyped.mono (modmult_MCP_gate_wellTyped bits N a ainv hb1 hN0 hN h2N) hdim) Cm hC
 
-/-! ### …and at `modMulMCP_channel`'s *own* hypothesis list, character for character
+/-! ### …and at `modMulMCP_channel`'s own hypothesis list
 
 `modmult_total_dim bits = 4*bits+11`, but `modMulMCP_channel` runs at the corpus block width
-`4*bits+3` and takes `hwtA` as a hypothesis instead.  So the two bundles are not the same, and
-claiming "same hypotheses" without matching them would be exactly the vacuity move this tree keeps
-paying for.  This pair matches them: `modmult_MCP_gate`'s well-typedness at the corpus width is
-derivable from `modMulMCP_channel`'s own `hb1`, `hdim` and `hwtA` — the middle factor is
+`4*bits+3` and takes `hwtA` as a hypothesis instead.  So the two hypothesis lists differ. This pair
+uses the list of the channel: `modmult_MCP_gate`'s well-typedness at the corpus width is derivable
+from `modMulMCP_channel`'s own `hb1`, `hdim` and `hwtA` — the middle factor is
 `Gate.shift bits (modmult_inplace_candidate …)`, which is `modMulMCP_channel`'s own `hwtI`. -/
 
 /-- The corpus-width well-typedness, from `modMulMCP_channel`'s own hypotheses. -/
@@ -628,8 +624,7 @@ theorem modMulMCP_outerRelabel_at_channel_hypotheses (dim bits N a ainv F : Nat)
   modMulMCP_outerRelabel dim bits N a ainv F env venv hd
     (modmult_MCP_gate_wellTyped_at_corpus_width dim bits N a ainv hb1 hdim hwtA) Cm hC
 
-/-- ⇒ **`modMulMCP_channel` is the diagonal of it** — the shipped theorem, re-derived at its own
-hypotheses in one line.  Nothing is traded away by the upgrade. -/
+/-- **`modMulMCP_channel` is the diagonal case**, proved here at its own hypotheses. -/
 theorem modMulMCP_channel_reproved (dim bits N a ainv F : Nat)
     (env venv : VarEnv) (hd : 0 < dim) (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
     (hdim : 4*bits+3 ≤ dim)
@@ -646,7 +641,7 @@ theorem modMulMCP_channel_reproved (dim bits N a ainv F : Nat)
   modMulMCP_outerRelabel_at_channel_hypotheses dim bits N a ainv F env venv hd hb1 hN0 h2N hdim
     hwtA Cm hC f f
 
-/-- ⇒ `modMulMCP_channel`'s conclusion is also a one-line corollary at the wider width. -/
+/-- `modMulMCP_channel`'s conclusion is also a one-line corollary at the wider width. -/
 theorem modMulMCP_channel_recovered (dim bits N a ainv F : Nat) (env venv : VarEnv)
     (hd : 0 < dim) (hb1 : 1 ≤ bits) (hN0 : 0 < N) (hN : N ≤ 2^bits) (h2N : 2*N ≤ 2^bits)
     (hdim : modmult_total_dim bits ≤ dim)
@@ -683,9 +678,9 @@ theorem modMulMCP_transport_fires_concretely :
   refine ⟨Cm, hCm, modMulMCP_outerRelabel_of_bounds 15 1 1 0 0 0 [] [] (by omega) (by omega)
     (by omega) (by norm_num) (by norm_num) (by decide) Cm hCm⟩
 
-/-- (b) **The two predicates disagree at the real elaborated term.**  This is the single
-statement (G2-2) asks for: `EmbedOuterRelabel`'s `hfrag` slot is `false = true` at
-`modMulMCP`'s body; the new fragment's is `true`.  ∀ `bits N a ainv F env`, no numerals. -/
+/-- (b) **The two predicates disagree at the real elaborated term.**  This is what (G2-2) asks for:
+`EmbedOuterRelabel`'s `hfrag` slot is `false = true` at `modMulMCP`'s body, and that of `slEmbed` is
+`true`.  ∀ `bits N a ainv F env`, no numerals. -/
 theorem modMulMCP_body_separates_the_two_fragments (bits N a ainv F : Nat) (env1 : VarEnv) :
     straightLine (elabAt shGadgets [] (F+27) env1
       (Circ.call "modMulMCP" [GExpr.lit bits, GExpr.lit N, GExpr.lit a, GExpr.lit ainv]
@@ -706,9 +701,8 @@ theorem slEmbed_strictly_extends_straightLine (A B C : Circ) (o : GExpr)
     A B C o, ?_⟩
   exact slEmbed_seq _ _ hA (slEmbed_seq _ _ (slEmbed_embed _ _ hB) hC)
 
-/-- (c) Negative control — the fragment still refuses everything it must.  `.embed` was the only
-arm added; `H`, `Rz`, `measure`, `cif`, `prim`, `call` and `ctrl` are still out, so §4 cannot be
-quietly applied to a non-permutation or to an unexpanded call. -/
+/-- (c) Negative control: the fragment refuses `H`, `Rz`, `measure`, `ctrl` and an unexpanded
+`call`, so §4 does not apply to them. -/
 theorem slEmbed_still_refuses :
     slEmbed (Circ.H (GExpr.lit 0)) = false
     ∧ slEmbed (Circ.embed (GExpr.lit 4) (Circ.H (GExpr.lit 0))) = false
@@ -717,14 +711,14 @@ theorem slEmbed_still_refuses :
     ∧ slEmbed (Circ.ctrl (GExpr.lit 0) (Circ.X (GExpr.lit 1))) = false
     ∧ slEmbed (Circ.call "g" [] MapExpr.idM) = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- (d) and the `.embed` arm is really recursive — nested embeds are accepted, and the offsets
+/-- (d) The `.embed` arm is recursive: nested embeds are accepted, and the offsets
 compose, which is what `gateShift_gateShift` says. -/
 theorem slEmbed_accepts_nested_embed :
     slEmbed (Circ.embed (GExpr.lit 4) (Circ.embed (GExpr.lit 3) (Circ.X (GExpr.lit 0)))) = true
     ∧ straightLine (Circ.embed (GExpr.lit 4) (Circ.embed (GExpr.lit 3) (Circ.X (GExpr.lit 0))))
         = false := ⟨rfl, rfl⟩
 
-/-- (e) the conclusion of §4 is genuinely off-diagonal at an embedded circuit: distinct inputs go
+/-- (e) the conclusion of §4 is off-diagonal at an embedded circuit: distinct inputs go
 to distinct outputs, so the pair equation is about `|u⟩⟨v|` with `u ≠ v`. -/
 theorem embedded_relabel_is_off_diagonal :
     ∃ C : BaseCom 16,

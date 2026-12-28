@@ -3,11 +3,11 @@ import FormalRV.QParamSpec.Parser.Declarations
 /-!
 # The `define` macro and the expression parsers
 
-The expansion of a non-recursive `define` by substitution at each call site at parse time
-(`DefCtx`, `expandCallE`, `expandCallP`); the arithmetic parser `parseExpr`, the one parser of
-`GExpr`; the spec propositions `parseSProp` over the same arithmetic; the predicate parser
-`parsePred`, which realises `not` by swapping branches; and the parse of a wire map at a use site
-against the file's map table (`useMap`).
+The functions that expand a non-recursive `define` by substitution at each call (`DefCtx`,
+`expandCallE`, `expandCallP`); the arithmetic parser `parseExpr`, the one parser of `GExpr`; the
+spec propositions `parseSProp` over the same arithmetic; the predicate parser `parsePred`, which
+realises `not` by swapping branches; and the parse of a wire map at a use site against the file's
+map table (`useMap`).
 -/
 
 namespace Exercise.Parser
@@ -19,29 +19,21 @@ open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## §1c `define`, as a macro — the expansion machinery
+/-! ## §1c `define` as a macro
 
-`GRAMMAR.md` §5 gives `define f(x, …) = e`, a small total functional language. A non-recursive
-`define` is expanded by substitution at each call, when the file is parsed:
+`GRAMMAR.md` §5 gives `define f(x, …) = e`. The functions below expand a call by substituting its
+arguments in the body, so `SProp` needs no constructor for a call. A recursive `define` cannot be
+expanded this way and is refused by name (`Err.specDefineRecursive`).
 
-  * `SProp` gains no constructor, so `SProp.holdsIn` — the one interpreter — is untouched, and so
-    is `ToExpr SProp`.  `Exercise/Core/SpecAst.lean` §0.1 rules 1 and 3 hold trivially rather than
-    by argument.
-  * The datum a lane reflects is the fully expanded proposition, so `<lane>_W_eq … := Iff.rfl`
-    against hand-written conjuncts keeps working with no unfolding lemma for `define`.
-  * Recursive `define` (§5's `f(0,…)` / `f(k+1,…)`) cannot be done this way at all, and is
-    refused by name (`Err.specDefineRecursive`) rather than half-implemented.
+`parseFile` skips the bodies of `define`s, so in this reader the table `DefCtx.defs` is empty. A
+call to a declared `define` is accepted and stored as the placeholder `#define`. `QParamParser` is
+the reader that resolves it.
 
-**The monad, and why there is one.**  Expansion can FAIL (unknown callee, wrong arity, wrong
-kind) and those failures must be attributable — a `throw` out of the parser is reported by
-`ParserCheck.verdictOf` as the single string `"parse error"`, which cannot distinguish one clause
-from another and is the `a-control-asserting-refused-is-not-a-control` defect over again.  So the
-spec-side parser is `Except String` over a `List Err` of recorded refusals: a bad call is noted and
-expands to the unforgeable placeholder `#define`, and `checkFile` throws the first recorded refusal
-before any other clause.  `parseChecked` (= `parseFile` ▸ `checkFile`) is the only door into this
-tree, so no consumer sees the placeholder; and if one ever did, `#define` is a free name and
-`Err.specFreeName` refuses it.  The program dialect is unaffected: `parseExpr` below runs at
-`ctx = none`, where no call is admissible and nothing can be recorded. -/
+Expansion can fail, on an unknown callee, a wrong arity or a wrong kind. The spec-side parser is
+therefore `Except String` over a `List Err` of recorded refusals. A refused call is noted and
+becomes the placeholder, and `checkFile` throws the first refusal recorded, so the message names the
+clause that failed. The program dialect runs `parseExprIn` at `ctx = none`, where a call is an error
+and nothing is recorded. -/
 
 /-- The spec-side parser's monad: the ordinary `Except String` of the rest of the file, over the
     list of recorded define refusals. -/
@@ -50,12 +42,11 @@ abbrev ExpM := StateT (List Err) (Except String)
 /-- Record a refusal instead of throwing it.  See the §1c header for why. -/
 private def note (e : Err) : ExpM Unit := modify (fun es => es ++ [e])
 
-/-- The unforgeable placeholder a refused call expands to.  `#` opens a comment in this grammar,
-    so no `.prog` file can write this name; and it is a free name, so `Err.specFreeName` is the
-    backstop if the recorded refusal were ever lost. -/
+/-- The placeholder for a call that is refused or not expanded. `#` opens a comment in this grammar,
+so no `.prog` file can write this name. -/
 def defineErrVar : String := "#define"
 
-/-- The placeholder in proposition position.  `#define ≠ #define` — false, and free-named. -/
+/-- The placeholder in proposition position, `#define ≠ #define`, which is false. -/
 private def defineErrProp : SProp := .cmp .ne (.var defineErrVar) (.var defineErrVar)
 
 /-- What a call site is expanded against.  `defs` is the earlier `define`s only — that prefix
@@ -67,7 +58,7 @@ structure DefCtx where
   defs     : List DefineDecl
   /-- Every `define` name the file declares. -/
   allNames : List String
-  /-- The `define` currently being read, or `""` inside a `requires`. -/
+  /-- The `define` whose body is being read, or `""` inside a `requires`. -/
   self     : String := ""
   /-- What to name in a message: `spec <unit>` or `define <name>`. -/
   unit     : String
@@ -161,8 +152,8 @@ private def expandCallE (c : DefCtx) (nm : String) (args : List GExpr) : ExpM GE
           return .var defineErrVar
 
 /-- Expand a call in proposition position, through the capture-avoiding `SProp.substE`
-    (`Exercise/Core/SpecAst.lean` §4b — the body's own `∀`/`∃` binders are α-renamed when an
-    actual argument would otherwise be captured by one). -/
+(`Core/SpecAst.lean` §4b), which renames the `∀` and `∃` binders of the body when they would capture
+an argument. -/
 private def expandCallP (c : DefCtx) (nm : String) (args : List GExpr) : ExpM SProp := do
   match ← resolveCall c nm args.length with
   | none   => return defineErrProp
@@ -200,8 +191,8 @@ private def splitFirstTop (s : String) (ops : List String) :
 
 /-- The one arithmetic parser, at a `define` context.  `ctx = none` is the program dialect,
     where `GRAMMAR.md` §9.3 forbids a spec function, so nothing is recorded;
-    `ctx = some c` is the spec dialect, where `f(…)` expands.  `parseExpr` below is this function
-    at `none`, and it is what every program-side call site still uses, unchanged. -/
+    `ctx = some c` is the spec dialect, where `f(…)` expands.  `parseExpr` below is this function at
+    `none`. -/
 partial def parseExprIn (ctx : Option DefCtx) (s : String) : ExpM GExpr :=
   addLevel s.trimAscii.copy
 where
@@ -240,15 +231,12 @@ where
   mulLevel (s : String) : ExpM GExpr := do
     -- `//` must precede `/`: `GRAMMAR.md` §1 defines floor division, and `GExpr.div` is
     --   ℕ-floor division, so it needs no constructor — only to be seen first.
-    -- `%` is listed unspaced, and that is the fix.  The entry was `" % "`, which matches
-    --   only when the author put spaces round it; `GE2021.prog` writes `numMults%2` and
-    --   got "unparseable index expression".  `*` was already unspaced for the same reason.
+    -- `%` is listed without spaces, like `*`, because a program may write `numMults%2`.
     match splitTop s ["·", "*", " mod ", "%", "//", "/"] with
     | some (l, "·", r)     =>
       return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
     -- `*` and `%` are the ASCII spellings the shipped files use (`program[q: 3*n]`,
-    --   `(a * ainv) % N`).  This variant's table listed only `·` and ` mod `, so `3*n` came back
-    --   as `unparseable index expression`.
+    --   `(a * ainv) % N`).
     | some (l, "*", r)     =>
       return .mul (← mulLevel l.trimAscii.copy) (← powLevel r.trimAscii.copy)
     | some (l, "%", r)     =>
@@ -283,14 +271,10 @@ where
           | _ => throw s!"a conditional's test must be `x < y`: {cond}"
       | _ => throw s!"malformed conditional (expected `if x < y then a else b`): {s}"
     if s.startsWith "(" && s.endsWith ")" then return ← addLevel (drpR (drp s 1) 1)
-    -- A `define` call in arithmetic position — `GRAMMAR.md` §5, expanded here (§1c).
-    --   In the program dialect (`ctx = none`) this is a refusal, not an expansion: §9.3 says
-    --   "spec functions may not appear in a program body — no `define`, no `bit`, no `Σ`".  Before
-    --   this arm the same input said "unparseable index expression", which named nothing.
-    -- `max(a,b)` / `min(a,b)` — `GRAMMAR.md:39` lists them in the operator table and §9's
-    --   own example uses one (`gadget unaryQROMSegCoh[q: max(ctrl+1, …)]`).  Desugared, not new
-    --   Constructors: `GExpr.ifLt` already exists, so no `match` in the program layer changes.
-    --   Legal in a wire index, unlike a `define` call, because it is grammar arithmetic.
+    -- A `define` call in arithmetic position (`GRAMMAR.md` §5). In the program dialect
+    -- (`ctx = none`) it is refused, because §9.3 allows no spec function in a program body.
+    -- `max(a,b)` and `min(a,b)` become `GExpr.ifLt`. Unlike a call to a `define`, they are allowed
+    -- in a wire index.
     if let some (nm, argsS) := asCall s then
       if nm == "max" || nm == "min" then
         match argsS with
@@ -303,7 +287,7 @@ where
       match ctx with
       | none =>
           throw s!"`{nm}(…)`: a `define` is a SPEC function and may not appear in a program body \
-                   or a wire index (`SpecTem/GRAMMAR.md` §9.3) — compute the value in the \
+                   or a wire index (`GRAMMAR.md` §9.3) — compute the value in the \
                    `spec` and pass it as a parameter"
       | some c =>
           let args ← argsS.mapM (fun a => addLevel a.trimAscii.copy)
@@ -348,21 +332,17 @@ where
     if s.all (fun c => c.isAlphanum || c == '_') then return .var s
     throw s!"unparseable index expression: {s}"
 
-/-- The program dialect's arithmetic — every wire index, width, argument and slot in this file
-    still goes through this name, and its behaviour is unchanged.  `run' []` discards the
-    recorded-refusal state, and that is sound only because `ctx = none` is the one context in which
-    nothing can be recorded (`atom` throws on a call there rather than noting it). -/
+/-- The arithmetic of the program dialect: wire indices, widths, arguments and slots. `run' []`
+discards the recorded refusals. This is sound because nothing is recorded at `ctx = none`, where a
+call throws. -/
 def parseExpr (s : String) : Except String GExpr := (parseExprIn none s).run' []
 
-/-! ## §2b Spec propositions — `SpecTem/GRAMMAR.md` §2 and §3
+/-! ## §2b Spec propositions (`GRAMMAR.md` §2 and §3)
 
-**One grammar, one parser.**  This is not a second parser: it is the same file reader, and the
-arithmetic inside every comparison is `parseExpr` above — the same `GExpr` a wire index is written
-in.  A separate expression language for specs is exactly the duplication this project forbids
-(`Exercise/Core/SpecAst.lean` header), and it is why `requires` inherits the program dialect's
-spelling of the arithmetic operators (`·` for `*`, ` mod ` for `%`).
+The arithmetic inside a comparison is parsed by `parseExprIn`, into the same `GExpr` that a wire
+index is written in.
 
-Precedence, loosest first, per `GRAMMAR.md` §3 levels 9-15:
+Precedence, loosest first:
       `∀ v < e .` / `∃ v < e .`   body extends maximally right  (level 15)
       `↔`   non-associative                                     (level 14)
       `→`   right-associative                                   (level 13)
@@ -371,20 +351,12 @@ Precedence, loosest first, per `GRAMMAR.md` §3 levels 9-15:
       `¬`   prefix                                              (level 10)
       comparisons, non-associative                              (level 9)
 
-**The two lines are a deliberate divergence from §3, which says `∧`/`∨` are left-associative,
-and it is forced by what they denote.**  Lean's own `∧` and `∨` are right-associative, so a
-left-associative parse of `a ∧ b ∧ c ∧ d ∧ e` would denote `(((a ∧ b) ∧ c) ∧ d) ∧ e` and every
-`obtain ⟨h₁, h₂, h₃, h₄, h₅⟩` in the tree would stop working against it — `Exercise/Spec/DJ.lean`
-has six such sites.  Associativity is not observable up to `↔`, but it is observable up to the
-definitional equality every consumer of a parsed spec relies on.  `GRAMMAR.md` §3 should be
-amended to match; it is recorded here rather than silently ignored.
+`∧` and `∨` associate to the right, as they do in Lean, so `obtain ⟨h₁, h₂, h₃⟩` takes a parsed
+precondition apart clause by clause.
 
-Spellings accepted.  `GRAMMAR.md`'s preamble mandates Unicode with "no ASCII aliases", and the
-Unicode spelling is canonical — it is what `Exercise/Show.lean` prints, so a file that round-trips
-is a file written in Unicode.  ASCII aliases (`and or not -> <-> <= >= !=`) are nevertheless
-accepted on input, for one reason: the program sublanguage in these same files is already ASCII
-(`for 0 <= i < n:`, `(a >> i) % 2 = 1`, `e != 0`), and a file whose program half is ASCII and whose
-spec half refuses ASCII teaches the reader a distinction that does not exist. -/
+The Unicode spelling is canonical, and `FormalRV/QParamSpec/Show.lean` prints it. The ASCII forms
+`and or not -> <-> <= >= !=` are also accepted on input, because the program part of these files
+accepts ASCII. -/
 
 /-- The six comparisons, longest spelling first so `<=` is never read as `<` followed by `=`. -/
 private def cmpOps : List (String × CmpOp) :=
@@ -554,21 +526,14 @@ constructor, and `unless` disappears as a keyword. -/
 
 /-- `(predicate, negated?)`. -/
 partial def parsePred (s : String) : Except String (GPred × Bool) := do
-  -- `GRAMMAR.md:540` moved the surface to Unicode; the arms below test ASCII (`!= 0`).
-  --   `MeasAdder.prog`'s `i ≠ 0` was refused for that reason alone.
+  -- The surface syntax is Unicode (`GRAMMAR.md`), and the arms below test the ASCII form (`!= 0`).
   let s := ((s.trimAscii.copy.replace "≠" "!=").replace "≤" "<=").replace "≥" ">="
   if s.startsWith "not " then
     let (p, n) ← parsePred (drp s 4)
     return (p, !n)
-  -- `(e >> k) % 2 = 1` — the bit test, written as arithmetic.
-  --
-  -- The arithmetic form says which end `k` counts from: `>>` is a right shift, `% 2` takes the low
-  -- bit, so `(5 >> 2) % 2 = 1` is the bit worth 4 in `0b101`.
-  --
-  -- The emitted term is unchanged.  This is not an approximation of `testBit`, it is it:
-  -- `Nat.testBit e k = decide ((e / 2 ^ k) % 2 = 1)` is a Mathlib theorem
-  -- (`Nat.testBit_to_div_mod`), pinned here as `Nat.testBit_eq_decide_div_mod_eq`.  So the
-  -- surface got unambiguous without a single downstream proof moving.
+  -- `(e >> k) % 2 = 1` is the bit test. `>>` is a right shift and `% 2` takes the low bit, so
+  -- `(5 >> 2) % 2 = 1` tests the bit worth 4 in `0b101`. It is parsed as `.testBit`, which has the
+  -- same meaning (`Nat.testBit_eq_decide_div_mod_eq`).
   if s.endsWith "% 2 = 1" then
     match (drpR s 7).trimAscii.copy with
     | body =>

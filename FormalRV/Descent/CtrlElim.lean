@@ -654,7 +654,7 @@ theorem ctrlOne_ctrlFree (anc cw : GExpr) (b p : Circ) (h : Circ.ctrlOne anc cw 
 
 /-! ## §4. The correctness theorem for one control layer.
 
-Assembled from exactly three ingredients, none of them re-proved here:
+Assembled from three ingredients:
 
   * §3c `ctrlOne_toGate`      — the structure (rule by rule).
   * §1  `applyNat_ctrlAnc1`   — the action of the single-ancilla scheme.
@@ -662,11 +662,10 @@ Assembled from exactly three ingredients, none of them re-proved here:
     reversible control-free fragment, which is where §3d puts the output and where the
     hypotheses put the source.
 
-The five side conditions are the honest ones: the control is below the ancilla, the body fits
-below the ancilla, the body never writes the control wire (`avoids` — this is the condition
-`Gate.ctrlBy` silently needs and `Circ.ctrl` does not), the body's gates are non-degenerate
-(`opsOK`), and the ancilla starts at `0`.  Nothing says the ancilla is restored: it does not
-have to be said, because the right-hand side is the source program, which never mentions it. -/
+The five side conditions: the control is below the ancilla, the body fits below the ancilla, the
+body never writes the control wire (`avoids`), the body's gates are non-degenerate (`opsOK`), and
+the ancilla starts at `0`. The conclusion implies that the ancilla is restored, because the
+right-hand side is the source program, which never mentions it. -/
 theorem ctrlOne_applyNat (anc cw : GExpr) (b p : Circ)
     (h : Circ.ctrlOne anc cw b = some p) (env : VarEnv)
     (hIc : GIndep cw (Circ.loopVars b)) (hIa : GIndep anc (Circ.loopVars b))
@@ -1433,8 +1432,7 @@ pass returns `none` and says so in a theorem rather than in a comment. -/
 
 /-- `embed` under a control is refused.  See §0: the control lives in the outer frame and the
 body in the shifted one, and `Nat` subtraction truncates, so a control below the window would
-alias onto wire `0` of the body.  The fix is `Circ.pushEmbed` (sibling module), not a rule
-here. -/
+alias onto wire `0` of the body.  The shift must first be pushed into the body. -/
 theorem ctrlOne_embed_eq_none (anc cw o : GExpr) (b : Circ) :
     Circ.ctrlOne anc cw (.embed o b) = none := rfl
 
@@ -1461,8 +1459,7 @@ theorem ctrlOne_prim_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
     Circ.ctrlOne anc cw (.prim n args) = none := rfl
 theorem ctrlOne_call_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
     Circ.ctrlOne anc cw (.call n args MapExpr.idM) = none := rfl
-/-- The whole-program pass refuses an `embed` that still hides a control — the precise
-statement of "run `pushEmbed` first". -/
+/-- The whole-program pass refuses an `embed` whose body still holds a control. -/
 theorem elimCtrl_embed_eq_none (sup : Nat → GExpr) (d : Nat) (o : GExpr) (b : Circ)
     (h : b.ctrlFree = false) : Circ.elimCtrl sup d (.embed o b) = none := by
   rw [show Circ.elimCtrl sup d (.embed o b)

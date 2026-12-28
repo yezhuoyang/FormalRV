@@ -67,8 +67,7 @@ theorem meas_on_clear_wire {dim n : Nat} (A B : BaseCom dim)
 /-- **The trace of a two-branch pure state.**  On distinct basis labels the cross terms vanish
     and the weight is `|a|² + |b|²`.  ∀ `dim`, ∀ coefficients, ∀ labels.
 
-    The label-distinctness hypothesis is load-bearing, not bookkeeping: without it the cross
-    terms contribute and the identity is false. -/
+    Without distinct labels the cross terms contribute and the identity is false. -/
 theorem trace_two_term {dim : Nat} (a b : ℂ) (f g : Nat → Bool)
     (hfg : funbool_to_nat dim f ≠ funbool_to_nat dim g) :
     Matrix.trace ((a • f_to_vec dim f + b • f_to_vec dim g)
@@ -203,8 +202,8 @@ theorem ovCom_channel :
     meas_on_clear_wire (Com.embedU (BaseUCom.X 3)) Com.cskip ovPsi
       proj0_true_ovPsi proj0_false_ovPsi,
     BaseCom.c_eval_skip,
-    -- … and the second now guards on the record (also clear, because nothing wrote it), so the
-    -- reset never fires either.  Before the record was real this was a second read of wire 0.
+    -- the second guards on the record, which is also clear because nothing wrote it, so the
+    -- reset does not fire
     meas_on_clear_wire (Com.embedU (BaseUCom.X 0)) Com.cskip ovPsi
       proj3_true_ovPsi proj3_false_ovPsi,
     BaseCom.c_eval_skip]
@@ -238,11 +237,9 @@ theorem ov_probAllRecordsZero :
   rw [conj_outer_product (BaseUCom.proj 3 4 false) ovPsi, proj3_false_ovPsi, ovPsi_trace]
   simp
 
-/-- **Discharged — `DJObligations.N_refuted`.**  `dj_S` is false at `djEnvOverflow`.
-
-    Together with `djEnvOverflow_violates_exactly_W5` (§7) this is a complete negative control:
-    the configuration violates exactly one `W` clause, and the spec genuinely fails there.  A
-    negative control that could not be shown to fail is decoration; this one is a theorem. -/
+/-- **The field `DJObligations.N_refuted`**: `dj_S` is false at `djEnvOverflow`. By
+`djEnvOverflow_violates_exactly_W5` (§7) that configuration violates only the clause `W5` of the
+precondition, so the spec needs that clause. -/
 theorem dj_N_refuted_holds : ¬ dj_N_false_at := by
   intro h
   have hS := h djOverflowCom djEnvOverflow_lowering
@@ -261,7 +258,6 @@ theorem dj_N_refuted_holds : ¬ dj_N_false_at := by
 #verify_clean FormalRV.Examples.DJ.Spec.ovPsi_trace
 #verify_clean FormalRV.Examples.DJ.Spec.ov_probAllRecordsZero
 #verify_clean FormalRV.Examples.DJ.Spec.dj_N_refuted_holds
-
 
 /-! ### §12.5 The phase-kickback calculus — the shared layer `S` uses
 
@@ -426,18 +422,13 @@ def recStep (f : Nat → Bool) (i r : Nat) : Nat → Bool :=
     the `Layer-2` half of an object three programs share: the same cell is the
     last line of `dj`, the last line of `grover` and the whole body of `measurePhase`.
 
-    **And it now carries `hr0 : f r = false` — the record-starts-at-zero contract, as a
-    hypothesis.** This is not a hypothesis added to make a proof go through; it is the precondition
-    the cell genuinely has, and the old shape hid it. A record write is `r := r XOR outcome`
-    (`GateLangLower.lean`, `.measure` arm), so the second `Com.meas` reads `xor (f r) (f i)`. With
-    `f r = false` that is the outcome and the reset fires exactly when it should. With `f r = true`
-    the two cancel: the guard reads `false` on a set input wire, the reset never runs, and the cell
-    does not compute `recStep`. The old cell could not see this because it re-measured the qubit
-    rather than the record, so its guard never depended on `f r` at all.
-
-    ⇒ This is the same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces
-    syntactically (write-once + slots in time order); here it appears as the semantic side condition
-    it is. -/
+    The hypothesis `hr0 : f r = false` says that the record wire starts at zero. A record write is
+    `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so the second `Com.meas` reads
+    `xor (f r) (f i)`. With `f r = false` that is the outcome and the reset fires exactly when it
+    should. With `f r = true` the two cancel: the guard reads `false` on a set input wire, the reset
+    never runs, and the cell does not compute `recStep`. `checkFile` in
+    `FormalRV/QParamSpec/Parser.lean` enforces the same contract syntactically: each slot is written
+    once, in time order. -/
 theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i ≠ r)
     (hic : i ≠ c) (hrc : r ≠ c) (f : Nat → Bool) (hr0 : f r = false) :
     c_eval (Com.useq (Com.meas i (Com.embedU (BaseUCom.X r)) Com.cskip)

@@ -23,29 +23,21 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §N.34 The `Gate` arrow — `modMulMCP`'s offset, solved by what already exists
+/-! ## §N.34 The `Gate` arrow and `modMulMCP`'s offset
 
-**The offset problem is already solved in the tree, twice over.**
-`straightLine_c_eval_pureOf` (`CircTwoRailBridge.lean:88`) takes an `off` directly and concludes
-`c_eval C (pureOf f) = pureOf (Gate.applyNat (gateShift off g) f)`.  And `Circ.toGate?` handles
-`.embed o b` by applying `gateShift (o.eval)` at its own arm (`GateLang.lean:1530`).  So `modMulMCP`
-does not need a `toBaseCom` transport at all — it needs the `Gate` arrow, which is offset-free, and
-lets the existing bridge supply the shift.
+`straightLine_c_eval_pureOf` (`CircTwoRailBridge`) takes an offset `off` and concludes
+`c_eval C (pureOf f) = pureOf (Gate.applyNat (gateShift off g) f)`. `Circ.toGate?` handles
+`.embed o b` by applying `gateShift (o.eval)`. So `modMulMCP` needs only the `Gate` arrow, which has
+no offset, and the bridge supplies the shift.
 
-I built a Com-level `comShift` for this first and deleted it (`dd2ba610`).  It was a second rail:
-the tree already carries `gateShift` (`QParam/GateLang.lean:567`) and `Gate.shift`
-(`Arithmetic/ModMult/ModMultDef.lean:84`), which are character-identical to each other — a
-pre-existing duplicate — and `comShift` would have made a third.  **Search for the existing arrow
-before building a transport.**
+The two lemmas below are the loop shape on the `Gate` arrow, twins of §10's `toBaseCom_unrollAsc`.
+The arms of `Circ.toGate?` are parallel to those of `Circ.toBaseCom`, so every pin on the corpus's
+lowering tower has a `toGate?` twin without `dim`, `Com` and `off`.
 
-These two lemmas are the loop shape on the `Gate` arrow, twins of §10's `toBaseCom_unrollAsc`.
-`Circ.toGate?`'s arms are structurally parallel to `Circ.toBaseCom`'s, so every pin on the corpus's
-lowering tower has a short `toGate?` twin — no `dim`, no `Com`, no `off`.
-
-`straightLine` and `slFwd` both exclude `.embed` (`| _ => false`), which is why the top-level
-`modMulMCP` body cannot be handed to `straightLine_c_eval_pureOf` whole.  Decompose the three
-statements with §13's `c_eval_useq_basis` and give the middle one to `embed_c_eval_pureOf`, which is
-written for exactly that shape: a straight-line body under one `embed`. -/
+`straightLine` and `slFwd` both exclude `.embed` (`| _ => false`), so `straightLine_c_eval_pureOf`
+does not apply to the whole `modMulMCP` body. Split its three statements with §13's
+`c_eval_useq_basis` and give the middle one to `embed_c_eval_pureOf`, which is about a straight-line
+body under one `embed`. -/
 
 section GateArrow
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
@@ -78,11 +70,11 @@ theorem straightLine_unrollAsc (g : Nat → Circ) (hg : ∀ k, straightLine (g k
       show (straightLine _ && straightLine _) = true
       rw [ih, hg m]; rfl
 
-/-! ### the `Gate`-arrow tower, first rung: `qubitSwap` and `swapAccMult`
+/-! ### the `Gate`-arrow tower: `qubitSwap` and `swapAccMult`
 
 **The leaf pins are `rfl`.**  `Circ.toGate?` and `straightLine` on an elaborated leaf reduce
-outright — no `show`, no `simp`.  A gadget pin is then its `toBaseCom` twin with `dim`, `venv` and
-`off` deleted, which is why this arrow is the cheap one to climb.
+outright — no `show`, no `simp`.  A gadget pin is then its `toBaseCom` twin without `dim`, `venv`
+and `off`.
 
 The cell is elaborated under `("s", 0+s) :: env` but `toGate?` is called with the outer `env`, so
 the two envs must be separate parameters (`env1`, `env2`).  They may differ freely: the elaborated
@@ -122,8 +114,8 @@ theorem swapAccMult_straightLine (bits F : Nat) (env : VarEnv) :
               [GExpr.lit (2 + 2*(0+s) + 1), GExpr.lit (2 + (2*bits+1) + (0+s))]
               MapExpr.idM)) bits) = true
   exact straightLine_unrollAsc _ (fun s => qubitSwap_straightLine _ _ F _) bits
-/-- the swap fold is the previous design's `modmult_swap_acc_mult_aux` — the Gate-arrow twin of
-    §N.33's `swapFold_eq_gateCom`, same induction. -/
+/-- the swap fold is `modmult_swap_acc_mult_aux` (`Arithmetic/ModMult/ModMultDef`) — the Gate-arrow
+    twin of §N.33's `swapFold_eq_gateCom`, same induction. -/
 theorem swapGateFold (bits : Nat) : ∀ k,
     (List.range k).foldl
         (fun acc s => Gate.seq acc (qubit_swap (saA s) (saB bits s))) Gate.I
@@ -143,12 +135,12 @@ theorem swapAccMult_toGate_gate (bits F : Nat) (env1 env2 : VarEnv) :
   rw [swapAccMult_toGate, swapGateFold]
   rfl
 
-/-! ### the `Gate`-arrow tower, rungs 2–3: the head/down loops and the whole Cuccaro chain
+/-! ### the `Gate`-arrow tower: the head/down loops and the whole Cuccaro chain
 
 `toGate?_unrollHead` / `toGate?_downFrom` and their `straightLine` twins complete the three loop
 shapes on this arrow (§N.34 did `unrollAsc`).  With them, `majChain`, `umaChainRev` and their cells
-are one `show` + one `rw` each — the same proof as the `toBaseCom` twin with `dim`, `venv` and `off`
-deleted, and reusing the very same `cuccaro_*_eq_{head,down}Gate` bridges.
+are one `show` + one `rw` each — the same proof as the `toBaseCom` twin without `dim`, `venv` and
+`off`, with the same `cuccaro_*_eq_{head,down}Gate` bridges.
 
 `straightLine_unrollHead` must be `induction n generalizing g` — `unrollHead_succ` peels the front
 with a shifted body (`fun k => g (k+1)`), so a fixed `g` cannot carry the induction. `downFrom`
@@ -272,10 +264,10 @@ theorem umaChainRev_straightLine (N B F : Nat) (env : VarEnv) :
             (Circ.call "UMA" (litTriple (B + 2*k)) MapExpr.idM)) Circ.skip N) = true
   exact straightLine_downFrom _ (fun k => umaCell_straightLine _ (F+2) _) N Circ.skip rfl
 
-/-! ### the `Gate`-arrow tower, rungs 4–5: the prep folds and `majChainInv`
+/-! ### The `Gate`-arrow tower: the prep folds and `majChainInv`
 
 `pcGate` / `pmGate` are the Gate-arrow cells, and their folds are `cuccaro_prepareConstRead` and
-`sqir_prepareMaskedConstRead` on the nose — the same `List.range_succ` + `List.foldl_append`
+`sqir_prepareMaskedConstRead` — the same `List.range_succ` + `List.foldl_append`
 induction as §N.26's `caPM_eq_gateCom`, with `rfl` for the step.
 
 The prep bodies are the first cells whose cell depends on `("b", k)`: `pcBodyL` / `pmBodyL` are
@@ -772,17 +764,16 @@ theorem modMulInPlace_straightLine (bits N a ainv F : Nat) (env1 : VarEnv) :
     (straightLine_seq _ _ (swapAccMult_straightLine bits (F+11) env1)
       (modMulConst_straightLine bits N ((N - ainv) % N) F env1))
 
-/-! ### the `Gate`-arrow tower, capstone: `modMulMCP`'s parse is `modmult_MCP_gate`
+/-! ### The `Gate`-arrow tower: `modMulMCP`'s parse is `modmult_MCP_gate`
 
-`Circ.toGate?` applies `gateShift` at its own `.embed` arm, so the `@ shift(bits)` block costs
-nothing here — `toGate?_embed` is three lines and the offset comes out of the arrow itself.  This is
-what made the Com-level transport unnecessary.
+`Circ.toGate?` applies `gateShift` at its own `.embed` arm, so the `@ shift(bits)` block needs only
+`toGate?_embed`, and no transport at the level of `Com`.
 
-`gateShift` (`QParam/GateLang.lean:567`) and `Gate.shift` (`ModMult/ModMultDef.lean:84`) are
-character-identical but separate defs, so they are not defeq at a symbolic gate —
-`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the five-line induction that joins them.
-See [[gate-wire-shift-exists-four-times]]: there is a third copy (`shiftGate`) with the offset on
-the right.
+`gateShift` (`QParam/GateLang.lean`) and `Gate.shift` (`ModMult/ModMultDef.lean`) have the same text
+but are separate definitions, so they are not defeq at a symbolic gate.
+`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` proves them equal by induction, and
+`CircGateBridge.gateShift_eq_shiftGate` does the same for `shiftGate`, which has the offset on the
+right.
 
 The embed passes fuel through: from an outer `F+27` the statements sit at `F+25`, `F+24`, `F+24`,
 and the `modMulInPlace` call inside the embed is also at `F+24`. -/
@@ -875,7 +866,7 @@ theorem modMulMCP_toGate (bits N a ainv F : Nat) (env1 env2 : VarEnv) :
   rw [FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift]
   rfl
 
-/-! ### The `modMulMCP` channel — the `@ shift(bits)` statement, discharged
+/-! ### The `modMulMCP` channel — the `@ shift(bits)` statement
 
 `straightLine` and `slFwd` both exclude `.embed`, so the body cannot go to
 `straightLine_c_eval_pureOf` whole.  Split the three statements with §13's `c_eval_useq_basis` and
@@ -883,12 +874,11 @@ give the middle to `embed_c_eval_pureOf`, which is written for exactly that shap
 sit at offset 0 and are ordinary `gateCom`s.
 
 `embed_c_eval_pureOf` uses one env for both the `toGate?` arrow and `toBaseCom`'s `venv`, so it
-must be instantiated at `venv` — and then its `hg` wants `modMulInPlace_toGate … env venv`, the
-elaboration env and the arrow env genuinely differing.
-The embedded command cannot be named as a `gateCom` (that is the transport this rail does not
-have), so obtain it from `straightLine_lowers`' `isSome` and let `hC` determine `Cm`.
-`Gate.shift_wellTyped` concludes at `off + dim`, so `bits + (3*bits+3) = 4*bits+3` — exactly the
-block's declared width. -/
+must be instantiated at `venv` — and then its `hg` wants `modMulInPlace_toGate … env venv`, where
+the elaboration env and the arrow env differ. The embedded command cannot be named as a `gateCom`
+(that is the transport this rail does not have), so obtain it from `straightLine_lowers`' `isSome`
+and let `hC` determine `Cm`. `Gate.shift_wellTyped` concludes at `off + dim`, so
+`bits + (3*bits+3) = 4*bits+3` — exactly the block's declared width. -/
 
 theorem revSwapFold_eq_gateCom (dim n oA oB : Nat) : ∀ k,
     (List.range k).foldl

@@ -85,11 +85,9 @@ def code? (nm : String) : Option CSSCode :=
 
 /-- `(n, k)` — the two numbers `[[n,k,d]]` is checked against.
 
-**`k` is the registry's, not `derivedK`'s, and that is a weaker check.**  `derivedK c` is
-`n − rank Hx − rank Hz`; measured, `rank lp20.hx` alone is 222 s, so `derivedK lp20` is ~7.5 min and
-would be paid by every parse of every file naming the code.  The number below is `lxBits.length`,
-tied to it by the `#guard` on lengths.  Nothing in the build ties it to `derivedK`, which is the
-honest residual risk of this module. -/
+`k` is the length of the registry's logical basis (`lxBits`), which a `#guard` below checks. No
+check ties it to `derivedK c = n − rank Hx − rank Hz`: that computation takes several minutes for
+`lp20` and would be repeated by every parse of a file naming the code. -/
 def nk? (nm : String) : Option (Nat × Nat) :=
   match canon nm with
   | some "LP16"   => some (2610,  744)
@@ -137,10 +135,9 @@ the registry's `k` to the data rather than to a comment. -/
 
 /-! Clause (a) — no basis vector names a qubit `≥ n`.
 
-Not decoration, and not merely hygiene.  A support bit outside the block is data corruption: the
-mask would claim a physical qubit that does not exist, and C11 compares masks with `&&&`, so two
-corrupt vectors sharing a phantom bit would refuse a legal seam while a single one would inflate a
-support the paper's ancilla graph is built on.  Measured: 1.43 s for `lp20`'s 2448 vectors. -/
+A support bit outside the block would name a physical qubit that does not exist. The disjointness
+check of a merge batch (`obBatchDisjoint`) compares masks with `&&&`, so two vectors sharing such a
+bit would make it refuse a legal merge. -/
 #guard names.all (fun nm =>
   match nk? nm, bits? nm with
   | some (n, _), some (lx, lz) => (lx ++ lz).all (fun m => (m >>> n) == 0)

@@ -149,14 +149,13 @@ theorem bitWord_cPG_cmp (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) (w : Nat
 /-! ## §32 The value chain for `carryAt` / `carryWord`
 
 `qclaCompute`'s `ensures` names `carryWord(n,u,v)`, which is a `Σ` over `carryAt`, which is a
-recursive `define` whose body calls `maj3` — three `define`s deep.  **An unresolved `app`
-evaluates to `0` silently**, so without this section the row would be green about the constant
-zero on the whole `qz` band.
+recursive `define` whose body calls `maj3` — three `define`s deep.  An unresolved `app` evaluates to
+`0`, so without this section the row would be about the constant zero on the whole `qz` band.
 
 **Each level costs two fuels, not one.**  `carryAt k` unfolds to a `maj3` application whose
 arguments include `carryAt (k-1)`, and an `.app` spends one fuel before its arguments are
 evaluated — so the recursion descends through `maj3` as well as through itself.  The budget is
-`2k + 1`, and at `k + 1` the chain would silently read a shorter carry. -/
+`2k + 1`, and at `k + 1` the chain would read a shorter carry. -/
 
 abbrev maj3Body : SExpr :=
   SExpr.xor (.var "z")
@@ -342,11 +341,9 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
     · rw [hfix]; exact evalF_lit_any _ _ _ _
   · rw [bitWord_eq_foldl]
 
-/-! ## §34 `qclaCompute`'s row
+/-! ## §34 `qclaCompute`'s spec block
 
-Only the **pre** encoding is needed.  `specTriple_of_basis_relabel`'s first obligation compares
-the `ensures` cells against `act c'`, and `computeGate_action` already gives `act` on all four
-bands — so unlike §21 there is no second encoding to build and no `funext` over all wires. -/
+The row of `qclaCompute` is not proved in this file. -/
 
 qparmspec_def cxComputeReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaCompute"
@@ -418,7 +415,7 @@ theorem qclaComputeInv_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEn
 qparmspec_def cxComputeInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaComputeInv"
 
-/-! ## §41 `qclaOutOfPlace` — the headline adder
+/-! ## §41 `qclaOutOfPlace`
 
     qclaCompute(n, lg, qa, qb, st, qz, qx)      qz ⟵ carry word, qb ⟵ propagate word
     qclaSumOut(n, qb, st, qz)                   qz ⟵ carry ⊕ propagate, on the low n wires
@@ -435,9 +432,9 @@ word is the ripple carry, so that `c_j ⊕ u_j ⊕ v_j` is `testBit (u + v) j`.
 /-! ## §43 The `qclaOutOfPlace` row — `ensures |u + v⟩`
 
 The fuel drops back to `F + 2`.  `qclaCompute`'s row needs `F + (2n + 2)` because its `ensures`
-names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A
-row's fuel is a property of its `ensures` text, not of its circuit — the circuit here is strictly
-bigger than `qclaCompute`'s. -/
+names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  A
+row's fuel depends on its `ensures` and not on its circuit, which is larger here than
+`qclaCompute`'s. -/
 
 qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaOutOfPlace"
@@ -455,7 +452,7 @@ qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
 `LGM = lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` is a NAT-subtraction idiom for an `if`: it is
 `lg - 1` when `n = 2^lg` and `lg` otherwise, which is exactly what the inner call's own
-`2^lg' ≤ n-1 < 2·2^lg'` needs.  Measured at every width to 19 before any of this was written. -/
+`2^lg' ≤ n-1 < 2·2^lg'` needs.  -/
 
 abbrev lgIn (n lg : Nat) : Nat := lg - 1 + (n - 2 ^ lg - (n - 2 ^ lg - 1))
 
@@ -574,9 +571,8 @@ theorem qclaInPlace_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) 
 
 /-! ## §45 The two arithmetic preliminaries — the width idiom, and the complemented sum
 
-Neither is deep, and both are the kind of thing that silently goes wrong: `lgIn` is a NAT
-subtraction standing in for an `if`, and `ipW` is where "complement the low `n-1` bits" becomes a
-number. -/
+`lgIn` is a ℕ subtraction that stands for an `if`, and `ipW` is the number that "complement the low
+`n-1` bits" gives. -/
 
 /-- **`lgIn` really is the inner call's own `lg`.**  The artifact writes
 `lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` because the `.prog` grammar has no `if`; the term is

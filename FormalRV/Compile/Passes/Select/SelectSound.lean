@@ -194,7 +194,8 @@ noncomputable def vFrame (ops : List Operand) (ctx : VContext)
       let F := product logicalWidth words
       .ok [{ s with quantum := F * s.quantum * F.conjTranspose }]
 
-/-- The leaves a fused gate stands for, with `vLeaf`'s meaning (`vLeaf_base`). -/
+/-- The meaning of the basic leaves a fused gate stands for: measurement, frame, conditional frame
+and preparation, each as in `vLeaf`. Every other leaf is an error. -/
 noncomputable def vBase (ctx : VContext) : VLeaf → Step (Density logicalWidth)
   | .measure ops dst, s =>
       match vWords dataCapacity logicalWidth k ctx ops with

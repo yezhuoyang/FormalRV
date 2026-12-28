@@ -43,10 +43,9 @@ theorem toffVentN_two_mul (w : Nat) : toffVentN (2 * w) = 2 * (2 ^ w - w - 1) :=
   simp only [toffVentN, h1, h2]
   omega
 
-/-- **`gUnloop3Step`'s ledger**, written at `ell = e + 1` — the block's own `2 ≤ ell`, and the
-    same device §26d uses at `f = e + 1`: it is what makes `cliffAdd(ell+1)`'s `14·(e+2) − 15` and
-    `cliffCmp(ell+1)`'s `11·(e+2) − 3` honest ℕ subtractions rather than clamped ones, so they are
-    written here as `14·e + 13` and `13·e + 23` where they are produced. -/
+/-- `gUnloop3Step`'s ledger, written at `ell = e + 1` (the block requires `2 ≤ ell`), so that
+`cliffAdd(ell+1)`'s `14·(e+2) − 15` and `cliffCmp(ell+1)`'s `11·(e+2) − 3` do not truncate; they are
+`14·e + 13` and `11·e + 19`. -/
 def u3StepCost (w3 e md tv : Nat) (tanf tbar : Nat → Nat) : Cost :=
   { t     := 7 * (2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 3 * (e + 1) + 1 + 2 * (2 ^ w3 - w3 - 1))
   , toff  := 2 * (2 ^ (2 * w3) - 2 * w3 - 1) + 3 * (e + 1) + 1 + 2 * (2 ^ w3 - w3 - 1)
@@ -74,9 +73,9 @@ The readable syntax below is checked against the loaded gadget by `rfl`. Its exp
 parentheses preserve the source's natural-number subtraction and record-slot arithmetic.
 -/
 
-/-- The current source spine. The add-back operations are five separate statements;
+/-- The body of the step. The add-back operations are five separate statements;
 only the conditional adder itself is embedded at `helpBase`. The conditional arm flips the
-second helper rail around the comparator (the strict-comparison repair). -/
+second helper rail around the comparator, which gives the strict comparison. -/
 def u3StepBody : Circ :=
   let w : GExpr := .var "w3"
   let e : GExpr := .var "ell"
@@ -474,19 +473,14 @@ theorem gCliffU3Step_lookup :
           (SExpr.mul (.lit 2) (SExpr.add (.var "ellW") (.lit 1))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **`cliffU3Step(wW, ellW, md, tOff)` — twelve summands, eleven nested `evalF_add_nat`s, at
-    an arbitrary `Ctx` and arbitrary argument `SExpr`s, with both tables on `Ctx.arrs`.**
+/-- The value of `cliffU3Step(wW, ellW, md, tOff)` at an arbitrary `Ctx` and arbitrary argument
+`SExpr`s, with both tables read through `Ctx.arrs`. It is `u3StepCost`'s own `cliff` field, the
+vector that §29's `gUnloop3Step_elab_cost` proves of the elaborated circuit.
 
-The answer is `u3StepCost`'s own `cliff` field — the very vector §29's `gUnloop3Step_elab_cost`
-proves of the elaborated circuit, so the two halves meet on a term and not on a transcription.
-
-Written at `ellW = e + 1`, the block's own `2 ≤ ell`.  That is what makes `cliffAdd(ellW+1)`'s
-`14·(e+2) − 15` and `cliffCmp(ellW+1)`'s `11·(e+2) − 3` honest ℕ subtractions; both are restated as
-`14·e + 13` / `13·e + 23` right where they are produced.
-
-And the one step `gLoop4Step`'s chain did not need: `cliffVent`/`czParity` answer in `nv/2` and
-`nv − nv/2`, and here `nv = 2·w3`.  `2*w3/2` is `w3` and `omega` does not know it inside an
-exponent, so `hdiv`/`hsub` are rewritten into the two answers before they are spent. -/
+Stated at `ellW = e + 1`, so that `cliffAdd(ellW+1)`'s `14·(e+2) − 15` and `cliffCmp(ellW+1)`'s
+`11·(e+2) − 3` do not truncate; they are `14·e + 13` and `11·e + 19`. `cliffVent` and `czParity` are
+read at `2·w3`, whose two halves are `w3`; `hdiv` and `hsub` rewrite them, because `omega` does not
+simplify `2*w3/2` inside an exponent. -/
 theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
     (wv e mdv tv : Nat) (tanf tbar : Nat → Nat)
     (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
@@ -721,9 +715,9 @@ theorem gUnloop3Step_witness_cost_is_nonzero :
   simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` is load-bearing; `Tbar` is not.**  `Tanf ≡ 0` drops `clifford` by `48` — the two
-    `cxTable` terms inside the two `lookupPP`s.  `Tbar ≡ 0` changes nothing: the two phaseups are
-    record-parity grids, `3·16` Cliffords each whatever the table. -/
+/-- The column depends on `Tanf` and not on `Tbar`. `Tanf ≡ 0` drops `clifford` by `48`, the two
+`cxTable` terms inside the two `lookupPP`s. `Tbar ≡ 0` changes nothing: the two phaseups are
+record-parity grids, `3·16` Cliffords each whatever the table. -/
 theorem gUnloop3Step_column_reads_Tanf_not_Tbar :
     (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).cliff = 416
   ∧ (u3StepCost 2 1 3 69632 (fun j => (7 * j + 3) % 8) (fun _ => 0)).cliff = 416

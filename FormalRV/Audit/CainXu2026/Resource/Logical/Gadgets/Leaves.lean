@@ -1,15 +1,15 @@
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Bindings
 
 /-!
-# Cain–Xu resource lane: the leaf columns, welded
+# Cain–Xu resources: the leaf columns, welded
 
 This module proves the resource columns of the Cain–Xu leaf gadgets: `qclaInitG`, `qclaInitP` and
 `hadamards` (§4-§6), `qclaSumOut`, `qclaSumIn` and `qclaNotB` (§7), and `cuccaroMAJ` and
 `cuccaroUMA` (§9). For each gadget, `*_R_count_parsed` states that the parsed `resource` block holds
 of the cost, `*_defines` pins the body against `cxGadgets`, `*_elab_cost` prices the elaborated
-call, and `*_R_count_parsed_holds` welds the two, so the subject is the elaborated call and not a
-look-alike. §5 states what is not proved here, and §8 says how the QCLA composite columns follow
-Draper and where they are proved.
+call, and `*_R_count_parsed_holds` welds the two, so the subject is the elaborated call. §5 states
+what is not proved here, and §8 says how the QCLA composite columns follow Draper and where they are
+proved.
 
 ## Anti-vacuity witnesses and negative controls
 
@@ -110,12 +110,11 @@ gadgets, consuming §4's lemmas verbatim.
 `depth` is `specLayeringOK`'s key (`FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is
 the worked example); the other three have no checker. -/
 
-/-! ## §6 The weld — the subject is the elaborated call, not a look-alike
+/-! ## §6 The weld — the subject is the elaborated call
 
-**Read `FormalRV/Examples/MeasAdder/Gadgets.lean` §7 before touching this section.**  A genuine
-`SpecCost` proved for a hand-built `⨾`-composite against a parsed block is not the gadget's column:
-the rules and the arithmetic are real, but the subject is not the gadget, because the fuel triple
-the hand-built term uses cannot arise from any elaboration of the gadget.
+`FormalRV/Examples/MeasAdder/Gadgets.lean` §7 shows the mistake this section avoids: a `SpecCost`
+proved for a hand-built `⨾`-composite is not the gadget's column, because the fuel triple the
+hand-built term uses cannot arise from any elaboration of the gadget.
 
 So the subject of every `SpecCost` below is literally
 
@@ -158,9 +157,10 @@ re-derived here. -/
 
 open FormalRV.QParam (elabAt)
 
-/-! ### §6a The `*_defines` pins — `rfl` against `cxGadgets`  `qz + k + 1` really does
-parse left-associated as `(qz + k) + 1`, and a hand-written `qz + (k + 1)` would not close by `rfl`
-— which is the point of measuring first. -/
+/-! ### §6a The `*_defines` pins — `rfl` against `cxGadgets`
+
+`qz + k + 1` parses left-associated as `(qz + k) + 1`; a pin written `qz + (k + 1)` would not close
+by `rfl`. -/
 
 theorem qclaInitG_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaInitG" = some d
@@ -208,9 +208,8 @@ cannot move the vector.  A hypothesis pinning them would have hidden that. -/
     The proof goes through `BasisCostAlgebra.cost_call_forRange_const`, which performs the
     `call → forRange → leaf` descent (a `show` at `f+2+1`, the `elab_call_idM` rewrite, the
     `Circ.substE` `simp`, a second `show` transcribing the unrolled cell, `Nat.sub_zero`); what is
-    left here is exactly the two lane facts — `hsub`, the gadget's own substituted body, and
-    `fun k => rfl`, the leaf's price.  The sibling `*_elab_cost` lemmas below write the descent
-    out by hand. -/
+    left here is two facts — `hsub`, the gadget's own substituted body, and `fun k => rfl`, the
+    leaf's price.  The sibling `*_elab_cost` lemmas below write the descent out by hand. -/
 theorem qclaInitG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE qaE qbE stE qzE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
     (hnE : nE.eval eenv aenv = nv) :
@@ -295,12 +294,9 @@ theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 `c.costN? 0 env aenv` by `rfl` (`Circ.cost?` in
 `FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which is why §6b's lemmas apply directly.
 
-The `∃` in `SpecCost` is load-bearing and it is discharged, not assumed: `Circ.cost?` is `none`
-on any surviving `.call`, so a `some` here says **no `.call` survived the elaboration**.
-
-It does not witness complete inlining: at fuel `1` the walk already returns the right cost while the
-body is still an un-unrolled `forRange` (§6a's sweep).  Complete inlining holds at `off + 3`, which
-the `∃` does not state. -/
+The `∃` in `SpecCost` matters: `Circ.cost?` is `none` on any surviving `.call`, so a `some` here
+says that no `.call` survived the elaboration. It does not say that the body is completely inlined,
+since a gadget can price before its wire indices are resolved (§6e). -/
 
 /-- **`qclaInitG`'s full resource column.**  The subject is the elaboration of the call
     `qclaInitG(nE, qaE, qbE, stE, qzE)` against the parse of `CainXu2026.prog`; the obligation is
@@ -340,18 +336,13 @@ theorem hadamards_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
 
 /-! ### §6d Anti-vacuity: the hypotheses are satisfiable, and at a non-degenerate point
 
-Every theorem in §6c is hypothesised on `hm : m.isId = true` and `hnE : nE.eval env [] = n`.  Had
-either been unsatisfiable the three columns above would be vacuous with the build green
-(`unsatisfiable-hypothesis-passes-every-gate`).  The three lines below instantiate them at a
-concrete, nonzero point — `n = 5` — so the welds are known to have an inhabitant, not merely a type.
+Every theorem in §6c assumes `hm : m.isId = true` and `hnE : nE.eval env [] = n`. The three theorems
+below instantiate them at a concrete nonzero point, `n = 5`, so the hypotheses are satisfiable.
 
-**And the wire arguments had to move.**  The first draft used `qa=7, qb=13, st=2`, which an
-audit showed violates `qclaInitG`'s own `requires`: at `st = 2` the a-register is `{7,9,11,13,15}`
-and the b-register `{13,15,17,19,21}`, so `∀i<n.∀j<n. qa+st·i ≠ qb+st·j` fails at `(i,j) = (3,0)`
-and `(4,1)` — the registers overlap.  Harmless for what these three lines prove (`specCostOK` never
-reads `requires`, and the cost walk is index-blind), but a reader reusing them as evidence that the
-gadget is meaningfully instantiable would have been misled.  The point below uses disjoint
-registers, so the witness is admissible under the gadget's own precondition. -/
+`specCostOK` does not read `requires` and the cost walk does not read wire indices, so these
+theorems would hold at overlapping registers too. The point uses `qa = 7, qb = 41, st = 2`, whose
+two registers are disjoint, as `qclaInitG`'s own `requires` asks (`∀i<n.∀j<n. qa+st·i ≠
+qb+st·j`). -/
 
 theorem qclaInitG_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -376,14 +367,12 @@ theorem hadamards_column_is_satisfiable :
       cxHadamardsReq cxDefs 64 (cxCtx 64 5) :=
   hadamards_R_count_parsed_holds 64 5 [("n", 5)] 0 (.lit 7) (.var "n") MapExpr.idM rfl rfl
 
-/-! ### §6e The negative control — `Circ.cost?` really does refuse an un-inlined call
+/-! ### §6e The negative control — `Circ.cost?` refuses an un-inlined call
 
-The header says the `∃` in `SpecCost` is load-bearing because `Circ.cost?` is `none` on a
-surviving `.call`.  That is asserted all over the tree; here it is checked, on this file's own
-subject term.  At fuel `0` the elaborator leaves the call standing and the cost walk refuses —
-so §6c's three theorems are evidence that **no `.call` survives** — not a consequence of the
-definition being easy to satisfy.  They are not evidence of complete inlining; see §6b's sweep,
-where fuel `1` prices correctly with the loop still rolled. -/
+At fuel `0` the elaborator leaves the call standing and `Circ.cost?` is `none`, so the `∃` in §6c's
+three theorems does exclude a surviving `.call`. The theorems are not evidence of complete inlining:
+at fuel `2` the call already prices while its wire indices are still symbolic
+(`qclaInitG_prices_at_two_peels_with_symbolic_wires`). -/
 
 theorem qclaInitG_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
@@ -402,10 +391,9 @@ theorem hadamards_unelaborated_call_refuses_to_price (env : VarEnv) :
       (elabAt cxGadgets [] 0 env (Circ.call "hadamards" [.lit 7, .var "n"] MapExpr.idM))
       = none := rfl
 
-/-- …and the other side of the same control, which keeps §6's header honest.  `3` is the fuel at
-    which the elaborate is ground, **not** the least at which it prices: at two peels the leaf
-    `CCX`s survive with symbolic wire indices and `Circ.costN?` charges them anyway, because it
-    reads the constructor and never the index.  Measured here rather than asserted in prose. -/
+/-- At two peels the call already prices, although its wire indices are still symbolic:
+`Circ.costN?` reads the constructor `CCX` and never the index. `3` is the fuel at which the
+elaborated circuit is ground, not the least at which it prices. -/
 theorem qclaInitG_prices_at_two_peels_with_symbolic_wires (env : VarEnv) :
     Circ.cost? env []
       (elabAt cxGadgets [] 2 env
@@ -415,9 +403,9 @@ theorem qclaInitG_prices_at_two_peels_with_symbolic_wires (env : VarEnv) :
 /-! ## §7 Four more welded columns — the leaves the QCLA composites are built from
 
 **These are not Draper columns, and saying so is the point.**  `log-adder.tex` states a
-per-stage Toffoli count for exactly three things — the P-rounds (`:370`), the G-rounds (`:379`) and
-the C-rounds (`:389`) — plus composite totals for the out-of-place adder (`:521-523`), the in-place
-adder (`:601-603`) and the mod-2ⁿ adder (`:656-657`).  For `qclaSumOut` / `qclaSumIn` / `qclaNotB`
+per-stage Toffoli count for exactly three things — the P-rounds, the G-rounds and
+the C-rounds — plus composite totals for the out-of-place adder, the in-place
+adder and the mod-2ⁿ adder.  For `qclaSumOut` / `qclaSumIn` / `qclaNotB`
 it quotes nothing: those gates exist in the paper only as steps folded into a composite
 sum.  Inventing a per-stage split and calling it Draper's would be fabrication, so the three columns
 below state our counts and are labelled as ours.
@@ -428,8 +416,7 @@ an assertion about a body into a machine-checked fact about the elaborated call.
 
 Nothing new is derived.  Each is `Grover.cost_unrollAsc_const` at a different frozen leaf:
 `xCtrlCost 1 = { cliff := 1 }` (CX, `FormalRV/QParam/GateLang/CostAndInstantiation.lean`),
-`xCtrlCost 0 = { cliff := 1 }` (X, `:1677`) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX,
-`:1679`). -/
+`xCtrlCost 0 = { cliff := 1 }` (X) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX). -/
 
 /-! ### §7a The parse pins -/
 
@@ -517,7 +504,7 @@ theorem qclaNotB_R_count_parsed (dim n : Nat) :
   · trivial
 
 /-! ### §7d The `*_defines` pins — `rfl` against `cxGadgets`
-(`qclaSumIn` reverses `qclaSumOut`'s two wire arguments — measured, not guessed). -/
+(`qclaSumIn` reverses `qclaSumOut`'s two wire arguments). -/
 
 theorem qclaSumOut_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "qclaSumOut" = some d
@@ -680,8 +667,8 @@ theorem qclaNotB_column_is_satisfiable :
 
 The QCLA `resource` lines in `CainXu2026.prog` are Draper's closed forms (`log-adder.tex`), and the
 circuit follows Draper: `qclaOutOfPlace` runs the propagate step from `i = 1`
-(`qclaInitP(n - 1, …)`) and repairs `Z[0]` with a single `CX`, and `qclaInPlace` follows
-`mod-2n-sec`, with the carry circuit at width `n − 1`. The columns are proved by
+(`qclaInitP(n - 1, …)`) and repairs `Z[0]` with a single `CX`, and `qclaInPlace` follows the section
+`mod-2n-sec` of `log-adder.tex`, with the carry circuit at width `n − 1`. The columns are proved by
 `qclaCarry_R_count_parsed_holds` (`Loops/CarryTree.lean`), `qclaOutOfPlace_R_count_parsed_holds`
 (`Loops/OutOfPlace.lean`) and `qclaInPlace_R_count_parsed_holds` (`Loops/InPlace.lean`). As in §5,
 `depth`, `width`, `ops` and `qubits` are `True` under `specCostOK`. -/

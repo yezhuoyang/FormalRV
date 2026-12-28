@@ -83,9 +83,9 @@ theorem MxLC_satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim base k :
 
 section AntiVacuity
 
-/-- Control.  §2's band hypothesis is load-bearing: a `bandMix` whose slot is not forgotten is a
-genuinely different matrix from its core.  At `dim = 1`, `base = 0`, `k = 1`, `rs = []`, the
-mixture is `diag(1/2, 1/2)` and the core is `|0⟩⟨0|`. -/
+/-- Control: the band hypothesis of §2 is needed. A `bandMix` whose slot is not forgotten differs
+from its core.  At `dim = 1`, `base = 0`, `k = 1`, `rs = []`, the mixture is `diag(1/2, 1/2)` and
+the core is `|0⟩⟨0|`. -/
 theorem forgetRest_bandMix_needs_the_band :
     forgetRest 1 [] (bandMix 1 0 1 (fun _ => false))
       ≠ forgetRest 1 [] (pureOf 1 (fun _ => false)) := by
@@ -98,8 +98,7 @@ theorem forgetRest_bandMix_needs_the_band :
     Finset.sum_singleton] at h00
   norm_num [f_to_vec, FormalRV.Framework.basis_vector, funbool_to_nat, update] at h00
 
-/-- Control.  §2 really does collapse — the mixture and its core are not equal before forgetting,
-so the theorem is not a restatement of `rfl`. -/
+/-- Once the slot is forgotten, the same mixture and its core are equal. -/
 theorem forgetRest_bandMix_collapses :
     forgetRest 1 [0] (bandMix 1 0 1 (fun _ => false))
       = forgetRest 1 [0] (pureOf 1 (fun _ => false)) :=

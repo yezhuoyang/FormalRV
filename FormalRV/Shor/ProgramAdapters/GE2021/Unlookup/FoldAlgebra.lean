@@ -44,7 +44,7 @@ variable {dim : Nat}
 /-! ## §1. The block product -/
 
 /-- The sequential product of blocks `f k` for `k` along `l`, left-nested from `cskip` — exactly the
-term `LeafBridge.toBaseCom_forRange_foldl` produces for a `Circ.forRange`. -/
+term `CircBaseComBridge.toBaseCom_forRange_foldl` produces for a `Circ.forRange`. -/
 def blockProd {α : Type*} (f : α → BaseCom dim) (l : List α) : BaseCom dim :=
   l.foldl (fun a k => Com.useq a (f k)) Com.cskip
 
@@ -185,16 +185,9 @@ theorem three_sweeps_fuse (M C R F : Nat → BaseCom dim) (l : List Nat) (hnd : 
 
 /-! ## §4. The bridge — every `Circ.forRange` is a `blockProd`
 
-`blockProd` was written to describe the shape `toBaseCom` produces.  §4 records that this is not a
-resemblance: `blockProd cell l` is definitionally the right-hand side of
-`CircBaseComBridge.toBaseCom_forRange_foldl`, so the two are the same term and the bridge is
-`exact`.
-
-⇒ **Consequence, and the reason §4 is worth stating at all:** any `forRange` gadget whose per-cell
-lowering is known becomes a `blockProd`, and therefore inherits §2's commutation algebra and §3's
-three-sweep fusion for free.  Before §4, each gadget had to re-derive its own bridge by hand — which
-is exactly what `SweepDeferral.shipped_measure_sweep_is_blockProd` and its reset twin do, one-off,
-for the unlookup alone. -/
+`blockProd cell l` is by definition the right-hand side of
+`CircBaseComBridge.toBaseCom_forRange_foldl`. So a `forRange` gadget whose per-cell lowering is
+known is a `blockProd`, and §2's commutation algebra and §3's three-sweep fusion apply to it. -/
 
 /-- **A `forRange`'s density image is a `blockProd` of its cells.** -/
 theorem toBaseCom_forRange_blockProd (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -217,12 +210,9 @@ theorem toBaseCom_forRangeDown_blockProd (aenv : ArrEnv) (env : VarEnv) (off : N
 /-- **A loop whose cells are each `c_equiv` to a target is `c_equiv` to the `blockProd` of
 targets.**
 
-The per-cell hypothesis is the shape every gadget-level channel lemma actually has — "it lowers, and
-what it lowers to is equivalent to X" — so this is the rung that turns a per-cell result into a
-whole sweep without the caller ever naming the intermediate term.
-
-⇒ Without it a caller must supply `toBaseCom_forRange_blockProd`'s equation, which means naming the
-lowered cell explicitly; with it, an `∃`-shaped per-cell channel theorem is enough. -/
+The per-cell hypothesis has the shape of a gadget-level channel lemma: the cell lowers, and what it
+lowers to is equivalent to the target. The caller does not have to name the lowered cell, as
+`toBaseCom_forRange_blockProd` requires. -/
 theorem forRange_blockProd_congr (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (v : String) (lo hi : GExpr) (b : Circ) (target : Nat → BaseCom dim)
     (h : ∀ k, ∃ C, b.toBaseCom aenv dim ((v, lo.eval env aenv + k) :: env) off = some C
@@ -251,22 +241,17 @@ theorem forRangeDown_blockProd_congr (aenv : ArrEnv) (env : VarEnv) (off : Nat)
   rw [hC]
   exact hE
 
-/-! ## §4b. The bounded rungs — a cell hypothesis only inside the loop's own range
+/-! ## §4b. The same with a cell hypothesis only inside the loop's range
 
-§4's two rungs take `h : ∀ k, …`.  A caller whose per-cell channel needs a wire bound — and every
-channel theorem does, because `toBaseCom` must place the wire below `dim` — would then have to
-assume that bound at every `k`, including `k` beyond the loop.  When the cell's wire grows with `k`
-(the usual case: `ppBase + 1 + m`), `∀ k, wire k < dim` is unsatisfiable (take `k := dim`), and a
-theorem with that hypothesis is vacuous.  `#verify_clean` gates axioms only and cannot see this; a
-"the loop is non-empty" control cannot see it either, because the loop range is not what is empty.
+The two theorems above take `h : ∀ k, …`. A per-cell channel theorem usually needs its wire below
+`dim`, and the wire usually grows with `k` (`ppBase + 1 + m`). Then `∀ k, wire k < dim` is
+unsatisfiable (take `k := dim`), and a theorem with that hypothesis is vacuous. The `#verify_clean`
+gate checks axioms only and does not detect this.
 
-Here the cell hypothesis is quantified over the loop's own index range, so a growing wire bound is
-satisfiable and the caller's obligation is the one the gadget incurs.  §4's unbounded rungs remain:
-they are simpler to apply when the bound holds at every `k`.
-
-Both rungs go through `foldl_toBaseCom_of_mem`, which is the honest content: `toBaseCom`'s
-`forRange` arm only ever evaluates the body at indices drawn from its own `List.range`, so
-membership is all the fold can possibly need. -/
+Here the cell hypothesis ranges over the loop's own indices, so a growing wire bound is satisfiable.
+This suffices because `toBaseCom` evaluates the body of a loop only at the indices of its
+`List.range` (`foldl_toBaseCom_of_mem`). The theorems of §4 are simpler to apply when the bound
+holds at every `k`. -/
 
 /-- **The fold only ever consults indices it actually visits.**
 
@@ -343,14 +328,9 @@ theorem forRangeDown_blockProd_congr_of_lt (aenv : ArrEnv) (env : VarEnv) (off :
   rw [hC]
   exact hE
 
-/-- **The negative control — the unbounded rungs' hypothesis really is unsatisfiable for a
-growing wire.**
-
-`fun m => off + base + 1 + m < dim` at every `m` is false: `m := dim` breaks it.  This is the exact
-predicate shape §4's callers were forced into, stated here so the defect class cannot recur
-silently.
-
-⇒ A caller of §4 whose cell bound grows with the index has a vacuous theorem.  Use §4b. -/
+/-- **Negative control: a wire bound at every `k` is unsatisfiable for a growing wire.**
+`off + base + 1 + m < dim` fails at `m := dim`. A caller whose cell bound grows with the index must
+therefore use the theorems of §4b. -/
 theorem no_universal_growing_wire_bound (dim off base : Nat) :
     ¬ (∀ m : Nat, off + base + 1 + m < dim) := by
   intro h
@@ -363,12 +343,9 @@ theorem no_universal_growing_wire_bound (dim off base : Nat) :
 /-! ## §5. A unitary sweep collapses to one `embedU`
 
 When every cell is a unitary — no measurement in the loop — the whole sweep is a single `Com.embedU`
-of the `UCom.seq` fold.  That is the step that puts a loop gadget in contact with the repo's
-`uc_eval` theory (`npar`, `uc_eval_npar_H_succ`, and the uniform-superposition results), which knows
-nothing about `BaseCom`.
-
-It does not apply to a loop containing `measure`/`cif` — there `blockProd` is irreducibly a channel,
-which is the whole point of §2/§3. -/
+of the `UCom.seq` fold. The `uc_eval` theory of `npar` (`uc_eval_npar_H_succ` and the
+uniform-superposition results) then applies to it. This does not hold for a loop containing
+`measure` or `cif`, where §2 and §3 are the tools. -/
 
 /-- The product peels from the right as well, which is the direction `npar` recurses in. -/
 theorem blockProd_snoc (f : Nat → BaseCom dim) (l : List Nat) (x : Nat) :
@@ -379,12 +356,10 @@ theorem blockProd_snoc (f : Nat → BaseCom dim) (l : List Nat) (x : Nat) :
 
 `∏ₖ₌ₙ embedU (u k)  ⦮  embedU (npar n u)`.
 
-⇒ This is the step that puts a loop gadget in contact with the repo's `uc_eval` theory, which knows
-nothing about `BaseCom`: `npar_H_well_typed`, `uc_eval_npar_H_succ`, and
-`npar_H_kron_zeros_pure_eq_uniform_sum` are all stated about `npar`.
-
-`0 < dim` is genuinely required — `BaseUCom.SKIP = ID 0` (`FormalRV/Core/QuantumGate.lean`), whose
-`uc_eval` is the identity matrix only when wire `0` is in range. -/
+The theorems `npar_H_well_typed`, `uc_eval_npar_H_succ` and `npar_H_kron_zeros_pure_eq_uniform_sum`
+are stated about `npar`, so they apply to the result. `0 < dim` is needed because
+`BaseUCom.SKIP = ID 0` (`FormalRV/Core/QuantumGate.lean`) has as its `uc_eval` the identity matrix
+only when wire `0` is in range. -/
 theorem blockProd_embedU_npar (hd : 0 < dim) (u : Nat → BaseUCom dim) (n : Nat) :
     c_equiv (blockProd (fun k => Com.embedU (u k)) (List.range n))
       (Com.embedU (npar n u)) := by
@@ -413,8 +388,7 @@ are `Circ.ite (table bit) (Circ.CZ …) Circ.skip`, so its density image is a ne
   `blockProd_congr` `blockProd_nested`  — a nested product over `A × B` is a flat product over
   `A * B`, row-major
 
-⇒ With these, the frozen gadget's lowered term reaches `Com.embedU (npar …)`, which is the shape
-`PhaseLayerSemantics` §14's mask-tolerant algebra consumes. -/
+With these the lowered term of `maskedPhaseFlips` reaches the form `Com.embedU (npar …)`. -/
 
 /-- **The product splits along `++`.**  `blockProd_snoc` is the `l₂ = [x]` case. -/
 theorem blockProd_append {α : Type*} (f : α → BaseCom dim) (l₁ l₂ : List α) :
@@ -474,8 +448,7 @@ theorem blockProd_embedU_npar_of_enum (hd : 0 < dim) (u : Nat → BaseUCom dim)
 /-- **A nested product over `A × B` is a flat product over `A * B`** — row-major, i.e.
 `a = i / B`, `b = i % B`.
 
-This is the flattening the doubly-nested `maskedPhaseFlips` needs, and it is exactly the indexing
-`Unlookup/PhaseSeparation.flattened_cz_in_blocks` proves lands in the two power-product blocks. -/
+This is the flattening that the doubly-nested `maskedPhaseFlips` needs. -/
 theorem blockProd_nested (f : Nat → Nat → BaseCom dim) (A B : Nat) (hB : 0 < B) :
     c_equiv (blockProd (fun a => blockProd (f a) (List.range B)) (List.range A))
       (blockProd (fun i => f (i / B) (i % B)) (List.range (A * B))) := by
@@ -512,12 +485,8 @@ theorem blockProd_nested (f : Nat → Nat → BaseCom dim) (A B : Nat) (hB : 0 <
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.blockProd_embedU_npar_of_enum
 /-- **A masked product of `embedU`/`cskip` cells is an `npar` of `u`/`SKIP` cells.**
 
-The last generic rung of the collapse chain, and the one the frozen `maskedPhaseFlips` needs: its
-cells are `Circ.ite (table bit) (Circ.CZ …) Circ.skip`, whose density images are
-`if msk i then Com.embedU (CZ …) else Com.cskip`.
-
-⇒ Feeds `PhaseLayerSemantics.czProductMasked_meets_all_three` / `sweep_defers_for_masked_cz_product`
-directly: the `if … then u i else SKIP` on the right is exactly the family those consume. -/
+The cells of `maskedPhaseFlips` are `Circ.ite (table bit) (Circ.CZ …) Circ.skip`, whose density
+images are `if msk i then Com.embedU (CZ …) else Com.cskip`, the shape on the left. -/
 theorem blockProd_masked_embedU_npar (hd : 0 < dim) (msk : Nat → Bool)
     (u : Nat → BaseUCom dim) (n : Nat) :
     c_equiv (blockProd (fun i => if msk i then Com.embedU (u i) else Com.cskip) (List.range n))

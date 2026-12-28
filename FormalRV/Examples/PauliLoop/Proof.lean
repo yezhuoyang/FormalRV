@@ -1,9 +1,9 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- `GroverMcz` for `c_eval_embedU_pure`.
+-- Basis-state semantics of the `andChain` and `mcz` gadgets.
 import FormalRV.Examples.Grover.Mcz
--- `Corpus.Rail` for §9d's driver (`specTriple_of_range_row`) and the `valN_*` evaluators.
+-- `specTriple_of_range_row` and the `valN_*` evaluators.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Arithmetic.Correctness
 
@@ -31,24 +31,19 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
-
 qparmspec_def loopReq from "FormalRV/Examples/PauliLoop/PauliLoop.prog" for "program"
 
-
 theorem loop_binders : loopReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
-
 
 theorem loop_assumes :
     loopReq.assumes
       = some ⟨.w (.ketE (SExpr.var "v") (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none,
       []⟩ := rfl
 
-
 theorem loop_ensures :
     loopReq.ensures
       = some ⟨.w (.ketE ((SExpr.var "v").xor ((SExpr.lit 2).pow (.var "n") |>.sub (.lit 1)))
                         (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none, []⟩ := rfl
-
 
 /-- **The fold leaves a wire at or above `N` alone** — trip `k` touches only wire `k`. -/
 theorem flip_fold_apply_ge : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
@@ -82,7 +77,6 @@ theorem flip_fold_apply_lt : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N →
       · simp only [update, ite_eq_right hwM]
         exact ih f w (by omega)
 
-
 /-- **Bit `w` of `j ⊕ (2^N - 1)` is the flip of bit `w` of `j`, below `N`.**  The whole
 arithmetic content of the row. -/
 theorem testBit_xor_mask (N j w : Nat) (hw : w < N) :
@@ -97,9 +91,7 @@ Stated over the `Com`-level fold, exactly as `FormalRV.Examples.MeasAdder.finalC
 is: that is the form `Circ.toBaseCom`'s `forRange` arm produces, and `Rail.toBaseCom_unrollAsc` is
 what connects the two when a caller needs the `Circ` side. -/
 
--- `de` is explicit.  It was written `loopDefs` and `autoImplicit` silently bound it as a
---   Variable — the theorem was true (and stronger: the `ensures` cites no `define`, so no `DefEnv`
---   can change it) but the name read as a real table that did not exist.
+-- The `ensures` calls no `define`, so the row holds for every `DefEnv`.
 theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hdim : N ≤ dim) :
     specTriple loopReq de F c dim

@@ -331,12 +331,10 @@ private theorem measuredDataObs_zBlocksFrom (n w : Nat) (rows : BoolMat) :
       (fun r hr => hrows r (List.mem_cons_of_mem _ hr))
     simpa [Round.measuredDataObs] using this
 
-/-- **Headline.**  The compiled syndrome-extraction round of any well-shaped
-    CSS code measures, on the data register, exactly the code's lowered
-    stabilizer list `c.toStabilizers` — the parametric generalization of the
-    `GateSyndromeWorkedExample` [[4,2,2]] `decide` demo.  Combined with
-    `CSSCode.syndrome_circuit_implements_code`, the measured set is a valid
-    stabilizer code iff the CSS condition holds. -/
+/-- The compiled syndrome-extraction round of any well-shaped CSS code measures, on the data
+register, exactly the code's lowered stabilizer list `c.toStabilizers`. By
+`CSSCode.syndrome_circuit_implements_code`, the measured set is a valid stabilizer code iff the CSS
+condition holds. -/
 theorem extractionRound_measures_code (c : FormalRV.QEC.CSSCode)
     (hws : c.well_shaped = true) :
     Round.measuredDataObs (c.n + c.hx.length + c.hz.length) c.n

@@ -445,7 +445,7 @@ theorem SpecTriple.seqBasisWriter {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Na
     exact satisfiesWriter_chain de fuel c dim wmid wpost hmidB hpostB hcells hpostIn C2 π κ
       hpair hκ hcongr _ h1 h2
 
-/-! ## §6b  Every well-typed `Gate` tree is a pair channel — the `hpair` every arithmetic lane
+/-! ## §6b  Every well-typed `Gate` tree is a pair channel — the `hpair` every arithmetic proof
     supplies.  `κ = 1`, `π = Gate.applyNat g`. -/
 
 open FormalRV.Arithmetic in

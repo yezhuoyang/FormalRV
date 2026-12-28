@@ -54,7 +54,6 @@ open Matrix
 permutation with a phase is the shape of every exact basis-permuting gate.  Its namespace
 `FormalRV.QParamSpec.BasisTransport` is opened above. -/
 
-
 /-! ## §1. The oracle half -/
 
 /-- The amplitude function of a sign-flip oracle: `-1` exactly at the marked labels. -/
@@ -264,10 +263,9 @@ theorem oracle_half_is_inhabited (dim base q t : Nat) (p : Nat → Bool) (n : Na
                     then -(α x) else α x) F :=
   ⟨_, oracle_half_masked dim base p n hfit (BasisAct.langCZ dim q t hq ht hqt) S α F⟩
 
-/-- **The `α' = α` degeneracy is real.**  At `mark = fun _ => false` the conclusion of
-    `oracle_half` is discharged by the identity.  So `oracle_half` alone certifies nothing about the
-    shipped oracle: what does the work is the `BasisAct … (signFlip mark) id` input together with a
-    proof that `mark` is inhabited. -/
+/-- **`oracle_half` holds of the identity when nothing is marked** (`mark = fun _ => false`). So it
+says something about an oracle only together with a proof that `mark` is inhabited
+(`masked_marks_exactly_one`). -/
 theorem oracle_half_degenerates_at_empty_mark {dim : Nat}
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool)) :
     (1 : Square dim) * superOf dim S α F * (1 : Square dim)ᴴ
@@ -612,10 +610,10 @@ theorem grover_iterate_on_superOf (hBS : BandSpan)
 
 /-! ## §6. Audit additions -/
 
-/-! ### §6.1 The §2.5 sign claim, discharged.
+/-! ### §6.1 The global sign of §2.5
 
-§2.5's docstring asserted "a global phase cancels in `α x · conj (α y)`" as prose.  It is true,
-and here it is.  This is what licenses reading the circuit's `α − 2μ` as the design's `2μ − α`. -/
+A global phase cancels in `α x · conj (α y)`. This justifies reading the circuit's `α − 2μ` as the
+design's `2μ − α`. -/
 theorem superOf_neg (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool)) :
     superOf dim S (fun x => -(α x)) F = superOf dim S α F := by
   show (∑ x ∈ S, ∑ y ∈ S, ((-(α x)) * star (-(α y))) • outerOf dim (F x) (F y)) = _
@@ -624,10 +622,10 @@ theorem superOf_neg (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ) (F
   rw [star_neg]
   ring
 
-/-! ### §6.2 "the single marked label", discharged.
+/-! ### §6.2 The single marked label
 
-§1.3's docstring asserted that with `p i = Nat.testBit s i` the masked mark picks out exactly the
-label `s`.  That was prose.  Proved here, ∀-parametrically in `base`, `n`, `s`, `x`. -/
+With `p i = Nat.testBit s i` the masked mark of §1.3 picks out exactly the label `s`, for all
+`base`, `n`, `s` and `x`. -/
 theorem masked_bit (base n s x i : Nat) (hi : i < n) :
     maskPerm base (Nat.testBit s) n (bandAssign base n x) (base + i) = true
       ↔ Nat.testBit x i = Nat.testBit s i := by
@@ -642,9 +640,8 @@ theorem masked_bit (base n s x i : Nat) (hi : i < n) :
 
 /-- **The oracle marks exactly one label.**  `mark` = "every band wire set" (the `mcz` mark),
     `p i = testBit s i` (X-mask the zero bits of `s`).  The masked mark holds at
-    `bandAssign base n x` **iff `x = s`**.  This is the non-vacuity control §1.4 was missing:
-    `oracle_half_degenerates_at_empty_mark` shows the mark can be empty; this shows the shipped
-    mark is a singleton. -/
+    `bandAssign base n x` **iff `x = s`**.  `oracle_half_degenerates_at_empty_mark` shows what
+    happens at an empty mark; this one is a singleton. -/
 theorem masked_marks_exactly_one (base n s x : Nat) (hs : s < 2 ^ n) (hx : x < 2 ^ n) :
     (∀ i, i < n → maskPerm base (Nat.testBit s) n (bandAssign base n x) (base + i) = true)
       ↔ x = s := by
@@ -661,19 +658,16 @@ theorem masked_marks_exactly_one (base n s x : Nat) (hs : s < 2 ^ n) (hx : x < 2
   · intro h i hi
     exact (masked_bit base n s x i hi).mpr (by rw [h])
 
-/-! ### §6.3 The second gap — `hDmid`.
+/-! ### §6.3 The hypothesis `hDmid`
 
-`MidSpec dim base n Dmid` is literally the `hDmid` hypothesis of `diffusion_half_of_bandSpan` and
-`grover_iterate_on_superOf`.  Note the `±1` is at type **ℤ** (zsmul): the literal in the original
-statement is unconstrained by `•`, so it defaults to ℤ, not ℂ.  Harmless, but any restatement must
-match it.
+`MidSpec dim base n Dmid` is the hypothesis `hDmid` of `diffusion_half_of_bandSpan` and
+`grover_iterate_on_superOf`: `Dmid` is a diagonal ±1 matrix whose `-1` locus is "the whole band is
+zero", that is, an `n`-controlled `Z` conjugated by `X`s. The `±1` has type ℤ, because `•` leaves
+the literal unconstrained; a restatement must use the same type.
 
-`hDmid` is a diagonal ±1 unitary whose `-1` locus is "the whole band is zero" — i.e. an
-`n`-controlled Z conjugated by X's.  The repo has no matrix semantics for a multi-controlled Z
-(`grep` finds `mcz` only as syntax in `FormalRV/Examples/Grover/GadgetSpec.lean` and
-`GateLang.lean`; no `multi_controlled` / `mcz_eval` under `FormalRV/`).  So `hDmid` is inhabited
-from real language gates only up to band width 2, and closing it ∀ n is a second residual of
-comparable size to `BandSpan`.  It is not unsatisfiable, so §4 is conditional-but-not-vacuous. -/
+This file gives witnesses from language gates at band widths 1 and 2. At larger widths the `mcz`
+gadget uses ancillas and meets only the restricted form `MidSpecOffBandZero`
+(`Grover/Diffusion.lean`), which is enough for the iterate at every `n ≥ 2`. -/
 def MidSpec (dim base n : Nat) (Dmid : Square dim) : Prop :=
   ∀ g : Nat → Bool, Dmid * f_to_vec dim g
     = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g
@@ -694,8 +688,7 @@ theorem midSpec_of_basisAct {dim base n : Nat} {M : Square dim} {mark : (Nat →
     simp
 
 /-- Band width 0: inhabited, but degenerate — the "diffusion" is `-1` times the identity, and
-    `Finset.range (2^0)` is a single label.  Recorded so the `n = 0` arm cannot be mistaken for
-    evidence. -/
+    `Finset.range (2^0)` is a single label. -/
 theorem midSpec_zero (dim base : Nat) : MidSpec dim base 0 (-1) := by
   intro g
   rw [ite_eq_left (fun i hi => absurd hi (Nat.not_lt_zero i)), Matrix.neg_mul, Matrix.one_mul]
@@ -723,8 +716,7 @@ theorem midSpec_one (dim base : Nat) (hfit : base + 1 ≤ dim) :
     rw [h0]
     simp
 
-/-- Band width 2: inhabited by the language's own `CZ`, X-masked.  This is the largest band at
-    which `hDmid` currently has a circuit-level witness. -/
+/-- Band width 2: inhabited by the language's own `CZ`, X-masked. -/
 theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
     ∃ D : Square dim, MidSpec dim base 2 D := by
   refine ⟨_, midSpec_of_basisAct
@@ -755,8 +747,7 @@ theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
 /-! ### §6.4 The iterate whose only hypothesis is `BandSpan`.
 
 Both the oracle kernel `D` and the diffusion middle `Dmid` are discharged by real language gates
-(`CZ` at wires `base`, `base+1`, X-masked).  What remains is `BandSpan` and nothing else — which is
-what §4 claimed for all `n` but could only deliver here. -/
+(`CZ` at wires `base`, `base+1`, X-masked).  What remains is `BandSpan`. -/
 theorem grover_iterate_language_n2 (hBS : BandSpan) (dim base : Nat) (hfit : base + 2 ≤ dim)
     (p : Nat → Bool) (α : Nat → ℂ) :
     ∃ Orc Dif : Square dim,

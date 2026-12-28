@@ -56,7 +56,6 @@ theorem bq_bit_lookup : bqD.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
-
 /-! ## §2 The two cells — a `CX` gated on a bit of an array entry
 
 The mask is an array read (`T[tOff + v]`), so it stays a `GExpr`: `GExpr.idx` and `GExpr.lit`
@@ -142,7 +141,6 @@ theorem v_leaf (F : Nat) (c : Ctx) (NW TO V TV : Nat)
   rw [evalF_idx_any,
     valN_toN (evalF_add_nat bqD (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
   exact hTc
-
 
 /-! ## §3 `bqLeafCopy` — the forward leaf, priced by `sum_bitmask` directly -/
 
@@ -320,23 +318,20 @@ theorem bqLeafCopyRev_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
     ¬ specCostOK rLCR bqD (F+2) c { cliff := 5 } :=
   bqLeafCopyRev_refutes_a_wrong_clifford F c 4 TO V 5 hnw hto hv hTc { cliff := 5 } (by decide)
 
-/-! ## §5 `bqTree` — the second Σ-leaf self-recursion, and `i` is not a free index
+/-! ## §5 `bqTree`: a self-recursion whose leaves are table reads
 
-`bqTree` is the same shape as `ulGrayWalk`: a binary self-recursion whose leaves are table reads,
-so `cost_selfrec_binary_leafsum_fueled` prices it and the lane owes exactly one `Finset` fact.
+`bqTree` has the shape of `ulGrayWalk`, a binary self-recursion whose leaves are table reads, so
+`cost_selfrec_binary_leafsum_fueled` prices it and one `Finset` fact remains.
 
-**`i` is determined by `d`, and the `resource` line is only true because it is.**  The declared
-`Σ k < 2^d . popc(nWord, T[tOff + v + k])` says the leaves under a node are the contiguous block
-`{v … v + 2^d − 1}`.  The body's left child shifts the prefix by `2^i`, so that block is contiguous
-only when `2^i = 2^(d−1)`.  `bqTree`'s own `requires` says `d = i + 1`, so this is the row's stated
-precondition and not a gap — but a family indexed by `d` and `i` independently would have an
-`hS` that is false, and the failure would look like a wrong Σ rather than a missing hypothesis.
-The family below therefore carries `i = d − 1` in its arguments: there is no `i` to get wrong.
+The declared `Σ k < 2^d . popc(nWord, T[tOff + v + k])` says that the leaves under a node are the
+contiguous block `{v … v + 2^d − 1}`. The left child of the body shifts the prefix by `2^i`, so the
+block is contiguous only when `i = d − 1`, which is what `requires d = i + 1` of `bqTree` says. For
+independent `d` and `i` the hypothesis `hS` of the rule would be false. The family below therefore
+carries `i = d − 1` in its arguments.
 
-The two children land at the same fuel (`f − 6` both) because the node is five statements, not
-seven: `seq s1 (seq s2 (seq s3 (seq s4 s5)))` gives `s4` and `s5` the same fuel.  `bqTreeRev`
-reverses the order and its children land at `f − 3` and `f − 4` — different offsets for the same
-recursion, which is why the rule takes two. -/
+The node has five statements, `seq s1 (seq s2 (seq s3 (seq s4 s5)))`, so both children `s4` and `s5`
+are at the fuel `f − 6`. `bqTreeRev` reverses the order and its children are at `f − 3` and `f − 4`,
+so the rule takes two offsets. -/
 
 open FormalRV.QParamSpec.CostSelfRec (cost_selfrec_binary_leafsum_fueled)
 open FormalRV.Shor.Program.GateLang.Cost (scale)
@@ -349,7 +344,7 @@ theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv aenv
 
-/-- the only `Finset` fact this lane owes: a range splits at any point. -/
+/-- A sum over a range splits at any point. -/
 theorem sum_range_split (m n : Nat) (f : Nat → Nat) :
     ∑ k ∈ Finset.range (m+n), f k
       = (∑ k ∈ Finset.range m, f k) + ∑ k ∈ Finset.range n, f (m+k) := by
@@ -540,7 +535,7 @@ theorem bt_hs : ∀ d f x (a b : Cost), btThr (d+1) ≤ f →
                 (btRecR AB AS WB WS NB NS NW TO "bqTree" d base sel v)))))).costN? 0 env aenv = _
   refine Eq.trans (cost_seq hc (cost_seq hx1 (cost_seq hx2 (cost_seq hA hB)))) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, btP]
-  and_intros <;> first | trivial | omega
+  and_intros <;> omega
 
 /-- §5.4 **`bqTree`, priced at every depth and every adequate fuel.** -/
 theorem bqTree_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
@@ -615,7 +610,7 @@ theorem btr_hs : ∀ d f x (a b : Cost), btThrR (d+1) ≤ f →
                 (btCCX AB AS NB NS d base sel)))))).costN? 0 env aenv = _
   refine Eq.trans (cost_seq hA (cost_seq hB (cost_seq hx2 (cost_seq hx1 hc)))) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, btP]
-  and_intros <;> first | trivial | omega
+  and_intros <;> omega
 
 /-- §5.6 **`bqTreeRev`, priced.**  `kidR` is the first child here, so the rule is
     instantiated with the sites swapped and `hS` is the reversed split. -/

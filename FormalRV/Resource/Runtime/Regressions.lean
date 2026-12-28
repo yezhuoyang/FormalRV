@@ -151,9 +151,9 @@ theorem reserved_certifies :
     Certifies branchContract [] branchProgram [⟨meas, 0, 0⟩, ⟨cheap, 0, 0⟩, ⟨costly, 0, 0⟩] :=
   ⟨rfl, valid_of_checks rfl (by decide) (by decide) (by decide) (by decide)⟩
 
-/-- **A static schedule pays the worse alternative.** Every certificate of the program, the one
-that leaves out the costly alternative included, has makespan at least 100: a schedule that
-covers only the cheap alternative (makespan 1) is not a certificate of this program. -/
+/-- **A static schedule pays the worse alternative.** Every certificate of the program has makespan
+at least 100, because it has to schedule the event `costly` even if the run takes the other
+alternative. -/
 theorem static_branch_worst_case {ts : List Timed}
     (h : Certifies branchContract [] branchProgram ts) : 100 ≤ makespan branchContract ts := by
   obtain ⟨hev, -⟩ := h

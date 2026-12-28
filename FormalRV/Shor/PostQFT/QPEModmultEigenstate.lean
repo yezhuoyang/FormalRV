@@ -72,13 +72,12 @@ theorem modmult_eigenstate_combined_as_sum (a r N n anc : Nat) (k : Fin r) :
       rw [heq, Nat.mul_div_cancel _ (Nat.two_pow_pos anc)]
     rw [ite_eq_right h_i_ne]
 
-/-- **Modmult action as orbit sum (intermediate step toward eigenvalue
-theorem)**: applying `uc_eval (f i)` to `ψ_k^combined` and using the
+/-- **Modmult action as an orbit sum**: applying `uc_eval (f i)` to `ψ_k^combined` and using the
 `a^r % N = 1` periodicity gives a sum over `Fin r` where the basis
 vector index is `a^((2^i + j.val) % r) % N · 2^anc` (the orbit position
-reduced mod r). The next step (reindexing via `sum_fin_add_mod` + phase
-extraction via `character_vector_shift_identity`) gives the eigenvalue
-form `exp(2π·I · 2^i · k / r) • ψ_k^combined`. -/
+reduced mod r). Reindexing by `sum_fin_add_mod` and extracting the phase by
+`character_vector_shift_identity` then gives the eigenvalue form
+`exp(2π·I · 2^i · k / r) • ψ_k^combined`. -/
 theorem modmult_combined_action_as_orbit_sum
     (a r N n anc i : Nat) (k : Fin r)
     (f : Nat → FormalRV.Framework.BaseUCom (n + anc))

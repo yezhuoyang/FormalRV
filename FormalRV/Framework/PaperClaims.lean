@@ -86,16 +86,10 @@ def qianxu_E9_lookup_formula_numerator : Nat := 15
 def qianxu_E9_evaluated (q_w k_p : Nat) : Nat :=
   qianxu_E9_lookup_formula_numerator * q_w / (k_p - 3)
 
-/-- Word length `q_w` for the RSA-2048 lookup, **as read from
-    qianxu p. 23-24**. The
-    paper uses `q_w = 33`. Combined with `k_p = 10` below, the E9
-    formula evaluates as `15·33/(10−3) = 495/7 ≈ 70.71`, which the
-    paper rounds to `71 τ_s` (the value appearing in Eq. E10).
-
-    Note: under Nat integer division `495/7 = 70`, off by 1 from
-    the paper's rounded 71. The `qianxu_E9_evaluated_matches_paper`
-    decide example below uses a `≤ 1` slack to account for this
-    real-vs-integer-division discrepancy. -/
+/-- Word length `q_w` for the RSA-2048 lookup, read from qianxu p. 23-24, which uses `q_w = 33`.
+With `k_p = 10` below, the E9 formula evaluates to `15·33/(10−3) = 495/7 ≈ 70.71`, which the paper
+rounds to `71 τ_s` (the value in Eq. E10). In `Nat` division `495/7 = 70`, so the comparison with
+the paper's 71 below allows a difference of 1. -/
 def qianxu_E9_q_w_RSA2048 : Nat := 33
 
 /-- Processor-block size `k_p` for the RSA-2048 space-efficient
@@ -103,10 +97,8 @@ def qianxu_E9_q_w_RSA2048 : Nat := 33
     space-efficient architecture with k_p = 10..."). -/
 def qianxu_E9_k_p_RSA2048 : Nat := 10
 
-/-- Preserved as an `_alt_candidate` for posterity: under Nat
-    integer division, `(q_w=19, k_p=7)` recovers 71 exactly
-    (`15·19/4 = 285/4 = 71`). This is a *valid* parametric
-    solution but not the paper's actual choice. -/
+/-- An alternative that is not the paper's choice: in `Nat` division, `(q_w=19, k_p=7)` gives 71
+exactly (`15·19/4 = 285/4 = 71`). -/
 def qianxu_E9_q_w_RSA2048_alt_candidate : Nat := 19
 
 /-- Companion alternate to `_q_w_RSA2048_alt_candidate`. -/
@@ -211,8 +203,7 @@ example (n : Nat) :
 
 /-- The alternate candidate (q_w, k_p) = (19, 7) recovers the
     paper's rounded "71 τ_s" figure exactly under Nat integer
-    division. Decide-checked. Kept for posterity — not the actual
-    paper parameters. -/
+    division. These are not the paper's parameters. -/
 example :
     qianxu_E9_evaluated qianxu_E9_q_w_RSA2048_alt_candidate
                         qianxu_E9_k_p_RSA2048_alt_candidate
@@ -411,7 +402,7 @@ def qianxu_runtime_ECC_balanced_days      : Nat := 264     -- ≈264 days (text 
 def qianxu_runtime_ECC_time_eff_P20_days  : Nat := 52      -- 5.2×10¹
 def qianxu_runtime_ECC_time_eff_P130_days : Nat := 10      -- 1.0×10¹
 
-/-! ### Cycle time (qianxu p. 5; disputed on SciRate, see notes/sciratecomments-analysis.md) -/
+/-! ### Cycle time (qianxu p. 5; disputed in comments on SciRate) -/
 
 /-- Stabilizer-measurement cycle assumed by qianxu: 1 ms = 1000 µs. -/
 def qianxu_cycle_time_microseconds : Nat := 1000

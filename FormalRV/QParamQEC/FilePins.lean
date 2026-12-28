@@ -91,13 +91,11 @@ private def bodyPQ : QECProg := .stmt (QECStmt.merge PKind.z [.var "p", .var "q"
 /-! One merge, however the formals are bound: the call adds no cost of its own. -/
 #guard Resource.progMerges (E 0) (callProg 4 ["p", "q"] [.lit 3, .lit 5] bodyPQ) == 1
 
-/-! **And the formals really carry the arguments.**
+/-! The formals carry the arguments.
 
-A count cannot see a mis-binding.  `progMerges` returns `1` whatever the formals are bound to, so
-counting merges is a vacuous control for capture — the first version of this section did exactly
-that and would have passed on a broken `callProg`.  What is needed is a walk that grounds the merge
-and reads its patch list back out; `evalStmt` is the repo's own bridge from symbolic to ground, so
-the walk below is the `sumOver` recursion with `evalStmt` at the leaf and nothing else. -/
+Counting merges cannot detect a wrong binding, because `progMerges` returns `1` whatever the formals
+are bound to. The walk below therefore grounds each merge with `evalStmt` and reads back its list of
+patches. It has the recursion of `sumOver`, with `evalStmt` at the leaves. -/
 
 private def mergePatches (env : String → Nat) : QECProg → List (List Nat)
   | .skip => []
@@ -106,21 +104,19 @@ private def mergePatches (env : String → Nat) : QECProg → List (List Nat)
   | .forRange v lo hi b =>
       (List.range (hi.eval env - lo.eval env)).flatMap
         (fun k => mergePatches (Symbolic.Env.update env v (lo.eval env + k)) b)
-  -- The capture control reads a **resolved** program.  `callProg` is what it grounds, so an
-  --   unresolved `.call` contributes no patches — and the `#guard`s below build their programs
-  --   with `callProg` directly, which is the point: `callProg` is the cost identity even though
-  --   it is not the representation.
+  -- This walk is for resolved programs. An unresolved `.call` contributes no patches, so the
+  -- `#guard`s below build their programs with `callProg` directly.
   | .call _ _ => []
 
 /-! A call binds each formal to its argument — read back out of the grounded merge. -/
 #guard mergePatches (E 0) (callProg 4 ["p", "q"] [.lit 3, .lit 5] bodyPQ) == [[3, 5]]
 
-/-! **The capture control — this is why the arguments are snapshot first.**
+/-! Capture: why the arguments are saved before the formals are bound.
 
-The call `g(q, 1)` binds formal `p := q` and formal `q := 1`.  Without the snapshot layer, binding
-`p` first and then `q` would leave `p` reading the new `q` — i.e. `1` — instead of the caller's.
-The caller here has `q = 9`, so the correct expansion grounds to `[[9, 1]]` and a capturing one to
-`[[1, 1]]`.  These are different lists, which is the whole point: the count is `1` either way. -/
+The call `g(q, 1)` binds formal `p := q` and formal `q := 1`.  If `p` were bound first and `q` next
+without saving the arguments, `p` would read the new `q`, that is `1`, instead of the caller's. The
+caller here has `q = 9`, so the correct expansion grounds to `[[9, 1]]` and a capturing one to
+`[[1, 1]]`. The number of merges is `1` in both cases. -/
 #guard mergePatches (fun v => if v == "q" then 9 else 0)
          (callProg 5 ["p", "q"] [.var "q", .lit 1] bodyPQ) == [[9, 1]]
 

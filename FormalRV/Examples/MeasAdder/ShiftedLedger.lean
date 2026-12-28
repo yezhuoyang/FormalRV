@@ -67,9 +67,9 @@ theorem ma_release_chanAt (dim off I CB : Nat) (hd : off + (3 * I + 2) < dim) (h
 
 /-! ## §2 The two cells
 
-`MxLC_maFirstRev` / `MxLC_maIntRev` verbatim, with `off + ·` wires, and the data map read through
-`MeasAdderShift` §3.  Each `cxA_shift` use needs `Nat.add_comm`, because the shift lemmas are
-stated `x + b` and the cells are written `off + x`. -/
+`MxLC_maFirstRev` and `MxLC_maIntRev` with `off + ·` wires, and with the data map read through
+`Shift.lean` §3. Each `cxA_shift` use needs `Nat.add_comm`, because the shift lemmas are stated
+`x + b` and the cells are written `off + x`. -/
 
 theorem vMFirst_shift (off : Nat) :
     shiftMap off vMFirst
@@ -262,9 +262,9 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
 
 /-! ## §5 The forward sweep's actions, at a base
 
-`cxAct` / `ccxAct` are `CorpusMeasAdder`'s names for the two primitives (`MeasAdder` calls the
-first `cxA` — same function, two names, and `cas_fold` is stated over this one).  Everything in the
-forward sweep is built from them. -/
+The forward sweep is built from two bit actions, `cxAct` and `ccxAct`
+(`Proof/BlocksAndDefines.lean`). `cxAct` is the same function as `cxA` of `State.lean`; `cas_fold`
+is stated with `cxAct`. -/
 
 theorem cxAct_shift (b x y : Nat) : cxAct (x + b) (y + b) = shiftMap b (cxAct x y) := by
   funext f i

@@ -10,7 +10,7 @@ section): the same lemmas over a family table.
 
 The front end is `L`, `sel`, `μ` (L3, L4 over a layout, then the optional passes), the layout rules
 `Lays fams π ck`, one protocol per target (`π : ProtocolM`).  The point check of the layout
-(`PointOK`) is a hypothesis of each soundness theorem; `Certify` decides it.
+(`InFamilies`) is a hypothesis of each soundness theorem, and `Certify` decides it.
 -/
 
 set_option autoImplicit false
@@ -355,7 +355,6 @@ theorem compile_sound_program (hM : M.Laws) (E : Encoding M N dc lw k)
   intro x hx
   simp only [bindersB, hv, List.all_eq_true] at hbind
   simpa using hbind x hx
-
 
 /-! ## §4b. Summaries given as data
 

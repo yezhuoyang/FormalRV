@@ -6,9 +6,8 @@ import FormalRV.QParamSpecSys.Core.Spec.ResourceLine
 The whole obligation over a parsed file (`SysVerdict`, `verdictOf`, at the parameter point
 `litEnv`, with `hasFreeIndex`), and the bound-key controls, evaluated at that same point: a
 satisfiable bound in each direction passes, a `k_max` too small and a `k_min` too large fail, a
-bound with no floor never passes vacuously, a vanished walk is caught, and a listing declaring
-only the exact keys gets the same verdict as before.
--/
+bound with no floor never passes vacuously, an empty timing walk is refused, and a block that
+declares only the exact keys is unaffected by the bound checker. -/
 
 namespace FormalRV.QParamSpecSys
 
@@ -31,20 +30,19 @@ structure SysVerdict where
   reaction  : Bool
   /-- Every declared gadget span covers its body. -/
   spansOK   : Bool
-  /-- **Did every call resolve?**  `false` means the numbers above are a report on a program with
-  a hole in it.  The parser refuses an undeclared callee, so this should be unreachable — and it is
-  reported anyway, because "unreachable" is what every silent zero in this repo was called first. -/
+  /-- Every call was resolved. If this is `false`, the numbers above leave out the bodies of the
+  unresolved calls. The parser refuses an undeclared callee, so a parsed file should always give
+  `true`. -/
   fullyResolved : Bool
   /-- The six system parameters — bandwidth, runtime, peak qubits/width/decoders/factories. -/
   spec      : SysSpec
   deriving DecidableEq, Repr
 
-/-- `d`, `react` and `F` come from the listing's own header (`# schedule …`), not from a caller's
-choice — a verdict computed at a different distance than the one the listing was compiled at is the
-defect `system-layer` errata already found once (a d=27 schedule priced as d=51). -/
+/-- The verdict for a parsed file, with durations from `P`. The factory count `F` comes from the
+header of the listing (`# schedule …`), with default `1`. -/
 def verdictOf (f : SysFile) (P : SysParams) (env : String → Nat) : SysVerdict :=
-  -- No `d` and no `react` argument any more.  Both were code/round-flavoured; the durations come
-  --   from `P`, which is the parsed machine block, and the reaction budget is `P.decoderLatencyNs`.
+  -- The durations come from `P`, the parsed machine block, and the reaction budget is
+  -- `P.decoderLatencyNs`.
   let F := f.header.factories.getD 1
   -- Every column below is taken on the **resolved** program.  Taken on `f.body` they would
   --    report a listing whose gadgets are empty — all-zero cost, every invariant vacuously true.
@@ -61,9 +59,8 @@ def verdictOf (f : SysFile) (P : SysParams) (env : String → Nat) : SysVerdict 
     fullyResolved := !p.hasCall,
     spec := specOf P env p f.gadgets }
 
-/-- The parameter point the shipped corpus was emitted at.  Every symbolic name resolves to 0
-here because the listings are fully instantiated — they contain no free variable.  `Pins.lean`
-checks that claim rather than assuming it. -/
+/-- The parameter point that sends every name to `0`. It is right only for a listing without a free
+variable, which `hasFreeIndex` decides. -/
 def litEnv : String → Nat := fun _ => 0
 
 /-- Does the program mention any variable?  The control for `litEnv`: if a listing did contain a
@@ -72,9 +69,8 @@ def idxHasVar : IdxExpr → Bool
   | .lit _ => false
   | .var _ => true
   | .add a b | .sub a b | .mul a b | .pow a b => idxHasVar a || idxHasVar b
-  -- `div`/`mod`/`arr` arrived with the `.qec` lowering; spelled out rather than absorbed by a
-  --   catch-all, because a missed arm here answers "no free index" and `litEnv` then sends a real
-  --   parameter to `0` — the exact mispricing this predicate exists to prevent.
+  -- Every constructor is written out, because a catch-all arm could answer "no free index" for an
+  -- expression that has one.
   | .div a b | .mod a b => idxHasVar a || idxHasVar b
   -- A table read is a free index whatever its subscript is.  `tSynth[0]` has a literal subscript
   --   but its value comes from a table no `.sysprog` carries, so a listing containing one cannot be
@@ -104,12 +100,8 @@ def opHasVar (o : SysOp) : Bool :=
 figure computed at `litEnv` sends each variable to 0, which is sound only for a listing that has
 none.
 
-**This walked `opsOf` and so could not see a loop bound.**  `opsOf` flattens to instructions
-and discards `lo`/`hi`/`period` — so `for r in 0 ..< R` answered `false`, `litEnv` sent `R` to 0,
-and the loop contributed nothing to the makespan.  A parametric listing was priced at `span = 0`
-and the check that exists to catch exactly that mispricing waved it through.  Found the moment the
-first genuinely parametric listing was emitted: the construct most likely to be mispriced was the
-one construct the control was blind to. -/
+The walk includes loop bounds and periods, which `opsOf` discards. For `for r in 0 ..< R`, `litEnv`
+would send `R` to 0 and the loop would add nothing to the makespan. -/
 def hasFreeIndex (p : SysProg) : Bool := go [p]
 where
   go (stack : List SysProg) : Bool :=
@@ -128,31 +120,22 @@ where
     | .call _ args t :: rest =>
         idxHasVar t.value || args.any idxHasVar || go rest
   termination_by (stack.map SysProg.nodes).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
 /-! ## §5c. The bound-key controls.
 
-They live here, not beside §5b′, for one reason: `litEnv` — the parameter point every control is
-evaluated at — is defined in §6 below the definitions it is used with, and a control evaluated at a
-different env would be a control on a different program.  A second zero-env defined next to the
-checker would be exactly the two-defaults-for-one-parameter shape `dOf` was built to end. -/
+They are evaluated at `litEnv`, the parameter point defined in §6. -/
 
-/-! ### The negative controls — one per direction, and one for the floor itself.
+/-! ### The negative controls: one per direction, and one for the floor.
 
-**A bound checker that accepts everything is the failure mode here**, and only a control that fails
-proves it does not.  Three shapes are pinned below and each `== false` is the whole evidence for one
-claim:
+1. A `k_max` that is too small must fail.
+2. A `k_min` that is too large must fail.
+3. `runtime_ns_min: 5000` must fail although `5000 ≤ 6000`, the makespan of this listing. The floor
+   is a property of the program and the machine, while the makespan also depends on the start times
+   the author chose.
 
-1. `k_max` too small must FAIL — the upper direction refuses.
-2. `k_min` too large must FAIL — the lower direction refuses.
-3. **`runtime_ns_min: 5000` must FAIL even though `5000 ≤ 6000 = this listing's makespan`.**
-   This is the control that separates a floor from a measurement: a checker that compared `k_min`
-   against the computed column would pass it, and would be reporting a property of the author's
-   chosen start times as a property of the program.  It is the single control that would catch the
-   careless implementation of this whole section.
-
-`#guard`, not a theorem.  These are kernel evaluations of the checker on a hand-built program;
-nothing below is proved about executions of `ctlProg`. -/
+These are `#guard` evaluations of the checker on a small program, not theorems about its
+executions. -/
 
 /-- Controls only.  Atomic latencies chosen so the arithmetic is legible: a magic draw holds
 2000 ns. -/
@@ -190,16 +173,11 @@ private def ctlQubits : SysProg :=
 #guard (specOf ctlP litEnv ctlQubits).peakQubits == 3
 #guard (match magicSupplyFloorOf ctlProg ctlMachine with | .ok n => n | .error _ => 0) == 4000
 
-/-! ### Control (4) — the vanished walk.  Found on `Grover.sysprog`:
-makespan 0 with 31560 resolved ops and no `witness`, because `windows` skips a `forRange`
-whose trip count grounds to `0`.  Every `k_max` is then trivially true — a bound satisfied by a
-schedule that does not exist.
+/-! ### Control (4): an empty timing walk.
 
-On today's corpus this is unreachable through `#sys_resource`, and that is not a reason to skip
-it: Grover declares no `machine { … }` block, so `paramsOf` is `none` and gate (0b) refuses before
-any bound is read.  The hole opens exactly when a listing gains a machine block — which is what the
-`machine`-declaration work does.  So this control guards a state this tree is about to enter, not
-one it is in. -/
+`windows` skips a `forRange` whose trip count evaluates to `0`. A listing with symbolic loop bounds
+and no `witness` therefore has makespan `0` although it has instructions, and every `k_max` would
+hold trivially. -/
 private def ctlVanished : SysProg :=
   -- `n` is unbound, so `litEnv` grounds it to 0: zero trips, and the body never runs.
   Parser.spine [
@@ -213,12 +191,10 @@ private def ctlVanished : SysProg :=
 #guard 0 < (costOf ctlVanished).ops
 #guard scheduleIsVacuous ctlP litEnv ctlVanished == true
 
-/-! And the absurd bound is refused, not satisfied.  `runtime_ns_max: 1` on a program that
-resolves to real instructions must not pass because the walk lost them. -/
+/-! The bound `runtime_ns_max: 1` is refused on this program. -/
 #guard specBoundsOK ctlP litEnv ctlVanished ctlMachine [("runtime_ns_max", 1)] == false
 
-/-! And the gate does not fire on a healthy listing — otherwise it would refuse everything and
-the control above would prove nothing. -/
+/-! The check does not refuse a listing whose timing walk is not empty. -/
 #guard scheduleIsVacuous ctlP litEnv ctlProg == false
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_max", 6000)] == true
 
@@ -259,11 +235,10 @@ column with no schedule-invariant floor is a fourth.  Each is `false`, never `tr
 #guard specBoundsOK ctlP litEnv ctlQubits ctlMachine [("peak_qubits_min", 1)] == false
 #guard specBoundsOK ctlP litEnv ctlQubits ctlMachine [("peak_decoders_min", 0)] == false
 
-/-! ### The exact keys are untouched — a listing declaring only them gets today's verdict.
+/-! ### A block with only exact keys.
 
-The regression that matters: `specSpecOK` is not consulted by anything above, and the bound
-checker is `[]`-valued on a block containing no bound key.  So a corpus listing's verdict is the
-conjunction of exactly what it was, plus `true`. -/
+`specSpecOK` checks these keys. The bound checker returns `[]` on a block that contains no bound
+key. -/
 #guard specSpecOK ctlP litEnv ctlProg [("runtime_ns", 6000)] == true
 #guard specSpecOK ctlP litEnv ctlProg [("runtime_ns", 5999)] == false
 #guard specBoundFailures ctlP litEnv ctlProg ctlMachine [("runtime_ns", 6000)] == []

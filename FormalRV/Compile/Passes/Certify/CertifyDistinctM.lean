@@ -20,9 +20,9 @@ accepts, that a syntactic test on the target suffices.
   and an ancilla register past them; `distinctBS`, the test that reads only the target and the
   segment table: every factor's logical index is below its family's `k` and its block below the
   family's count; two factors on one block commute.  `distinctBS_sound`.
-* `distinctBM`, `distinctBMP`: the test for `multiFamily` and `multiFamilyPad`;
-  `compile_sound_certified_distinctM(Pad)` and the hygienic ones: the end-to-end theorems with the
-  model obligation `qokB (distinctBM ...)`.
+* `CertifyDistinctMulti` applies the test to the registers `multiFamily` and `multiFamilyPad`
+  (`distinctBM`, `distinctBMPad`) and states the end-to-end theorems whose model obligation is
+  `qokB (distinctBM ...)`.
 -/
 
 set_option autoImplicit false

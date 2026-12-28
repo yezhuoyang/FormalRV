@@ -312,9 +312,9 @@ theorem relLoopParL_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → 
     hω0 _ (fun j hj ↦ by rw [hrec f j hj, hfr j hj]),
     hω0 _ (fun j hj ↦ by rw [hrec g j hj, hgr j hj]), star_one, mul_one, one_smul]
 
-/-- **the phase-free loop followed by the parity command, on a basis pair**: the same fair
-record mixture as `relLoop_pair`, the command `Q` read only on pairs with equal records
-(`relLoopParL_pair` at `L = id`) -/
+/-- **the phase-free loop followed by the parity command, on a basis pair**: the fair mixture over
+the records, with the command `Q` read only on pairs with equal records (`relLoopParL_pair` at
+`L = id`) -/
 theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → ℂ)
     (β : Nat → (Nat → Bool) → Bool) (pos : Nat → Nat) (cb W : Nat) (hcbd : cb + W ≤ dim)
     (hpos : ∀ i, i < W → pos i < cb)

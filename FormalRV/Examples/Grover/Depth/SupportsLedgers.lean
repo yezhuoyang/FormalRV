@@ -24,7 +24,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.Layering.Serial
 
-/-! ## §13.2′  `Circ.reverse` reverses the supports list.  (foundation lane, bonus rung) -/
+/-! ## §13.2′  `Circ.reverse` reverses the supports list.   -/
 
 /-- **`ctrls` is pinned to `[]`; the ∀-`ctrls` form is false.**
 
@@ -348,8 +348,7 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
         (Circ.callRev "andChain"
           [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)] MapExpr.idM))
       = some A.reverse := by
-    -- Fuel shifted by one: `elab_inv` consumed a level (the node was a node); `elab_callRev`
-    -- peels a name and leaves the call at the same fuel, so both helpers move up one.
+    -- `elab_callRev` leaves the call at the same fuel, so the two helpers are used at `f + 1`.
     rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl,
       opSupports_reverse env aenv _ off deps (andChain_elab_cRev aenv env (f + 1) _ _),
       hchain (f + 1)]
@@ -792,9 +791,8 @@ theorem groverIterBody_eq :
 /-- **The record slot is `(rec + n) + i`, not `rec + i`** (the classical register is
     private and 0-based at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's
     `c[k]` to the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the
-    record band sits immediately above the data band).  This `rfl` is the drift detector against the
-    shipped `FormalRV.QParamSpec.Programs.grover`: if the parse of `GroverLegacy.prog` ever stops
-    having this shape, this line fails, not something downstream. -/
+    record band sits immediately above the data band).  The equation is `rfl` on
+    `FormalRV.QParamSpec.Programs.grover`, the parse of `GroverLegacy.prog`. -/
 theorem groverProg_kLoop_eq :
     groverProg = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody

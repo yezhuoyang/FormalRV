@@ -49,12 +49,9 @@ def stmtSyscalls : QECStmt → Nat
 
 /-! ### The syscall cost contract.
 
-A system call is not free.  Routing takes cycles to establish, decoding has a reaction latency, and
-a magic state costs both time and factory qubits.  Charging zero for all of it — which is what this
-layer did until now — makes every runtime figure an underestimate.
-
-The costs are a contract, like `RoutingSpec`/`PhysSpec`, because they are hardware facts this layer
-cannot derive. -/
+Routing takes cycles to establish, decoding has a reaction latency, and a magic state costs both
+time and factory qubits. The costs are fields of a contract, like `RoutingSpec` and `PhysSpec`,
+because they are hardware facts that this layer cannot derive. -/
 
 /-- **The syscall cost contract.**  Latencies in syndrome cycles; factory qubits in tiles. -/
 structure SyscallSpec where
@@ -94,9 +91,8 @@ def stmtMagic (env : String → Nat) : QECStmt → Nat
   | .magic _ c _ => c.eval env
   | _ => 0
 
-/-- Seams one statement opens.  A `condMerge` opens exactly one seam — whichever branch runs, a
-single seam is opened and closed.  Letting the catch-all arm absorb it would silently price the
-adaptive primitive at zero, which §5's control rules out. -/
+/-- Seams one statement opens. A `condMerge` opens exactly one, whichever branch runs, and a
+`mergeBatch` counts as one seam. -/
 def stmtMerges : QECStmt → Nat
   | .mergeOp _ _ => 1
   | .condMerge _ _ _ => 1
@@ -288,10 +284,8 @@ theorem peak_is_loop_invariant_of_uniform (env : String → Nat) (v : String) (l
   rw [hn]
   exact maxOver_uniform _ n c _ h
 
-/-- **And the peak now reads its parameters.**  The negative control against the property this
-refactor destroyed: a loop allocating a patch of width `i` on trip `i` has a peak that grows.  Under
-the old environment-free `progPeakTiles` this program's demand was a constant, which is exactly how
-a data register could occupy no tiles. -/
+/-- The peak depends on the parameters: a loop that allocates a patch of width `i` on trip `i` has a
+peak that grows with the trip count. -/
 theorem peak_grows_with_a_parametric_body (env : String → Nat) :
     progPeakTiles env
       (.forRange "i" (.lit 0) (.lit 3) (.stmt (.alloc (.rect (.lit 1) (.lit 0) (.var "i"))))) =
@@ -353,11 +347,11 @@ RSA scale the audit must therefore be discharged through the uniformity shortcut
 theorem sumOver_costs_one_step_per_trip (start n : Nat) (f : Nat → Nat) :
     sumOver start (n + 1) f = f start + sumOver (start + 1) n f := rfl
 
-/-! ## §4. The triangular control — why the exact sum was necessary.
+/-! ## §4. The triangular control: the exact sum is needed
 
-A nest whose inner bound is the outer index.  The exact walk and the `trips × body@0` shortcut give
-different answers, so the shortcut's side condition is load-bearing.  This is the defect
-`LoopSound.loop_tally_unsound_on_triangular` records, not repeated here. -/
+The inner bound of this nest is the outer index. The exact walk and the shortcut `trips × body@0`
+give different answers, so the uniformity hypothesis of `progCycles_forRange_uniform` cannot be
+dropped. -/
 
 /-- `for i in 0..3: for j in 0..i: extract 1` — the shape of Shor's IQFT ladder. -/
 def triNest : QECProg :=

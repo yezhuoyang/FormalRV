@@ -17,10 +17,9 @@ back down to `OuterRelabel`, and `outerRelabel_control?` and `outerRelabel_contr
 
 ## Scope
 
-This module does not prove the matrix `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)`, the missing step
-that `ProgramRow` §13c names for (G2-1); `control_compile_adequate` is used only at `embedU` leaves.
-The `meas` arm is unreachable, since `Com.control?` refuses a measured body, as in
-`freshC_control?`.
+The matrix `useq` lift `(P0+P1A)(P0+P1B) = P0+P1(AB)` is proved in `QPE/ControlCompileChannel` and
+not here. This module uses `control_compile_adequate` only at `embedU` leaves. The `meas` arm is
+unreachable, since `Com.control?` refuses a measured body, as in `freshC_control?`.
 
 ## Why `OuterRelabel` alone is not enough (§Z)
 
@@ -81,12 +80,12 @@ theorem relabels_useq_iff {dim : Nat} (a b : BaseCom dim) (g : (Nat → Bool) �
 theorem relabels_meas_iff {dim : Nat} (n : Nat) (a b : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool)) : Relabels (Com.meas n a b) g ↔ False := Iff.rfl
 
-/-! # §2  A fresh leaf does not move the control wire — `hfix` is derived, not assumed
+/-! # §2 A fresh leaf does not move the control wire
 
-The task sketch carries `∀ f, g f c = f c` as a side condition.  It does not have to be assumed:
-`Com.control? c C = some C'` already forces `c ∉ u.support` at every `embedU` leaf, and a unitary
-that is `is_fresh` at `c` commutes with `pad_u c proj_b` (`pad_u_comm_uc_eval_of_fresh`), which pins
-the value of wire `c` after the relabel. -/
+The side condition `∀ f, g f c = f c` need not be assumed: `Com.control? c C = some C'` already
+forces `c ∉ u.support` at every `embedU` leaf, and a unitary that is `is_fresh` at `c` commutes with
+`pad_u c proj_b` (`pad_u_comm_uc_eval_of_fresh`), which pins the value of wire `c` after the
+relabel. -/
 
 theorem uvec_fixes_wire {dim c : Nat} (hc : c < dim) (u : BaseUCom dim)
     (hsupp : c ∉ u.support) (g : (Nat → Bool) → (Nat → Bool))
@@ -137,7 +136,7 @@ theorem relabels_fixesWire {dim c : Nat} (hc : c < dim) :
       rw [hcomp f, ihb b' hb g2 h2 (g1 f), iha a' ha g1 h1 f]
   | meas n a b _ _ => intro _ _ g hg _; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-! # §3  `Relabels` ⇒ `OuterRelabel` — the arrow down into the shipped §3 calculus -/
+/-! # §3  `Relabels` ⇒ `OuterRelabel` -/
 
 theorem outerRelabel_of_relabels {dim : Nat} :
     ∀ (C : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool)), Relabels C g → OuterRelabel dim C g := by
@@ -285,13 +284,13 @@ theorem outerRelabel_control?_gate {dim c : Nat} (hc : c < dim) (G : Gate)
   outerRelabel_control? (gateCom dim G) C' (Gate.applyNat G) hc h
     (leafWT_gateCom G hwt) (relabels_gateCom G hwt)
 
-/-! # §5b  The join — (G2-1) drops straight into `WorkBandLinearity` §9b
+/-! # §5b The band-2 rule of `WorkBandLinearity` for a controlled body
 
 `shorWorkClean_wire_of_R2`'s `hrel` slot is `OuterRelabel dim C2 g` for the loop body.  §4 supplies
 exactly that for a body that is a `Com.control?` compile, with `g` replaced by
-`Shor.ProgramAdapters.CircPairRail.cifSem c g`. ⇒ the row's residual (R2) becomes an obligation
-about `Shor.ProgramAdapters.CircPairRail.cifSem c g` — i.e. about the body's own basis action gated
-on the exponent wire, which is what the modexp induction speaks in. -/
+`Shor.ProgramAdapters.CircPairRail.cifSem c g`. The remaining obligation (R2) is then about
+`Shor.ProgramAdapters.CircPairRail.cifSem c g` — i.e. about the body's own basis action gated on the
+exponent wire, which is what the modexp induction speaks in. -/
 
 theorem shorWorkClean_wire_of_controlled_body (dim m bits R q c : Nat)
     (hfit : m ≤ dim) (hq : q < dim) (hc : c < dim)
@@ -402,7 +401,7 @@ theorem negI_outerRelabel : OuterRelabel 2 (Com.embedU negI) id := by
   simp only [id_eq, Matrix.conjTranspose_neg, Matrix.neg_mul, Matrix.mul_neg]
   exact neg_neg _
 
-/-- …and `Relabels` genuinely fails there.  So `Relabels` is strictly stronger. -/
+/-- …and `Relabels` fails there. So `Relabels` is strictly stronger. -/
 theorem negI_not_relabels : ¬ Relabels (Com.embedU negI) id := by
   intro h
   have hact := (relabels_embedU_iff negI id).mp h (fun _ => false)
@@ -505,7 +504,7 @@ private def badG1 : (Nat → Bool) → (Nat → Bool) := fun f => update f 0 fal
 private def badG2 : (Nat → Bool) → (Nat → Bool) := fun f => update f 1 true
 private def badF : Nat → Bool := fun k => decide (k = 0)
 
-/-- **`hfix` is load-bearing.**  Drop it and `ctrlRelabel_comp` is false. -/
+/-- `ctrlRelabel_comp` is false without `hfix`. -/
 theorem hfix_is_load_bearing :
     (¬ ∀ f, badG1 f 0 = f 0)
       ∧ Shor.ProgramAdapters.CircPairRail.cifSem 0 badG2
@@ -528,7 +527,7 @@ theorem cx_control? :
   show Com.control? 2 (Com.embedU (BaseUCom.CNOT 0 1 : BaseUCom 3)) = _
   rw [Com.control?_embedU_of_not_mem 2 _ (by simp [BaseUCom.CNOT]), control_CNOT]
 
-/-- **The witness.**  `ctrl₂ (CNOT 0 1)` — the shipped 15-gate `CCX 2 0 1` tree — relabels
+/-- **The witness.**  `ctrl₂ (CNOT 0 1)` — the 15-gate `CCX 2 0 1` tree — relabels
     the basis pairs by `Shor.ProgramAdapters.CircPairRail.cifSem 2 (Gate.applyNat (Gate.CX 0
     1))`. -/
 theorem witness_cCNOT :
@@ -542,7 +541,7 @@ private def wOff : Nat → Bool := fun k => decide (k = 0)
 
 /-- **Anti-vacuity.**  The witness's relabel is not `id` and not the uncontrolled gate: on
     `wOn` (control set) it flips wire 1; on `wOff` (control clear) it is the identity, while the
-    UNcontrolled `CX 0 1` flips wire 1 there too.  So the control genuinely gates. -/
+    uncontrolled `CX 0 1` flips wire 1 there too. -/
 theorem witness_cCNOT_nonvacuous :
     Shor.ProgramAdapters.CircPairRail.cifSem 2 (Gate.applyNat (Gate.CX 0 1)) wOn ≠ wOn
       ∧ Shor.ProgramAdapters.CircPairRail.cifSem 2 (Gate.applyNat (Gate.CX 0 1)) wOff = wOff
@@ -556,20 +555,15 @@ theorem witness_cCNOT_nonvacuous :
     have h1 := congrFun h 1
     simp [wOff, Gate.applyNat, update] at h1
 
-/-! # §Z The coverage limit, proved — `Relabels` is narrower than `Com.control?`'s domain
+/-! # §Z `Relabels` is narrower than `Com.control?`'s domain
 
-An adversarial re-check of this file produced the theorems below, and they are the honest boundary
-of everything above: **there are terms the control compiler accepts about which this file says
-nothing at all.**  `negI` is one, for the same phase-blindness reason that made
-`outerRelabel_is_NOT_enough` true — `Relabels` is a vector-level statement, so a global phase makes
-it FAIL where `OuterRelabel` merely could not be lifted.  A Hadamard leaf is another: not a basis
-permutation at all.
+`Com.control?` accepts bodies about which this module says nothing. `negI` is one: it is a global
+phase, so `Relabels` fails for it although `OuterRelabel` holds. A Hadamard leaf is another, because
+it is not a basis permutation.
 
-⇒ for a body that is a `Gate` tree, `relabels_gateCom` + `leafWT_gateCom` fill the `hrel` slot for
-free.  **For every other body shape the downstream obligation is now strictly harder than the
-`OuterRelabel` hypothesis it replaced**, because `Relabels` is strictly stronger
-(`negI_outerRelabel` + `negI_not_relabels` pin the strict containment).  That is the real price of
-soundness here, and it is not hidden. -/
+For a body that is a `Gate` tree, `relabels_gateCom` and `leafWT_gateCom` supply the hypotheses. For
+any other body the `Relabels` hypothesis is strictly stronger than `OuterRelabel`
+(`negI_outerRelabel`, `negI_not_relabels`). -/
 
 /-- `Relabels` fails for `negI` at every relabel, not just at `id`. -/
 theorem negI_not_relabels_any :
@@ -588,14 +582,13 @@ theorem negI_not_relabels_any :
   · rw [ite_eq_left hc] at hentry; norm_num at hentry
   · rw [ite_eq_right hc] at hentry; norm_num at hentry
 
-/-- …and `Com.control?` genuinely accepts that same term — it is in the compiler's domain. -/
+/-- `Com.control?` accepts the same term, so it is in the compiler's domain. -/
 theorem negI_in_domain :
     Com.control? 1 (Com.embedU negI) = some (Com.embedU (control 1 negI))
       ∧ Com.LeafWT (Com.embedU negI) :=
   ⟨negI_control?, negI_wt⟩
 
-/-- a Hadamard body is also in `Com.control?`'s domain and is not a basis permutation either —
-    so the gap is not a curiosity about one hand-built phase circuit. -/
+/-- a Hadamard body is also in `Com.control?`'s domain and is not a basis permutation either. -/
 theorem h_in_domain :
     Com.control? 1 (Com.embedU (BaseUCom.H 0 : BaseUCom 2))
       = some (Com.embedU (control 1 (BaseUCom.H 0))) :=

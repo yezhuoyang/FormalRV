@@ -5,47 +5,30 @@ import FormalRV.Descent.ApproxError
 import FormalRV.Verifier.ProofGate
 
 /-!
-  # `FormalRV.Descent.LadderProd` — gaps (C2) and (C3) of the AQFT error chain
+# The error bound of the compiled AQFT ladder
 
-  `FormalRV/Descent/ApproxError.lean` proved the telescoping step (`prod_dist_le`): replacing
-  factors inside a product of norm-≤-1 matrices moves the product by at most the sum of the
-  per-factor moves.  To use it on the actual compiler output
-  (`FormalRV.Framework.AQFTCompile.compileLadder`) three things were missing:
+`FormalRV/Descent/ApproxError.lean` proves the telescoping step (`prod_dist_le`): replacing factors
+inside a product of matrices of norm at most 1 moves the product by at most the sum of the moves of
+the factors. Applying it to the compiler output (`FormalRV.Framework.AQFTCompile.compileLadder`)
+needs three facts, which this file proves for the gates that occur in `compileLadder` and assembles
+into a circuit-level bound:
 
-  * **(C1)** each factor has `‖·‖ ≤ 1`;
-  * **(C2)** `uc_eval (compileLadder c rs)` written as a `List.prod`;
-  * **(C3)** the per-gate drop bound `‖uc_eval (controlled_Rz q t λ) − 1‖ ≤ |λ|` at the full
-    dimension `2^dim` (not the `2 × 2` toy version already in `ApproxError`).
+* **(C1)** each factor has `‖·‖ ≤ 1`;
+* **(C2)** `uc_eval (compileLadder c rs)` is a `List.prod`;
+* **(C3)** `‖uc_eval (controlled_Rz q t λ) − 1‖ ≤ |λ|` at the full dimension `2^dim` (`ApproxError`
+  has the `2 × 2` case).
 
-  This file closes all three, **for the gates that actually occur in `compileLadder`**, and
-  assembles them into a circuit-level bound on the compiled ladder.
+`controlled_Rz` is a controlled phase, hence diagonal in the computational basis: it scales
+`f_to_vec dim f` by `if f q ∧ f t then e^{iλ} else 1`
+(`FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct`). With the big-endian decoder
+`basis_vector_eq_f_to_vec_nat` and `matrix_eq_of_basis_action` this gives
+`uc_eval (controlled_Rz q t λ) = Matrix.diagonal (crzDiag …)`. The entries are unimodular, which
+gives (C1), and `Matrix.l2_opNorm_diagonal` with `ApproxQFT.dropRotationError_le` gives (C3).
 
-  ## Route
-
-  (C3) is the one with content.  `controlled_Rz` is a controlled phase, hence diagonal in the
-  computational basis.  The repo already proves its basis-vector action
-  (`FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` : it scales `f_to_vec dim f` by
-  `if f q ∧ f t then e^{iλ} else 1`).  Combining that with the big-endian decoder
-  `basis_vector_eq_f_to_vec_nat` and `matrix_eq_of_basis_action` turns the action statement into
-  an honest matrix identity `uc_eval (controlled_Rz q t λ) = Matrix.diagonal (crzDiag …)`.
-  From there `Matrix.l2_opNorm_diagonal` reduces every operator-norm question about the gate to a
-  sup over its (explicit) diagonal entries, and `ApproxQFT.dropRotationError_le` finishes.
-
-  The same diagonal form gives (C1) for free: the entries are unimodular, so `‖·‖ = 1`.
-
-  ## Endianness
-
-  `funbool_to_nat` is documented big-endian (`FormalRV/Core/QuantumLib.lean` — `f 0` is the
-  most-significant bit) and `nat_to_funbool n j i = (j / 2^(n-1-i)) % 2 = 1` is its inverse.
-  `crzDiag` is stated in terms of `nat_to_funbool`, so it inherits exactly that convention; no
-  independent bit-order choice is made here.
-
-  ## Numerical validation
-
-  Genuinely impossible for these objects: `uc_eval` is `noncomputable` (it goes through
-  `Complex.exp` and `Matrix.reindex`), so `#eval`/`#guard` cannot touch it.  In place of numeric
-  spot-checks the file carries symbolic spot-checks (`ladder_prod_spot_check_*`) that pin the
-  (C2) orientation on 0-, 1- and 2-element ladders — the thing a numeric check would have caught.
+`crzDiag` is stated with `nat_to_funbool`, the inverse of `funbool_to_nat`, so its bit order is
+big-endian (`f 0` is the most significant bit, `FormalRV/Core/QuantumLib.lean`). `uc_eval` is
+noncomputable, so no `#guard` can evaluate it; the theorems `ladder_prod_spot_check_*` check the
+order of the factors in (C2) on ladders of 0, 1 and 2 elements instead.
 -/
 
 namespace FormalRV.Descent.LadderProd

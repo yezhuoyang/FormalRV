@@ -65,15 +65,12 @@ theorem progDenote_record (d : Nat) (ω : Nat → Bool) (outs : List Bool)
 
 /-! ## §2. The split correction is the xor correction.
 
-The load-bearing fact is `P · P = 1`.  On the branch where both outcomes are `1` the XOR parity
-is `0`, so `lowerRotN` applies nothing — while the emitter applies `P` twice.  These agree only
-because a Pauli product is an involution.  Without that the two lowerings would differ on a quarter
-of the branches, which is exactly the kind of defect a spot check at one outcome misses. -/
+On the branch where both outcomes are `1` the XOR parity is `0`, so `lowerRotN` applies nothing,
+while the emitter applies `P` twice. The two agree because `P · P = 1` for a Pauli product. -/
 
 /-- **The core identity.**  Two single-outcome corrections by `P` compose to the one
-XOR-parity correction by `P`.  The load-bearing fact is `P · P = 1`: on the branch where both
-outcomes are `1` the XOR parity is `0`, so the combined form applies nothing while the split form
-applies `P` twice.  They agree only because a Pauli product is an involution. -/
+XOR-parity correction by `P`.  On the branch where both outcomes are `1` the XOR parity is `0`, so
+the combined form applies nothing while the split form applies `P` twice, and `P · P = 1`. -/
 theorem stmtDenote_correct_split (d : Nat) (outs : List Bool) (b : Bool)
     (c c' : Nat) (P : PauliProduct) :
     stmtDenote d outs b (.correct [c'] P []) * stmtDenote d outs b (.correct [c] P [])
@@ -116,8 +113,8 @@ def quarterBlockEmitted (a c r₀ r₁ : Nat) (P : PauliProduct) (neg : Bool) : 
   ++ (if neg then [PPMStmt.frame P] else [])
 
 /-- **The local rule, verified.**  What the emitter produces for a π/4 rotation denotes
-exactly what the proved ground lowering does — so `lowerRotN_denote_deep` and everything above it
-now say something about the compiler's own output. -/
+exactly what the proved ground lowering does — so `lowerRotN_denote_deep` applies to the compiler's
+own output. -/
 theorem quarterBlock_denote (d : Nat) (ω : Nat → Bool) (outs : List Bool)
     (a c r₀ r₁ : Nat) (P : PauliProduct) (neg : Bool) :
     progDenote d ω outs (quarterBlockEmitted a c r₀ r₁ P neg)
@@ -275,7 +272,7 @@ theorem quarterBlockGated_denote_on (d : Nat) (ω : Nat → Bool) (outs : List B
   have hx : ∀ ext : List Bool, xorParity (outs ++ ext) [g] = true := by
     intro ext
     -- `simp` normalises `List.getD` to `getElem?`; the hypothesis must be moved into that form
-    --   or it does not fire.  Same trap as §8.
+    --   or it does not fire.
     have h' : (outs ++ ext)[g]?.getD false = true := by simpa [List.getD] using hg ext
     simp [xorParity, List.getD, h']
   have hx0 : xorParity outs [g] = true := by simpa using hx []
@@ -299,8 +296,7 @@ branches instead and repairs the difference with a gated `quarterRot`.
     rotOf (π/4) P · rotOf (−π/8) P = rotOf (π/8) P
 
 So the `a = 0` branch (`tBlock_branch_00`, `rotOf (π/8)`) and the `a = 1` branch (wrong sign, then
-the gated π/4) **land on the same rotation**.  That is the content of the π/8 local rule, and it is
-now a theorem rather than a numeric observation. -/
+the gated π/4) **land on the same rotation**.  That is the content of the π/8 local rule. -/
 
 /-- **The sign repair.**  A π/4 rotation about the same axis turns the `a = 1` branch's
 `rotOf (−π/8)` into the `rotOf (π/8)` the `a = 0` branch already has.  `hM` — the axis is an
@@ -395,9 +391,8 @@ theorem eighthBase_denote (n : Nat) (P : PauliProduct)
 applies a `π/4` rotation exactly on the second branch (that is what the `cond` gates), and the two
 branches then agree: the block performs `exp(−i(π/8)P)` whatever was measured.
 
-This is why the gate is a gate.  Applying the repair unconditionally would over-rotate the `o₀ = 0`
-branch by `π/4`; not applying it would leave the `o₀ = 1` branch at the wrong sign.  The conditional
-is load-bearing, and `rotOf 0 = 1` is the whole content of the `else`. -/
+Applied unconditionally, the repair would over-rotate the `o₀ = 0` branch by `π/4`; without it, the
+`o₀ = 1` branch would keep the wrong sign. In the `else` case the proof is `rotOf 0 = 1`. -/
 theorem eighth_rule (o₀ : Bool) (n : Nat) (P : PauliProduct) (ψ : Fin (2 ^ n) → ℂ) :
     (rotOf (if o₀ then Real.pi / 4 else 0) (axisMat n P)).mulVec
         ((rotOf (eighthAngle o₀) (axisMat n P)).mulVec ψ)

@@ -2,13 +2,8 @@
 -- divergence is this repo's convention.
 import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.QParamSpec.Core.SpecAst
--- **The ket reader, imported rather than rebuilt.**  `assumes`/`ensures` carry the state
--- language of `GRAMMAR.md` §6 (`Band`/`Writer`/`Ket`/`Assertion`), and that grammar already has a
--- reader: `QParamParser.parseAssertion`.  This file used to skip both lines (`specLinesNotYet`), so
--- a malformed assertion in a shipped `.prog` was invisible on this rail.
--- No cycle: `QParamParser → QParamAst → QParamExpr → Mathlib`, and none of the three names this
---   module.  A second ket AST here would be exactly the duplicate rail the one-grammar rule
---   forbids.
+-- The reader of `assumes` and `ensures`, the state language of `GRAMMAR.md` §6, is
+-- `QParamParser.parseAssertion`.
 import FormalRV.QParamSpec.QParam.QParamParser
 
 /-!
@@ -37,7 +32,7 @@ def drp (s : String) (n : Nat) : String := (s.drop n).toString
 def drpR (s : String) (n : Nat) : String := (s.dropEnd n).toString
 
 -- Splits at bracket depth zero.  A flat `splitOn ","` tore nested calls in half:
--- `GRAMMAR.md:374` writes `[q: max(ctrl+1, posBase+posStride*W), …]`, which became
+-- `GRAMMAR.md` writes `[q: max(ctrl+1, posBase+posStride*W), …]`, which became
 -- `["q: max(ctrl+1", "posBase+posStride*W)"]` — the source of every `unparseable index
 -- expression: max(ctl` and of `Shor.prog`'s `empty index expression`.
 def splitCommas (s : String) : List String := Id.run do
@@ -89,19 +84,16 @@ structure GadgetDecl where
 instance : Inhabited GadgetDecl :=
   ⟨{ name := "", params := [], width := .lit 0, cwidth := .lit 0, body := .skip }⟩
 
-/-- Erase the declarations: the `GadgetDef` the rest of the project consumes.
-    `doc := ""` — the surface carries no docstring, so inventing one here would be a fiction.
-    `Exercise/ProgramsQ.lean` compares `name`/`params`/`body` for exactly that reason. -/
+/-- Erase the declarations: the `GadgetDef` that the rest of the project uses. The surface syntax
+has no docstring, so `doc` is empty, and `FormalRV/QParamSpec/ProgramsQ.lean` compares only `name`,
+`params` and `body`. -/
 def GadgetDecl.toDef (d : GadgetDecl) : GadgetDef :=
   { name := d.name, params := d.params, body := d.body, doc := "" }
 
-/-! ### The refusal type.
+/-! ### The refusal type
 
-It is declared here, above `ProgFile`, and not at §7 where `checkFile` spends it.  Two
-things now need it before §7: `ProgFile` carries the define-expansion refusals the parser
-records (below), and the spec-side expression parser (§2) is `Except`-over-`State` in exactly
-this type.  Moving the declaration is the whole of the change — `checkFile` is still the only
-function that throws one, and `Err.pretty` is still the only spelling of one. -/
+`checkFile` (§7) throws these errors. The type is declared here because `ProgFile` and the spec-side
+expression parser (§2) record refusals of this type. -/
 
 /-- `checkFile` refuses with one of these. -/
 inductive Err where
@@ -113,12 +105,9 @@ inductive Err where
       and a silent `0` on a body that measures is exactly the missing declaration this field
       exists to make impossible. -/
   | undeclaredRecords (gadget : String) (sites : Nat)
-  /-- An `uncompute` whose callee is not reversible.  `Circ.reverse` leaves an `Rz`
-      exactly as it found it, and `Rz q k` denotes `diag(1, e^{−iπ/2^k})` — a fixed sign whose
-      conjugate no `Rz` expresses.  So a reversed region containing one is silently the wrong
-      circuit.  This is the obligation the deleted `Circ.inv` node could never discharge: it sat
-      over an arbitrary term whose eventual content was unknown at a symbolic `n`, whereas a
-      reversed call names its callee and the closure is decidable here. -/
+  /-- An `uncompute` whose callee is not reversible. `Circ.reverse` leaves an `Rz` unchanged, and
+  `Rz q k` denotes `diag(1, e^{−iπ/2^k})`, whose conjugate no `Rz` expresses, so the reverse of a
+  region that contains one is the wrong circuit. -/
   | irreversible (site : String) (callee : String)
   /-- A record slot written twice.  Records start at |0> and `Com` has no way to clear a
       wire, so `measure q -> c[k]` is `k := k XOR outcome`.  One write is therefore an assignment;
@@ -133,19 +122,15 @@ inductive Err where
       so there is no layout to get wrong and no reuse to detect later. -/
   | slotOutOfOrder (gadget : String) (expected got : GExpr)
   /-- A slot outside the declared classical width.  `c: K` is the top of the range, exactly as
-      `q: W` is for wires.  Its absence is what let `measurePhase[c: 1]` write `c[rec+i]` for
-      `i < n`: the only check was a site count, and a loop is one site. -/
+      `q: W` is for wires. -/
   | slotOutOfWidth (gadget : String) (slot width : GExpr) (sv wd : Nat)
   /-- The first slot a unit writes is not `c[0]`.  Slots are handed out first-come-first-serve
-      from zero; `slotOutOfOrder` only made them consecutive, so a unit could legally start at 8 and
-      leave `c[0..7]` dead.  That is what `measurePhase` did with `c[rec+i]`. -/
+      from zero; `slotOutOfOrder` only asks that they are consecutive. -/
   | slotsDoNotStartAtZero (gadget : String) (first : GExpr)
   /-- A record origin at a foreign base.  Every slot a unit is responsible for -- written
       directly, or written by a callee at the base this unit hands it -- lives in one band: the
       program's starts at its declared `q:` width, a gadget's at its record-base parameter.  An
-      origin based anywhere else re-bases the register mid-flight, which is exactly how
-      `MeasAdderLegacy.prog` and `LookupLegacy.prog` shipped with a free `cb` and slots `[0, cb)`
-      dead. -/
+      origin based anywhere else moves the register in the middle of the unit. -/
   | recBaseNotOwn (gadget : String) (origin base : GExpr)
   /-- The first record write is not at the unit's own base.  `slotsDoNotStartAtZero` says
       this of slots a unit writes directly, and only when the offset is closed.  This says it of
@@ -165,9 +150,8 @@ inductive Err where
       a write is an XOR into a zero slot, `n` trips leave the outcome scrambled and any `when` on
       it reads a bit that is `0` whenever `n` is even.
 
-      It is the same defect for a delegated origin: `for 0 <= k < m: g(cb)` hands every trip the
-      same base.  And it is direction-blind — `forRangeDown` has the same hole, so the descending
-      arm is not safe merely because its first-trip index fails to normalise. -/
+      A delegated origin has the same defect: `for 0 <= k < m: g(cb)` hands every trip the same
+      base. The clause also covers `forRangeDown`. -/
   | recOriginLoopInvariant (gadget binder : String) (origin : GExpr)
   /-- Two record origins that can both run and name the same slot.
 
@@ -179,10 +163,10 @@ inductive Err where
       This is the collision half of the sibling-call hole, not the whole of it.  It fires on
       origins that are syntactically the same slot after `normE`; it says nothing about siblings
       that merely overlap or leave a gap (`g(cb)` then `g2(cb+500)`).  Partitioning needs a
-      symbolic slot count per callee, and `c: K` is a base-relative top of range — three
-      record-carrying gadgets declare no `c:` at all, `normE` has no ℕ-subtraction rules, and the
-      partition identities the shipped programs satisfy (`cb+1+(n-2) = cb+n-1`) are false without
-      an `n ≥ 2` side condition the header grammar cannot express. -/
+      symbolic slot count per callee, and `c: K` is a base-relative top of range — `normE` has no
+      ℕ-subtraction rules, and the partition identities the shipped programs satisfy
+      (`cb+1+(n-2) = cb+n-1`) are false without an `n ≥ 2` side condition the header grammar cannot
+      express. -/
   | recOriginsCollide (gadget : String) (slot : GExpr)
   /-- A `spec <unit>:` for a unit the file does not declare.  Without this the block is dead
       text: nothing would ever look it up, and a typo would be a spec attached to nothing. -/
@@ -207,38 +191,31 @@ inductive Err where
       `SProp.holds` binds it by consing at the front, so a `params dim` entry would be shadowed —
       i.e. silently ignored — which is why it is refused instead. -/
   | specDimDeclared
-  /- ### The `define` clauses — `SpecTem/GRAMMAR.md` §5
+  /- ### The `define` clauses (`GRAMMAR.md` §5)
 
-  **Why they are `Err`s and not parse errors, when the expansion happens in the parser.**
-  A bare `throw "…"` out of `parseFile` is attributable to nothing: `ParserCheck.verdictOf` reports
-  every one of them as the single string `"parse error"`, so a control asserting it cannot tell
-  the arity clause from the scope clause from a typo in the fixture — the
-  `a-control-asserting-refused-is-not-a-control` defect, in a new column.  So the parser records
-  a call-site refusal in `ProgFile.defineErrs` and expands to the unforgeable placeholder
-  `#define`; `checkFile` throws the first recorded one before any other clause runs.  Every door
-  into this tree is `parseChecked` (= `parseFile` ▸ `checkFile`), so no consumer can see the
-  placeholder — and if one ever could, `#define` is a free name and `specFreeName` refuses it. -/
+  The parser records these refusals in `ProgFile.defineErrs` and puts the placeholder `#define` in
+  the place of the call. `checkFile` throws the first one recorded. A plain parse error would not
+  say which clause failed.
+
+  `parseFile` skips the bodies of `define`s, so a call to a declared `define` in a `requires` is
+  accepted and keeps the placeholder, which `checkFile` allows. `QParamParser` reads the `define`s
+  and resolves such calls. -/
   /-- Two `define`s with one name.  Expansion is by substitution, so two equations are two
       definitions and nothing chooses between them.  (`f(0,…)`/`f(k+1,…)` also lands here, and is
       diagnosed as `specDefineRecursive` first.) -/
   | specDefineDuplicate (name : String)
-  /-- A recursive `define` — **the stated limitation**.  `GRAMMAR.md` §5 admits
-      `f(0, …)` / `f(k+1, …)`, recursion on the first argument by `Nat.rec`.  Parse-time expansion
-      cannot implement it: substituting the body at the call site does not terminate, and there is
-      no `SProp` constructor to carry the fixpoint (adding one is a proposition-layer change, not a
-      parser change).  It is refused by name rather than accepted and mis-expanded, because a
-      `define` that silently expanded one level would be readable, self-consistent and wrong —
-      exactly the mis-transcription §5 warns about. -/
+  /-- A recursive `define`. `GRAMMAR.md` §5 admits recursion on the first argument, `f(0, …)` and
+  `f(k+1, …)`. Expansion by substitution does not terminate on it, so it is refused by name. -/
   | specDefineRecursive (name : String)
   /-- A formal that shadows something.  A `params`/`arrays` entry, the reserved `dim`, or
-      another formal of the same `define`.  Both readings type-check and denote different numbers
+      another formal of the same `define`. Both readings are legal and denote different numbers
       (`GRAMMAR.md` §4 makes the same point about gadget formals). -/
   | specDefineShadowsParam (name formal : String)
   /-- A `define` body that reads something that is not its own formal — including a file-level
-      `params` entry, which is the deliberate part.  A `define` is expanded at the call site, so a
-      body naming a `param` would silently capture a value its caller never passed; and since
-      `GExpr.eval` reads an unbound name as `0`, the clause would be false everywhere and every
-      theorem under it vacuous.  Same defect class as `specFreeName`, one level in. -/
+      `params` entry. A `define` is expanded at the call site, so a body naming a `param` would
+      silently capture a value its caller never passed; and since `GExpr.eval` reads an unbound name
+      as `0`, the clause would be false everywhere and every theorem under it vacuous.
+      `specFreeName` is the same check on a `requires`. -/
   | specDefineFreeName (name free : String)
   /-- A call to a `define` nothing declares. -/
   | specDefineUnknown (unit callee : String)
@@ -381,38 +358,16 @@ structure ProgFile where
   maps    : List MapDef := []
   gadgets : List GadgetDecl := []
   prog    : Circ := .skip
-  /-- **The program's name — what its `spec` block names it by.**  `GRAMMAR.md` §9.1:
-      "program blocks are named, and the name binds the spec".  The named arm of pass 2 has read
-      this name since named programs were introduced, checked it with `isIdent` — and then dropped
-      it on the floor, because there was no field to put it in.  `checkFile` was left comparing
-      `s.unit == "program"` against a literal, so `spec dj:` over `program dj[…]:` was refused as
-      "this file declares no unit called `dj`" and three of the eight corpus files could not parse.
-
-      Defaulted to `"program"`, which is exactly the anonymous form's unit name — so every
-      `{ f with … }` update, the `Inhabited` instance, and all five `Exercise/programs/*.prog`
-      files (which write `program[…]:` and `spec program:`) are unaffected. -/
+  /-- The program's name, by which its `spec` block refers to it (`GRAMMAR.md` §9.1). The default
+  `"program"` is the name of an anonymous `program[…]:` block. -/
   progName : String := "program"
-  /-- **Every `program` block the file declares, in order.**  `GRAMMAR.md` §9.1 rules that
-      program blocks are named and that the name binds the spec — and a file may declare more than
-      one: `GE2021.prog` has `ge2021Ideal` and `ge2021Semiclassical`, the ideal and
-      semiclassical readouts of the same algorithm, and §9.1's own text names both.
-
-      Before this field the second block silently replaced the first, because `prog`/`qubits`/
-      `records` are one triple and pass 2 assigned them.  A whole program vanished by assignment.
-
-      `prog`/`qubits`/`records`/`progName` above remain the first program, so every consumer that
-      reads them — and there are several, including `Show.renderFile` and `ParserCheck.fileCensus` —
-      keeps working unchanged on the single-program files that are the overwhelming majority. -/
+  /-- Every `program` block of the file, in order. A file may declare more than one: `GE2021.prog`
+  has `ge2021Ideal` and `ge2021Semiclassical`, the ideal and the semiclassical readout of one
+  algorithm. The fields `prog`, `qubits`, `records` and `progName` above describe the first. -/
   programs : List ProgramDecl := []
-  /-- `spec <unit>:` blocks.  Phase 1 carries only their `requires` line
-      (`Exercise/Core/SpecAst.lean`).  Defaulted, so every `{ f with … }` update and the
-      `Inhabited` instance below are unaffected — that is why the field is safe to add.
-
-      **The `requires` stored here is fully expanded.**  A `define` call has already been
-      substituted away by the time it lands in this field, which is the design ruling: `SProp`
-      gains no constructor, `holdsIn` is untouched, and the reflected datum is the proposition
-      itself.  The call site is therefore not recoverable from this field — see
-      `Exercise/Show.lean`'s round-trip note for what that costs and what replaces it. -/
+  /-- The `spec <unit>:` blocks. This reader keeps the unit, the binders and the `requires` line
+  (`SpecDecl` in `Core/SpecAst.lean`). A call to a declared `define` in the `requires` is stored as
+  the placeholder `#define` and is not expanded. -/
   specs   : List SpecDecl := []
   /-- `define f(x, …) = e` declarations, in declaration order.  Order is semantic: a `define`
       may call only earlier ones (`GRAMMAR.md` §5), and that is what makes expansion a

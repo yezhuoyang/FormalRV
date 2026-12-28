@@ -75,8 +75,8 @@ def ctlAncParam : String := "__anc"
 /-! ## §2. The slot table.
 
 **It cannot be a formula off the declared widths.**  A `.prog`'s `[q: …]` is a conservative
-bound, and the bounds do not nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed
-at `@ shift(bits)` inside `modMulMCP[q: 4*bits + 3]` (`:105, :107`), and
+bound, and the bounds do not nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog`) is placed
+at `@ shift(bits)` inside `modMulMCP[q: 4*bits + 3]`, and
 `bits + (4*bits+3) > 4*bits+3`.  So a slot must be chosen per gadget against the band that gadget's
 own `assumes`/`ensures` actually names, and checked by measurement. -/
 
@@ -165,7 +165,7 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
       if m.isId then some (.call (ctlName n) (args ++ [cw, anc]) m)
       else
         -- A call placed by `@ shift(o)` is arm 2's situation with the window written postfix.
-        --   `GRAMMAR.md:645` makes `@` a postfix on the call — `f(a) @ shift(o)` — so the
+        --   `GRAMMAR.md` makes `@` a postfix on the call — `f(a) @ shift(o)` — so the
         --   placement arrives as the call's own map rather than as an enclosing `.embed`, and the
         --   `isId` refusal above rejected the entire corpus form.  The treatment is identical:
         --   `s.cw`/`s.anc` are local to the window, the control is CNOT-copied to the outer
@@ -196,7 +196,7 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .H q => some (ctrlH cw q)
   -- Anything under a quantum control must be unitary, so `measure` and `cif` stay refused —
   --   there is no classical register inside a coherent branch.  Checked against the corpus: no
-  --   `.prog` in this repo puts a measurement under a `ctrl`.  (`measuredsqrt.prog:73` mentions
+  --   `.prog` in this repo puts a measurement under a `ctrl`.  (`measuredsqrt.prog` mentions
   --   `(-1)^(ctrl AND F(addr))`, which is a controlled phase, not a controlled measurement.)
   --   `prim` stays refused because it is opaque, and `ctrl` because `elimCtrlG` peels nesting
   --   bottom-up before this function ever sees it.
@@ -242,7 +242,7 @@ def ctlClose (slots : SlotTable) : GadgetEnv → Nat → List String → Option 
 
 The reference is always `Circ.applyNat env <source>`: its `.ctrl` arm
 (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) is the definition of control and its `.embed` arm
-(`:550-552`) is the definition of the window.
+is the definition of the window.
 
 Never route a comparison through `Circ.toGate` — its `.ctrl` arm is `| .ctrl _ b => b.toGate env`
 (`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), i.e. the control is erased, and
@@ -260,10 +260,7 @@ private def sweepG (g g' : GadgetEnv) (fuel : Nat) (env : VarEnv) (s w : Nat)
       Circ.applyNat env (Circ.expand g' fuel out) (bitsOfN n) i
         == Circ.applyNat env (Circ.expand g fuel src) (bitsOfN n) i
 
-/-! ### §4a. The leaf arms — X and CX had zero numeric coverage in this repo.
-
-`twoToff` (`FormalRV/Descent/CtrlElim.lean`) and `gT`/`gTT` (`CtrlAncReuse.lean:153`) are
-CCX-only. -/
+/-! ### §4a. The leaf arms `X`, `CX` and `CCX`, checked on every basis state -/
 
 def gLeaf : Circ :=
   .seq (.seq (.X (.lit 0)) (.CX (.lit 0) (.lit 1))) (.CCX (.lit 0) (.lit 1) (.lit 2))
@@ -405,13 +402,10 @@ def chainEnv : GadgetEnv := [chainA, chainB, chainC]
 
 /-! ## §5. The whole-program pass, and its output invariant.
 
-**The invariant is `ctrlPPMReady`, not `ctrlFree`, and that is the point.**  `Circ.elimCtrl`
-promises `ctrlFree` (`CtrlElim.lean:1001`), and `ShorCapstone.lean:199` depends on it — so the
-`ctrl _ (Rz _ _)` pass-through could not be added there without falsifying a shipped theorem.
-It is added here instead, under the weaker invariant that is exactly `toQParamPPMAST`'s domain
-with respect to controls: a controlled phase is compiled natively as `cpRungSym`
-(`CoherentPPM.lean`), so removing it would be work done to no purpose — and `qftInv`'s body
-(`Shor.prog:361-365`) is precisely that shape. -/
+The invariant of the output is `ctrlPPMReady`, which is weaker than the `ctrlFree` that
+`Circ.elimCtrl` promises (`CtrlElim.lean`). It allows a controlled `Rz`, because `toQParamPPMAST`
+compiles a controlled phase directly (`cpRungSym`, `CoherentPPM/Compiler.lean`). The body of
+`qftInv` in `Shor.prog` has that shape. -/
 
 /-- The controls `Circ.toQParamPPMAST` can still take: a controlled `Rz`, and nothing else. -/
 def ctrlPPMReady : Circ → Bool
@@ -465,12 +459,12 @@ def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
 
 /-! ### §5a. The `Shor` shape, in miniature.
 
-`shorProgram` (`FormalRV/Shor/Program/ShorFull.lean`) and the parsed `shProgC`
-(`Audit/Vanilla/ProgramRow.lean:59`) both put the controlled multiplier as
+`shorProgram` (`FormalRV/Shor/Program/ShorFull.lean`) and the parsed `Shor.prog` both put the
+controlled multiplier as
 
     forRange "j" 0 m (ctrl (var "j") (embed (var "m") (call "modMulMCP" … @id)))
 
-which is arm 2 verbatim, wrapped in a loop.  The QPE tail adds a controlled `Rz`. -/
+which is a controlled, embedded call inside a loop. The QPE tail adds a controlled `Rz`. -/
 
 /-- One scratch wire, not a supply indexed by nesting depth: with nesting refused,
 there is only ever one layer to serve. -/
@@ -489,9 +483,8 @@ def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 #guard (elimCtrlG slots0 ancDemo toyShor).isSome = true
 -- …its output is in the emitter's domain with respect to controls…
 #guard ctrlPPMReady toyShorOut = true
--- …and nothing was inlined.  This is the anti-vacuity guard for the whole route: the
---   shipped alternative reaches the same place by `expand`ing every gadget away, and a pass that
---   had quietly done so would satisfy every other guard here.
+-- …and nothing was inlined. A pass that expanded every gadget call would satisfy every other
+--   guard here.
 #guard toyShorOut.hasCall = true
 -- The loop is still a loop — structure preserved, not unrolled.
 #guard (match toyShorOut with
@@ -631,35 +624,20 @@ private def uDepth3 : M2 :=
 --   pass and must not import the PPM compiler.
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
 
-/-! ## §7. Nested (multi-) control is refused — by decision, not by omission.
+/-! ## §7. Nested (multi-) control is refused
 
-**The corpus does not use it, and supporting it would be untested generality.**  Counted, not
-assumed: there are exactly seven `ctrl` statements in every `.prog` in the tree, and every one is
-single-level —
-
-  * `FormalRV/Audit/Gidney2025/Gidney2025.prog` — **zero** `ctrl` statements
-  * `FormalRV/Audit/CainXu2026/CainXu2026.prog`, `FormalRV/Audit/SharedGadgets/GE2021.shared.prog`
-    — one each, the QFT rung `ctrl w: Rz(...)`, a controlled phase
-  * `FormalRV/Examples/Shor/Shor.prog`, `FormalRV/Examples/Shor/ShorLegacy.prog` — two each: the
-    same rung, and `ctrl j: @ shift(m): call`
-  * `FormalRV/Examples/Primer/primer.prog` — one, a controlled `Rz` rung
-  * the whole `Arithmetic/` lane — **zero**
-
-Grep for `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `CainXu2026.prog` and
-one real one: the rest are `ctrlCliff`/`ctrlOps`, resource-formula names.
-
-What refusing nesting costs.  The pass does not lower `ctrl (ctrl (X …))` → `CCX`,
-`ctrl (ctrl (CX …))` → three Toffolis, or `ctrl (ctrl (Rz …))` by a `ccPhase` gadget (the textbook
-`CCU`-from-`C√U`; for a phase the square root is just the next depth, so it needs no ancilla).
-The identities, for a program that needs them:
+No `.prog` file of the library nests `ctrl` statements: each one controls either a phase `Rz` or a
+shifted gadget call. The pass therefore does not lower `ctrl (ctrl (X …))` → `CCX`,
+`ctrl (ctrl (CX …))` → three Toffolis, or `ctrl (ctrl (Rz …))` → five gates by the textbook
+construction of `CCU` from `C√U`. For a phase the square root is the next depth, so that
+construction needs no ancilla:
 
     CC-Rz(k)(a,b,t) = CPh(a,t,θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,−θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,θ/2)
 
     and `Rz(j)† = ∏_{i≤j} Rz(i)`, because `Σ_{i≤j} 2^(-i) = 2 − 2^(-j)` and the `2` is a full turn.
 
-And the supply is one wire, not a `sup : Nat → GExpr` indexed by nesting depth with the rule
-"the supply must decrease".  With nesting refused there is only ever one layer, so a depth-indexed
-family would be exactly the unused generality this decision is about. -/
+With one layer of control, one scratch wire is enough, so the supply is a single wire and not a
+family indexed by nesting depth. -/
 
 -- The refusal, at each of the four nested shapes.
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2)))) = none

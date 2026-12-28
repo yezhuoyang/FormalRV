@@ -14,25 +14,24 @@ its record-sliced reading `lookupS_recorded` and the weaker per-address `lookup_
 ancilla cleanliness `lookup_A`, the resource count and depth `lookup_R_count` and `lookup_R_depth`,
 and non-vacuity `lookup_N`. `lookupSpec` assembles the record from `LookupObligations`; the
 obligations are stated here, not discharged. The proofs in the file are the compiled controls on the
-cost closed form, the fuel and the truncation traps, and the comparison with the earlier program
+cost closed form, the fuel and the truncation traps, and the comparison with the program
 `lookupProgOLD`, whose Z-basis release fails the coherent load
-(`lookupS_fails_at_the_old_lowering`); the program uses the X-basis measured AND-uncompute
+(`lookupS_fails_at_the_old_lowering`).
 
 The parts, in order:
 
 - `SpecFields` defines the program and the record's fields, including the ideal load `loadAt`.
 - `ControlsAndObligations` holds the compiled controls, names the obligations and assembles
   `lookupSpec`.
-- `ReleaseControl` refutes the coherent load on the superseded Z-basis release `lookupProgOLD`.
-- `CoherentRelease` proves the parts of the coherent-load argument that hold of the shipped X-basis
-  release at the demo point.
+- `ReleaseControl` refutes the coherent load on the Z-basis release of `lookupProgOLD`.
+- `CoherentRelease` proves the parts of the coherent-load argument that hold of the X-basis release
+  of `lookupProg` at the demo point.
 - `ChecksAndGate` holds the `#guard` checks, the verifier gate and the list of open items.
 
-release of `unaryQROMCoh`. §11 lists what remains open.
-
-That release is Gidney 2018 (arXiv:1709.06648): X-basis measurement plus a classically controlled
-`CZ`, 7 Cliffords per tree node, fuel `lookupFuel d = 6d + 10`. Its outcomes stay on record wires,
-so the output is not rank one and `lookupS` is refuted at `(1, demoTbl)`
+The program `lookupProg` calls `unaryQROMCoh`, which releases each AND as in Gidney 2018
+(arXiv:1709.06648): X-basis measurement plus a classically controlled `CZ`, 7 Cliffords per tree
+node, fuel `lookupFuel d = 6d + 10`. §11 lists what remains open. The measurement outcomes stay on
+record wires, so the output is not rank one and `lookupS` is refuted at `(1, demoTbl)`
 (`lookupS_holds_is_refuted_at_demoTbl`); the `S` field is `lookupS_recorded`, unproved. Replacing it
 by `lookup_S_classical` is what `SPEC_NORM.md` rule 8 forbids.
 

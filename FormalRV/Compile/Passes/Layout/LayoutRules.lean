@@ -25,7 +25,7 @@ source ancilla ports.
 **Ports.**  A preparation takes fresh logical-ancilla blocks at the cursor and binds its source
 slots to them; a port operand resolves by `plookup`, the same last-writer discipline as records.
 After a guard, a parameter branch or a loop, every slot the body may prepare becomes a barrier;
-after a call, every slot does, below the callee's own bindings (`Lower_layout`'s `anc_env`).
+after a call, every slot does, below the callee's own bindings (`anc_env` in the compiler).
 
 **Data flow.**  A read resolves by `lookup`: scan from the newest entry; an entry for the same
 slot answers (a barrier refuses); an entry that is not provably a different slot also refuses.
@@ -400,8 +400,7 @@ structure Protocol where
   so every choice is sound, and only the right one converts to the printed program. -/
   mirror : List FormalRV.QParamPPM.CReg := []
   /-- The width of the destructive readout of a port of each kind: the support of the code's
-  logical-0 representative when it is uniform and positive (`Certify.readoutB` checks it against
-  the declared code), `none` otherwise. -/
+  logical-0 representative when it is uniform and positive, `none` otherwise. -/
   readout : FormalRV.PPM.Prog.PKind → Option Nat := fun _ ↦ none
   /-- The fusions the validated program applies (`fuse-cx`, `fuse-cz`, `fuse-hcxh`, docs §8.11);
   none by default.  A validation parameter, like `mirror`: every choice is sound. -/
@@ -724,7 +723,7 @@ def exportOK (sums : String → Option GSum) (b : VProg) (v : String) (start sto
 /-! ## §4a. Rotations -/
 
 /-- A rotation's statement at the cursors: its ancilla and record reservations are offset by
-the physical-ancilla and record cursors (`Lower_layout`'s rotation rule).  The commuting flag is
+the physical-ancilla and record cursors.  The commuting flag is
 R1's certificate annotation for pairwise-commuting factors; the ideal semantics does not read
 it. -/
 def Cursors.rotSpec (c : Cursors) (π : Protocol) (ng : Bool) (target : LTarget)

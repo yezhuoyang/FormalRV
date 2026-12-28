@@ -152,10 +152,9 @@ theorem kickbackCX_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
     (fun z => by simp [SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toN, toI])
     (by omega) (by omega) (by omega)
 
+/-! ## §10 `djOracle`: the circuit half
 
-/-! ## §10 `djOracle` — the circuit half, and the parse is DJ's hand-written oracle
-
-**Measured, not assumed.**  `primer.prog`'s `djOracle` body is written
+`primer.prog`'s `djOracle` body is written
 
     for 0 ≤ i < n:
       if (a >> i) % 2 = 1:
@@ -165,17 +164,11 @@ and the parser turns `(a >> i) % 2 = 1` into `GPred.testBit` — so the parse is
 
     forRange "i" 0 (var "n") (ite (testBit (var "a") (var "i")) (CX (var "i") (var "n")) skip)
 
-which is character-identical to `FormalRV.Examples.DJ.Spec.djOracle_defines`' hand-written body.
-The corpus gadget and the shipped DJ lane are the same circuit, and `djOracle_defines_corpus`
-says so by `rfl` rather than by comment.
+the body of `FormalRV.Examples.DJ.Spec.djOracle_defines` (`djOracle_defines_corpus`, by `rfl`).
 
-What this buys.  `djOracle`'s row is one of only two blocks in the corpus blocked on
-`NONBASIS-KET` alone (the other is `kickbackCX`, closed in §9), so its circuit obligation is the
-whole non-mathematical half of the row.  It is discharged here; what remains is the eigenvalue, and
-that is stated precisely at the end of this section.
-
-The proof is `FormalRV.Examples.DJ.Spec.djOracle_lower_eq`'s, transplanted — not re-derived.  The
-only difference is the gadget environment (`primerGadgets` vs `djGenv`); every step is the same. -/
+This section proves the lowering; the eigenvalue is stated at its end. The proof is that of
+`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` with the gadget environment `primerGadgets` in place
+of `djGenv`. -/
 
 qparmspec_def djOracleReq from "FormalRV/Examples/Primer/primer.prog" for "djOracle"
 
@@ -246,12 +239,8 @@ theorem djOracle_ensures : djOracleReq.ensures
 
 into one `Defn` with `params = ["k","a","x"]` and body
 `iteCmp .eq (var "k") (lit 0) (lit 0) (…)`, spending one fuel unit per level.  So a `∀ N` claim
-about `djF(N,a,x)` is **false past the fuel** — it silently bottoms out at `0`
-(`recursive-defines-are-fuel-bounded`).
-
-**The bound is therefore in the statement, not in a comment.**  `N < F` is a hypothesis, and
-`djF_eq_maskParity_needs_the_fuel` below is the refutation at `N = F` — proof that the side
-condition is doing work rather than decorating the theorem. -/
+about `djF(N,a,x)` is **false past the fuel** — it evaluates to `0`. So `N < F` is a hypothesis, and
+`djF_eq_maskParity_needs_the_fuel` below refutes the claim at `N = F`. -/
 
 /-- **The parsed `djF` is `BasisRail.maskParity`.**  Both sides are the same XOR-parity;
     this says the `.prog`'s recursion and the Lean function agree, so the row's `ensures` scalar is
@@ -361,12 +350,8 @@ theorem djF_eq_maskParity (A X : Nat) :
         by_cases h3 : BasisRail.maskParity A (fun k => Nat.testBit X k) N <;>
         simp [h1, h2, h3]
 
-/-- **The fuel side condition is not decoration — here is the refutation at `N = F`.**
-
-At `N = F = 1` the parsed `djF(1,1,1)` evaluates to `0` while the parity it is supposed to compute
-is `1`: the recursive `.app` hits `| 0, _, .app _ _ => 0` and the whole thing silently bottoms out.
-That is the `recursive-defines-are-fuel-bounded` failure, exhibited rather than asserted — without
-`N < F` the theorem above would be false, and false quietly. -/
+/-- **The fuel condition `N < F` is needed**: at `N = F = 1` the parsed `djF(1,1,1)` evaluates to
+`0`, because the recursive call runs out of fuel, while the parity it should compute is `1`. -/
 theorem djF_eq_maskParity_needs_the_fuel (c : Ctx) :
     SExpr.evalF primerDefs 1 c (SExpr.app "djF" [.lit 1, .lit 1, .lit 1]) = 0
       ∧ BasisRail.maskParity 1 (fun k => Nat.testBit 1 k) 1 = true := by

@@ -328,11 +328,11 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
 
 /-! ## §5. The limit, as a theorem. -/
 
-/-- **What is proved is algebraic, not probabilistic.**  `bigProj` is a projector onto a branch;
-nothing above assigns that branch a probability, and the development contains no Born model for the
-merged code.  Exhibited: the same operator identity holds on both parity classes of outcomes, with
-opposite signs — which is exactly what a *deterministic* statement about a *random* outcome looks
-like, and is why this result is named `algebraicPPMCorrect` and not "fault-tolerant PPM". -/
+/-- The sign of the decoded operator is `-1` for outcomes of odd parity and `+1` for outcomes of
+even parity.
+
+The theorems above are operator identities, one for each outcome string. `bigProj` projects onto a
+branch, and nothing here assigns that branch a probability or proves fault tolerance. -/
 theorem outcome_is_not_a_probability :
     sgn (([true, false] : List Bool).foldr xor false) = -1
     ∧ sgn (([true, true] : List Bool).foldr xor false) = 1 := by

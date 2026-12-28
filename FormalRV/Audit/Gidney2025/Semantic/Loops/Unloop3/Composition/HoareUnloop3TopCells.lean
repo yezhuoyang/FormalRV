@@ -2,16 +2,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Input
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopLowering
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzCells
 
-/-! # `gUnloop3`: the row, on the cells rail
+/-! # `gUnloop3`: layout and cell statements
 
-The unit's `requires` discharges every round's geometry (§1 — the chain's arithmetic: windows fit
-their registers, every slot lies above every band), so the rounds are their parsed row
-(`HoareUnloop3RoundsCells.rounds_cells`); the dlog word rides through the rounds by a
-control-preserving frame of the cascade row (§2 — a cascade never changes its controls) and by
-avoidance elsewhere; the tail's ten statements are the Z-readout row (`mz_support`, at every
-accumulator value by basis support), the X-readout row (`mx_support`), the copy row (the cascade
-row read at the dlog word), GE2021's power-product cells, the closing vent (diagonal), the release
-cells and the uncopy row, each framed by `ComAvoids`. -/
+The unit's `requires` discharges every round's geometry (§1: the windows fit their registers and
+every slot lies above every band). §2 gives the dlog, residue and helper rails as cell lists, and
+`dlog_cell_copy`, by which a dlog cell is a control of the high copy or lies off both of its rails.
+§3 and §4 treat the tail as cells: the Z-readout row at every accumulator value (`t2`), the
+X-readout row (`t3`), the copy row read at the dlog word (`t4`), the closing vent, which is diagonal
+(`t7`), and the uncopy (`t10`), each with a frame. §6 gives the cells of the parsed `assumes` and
+`ensures`.
+
+The row itself is proved in `Loops/Unloop3/Coherent/Top/HoareUnloop3TopRow.lean`. -/
 
 set_option autoImplicit false
 
@@ -259,7 +260,6 @@ def resW (v : String → Nat) (res : Nat) : List (Nat × Bool) :=
 def helpW (v : String → Nat) (x : Nat) : List (Nat × Bool) :=
   wordCells (v "helpBase" + 1) 3 (v "ell" + 1) x
 
-
 /-- a dlog-rail cell is a control of the high copy or lies off both its rails -/
 theorem dlog_cell_copy (w : String → Nat) (h : Layout w) (hD : ∀ p ∈ dlogW w 0, p.1 < w "dim")
     (hres : w "dlogBase" + 3 * w "D" + 1 ≤ w "resBase") (dlog : Nat) (p : Nat × Bool)
@@ -292,7 +292,6 @@ theorem avoids_useq_left {dim q : Nat} {a b : BaseCom dim} (h : ComAvoids q (Com
 theorem avoids_useq_right {dim q : Nat} {a b : BaseCom dim} (h : ComAvoids q (Com.useq a b)) :
     ComAvoids q b := by
   cases h; assumption
-
 
 /-! ## §3 The tail's cell pieces -/
 
@@ -453,7 +452,6 @@ theorem tail_layout (v : String → Nat) (h : TopLayout v) :
     v "ppBase" + 2 ^ (2 * v "w3") ≤ v "cb" ∧ v "cb" + total v ≤ v "recBase" :=
   ⟨h.help_addr, h.addr_pp, by have := h.pp_top; have := h.top_cb; omega, by
     have := h.band_rec; have := total_eq v; omega⟩
-
 
 /-- the Z readout's row values -/
 def mzV (v : String → Nat) : String → Nat
@@ -707,7 +705,6 @@ theorem t10 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : L
         dsimp only; omega
       · exact (hoff p hp).2 i hi
 
-
 /-- 7. the closing phaseup grid: diagonal, a frame for every cell list -/
 theorem t7 (v : String → Nat) (h : TopLayout v) (tb : Nat → Nat) (L : List (Nat × Bool))
     (hL : ∀ p ∈ L, p.1 < v "dim") :
@@ -727,7 +724,6 @@ theorem t7 (v : String → Nat) (h : TopLayout v) (tb : Nat → Nat) (L : List (
       (by unfold base; omega) hrec f]
   exact satCells_outerOf L hL f f hf hf
 
-
 /-! ## §5 The whole unit on the cells rail -/
 
 theorem relH_eq (v : String → Nat) (h : TopLayout v) :
@@ -738,7 +734,6 @@ theorem relH_eq (v : String → Nat) (h : TopLayout v) :
     by unfold relC; omega
   unfold relHCmd
   rw [e]
-
 
 /-! ## §6 The parsed row -/
 
@@ -874,7 +869,6 @@ theorem addr_zero_mem (v : String → Nat) (p : Nat × Bool) :
   simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
     Nat.one_mul, Nat.zero_testBit]
 
-
 /-- the two binders' values -/
 def withRD (v : String → Nat) (r d : Nat) : String → Nat
   | "res" => r
@@ -889,7 +883,6 @@ theorem rd_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v
   by_cases hs : s = "res"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withRD]
   · simpa [Ctx.withVar, Ctx.lookupVar, withRD, hs, hd, Ne.symm hs, Ne.symm hd] using hv s
-
 
 #verify_clean layout_of_requires
 #verify_clean step_req_of_top_A

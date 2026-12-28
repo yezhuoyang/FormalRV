@@ -58,32 +58,29 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 /-! ## §1 The family — depth, fuel, and a three-part site
 
 `σ = Nat × Nat × Nat` is `(i, parent, vPrefix)`.  `W`, `posBase`, `posStride`, `tOff` are fixed
-across the whole recursion, so they are parameters of the lane rather than of the site. -/
+across the whole recursion, so they are variables of this section and not part of the site. -/
 
 variable (WD PB PS TO : Nat) (TVa : Nat → Nat) (G : GadgetEnv) (aenv : ArrEnv)
   (env lenv : VarEnv)
 
-/-! **`lenv` is not decoration.**  A `for` loop elaborates its cell under `("j", k) :: env` and
-the loop rule asks for the cell's price at the caller's env.  `cost_call_forRange_sum_env` bridges
-that with `groundAfter`, which **can never be true above a self-recursion**: it bottoms out at
-`isGround`, `isGround (.call …) = false` unconditionally, and it takes both branches of an `ite`
-without evaluating the predicate — so a `d != 0` recursion never terminates syntactically.
-So the price is stated at a cost env `lenv` decoupled from the elaboration env `env`, which costs
-nothing: a primitive's price does not read the env, so every `rfl` below is unchanged. -/
+/-! The price is stated at a cost environment `lenv` separate from the elaboration environment
+`env`. A `for` loop elaborates its cell under `("j", k) :: env`, while the loop rule asks for the
+price of the cell at the environment of the caller. `cost_call_forRange_sum_env` relates the two
+through `groundAfter`, which is false for a self-recursion: it ends in `isGround`, which is `false`
+on every `.call`, and it takes both branches of an `ite` without evaluating the predicate. The price
+of a primitive does not read the environment, so the proofs by `rfl` are not affected. -/
 
-/-- **The one fact about the environment this lane needs — and `rfl` transport is a myth.**
-    A cost lemma stated at `ulG` does not transport to a file that `use`s `unarylookup.prog` by
-    `rfl`: `elabAt` matches fuel first, so at a symbolic fuel both sides are stuck before any
-    `GadgetEnv.find` happens, and closing the goal would need `phG ≡ ulG` — which is false (37
-    gadgets against 10).  I measured this as an `example … := rfl` and it failed.
-    What does transport is the lookup.  `ulGrayWalk`'s body calls nothing but itself, so any
-    environment agreeing on this one name elaborates and prices it identically — and that
-    agreement is `rfl` in each using file.  Every lemma below is therefore stated at an arbitrary
-    `G` with `gwHas G`, and `phG`/`wdG` instantiate it instead of re-proving it. -/
+/-- The only fact about the environment that the lemmas below need: `E` defines `ulGrayWalk` as
+`unarylookup.prog` does. The body of `ulGrayWalk` calls only itself, so every such environment
+elaborates and prices it in the same way. In a file that `use`s `unarylookup.prog` the hypothesis is
+`rfl`.
+
+A cost lemma stated at `ulG` alone would not transfer to such a file by `rfl`: `elabAt` matches on
+the fuel first, so at a symbolic fuel it does not reach the lookup. -/
 abbrev gwHas (E : GadgetEnv) : Prop :=
   GadgetEnv.find E "ulGrayWalk" = GadgetEnv.find ulG "ulGrayWalk"
 
-/-- the home instance — and an anti-drift pin: an edit to `ulGrayWalk` breaks it loudly. -/
+/-- `unarylookup.prog` itself satisfies the hypothesis. -/
 theorem gwHas_ulG : gwHas ulG := rfl
 
 abbrev gwC (d f : Nat) (x : Nat × Nat × Nat) : Circ :=
@@ -139,10 +136,9 @@ theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
   · exact Finset.sum_congr rfl (fun m _ => by rw [hL m])
   · exact Finset.sum_congr rfl (fun m _ => by rw [hR m])
 
-
 /-! ## §4 The two circuit obligations — and `ulGrayWalk` closes
 
-§2 discharged the only `Finset` obligation the rule leaves a lane.  What remained were the two
+§2 discharged the only `Finset` obligation the rule leaves a proof.  What remained were the two
 circuit facts, and neither needed a new rule: the leaf is `ulWordCnots`'s column at a different
 control, and the node is `phPhaseWalkSkeleton`'s seven-statement chain with eight arguments instead
 of three. -/
@@ -235,9 +231,8 @@ theorem gw_h0 (hG : gwHas G) (TVa : Nat → Nat)
   simp [popcN]
 
 /-- §4.2 one unfolding — the node, its five primitives, and its two children.
-    `g + 9`, not `g + 8`: at `g + 8` the right child lands at `g`, where `elabAt` is stuck and
-    the substituted `d + 1 − 1` can no longer be normalised to `d`.  Recorded at
-    `CorpusArithResourcePhaseup` §3.2 and it cost a build to find there. -/
+    The fuel is `g + 9` and not `g + 8`: at `g + 8` the right child is at the fuel `g`, where
+    `elabAt` is stuck and the substituted `d + 1 − 1` does not normalise to `d`. -/
 theorem gw_hs (hG : gwHas G) (TVa : Nat → Nat) : ∀ d f x (a b : Cost), gwThr (d+1) ≤ f →
     (gwC WD PB PS TO G aenv env d (f - 6) (gwKidL d x)).costN? 0 lenv aenv = some a →
     (gwC WD PB PS TO G aenv env d (f - 8) (gwKidR d x)).costN? 0 lenv aenv = some b →
@@ -283,7 +278,7 @@ theorem gw_hs (hG : gwHas G) (TVa : Nat → Nat) : ∀ d f x (a b : Cost), gwThr
   refine Eq.trans (cost_seq hx1 (cost_seq hc1 (cost_seq hx2
     (cost_seq hA (cost_seq hcx (cost_seq hB hc2)))))) ?_
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, gwP]
-  and_intros <;> first | trivial | omega
+  and_intros <;> omega
 
 /-- §4.3 **`ulGrayWalk`, priced at every depth and every adequate fuel.**
     The first Σ-leaf self-recursion in this tree. -/
@@ -435,7 +430,7 @@ theorem the_measured_grayWalk :
 
 /-! ## §6 `ulGrayRead` — the walk at the root, and `unarylookup.prog` closes
 
-`unarylookup.prog:156` is `ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff)` and nothing else,
+`unarylookup.prog` is `ulGrayWalk(w, 0, 0, 0, W, posBase, posStride, tOff)` and nothing else,
 so this row is §4/§5 at `i = 0`, `parent = 0`, `vPrefix = 0`.
 
 The one thing that is not free.  At the root the leaf index is `tOff + 0 + k·2^0`, and the
@@ -449,8 +444,8 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody)
 
 qparmspec_def rGR from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulGrayRead"
 
-/-- the second lookup this lane needs — `ulGrayRead`'s own name.  Its body calls `ulGrayWalk` and
-    nothing else, so `gwHas` + `grHas` is the whole environment dependency of both rows. -/
+/-- `E` defines `ulGrayRead` as `unarylookup.prog` does. Its body calls only `ulGrayWalk`, so
+`gwHas` and `grHas` are all that the two rows ask of the environment. -/
 abbrev grHas (E : GadgetEnv) : Prop :=
   GadgetEnv.find E "ulGrayRead" = GadgetEnv.find ulG "ulGrayRead"
 
@@ -508,7 +503,7 @@ theorem gwS_root (TVa : Nat → Nat) (Wv : Nat) :
 /-- §6.3 the block's own Σ as a value — `v_wc_gen` under `evalF_sum_nat`.
     Stated at an arbitrary `DefEnv`, not at `ulD`.  `windowed.prog`'s `grayCliff` define has
     this expression as its body, character for character, so a version pinned to `ulD` would have
-    forced a second copy one lane over — the same specialisation the genv fix removed above. -/
+    forced a second copy in another file — the same specialisation the genv fix removed above. -/
 theorem v_grSum_gen (de : DefEnv)
     (hlkP : de.find? (fun q => q.1 == "popc")
       = some ("popc", { params := ["n","x"], body := popcBody }))

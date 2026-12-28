@@ -4,14 +4,9 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 
 import FormalRV.QParamSpec.FromProg
 
--- §12–§16 (the four measuring rows) need the release calculus, which this lane did not reach
--- before: `mxInto_chan_mixture` / `maFix*` / `mxInto_output_not_pureOf` live in `MeasAdderState`,
--- and `OneAt` / `zeroAt_release_cell` / `projAt_conj_*` in `MeasAdderAncilla`.
--- `release-calculus-exists-do-not-rebuild-it` — these are imported, never re-derived.
--- `FormalRV/Examples/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla`
--- for its release row; this is the same move one file lower.  No cycle: neither module reaches
--- `Corpus/`. `FormalRV.Examples.MeasAdder.Spec` is deliberately not imported — see the note in
--- §16d.
+-- §12–§16 (the four measuring rows) use the release calculus of `Examples/MeasAdder/State.lean`
+-- (`mxInto_chan_mixture`, `maFix`, `mxInto_output_not_pureOf`) and of `Ancilla.lean` (`OneAt`,
+-- `zeroAt_release_cell`, `projAt_conj_comm`, `projAt_conj_proj`).
 import FormalRV.Examples.MeasAdder.State
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.Examples.MeasAdder.Ancilla
@@ -32,11 +27,7 @@ their actions (`cxAct`, `ccxAct`), and reads the six defines as values (`ma_bit_
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-
-
 namespace FormalRV.Examples.MeasAdder
-
-
 
 open FormalRV.QParamSpec.QParamSpec
 
@@ -50,18 +41,12 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program and spec halves, from the file -/
 
-
-
 -- A program-level record-base argument is a surface offset, and the elaborator adds the caller's
 -- surface base (`Circ.rebaseRecArgs`); `parseChecked` accepts this file.
 prog_env maGadgets from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 qparmspec_defs maDefs from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
-
-
 /-! ## §2 The thirteen blocks -/
-
-
 
 qparmspec_def maMeasAdderReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measAdder"
 
@@ -89,23 +74,13 @@ qparmspec_def maGidneyMeasFirstRevReq from "FormalRV/Examples/MeasAdder/MeasAdde
 
 qparmspec_def maMeasANDNReleaseReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measANDNRelease"
 
+/-! ## §3 Every block is present, and every gadget is parsed
 
-
-/-! ## §3 The pins — every block is really present, and every gadget parsed
-
-
-
-`isSome`, not a shape: a `qparmspec_def` that found nothing would still elaborate.  These are the
-
-cheapest facts that go red if a block is renamed or deleted in the `.prog`. -/
-
-
-
+A `qparmspec_def` that finds no block still elaborates. The equations below fail if a block is
+renamed in the `.prog` or missing from it. -/
 
 theorem maGadgets_count : maGadgets.length = 12 := rfl
 theorem maDefs_nonempty : maDefs ≠ [] := by decide
-
-
 
 theorem maMeasAdderReq_present : (maMeasAdderReq.assumes.isSome && maMeasAdderReq.ensures.isSome) =
     true := rfl
@@ -146,8 +121,6 @@ theorem maGidneyMeasFirstRevReq_present :
 
 theorem maMeasANDNReleaseReq_present :
     (maMeasANDNReleaseReq.assumes.isSome && maMeasANDNReleaseReq.ensures.isSome) = true := rfl
-
-
 
 /-! ## §4 The `define` table, pinned — the integer model of the gates
 
@@ -197,7 +170,6 @@ theorem vFirst_lookup : maDefs.find? (fun p => p.1 == "vFirst")
                                   SExpr.app "cxV" [.lit 2, .lit 3,
                                     SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]] }) := rfl
 
-
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §4b The cell model — `cxV`/`ccxV` as Nat functions, and their bits
@@ -225,16 +197,13 @@ theorem testBit_ccxNat (u v w x j : Nat) :
   · simp
   · simp [Nat.testBit_xor, Nat.testBit_two_pow]
 
-/-! ## §4c The cell actions, and why they are the same object as `cxNat`/`ccxNat`
+/-! ## §4c The cell actions and their relation to `cxNat` and `ccxNat`
 
-`c_eval_cx_basis` hands back `update f t (xor (f t) (f c))` and the corpus's `define` hands back
-`cxNat c t x`.  Naming the first makes the two spellings of one gate line up syntactically, and the
-band lemmas below are then the one bridge between them — `BasisRail` §9c does the work.
-
-The payoff: a straight-line band row stops open-coding a `funext` + case split per gadget.
-`gidneyFirst_correct` (§6) and `gidneyInterior_correct` (§7) predate these and still carry their
-own `hfin` blocks; `vFirstAct_band` / `vIntAct_band` in §10 are exactly those blocks, factored.
-Refolding §6/§7 onto them is the obvious next simplification and is not done here. -/
+`c_eval_cx_basis` hands back `update f t (xor (f t) (f c))` and the `define` of the `.prog` file
+gives `cxNat c t x`. `cxAct` and `ccxAct` name the first form, and the band lemmas below relate it
+to the second, with the lemmas of `BasisRail` §9c. A straight-line row on a band then needs no case
+split of its own; `vFirstAct_band` and `vIntAct_band` in §10 are examples. `gidneyFirst_correct`
+(§6) and `gidneyInterior_correct` (§7) do the case split directly. -/
 
 /-- the basis action of one `CX c → t`, named so it matches `c_eval_cx_basis`'s output. -/
 def cxAct (cw tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f cw))
@@ -321,7 +290,6 @@ theorem vFirst_bit_high (x j : Nat) (hj : 5 ≤ j) :
   rw [decide_eq_false (by omega : ¬ (2 = j)), decide_eq_false (by omega : ¬ (3 = j)),
       decide_eq_false (by omega : ¬ (4 = j))]
   simp
-
 
 /-! ## §5 the six defines, as values -/
 

@@ -41,9 +41,8 @@ def eflat : EGate → List (Gate ⊕ Nat)
 
 /-! ## Cost is an invariant of the flattening
 
-`LowersToReader` is an `eflat` equality, and `eflat` erases `seq` association.  Every additive cost
-model is blind to association too, so a cost proved for one side of an `eflat` equality holds for
-the other.  Stated once, generically, rather than re-derived per gadget. -/
+`eflat` erases `seq` association, and every additive cost model is blind to association too. So a
+cost proved for one side of an `eflat` equality holds for the other. -/
 
 /-- Per-atom T-count: a measured wire is free. -/
 def atomTcount : (Gate ⊕ Nat) → Nat
@@ -73,18 +72,11 @@ theorem eflat_tcount (e : EGate) : ((eflat e).map atomTcount).sum = EGate.tcount
       show ((eflat a ++ eflat b).map atomTcount).sum = EGate.tcount a + EGate.tcount b
       rw [List.map_append, List.sum_append, ih1, ih2]
 
-/-- **Same atoms ⇒ same T-count.**  The cost half of `LowersToReader`: any `eflat` equality —
-which is exactly what `LowersToReader` asserts — transports a T-count across it with no re-proof.
-
-The Toffoli analogue already exists as `CircEGateRail.toffoli_eq_of_eflat_eq`, proved through
-`numCCX`.  This is the `tcount` companion, which had no equivalent — `tcount` counts rotations too,
-so it does not factor through `numCCX`. -/
+/-- **Same atoms ⇒ same T-count.**  An `eflat` equality transports a T-count from one term to the
+other. -/
 theorem tcount_eq_of_eflat_eq {a b : EGate} (h : eflat a = eflat b) :
     EGate.tcount a = EGate.tcount b := by
   rw [← eflat_tcount a, ← eflat_tcount b, h]
-
--- No Toffoli bridge here: `CircEGateRail.toffoli_eq_of_eflat_eq` (`CircEGateRail.lean:432`)
--- already proves it, via `numCCX` rather than via `tcount`.  Use that one.
 
 /-- The action of a single atom. -/
 def applyAtom : (Gate ⊕ Nat) → (Nat → Bool) → (Nat → Bool)
@@ -122,16 +114,15 @@ theorem applyNat_eq_eapply_eflat (g : EGate) (f : Nat → Bool) :
       show EGate.applyNat b (EGate.applyNat a f) = _
       rw [show eflat (EGate.seq a b) = eflat a ++ eflat b from rfl, eapply_append, ← iha, ← ihb]
 
-/-- **The transport principle.**  Equal atom lists ⟹ equal actions at every state.  This is the
-lemma that makes the shipped program's identification a kernel `decide` on 43 list elements instead
-of an impossible `decide` on an exponential closure chain. -/
+/-- **The transport principle.**  Equal atom lists ⟹ equal actions at every state.  An action
+equality then follows from a `decide` on two lists, instead of a `decide` on the functions. -/
 theorem applyNat_eq_of_eflat_eq {g h : EGate} (hf : eflat g = eflat h) (f : Nat → Bool) :
     EGate.applyNat g f = EGate.applyNat h f := by
   rw [applyNat_eq_eapply_eflat g f, applyNat_eq_eapply_eflat h f, hf]
 
-/-- **`eflat` is not injective, and that is the point.**  Two different `EGate` terms — the two
-`.seq` associations, and an `I`-padded leaf — flatten to the same list.  Without this the shipped
-program could not be identified with `unaryQROMAt` at all (the terms genuinely differ). -/
+/-- **`eflat` is not injective.**  Two different `EGate` terms, which differ in the `.seq`
+association and in an `I`-padded leaf, flatten to the same list. So `eflat` can identify a lowered
+program with a library circuit whose term differs. -/
 theorem eflat_quotients_association_and_padding :
     eflat (EGate.seq (EGate.seq (EGate.base (Gate.CX 0 1)) (EGate.base Gate.I))
              (EGate.base (Gate.CX 2 3)))
@@ -140,11 +131,11 @@ theorem eflat_quotients_association_and_padding :
 
 /-! ## Loop infrastructure for forall-parameter flattening arguments
 
-Two general facts, added because every `∀`-parameter lowering proof over a `forRange` needs them
-and both were absent.  `Circ.toGate` / `toEGate` / `toBaseCom` all emit a loop as a left fold of
-their sequencing constructor, so a flattening argument about a loop is a flattening argument about
-a fold — and the descending-index reindex (`W-1-j`, which the frozen program uses wherever the
-repo's own recursion is tail-first) is exactly `List.reverse`. -/
+Two general facts that a `∀`-parameter lowering proof over a `forRange` needs. `Circ.toGate` /
+`toEGate` / `toBaseCom` all emit a loop as a left fold of their sequencing constructor, so a
+flattening argument about a loop is a flattening argument about a fold — and the descending-index
+reindex (`W-1-j`, which the frozen program uses wherever the repo's own recursion is tail-first) is
+exactly `List.reverse`. -/
 
 /-- **`eflat` distributes over an accumulate fold.**  The flattened form of a loop is the
 concatenation of its bodies' flattened forms, in order — which is the statement that makes
@@ -185,7 +176,6 @@ theorem range_map_desc (W : Nat) :
       have hxm : x < m := List.mem_range.mp hx
       simp only [Function.comp_apply]
       omega
-
 
 end FormalRV.Shor.ProgramAdapters.EGateFlatten
 

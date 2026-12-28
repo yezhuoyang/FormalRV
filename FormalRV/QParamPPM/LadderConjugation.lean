@@ -168,7 +168,7 @@ theorem σx_σz_σx : σx * (σz * σx) = -σz := by
 /-- **The ladder's one rung.**  Conjugating the target's `Z` by a `CNOT` multiplies in the
 control's `Z` — the operator content of "the ladder copies the parity onto the ancilla".
 
-`c ≠ t` is load-bearing and is not decoration: at `c = t` the control decomposition collapses
+The hypothesis `c ≠ t` is needed: at `c = t` the control decomposition collapses
 (`pad_ctrl_same_qubit`) and the statement is false. -/
 theorem cnot_conj_padZ (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hct : c ≠ t) :
     ueval_cnot dim c t * pad_u dim t σz * ueval_cnot dim c t
@@ -199,20 +199,15 @@ The second rung costs nothing new: after the first, the accumulated `Z_A` sits o
 other `CNOT` does not touch, so it commutes past it (`pad_u_pad_ctrl_disjoint_comm`) and §2 applies
 again unchanged. -/
 
-/-- **The parity ladder turns the ancilla's `Z` into the Pauli product `Z_A · Z_Q · Z_M`.**
+/-- The parity ladder turns the ancilla's `Z` into the Pauli product `Z_A · Z_Q · Z_M`.
 
-The two sides are in **opposite orders**, and that is the circuit, not a typo.
-`measPCircAtWire` emits `lad = CX Q→M ; CX A→M` and `unl = ws.reverse` = `CX A→M ; CX Q→M`, and
-`uc_eval` of a `.seq` multiplies the second factor on the left.  So
+The two outer factors are in opposite orders because `measPCircAtWire` emits the ladder
+`CX Q→M ; CX A→M` before the measurement and its reverse after it, and `uc_eval` of a `.seq`
+multiplies the second factor on the left:
 
-    U_lad = CNOT(A,M) · CNOT(Q,M)        U_unl = CNOT(Q,M) · CNOT(A,M) = U_ladᴴ
+    U_lad = CNOT(A,M) · CNOT(Q,M)        U_unl = CNOT(Q,M) · CNOT(A,M)
 
-and the operator the gadget builds is `U_unl · Π_M · U_lad`.  That `U_unl` is `U_ladᴴ` is exactly
-why the ladder is undone and `measAnc` comes back to `|0⟩` — the file's own claim, here as algebra.
-
-My first transcription put the same order on both sides.  It typechecked; it was simply a
-different circuit, and only the failed proof caught it.  Same trap the deleted lane recorded at this
-very function. -/
+The gadget builds `U_unl · Π_M · U_lad`, and `U_unl` is the inverse of `U_lad`. -/
 theorem ladder2_conj_padZ (dim Q A M : Nat)
     (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) :
@@ -318,22 +313,17 @@ theorem unladder_ladder (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M 
         rw [cnot_involutive dim A M hA hM hAM, Matrix.mul_one]
     _ = 1 := cnot_involutive dim Q M hQ hM hQM
 
-/-- **The Pauli-product projector `(1 ± Z_A·Z_Q·Z_M)/2`, at general wires.**  The tree had no
-such thing: every existing product projector is a hand-built `Fin 4` matrix for one data qubit and
-one ancilla, and does not lift. -/
+/-- **The Pauli-product projector `(1 ± Z_A·Z_Q·Z_M)/2`, at general wires.**  -/
 noncomputable def pauliProjZZZ (dim Q A M : Nat) (b : Bool) : Square dim :=
   (1 / 2 : ℂ) • ((1 : Square dim)
     + signOf b • (pad_u dim A σz * (pad_u dim Q σz * pad_u dim M σz)))
 
-/-- **The compiled gadget measures `Z_A · Z_Q · Z_M`, not `Z_M`.**
+/-- The compiled gadget measures `Z_A · Z_Q · Z_M`: the ladder, the ancilla's computational-basis
+projector and the unladder compose into the eigenprojector of the Pauli product, at every `dim`, for
+distinct wires and for both outcomes.
 
-Read: the ladder, the ancilla's computational-basis projector, and the unladder compose into the
-eigenprojector of the Pauli product — at arbitrary `dim` and arbitrary distinct wires, on both
-outcome branches.
-
-This is what makes `measP` a non-destructive joint measurement, and it is the operator half of
-what the deleted lane called `measP2_channel`.  It is not the channel identity: `c_eval`
-bookkeeping, and the `CleanAt` hypothesis that turns `Z_M` into `+1`, are still owed. -/
+This is the operator half of the statement that `measP` is a joint measurement. The channel identity
+for `c_eval` is `measP2_channel` in `Quarter/QuarterRotEncapsulation.lean`. -/
 theorem ladder2_conj_proj (dim Q A M : Nat)
     (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) (b : Bool) :

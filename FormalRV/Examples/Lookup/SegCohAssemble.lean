@@ -169,8 +169,6 @@ theorem leafComG_pure (dim W posB posS segL segS ctl z : Nat) :
         simp only [Matrix.mul_assoc]
       · rw [ite_eq_right hb, ite_eq_right hb, c_eval_skip, Matrix.one_mul]
 
-
-
 theorem leafComG_zero (dim W posB posS segL segS ctl z : Nat) :
     leafComG dim W posB posS segL segS ctl z 0 = (Com.cskip : BaseCom dim) := rfl
 
@@ -785,16 +783,16 @@ theorem lkSegReqHere_is_the_corpus_req : lkSegReqHere = lkSegReq := rfl
 theorem lkCohReqHere_is_the_corpus_req : lkCohReqHere = lkCohReq := rfl
 theorem lkLookupReqHere_is_the_corpus_req : lkLookupReqHere = lkLookupReq := rfl
 
-/-! ## §9 The controls
+/-! ## §9 Controls
 
-A row generic in `d` and in `T` is worthless if it is secretly still the `T ≡ 1` row, or if its
-channel is a lookalike of the lowering.  §9a pins the channel; §9b is the demanded control. -/
+§9a compares the generic rows with the `d = 1` and `d = 2` points, and §9b instantiates them at a
+non-constant table. -/
 
-/-! ### §9a The generic rows reprove the shipped `d = 2` ones, against the real `lkSegC` -/
+/-! ### §9a The environment of the `d = 1` point is an instance of `segEnvP` -/
 
 theorem env1_is_segEnvP : env1 = segEnvP [] 1 2 := rfl
 
-/-! ### §9b The demanded control — all three rows at a non-constant table -/
+/-! ### §9b All three rows at a non-constant table -/
 
 /-- `T = [1, 2]` — not constant, and `∀ k < 2^1 . T[k] < 2^2`, so the block's own `requires` is
     satisfiable at it. -/
@@ -855,17 +853,15 @@ theorem nonconstant_at_d3_really_unrolls :
       ∧ isGround (elabAt lkGadgets (aenvOf tvNC) (6 * 3 + 7) (segEnvP [] 3 2) lkSegBody)
         = true := ⟨by decide, by decide⟩
 
-/-! ## §10 The residual — what stands between these rows and a `_correct`
+/-! ## §10 A general layout
 
-Every row above is at one context: `segCtxG`, the packed layout (`addrBase = 0`, `ancBase = d`,
+Every row above is at one context, `segCtxG`, the packed layout (`addrBase = 0`, `ancBase = d`,
 `posBase = 2d`, `posStride = 1`, `segLen = W`, `segStride = 0`, `ctlW = 2d+W`, `cb = 2d+W+1`,
-`base = tOff = 0`, `dim = 2d+W+2^d`).  A `unaryQROMSegCoh_correct` must be generic in `c : Ctx`
-too, which is why nothing here carries that stem.
-
-And one piece of that generality is **false, not missing**: at `posStride > 1` the `ensures`
-leaves unnamed gaps between the position wires, `restWires` picks them up, and
-`SegCohSpecSide.lkSeg_restWires_generic`'s conclusion (`restWires = recBand cb d`) fails.  So a
-`_correct` at an arbitrary `posStride` would be false of the obligation as the `.prog` writes it. -/
+`base = tOff = 0`, `dim = 2d+W+2^d`). This section states the segment row at a separated layout with
+`posStride = 1`. At `posStride > 1` the `ensures` leaves gaps between the position wires, so
+`restWires` is larger than `recBand cb d`; the inclusion of `SegCohInclusion.lean` takes the place
+of the equality `SegCohSpecSide.lkSeg_restWires_generic`, and `SegCohStride.lean` proves the row at
+every positive stride. -/
 
 /-- the same context shape as `segCtxG`, with every base a parameter. -/
 noncomputable def segCtxGen (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat)
@@ -883,9 +879,9 @@ theorem segCtxGen_is_segCtxG (d W sl ss : Nat) (tf : ℕ → ℂ) :
     segCtxGen d W 0 d (2*d) 1 sl ss (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tf
       = segCtxG d W sl ss tf := rfl
 
-/-- **The exact remaining obligation**, as a self-contained `Prop`: the segment row at a
-    separated but otherwise arbitrary layout, still at `posStride = 1` (see the §10 note on why
-    `posStride > 1` is false rather than open).  Nothing below proves it. -/
+/-- The segment row at a separated but otherwise arbitrary layout with `posStride = 1`, as a `Prop`.
+It is not proved in this file; `lkSeg_row_at_an_arbitrary_stride` (`SegCohStride.lean`) proves the
+row at every positive stride. -/
 def lkSeg_row_at_a_general_separated_layout : Prop :=
   ∀ (extra : VarEnv) (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
     (tv : ℕ → ℕ) (tf : ℕ → ℂ),
@@ -899,8 +895,7 @@ def lkSeg_row_at_a_general_separated_layout : Prop :=
       specTriple lkSegReq lkDefs 64
         (segCtxGen d W addrB ancB posB 1 sl ss ct base tOff cb dim tf) dim C
 
-/-- **The residual is stated the right way round** — it implies the rows proved above, so
-    it is a genuine strengthening and not a differently-shaped `Prop` that happens to compile. -/
+/-- The general statement implies the rows at the packed layout. -/
 theorem general_layout_implies_the_packed_rows
     (h : lkSeg_row_at_a_general_separated_layout)
     (extra : VarEnv) (d W : Nat) (tf : ℕ → ℂ) (tv : ℕ → ℕ)
@@ -915,10 +910,9 @@ theorem general_layout_implies_the_packed_rows
 
 /-! ## §11 The caller's own elaboration — `unaryQROMCoh`'s body, at a symbolic depth
 
-§7b states the `unaryQROMCoh` row against the segment lowering, exactly as the shipped
-`SegCohD2Run.unaryQROMCoh_row_at_d2` does.  That is only honest if `unaryQROMCoh`'s own body
-elaborates to the same term — `CohD2.lkCoh_elab_is_lkSeg_elab` proves it at `d = 2` by `rfl`.
-Here it is at a symbolic depth. -/
+§7b states the `unaryQROMCoh` row for the segment lowering, as `SegCohD2Run.unaryQROMCoh_row_at_d2`
+does. This section proves that `unaryQROMCoh`'s own body elaborates to the same term at a symbolic
+depth; `CohD2.lkCoh_elab_is_lkSeg_elab` is the case `d = 2`. -/
 
 theorem lkCohBody_elab_gen (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
     elabAt lkGadgets aenv (6*d + 8) (segEnvP extra d W)

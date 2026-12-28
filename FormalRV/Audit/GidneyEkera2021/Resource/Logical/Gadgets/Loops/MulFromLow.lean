@@ -8,9 +8,8 @@ The column of `mulFromLowConst`, the narrow-loop family: the context with `low` 
 names (`geCtxMulLow`), the pins, cost witnesses and pricing lemmas (`mulAccConstLow_elab_cost`,
 `mulFromLowConst_elab_cost`), the spec half with the `Σ` that narrows (`cliffMulFromLow_value`),
 the column (`mulFromLowConst_R_count_parsed_holds`) and anti-vacuity with every `requires`
-conjunct checked numerically. Then `cosetPrepFromZero`, re-closed against the circuit actually
-shipped, which calls `mulFromLowConst` (`cosetPrepFromZero_elab_cost`,
-`cosetPrepFromZero_R_count_parsed_holds`).
+conjunct checked numerically. Then `cosetPrepFromZero`, which calls `mulFromLowConst`
+(`cosetPrepFromZero_elab_cost`, `cosetPrepFromZero_R_count_parsed_holds`).
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.MulFromLow`.
@@ -31,9 +30,8 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §16a The context — four names, and `low` is one of them
 
-`mulFromLowConst`'s `resource` line reads `bits`, `low`, `cst` and `cstInv`.  Reusing `geCtxMul`
-would have evaluated `low` to `0` (`specFreeName` vacuity) and proved a column about an empty first
-loop — a smaller, false number that no build would have flagged. -/
+`mulFromLowConst`'s `resource` line reads `bits`, `low`, `cst` and `cstInv`.  `geCtxMul` has no
+`low`, so with it `low` would evaluate to `0` and the column would be about an empty first loop. -/
 noncomputable def geCtxMulLow (dim bits low cst cstInv : Nat) : Ctx :=
   ctxOf geTopReq dim [("bits", bits), ("low", low), ("cst", cst), ("cstInv", cstInv)]
 
@@ -99,7 +97,7 @@ theorem mulFromLowConst_defines :
 
 /-! ### §16c The cost witnesses
 
-Spelled to match the `define` chain's evaluation order, as §14c's note demands: `toff` is
+Spelled to match the evaluation order of the `define`s, as in §14c: `toff` is
 `low * (2 * bits) + bits * (2 * bits)` and not `(low + bits) * 2 * bits`. -/
 
 def mulAccConstLowCost (bits low cst : Nat) : Cost :=
@@ -459,11 +457,10 @@ theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
 
 `mulFromLowConst` at `bits = 3, low = 2, cst = 3, cstInv = 3, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
-`0 < 3`; `0 < 2`; `2 ≤ 3`; `3·3 % 8 = 9 % 8 = 1` (a genuine inverse pair, not `1·1`);
+`0 < 3`; `0 < 2`; `2 ≤ 3`; `3·3 % 8 = 9 % 8 = 1` (an inverse pair other than `1·1`);
 `3 < 8`; `3 < 8`; `0 + 3 ≤ 3`; `3 + 3 ≤ 6`; `6 + 3 + 1 = 10 ≤ 64`.
 And the `∀ x < 2^low` binder is inhabited — `2^2 = 4 > 0`, so `x = 0` is admissible; `low = bits`
-recovers `mulInPlaceConst`'s statement, which is the sense in which the narrower `requires` is a
-re-derivation and not a dodge. -/
+recovers `mulInPlaceConst`'s statement. -/
 
 theorem mulFromLowConst_column_is_satisfiable :
     SpecCost [] []
@@ -534,10 +531,9 @@ theorem mulFromLowConst_refutes_eightyfour :
         | norm_num [mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
             FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
 
-/-- **And the narrowing is load-bearing, proved as a `¬`.**  `mulInPlaceConst`'s Clifford count
-at the same `(bits, cst, cstInv)` is `99`, `mulFromLowConst`'s at `low = 2` is `85`: a column that
-re-used the full-width `define` for the narrow gadget would be false.  This is the negative control
-that the `low` in the `Σ` bound is not decorative. -/
+/-- `mulInPlaceConst`'s Clifford count at `(bits, cst, cstInv) = (3, 3, 3)` is `99` and
+`mulFromLowConst`'s at `low = 2` is `85`, so the full-width `define` does not give the narrow
+gadget's column. -/
 theorem mulFromLowConst_refutes_the_full_width_clifford :
     ¬ specCostOK geMulLowReq geDefs 64 (geCtxMulLow 64 3 2 3 3)
         { cliff := mulInPlaceCliffN 3 3 3 } :=
@@ -572,9 +568,8 @@ theorem cosetPrepFromZero_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- The fuel is still `f + 20`.  `mulFromLowConst` costs the same `+17` as the `mulInPlaceConst`
-it replaced — the descent gained a `define` level on the spec side, not a call level on the circuit
-side, and saying which is which is the point. -/
+/-- The price of `cosetPrepFromZero`. The fuel is `f + 20`, of which `mulFromLowConst` takes
+`f + 17`. -/
 theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (bits cm nn ninv kv : Nat)

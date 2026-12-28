@@ -187,14 +187,9 @@ theorem GIQFTParamsAt.withVar (cc : Ctx) (wExp expWire numMults nA : Nat)
    by rw [lookupVar_withVar_ne _ _ _ _ h3]; exact h.lm,
    by rw [lookupVar_withVar_ne _ _ _ _ h4]; exact h.ln⟩
 
-/-! ### §6b The `requires` column, decoded
+/-! ### §6b Subtraction in a parsed `requires` -/
 
-`a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
-side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two theorems close that
-gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so
-`gIdealIQFT_correct_of_requires` holds at every point the block's own `requires` admits. -/
-
-/-- the `sub` arm is honest ℂ subtraction, so its `toI` is an ℤ difference — not ℕ monus. -/
+/-- the `sub` arm subtracts in ℂ, so its `toI` is a difference in ℤ and does not truncate at `0`. -/
 theorem giqft_toI_sub (x y : Nat) :
     toI (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = (x : ℤ) - (y : ℤ) := by
   have hc : (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = ((((x : ℤ) - (y : ℤ)) : ℤ) : ℂ) := by

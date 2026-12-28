@@ -118,42 +118,33 @@ theorem maFix_fixes_smul_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off 
       (f_to_vec_X_uc_eval dim _ ht _)]
   rw [update_eq, update_idem, Bool.not_not, update_self]
 
-/-! ## §X3. The shipped release cell, at a real record slot — and it is a mixture
+/-! ## §X3. The release cell with a separate record slot has a mixed output
 
 `GidneyPrograms.measANDNRelease r t c s` reads
 
     H c ⨾ measure c s ⨾ cif s ((X t ⨾ CZ r t ⨾ X t) ⨾ X c)          (`GidneyPrograms.lean`)
 
-with `s` a record slot distinct from `c`.  `GateLangLower` honours the index, so at `off = 0` the
-cell lowers to
+with `s` a record slot distinct from `c`. At `off = 0` the cell lowers to
 
     embedU (H c) ⨾ meas c (embedU (X s)) cskip ⨾ meas s (fixup ⨾ embedU (X c)) cskip.
 
-**The channel is computed below and it is not `pureOf`-valued.**  `H` puts wire `c` in an equal
-superposition, so the measurement outcome is genuinely 50/50; the outcome is written to `s`, and the
-`cif` clears `c` in the branch that read `1`.  Both branches therefore end with `c = 0` — but with
-different bits on `s`.  ⇒ the output is the honest two-term mixture
+`H` puts wire `c` in an equal superposition, so both outcomes have probability ½. The outcome is
+written to `s`, and the `cif` clears `c` in the branch that read `1`. Both branches end with `c = 0`
+and with different bits on `s`, so the output is the two-term mixture
 
     ½·|f[c:=0][s:=1]⟩⟨…| + ½·|f[c:=0]⟩⟨…|
 
-and `§X4` proves that no `pureOf` equals it.  This is the same phenomenon the `CircMzFragment`
-§6c records at `off ≠ 0` (its note 2): once the recorded wire and the measured wire are
-different, a `pureOf → pureOf` statement of an X-basis release is false, not merely unproved.
-(If the record aliased the measured wire, the reset would clear the record too, both branches
-would coincide, and the channel would be pure.)
+§X4 proves that no `pureOf` equals it. If the record slot were the measured wire itself, the reset
+would clear the record too, the branches would coincide, and the channel would be pure (§X1).
 
-**`f s = false` is load-bearing and is a hypothesis.**  A record write is `s := s XOR outcome`
-(`GateLangLower.lean`, `.measure` arm).  On a state with `s` already set the two cancel: the guard
-reads `false` on the branch that measured `1`, the reset never fires, and the cell leaves the carry
-at `1` in half the weight.  Same hypothesis DJ's `recCell_minusAt` and Grover's `gN_recCell_pure`
-acquired for the same reason.
+The theorem needs the hypothesis `f s = false`. A record write is `s := s XOR outcome` (the
+`.measure` arm in `GateLangLower.lean`). On a state with `s` already set the guard reads the
+opposite of the outcome, and the cell leaves the carry at `1` in both branches. `recCell_minusAt`
+(Deutsch–Jozsa) and `gN_recCell_pure` (Grover) have the same hypothesis.
 
-`q ≠ s` is load-bearing too — at `q = s` the cell degenerates to the old aliased `mxRzCell`, whose
-channel §X1 shows is pure.  So the two statements do not overlap and neither subsumes the other.
-
-The X-basis release cell measured into a separate record slot is `measStep` (`QParam/GateLang`):
-`Circ.mzInto`'s shape with a classical fixup `P` in front of the reset.  `mxRzCell q P` is the
-`s := q` special case and has a different channel (§X1). -/
+It also needs the measured wire and the slot to differ. As a `Circ` the cell is `measStep`
+(`QParam/GateLang`), which is `Circ.mzInto` with a classical fixup `P` in front of the reset.
+`mxRzCell q P` is the case where the slot is `q` itself. -/
 
 /-- **The release cell's density channel, exactly — A two-term mixture.**  Stated on the
 lowered term, so nothing about `Circ` is assumed; `release_channel` puts it back on the
@@ -287,13 +278,11 @@ theorem mxInto_chan_mixture (dim j s : Nat) (hj : j < dim) (hs : s < dim) (hjs :
     rw [update_comm (update f j true) s j true false hsj, update_idem]
   rw [f_to_vec_X_uc_eval dim j hj (update (update f j true) s true), hupd]
 
-/-! ## §X4. And therefore no `pureOf` describes the release — `StL_release` is refuted
+/-! ## §X4. No `pureOf` equals the output of a release
 
-`StL_release` would claim the cell's channel is `pureOf dim f ↦ pureOf dim (relA (3i+2) f)`.
-`mxInto_chan_mixture` computes the channel and it is a two-term mixture; the theorem below turns
-that into a refutation rather than a "we could not prove it": conjugating by the record projector
-splits the mixture, one of the two halves must be `0` on the pure side, and `Tr |g⟩⟨g| = 1` says a
-half-weight basis state is not `0`. -/
+`mxInto_chan_mixture` gives the output as a two-term mixture. Conjugating by the record projector
+splits it into its two halves. For a pure output one of the two would be `0`, and a basis state of
+weight ½ is not `0`, because its trace is ½. -/
 
 theorem half_pureOf_ne_zero (dim : Nat) (g : Nat → Bool) :
     ((1 : ℂ) / 2) • pureOf dim g ≠ 0 := by
@@ -321,9 +310,8 @@ theorem proj_conj_smul_pureOf (dim s : Nat) (hs : s < dim) (bb : Bool) (z : ℂ)
     rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, f_to_vec_proj_neq dim s hs bb g h]
     simp
 
-/-- **The mixture is not pure.**  ∀ `g`: the two-term output of §X3 differs from
-`pureOf dim g`.  ⇒ the release cell has no entry in the `pureOf → pureOf` ledger `StL`, so the old
-`StL_release` is refuted and not merely unproved. -/
+/-- The two-term output of §X3 differs from `pureOf dim g` for every `g`. So the release cell has no
+entry in the ledger `StL`, whose entries map `pureOf` to `pureOf` (`StL_release_refuted`). -/
 theorem mxInto_output_not_pureOf (dim j s : Nat) (hs : s < dim) (hjs : j ≠ s)
     (f : Nat → Bool) (hf : f s = false) (g : Nat → Bool) :
     ((1 : ℂ) / 2) • pureOf dim (update (update f j false) s true)
@@ -450,20 +438,13 @@ theorem StL_CCX {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} (a b c : GExpr) (x y
 
 /-! ### §S2b. The release cell
 
-`GidneyPrograms.measANDNRelease` has four arguments and the cell is `measure c s ⨾ cif s …` with
-`s = cb + i` (`measANDNRelease` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`
-`/241-268`).  A cell measuring the carry into itself (`measure c c ⨾ cif c …`) would clear the
-record with the reset, the two outcome branches would coincide, and the channel would be
-`pureOf → pureOf`; the record slot `s` is what changes that:
+`GidneyPrograms.measANDNRelease r t c s` measures the carry `c` into the record slot `s` that its
+caller supplies (`FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`). `release_elab_eq` gives
+the elaborated cell as `measStep`, `release_channel` gives its output as the two-term mixture of
+§X3, and `StL_release_refuted` derives that the cell has no entry in the ledger `StL`.
 
-* the **term**: `release_elab_eq` below is stated on `measure c s` / `cif s`, and it takes a fifth
-  argument;
-* the **claim**: §X3 computes the channel and it is a two-term mixture; §X4 proves no `pureOf`
-  equals it.  ⇒ `StL_release` is not "unproved", it is refuted — `StL_release_refuted`.
-
-The `|0⟩`-record contract `g s = false` is a hypothesis of `release_channel` and it is
-load-bearing (§X3): without it the guard reads `false` on the branch that measured `1`, the reset
-never fires, and half the weight leaves the carry set. -/
+`release_channel` has the hypothesis `g sl = false`: the slot starts at `|0⟩`. On a slot that
+already holds `1` the carry would end at `1` (§X3). -/
 
 theorem release_elab_eq {aenv : ArrEnv} (eenv : VarEnv) (fu : Nat) (r t c s : GExpr) :
     elabAt genv aenv (fu + 8) eenv
@@ -474,10 +455,10 @@ theorem release_elab_eq {aenv : ArrEnv} (eenv : VarEnv) (fu : Nat) (r t c s : GE
   rw [show fu + 8 = fu+1+1+1+1+1+1+1+1 from rfl]
   rfl
 
-/-- **The release cell's channel, on the elaborate — the honest two-term mixture.**
-
-The replacement for `StL_release`.  `sl` is the record slot (`cb + i` at the call sites); it is a
-free parameter because `measAdder_W` constrains it in no way — see §S6a. -/
+/-- The output of the elaborated release cell on a basis state is the two-term mixture over its
+record slot `sl`. The slot is a free parameter: `gidneyMeasReverse` passes `cb` to the cell of bit
+`n − 1`, `cb+1+k` to interior trip `k`, and `cb+n−1` to the cell of bit `0`. For the program, the
+three hypotheses on `sl` come from §S6a. -/
 theorem release_channel {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : Nat)
     (r t c s : GExpr) (i sl : Nat)
     (hr : r.eval eenv aenv = 3*i) (ht : t.eval eenv aenv = 3*i+1)
@@ -505,9 +486,8 @@ theorem release_channel {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : N
   refine ⟨_, hlow, fun g hg => ?_⟩
   exact mxInto_chan_mixture dim (3*i+2) sl hd hsd (Ne.symm hsc) _ hfix g hg
 
-/-- **`StL_release` is refuted.**  ∀ `F`: the release cell has no entry in the
-`pureOf → pureOf` ledger.  ⇒ the reverse sweep cannot be built from `StL` theorems, for a
-reason that is proved here, not for want of a proof. -/
+/-- The release cell has no entry in the ledger `StL`, for any bit function `F`. So the reverse
+sweep cannot be composed from `StL` theorems; it uses the mixture ledger of §M. -/
 theorem StL_release_refuted {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : Nat)
     (r t c s : GExpr) (i sl : Nat)
     (hr : r.eval eenv aenv = 3*i) (ht : t.eval eenv aenv = 3*i+1)
@@ -560,7 +540,7 @@ def vRevSeg (j : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
 def vAll (j : Nat) (f : Nat → Bool) : Nat → Bool :=
   vMFirst (vRevSeg j j (vMLast (j+1) (vCas (j+2) (vLast (j+1) (vFwd j f)))))
 
-/-! ## §S4. The per-gadget ledger — one entry per `MeasAdderSpace` §W3 entry -/
+/-! ## §S4. The per-gadget ledger, for the gadgets without a measurement -/
 
 theorem StL_gidneyFirst {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (mp : MapExpr) (hm : mp.isId = true) (hd : 4 < dim) :
@@ -695,19 +675,15 @@ theorem StL_gidneyForward {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
   · show nE.eval eenv aenv - 1 = j + 1
     rw [hnE]; omega
 
-/-! ### §S5b. `StL_gidneyMeasReverse` and `StL_measAdderProg` go with them
+/-! ### §S5b. The prefix of the program before its first measurement
 
-Both would be built out of §S4b's three cells, so both inherit the refutation.  What survives is the
-pure prefix — the forward sweep and the final CX cascade contain no measurement at all — and it is
-stated below on the composite the program actually runs before its reverse sweep
-(`gidneyAddMeasured = gidneyForward ⨾ (finalCxCascade ⨾ gidneyMeasReverse)`,
-`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`).
+The reverse sweep and the whole program contain the three cells of §S4b, so they have no `StL`
+entry. The forward sweep and the final CX cascade contain no measurement, and the theorem below
+states their entry. It is stated on `gidneyForward ⨾ finalCxCascade`, a re-association of the first
+two calls in the body of `gidneyAddMeasured = gidneyForward ⨾ (finalCxCascade ⨾ gidneyMeasReverse)`,
+because `⨾` is `infixr`. -/
 
-Honest about shape: `⨾` is `infixr`, so `gidneyForward ⨾ finalCxCascade` is a re-association of
-the body's first two calls, not a literal subterm.  It is the same circuit, and saying so here is
-cheaper than pretending the parenthesisation does not matter. -/
-
-/-- **The pure prefix's ledger entry — the surviving half of `StL_measAdderProg`.** -/
+/-- The `StL` entry of the forward sweep followed by the final CX cascade. -/
 theorem StL_measAdder_prefix {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j : Nat)
     (hn : (GExpr.var "n").eval eenv aenv = j + 2) (hdim : 3*j+6 <= dim) :
     StL dim lenv aenv (elabAt genv aenv (f + 18) eenv
@@ -720,16 +696,14 @@ theorem StL_measAdder_prefix {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f
     (StL_finalCxCascade eenv lenv (f+14) (GExpr.var "n") MapExpr.idM rfl (j+2) hn
       (fun k hk => by omega))
 
-/-! ## §S6. The lowering's channel — the pure form is refuted, and what replaces it
+/-! ## §S6. The channel of the lowered program
 
-A `measAdder_lowering_channel` claiming `c_eval C (pureOf dim f) = pureOf dim (vAll j f)` cannot
-hold: the program contains `n` X-basis releases, each of which (§X3/§X4) turns a basis state into a
-two-term mixture that no `pureOf` equals, and no later gate reads the record slots back.  So the
-claim is refuted at the cell, and this section states the shape that is true — a uniform mixture
-over the record band, with the qubit content still `vAll j f`. -/
+The program contains `n` X-basis releases. Each one turns a basis state into a two-term mixture
+(§X3), and no later gate reads the record slots back, so an equation
+`c_eval C (pureOf dim f) = pureOf dim (vAll j f)` is not available. The output is the uniform
+mixture over the record band with qubit content `vAll j f`. -/
 
-/-- **The one-release case is exactly §X3.**  So `bandMix` is not a guess about the shape:
-its `m = 1` instance is the proved channel of the shipped release cell, slot and all. -/
+/-- At `m = 1`, `bandMix` is the two-term output of one release (`release_channel`). -/
 theorem bandMix_one_is_the_release (dim cb : Nat) (g : Nat → Bool) :
     bandMix dim cb 1 g
       = ((1 : ℂ) / 2) • pureOf dim g + ((1 : ℂ) / 2) • pureOf dim (update g (cb + 0) true) := by
@@ -740,16 +714,15 @@ theorem bandMix_one_is_the_release (dim cb : Nat) (g : Nat → Bool) :
 
 The release cell needs, per §X3:
 
-1. the slot is a real, in-range wire distinct from the carry it releases (`cb + i ≠ 3i+2` and
-   `cb + i < dim`); and
-2. `f (cb + i) = false` — the `|0⟩`-record contract, without which the reset never fires.
+1. its slot is an in-range wire distinct from the carry it releases; and
+2. its slot starts at `0`, the record contract.
 
-The record base is `cbOf = 3n`, so `cb + i ≥ 3n > 3i+2` (`measAdder_recSep`), and `measAdder_W`
-carries containment `cb + n ≤ dim`, so `cb + i < dim`: that is (1).  `Encodes` carries the record
-contract, which is (2).  So §S6b's composition below is unconditional at every `W`-admitted point.
-The record band and the data band are disjoint — at `env2`, `cbOf env2 = 6` while `read_idx 0 = 0`
-and `target_idx 0 = 1` — and the theorems below pin that by `rfl`, so a base that descends into
-the data band breaks this file. -/
+The record base is `cbOf = 3n`, so every slot is `≥ 3n` and every carry `3i+2` is below it
+(`measAdder_recSep`). `measAdder_W` carries containment `cb + n ≤ dim`, so every slot of the band is
+`< dim`: that is (1).  `Encodes` carries the record contract, which is (2).  So §S6b's composition
+below is unconditional at every `W`-admitted point. The record band and the data band are disjoint —
+at `env2`, `cbOf env2 = 6` while `read_idx 0 = 0` and `target_idx 0 = 1` — and the theorems below
+pin that by `rfl`, so a base that descends into the data band breaks this file. -/
 
 /-- **The bands are disjoint at `env2`** — the three numbers, measured. -/
 theorem measAdder_record_band_is_disjoint_at_env2 :
@@ -785,12 +758,10 @@ program satisfies `MxL_seq'` below ("a runs first and writes the bottom `m` slot
 because `bandMix_succ_low` lets the band be peeled from the bottom at every width.  Both rules have
 the same conclusion; that is the order-blindness. -/
 
-/- **`Frames` and its four corollaries now live on the rail** —
-`FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §3, namespace `FormalRV.QParamSpec.BasisMeasChain`.
-Moved, not copied: `MxLC_seq'` — the composition rule a measuring callee satisfies, which the
-`IsPairChannel` rule table cannot state — is stated with `Frames`, so `Frames` has to be reachable
-from the rail.  The `export` below keeps `FormalRV.Examples.MeasAdder.Spec.Frames` (and the four
-lemmas) resolving to that one constant.
+/- `Frames` and its four corollaries are declared in `FormalRV/QParamSpec/Basis/MeasChainBasis.lean`
+§3, namespace `FormalRV.QParamSpec.BasisMeasChain`, because the composition rule `MxLC_seq'` for
+measuring callees is stated with `Frames`.  The `export` below keeps
+`FormalRV.Examples.MeasAdder.Spec.Frames` (and the four lemmas) resolving to that one constant.
 
 **`F` is blind at and above `B`.**  It neither writes nor reads any wire `≥ B`.  One
 predicate for both halves: `Frames_fixes` gets "does not read" out of "does not write" by
@@ -1210,8 +1181,8 @@ theorem MxL_gidneyMeasReverse {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (
         omega
     exact MxL_revLoop (dim := dim) (lenv := lenv) (aenv := aenv) (g := _) cb j (by omega)
       hcell j (by omega)
-  -- `lastRev` writes the bottom slot `cb` and runs first; `loop ⨾ firstRev` writes the top
-  -- `j+1` slots and runs second.  That is `MxL_seq'`, not `MxL_seq`.
+  -- `gidneyMeasLastRev` writes the bottom slot `cb` and runs first; `loop ⨾ firstRev` writes the
+  -- top `j+1` slots and runs second.  That is `MxL_seq'`, not `MxL_seq`.
   refine MxL_seq' (dim := dim) (lenv := lenv) (aenv := aenv) cb cb 1 (j+1) (j+2)
     (vMLast (j+1)) (fun f => vMFirst (vRevSeg j j f)) (by omega) (by omega) ?_ ?_
     (Frames_vMLast cb (j+1) (by omega))
@@ -1379,12 +1350,9 @@ theorem vAll_is_measured_reverse_of_the_invariant_state (j : Nat) (f : Nat → B
 
 /-! ## §V. The verifier gate
 
-The gate lists only what is proved.  The `pureOf → pureOf` forms `StL_release`,
-`StL_measAdderProg` and `measAdder_lowering_channel` are not declarations here: §X4/§S2b refute the
-first (`StL_release_refuted`), and the `S` line goes through the mixture ledger instead
-(`measAdder_lowering_channel_mixture`, `measAdder_hS_of_classical`).  Gating a `def : Prop` in
-their place would pass vacuously. -/
-
+The gate lists the proved theorems. There is no `pureOf → pureOf` theorem for a release
+(`StL_release_refuted`) or for the whole program. The spec line `S` goes through the mixture ledger
+(`measAdder_lowering_channel_mixture`, `measAdder_hS_of_classical`). -/
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.mxRzCell_channel_pureOf_gen
 #verify_clean FormalRV.Examples.MeasAdder.Spec.maFix_fixes_smul_pureOf

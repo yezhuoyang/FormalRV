@@ -24,19 +24,11 @@ open FormalRV.QEC.Kernel
 costs qubits, emits checks and hosts `logicalPerBlock` logical qubits, and that is all a system
 audit needs.
 
-The block, not the logical qubit, is what gets allocated — and until now this structure could not
-say so.  A surface patch hosts one logical qubit, so per-block and per-logical coincide and the
-distinction is invisible; that is how the omission survived.  For a high-rate code it is not
-invisible at all.  `physicalQubits` multiplied a per-logical cost, so 100 logical qubits in
-`[[144, 12, 12]]` came out at 1 200 physical where nine whole blocks cost 1 296 — and on Cain–Xu
-2026's own processor code `[[1122, 148, ≤20]]` the linear reading gives 800 against 1 122, an
-under-count of 28.7%, in the direction that flatters.
-
-Two roundings changed, not one.  Besides the block count, `ldpcBlock`'s `qubitsPerLogical` and
-`checksPerRound` both went from truncating (`n / k`, `m / k`) to rounding up.  Measured on
-`[[90, 8, ·]]`: `qubitsPerLogical` 11 → 12 and `checksPerRound` 11 → 12, so `syndromeLoad 100` goes
-1 100 → 1 200.  `syndromeLoad` has no consumers, but the change is real and is disclosed here rather
-than left to be found. -/
+Qubits are allocated in whole blocks (`physicalQubits`), and one block holds `logicalPerBlock`
+logical qubits. For a surface code a block is one patch with one logical qubit. For a high-rate code
+the difference matters: 100 logical qubits in `[[1122, 148, ≤20]]`, the processor code of Cain–Xu
+2026, need one block of 1 122 qubits, while 100 times the amortised cost `⌈1122/148⌉ = 8` gives
+only 800. -/
 structure CodeSpec where
   name : String
   /-- Logical qubits one block hosts — `k`.  `1` for a surface patch. -/
@@ -49,12 +41,10 @@ structure CodeSpec where
   checksPerRound : Nat
   roundsPerLogicalOp : Nat
 
-/-- The anti-degeneracy obligation must bound the field the cost function reads.
+/-- The positive fields a code needs.
 
-`physicalQubits` charges `qubitsPerBlock`; `qubitsPerLogical` is only reported.  With
-`qubits_pos` alone, a code with `qubitsPerBlock := 0` would satisfy `CodeSpecOK` and make
-`physicalQubits C L = 0` for every `L`: a free board of any size, passing the very structure that
-exists to forbid one.  `block_qubits_pos` closes it. -/
+`physicalQubits` charges `qubitsPerBlock`, while `qubitsPerLogical` is only reported, so both must
+be positive. With `qubitsPerBlock := 0` every register would cost no physical qubits. -/
 structure CodeSpecOK (C : CodeSpec) : Prop where
   block_pos : 0 < C.logicalPerBlock
   block_qubits_pos : 0 < C.qubitsPerBlock
@@ -64,26 +54,16 @@ structure CodeSpecOK (C : CodeSpec) : Prop where
 
 /-! ## §1b. Time carries its unit.
 
-The bug this prevents: two definitions of the GE2021 magic bank, one quoting a period of `12000`
-and the other `135`, both bare `Nat`s, look 89× apart — but they are in different units, µs and
-surface-code cycles, and nothing in either type says so.
+A period of `135` can mean microseconds or surface-code cycles, and without a unit nothing tells
+which.
 
-A bare number is not a time.  Every time in this syntax carries its unit, and the printed form shows
-it. -/
+Every time in this syntax carries its unit, and the printed form shows it. -/
 
-/-- **The units a system program may quote time in — all of them real time.**
+/-- The units of time in a system program, all of them real time.
 
-The surface-code cycle is the wrong kind of quantity for a unit.  A cycle is a unit of the code,
-not of the machine: it says nothing until a reader also knows the cycle duration, which a time in
-cycles does not carry.  Worse, it is not even the right granularity at the physical level, where a
-CNOT is tens of nanoseconds and a code cycle is a thousand.
-
-So a time in a listing is a time.  `1000 ns`, `252 µs`, `4 ms`, `7 s` — standard notation,
-and the reader needs nothing else to know how long it is.
-
-The conversion from the schedule's cycle counts happens once, in the emitter, at the machine's
-declared cycle duration (`# cycle = …` in the provenance header).  `SYSTEM_MODEL_ASSUMPTIONS.md`
-and `ge2021_cycle_time_us` both put that at **1 µs**, and `ftq_vm` at `cycle_ns = 1000`. -/
+The surface-code cycle is not a unit here. It belongs to the code, and a time in cycles means
+nothing without the duration of a cycle. A compiler converts its cycle counts once, at the cycle
+duration of the machine, which the header of a listing gives as `# cycle = …`. -/
 inductive TimeUnit where
   | ns
   | us
@@ -91,10 +71,7 @@ inductive TimeUnit where
   | sec
   deriving DecidableEq, Repr
 
-/-- The unit is a word, and it is separated from the magnitude.  A spelling like `252cy` would be
-two problems at once: `cy` is an opaque abbreviation for a surface-code cycle (one round of
-stabiliser measurement), and running a unit onto the number makes `r*252 + 4cy` read as if `4cy`
-were a term.  A listing exists to be read. -/
+/-- The printed unit, separated from the magnitude by a space. -/
 def TimeUnit.pretty : TimeUnit → String
   | .ns => "ns"
   | .us => "µs"
@@ -129,8 +106,8 @@ lattice-surgery merge is a `route` over the merged patches.  A magic state's lan
 site of its `request_magic`, so every magic state's occupancy reaches `peakLive` and
 `siteExclusive`, as the VM counts `request_magic` as bringing a patch online. -/
 
-/-- The code-agnostic calls — the FTQ-VM's `SysCallKind`.  A Clifford gate set is a table
-(`gate : Nat`), not a constructor list, so adding `S` or `CZ` does not change this type. -/
+/-- The kinds of system calls, which do not depend on the code.  Clifford gates are given by an id
+(`gate : Nat`), so adding a gate does not change this type. -/
 inductive SysOpKind where
   | gate1q (gate : Nat)
   | gate2q (gate : Nat)
@@ -139,34 +116,24 @@ inductive SysOpKind where
   of the one `ancilla` register, so `count` is what says how much of it this request takes;
   without it two allocations cannot be told apart from one. -/
   | requestAncilla (count : IdxExpr)
-  /-- **`release_ancilla count=E ancilla[b]` — the ancilla is dead from here.**
+  /-- **`release_ancilla count=E ancilla[b]` — the ancilla is not used after this point.** It uses
+  no qubits, no decoder and no magic state. It tells the checker when an ancilla stops being live,
+  which `peakLive` needs, because a `measure` does not close every allocation.
 
-  It costs no quantum resource. It draws on no supply, occupies
-  no service axis and moves no data; it exists so the VM and the prover learn when an ancilla stops
-  being live.  A `measure` alone closes only part of the allocations, and without the others
-  `peakLive` would never come down.
+  The compiler gives every ancilla a fresh index and never reuses one, so the end of its life cannot
+  be derived from the opcodes.
 
-  A declaration is needed because this IR is SSA by decision: `compiler/lib/legacy_r2/rules2.ml` —
-  *"every ancilla the listing touches gets a fresh index and none is ever reallocated: this layer
-  emits unlimited virtual ancillas … mapping them onto a finite pool is a later allocation pass with
-  its own liveness analysis."*  Liveness is therefore not derivable from the opcode stream, and an
-  instruction is the only place it can be stated.
-
-  Its duration is a classical bookkeeping write, not zero.  A zero-duration occupancy *"overlaps
-  nothing, so a prover could hide every conflict"* — what `VM.Occ.OK`'s `0 < dur` forbids, and what
-  `pauli_frame_update` is charged `frameUpdateNs` to avoid.  "No cost" means no qubits, no service,
-  no magic — not no time.
+  It takes no time: `QParamSpecSys.opHoldNs` is `0` for it.
 
   `count` is part of the instruction, exactly as for `requestAncilla`: a release names a range of
   the one `ancilla` register, and without the count two releases cannot be told apart from one. -/
   | releaseAncilla (count : IdxExpr)
   /-- **Bring a group of qubits together** so joint operations among them are permitted.
 
-  Mechanism-free by construction.  Transport on neutral atoms and trapped ions; on superconducting
-  hardware, where nothing moves, it absorbs the SWAP network that makes the operands adjacent.  The
-  VM never learns which, and it must not: a cost that depends on how depends on where, and a
-  position-dependent cost cannot be lifted from a loop body to `R` trips — which is the only reason
-  the summarizer prices RSA-2048 instead of enumerating 10^11 events.
+  The instruction does not say how. On neutral atoms and trapped ions it is transport, and on
+  superconducting hardware it is the SWAP network that makes the operands adjacent. The cost does
+  not depend on positions, because a cost that did could not be lifted from a loop body to all
+  trips.
 
   A route licenses every pair inside its group, and its latency is affine in the group's size. -/
   | route
@@ -193,30 +160,22 @@ inductive SysOpKind where
   | pauliFrameUpdate
   /-- **Idle syndrome extraction — `patches` logical qubits, `rounds` rounds, one line.**
 
-  **Every live logical qubit is extracted and decoded continuously, not only where the `.qec`
-  says `extract`.**  A patch holding data between operations is still measured every round and still
-  occupies a decoder lane — that is what keeping it alive means.  Without this constructor a
-  listing's decoder demand is the count of its explicit decodes, which under-reports the real figure
-  by the live-patch count: `Grover` holds ~76 patches live and reported `peak_decoders: 1`.
+  A patch that holds data between operations is still measured every round and still occupies a
+  decoder. This instruction states that load, which the explicit decodes of a listing do not
+  include.
 
-  **It exists only at this layer, and that is the design.**  At the QEC layer an `extract` is
-  inserted deliberately, for a lattice-surgery seam, because that layer cannot express parallelism —
-  idle extraction there would be an unschedulable claim about everything happening at once.  Here it
-  is one instruction with a start time, and the parallelism lives in the schedule.
+  It exists only at this layer. The QEC layer has no parallelism and writes `extract` only where a
+  lattice-surgery step needs it. Here it is one instruction with a start time.
 
-  **`patches` is an `IdxExpr`, which is the whole point.**  One line covers `n` logical qubits at
-  any `n`; unrolling it per patch would make the listing's size depend on the register width, which
-  is exactly what `pretty_is_bounded` exists to prevent. -/
+  `patches` is an `IdxExpr`, so one line covers `n` logical qubits for every `n`, and the size of
+  the listing does not depend on the register width. -/
   | idleExtract (patches : IdxExpr) (rounds : IdxExpr)
   deriving Repr
 
 /-- **Which classical register a band lives in.**
 
-Two registers, not one, and the artifact says which on every line.  `syndrome[i]` holds what the
-decoder consumes; `c[i]` holds an algorithm outcome — the thing the program was run to learn.  They
-were one register printed `s[..]`, so a syndrome bit and an answer bit shared an index space and
-only a cursor kept them apart.  The compiler's own note (`compiler/lib/syntax/sys_ast.ml`, `creg`)
-records that `c` also follows the layer above: the `.qppm` already writes `-> c[0]`. -/
+`syndrome[i]` holds what the decoder reads, and `c[i]` holds an outcome of the algorithm. The two
+have separate index spaces, as in the `.qppm` layer, which writes `-> c[0]`. -/
 inductive CReg where
   | syndrome
   | c
@@ -231,10 +190,8 @@ def CReg.pretty : CReg → String
 The second component is the last index, as a site run's is: the smaller index is on the left and
 the larger on the right.  `[a:b]` is `a .. b`, ascending, everywhere in the artifact.
 
-The endpoint is stored, not derived, and it has to be.  `IdxExpr` carries no normaliser, so
-recomputing `base + len - 1` at print time could not reproduce the compiler's folded spelling and
-`#sys_roundtrip` — which demands the reader print back the bytes it was given — would fail on
-every band.  Storing what the text says makes the reader and the printer exact inverses. -/
+The last index is stored as written. An index computed as `base + len - 1` could print differently
+from the source, and `#sys_roundtrip` compares texts. -/
 structure RecordBand where
   base : IdxExpr
   /-- The last index of the run.  Equal to `base` for a one-bit band, which prints without a
@@ -247,26 +204,17 @@ structure RecordBand where
 /-- How many parity bits the band holds — the number the decoder actually receives, and the one
 every counting consumer wants.
 
-`(hi + 1) - base`, never `(hi - base) + 1`.  `Nat` subtraction truncates, so the second form
-answers `1` for an empty band instead of `0`. -/
+The formula is `(hi + 1) - base`. With truncated subtraction, `(hi - base) + 1` would give `1` for
+an empty band. -/
 def RecordBand.lenOf (b : RecordBand) (env : String → Nat) : Nat :=
   (b.hi.eval env + 1) - b.base.eval env
 
-/-- **Which index space an instruction's sites live in.**
+/-- The register of a site.
 
-**This distinction was missing and it made the listings mislabelled.**  `qubits` was one
-undifferentiated index space, so `measure basis=0 [q[0], q[13]]` read as "measure two qubits" —
-which is not a physical operation at all.  It is a lattice-surgery merge of two logical patches,
-and the only reason it looked like a measurement is that nothing in the type said otherwise.  The
-give-away was in the resource line: `gate1q: 0, gate2q: 0` on every listing, while a genuine
-physical schedule is dominated by CNOTs.
-
-Qubits and classical records have separate index spaces, as the PPM layer separates outcomes `p`
-from records `c`.
-
-The two spaces are independent and both 0-based: logical patch `0` and physical qubit `0` are
-different objects.  An instruction's sites are read in its own space, which is why the tag sits on
-the instruction rather than on each site. -/
+Each register has its own index space starting at 0: patch `0` and data qubit `0` are different
+objects. A `measure` of two patches is a lattice-surgery merge, while a `measure` of a data or
+ancilla site acts on physical qubits. The register is stored in each `Site`, because one instruction
+can name sites of different registers. -/
 inductive Reg where
   /-- A logical code patch — one logical qubit, at some distance.  Printed `q[..]`.  A
   "measurement" on these is a lattice-surgery merge and its `d` rounds of extraction, held as an
@@ -276,9 +224,7 @@ inductive Reg where
   | data
   /-- A physical syndrome ancilla.  Printed `a[..]`.
 
-  Its own 0-based index space, separate from the data qubits'.  `a[0]` and `d[0]` are different
-  qubits.  Sharing one index range is how a listing comes to look like it measures two qubits at
-  once — the reader cannot tell a syndrome ancilla from a data qubit if both are `q[..]`. -/
+  Its index space is separate from that of the data qubits. -/
   | anc
   /-- A syndrome site.  Emitted by the compiler's `RSyn`; kept so a listing that
   names one is read rather than refused. -/
@@ -287,9 +233,8 @@ inductive Reg where
 
 /-- **One site — a register and an index in it.**
 
-The register is on the site, not on the instruction, and it has to be: a `CNOT` acts on a
-syndrome ancilla and a data qubit in the same instruction, so a tag on the operation cannot express
-it. -/
+The register is stored in the site and not in the instruction, because a `CNOT` can act on a
+syndrome ancilla and a data qubit. -/
 structure Site where
   reg : Reg
   idx : IdxExpr
@@ -344,55 +289,44 @@ def Site.ancAt (e : IdxExpr) : Site := ⟨.anc, e, none, none⟩
 /-- Is this a physical qubit rather than a logical patch? -/
 def Site.isPhysical (s : Site) : Bool := s.reg != .patch
 
-/-- **One instruction.**  Which qubits, and when — both symbolic.
-
-`startAt` is a field, not a decoration.  Without it the ownership check is vacuous. -/
+/-- One instruction: which qubits it uses and when it starts, both symbolic. The ownership check
+needs `startAt`, since two instructions conflict only if they overlap in time. -/
 structure SysOp where
   kind : SysOpKind
-  /-- Explicitly named sites.  Qubits are never fungible: there is no "give me an ancilla".
-  Each site carries its register, so `CNOT a[0], d[1]` reads correctly and a listing's level is
-  visible per line rather than declared once at the top of a file. -/
+  /-- Explicitly named sites.  An instruction cannot ask for an arbitrary ancilla. Each site carries
+  its register. -/
   qubits : List Site
   /-- When this operation starts.  Parametric, so a loop body can say `base + i·period`.
-  Named `startAt` rather than `at` because `at` is a Lean keyword — the field is the point, the
-  spelling is not.  It is a `Time`, not a `Nat`: a magnitude without a unit is not a time. -/
+  The name is `startAt` because `at` is a Lean keyword. -/
   startAt : Time
   /-- **The measurement basis depends on a prior outcome.**  An adaptive operation cannot begin
   until the control system has collected, decoded and decided — GE2021's reaction time
   (main.tex:1818).  A non-adaptive one is Pauli-frame corrected: the previous outcome is folded
   into the classical frame (Gidney 2025, main.tex:1515) and it waits only for the wire.
 
-  This is the field that distinguishes GE2021's "reaction limited" from "distillation limited"
-  (main.tex:1829-1831), and without it a reaction-limited schedule cannot be written down: the IR
-  could order two operations only by making one hold a wire the other wanted. -/
+  GE2021 distinguishes reaction-limited from distillation-limited schedules (main.tex:1829-1831).
+  This field is needed to express the first kind. -/
   adaptive : Bool := false
-  /-- **Classical measurement records this instruction produces**, as bands `s[base : len]`.
+  /-- **Classical measurement records this instruction produces**, as bands such as
+  `syndrome[lo:hi]`.
 
-  The AST had no syndrome bit in it, and that was the defect.  `qubits` names wires and
-  `decodeSyndrome` carries a round count; neither is data.  So every statement the checker made
-  about what a decoder ingests had to be reconstructed from machine parameters
-  (`rounds x patches x checks_per_round`), and a reconstruction reports the model's number whatever
-  the program does — measurably so: the VM's syndrome figure was invariant to an 8x swing in decode
-  volume.  A quantity the listing does not state cannot be verified, only assumed. -/
+  The listing states the syndrome bits, so the input of a decoder can be counted from the program. A
+  figure reconstructed from machine parameters (`rounds × patches × checks_per_round`) would not
+  depend on what the program does. -/
   writes : List RecordBand := []
   /-- Records this instruction consumes.  The decoder's input size is the total `len` of these
   bands: an instruction naming two records transmits two bits, at any code distance. -/
   reads : List RecordBand := []
   /-- **Qubits this instruction destroys**, named.
 
-  Which operand dies is a property of the program, not of the opcode.  A lattice-surgery merge
-  consumes its ancilla and leaves its data patches intact, and one `measure` does both at once — so
-  a rule keyed on the opcode must either destroy the data (forcing a correct schedule to re-prepare
-  its own register mid-computation) or destroy nothing. -/
+  This depends on the program and not on the opcode: a lattice-surgery merge consumes its ancilla
+  and keeps its data patches, in one `measure`. -/
   consumes : List Site := []
-  /-- **The workspace this instruction burns while it runs.**  A T factory consumes many ancilla
-  qubits, and the syntax states them.  At `factoryTilesEach = 91` tiles of `code.n = 9` qubits
-  that is 819 qubits per concurrent draw, so the factory workspace can dominate the qubit count.
+  /-- The workspace this instruction uses while it runs, such as the qubits of a T factory. This can
+  dominate the qubit count of a listing.
 
-  Separate from `qubits`, not folded into it, because the two have different lifetimes — the
-  result outlives the instruction and the workspace does not.  One list would leave `peakLive`
-  unable to tell a 9-qubit output from an 819-qubit distillery.  Last, with a default, so every
-  `SysOp` literal elaborates. -/
+  It is separate from `qubits` because the result outlives the instruction and the workspace does
+  not. -/
   work : List Site := []
   deriving Repr
 
@@ -410,40 +344,24 @@ inductive SysProg where
   | guard (records : List RecordBand) (body : SysProg)
   /-- **`@t  call g(e₁, …, e_k)` — A call, by name, at a time.**
 
-  **The body is not in this node, and that is the whole point.**
+  The body is not in this node, as with `QECProg.call` one layer up. If the callee were copied to
+  the call site, the size of the program would depend on its parameters.
 
-  As with `QECProg.call` one layer up, a call is not inlined: with the callee spliced at the call
-  site **the size of the program depends on its parameters**, so no statement could cover all
-  parameters. `modmult`'s twenty-eight gadgets expand to a megabyte at one parameter point.
+  The call carries its own start time, and the times of the callee are relative to it, as the times
+  in a loop body are relative to a trip. So a gadget can be called from several places.
 
-  That failure is not hypothetical at this layer: a fully unrolled listing runs to thousands of
-  lines, which is what `SysProg.pretty` prevents, and `sys_def` cannot bind an 18,699-node `seq`
-  spine because it overflows the elaborator's stack.  A listing that keeps its calls is a few
-  hundred nodes at every scale.
-
-  **A call carries its own start time, and the callee's times are relative to it.**  `forRange`
-  already made that distinction — a body's `startAt` inside a loop is time relative to a trip, which
-  `QParamSpecSys.windows` handles with a running offset — and getting it wrong there under-reported
-  a looping schedule's makespan by its trip count.  A call is the same shape: one offset, applied to
-  a body compiled once.  The alternative, absolute times inside a gadget, would make the gadget
-  callable from exactly one site.
-
-  The cost identity is `QParamSpecSys.resolve`, which rewrites `.call` against the file's gadget
-  table into the binder encoding the layer above already uses.  `.call` represents; `resolve` costs.
-  Every cost column charges an unresolved call zero — so `hasCall` below is the loud companion,
-  and no number over a `SysProg` may be quoted without it. -/
+  `QParamSpecSys.resolve` replaces a call by the body of its gadget, and the costs are taken after
+  that. Every cost walk below counts zero for an unresolved call, so a figure is valid only when
+  `hasCall` is `false`. -/
   | call (name : String) (args : List IdxExpr) (startAt : Time)
   deriving Repr
 
 /-- **The four declared widths of a unit** — `[data: E, ancilla: E, c: E, syndrome: E]`.
 
 The bracket comes before the formals, as `.prog` and `.qec` write it
-(`gadget groverIterate[q: anc + n - 2](n, s, anc):`).  It was once a suffix at this layer
-(`gadget f(x) uses c: 8, …:`) — a different language, and the shape every reader that
-inspected the end of a header line tripped over.
+(`gadget groverIterate[q: anc + n - 2](n, s, anc):`).
 
-Without it a header declares nothing, and the bounds checks have no declaration to check
-an access against — `INDEX BOUNDS` becomes a walk with no upper limit. -/
+A check of index bounds needs these widths. -/
 structure Totals where
   data     : IdxExpr := .lit 0
   ancilla  : IdxExpr := .lit 0
@@ -457,36 +375,26 @@ def Totals.pretty (t : Totals) : String :=
 
 /-- **A gadget — a name, its formals, its declared span, and its body.**
 
-**The span is declared in the text and checked against the body**, and it has to be: a caller
-placing two calls back to back needs to know when the first one ends, and the callee's body is
-compiled once at time-relative offsets, so nothing at the call site can compute it.  A span the
-author supplies and nobody checks is the free-lunch shape this repo keeps finding
-(`QParamSpecSys.gadgetSpansOK` is the check; `QParamSys/RoundTrip.lean` carries the control that it
-refuses an under-declared span).
+The span is declared in the text, because a caller that places two calls one after the other must
+know when the first one ends. `QParamSpecSys.gadgetSpansOK` checks it against the body.
 
-The formals are plain index names.  There is no register formal here as there is at `.qec`, and
-that is not an omission: a `.sysprog` site already carries its register letter (`q`/`d`/`a`), so a
-patch base is an ordinary `IdxExpr` argument like any other base. -/
+The formals are plain index names. A `.qec` gadget also has register formals. They are not needed
+here, because every site carries its register and a base is an ordinary `IdxExpr` argument. -/
 structure SysGadget where
   name    : String
   formals : List String
   /-- How long one call occupies, in the caller's clock. -/
   span    : Time
   body    : SysProg
-  /-- The four declared widths, when the unit declares them.  `Option`, not a zeroed
-  `Totals`: a sentinel of all-zeros would say a unit declares a width of nothing, and the
-  bounds check would then pass every access as being inside a zero-width register instead of
-  reporting that there is no declaration to check against.  Last, with a default, so the
-  named-field form keeps
-  elaborating everywhere it is already written. -/
+  /-- The four declared widths, when the unit declares them.  `none` means that there is no
+  declaration, which is different from widths of zero. -/
   totals  : Option Totals := none
   deriving Repr
 
-/-! ## §3. The printed form — what is audited is what is printed. -/
+/-! ## §3. The printed form. -/
 
-/-- **The Clifford gate table.**  Still a table, not constructors — adding `S` or `CZ` changes
-this function and not the IR, which is why `gate1q`/`gate2q` take an id.  What changed is the
-printed form: the listing names the gate.  `gate1q gate=0` told a reader nothing; `H` does. -/
+/-- **The Clifford gate table.**  The listing prints the name of the gate. Adding a gate changes
+this function and not the IR. -/
 def gate1qName : Nat → String
   | 0 => "H"
   | 1 => "S"
@@ -501,14 +409,11 @@ def gate2qName : Nat → String
   | 2 => "CY"
   | n => "g2q" ++ toString n
 
-/-- The inverse tables, so the printed name reads back.  Kept beside the forward ones: a name
-table and its inverse in different files is how a printer and a reader come to disagree. -/
+/-- The inverse table, which reads the printed name back. -/
 def gate1qId (g : String) : Option Nat :=
   match g with
   | "H" => some 0 | "S" => some 1 | "X" => some 2 | "Z" => some 3 | "Sdg" => some 4
-  -- The fallback name must read back too.  `gate1qName` prints `g1q7` for an id with no name, and
-  --   a printer whose fallback the reader rejects makes the round-trip fail on exactly the gates
-  --   nobody thought about — which is where it matters.
+  -- `gate1qName` prints an id without a name as `g1q7`, and this must read back too.
   | _ => if g.startsWith "g1q" then ((g.drop 3).toString).toNat? else none
 
 def gate2qId (g : String) : Option Nat :=
@@ -516,9 +421,7 @@ def gate2qId (g : String) : Option Nat :=
   | "CNOT" => some 0 | "CZ" => some 1 | "CY" => some 2
   | _ => if g.startsWith "g2q" then ((g.drop 3).toString).toNat? else none
 
-/-- The basis is named, not numbered.  `basis=1` required a reader to know a convention
-    that appeared nowhere in the artifact; `basis=X` does not.  The compiler states the same
-    rule at `sys_ast.ml`s `Measure`; `0 = X`, `1 = Z`, matching its `type basis = BX | BZ`. -/
+/-- The printed name of a measurement basis: `0` is X, and every other code is Z. -/
 def basisName : Nat -> String
   | 0 => "X"
   | _ => "Z"
@@ -533,8 +436,7 @@ def basisId : String -> Option Nat
 def magicStateName : Nat → String
   | 0 => "|T>"
   | 1 => "|CCZ>"
-  -- Not silently `|T>`: an unknown code is a producer that grew a state and did not grow this
-  -- table, and naming the wrong state is worse than naming an odd one.
+  -- An unknown code is printed as such and not as `|T>`.
   | k => "|?" ++ toString k ++ ">"
 
 /-- Read a state name back.  Total in the other direction only: an unrecognised name is
@@ -564,9 +466,7 @@ def SysOpKind.pretty : SysOpKind → String
   | .pauliFrameUpdate => "pauli_frame_update"
   | .idleExtract p r => "idle_extract  patches=" ++ p.pretty ++ "  rounds=" ++ r.pretty
 
-/-- No wrapping brackets.  `[a[0], d[1]]` was the older spelling; the register is spelled
-    out on every site now, so the outer brackets said nothing — and the field split on two
-    spaces already delimits the list. -/
+/-- A list of sites, separated by commas and without outer brackets. -/
 def fmtSites (qs : List Site) : String :=
   String.intercalate ", " (qs.map Site.pretty)
 
@@ -579,13 +479,10 @@ def fmtBands (bs : List RecordBand) : String :=
       b.reg.pretty ++ "[" ++ b.base.pretty
         ++ (if b.hi == b.base then "" else ":" ++ b.hi.pretty) ++ "]"))
 
-/-- The record clauses are omitted when empty, and that is the honest default: an instruction
-that declares no bands moves no classical data, and the checker reports zero bits for it rather
-than crediting it with the volume its code would have produced.
+/-- The printed form of one instruction.
 
-There is no space tag.  The register is in every site — `q[..]` a patch, `d[..]` a data qubit,
-`a[..]` a syndrome ancilla — so a logical listing prints exactly as it always did and a physical one
-needs no extra field to be readable. -/
+Empty record clauses are omitted. An instruction that declares no bands moves no classical data, and
+the checker counts zero bits for it. -/
 def SysOp.pretty (o : SysOp) : String :=
   "@" ++ o.startAt.pretty ++ " "
     ++ (if o.reads.isEmpty then "" else " " ++ fmtBands o.reads ++ " ->")
@@ -596,9 +493,7 @@ def SysOp.pretty (o : SysOp) : String :=
     ++ (if o.work.isEmpty then "" else "  with " ++ fmtSites o.work)
     ++ (if o.writes.isEmpty then "" else "  -> " ++ fmtBands o.writes)
 
-/-- `(e₁, e₂)` — the argument list of a call.  `()` for a nullary gadget rather than nothing at
-all: the parentheses are what make a call a call, and a bare name would be indistinguishable from a
-mis-spelled opcode. -/
+/-- `(e₁, e₂)` — the argument list of a call.  A nullary gadget prints `()`. -/
 def fmtArgs (args : List IdxExpr) : String :=
   "(" ++ String.intercalate ", " (args.map IdxExpr.pretty) ++ ")"
 
@@ -612,8 +507,7 @@ def indent : Nat → String
 The body is indented: depth is the delimiter, so the listing can be parsed back.
 
 The round-trip is checked in Lean: `#sys_roundtrip` (`FormalRV/QParamSys/FromSys.lean`) parses a
-listing and re-prints it character for character.  An independent parser would be better evidence
-than this self-check. -/
+listing, prints it again and compares the text. -/
 def SysProg.prettyAt (ind : Nat) : SysProg → String
   | .skip => indent ind ++ "skip"
   | .op o => indent ind ++ o.pretty
@@ -621,19 +515,13 @@ def SysProg.prettyAt (ind : Nat) : SysProg → String
   | .guard records body =>
       indent ind ++ "when " ++ fmtBands records ++ ":\n" ++ prettyAt (ind + 2) body
   | .forRange v lo hi period body =>
-      -- The `.prog` form, not `..<`.  `QParamSpec/Parser.lean`'s grammar table records the
-      --   decision -- "`..<` is gone; both bounds are always written" -- and the corpus writes
-      --   `for 0 ≤ i < n:`.  A second spelling for one concept at a lower layer is the two-rails
-      --   shape this repo keeps finding defects in, so the system layer uses the same one.
-      -- `<=`, not `≤`.  The compiler emits ASCII and `#sys_roundtrip` is an equality
-      --   on text, so one Unicode character is a failed round-trip on every listing.
+      -- The bounds are written as in `.prog`, `0 <= i < n`, with ASCII `<=` as the compiler writes
+      -- them.
       indent ind ++ "for " ++ lo.pretty ++ " <= " ++ v ++ " < " ++ hi.pretty
         ++ " every " ++ period.pretty ++ ":\n" ++ prettyAt (ind + 2) body
-  -- A call is an instruction line: it begins with `@`, exactly as every other statement does, so
-  --   a reader never has to know whether a name is a gadget before it can find the time.
-  -- `uncompute g(…)` is the surface form of a reversed call.  `!rev!g` is the AST
-  --   convention — the direction rides on the name, the one field of a call that survives
-  --   substitution and inlining — and has no business in a listing a person reads.
+  -- A call is an instruction line and begins with `@`.
+  -- `uncompute g(…)` is the surface form of a reversed call.  In the AST the name of the gadget
+  -- carries the prefix `!rev!`.
   | .call nm args t =>
       indent ind ++ "@" ++ t.pretty ++ "  call "
         ++ (if nm.startsWith "!rev!" then "uncompute " ++ (nm.drop 5).toString else nm)
@@ -643,29 +531,25 @@ def SysProg.prettyAt (ind : Nat) : SysProg → String
 period. -/
 def SysProg.pretty (p : SysProg) : String := p.prettyAt 0
 
-/-- **A gadget block.**  The header spells the span with the same `Time` grammar every `@` uses,
-so a reader learns one notation for time and a parser has one reader for it. -/
+/-- **A gadget block.**  The header writes the span in the same `Time` grammar as every `@`. -/
 def SysGadget.pretty (g : SysGadget) : String :=
   "gadget " ++ g.name ++ "(" ++ String.intercalate ", " g.formals ++ ")"
     ++ " spans " ++ g.span.pretty ++ ":\n" ++ g.body.prettyAt 2
 
-/-- The period of a top-level `forRange`, if the program is one.  Exists so a theorem can be stated
-about the period the compiler actually emits rather than about a reconstruction of it. -/
+/-- The period of a top-level `forRange`, if the program is one.  -/
 def SysProg.periodOf : SysProg → Option Time
   | .forRange _ _ _ p _ => some p
   | _ => none
 
 /-- **The gadget blocks a listing declares**, in declaration order.
 
-Order is load-bearing and it is the same rule `.qec` uses: a call may name only a gadget declared
-earlier in the file.  That is what makes expansion terminate structurally rather than by fuel, and
-`QParamSys.Parser` enforces it by consulting a table that holds only gadgets already read. -/
+The order matters: a call may name only a gadget declared earlier in the file, as in `.qec`.
+`QParamSys.Parser` enforces this, and so the expansion of calls ends. -/
 abbrev SysGadgetTable := List SysGadget
 
 /-- Syntax nodes — the measure the printed size is bounded by.
 
-A `.call` is one node whatever the callee contains.  That is the parametricity claim stated
-arithmetically: were the body spliced in, this number would depend on the gadget table. -/
+A `.call` is one node, whatever the callee contains. -/
 def SysProg.nodes : SysProg → Nat
   | .skip => 1
   | .op _ => 1
@@ -674,19 +558,10 @@ def SysProg.nodes : SysProg → Nat
   | .guard _ b => 1 + b.nodes
   | .call _ _ _ => 1
 
-/-- **The anti-vacuity companion for every cost column over a `SysProg`.**
+/-- Whether the program contains a call.
 
-A cost column walks a `SysProg` and has no gadget table, so it cannot price a `.call` — the body is
-deliberately not in the node.  Every column therefore charges an unresolved call **zero**, and zero
-is the most dangerous number this repo produces: it is what a dropped gadget, an undeclared callee
-and a silently-skipped constructor all look like.
-
-⇒ **A cost is only meaningful on a program with `hasCall = false`.**  Resolve first
-(`QParamSpecSys.resolve`) and quote this predicate beside any number reported — exactly as
-`resourceKeysPresent` must be quoted beside any `specSysCostOK`.
-
-This is why the call arm may be a plain `0` in a dozen columns without that being a silent
-default: the default is loud, because this function exists and the discipline names it. -/
+The cost walks below have no gadget table and count zero for a call. A cost is therefore meaningful
+only for a program with `hasCall = false`. Apply `QParamSpecSys.resolve` first. -/
 def SysProg.hasCall : SysProg → Bool
   | .skip => false
   | .op _ => false
@@ -707,8 +582,7 @@ def SysProg.callNames : SysProg → List String
 /-- **The listing does not grow with the parameters.**  A loop prints its body once, so the same
 text serves `R = 4` and `R = 4096`.
 
-This is the property the FTQ-VM's `DEVICE-PROGRAM 1.0` lacked: it had no loop, so `ge2021_probe.dp`
-lists all 135 decode rounds line by line, and an RSA-scale listing is unwritable. -/
+The statement is about the number of syntax nodes. -/
 theorem pretty_is_bounded (v : String) (lo hi : IdxExpr) (period : Time) (b : SysProg) :
     (SysProg.forRange v lo hi period b).nodes = 1 + b.nodes := rfl
 
@@ -721,22 +595,17 @@ theorem nodes_independent_of_bounds (v : String) (lo hi lo' hi' : IdxExpr) (peri
 
 /-- **A call is one node, whatever the callee is.**
 
-This is the parametricity claim for gadgets stated arithmetically, and it is the property the
-shipped corpus did not have: `GE2021.sysprog` was 9,361 fully-unrolled lines because a call site
-carried its callee's body.  The two sides here name different gadgets with different arities and the
-count is the same, so the size of a listing cannot depend on what its gadgets contain. -/
+The two sides name different gadgets with different arguments and the count is the same, so the size
+of a listing does not depend on what its gadgets contain. -/
 theorem call_is_one_node (nm nm' : String) (args args' : List IdxExpr) (t t' : Time) :
     (SysProg.call nm args t).nodes = (SysProg.call nm' args' t').nodes := rfl
 
-/-- **And splicing the callee in would break it** — the inlined form's size is the body's, so the
-two are equal only for a one-node body.  This is the statement that `.call` is not a notation for
-inlining. -/
+/-- A call has fewer nodes than the body of its gadget, if that body has more than one node. -/
 theorem inlining_a_call_is_not_size_preserving (nm : String) (args : List IdxExpr) (t : Time)
     (b : SysProg) (hb : 1 < b.nodes) : (SysProg.call nm args t).nodes < b.nodes := by
   simpa [SysProg.nodes] using hb
 
-/-- **`hasCall` is the loud companion** — it is `true` on exactly the programs whose cost columns
-are unsound, and `false` on every construct that carries its own body. -/
+/-- `hasCall` is `true` on a call. -/
 theorem hasCall_call (nm : String) (args : List IdxExpr) (t : Time) :
     (SysProg.call nm args t).hasCall = true := rfl
 
@@ -746,21 +615,12 @@ theorem hasCall_seq (a b : SysProg) :
 theorem hasCall_forRange (v : String) (lo hi : IdxExpr) (p : Time) (b : SysProg) :
     (SysProg.forRange v lo hi p b).hasCall = b.hasCall := rfl
 
-/-! ### The same listing, printed without recursion depth.
+/-! ### The same listing, printed with an explicit worklist.
 
-`prettyAt` descends once per `seq` node, and a listing is one `seq` node per instruction.  At 9,350
-instructions it exhausts the stack — `libc++abi: deep recursion was detected at 'interpreter'`, with
-a 9,000-frame trace and no hint which of the walks over a listing was at fault.  That is not an
-edge case: `GE2021.sysprog` is the largest artifact in the corpus and the one whose numbers
-matter most, so the printer failed exactly where it was needed.
-
-**`prettyAt` is not rewritten, and that is deliberate.**
-`SurfacePPMListing.surfaceListing_demoParallel` pins the printer's exact output `by rfl`, and a
-well-founded definition does not reduce definitionally, so rewriting it in place would break that
-proof.  `prettySafe` is an addition, and the two are held equal by
-`QParamSys/RoundTrip.lean` on every program small enough for `prettyAt` to run at all.
-
-One stack-safe printer, which the emitter and the reader share. -/
+`prettyAt` recurses once per `seq` node, and a listing has one such node per instruction, so it
+overflows the stack on a listing of several thousand instructions. `prettySafe` prints the same text
+without this recursion. `QParamSys/RoundTrip.lean` checks on its examples that the two agree. No
+theorem states it. -/
 
 /-- The listing's lines, produced with an explicit worklist.
 The measure is the stack's total `nodes`: splitting a `seq` into its two children strictly drops
@@ -784,23 +644,18 @@ where
           (if nm.startsWith "!rev!" then "uncompute " ++ (nm.drop 5).toString else nm) ++
           fmtArgs args) :: acc)
   termination_by (stack.map (fun q => SysProg.nodes q.2)).sum
-  decreasing_by all_goals (simp [SysProg.nodes]; try omega)
+  decreasing_by all_goals (simp only [SysProg.nodes, List.map_cons, List.sum_cons]; omega)
 
-/-- **The listing, at any size.**  Pinned equal to `SysProg.pretty` wherever the latter runs. -/
+/-- The listing as one string, printed with the worklist of `prettyLines`. -/
 def SysProg.prettySafe (p : SysProg) : String := String.intercalate "\n" p.prettyLines
 
 /-! ## §4. Code-agnostic resource walks. -/
 
 def opSyscalls : SysOpKind → Nat
   | .requestAncilla _ => 1
-  -- Zero: a release returns a resource rather than drawing one, the rule `route` already follows.
-  --   `opSyscalls` counts draws from a supply and `sched_matches_compiled` is stated against that.
+  -- Zero, because `opSyscalls` counts draws from a supply and a release returns a resource.
   | .releaseAncilla _ => 0
-  -- Zero, and the reason is the C1 theorem.  This walk is the one `schedStmt_syscalls` equates to
-  -- the lowering's magic count, so it counts draws from a supply.  A route draws nothing and a
-  -- reset returns a wire the program already owns; their cost is a latency, charged by `opHold`.
-  -- Counting them here would make `sched_matches_compiled` false and silently redefine the reported
-  -- syscall figure.  The VM's `SYSCALLS` set excludes them for the same reason.
+  -- Zero, because a route draws nothing from a supply. Its cost is time.
   | .route => 0
   | .requestMagic _ => 1
   | .decodeSyndrome _ | .decodeSyndromeInput _ _ => 1
@@ -808,29 +663,16 @@ def opSyscalls : SysOpKind → Nat
   | .gate2q _ => 0
   | .measure _ => 0
   | .pauliFrameUpdate => 0
-  -- A draw on the decoder supply, unlike `route`/`allocAncilla` whose cost is a latency.
-  --   The patch count is an `IdxExpr` and this column is a `Nat`, so it charges one per
-  --   instruction; the per-patch figure is the resource walk's, at a parameter point.
+  -- A draw on the decoder supply. It counts one per instruction, whatever the number of patches.
   | .idleExtract _ _ => 1
-  -- The five opcodes the compiler emits that this column had no arm for.  Three return a
-  --   resource rather than drawing one (`release_route` a route group, `free_patch` a patch's
-  --   qubits, `seam` a surgery whose cost is latency), and `inject_state` places a state whose
-  --   draw was already charged on the `request_magic` that produced it - double-charging it
-  --   would break `sched_matches_compiled` in exactly the direction the comment above warns of.
-  -- `ppm_rotate` declares its own `magic=` demand, so it is a draw - charged one per
-  --   instruction for the same reason `idle_extract` is: the figure is an `IdxExpr` and this
-  --   column is a `Nat`.  The per-state number is the resource walk's, at a parameter point.
+  -- A rotation draws magic states. It counts one per instruction, whatever the number of states it
+  -- declares.
   | .ppmRotate _ _ _ _ => 1
   | .ppmRotateNeg _ _ _ _ => 1
 
 /-- Logical patches an operation brings online.
 
-This disagreed with the VM, which counts `request_magic` too (`parse_listing._LOGICAL`).  A
-one-op `request_magic` listing therefore reported `peak_live_logical = 1` in the VM and `0` here,
-and every shipped Shor listing is entirely `request_magic` — so the two sides differed on every
-program we run.  The VM is right: a distilled state has to live on a tile before it can be consumed.
-No published figure moved, because `progLogicalQubits` has no consumers and `crosscheck_shor` never
-compared this counter — which is exactly why the disagreement survived. -/
+`request_magic` counts as well, because a distilled state occupies a patch before it is consumed. -/
 def opLogicalQubits : SysOpKind → Nat
   | .requestAncilla _ => 1
   | .requestMagic _ => 1
@@ -843,13 +685,8 @@ def opRounds (C : CodeSpec) (env : String → Nat) : SysOpKind → Nat
   | .gate2q _ => C.roundsPerLogicalOp
   | _ => 0
 
-/-! **The three walks below charge an unresolved `.call` zero, and that is not a default — it is
-the discipline `SysProg.hasCall` names.**  None of them takes a gadget table, so none of them can
-price a call; the body is deliberately not in the node.  Resolve first
-(`QParamSpecSys.resolve`) and quote `hasCall` beside any figure taken from them.  The arm is written
-out on every walk rather than left to a `| _ => 0` catch-all, because a catch-all answers "costs
-nothing" for constructors that did not exist when it was written — which is exactly how
-`PPMStmt.record` was absorbed in silence one layer up. -/
+/-! The three walks below count zero for an unresolved `.call`, because they have no gadget table.
+Apply `QParamSpecSys.resolve` first and check `hasCall`. -/
 
 def progSyscalls (env : String → Nat) : SysProg → Nat
   | .skip => 0
@@ -882,10 +719,8 @@ def progLogicalQubits (env : String → Nat) : SysProg → Nat
         (fun i => progLogicalQubits (Symbolic.Env.update env v i) body)
   | .call _ _ _ => 0
 
-/-- **What `hasCall` guards, exhibited rather than asserted.**  A call to a gadget that draws a
-magic state and runs a thousand rounds costs `0` in every column until it is resolved — the same
-number a program containing nothing at all reports.  The two are distinguishable only by `hasCall`,
-which is why no figure from these walks may be quoted without it. -/
+/-- An unresolved call counts `0` in each of the three walks, as an empty program does. Only
+`hasCall` tells the two apart. -/
 theorem unresolved_call_costs_zero (env : String → Nat) (nm : String) (args : List IdxExpr)
     (t : Time) (C : CodeSpec) :
     progSyscalls env (.call nm args t) = 0
@@ -897,10 +732,8 @@ theorem unresolved_call_costs_zero (env : String → Nat) (nm : String) (args : 
 
 /-- Physical qubits `logical` logical qubits cost, in whole blocks.
 
-Not `logical * C.qubitsPerLogical`, which is right only when a block hosts one logical qubit.  A
-block code is allocated whole: you cannot buy 5/12 of a `[[144,12,12]]` block.  The rounding is
-up, so the board is never under-charged — and for every surface code (`k = 1`) the two agree
-exactly. -/
+The number of blocks is rounded up. For a code with one logical qubit per block this is
+`logical * C.qubitsPerBlock`. -/
 def physicalQubits (C : CodeSpec) (logical : Nat) : Nat :=
   ((logical + C.logicalPerBlock - 1) / C.logicalPerBlock) * C.qubitsPerBlock
 def syndromeLoad (C : CodeSpec) (logical : Nat) : Nat := logical * C.checksPerRound
@@ -917,10 +750,8 @@ def surfaceRotated (d : Nat) : CodeSpec :=
 
 /-- A block code `[[n, k, ·]]` with `m` checks and a surgery gadget of `r` rounds.
 
-`qubitsPerLogical` rounds up.  `n / k` would truncate: `[[90, 8, ·]]` would read 11 where the
-amortised cost is 11.25, so the reporting figure would under-state the code it names.  The board
-charge never goes through it — `physicalQubits` counts whole blocks — but a reporting number that
-rounds the wrong way is still a number that flatters. -/
+`qubitsPerLogical` rounds up.  For `[[90, 8, ·]]` the amortised cost is 11.25 and the field is 12.
+`physicalQubits` does not use this field, since it counts whole blocks. -/
 def ldpcBlock (n k m r : Nat) : CodeSpec :=
   { name := "LDPC block", logicalPerBlock := k, qubitsPerBlock := n,
     qubitsPerLogical := (n + k - 1) / k, checksPerRound := (m + k - 1) / k,
@@ -952,8 +783,8 @@ theorem ldpc_differs_from_surface :
 /-- **And a block is allocated whole.**
 
 100 logical qubits in `[[144, 12, 12]]` occupy `⌈100/12⌉ = 9` blocks = 1 296 physical, not the
-1 200 a per-logical multiplication gives.  A per-logical model under-charges by 96 here and by 38%
-on Cain–Xu 2026's processor code `[[1122, 148, ≤20]]` (700 against 1 122). -/
+1 200 a per-logical multiplication gives.  In `[[1122, 148, ≤20]]`, the processor code of Cain–Xu
+2026, they occupy one block of 1 122 qubits. -/
 theorem block_allocation_is_not_linear :
     physicalQubits (ldpcBlock 144 12 144 12) 100 = 1296
       ∧ 100 * (ldpcBlock 144 12 144 12).qubitsPerLogical = 1200
@@ -961,23 +792,19 @@ theorem block_allocation_is_not_linear :
 
 /-- **One logical qubit per block ⇒ the charge is linear in the block cost.**
 
-The general statement is about `qubitsPerBlock`, not `qubitsPerLogical`.  `surfaceRotated d`
-happens to write the same expression into both fields, but "a code whose block hosts one logical
-qubit is charged `logical * qubitsPerLogical`" is false in general — nothing in `CodeSpec` ties the
-two fields together (`logicalPerBlock = 1, qubitsPerBlock = 1568, qubitsPerLogical = 12` satisfies
-`CodeSpecOK` and gives `physicalQubits C 100 = 156800` against `100 * qubitsPerLogical = 1200`).
-Stated over the right field it is a genuine theorem about block allocation, for every code. -/
+The cost is stated with `qubitsPerBlock`, because `CodeSpec` does not relate this field to
+`qubitsPerLogical`. -/
 theorem physicalQubits_linear_when_one_per_block (C : CodeSpec) (h : C.logicalPerBlock = 1)
     (logical : Nat) : physicalQubits C logical = logical * C.qubitsPerBlock := by
   simp [physicalQubits, h]
 
-/-- **And the surface presets are the case where the two fields agree** — every shipped preset is
-a surface code. -/
+/-- For the rotated surface code the two fields agree, so the charge is also
+`logical * qubitsPerLogical`. -/
 theorem surface_charge_is_unchanged (d logical : Nat) :
     physicalQubits (surfaceRotated d) logical = logical * (surfaceRotated d).qubitsPerLogical := by
   simp [physicalQubits, surfaceRotated]
 
-/-- **And the code reaches the time column too.** -/
+/-- The number of rounds of a two-qubit gate is read from the code. -/
 theorem rounds_read_the_code (env : String → Nat) :
     opRounds (surfaceRotated 27) env (.gate2q 0) = 27
       ∧ opRounds (ldpcBlock 144 12 144 12) env (.gate2q 0) = 12 := ⟨rfl, rfl⟩
@@ -1005,9 +832,7 @@ theorem billion_trip_loop_is_cheap (env : String → Nat) (n : Nat) (hn : env "n
 
 /-- **Two magnitudes in different units are not compared as one quantity.**  As bare `Nat`s, a
 period of `135` and one of `12000000` look like a disagreement about one quantity; with their units
-attached (`135 µs`, `12000000 ns`) `sameUnit` tells them apart, and it accepts two `µs` times.
-
-This is why a time is not a number. -/
+attached (`135 µs`, `12000000 ns`) `sameUnit` tells them apart, and it accepts two `µs` times. -/
 theorem unit_mismatch_is_caught :
     sameUnit ⟨.lit 135, .us⟩ ⟨.lit 12000000, .ns⟩ = false
       ∧ sameUnit ⟨.lit 135, .us⟩ ⟨.lit 1392, .us⟩ = true := by
@@ -1023,15 +848,13 @@ theorem conversion_is_exact (env : String → Nat) :
       ∧ Time.toNs env ⟨.lit 7, .sec⟩ = 7000000000 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [Time.toNs, nexpr_eval]
 
-/-- **The same magnitude in two units is two different times**, on any machine with a clock longer
-than one nanosecond — so the unit is load-bearing, not annotation. -/
+/-- **The same magnitude in two units is two different times**, here 135 µs and 135 ns. -/
 theorem unit_changes_the_meaning (env : String → Nat) :
     Time.toNs env ⟨.lit 135, .us⟩ ≠ Time.toNs env ⟨.lit 135, .ns⟩ := by
   simp only [Time.toNs, nexpr_eval]
   decide
 
-/-- **And the printed form shows it.**  A reader auditing the listing sees the unit on every time,
-so the ambiguity cannot survive into the artifact. -/
+/-- The printed form of a time shows its unit. -/
 theorem printed_form_shows_units :
     Time.pretty ⟨.lit 1392, .us⟩ = "1392 µs"
       ∧ Time.pretty ⟨.lit 1392, .ns⟩ = "1392 ns" := by

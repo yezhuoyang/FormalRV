@@ -24,11 +24,8 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 The two fold identities -/
 
-/-- **`m` trips of a constant-masked flip XOR in the mask's low `m` bits.**
-
-`notB_fold_eq` is the `cst = 2^n - 1` case of this, but not an instance of it: there the cell is
-an unconditional `update` and here it is an `if`, so the two `act` functions differ as terms and
-`c_eval_loop_basis` needs the one the circuit actually produces.  Kept apart deliberately. -/
+/-- After `m` trips of a flip masked by the constant `cst`, the band holds its value XORed with the
+low `m` bits of `cst`. -/
 theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
     ∀ m, m ≤ n →
       (List.range m).foldl

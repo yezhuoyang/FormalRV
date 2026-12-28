@@ -294,8 +294,8 @@ All sub-helpers are already q_start-parametric:
 - `sqir_conditionalAddConstGate_commute_update_outside_fun`
   (`sqir_conditionalAddConstGate_commute_update_outside_fun` in
   `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`);
-- `sqir_style_compareConst_candidate_commute_update_outside_fun` (:3132);
-- `sqir_conditionalSubConstGate_commute_update_outside_fun` (:3174);
+- `sqir_style_compareConst_candidate_commute_update_outside_fun`;
+- `sqir_conditionalSubConstGate_commute_update_outside_fun`;
 - `controlledCompareConst_commute_update_outside_fun` (this file:249);
 - `Gate.applyNat_CX_commute_update_outside_fun` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`). -/
 theorem style_controlledModAddConst_gate_commute_update_outside_fun_qstart
@@ -372,9 +372,8 @@ theorem install_mult_bits_skip_j_at_mult_k_eq
         apply ih
         omega
 
-/-- **`install_mult_bits_skip_j` at the skipped position `j`.**  Installs
-never touch position `controlIdx_j` (always skipped), so the install
-returns `f (controlIdx_j)`. -/
+/-- **`install_mult_bits_skip_j` at the skipped position `j`.**  The installation skips the position
+`mult_control_idx bits j`, so the value there is that of `f`. -/
 theorem install_mult_bits_skip_j_at_j_eq
     (bits m j num_bits : Nat) (f : Nat → Bool) :
     install_mult_bits_skip_j bits m j num_bits f (mult_control_idx bits j)

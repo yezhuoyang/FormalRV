@@ -71,9 +71,8 @@ theorem gPopCountBelow_lookup :
   ⟨_, rfl, rfl, rfl⟩
 
 /-- **The argument order is `(WIDTH, VALUE)`** — `popCountBelow(n, a)` counts the set bits of `a`
-    below `n`, which is `QParamEval.popCount a n` with the arguments the other way round.  Written
-    out because a silently swapped pair is still a popcount and would be green on every symmetric
-    test case. -/
+    below `n`, which is `QParamEval.popCount a n` with the arguments the other way round. A swapped
+    pair is still a popcount, so a symmetric test case does not detect it. -/
 theorem gCliffBack_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffBack") = some ("cliffBack", d)
       ∧ d.params = ["bits", "p"]
@@ -409,9 +408,8 @@ theorem gidneyAddNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
 
 /-! ### §12d `conditionalAddPNC` and `addConstNoCarry` — the two popcount-wrapped adders
 
-`2·popCount + (14W − 15)`, i.e. `cliffCondAdd` / `cliffAddConstNC` as `256e8a20` corrected them.
-The two are different circuits (`CX` from a flag vs `X`) that happen to cost the same, which is
-why they get two proofs and not one with a `simp` between them. -/
+`2·popCount + (14W − 15)`, i.e. `cliffCondAdd` / `cliffAddConstNC`. The two are different circuits
+(`CX` from a flag and `X`) with the same cost, so they have two proofs. -/
 
 def condAddCost (j p : Nat) : Cost :=
   { t := 7 * (j + 1), toff := j + 1, cliff := 2 * popCount p (j + 2) + 14 * j + 13, meas := j + 1 }
@@ -597,36 +595,29 @@ theorem gidneyModAddBack_unelaborated_call_refuses_to_price (env : VarEnv) :
       = none := rfl
 
 /-- The second negative control — `backCost` is not constant in `p`.  `popCount 5 4 = 2` and
-    `popCount 7 4 = 3`, so the two columns differ by exactly `2`; a `clifford` key blind to the
-    addend would be green at both. -/
+    `popCount 7 4 = 3`, so the two columns differ by exactly `2`; so the `clifford` key depends on
+    the addend. -/
 theorem backCost_moves_with_p :
     (backCost 3 5).cliff = 48 ∧ (backCost 3 7).cliff = 50 := ⟨rfl, rfl⟩
 
-/-! ## §14 `gLoop2Step` and `gUnloop2Step` — the ninth and tenth columns
+/-! ## §14 `gLoop2Step` and `gUnloop2Step`
 
-These need §12's popcount chain plus `Circ.embed`, since
-both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm is transparent
-(`Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`,
-`.embed _ b => b.costN? n env aenv`) and `cost_embed` below says so as a theorem rather than leaving
-it assumed.
+Both bodies are `@ shift(dlogBase)` blocks, so these columns need §12's popcount chain and
+`Circ.embed`. `Circ.costN?` passes through `.embed` unchanged (`cost_embed`).
 
-**And the spec half needed an `evalF` arm that does not exist.**  `QParamEval` ships
-`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but no general
-`FormalRV.QParamSpec.BasisRail.valN_pow` — only `evalF_pow_two_var`, which matches `2^v` at a bare
-variable exponent.  Both step lines are `2^(n+1)` and `2^(n−cl)`, i.e. `.pow` at a compound
-exponent, so neither matched.  §14a supplies it in three lines off `evalF_pow_any`; it is rail
-material and belongs upstream, not here.
+The step lines contain `2^(n+1)` and `2^(n−cl)`, a `.pow` at a compound exponent, which
+`evalF_pow_two_var` does not match; `BasisRail.valN_pow` reads them.
 
-The ℕ-monus is real and is discharged, not assumed: `2^(n+1) − modulus·2^(n−cl)` is honest only
-because `modulus·2^(n−cl) < 2^n`, which is the block's own `requires` for `gLoop2Step` and is
-derived from `modulus < 2^cl ∧ cl ≤ n` for `gUnloop2Step` (`g_d2_lt`).  Without it `evalF`'s ℂ
-subtraction and the circuit's ℕ subtraction disagree on exactly the inputs the `requires` excludes:
-at `cl = 2, modulus = 7`, outside the `requires`, the two units' line and circuit disagree by 2. -/
+The ℕ subtraction in `2^(n+1) − modulus·2^(n−cl)` does not truncate because
+`modulus·2^(n−cl) < 2^n`. This bound is a conjunct of `gLoop2Step`'s `requires` and follows from
+`modulus < 2^cl ∧ cl ≤ n` for `gUnloop2Step` (`g_d2_lt`). Without it `evalF`'s ℂ subtraction and the
+circuit's ℕ subtraction can disagree: at `cl = 2, modulus = 7`, outside the `requires`, the line and
+the circuit differ by 2. -/
 
 qparmspec_def gL2StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop2Step"
 qparmspec_def gU2StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2Step"
 
-/-! ### §14a The missing `.pow` arm, and the monus side condition -/
+/-! ### §14a The monus side condition -/
 
 /-- `modulus·2^(n−cl) < 2^n` from `modulus < 2^cl ∧ cl ≤ n` — `gUnloop2Step`'s `requires` does
     not state the product bound, and this is why it does not have to. -/
@@ -1074,16 +1065,10 @@ theorem gUnloop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (of
     (gUnloop2Step_elab_cost env env off nE clE mdE dbE cbE m hm j clv mdv hnE hclE hmdE)
     (gUnloop2Step_R_count_parsed dim j clv mdv hcl hd2)
 
-/-- Anti-vacuity inside the block's own arithmetic `requires` (outside it, e.g. at `cl = 2,
-    modulus = 7` where `modulus < 2^cl` fails, the line and the circuit disagree by 2).  `n = 4, cl
-    = 3, modulus = 5`: `5 < 2^3`, `3 ≤ 4`, and `5·2^1 = 10 < 16`.  `g_d2_lt` discharges the side
-    condition, so this is also the witness that `g_d2_lt` is not vacuous.
-
-    Scope: both blocks also carry the layout conjunct `dlogBase + 3*(n+2) ≤ cb`, and `gCtxL2`
-    binds neither `dlogBase` nor `cb`, so this witness speaks to the arithmetic conjuncts only.
-    That is not a gap in the resource column: `Circ.costN?` prices by constructor and never by
-    wire or slot index (§6b), so the placement cannot move the vector.  The layout conjunct is
-    spent in the semantic rows (`Semantic/Loops/`), where it is load-bearing. -/
+/-- The column's hypotheses hold at `n = 4, cl = 3, modulus = 5`: `5 < 2^3`, `3 ≤ 4` and
+`5·2^1 = 10 < 16` (by `g_d2_lt`). The layout conjunct `dlogBase + 3*(n+2) ≤ cb` of both blocks is
+not part of this witness: `gCtxL2` binds neither `dlogBase` nor `cb`, and `Circ.costN?` prices by
+constructor, never by wire or slot index (§6b). The semantic rows (`Semantic/Loops/`) use it. -/
 theorem gLoop2Step_column_is_satisfiable :
     SpecCost [("n", 4)] []
       (elabAt gGadgets [] (0 + 23) [("n", 4)]

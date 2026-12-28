@@ -182,7 +182,7 @@ theorem cnotGadget_valid_11 :
 /-! ## §7. The S (phase) rule — same measurements, different resource.
 
     Gate teleportation realises `S` with the same two Bell measurements
-    as `H` (`X_dX_a`, `Z_dZ_a` — so `sGadget = hGadget`), but a different
+    as `H` (`X_d X_a` and `Z_d Z_a`, so `sGadget = hGadget`), but a different
     resource state `|S⟩ = (I_a ⊗ S_b)|Bell⟩`, stabilised by
     `X_a Y_b` and `Z_a Z_b` (vs `|H⟩`'s `X_a Z_b`, `Z_a X_b`).
 

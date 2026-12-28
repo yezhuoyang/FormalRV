@@ -66,6 +66,7 @@ theorem index (j : Fin (2 ^ inputWidth)) :
       active chart zero j) = _ at he
   rwa [hz] at he
 
+omit [Fintype H] [DecidableEq H] in
 include zero_index bound in
 theorem active_injective : Function.Injective (active (ports := ports) chart zero) := by
   intro i j he
@@ -77,6 +78,7 @@ theorem active_injective : Function.Injective (active (ports := ports) chart zer
 noncomputable def activeMatrix :=
   slice (fun x : Unit × Fin (2 ^ inputWidth) ↦ active (ports := ports) chart zero x.2) ()
 
+omit [Fintype H] [DecidableEq H] in
 include zero_index bound in
 theorem active_isometry :
     (activeMatrix (ports := ports) chart zero).conjTranspose *
@@ -88,6 +90,7 @@ theorem active_isometry :
     · exact Subsingleton.elim _ _
     · exact active_injective chart zero zero_index bound he
 
+omit [Fintype H] [DecidableEq H] in
 include zero_index bound in
 theorem inclusion :
     PartialLogicalObservation.inclusion ports * activeMatrix (ports := ports) chart zero =
@@ -112,6 +115,7 @@ private theorem encode_mul {A B C : Type*} [Fintype A] [Fintype B] [Fintype C]
     encodeDensity (E * F) ρ = encodeDensity E (encodeDensity F ρ) := by
   simp only [encodeDensity, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
+omit [Fintype H] [DecidableEq H] in
 include zero_index bound in
 theorem encoder_isometry :
     (encoder chart zero c full).conjTranspose * encoder chart zero c full = 1 := by
@@ -123,6 +127,7 @@ theorem encoder_isometry :
     hi, Matrix.one_mul]
   exact active_isometry chart zero zero_index bound
 
+omit [Fintype H] [DecidableEq H] in
 include zero_index bound in
 theorem recovers (ρ : Matrix (Fin (2 ^ inputWidth)) (Fin (2 ^ inputWidth)) ℂ) :
     (PartialLogicalObservation.observation c full).run

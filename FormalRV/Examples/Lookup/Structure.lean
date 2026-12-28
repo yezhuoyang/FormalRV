@@ -76,8 +76,6 @@ open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product f
 open FormalRV.QParamSpec (comOps loopsRun ctrlFree)
 open Matrix
 
-
-
 /-! ## The three syntactic guards, bundled -/
 
 def OKb (c : Circ) : Bool := isGround c && c.comReady && ctrlFree c
@@ -328,7 +326,6 @@ theorem segCall_OKb (aenv : ArrEnv) :
       exact OKb_seq (OKb_e_CX (g := 6 * d + e) (by omega) _ _)
         (OKb_e_H (g := 6 * d + e) (by omega) _)
 
-
 /-! ## The flat wrapper, and the whole program -/
 
 def cohBody (d W ab nb pb ps c b t cb : Nat) : Circ :=
@@ -393,7 +390,6 @@ theorem lookupElab_ctrlFree (tbl : List Nat) (d W ab nb pb ps c : Nat) :
   simp only [OKb, Bool.and_eq_true] at h
   exact h.2
 
-
 /-! ## `loopsLive` and `lowers` -/
 
 theorem OKb_seq_right {a b : Circ} (h : OKb (a ⨾ b) = true) : OKb b = true := by
@@ -452,10 +448,6 @@ theorem lookup_lowers_holds (d : Nat) (tbl : List Nat) :
           (lookupAenv tbl) dim env 0 = some C ∧ 0 < comOps C := by
   rintro dim env ⟨W, ab, nb, pb, ps, c, rfl, -⟩
   exact lookupLower_isSome_ops tbl dim d W ab nb pb ps c
-
-
-
-
 
 /-- **The born read-off on a basis state.** -/
 theorem outcomeProb_pureOf (dim n : Nat) (hn : n < dim) (f : Nat → Bool) (b : Bool) :
@@ -716,10 +708,6 @@ theorem lookup_N_moves_holds : lookupNmoves := by
 /-- …and therefore `lookup_N` is closed. -/
 theorem lookup_N_holds : lookup_N := lookup_N_iff_moves.mpr lookup_N_moves_holds
 
-
-
-
-
 /-! ## §A1. What the ideal load does to the three bands -/
 
 /-- The strided target band lies at or above `posBase`, so a wire below `posBase` carries no word
@@ -855,7 +843,6 @@ theorem loadAt_labels_inj (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
   · have hb : (2:Nat) ^ d ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) (by omega)
     rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (Finset.mem_range.mp hk) hb),
       Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (Finset.mem_range.mp hk') hb)]
-
 
 /-! ## §A4. `A` is a corollary of `S` — at abstract `dim`, `d`, `W`, layout and table
 
@@ -1062,21 +1049,14 @@ theorem lookupS_fails_at_the_shipped_lowering : ¬ lookupS 1 demoTbl 5 demoEnv d
   rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one]
   norm_num [pureVec_is_pureOf]
 
-/-- **Proved — the `lookupS`-SHAPED `S_holds` field is uninhabitable at
-`(d, tbl) = (1, demoTbl)`.**
-`lookupW 1 demoTbl 5 demoEnv` is inhabited and `demoCom` is the lowering there, so any `hS` of the
-`lookupS` shape would deliver `lookupS 1 demoTbl 5 demoEnv demoCom`,
-which is false.  ⇒ that record is not merely unfilled — it is unfillable.
+/-- An `S_holds` field stated with `lookupS` cannot be filled at `(d, tbl) = (1, demoTbl)`:
+`lookupW 1 demoTbl 5 demoEnv` holds and `demoCom` is the lowering there, so the field would give
+`lookupS 1 demoTbl 5 demoEnv demoCom`, which is false.
 
-It names `lookupS`, because that is the statement it refutes; it is not a statement about
-`LookupObligations.S_holds`, `lookup_S` or `lookupSpec_fourSlotsFilled`, which all carry
-`lookupS_recorded`.  The current field is unproved, not refuted, and
-`lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`) is its only
-refutation anywhere, aimed at the superseded lowering on purpose.
-
-The proof runs from `demoCom_is_not_the_coherent_load`, i.e. from the release recording at all,
-not from the layout: it is evidence that `lookupS` is the wrong postcondition for a recording
-release, which is what `lookupS_recorded` exists to carry.  No layout change closes it. -/
+The theorem is about `lookupS` only. The fields `LookupObligations.S_holds`, `lookup_S` and the
+hypothesis of `lookupSpec_fourSlotsFilled` use `lookupS_recorded`, which is neither proved nor
+refuted for this program. The proof uses only that the release records its outcome
+(`demoCom_is_not_the_coherent_load`), so no change of layout would make `lookupS` true. -/
 theorem lookupS_holds_is_refuted_at_demoTbl :
     ¬ (∀ (dim : Nat) (env : VarEnv), lookupW 1 demoTbl dim env → ∀ C : BaseCom dim,
         (elabAt lookupGenv (lookupAenv demoTbl) (lookupFuel 1 env) env lookupProg).toBaseCom
@@ -1084,17 +1064,16 @@ theorem lookupS_holds_is_refuted_at_demoTbl :
   fun hS => lookupS_fails_at_the_shipped_lowering
     (hS 5 demoEnv lookupW_is_inhabited.2 demoCom demoCom_is_the_lowering)
 
-/-! ## §A5. The slot-pin — four of seven fields supplied
+/-! ## §A5. The record with four of its seven proof fields filled
 
-The pattern of `FormalRV.Examples.MeasAdder.Spec.measAdderSpec_sixSlotsFilled`.  The bundle has
-seven proof fields; after this file three are owed, and they are named in the signature.
+The three fields that this file does not prove are the hypotheses `hS`, `hR` and `hRdepth` of the
+definition.
 
-`hS` is `lookupS_recorded`, so the slot-pin is a function that can be applied once the
-record-sliced load is proved; `lookupS_recorded` is unproved at every point.  It is not vacuous:
-`lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`) refutes it of
-the superseded release at `d = 1`, at a configuration `lookupW_is_inhabited` admits.  With the
-rank-one `lookupS` as `hS`, every conclusion drawn under it — including `lookup_A_holds_of_S`'s
-discharge of `GadgetSpec.A_holds` — would be true for free. -/
+`hS` is stated with `lookupS_recorded`, which is not proved at any point. It is not trivially true:
+`lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`) refutes it for the
+Z-basis release at `d = 1`, at a configuration that `lookupW_is_inhabited` admits. With `lookupS` in
+its place the hypothesis would be false at `demoTbl`, and everything derived from it there would
+hold vacuously. -/
 
 noncomputable def lookupSpec_fourSlotsFilled (d : Nat) (tbl : List Nat)
     (hS : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
@@ -1122,7 +1101,6 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
   ⟨rfl, rfl, rfl⟩
 
 /-! ## §A6. Verifier gate -/
-
 
 #verify_clean FormalRV.Examples.Lookup.Spec.segCall_OKb
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupElab_OKb

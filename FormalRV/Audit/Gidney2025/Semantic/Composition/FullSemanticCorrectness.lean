@@ -74,8 +74,7 @@ open Matrix
 
 /-! ## §3 The artifact, pinned
 
-Cheap `rfl` pins so a drifting `.prog` moves these lines rather than silently changing what the
-theorem below is about. -/
+These lines are `rfl` against the parse, so a change of the `.prog` breaks them. -/
 
 /-- **The artifact's top-level claim is a lower-bounded event probability.**  Its `outcomes` line
 is a single `Pr[ … ] ≥ …` — the Ekerå–Håstad good-pair bound.  (The predicate carries the `∧
@@ -98,9 +97,7 @@ In the Ekerå–Håstad RSA setting the short discrete logarithm is `d = p + q -
 structure `N = p·q`, `d = p + q - 2` with both factors at least `2`: `p` divides `N`, is a proper
 nontrivial divisor, and satisfies the paper's own recovery identity `p·(d - p + 2) = N`.
 
-Proved, not assumed — this is the arithmetic that turns the `outcomes` line's good pair into a
-factorisation, and it is the same conjunct
-`CleanEndToEndFinal.ourEH_end_to_end_clean_final` carries. -/
+This arithmetic turns the `outcomes` line's good pair into a factorisation. -/
 theorem factor_from_short_dlog (N d p q : Nat)
     (hN : N = p * q) (hd : d = p + q - 2) (hp : 2 ≤ p) (hq : 2 ≤ q) :
     p ∣ N ∧ 1 < p ∧ p < N ∧ p * (d - p + 2) = N := by
@@ -146,32 +143,27 @@ def EHRecoversShortDlog {α : Type} (good : α → Prop) (recover : α → Nat) 
 
 /-! ## §6 The full semantic correctness theorem
 
-**The vacuous form of this theorem is avoided.**  A conclusion
-`specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)` has a first conjunct that is the hypothesis
-restated (`A → A`) and a second conjunct whose proof never mentions the `.prog` at all — so it holds
-for any artifact, including one that computes nothing.  §8's `conjunct2_needs_no_prog_control`
-exhibits that defect as a compiled theorem rather than a note.
+§6 unfolds `specOutcomesOf gTopReq …`, at the top-level block whose `binders` are empty, into an
+inequality on the Born probability of the parsed `outcomes` predicate over the output state
+`c_eval C ρ₀` of the lowered program. This inequality is the first conjunct of the conclusion, and
+only `hMeasuredOutcomesRow` supplies it: nothing else in this file bounds a Born probability.
 
-**The artifact's row is *consumed*, not restated.**  §6 unfolds
-`specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are empty — into an explicit
-inequality on the born probability of the parsed `outcomes` predicate over the lowered program's
-output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable:
-nothing else in this file bounds a Born probability. -/
+The second conjunct (`∀ a, good a → … factor …`) does not depend on the program and holds for any
+artifact, as §8's `conjunct2_needs_no_prog_control` shows. -/
 
 /- The three parse facts §6 needs are `rfl` off the artifact: the top block has no `∀` prefix, it
 has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …` (pinned once, for every version, as
 `AllShorVersionsBornBound.gidney2025_parse_shape`). The block is the one the artifact names
 `gidney2025` (`ResourceProof.gTopReq_names_its_unit`). -/
 
-/-- **The artifact's row *is* A born bound on the lowered program.**
+/-- The artifact's row is a Born bound on the lowered program.
 
 `specOutcomesOf gTopReq de fuel c dim C` unfolds — using only the parse facts above — to
 
     (bound) ≤ (eventProb … (c_eval C ρ₀) pr).re
 
 where `pr` is the `.prog`'s own `outcomes` predicate (the Ekerå–Håstad good pair with nonzero first
-word) and `ρ₀` is the state its own `assumes` line denotes.  This is the step that makes the row
-load-bearing rather than decorative. -/
+word) and `ρ₀` is the state its own `assumes` line denotes.  -/
 theorem outcomes_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -187,24 +179,23 @@ theorem outcomes_row_is_a_born_bound
   exact specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound
     hbind hass hout trivial hMeasuredOutcomesRow
 
-/-- **Gidney 2025 factors `N` — and the `.prog` row is what pays for it.**
+/-- Gidney 2025 factors `N`, given the program's `outcomes` row and the Ekerå–Håstad recovery.
 
 * **(A)** `hMeasuredOutcomesRow` — the artifact's own obligation, read off `Gidney2025.prog` by
-  `qparmspec_def` (`gTopReq`) and used, not restated.
+  `qparmspec_def` (`gTopReq`). It is a hypothesis and not proved here.
 * **(B)** `hEH` — Ekerå–Håstad lattice recovery, stated against the artifact's own predicate `pr`:
   every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short discrete
   logarithm `d`.  Classical number theory, assumed as the paper assumes it.
 * **(C)** the RSA setting `N = p·q`, `d = p + q - 2`.
 
-Conclusion, both halves about the same event — the one the artifact's `outcomes` line names:
+The two halves of the conclusion are about the event that the artifact's `outcomes` line names:
 
 1. the measured record satisfies that predicate with Born probability at least the `.prog`'s own
    bound, over the lowered program `C`; and
 2. every record satisfying it determines a proper nontrivial divisor of `N`.
 
-`hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it
-breaks the theorem — which is exactly what `conjunct2_needs_no_prog_control` shows the first draft
-failed. -/
+(1) is `hMeasuredOutcomesRow`, unfolded by `outcomes_row_is_a_born_bound`. (2) does not use the
+    program (`conjunct2_needs_no_prog_control`). -/
 theorem gidney2025_factors_N
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -247,7 +238,7 @@ structure PaperAssumptionLedger (dev : Nat → Nat) (eps m : Nat)
 theorem rsa_setting_inhabited :
     (15 : Nat) = 3 * 5 ∧ (6 : Nat) = 3 + 5 - 2 ∧ 2 ≤ 3 ∧ 2 ≤ 5 := by norm_num
 
-/-- **Control (2) — the factor is genuinely nontrivial.**  At `N = 15` §4 returns `3`, a proper
+/-- **Control (2): the factor is nontrivial.** At `N = 15` §4 returns `3`, a proper
 divisor — not `1` and not `N`. -/
 theorem factor_witness_is_nontrivial :
     (3 : Nat) ∣ 15 ∧ 1 < 3 ∧ 3 < 15 ∧ 3 * (6 - 3 + 2) = 15 :=
@@ -260,10 +251,8 @@ theorem paper_ledger_satisfiable :
   , masking := le_of_eq (by norm_num)
   , coppersmith := by unfold CoppersmithModMPApproximation; norm_num }
 
-/-- **Control (4) — the vacuous form, as a theorem.**  The non-trivial conjunct of the vacuous
-form described in §6 proves with no artifact hypothesis at all: only `hEH` and arithmetic.
-Contrast §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.
-Compiled so the defect cannot be introduced silently. -/
+/-- Control (4): the factor half of the conclusion holds with no hypothesis about the artifact, from
+`hEH` and arithmetic alone. The program enters `gidney2025_factors_N` only through conjunct (1). -/
 theorem conjunct2_needs_no_prog_control {α : Type}
     (good : α → Prop) (recover : α → Nat) (d N p q : Nat)
     (hEH : EHRecoversShortDlog good recover d)

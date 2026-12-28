@@ -84,10 +84,8 @@ def RegionE.sizeE : RegionE → IdxExpr
   | .cells cs => .lit cs.length
   | .rect _ _ w => w
 
-/-- **The tile count is the symbolic size, evaluated.**  Replaces the old `evalRegion_length`,
-which said a region's length is independent of the environment.  That was true only because no
-region could be parametric; it is now false, and deliberately so — a board that scales with the
-modulus must depend on the modulus. -/
+/-- **The tile count is the symbolic size, evaluated.**  A region can be parametric, so its length
+depends on the environment. -/
 theorem evalRegion_length (env : String → Nat) (r : RegionE) :
     (evalRegion env r).length = r.sizeE.eval env := by
   cases r with
@@ -100,25 +98,21 @@ theorem rect_size_reads_the_parameter (env : String → Nat) (w : Nat) (hw : env
     (evalRegion env (.rect (.lit 1) (.lit 0) (.var "W"))).length = w := by
   simp [evalRegion, nexpr_eval, hw]
 
-/-! ## §1a. The measured operator — the one generalisation the language needs.
+/-! ## §1a. The measured operator
 
-A merge measures a logical Pauli product.  Naming it takes three pieces per factor, and the shape is
-deliberately the one the layer above already uses: `PPM.Prog.PauliProduct = List PFactor`, with the
-flat qubit index refined into `(patch, logical)` because a code block may hold many logical qubits.
+A merge measures a logical Pauli product, given as a list of factors. The shape is that of
+`PPM.Prog.PauliProduct = List PFactor` with the flat qubit index split into `(patch, logical)`,
+because a code block may hold many logical qubits. A factor has three fields:
 
-Why each field is necessary, and why there are no others:
+* `patch`: the code block.
+* `logical`: the logical qubit inside it. A surface-code patch holds one; a `[[4350, 1224, 20]]`
+  block holds 1,224.
+* `kind`: the Pauli type of this factor. A product may be mixed: every PPM of Cain–Xu is `Z̄_i P̄`
+  with `P̄` an arbitrary logical Pauli on another block (main.tex:444).
 
-* `patch` — which code block.  Present before.
-* `logical` — which logical qubit inside it.  A surface-code patch holds one, so this was
-  recoverable and could be omitted; a `[[4350, 1224, 20]]` block holds 1,224 and it is not.
-* `kind` — the Pauli type of this factor.  A single axis for the whole merge cannot express a mixed
-  product, and Cain–Xu's entire instruction set is mixed: every PPM is `Z̄_i P̄` with `P̄` an
-  arbitrary logical Pauli on another block (main.tex:444).
-
-**Nothing about a code family appears here.**  No distance, no weight, no ancilla law, no rate.  The
-syntax says which logical operator is measured; how much that costs, and whether the merged object
-is fault-tolerant, are verification-side questions parameterised by the code — which is the whole
-point of keeping this layer a Clifford-circuit language. -/
+No property of a code family appears here: no distance, weight, ancilla law or rate. What a merge
+costs and whether it is fault-tolerant are questions for the verification side, which takes the code
+as a parameter. -/
 
 /-- One factor of a logical Pauli product: a Pauli of the given kind on logical qubit `logical` of
 patch `patch`.  Both indices are symbolic, so a factor may depend on a loop variable. -/
@@ -251,11 +245,9 @@ inductive QECStmt where
   | release
   /-- Syscall: submit `rounds` of syndrome to the decoder.
 
-  The decoder is a system resource — it has bandwidth (`Device.decoderChecksPerRound`) and
-  latency (the reaction time a feed-forward must wait out), and a schedule that ignores it is
-  reaction-unlimited by fiat.  Making it a node rather than an implicit background service is
-  what lets both be counted, and lets §`decodeBeforeFeedforward` state the discipline that a
-  conditional operation may not run on undecoded syndrome. -/
+  The decoder has bandwidth (`Device.decoderChecksPerRound`) and latency (the reaction time that a
+  feed-forward must wait for). As a node of the program both are counted, and `Decode.ffSafe` can
+  state that a conditional operation does not run on undecoded syndrome. -/
   | decode (rounds : IdxExpr) (src : Option Band := none)
   /-- Syscall: draw `count` magic states of species `kind` from the factory bank.
 
@@ -359,20 +351,11 @@ def nodes : QECProg → Nat
 /-- Trip count of a loop at a given environment. -/
 def trips (env : String → Nat) (lo hi : IdxExpr) : Nat := hi.eval env - lo.eval env
 
-/-- **The anti-vacuity companion for every cost column.**
+/-- Whether the program contains a call.
 
-A cost column walks a `QECProg` and has no gadget environment, so it cannot price a `.call` — the
-body is deliberately not in the node.  Every column therefore charges an unresolved call **zero**,
-and zero is the single most dangerous number this repo produces: it is what a dropped gadget, an
-undeclared callee and a silently-skipped constructor all look like.
-
-⇒ **A cost is only meaningful on a program with `hasCall = false`.**  Resolve first
-(`QParamQEC.File.resolve`, which rewrites each `.call` to the `callProg` encoding against the
-gadget table) and quote this predicate beside any number you report — exactly as
-`QParamSpecQEC.resourceKeysPresent` must be quoted beside any `specQECCostOK`.
-
-This is why the call arm may be a plain `0` in ten columns without that being a silent default:
-the default is loud, because this function exists and the discipline names it. -/
+A cost column walks a `QECProg` without a gadget environment and counts zero for a `.call`. A cost
+is therefore meaningful only for a program with `hasCall = false`. Apply `QParamQEC.File.resolve`
+first, which replaces each `.call` by the body of its gadget. -/
 def hasCall : QECProg → Bool
   | .skip => false
   | .stmt _ => false

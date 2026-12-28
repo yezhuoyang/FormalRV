@@ -55,7 +55,7 @@ configurations of `N` use `rec = 2`, so their layout is inputs `{0, 1}`, records
    `anc + (n - 2) ≤ rec`, `rec + n + n ≤ dim`. A weakening: plain disjointness admits layouts this
    refuses. The `dim` bound, absent from the prose, keeps the record projector of `S` on real wires.
 2. `W`: "the oracle realises the phase flip for exactly one `s`" is no hypothesis: `groverOracle` is
-   defined and `s` is a number. Only `s < 2^n` survives, and it is decorative (§7).
+   defined and `s` is a number. Only `s < 2^n` remains, and no obligation needs it (§7).
 3. `S`: "P(measure = s)" is the record-band marginal `tr(P_s · ρ_out)` (`readsProb`), not the
    diagonal entry of `ρ_out`; that stronger reading holds only if `A` holds, and the marginal keeps
    `S` and `A` independent.
@@ -76,10 +76,10 @@ configurations of `N` use `rec = 2`, so their layout is inputs `{0, 1}`, records
 
 - (a) `GadgetSpec.R_holds` asks for a symbolic cost of the non-elaborating `Circ.pevalAt`. For
   Grover that walk succeeds at `rknown := []` (`grover_symbolic_cost_is_available`), and the line is
-  discharged in `FormalRV.Examples.Grover.SClose`. Pinning `n` in `rknown` buys nothing honest: at
-  `n := 2` partial evaluation folds `mcz` to its chain-free `CZ 0 1` branch, a cost with zero
-  Toffoli at any `n`. The dischargeable rail is `grover_R_count`, `Circ.cost?` on the elaborate at
-  every parameter point (§13).
+  discharged in `FormalRV.Examples.Grover.SClose`. `n` must not be pinned in `rknown`: at `n := 2`
+  partial evaluation folds `mcz` to its chain-free `CZ 0 1` branch, a cost with zero Toffoli at any
+  `n`. The dischargeable rail is `grover_R_count`, `Circ.cost?` on the elaborate at every parameter
+  point (§13).
 - (b) `GadgetSpec.loopsLive` is vacuous here: it applies `loopsRun` after `elabAt`, when no
   `forRange` is left, so it cannot see `k = 0` (`grover_loopsLive_is_vacuous`); on the source
   program the same walk refuses `k = 0` and `n = 0` (`grover_zero_trip_guard_is_alive_at_source`).

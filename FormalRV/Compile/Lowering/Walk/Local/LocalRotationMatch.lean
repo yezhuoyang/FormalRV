@@ -72,9 +72,7 @@ theorem rotation_match (valid : Invariant cfg env ctx state cursor)
   apply PreparationMatch.Atom.ordinary
   apply ExecutionMatch.Atom.rotation
   · exact valid.factors positive source target ht
-  · change ExecutionMatch.RotationValid cfg.code ctx negative exponent magic ancLo ancHi bitLo
-      bitHi (rotationAction env (rotationSpec cfg state _))
-    obtain ⟨ancOrdered, bitOrdered, nonempty, commuting⟩ := conditions
+  · obtain ⟨ancOrdered, bitOrdered, nonempty, commuting⟩ := conditions
     refine ⟨rfl, (valid.index exponent e he).symm, (valid.index magic m hm).symm,
       ?_, ?_, rfl, rounds, ?_, ?_, nonempty, commuting⟩
     · rw [valid.index ancLo al hal, valid.index ancHi ah hah]

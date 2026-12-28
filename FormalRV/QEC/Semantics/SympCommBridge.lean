@@ -47,9 +47,9 @@ open FormalRV.QEC.Semantics.Instr
 /-- Two single-qubit Paulis anticommute. -/
 def antic (p q : Pauli) : Bool := ! Pauli.commutes p q
 
-/-- **The anticommuting half.**  Its companion, `Pauli.toMatrix_comm_of_commutes`, already exists;
-this is the case that was missing.  Sixteen single-qubit pairs — the honest base case of the
-induction in §2, not an enumeration of anything that grows. -/
+/-- Two single-qubit Paulis that do not commute anticommute as matrices.
+`Pauli.toMatrix_comm_of_commutes` is the commuting case. It is proved on the sixteen single-qubit
+pairs and is the base case of the induction in §2. -/
 theorem toMatrix_anticomm (p q : Pauli) (h : Pauli.commutes p q = false) :
     Pauli.toMatrix p * Pauli.toMatrix q = -(Pauli.toMatrix q * Pauli.toMatrix p) := by
   cases p <;> cases q <;> (simp [Pauli.commutes, Pauli.mul] at h) <;>

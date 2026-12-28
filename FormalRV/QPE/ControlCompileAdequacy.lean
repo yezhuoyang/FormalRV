@@ -59,12 +59,11 @@ open FormalRV.Framework.BaseUCom
 
         uc_eval (control q u) = |0⟩⟨0|_q ⊗ I + |1⟩⟨1|_q ⊗ uc_eval u
 
-    in the repo's projector vocabulary (`pad_u q proj0 + pad_u q proj1 * ·`).
-    Consumes the shipped induction `uc_eval_control_eq_proj_decomp`
-    (`uc_eval_control_eq_proj_decomp` in `FormalRV/QPE/ControlledGates.lean`) through the bridge
-    `not_mem_support_iff_is_fresh`; the `q ∉ u.support` hypothesis is
-    load-bearing — `Framework.control_formula_fails_on_support_wire`
-    (Core/ControlCompile.lean) exhibits its failure at `q ∈ u.support`. -/
+    written with projectors as `pad_u q proj0 + pad_u q proj1 * ·`. The proof is
+    `uc_eval_control_eq_proj_decomp` (`FormalRV/QPE/ControlledGates.lean`) through the bridge
+    `not_mem_support_iff_is_fresh`. The hypothesis `q ∉ u.support` is needed:
+    `Framework.control_formula_fails_on_support_wire` (`Core/ControlCompile.lean`) shows that the
+    formula fails when `q ∈ u.support`. -/
 theorem control_compile_adequate {dim : Nat} (q : Nat) (u : BaseUCom dim)
     (hq : q < dim) (hsupp : q ∉ u.support) (hwt : UCom.WellTyped dim u) :
     uc_eval (control q u)
@@ -121,7 +120,7 @@ theorem controlled_Rz_eq_control_route {dim : Nat} (q t : Nat)
 
 end FormalRV.SQIRPort
 
-/-! ## Verification gates — every deliverable of the control-compiler lane,
+/-! ## Verification gates — every theorem of the control compiler,
     plus the reused keystones it consumes (kernel axiom set inspected;
     `sorry` / custom axioms fail the build). -/
 

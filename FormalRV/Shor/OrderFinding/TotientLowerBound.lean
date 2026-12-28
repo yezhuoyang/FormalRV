@@ -263,9 +263,8 @@ theorem exp_neg_two_div_pow_four_le_one_div_succ (L : Nat) :
 
 /-! ## Final assembly: the Shor totient lower bound -/
 
-/-- **`phi_n_over_n_lowerbound`** — elementary proof.
-
-For `0 < r ≤ N`, the Euler totient ratio satisfies
+/-- **Lower bound for Euler's totient, by an elementary proof.** For `0 < r ≤ N`, the Euler totient
+ratio satisfies
 
     φ(r) / r  ≥  exp(-2) / (log₂ N)^4.
 
@@ -276,7 +275,7 @@ Assembly chain:
    via the strictly-sorted-list telescoping argument.
 3. `card_primeFactors_le_log2`: `card ≤ log₂ r`, via
    `2^card ≤ ∏ p ≤ r`.
-4. `Nat.log2_le_log2`: `log₂ r ≤ log₂ N`, so `1/(card+1) ≥ 1/(log₂ N + 1)`.
+4. `log₂ r ≤ log₂ N`, so `1/(card+1) ≥ 1/(log₂ N + 1)`.
 5. `exp_neg_two_div_pow_four_le_one_div_succ`: `1/(L+1) ≥ exp(-2)/L^4`,
    handling `L = 0` separately. -/
 theorem phi_n_over_n_lowerbound_proved (r N : Nat) (h_r_pos : 0 < r) (h_le : r ≤ N) :

@@ -22,7 +22,7 @@ every fuel from some point on (`GroundSource`).  This module collects what that 
 
 The `GAt` rules of `GroundSource` (`GAt.seq`, `GAt.cif_iff`, `GAt.forRange_iff`, …) are used as
 they are.  `AtFrom` and its inversions are general facts of `GAt` and belong beside it; they sit
-here because `GroundSource` is another lane's.
+here because `GroundSource` does not use it.
 -/
 
 set_option autoImplicit false

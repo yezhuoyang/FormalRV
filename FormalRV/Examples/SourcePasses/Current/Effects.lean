@@ -3,7 +3,8 @@ import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 /-!
 # Effect tables of the source passes
 
-Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.
+The tables that the OCaml source passes compute for the `LoopMerge` and `GadgetLoop` examples. They
+are data: nothing here proves the OCaml analysis correct.
 -/
 
 namespace FormalRV.Examples.SourcePasses.Current.Effects

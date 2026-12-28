@@ -115,9 +115,9 @@ import FormalRV.Arithmetic.Corpus.CorpusArithResourceTransport
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceWindowed
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasParam
 import FormalRV.Arithmetic.Corpus.CorpusArithModMult
--- The call-cell loop rail.  `CostCallLoop` re-states `cost_call_forRange_sum` with `hcell` at the
--- cell's own environment, which is the shape every `<g>_cost` lemma has; `ModMultFold` uses it
--- (`maModMultConst`, `maModMultInPlace`, `maMultTargetSwap`).
+-- The cost rule for a loop whose cell is a call. `CostCallLoop` states `cost_call_forRange_sum`
+-- with `hcell` at the cell's own environment, the shape every `<g>_cost` lemma has;
+-- `CorpusArithResourceModMultFold` uses it.
 import FormalRV.QParamSpec.Cost.CostCallLoop
 -- The self-recursion rule, for gadgets with no loop constructor that recurse by calling
 -- themselves twice (Phaseup, MeasuredSqrtUnlookup, ulGrayWalk, bqTree and their dependents).
@@ -159,7 +159,7 @@ lemmas, and the `FormalRV/Arithmetic/Corpus/` modules that prove the arithmetic 
 -- `SlEmbedClosure`, `ControlLift` and `WorkBandLinearity`; `ControlMatrixLift` is terminal.
 
 -- The example modules live in FormalRV/Examples/<Example>/ and are registered by
---   `FormalRV/Examples.lean`.  A lane root must not import its own examples: the general
+--   `FormalRV/Examples.lean`.  A library root must not import its own examples: the general
 --   rail lives in `FormalRV/QParamSpec/Basis/` and is imported by name where it is used.
 
 -- `Grover.prog`'s readiness pin is three fuel short of what it reads as (`comReady` at 12,

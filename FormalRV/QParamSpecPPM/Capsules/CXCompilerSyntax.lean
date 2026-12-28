@@ -71,7 +71,7 @@ theorem axes_commute (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     rcases hr with hr | hr | hr <;> rcases hs with hs | hs | hs <;>
       simp only [hr, hs, joint, control, target, List.map_cons, List.map_nil,
         List.prod_cons, List.prod_nil, Matrix.mul_one, PReg.offset, GateDictionary.pauliMatrix]
-    all_goals first | rfl | exact hcomm | exact hcomm.symm |
+    all_goals first | exact hcomm | exact hcomm.symm |
       simp only [Matrix.mul_assoc, ← hcomm]
     all_goals simp only [← Matrix.mul_assoc, hcomm]
     all_goals simp only [Matrix.mul_assoc, hcomm]

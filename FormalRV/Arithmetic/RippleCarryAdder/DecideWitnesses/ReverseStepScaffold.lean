@@ -19,20 +19,10 @@ open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-- **Base case of the cascade induction**: when `k = 0`, the
-    step-indexed invariant is vacuously true because the quantifier
-    range `n - 0 ≤ j ∧ j < n` simplifies to `n ≤ j ∧ j < n`, which
-    is unsatisfiable. No assumption on `post` is needed.
-
-    This is the base of the step-indexed induction toward
-    `Gidney.post_full_reverse_invariant` (which
-    `Gidney.post_full_reverse_invariant_holds` in `SemanticCorrectness`
-    proves directly): the parametric `reverse_step_invariant k n a b _`
-    lifts from k=0 up to k=n via a `_succ` step that uses the first-bit
-    reverse (`gidney_first_bit_reverse_preserves`) + interior `in_bits`
-    (`gidney_interior_bit_reverse_post_state_in_bits`) + interior
-    `computes_sum` (`gidney_interior_bit_reverse_computes_sum`) + the
-    cascade-frame property. -/
+/-- **The step-indexed invariant at `k = 0`** holds for every `post`: the range `n - 0 ≤ j ∧ j < n`
+of its quantifier is empty. `Gidney.reverse_step_invariant_n_iff_post_full_reverse_invariant` below
+relates the invariant at `k = n` to `Gidney.post_full_reverse_invariant`, which
+`Gidney.post_full_reverse_invariant_holds` (`SemanticCorrectness`) proves directly. -/
 theorem Gidney.reverse_step_invariant_zero (n a b : Nat) (post : Nat → Bool) :
     Gidney.reverse_step_invariant 0 n a b post := by
   intro j h₁ h₂
@@ -45,10 +35,7 @@ theorem Gidney.reverse_step_invariant_zero (n a b : Nat) (post : Nat → Bool) :
     `0 ≤ j ∧ j < n`, which is the same range as the post-full-reverse
     invariant.
 
-    This is the closing composition step of the step-indexed
-    induction: once a `_succ` lemma lifts the predicate from k=0 up
-    to k=n, this iff turns `reverse_step_invariant n _ _ _ _` into
-    `Gidney.post_full_reverse_invariant`. -/
+    -/
 theorem Gidney.reverse_step_invariant_n_iff_post_full_reverse_invariant
     (n a b : Nat) (post : Nat → Bool) :
     Gidney.reverse_step_invariant n n a b post ↔

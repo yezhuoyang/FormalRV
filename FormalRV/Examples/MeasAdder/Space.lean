@@ -457,8 +457,8 @@ theorem wCas_bnd : ∀ (m B : Nat), (∀ k, k < m → 3*k+1 < B) → WBnd (wCas 
       have := h k (by omega)
       omega
 
-/-- `m ≤ j` is load-bearing: trip `m` writes slot `cb+1+m`, which grows with `m`, so the record
-bound `cb + j < B` covers the segment only up to `m = j`.  The segment is only used at `m = j`. -/
+/-- The hypothesis `m ≤ j` is needed: trip `m` writes slot `cb+1+m`, so the record bound
+`cb + j < B` covers the segment only up to `m = j`, where it is used. -/
 theorem wRevSeg_bnd (cb j : Nat) : ∀ (m B : Nat), m ≤ j → 3*j+4 < B → cb + j < B →
     WBnd (wRevSeg cb j m) B := by
   intro m
@@ -522,9 +522,8 @@ theorem mem_wRevSeg (cb j : Nat) : ∀ (m t : Nat), t < m → ∀ w, w ∈ wMInt
 
 theorem carry_mem_wRel (s i : Nat) : 3*i+2 ∈ wRel s i := by simp [wRel]
 
-/-- The lower bound is unchanged by the record repair, and that is the point: the qubit column is
-still exactly `[0, 3(j+2))`, because the release still touches its carry — it merely records the
-outcome somewhere else. -/
+/-- Every wire below `3(j+2)` occurs in `wAll cb j`, for every record base `cb`: a release still
+touches its carry wire, and only its outcome goes to a separate slot. -/
 theorem wAll_lower (cb j : Nat) : ∀ w, w < 3 * (j+2) → w ∈ wAll cb j := by
   intro w hw
   show w ∈ (wFwd j ++ wLast (j+1)) ++
@@ -637,14 +636,12 @@ theorem measAdder_N_moves_of_S
     rw [hg2] at hb
     exact hb.symm.trans rfl
 
-/-! ## §N1. The cited route is a projector, not the zero matrix -/
+/-! ## §N1. A `CX` with its target outside the register is a projector -/
 
-/-- **`CX 2 4` at `dim = 3` is `P₀` on wire 2 — not the zero matrix.**
-`pad_ctrl dim m n M = pad_u dim m proj0 + pad_u dim m proj1 * pad_u dim n M`
-(`pad_ctrl` in `FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean`).  `pad_u_ill_typed` kills
-only the second summand when the target is out of range; the first survives.  So the route
-`measAdder_S_at_width_one`'s (was `measAdder_N_false_at_width_one`) docstring names — "`pad_u` off
-the register is the zero matrix" — does not reach `c_eval … = 0`. -/
+/-- A `CNOT` whose target lies outside the register is the projector `P₀` on its control wire, not
+the zero matrix. `pad_ctrl dim m n M = pad_u dim m proj0 + pad_u dim m proj1 * pad_u dim n M`
+(`FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean`), and `pad_u_ill_typed` makes only the
+second summand zero. -/
 theorem cx_out_of_band_target_is_proj0 (dim m n : Nat) (h : dim ≤ n) :
     uc_eval (BaseUCom.CNOT m n : BaseUCom dim) = pad_u dim m proj0 := by
   show ueval_cnot dim m n = _
@@ -663,22 +660,18 @@ field itself.  The two bridges below keep the names `measAdder_N_false_at'` and
 `measAdder_N_refuted'` pointing at the record's own field and discharge; §N1/§N3 are the compiled
 facts about the out-of-band `CX` that `measAdder_S_at_width_one`'s docstring cites. -/
 
-/-- The old name, kept as a one-line bridge, so a lane holding a reference to `N_false_at'`
-lands on the shipped field rather than on a lookalike. -/
+/-- An abbreviation of `measAdder_N_false_at`. -/
 abbrev measAdder_N_false_at' : Prop := measAdder_N_false_at
 
-/-- …and the old refutation name, now literally the record's own discharge. -/
+/-- `measAdder_N_refuted_holds`, for the abbreviation. -/
 theorem measAdder_N_refuted' : ¬ measAdder_N_false_at' := measAdder_N_refuted_holds
 
-/-! ## §N3. The route the old `N` named, killed decisively
+/-! ## §N3. The out-of-range `CX` is the identity on a zero control
 
-`measAdder_S_at_width_one`'s docstring (as `measAdder_N_false_at_width_one`) said the surviving
-refutation route is that at
-`dim = 3` or `4` the program writes wires `3`/`4` and `pad_u` off the register is the zero matrix.
-§N1 shows the emitted operator is `P₀` on the control wire, not `0`.  Here is the consequence: on
-the state the program is actually in at that point — carry wire `2` already released to `|0⟩` — the
-out-of-band `CX` acts as the **identity**.  The route does not merely fail to be a proof; the fact
-it asserts is the opposite of the truth. -/
+At `n = 1` the program contains `CX 2 3` and `CX 2 4`, whose targets lie outside a register of
+dimension 3. By §N1 the emitted operator is `P₀` on control wire `2`. After the first release that
+wire is `0`, and on such a state `P₀` is the identity. So these two gates do not refute
+`measAdder_S_at_width_one`. -/
 
 theorem cx_out_of_band_target_acts_as_identity (dim m n : Nat) (hn : dim ≤ n) (hm : m < dim)
     (f : Nat → Bool) (hf : f m = false) :
@@ -1165,7 +1158,7 @@ carries the outcome of cell `n−1−k`.  Measured on the shipped `elabProg` at 
   `n = 1 → [3, 3]`   `n = 2 → [6, 7]`   `n = 3 → [9, 10, 11]`   `n = 4 → [12, 13, 14, 15]`
 
 i.e. `[3n, 4n)` ascending for `n ≥ 2`, and length `2` at `n = 1` because both releases are handed
-slot `cb = 3` (the double write, which is why `2 ≤ n` is load-bearing on this column too).
+slot `cb = 3`. This double write is why the record column needs `2 ≤ n`.
 
 The lists take the slot, not a base and a cell index, for the same reason `wM*` do: trip `m` writes
 `cb+1+m` while its cell index is `j-m`. -/
@@ -1220,15 +1213,13 @@ theorem mem_sRevSeg_of (cb : Nat) : forall (m t : Nat), t < m ->
       · exact List.mem_append_left _ (ih t h)
       · exact List.mem_append_right _ (by simp [sMInt])
 
-/-! ### §Q6b. The order, pinned — the clause the spec did not have
+/-! ### §Q6b. The order of the record slots
 
-Nothing in `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §1–§6 pins which carry's outcome
-lands in which slot: `bandMix` is a symmetric mixture over the slot set, and `Encodes`' sixth
-clause, `A2`'s precondition and `measAdder_R_space`'s membership pair are all `∀`s over the band.
-That is the honest reading of the `S`/`A` column — and it means a re-reversal of the allocation
-would move nothing there.  The record column is where such a clause belongs, so here it is: a
-positional closed form, from which the set and the length statements below both follow, and which a
-set-valued or length-valued guard cannot see. -/
+Most record clauses of `GadgetSpec.lean` do not depend on the order of the slots: `bandMix` is a
+symmetric mixture over the slot set, and `Encodes` and `measAdder_R_space` quantify over the band.
+Only the clause `A2` of `measAdder_A` names the slot that the release of a given carry writes. The
+closed form below gives the slot at each position of the record. Statements about the set or the
+number of slots do not see the order. -/
 
 theorem sRevSeg_eq_map (cb : Nat) :
     ∀ m, sRevSeg cb m = (List.range m).map (fun k => cb + 1 + k) := by

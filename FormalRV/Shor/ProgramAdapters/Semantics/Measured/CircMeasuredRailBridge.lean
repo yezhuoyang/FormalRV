@@ -4,36 +4,25 @@ import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.Verifier.ProofGate
 
 /-!
-# The measured-fragment bridge — measurement on a basis state
+# Measurement on a computational basis state
 
-`CircTwoRailBridge` bridged the reversible column: on a computational basis state a straight-line
-gadget's density channel is its bit-value action.  It stops at `Circ.toGate?`, which is `none` on
-`measure` and `cif` — so every measured gadget (the adder's reverse sweep, every release) stayed on
-the far side.
-
-This module crosses that line, using the one fact that makes measurement tractable here:
-
-> **A Z-basis measurement does nothing to a computational basis state.**
-
-`|f⟩⟨f|` is already an eigenstate of the measured observable, so one projector acts as the identity
-and the other annihilates.  The two-branch channel therefore collapses to a deterministic branch
-selected by `f n` — no probabilities, no mixing, no loss of purity.
-
-That is why the measured column can be bridged at all, and why the bridge is about basis states
-rather than superpositions: on a superposition the same measurement genuinely mixes.
+`CircTwoRailBridge` shows that on a basis state a straight-line gadget's density channel is its
+bit-value action. It does not cover `measure` and `cif`, on which `Circ.toGate?` is `none`. This
+module treats them on basis states, where a Z-basis measurement does not change the state: `|f⟩⟨f|`
+is already an eigenstate of the measured observable, so one projector acts as the identity and the
+other annihilates.  The two-branch channel is therefore a deterministic branch selected by `f n`. On
+a superposition the same measurement mixes, so the theorems here are about basis states only.
 
 ## What is proved
 
 * §1 `proj_pureOf` — a projector either fixes `|f⟩⟨f|` or kills it, according to `f n`.
 * §2 `c_eval_meas_pureOf` — hence `Com.meas` is an `if`, not a sum.
 * §3 `measure_pureOf` — a bare measurement is the identity channel on a basis state.
-* §3b `writeCell_pureOf` / `resetCell_pureOf` — the one cell the whole measured column is made of.
-* §4 `mz_channel_pureOf` — the frozen program's release primitive `Circ.mz q` resets wire `q`
-  to `false`, on the density rail, whatever `f q` was.
-
-§4 is the object every G25 release is built from (`mxDescending`, `gidneyModAddBack`'s flag
-release, the measured adder's carry release), so this is the primitive the measured column needs.
-Composing it into whole gadgets is a further step, not done here.
+* §3b `writeCell_pureOf` / `resetCell_pureOf` — the cell that a measurement and a reset lower to.
+* §4 `mz_channel_pureOf` — the release `Circ.mz q` resets wire `q` to `false`, whatever `f q` was.
+* §5–§8 the composition rules for `seq` and loops, the Z-basis release loop and the conditional
+  `Circ.cif`.
+* §10–§12 the X-basis release cell and its loop.
 
 ## The lowering of `measure` and `cif`
 
@@ -44,13 +33,12 @@ Composing it into whole gadgets is a further step, not done here.
         Com.cskip)
     | .cif c b,     env, off => … Com.meas (c.eval env aenv) b' Com.cskip
 
-so the record index is honoured (measure the qubit, flip the record wire on outcome 1) and is not
-shifted by `off`, matching `Circ.runAt`'s `rd s.c (c.eval env aenv)` against `rd s.q (off + …)`.
-Three consequences:
+so the measurement flips the record wire on outcome 1, and the record index is not shifted by `off`,
+matching `Circ.runAt`'s `rd s.c (c.eval env aenv)` against `rd s.q (off + …)`. Three consequences:
 
 1. **`Circ.mz q = measure q q ⨾ cif q (X q)`.**  The first arm is already a measure-and-reset
    (`Com.meas j (X j) cskip`, at `off = 0` where `j = q`), and the trailing `cif` reads a wire the
-   reset drove to `0` and therefore skips.  §3b/§4 below prove exactly that.
+   reset drove to `0` and therefore skips.  §3b and §4 prove this.
 2. **`mz` clears its wire only at `off = 0`.**  At a nonzero offset `mz q` measures qubit `off + q`
    but writes record slot `q` — two different wires — and then resets the qubit from that slot.
    The channel is still exactly computable (`mz_channel_general`), but it is not "clear wire
@@ -259,13 +247,9 @@ theorem mzChan_pureOf (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
 /-- **The release resets its wire, on the density rail.**  For every basis state,
 `Circ.mz q`'s quantum channel maps `|f⟩⟨f|` to `|f with q cleared⟩⟨…|`.
 
-This is the primitive `mxDescending`, `gidneyModAddBack`'s flag release and the measured adder's
-carry release are all made of.
-
-The claim is at `off = 0`, not `∀ off`.  `Circ.mz` aliases its record slot to its qubit index,
-and the lowering does not shift record slots, so at `off ≠ 0` the two are different wires and the
-clearing claim is false — see the next two theorems.  Every measurement in the frozen tree lowers
-at `off = 0`, so `off = 0` covers every use. -/
+The claim is at `off = 0`. `Circ.mz` uses its qubit index as its record slot, and the lowering does
+not shift record slots, so at `off ≠ 0` the two are different wires and the clearing claim is false
+(see the next two theorems). -/
 theorem mz_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q : GExpr)
     (hq : q.eval env aenv < dim) (f : Nat → Bool) :
     ∃ C : BaseCom dim, (Circ.mz q).toBaseCom aenv dim env 0 = some C
@@ -273,13 +257,10 @@ theorem mz_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q : GExpr)
         = pureOf dim (update f (q.eval env aenv) false) :=
   ⟨_, mz_toBaseCom' dim aenv env q, mzChan_pureOf dim _ hq f⟩
 
-/-- **The offset-`≠ 0` truth.**  At a nonzero offset `Circ.mz q` measures qubit `off + q` and
+/-- **The channel at a nonzero offset.**  There `Circ.mz q` measures qubit `off + q` and
 writes record slot `q` — a different wire — then resets the qubit from that slot.  Given the slot
-starts clear, this is the exact channel: the qubit ends at 0 and *the slot ends holding the
-outcome*.
-
-⇒ It is a perfectly good release; it just is not the identity on the slot, so the old ∀-offset
-"clears wire `off + q` and nothing else" reading of §4 does not survive. -/
+starts clear, this is the exact channel: the qubit ends at 0 and the slot ends holding the
+outcome. -/
 theorem mz_channel_general (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q : GExpr)
     (hj : off + q.eval env aenv < dim) (hr : q.eval env aenv < dim)
     (hne : q.eval env aenv ≠ off + q.eval env aenv)
@@ -290,9 +271,8 @@ theorem mz_channel_general (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
             (off + q.eval env aenv) false) :=
   ⟨_, mz_toBaseCom_cells dim aenv env off q, writeCell_pair_pureOf dim _ _ hj hr hne f hrec⟩
 
-/-- **…and the two output labels really differ.**  When the measured qubit reads 1 the general
-form sets the record slot, and the old ∀-offset claim said that slot was untouched.  So the
-restriction in §4 is a genuine change of claim and not a proof that got harder. -/
+/-- **…and the two output labels really differ.**  When the measured qubit reads 1 the general form
+sets the record slot, so §4's conclusion does not hold at a nonzero offset. -/
 theorem mz_general_label_differs (j r : Nat) (hne : r ≠ j) (f : Nat → Bool)
     (hrec : f r = false) (hset : f j = true) :
     update (update f r (f j)) j false ≠ update f j false := by
@@ -304,12 +284,11 @@ theorem mz_general_label_differs (j r : Nat) (hne : r ≠ j) (f : Nat → Bool)
   rw [e1, e2, hset, hrec] at hh
   exact Bool.noConfusion hh
 
-/-! ### §4b. The ∀-offset release is recovered — by the constructor built for it
+/-! ### §4b. A release at every offset
 
 `Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`)
-is the recycling primitive the honoured record index made possible.  It has no alias, so nothing
-degenerates at `off ≠ 0`, and its statement says more than the old `mz` one did: where the outcome
-went. -/
+has a record separate from the qubit, so its theorem holds at every offset. It also says where the
+outcome is recorded. -/
 
 /-- `mzInto`'s image, in the named cells. -/
 theorem mzInto_toBaseCom_cells (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -319,11 +298,8 @@ theorem mzInto_toBaseCom_cells (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
                        (writeCell dim (rec.eval env aenv) (off + q.eval env aenv))) := rfl
 
 /-- **Measure-into-A-record, at every offset.**  Provided the record slot starts clear and is
-not the qubit, `Circ.mzInto q rec` clears the qubit and leaves the record holding the outcome — at
-∀ width, ∀ environment, ∀ layout.
-
-This is strictly more than §4 ever claimed: the aliased `Circ.mz` could not even say where the
-outcome went, because the outcome had nowhere durable to go. -/
+not the qubit, `Circ.mzInto q rec` clears the qubit and leaves the record holding the outcome, for
+every width, environment and offset. -/
 theorem mzInto_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (q rec : GExpr)
     (hj : off + q.eval env aenv < dim) (hr : rec.eval env aenv < dim)
@@ -336,12 +312,10 @@ theorem mzInto_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : 
   ⟨_, mzInto_toBaseCom_cells dim aenv env off q rec,
     writeCell_pair_pureOf dim _ _ hj hr hne f hrec⟩
 
-/-! ## §4c. Not vacuous, and why it is about basis states
-
-The reset is a real action: it is not the identity channel, because it clears a set wire. -/
+/-! ## §4c. Non-vacuity, and the restriction to basis states -/
 
 /-- The release is not the identity.  At a state where the wire is set, the output basis label
-differs from the input — so §4 is not certifying a no-op. -/
+differs from the input. -/
 theorem mz_not_identity (j : Nat) :
     update (fun w => decide (w = j)) j false ≠ (fun w => decide (w = j)) := by
   intro h
@@ -349,22 +323,18 @@ theorem mz_not_identity (j : Nat) :
   rw [update_apply] at this
   simp at this
 
-/-! **Why basis states, and not superpositions.**  §1 is where the restriction enters: `|f⟩⟨f|` is
-an eigenstate of the measured observable, so one projector is the identity and the other is zero.
-On a superposition both projectors act nontrivially and the channel genuinely mixes — the output is
-no longer pure, and no statement of the form `c_eval C ρ = pureOf dim f'` can hold.  Any extension
-to superpositions has to carry the coherence explicitly, which is what the `Finset`-indexed forms in
-`MeasuredLookupUncompute` do instead. -/
+/-! The statements are restricted to basis states because §1 uses that `|f⟩⟨f|` is
+an eigenstate of the measured observable, so one projector fixes it and the other sends it to zero.
+On a superposition both projectors can act nontrivially. The output is then a mixture, and
+`c_eval C ρ = pureOf dim f'` does not hold. The `Finset`-indexed forms in `MeasuredLookupUncompute`
+treat superpositions by carrying the coherence explicitly. -/
 
-/-! ## §5. The weld kit — composing basis-state channels
+/-! ## §5. Composing basis-state channels
 
-§4 gives one release cell.  A gadget is a sequence, and a release loop is a fold, so two rules turn
-cell-level facts into gadget-level ones.  Both are three lines: `c_eval` of a `useq` is composition,
-and that is all composition of basis-state maps needs.
+§4 gives one release cell. A gadget is a sequence and a release loop is a fold, so the two rules
+below turn cell-level facts into gadget-level ones. -/
 
-§7 composes the reversible and the measured bridges with `seq_channel_pureOf`. -/
-
-/-- **The sequential weld.**  Two gadgets whose channels map basis states to basis states
+/-- **Sequential composition.**  Two gadgets whose channels map basis states to basis states
 compose into one that does. -/
 theorem seq_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (a b : Circ)
     (A B : BaseCom dim) (f fa fb : Nat → Bool)
@@ -381,7 +351,7 @@ theorem seq_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
   · show c_eval B (c_eval A (pureOf dim f)) = _
     rw [hAv, hBv]
 
-/-- **The loop weld.**  A fold of basis-state channels is a basis-state channel, and its label
+/-- **Loop composition.**  A fold of basis-state channels is a basis-state channel, and its label
 is the corresponding fold on bit vectors. -/
 theorem foldl_useq_pureOf (dim : Nat) (cell : Nat → BaseCom dim)
     (step : (Nat → Bool) → Nat → (Nat → Bool))
@@ -399,27 +369,20 @@ theorem foldl_useq_pureOf (dim : Nat) (cell : Nat → BaseCom dim)
       show c_eval (cell k) (c_eval acc (pureOf dim f)) = _
       rw [h, hcell k g]
 
-/-! ## §6. A whole shipped release loop, on the density rail
+/-! ## §6. The Z-basis release loop
 
 `mzDescending` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is the
-frozen program's Z-basis release loop: `for k < W do mz (base + stride*(W-1-k))`.  It is H-free, so
-§5's rules carry it whole.
+loop `for k < W do mz (base + stride*(W-1-k))`. Its channel clears the entire band, at every width.
+The statement is at `off = 0`, for the reason given in §4. -/
 
-⇒ Its quantum channel clears the entire band, at ∀ width — a measured composite gadget of the
-parametric program, fully characterised on the density rail.
-
-Claim restated: this used to read "∀ width and ∀ layout" and carried an offset argument.  It is
-now stated at `off = 0` for the reason recorded in §4 — `Circ.mz`'s record slot is not
-offset-shifted — and `mzDescending` is only ever lowered at `off = 0`. -/
-
-/-- The shipped `mzDescending` body. -/
+/-- The `mzDescending` body, transcribed from the library. -/
 def mzDescBody : Circ :=
   Circ.forRange "k" (GExpr.lit 0) (GExpr.var "W")
     (Circ.mz (GExpr.add (GExpr.var "base")
       (GExpr.mul (GExpr.var "stride")
         (GExpr.sub (GExpr.sub (GExpr.var "W") (GExpr.lit 1)) (GExpr.var "k")))))
 
--- Not anchored here: no theorem in this file identifies `mzDescBody` with the library gadget's
+-- No theorem in this file identifies `mzDescBody` with the library gadget's
 -- body, so §6 is about this transcription.
 
 /-- **The release loop's channel clears the band.**  At every width, stride and base, provided
@@ -456,16 +419,10 @@ theorem mzDescBody_channel_clears (dim : Nat) (W base stride : Nat)
   intro k g
   exact mzChan_pureOf dim _ (hb k) g
 
-/-! ## §7. The weld rule, exercised
-
-A rule with no consumer is not infrastructure, it is a claim.  §7 uses `seq_channel_pureOf` on the
-smallest genuine composite — two releases in sequence — so the rule is load-bearing rather than
-merely stated. -/
+/-! ## §7. The sequential rule applied to two releases -/
 
 /-- **Two releases compose.**  Sequencing two `Circ.mz` cells clears both wires, on the density
-rail.  Proved by the weld rule, not around it.
-
-Claim restated: at `off = 0`, for the §4 reason. -/
+semantics. The statement is at `off = 0`, for the reason given in §4. -/
 theorem mz_seq_clears_both (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q r : GExpr)
     (hq : q.eval env aenv < dim) (hr : r.eval env aenv < dim) (f : Nat → Bool) :
     ∃ C : BaseCom dim, (Circ.seq (Circ.mz q) (Circ.mz r)).toBaseCom aenv dim env 0 = some C
@@ -475,19 +432,12 @@ theorem mz_seq_clears_both (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q r : GEx
   obtain ⟨B, hB, hBv⟩ := mz_channel_pureOf dim aenv env r hr (update f (q.eval env aenv) false)
   exact seq_channel_pureOf dim aenv env 0 _ _ A B f _ _ hA hAv hB hBv
 
-/-! ## §8. `Circ.cif` — the classical conditional, on the density rail
+/-! ## §8. The classical conditional `Circ.cif`
 
-An audit called this "the single hardest blocker", because `Circ.denote` branches on a classical
-slot while `Circ.toBaseCom` branches on the quantum wire, and reconciling those needs a coherence
-invariant nobody had proved.
-
-**That mismatch is now gone at the source.**  `Circ.cif c b` lowers to `Com.meas (c) b' cskip` —
-the guard index is the record slot `c`, *unshifted*, exactly the index `Circ.runAt` reads with
-`rd s.c`.  Both rails branch on the same thing.  §2 then says a `Com.meas` on a basis state branches
-deterministically, so the conditional's channel is an `if` on that slot, full stop.
-
-Claim restated throughout §8: every `off + c.eval env aenv` below is now `c.eval env aenv`.  The
-`off` parameter survives because the body is still offset-shifted — a body acts on qubits. -/
+`Circ.cif c b` lowers to `Com.meas c b' cskip`. The guard index is the record slot `c`, not shifted
+by `off`, which is the index `Circ.runAt` reads (`rd s.c`). By §2 a `Com.meas` on a basis state
+branches deterministically, so the conditional's channel is an `if` on that slot. The body is
+shifted by `off`, because it acts on qubits. -/
 
 /-- **The classical conditional's channel.**  On a basis state, `Circ.cif c b` applies `b`'s
 channel exactly when the record slot `c` is set, and is the identity otherwise — deterministically,
@@ -511,8 +461,8 @@ theorem cif_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
 /-- **The guard-off form.**  When the record slot is clear the conditional is the identity
 channel — the fact a caller uses to frame an untaken branch.
 
-This is also the exact reason `Circ.mz`'s trailing `cif` is now a no-op (§4): the preceding
-`measure` already reset the wire it guards on. -/
+At `off = 0` this is why `Circ.mz`'s trailing `cif` does nothing (§4): the preceding `measure`
+already reset the wire it guards on. -/
 theorem cif_channel_skip (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c : GExpr) (b : Circ) (B : BaseCom dim)
     (hb : b.toBaseCom aenv dim env off = some B)
@@ -524,8 +474,7 @@ theorem cif_channel_skip (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
   rw [c_eval_meas_pureOf dim _ hc B Com.cskip f, hoff]
   rfl
 
-/-- Not vacuous — the conditional is not unconditionally the identity: with the record slot set
-it really applies the body.  So §8 is a genuine branch, not a dressed-up `skip`. -/
+/-- Non-vacuity: with the record slot set the conditional applies the body. -/
 theorem cif_really_branches (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (c : GExpr) (b : Circ) (B : BaseCom dim)
     (hb : b.toBaseCom aenv dim env off = some B)
@@ -537,21 +486,15 @@ theorem cif_really_branches (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Na
   obtain ⟨C, hC, hv⟩ := cif_channel_pureOf dim aenv env off c b B hb hc f f' hB
   exact ⟨C, hC, by rw [hv, hon]; rfl⟩
 
-/-! ### §8b. The strengthened control — the guard is set by a real measurement
+/-! ### §8b. A guard set by a measurement
 
-`cif_really_branches` above assumes the guard wire reads 1 in the input state.  That is satisfiable
-and therefore not vacuous, but it is weaker than what the language now supports: with the record
-index honoured, a `measure q -> c` genuinely writes the slot a later `when c` reads, and the two can
-be exhibited together.
-
-§8b does that.  It is a strengthening of the non-vacuity control, not a weakening: the guard is no
-longer assumed set, it is set by the program, on a record slot that started at 0 exactly as the
-language contract requires.  And it comes with its attributable negative control — with the measured
-qubit clear the same program leaves everything alone, so the branch is caused by the measurement and
-not by the shape of the term. -/
+`cif_really_branches` assumes that the guard wire reads 1 in the input state. Here the program
+itself sets the guard, by a `measure q -> rec` on a record slot that starts at 0, as the language
+requires. The second theorem is the negative control: with the measured qubit clear the same program
+leaves the state unchanged. -/
 
 /-- **`measure q -> rec ⨾ when rec: b` fires the body** when the measured qubit reads 1 and the
-record slot started clear.  The whole feed-forward route, on one basis state, at ∀ offset. -/
+record slot started clear.  It holds for one basis state at every offset. -/
 theorem measure_then_cif_fires (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (q rec : GExpr) (b : Circ) (B : BaseCom dim)
     (hb : b.toBaseCom aenv dim env off = some B)
@@ -576,9 +519,8 @@ theorem measure_then_cif_fires (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
     rw [writeCell_pureOf dim _ _ hq hr f, ite_eq_left hset, hrec, Bool.not_false,
       c_eval_meas_pureOf dim _ hr B Com.cskip _, ite_eq_left (update_eq f (rec.eval env aenv) true)]
 
-/-- **The attributable negative control.**  Same program, same record contract, measured qubit
-clear ⇒ the body does not run and the state is untouched.  So the firing above is caused by the
-measurement outcome, not by the term. -/
+/-- **Negative control.**  With the measured qubit clear, the same program does not run the body and
+leaves the state unchanged. -/
 theorem measure_then_cif_skips (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (q rec : GExpr) (b : Circ) (B : BaseCom dim)
     (hb : b.toBaseCom aenv dim env off = some B)
@@ -605,10 +547,10 @@ theorem measure_then_cif_skips (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
 
 /-! ## §9. The `H` fragment
 
-The `denote` rail sends `.H` to the identity, so no value theorem on that rail holds for a gadget
-that acquires an `H` once inlined.  The density rail is not blocked by this: every such `H` arrives
-as the X-basis release cell `H q ⨾ mz q` (`mxDescending`, `gidneyModAddBack`,
-`powerProductRelease`), and that composite preserves purity:
+`Circ.denote` sends `.H` to the identity, so a value theorem about it does not describe a gadget
+that contains an `H`. In the library's release gadgets the `H` occurs in the X-basis release cell
+`H q ⨾ mz q` (`mxDescending`, `gidneyModAddBack`, `powerProductRelease`), and on a basis state that
+composite preserves purity:
 
     ρ = |f⟩⟨f|                                   f q = b
     H q             ↦ (|0⟩ + (-1)^b|1⟩)/√2 on q
@@ -632,22 +574,17 @@ with total weight `|a|² + |b|² = 1`. -/
 
 /-! ## §10. The X-basis release preserves purity
 
-This is §9's computation.  `H q ⨾ mz q` — the X-basis release cell that every one of
-the nine H-bearing gadgets is built from — maps `|f⟩⟨f|` to `|f with q cleared⟩⟨…|`, exactly like the
-Z-basis release of §4.
+This is §9's computation. `H q ⨾ mz q`, the X-basis release cell, maps `|f⟩⟨f|` to
+`|f with q cleared⟩⟨…|`, exactly like the Z-basis release of §4.
 
 The superposition `H` creates never escapes the cell: the measurement splits it into two
 half-weight branches and the reset sends both to `q = 0`, so they recombine into a pure state with
-total weight `|a|² + |b|² = 1`.
-
-⇒ `H` is not an obstruction to the basis-state route.  The development's blanket note that no value
-theorem may be attempted for the nine H-bearing gadgets is correct for `Circ.denote` (which sends
-`.H` to the identity and therefore lies about them) and wrong for the density rail. -/
+total weight `|a|² + |b|² = 1`. -/
 
 /-- **The reset cell absorbs an `H`.**  On `H|f⟩⟨f|H†`, one write cell already recombines the
 two half-weight branches into the single basis state with wire `j` cleared.
 
-This is the whole content of the X-basis release; §11's cells are `H ⨾ resetCell ⨾ resetCell` and
+§11's cells are `H ⨾ resetCell ⨾ resetCell` and
 the second reset is the identity by §3b. -/
 theorem resetCell_after_H_pureOf (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
     c_eval (resetCell dim j) (c_eval (Com.embedU (BaseUCom.H j)) (pureOf dim f))
@@ -718,17 +655,14 @@ theorem resetCell_after_H_pureOf (dim j : Nat) (hj : j < dim) (f : Nat → Bool)
     FormalRV.Shor.MeasuredANDUncompute.smul_outer_product, haa, hbb, ← add_smul]
   norm_num
 
-/-! ## §11. `mxDescending` — the whole X-basis release loop
+/-! ## §11. The X-basis release loop
 
-§10 gives one X-basis cell; §5's weld kit composes them.  `mxDescending`
-(`Gidney2025Vocab.lean:135`) is the frozen program's descending X-basis release —
-`for k < W do H (base + stride*(W-1-k)) ; mz (…)` — and it is what `mxDescending`,
-`gidneyModAddBack` and the three H-bearing L5 step gadgets all reduce to.
+§10 gives one X-basis cell and §5 composes them. `mxDescBody` is the loop
+`for k < W do H (base + stride*(W-1-k)) ; mz (…)`. Its channel clears the entire band, at every
+width, like the Z-basis loop of §6. The statement is at `off = 0`, as in §4.
 
-⇒ Its quantum channel clears the entire band, at ∀ width, exactly like the Z-basis loop of §6.  This
-is the shared component of `gLoop3Step`, `gLoop4Step` and `gUnloop3Step`.
-
-Claim restated: at `off = 0`, inherited from §4. -/
+The gadget `mxDescending` of `Audit/Gidney2025/Gidney2025.prog` releases the same band in ascending
+order and writes each outcome to a record slot of its own, so no theorem here is about that text. -/
 
 /-- The X-basis release cell's channel, named. -/
 noncomputable def mxChanX (dim j : Nat) : BaseCom dim :=
@@ -763,7 +697,7 @@ theorem mxCell_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q : GE
         = pureOf dim (update f (q.eval env aenv) false) :=
   ⟨_, mxCell_toBaseCom dim aenv env q, mxChanX_pureOf dim _ hq f⟩
 
-/-- The shipped `mxDescending` body. -/
+/-- The X-basis release loop, in descending order, with `Circ.mz` as the measurement. -/
 def mxDescBody : Circ :=
   Circ.forRange "k" (GExpr.lit 0) (GExpr.var "W")
     (Circ.seq
@@ -776,10 +710,7 @@ def mxDescBody : Circ :=
 
 /-- **The X-basis release loop's channel clears the band.**  At every width, stride and base,
 `mxDescending`'s density channel maps `|f⟩⟨f|` to the basis state with every band wire cleared —
-descending, as the paper's uncompute requires.
-
-This is the object the three H-bearing L5 step gadgets share, and it needed no new mathematics
-beyond §10: the weld kit of §5 composes the cells. -/
+in descending order. -/
 theorem mxDescBody_channel_clears (dim : Nat) (W base stride : Nat)
     (hb : ∀ k, base + stride * (W - 1 - k) < dim) (f : Nat → Bool) :
     ∃ C : BaseCom dim,
@@ -816,27 +747,17 @@ theorem mxDescBody_channel_clears (dim : Nat) (W base stride : Nat)
 
 /-! ## §12. The release loop, generic in its index expression — and bounded
 
-§6 and §11 state the two shipped release loops at their own parameter names, at `aenv = []`, and at
-a fixed environment.  That is unusable inside a gadget expansion: after `substE` the loop appears at
-whatever expressions its caller supplied.  `mxDescending` is reached from `gLoop3Step` as
-`[add (v "ell") n1, v "helpBase", n3]` and from `gLoop4Step` / `gUnloop3Step` at yet other
-expressions — never as `[("W", W), ("base", base), ("stride", stride)]`.
-
-§12 states it once, generically: ∀ `aenv`, ∀ `env`, ∀ loop variable, ∀ bounds, and ∀ index
-expression.  Each of the three remaining L5 step gadgets calls `mxDescending` exactly once, so this
-is the form each of them needs.
-
-Claim restated: "∀ offset" is gone (§4).  The loop still holds at every environment and every
-index expression; it is the `off` argument, and only that, that is pinned to 0.
+§6 and §11 state the two release loops at their own parameter names, at `aenv = []` and at a fixed
+environment. Inside a gadget expansion the loop appears, after `substE`, at the expressions its
+caller supplied. §12 therefore states it for every `aenv`, `env`, loop variable, bound and index
+expression, at `off = 0` (§4).
 
 The band hypothesis is **bounded** (`k < hi − lo`), because an unbounded `∀ k, jf k < dim` is
-unsatisfiable whenever the index grows with `k`, and a theorem carrying it is vacuous while still
-passing `#verify_clean` exactly like a real proof.  §6's and §11's `∀ k` forms happen to be harmless
-— their index counts down through a truncated subtraction, so it is bounded by `base + stride*(W−1)`
-— but the shape must not be copied to a loop whose index ascends. -/
+unsatisfiable whenever the index grows with `k`, and a theorem carrying it is vacuous, which
+`#verify_clean` does not detect. In §6 and §11 the `∀ k` form is satisfiable, because the index
+counts down through a truncated subtraction and is bounded by `base + stride*(W−1)`. -/
 
-/-- §5's fold rule, with the per-cell obligation restricted to the indices the fold actually
-visits.  This is the bounded rung; prefer it. -/
+/-- §5's fold rule, with the per-cell obligation restricted to the indices the fold visits. -/
 theorem foldl_useq_pureOf_mem (dim : Nat) (cell : Nat → BaseCom dim)
     (step : (Nat → Bool) → Nat → (Nat → Bool)) :
     ∀ (l : List Nat),
@@ -882,13 +803,10 @@ theorem mxLoop_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (fun k hk g => mxChanX_pureOf dim (jf k) (hjf k (List.mem_range.mp hk)) g)
     Com.cskip f f rfl
 
-/-- **The shipped `mxDescending`, at any caller's expressions.**  The frozen body is
-`for k < W do H(base + stride*(W−1−k)) ; mz(…)`; after `substE` the three parameters become whatever
-GExpr the caller passed.  This is that loop's channel, with the caller's expressions abstracted into
-three evaluation hypotheses.
-
-⇒ The X-basis release is not a blocker for any caller: `gLoop3Step`, `gLoop4Step` and
-`gUnloop3Step` each reach `mxDescending` at different expressions and all three are instances. -/
+/-- **The X-basis release loop, at any caller's expressions.**  The loop is
+`for k < W do H(base + stride*(W−1−k)) ; mz(…)`, with the three parameters replaced by arbitrary
+expressions. The three evaluation hypotheses say that these expressions do not depend on the loop
+variable `k`. -/
 theorem mxDescendingG_channel_clears (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (WE baseE strideE : GExpr) (W base stride : Nat)
     (hWk : ∀ k, WE.eval (("k", k) :: env) aenv = W)
@@ -928,22 +846,17 @@ theorem mxDescendingG_channel_clears (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
   refine ⟨C, hC, ?_⟩
   rw [hv, hrange]
 
-/-! ### Not vacuous, at the shipped call site
+/-! ### Non-vacuity of the band hypothesis
 
-`gLoop3Step` reaches `mxDescending` as `[add (v "ell") n1, v "helpBase", n3]` — width `ell+1`, base
-`helpBase`, stride 3.  The control below states §12's own band hypothesis at exactly that shape. -/
+The two facts below state §12's band hypothesis at width 5, base 64 and stride 3. -/
 
-/-- The band condition is met at the shipped `mxDescending` call: `W = 5` (i.e. `ell = 4`),
-helper register based at wire 64, stride 3, inside 128 qubits. -/
+/-- The band condition is met for `W = 5`, base wire 64 and stride 3 inside 128 qubits. -/
 theorem mxDescendingG_band_inhabited :
     ∀ k, k < 5 → 64 + 3 * (5 - 1 - k) < 128 := by
   intro k _; omega
 
-/-- …and it is a real constraint, not a tautology: the same band does not fit a 70-qubit
-register, because the loop's first release sits at the top of the band (`64 + 3*4 = 76`).
-
-So a caller really must supply register-size arithmetic, and `#verify_clean` on the theorem above
-is not certifying an empty hypothesis. -/
+/-- The same band does not fit a 70-qubit register, because the loop's first release sits at the top
+of the band (`64 + 3*4 = 76`). -/
 theorem mxDescendingG_band_refuses_small_register :
     ¬ (∀ k, k < 5 → 64 + 3 * (5 - 1 - k) < 70) := by
   intro h

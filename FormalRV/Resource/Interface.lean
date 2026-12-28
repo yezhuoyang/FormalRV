@@ -13,7 +13,7 @@ namespace FormalRV.Resource
 
 open FormalRV.Framework
 
-/-- An IR whose syntactic objects carry honest resource counters, split into the
+/-- An IR whose syntactic objects carry resource counters, split into the
 two physical resources: time (gate counts) and space (qubit count). -/
 class HasResourceCount (α : Type _) where
   /-- Time — CNOT (entangling 2-qubit) gate count. -/
@@ -35,7 +35,7 @@ instance {dim : Nat} : HasResourceCount (BaseUCom dim) where
   gates  := gateCountU
   qubits := widthU
 
-/-! ## Smoke: the uniform interface resolves to each IR's honest walker. -/
+/-! ## Examples: the interface resolves to each IR's own counter -/
 
 example : HasResourceCount.gates  (Gate.CCX 0 1 2) = 1 := by decide   -- Time
 example : HasResourceCount.qubits (Gate.CCX 0 1 2) = 3 := by decide   -- Space

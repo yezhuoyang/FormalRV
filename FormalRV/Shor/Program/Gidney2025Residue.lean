@@ -59,7 +59,7 @@ def devNum (N a b : Nat) : Nat :=
 
 /-! ## §2. The paper's reference algorithm, transcribed
 
-`simple_example_code.py:4-52`, line for line. The python's two `if Q_e & (1 << k)` / `if Q_residue
+`simple_example_code.py`, line for line. The python's two `if Q_e & (1 << k)` / `if Q_residue
 & (1 << k)` guards are the controlled operations that become quantum in the real algorithm; here
 they are ordinary conditionals, exactly as in the reference. -/
 
@@ -126,7 +126,7 @@ def t    : Nat := bitLen N - f
 
 /-! ## §4. The algorithm reproduces `g^e mod N` within the paper's bound
 
-`Δ_N(V − Ṽ≪t) ≤ 3 · |P| · ℓ · 2^{-f}` is the bound `simple_example_code.py:84` asserts. Compared
+`Δ_N(V − Ṽ≪t) ≤ 3 · |P| · ℓ · 2^{-f}` is the bound `simple_example_code.py` asserts. Compared
 by cross-multiplication so nothing leaves `Nat`. -/
 
 /-- The bound's numerator, against a denominator of `N · 2^f`. -/
@@ -167,15 +167,12 @@ def withinBound (g : Nat) : Bool :=
   rep s!"near-exact at small bases: g=2 deviates by {d2}/{N}, g=3 by {d3}/{N}"
     (d2 ≤ 8 && d3 ≤ 27)
 
-/-! ## §5. Negative control — Assumption 1's search is load-bearing
+/-! ## §5. Negative control: the prime search of Assumption 1 is needed
 
-Replace one prime with the next prime up (35597 → 35603, a 0.02% change). `L` is still squarefree,
-still ≥ N², still a product of 16-bit primes — every structural condition still holds. Only
-`Δ_N(L) < 2^{-f}` fails. The approximation then degrades by five orders of magnitude.
-
-This is what makes §4 evidence rather than a coincidence: the algorithm is not robust to the
-prime set, and the thing that makes it work is exactly the criterion the paper says to search
-for. -/
+Replace one prime by the next prime (35597 → 35603, a 0.02% change). `L` is still squarefree, at
+least `N²` and a product of 16-bit primes. Only `Δ_N(L) < 2^{-f}` fails, and the approximation
+degrades by five orders of magnitude. So the approximation depends on the prime set, through the
+criterion the paper searches for. -/
 
 def Pbad : List Nat := [35603, 44071, 46103, 53719, 55819, 65171]
 def Lbad : Nat := Pbad.foldl (· * ·) 1
@@ -205,28 +202,17 @@ def Lbad : Nat := Pbad.foldl (· * ·) 1
   rep s!"NEGATIVE CONTROL: perturbed deviations {bad} vs good {good}; all exceed the bound = {allBust}"
     (allBust && allWorse)
 
-/-! ## §5b. `coset` — where this arithmetic meets the program's fold theorem
+/-! ## §5b. The contribution of one prime
 
-`Gidney2025Full.program_fold_result_value` says the masked accumulator folds, over `|P|` primes, to
+A circuit that processes the primes one after the other leaves in the truncated accumulator
 
-    (mask + Σ_{i<|P|} coset_i) mod tr
+    (mask + Σ_{i<|P|} coset_i) mod M,   M = N ≫ t,
 
-for an abstract `coset : Nat → Nat`. That theorem is where the circuit and the arithmetic are
-supposed to meet, and `coset_i` is the only place they can: it is prime `i`'s contribution to the
-truncated accumulator.
+where `coset_i` is prime `i`'s contribution. `cosetOf` is that contribution: the inner `k`-loop of
+`approxModexp` (py:44-50) for a single prime. The guards below check on the instance that the sum
+over the primes, reduced mod `M`, is the whole approximate modular exponentiation. -/
 
-This section supplies it. `cosetOf` is prime `i`'s own term of §2's sum — the inner `k`-loop of
-`approxModexp` (py:44-50) run for a single prime — and the guard below is the statement that
-summing it over the primes reproduces the whole approximate modular exponentiation. That is the
-`coset` the fold theorem should be instantiated at.
-
-Note the shape matches: `approxModexp` accumulates every term modulo `M = N ≫ t`, and addition
-mod `M` is associative, so the per-prime partial sums compose exactly as `Σ coset_i mod M`. The
-fold theorem's `(mask + Σ coset_i) % tr` is then the masked accumulator's final value, with
-`tr = M`. -/
-
-/-- **Prime `i`'s contribution to the truncated accumulator** — the `coset_i` of
-    `Gidney2025Full.program_fold_result_value`. -/
+/-- **Prime `i`'s contribution to the truncated accumulator**, `coset_i` above. -/
 def cosetOf (g e N f : Nat) (P : List Nat) (i : Nat) : Nat :=
   let L    := P.foldl (· * ·) 1
   let ell  := P.foldl (fun a q => max a (bitLen q)) 0
@@ -238,14 +224,12 @@ def cosetOf (g e N f : Nat) (P : List Nat) (i : Nat) : Nat :=
   (List.range ell).foldl
     (fun a k => if r.testBit k then (a + ((((u <<< k) % L % N) >>> t) % M)) % M else a) 0
 
-/-- `Σ_{i<|P|} coset_i`, the sum the fold theorem takes. -/
+/-- `Σ_{i<|P|} coset_i`, not reduced. -/
 def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
   ((List.range P.length).map (cosetOf g e N f P)).foldl (· + ·) 0
 
--- The binding: summing the per-prime cosets is the approximate modular exponentiation.
--- With `mask = 0` the fold theorem's value `(0 + Σ coset_i) % tr` is exactly `approxModexp`'s
--- accumulator, so instantiating `coset := cosetOf …` makes that theorem a statement about the
--- arithmetic §4 validated against `g^e mod N`.
+-- Summing the per-prime contributions mod `M` gives the accumulator of `approxModexp`, checked for
+-- eight bases.
 #guard
   let t := bitLen N - f
   let M := N >>> t
@@ -253,8 +237,7 @@ def cosetSum (g e N f : Nat) (P : List Nat) : Nat :=
     rep s!"coset binding at g = {g}: (Σ coset_i) mod M = {cosetSum g e N f P % M}, approxModexp ≫ t = {approxModexp g e N f P >>> t}"
       (cosetSum g e N f P % M == approxModexp g e N f P >>> t)
 
--- ...and with a mask, which is the shape the fold theorem actually has
--- (`perPrimesFold_result_value` is stated from an initial mask, not from |0…0⟩).
+-- The same with a nonzero initial mask.
 #guard
   let t := bitLen N - f
   let M := N >>> t

@@ -13,11 +13,11 @@ A row printed for the noisy machine bounds its logical error by
 
 with `N_L`, `N_T` the program's count expressions (`renderLin`), calling the gadgets' count
 functions `NL_g`, `NT_g`.  `ltermE` is that expression; `lterm_value` bounds its value below.
-`noisy_lterm` is the whole argument for the Clifford+T policy: every realisation of the program on
-a machine with rates `pL`, `pT` is within the printed term of the ideal program, on every
-observable — given the table of count functions (`tableOKB`, a computation) and the synthesis
-arrays at least the policy's depth tables.
--/
+`noisy_counts_printed` is the argument for the Clifford+T policy: every realisation of the program
+on a machine with rates `pL`, `pT` is within the noise factor of its step counts of the ideal
+program, on every observable, and the counts are at most the values of the printed expressions. It
+assumes a valid table of count functions (`tableOKB`, a computation) and synthesis arrays at least
+the policy's depth tables. -/
 
 set_option autoImplicit false
 

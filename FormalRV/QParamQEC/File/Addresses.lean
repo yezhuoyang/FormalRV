@@ -19,8 +19,8 @@ open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 /-! ## §1. A symbolic address — `family[E][E]`.
 
 `Addr` (`FormalRV/QParamQEC/Layout.lean`) has `Nat` block and logical indices, so it cannot name
-`P[i][0]` inside a loop.  `AddrE` is its symbolic image; `evalAddrE` grounds it at a parameter
-point, which is where `addrOK` is checked. -/
+`P[i][0]` inside a loop.  `AddrE` is its symbolic form. `AddrE.at` grounds it at a parameter point,
+where `addrOK` is checked. -/
 
 /-- `family[E][E]` — a logical qubit, addressed symbolically. -/
 structure AddrE where
@@ -134,10 +134,9 @@ def iteProg (ln : Nat) (g : IdxExpr) (thn els : QECProg) : QECProg :=
 /-- **A call** — `k` one-trip loops binding the formals, under `k` more that snapshot the arguments
 in the caller's scope first.
 
-The snapshot half is not decoration.  Without it a caller whose loop variable shares a name with
-an earlier formal silently reads the wrong value — no parse error, and a plausible number.  Because
-`#`-names are unwritable, no argument can mention a snapshot binder and no formal's value can depend
-on an earlier formal's, so capture is structurally impossible. -/
+Without the outer loops, a caller whose loop variable has the name of an earlier formal would read
+the wrong value. A `#`-name cannot be written in a file, so no argument mentions a snapshot binder,
+and the value of a formal cannot depend on an earlier formal. -/
 def callProg (ln : Nat) (formals : List String) (args : List IdxExpr) (body : QECProg) : QECProg :=
   let n := formals.length
   let snap (k : Nat) : String := s!"#a{ln}${k}"
@@ -194,10 +193,9 @@ structure QecFile where
   types  : List CodeType := []
   /-- The gadget table — the file's `gadget nm(formals):` blocks, in declaration order.
 
-  Without this field a `QECProg.call` could not be given a meaning by anything holding a `QecFile`,
-  and the printer would have nowhere to put a gadget block, so the emitter would have to
-  inline. Order is load-bearing: `resolveEnv` resolves each body against its predecessors, which
-  is what makes resolution terminate without a fuel. -/
+  It gives a `QECProg.call` its meaning and lets the printer write the gadget blocks. The order
+  matters: `resolveEnv` resolves each body against its predecessors only, so resolution terminates
+  without a fuel. -/
   gadgets : List Gadget := []
 
 instance : Inhabited QecFile := ⟨{}⟩
@@ -226,8 +224,7 @@ def seqAll : List QECProg → QECProg
 
 /-! ## §6. Lexical odds and ends the block reader needs.
 
-`splitTop` and `wsTop` are in §0 — they are needed from §1 onwards, and there is only one of
-each, which is the point of §0's note. -/
+`splitTop` and `wsTop` are in §0. -/
 
 /-- Index of the `)` matching an already-consumed `(`, or `none`.
 
@@ -267,10 +264,8 @@ def arrNamesOf : IdxExpr → List String
 /-! ## §7. A witness point carries tables, not just scalars.
 
 `envOf` (§4) answers `String → Nat` and nothing else, so every `IdxExpr.arr` — every `tSynth[e]` —
-evaluates to `0` under it, silently.  A point that could not supply a table would make every check
-touching one vacuous while still reporting a number, which is the exact shape of the defect the
-`.qppm` layer's error budget had.  So a point is scalars and tables, and C10 refuses a file that
-mentions a table no point supplies. -/
+evaluates to `0` under it, silently.  A check on such an expression would then say nothing. So a
+point holds scalars and tables, and C10 refuses a file that mentions a table no point supplies. -/
 
 /-- One declared parameter point. -/
 structure WPoint where
@@ -299,7 +294,7 @@ def WPoint.pretty (p : WPoint) : String :=
 
 /-! ## §8. A family whose count is an `IdxExpr`.
 
-`BlockFamily.count` (`Layout.lean:58`) is a `Nat`, so `Q : 3*n x rotatedSurface[[9,1,3]]` has no
+`BlockFamily.count` (`Layout.lean`) is a `Nat`, so `Q : 3*n x rotatedSurface[[9,1,3]]` has no
 path through `Parser.parseFamily`.  `FamilyE` is its symbolic image and `FamilyE.at` grounds it —
 the same `AddrE`/`Addr` split §1 makes for addresses, for the same reason. -/
 
@@ -360,9 +355,9 @@ where
     | [], acc => acc
     | f :: rest, acc => if f.name == nm then acc else go rest (addE acc f.count)
 
-/-- The flat patch index of a symbolic address.  Always an `.add`, even at offset `0`: that is the
-shape `Render.addrOf`'s `offAt` arm matches, and folding the `.lit 0` away costs the family name in
-any file declaring more than one family. -/
+/-- The flat patch index of a symbolic address.  Always an `.add`, even at offset `0`:
+`Render.addrOf` recovers the family name from the offset, so folding the `.lit 0` away would lose
+the name in a file with more than one family. -/
 def patchE (fs : List FamilyE) (a : AddrE) : IdxExpr :=
   .add (famPatchOffsetE fs a.family) a.block
 
@@ -379,17 +374,15 @@ The flat patch index of `P[b][l]` is `base(P) + b`, where `base` is:
 /-! ### §0d.  A known basis the file does not have to write.
 
 `resolveRegs` requires a register-backing type to state its logical basis, because C11 reads the
-physical support of `P[b][j]` off it.  For the four Cain–Xu lifted-product codes that rule cannot be
-obeyed: `lp20`'s basis is ~11 MB of `.qec` text (1224 logicals, logX mean weight 411, logZ 711) and
-`stabOK` on a block that size is ~20 h.  `FormalRV/QParamQEC/CodeRegistry.lean` is the second
-registry tier — where the file stays silent, Lean may supply the basis — and its header states,
-clause by clause, exactly what that trusts and what it does not.
+physical support of `P[b][j]` off it.  For the four Cain–Xu lifted-product codes that is not
+practical: `lp20`'s basis is ~11 MB of `.qec` text (1224 logicals, logX mean weight 411, logZ 711)
+and `stabOK` on a block that size takes ~20 h. For these codes
+`FormalRV/QParamQEC/CodeRegistry.lean` supplies the basis. The header of that file states what is
+trusted.
 
-**The relaxation is `no block ⇒ ask the registry`, never `known name ⇒ skip the checks`.**  The
-difference is the whole safety argument.  A written block still goes through `stabOK` and
-`declMatchesCode` at `readTop` (:2420-2431), which is keyed on `t.stab.isSome` — i.e. on a written
-block — and is deliberately left alone.  Implementing this as "recognise the name, stop checking"
-would let a file write a wrong group under `LP20` and have it ignored. -/
+The registry is asked only when the file writes no block. A written block always goes through
+`stabOK` and `declMatchesCode` in `readTop`, also under a registry name, so a file cannot write a
+wrong group under `LP20` and have it ignored. -/
 
 /-- A §0d registry basis for a `codes:` type name, as support masks.
 
@@ -402,9 +395,9 @@ def registryMasks? (ty : String) : Option BasisMasks :=
 
 /-- Resolve a unit's register declarations against the file's `codes:` type registry.
 
-A type the registry does not list is refused — that is what makes `codes:` load-bearing rather
-than documentation.  A duplicate register name is refused too: `QecDecl.find?` takes the first
-match, so a shadowed register would silently address the wrong patches. -/
+A type that `codes:` does not list is refused. A duplicate register name is refused too:
+`QecDecl.find?` takes the first match, so a shadowed register would silently address the wrong
+patches. -/
 def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List FamilyE) :=
   rs.foldl
     (fun acc r =>
@@ -418,32 +411,11 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
             if fs.any (fun g => g.name == r.name) then
               .error s!"register `{r.name}` is declared twice in one signature"
             else
-              -- A type that backs a register must have a logical basis.
-              --   Being constructible is not enough: the registry knows what `Surface` means, the
-              --   Reader of the artifact does not, and an artifact whose codes can be named only
-              --   inside Lean cannot be read on its own.
-              --
-              --   §0d has one exception. For `LP16`/`LP20`/`LP24`/
-              --   `LPProc` the basis may come from `CodeRegistry` instead of from the text, so
-              --   `LP20 [[4350,1224,?]]` is a name whose meaning lives in Lean.  The intent that
-              --   survives intact is the first: nothing about a register's code may be unknown.
-              --   The intent that is genuinely traded away is readable-without-Lean, and only for
-              --   the basis — note the two halves separate cleanly, because the group of these
-              --   codes is recoverable from ~120 characters (the 21-monomial seed
-              --   `liftedProduct 75 A_lp20 3 7`) and only the basis is irreducibly large.  A
-              --   future lane can restore it for the group at no cost by letting `codes:` carry
-              --   the seed instead of a bare name.  Recommended; not done here.
-              --
-              --   The boundary is deliberate and narrow.  Only register-backing types are held
-              --   to this.  A merge result (`mergedSurface`, `bridged`) is named by a `merge` and
-              --   never declared as a register, and nothing in this repository constructs its
-              --   group — writing one down would be invention, not documentation.  So merge
-              --   results stay exempt.
-              --
-              --   §0d.  Three-way, and the order is the rule: **declared wins.**  A written
-              --   block has already been through `stabOK` and `declMatchesCode`; the registry is
-              --   consulted only where the file said nothing, so a file that writes a group can
-              --   never have it silently replaced by one that agrees with itself.
+              -- A type that backs a register must have a logical basis. A basis written in the file
+              -- is used first, and `stabOK` and `declMatchesCode` have already checked it.
+              -- `registryMasks?` (§0d) is asked only when the file writes none. A merge result such
+              -- as `mergedSurface` is named by a `merge` and never declared as a register, so this
+              -- rule does not apply to it.
               match t.stab.map BasisMasks.ofDecl <|> registryMasks? t.tyName with
               | none =>
                 .error s!"register `{r.name}` has code type `{r.tyName}`, which declares NO stabilizer group — every register-backing type must state one as `stab` / `logX[j]` / `logZ[j]` lines under `{r.tyName} [[…]]:`, and `{r.tyName}` is not one of the codes whose logical basis Lean can supply ({CodeRegistry.nameList})"
@@ -451,9 +423,9 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
               match t.code <|> (t.stab.bind (cssOfDecl t.n)) with
               | none =>
                   .error s!"register `{r.name}` has code type `{r.tyName}`, whose declared group is not CSS and which the registry does not build — a merge cannot be given its check matrices"
-              -- The basis rides through, and it is what `obBatchDisjoint` reads the physical
-              --   support of `P[b][j]` out of.  `targetSupport`'s `none` arm is an `.error`, so
-              --   this is the fail-closed direction: no basis ⇒ the obligation fires.
+              -- `obBatchDisjoint` reads the physical support of `P[b][j]` from the basis stored
+              -- here. If it were missing, `targetSupport` would return an `.error` and the
+              -- obligation would fail.
               | some c => .ok (fs ++ [⟨r.name, t.tyName, r.count, c, t.k, some bm⟩]))
     (.ok [])
 
@@ -497,7 +469,7 @@ def targetAt (bs : RegBases) (fac : List (PKind × AddrE)) : LTarget := fac.map 
 `commonAxisE` (§1) is not used here, and its docstring is wrong.  `LFactor` carries `kind` per
 factor (`LFactor` in `FormalRV/QEC/Kernel/Syntax.lean`) precisely because Cain–Xu's instruction set
 is mixed — every PPM there is `Z̄_i P̄` with `P̄` an arbitrary logical Pauli on another block
-(main.tex:444) — and `Lower.lean:22-24` measures 873 of 5,485 measurements vanishing from the corpus
+(main.tex:444) — and `Lower.lean` measures 873 of 5,485 measurements vanishing from the corpus
 because `commonAxis` refuses them, *leaving no line at all*.  A single-axis gate here would rebuild
 exactly that hole.  `merge Z[A[i][0]] X[B[0][2]]` is legal. -/
 def factorE (fs : List FamilyE) (ka : PKind × AddrE) : LFactor :=

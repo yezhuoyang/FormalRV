@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaLocality
--- `cxInitGReq` lives here, and `QclaCarry` does not reach it: the two leaf lanes are siblings.
+-- `cxInitGReq` is declared in `QclaCcx`, which `QclaCarry` does not import.
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 
 /-!

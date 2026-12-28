@@ -14,12 +14,9 @@ program: `toffPrepN`. Zhou2025 use them.
 
 set_option autoImplicit false
 
-/-! ## Resource column: `ge2021Ideal` with runways, for every parameter
+/-! ## The Toffoli count of a runway preparation
 
-The parsed program lowers to its eight statements (`rwProg_elab`), and each statement's call
-prices by its gadget's pricing lemma, so the circuit half holds at every parameter point. The spec
-half evaluates the parsed `resource` line: the runway preparations, the `laChain` defines, the
-existing ideal-read ladders and the two measurement bands. -/
+The resource column of `ge2021Ideal` reads it twice, once for each data register. -/
 
 namespace GERunway
 

@@ -19,17 +19,14 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed
 
-/-! ## §5. The tightened residual: only the in-place completion.
+/-! ## §5. The in-place completion as an interface.
 
-    With the forward half proven, the residual obligation reduces to
-    a single completion gate `complete c` that maps the windowed
-    output `windowed2Input ((c*x)%N) … (b0_of_x x)(b1_of_x x) …`
-    back to `encodeDataZeroAnc bits anc ((c*x)%N)` — i.e. uncompute
-    the window registers (which still hold `x`) and move the result
-    into the data register.  This is the windowed in-place wrapper
-    (compute → swap → uncompute-via-inverse).  It is not instantiated
-    here; per the project's hard rules it is a named, un-faked
-    obligation, not a `sorry`. -/
+    `WindowedCompletion` asks for a completion gate `complete c` that maps the windowed output
+    `windowed2Input ((c*x)%N) … (b0_of_x x)(b1_of_x x) …` back to
+    `encodeDataZeroAnc bits anc ((c*x)%N)` — i.e. uncompute the window registers (which still hold
+    `x`) and move the result into the data register.  This module does not give an instance. The
+    multiplier `windowedInplaceModMulGate` (`Multiplier.lean`) is proved correct without this
+    interface. -/
 structure WindowedCompletion (N bits anc : Nat) where
   /-- The in-place completion gate, per multiplier constant `c`. -/
   complete : Nat → Gate
@@ -38,18 +35,14 @@ structure WindowedCompletion (N bits anc : Nat) where
     Gate.WellTyped (bits + anc) (Gate.seq (windowedForwardGate c N bits) (complete c))
   /-- The completion maps the windowed output back to the canonical
       `encodeDataZeroAnc` layout, for every constant `c` invertible mod `N`
-      (witnessed by some `d` with `(c*d) % N = 1`).  This is the one open
-      circuit fact.  The invertibility guard is not a weakening of the
-      intended contract but a soundness necessity (exactly as on
-      `EncodeRoundTripModMul.roundTrip`): the composite
-      `windowedForwardGate ; complete` is well-typed, hence acts injectively
-      on basis states, yet via `windowedForwardGate_apply` an unguarded
-      completion would force it to realize `x ↦ (c*x) % N`, which is
+      (witnessed by some `d` with `(c*d) % N = 1`).  The restriction to invertible `c` is needed, as
+      in `EncodeRoundTripModMul.roundTrip`: the composite `windowedForwardGate ; complete` is
+      well-typed, hence acts injectively on basis states, yet via `windowedForwardGate_apply` an
+      unguarded completion would force it to realize `x ↦ (c*x) % N`, which is
       non-injective on `[0,N)` for non-invertible `c` (e.g. `c = 0` collapses
       `0` and `1`) — so an unguarded round-trip would make the structure
-      uninhabitable for every composite `N ≥ 2`.  Shor only ever instantiates
-      `c := a^(2^i)` with `a` invertible mod `N`, so the guard is free at the
-      use site (see `toEncodeRoundTripModMul`). -/
+      uninhabitable for every composite `N ≥ 2`.  Shor's algorithm uses `c := a^(2^i)` with `a`
+      invertible mod `N`. -/
   roundTrip : ∀ c x, x < N → (∃ d, (c * d) % N = 1) →
     Gate.applyNat (complete c)
         (windowed2Input ((c * x) % N) (wb0Idx bits) (wb1Idx bits)
@@ -93,7 +86,7 @@ theorem shor_correct_of_windowedCompletion
     (W.toEncodeRoundTripModMul hbits h_even hN_pos hN hN2 h_anc_pos) a r m hN
     ainv0 hN1 h_inv0 h_setting
 
-/-! ## §5b. Gap 1 — the in-place multiplier composition (the hard glue).
+/-! ## §5b. The in-place multiplier composition.
 
     The in-place windowed multiplier realising `x ↦ (c*x)%N` in the
     `encodeDataZeroAnc` layout is the 5-stage gate
@@ -103,21 +96,16 @@ theorem shor_correct_of_windowedCompletion
       ; selectedAdd((N-ainv)%N)     -- clears x: ↦ windowed2Input 0 (windows=(c*x)%N)
       ; windowedSwapLoadAdapter     -- unload: ↦ encodeDataZeroAnc ((c*x)%N)
 
-    The theorem below proves the full round-trip of this gate,
-    reusing:
-      * `windowedForwardGate_apply` (§4, proven) for stages 1-2,
-      * `toyWindowed2SelectedAddGate_state_mul_correct` (proven,
-        window-preserving selected-add) for stage 3,
-      * `windowed2Value_of_x_mod` (proven) to decode the window value,
-      * `modmult_inverse_clear_arith` (proven, ModMult.lean
-        §, q_start-independent) for the modular-inverse cancellation
+    The theorem below proves the round-trip of this gate from
+      * `windowedForwardGate_apply` (§4) for the forward gate,
+      * `toyWindowed2SelectedAddGate_state_mul_correct` for the second selected-add,
+      * `windowed2Value_of_x_mod` to decode the window value,
+      * `modmult_inverse_clear_arith` for the modular-inverse cancellation
         `(x + (N-ainv)·((c·x)%N)) % N = 0`.
 
-    It is stated conditional on exactly two swap-correctness lemmas,
-    `h_tw` and `h_unload` — the genuinely-remaining windowed circuit
-    facts (the SWAP-target↔windows gate and the SWAP unloader).  Both
-    are clean disjoint-SWAP cascades; their correctness is the
-    last-mile residual.  They are honest hypotheses, not `sorry`s. -/
+    Its hypotheses `h_tw` and `h_unload` state that the SWAP of target and windows and the SWAP
+    unloader are correct. `swapTargetWindows_h_tw` and `windowed_unload_concrete` prove them at the
+    concrete layout, and `windowedInplaceModMulGate_roundTrip` applies them. -/
 theorem windowedInplaceModMul_roundTrip
     (tw : Gate) (c N ainv bits anc x : Nat)
     (hbits : 1 ≤ bits) (h_even : 2 ∣ bits) (hN_pos : 0 < N)
@@ -181,17 +169,8 @@ theorem windowedInplaceModMul_roundTrip
        involution.
 
     `windowedSwapLoadAdapter` is a product of disjoint transpositions,
-    hence self-inverse.  Granting that involution, the unload step is
-    just the loader run a second time on the loaded state — exactly
-    the `forward + involution ⇒ reverse` pattern the codebase already
-    uses for `encode_to_mult_adapter_reverse`
-    (`reverse_register_swap_involution_general`).
-
-    This lemma discharges `h_unload` from the single hypothesis
-    `h_invol`, reducing the remaining gap-1 residual on the unload
-    side to proving `windowedSwapLoadAdapter_involutive` (the direct
-    analogue of `reverse_register_swap_involution_general`, which is
-    an already-achieved proof pattern in this codebase). -/
+    hence self-inverse. Given that involution (`h_invol`), the unload step is the loader run a
+    second time on the loaded state. `windowedSwapLoadAdapter_involutive` proves the involution. -/
 theorem windowedUnload_of_involutive
     (bits anc numWin y : Nat) (b0Idx b1Idx : Nat → Nat)
     (hy : y < 2 ^ bits) (h_anc_pos : 0 < anc) (h_numWin_exact : 2 * numWin = bits)
@@ -212,6 +191,5 @@ theorem windowedUnload_of_involutive
     h_distinct_b0_b0 h_distinct_b0_b1 h_distinct_b1_b0 h_distinct_b1_b1
   rw [← h_fwd]
   exact h_invol (encodeDataZeroAnc bits anc y)
-
 
 end FormalRV.Arithmetic.WindowedShorConnection

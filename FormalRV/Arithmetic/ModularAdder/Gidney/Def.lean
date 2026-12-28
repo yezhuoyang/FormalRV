@@ -21,9 +21,6 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-
-
-
 /-! ## Boolean-level specifications -/
 
 /-- Spec for modular addition by a constant under arbitrary modulus `N`. -/
@@ -82,18 +79,12 @@ def subConstPow2WideSpec (bits N x : Nat) : Nat :=
 
 /-! ## Conditional add-back primitive (masked-register preparation)
 
-Following from the underflow/comparison flag (`patched_adder_sub_const_underflow_flag`),
-the next step in the standard modular-addition pipeline is a
-conditional add-back of `N` whenever the comparison flag indicates
-underflow.
-
-Naive controlled-adder approaches require controlled-CCX gates not
-present in the Gate IR (which has only `X / CX / CCX / seq`).  We
-avoid this by using **masked-register preparation**: prepare the
-adder's read register with the bits `flag ∧ N.testBit i` (computed
-in-place via a single CX per nonzero N-bit), then run the ordinary
-patched Gidney adder, then un-prepare (the cascade is its own
-inverse since CX is involutive).
+A modular addition adds `N` back when the comparison flag (`patched_adder_sub_const_underflow_flag`)
+shows an underflow. Controlling every gate of the adder would need controlled-CCX gates, which the
+`Gate` IR (`X / CX / CCX / seq`) does not have. The gadget uses **masked-register preparation**
+instead: prepare the adder's read register with the bits `flag ∧ N.testBit i` (computed in-place via
+a single CX per nonzero N-bit), then run the ordinary patched Gidney adder, then un-prepare (the
+cascade is its own inverse since CX is involutive).
 
 The flag qubit lives at index `flagIdx`, required to be disjoint
 from the adder's working register (`adder_n_qubits bits ≤ flagIdx`).

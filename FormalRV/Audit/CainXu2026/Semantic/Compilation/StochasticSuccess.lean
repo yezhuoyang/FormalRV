@@ -150,7 +150,6 @@ theorem success_probability_printed
   exact fault_event_ge hden hN hlt Λ hΛ cxRow_defs (F + 6) (zeroCtx F c)
     GidneyEkera2021.HoareReadoutEvent.eventRec hwd ρ hvρ.1 _ hsucc
 
-
 /-- **`CainXu2026.qppm` under independent stochastic faults.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` recovers with probability
@@ -222,21 +221,19 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 
 /-! ## The budget at Cain et al.'s published rates
 
-`cx_budget` is arithmetic on stated inputs, not proved here.  The shot count is proved at the
-`.qppm` layer: its locations are the installed `.qppm`'s, at the paper's published rates, as
-`compiler/analysis/system_sensitivity/shot_count.ml` reads them (`export_hierarchy.exe
---expected-attempts`).  The layers below are assumed to realise these rates and supply only the time
-of an attempt; no System lowering of the paper's parallel backend exists, so the time is that of the
-full program's longest path, `1,884,588,680,000,000 ns` = 21.81 days
-(`Resource/Reports/HierarchicalRuntime/CainXu2026.prog.json`):
+`cx_budget` is arithmetic on the counts and rates stated below, which are inputs and not proved
+here. The locations are the installed `.qppm`'s, at the paper's published rates, as
+`compiler/analysis/system_sensitivity/shot_count.ml` reads them
+(`export_hierarchy.exe --expected-attempts`). The layers below the `.qppm` are assumed to realise
+these rates and supply only the time of an attempt. No System lowering of the paper's parallel
+backend exists, so the time is that of the full program's longest path, `1,884,588,680,000,000 ns` =
+21.81 days (the `CainXu2026.prog` report in `Resource/Reports/HierarchicalRuntime/`):
 * the `.qppm`'s printed counts: `N_L = 10,019,993,748,560` logical measurements and `|Y+>`
   preparations, each one code surgery, `⌈2d/3⌉ = 14` cycles at `d = 20`, at the block's `10⁻¹¹` per
   cycle; `11,078,678,128` CCZ states, one per Toffoli, at `28·(2·10⁻⁶)² = 1.12·10⁻¹⁰`; and
   `25,606,545` `|T>` states at the `T̄` rate `2·10⁻⁶`, the synthesized rotations' (the certified
-  words' `π/8` items, which the paper point now declares as `tSynth`; finding F83).  The `8,865,500`
-  UMA operations of the coset preparations take one `|CCZ>` each since `S-CCX-OPEN`
-  (`docs/design/CCZ_SELECTION_PASS.md` §8.16); before it they were seven-`T` bodies, `62,058,500`
-  `|T>` states, and the budget was `1,580.2`;
+  words' `π/8` items, which the paper point declares as `tSynth`). The `8,865,500` UMA operations of
+  the coset preparations take one `|CCZ>` each (`docs/design/CCZ_SELECTION_PASS.md` §8.16);
 * its idle locations `N_I = V`, one logical carrier for one round of the paper's `1 ms` cycle: the
   program's `40` `LP24` blocks for the attempt, `75,383,547,200` block-rounds at `10⁻¹¹` (the
   paper's block error per cycle at physical error `10⁻³`).

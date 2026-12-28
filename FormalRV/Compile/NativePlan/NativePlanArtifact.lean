@@ -61,8 +61,8 @@ theorem Certificate.scalar_scope (c : Certificate sourceText targetText source t
 #verify_clean Certificate.scalar_scope
 
 structure SelectedCertificate (sourceText targetText : String) (source : SourceFile)
-    (target : File) (plans : List (Option String × Plan))
-    extends Certificate sourceText targetText source target plans : Prop where
+    (target : File) (plans : List (Option String × Plan)) : Prop
+    extends Certificate sourceText targetText source target plans where
   codeSelected : CodeSelection.check source target = true
 
 theorem SelectedCertificate.selected_code

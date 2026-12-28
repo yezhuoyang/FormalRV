@@ -255,8 +255,8 @@ theorem heavy_presentation_rejected :
     ∧ rank lpX0Heavy.mergedS = rank lpX0.mergedS := by
   refine ⟨by decide, by decide⟩
 
-/-- **And the rejection is attributable to the weight alone.**  Every other clause is `true`;
-only `qldpcOK` fires.  So criterion (ii) is load-bearing rather than decorative. -/
+/-- Only `qldpcOK` fails on this gadget; every other clause is `true`. The rejection is therefore
+due to the check weight alone. -/
 theorem heavy_fails_only_qldpc :
     lpX0Heavy.shapeOK = true
     ∧ lpX0Heavy.dataIsotropicOK = true

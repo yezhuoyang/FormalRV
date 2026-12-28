@@ -11,8 +11,6 @@ physical and logical qubit totals (`totalPhys`, `totalLogical`) and the CNOTs pe
 (`familyCxPerRound`, `idleCxOver`), with `xWtAt` returning `none` for an address outside the
 declaration. The checks are in `LayoutPins.lean`.
 
-The design is `docs/design/QEC_SURFACE_DESIGN.md` §2.
-
 ## Syntax and addressing
 
     codes:
@@ -86,7 +84,7 @@ def codeOf (D : QecDecl) (a : Addr) : Option CSSCode :=
   (D.find? a.family).map BlockFamily.code
 
 /-- **Weight of the X-logical this address names** — the quantity a surgery's ancilla count is a
-function of (`QEC_SURFACE_DESIGN.md` §4.3).  `none` when the address is illegal, so a bad address
+function of.  `none` when the address is illegal, so a bad address
 cannot silently price as `0`. -/
 def xWtAt (D : QecDecl) (a : Addr) : Option Nat :=
   if addrOK D a then (codeOf D a).map (fun c => xLogicalWt c a.logical) else none

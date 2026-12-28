@@ -627,8 +627,8 @@ theorem maSubConst_resource_is_the_parse :
 theorem maSubConst_resource_is_not_empty : maSubConstR.resource ≠ [] := by
   rw [maSubConst_resource_is_the_parse]; simp
 
-/-- `hN2 : Nv ≤ 2^(m+2)` is the row's own `requires N ≤ 2^bits`, and it is load-bearing: it is
-    what makes the declared `2^bits - N` (true subtraction over ℂ) agree with ℕ monus. -/
+/-- `hN2 : Nv ≤ 2^(m+2)` is the row's `requires N ≤ 2^bits`. Under it the declared `2^bits - N`, a
+subtraction over ℂ, agrees with the truncated subtraction of ℕ. -/
 theorem maSubConst_specCostOK (F : Nat) (c : Ctx) (m Nv : Nat)
     (hb : c.lookupVar "bits" = (((m+2) : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ)) (hN2 : Nv ≤ 2^(m+2)) :

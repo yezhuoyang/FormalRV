@@ -40,7 +40,7 @@ theorem iqrFloor_le (wExp mv nA : Nat) : iqrFloor wExp mv nA ≤ mv * wExp :=
 def iqrDepth (wExp mv nA : Nat) : Nat := mv * wExp - iqrFloor wExp mv nA
 
 /-- the circuit `gIdealIQFTRead` lowers to: stages `D … D+wExp-1` of the same swap-free
-    inverse-QFT ladder the vanilla lane already proved, over the band starting at `expWire + L`. -/
+    inverse-QFT ladder the textbook audit proves, over the band starting at `expWire + L`. -/
 noncomputable def iqrCom (dim base' D w : Nat) : BaseCom dim :=
   ascCom (fun j => stageCom dim base' (D + j)) w
 

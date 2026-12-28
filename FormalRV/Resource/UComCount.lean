@@ -15,7 +15,7 @@ namespace FormalRV.Resource
 open FormalRV.Framework
 open FormalRV.Framework.BaseUCom
 
-/-! ## §1. The BaseUCom counters (honest structural tree-walks). -/
+/-! ## §1. The BaseUCom counters, by recursion on the circuit -/
 
 /-- **1-qubit-gate count** of a `BaseUCom` circuit (each `app1`: H, Rz, T, X, …). -/
 def oneQCountU {dim : Nat} : BaseUCom dim → Nat
@@ -112,13 +112,9 @@ CNOTs; the controlled-phase `controlled_Rz` decomposes into 3 `Rz` + 2 CNOT. -/
 
 /-! ## §3½. Two finer one-qubit sub-counters: Hadamard and Pauli-X.
 
-    `oneQCountU` lumps every `app1` (H, X, T, S, Rz, …) together.  For the
-    multi-metric resource vector we split off the two most physically-relevant
-    Clifford one-qubit shapes — `U_H` and `U_X` — by an angle-syntactic match on
-    the `app1` unitary (the same discipline as `tGateCount`, which matches
-    `U_T`/`U_TDAG`).  `app2`/`app3` are not one-qubit and count 0.  We do not
-    redefine the T-count: `FormalRV.Framework.tGateCount` already counts literal
-    `U_T`/`U_TDAG`, and is reused verbatim. -/
+    `oneQCountU` counts every `app1` (H, X, T, S, Rz, …) together. The counters below split off
+    single Clifford one-qubit gates, starting with `U_H` and `U_X`, by a syntactic match on the
+    angles of the `app1` unitary. `app2` and `app3` are not one-qubit gates and count 0. -/
 
 open Classical in
 /-- **Hadamard count** of a `BaseUCom` circuit: the literal number of `U_H`

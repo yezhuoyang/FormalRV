@@ -398,8 +398,8 @@ def linR (q : FormalRV.QParamQEC.Syntax.Prog) : List Node := lin (Conv.ofItems (
 theorem linN_eq (q : FormalRV.QParamQEC.Syntax.Prog) : linN q = (linR q).map Node.c := by
   simp only [linN, Conv.normal, linR, items_cProg, ofItems_map_cProg, lin_cProg]
 
-/-- Two nodes agree as they stand, or after canonicalisation: the first test is structural and
-cheap, so equal nodes are never normalised. -/
+/-- Two nodes agree as they stand, or after canonicalisation. The structural test comes first, so
+equal nodes are never normalised. -/
 def nodeAgree (a b : Node) : Bool := Node.beqK a b || Node.beqK a.c b.c
 
 theorem listB_agree_map : ∀ {l l' : List Node}, KEq.listB nodeAgree l l' = true →

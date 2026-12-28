@@ -150,7 +150,7 @@ theorem lowerFlat_cwidth (rs : List Rot) :
       rfl
 
 /-- No CCZ states are consumed by the rotation-by-rotation route (the
-recognizer-driven `useCCZ` lane is the second lowering mode). -/
+recognizer-driven `useCCZ` form is the second lowering mode). -/
 theorem lowerFlat_magicCCZ (rs : List Rot) :
     ∀ (a c : Nat), countMagicCCZ (lowerFlat a c rs) = 0 := by
   induction rs with

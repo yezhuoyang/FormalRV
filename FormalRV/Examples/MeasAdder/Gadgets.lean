@@ -321,8 +321,9 @@ theorem gadget_resources_are_fully_meant :
 
 /-! ## §4 The weld — each gadget really costs what its block says
 
-Each cites the lane's own `#verify_clean` lemma from `FormalRV/Examples/MeasAdder/Resource.lean`
-§R2. Without this section §3 would say only "the block evaluates to these numbers". -/
+§3 evaluates the `resource` line of each block. The theorems here connect those numbers to the
+circuits: each one cites the cost of the elaborated gadget from
+`FormalRV/Examples/MeasAdder/Resource.lean` §R2. -/
 
 private theorem hid : (MapExpr.idM).isId = true := rfl
 
@@ -468,7 +469,7 @@ theorem addMeasured_is_forward_cascade_measReverse (n : Nat) (hn : 2 ≤ n) :
   omega
 
 /-- **And the program's column is the top gadget's.**  The program body is
-    `gidneyAddMeasured(n, 3*n)` (`MeasAdderLegacy.prog:108`), so `maCost n` and `addMeasuredCost n`
+    `gidneyAddMeasured(n, 3*n)` (`MeasAdderLegacy.prog`), so `maCost n` and `addMeasuredCost n`
     are the same `Cost` — not merely equal numbers, the same record. -/
 theorem program_cost_is_the_top_gadget (n : Nat) :
     FormalRV.Examples.MeasAdder.Parsed.maCost n = addMeasuredCost n := rfl
@@ -493,16 +494,15 @@ theorem program_cost_from_the_gadget_tree (n : Nat) (hn : 2 ≤ n) :
 /-! ## §6 The calculus, live — a column derived by the generic sequence rule
 
 §5's four `*_is_*` lemmas are arithmetic facts about `Cost`s; they do not, by themselves, say
-anything about a circuit.  This section is the difference: `gidneyForward`'s body is literally
+anything about a circuit.  Here a column is derived for a circuit: `gidneyForward`'s body is
 `gidneyForwardProp(n−1) ⨾ gidneyLast(n−1)`, so its column follows from its two callees' columns by
-`Meaning.SpecCost.seq` — **the same rule that would compose any other two circuits, in any lane.**
+`Meaning.SpecCost.seq`, the general rule for two circuits in sequence.
 
-The lane supplies only `ResourceSum`: an arithmetic relation between three parsed `resource`
-lines, mentioning no circuit and no `Cost`.  The prover states arithmetic, never a new
-composition theorem. -/
+The rule asks only for a `ResourceSum`: an arithmetic relation between three parsed `resource` lines
+that mentions no circuit and no `Cost`. -/
 
-/-- The side condition, and it is all the lane provides: `forward`'s line reads as
-    `forwardProp`'s plus `last`'s, key by key. -/
+/-- The side condition of `Meaning.SpecCost.seq`: the `resource` line of `gidneyForward` is the sum
+of the lines of `gidneyForwardProp` and `gidneyLast`, key by key. -/
 theorem forward_resourceSum (dim n m i cb : Nat) (hn : 2 ≤ n) (hm : m = n - 1) :
     ResourceSum measDefs 64 (gCtx dim n m i cb) forwardPropReq lastReq forwardReq := by
   intro k v hmem
@@ -629,7 +629,7 @@ theorem addMeasured_composed_resource :
         , (ResKey.rot, .add (.lit 0) (.add (.lit 0) (.lit 0)))
         , (ResKey.meas, .add (.lit 0) (.add (.lit 0) (.var "n"))) ] := rfl
 
-/-- **The lane's whole contribution: five lines of arithmetic.**
+/-- **The arithmetic of this gadget.**
 
 `n + (0+0) = n`, `7n + (0+0) = 7n`, `(3n−3) + (n + (10n−3)) = 14n−6`, `0 = 0`, `0 + (0+n) = n`.
 No circuit, no `Cost`, no `gidneyAddMeasured`.  The `clifford` row is the only one that needs

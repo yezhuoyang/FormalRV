@@ -23,10 +23,8 @@ builds on this module.
 ## The other route
 
 The eigenbasis route identifies the lowered program with `uc_eval (QPE_var_lsb …)` and quotes the
-orbit chain `QPE_var_lsb_on_Shor_initial_raw`; it needs a `c_eval`-level circuit identity. It is not
-blocked by (G2-1): `channelDecomp_control?` and `c_eval_control?_eq` (`ControlMatrixLift`) prove the
-matrix lift of `Com.control?`. The coefficient route is taken here because it is shorter, not
-because the other is unavailable.
+orbit chain `QPE_var_lsb_on_Shor_initial_raw`; it needs a `c_eval`-level circuit identity. The
+coefficient route is shorter, so it is the one taken here.
 
 ## Section map
 
@@ -67,9 +65,9 @@ open FormalRV.SQIRPort (character_vector character_vector_diagonal_norm_sum
 /-- **The carried value is a power of `a` at the bit-reversed word.**
 
 Stated at a general trip count `k`, not at `k = m`.  The induction is on `k` while the
-bit-reversal width stays `m`, so specialising the statement to `k = m` up front would not carry —
-the same trap `revBitsN_eq_fb` (`FormalRV/QParamSpec/Basis/Readout/QftPhases.lean`) documents for
-its own descending recursion. -/
+bit-reversal width stays `m`, so the induction would not go through for the statement at `k = m`
+alone. `revBitsN_eq_fb` (`FormalRV/QParamSpec/Basis/Readout/QftPhases.lean`) is stated in the same
+way. -/
 theorem modexpAcc_eq_pow_revBitsN (m N a : Nat) (hN : 1 < N) (x : Nat) :
     ∀ k, modexpAcc m N a k x = a ^ (revBitsN k m x) % N := by
   intro k
@@ -97,10 +95,8 @@ theorem modexpAcc_eq_pow_revN (m N a : Nat) (hN : 1 < N) (x : Nat) :
 /-! ## §2 — the fibre of the carried value is a residue class mod `r`
 
 `modexpAcc_eq_pow_revN` turns the loop's fibre `{x : modexpAcc m N a m x = u}` into
-`{w : a ^ w % N = u}`.  §2 turns that into a residue class mod `r`, which is the only shape the
-character resolution of §3 can act on.
-
-Both halves already existed in the SQIRPort lane as separate facts; the equivalence did not. -/
+`{w : a ^ w % N = u}`.  §2 turns that into a residue class mod `r`, the form that the character
+resolution of §3 acts on. -/
 
 /-- **`a^w ≡ a^w' (mod N)` iff `w ≡ w' (mod r)`** — under `Order a r N`.
 
@@ -137,8 +133,8 @@ of "the coefficient at control value `z` and data value `u`" at all, that family
 distinct standard basis vectors — otherwise terms of the double sum collide and the read-off is not
 well defined.
 
-Stated as agreement on a bound `D ≥ m + bits`, not as function equality: the only injectivity the
-basis index gives (`funbool_to_nat_inj_lt`) delivers agreement on `[0, dim)` and nothing past it. -/
+Stated as agreement on a bound `D ≥ m + bits`, not as function equality: the injectivity of the
+basis index gives agreement on `[0, dim)` and nothing past it. -/
 
 /-- **The control and data labels are both pinned** by agreement on the first `D` wires.
 
@@ -172,12 +168,11 @@ This is the only place `qpe_amp` can enter.  The filtered orbit sum is not a `qp
 parameters — re-indexing it by the orbit gives a partial geometric sum whose length depends on the
 representative and equals `2^m / r` only when `r ∣ 2^m`, which is false in general
 (`N² < 2^m ≤ 2N²`, `r < N`).  Resolving the indicator into characters converts it instead into a
-`1/r`-weighted combination of exactly `r` genuine `qpe_amp`s at `θ = s/r`.
-
-Stated over a **ℕ** exponent `n`, not as a `ℂ` difference `(w : ℂ) - (w₀ : ℂ)`.  The caller
-instantiates `n := w + (r - w₀)`.  Keeping the statement at ℕ means no subtraction appears here at
-all, so the ℕ-truncation trap (`w - w₀` is `0` whenever `w < w₀`, which would make the identity
-false on exactly the residues the sum must cancel) cannot arise. -/
+`1/r`-weighted combination of exactly `r` `qpe_amp`s at `θ = s/r`. Stated over a **ℕ** exponent `n`,
+not as a `ℂ` difference `(w : ℂ) - (w₀ : ℂ)`.  The caller instantiates `n := w + (r - w₀)`.  Keeping
+the statement at ℕ means no subtraction appears here at all, so the ℕ-truncation trap (`w - w₀` is
+`0` whenever `w < w₀`, which would make the identity false on exactly the residues the sum must
+cancel) cannot arise. -/
 
 /-- **The character resolution.**  `(1/r) ∑_{s<r} e^{2πi·n·s/r}` is the indicator of
 `r ∣ n`.  Pure `ℂ` algebra over `Fin r` — no circuit content, no Shor content. -/
@@ -325,10 +320,10 @@ theorem character_ph_term (m r y w₀ w : Nat) (hr : 0 < r) (hw₀ : w₀ < r) (
       exp_compl_eq_character r w₀ hr hw₀ s, mul_right_comm, hkey]
   ring
 
-/-- **The `w`-sum is a genuine `qpe_amp`.**  `qpe_amp` is hard-wired to a full `2^m`-term sum
+/-- **The `w`-sum is a `qpe_amp`.** `qpe_amp` is defined by a full `2^m`-term sum
 over `Fin (2^m)`; this is the `Finset.range` spelling of it.
 
-That the sum is full is the whole point of the character route: re-indexing the fibre by the
+The character route gives a full sum. Re-indexing the fibre by the
 orbit instead would give a partial sum of representative-dependent length (`2^m / r` only when
 `r ∣ 2^m`, false here), which is not `qpe_amp` at any parameters. -/
 theorem sum_range_eq_qpe_amp (m y : Nat) (θ : ℝ) :
@@ -342,8 +337,8 @@ theorem sum_range_eq_qpe_amp (m y : Nat) (θ : ℝ) :
   field_simp
   exact Finset.sum_congr rfl fun x _ => by ring_nf
 
-/-- **The bridge — the filtered orbit sum is a `1/r`-combination of exactly `r` genuine
-`qpe_amp`s, at `θ = s/r`.**
+/-- **The bridge — the filtered orbit sum is a `1/r`-combination of exactly `r` `qpe_amp`s, at
+`θ = s/r`.**
 
 LHS is the scalar coefficient `qftInv_on_the_loop_output`
 (`FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean`) leaves at data-band value
@@ -352,8 +347,7 @@ coefficients are the Shor character weights at the orbit representative `w₀` �
 textbook `|u⟩ = (1/√r) ∑ₛ e^{-2πi s w₀/r} |ψₛ⟩` decomposition, recovered on the coefficients of the
 real lowered program instead of on `QPE_var_lsb`.
 
-Nothing here mentions `QPE_var_lsb`, `uc_eval`, or `Com.control?` — which is exactly why this
-route sidesteps (G2-1). -/
+The statement does not mention `QPE_var_lsb`, `uc_eval` or `Com.control?`. -/
 theorem shorAmp_eq_qpe_amp_combination
     (m N aa r w₀ y : Nat) (hord : Order aa r N) (hN : 1 < N) (hw₀ : w₀ < r) :
     (1 / (2 ^ m : ℂ)) *
@@ -447,10 +441,8 @@ theorem character_vector_orthonormal (r : Nat) (hr : 0 < r) (k k' : Fin r) :
 
 /-- **Discrete Parseval for the `ℤ/r` character family.**
 
-`qft_parseval` (`QFT/TwoRegisterQFT/Parseval.lean:98`) is the same statement at modulus `2^b`
-with the unnormalised kernel; it does not apply here, because Shor's `r` is not a power of two.
-This is the general-modulus companion, proved from the character orthonormality rather than from
-a geometric series. -/
+The modulus `r` need not be a power of two, so the proof uses the character orthonormality and not a
+geometric series. -/
 theorem character_parseval (r : Nat) (hr : 0 < r) (g : Fin r → ℂ) :
     ∑ w₀ : Fin r, Complex.normSq (∑ s : Fin r, character_vector r s w₀ * g s)
       = ∑ s : Fin r, Complex.normSq (g s) := by
@@ -538,14 +530,12 @@ theorem shorMarginal_eq_avg_qpe_prob
 
 /-! ## §7 — the record-band Born read of a superposition
 
-`bandProj_mul_f_to_vec` (`FormalRV/QParamSpec/Basis/BandProjBasis.lean`) is a
-per-basis-state keep-or-kill, and the tree has no companion for a coherent sum — `bandReadsProb`
-has no `_sum` and no `_smul` lemma anywhere.  §7 supplies the two steps that turn it into one.
+`bandProj_mul_f_to_vec` (`FormalRV/QParamSpec/Basis/BandProjBasis.lean`) treats one basis state. §7
+extends it to a coherent sum in two steps.
 
 The Shor labels are not injective: `(x,y) ↦ mcpState m bits (revN m y) (modexpAcc m N aa m x)`
-collides for any two control words in one `modexpAcc` fibre.  **That collision is the
-entanglement**, not a defect — so the read-off must be stated over fibres, never assuming an
-injective family. -/
+collides for any two control words in one `modexpAcc` fibre.  That collision is the entanglement, so
+the read-off is stated over fibres and does not assume an injective family. -/
 
 open Matrix
 open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb bandProj)
@@ -560,9 +550,8 @@ open FormalRV.QParamSpec.BasisFourierReadout
 /- **Step A — the record-band born read of a *coherent superposition*, over a
 non-injective label family.**
 
-`bandProj_mul_f_to_vec` (`FormalRV/QParamSpec/Basis/BandProjBasis.lean`) is a
-per-basis-state keep-or-kill, and the tree has no `bandReadsProb` companion for a coherent sum
-anywhere — no `_sum`, no `_smul`.  This is it.
+`bandProj_mul_f_to_vec` (`FormalRV/QParamSpec/Basis/BandProjBasis.lean`) treats one basis state.
+This statement treats a coherent sum.
 
 `ρ = |ψ⟩⟨ψ|` with `ψ = ∑_{t ∈ T} coeff t • |bas t⟩` expands into a double sum of `outerOf`s; the
 band projector kills every term whose left label misses the band (`bandProj_mul_outerOf`), and the
@@ -571,16 +560,16 @@ trace kills every term whose two labels carry different basis indices
 
     ∑_t ∑_t'  [ bas t matches the band ] · [ ⌜bas t⌝ = ⌜bas t'⌝ ] · coeff t · conj (coeff t')
 
-**Nothing here assumes `bas` is injective, and it must not.**  Shor's label family
+`bas` is not assumed injective. Shor's label family
 `(x,y) ↦ mcpState m bits (revN m y) (modexpAcc m N aa m x)` collides for any two control words `x`,
-`x₀` lying in one `modexpAcc` fibre — **that collision is the entanglement**, not a defect.  The
+`x₀` lying in one `modexpAcc` fibre — and that collision is the entanglement. The
 off-diagonal `t ≠ t'` terms with equal index are exactly the interference the `outcomes` bound
 lives on; an injective-family read-off would delete them and compute the wrong number.
 
 The second indicator is on the basis index `funbool_to_nat dim`, **not** on the function
 `bas t`: two label functions agreeing on `[0, dim)` and differing past it denote the same vector,
 so `t` and `t'` may have `bas t ≠ bas t'` and still contribute.  Stating it on the function would
-be strictly stronger than the truth and the `≠` branch would be unprovable — see the on
+be strictly stronger than the truth and the `≠` branch would be unprovable — see
 `trace_outerOf_delta`.
 
 **How the Shor state instantiates it.**  `ι := ℕ × ℕ`,
@@ -589,8 +578,8 @@ be strictly stronger than the truth and the `≠` branch would be unprovable —
 `coeff (x, y) := α * ((√2 / 2 : ℂ) ^ m * ph (y * revN m x) m)` — i.e.
 `qftInv_on_the_loop_output` (`FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean`) after
 `Finset.smul_sum` + `smul_smul` fuse the outer `α` into the inner scalar, and `Finset.sum_product'`
-(`Mathlib/Algebra/BigOperators/Group/Finset/Sigma.lean:88`) flattens its nested `∑ x, ∑ y` into the
-`×ˢ` sum this statement takes.  `mcpState_agree_inj` (:161) then says a pair of labels collides
+(`Mathlib/Algebra/BigOperators/Group/Finset/Sigma.lean`) flattens its nested `∑ x, ∑ y` into the
+`×ˢ` sum this statement takes.  `mcpState_agree_inj` then says a pair of labels collides
 only when both bands agree, which is what turns the surviving index-equality indicator into the
 fibre condition `modexpAcc m N aa m x = modexpAcc m N aa m x₀`.
 (`BasisFourierReadout.bandReadsProb_of_sum_outer`) -/

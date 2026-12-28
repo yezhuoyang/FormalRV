@@ -130,12 +130,8 @@ theorem synthEpsRS_pos (P : RSPolicy) (t : ℕ) : 0 < synthEpsRS P t := P.eps_po
 theorem synthEpsRS_le (P : RSPolicy) (t : ℕ) :
     synthEpsRS P t ≤ (2 : ℝ) ^ (-((t : ℝ) - P.K) / 3) := P.eps_le t
 
-/-- **And a witness that the hypothesis is satisfiable.**
-
-An unsatisfiable hypothesis proves everything and is the highest-value vacuity in this repo.
-`RSPolicy` is a bundle of assumptions, so it is worth exhibiting one inhabitant — otherwise every
-theorem above is about an empty type.  This one takes the bound itself as the achieved error, which
-is admissible and makes `eps_le` hold with equality. -/
+/-- An example of an `RSPolicy`, which shows that its assumptions can be met. It takes the bound
+itself as the achieved error, which is admissible and makes `eps_le` hold with equality. -/
 noncomputable def RSPolicy.tight (K : ℝ) : RSPolicy where
   K := K
   eps := fun t => (2 : ℝ) ^ (-((t : ℝ) - K) / 3)
@@ -183,13 +179,10 @@ theorem synthEps_lt_one {k : ℕ} (hk : 2 ≤ k) : synthEps k < 1 := by
   calc Real.pi < 4 := Real.pi_lt_four
   _ ≤ 2 ^ k := h4
 
-/-- **The dichotomy: A ℕ-valued error budget is unsound or trivial.**
-
-A natural number `m` bounds the truncation error at depth `k ≥ 2` **exactly when `m ≥ 1`**.  So the
-`0` the artifact currently denotes is unsound, and the smallest sound value is `1` — per rotation,
-against an operator-norm difference that never exceeds `2` in the first place.
-
-⇒ the budget has to leave `GExpr` to say anything. -/
+/-- A natural number `m` bounds the truncation error at depth `k ≥ 2` exactly when `m ≥ 1`. So a
+ℕ-valued error budget is either `0`, which is not a bound, or at least `1` per rotation, while the
+operator-norm difference of two unitaries never exceeds `2`. The budget must be real-valued to be
+useful. -/
 theorem nat_bound_unsound_or_trivial {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
     synthEps k ≤ (m : ℝ) ↔ 1 ≤ m := by
   constructor

@@ -211,11 +211,9 @@ theorem suppAt_flip {dim k : Nat} {b : Bool} {σ : DensityMat dim} (hk : k < dim
           * pad_u dim k σx := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [h]
 
-/-- `suppAt_flip` with the Boolean already evaluated.  Not decoration: when the caller's
-expected type is `SuppAt k true …`, elaborating `suppAt_flip` unifies `!?b =?= true` before `?b` is
-known, gets stuck, and falls through to unfolding `proj`/`pad_u` to the matrix entries — a 200k
-heartbeat timeout on a one-line fact.  Stating `false ↦ true` and `true ↦ false` separately keeps
-the unifier on the surface. -/
+/-- `suppAt_flip` with the Boolean evaluated. When the expected type is `SuppAt k true …`,
+elaborating `suppAt_flip` has to unify `!?b` with `true` before `?b` is known, and it times out. The
+two cases `false ↦ true` and `true ↦ false` are therefore stated separately. -/
 theorem suppAt_flip_ft {dim k : Nat} {σ : DensityMat dim} (hk : k < dim)
     (h : SuppAt dim k false σ) :
     SuppAt dim k true (pad_u dim k σx * σ * pad_u dim k σx) :=
@@ -372,7 +370,7 @@ The discipline, stated once and obeyed below:
 
 The invariant the middle of the gadget carries is `Copies` — "the record wire `c` is a classical
 copy of `q`".  It is the branch collapse: two summands, each with its support pinned, and nothing
-about their amplitudes.  A caller that wants the weights reads the `outcomes` lane, not this. -/
+about their amplitudes.  A caller that wants the weights reads the `outcomes` line, not this. -/
 
 /-- `c_eval` of a conditional gate, with the projectors' Hermiticity already discharged.
 Use as a rewrite, never as a `show`: forcing this shape by defeq drags `uc_eval (X q)` down to
@@ -532,15 +530,10 @@ theorem suppAt_of_copies (dim q c : Nat) (hq : q < dim) {ρ : DensityMat dim}
 
 /-! ## §6 The composite — `mz` lands in `|0⟩_q` -/
 
-/-- **The compiled `mz` body**, exactly as `allocCircAt` + `Circ.toBaseCom` emit it — every `skip`
-the folds seed is kept, because the theorem is about the artifact's lowering, not a tidy twin.
-`q` = the data wire, `a` = `measAnc`, `c` = the record wire.
-Pinned to the compiler: `Examples/Primer/MzPPMSpecSat.mz_lowers` proves
-`ppmDenote genv 8 aenv dim ab mb ma env mzBodyP = some (mzComC dim q0 (ma.eval …) cb)` for the
-parsed gadget body of `primer.qppm`/`DJ.qppm`, so this is the artifact's lowering and not a
-twin.
-Distinct from `Ex3_MeasUncompute.mzCom`, which is the `.prog` rail's `measure; reset` and has no
-ancilla or record. -/
+/-- The compiled `mz` body, as `allocCircAt` and `Circ.toBaseCom` emit it, with every `skip` that
+the folds produce. `q` is the data wire, `a` is `measAnc` and `c` is the record wire.
+`Examples/Primer/MzPPMSpecSat.mz_lowers` proves that the parsed gadget body of `primer.qppm` and
+`DJ.qppm` lowers to this command. -/
 noncomputable def mzComC (dim q a c : Nat) : BaseCom dim :=
   Com.useq
     (Com.useq (Com.useq Com.cskip Com.cskip)

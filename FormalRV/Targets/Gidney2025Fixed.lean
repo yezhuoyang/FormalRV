@@ -47,12 +47,12 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneWindow
 
 The Gidney2025Fixed construction: Gidney 2025's program under a distance-27 surface code at the
 Ekerå–Håstad `s = 1` parameter point, judged by single-shot recovery. `ArtifactIsG25` shows that
-the parsed source and logical stage are Gidney2025's (so every Gidney2025 theorem about the
-artifact holds for them); `Validation/PointRequires` that the parsed `requires` holds at the point
-the VM checks (50,064 certified residue primes, `FormalRV.Shor.Witness.RSA2048ResidueL16`);
-`Validation/PointSuccess` the success probability of a run at that point under independent
+the parsed source and logical stage are Gidney2025's, so every Gidney2025 theorem about the artifact
+holds for them. `Validation/PointRequires` shows that the parsed `requires` holds at the point the
+VM checks (50,064 certified residue primes, `FormalRV.Shor.Witness.RSA2048ResidueL16`).
+`Validation/PointSuccess` bounds the success probability of a run at that point under independent
 stochastic faults of budget `Λ`, `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`, under the paper's Assumption 2 for
-the recoverable event; and `Compilation/StochasticSuccess` its value at the System row's locations
+the recoverable event. `Compilation/StochasticSuccess` gives its value at the System row's locations
 and rates: `Λ ≤ 0.129` and a recovery probability of at least `0.7796` per run. The physical timing
 is the VM's, not a Lean theorem. `Resource/Runtime/DistanceLaw` proves that every machine the study
 compiles on (the lane program's included), and the layer services, price the decode and factory

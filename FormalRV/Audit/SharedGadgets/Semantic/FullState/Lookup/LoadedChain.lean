@@ -17,8 +17,7 @@ set_option autoImplicit false
 /-! ### `gLaRwAtLoaded`: the five rows in sequence
 
 `lw_chainV` reads the lookup-add through any row `inp3 ↦ g3` that fixes the word after the two
-copies and writes the word `lwX3` reads, on inputs precomposed with `v`. `lw_chain` is its
-instance at GE2021's own lookup-add row. -/
+copies and writes the word `lwX3` reads, on inputs precomposed with `v`. -/
 
 namespace GEFullStatePilot
 

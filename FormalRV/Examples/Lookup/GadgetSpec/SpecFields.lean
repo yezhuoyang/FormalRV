@@ -56,11 +56,10 @@ open Matrix
 `FormalRV/QParamSpec/Programs.lean`. -/
 def lookupProg : Circ := FormalRV.QParamSpec.Programs.lookup
 
-/-- Where its `call`s resolve.  Closure: `unaryQROM → unaryQROMSeg` (self-recursive), both in the
-Gidney library.  `FormalRV.QParamSpec.Oracles.exerciseGadgets` is prepended for uniformity with the
-other four lanes; `GadgetEnv.find` takes the first match and the two share no name, so this is the
-same environment `FormalRV.QParamSpec.GadgetLibrary.fullEnv` would give — without running `Emit`'s
-file-writing `#eval`. -/
+/-- The gadgets that the program's `call`s resolve to. `lookupProg` calls `unaryQROMCoh`, which
+calls the self-recursive `unaryQROMSegCoh`; both are in the Gidney library.
+`FormalRV.QParamSpec.Oracles.exerciseGadgets` is prepended as in the other four examples; the two
+lists share no name. -/
 def lookupGenv : GadgetEnv :=
   FormalRV.QParamSpec.Oracles.exerciseGadgets ++ FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
 
@@ -316,10 +315,9 @@ def loadAt (tbl : List Nat) (d W addrBase posBase posStride ctrl k : Nat) (f : N
     Nat → Bool :=
   setBit (xorWord posBase posStride W (tbl.getD k 0) (writeAddr addrBase d k f)) ctrl true
 
-/-- The density operator of a pure state given by an amplitude vector.  Not a second rail:
-`pureVec_is_pureOf` proves it is the shipped `CircTwoRailBridge.pureOf` at a basis vector, by
-`rfl`.  It is needed because `pureOf` takes a basis state, and the whole content of `S` is what
-happens to a superposition. -/
+/-- The density operator of a pure state given by an amplitude vector.  At a basis vector it is
+`CircTwoRailBridge.pureOf` (`pureVec_is_pureOf`). `pureOf` takes a basis state, and `S` is about
+superpositions. -/
 noncomputable def pureVec (dim : Nat) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) : DensityMat dim :=
   ψ * ψᴴ
 
@@ -346,8 +344,7 @@ The third clause narrows `lookupS`/`lookupS_recorded`/`lookupA` (none of the thr
 and it is needed: the X-basis measured AND-uncompute XORs its outcome into the record slot, so a
 slot that does not start at `|0⟩` carries the wrong outcome and the `cif` correction fires on the
 wrong branch.  That is the `hclear` hypothesis of
-`RecordedRelease.ff_mxAtCell_records_and_releases`, whose docstring marks it load-bearing; without
-it `S` is false for a reason unrelated to the algorithm.
+`RecordedRelease.ff_mxAtCell_records_and_releases`.
 
 The band is `[ctrl+1, ctrl+2^d)` because the record base is the program's qubit width `ctrl + 1`.
 `LookupW.hdim` puts that band inside `dim`; this clause puts it in `|0⟩`.  Both are needed —
@@ -367,42 +364,29 @@ def SupportedAt (dim q : Nat) (b : Bool) (ρ : DensityMat dim) : Prop :=
 Read §4-bis first: the record's `S` field is `lookupS_recorded`, not the `lookupS` of this
 section.  `lookupS` is kept, unweakened, as a refuted statement: it is the target of four
 refutations (`lookupS_fails_at_the_old_lowering`, `lookupS_fails_at_the_old_lowering_const`,
-`LookupStructure.lookupS_fails_at_the_shipped_lowering`,
-`LookupStructure.lookupS_holds_is_refuted_at_demoTbl`).  It is not a field of `lookupSpec`, not a
+`lookupS_fails_at_the_shipped_lowering`,
+`lookupS_holds_is_refuted_at_demoTbl`).  It is not a field of `lookupSpec`, not a
 hypothesis of any slot-pin, and not an alternative `S`. -/
 
-/-- **The coherent load, rank-one — refuted for the shipped program.**
-For every amplitude vector `α` over the `2^d` addresses
-and every clean surrounding basis state `f`:
+/-- The coherent load as an equation between rank-one operators. It is false for `lookupProg`; the
+record uses `lookupS_recorded`. For every amplitude vector `α` over the `2^d` addresses and every
+clean surrounding basis state `f`:
 
     c_eval C ( |ψ⟩⟨ψ| )  =  |φ⟩⟨φ|,    |ψ⟩ = Σ_k α_k |k, y⟩,  |φ⟩ = Σ_k α_k |k, y ⊕ T[k]⟩
 
 ∀ `dim`, ∀ the whole layout, ∀ `α`, ∀ `f` — and, through the record's `(d, tbl)` index, ∀ address
 width and ∀ table.
 
-**Why this shape and not a per-`k` one.**  Taking `α` supported at a single `k` gives exactly the
-prose's per-address statement, which a classical loader also satisfies; the content is the
-off-diagonal terms, and they appear here because the equation is between two rank-one operators.
-A channel that maps this family of pure states to those pure states is the load unitary — the
-statement pins amplitudes, not just probabilities, so a phase-dependent loader does not satisfy it
-either.
+With `α` supported at a single `k` this is the per-address statement, which a classical loader also
+satisfies. The equation for a superposition also fixes the off-diagonal terms, so a loader that
+measures the address or adds an address-dependent phase does not satisfy it.
 
-It is unsatisfiable by the shipped program; read `lookupS_recorded` below before using it.
-`Circ.toBaseCom` honours `Circ.measure`'s record index, and `Circ` keeps record slots and qubit
-wires in one index space, so Gidney's X-basis release leaves its outcome on a wire of the same
-register: the output is a rank-two cq state, two half-weight branches carrying the same data label
-and differing exactly on the record wire.  The equation above asks for a rank-one density whose
-record wire reads `f`, so no recording release satisfies it.  That is a fact about the spec, not a
-defect of the program — the receipt is what Gidney's measured uncompute is for.
-
-It is kept, unweakened, because §10a-bis refutes it of the superseded program (a Z-basis release
-fails it for a different reason — it collapses the address), and it is the `dim`-marginal
-statement any record-sliced reading must reduce to once the record band is traced out.
-`lookupS_recorded` is the reading a correct recording program can satisfy, and the record carries
-it: `LookupObligations.S_holds`, `lookupSpec.S`, `lookup_S`, `lookupA_pointwise`,
-`lookup_A_holds_of_S`, `lookupSpec_fourSlotsFilled` and `lookupSpec_fiveSlotsFilled` all take
-`lookupS_recorded`, since a hypothesis `lookupS_holds_is_refuted_at_demoTbl` proves uninhabited
-would make every consequence true for free. -/
+`lookupProg` does not satisfy it because `Circ` keeps record slots and qubit wires in one index
+space, and Gidney's X-basis release leaves its outcome on a record wire. The output is a rank-two
+classical-quantum state: two half-weight branches that differ exactly on the record wire. This is a
+fact about the statement and not a defect of the program. `lookupS_recorded` below is the reading
+that a recording program can satisfy. `lookupS` is kept because §10a-bis refutes it for the Z-basis
+program, whose release collapses the address. -/
 def lookupS (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C =>
     ∀ W addrBase ancBase posBase posStride ctrl : Nat,
@@ -412,39 +396,30 @@ def lookupS (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim �
         c_eval C (pureVec dim (inVec dim d addrBase α f))
           = pureVec dim (outVec tbl dim d W addrBase posBase posStride ctrl α f)
 
-/-! ### §4-bis. `S`, record-sliced — the reading a recording release can satisfy
+/-! ### §4-bis. `S`, record-sliced: the reading that a recording release can satisfy
 
-`lookupS` above is unsatisfiable by a recording release.  The X-basis measured AND-uncompute
-performs `2^d − 1` measurements (one per node of the unary-iteration tree: `Circ.measSlots` of the
-elaborate is `[ctrl+1, ctrl+2, …, ctrl+2^d−1]` at `d = 1, 2, 3`; §10b), and each one leaves its
-outcome on a wire of the same register.  So the output is not `pureVec (outVec …)`; it is the sum
+The X-basis measured AND-uncompute performs `2^d − 1` measurements, one per node of the
+unary-iteration tree, and each leaves its outcome on a record wire. (`Circ.measSlots` of the
+elaborate is `[ctrl+1, ctrl+2, …, ctrl+2^d−1]` at `d = 1, 2, 3`; §10b.) So the output is the sum
 over the `2^(2^d−1)` record patterns of the coherent load carrying that pattern, each at weight
 `2^{−(2^d−1)}`.
 
-The data content is unweakened.  Every summand is a rank-one `pureVec (outVec …)` with the same
-`α` — amplitudes, phases and cross-address coherences intact — and the summands differ only on the
-record band.  That is `RecordedRelease` §4's shape (*"the data label `g` is literally the same term
-in both summands — the two branches agree everywhere except the record wire, so there is no data
-decoherence"*) summed over the band instead of over one wire.  A decoherent loader still fails it:
-`oldChannel_is_the_mixture`'s output has two summands differing on the address and target wires,
-which no record pattern can produce.
+Every summand is a rank-one `pureVec (outVec …)` with the same `α`, so amplitudes, phases and
+cross-address coherences are those of `lookupS`; the summands differ only on the record band. A
+decoherent loader fails this statement: the two summands of `oldChannel_is_the_mixture` differ on
+the address and target wires.
 
-The uniform weight is part of what must be proved, not something this file has measured.  At
-`d = 1` there is exactly one measurement and `RecordedRelease.h_branch_density` gives each branch
-weight `½` outright.  At `d ≥ 2` the `2^d − 1` X-basis measurements sit on different tree nodes and
-the claim that every record pattern carries `2^{−(2^d−1)}` is the natural reading, stated here so a
-proof has to hit it; no `#guard` below checks it.
+The uniform weight is part of the statement. At `d = 1` there is one measurement, and
+`RecordedRelease.h_branch_density` gives each branch weight `½`. For `d ≥ 2` no `#guard` checks it.
 
-Well-formedness.  The record band is disjoint from the qubit bands structurally (the record base is
-the program's qubit width `ctrl + 1`) and inside `dim` by `LookupW.hdim`'s `ctrl + 2^d ≤ dim`;
-`cleanInput`'s third clause puts it in `|0⟩`.  The record-pattern write is
-`writeAddr (ctrl + 1) (2^d − 1) r f`, at the band the release writes (`[ctrl+1, ctrl+2^d)`, §10b).
+The record base is the program's qubit width `ctrl + 1`, so the record band `[ctrl+1, ctrl+2^d)` is
+disjoint from the qubit bands. `LookupW.hdim` puts it inside `dim`, and the third clause of
+`cleanInput` puts it in `|0⟩`.
 
-This `def` is the record's `S` field — `lookupSpec.S`, `LookupObligations.S_holds`, `lookup_S`, and
-the `hS` hypothesis of every slot-pin.  It is open, not proved, and it is not vacuous at `d ≥ 1`:
-`lookupS_recorded_fails_at_the_old_lowering` (§10a-bis) proves it false of the superseded Z-basis
-release at `(d, tbl) = (1, demoTbl)`, a point where `lookupW` is inhabited (`lookupW_is_inhabited`),
-unlike `d = 0` where it is empty (`lookupW_at_d_zero_is_empty`). -/
+This `def` is the record's `S` field (`lookupSpec.S`, `LookupObligations.S_holds`, `lookup_S`). It
+is not proved. It is not trivially true at `d = 1`: `lookupS_recorded_fails_at_the_old_lowering`
+(§10a-bis) refutes it for the Z-basis release at `demoTbl`, where `lookupW` holds
+(`lookupW_is_inhabited`). At `d = 0` `lookupW` is empty (`lookupW_at_d_zero_is_empty`). -/
 def lookupS_recorded (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C =>
     ∀ W addrBase ancBase posBase posStride ctrl : Nat,
@@ -476,49 +451,28 @@ def lookup_S_classical (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → Ba
 A Z-basis release (`Circ.mz`) would make `A` true precisely because of the measurement that makes
 `S` false: a Z-basis reset forces the ancilla to `|0⟩` deterministically.  A gadget can be perfectly
 clean and still destroy the interference its caller depends on — which is why `A` is never allowed
-to stand in for `S`.  The X-basis release is clean and coherent (`demoLab5_released_is_the_load`
-gives both at once), so on the shipped program `A` is a consequence of `S` rather than an
-independent guarantee.
+to stand in for `S`.  In the other direction, the `S` of this gadget implies `A`: see the docstring
+of `lookupA`, and `lookup_A_holds_of_S` (`Examples/Lookup/Structure.lean`). `A` is still a separate
+line, because in general the action on the data does not show whether the ancillas are clean. -/
 
-But the converse does not hold here, and the norm's wording would mislead.  `S` does stand in for
-`A` on this gadget: `lookupS` logically implies all three `A` clauses (see `lookupA`'s docstring for
-the band argument).  `A` is a separate line because of placement — no value proof would detect its
-failure in general — not because it is independent of the `S` actually written here.  Its content is
-real only because `S` is not yet proved in general. -/
+/-- `A`: the state of the ancillas and of the control wire after the program.
 
-/-- **`A` — three clauses, and the third is the honesty.**
+* `A1`: every unary-iteration ancilla `ancBase + i`, `i < d`, is returned to `|0⟩`, for every input
+  of the `S` family.
+* `A2`: the borrowed control wire ends in `|1⟩`.
+* `A3`: the control wire does not end in `|0⟩`. `X(ctrl)` is never undone, so the caller gets the
+  wire back dirty. The hypothesis `∃ k < 2^d, α k ≠ 0` is needed, because at `α = 0` the state is
+  the zero matrix and every support claim holds. `A3` follows from `A2` for a non-zero state; it is
+  stated because `SPECS.md` §4 does not mention this wire.
 
-* `A1` — every unary-iteration ancilla `ancBase + i`, `i < d`, is returned to `|0⟩`, for every input
-  of the `S` family (not merely from the all-zero state).
-* `A2` — the borrowed control wire ends in `|1⟩`.
-* `A3` — **and it is not `|0⟩`.**  `X(ctrl)` is never undone, so the caller gets the wire back
-  dirty.  `SPECS.md` §4's `A` line does not mention this wire at all; `A3` is what makes the
-  omission refutable rather than rhetorical.  Its hypothesis `∃ k < 2^d, α k ≠ 0` is not decoration:
-  at `α = 0` the state is the zero matrix and every support claim holds trivially.
-  **And `A3` is not an independent guard** — the same honesty `FormalRV/Examples/DJ/GadgetSpec.lean`
-  records about its own `A3`.  Given `A2` and a non-zero state, `A3` follows (a state cannot be
-  supported in both eigenspaces of one wire).  It is kept for its documentary role — deleting it is
-  what a "tidying" hand would have to do — and must not be counted as a third independent clause.
+Each clause says that the state is supported in an eigenspace of one wire, so that this wire is in a
+pure state tensored with the rest. The conjunct `∃ C` is needed because the statement "for every `C`
+with `lowering = some C`" holds trivially when the lowering is `none`.
 
-Support-in-the-eigenspace rather than a partial trace: a state supported in the range of a rank-one
-`P` on one wire is that wire's pure state tensored with the rest.
-
-**The `∃ C` conjunct is not decoration.**  Without it this field is `∀ C, lowering = some C → …`,
-which is true the moment the lowering is `none` — `LoweringCert` D1 (`none = none`) on the `A`
-line.  Inside the record that hole is plugged from outside, by `GadgetSpec.lowers`; but `lookup_A`
-(§10a) is the object `SPEC_NORM.md` §7 names, and it is stated standalone, so it carries its own
-witness the way `lookup_W` carries its own.
-
-**And `A` is not logically independent of `S` — the header's "never folded into `S`" is about
-placement, not about content.**  Given `LookupW` (`hanc`, `hpos`, `hctrl`) and `cleanInput`, the
-ideal output `loadAt tbl d W addrBase posBase posStride ctrl k f` is `false` at every `ancBase + i`
-(`i < d`) and `true` at `ctrl`, for every `k` — `writeAddr` touches only `[addrBase, addrBase+d)`,
-`xorWord` only the strided target band, and `setBit` only `ctrl`, and the layout clauses put those
-three bands strictly below `ancBase`, above `ancBase+d` and at `ctrl` respectively.  So `lookupS`
-implies `A1`, `A2` and (with a non-zero state) `A3`: a discharge of `S_holds` would give `A_holds`
-for free.  `A` earns its own line here only because `S` is false for this program — which is the
-strongest possible argument for the norm's rule, and the honest way to record it.  Do not read the
-three clauses as three independent guarantees. -/
+`A` is not independent of `S`. By the layout clauses of `LookupW` and by `cleanInput`, the ideal
+output `loadAt tbl d W addrBase posBase posStride ctrl k f` is `false` at every `ancBase + i` and
+`true` at `ctrl` for every `k`. So `lookupS` implies all three clauses, and `lookup_A_holds_of_S`
+(`Examples/Lookup/Structure.lean`) derives `A` from `lookupS_recorded`. -/
 def lookupA (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
   ∀ W addrBase ancBase posBase posStride ctrl : Nat,
     env = lookupEnv d W addrBase ancBase posBase posStride ctrl →
@@ -545,7 +499,7 @@ into a measurement at one `W`.  `lookupRdepth` does go through `elabAt`, because
 has no symbolic form; see its own docstring. -/
 
 /-- Compile-time-known parameters for costing.  **`d` is here and `W` is not**, and that split is
-the whole design: `d` is the recursion guard (`Norm.lean:168` names this case), `W` is the loop
+the whole design: `d` is the recursion guard (`Norm.lean` names this case), `W` is the loop
 bound.  `rknown_must_carry_d` (§8) compiles the necessity of the first half; the second half is
 visible in `lookupRcount`, which quantifies over `W`. -/
 def lookupRknown (d : Nat) : VarEnv := [("d", d)]
@@ -659,12 +613,12 @@ def lookupNmoves : Prop :=
       ∧ outcomeProb 5 (c_eval C (pureOf 5 (demoIn 0))) 2 true = 0
       ∧ outcomeProb 5 (c_eval C (pureOf 5 (demoIn 1))) 2 true = 1
 
-/-- **Five named configurations where the spec would be content-free**, as a disjunction — so
-`N_refuted` must refute all five, not merely the easiest.
+/-- Five configurations at which the spec would have no content, as a disjunction, so `N_refuted`
+must refute all five.
 
 1. **The calls must be resolved.**  `comReady` of the unelaborated program says `Circ.toBaseCom`
-   would accept it.  It is false — `lookupProg` is a `.call` tree — which is what makes
-   `lookupFuel` load-bearing rather than decorative.
+   would accept it.  It is false, because `lookupProg` contains a `.call`, so the elaboration with
+   `lookupFuel` is needed.
 2. **The arity trap.**  `W` accepting the three-row table `[1,2,3]` at `d = 2`.  It must not:
    `short_table_is_indistinguishable` shows the language cannot tell that table from `[1,2,3,0]`,
    so if `W` admitted it the spec would be provable of the wrong circuit.
@@ -674,7 +628,7 @@ def lookupNmoves : Prop :=
    resource line is table-blind.  It is false — the two differ by two Cliffords — which is what
    stops `R` from being a claim about the tree alone.
 
-Attributable: 2, 3 and 4 use one configuration each, differing from an admissible one in exactly
+Items 2, 3 and 4 use one configuration each, differing from an admissible one in exactly
 the clause named (`lookupW_refusals_are_attributable`). -/
 def lookupNfalse : Prop :=
   lookupProg.comReady = true

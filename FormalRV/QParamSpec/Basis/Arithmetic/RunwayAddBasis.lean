@@ -65,13 +65,12 @@ theorem raValid (runBase P pieceLen p : Nat) (hp : p < P) :
 
 /-! ## §2 The frame — a trip at piece `j` leaves every other piece's wires alone
 
-The two existing frame theorems of `RelocatedTransport` already cover every case, and between
-them they need no new mathematics:
+The two frame theorems of `RelocatedTransport` cover every case:
   `relocated_frame`      — `w` below the acc base, or above the carry;
   `relocated_gap_frame`  — `w` in the gap `[accBase + n, addBase)`, which is where the other
                            pieces' acc bands and the lower pieces' add bands live.
-The gap case is the load-bearing one and it is easy to miss: the gap lies inside the adder's
-coarse bounding interval, so `relocated_frame` alone would leave every `j < p` case open. -/
+The gap lies inside the bounding interval of the adder, where `relocated_frame` says nothing, so the
+cases `j < p` need the second theorem. -/
 
 /-- the per-piece adder, as the `Gate` the parse produces — `relocAdder` at piece `p`'s bases. -/
 def raGt (runBase P pieceLen : Nat) (p : Nat) : Gate :=
@@ -119,14 +118,12 @@ theorem raGt_frame (runBase P pieceLen j : Nat) (hj : j < P) (f : BasisFn) (w : 
   · exact FormalRV.Arithmetic.relocated_frame _ _ _ f w hv
       (by unfold FormalRV.Arithmetic.inBlock; omega)
 
+/-! ## §3 The fold: `P` trips, of which one changes piece `p`
 
-/-! ## §3 The fold — `P` trips, and piece `p` sees exactly one of them
-
-**The invariant is the row.**  `gRunwayAdd`'s `ensures` is a statement about the state
-after all `P` trips, and the only reason it is true is that trips `≠ p` are framed away.  The
-induction below carries the three facts that make the step go through — piece `p`'s acc, piece
-`p`'s add, and every piece's carry — because dropping any one of them breaks the next step:
-the carry band is what `relocated_sumCorrect` and `relocated_ancRestored` both need as input. -/
+The `ensures` of `gRunwayAdd` is a statement about the state after all `P` trips. The induction
+carries three facts: the accumulator of piece `p`, its addend, and the carry of every piece. The
+carries are needed because `relocated_sumCorrect` and `relocated_ancRestored` take a clean carry as
+input. -/
 
 -- `applyNat_ascGate_zero` / `_succ` are generic `ascGate` facts in `BasisRail` §12b, resolved
 --   below through this file's `open ... BasisRail`.
@@ -135,10 +132,8 @@ the carry band is what `relocated_sumCorrect` and `relocated_ancRestored` both n
 at `p` has not run yet and `(x + y) % 2^pieceLen` once it has, piece `p`'s addend is untouched, and
 every piece's carry is clean.
 
-The `if p < m` is not cosmetic.  It is the whole reason a single induction works for a spec that
-quantifies one piece while the circuit runs all of them: before trip `p` the accumulator still
-holds the `assumes` value, after it the `ensures` value, and the frame carries it across every
-other trip in both directions. -/
+The `if p < m` says whether trip `p` has run. Before it the accumulator holds the `assumes` value,
+after it the `ensures` value, and the other trips leave it unchanged. -/
 theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
     (hx : x < 2 ^ pieceLen) (hy : y < 2 ^ pieceLen)
     (hacc : ∀ i, i < pieceLen → f (raAcc runBase pieceLen p + i) = Nat.testBit x i)
@@ -224,7 +219,6 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
             (raOutside_add runBase P pieceLen j k pieceLen hkj hkP (by omega))]
           exact ihc j hj
 
-
 /-! ## §4 Well-typedness, and the `assumes` assignment
 
 Both are read straight off the block's own `requires`: `runBase + regWidth ≤ dim` is what bounds
@@ -308,7 +302,6 @@ theorem raRun (runBase P pieceLen p x y : Nat) (hp : p < P)
     (fun j hj => raEnc_carry runBase P pieceLen p x y j hp hj) P (le_refl P)
   exact ⟨fun i hi => by rw [ha i hi, ite_eq_left hp], hc⟩
 
-
 /-! ## §5 The three facts a row reads off the band shapes
 
 `Band.wires` computes a strided band's cell count as `(hi - lo + st - 1) / st` and a row must not
@@ -344,6 +337,5 @@ theorem raCar_lt_top (runBase P pieceLen j : Nat) (hj : j < P) :
   rw [Nat.succ_mul] at hm
   have hexp : P * (2 * pieceLen + 1) = P * pieceLen + P * (pieceLen + 1) := by ring
   simp only [raAdd]; omega
-
 
 end FormalRV.QParamSpec.BasisRunwayAdd

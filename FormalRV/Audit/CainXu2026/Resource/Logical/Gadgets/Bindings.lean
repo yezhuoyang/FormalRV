@@ -4,16 +4,16 @@ import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpec.QParam.QParamCompose
 
 /-!
-# Cain–Xu resource lane: context, parse pins and cost witnesses
+# Cain–Xu resource columns: context, parse pins and cost witnesses
 
-This module opens the Cain–Xu `resource` lane in `FormalRV.Audit.CainXu2026.ResourceProof`. It
-defines the evaluation context `cxCtx` (with `cxCtx_vars` and the lookup `look_n`), pins the parsed
-`resource` lines of the first three leaf gadgets (`qclaInitG_resource_is_the_parse`,
-`qclaInitP_resource_is_the_parse`, `hadamards_resource_is_the_parse`) and gives their cost witnesses
-`initGCost`, `initPCost` and `hadamardsCost`, read off the fixed leaf gate costs. The parsed program
-bindings it reads come from `ProgramProof`. Every later module of the lane under
-`Resource/Logical/Gadgets/` builds on it; the lane constrains five of `specCostOK`'s nine keys
-(`toffoli t clifford rot meas`).
+This is the first module of the Cain–Xu `resource` columns in
+`FormalRV.Audit.CainXu2026.ResourceProof`. It defines the evaluation context `cxCtx` (with
+`cxCtx_vars` and the lookup `look_n`), pins the parsed `resource` lines of the first three leaf
+gadgets (`qclaInitG_resource_is_the_parse`, `qclaInitP_resource_is_the_parse`,
+`hadamards_resource_is_the_parse`) and gives their cost witnesses `initGCost`, `initPCost` and
+`hadamardsCost`, read off the fixed leaf gate costs. The parsed program bindings it reads come from
+`ProgramProof`. Every later module under `Resource/Logical/Gadgets/` builds on it. The columns
+constrain five of `specCostOK`'s nine keys (`toffoli t clifford rot meas`).
 -/
 
 set_option autoImplicit false
@@ -33,13 +33,12 @@ open FormalRV.Audit.CainXu2026.ProgramProof
 
 /-! ## §1 The context
 
-Built from the PROGRAM's block (`cxTopReq`), as every lane does, because `ctxOf` reads the
-`q:` width off the block it is given.  It is sound to use it for the gadgets below for a reason
-worth stating rather than assuming: `ctxOf` sets `rbase` to that width, and
-`gadget-slot-base-is-added-twice-by-the-spec-reader` records that this is wrong for a gadget that
-owns records — but every gadget proved in this file has `meas: 0` and no `c[…]` in its spec, so no
-`Space.c` band is ever read and the `rbase` value cannot matter.  **Do not copy this context to a
-measuring gadget without re-reading that memory.** -/
+The context is built from the program's block (`cxTopReq`), because `ctxOf` reads the `q:` width off
+the block it is given.
+
+`ctxOf` sets `rbase` to that width, which is wrong for a gadget that owns records. Every gadget
+proved in this file has `meas: 0` and no `c[…]` in its spec, so no `Space.c` band is read and the
+value of `rbase` does not matter. Do not use this context for a measuring gadget. -/
 noncomputable def cxCtx (dim n : Nat) : Ctx :=
   ctxOf cxTopReq dim [("n", n)]
 
@@ -51,10 +50,7 @@ theorem look_n (dim n : Nat) : (cxCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) :
 
 /-! ## §2 The parse pins
 
-`rfl` against the parse, so a drifting `.prog` moves these lines rather than silently changing
-what the column below is about.  Every list here was `#eval`'d off the artifact before it was
-written down — an obligation's shape is the parse, and a
-hand-written list that merely looks right will not close by `rfl`. -/
+These lines are `rfl` against the parse, so a change of the `.prog` breaks them. -/
 
 theorem qclaInitG_resource_is_the_parse :
     cxInitGReq.resource =

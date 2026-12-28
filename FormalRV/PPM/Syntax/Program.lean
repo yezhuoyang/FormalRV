@@ -62,7 +62,6 @@ gate-teleportation outcomes, at indices determined by how many rotations happene
 The algorithm's result was unnameable. -/
 abbrev CVar := Nat
 
-
 /-- One PPM statement. -/
 inductive PPMStmt where
   /-- `c<dst> = Measure P` — measure the Pauli product `P`, binding the ±1
@@ -174,10 +173,9 @@ def PPMProg.wfFrom : Nat → PPMProg → Bool
 
 /-! ### The second register's sequencing — `c`, the higher program's records.
 
-Kept as its own counter rather than threaded into `wfFrom`.  `wfFrom`'s recursion, `cwidth`, and
-`wfFrom_append` / `cwidth_append` below are load-bearing for the whole PPM layer; widening them to
-a pair would re-prove all of it to say something about a register they do not describe.  A record
-binds zero PPM slots, so the two counters genuinely do not interact. -/
+This is a counter of its own and not part of `wfFrom`. A record binds no PPM slot, so the two
+counters are independent, and the lemmas about `wfFrom` and `cwidth` (`wfFrom_append` and
+`cwidth_append` below) need not mention records. -/
 
 /-- How many higher-program records a statement binds.  Only `record` does. -/
 def PPMStmt.rbinds : PPMStmt → Nat
@@ -204,17 +202,12 @@ def PPMProg.wf (p : PPMProg) : Bool := PPMProg.wfFrom 0 p
 /-- **Record-register well-formedness**: the `c` register binds sequentially from `c0`. -/
 def PPMProg.rwf (p : PPMProg) : Bool := PPMProg.rwfFrom 0 p
 
-/-- **Both registers.**  Use this for any program that exports records — anything out of
-`FormalRV/Descent/CoherentPPM/Events.lean`'s `alloc`, which emits a `record` per source measurement.
-
-`wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
-and consumed by theorems throughout the PPM and QEC layers (`lowerRotN_wf`, the surgery lowerings,
-`bandedCStages`), all of which are statements about the `p` register and remain exactly as true as
-they were.  Widening the name they already use would have forced every one of those proofs to
-re-establish a property of a register they never mention — cost with no evidence gained. -/
+/-- **Well-formedness of both registers.** Use this for any program that exports records, such as
+the output of `alloc` in `FormalRV/Descent/CoherentPPM/Events.lean`, which emits a `record` per
+source measurement. `wf` alone checks only the `p` register. -/
 def PPMProg.wfAll (p : PPMProg) : Bool := PPMProg.wf p && PPMProg.rwf p
 
-/-! ## §4. Space dimensions of a program (the honest space readouts). -/
+/-! ## §4. Space dimensions of a program -/
 
 /-- Quantum width of a statement. -/
 def PPMStmt.width : PPMStmt → Nat
@@ -240,10 +233,7 @@ def PPMProg.cwidth : PPMProg → Nat
   | []     => 0
   | s :: p => s.binds + PPMProg.cwidth p
 
-/-- A nonempty Pauli product is not `isEmpty`.  The one copy: this was proved identically in
-`Descent/ShorCapstone.lean:305` and `Descent/ShorCapstoneWF.lean:302`, both of which are
-unbuildable, so the fact was unreachable from anywhere that could compile.  It belongs beside
-`PauliProduct`. -/
+/-- A nonempty Pauli product is not `isEmpty`. -/
 theorem isEmpty_eq_false_of_ne {P : PauliProduct} (h : P ≠ []) : P.isEmpty = false := by
   cases P with
   | nil => exact absurd rfl h

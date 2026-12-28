@@ -32,10 +32,9 @@ abbrev ArrEnv : Type := FormalRV.Symbolic.ArrEnv
 /-- Symbolic index/parameter expressions.  **`GExpr` is the one carrier**
 `FormalRV.Symbolic.NExpr` (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9): the constructors
 `var lit add sub mul div pow mod idx ifLt recBand` are its, re-exported below so that `GExpr.var`,
-`.idx n i` in a pattern and `e.pretty` keep resolving; `tableMax` (the `.qec` layer's exact table
-maximum) is the one constructor this layer never wrote and now must handle in an exhaustive match.
-The docstrings of the constructors — why `ifLt` is the one conditional, why `recBand` reads the
-reserved `ArrEnv` key — are on the inductive itself.
+`.idx n i` in a pattern and `e.pretty` keep resolving; `tableMax` (the exact table maximum of the
+`.qec` layer) is a constructor that this layer does not write, but that an exhaustive match has to
+cover. The constructors are documented on the inductive itself.
 
 **The layer's method names are tokens, not declarations.**  `GExpr.eval`, `GExpr.subst`,
 `GExpr.freeVars`, `GExpr.arrSyms`, `GExpr.prettyP` are term macros for the one function under
@@ -43,10 +42,10 @@ reserved `ArrEnv` key — are on the inductive itself.
 term typed `GExpr`, `a.eval env aenv` on a pattern-bound subterm typed `NExpr` — elaborates to
 the same constant, and a hypothesis spelled one way still rewrites a goal spelled another.
 (A declaration alias cannot do this: field notation demands, of the first declaration it finds,
-a parameter typed literally like the receiver, so `export`/`abbrev` aliases break one of the
-two spellings — measured.)  The only consequence: a simp/rw/unfold list must name the constant
+a parameter typed literally like the receiver, so `export`/`abbrev` aliases break one of the two
+spellings.) The consequence: a simp/rw/unfold list must name the constant
 (`FormalRV.Symbolic.NExpr.subst`) or, for the evaluator, the layer's equation lemmas
-(`GExpr.eval_add`, …), which is what the tree does. -/
+(`GExpr.eval_add`, …). -/
 abbrev GExpr : Type := FormalRV.Symbolic.NExpr
 
 namespace GExpr
@@ -448,8 +447,8 @@ theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM =
     simpa using hp.2
   rw [this]
 
-/-- `shift(a)(i) = a + i` — the contiguous placement, one map among many.  This is exactly what
-    `Circ.embed a` does to a ground circuit, and `place_shift_is_wireShift` proves it. -/
+/-- `shift(a)(i) = a + i`, the contiguous placement. It moves wires as `Circ.embed a` does
+(`FormalRV.QParam.EmbedMap.embed_is_a_wire_map`). -/
 def shift (a : GExpr) : MapExpr := .gen (.add a (.var idxVar))
 
 /-- `pair(x,y)(i) = if i = 0 then x else y` — the bit-reversal swap's placement. -/
@@ -458,8 +457,9 @@ def pair (x y : GExpr) : MapExpr := .table [x, y]
 /-- `stride(s,a)(i) = s·i + a` — the interleaved layout. -/
 def stride (s a : GExpr) : MapExpr := .gen (.add (.mul s (.var idxVar)) a)
 
-/-- Is this syntactically the identity `i ↦ #i`?  Deliberately syntactic and not an analysis: it is
-    read on a `rfl` path (`expand1`), and `isId_apply` proves the one fact it is used for. -/
+/-- Is this syntactically the identity `i ↦ #i`? The test is syntactic so that `expand1` and
+`instantiate` reduce by `rfl`. It answers `false` on a map that equals the identity in another
+form. -/
 def isId : MapExpr → Bool
   | .gen (.var s) => s == idxVar
   | _             => false
@@ -485,7 +485,7 @@ def comp (o : MapExpr) : MapExpr → Option MapExpr
 `comp` returns `Option` because a `table` outer map has no entry at a symbolic index.  A `gen`
 outer map — and `shift o` is one — never fails, so a normaliser that post-composes a shift needs no
 fallback and therefore cannot silently drop a placement.  That is proved here rather than assumed:
-`Circ.place`'s `embed` arm and `FormalRV/QParamSpec/Core/Programs2.wireShiftC` both rely on it. -/
+`MapExpr.shiftAfter` below uses it. -/
 
 private theorem compTable_gen_isSome (e : GExpr) : ∀ (es : List GExpr),
     (compTable (MapExpr.gen e) es).isSome = true := by

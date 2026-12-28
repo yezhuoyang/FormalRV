@@ -38,13 +38,12 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 The context — and it is the first lane to need `arrs`
+/-! ## §1 The context
 
-`Binding.ctxOf` builds `vars` only.  Lookup's `resource` reads the table, so its context must
-carry `arrs`, and it must carry the same padding function `LookupResource` proves its cost against
-(`FormalRV.Examples.Lookup.Spec.lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`).  If the two
-disagreed, `T[k]` would read `0`, the `Σ` would evaluate to `0`, and the `clifford` row would assert
-`7*(2^d−1)+1` — a smaller, false number that no build would flag. -/
+`Binding.ctxOf` builds `vars` only. Lookup's `resource` reads the table, so its context must also
+carry `arrs`, with the padding function for which `Examples/Lookup/Resource.lean` proves the cost
+(`FormalRV.Examples.Lookup.Spec.lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`). Without it `T[k]`
+would read `0`, and the `clifford` row would state the smaller, false number `7*(2^d−1)+1`. -/
 
 noncomputable def lkBase (dim : Nat) (tbl : List Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ)))
@@ -61,8 +60,8 @@ theorem lkCtx_vars (dim : Nat) (tbl : List Nat) (env : VarEnv) :
 theorem lkCtx_arrs (dim : Nat) (tbl : List Nat) (env : VarEnv) :
     (lkCtx dim tbl env).arrs = [("T", fun k => ((tbl.getD k 0 : ℕ) : ℂ))] := rfl
 
-/-- The table reads back as the lane's own padded getter — the bridge that stops the `Σ` from
-    silently reading a table of zeroes. -/
+/-- The table reads back as the padded getter `tbl.getD k 0`, so the `Σ` does not read a table of
+zeroes. -/
 theorem lkCtx_lookupT (dim : Nat) (tbl : List Nat) (env : VarEnv) (k : Nat) :
     (lkCtx dim tbl env).lookupArr "T" k = ((tbl.getD k 0 : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, lkCtx_arrs]
@@ -161,9 +160,8 @@ theorem evalF_bit_call (f : Nat) (c : Ctx) (x m : Nat)
   · show SExpr.evalF lookupDefs f c (.var "m") = _
     rw [evalF_var_any, hm]
 
-/-- **`wordPop(W, T[k])` reads as the lane's own `wordPop`.**
-    `FormalRV.Examples.Lookup.Spec.wordPop W x` is `QParamEval.popCount x W` with the arguments
-    swapped; that is the last equality below. -/
+/-- `wordPop(W, T[k])` reads as `FormalRV.Examples.Lookup.Spec.wordPop`, which is
+`QParamEval.popCount x W` with the arguments swapped. -/
 theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
     (hW : c.lookupVar "W" = ((W : ℕ) : ℂ))
     (hT : ∀ j, c.lookupArr "T" j = ((tbl.getD j 0 : ℕ) : ℂ))
@@ -182,8 +180,8 @@ theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
     { c with vars := (["n", "x"].zip
         (List.map (fun a => SExpr.evalF lookupDefs (f + 1) c a)
           [SExpr.var "W", SExpr.idx "T" (SExpr.var "k")])) ++ c.vars } with hc'
-  -- `rfl`, and that is the point: the `.app` arm's substitution is a list prepend, so the two
-  --   callee bindings are found by ordinary `find?` computation.
+  -- By `rfl`: the substitution of the `.app` arm is a list prepend, so `find?` finds the two
+  -- callee bindings by computation.
   have hn' : c'.lookupVar "n" = ((W : ℕ) : ℂ) := by
     rw [hc']; show SExpr.evalF lookupDefs (f + 1) c (.var "W") = _; exact hWv
   have hx' : c'.lookupVar "x" = ((tbl.getD k 0 : ℕ) : ℂ) := by
@@ -198,7 +196,7 @@ theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
         simp [Ctx.withVar, Ctx.lookupVar]
       rw [hsh, hx']
     · simp [Ctx.withVar, Ctx.lookupVar]
-  · -- the ℕ sum is the lane's `wordPop`
+  · -- the ℕ sum is `Spec.wordPop`
     congr 1
     exact sum_bits_eq_wordPop W (tbl.getD k 0)
 
@@ -210,8 +208,8 @@ private theorem csub1 (e : Nat) :
     ((2 ^ e : ℕ) : ℂ) - ((1 : ℕ) : ℂ) = (((2 ^ e - 1 : ℕ) : ℕ) : ℂ) := by
   rw [Nat.cast_sub Nat.one_le_two_pow]
 
-/-- **The outer `Σ` reads as the lane's `tablePop`.**  `evalF_sum_nat` again — the same rule
-    the inner `Σ` used, at a different fuel over a different body. -/
+/-- The outer `Σ` reads as `FormalRV.Examples.Lookup.Spec.tablePop`, by the same rule
+`evalF_sum_nat` as the inner `Σ`. -/
 theorem lookup_evalF_tablePop (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
     SExpr.evalF lookupDefs 64
     (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct))
@@ -270,10 +268,9 @@ theorem lookup_R_count_parsed (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct :
     rw [evalF_sub', hpow, evalF_lit', csub1]
   · trivial
 
-/-- **And it holds on the real program.**
-
-The `∃ cost, … = some cost` half is load-bearing: `Circ.cost?` is `none` on any un-inlined
-`call`, so a `∀`-shaped wrapper would be satisfied by a program that refuses to price. -/
+/-- The same on the real program. The statement asserts that the cost exists, because `Circ.cost?`
+is `none` on a circuit with a `call` that is not inlined, and a statement of the form "every cost
+satisfies …" would then hold trivially. -/
 theorem lookup_R_count_parsed_holds (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
     ∃ cost : Cost,
       Circ.cost? (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)

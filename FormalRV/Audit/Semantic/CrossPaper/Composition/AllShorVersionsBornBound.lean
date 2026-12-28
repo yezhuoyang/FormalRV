@@ -12,15 +12,14 @@ the repository, so that each final semantic theorem consumes the spec parsed fro
 For each version it pins the parse shape (`gidney2025_parse_shape`, `ge2021_parse_shape`,
 `cainxu2026_parse_shape`) and proves that the row implies a Born bound
 (`gidney2025_row_is_a_born_bound`, `ge2021_row_is_a_born_bound`, `cainxu2026_row_is_a_born_bound`,
-`vanillaShor_row_is_a_born_bound`). A drifting `.prog` breaks a `rfl` here rather than silently
-weakening a capstone.
+`vanillaShor_row_is_a_born_bound`). A change of a `.prog` breaks a `rfl` here.
 
 ## The rule
 
 A paper's final semantic theorem must read the spec parsed from its own `.prog` and consume it.
 Reading alone is not enough: a theorem that takes `specOutcomesOf b …` and merely restates it holds
 for any artifact, including one that computes nothing
-(`Gidney2025.FullSemanticCorrectness.conjunct2_needs_no_prog_control` is that defect, compiled).
+(`Gidney2025.FullSemanticCorrectness.conjunct2_needs_no_prog_control` is an example).
 Consuming means passing through `QParamSpec.OutcomesBornBound`, which turns a parsed
 `Pr[ pr ] ≥ bound` row into an inequality on the Born probability of the artifact's own predicate,
 over the state its own `assumes` denotes, evolved by the lowered program:
@@ -41,8 +40,8 @@ The vanilla block's `∀ r < N` is not dropped: it goes through the one-binder f
 ## Scope
 
 This module proves no row. Each theorem is `row → Born bound`; the rows themselves are separate
-obligations. What it establishes is that closing a row yields a statement about the lowered
-program's measured distribution, not merely about a Lean-side lookalike.
+obligations. Once a row is proved, the theorem gives a statement about the measured distribution of
+the lowered program.
 -/
 
 set_option autoImplicit false
@@ -67,7 +66,7 @@ theorem gidney2025_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq) in
-/-- **Gidney 2025's row is a born bound on its lowered program.** -/
+/-- **Gidney 2025's row is a Born bound on its lowered program.** -/
 theorem gidney2025_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -79,7 +78,7 @@ theorem gidney2025_row_is_a_born_bound
   specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound hbind hass hout
     trivial hrow
 
-/-! ## §3 Gidney–ekerÅ 2021 — `GE2021.prog`, block `ge2021Ideal` -/
+/-! ## §3 Gidney–Ekerå 2021 — `GE2021.prog`, block `ge2021Ideal` -/
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq) in
 theorem ge2021_parse_shape :
@@ -89,7 +88,7 @@ theorem ge2021_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq) in
-/-- **Gidney–Ekerå 2021's row is a born bound on its lowered program.** -/
+/-- **Gidney–Ekerå 2021's row is a Born bound on its lowered program.** -/
 theorem ge2021_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -111,7 +110,7 @@ theorem cainxu2026_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.CainXu2026.ProgramProof (cxTopReq) in
-/-- **Cain–Xu 2026's row is a born bound on its lowered program.** -/
+/-- **Cain–Xu 2026's row is a Born bound on its lowered program.** -/
 theorem cainxu2026_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)

@@ -21,33 +21,23 @@ open FormalRV.BQCode
 
     SQIR's
     [`sumfb_correct_carry0`](../../../SQIR/examples/shor/ModMult.v:769)
-    is the load-bearing classical lemma:
+    is the corresponding classical lemma:
 
     ```
     Lemma sumfb_correct_carry0 :
       forall x y, sumfb false (nat2fb x) (nat2fb y) = nat2fb (x + y).
     ```
 
-    It says: the bit-level sum (`Adder.sumfb`) on the bit-streams
-    of two Nats equals the bit-stream of their integer sum.
-    Combined with "quantum cascade preserves the bit-level invariant",
-    this gives the headline semantic correctness theorem.
-
-    The proof needs an inductive argument coupling
-    `Nat.testBit (a+b) i` to the recursive carry computation —
-    Mathlib doesn't expose a direct `testBit_add` lemma. -/
+    It says that the bit-level sum (`Adder.sumfb`) of the bits of two natural numbers is the
+    sequence of bits of their sum. With the invariants of the quantum cascade it gives the
+    correctness of the adder. The proof is an induction that relates `Nat.testBit (a+b) i` to the
+    recursive carry. -/
 
 /-- **Base case of the classical-correctness bridge**:
     `(a + b).testBit 0 = a.testBit 0 ⊕ b.testBit 0`.
 
-    This is the i=0 specialization of
-    `Adder.sumfb_eq_testBit_add`. The proof goes via Nat's
-    mod-2 arithmetic: `Nat.testBit n 0 ↔ n % 2 = 1`, and
-    `(a + b) % 2 = (a % 2 + b % 2) % 2` (which equals
-    `a % 2 ⊕ b % 2` for Bool-valued mods).
-
-    This closes the base case of the planned induction on i for
-    `TODO_sumfb_eq_testBit_add`. -/
+    This is the case `i = 0` of `Adder.sumfb_eq_testBit_add`. The proof uses
+    `Nat.testBit n 0 ↔ n % 2 = 1` and `(a + b) % 2 = (a % 2 + b % 2) % 2`. -/
 theorem Adder.testBit_add_zero (a b : Nat) :
     (a + b).testBit 0 = xor (a.testBit 0) (b.testBit 0) := by
   -- Nat.testBit_zero : n.testBit 0 = decide (n % 2 = 1) — or

@@ -181,18 +181,11 @@ theorem selectedXProduct_ops (n : Nat) :
 
 /-! ## The readout statement -/
 
-/-- **Surgery readout operator.**  If the merged X-check matrix is
-    rectangular (all rows of width `n`) and the gadget passes its
-    decidable kernel condition `targets_logical_correctly` (qianxu's
-    `⟨ℒ⟩ = f_X'^T ker(H_X'^T)`, restated as a GF(2) row-span identity),
-    then the product of the `span_witness`-selected merged X-checks acts,
-    at the operator-support level, as exactly the target logical
-    X-operator `P̄`.
-
-    This is the "back-end realization obligation" that the QMeas
-    measurement language axiomatizes as `transversal_X_is_logical_X`;
-    here it is proved for the qLDPC merged-code construction, code
-    generally (for any data code, any rectangular merged `H_X`). -/
+/-- The operator that a surgery reads out. If the merged X-check matrix is rectangular (all rows of
+width `n`) and the gadget passes its decidable kernel condition `targets_logical_correctly`
+(qianxu's `⟨ℒ⟩ = f_X'^T ker(H_X'^T)`, stated as a GF(2) row-span identity), then the product of the
+`span_witness`-selected merged X-checks has exactly the operator support of the target logical
+X-operator `P̄`. It holds for any data code. -/
 theorem surgery_readout_operator (g : SurgeryGadget) (n : Nat)
     (hshape : ∀ r ∈ g.merged_hx, r.length = n)
     (hker : g.targets_logical_correctly = true) :

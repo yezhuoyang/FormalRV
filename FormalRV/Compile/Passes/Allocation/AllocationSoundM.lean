@@ -859,8 +859,7 @@ theorem allocSim_ccz {Γ : LState} {v : VProg} {a b c : LFactor} {ports : List I
     fun f hf h ↦ hA.family f.lfam hf h
   have htS : ∀ (f : LFactor) (j : Nat) (L' : Ledger), f.lfam ∈ fams → j < 3 → Grows L1 L' →
       TargetLive env [f, ancillaFactor (.add Γ.cur.logical (.lit j)) .z] L' := by
-    intro f j L' hf hj hg
-    intro g hg' hfam
+    intro f j L' hf hj hg g hg' hfam
     simp only [Env.target, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
       or_false] at hg'
     rcases hg' with rfl | rfl

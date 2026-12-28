@@ -111,11 +111,11 @@ def pctxOf (f : QppmFile) : Except String PCtx := do
   let (_, pde) ← envOf f
   return { amps := f.amps, pdefs := pde }
 
-/-! ## §3 The scope check — without it the parse is decoration
+/-! ## §3 The scope check
 
-Every name a parsed block will look up, in three classes that fail three different ways:
-`.app`/`.appFun` miss to `0` through `DefEnv`; `.amp` misses through `Ctx.lookupAmp`; `.idx` misses
-through `ArrEnv`.  They are collected apart because a merged report would name the wrong fix. -/
+The names a parsed block looks up are of three kinds: `.app`/`.appFun` through `DefEnv`, where a
+missing name reads as `0`, `.amp` through `Ctx.lookupAmp`, and `.idx` through `ArrEnv`. They are
+collected separately, so that a refusal can say which declaration is missing. -/
 
 structure Names where
   /-- applied `define` names — `f(…)` and `f(…)(x)` -/
@@ -137,9 +137,8 @@ def Names.dedup (n : Names) : Names :=
 def Names.isEmpty (n : Names) : Bool :=
   n.apps.isEmpty && n.amps.isEmpty && n.idxs.isEmpty
 
-/-- Exhaustive by construction — every `SExpr` constructor is listed.  A wildcard arm would make
-the walk silently blind to whichever node the corpus actually uses, which is the same class of
-defect this walk exists to catch one layer down. -/
+/-- The names an expression looks up. Every `SExpr` constructor is listed, without a wildcard arm,
+so that no kind of node is missed. -/
 partial def namesE : SExpr → Names
   | .var _ | .lit _ | .pi | .iota => {}
   | .neg a | .sqrt a | .log2 a | .exp a | .sin a | .cos a
@@ -203,9 +202,9 @@ def namesOfBlock (b : SpecBlock) : Names :=
     ++ namesO b.outcomes
     ++ (b.resource.foldl (fun acc p => acc ++ namesE p.2) {}))
 
-/-- The names this block mentions that the artifact supplies no binding for.  **Each one would
-denote `0`.**  `idxs` are not included: `synthEps[k]`/`tSynth[k]` are array-valued parameters
-resolved from an `ArrEnv` supplied by the lane, not from anything the file declares. -/
+/-- The names this block mentions that the artifact supplies no binding for.  Each one would denote
+`0`. The names in `idxs` are not included: `synthEps[k]` and `tSynth[k]` are array-valued parameters
+read from an `ArrEnv` that the user of the block supplies, not from the file. -/
 def unresolved (f : QppmFile) (de : DefEnv) (b : SpecBlock) : Names :=
   let ns := namesOfBlock b
   { apps := ns.apps.filter (fun x => !(de.map Prod.fst).contains x)
@@ -348,16 +347,13 @@ def blockOfFile (path unit : String) : IO (SpecBlock × DefEnv) := do
       | .error e => throw <| IO.userError s!"{path}: {e}"
       | .ok r    => return r
 
-/-! ## §5 `qppm_spec_def` — the obligation, as A Lean constant
+/-! ## §5 `qppm_spec_def`: the obligation as a Lean constant
 
-The mechanism is `qparmspec_def`'s, deliberately: read the file at elaboration time, parse it,
-reflect the result with `ToExpr`, `addAndCompile` a constant.  Same trust boundary, stated in the
-same place — what is trusted is the parser and the `ToExpr` reflection, and nothing else.
+The command reads the file at elaboration time, parses it, reflects the result with `ToExpr` and
+declares a constant, as `qparmspec_def` does. The parser and the `ToExpr` reflection are trusted.
 
-The pair is emitted together, and that is the point.  `qparmspec_def` and `qparmspec_defs` are
-two commands, so a consumer can pair one file's block with another file's `define` table and
-nothing notices.  Here the block and its `DefEnv` come out of one `blockOf` call on one artifact,
-so the pairing cannot be got wrong. -/
+The block and its `DefEnv` are declared together, from one `blockOf` call on one file, so a block
+cannot be paired with the `define` table of another file. -/
 
 /-- `qppm_spec_def nparH from "FormalRV/Examples/Primer/primer.qppm" for "nparH"` declares
 `nparH : SpecBlock` and `nparH_defs : DefEnv` as the parse of that artifact's own `spec nparH:`

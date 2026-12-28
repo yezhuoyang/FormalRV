@@ -5,13 +5,12 @@ import FormalRV.Examples.Lookup.ListDriver
 
 This module pins the channel `lkSegC` of `Lookup.prog`'s `unaryQROMSegCoh` block at `d = 2` to the
 block's own total lowering (`lkSeg_lowering_is_total`, `lkSegC_is_the_lowering`). It shows that the
-run hypothesis of `lkSeg_row_at_d2_of_run`, taken over all `y` and `u`, has no model: the one-wire
-control band makes the input state equal at `u = 0` and `u = 2` (`lkSeg_inVec_collides_u0_u2`) while
-the targets differ (`lkSeg_outVec_differs_u0_u2`), so `lkSeg_run_hypothesis_is_unsatisfiable`
-derives `False`. It proves the corrected reduction `lkSeg_row_at_d2_of_run_bounded`, whose
-hypothesis ranges only over the binder bounds `y < 4` and `u < 2`, and states the remaining
-obligation `lkSegResidual` against `lkSegC`, which closes the row by `lkSeg_row_at_d2_of_residual`.
--/
+run hypothesis of the reduction, if taken over all `y` and `u`, has no model: the one-wire control
+band makes the input state equal at `u = 0` and `u = 2` (`lkSeg_inVec_collides_u0_u2`) while the
+targets differ (`lkSeg_outVec_differs_u0_u2`), so `lkSeg_run_hypothesis_is_unsatisfiable` derives
+`False`. It proves the reduction `lkSeg_row_at_d2_of_run_bounded`, whose hypothesis ranges only over
+the binder bounds `y < 4` and `u < 2`, and states the circuit fact `lkSegResidual` about `lkSegC`,
+which gives the row by `lkSeg_row_at_d2_of_residual` and is proved in `SegCohD2Run`. -/
 
 open FormalRV.QParamSpec
 
@@ -82,9 +81,8 @@ theorem inVec_eq (jy ju : Nat) (g : ℕ → ℂ) :
 
 /-- **The input state is the same at `u = 0` and at `u = 2`.**  `|u⟩_q[ctlW]` is a one-wire
     band, so `writeBits` writes `Nat.testBit u 0` and nothing else — and
-    `testBit 0 0 = testBit 2 0`. This is the half of the refutation that does the work: the
-    hypothesis of `lkSeg_row_at_d2_of_run` fixes `c_eval C` on this one vector twice, with two
-    different right-hand sides. -/
+    `testBit 0 0 = testBit 2 0`. A run hypothesis over all `u` therefore fixes `c_eval C` on this
+    vector twice, with two different right-hand sides. -/
 theorem lkSeg_inVec_collides_u0_u2 (jy : Nat) (g : ℕ → ℂ) : inVec jy 0 g = inVec jy 2 g := by
   rw [inVec_eq, inVec_eq]
   unfold Ket.toVec
@@ -98,12 +96,9 @@ theorem lkSeg_inVec_collides_u1_u3 (jy : Nat) (g : ℕ → ℂ) : inVec jy 1 g =
   simp [lkSegPreKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
     SExpr.evalF, Ctx.lookupVar, Ctx.lookupAmp, toN, toI, writeBits]
 
-/-- **The consequence, as one line.**  Any `C` satisfying `lkSeg_row_at_d2_of_run`'s hypothesis
-    must send one input to two right-hand sides.  So the hypothesis is satisfiable if and only if
-    those two right-hand sides coincide — and the numerics say they do not (`|out(.,0) - out(.,2)|`
-    = 7.0e-01 at every `jy`; the run-vs-target residual at `ju = 2` is 6.125e-02, entirely on
-    wire 5).  Stated as an implication rather than as `False` so that it carries no unproved
-    inequality: it is the exact shape of the defect and it is fully proved. -/
+/-- A channel `C` that satisfies the run hypothesis over all `jy` and `ju` sends one input to the
+right-hand sides at `ju = 0` and at `ju = 2`, so these must agree. By
+`lkSeg_run_hypothesis_is_unsatisfiable` they do not. -/
 theorem lkSeg_run_hypothesis_forces_two_targets_to_agree (C : BaseCom 10)
     (h : ∀ (jy ju : Nat) (g : ℕ → ℂ),
       c_eval C (inVec jy ju g * (inVec jy ju g)ᴴ)
@@ -114,11 +109,10 @@ theorem lkSeg_run_hypothesis_forces_two_targets_to_agree (C : BaseCom 10)
       = branchSum 10 (allMasks [7, 8, 9]) ((8 : ℂ)⁻¹ • (outVec jy 2 g * (outVec jy 2 g)ᴴ)) := by
   rw [← h jy 0 g, ← h jy 2 g, lkSeg_inVec_collides_u0_u2 jy g]
 
-/-! ## §3 The corrected reduction — the hypothesis on the binder range
+/-! ## §3 The reduction, with the hypothesis on the binder range
 
-`specTriple`'s prefix is `∀ y < 2^W . ∀ u < 2 . ∀α`; `lkSeg_row_at_d2_of_branches` throws both
-bounds away.  Keeping them costs two `rfl`-shaped arithmetic facts and buys a hypothesis that is
-not refuted by §2. -/
+`specTriple`'s prefix is `∀ y < 2^W . ∀ u < 2 . ∀α`. The hypothesis below keeps both bounds, which
+§2 shows to be necessary for `u`. -/
 
 /-- the `y` binder's bound, evaluated at `ctx2`. -/
 theorem lkSeg_ybound : toN (SExpr.evalF lkDefs 64 ctx2 ((SExpr.lit 2).pow (SExpr.var "W"))) =
@@ -131,9 +125,8 @@ theorem lkSeg_ubound (jy : Nat) :
     toN (SExpr.evalF lkDefs 64 (ctx2.withVar "y" ((jy : Nat) : ℂ)) (SExpr.lit 2)) = 2 := by
   simp [ctx2, Ctx.withVar, SExpr.evalF, toN, toI]
 
-/-- **The row at `d = 2`, from a hypothesis that is not self-contradictory.**
-    Identical conclusion to `lkSeg_row_at_d2_of_run`; the hypothesis is restricted to exactly the
-    range the block's own `∀` prefix quantifies over. -/
+/-- The row at `d = 2` from a run of `C`. The hypothesis ranges over exactly the points that the
+block's own `∀` prefix quantifies over. -/
 theorem lkSeg_row_at_d2_of_run_bounded (C : BaseCom 10)
     (h : ∀ jy < 4, ∀ ju < 2, ∀ g : ℕ → ℂ,
       c_eval C (inVec jy ju g * (inVec jy ju g)ᴴ)
@@ -151,7 +144,6 @@ theorem lkSeg_row_at_d2_of_run_bounded (C : BaseCom 10)
     show (2 ^ 3 : Nat) • _ = _
     rw [show (2 ^ 3 : Nat) = 8 from rfl]
     exact lkSeg_branch_core_always_exists _
-
 
 /-! ## §5 The two targets are different — `outVec` does see bit 1 of `u`
 
@@ -184,9 +176,9 @@ theorem outVec_u2_entry (g : ℕ → ℂ) : outVec 0 2 g 0 0 = 0 := by
   norm_num [Nat.shiftRight_eq_div_pow, show Nat.xor 0 1 = 1 from rfl,
     show ((2 : ℤ)).toNat = 2 from rfl] at h2
 
-/-- **The other half of the refutation.**  The `ensures` at `u = 0` and at `u = 2` are different
-    states — while §2 shows the `assumes` at those two points is the same state.  So
-    `lkSeg_row_at_d2_of_run`'s hypothesis pins one channel output against two different targets. -/
+/-- The `ensures` at `u = 0` and at `u = 2` are different states, while §2 shows that the `assumes`
+at these two points is the same state. So a run hypothesis over all `u` demands two different
+outputs for one input. -/
 theorem lkSeg_outVec_differs_u0_u2 (g : ℕ → ℂ) (hg : g 0 ≠ 0) :
     outVec 0 0 g ≠ outVec 0 2 g := by
   intro hcon
@@ -200,9 +192,8 @@ theorem lkSeg_outVec_differs_witness : outVec 0 0 (fun _ => 1) ≠ outVec 0 2 (f
 
 /-! ## §6 The residual goal, self-contained and against the real channel -/
 
-/-- **The exact remaining obligation for `unaryQROMSegCoh` at `d = 2`.**
-    Numerically true: worst residual `1.804e-16` over `jy < 4`, `ju < 2` and five `α`
-    (`delta_0`, `delta_3`, uniform, real, complex), against the lowering `lkSegC` itself. -/
+/-- The circuit fact to which the `unaryQROMSegCoh` row at `d = 2` reduces, stated for the lowering
+`lkSegC` itself. `SegCohD2Run` proves it (`lkSegResidual_holds`). -/
 noncomputable def lkSegResidual : Prop :=
   ∀ jy < 4, ∀ ju < 2, ∀ g : ℕ → ℂ,
     c_eval lkSegC (inVec jy ju g * (inVec jy ju g)ᴴ)
@@ -243,7 +234,7 @@ theorem outVec_forget (ju : Nat) (g : ℕ → ℂ)
   · intro w hw
     rw [← Matrix.mul_assoc, hs w (by simpa using! hw)]
 
-/-- **`lkSeg_row_at_d2_of_run` is vacuous: its hypothesis has no model.** -/
+/-- The run hypothesis over all `jy` and `ju` has no model. -/
 theorem lkSeg_run_hypothesis_is_unsatisfiable (C : BaseCom 10)
     (h : ∀ (jy ju : Nat) (g : ℕ → ℂ),
       c_eval C (inVec jy ju g * (inVec jy ju g)ᴴ)

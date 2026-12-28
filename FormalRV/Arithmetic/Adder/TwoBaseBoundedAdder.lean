@@ -89,12 +89,10 @@ structure TwoBaseBoundedAdder where
         (∀ i, i < n → p ≠ accIdx n accBase i ∧ p ≠ addIdx n addBase i) → f p = g p) →
       ancClean f n accBase addBase → ancClean g n accBase addBase
 
-/-- **Every single-base `Adder` is a (degenerate) two-base adder** with the two
-    bases coinciding (`valid := addBase = accBase`).  The interleaved Cuccaro/Gidney
-    layout is not a contiguous two-base layout (its addend `q+2i+2` is not `addBase+i`
-    for any fixed `addBase`), so this records the honest fact that old `Adder`s only
-    support the fixed relative single-base layout — exposed here as the diagonal
-    `accBase = addBase`, with the original (single-base) index functions. -/
+/-- **Every single-base `Adder` is a two-base adder** whose two bases coincide
+(`valid := addBase = accBase`), with the original index functions. The interleaved Cuccaro and
+Gidney layouts are not contiguous two-base layouts: their addend index `q+2i+2` is not `addBase+i`
+for any fixed `addBase`, so an `Adder` supports only the diagonal `accBase = addBase`. -/
 def Adder.toTwoBaseBounded (A : Adder) : TwoBaseBoundedAdder where
   span     := fun n _ _ => A.span n
   accIdx   := fun _ accBase => A.augendIdx accBase
