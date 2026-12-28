@@ -33,27 +33,52 @@ The notation follows *Software Foundations* and is on after `open FormalRV.QPara
 |---|---|
 | `{{ P }} C {{ Q }}` | `Triple P C Q` |
 | `P ->> Q` | `Entails P Q`: every state satisfying `P` satisfies `Q` |
-| `C₁ ;; C₂` | `Com.useq C₁ C₂` |
-| `for k < n do C` | `C` for `k = 0, …, n - 1` in turn (a compound bound takes parentheses) |
 | `{{ P }} C {{ Q }} within[d] ε` | `Triple P C (Near d ε Q)`: `C` ends within `ε`, in the distance `d`, of a state satisfying `Q` ([Within.lean](Within.lean)) |
 
-The rules read as in a textbook:
+A command is written with one form for each constructor of `Com`, in a triple directly and as a
+term inside `com{ … }`:
+
+| Written | Meaning |
+|---|---|
+| `skip` | `Com.cskip` |
+| `C₁ ;; C₂` | `Com.useq C₁ C₂` |
+| `H q`, `CNOT a b`, any unitary circuit | `Com.embedU` of it |
+| `if measure q then C₁ else C₀ end` | `Com.meas q C₁ C₀`: measure wire `q`, run `C₁` on outcome 1 and `C₀` on outcome 0 |
+| `for k < n do C end` | `C` for `k = 0, …, n - 1` in turn (a compound bound takes parentheses) |
+| `com{ C }` | the command `C` as a term of type `BaseCom dim` |
+
+Any Lean term that denotes a command can stand where a command is expected; a term that shows a
+brace goes in parentheses. None of the words is reserved: `skip` and `measure` remain identifiers.
+
+There is one rule for each form, and the rules read as in a textbook:
 
 ```lean
-theorem Triple.seq (h₁ : {{ P }} C₁ {{ Q }}) (h₂ : {{ Q }} C₂ {{ R }}) : {{ P }} (C₁ ;; C₂) {{ R }}
-theorem Triple.conseq (hpre : P' ->> P) (hpost : Q ->> Q') (h : {{ P }} C {{ Q }}) : {{ P' }} C {{ Q' }}
+theorem Triple.skip (P : Predicate dim) : {{ P }} skip {{ P }}
+theorem Triple.seq (h₁ : {{ P }} C₁ {{ Q }}) (h₂ : {{ Q }} C₂ {{ R }}) : {{ P }} C₁ ;; C₂ {{ R }}
+theorem Triple.gate (u : BaseUCom dim) (Q : Predicate dim) :
+    {{ fun ρ ↦ Q (uc_eval u * ρ * (uc_eval u)ᴴ) }} u {{ Q }}
+theorem Triple.meas (q : Nat) (h₁ : {{ P₁ }} C₁ {{ Q₁ }}) (h₀ : {{ P₀ }} C₀ {{ Q₀ }})
+    (hpre : ∀ ρ, P ρ → P₁ (proj q dim true * ρ * (proj q dim true)ᴴ) ∧
+      P₀ (proj q dim false * ρ * (proj q dim false)ᴴ))
+    (hpost : ∀ σ₁ σ₀, Q₁ σ₁ → Q₀ σ₀ → Q (σ₁ + σ₀)) :
+    {{ P }} if measure q then C₁ else C₀ end {{ Q }}
 theorem Triple.range (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (n : Nat)
-    (hstep : ∀ k, k < n → {{ I k }} (cell k) {{ I (k + 1) }}) : {{ I 0 }} (for k < n do cell k) {{ I n }}
+    (hstep : ∀ k, k < n → {{ I k }} cell k {{ I (k + 1) }}) : {{ I 0 }} for k < n do cell k end {{ I n }}
+theorem Triple.conseq (hpre : P' ->> P) (hpost : Q ->> Q') (h : {{ P }} C {{ Q }}) : {{ P' }} C {{ Q' }}
 ```
 
-[Tactics](Tactics.lean) has one tactic per rule (`hoare_seq M`, `hoare_pre P`, `hoare_post Q`,
-`hoare_conseq P, Q`, `hoare_loop I`, `hoare_frame`, `hoare_state`, `hoare_skip`) and decorated programs:
-the proof of a sequence written as the program, with an assertion before, between and after its
-commands.
+The gate rule is the assignment rule of Hoare logic read backward. The measurement rule runs each
+branch on the projected state, not normalised, and asks the postcondition of the sum of the two
+results.
+
+[Tactics](Tactics.lean) has one tactic per rule (`hoare_seq M`, `hoare_gate`,
+`hoare_meas P₁, Q₁, P₀, Q₀`, `hoare_loop I`, `hoare_pre P`, `hoare_post Q`, `hoare_conseq P, Q`,
+`hoare_frame`, `hoare_state`, `hoare_skip`) and decorated programs: the proof of a sequence written
+as the program, with an assertion before, between and after its commands.
 
 ```lean
 example (h₁ : {{ P }} C₁ {{ M }}) (h₂ : {{ M }} C₂ {{ Q' }}) (hq : Q' ->> Q) :
-    {{ P }} (C₁ ;; C₂) {{ Q }} :=
+    {{ P }} C₁ ;; C₂ {{ Q }} :=
   decorated
     {{ P }}
     C₁ by exact h₁
@@ -64,18 +89,36 @@ example (h₁ : {{ P }} C₁ {{ M }}) (h₂ : {{ M }} C₂ {{ Q' }}) (hq : Q' ->
     {{ Q }}
 ```
 
+A complete example is [Examples/MeasureReset/Proof.lean](../../Examples/MeasureReset/Proof.lean):
+measuring a wire and flipping it on outcome 1 leaves it in `|0⟩` from every state.
+
+```lean
+theorem reset_lands_in_zero (hq : q < dim) :
+    {{ fun _ ↦ True }} if measure q then X q else skip end {{ SuppAt dim q false }} := by
+  hoare_meas SuppAt dim q true, SuppAt dim q false, SuppAt dim q false, SuppAt dim q false
+  case one => exact flip_one hq
+  case zero => hoare_skip
+  case pre =>
+    intro ρ _
+    rw [BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
+    exact ⟨suppAt_of_proj dim q true ρ, suppAt_of_proj dim q false ρ⟩
+  case post => exact fun _ _ ↦ suppAt_add
+```
+
 An approximate triple carries an error budget ([Within](Within.lean)). `{{ P }} C {{ Q }} within[d] ε` is
 the triple `{{ P }} C {{ Near d ε Q }}`, where `Near d ε Q` holds of the states within `ε` of `Q` in the
 distance `d`; the rules above apply to it unchanged, and a sequence adds the budgets of its commands:
 
 ```lean
 theorem Triple.seq_within (h₁ : {{ P }} C₁ {{ Q }} within[d] ε₁) (hc : Contracts d C₂)
-    (h₂ : {{ Q }} C₂ {{ R }} within[d] ε₂) : {{ P }} (C₁ ;; C₂) {{ R }} within[d] (ε₁ + ε₂)
+    (h₂ : {{ Q }} C₂ {{ R }} within[d] ε₂) : {{ P }} C₁ ;; C₂ {{ R }} within[d] (ε₁ + ε₂)
 theorem Triple.range_within (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (n : Nat) (ε : ℝ)
     (hc : ∀ k, k < n → Contracts d (cell k))
-    (hstep : ∀ k, k < n → {{ I k }} (cell k) {{ I (k + 1) }} within[d] ε) :
-    {{ I 0 }} (for k < n do cell k) {{ I n }} within[d] (n * ε)
+    (hstep : ∀ k, k < n → {{ I k }} cell k {{ I (k + 1) }} within[d] ε) :
+    {{ I 0 }} for k < n do cell k end {{ I n }} within[d] (n * ε)
 ```
+
+The tactics `hoare_within_seq M, ε₁, ε₂` and `hoare_within_loop I, ε` apply these two rules.
 
 The notation is sugar: every form unfolds to `Triple`, `Entails` and the rules of
 [Hoare.lean](../Hoare.lean).

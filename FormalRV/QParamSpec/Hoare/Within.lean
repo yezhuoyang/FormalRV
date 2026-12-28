@@ -16,6 +16,8 @@ obeys the triangle inequality. The rules here are the ones that count the error:
 * a command that does not move states apart (`Contracts d C`) carries an input error to its output
   (`Triple.near_pre`), so a sequence adds the budgets of its parts (`Triple.seq_within`);
 * a bounded loop whose every iteration is within `ε` is within `n * ε` (`Triple.range_within`).
+
+The tactics `hoare_within_seq M, ε₁, ε₂` and `hoare_within_loop I, ε` apply the last two rules.
 -/
 
 set_option autoImplicit false
@@ -45,10 +47,10 @@ def Near (d : Closeness dim) (ε : ℝ) (Q : Predicate dim) : Predicate dim :=
 /-- `{{ P }} C {{ Q }} within[d] ε`: from every state satisfying `P`, the command `C` ends within
 `ε`, in the distance `d`, of a state satisfying `Q`. It unfolds to `{{ P }} C {{ Near d ε Q }}`. -/
 scoped syntax:25 (name := tripleWithin)
-  "{" "{ " term " }" "} " term:max " {" "{ " term " }" "} " &"within" "[" term "] " term:max : term
+  "{" "{ " term " }" "} " hoareCom " {" "{ " term " }" "} " &"within" "[" term "] " term:max : term
 
 scoped macro_rules
-  | `({{ $P }} $C {{ $Q }} within[$d] $ε) => `(Triple $P $C (Near $d $ε $Q))
+  | `({{ $P }} $c {{ $Q }} within[$d] $ε) => `(Triple $P com{ $c } (Near $d $ε $Q))
 
 /-- Print a triple whose postcondition is a `Near` as it is written. -/
 @[scoped app_unexpander Triple]
@@ -56,7 +58,9 @@ def unexpandTripleWithin : Lean.PrettyPrinter.Unexpander
   | `($_ $P $C $post) =>
       match post with
       | `($n:ident $d $ε $Q) =>
-          if n.getId.getString! == "Near" then `({{ $P }} $C {{ $Q }} within[$d] $ε) else throw ()
+          if n.getId.getString! == "Near" then do
+            `({{ $P }} $(← comOfPrinted C) {{ $Q }} within[$d] $ε)
+          else throw ()
       | _ => throw ()
   | _ => throw ()
 
@@ -91,15 +95,15 @@ namespace Contracts
 variable {d : Closeness dim} {C₁ C₂ : BaseCom dim}
 
 /-- Doing nothing moves no states apart. -/
-theorem skip (d : Closeness dim) : Contracts d (Com.cskip : BaseCom dim) := fun _ _ _ h ↦ h
+theorem skip (d : Closeness dim) : Contracts d (com{ skip } : BaseCom dim) := fun _ _ _ h ↦ h
 
 /-- A sequence of two contracting commands contracts. -/
-theorem seq (h₁ : Contracts d C₁) (h₂ : Contracts d C₂) : Contracts d (C₁ ;; C₂) :=
+theorem seq (h₁ : Contracts d C₁) (h₂ : Contracts d C₂) : Contracts d com{ C₁ ;; C₂ } :=
   fun ε ρ σ h ↦ h₂ ε _ _ (h₁ ε ρ σ h)
 
 /-- A bounded loop of contracting commands contracts. -/
 theorem range (cell : Nat → BaseCom dim) (n : Nat) (h : ∀ k, k < n → Contracts d (cell k)) :
-    Contracts d (for k < n do cell k) := by
+    Contracts d com{ for k < n do cell k end } := by
   induction n with
   | zero => exact skip d
   | succ n ih =>
@@ -137,14 +141,14 @@ theorem near_pre (hc : Contracts d C) (h : {{ Q }} C {{ R }} within[d] ε₂) :
 
 /-- A sequence adds the budgets of its two commands. -/
 theorem seq_within (h₁ : {{ P }} C₁ {{ Q }} within[d] ε₁) (hc : Contracts d C₂)
-    (h₂ : {{ Q }} C₂ {{ R }} within[d] ε₂) : {{ P }} (C₁ ;; C₂) {{ R }} within[d] (ε₁ + ε₂) :=
+    (h₂ : {{ Q }} C₂ {{ R }} within[d] ε₂) : {{ P }} C₁ ;; C₂ {{ R }} within[d] (ε₁ + ε₂) :=
   seq h₁ (near_pre hc h₂)
 
 /-- A bounded loop whose every iteration is within `ε` is within `n * ε`. -/
 theorem range_within (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (n : Nat) (ε : ℝ)
     (hc : ∀ k, k < n → Contracts d (cell k))
-    (hstep : ∀ k, k < n → {{ I k }} (cell k) {{ I (k + 1) }} within[d] ε) :
-    {{ I 0 }} (for k < n do cell k) {{ I n }} within[d] (n * ε) := by
+    (hstep : ∀ k, k < n → {{ I k }} cell k {{ I (k + 1) }} within[d] ε) :
+    {{ I 0 }} for k < n do cell k end {{ I n }} within[d] (n * ε) := by
   induction n with
   | zero =>
       have e : ((0 : ℕ) : ℝ) * ε = 0 := by simp
@@ -158,5 +162,17 @@ theorem range_within (cell : Nat → BaseCom dim) (I : Nat → Predicate dim) (n
         (hstep n (Nat.lt_succ_self n))
 
 end Triple
+
+/-- `hoare_within_seq M, ε₁, ε₂` splits a sequence within `ε₁ + ε₂` at the assertion `M`: the first
+command within `ε₁`, the second within `ε₂`. The goals are `first`, `contracts`, that the second
+command moves no states apart, and `second`. -/
+macro "hoare_within_seq " M:term ", " ε₁:term ", " ε₂:term : tactic =>
+  `(tactic| refine Triple.seq_within (Q := $M) (ε₁ := $ε₁) (ε₂ := $ε₂) ?first ?contracts ?second)
+
+/-- `hoare_within_loop I, ε` proves `{{ I 0 }} for k < n do C end {{ I n }} within[d] (n * ε)` from
+the invariant `I`. The goals are `contracts`, that every iteration moves no states apart, and
+`step`, that every iteration keeps the invariant within `ε`. -/
+macro "hoare_within_loop " I:term ", " ε:term : tactic =>
+  `(tactic| refine Triple.range_within _ $I _ $ε ?contracts ?step)
 
 end FormalRV.QParamSpec.Hoare

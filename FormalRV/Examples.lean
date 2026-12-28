@@ -80,6 +80,9 @@ import FormalRV.Examples.MeasAdder.Space
 import FormalRV.Examples.MeasAdder.State
 import FormalRV.Examples.MeasAdder.Structure
 
+-- MeasureReset
+import FormalRV.Examples.MeasureReset.Proof
+
 -- Pauli
 import FormalRV.Examples.Pauli.PPMSpecSat
 import FormalRV.Examples.Pauli.Proof
@@ -129,10 +132,11 @@ import FormalRV.Examples.Shor.Structure
 /-!
 # Aggregator of the worked examples
 
-This module imports every worked example under `FormalRV/Examples/`, each of which owns a folder with its
-`.prog`, `.qppm`, `.qec` and `.sysprog` stages and its proofs (DJ, Grover, Lookup, MeasAdder, the Pauli
-examples, Primer, QECLanguage and Shor). It must list every example module, because the library is rooted
-at `FormalRV.lean` with no glob and a module that no root reaches is not compiled.
+This module imports every worked example under `FormalRV/Examples/`, each of which owns a folder
+with its `.prog`, `.qppm`, `.qec` and `.sysprog` stages and its proofs (DJ, Grover, Lookup,
+MeasAdder, MeasureReset, the Pauli examples, Primer, QECLanguage and Shor). It must list every
+example module, because the library is rooted at `FormalRV.lean` with no glob and a module that no
+root reaches is not compiled.
 -/
 
 -- SystemDemos
