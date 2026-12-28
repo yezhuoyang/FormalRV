@@ -34,6 +34,9 @@ eval $(opam env)
 ftq_vm/ocaml/_build/default/resource_vm.exe FormalRV/Examples/SystemAudit/factory.sysprog
 ```
 
+`dune install` in `ftq_vm/ocaml` (opam package `formalrv-vm`) installs the same program as `formalrv-vm`;
+the compiler package's `formalrv vm` runs it.
+
 After ten `location` lines (a count of operations and qubit-time), it prints:
 
 ```

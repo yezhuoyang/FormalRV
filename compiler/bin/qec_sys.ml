@@ -126,4 +126,4 @@ let () =
     Printf.printf "Compiled %s -> %s using %d supplied code declarations. VM admission and Lean certification are separate checks.\n"
       source target (List.length input.Qec_ast.codes)
   with error ->
-    Printf.eprintf "QEC compilation refused: %s\n" (Printexc.to_string error);exit 1
+    Printf.eprintf "QEC compilation refused: %s\n" (Refusal.message error);exit 1

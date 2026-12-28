@@ -1094,7 +1094,7 @@
     "status": "active",
     "purpose": "progc and the other subcommands of qppmc (main); prepare_qppm (.prog -> .qppm); prog_passes; prepare_qec (.qppm -> .qec); qec_sys_staged (.qec -> .sysprog); qec_sys (the older R2 chain); qec_data_probe (memory precheck); export_lean, export_plan and export_recursion (Lean data).",
     "add_here": "",
-    "entry_points": "prepare_qppm, prepare_qec, qec_sys_staged",
+    "entry_points": "prepare_qppm, prepare_qec, qec_sys_staged; installed by the opam package formalrv (compiler/dune-project) as formalrv-qppm, formalrv-qec, formalrv-sys, with the command formalrv (bin/formalrv.ml) that runs the program of a stage, and formalrv-vm of the package formalrv-vm (ftq_vm/ocaml)",
     "level": "component"
   },
   {
@@ -2158,5 +2158,14 @@
     "purpose": "The shortest complete path through every layer: one qubit measured and reset (the Primer's mz at q0 = 0), compiled to .qppm, .qec (lattice surgery on Surface [[9,1,3]]) and .sysprog on reset.machine, validated by the OCaml VM at 18 qubits and 36,875 ns. Only the source, the machine and the point are stored; the README gives the commands and names the Lean theorems of each layer. Proof.lean states and proves the triple of the command in the density semantics (reset_lands_in_zero, set_lands_in_one), the worked example of the Hoare notation.",
     "add_here": "",
     "entry_points": "FormalRV/Examples/MeasureReset/README.md, FormalRV/Examples/MeasureReset/Proof.lean"
+  },
+  {
+    "name": "Python package",
+    "paths": "python/",
+    "status": "active",
+    "level": "component",
+    "purpose": "The `formalrv` package for Python: one class for each language (Prog, Qppm, Qec, Sys) with one method per statement, which record source text; Document.compile runs the OCaml compiler and the resource VM as programs and returns every stage and the VM's verdict; Document.show draws a program with the website's drawing module (python/src/formalrv/diagram, a copy of the site's /diagram). Python decides nothing about a program: the compiler and the VM do.",
+    "add_here": "A statement of a language goes into that language's class (prog.py, qppm.py, qec.py, system.py); what several languages share goes into source.py, arithmetic and states into expr.py. No checker and no code definition is written in Python.",
+    "entry_points": "python/README.md, python/src/formalrv/__init__.py, python/tests"
   }
 ]

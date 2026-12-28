@@ -14,7 +14,9 @@ The Python that remains is older and is replaced step by step.
   cases. A disagreement is a finding to settle, not a behaviour to copy.
 - A rule that moves into the resource VM changes what the VM admits. It needs an attempt by someone else to break
   it, a corpus whose verdicts change only where intended, and a new run of the paper listings.
-- `python_budget.txt` holds the number of tracked `.py` files. CI fails when the repository has more, and a change
+- The published package in [`python/`](../../python/README.md) is not a checker: it records a program, runs the OCaml
+  programs and Lean, and shows their answers. The rules here are about everything else.
+- `python_budget.txt` holds the number of tracked `.py` files outside `python/`. CI fails when the repository has more, and a change
   that deletes some lowers the number.
 
 ## Order

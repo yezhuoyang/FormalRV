@@ -21,5 +21,5 @@ let () =
     Printf.printf "Compiled %s -> %s. Generation is not semantic or resource certification.\n"
       source target
   with error ->
-    Printf.eprintf "QPPM compilation refused: %s\n" (Printexc.to_string error);
+    Printf.eprintf "QPPM compilation refused: %s\n" (Refusal.message error);
     exit 1

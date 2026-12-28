@@ -22,10 +22,11 @@ jobs:
         run: python3 scripts/check_duplication.py
       # Checkers and tools are moving from Python to OCaml
       # (docs/design/PYTHON_TO_OCAML_MIGRATION.md). The number of tracked .py files may only shrink;
-      # a change that deletes some lowers the budget file too.
+      # a change that deletes some lowers the budget file too. The published package in python/ is
+      # not a checker and is not counted.
       - name: Python budget (may only shrink)
         run: |
-          n=$(git ls-files '*.py' | wc -l); b=$(cat docs/design/python_budget.txt)
+          n=$(git ls-files '*.py' ':!python/' | wc -l); b=$(cat docs/design/python_budget.txt)
           echo "tracked Python files: $n (budget $b)"
           test "$n" -le "$b"
 

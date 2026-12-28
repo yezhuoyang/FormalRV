@@ -1,0 +1,479 @@
+"""Arithmetic, logic and quantum states, written with Python operators.
+
+An expression is a value of one of four sorts: a number (`Num`), a proposition (`Prop`), a
+quantum state (`Ket`) or a register band (`Band`).  Each one knows its source text and how
+tightly its outermost operator binds, so parentheses appear only where the grammar needs them.
+"""
+
+from __future__ import annotations
+
+import inspect
+from collections.abc import Callable, Iterable
+from fractions import Fraction
+from typing import Any
+
+# Binding strength of the outermost operator, tightest first (GRAMMAR.md, section 3).
+ATOM, POWER, NEGATE, TIMES, PLUS, SHIFT, XOR, TENSOR = 1, 2, 3, 4, 5, 6, 7, 8
+COMPARE, NOT, AND, OR, IMPLIES, IFF, BINDER = 9, 10, 11, 12, 13, 14, 15
+
+
+# Arithmetic on two literals is carried out, so that `data[0:6]` can print its last wire.
+FOLDED = {" + ": int.__add__, " - ": int.__sub__, "*": int.__mul__}
+
+
+class Term:
+    """A piece of source text together with the strength of its outermost operator."""
+
+    __slots__ = ("text", "level")
+
+    def __init__(self, text: str, level: int = ATOM):
+        self.text = text
+        self.level = level
+
+    def within(self, level: int) -> str:
+        """The text as an operand of an operator that accepts operands up to `level`."""
+        return self.text if self.level <= level else f"({self.text})"
+
+    def __repr__(self) -> str:
+        return self.text
+
+    def __bool__(self) -> bool:
+        raise TypeError(
+            f"`{self.text}` is symbolic and has no truth value in Python; combine propositions "
+            "with & | ~, write a two-sided bound as (a <= x) & (x < b), and branch with if_()"
+        )
+
+    __hash__ = object.__hash__
+
+
+class Num(Term):
+    """A number: a literal, a name, or arithmetic on them."""
+
+    __slots__ = ()
+
+    def _infix(self, op: str, other: Any, level: int, *, swap: bool = False) -> Num:
+        left, right = (num(other), self) if swap else (self, num(other))
+        if left.text.isdigit() and right.text.isdigit() and op in FOLDED:
+            return num(FOLDED[op](int(left.text), int(right.text)))
+        return Num(f"{left.within(level)}{op}{right.within(level - 1)}", level)
+
+    def __add__(self, other):
+        return self._infix(" + ", other, PLUS)
+
+    def __radd__(self, other):
+        return self._infix(" + ", other, PLUS, swap=True)
+
+    def __sub__(self, other):
+        return self._infix(" - ", other, PLUS)
+
+    def __rsub__(self, other):
+        return self._infix(" - ", other, PLUS, swap=True)
+
+    def __mul__(self, other):
+        if isinstance(other, Ket):
+            return NotImplemented
+        return self._infix("*", other, TIMES)
+
+    def __rmul__(self, other):
+        return self._infix("*", other, TIMES, swap=True)
+
+    def __truediv__(self, other):
+        return self._infix(" / ", other, TIMES)
+
+    def __rtruediv__(self, other):
+        return self._infix(" / ", other, TIMES, swap=True)
+
+    def __floordiv__(self, other):
+        return self._infix(" // ", other, TIMES)
+
+    def __rfloordiv__(self, other):
+        return self._infix(" // ", other, TIMES, swap=True)
+
+    def __mod__(self, other):
+        return self._infix(" % ", other, TIMES)
+
+    def __rmod__(self, other):
+        return self._infix(" % ", other, TIMES, swap=True)
+
+    def __rshift__(self, other):
+        return self._infix(" >> ", other, SHIFT)
+
+    def __rrshift__(self, other):
+        return self._infix(" >> ", other, SHIFT, swap=True)
+
+    def __xor__(self, other):
+        return self._infix(" ⊕ ", other, XOR)
+
+    def __rxor__(self, other):
+        return self._infix(" ⊕ ", other, XOR, swap=True)
+
+    def __pow__(self, other):
+        return Num(f"{self.within(ATOM)}^{num(other).within(POWER)}", POWER)
+
+    def __rpow__(self, other):
+        return num(other) ** self
+
+    def __neg__(self):
+        return Num(f"-{self.within(POWER)}", NEGATE)
+
+    def _compare(self, op: str, other: Any) -> Prop:
+        return Prop(f"{self.within(TENSOR)} {op} {num(other).within(TENSOR)}", COMPARE)
+
+    def __eq__(self, other):
+        return self._compare("=", other)
+
+    def __ne__(self, other):
+        return self._compare("≠", other)
+
+    def __lt__(self, other):
+        return self._compare("<", other)
+
+    def __le__(self, other):
+        return self._compare("≤", other)
+
+    # Python evaluates `0 < n` as `n > 0`, so both are written the first way.
+    def __gt__(self, other):
+        return num(other) < self
+
+    def __ge__(self, other):
+        return num(other) <= self
+
+    __hash__ = object.__hash__
+
+
+class Prop(Term):
+    """A proposition: a comparison, or `&`, `|`, `~` of propositions."""
+
+    __slots__ = ()
+
+    def __and__(self, other):
+        return Prop(f"{self.within(NOT)} ∧ {prop(other).within(AND)}", AND)
+
+    def __rand__(self, other):
+        return prop(other) & self
+
+    def __or__(self, other):
+        return Prop(f"{self.within(AND)} ∨ {prop(other).within(OR)}", OR)
+
+    def __invert__(self):
+        return Prop(f"¬ {self.within(NOT)}", NOT)
+
+
+class Array(Term):
+    """An array parameter; `T[e]` is the entry at `e`."""
+
+    __slots__ = ()
+
+    def __getitem__(self, index) -> Num:
+        return Num(f"{self.text}[{num(index).text}]")
+
+
+class Function(Term):
+    """A name that is applied to numbers: a definition or an amplitude family."""
+
+    __slots__ = ("arity",)
+
+    def __init__(self, name: str, arity: int):
+        super().__init__(name)
+        self.arity = arity
+
+    def __call__(self, *args) -> Num:
+        """The value at `args`."""
+        if len(args) != self.arity:
+            raise TypeError(f"{self.text} takes {self.arity} argument(s), got {len(args)}")
+        return call(self.text, *args)
+
+
+class Band(Num):
+    """Wires or record slots: one, a range `lo:hi`, or a strided range `lo:hi:step`.
+
+    A band of record slots is also the number it holds, with the first slot as the lowest bit.
+    """
+
+    __slots__ = ("sigil", "index", "low", "high")
+
+    def __init__(self, sigil: str, index):
+        self.sigil = sigil
+        if isinstance(index, slice):
+            if index.stop is None:
+                raise TypeError(f"{sigil}[lo:hi] needs its upper end")
+            self.low, self.high = num(0 if index.start is None else index.start), num(index.stop)
+            text = f"{self.low.text}, {self.high.text}"
+            if index.step is not None:
+                text += f" : {num(index.step).text}"
+            super().__init__(f"{sigil}[{text})")
+            self.index = None
+        else:
+            self.index = self.low = num(index)
+            self.high = self.index + 1
+            super().__init__(f"{sigil}[{self.index.text}]")
+
+
+class Register:
+    """A register of qubits (`q`, `anc`, `data`, `ancilla`) or records (`c`, `m`, `syndrome`)."""
+
+    def __init__(self, sigil: str):
+        self._sigil = sigil
+
+    def __getitem__(self, index) -> Band:
+        return Band(self._sigil, index)
+
+    def __repr__(self) -> str:
+        return self._sigil
+
+
+class Ket(Term):
+    """A quantum state on named wires.
+
+    `*` between two states on disjoint wires is their tensor product, a number times a state
+    scales it, and `+` superposes.
+    """
+
+    __slots__ = ()
+
+    def __mul__(self, other):
+        if not isinstance(other, Ket):
+            raise TypeError("write the coefficient of a state on its left: 2 * ket(...)")
+        return Ket(f"{self.within(TENSOR)} ⊗ {other.within(TIMES)}", TENSOR)
+
+    def __rmul__(self, other):
+        return Ket(f"{num(other).within(TIMES)} * {self.within(NEGATE)}", TIMES)
+
+    def __add__(self, other):
+        if not isinstance(other, Ket):
+            raise TypeError("a state can only be added to a state")
+        return Ket(f"{self.within(PLUS)} + {other.within(TIMES)}", PLUS)
+
+    def __and__(self, other):
+        return Assertion(f"{self.text} ∧ {prop(other).text}")
+
+
+class Assertion(Term):
+    """A state together with an equation about the records."""
+
+    __slots__ = ()
+
+    def __and__(self, other):
+        return Assertion(f"{self.text} ∧ {prop(other).text}")
+
+
+# Conversions from Python values.
+
+
+def num(value: Any) -> Num:
+    """`value` as a number of the language."""
+    if isinstance(value, Num):
+        return value
+    if isinstance(value, bool):
+        raise TypeError("True and False are not numbers of the language; write 1 or 0")
+    if isinstance(value, int):
+        return Num(str(value)) if value >= 0 else -Num(str(-value))
+    if isinstance(value, Fraction):
+        return num(value.numerator) / num(value.denominator)
+    if isinstance(value, float):
+        raise TypeError(f"{value} is not exact; write a quotient such as num(1) / 1000")
+    if isinstance(value, str):
+        raise TypeError(
+            f"{value!r} is a Python string; use the object that stands for the name, such as "
+            "prog.param.n"
+        )
+    raise TypeError(f"{value!r} is not a number of the language")
+
+
+def prop(value: Any) -> Prop:
+    """`value` as a proposition of the language."""
+    if isinstance(value, Prop):
+        return value
+    raise TypeError(f"{value!r} is not a proposition; write a comparison such as a < b")
+
+
+def call(name: str, *args) -> Num:
+    """`name(args…)`."""
+    return Num(f"{name}({', '.join(num(a).text for a in args)})")
+
+
+# Functions of the numeric tower.  `sqrt` and `log2` are real, `isqrt` and `ilog2` are integers.
+
+
+def max_(*args) -> Num:
+    """The largest argument."""
+    return _fold("max", args)
+
+
+def min_(*args) -> Num:
+    """The smallest argument."""
+    return _fold("min", args)
+
+
+def _fold(name: str, args: Iterable) -> Num:
+    values = [num(a) for a in args]
+    if not values:
+        raise TypeError(f"{name} needs at least one argument")
+    result = values.pop()
+    while values:
+        result = call(name, values.pop(), result)
+    return result
+
+
+def _leaf(name: str, doc: str) -> Callable[[Any], Num]:
+    def apply(x) -> Num:
+        return Num(f"{name} {num(x).within(ATOM)}", NEGATE)
+
+    apply.__name__ = apply.__qualname__ = name
+    apply.__doc__ = doc
+    return apply
+
+
+sqrt = _leaf("sqrt", "The real square root.")
+log2 = _leaf("log2", "The real logarithm to base 2.")
+exp = _leaf("exp", "The real exponential.")
+sin = _leaf("sin", "The sine.")
+cos = _leaf("cos", "The cosine.")
+isqrt = _leaf("isqrt", "The integer square root, rounded down.")
+ilog2 = _leaf("ilog2", "The integer logarithm to base 2, rounded down.")
+floor = _leaf("floor", "The largest integer not above the argument.")
+pi = Num("pi")
+iota = Num("ι")
+dim = Num("dim")
+
+
+def omega(k, n) -> Num:
+    """The root of unity `exp(2πi·k/n)`."""
+    return call("ω", k, n)
+
+
+def ite(condition, then, otherwise) -> Num:
+    """The number `then` where `condition` holds, and `otherwise` elsewhere."""
+    return Num(
+        f"if {prop(condition).text} then {num(then).text} else {num(otherwise).text}", BINDER
+    )
+
+
+def implies(a, b) -> Prop:
+    """`a → b`."""
+    return Prop(f"{prop(a).within(OR)} → {prop(b).within(IMPLIES)}", IMPLIES)
+
+
+def iff(a, b) -> Prop:
+    """`a ↔ b`."""
+    return Prop(f"{prop(a).within(IMPLIES)} ↔ {prop(b).within(IMPLIES)}", IFF)
+
+
+# Bounded binders.  The bound variable is the parameter of the function.
+
+
+def variable_of(body: Callable) -> str:
+    """The name of the only parameter of `body`."""
+    names = list(inspect.signature(body).parameters)
+    if len(names) != 1:
+        raise TypeError("a binder takes a function of one variable, such as lambda i: ...")
+    return names[0]
+
+
+def total(bound, body: Callable):
+    """The sum of `body(v)` over `v < bound`, of numbers or of states."""
+    name = variable_of(body)
+    value = body(Num(name))
+    if not isinstance(value, Ket):
+        value = num(value)
+    sort = Ket if isinstance(value, Ket) else Num
+    return sort(f"Σ {name} < {num(bound).within(TENSOR)} . {value.text}", BINDER)
+
+
+def product(bound, body: Callable):
+    """The product of `body(v)` over `v < bound`; of states, their tensor product."""
+    name = variable_of(body)
+    value = body(Num(name))
+    if isinstance(value, Ket):
+        return Ket(f"⊗ {name} < {num(bound).within(TENSOR)} . {value.text}", BINDER)
+    return Num(f"Π {name} < {num(bound).within(TENSOR)} . {num(value).text}", BINDER)
+
+
+def every(bound, body: Callable) -> Prop:
+    """`body(v)` for every `v < bound`."""
+    return _quantifier("∀", bound, body)
+
+
+def some(bound, body: Callable) -> Prop:
+    """`body(v)` for some `v < bound`."""
+    return _quantifier("∃", bound, body)
+
+
+def _quantifier(symbol: str, bound, body: Callable) -> Prop:
+    name = variable_of(body)
+    return Prop(
+        f"{symbol} {name} < {num(bound).within(TENSOR)} . {prop(body(Num(name))).text}", BINDER
+    )
+
+
+# Registers, states and probabilities.
+
+q = Register("q")
+c = Register("c")
+anc = Register("anc")
+m = Register("m")
+data = Register("data")
+ancilla = Register("ancilla")
+syndrome = Register("syndrome")
+
+
+def _wires(band) -> str:
+    if not isinstance(band, Band) or band.sigil != "q":
+        raise TypeError(f"{band!r} is not a band of qubit wires; write q[0] or q[0:n]")
+    return band.text
+
+
+def ket(value, wires) -> Ket:
+    """The basis state that holds `value` on `wires`, lowest bit on the first wire."""
+    return Ket(f"|{num(value).text}⟩_{_wires(wires)}")
+
+
+def plus(wires) -> Ket:
+    """The state `|+⟩` on every one of `wires`."""
+    return Ket(f"|+⟩_{_wires(wires)}")
+
+
+def minus(wires) -> Ket:
+    """The state `|−⟩` on every one of `wires`."""
+    return Ket(f"|−⟩_{_wires(wires)}")
+
+
+class Claim(Prop):
+    """A statement about the probability of an event."""
+
+    __slots__ = ()
+
+
+class Probability(Term):
+    """The probability of an event; compared with a number it is a `Claim`."""
+
+    __slots__ = ()
+
+    # The language writes the probability on the left of every comparison.
+    def _claim(self, relation: str, bound: Any) -> Claim:
+        return Claim(f"{self.text} {relation} {num(bound).within(TENSOR)}", COMPARE)
+
+    def __eq__(self, bound):
+        return self._claim("=", bound)
+
+    def __ne__(self, bound):
+        return self._claim("≠", bound)
+
+    def __lt__(self, bound):
+        return self._claim("<", bound)
+
+    def __le__(self, bound):
+        return self._claim("≤", bound)
+
+    def __gt__(self, bound):
+        return self._claim(">", bound)
+
+    def __ge__(self, bound):
+        return self._claim("≥", bound)
+
+    __hash__ = object.__hash__
+
+
+def pr(event) -> Probability:
+    """The probability of an event about the records."""
+    return Probability(f"Pr[{prop(event).within(COMPARE)}]")

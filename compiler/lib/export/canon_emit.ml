@@ -10,7 +10,9 @@ let enabled = ref false
 
 let enable () =
   if not (Canon_service.available ()) then
-    failwith "--canon: the verified normaliser service is unavailable; run `lake build nexpr_canon` at the repository root";
+    failwith
+      ("--canon: the verified normaliser service is unavailable; run `lake build nexpr_canon` at the repository "
+       ^ "root, or name the executable in FORMALRV_NEXPR_CANON");
   enabled := true;
   Progc.render_normalizer := Some Canon_service.canon_gexpr;
   Qec_print.render_normalizer := Some Canon_service.canon_idx;

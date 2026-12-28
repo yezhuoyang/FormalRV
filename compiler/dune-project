@@ -1,2 +1,20 @@
 (lang dune 3.0)
-(name formalrv_compile)
+(name formalrv)
+
+(generate_opam_files true)
+
+(license MIT)
+(authors "The FormalRV authors")
+(maintainers "The FormalRV authors")
+(homepage "https://formalrv.org")
+(source (github yezhuoyang/FormalRV))
+
+(package
+ (name formalrv)
+ (synopsis "Compiler from quantum programs to timed schedules on an explicit machine")
+ (description
+  "The FormalRV compiler: .prog (gates and specifications) to .qppm (Pauli-product measurements) to .qec (codes and lattice surgery) to .sysprog (timed system calls on an explicit machine). It installs the command `formalrv` and one program per stage. The package `formalrv-vm` checks the resources of a compiled schedule.")
+ (depends
+  (ocaml (>= 5.3))
+  zarith
+  yojson))
