@@ -211,8 +211,8 @@ theorem jc_prefix (T : Nat → Nat) (wM nW tSize nA : Nat) (hL : L = G + cm) (hG
       simp only [decide_eq_false_iff_not]; omega
     · rw [decide_eq_false hi, Bool.false_and]
   have hB0 := hB.on_sum (Finset.range (2 ^ cm)) (fun _ ↦ hadS cm) u (fun j _ ↦ by
-    refine ⟨by rw [hu]; exact Shared.WordContract.setRegN_lt hwA (by omega), ?_, by rw [hu0 j];
-        omega⟩
+    refine ⟨by rw [hu]; exact Shared.WordContract.setRegN_lt hwA (by omega), ?_,
+      by rw [hu0 j]; omega⟩
     rw [jcClearCells_iff]
     refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩ <;> rw [hu, testBit_setRegN, ite_eq_right (by omega),
       Nat.testBit_two_pow] <;> simp only [decide_eq_false_iff_not] <;> omega)

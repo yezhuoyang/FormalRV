@@ -42,6 +42,7 @@ open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead carry_idx read
   adder_input_F_at_carry_idx adder_input_F addConstGate conditionalAddConstGate
   addConstGate_state_eq_general prepareConstRead_preserves_outside
   prepareMaskedConstRead_preserves_outside condAddGate_state_eq_tight)
+open FormalRV.Arithmetic (Gate.applyNat)
 open FormalRV.Arithmetic.Gate (applyNat)
 open FormalRV.Audit.Gidney2025.AddConstIsAddition (addConstAll_eq_addConstGate_off_carry
   condAddAll_eq_condAddGate_off_band adder_input_F_target Ptw_prepareConstRead)

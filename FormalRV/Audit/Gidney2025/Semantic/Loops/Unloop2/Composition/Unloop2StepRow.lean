@@ -51,6 +51,7 @@ open FormalRV.Examples.MeasAdder (MxLC MxLC_seq')
 open FormalRV.Arithmetic (shiftGate shiftGate_wellTyped)
 open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F
   prepareConstRead_wt_at prepareMaskedConstRead_wt_at)
+open FormalRV.Arithmetic (Gate.applyNat)
 open FormalRV.Arithmetic.Gate (applyNat)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2P addNoCarryComAt Frames_of_wellTyped
   MxLC_addConstNoCarryAt MxLC_condAddPNCAt)
