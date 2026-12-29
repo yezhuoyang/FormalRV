@@ -14,6 +14,8 @@
 set -euo pipefail
 
 [ $# -eq 1 ] || { echo "usage: api_docs.sh OUT" >&2; exit 2; }
+# checked before the long step: the last one needs Python
+python3 -c 'import sqlite3' || { echo "api_docs.sh: python3 with sqlite3 is required" >&2; exit 1; }
 root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$1/doc-data"
 out=$(cd "$1" && pwd)
