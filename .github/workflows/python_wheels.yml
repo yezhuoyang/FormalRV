@@ -46,21 +46,22 @@ jobs:
         with:
           ocaml-compiler: "5.3"
 
-      # Without the shared library the linker takes GMP from its archive, and the programs need no GMP at run time.
+      - name: Install the OCaml packages
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y libgmp-dev; fi
+          if [ "$RUNNER_OS" = macOS ]; then brew list gmp > /dev/null 2>&1 || brew install gmp; fi
+          opam install --yes dune zarith yojson
+
+      # Without the shared library the linker takes GMP from its archive, and the programs need no GMP at run
+      # time.  Only now: building zarith needs the shared library.
       - name: Link GMP into the programs
         if: runner.os != 'Windows'
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then
-            brew list gmp > /dev/null 2>&1 || brew install gmp
-            rm -f "$(brew --prefix gmp)"/lib/libgmp*.dylib
-          else
-            sudo apt-get install -y libgmp-dev
-            sudo rm -f /usr/lib/x86_64-linux-gnu/libgmp.so
-          fi
+          if [ "$RUNNER_OS" = macOS ]; then rm -f "$(brew --prefix gmp)"/lib/libgmp*.dylib
+          else sudo rm -f /usr/lib/x86_64-linux-gnu/libgmp.so; fi
 
       - name: Build the compiler and the VM
         run: |
-          opam install --yes dune zarith yojson
           opam exec -- dune build --root compiler ./bin
           opam exec -- dune build --root ftq_vm/ocaml ./resource_vm.exe
 
