@@ -1,8 +1,0 @@
-gadget gidneyForwardProp[LogicData: 422, c: nSeg*828750, ancilla: nSeg*828330](nSeg, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, YokedSurface2D_d11_w16_ws[7] Cold, Surface[78 + P*1948598 + 5949390] LogicalAncilla, Surface[415] Hot2):
-  requires 1 ≤ nSeg ∧ base + 3*nSeg + 2 ≤ dim ∧ 1280 ≤ rv_database ∧ 1280 ≤ rv_database + 1 ∧ 1280 ≤ rv_database + 2 ∧ 1280 ≤ rv_database + 3 ∧ 1280 ≤ rv_database + 4
-  for 0 <= qecSpecial42 < nSeg:
-    for 0 <= rv_g0 < 1 - (1 - qecSpecial42):
-      gidneyInterior(qecSpecial42, rv_database, qecSpecial42*828330, qecSpecial42*21, qecSpecial42*826800, qecSpecial42*1950, Cold, LogicalAncilla, Hot2)
-    for 0 <= rv_e0 < 1 - (1 - (1 - qecSpecial42)):
-      gidneyFirst(rv_database, qecSpecial42*828330 + 265659, qecSpecial42*21 + 11, qecSpecial42*826800 + 265200, qecSpecial42*1950 + 825, Cold, LogicalAncilla, Hot2)
-

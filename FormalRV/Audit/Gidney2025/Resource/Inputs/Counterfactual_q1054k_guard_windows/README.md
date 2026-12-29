@@ -68,8 +68,7 @@ the mode. The whole program's verdict is the one above.
 - **The machine.** `local_q1054k.machine`: 1,054,000 qubits, sized by the peak the VM measures; the compiler
   counts the ancillas a unit requests and not the maintenance of a held patch.
 - **Cold `.qec`.** `Gidney2025.qec/` here (joined LF md5 `c537e62f`): `prepare_qec` with the recipe of
-  [`../Counterfactual_q1048k_merge_phase/`](../Counterfactual_q1048k_merge_phase/README.md) and
-  `--opt placed-requires`. `prepare_qec` proves each of the four `reset-read` applications and refuses the
+  [`../Strict_q1054k_shares/`](../Strict_q1054k_shares/README.md#recipe). It proves each of the four `reset-read` applications and refuses the
   output otherwise.
 - **The compiler's checks on the listing** (compiler `c814a79d`; admission control is part of it): C2 35,928
   helper checks and 151 merges match the declared codes, nothing unverified; C5 37,589 separations, 0 not
@@ -102,8 +101,8 @@ From the repository root, with `N=FormalRV/Audit/Gidney2025/Resource/Inputs/Inst
 `W=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1051k_ws` and
 `F=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1054k_guard_windows`. Use LF-exact inputs.
 
-1. **The cold `.qec`** (about 2.5 min, 0.7 GB): step 1 of `Counterfactual_q1048k_merge_phase` with one more
-   option, `--opt placed-requires`, or `join $F/Gidney2025.qec cold.qec`.
+1. **The cold `.qec`** (about 2.5 min, 0.7 GB): the `prepare_qec` command of
+   [`../Strict_q1054k_shares/`](../Strict_q1054k_shares/README.md#recipe), or `join $F/Gidney2025.qec cold.qec`.
 
 2. **The listing** (about 4 min, 2 GB), with the staged compiler run inside the repository (it calls
    `.lake/build/bin/nexpr_canon.exe`) under `FORMALRV_HEAP_BUDGET_MB=1600`, the 31 options:

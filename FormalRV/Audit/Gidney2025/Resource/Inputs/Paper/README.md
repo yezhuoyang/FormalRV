@@ -1,8 +1,8 @@
 # Gidney2025: paper system machine
 
-[Resource guide](../../README.md) · [Paper audit](../../../README.md) · [Latest recorded replay](../Counterfactual_q1500k/README.md)
+[Resource guide](../../README.md) · [Paper audit](../../../README.md) · [Installed result](../Standard/README.md)
 
-**Reviewed 2026-10-07.** This is the one-million-qubit comparison machine. The stored provisional cold schedule requires 1.5 million qubits; its excess is attributed to our layout. Paper values and audit-derived service assumptions are separated below.
+**Reviewed 2026-10-07.** This is the one-million-qubit comparison machine. The installed cold schedule needs 1,054,000 qubits; the excess is our hot-register layout. Paper values and audit-derived service assumptions are separated below.
 
 `paper.machine` and `gadgets.sysspec` are written by
 [`make_paper_machine.py`](../../Tools/Staged/make_paper_machine.py) from the paper,

@@ -1,7 +1,6 @@
 # Gidney2025: the gaps against the paper, attributed (2026-10-09)
 
-[Back to resource index](../README.md) · [Faithfulness ledger](FAITHFULNESS_LEDGER.md) ·
-[Runtime attribution (history of runs)](RUNTIME_ATTRIBUTION.md)
+[Back to resource index](../README.md) · [Faithfulness ledger](FAITHFULNESS_LEDGER.md)
 
 Gidney, *How to factor 2048 bit RSA integers with less than a million noisy qubits* (arXiv 2505.15917;
 source `Library/Gidney2025/source/main.tex`, cited as `l.N`). This report takes each headline figure of the
@@ -11,97 +10,50 @@ ledger:
 - **A**: ours; a choice or limit of our program, compiler, machine model or layout.
 - **G**: a candidate gap in the paper; it omits a cost that a faithful implementation pays.
 
-**Installed 2026-10-09.** The removals of section 6 (transversal readouts, AutoCCZ corrections, the peeled
-first trip) are installed: the current point is [`Counterfactual_q1500k_accx`](../Inputs/Counterfactual_q1500k_accx/README.md), **19.21 d**, 1,114,390 peak
-qubits. The decomposition below is of the 28.42 d listing that the removals started from.
+**The listing taken apart here** is the program at 28.42 days: listing md5 `f807fada`, validated by the VM
+`9dabe3ba` at 2,455,618,125,564,004 ns and 1,116,399 peak qubits on the paper machine with 1,500,000 qubits.
+Runtime terms are the listing's own declared times, read by `Tools/GapStudy`: its tables reproduce one
+prime's span and the program's end to the nanosecond. They are the times the VM admitted, not a lower bound
+on any schedule. In sections 2.9 to 2.11 and 3.4 the "current point" is the listing of the section's date.
 
-**Current point, 2026-10-10: data rounds without routes.** The phase gradient lives on the discrete-log
-register's blocks (Lean repaired, `bdd1c8cc`).
-- **Without the yoked outer-check workspace**, the program fits the paper's own machine:
-  [`PaperMachine_q1M`](../Inputs/PaperMachine_q1M/README.md), 18.86 d and 994,486 peak qubits (section 3.4).
-- **With the workspace charged** (section 3.3):
-  [`Counterfactual_q1051k_ws`](../Inputs/Counterfactual_q1051k_ws/README.md), 19.05 d and 1,050,388 peak
-  qubits. That is 5.0% over the paper's one million, and the excess is our hot-register layout.
-- **With streamed decodes** (our decision; section 6):
-  [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), the same program and
-  machine, with the decoder latency `10000 + 1000*n/624 ns` per job of 10 rounds. 16.11 d and 1,050,388
-  peak qubits.
-- **With the hot data blocks' rounds proved local** (our decision; section 6), the point is
-  [`Counterfactual_q1055k_local`](../Inputs/Counterfactual_q1055k_local/README.md): those rounds request no
-  route, which costs 3,826 qubits at the peak. **15.39 d and 1,054,214 peak qubits** on 1,055,000 qubits,
-  5.4% over the paper's one million.
-- **The program was repaired on 2026-10-11** (soundness finding S2, `47f17067`: a modular accumulator, one
-  window table, 21,696 primes where the instance had 21,640). That point is re-recorded on it:
-  the same recipe gave 15.35 d before the repair, and the 0.04 d are the 56 more primes. Every other
-  figure of this report, the decomposition below included, is of the program before the repair.
-- **With the logical-ancilla blocks' rounds proved local too** (2026-10-11, our decision; sections 2.11
-  and 6), the point is [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md): no round of the surface code requests a
-  route, which costs 1,311 more qubits at the peak. **14.69 d and 1,055,525 peak qubits** on 1,056,000
-  qubits, 5.6% over the paper's one million.
-- **With releases not moved late** (2026-10-12, our decision), the point is
-  [`Counterfactual_q1048k_prompt_releases`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md): the staged option `prompt-releases` leaves a factory's workspace
-  release where the scheduler first put it, which takes 7,786 qubits off the peak. **14.68 d and 1,047,739
-  peak qubits** on 1,048,000 qubits, 4.8% over the paper's one million. One prime is 58,470,463,800 ns.
-- **With dead blocks read out** (2026-10-12, our decision), the point is
-  [`Counterfactual_q1048k_reset_read`](../Inputs/Counterfactual_q1048k_reset_read/README.md): the lowering options `gadget-read` and `reset-read` replace the
-  surgeries that measured a block released right after (the ancilla block of every fused CNOT and fan-out;
-  the `H` and measurement of every measured uncomputation) by transversal readouts. **10.60 d and 1,047,739
-  peak qubits** on the same 1,048,000 qubits. One prime is 42,212,978,158 ns, 23 times the paper model's
-  1.832 s (32 times before): lookups 17.69 s, additions 9.92 s, streaming between cold and hot storage
-  5.99 s, measured fix-ups reserved as taken 5.65 s, phaseups 2.08 s. `reset-read` has no Lean pass yet.
-  Measured on the way, compile only: `gadget-read` alone gives a prime of 52,714,126,733 ns; both options
-  on 1,088,000 qubits, where the adder's forward cells overlap by the wait for the magic state (the VM
-  charges two overlapping trips twice a trip's peak, and one `|AutoCCZ>` request holds 29,961 qubits of the
-  41,000 this machine has beyond its data), 40,082,623,168 ns; the current recipe on 1,088,000 qubits
-  without the two options, 56,433,936,510 ns (−3.5% against 58,470,463,800).
-- **With record areas proved apart and the yoked round's heavy checks under one route** (2026-10-12, our
-  decision), the point is [`Counterfactual_q1048k_heavy_route`](../Inputs/Counterfactual_q1048k_heavy_route/README.md): the staged options `frame-order`
-  and `heavy-route` on the same `.qec` and machine. **8.46 d and 1,047,739 peak qubits** on 1,048,000
-  qubits. One prime is 33,680,292,233 ns, 18 times the paper model's 1.832 s (23 times before): lookups
-  13.26 s, additions 9.92 s, measured fix-ups reserved as taken 4.65 s, streaming between cold and hot
-  storage 3.11 s (5.99 s before), phaseups 1.83 s. With `frame-order` alone a prime is 36,567,237,833 ns
-  (compile only). Of a transfer's 1.21 ms, 0.52 ms are 44 rounds of the whole yoked block at
-  11.8 µs and 0.57 ms the last decode window of its 35,399 syndrome bits a round through one 624 bits/µs
-  decoder.
-- **With the cold merges on the inner check phase** (2026-10-12, our decision), the point is
-  [`Counterfactual_q1048k_merge_phase`](../Inputs/Counterfactual_q1048k_merge_phase/README.md): the lowering option `merge-phase`, with which a merge with a yoked
-  block extracts the block's every-round phase only, as the paper has the streaming "interleaved with the
-  required yoke checks". **8.19 d and 1,047,739 peak qubits** on 1,048,000 qubits. One prime is
-  32,619,908,537 ns, 18 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
-  fix-ups reserved as taken 4.65 s, streaming between cold and hot storage 2.04 s (3.11 s before), phaseups
-  1.83 s. Of a transfer's 0.79 ms, 0.11 ms are its 44 rounds and 0.57 ms the last decode window.
-- **With a yoked block decoded patch by patch** (2026-10-12, our decision), the point is
-  [`Counterfactual_q1048k_cell_decode`](../Inputs/Counterfactual_q1048k_cell_decode/README.md): the staged option `cell-decode`, with which the decode of a merge is
-  one job per patch of the block (the patches derived from the code's declared checks), each stating the
-  window of its own block's rounds. **7.83 d and 1,047,739 peak qubits** on 1,048,000 qubits. One prime
-  is 31,192,693,745 ns, 17 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
-  fix-ups reserved as taken 4.65 s, phaseups 1.83 s, streaming between cold and hot storage 0.62 s (2.04 s
-  before). Of a transfer's 0.24 ms, 0.11 ms are its 44 rounds and 0.02 ms the last decode window.
-- **With the adder's cells overlapping** (2026-10-12, our decisions), the point is
-  [`Counterfactual_q1050k_memory_tails`](../Inputs/Counterfactual_q1050k_memory_tails/README.md): the staged options `memory-tails` and `late-prep`, on 1,050,000
-  qubits, judged in the VM's mode `--memory-tails` (a loop trip in flight is charged what it still holds).
-  **7.29 d and 1,046,643 peak qubits.** One prime is 29,028,089,395 ns, 16 times the paper model's 1.832 s:
-  lookups 13.24 s, additions 8.18 s (9.92 s before), measured fix-ups reserved as taken 4.40 s, phaseups
-  1.83 s, streaming between cold and hot storage 0.62 s. An adder cell starts every 288,510 ns (438,760 ns
-  before): what is left of it is its own surgery, 46 µs to consume the state, 10 µs of reaction and three
-  CNOTs. A lookup's AND still waits 150 µs for a state of its own in a period of 215 µs.
-- **With the lookups' ANDs and release corrections overlapping and a factory's tiles counted once**
-  (2026-10-13), the current point is [`Counterfactual_q1054k_guard_windows`](../Inputs/Counterfactual_q1054k_guard_windows/README.md): the staged options `wide-loops`
-  and `guard-windows` and the factory contracts' workspace without the output's tiles, on 1,054,000 qubits,
-  judged in the VM's mode `--memory-tails`, with |Y+> states served by a factory contract (our decision
-  2026-10-14). **6.65 d and 1,053,667 peak qubits**, all six factories in use at the peak. One prime is
-  26,480,969,820 ns, 14 times the paper model's 1.832 s: lookups 10.14 s, additions 8.09 s, measured
-  fix-ups reserved as taken 3.91 s, X readouts 1.86 s, phaseups 1.48 s, streaming between cold and hot
-  storage 0.61 s. A correction of a lookup's release starts every 65,200 ns, the time it holds the address
-  qubit of its level.
+**From 28.42 days to the installed 6.750 days.** Each step keeps the ones above it, and the VM validated the
+listing of every row.
 
-**What is measured.** Our figures are the current point
-([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
-validated by the installed VM `9dabe3ba` at 2,455,618,125,564,004 ns and 1,116,399 peak qubits on the paper
-machine with 1,500,000 qubits. Runtime terms are the listing's own declared times, read by
-`Tools/GapStudy`: its tables reproduce one prime's span and the program's end to the
-nanosecond. They are the times the VM admitted, not a lower bound on any schedule. No term below comes from
-a counterfactual compile yet (section 6).
+| Step | Runtime | Peak qubits | Machine qubits |
+|---|---:|---:|---:|
+| the listing taken apart here | 28.42 d | 1,116,399 | 1,500,000 |
+| transversal readouts, corrections by AutoCCZ, the first adder trip split off (section 6) | 19.21 d | 1,114,390 | 1,500,000 |
+| the phase gradient on the discrete-log register's blocks, `program-room` (3.4) | 18.86 d | 994,486 | 1,000,000 |
+| the yoked code's outer-check workspace charged (3.3) | 19.05 d | 1,050,388 | 1,051,000 |
+| decodes streamed, latency `10000 + 1000*n/624 ns` per job of 10 rounds (section 6) | 16.11 d | 1,050,388 | 1,051,000 |
+| rounds of the hot data blocks proved local, so they request no route (section 6) | 15.39 d | 1,054,214 | 1,055,000 |
+| rounds of the logical-ancilla blocks proved local too (2.11) | 14.69 d | 1,055,525 | 1,056,000 |
+| `prompt-releases`: a factory's workspace released when it is last used | 14.68 d | 1,047,739 | 1,048,000 |
+| `gadget-read`, `reset-read`: dead blocks read out transversally, not by a surgery | 10.60 d | 1,047,739 | 1,048,000 |
+| `frame-order`, `heavy-route`: record areas proved apart; the yoked round's heavy checks under one route | 8.46 d | 1,047,739 | 1,048,000 |
+| `merge-phase`: a merge with a yoked block extracts its every-round phase only | 8.19 d | 1,047,739 | 1,048,000 |
+| `cell-decode`: a yoked block decoded patch by patch | 7.83 d | 1,047,739 | 1,048,000 |
+| `memory-tails`, `late-prep`: the adder's cells overlap; the VM's mode `--memory-tails` | 7.29 d | 1,046,643 | 1,050,000 |
+| `wide-loops`, `guard-windows`: a lookup's ANDs and release corrections overlap; a factory's tiles counted once | 6.65 d | 1,053,667 | 1,054,000 |
+
+The row at 15.39 days is of the program after its repair of 2026-10-11 (21,696 primes in place of 21,640; 15.35
+days before it), and so are the rows below it. The [installed listing](../Inputs/Standard/README.md) is judged in
+strict mode, without `--memory-tails`: 6.750 days.
+
+One prime, in seconds, against the 1.832 s of the paper's model. Measured fix-ups are reserved as taken.
+
+| At | One prime | Lookups | Additions | Fix-ups | Cold to hot and back | Phaseups |
+|---|---:|---:|---:|---:|---:|---:|
+| 10.60 d | 42.21 | 17.69 | 9.92 | 5.65 | 5.99 | 2.08 |
+| 8.46 d | 33.68 | 13.26 | 9.92 | 4.65 | 3.11 | 1.83 |
+| 8.19 d | 32.62 | 13.26 | 9.92 | 4.65 | 2.04 | 1.83 |
+| 7.83 d | 31.19 | 13.26 | 9.92 | 4.65 | 0.62 | 1.83 |
+| 7.29 d | 29.03 | 13.24 | 8.18 | 4.40 | 0.62 | 1.83 |
+| 6.65 d | 26.48 | 10.14 | 8.09 | 3.91 | 0.61 | 1.48 |
+
+At 6.65 days the X readouts take 1.86 s more. An adder cell starts every 288,510 ns; what is left of it is its own
+surgery, 46 µs to consume the state, 10 µs of reaction and three CNOTs. A correction of a lookup's release starts
+every 65,200 ns, the time it holds the address qubit of its level.
 
 ## 1. Summary
 
@@ -274,7 +226,7 @@ compared:
 
 | Listing | VM verdict | Runtime | Peak qubits |
 |---|---|---:|---:|
-| current point, serial merges (`Counterfactual_q1051k_ws`) | RESOURCE_VALIDATED | 19.05 d | 1,050,388 |
+| the 19.05-day listing, serial merges | RESOURCE_VALIDATED | 19.05 d | 1,050,388 |
 | windows, rounds in row order | RESOURCE_VALIDATED | 35.68 d | 1,056,067 |
 | windows, layered rounds, outcome read by its band | RESOURCE_VALIDATED | 20.24 d | 1,057,940 |
 | windows, also decoded per slot | RESOURCE_VALIDATED | 19.64 d | 1,057,940 |
@@ -432,7 +384,7 @@ prove apart from another call's block.
 F68), and the recipe without `keep-routes` compiles in one pass with no round helper of the surface code
 routed. On 1,055,000 qubits the VM refuses that listing (its peak is 1,055,525). On 1,056,000 qubits it
 validates at 1,269,245,457,103,649 ns against 1,329,924,602,133,029 ns at the point before: −4.56%, 0.70 d.
-One prime is 58,495,724,260 ns. This is the current point, [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md).
+One prime is 58,495,724,260 ns. This is the 14.69-day row of the table at the top.
 
 **`adaptive-pitch`: −1.0%.** The current recipe with that existing option gives a prime of 60,658,936,114
 ns (listing `8050a72a`, not run through the VM): the transversal 25-trip loops run every trip at once. The
@@ -470,7 +422,7 @@ At the paper's accounting, with six factories and its workspace, our layout woul
 
 ### 3.3 The cold code under-counts its outer checks
 
-Our cold code `YokedSurface2D_d11_w16` [[30976,194,44]] (`Inputs/Counterfactual_q3M_cdb/yoked.qec`) uses
+Our cold code `YokedSurface2D_d11_w16` [[30976,194,44]] (`Inputs/PaperMachine_q1M/yoked.qec`) uses
 the paper's parameters (inner d = 11, 256 patches, outer [[256,194,4]]; `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md`).
 Its `outer` phase measures each of the 62 outer checks every 4,444 rounds with one ancilla qubit. Yoked
 surface codes measure those checks by lattice surgery through "an extra row and column of workspace surface
@@ -480,7 +432,7 @@ code patches" (arXiv 2312.04522, l.355–371, as cited in the design document). 
 points up to `PaperMachine_q1M` do not charge. The outer cycle's time is not on the critical path, so the
 runtime figure does not depend on it.
 
-**Charged 2026-10-10** ([`Counterfactual_q1051k_ws`](../Inputs/Counterfactual_q1051k_ws/README.md)).
+**Charged 2026-10-10.**
 `scripts/generators/make_yoked_code.py --workspace` declares the 33 workspace patches in the code
 (`YokedSurface2D_d11_w16_ws` [[34969,194,44]]):
 - their checks join the inner phase;
@@ -661,7 +613,7 @@ Measured 2026-10-10 against that point (19.05 d), staged compiler with the same 
 | merged surgery rounds | `merge-windows` and `layered-windows` (2.9) | RESOURCE_VALIDATED, 1,057,940 peak qubits | 19.64 d | +0.59 d | On our decoder model a window's outcome waits for its merged decode; the serial merge's does not. |
 | both | the two rows above together | RESOURCE_VALIDATED, 1,057,940 peak qubits | 15.05 d | −4.00 d (−21.0%) | Against the streaming decoder alone, the windows save 0.08 d (0.5%). |
 | streamed decodes, constant latency | `stream-decodes` with `decoder_latency_model: 10000 ns` (the compiler and VM of the decoder-latency change; [machine specification](../../../../../MachineSpectable.md#decoder-latency-as-a-function-of-the-input)): every syndrome decode is decoded while its rounds run, and reacts 10 µs after its last round, as the paper assumes | RESOURCE_VALIDATED on 1,051,000 qubits as compiled, 1,050,388 peak qubits, 689 decoders | 15.01 d | −4.04 d (−21.2%) | The bandwidth row above, now as a model rather than a scaled constant: per prime 59.93 s. |
-| streamed decodes, latency growing with the input | the same with `decoder_latency_model: 10000 + 1000*n/624 ns` and the machine's `decoder_window_rounds: 10`: each job of 10 rounds takes 10 µs plus its bits at 624 bits/µs, about 20 µs | RESOURCE_VALIDATED, 1,050,388 peak qubits, 1,107 decoders | 16.11 d | −2.94 d (−15.4%) | Per prime 64.30 s. Which latency function to install is the machine's statement, not the compiler's. **Installed 2026-10-10** (our decision; [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), listing `ac2198b9`). |
+| streamed decodes, latency growing with the input | the same with `decoder_latency_model: 10000 + 1000*n/624 ns` and the machine's `decoder_window_rounds: 10`: each job of 10 rounds takes 10 µs plus its bits at 624 bits/µs, about 20 µs | RESOURCE_VALIDATED, 1,050,388 peak qubits, 1,107 decoders | 16.11 d | −2.94 d (−15.4%) | Per prime 64.30 s. Which latency function to install is the machine's statement, not the compiler's. **Installed 2026-10-10** (our decision; listing `ac2198b9`). |
 
 Measured 2026-10-10 against the installed stream point (16.11 d, 1,050,388 qubits), the VM `bdc535d0`:
 
@@ -691,10 +643,12 @@ weight, and cold accesses that merge only the accessed inner patch (2.8).
 
 ## Reproduce
 
-The two tools below and the listing of
-`FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k_parity` ran once and are no longer
-in the tree; `git show 565dc7fad:<path>` recovers each of them. With that listing joined as
-`g25.sysprog` and `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb`:
+The two tools below, the 28.42-day listing
+(`FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k_parity`) and its inputs
+(`C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb`) are not in the tree;
+`git show 565dc7fad:<path>` recovers each of them. The machine, recipe and VM report of every other row of the
+table at the top are at `dd61f86a9`, in the folders `Resource/Inputs/Counterfactual_*`. With the listing joined as
+`g25.sysprog`:
 
     python -X utf8 FormalRV/Audit/Gidney2025/Resource/Tools/GapStudy/gap_tables.py g25.sysprog $C/execution.cold.inputs
     python FormalRV/Audit/Gidney2025/Resource/Tools/GapStudy/calltree.py g25.sysprog $C/execution.cold.inputs gidneyAddNoCarry__Hot2 --depth 1

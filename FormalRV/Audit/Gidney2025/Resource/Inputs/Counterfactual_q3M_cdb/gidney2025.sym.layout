@@ -1,3 +1,0 @@
-Hot1 surface d=25 wires=[0, expBase)
-Cold YokedSurface2D_d11_w16 d=44 wires=[expBase, expBase + m) stream-to=Hot2[accBase - 6, accBase)
-Hot2 surface d=25 wires=[expBase + m, top)

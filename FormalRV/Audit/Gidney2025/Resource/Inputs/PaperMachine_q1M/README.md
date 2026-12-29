@@ -2,14 +2,13 @@
 
 This is the cold Gidney2025 program compiled from the committed `.qppm` for the paper machine at its own
 1,000,000 qubits (`../Paper/paper.machine`). In this program the phase gradient lives on the discrete-log
-register's blocks (our decision 2026-10-10; Lean repaired in `bdd1c8cc`). It replaces
-[`../Counterfactual_q1500k_accx/`](../Counterfactual_q1500k_accx/README.md) (19.21 d, which needed 1,500,000
-qubits). The [gap study §3.4](../../Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)
+register's blocks (our decision 2026-10-10; Lean repaired in `bdd1c8cc`). The
+[gap study §3.4](../../Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)
 records how the point was found and attributes its qubits against the paper's.
 
 **Result (installed VM `9dabe3ba`, 2026-10-10).** On the paper machine, the listing as compiled is
 **validated: 1,629,848,364,870,939 ns = 18.86 d, 994,486 peak qubits**, 5,514 under the limit. No machine
-field is raised. The only contract of ours is `factory_autoccz`, as at the previous point.
+field is raised. The only contract of ours is `factory_autoccz`.
 
 | Service | VM reservation | Machine limit |
 |---|---:|---:|
@@ -48,8 +47,8 @@ gradient family and its gadget copies (`__Hot1`) are gone. This run does not spl
   Factories are contracts.
 - **Not charged.** The yoked code's outer checks are measured on one ancilla each, not through the extra row
   and column of workspace patches that yoked surface codes use. Charged, the program needs 1,050,388 qubits
-  and the paper machine refuses it: [`../Counterfactual_q1051k_ws/`](../Counterfactual_q1051k_ws/README.md),
-  the current point since 2026-10-10.
+  and the paper machine refuses it
+  ([gap study §3.3](../../Reports/GAP_ATTRIBUTION.md#33-the-cold-code-under-counts-its-outer-checks)).
 
 ## Files
 
@@ -60,23 +59,23 @@ gradient family and its gadget copies (`__Hot1`) are gone. This run does not spl
 | `paper.machine` | the compiler's and the VM's machine, identical to `../Paper/paper.machine` | `99fe35c6…` |
 | `gadgets.sysspec` | `Tools/Staged/make_paper_machine.py`'s loose system specification for this `.qec` | `cb8b7d5d…` |
 | `gidney2025.layout` | the hot/cold layout: cold exponent `[0, expBase + m)`, one hot family above it | `5f214494…` |
-| `spec.args` | the point's specialization (every base 96 below the previous point's, `gradBase = dlogBase = 1280`) | `b231e3c6…` |
-| `execution.inputs` | the execution point; `recBase` and `recTop` 96 below the previous point's | `f4e9cabc…` |
+| `spec.args` | the point's specialization (`gradBase = dlogBase = 1280`) | `b231e3c6…` |
+| `execution.inputs` | the execution point | `f4e9cabc…` |
 | `vm_paper_q1M_9dabe3ba.json` | the installed VM's verdict: `RESOURCE_VALIDATED` | |
 
-The yoked code is `../Counterfactual_q3M_cdb/yoked.qec/`. Read stage folders only through
+The yoked code is `yoked.qec/`. Read stage folders only through
 `python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 
-From the repository root, with `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb` and
+From the repository root, with
 `F=FormalRV/Audit/Gidney2025/Resource/Inputs/PaperMachine_q1M`. Use LF-exact inputs (for example
 `git -c core.autocrlf=false archive`); a CRLF checkout changes the joined md5s.
 
 1. **The cold `.qec`** (about 2 min).
 
        prepare_qec <(join FormalRV/Audit/Gidney2025/Gidney2025.qppm) --code surface --distance 25 \
-         --layout $F/gidney2025.layout --codes-from <(join $C/yoked.qec) $(cat $F/spec.args) \
+         --layout $F/gidney2025.layout --codes-from <(join $F/yoked.qec) $(cat $F/spec.args) \
          --opt synth-rotations --opt fuse-toffoli --opt fuse-ccz --opt fuse-hcxh --opt fuse-cx-pair \
          --opt fuse-cx --opt fuse-cz --opt dead-port-read --opt stream-z --opt fuse-fanout --requires -o cold.qec
 

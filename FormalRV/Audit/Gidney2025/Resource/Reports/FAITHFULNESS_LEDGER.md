@@ -14,7 +14,8 @@ and classifies every difference:
 
 Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yoked code comes from
 `Library/2312.04522/source/main.tex`. The runtime attribution is in
-[RUNTIME_ATTRIBUTION.md](RUNTIME_ATTRIBUTION.md).
+[GAP_ATTRIBUTION.md](GAP_ATTRIBUTION.md). The points named `Counterfactual_…` below are in git at `dd61f86a9`,
+under `FormalRV/Audit/Gidney2025/Resource/Inputs/`.
 
 ## Status of each layer
 
@@ -211,7 +212,7 @@ location counts for the noise bound.
     installed as the paper-machine artifact.
   - The runtime study uses a stated counterfactual machine: `paper.machine` with `qubits` raised and
     nothing else changed.
-- **Runtime: first static attribution** is in [RUNTIME_ATTRIBUTION.md](RUNTIME_ATTRIBUTION.md).
+- **Runtime: first static attribution** is in `Reports/RUNTIME_ATTRIBUTION.md` at `dd61f86a9`.
   - One loop-1 iteration is declared at 0.937 s, against about 9.3 ms in the paper's budget.
   - 87–90% of it is the lookup's serial fan-out (ours).
   - We decided on porting the existing `fuse-fanout` pass into the verified chain to remove it.
@@ -221,7 +222,7 @@ location counts for the noise bound.
 
 ### Findings added 2026-10-07 (cold, fused listing on the fixed VM)
 
-Source: `../Inputs/Counterfactual_q1500k/` (listing, machine, VM reports). VM `a10cb1c0` with H, I and R
+Source: `Counterfactual_q1500k/` (listing, machine, VM reports). VM `a10cb1c0` with H, I and R
 installed, and fix B (`067ead42`), which changes no figure here. Measured-services mode, table
 arguments abstracted, so every figure is an upper bound over the table ranges.
 
@@ -393,7 +394,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   - The listing as compiled for 1,500,000 qubits is now validated on that machine. The first verdict
     refused it on qubits at 1,602,223.
   - Gate and design: `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, "Arms of a `case`".
-  - Verdicts: `../Inputs/Counterfactual_q2M/vm_fan8_{q1500k,q2M}_9dabe3ba.json`.
+  - Verdicts: `Counterfactual_q2M/vm_fan8_{q1500k,q2M}_9dabe3ba.json`.
 - **The S-CCX switch is confirmed in Lean.** `lake build FormalRV.Targets.Gidney2025` plus
   `Semantic.Compilation.SpecText` ran green: 5,410 jobs, 402 rebuilt, 7,996 verifier acceptances, no
   rejection but the gate's own self-test fixture.
@@ -403,7 +404,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   md5 `b2cbb2bc`, 335,092 lines.
   - With the numbers normalised and the lines sorted, it equals fan8's listing.
   - Checkers: C5 all proved; C6 0 not proved; the same 82 overlapping loops are left to the VM.
-  - Installed as the point `../Inputs/Counterfactual_q1500k_sccx/`: validated on the 1.5M machine with fan8's figures (57.17 d, 1,116,399 peak qubits).
+  - Installed as the point `Counterfactual_q1500k_sccx/`: validated on the 1.5M machine with fan8's figures (57.17 d, 1,116,399 peak qubits).
 - **The two schedule fixes are under way, on branches.** Both are our decisions of 2026-10-09.
   - `sysc-dyadic-pow`: `dyadic-clocks` telescopes a power of two in a level loop.
     - `powerProduct(k)`'s level loop totals `c·(2^k − 2) + (k − 1)·d`; `powerProductRelease(k)`'s
@@ -446,7 +447,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
     39.64 d**, 1,116,399 peak qubits, every service reservation unchanged.
   - `check_staged_corpus.py` 65/65 ok; the unit tests `sysc_lin_fact_atoms`, `guarded_parity`,
     `order_facts`, `staged_surgery_window`, `prefetch_magic` and `requires_defines` pass.
-- The point `../Inputs/Counterfactual_q1500k_sccx/` now holds this listing and verdict; its first
+- The point `Counterfactual_q1500k_sccx/` now holds this listing and verdict; its first
   listing (57.17 d) is at `7b0ca742`.
 - GE2021 and CainXu2026 are as above: not VM-checked here.
 - **The parity rewrite is still on its branch.** On `g25-phaseup-parity` the resource ledger is
@@ -466,7 +467,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
 - **Lean.** `lake build FormalRV.Targets.Gidney2025` and `Semantic.Compilation.SpecText` are green (5,400
   jobs). The shared grid lemmas are in `FormalRV/Shor/ProgramAdapters/Semantics/Pair/ParityGridPair.lean`.
   `N_T` is unchanged (878,807,443); one prime prices 133,578 Cliffords, down from 183,963.
-- **Point** `../Inputs/Counterfactual_q1500k_parity/`. The cold `.qec` (`713b41c1`) and listing (`f807fada`)
+- **Point** `Counterfactual_q1500k_parity/`. The cold `.qec` (`713b41c1`) and listing (`f807fada`)
   were compiled by `8940e15c`. C2 has 0 unverified; C5 proves 35,124 separations; C6 proves 878,122 pairs, 0 not
   proved, with the same 82 overlapping loops left to the VM. The installed VM `9dabe3ba` returns
   RESOURCE_VALIDATED: **2,455,618,125,564,004 ns = 28.42 d**, 1,116,399 peak qubits, every service reservation
@@ -502,7 +503,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Root `.qec`** regenerated (md5 `b468e15e`). `Inputs/Paper/paper.machine` gains `factory_autoccz`: nine
   blocks, the CCZ factory's 12 tiles plus 6 for the routing pairs, at its 150 µs (ours; the paper does not
   tally its correction qubits as a factory). `gadgets.sysspec` is unchanged.
-- **Point** `../Inputs/Counterfactual_q1500k_accx/`: cold `.qec` `81f028d8`, listing `f19ee683` with `peel-first` in the recipe.
+- **Point** `Counterfactual_q1500k_accx/`: cold `.qec` `81f028d8`, listing `f19ee683` with `peel-first` in the recipe.
   The installed VM `9dabe3ba` returns RESOURCE_VALIDATED: **1,659,928,715,609,605 ns = 19.21 d**, 1,114,390 peak
   qubits, one factory at a time.
 - **Verification status.** The `.prog` → `.qppm` stage stays proved. The `.qppm` → `.qec` chain prints that
@@ -557,7 +558,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
     registers).
 
 **The yoked workspace charged (2026-10-10).** The current point is
-[`../Inputs/Counterfactual_q1051k_ws/`](../Inputs/Counterfactual_q1051k_ws/README.md).
+`Counterfactual_q1051k_ws`.
 - **Code.** `scripts/generators/make_yoked_code.py --workspace` declares the extra row and column of 33
   workspace patches that measure the outer checks (2312.04522 l.355–371). Their checks join the inner phase
   and their logical Z the outer phase. The result is `YokedSurface2D_d11_w16_ws` [[34969,194,44]], which
@@ -594,7 +595,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   104.4 ms), cold accesses that merge only the accessed patch, and the L2b proof for the surface helpers.
 
 **Streamed decodes installed (2026-10-10, our decision).** The current point is
-[`../Inputs/Counterfactual_q1051k_stream/`](../Inputs/Counterfactual_q1051k_stream/README.md).
+`Counterfactual_q1051k_stream`.
 - **Model.** A machine may declare `decoder_latency_model: F ns`, the latency of a decoding job of `n` bits as
   a nondecreasing expression in `n` (naturals, `+`, `*`, division by a constant, powers, `log2`;
   [machine specification](../../../../../MachineSpectable.md#decoder-latency-as-a-function-of-the-input)). The staged option `stream-decodes` decodes each syndrome band in jobs of the
@@ -623,7 +624,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   is refused on 1,051,000 qubits (peak 1,054,214) and validated on a raised machine line at **15.35 d**
   (−0.75 d).
 - **Adopted (our decision 2026-10-10).** The current point is
-  [`../Inputs/Counterfactual_q1055k_local/`](../Inputs/Counterfactual_q1055k_local/README.md): compiled for
+  `Counterfactual_q1055k_local`: compiled for
   1,055,000 qubits, the listing (`b93a846d`) is validated as compiled at 1,326,484,148,796,855 ns =
   **15.35 d and 1,054,214 peak qubits** (VM `33982b32`), 5.4% over the paper's one million.
 - **Re-recorded on the repaired program (2026-10-11).** After the repair of soundness finding S2
@@ -695,7 +696,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - Compiled for 1,055,000 qubits the VM refuses the listing: 1,311 more qubits are live at the peak
     (1,055,525). On 1,056,000 qubits it validates at 1,269,245,457,103,649 ns = **14.69 d and 1,055,525 peak
     qubits** (15.39 d at the point before: −4.56%), one factory at a time, 1,167 decoders. That is
-    [`../Inputs/Counterfactual_q1056k_ancilla_local/`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md), the current point until 2026-10-12.
+    `Counterfactual_q1056k_ancilla_local`, the current point until 2026-10-12.
   - What it rests on: the check's proofs are the compiler's own; the Lean side has the arithmetic facts the
     prover uses, not the check. The VM of the verdict does not check that a round is local.
 - **Releases not moved late; the current point (2026-10-12, our decision).** The scheduler's late placement
@@ -709,7 +710,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - With it, the recipe of the point before validates with 7,786 fewer qubits at the peak, on three machines:
     1,048,000 qubits at 1,268,697,381,020,629 ns = **14.68 d and 1,047,739 peak qubits**, 1,131 decoders;
     1,056,000 qubits at 1,268,361,976,047,829 ns; 1,064,000 qubits at 1,268,224,813,020,629 ns; the same
-    peak in all three. The first is [`../Inputs/Counterfactual_q1048k_prompt_releases/`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md), the current point until
+    peak in all three. The first is `Counterfactual_q1048k_prompt_releases`, the current point until
     the same day: 4.8% over the paper's one million qubits, where the point before was 5.6%.
   - The time does not fall (-0.04%): the adder cells do not overlap on any of the three machines.
   - The compile-time check of overlapping loops (C6) leaves 155 loops to the VM where it left 92; none is
@@ -727,7 +728,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     Four gadgets take it: the two measured adder cells, the power product's release and the comparison.
   - With both, the recipe and machine of the point before validate at 915,945,758,248,417 ns = **10.60 d
     and 1,047,739 peak qubits**, the same peak and service reservations:
-    [`../Inputs/Counterfactual_q1048k_reset_read/`](../Inputs/Counterfactual_q1048k_reset_read/README.md), the current point. One prime is 42,212,978,158 ns
+    `Counterfactual_q1048k_reset_read`, the current point. One prime is 42,212,978,158 ns
     (58,470,463,800 before): a 6-bit lookup 59.1 ms (84.9), a 32-bit addition 24.3 ms (35.9).
   - What it rests on: `reset-read` has no Lean pass (the tool prints that and writes it into the `.qec`'s
     notes); its rule and bytes are the older lowering's, with which the chain agrees on the 157 corpus
@@ -748,7 +749,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     `heavy-route` (`97c134b2`) runs them after the light checks under one route, their ladders packed:
     11.8 µs a round. The same checks are measured in every round.
   - With both, the `.qec` and machine of the point before validate at 730,802,145,689,749 ns = **8.46 d and
-    1,047,739 peak qubits**: [`../Inputs/Counterfactual_q1048k_heavy_route/`](../Inputs/Counterfactual_q1048k_heavy_route/README.md), the current point. One prime
+    1,047,739 peak qubits**: `Counterfactual_q1048k_heavy_route`, the current point. One prime
     is 33,680,292,233 ns (42,212,978,158 before; 36,567,237,833 with `frame-order` alone, compile only). Routing is at its limit, as before; 1,144 decoders at the peak (1,131).
   - What it rests on: neither option has a Lean statement. `frame-order` rests on the OCaml check C4c and
     on the allocation rule that a unit's own records are at its area's base plus naturals; `heavy-route`
@@ -767,7 +768,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     as for an idle block.
   - The 13 merges with a cold block run 44 rounds of 2,425 ns where they ran 44 of 11,775 ns. The VM of
     record validates the listing at 707,791,297,846,569 ns = **8.19 d and 1,047,739 peak qubits**, the
-    same peak and reservations: [`../Inputs/Counterfactual_q1048k_merge_phase/`](../Inputs/Counterfactual_q1048k_merge_phase/README.md), the current point until the next entry. One
+    same peak and reservations: `Counterfactual_q1048k_merge_phase`, the current point until the next entry. One
     prime is 32,619,908,537 ns (33,680,292,233 before).
   - What it rests on: that the yokes at their declared period suffice while a block is being copied from
     is the paper's assumption, which the paper itself marks as its worry and leaves to future work
@@ -792,7 +793,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     had passed it (it counts a streamed decode's decoders over the decode's span, the VM over its window
     as well); the VM is the judge.
   - The VM of record validates the corrected listing at 676,820,752,989,379 ns = **7.83 d and 1,047,739 peak
-    qubits**, 1,298 decoders at the peak: [`../Inputs/Counterfactual_q1048k_cell_decode/`](../Inputs/Counterfactual_q1048k_cell_decode/README.md), the current
+    qubits**, 1,298 decoders at the peak: `Counterfactual_q1048k_cell_decode`, the current
     point until the next entry. One prime is 31,192,693,745 ns (32,619,908,537 before). The decode of a merge with a cold block
     ends 20 µs after its last round (the hot patch's own job); a transfer takes 0.24 ms (0.79 ms).
   - What it rests on: that a patch of the block may be decoded on its own during a copy, as a surface
@@ -825,7 +826,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     with `late-prep` every operation validates. The whole program was then run once.
   - The VM validates the listing in the mode at 629,850,887,585,355 ns = **7.29 d and 1,046,643 peak qubits** on
     1,050,000, 1,298 decoders at the peak, two factories at a time:
-    [`../Inputs/Counterfactual_q1050k_memory_tails/`](../Inputs/Counterfactual_q1050k_memory_tails/README.md), the current point until the next entry. One prime is 29,028,089,395 ns
+    `Counterfactual_q1050k_memory_tails`, the current point until the next entry. One prime is 29,028,089,395 ns
     (31,192,693,745 before); a 33-bit addition 20.5 ms (25.0 ms); the lookups are unchanged.
   - What it rests on: the mode's rule. Its argument is written (§9.4, §9.9), its cases set every loop beside
     its trips written out, and a generator test does so for random bodies; it has no Lean statement, and

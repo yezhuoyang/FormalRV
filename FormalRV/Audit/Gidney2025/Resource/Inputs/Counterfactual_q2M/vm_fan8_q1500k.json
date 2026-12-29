@@ -1,1 +1,0 @@
-{"status":"ERROR","mode":"resource-only-upper-bound","source":"compiler/_scratch/g25-cold-sys-20261004/fan8/Gidney2025.sysprog","code":"CAPACITY_NOT_ADMITTED","message":"peak qubits upper bound: reservation 1602223 exceeds limit 1500000","line":0,"cpu_seconds":1526.875000}
