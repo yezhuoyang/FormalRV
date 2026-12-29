@@ -8,7 +8,7 @@
 |---|---|---|
 | Source | [`Gidney2025Fixed.prog`](../Gidney2025Fixed.prog/sources): `code surface d=27` + `use ../Gidney2025/Gidney2025.prog` | Lean: Gidney2025's parse (`ArtifactIsG25`) |
 | Logical | [`Gidney2025Fixed.qppm`](../Gidney2025Fixed.qppm/sources): Gidney2025's `.qppm` after the same `code` line, byte for byte | Lean: Gidney2025's artifact (`artifact_eq`) |
-| Code level | [`Gidney2025Fixed.qec`](../Gidney2025Fixed.qec/sources), md5 `b70c1c29…` (joined) | `prepare_qec` below reproduces it byte for byte from the `.qppm` |
+| Code level | [`Gidney2025Fixed.qec`](../Gidney2025Fixed.qec/sources), md5 `b70c1c29…` (joined) | `prepare_qec` below, built at commit `4f6496aa8`, writes it byte for byte from the `.qppm`; the compiler of `dd61f86a9` writes about 900 of its 52,000 lines differently |
 | Listing | [`Gidney2025Fixed.sysprog`](../Gidney2025Fixed.sysprog/sources), md5 `9a61c398…` (joined) | the staged compiler; VM `RESOURCE_VALIDATED` (default mode, `--require-specs`), [`Reports/PointOfRecord/vm.json`](Reports/PointOfRecord/vm.json) |
 
 **Time per run: 2,826,285,906,761,919 ns = 32.71 days** on [`Gidney2025Fixed.machine`](Inputs/Gidney2025Fixed.machine)
@@ -53,7 +53,7 @@ used the good-pair theorem at `1/8`: 74 runs, roughly 1.6 years.)
 |---|---|---|
 | Source | [`Gidney2025FixedLanes.prog`](../Gidney2025FixedLanes.prog/sources): Gidney2025's gadgets by `use`, the lanes' prime loop (`gL1Core`, `gWin`, `gRestLane`, `gRestL`, `gPrimesL`), `gApproxModexpL` and the top | Lean: the parsed program meets Gidney2025's top row (`Lanes/LaneTop.top_semanticL`) |
 | Logical | [`Gidney2025FixedLanes.qppm`](../Gidney2025FixedLanes.qppm/sources) (`prepare_mapped_qppm --accx-open`) | Lean: the pass chain's compilation (`Compilation/LaneArtifact.lane_pins`) |
-| Code level | [`Gidney2025FixedLanes.qec`](../Gidney2025FixedLanes.qec/sources), md5 `3c1a5dfc…` (joined) | `prepare_qec` below reproduces it byte for byte |
+| Code level | [`Gidney2025FixedLanes.qec`](../Gidney2025FixedLanes.qec/sources), md5 `3c1a5dfc…` (joined) | `prepare_qec` below, built at commit `e69d835f3`, writes it byte for byte; the current compiler does not |
 | Listing | not installed: the staged compiler below writes it (md5 `f0183942…`, 7 minutes, 7.2 GB) | **no VM verdict** |
 
 The inputs are [`Gidney2025FixedLanes.inputs`](Inputs/Gidney2025FixedLanes.inputs) and

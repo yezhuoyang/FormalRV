@@ -41,7 +41,8 @@ before, on the cold `.qec` `c537e62f` of `../Counterfactual_q1054k_guard_windows
 
 ## Recipe
 
-From the repository root, with the compiler and VM of the commit that installs this point. The cold `.qec`
+From the repository root, with the compiler and VM of the commit that installs this point; `prepare_qec` built at `57e1e138b`
+writes the cold `.qec` byte for byte, the current compiler does not. The cold `.qec`
 (joined LF md5 `c14e4090fb29c4d6ec1fa793b4f113f6`, about 5 minutes; `44ca6eba…` before 2026-11-02, when the compiler's carried `requires` began to pair renamed formals in the formals' order: `lookupPP` now carries `cb + 2^a - a - 1 ≤ dim` where it carried `posBase + 3*W ≤ cb`, and the listing is byte-identical) is the recipe of
 `../Counterfactual_q1054k_guard_windows/` on the installed `.qppm`, with
 `W=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1051k_ws` and
