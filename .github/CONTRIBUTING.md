@@ -60,6 +60,8 @@ lake build nexpr_canon       # the verified normaliser the compiler calls
 | After a change to | Run |
 |---|---|
 | Lean | `lake build <module>`, or the target of the paper you touched: `lake build FormalRV.Targets.<Paper>` |
+| many Lean modules | `lake build FormalRV.Targets.All`, then `lake lint` (0 findings) |
+| a headline theorem | its statement in [FormalRVChallenge](../FormalRVChallenge/README.md), then `lake comparator --config <its file>` on Linux |
 | a Lean definition or lemma | `python3 scripts/check_duplication.py` (under a minute, no Lean build) |
 | imports across folders | `ocaml compiler/tools/import_rules.ml` |
 | the layout of an audit | `python3 scripts/check_audit_layout.py` |

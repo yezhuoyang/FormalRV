@@ -131,6 +131,11 @@ The compiler's output is checked by certificates and by the VM, which is written
 by hash in every stored verdict; it is not proved in Lean. The machine, factory contracts, physical error
 rates and a paper's own premises are explicit inputs, listed in each audit guide.
 
+**Check the theorems yourself.** [FormalRVChallenge](FormalRVChallenge/README.md) states 46 headline theorems
+in short files that can be read on their own. `lake comparator --paranoid` compares each statement with what
+the library proves, accepts no axiom beyond Lean's three standard ones, and has six kernels check the exported
+proofs again.
+
 ## One gadget through four layers
 
 The animation above follows the Primer's measure-and-reset gadget `mz`: measure a qubit, then apply `X` when
