@@ -254,7 +254,7 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                   _ _ _ _ MapExpr.idM rfl (min w1v (mv - k * w1v)) hclip))))))) ?_
     simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq,
       cxCascadeCost, ppCost, ppRelCost, tailTrip, cliffPPTotalN, toffVentN, Cost.mk.injEq]
-    and_intros <;> first | omega | ring | trivial
+    and_intros <;> first | omega | trivial
   case fin =>
     simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq,
       tailCost, tailToffN, tailMeasN, tailCliffN, tailTrip, Finset.sum_const, Finset.card_range,

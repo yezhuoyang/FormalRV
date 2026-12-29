@@ -71,16 +71,6 @@ variable (ρ : Renaming)
   apply Bool.eq_iff_iff.mpr
   simp
 
-@[simp] theorem qubit_contains (keys : List Lifetimes.Key) (key : Lifetimes.Key) :
-    (keys.map ρ.qubit).contains (ρ.qubit key) = keys.contains key := by
-  apply Bool.eq_iff_iff.mpr
-  simp
-
-@[simp] theorem classical_contains (keys : List Protocol.RecordKey) (key : Protocol.RecordKey) :
-    (keys.map ρ.classical).contains (ρ.classical key) = keys.contains key := by
-  apply Bool.eq_iff_iff.mpr
-  simp
-
 @[simp] theorem unique (keys : List Lifetimes.Key) :
     Lifetimes.unique (keys.map ρ.qubit) = Lifetimes.unique keys := by
   simp only [Lifetimes.unique, List.nodup_map_iff ρ.qubit_injective]
@@ -249,8 +239,10 @@ theorem memory_run (timing : SysParams) {sources targets : List SysOp}
 @[simp] theorem route_ready (state : Protocol.State) (time : Nat) (keys : List Lifetimes.Key) :
     Protocol.routeReady (protocol ρ state) time (keys.map ρ.qubit) =
       Protocol.routeReady state time keys := by
+  have contains := ResourceTransport.qubit_contains ρ.resource
+  simp only [Renaming.resource] at contains
   simp only [Protocol.routeReady, protocol, List.any_map, route, List.all_map,
-    Function.comp_def, qubit_contains]
+    Function.comp_def, contains]
   rfl
 
 theorem protocol_valid (state : Protocol.State) (h : OpImage ρ fromEnv toEnv source target) :

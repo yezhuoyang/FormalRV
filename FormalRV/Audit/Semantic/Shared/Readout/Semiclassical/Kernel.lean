@@ -43,7 +43,7 @@ noncomputable def stageAmp (j : Nat) (b : Bool) (y : Nat) : ℂ :=
 noncomputable def ladderAmp (w z y : Nat) : ℂ :=
   ∏ j ∈ Finset.range w, stageAmp j (z.testBit j) y
 
-theorem FormalRV.Arithmetic.nat_mod_two_pow_succ_eq (y j : Nat) :
+theorem mod_two_pow_succ_eq (y j : Nat) :
     y % 2 ^ (j + 1) = y % 2 ^ j + 2 ^ j * bnat (y.testBit j) := by
   rw [pow_succ, Nat.mod_mul]
   congr 2
@@ -72,7 +72,7 @@ theorem rotPhase_partial (j : Nat) (y : Nat) :
   | 0, _ => by simp [Nat.mod_one, ph_zero]
   | n + 1, h => by
       rw [Finset.prod_range_succ, rotPhase_partial j y n (by omega),
-        FormalRV.Arithmetic.nat_mod_two_pow_succ_eq, ph_add]
+        mod_two_pow_succ_eq, ph_add]
       congr 1
       cases hb : y.testBit n
       · simp [bnat, ph_zero]
@@ -86,7 +86,7 @@ theorem rotPhase_eq (j y : Nat) : rotPhase j y = ph (y % 2 ^ j) (j + 1) :=
 /-- The stage's set-bit factor is the rotations' phase times the Hadamard's sign. -/
 theorem stage_phase (j y : Nat) :
     ph (y % 2 ^ (j + 1)) (j + 1) = rotPhase j y * (if y.testBit j then -1 else 1) := by
-  rw [rotPhase_eq, FormalRV.Arithmetic.nat_mod_two_pow_succ_eq, ph_add]
+  rw [rotPhase_eq, mod_two_pow_succ_eq, ph_add]
   congr 1
   cases hb : y.testBit j
   · simp [bnat, ph_zero]

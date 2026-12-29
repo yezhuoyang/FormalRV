@@ -101,7 +101,7 @@ theorem zhWord_cells {P L ob az nZ cb nR : Nat} (hPL : PL = P * L)
   have hPL1 : P * (L + 1) = P * L + P := by ring
   rw [mulCells_iff]
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_, ?_⟩ <;>
-    rw [zhWord_bit] <;> split_ifs <;> first | rfl | omega | (simp; omega) | simp
+    rw [zhWord_bit] <;> split_ifs <;> first | omega | (simp; omega) | simp
 
 end Words
 

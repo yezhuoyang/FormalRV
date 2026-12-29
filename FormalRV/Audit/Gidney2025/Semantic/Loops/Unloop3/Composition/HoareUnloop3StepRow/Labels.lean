@@ -519,8 +519,7 @@ theorem in_out_agree (acc w : Nat) (hw : w < v "dim") (hB : w < v "cb" ∨ v "cb
   repeat (first
     | rw [wb1_off _ _ _ _ hs] | rw [cb1_off _ _ _ hfl]
     | rw [cb_off _ _ _ _ _ (fun i _ ↦ by omega)]
-    | rw [wbs_off (v "helpBase" + 1) 3 _ _ _ _ (fun i _ ↦ by omega)]
-    | fail "no outer layer")
+    | rw [wbs_off (v "helpBase" + 1) 3 _ _ _ _ (fun i _ ↦ by omega)])
   apply writeBits_congr_at
   apply writeBits_congr_at
   rcases hB with hlo | hhi

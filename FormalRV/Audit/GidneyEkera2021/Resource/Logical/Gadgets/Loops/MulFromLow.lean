@@ -169,7 +169,6 @@ theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   and_intros <;>
     first
       | (rw [Finset.sum_const, Finset.card_range, smul_eq_mul]; ring)
-      | rfl
       | trivial
       | simp
 
@@ -526,11 +525,7 @@ theorem mulFromLowConst_refutes_a_wrong_clifford (dim bits low cst cstInv : Nat)
 theorem mulFromLowConst_refutes_eightyfour :
     ¬ specCostOK geMulLowReq geDefs 64 (geCtxMulLow 64 3 2 3 3) { cliff := 84 } :=
   mulFromLowConst_refutes_a_wrong_clifford 64 3 2 3 3 (by norm_num) { cliff := 84 }
-    (by
-      first
-        | decide
-        | norm_num [mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
-            FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
+    (by decide)
 
 /-- `mulInPlaceConst`'s Clifford count at `(bits, cst, cstInv) = (3, 3, 3)` is `99` and
 `mulFromLowConst`'s at `low = 2` is `85`, so the full-width `define` does not give the narrow
@@ -540,11 +535,7 @@ theorem mulFromLowConst_refutes_the_full_width_clifford :
         { cliff := mulInPlaceCliffN 3 3 3 } :=
   mulFromLowConst_refutes_a_wrong_clifford 64 3 2 3 3 (by norm_num)
     { cliff := mulInPlaceCliffN 3 3 3 }
-    (by
-      first
-        | decide
-        | norm_num [mulInPlaceCliffN, mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
-            FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
+    (by decide)
 
 /-! ## §17 `cosetPrepFromZero` — the column against the artifact
 

@@ -432,7 +432,6 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
       simp only [Option.some_inj, Cost.mk.injEq]
       (and_intros <;> first | trivial | omega)
     · simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
-      all_goals (and_intros <;> first | trivial | omega)
   · simp only [Option.some_inj, ppReleaseCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq,
       Cost.mk.injEq]
     (and_intros <;> trivial)

@@ -80,10 +80,7 @@ def certificate (indexed : ProductionPredicate.lower predicate = some index)
           chosenValid chosenFloors chosenTracked chosenReady fresh data positive rounds
           chosenHeld chosenNames fuel
         refine ⟨after, ?_, ?_, ?_, ?_, ?_⟩
-        · change SparseReplay.Derivation _ _ _ _
-            (DynamicPreparationMatch.spine
-              (RecordChoiceSyntax.tree env serial index left.tree right.tree)) _
-          rw [selectedSpine]
+        · rw [selectedSpine]
           simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
             ite_true, chosen] using replay
         · intro c member
@@ -120,10 +117,7 @@ def certificate (indexed : ProductionPredicate.lower predicate = some index)
           (PlacedRecursiveAllocation.second_ready (left.ready chosen chosenReady fresh)
             leftPorts fresh) fresh data positive rounds chosenHeld chosenNames fuel
         refine ⟨after, ?_, ?_, ?_, ?_, ?_⟩
-        · change SparseReplay.Derivation _ _ _ _
-            (DynamicPreparationMatch.spine
-              (RecordChoiceSyntax.tree env serial index left.tree right.tree)) _
-          rw [selectedSpine]
+        · rw [selectedSpine]
           simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
             Bool.false_eq_true, ite_false, chosen] using replay
         · intro c member

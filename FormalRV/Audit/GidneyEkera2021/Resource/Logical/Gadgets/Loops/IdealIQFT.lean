@@ -336,7 +336,6 @@ theorem gIdealIQFTRead_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, idealReadCost, Cost.mk.injEq]
   and_intros <;>
     first
-      | (trivial; done)
       | (simp)
       | (rw [Finset.mul_sum]; done)
       | (rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul,
@@ -378,7 +377,7 @@ theorem gIdealIQFT_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       - (GExpr.lit 0).eval eenv aenv = nEE.eval eenv aenv := by simp [nexpr_eval]
   rw [htrip]
   simp only [Option.some_inj, idealIQFTCost, idealReadCost, Cost.mk.injEq]
-  and_intros <;> first | (trivial) | (rfl; done) | (simp)
+  and_intros <;> first | (trivial) | (simp)
 
 /-! ### §18e The spec half — `ladderLen`, and the three `Σ`s over it -/
 

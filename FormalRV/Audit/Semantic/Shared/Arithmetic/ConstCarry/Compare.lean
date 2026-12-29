@@ -172,6 +172,8 @@ structure CmpLay (dim xB cB nL r0 : Nat) : Prop where
   rc : r0 + (nL - 1) ≤ cB ∨ cB + nL ≤ r0
 
 set_option hygiene false in
+/-- `cmp_facts ly` puts the bounds and disjointness facts of the comparison layout `ly` in the
+context, for `omega`. -/
 macro "cmp_facts" ly:term : tactic => `(tactic| (
   have := ($ly).h2; have := ($ly).dx; have := ($ly).dc; have := ($ly).dr; have := ($ly).sep
   have := ($ly).rx; have := ($ly).rc))

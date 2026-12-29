@@ -46,6 +46,7 @@ private def appendParts? (expression : Expr) : Option (Expr × Expr) :=
     some (expression.getAppArgs[1]!, expression.getAppArgs[2]!)
   else none
 
+/-- `sys_check_operations` proves a check over a finite operation list, one operation at a time. -/
 elab "sys_check_operations" : tactic => do
   let goal ← getMainGoal
   goal.withContext do

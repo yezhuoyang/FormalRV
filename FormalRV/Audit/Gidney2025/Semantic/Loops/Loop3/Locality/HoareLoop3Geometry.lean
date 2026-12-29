@@ -45,19 +45,19 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
       (.add (.var "helpBase") (.mul (.lit 3) (.add (.var "ell") (.lit 2))))
       (.var "addrBase")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have ha : SProp'.holds gDefs F c (.cmp .le
       (.add (.var "addrBase") (.mul (.lit 2) (.var "w3"))) (.var "ppBase")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have hf : SProp'.holds gDefs F c (.cmp .le
       (.add (.sub (.add (.var "cb") (.pow (.lit 2) (.mul (.lit 2) (.var "w3"))))
         (.mul (.lit 2) (.var "w3"))) (.mul (.lit 3) (.var "ell"))) (.var "recTop")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have hd : SProp'.holds gDefs F c (.cmp .le (.var "recTop") (.var "dim")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have val (s : String) := valN_var gDefs F c s (v s) (hv s)
   have he' := le_of_holds _ _ _ _ _ 2 (v "ell") (evalF_lit_any _ _ _ _) (val "ell") he
   have hh' := le_of_holds _ _ _ _ _ _ _
@@ -114,22 +114,22 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
       (.add (.var "helpBase") (.mul (.lit 3) (.add (.var "ell") (.lit 2))))
       (.var "addrBase")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have ha : SProp'.holds gDefs F c (.cmp .le
       (.add (.var "addrBase") (.mul (.lit 2) (.var "w3"))) (.var "ppBase")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have hs : SProp'.holds gDefs F c (.cmp .le
       (.add (.sub (.add (.var "cb") (.pow (.lit 2) (.mul (.lit 2) (.var "w3"))))
         (.mul (.lit 2) (.var "w3"))) (.mul (.lit 3) (.var "ell"))) (.var "rslot")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have ht : SProp'.holds gDefs F c (.cmp .lt (.var "rslot") (.var "recTop")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have hd : SProp'.holds gDefs F c (.cmp .le (.var "recTop") (.var "dim")) := by
     unfold stepRow at hr
-    repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
+    repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have val (s : String) := valN_var gDefs F c s (v s) (hv s)
   have hh' := le_of_holds _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _ (val "helpBase")

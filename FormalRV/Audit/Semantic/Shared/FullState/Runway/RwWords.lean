@@ -192,6 +192,6 @@ theorem rtw_bit (pb wb xw n ctrl PL : Nat) (t : Nat × Nat × Nat) (q : Nat) :
       else if pb ≤ q ∧ q < pb + PL then t.2.1.testBit (q - pb) else false := by
   unfold rtwN
   simp only [testBit_setRegN, Nat.zero_testBit]
-  split_ifs <;> first | rfl | (simp; omega) | simp_all
+  split_ifs <;> first | rfl | simp_all
 
 end FormalRV.Audit.Shared.Runway

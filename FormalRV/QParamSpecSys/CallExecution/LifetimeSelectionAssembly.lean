@@ -327,6 +327,7 @@ private def assemble (timing env operations initial expected : Expr) : TacticM E
     m!"ordinary local peak {maxLocal}; omitted live leases up to {maxRetained}")
   return proof
 
+/-- `lifetime_by_selection` proves a lifetime check from the leases that each step selects. -/
 elab "lifetime_by_selection" : tactic => do
   let goal ← getMainGoal
   goal.withContext do

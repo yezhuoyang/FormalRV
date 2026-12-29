@@ -199,16 +199,6 @@ def ResourceSame (de : DefEnv) (fuel : Nat) (c : Ctx) (B1 B : SpecBlock) : Prop 
 
 /-! ## §3 The rules -/
 
-/-- The five `Cost` keys are the only ones `specCostOK` constrains; the other five are `True`.
-    Naming the split once is what keeps every rule below to a single `cases`. -/
-private theorem costKey_cases (k : ResKey) (x : Cost) (z : ℤ) :
-    (match k with
-     | .toffoli => (x.toff : ℤ) = z | .t => (x.t : ℤ) = z | .clifford => (x.cliff : ℤ) = z
-     | .rot => (x.rot : ℤ) = z | .meas => (x.meas : ℤ) = z | _ => True)
-    ↔ (match k with
-       | .toffoli => (x.toff : ℤ) = z | .t => (x.t : ℤ) = z | .clifford => (x.cliff : ℤ) = z
-       | .rot => (x.rot : ℤ) = z | .meas => (x.meas : ℤ) = z | _ => True) := Iff.rfl
-
 /-- **The sequence rule.**  The resource analogue of Hoare's
     `{A} p {B} → {B} q {C} → {A} p;q {C}`: costs add along `⨾`.
 

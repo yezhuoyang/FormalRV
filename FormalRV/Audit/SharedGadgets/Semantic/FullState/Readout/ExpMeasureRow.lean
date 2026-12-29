@@ -108,7 +108,6 @@ theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z 
       else if rb ≤ q ∧ q < rb + n then false else z.testBit q := by
     intro q
     simp only [p, emPN, testBit_setRegN, Nat.zero_testBit]
-    try (split_ifs <;> first | rfl | omega)
   have hbands := FormalRV.QParamSpec.BasisMeasBasis.emFold_bands xw cb rb n (getRegN z xw n)
     (Nat.testBit p) (fun a b ha hb ↦ by omega) (fun a b ha hb ↦ by omega)
     (fun a b ha hb ↦ by omega)

@@ -300,7 +300,9 @@ private def singleDataCall? (timing env actions inputs : Expr)
   if proof.hasMVar then throwError "closed call admission has unresolved obligations"
   return some proof
 
+/-- `call_memory_by_parts` proves a call memory check from proofs of its parts. -/
 syntax "call_memory_by_parts" : tactic
+/-- `call_memory_cached` proves a call memory check from summaries that are already proved. -/
 syntax "call_memory_cached" : tactic
 elab_rules : tactic
   | `(tactic| call_memory_by_parts) => do

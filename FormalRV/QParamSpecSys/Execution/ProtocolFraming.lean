@@ -109,7 +109,6 @@ theorem valid_framed {env : String → Nat} {foreign localState : State} {op : S
     cases kind : op.kind <;> simp only [kind, Bool.and_eq_true] at body ⊢
     all_goals first
       | exact body
-      | exact readsControl body
       | exact ⟨body.1, readsFrame body.2⟩
       | exact ⟨body.1, readsControl body.2⟩
       | exact ⟨body.1, readsRaw body.2⟩

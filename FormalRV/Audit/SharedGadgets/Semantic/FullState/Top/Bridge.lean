@@ -42,7 +42,7 @@ theorem topU4_bit (bits N pb wb xw n ctrl e j j' q : Nat) :
       else if pb ≤ q ∧ q < pb + bits then (1 + j * N).testBit (q - pb) else false := by
   unfold topU4
   simp only [testBit_setRegN, Nat.zero_testBit]
-  split_ifs <;> first | rfl | (simp; omega) | simp_all
+  split_ifs <;> first | rfl | simp_all
 
 theorem getRegN_eq_of_bits {x b n v : Nat} (hv : v < 2 ^ n)
     (h : ∀ i, i < n → x.testBit (b + i) = v.testBit i) : getRegN x b n = v := by

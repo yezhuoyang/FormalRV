@@ -61,7 +61,6 @@ theorem prepared_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v
     (fun _ _ ↦ rfl)]
   apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
-  change (ampCtx c (fiberAmp v S α canon)).lookupAmp "α" (encode v p) = _
   simp only [ampCtx, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true]
   exact fiberAmp_encode v S α canon hcan p hp
 

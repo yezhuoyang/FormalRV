@@ -57,7 +57,7 @@ instance (c : Ctx) (e : SExpr) : Decidable (Supplied c e) :=
     Supplied c (.var name) ↔ name ∈ c.vars.map Prod.fst := by
   simp [Supplied, check]
 
-@[simp] theorem supplied_lit (c : Ctx) (n : Nat) : Supplied c (.lit n) := rfl
+@[simp] theorem supplied_lit (c : Ctx) (n : Nat) : Supplied c (.lit n) ↔ True := iff_true_intro rfl
 
 @[simp] theorem supplied_add (c : Ctx) (a b : SExpr) :
     Supplied c (.add a b) ↔ Supplied c a ∧ Supplied c b := by

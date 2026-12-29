@@ -601,11 +601,11 @@ noncomputable def kappa : ℝ := 4 * Real.exp (-2) / Real.pi ^ 2
 
 /-! ## Sanity lemmas about the new defs -/
 
-@[simp] theorem basis_vector_self (n k : Nat) (h : k < n) :
+theorem basis_vector_self (n k : Nat) (h : k < n) :
     basis_vector n k ⟨k, h⟩ 0 = 1 := by
   simp [basis_vector]
 
-@[simp] theorem basis_vector_zero_apply_zero (n : Nat) (h : 0 < n) :
+theorem basis_vector_zero_apply_zero (n : Nat) (h : 0 < n) :
     basis_vector n 0 ⟨0, h⟩ 0 = 1 := by
   simp [basis_vector]
 

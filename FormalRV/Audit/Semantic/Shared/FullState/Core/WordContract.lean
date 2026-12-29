@@ -781,7 +781,7 @@ wires. -/
 theorem word_testBit_ne {dim x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^ dim) (hne : x ≠ y) :
     ∃ q, q < dim ∧ x.testBit q ≠ y.testBit q := by
   by_contra h
-  push_neg at h
+  push Not at h
   apply hne
   apply Nat.eq_of_testBit_eq
   intro q

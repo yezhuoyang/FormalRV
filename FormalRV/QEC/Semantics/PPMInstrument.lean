@@ -330,6 +330,7 @@ def IZ : Matrix (Fin 4) (Fin 4) ℂ := !![1,0,0,0; 0,-1,0,0; 0,0,1,0; 0,0,0,-1]
 /-- `Z ⊗ Z` — their product. -/
 def ZZ : Matrix (Fin 4) (Fin 4) ℂ := !![1,0,0,0; 0,-1,0,0; 0,0,-1,0; 0,0,0,1]
 
+/-- `mat4` proves an equation of 4 × 4 matrices entry by entry. -/
 macro "mat4" : tactic =>
   `(tactic| (ext i j; fin_cases i <;> fin_cases j <;>
       simp [ZI, IZ, ZZ, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply] <;> norm_num))

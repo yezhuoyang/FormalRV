@@ -15,6 +15,7 @@ namespace FormalRV.QParamSpecPPM.KernelSyntax
 
 open Lean Meta Elab Tactic
 
+/-- `qppm_kernel_rfl` closes an equation by reflexivity and leaves the check to the kernel. -/
 elab "qppm_kernel_rfl" : tactic => withMainContext do
   let goal ← getMainGoal
   let expected ← instantiateMVars (← goal.getType)

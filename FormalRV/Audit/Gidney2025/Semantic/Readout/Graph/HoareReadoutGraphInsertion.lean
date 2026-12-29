@@ -30,7 +30,7 @@ theorem testBit_add_pow (a k : Nat) (h : a.testBit k = false) (j : Nat) :
     | zero => simp [Nat.testBit_zero, Nat.add_mod, ha]
     | succ j =>
       have hd : (a + 1) / 2 = a / 2 := by omega
-      simpa only [Nat.pow_zero, Nat.testBit_add_one, Nat.add_one_ne_zero, ↓reduceIte, hd]
+      simp only [Nat.pow_zero, Nat.testBit_add_one, Nat.add_one_ne_zero, ↓reduceIte, hd]
   | succ k ih =>
     have hk : (a / 2).testBit k = false := by
       simpa only [Nat.testBit_add_one] using h

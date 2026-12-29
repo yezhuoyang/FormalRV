@@ -103,6 +103,8 @@ structure CosetLay (dim zB cB nL ctl cb m : Nat) : Prop where
   rctl : ctl < cb ∨ cb + m * (2 * nL) ≤ ctl
 
 set_option hygiene false in
+/-- `coset_facts ly` puts the bounds and disjointness facts of the preparation layout `ly` in the
+context, for `omega`. -/
 macro "coset_facts" ly:term : tactic => `(tactic| (
   have := ($ly).h2; have := ($ly).dz; have := ($ly).dc; have := ($ly).dctl; have := ($ly).dr
   have := ($ly).sep; have := ($ly).cz; have := ($ly).cc; have := ($ly).rz; have := ($ly).rc

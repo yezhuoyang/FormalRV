@@ -523,7 +523,6 @@ theorem spectLHL_basis (F : Nat) (c : Ctx) (v : String → Nat)
     | (exfalso; omega)
     | rfl
     | (rw [← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight]; congr 1; omega)
-    | (simp only [Nat.sub_zero])
     | exact (hzq (by omega)).symm
 
 theorem out_basisL (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))

@@ -92,8 +92,6 @@ theorem table_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
     (elabAt gGadgets aenv (G + 4) env (tableS.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (tableC v aenv) := by
   rw [table_shape]
-  change (elabAt gGadgets aenv (G + 4) env (TableLoop.tblLoopCirc _ _ _ _ _ _)).toBaseCom
-    aenv (v "dim") env 0 = _
   exact TableLoop.tbl_loop_lower (v "dim") (2 * v "w3") (v "tOff") (v "ppBase")
     (v "helpBase") 3 (v "ell" + 1) G _ _ _ _ _ _ aenv env env rfl (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)

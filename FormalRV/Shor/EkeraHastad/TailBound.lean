@@ -2,7 +2,7 @@ import FormalRV.Shor.EkeraHastad.EkeraEndToEnd
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Data.Int.Star
+import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Algebra.Order.Star.Real
 
 /-!

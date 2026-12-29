@@ -141,6 +141,8 @@ structure StepLay (dim zB cB nL ctl r0 rec rc : Nat) : Prop where
   r0_c : r0 + (nL - 1) ≤ cB ∨ cB + nL ≤ r0
 
 set_option hygiene false in
+/-- `step_facts ly` puts the facts of the step layout `ly`, including those of its adder and its
+comparison, in the context, for `omega`. -/
 macro "step_facts" ly:term : tactic => `(tactic| (
   add_facts ($ly).add; cmp_facts ($ly).cmp
   have := ($ly).hrec; have := ($ly).rec_z; have := ($ly).rec_c; have := ($ly).rec_ctl

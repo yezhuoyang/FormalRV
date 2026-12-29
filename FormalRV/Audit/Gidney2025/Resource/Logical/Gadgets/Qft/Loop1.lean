@@ -314,7 +314,7 @@ theorem gLoop1_vent_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · congr 1
       simp only [gMaskCell, Cost.mk.injEq, apply_ite Cost.t, apply_ite Cost.toff,
         apply_ite Cost.cliff, apply_ite Cost.rot, apply_ite Cost.meas]
-      and_intros <;> first | rfl | simp
+      and_intros <;> simp
   · congr 1
     have hsum : ∑ b ∈ Finset.range Wv, ∑ s ∈ Finset.range (2 ^ av),
         (if (tb (tv + s)).testBit b then 1 else 0) =

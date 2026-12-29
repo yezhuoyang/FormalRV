@@ -455,7 +455,7 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
   by_cases cL : q < v "cb" + k * bandWidth v
   · (ite_omega; simp only [Nat.sub_zero])
     exact e1
-  · (ite_omega; try simp only [Nat.sub_zero])
+  · ite_omega
     rw [Nat.testBit_shiftRight,
       show v "cb" + k * bandWidth v + bandWidth v + (q - (v "cb" + k * bandWidth v +
         bandWidth v)) = q by omega, e1]

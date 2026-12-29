@@ -624,14 +624,14 @@ theorem hCtrlCost_isSome (n : Nat) : (hCtrlCost n).isSome := by
 @[simp] theorem blocksCost_meas (p : Nat × Nat) : (blocksCost p).meas = 0 := by
   obtain ⟨r, x⟩ := p; rfl
 
-@[simp] theorem xCtrlCost_meas_eq_zero {n : Nat} {c : Cost} (h : xCtrlCost n = some c) :
+theorem xCtrlCost_meas_eq_zero {n : Nat} {c : Cost} (h : xCtrlCost n = some c) :
     c.meas = 0 := by
   match n, h with
   | 0, h => cases h; rfl
   | 1, h => cases h; rfl
   | _ + 2, h => cases h; exact blocksCost_meas _
 
-@[simp] theorem hCtrlCost_meas_eq_zero {n : Nat} {c : Cost} (h : hCtrlCost n = some c) :
+theorem hCtrlCost_meas_eq_zero {n : Nat} {c : Cost} (h : hCtrlCost n = some c) :
     c.meas = 0 := by
   match n, h with
   | 0, h => cases h; rfl

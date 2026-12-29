@@ -65,7 +65,7 @@ theorem state_consistent (v : String → Nat) (h : StepLayout v) (x y ad b : Nat
       (((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
       (⟨j, hj, rfl⟩ | rfl)
   all_goals simp only [ModAddBackRow.flagW] at he ⊢
-  all_goals first | rfl | omega | (congr 1; omega)
+  all_goals first | omega | (congr 1; omega)
 
 theorem input_meets (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : StepLayout v) (g : BasisFn) :

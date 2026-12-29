@@ -63,7 +63,7 @@ theorem rw_pure_selected_ge_recoverableJ_compl
       then (bandReadsProb dim ((List.range ((ℓ + m) + ℓ)).map (fun i ↦ xw + i)) v
         ((U * actual) * (U * actual)ᴴ)).re else 0 := by
   intro actual U
-  letI : NeZero N := ⟨by omega⟩
+  have : NeZero N := ⟨by omega⟩
   obtain ⟨hp2, hq2, hdlog, hs, -⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
       p q d m N hpp hqq hNpq hodd hD
   subst hNpq hL hdlog

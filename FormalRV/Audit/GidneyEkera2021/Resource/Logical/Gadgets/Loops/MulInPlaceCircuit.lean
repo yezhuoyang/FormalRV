@@ -535,7 +535,6 @@ theorem mulAccConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   and_intros <;>
     first
       | (rw [Finset.sum_const, Finset.card_range, smul_eq_mul]; ring)
-      | rfl
       | trivial
       | simp
 

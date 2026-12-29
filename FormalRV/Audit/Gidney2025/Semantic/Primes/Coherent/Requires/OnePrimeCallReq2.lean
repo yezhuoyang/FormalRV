@@ -245,8 +245,6 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
     | exact hM
     | (apply holds_le <;> valn hvv, hw
        all_goals first | omega | (simp only [hc4c, HoareUnloop3RecordSource.fourthWidth] at *; omega))
-    | (apply holds_lt <;> valn hvv, hw
-       all_goals omega)
     | (apply holds_eq <;> valn hvv, hw
        rfl)
 

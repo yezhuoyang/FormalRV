@@ -149,11 +149,6 @@ end FormalRV.Audit.SharedGadgets.SemanticProof
 #verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.testBit_bitsFold
 #verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.testBit_ppWordN
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-
-open FormalRV.QParamSpec
-
 namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
 open FormalRV.Core

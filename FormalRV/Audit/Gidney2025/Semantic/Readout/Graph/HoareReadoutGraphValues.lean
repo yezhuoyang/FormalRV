@@ -130,7 +130,7 @@ theorem foldl_range_mul_eq_prod (g : Nat → Nat) (n : Nat) :
   | zero => rfl
   | succ n ih =>
     rw [List.range_succ, List.foldl_append, Finset.prod_range_succ]
-    simpa only [List.foldl_cons, List.foldl_nil, ih]
+    simp only [List.foldl_cons, List.foldl_nil, ih]
 
 theorem clean_value (F : Nat) (c : Ctx) (W B S C Z : SExpr) (w b s cb z : Nat)
     (hw : SExpr.evalF defs (F + 1) c W = (w : ℂ))

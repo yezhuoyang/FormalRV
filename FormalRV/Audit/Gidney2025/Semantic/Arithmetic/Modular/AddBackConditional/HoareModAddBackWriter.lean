@@ -141,7 +141,7 @@ theorem writer_basis (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
           ¬ (v "cb" ≤ q ∧ q < v "cb" + v "bits")) ∨ v "dim" ≤ q by
             unfold flagW; omega) with hq | hq | hq | hq | hq | hq | hq | hq <;>
     simp (disch := unfold flagW at *; omega) only [ite_eq_left, ite_eq_right] <;>
-    first | rfl | (congr 1; omega) | (rw [high q (by omega)]) |
+    first | (congr 1; omega) | (rw [high q (by omega)]) |
       (split_ifs <;> first | rfl | (congr 1; omega))
 
 #verify_clean is_basis

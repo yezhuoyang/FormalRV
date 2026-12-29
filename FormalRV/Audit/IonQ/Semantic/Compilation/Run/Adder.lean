@@ -188,7 +188,6 @@ theorem fwdProp_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (X Y : 
         (List.zip ["nSeg"] [nSeg] ++ env)) V)
     (g := fun k ↦ fwd3 (wA V) (wB V) (wC V) n m X Y f (k + 1) (k + 1) k) nSeg
     (fun k hk s' hs' hw' ↦ by
-      beta_reduce at hw' ⊢
       rw [exec_ite]
       by_cases hk0 : k = 0
       · subst hk0

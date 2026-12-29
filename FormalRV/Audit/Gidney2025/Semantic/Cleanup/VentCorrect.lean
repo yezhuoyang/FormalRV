@@ -216,7 +216,7 @@ theorem vcSign_unit (mB st tB tS : Nat) (f : BasisFn) :
 
 /-- `A ρ Aᴴ` on a rank-one `ρ` is rank-one again — the same step `c_eval_embedU_pure` takes for a
 `Com.embedU`, at an arbitrary matrix. -/
-theorem FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (dim : Nat)
+theorem conj_outer_product_vec (dim : Nat)
     (A : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     A * (v * vᴴ) * Aᴴ = (A * v) * (A * v)ᴴ := by
   simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
@@ -233,7 +233,7 @@ theorem vcChain_is_vcU (dim mB st tB tS N : Nat)
   show pureOf dim f
       = vcU dim mB st tB tS f W * (f_to_vec dim f * (f_to_vec dim f)ᴴ)
         * (vcU dim mB st tB tS f W)ᴴ
-  rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂, vcU_vec dim mB st tB tS N ht f W hW,
+  rw [conj_outer_product_vec, vcU_vec dim mB st tB tS N ht f W hW,
     unit_smul_pure _ (vcSign_unit mB st tB tS f W) _]
   rfl
 

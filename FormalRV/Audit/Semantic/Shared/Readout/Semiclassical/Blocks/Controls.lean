@@ -173,7 +173,7 @@ theorem recFlip_word (hfit : R0 + nE ≤ dim) (a r z : Nat) :
   | j + 1, hj => by
       have ih := recFlip_word hfit a r z j (by omega)
       unfold recFlip
-      rw [Matrix.mul_assoc, ih, FormalRV.Arithmetic.nat_mod_two_pow_succ_eq r j]
+      rw [Matrix.mul_assoc, ih, mod_two_pow_succ_eq r j]
       by_cases hb : r.testBit j
       · rw [ite_eq_left hb, hb, show word dim (blkWord xw wE R0 nE a (r % 2 ^ j) z) =
           f_to_vec dim (Nat.testBit (blkWord xw wE R0 nE a (r % 2 ^ j) z)) from rfl,

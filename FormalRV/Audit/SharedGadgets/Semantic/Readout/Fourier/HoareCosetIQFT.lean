@@ -203,7 +203,7 @@ theorem modular_residue_fibres (g N ℓ m d j k : Nat) (hg : g.Coprime N)
     (∑ z : Fin N, Complex.normSq (∑ ab ∈ pairs,
       (if (label ab).val = z.val then (1 : ℂ) else 0) * amplitude ab)) =
         ehProb ℓ m d j k := by
-  letI : NeZero N := ⟨by omega⟩
+  have : NeZero N := ⟨by omega⟩
   dsimp only
   let S := (Finset.range (2 ^ (ℓ + m))).product (Finset.range (2 ^ ℓ))
   let label := fun ab : Nat × Nat ↦

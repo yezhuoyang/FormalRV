@@ -42,17 +42,19 @@ open FormalRV.QParamSpec.Parser
 
 namespace FormalRV.QParamSpecPPM.SpecParse
 
-/-! ## §1 The three things the PPM spec surface does that `QParamParser` refuses
+/-! ## §1 Three differences between the PPM spec text and `QParamParser`
 
-Measured, not assumed: fed its own lines verbatim, the reader refuses **all 227** blocks in the
-corpus. `scripts/lean_checks/CheckQppmSpecParse.lean` §1 reports the split and re-measures it on
-every run.
+`QParamParser` refuses a `.qppm` spec block as it is stored, for three reasons:
 
-| cause | blocks | what it is |
-|---|---|---|
-| `·` for multiplication | 165 | the shipped corpus's surface is `·`/` mod `/`<=`; `QParamParser` reads `*`/`%`/`≤`. `QParamFromProg`'s docstring records the two surfaces as a migration in progress. |
-| `frame`/`magicT`/`synthEps`/`bound` | 60 | the PPM `resource` line is a different vocabulary — `ResKey` fixes ten names and none of those four is among them |
-| `within \|\|.\|\| <= e` | 2 | an appended suffix, not part of the ket; `parseAssertion` requires the line to close on `}}` |
+| cause | what it is |
+|---|---|
+| `·` for multiplication | the text has `·`, ` mod `, `<=`; `QParamParser` reads `*`, `%`, `≤` |
+| `frame`, `magicT`, `synthEps`, `bound` | keys of the PPM `resource` line, not in `ResKey` |
+| `within \|\|.\|\| <= e` | a suffix; `parseAssertion` requires the line to close on `}}` |
+
+`semanticLines` removes the three. A row with the suffix `within ||Tr_anc(.)||_1 <= E`, which every
+compiled row has, is read by `TraceNormSurface`; `scripts/lean_checks/CheckQppmSpecParse.lean` reads
+all rows of the corpus with it.
 
 **The `resource` line is dropped, not translated, and that has a consequence to state out loud.**
 The PPM resource column already has its checker — `Spec.specPPMCostOK`, which reads
@@ -84,9 +86,7 @@ def cutWithin (l : String) : String × Option String :=
 def normOps (l : String) : String := l.replace "·" "*"
 
 /-- **The semantic lines of a `.qppm` spec block**, in the surface `QParamParser` reads, plus the
-`within` bounds that were cut.  One copy — `scripts/lean_checks/CheckQppmSpecParse.lean` imports
-this rather than restating it; two copies of a slicer is how a checker comes to agree with a bug
-instead of catching it, which is the reasoning `SourceSpecs.lean` already gives for itself. -/
+`within` bounds that were cut. The readers and the scripts import this one definition. -/
 def semanticLines (lines : List String) : List String × List String :=
   -- Join before removing a resource column: its continuation lines belong to that column.
   let joined := logicalLines (specKeywords ++ ["∀", "∃", "verify"]) lines

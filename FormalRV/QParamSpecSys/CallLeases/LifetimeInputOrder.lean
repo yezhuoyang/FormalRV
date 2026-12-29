@@ -33,8 +33,7 @@ theorem advance_projected (timing : SysParams) (env : String → Nat) (inputs : 
     · simp [present]
   have new : (allocationKeys env op ++ workspaceKeys env op).filter inputs.contains = [] := by
     apply List.filter_eq_nil_iff.mpr
-    intro key opened
-    intro belongs
+    intro key opened belongs
     exact (privateOps key (List.contains_iff_mem.mp belongs)).2 opened
   rw [old, new, List.append_nil]
 

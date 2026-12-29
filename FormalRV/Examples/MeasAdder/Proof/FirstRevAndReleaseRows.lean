@@ -165,6 +165,7 @@ theorem ma_vMFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
     Circuit side is `CX(2,4); CX(2,3); H(2); measure 2; when: … X(2)`, i.e.
       wire4 ↦ b4 ⊕ b2,  wire3 ↦ b3 ⊕ b2,  wire2 ↦ 0,  wires 0/1 untouched. -/
 
+/-- `vmf_bits v` proves a fact about a bit of `vMFirstNat v` by trying all values of `v`'s bits. -/
 macro "vmf_bits " v:ident : tactic =>
   `(tactic|
     (simp only [vMFirstNat, testBit_relNat, testBit_cxNat]

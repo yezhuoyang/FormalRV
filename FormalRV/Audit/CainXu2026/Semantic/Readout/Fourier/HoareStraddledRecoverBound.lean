@@ -225,7 +225,7 @@ theorem pure_iqft_selected_ge_recoverableS
         ((U * actual) * (U * actual).conjTranspose)).re else 0 := by
   subst hnE hnA
   intro bg actual U
-  letI : NeZero N := ⟨by omega⟩
+  have : NeZero N := ⟨by omega⟩
   obtain ⟨hp2, hq2, hdlog, hs, -⟩ :=
     FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum p q d m N hpp hqq hNpq hodd hD
   subst hNpq hdlog

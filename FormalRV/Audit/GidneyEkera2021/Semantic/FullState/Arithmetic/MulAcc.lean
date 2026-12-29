@@ -90,7 +90,6 @@ theorem mac_loop {dim bits cst src acc add : Nat} (L : Layout dim bits acc add)
     (fun z ↦ setRegN_setRegN_same _ _ _ _ _)
     (fun k z _ hz ↦ by unfold macStep addConstN; exact setRegN_lt hz (by omega))
     (fun k w _ hw ↦ by
-      beta_reduce at hw ⊢
       unfold macStep addConstN
       rw [setRegN_comm (Or.inl (show acc + bits ≤ add by omega)), hw])
   refine hloop.congr (fun z _ ↦ ?_)

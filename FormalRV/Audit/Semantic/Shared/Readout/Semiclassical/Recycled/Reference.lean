@@ -6,7 +6,7 @@ import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 import FormalRV.QParamSpec.Basis.Readout.QftPhases
 import FormalRV.QParamSpec.Basis.Probability.BandFibreProbability
-import Mathlib.Data.Int.Star
+import Mathlib.Algebra.Order.Star.Int
 
 /-!
 # The recycled readout's registers and branch amplitudes

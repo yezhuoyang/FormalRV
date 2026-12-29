@@ -282,12 +282,12 @@ theorem invert_SDAG {dim : Nat} (q : Nat) :
   simp only [neg_zero]
 
 /-- `invert (SKIP ; c) = (invert c) ; SKIP` — direct corollary of invert_seq + invert_SKIP. -/
-@[simp] theorem invert_seq_SKIP_l {dim : Nat} (c : BaseUCom dim) :
+theorem invert_seq_SKIP_l {dim : Nat} (c : BaseUCom dim) :
     invert (UCom.seq SKIP c) = UCom.seq (invert c) SKIP := by
   rw [invert_seq, invert_SKIP]
 
 /-- `invert (c ; SKIP) = SKIP ; (invert c)` — direct corollary of invert_seq + invert_SKIP. -/
-@[simp] theorem invert_seq_SKIP_r {dim : Nat} (c : BaseUCom dim) :
+theorem invert_seq_SKIP_r {dim : Nat} (c : BaseUCom dim) :
     invert (UCom.seq c SKIP) = UCom.seq SKIP (invert c) := by
   rw [invert_seq, invert_SKIP]
 

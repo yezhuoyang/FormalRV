@@ -357,6 +357,7 @@ private def assemble (initial : Context) : TacticM Built := do
   let [result] := values | throwError "ownership assembly did not construct one complete source"
   return result
 
+/-- `ownership_by_parts` proves the ownership check of a source from proofs of its parts. -/
 syntax "ownership_by_parts" : tactic
 elab_rules : tactic
   | `(tactic| ownership_by_parts) => do

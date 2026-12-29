@@ -58,8 +58,7 @@ theorem entry (i : Nat) : Invariant cfg (environment i)
     simp [environment] at member
   · intro pair member
     simp [environment] at member
-  · intro serial
-    intro equal
+  · intro serial equal
     have length := congrArg String.length equal
     simp [cfg, String.length_append] at length
     change 15 + serial.repr.length = 14 at length

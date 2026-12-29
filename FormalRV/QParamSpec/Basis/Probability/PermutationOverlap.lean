@@ -40,8 +40,7 @@ theorem card_symmDiff_add_twice_inter {α : Type*} [DecidableEq α] (s t : Finse
   have hs := Finset.card_sdiff_add_card_inter s t
   have ht := Finset.card_sdiff_add_card_inter t s
   rw [Finset.inter_comm t s] at ht
-  rw [symmDiff_def, Finset.sup_eq_union,
-    Finset.card_union_of_disjoint disjoint_sdiff_sdiff]
+  rw [symmDiff_def, Finset.card_union_of_disjoint disjoint_sdiff_sdiff]
   omega
 
 /-- Per-step discrepancies accumulate as counts of basis labels, before taking any norms. -/

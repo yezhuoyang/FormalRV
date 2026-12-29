@@ -137,7 +137,6 @@ theorem spectLH_basis (F : Nat) (c : Ctx) (v : String → Nat)
     | (exfalso; omega)
     | rfl
     | (rw [← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight]; congr 1; omega)
-    | (simp only [Nat.sub_zero])
     | exact (hzq (by omega)).symm
 
 /-- The entry member's basis label is the loop-4 label over the whole spectator word. -/

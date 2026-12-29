@@ -53,7 +53,7 @@ theorem source_table_law (R : Nat) (c : Ctx)
     (hr : SProp'.holds gDefs R c loopRow.requires) :
     SProp'.holds gDefs R c tableLaw := by
   unfold loopRow at hr
-  repeat' first | exact hr | exact hr.1 | obtain ⟨_, hr⟩ := hr
+  repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
 
 theorem modulus_facts (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hT : T.At c)

@@ -320,7 +320,7 @@ theorem ReadySnapshot.outside_available {reserved : CallMemory.State} {physical 
   refine ⟨actual, snapshot.ownership.mem_iff.mpr (List.mem_append_left _ actualMember), ?_⟩
   have actualKey := sameKey.trans constraints.1
   have actualReady := shadowReady.trans constraints.2
-  simpa [actualKey, actualReady]
+  simp [actualKey, actualReady]
 
 #verify_clean ReadySnapshot.outside_available
 #verify_clean return_demand_le

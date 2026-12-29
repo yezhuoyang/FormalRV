@@ -61,7 +61,7 @@ theorem pure_iqft_selected_ge_recoverable
           (bitWord (fun i ↦ Nat.testBit v ((ℓ + m) + i)) ℓ)
       then (bandReadsProb dim ((List.range ((ℓ + m) + ℓ)).map (fun i ↦ EW + i)) v
         ((U * actual) * (U * actual).conjTranspose)).re else 0 := by
-  letI : NeZero N := ⟨by omega⟩
+  have : NeZero N := ⟨by omega⟩
   subst N
   subst d
   intro bg actual U

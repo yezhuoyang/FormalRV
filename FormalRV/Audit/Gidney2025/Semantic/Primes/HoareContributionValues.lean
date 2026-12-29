@@ -147,7 +147,7 @@ private theorem foldl_range_mul_eq_prod' (g : Nat → Nat) (n : Nat) :
   | zero => rfl
   | succ n ih =>
     rw [List.range_succ, List.foldl_append, Finset.prod_range_succ]
-    simpa only [List.foldl_cons, List.foldl_nil, ih]
+    simp only [List.foldl_cons, List.foldl_nil, ih]
 
 /-- `resProd(nP)` reads the context's prime table. -/
 theorem resProd_app_value (F : Nat) (c : Ctx) (Pe : SExpr) (p : Nat) (T : Tables) (hT : T.At c)

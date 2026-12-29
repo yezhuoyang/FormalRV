@@ -59,13 +59,8 @@ variable (ρ : Renaming)
   apply Bool.eq_iff_iff.mpr
   simp
 
-@[simp] theorem qubit_contains (keys : List Lifetimes.Key) (key : Lifetimes.Key) :
+theorem qubit_contains (keys : List Lifetimes.Key) (key : Lifetimes.Key) :
     (keys.map ρ.qubit).contains (ρ.qubit key) = keys.contains key := by
-  apply Bool.eq_iff_iff.mpr
-  simp
-
-@[simp] theorem classical_contains (keys : List Protocol.RecordKey) (key : Protocol.RecordKey) :
-    (keys.map ρ.classical).contains (ρ.classical key) = keys.contains key := by
   apply Bool.eq_iff_iff.mpr
   simp
 

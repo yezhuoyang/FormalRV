@@ -130,7 +130,6 @@ theorem ok_runwayAt : GadgetOK Q D ae "gLaRunwayAt" := by
   simp [AdmitL, AdmitI, nexpr_eval]
   refine ⟨?_, ?_, ?_⟩ <;> callk <;>
     (repeat' (first
-      | (refine Or.inl ⟨?_, by decide⟩)
       | apply And.intro
       | (intro j hj
          have := runway_pos_lt (j := j) (P := (lk "bits" + lk "gSep" - 1) / lk "gSep") hg hgL

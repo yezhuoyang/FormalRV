@@ -144,7 +144,6 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
     hN hWB (fun w hw ↦ absurd hw List.not_mem_nil) hNB (fun w hw ↦ absurd hw List.not_mem_nil)
     (SS Q u) (pamp Q α u) (clab Q u) rho I (fun f ↦ f (Q.cb + u) = false)
     (fun f f2 hag hf ↦ by
-      beta_reduce at hf ⊢
       rw [← hag _ (by omega) hmb]; exact hf)
     (fun m hm i hi ↦ by
       unfold clab

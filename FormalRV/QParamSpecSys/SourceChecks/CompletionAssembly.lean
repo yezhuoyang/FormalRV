@@ -148,6 +148,7 @@ private def provePart (goal : MVarId) (depth : Nat) : TacticM Unit := do
         let saved ← mkAuxTheorem target value (kind? := some `completion_piece)
         current.assign saved
 
+/-- `completion_by_parts` proves the completion bound of a source from proofs of its parts. -/
 syntax "completion_by_parts" : tactic
 elab_rules : tactic
   | `(tactic| completion_by_parts) => do

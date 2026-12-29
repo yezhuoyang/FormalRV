@@ -87,7 +87,7 @@ theorem rw_pre_fix {P G L cm N pb wb ob az nZ xw n ctrl MR : Nat} (hL : L = G + 
   intro q
   have hPL : P * (G + cm + 1) = P * (G + cm) + P := by ring
   simp only [mrPreN, mrClrN, rwU4, testBit_setRegN, rtw_bit, Nat.zero_testBit]
-  split_ifs <;> first | rfl | omega | (simp; omega) | simp_all
+  split_ifs <;> first | rfl | omega | simp_all
 
 theorem rw_getReg {pb wb xw n ctrl PL : Nat} (hpw : pb + PL ≤ wb) (hwx : wb + PL ≤ xw)
     (hxc : xw + n ≤ ctrl) (t : Nat × Nat × Nat) (h1 : t.2.1 < 2 ^ PL) (h2 : t.2.2 < 2 ^ PL)
@@ -149,7 +149,7 @@ theorem rw_out5 (T : Nat → Nat) {P G L cm N pb wb ob az nZ xw nM wE wM nW tSiz
   apply Nat.eq_of_testBit_eq
   intro q
   simp only [mrClrN, rwU4, testBit_setRegN, rtw_bit, Nat.zero_testBit]
-  split_ifs <;> first | rfl | omega | (simp; omega) | simp_all
+  split_ifs <;> first | rfl | omega | simp_all
 
 /-! ### Statements 7-8 -/
 

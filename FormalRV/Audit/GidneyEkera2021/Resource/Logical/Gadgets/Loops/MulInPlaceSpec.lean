@@ -440,11 +440,7 @@ theorem mulInPlaceConst_refutes_a_wrong_clifford (dim bits cst cstInv : Nat)
 theorem mulInPlaceConst_refutes_ninetyeight :
     ¬ specCostOK geMulReq geDefs 64 (geCtxMul 64 3 3 3) { cliff := 98 } :=
   mulInPlaceConst_refutes_a_wrong_clifford 64 3 3 3 (by norm_num) { cliff := 98 }
-    (by
-      first
-        | decide
-        | norm_num [mulInPlaceCliffN, mulAccCliffN,
-            FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
+    (by decide)
 
 /-! ### §14j `cosetPrepFromZero` is not priced through `mulInPlaceConst`
 
