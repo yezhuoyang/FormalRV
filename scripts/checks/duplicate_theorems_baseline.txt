@@ -8,7 +8,7 @@
 #  FormalRV/Examples/ are listed too.  The one exemption is a name whose copies all lie in the generated certificate
 #  chunks FormalRV/Shor/Witness/RSA2048Residue/Chunk*.lean (see the script's docstring).
 #
-#  These copies are to be removed; their homes are in docs/maintenance/REORGANIZATION_2026-10-28.md.
+#  These copies are to be removed; the home of a lemma is the module that defines its constants.
 #
 #  Format: <theorem name>  <number of files>
 # ============================================================================

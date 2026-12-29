@@ -1299,7 +1299,7 @@
     "name": "Open maintenance work",
     "paths": "docs/maintenance/*.md",
     "status": "active",
-    "purpose": "The soundness audit, the VM rules not yet in OCaml, the state of the paper features and the open items of the reorganization.",
+    "purpose": "The soundness audit, the VM rules not yet in OCaml and the state of the paper features.",
     "add_here": "",
     "entry_points": "",
     "level": "component"

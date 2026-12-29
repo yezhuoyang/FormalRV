@@ -26,7 +26,7 @@ then follow the stage that answers your question.
 |---|---|
 | [`design/`](design) | One document per language feature, compiler pass chain or VM rule (below), and `python_budget.txt`, the number of tracked Python files CI allows |
 | [`reference/`](reference) | [Conventions](reference/CONVENTIONS.md), [glossary](reference/GLOSSARY.md), [architecture and dependency rules](reference/ARCHITECTURE.md), the literature survey |
-| [`maintenance/`](maintenance) | Work that is still open: the [items left by the reorganization](maintenance/REORGANIZATION_2026-10-28.md), the [soundness audit](maintenance/SOUNDNESS_AUDIT_2026-10-10.md), the [VM rules that only the Python VM checks](maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md) and the [paper features that are closed or open](maintenance/FEATURE_CLOSURE_2026-11-01.md) |
+| [`maintenance/`](maintenance) | Work that is still open: the [soundness audit](maintenance/SOUNDNESS_AUDIT_2026-10-10.md), the [VM rules that only the Python VM checks](maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md) and the [paper features that are closed or open](maintenance/FEATURE_CLOSURE_2026-11-01.md) |
 | [`codemap/`](codemap/README.md) | The code map's curated data: components, path claims, known build failures, the modules outside every build target |
 | [`readme-figures/`](readme-figures/README.md) | Figures of the root README: LaTeX sources, the build script and the rendered SVG and GIF |
 | [`QEC_PROGRAM.pp.txt`](QEC_PROGRAM.pp.txt) | The printed `.qec` program that `scripts/emitters/print_qec_program.lean` writes |
