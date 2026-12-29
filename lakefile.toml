@@ -2,6 +2,7 @@ name = "FormalRV"
 version = "0.1.0"
 defaultTargets = ["FormalRV"]
 testDriver = "FormalRVTest"
+lintDriver = "lint"
 # Mathlib is written in the module system of Lean (a `module` header in every file) and this library is
 # not yet. Without this line Lake warns once for every Mathlib module that every file imports.
 allowNonModules = true
@@ -38,3 +39,10 @@ globs = ["FormalRVChallenge.+"]
 [[lean_exe]]
 name = "nexpr_canon"
 root = "FormalRV.Tools.NExprCanon"
+
+# The linter, run by `lake lint` after `lake build FormalRV.Targets.All`.
+[[lean_exe]]
+name = "lint"
+root = "Lint"
+srcDir = "scripts/lean_checks"
+supportInterpreter = true

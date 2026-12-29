@@ -41,6 +41,7 @@ edit one, bring the part you touch in line.
 - A check that must keep holding is a theorem or a `#guard`, not a comment. `#verify_clean <name>` records that
   a result uses no `sorry` and only the standard axioms; `scripts/lean_checks/CheckAxioms.lean` checks the same
   of every theorem of a build target.
+- `lake lint` runs the environment linters on the built library and must report nothing.
 - Prefer one general lemma with instances over copies per paper or per example; `python3 scripts/check_duplication.py`
   fails on a new copy.
 

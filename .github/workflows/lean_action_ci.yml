@@ -87,6 +87,11 @@ jobs:
         env:
           LEAN_NUM_THREADS: 2
         run: lake build FormalRV.Targets.All
+      # Both read the compiled modules of the build above.
+      - name: Environment linters, and standard axioms only
+        run: |
+          lake lint
+          lake env lean --run scripts/lean_checks/CheckAxioms.lean
       - name: Machine unit parser and all example specification readback
         env:
           LEAN_NUM_THREADS: 2

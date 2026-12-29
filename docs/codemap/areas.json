@@ -1227,9 +1227,9 @@
     "name": "Lean runners and checkers (current)",
     "paths": "scripts/lean_checks/**, scripts/emitters/{EmitQppmExamples,export_frame_traversal,print_qec_program}.lean",
     "status": "active",
-    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean is in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. EmitQppmExamples.lean is the Lean emitter that compiler/lib/prog_to_qppm/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
+    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean, CheckAxioms.lean and Lint.lean (`lake lint`) are in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. EmitQppmExamples.lean is the Lean emitter that compiler/lib/prog_to_qppm/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
     "add_here": "",
-    "entry_points": "lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean; lake env lean --run scripts/lean_checks/CheckAxioms.lean; scripts/lean_checks/CompileAllProgs.lean",
+    "entry_points": "lake lint; lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean; lake env lean --run scripts/lean_checks/CheckAxioms.lean; scripts/lean_checks/CompileAllProgs.lean",
     "level": "component"
   },
   {

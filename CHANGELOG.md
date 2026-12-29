@@ -27,6 +27,7 @@ Changes since revision `93a7ef66f`, which the paper cites.
   ([FormalRVChallenge](FormalRVChallenge/README.md)).
 - `scripts/lean_checks/CheckAxioms.lean`: every theorem of the library rests on `propext`,
   `Classical.choice` and `Quot.sound` only.
+- `lake lint`: ten environment linters of Batteries and Mathlib on every declaration of the library.
 - Import rules between the folders of the library, enforced by `compiler/tools/import_rules.ml`
   ([Architecture](docs/reference/ARCHITECTURE.md)).
 - A theorem that the two meanings of a `.qppm` program, one used by each compiler, agree
