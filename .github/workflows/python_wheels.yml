@@ -28,7 +28,7 @@ jobs:
         include:
           # The oldest supported images: a program runs on systems at least as new as the one it is built on.
           - { os: ubuntu-22.04, platform: manylinux_2_35_x86_64 }
-          - { os: macos-14, platform: macosx_14_0_arm64 }
+          - { os: macos-15, platform: macosx_15_0_arm64 }
           - { os: windows-latest, platform: win_amd64 }
     runs-on: ${{ matrix.os }}
     defaults:
