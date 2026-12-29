@@ -96,14 +96,14 @@ def isZeroE (e : GExpr) : Bool := (canon e).pretty == "0"
 
 /-- The text of the entry `k: v` in the `resource { … }` line. -/
 def resourceKey (lines : List String) (k : String) : Option String :=
-  match lines.find? (fun l => l.trim.startsWith "resource") with
+  match lines.find? (fun l => l.trimAscii.toString.startsWith "resource") with
   | none => none
   | some l =>
       let afterBrace := (l.dropWhile (· != '{')).toString.drop 1
       let inner := (afterBrace.takeWhile (· != '}')).toString
-      ((inner.splitOn ",").map String.trim).findSome? (fun kv =>
+      ((inner.splitOn ",").map (·.trimAscii.toString)).findSome? (fun kv =>
         match kv.splitOn ":" with
-        | [a, b] => if a.trim == k then some b.trim else none
+        | [a, b] => if a.trimAscii.toString == k then some b.trimAscii.toString else none
         | _      => none)
 
 /-- The bound of the first `within` suffix, in either spelling. -/
@@ -111,7 +111,7 @@ def withinOf (lines : List String) : Option String :=
   lines.findSome? (fun l =>
     [withinMark, traceNormMark].findSome? (fun m =>
       match l.splitOn m with
-      | [_, rhs] => some rhs.trim
+      | [_, rhs] => some rhs.trimAscii.toString
       | _        => none))
 
 /-- The result of comparing a declared count with a counted one. `unreadable` means that the

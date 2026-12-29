@@ -32,7 +32,7 @@ files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), 
 | `checks/check_prog_sole_source.py` | `text-guards` | The parametric programs are defined only by their `.prog` files, never by a Lean term |
 | `checks/ProbeG25OnePrimeAdmissible.py --top` | `text-guards` | The anti-vacuity witness of `spec gidney2025` satisfies every conjunct of its block |
 | `build/build_hoare.py` | `build` | Clears the build traces of the `.prog` binding modules, which `lake` does not track, so they are elaborated again; uses `build/affected_build.py` for the import closure |
-| `lean_checks/CheckExampleSysSpecs.lean` | `build` | Every `.sysprog` under `FormalRV/Examples` declares machine capacities and a resource specification for the program and each gadget, read by the Lean readers |
+| `lean_checks/CheckExampleSysSpecs.lean` | `build` | The Lean readers accept the machine capacities and the resource specifications of every `.sysprog` under `FormalRV/Examples` with a machine and a numeric budget; the others are listed by name |
 | `generators/gen_docs.py` | `docs.yml` | The API documentation site, from the `.lean` sources without a build |
 
 The workflows are in `.github/workflows/`. The duplication and text guards run on every push and pull

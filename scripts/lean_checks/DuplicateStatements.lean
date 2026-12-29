@@ -31,21 +31,23 @@ def skip (c : Name) : Bool :=
 unsafe def main (args : List String) : IO Unit := do
   let out := args.headD "dups.tsv"
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `FormalRV }, { module := `FormalRV.Targets.All }] {} (loadExts := false)
+  let env ← importModules #[{ module := `FormalRV }, { module := `FormalRV.Targets.All }] {}
+    (loadExts := false)
   let mut groups : Std.HashMap UInt64 (Array (Name × String × Expr × Option Expr)) := {}
-  for (c, ci) in env.constants.map₁.toList do
-    if skip c then continue
-    let some m := modOf env c | continue
-    unless m.toString.startsWith "FormalRV." do continue
-    match ci with
-    | .thmInfo t =>
-        let h := t.type.hash
-        groups := groups.insert h ((groups.getD h #[]).push (c, "theorem", t.type, none))
-    | .defnInfo d =>
-        if isAuxRecursor env c || isNoConfusion env c then continue
-        let h := mixHash d.type.hash d.value.hash
-        groups := groups.insert h ((groups.getD h #[]).push (c, "def", d.type, some d.value))
-    | _ => pure ()
+  for (m, data) in env.header.moduleNames.zip env.header.moduleData do
+    unless m.getRoot == `FormalRV do continue
+    for ci in data.constants do
+      let c := ci.name
+      if skip c then continue
+      match ci with
+      | .thmInfo t =>
+          let h := t.type.hash
+          groups := groups.insert h ((groups.getD h #[]).push (c, "theorem", t.type, none))
+      | .defnInfo d =>
+          if isAuxRecursor env c || isNoConfusion env c then continue
+          let h := mixHash d.type.hash d.value.hash
+          groups := groups.insert h ((groups.getD h #[]).push (c, "def", d.type, some d.value))
+      | _ => pure ()
   let h ← IO.FS.Handle.mk out .write
   let mut gid := 0
   let mut nGroups := 0
@@ -55,7 +57,7 @@ unsafe def main (args : List String) : IO Unit := do
     -- Split the hash bucket into classes of alpha-equivalent statements and values.
     let mut classes : Array (Array (Name × String × Expr × Option Expr)) := #[]
     for x in cs do
-      match classes.findIdx? (fun cl => let y := cl[0]!; y.2.1 == x.2.1 && y.2.2.1 == x.2.2.1 && y.2.2.2 == x.2.2.2) with
+      match classes.findIdx? (fun cl => cl[0]!.2 == x.2) with
       | some i => classes := classes.modify i (·.push x)
       | none => classes := classes.push #[x]
     for cl in classes do

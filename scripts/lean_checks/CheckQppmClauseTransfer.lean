@@ -24,7 +24,6 @@ import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 
@@ -44,7 +43,7 @@ def stripEmitted (lines : List String) : Option (List String) :=
   match lines.reverse with
   | [] => none
   | last :: restRev =>
-      if !last.trim.startsWith "resource" then none
+      if !last.trimAscii.toString.startsWith "resource" then none
       else
         let body := FormalRV.QParamSpecPPM.CompilationChecks.semanticPart restRev.reverse
         let cut := body.map (fun l =>
@@ -79,7 +78,7 @@ def inheritedFor (srcSpecs : List (String × List String)) (progName unit : Stri
 (`QParamMeaning.lean`) is `False` for a block that lacks one of them, so such a unit has no triple
 to transfer. -/
 def hasTriple (want : List String) : Bool :=
-  want.any (fun l => l.trim.startsWith "assumes") && want.any (fun l => l.trim.startsWith "ensures")
+  want.any (fun l => l.trimAscii.toString.startsWith "assumes") && want.any (fun l => l.trimAscii.toString.startsWith "ensures")
 
 /-- (units checked, units with both `assumes` and `ensures`, failures) -/
 def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
@@ -89,7 +88,7 @@ def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
   if src.startsWith "\x00" || src.isEmpty then
     return (0, 0, [⟨nm, "<source>", s!"SOURCE UNREADABLE — {srcOf nm}"⟩])
   let progName :=
-    match QParamSpec.ProgParser.parseFile src with
+    match FormalRV.QParamSpec.ProgParser.parseFile src with
     | .ok pf   => pf.progName
     | .error _ => "program"
   let srcSpecs := specBlocksOf src

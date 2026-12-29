@@ -3,8 +3,11 @@ Check that the `.qppm` programs read back exactly.
 
 For every unit in `corpusUnits` the program parses the `.qppm` text, prints the parsed program with
 `Render.renderFile` and compares the result with the text byte for byte. Equality shows that the
-parser drops no part of the text and that the printer writes the form on disk. A difference is
-reported with its first line number and both lines.
+parser drops no part of the text and that the printer writes the form on disk. The first difference
+of a file is printed with its line number and both lines, and the program then exits with 1.
+
+`QppmFile` does not hold the `code` line, the `witness` line and the `noise` block of the header, so
+the comparison leaves them out (`withoutUnheld`).
 
 Run: lake env lean --run scripts/lean_checks/CheckQppmRoundTrip.lean
 -/
@@ -13,64 +16,59 @@ import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
-open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- The units to check: every unit in `corpusUnits`. -/
-def corpus : List String := corpusUnits
-
-/-- The first index at which two lists of lines differ, with both lines. -/
-def firstDiff (a b : List String) : Option (Nat × String × String) :=
-  let rec go (i : Nat) : List String → List String → Option (Nat × String × String)
-    | [], [] => none
-    | x :: xs, y :: ys => if x == y then go (i + 1) xs ys else some (i, x, y)
-    | x :: _, [] => some (i, x, "<EOF>")
-    | [], y :: _ => some (i, "<EOF>", y)
-  go 0 a b
-
-def checkOne (nm : String) : IO Bool := do
-  -- `resolveQppm` finds the programs under `FormalRV/Examples` and under `FormalRV/Audit`.
-  let txt ← FormalRV.ProgramSource.readText (← resolveQppm nm)
-  match Parser.parseFile txt with
-  | .error e =>
-      IO.println s!"  FAIL  {nm}: REFUSED BY ITS OWN READER — {(e.take 90)}"
-      return false
-  | .ok f =>
-    let back := Render.renderFile f
-    let ls := txt.splitOn "\n"
-    let bs := back.splitOn "\n"
-    if back == txt then
-      IO.println s!"  OK    {nm}: {ls.length} lines, byte-identical"
-      return true
+/-- The lines without the header parts that `QppmFile` does not hold: the `code` line, the `witness`
+line, and the `noise` line with its indented lines. The blank line after each is left out too. -/
+def withoutUnheld (lines : List String) : List String := Id.run do
+  let mut kept := #[]
+  let mut skipping := false
+  for line in lines do
+    if ["code ", "witness ", "noise "].any (line.startsWith ·) then skipping := true
+    else if skipping && line.startsWith " " then continue
+    else if skipping && line.isEmpty then skipping := false
     else
-      IO.println s!"  FAIL  {nm}: {ls.length} lines on disk -> {bs.length} re-rendered"
-      match firstDiff ls bs with
-      | none => IO.println s!"          (same lines, different trailing bytes)"
-      | some (i, x, y) =>
-          IO.println s!"          first divergence at line {i + 1}:"
-          IO.println s!"            disk: {x}"
-          IO.println s!"            back: {y}"
-      return false
+      skipping := false
+      kept := kept.push line
+  return kept.toList
 
-def main : IO Unit := do
-  -- Self-test: `firstDiff` must find a changed line, a missing line and an added line, and must
-  -- return `none` for equal lists.
-  let selfOK :=
-    firstDiff ["a", "b"] ["a", "c"] == some (1, "b", "c")
-      && firstDiff ["a"] [] == some (0, "a", "<EOF>")
-      && firstDiff [] ["a"] == some (0, "<EOF>", "a")
-      && (firstDiff ["a", "b"] ["a", "b"]).isNone
-  let verdict := if selfOK then "4/4 OK" else "FAILED"
-  IO.println s!"[self-test] firstDiff sees change, truncation, growth, and equality: {verdict}"
-  if !selfOK then
-    IO.println "⚠ self-test FAILED — not reporting"
-    return
-  let mut bad := 0
-  for nm in corpus do
-    unless ← checkOne nm do bad := bad + 1
-  IO.println ""
-  if bad == 0 then
-    IO.println s!"ALL {corpus.length} ARTIFACTS ROUND-TRIP EXACTLY — render (parse t) = t"
-  else
-    IO.println s!"⚠ {bad} of {corpus.length} ARTIFACTS DO NOT ROUND-TRIP"
+/-- The first line number at which two lists of lines differ, with both lines. -/
+def firstDifference (a b : List String) : Option (Nat × String × String) :=
+  go 1 a b
+where
+  go (n : Nat) : List String → List String → Option (Nat × String × String)
+    | [], [] => none
+    | x :: xs, y :: ys => if x == y then go (n + 1) xs ys else some (n, x, y)
+    | x :: _, [] => some (n, x, "<end of file>")
+    | [], y :: _ => some (n, "<end of file>", y)
+
+#guard firstDifference ["a", "b"] ["a", "c"] == some (2, "b", "c")
+#guard firstDifference ["a"] [] == some (1, "a", "<end of file>")
+#guard firstDifference [] ["a"] == some (1, "<end of file>", "a")
+#guard firstDifference ["a", "b"] ["a", "b"] == none
+#guard withoutUnheld ["code surface d=3", "", "params  n", "", "noise   a", "        b", "",
+  "gadget g:", "  x"] == ["params  n", "", "gadget g:", "  x"]
+
+/-- Whether a unit's program reads back exactly. -/
+def readsBack (unit : String) : IO Bool := do
+  let source ← FormalRV.ProgramSource.readText (← resolveQppm unit)
+  match Parser.parseFile source with
+  | .error e =>
+      IO.println s!"{unit}: refused by the reader: {e}"
+      return false
+  | .ok file =>
+      let stored := withoutUnheld (source.splitOn "\n")
+      match firstDifference stored ((Render.renderFile file).splitOn "\n") with
+      | none =>
+          IO.println s!"{unit}: {stored.length} lines, identical"
+          return true
+      | some (n, x, y) =>
+          IO.println s!"{unit}: line {n} differs\n  stored:  {x}\n  printed: {y}"
+          return false
+
+def main : IO UInt32 := do
+  let results ← corpusUnits.mapM readsBack
+  let bad := results.count false
+  IO.println s!"{results.length} programs, {bad} do not read back"
+  return if bad == 0 then 0 else 1

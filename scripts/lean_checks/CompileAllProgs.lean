@@ -40,7 +40,7 @@ def compileOne (path : String) : IO Row := do
   let name := ((path.splitOn "/").getLast!).replace ".prog" ""
   let src ← try SourceLoad.loadProg path catch _ => pure ""
   if src.isEmpty then return ⟨name, "NO SOURCE", "could not read " ++ path⟩
-  match QParamSpec.ProgParser.parseFile src with
+  match FormalRV.QParamSpec.ProgParser.parseFile src with
   | .error e => return ⟨name, "PARSE", (e.take 78).toString⟩
   | .ok pf =>
     -- Lower every gadget body and the main program. `none` means that the compiler refuses it.

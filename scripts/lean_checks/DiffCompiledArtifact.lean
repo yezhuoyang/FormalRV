@@ -22,7 +22,6 @@ import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
@@ -153,7 +152,7 @@ base. `SourceLoad.loadProg` expands the `use` lines, which the parser refuses. -
 def loadProgCircs (nm : String) : IO (Circ × Circ) := do
   let p ← resolveProg nm
   let src ← FormalRV.QParamSpec.Core.SourceLoad.loadProg p
-  match QParamSpec.ProgParser.parseChecked src, QParamSpec.ProgParser.parseFile src with
+  match FormalRV.QParamSpec.ProgParser.parseChecked src, FormalRV.QParamSpec.ProgParser.parseFile src with
   | .error e, _ | _, .error e => throw <| IO.userError s!"{nm}: `.prog` REFUSED — {e}"
   | .ok fc, .ok fr => return (fc.prog, fr.prog)
 

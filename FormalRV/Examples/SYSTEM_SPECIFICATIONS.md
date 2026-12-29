@@ -45,7 +45,7 @@ contracts, such as [DJ](DJ/SYSTEM_SPEC.md), is not an admitted resource result.
 
 | Check | Command | What it shows |
 |---|---|---|
-| Declarations | `lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean` | The Lean readers accept the machine and contract blocks of the listings |
+| Declarations | `lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean` | The Lean readers accept the machine and contract blocks of the listings with a numeric budget; the others are listed by name |
 | One listing | `ftq_vm/ocaml/_build/default/resource_vm.exe FILE.sysprog` | The printed schedule fits its machine and its budgets |
 | In Lean | `sys_certify_resources from "FILE.sysprog"` ([QParamSpecSys](../QParamSpecSys/README.md)) | The same for a finite listing, as a theorem |
 

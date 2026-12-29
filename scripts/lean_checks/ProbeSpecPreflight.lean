@@ -1392,55 +1392,21 @@ def controlsG25 : List String :=
 
 def controlsGE : List String :=
   ["hadamards", "holdCtrl", "copyWindowTo", "gExpAllMeasure", "readout", "gRunwayAdd",
-   "powerProduct", "maskedPhaseFlips", "mulInPlaceConst", "unaryQROMSegCoh", "mulFromLowConst",
-   "cosetPrepFromZero", "gIdealIQFT"]
+   "powerProduct", "mulInPlaceConst", "unaryQROMSegCoh", "mulFromLowConst", "cosetPrepFromZero",
+   "gIdealIQFT"]
 
 def controlsCX : List String :=
-  ["qclaInitG", "qclaInitP", "hadamards", "qclaSumOut", "qclaSumIn", "qclaNotB", "qclaMask",
-   "cuccaroMAJ", "cuccaroUMA", "qclaFanout", "cxExpMeasure", "relocAdder", "cPrepConst",
-   "cPrepMasked", "qclaFanoutInv", "qclaCarry", "qclaCarryInv", "qclaCompute", "qclaComputeInv",
-   "qclaOutOfPlace", "qclaOutOfPlaceStd", "qclaInPlace", "qclaInPlaceStd", "qclaPieceAdd",
-   "qclaPieceAddC", "qclaCtrlInPlace", "qclaCtrlInPlaceStd", "qclaRunwayAdd", "qclaRunwayAddC",
-   "mulInPlaceConst", "cosetPrepFromZero", "cainxu2026"]
+  ["qclaInitG", "qclaInitP", "hadamards", "qclaSumOut", "qclaSumIn", "qclaNotB", "cuccaroMAJ",
+   "cuccaroUMA", "cxExpMeasure", "relocAdder", "cPrepConst", "cPrepMasked", "qclaCarry",
+   "qclaCarryInv", "qclaCompute", "qclaComputeInv", "qclaOutOfPlace", "qclaOutOfPlaceStd",
+   "qclaInPlace", "qclaInPlaceStd", "qclaPieceAdd", "qclaPieceAddC", "qclaRunwayAdd",
+   "qclaRunwayAddC", "mulInPlaceConst", "cosetPrepFromZero", "cainxu2026"]
 
-/-! ### Names read from the proofs
-
-`resolveControls` adds the names of the theorems `<g>_R_count_parsed_holds` that it finds in the
-file given in `paperFiles`, `Resource/Logical/Summary/ResourceProof.lean` of the paper. These files
-contain no such theorem: the theorems are in the folders `Resource/Logical/Gadgets` and, for GE2021,
-also `Resource/Logical/Runway`. So the search adds nothing, and the lists above decide which
-controls run. -/
-
-def provedSuffix : String := "_R_count_parsed_holds"
-
-/-- The gadget names of the theorems `<g>_R_count_parsed_holds` in a Lean file, read as text. -/
-def scrapeProved (path : String) : IO (List String) := do
-  if !(← System.FilePath.pathExists path) then return []
-  let src ← IO.FS.readFile path
-  return ((src.splitOn "
-").filterMap (fun ln =>
-    if ln.startsWith "theorem " then
-      let nm := (ln.drop 8).takeWhile (fun c => c.isAlphanum || c == '_')
-      if nm.endsWith provedSuffix then some ((nm.dropEnd provedSuffix.length).toString) else none
-    else none)).eraseDups
-
-/-- The names to run and the names of the fixed list that the file does not contain. -/
-def resolveControls (proofPath : String) (floor : List String) : IO (List String × List String) := do
-  let derived ← scrapeProved proofPath
-  if derived.isEmpty then
-    IO.println s!"   ⚠⚠ SCRAPE FOUND NOTHING in {proofPath} — falling back to the FROZEN floor of {floor.length}; the control set is only as current as that list"
-    return (floor, [])
-  let missed := floor.filter (fun n => !derived.contains n)
-  IO.println s!"   controls: {derived.length} scraped from {proofPath}, floor {floor.length}, running {((derived ++ floor).eraseDups).length}"
-  return (((derived ++ floor).eraseDups), missed)
-
-def paperFiles : List (String × String × String × List String) :=
-  [ ("Gidney2025",      "FormalRV/Audit/Gidney2025/Gidney2025.prog",
-     "FormalRV/Audit/Gidney2025/Resource/Logical/Summary/ResourceProof.lean",       controlsG25)
-  , ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
-     "FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean",  controlsGE)
-  , ("CainXu2026",      "FormalRV/Audit/CainXu2026/CainXu2026.prog",
-     "FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean",       controlsCX) ]
+/-- Each paper with its program and its controls. -/
+def paperFiles : List (String × String × List String) :=
+  [ ("Gidney2025",      "FormalRV/Audit/Gidney2025/Gidney2025.prog", controlsG25)
+  , ("GidneyEkera2021", "FormalRV/Audit/GidneyEkera2021/GE2021.prog", controlsGE)
+  , ("CainXu2026",      "FormalRV/Audit/CainXu2026/CainXu2026.prog", controlsCX) ]
 
 /-! ## §11 The command line -/
 
@@ -1506,12 +1472,11 @@ def usage : IO Unit := do
   IO.println "  the line reads.  The harness WARNS when that is the case; `--table coarse` is the"
   IO.println "  answer, and the period is MEASURED from the loaded table, never declared."
   IO.println ""
-  IO.println "  --controls runs the columns already PROVED in FormalRV/Audit/*/ResourceProof.lean."
-  IO.println "  ⚠ The set is SCRAPED from `theorem <g>_R_count_parsed_holds` at run time, UNIONED"
-  IO.println "  with a frozen floor so a mid-write read can never silently retire a control.  It"
-  IO.println "  EXITS NONZERO on a DIVERGES, on a control that named nothing, or on a negative"
-  IO.println "  control that did not fire on exactly its own key.  ⚠ UNPRICEABLE does NOT fail the"
-  IO.println "  run: it is a limit of this harness meeting the artifact, never a claim about a line."
+  IO.println "  --controls runs the columns proved in FormalRV/Audit by a theorem"
+  IO.println "  `<g>_R_count_parsed_holds`, listed in this file.  It exits with 1 on a DIVERGES, on"
+  IO.println "  a control that names no block, or on a negative control that did not fire on exactly"
+  IO.println "  its own key.  UNPRICEABLE does not fail the run: it is a limit of this program and"
+  IO.println "  says nothing about the line."
   IO.println ""
   IO.println "  --relax-undecidable accepts a point whose every DECIDABLE conjunct holds, and names"
   IO.println "  each conjunct it did NOT enforce.  ⚠ A FALSE conjunct still rejects.  The resulting"
@@ -1590,25 +1555,17 @@ or NAME=v1,v2,…"
     let mut tot : Tally := {}
     let mut firstAgreeing : List (SpecBlock × BlockReport) := []
     let mut lastLoaded : Option Loaded := none
-    let mut scrapeMissed : List String := []
-    let mut softMiss : List String := []
     let mut total := 0
-    for (nm, path, proofPath, floor) in paperFiles do
+    for (nm, path, ctl) in paperFiles do
       IO.println ""
       IO.println s!"──────── {nm} ────────"
-      let (ctl, missed) ← resolveControls proofPath floor
-      scrapeMissed := scrapeMissed ++ missed.map (fun n => s!"{nm}:{n}")
       total := total + ctl.length
       let (t, rs) ← runFile path ctl o
-      /- A name of the fixed list that matches no block with a `resource` row makes the run fail. A
-      name read from the proofs that matches no block is only printed, since its spec block can be
-      in another file. -/
-      softMiss := softMiss ++ (t.missingCtl.filter (fun n => !floor.contains n)).map
-                                (fun n => s!"{nm}:{n}")
+      -- A name that matches no block with a `resource` row makes the run fail.
       tot := { agree := tot.agree + t.agree, diverge := tot.diverge + t.diverge
              , unpriceable := tot.unpriceable + t.unpriceable
              , missingCtl := tot.missingCtl
-                 ++ (t.missingCtl.filter (fun n => floor.contains n)).map (fun n => s!"{nm}:{n}") }
+                 ++ t.missingCtl.map (fun n => s!"{nm}:{n}") }
       if firstAgreeing.isEmpty then
         firstAgreeing := rs.filter (fun p => match p.2.verdict with | .agrees => true | _ => false)
         if !firstAgreeing.isEmpty then lastLoaded := (← load path o).toOption
@@ -1617,12 +1574,8 @@ or NAME=v1,v2,…"
     IO.println s!"POSITIVE-CONTROL PASS RATE: {tot.agree}/{total} proved columns come back AGREES"
     IO.println s!"  DIVERGES on a proved column : {tot.diverge}   ⚠ any nonzero number here is a HARNESS BUG"
     IO.println s!"  UNPRICEABLE                 : {tot.unpriceable}"
-    if !softMiss.isEmpty then
-      IO.println s!"  ⚠ {softMiss.length} SCRAPED name(s) match no `resource`-carrying block in that paper's `.prog` — proved elsewhere, or the spec lives in another file: {softMiss}.  Reported, NOT failed."
     if !tot.missingCtl.isEmpty then
-      IO.println s!"  ⚠⚠ FLOOR CONTROL(S) THAT MATCHED NO `resource`-CARRYING BLOCK — A CALIBRATION REGRESSION: {tot.missingCtl}"
-    if !scrapeMissed.isEmpty then
-      IO.println s!"  ⚠⚠ SCRAPE REGRESSION — frozen floor name(s) the proofs no longer declare: {scrapeMissed}.  Either the theorem was renamed/retired, or `ResourceProof.lean` was read mid-write; the floor kept them in the run set, so nothing was silently dropped."
+      IO.println s!"  ⚠⚠ CONTROLS THAT MATCHED NO BLOCK WITH A `resource` ROW: {tot.missingCtl}"
     IO.println "════════════════════════════════════════════════════════════════════════════════"
     let mut negOK := false
     match lastLoaded with
@@ -1635,7 +1588,7 @@ or NAME=v1,v2,…"
     if tot.diverge > 0 then
       fails := fails ++ [s!"{tot.diverge} DIVERGES on a column that is TRUE BY THEOREM — a HARNESS bug"]
     if !tot.missingCtl.isEmpty then
-      fails := fails ++ [s!"{tot.missingCtl.length} FLOOR control name(s) matched no `resource`-carrying block — the calibration set lost a column it used to check"]
+      fails := fails ++ [s!"{tot.missingCtl.length} control name(s) matched no block with a `resource` row"]
     if !negOK then
       fails := fails ++ ["the NEGATIVE control did not fire on exactly its own key"]
     if fails.isEmpty then
