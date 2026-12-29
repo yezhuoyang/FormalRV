@@ -101,4 +101,12 @@ sh python/bundle_programs.sh
 pip wheel ./python --no-deps --config-settings=--build-option=--plat-name=win_amd64
 ```
 
+The `python-wheels` workflow builds and tests one wheel for each platform:
+
+| Platform | Runs on |
+|---|---|
+| `manylinux_2_35_x86_64` | Linux with glibc 2.35 or later (Ubuntu 22.04, Debian 12), x86-64 |
+| `macosx_15_0_arm64` | macOS 15 or later, Apple silicon |
+| `win_amd64` | Windows, x86-64 |
+
 Tests: `pip install "./python[dev]"`, then `pytest python`.
