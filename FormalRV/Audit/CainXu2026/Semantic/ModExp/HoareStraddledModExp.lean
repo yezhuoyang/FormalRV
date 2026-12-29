@@ -26,7 +26,6 @@ open FormalRV.QParamSpec.BasisPermutationOverlap
 open FormalRV.QParamSpec.BasisUniformSupport
 open FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.Shor.WindowedArith
-open FormalRV.Audit.GidneyEkera2021
 open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic (loadedAddAction)
 open FormalRV.Audit.SharedGadgets.HoareLoadedSupport
   FormalRV.Audit.SharedGadgets.HoareLoadedNormalization

@@ -38,8 +38,7 @@ open Matrix
 -- unbound name, so a stale `("cb", v)` binding and a missing one are indistinguishable to the
 -- evaluator, and nothing fails loudly except
 -- `lookupProg_is_lookupProgZRelease_with_the_coherent_release`'s `rfl`.  The first guard below is
-the
--- compiled statement of that blindness; the second is its attributability control.
+-- the compiled statement of that blindness; the second is its attributability control.
 --
 -- Also checked here:
 --   * The space column.  `Circ.measSlots` (deliberately not deduplicated, so a double write would

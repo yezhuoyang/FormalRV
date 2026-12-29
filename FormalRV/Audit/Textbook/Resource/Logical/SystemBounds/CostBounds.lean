@@ -221,56 +221,56 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
   | add a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | sub a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | mul a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | div a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | pow a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | mod a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | idx n i ih =>
       intro env1 env2 h
@@ -285,12 +285,12 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
   | ifLt x y a b ihx ihy iha ihb =>
       intro env1 env2 h
       have hx : ∀ s, (x.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hy : ∀ s, (y.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
-        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (Or.inl (by simpa using hs)))
+        exact h s (by
+          simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inl (by simpa using hs)))
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
         exact h s (by
@@ -306,16 +306,16 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
   | recBand lo hi st ihlo ihhi ihst =>
       intro env1 env2 h
       have hlo : ∀ s, (lo.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
-            (by simpa using hs))
+        intro s hs
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
       have hhi : ∀ s, (hi.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
-        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (Or.inl (by simpa using hs)))
+        exact h s (by
+          simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inl (by simpa using hs)))
       have hst : ∀ s, (st.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
-        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
-            (Or.inr (by simpa using hs)))
+        exact h s (by
+          simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (by simpa using hs)))
       simp [nexpr_eval, ihlo env1 env2 hlo, ihhi env1 env2 hhi, ihst env1 env2 hst]
 
 /-- Folding two pointwise-equal cost functions over the same list gives the same result.  (The

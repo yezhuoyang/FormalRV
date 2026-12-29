@@ -179,14 +179,17 @@ theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.foldList {dim : Nat
       (∀ k ∈ ks, PairAction (cell k) id (fun z ↦ word dim (step k z))) →
       (∀ k ∈ ks, ∀ z, z < 2 ^ dim → step k z < 2 ^ dim) →
       PairAction (ks.foldl (fun acc k ↦ Com.useq acc (cell k)) C0) id
-        (fun z ↦ word dim (ks.foldl (fun w k ↦ step k w) (w0 z)))
-  | [], _, _, h0, _, _, _ => h0
-  | k :: ks, C0, w0, h0, hw0, hc, hs => by
+        (fun z ↦ word dim (ks.foldl (fun w k ↦ step k w) (w0 z))) := by
+  intro ks
+  induction ks with
+  | nil => exact fun _ _ h0 _ _ _ ↦ h0
+  | cons k ks ih =>
+    intro C0 w0 h0 hw0 hc hs
     simp only [List.foldl_cons]
     have h1 : PairAction (Com.useq C0 (cell k)) id (fun z ↦ word dim (step k (w0 z))) :=
       PairAction.seq (inp₁ := id) (inp₂ := id) (out₂ := fun z ↦ word dim (step k z)) w0 h0
         (hc k (List.mem_cons_self ..)) hw0
-    exact PairAction.foldList cell step ks _ (fun z ↦ step k (w0 z)) h1
+    exact ih _ (fun z ↦ step k (w0 z)) h1
       (fun z hz ↦ hs k (List.mem_cons_self ..) _ (hw0 z hz))
       (fun k' hk' ↦ hc k' (List.mem_cons_of_mem _ hk'))
       (fun k' hk' ↦ hs k' (List.mem_cons_of_mem _ hk'))
