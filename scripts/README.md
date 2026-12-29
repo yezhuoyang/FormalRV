@@ -35,7 +35,7 @@ files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), 
 | `lean_checks/Lint.lean` (`lake lint`) | `build` | The environment linters of Batteries and Mathlib that the library passes, on every declaration |
 | `lean_checks/CheckAxioms.lean` | `build` | Every theorem of the library rests on the three standard axioms only |
 | `lean_checks/CheckExampleSysSpecs.lean` | `build` | The Lean readers accept the machine capacities and the resource specifications of every `.sysprog` under `FormalRV/Examples` with a machine and a numeric budget; the others are listed by name |
-| `generators/gen_docs.py` | `docs.yml` | The API documentation site, from the `.lean` sources without a build |
+| `build/api_docs.sh OUT` | `docs.yml` | The API documentation of the core library, by doc-gen4 from the compiled library |
 
 The workflows are in `.github/workflows/`. The duplication and text guards run on every push and pull
 request; the `build` job runs on pull requests and when started by hand.

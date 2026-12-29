@@ -1,16 +1,12 @@
 name: Documentation
 
-# Build the FormalRV-only API docs and deploy them to GitHub Pages.
-#
-# The docs are produced by a small Python generator (scripts/generators/gen_docs.py) that
-# parses this project's own .lean sources and emits a static HTML site. It does
-# NOT build Lean or mathlib, so the whole job runs in seconds and documents only
-# FormalRV's declarations (not the entire mathlib closure).
+# The API documentation of the core library, written by doc-gen4 from the compiled library
+# (scripts/build/api_docs.sh) and deployed to GitHub Pages.  It builds the core library first, so it
+# runs for a release or when started by hand, not on every push.
 
 on:
   push:
-    branches:
-      - main
+    tags: ["v*"]
   workflow_dispatch:
 
 # Allow the GITHUB_TOKEN to deploy to Pages.
@@ -27,25 +23,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      # lakefile.toml stops a Lean worker at 8 GB; two workers fit the runner's 16 GB.
+      LEAN_NUM_THREADS: 2
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - name: Build the core library
+        uses: leanprover/lean-action@v1
         with:
-          python-version: '3.x'
-
-      - name: Generate FormalRV API docs
-        run: python scripts/generators/gen_docs.py --out site
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          auto-config: false
+          build: true
+          use-mathlib-cache: true
+      - name: Generate the documentation
+        run: bash scripts/build/api_docs.sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: site/doc
 
   deploy:
     needs: build

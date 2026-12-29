@@ -959,7 +959,7 @@
     "status": "core",
     "purpose": "Lean build and Lean check scripts, the VM test suite, the OCaml compiler build and tests, the comparator run, and the documentation build.",
     "add_here": "",
-    "entry_points": "scripts/generators/gen_docs.py (writes site/)",
+    "entry_points": "scripts/build/api_docs.sh OUT (the API documentation, by doc-gen4)",
     "level": "component"
   },
   {
@@ -1234,11 +1234,11 @@
   },
   {
     "name": "Generators",
-    "paths": "scripts/cliffordt/**, scripts/noise/**, scripts/generators/{gen_clifford_t_words.py,gen_docs.py,gen_lp24_orbit_basis.py,gen_rsa2048_witness.py,lp24_orbit_zseeds.json}",
+    "paths": "scripts/cliffordt/**, scripts/noise/**, scripts/generators/{gen_clifford_t_words.py,gen_lp24_orbit_basis.py,gen_rsa2048_witness.py,lp24_orbit_zseeds.json}",
     "status": "active",
-    "purpose": "Producers of checked-in files: compiler/lib/qppm_to_qec/clifford_t_words.ml, FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean and CliffordTChecks1-3.lean, FormalRV/Shor/Witness/RSA2048.lean, GE2021 tables and rotation words, the docs site (docs.yml), and the noise-count evaluator.",
+    "purpose": "Producers of checked-in files: compiler/lib/qppm_to_qec/clifford_t_words.ml, FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean and CliffordTChecks1-3.lean, FormalRV/Shor/Witness/RSA2048.lean, GE2021 tables and rotation words, and the noise-count evaluator.",
     "add_here": "",
-    "entry_points": "python scripts/generators/gen_clifford_t_words.py; python scripts/generators/gen_docs.py --out site; scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json",
+    "entry_points": "python scripts/generators/gen_clifford_t_words.py; scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json",
     "level": "component"
   },
   {
