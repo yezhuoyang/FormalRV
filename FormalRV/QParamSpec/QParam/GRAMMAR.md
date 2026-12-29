@@ -371,10 +371,13 @@ The compiler refuses a program with
 - two gadgets of the same name, two formals of the same name, or a name reserved for the compiler;
 - a gadget with two record bases, or with records that are not all relative to its base;
 - a unit whose first measurement does not write its first slot;
+- a wire or a record slot that is outside the declared `q: W` or `c: K` at every size;
+- a record slot written twice, in sequence or by a loop whose variable it does not depend on;
 - a measurement or a `when` under `ctrl`, or `uncompute` of a gadget that measures.
 
 Two wires that are equal only for some parameters are not refused. The compiler reports that they must differ, and
-`requires` has to imply it.
+`requires` has to imply it. The same holds for a wire that is outside its register only for some parameters, which the
+compiler does not report.
 
 The compiler does not judge specifications. The Lean reader does, and refuses one without `requires`, a ket on records,
 an approximate `assumes`, a `given` that does not follow an exact `ensures`, an unknown line or resource key, and the

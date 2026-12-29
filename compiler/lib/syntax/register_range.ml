@@ -1,0 +1,73 @@
+(* When an index is certainly outside a register.
+
+   A unit declares its registers, `q: W` and `c: K`, and its body names wires and record slots by
+   expressions in the formals and the loop variables.  `outside` answers whether some trip of the
+   enclosing loops puts the index at or above the width, for every value of the formals at which
+   those loops run.  A program for which it holds is wrong at every size, so a front end refuses
+   it.  An index that is outside only for some sizes is left to `requires`. *)
+
+open Gexpr
+open Prog
+
+(** A loop around a statement: [first <= binder < stop].  [every_trip] is false when a branch
+    inside the loop reads its variable, so that some trip may not reach the statement. *)
+type loop = { binder : string; first : gexpr; stop : gexpr; every_trip : bool }
+
+let loop (binder : string) (first : gexpr) (stop : gexpr) : loop =
+  { binder; first; stop; every_trip = true }
+
+(** The loops around an arm of a branch whose condition reads [read]. *)
+let under_branch (read : gexpr list) (loops : loop list) : loop list =
+  List.map
+    (fun l -> if List.exists (mentions_e l.binder) read then { l with every_trip = false } else l)
+    loops
+
+let folded (e : gexpr) : gexpr = try fold_e e with Refused _ -> e
+
+(** Give every loop variable a name that no source has: a variable may have the name of a formal,
+    or of a loop further out. *)
+let rename (loops : loop list) (index : gexpr) : loop list * gexpr =
+  let rec go depth names = function
+    | [] -> ([], subst_e names index)
+    | l :: inner ->
+        let binder = "#" ^ string_of_int depth in
+        let renamed = { l with binder; first = subst_e names l.first; stop = subst_e names l.stop } in
+        let inner, index = go (depth + 1) ((l.binder, Var binder) :: names) inner in
+        (renamed :: inner, index)
+  in
+  go 0 [] loops
+
+(* The first and the last trip are tried for a loop that always runs, and for `0 <= v < n`, which
+   runs exactly when `n` is a successor.  The variable of any other loop stays a free natural
+   number, so that only an index outside on all its trips counts. *)
+let rec outside_renamed (loops : loop list) (width : gexpr) (index : gexpr) : bool =
+  match loops with
+  | [] -> Nat_inequality.le width index
+  | l :: inner -> (
+      let at (formals : (string * gexpr) list) (trip : gexpr) =
+        let put e = subst_e [ (l.binder, trip) ] (subst_e formals e) in
+        outside_renamed
+          (List.map (fun l -> { l with first = put l.first; stop = put l.stop }) inner)
+          (put width) (put index)
+      in
+      match (folded l.first, folded l.stop) with
+      | Lit a, Lit b when b <= a -> false
+      | _ when not l.every_trip -> outside_renamed inner width index
+      | Lit 0, Var n ->
+          let successor = [ (n, Add (Var n, Lit 1)) ] in
+          at successor (Var n) || at successor (Lit 0)
+      | first, stop when Nat_inequality.le (Add (first, Lit 1)) stop ->
+          let last =
+            match stop with
+            | Lit b -> Lit (b - 1)
+            | Add (x, Lit k) when k >= 1 -> folded (Add (x, Lit (k - 1)))
+            | _ -> Sub (stop, Lit 1)
+          in
+          at [] last || at [] first
+      | _ -> outside_renamed inner width index)
+
+(** Does some trip of [loops], the outermost first, put [index] at or above [width] at every size
+    at which the loops run? *)
+let outside (loops : loop list) (width : gexpr) (index : gexpr) : bool =
+  let loops, index = rename loops index in
+  outside_renamed loops width index

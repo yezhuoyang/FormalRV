@@ -21,6 +21,8 @@
      [W-Call]   g ∈ Γ (after `uncompute`),  |args| = arity(g)
      [W-Ctrl]   the control is not an operand of the body; the body is coherent
      [W-Unit]   gadget names unique, formals unique, no reserved spelling
+     [W-Band]   no wire and no record slot is certainly outside its declared register
+     [W-Once]   no record slot is certainly written twice (see `register_diags`)
      [R-Use/One/All]  the sort `rec` of record-base formals (see `rec_sorts`)
      [R-First]  the first record slot in time is the unit's record base (see `first_diags`)
      [C-Slot/Outer/Gate]  the control slots of P2b (see `slot_diags`, `check_elaborated`)
@@ -440,6 +442,121 @@ let first_diags (f : prog_file) : diag list =
     f.fprograms;
   !out
 
+(* [W-Band] and [W-Once]: the declared registers.
+
+   A gate or a measurement on a wire that the unit does not declare compiles, and only the VM
+   refuses the listing, at the very end.  A record slot written twice compiles and is accepted
+   there, although the second outcome destroys the first (GRAMMAR.md §8, clause 7).  Refused here is
+   what holds at every size of the program:
+
+     [W-Band]   `Register_range.outside`, for a wire and for a record slot
+     [W-Once]   two writes of one slot in sequence, and a slot that does not depend on the variable
+                of a loop of at least two trips.  A symbolic number of trips gives an obligation.
+
+   A branch may exclude a trip: a loop does not count as repeating a write in the arms of an `if`
+   that reads its variable, nor under a run-time guard. *)
+
+(** The slots a statement writes on every run, as far as it shows without unfolding a loop.
+    [opens g] is the position of `g`'s record base if `g` writes its base on every run. *)
+let rec sure_writes (opens : string -> int option) : circ -> gexpr list = function
+  | CMeasure (_, k) -> [ reader_norm_e (strip_rec_base k) ]
+  | CSeq (a, b) -> sure_writes opens a @ sure_writes opens b
+  | CEmbed (_, b) -> sure_writes opens b
+  | CIte (_, a, b) ->
+      let other = sure_writes opens b in
+      List.filter (fun e -> List.mem e other) (sure_writes opens a)
+  | CCall (g, args, _) ->
+      List.map reader_norm_e (Option.to_list (Option.bind (opens (callee_of g)) (List.nth_opt args)))
+  | _ -> []
+
+(** The gadgets that write their record base on every run, each with the position of that formal. *)
+let openers (gs : gadget_decl list) (sorts : (string * int) list) : (string * int) list =
+  let step known =
+    let writes_base (d : gadget_decl) position =
+      List.mem (Var (List.nth d.dparams position))
+        (sure_writes (fun g -> List.assoc_opt g known) d.dbody)
+    in
+    List.filter
+      (fun (g, position) ->
+        match List.find_opt (fun (d : gadget_decl) -> d.dname = g) gs with
+        | Some d -> writes_base d position
+        | None -> false)
+      sorts
+  in
+  let rec go known = let next = step known in if next = known then known else go next in
+  go []
+
+let register_diags (opens : string -> int option) (unit_ : string) (width : gexpr)
+    (slots : gexpr) (body : circ) : diag list =
+  let out = ref [] in
+  let add sev fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev; unit_; msg } ]) fmt in
+  let judge loops what width index =
+    let width = Register_range.folded width and index = Register_range.folded index in
+    if Register_range.outside (List.rev loops) width index then
+      add Error "%s `%s` is outside the declared register of %s" what (pretty index) (pretty width)
+  in
+  let slots = strip_rec_base slots in
+  (* the innermost loop whose variable neither the slot nor a loop inside it reads *)
+  let rec repeating (inside : Register_range.loop list) e = function
+    | [] -> None
+    | (l : Register_range.loop) :: around ->
+        let read (i : Register_range.loop) = mentions_e l.binder i.first || mentions_e l.binder i.stop in
+        if mentions_e l.binder e || List.exists read inside then repeating (l :: inside) e around
+        else Some l
+  in
+  let write loops e =
+    match repeating [] e loops with
+    | None -> ()
+    | Some { binder; first; stop; _ } ->
+        let stop = Register_range.folded stop in
+        let after k = Register_range.folded (Add (first, Lit k)) in
+        if Nat_inequality.le (after 2) stop then
+          add Error "record slot `%s` is written in every trip of loop `%s`" (pretty e) binder
+        else if not (Nat_inequality.le stop (after 1)) then
+          add Obligation "record slot `%s`, written in every trip of loop `%s`, requires `%s <= %s`"
+            (pretty e) binder (pretty stop) (pretty (after 1))
+  in
+  let rec twice = function
+    | [] -> ()
+    | e :: rest ->
+        if List.mem e rest then add Error "record slot `%s` is written twice" (pretty e);
+        twice (List.filter (fun x -> x <> e) rest)
+  in
+  (* [loops]: the enclosing loops, the innermost first; [repeats]: those of them that repeat the
+     statement for certain; [shift]: the placement of the wires. *)
+  let rec block loops repeats shift c = twice (sure_writes opens c); go loops repeats shift c
+  and go loops repeats shift c =
+    let wire q = judge loops "wire" width (Add (shift, q)) in
+    let record k = judge loops "record slot" slots (strip_rec_base k) in
+    (* a unit that writes no records declares none, and may read those of its caller *)
+    let read k = if slots <> Lit 0 then record k in
+    let loop binder first stop b =
+      let l = Register_range.loop binder first stop in
+      block (l :: loops) (l :: repeats) shift b
+    in
+    match c with
+    | CSkip -> ()
+    | CX_ q | CH q | CRz (q, _) -> wire q
+    | CCXg (a, b) -> wire a; wire b
+    | CCCX (a, b, t) -> wire a; wire b; wire t
+    | CCtrl (q, b) -> wire q; go loops repeats shift b
+    | CSeq (a, b) -> go loops repeats shift a; go loops repeats shift b
+    | CMeasure (q, k) -> wire q; record k; List.iter (write repeats) (sure_writes opens c)
+    | CCall _ -> List.iter (write repeats) (sure_writes opens c)
+    | CCif (k, b) -> read k; block loops [] shift b
+    | CCifPar (_, _, _, _, b) -> block loops [] shift b
+    | CEmbed (o, b) -> go loops repeats (Add (o, shift)) b
+    | CForRange (v, lo, hi, b) | CForRangeH (v, lo, hi, b) -> loop v lo hi b
+    | CForRangeDown (v, hi, b) -> loop v (Lit 0) hi b
+    | CIte (p, x, y) ->
+        let in_arm = Register_range.under_branch (pred_exprs p) in
+        let repeats = List.filter (fun l -> l.Register_range.every_trip) (in_arm repeats) in
+        let arm = block (in_arm loops) repeats shift in
+        arm x; arm y
+  in
+  block [] [] (Lit 0) body;
+  !out
+
 (* The control slots (P2b, `Ctrl_elim`).
 
    Control elimination gives every controlled gadget `g` a control-copy wire and a scratch wire,
@@ -535,8 +652,15 @@ let check_file ?(source = "") ?(elaborated = false) (f : prog_file) : diag list 
         else None)
       f.fgadgets
   in
-  dup_units @ reserved_units @ snd (rec_sorts f.fgadgets)
-  @ (if elaborated then [] else first_diags f @ slot_diags f)
+  let sorts, sort_diags = rec_sorts f.fgadgets in
+  let registers =
+    let opening = openers f.fgadgets sorts in
+    let check = register_diags (fun g -> List.assoc_opt g opening) in
+    List.concat_map (fun (g : gadget_decl) -> check g.dname g.dwidth g.dcwidth g.dbody) f.fgadgets
+    @ List.concat_map (fun (p : prog_decl) -> check p.pname p.pqubits p.precords p.pbody) f.fprograms
+  in
+  dup_units @ reserved_units @ sort_diags
+  @ (if elaborated then [] else first_diags f @ slot_diags f @ registers)
   @ List.concat_map
       (fun (g : gadget_decl) ->
         check_unit ~elaborated env g.dname g.dparams [ g.dwidth; g.dcwidth ] g.dbody)

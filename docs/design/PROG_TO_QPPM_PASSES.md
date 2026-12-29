@@ -61,6 +61,8 @@ every error named. An obligation is a condition for the specification or the pro
 | `W-Call` | An undefined gadget, a wrong number of arguments |
 | `W-Ctrl` | A control over a measurement or a guarded body; a control that is an operand of its body |
 | `W-Unit` | A gadget or formal declared twice, a reserved name (`!…`, `#…`, `rv_…`, `__…`) |
+| `W-Band` | A wire or a record slot outside the declared `q: W` or `c: K` at every size (`Register_range.outside`) |
+| `W-Once` | A record slot written twice: two writes in sequence, or a slot that does not depend on the variable of a loop of at least two trips |
 | `R-Use`, `R-One`, `R-All` | A gadget with two record-base formals, or a record index that is not relative to its base |
 | `R-First` | A unit whose first record in time is not its base; the Lean reader has the same rule |
 | `C-Slot`, `C-Outer`, `C-Gate` | A control slot of P2b that names one wire twice, lies outside the register, or meets a body wire |

@@ -45,6 +45,10 @@ let () =
    | exception Rules1.Refuse1 _ -> ());
   refused {empty_file with params=["n";"n"];prog_body=Some Nop};
   refused {empty_file with gadgets=[{g with gparams=["rv_hidden"]}];prog_body=Some Nop};
+  List.iter (fun body -> refused (Qppm_parse.parse_file ("params n\n" ^ body)))
+    [ "program[q: 2, c: 1]:\n  measure Z q[5] -> c[0]\n"
+    ; "program[q: 2, c: 0]:\n  for 0 <= i < 3:\n    frame Z q[i]\n"
+    ; "program[q: n, c: 0]:\n  for 0 <= i < n:\n    frame X q[i] Z q[i + 1]\n" ];
   let shadowed=Qppm_parse.parse_file
     "params n\nprogram[q: n, c: 0]:\n  for 0 <= n < 2:\n    frame Z q[n]\n" in
   let renamed=Qppm_admission.prepare shadowed |> Qppm_admission.source in

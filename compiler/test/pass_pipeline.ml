@@ -197,6 +197,72 @@ let () =
         ^ "gadget h[q: 1, c: 1](r):\n  measure 0 -> c[r]\n"
         ^ "gadget g[q: 2, c: 2](r):\n  h(r) @ id()\n  measure 1 -> c[r + 1]\n"
         ^ "program[q: 2, c: 2]:\n  g(0) @ id()\n" ) ]);
+  (* [W-Band] and [W-Once]: refused is what holds at every size, by that rule and by no other. *)
+  let registers (d : Prog_check.diag) =
+    List.exists
+      (fun part -> Prog.contains_sub part d.msg)
+      [ "is outside the declared register"; "is written twice"; "is written in every trip" ]
+  in
+  let one = "gadget h[q: 1, c: 1](r):\n  measure 0 -> c[r]\n" in
+  let read = "gadget h[q: 1, c: 1](r):\n  when c[r]:\n    X(0)\n" in
+  let outside_registers =
+    [ ("a wire above the register", "program[q: 2]:\n  X(5)\n")
+    ; ("the first wire above a register of symbolic width", "gadget g[q: n](n):\n  X(n)\n")
+    ; ("the last trip of a loop", "gadget g[q: n](n):\n  for 0 <= i < n:\n    X(i + 1)\n")
+    ; ("the last trip of a loop between numbers", "program[q: 2]:\n  for 0 <= i < 3:\n    X(i)\n")
+    ; ("the first trip of a mirrored loop", "gadget g[q: n](n):\n  for n > i >= 0:\n    X(n - i)\n")
+    ; ( "the last trips of two loops"
+      , "gadget g[q: 2 * n](n):\n  for 0 <= i < n:\n    for 0 <= j < n:\n      X(i + j + 2)\n" )
+    ; ("a measured wire above the register", "program[q: 2, c: 1]:\n  measure 2 -> c[0]\n")
+    ; ( "a record slot above the register"
+      , "program[q: 2, c: 1]:\n  measure 0 -> c[0]\n  measure 1 -> c[1]\n" )
+    ; ( "a slot read above the register"
+      , "program[q: 2, c: 1]:\n  measure 0 -> c[0]\n  when c[1]:\n    X(0)\n" )
+    ; ("one slot in every trip", "program[q: 2, c: 1]:\n  for 0 <= i < 2:\n    measure i -> c[0]\n")
+    ; ("one slot twice in sequence", "program[q: 2, c: 1]:\n  measure 0 -> c[0]\n  measure 1 -> c[0]\n")
+    ; ( "one record base for two calls that measure"
+      , one ^ "program[q: 2, c: 1]:\n  h(0) @ id()\n  h(0) @ id()\n" )
+    ; ( "one record base in every trip"
+      , one ^ "program[q: 2, c: 1]:\n  for 0 <= i < 2:\n    h(0) @ id()\n" ) ]
+  in
+  List.iter
+    (fun (what, body) ->
+      let src = header ^ body in
+      match Prog_check.errors (Prog_check.check_file ~source:src (Prog.parse_file src)) with
+      | [ d ] when registers d -> ()
+      | [] -> fail "P1 accepted the negative control `%s`" what
+      | d :: _ -> fail "`%s` is not refused once by the register rules: %s" what (Prog_check.diag_string d))
+    outside_registers;
+  List.iter
+    (fun (what, body) ->
+      let src = header ^ body in
+      match Prog_check.errors (Prog_check.check_file ~source:src (Prog.parse_file src)) with
+      | [] -> ()
+      | d :: _ -> fail "P1 refused `%s`: %s" what (Prog_check.diag_string d))
+    [ ("a wire that is inside for some sizes", "gadget g[q: n](n):\n  X(5)\n")
+    ; ( "a branch that leaves out the last trip"
+      , "gadget g[q: n](n):\n  for 0 <= i < n:\n    if n - 1 - i != 0:\n      X(i + 1)\n" )
+    ; ( "a loop variable with the name of the width"
+      , "gadget g[q: n](n):\n  for 0 <= n < 2:\n    if n != 0:\n      X(n)\n    X(n)\n" )
+    ; ("a loop from one", "gadget g[q: n](n):\n  for 1 <= i < n:\n    CX(i - 1, i)\n")
+    ; ("a loop that never runs", "program[q: 1]:\n  X(0)\n  for 2 <= i < 2:\n    X(i)\n")
+    ; ( "a triangle of loops"
+      , "gadget g[q: n](n):\n  for 0 <= i < n:\n    for i + 1 <= j < n:\n      CX(i, j)\n" )
+    ; ( "one slot in either arm of a branch"
+      , "gadget g[q: 2, c: 1](k, r):\n  if k != 0:\n    measure 0 -> c[r]\n  else:\n    measure 1 -> c[r]\n" )
+    ; ( "a slot for every trip"
+      , "gadget g[q: n, c: n](n, r):\n  for 0 <= i < n:\n    measure i -> c[r + i]\n" )
+    ; ( "a gadget that reads a record and declares none"
+      , "gadget h[q: 1](r):\n  when c[r]:\n    X(0)\n\
+         program[q: 1, c: 1]:\n  measure 0 -> c[0]\n  h(0) @ id()\n" )
+    ; ( "a record read in every trip"
+      , read ^ "program[q: 2, c: 1]:\n  measure 0 -> c[0]\n  for 0 <= i < 2:\n    h(0) @ id()\n" ) ];
+  let symbolic = header ^ "gadget g[q: n, c: 1](n, r):\n  for 0 <= i < n:\n    measure i -> c[r]\n" in
+  (match Prog_check.check_file ~source:symbolic (Prog.parse_file symbolic) with
+   | [ { sev = Prog_check.Obligation; msg; _ } ] when Prog.contains_sub "requires `n <= 1`" msg -> ()
+   | ds ->
+       fail "one slot in a symbolic number of trips must yield one obligation: %s"
+         (String.concat "; " (List.map Prog_check.diag_string ds)));
   (* Obligations are recorded, not refused. *)
   let obl = Prog_check.check_file (Prog.parse_file (header ^ "gadget g[q: n](a, b):\n  CX(a, b)\n")) in
   if Prog_check.errors obl <> [] || Prog_check.obligations obl = [] then
@@ -301,4 +367,4 @@ let () =
     fail "a source compiled by its path must carry one `noise` block, as a unit of the table does";
   Printf.printf
     "pass pipeline: %d bodies compiled; %d allocation checks; %d P1 negative controls refused; S-CCZ: %d |CCZ> templates allocated; S-ACCX-OPEN and S-CCX-OPEN: %d open-rule windows; a unit by its path\n"
-    !agree !ssa (List.length negatives) !cczs !opens
+    !agree !ssa (List.length negatives + List.length outside_registers) !cczs !opens

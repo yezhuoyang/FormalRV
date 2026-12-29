@@ -27,6 +27,7 @@ Changes since revision `93a7ef66f`, which the paper cites.
   ([FormalRVChallenge](FormalRVChallenge/README.md)).
 - `scripts/lean_checks/CheckAxioms.lean`: every theorem of the library rests on `propext`,
   `Classical.choice` and `Quot.sound` only.
+- API documentation by doc-gen4, with linked signatures ([scripts/build/api_docs.sh](scripts/build/api_docs.sh)).
 - `lake lint`: ten environment linters of Batteries and Mathlib on every declaration of the library.
 - Import rules between the folders of the library, enforced by `compiler/tools/import_rules.ml`
   ([Architecture](docs/reference/ARCHITECTURE.md)).
@@ -51,6 +52,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 
 - Theorem names say what the theorem states. Long hand-written Lean files are split by subject.
 - A program that the compiler refuses gets a message that names the statement and the reason.
+- The compiler refuses a wire or a record slot that is outside the declared register at every size, and a record
+  slot that is written twice. Before, only the resource VM refused the first, and nothing refused the second.
 
 ### Removed
 

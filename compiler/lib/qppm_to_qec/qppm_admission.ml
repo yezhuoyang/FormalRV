@@ -62,6 +62,38 @@ let check_reserved_names (f : qppm_file) : unit =
   Option.iter expr f.prog_qubits; Option.iter expr f.prog_bits; Option.iter body f.prog_body;
   Option.iter (List.iter (fun (s,_) -> name s)) f.witness_decl
 
+(* A wire of the program's body that is outside `program[q: W]` at every size (`Register_range`).
+   A gadget declares no register, so its wires are judged by the VM. *)
+let check_wires (f : qppm_file) : unit =
+  let within width =
+    let rec body loops shift p =
+      let wire q =
+        let index = Register_range.folded (Add (shift, q)) in
+        if Register_range.outside (List.rev loops) width index then
+          refuse "wire `%s` of the program is outside its declared register of %s"
+            (Prog.pretty index) (Prog.pretty width) in
+      let factors = List.iter (fun (f : pfactor) -> if f.reg = Q then wire f.qubit) in
+      let loop binder first stop = body (Register_range.loop binder first stop :: loops) shift in
+      match p with
+      | Nop | Call _ | PrepMagic _ | ParityC _ -> ()
+      | App (a,b) -> body loops shift a; body loops shift b
+      | ForRange (v,lo,hi,b) | ForRangeH (v,lo,hi,b) -> loop v lo hi b
+      | ForRangeDown (v,hi,b) -> loop v (Lit 0) hi b
+      | Ite (p,a,b) ->
+          let read = match p with PIsZero e | PNonzero e -> [e] | PTestBit (a,b) -> [a;b] in
+          let arm = body (Register_range.under_branch read loops) shift in
+          arm a; arm b
+      | Cond (_,b) | CondNot (_,b) -> body loops shift b
+      | Embed (e,b) -> body loops (Add (e,shift)) b
+      | MeasP (axis,_) | FrameP axis | FrameC axis -> factors axis
+      | PpmRot r -> factors r.paxis
+      | Rot r -> factors r.raxis
+      | Meas (q,_) | Gate (GateX q) -> wire q
+      | Gate (GateCX (a,b)) -> List.iter wire [a;b]
+      | Gate (GateCCX (a,b,c)) -> List.iter wire [a;b;c] in
+    Option.iter (body [] (Lit 0)) f.prog_body in
+  Option.iter (fun width -> within (Register_range.folded width)) f.prog_qubits
+
 let check_names f =
   unique "program parameter" f.params;
   unique "code declaration" (List.map (fun (c : Code.block) ->
@@ -69,6 +101,7 @@ let check_names f =
   unique "gadget declaration" (List.map (fun g -> g.gname) f.gadgets);
   List.iter (fun g -> unique ("formal in gadget `" ^ g.gname ^ "`") g.gparams) f.gadgets;
   check_reserved_names f;
+  check_wires f;
   Named f
 
 let normalize (Named source) =
