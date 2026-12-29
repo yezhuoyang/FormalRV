@@ -130,7 +130,7 @@ theorem success_probability_with_faults
         (1 - FormalRV.Shor.EkeraHastad.Recover.ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") -
           1 / 2 ^ v "ehB" - (SExpr.evalF geRow_defs (F + 6) (zeroCtx F c) readBound).re) ≤
       (eventProb geRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
-        HoareReadoutEvent.eventRec).re := sorry
+        SharedGadgets.HoareReadoutEvent.eventRec).re := sorry
 
 end
 

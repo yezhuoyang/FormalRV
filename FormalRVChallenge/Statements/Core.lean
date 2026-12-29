@@ -32,12 +32,12 @@ open FormalRV.Core FormalRV.QParamSpec.Hoare
 
 /-- Sequencing: a triple for `C₁` and a triple for `C₂` that meet at `Q` give a triple for `C₁ ;; C₂`. -/
 theorem hoare_seq {dim : ℕ} {P Q R : Predicate dim} {C₁ C₂ : BaseCom dim}
-    (h₁ : {{ P }} C₁ {{ Q }}) (h₂ : {{ Q }} C₂ {{ R }}) : {{ P }} (C₁ ;; C₂) {{ R }} := sorry
+    (h₁ : {{ P }} C₁ {{ Q }}) (h₂ : {{ Q }} C₂ {{ R }}) : {{ P }} C₁ ;; C₂ {{ R }} := sorry
 
 /-- Bounded loop: an invariant that every executed iteration keeps holds after `n` iterations. -/
 theorem hoare_range {dim : ℕ} (cell : ℕ → BaseCom dim) (I : ℕ → Predicate dim) (n : ℕ)
-    (hstep : ∀ k, k < n → {{ I k }} (cell k) {{ I (k + 1) }}) :
-    {{ I 0 }} (for k < n do cell k) {{ I n }} := sorry
+    (hstep : ∀ k, k < n → {{ I k }} cell k {{ I (k + 1) }}) :
+    {{ I 0 }} for k < n do cell k end {{ I n }} := sorry
 
 end ProgramLogic
 
@@ -45,7 +45,7 @@ end ProgramLogic
 
 section PhaseEstimation
 
-open FormalRV.Core
+open FormalRV.QPE
 
 /-- The peak of phase estimation: when the phase discrepancy `2^m · θ - y` is at most `1/2` in absolute
 value, the outcome `y` has probability at least `4/π²`. -/

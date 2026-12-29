@@ -27,7 +27,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctEps_le_depth
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions
   source_outcomes)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (recBound)
 open FormalRV.Audit.ReadBaseEvent (eventRec eventWidth_value)
 
 /-- **`Jacinto2026.qppm` meets its own printed `spec program:` row on a machine with
@@ -94,7 +94,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions
   source_outcomes)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (recBound)
 open FormalRV.Audit.ReadBaseEvent (eventRec)
 
 /-- **The success probability at the monolithic point.**  At the paper point of

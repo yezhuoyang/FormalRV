@@ -25,7 +25,7 @@ open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (recBound)
 open FormalRV.Audit.ReadBaseEvent (eventRec)
 open FormalRV.Audit.GidneyEkera2021.Compilation (geRateBlock geRateL)
 
@@ -79,7 +79,7 @@ open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (recBound)
 open FormalRV.Audit.ReadBaseEvent (eventRec)
 open FormalRV.Audit.GidneyEkera2021.Compilation (geRateBlock geRateL)
 
@@ -132,8 +132,9 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
 open FormalRV.Audit.SharedGadgets.Driver (zWidth)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost toffLookupAddN cosetPrepLowCost)
-open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Audit.SharedGadgets.ResourceProof (hadamardsCost toffLookupAddN cosetPrepLowCost)
+open FormalRV.Audit.GidneyEkera2021.Runway FormalRV.Audit.Shared.Runway
+  FormalRV.Audit.SharedGadgets.Runway
 open FormalRV.Audit.Zhou2025.Semantic
 open FormalRV.QParamSpec.GenvCongr (callNames)
 
