@@ -135,7 +135,9 @@ export_hierarchy.exe --state-counts GE2021Fixed.qppm FormalRV/Audit/GidneyEkera2
 ```
 
 The `.qppm` is the stage's join, byte for byte. The `.qec` joins to md5 `390c474952283db85a82a6977d416d3b` and
-the listing to `de5fdc058734448266856b8e0f40af43`. The System compile takes 1,251 s and 10.9 GB, the
+the listing to `de5fdc058734448266856b8e0f40af43`. The compiler of commit `8f4c6c7c9` writes this `.qec`; from
+`f0391c323` on, the compiler keeps the outcome of every reset read in a register and writes three more
+`source` lines. The System compile takes 1,251 s and 10.9 GB, the
 VM 577 s and 6.8 GB. The step-1 point is compiled from `GE2021.qppm` with GE2021's thirteen
 `prepare_qec` options at `--distance 31` (md5 `485351fab5f72db40869520816ce6096`) on the title
 machine re-derived at `d = 31` ([its folder](Sensitivity/ge2021_point_d31) holds the machine) at

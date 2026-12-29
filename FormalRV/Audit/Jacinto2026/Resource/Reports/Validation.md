@@ -53,7 +53,9 @@ reads with reset (24 guard bodies naming a wire not proved distinct from the res
 obligations), 113 unproved symbolic operand separations and 147 layout obligations are recorded,
 and the result is 792,829 bytes (md5 `0930e6c510f7d20bd6f60510123985b8`, 2026-10-21, from the
 S-CCX-OPEN `.qppm`; `d3e2162f1804739f23d82426aca5cb99` on 2026-10-20), stored as
-[Jacinto2026.qec](../../Jacinto2026.qec/sources). Four gadgets' `requires` are carried.
+[Jacinto2026.qec](../../Jacinto2026.qec/sources). Four gadgets' `requires` are carried. The compiler of commit
+`1f569ac3a` writes this file; from `f0391c323` on, the compiler keeps the outcome of every reset read in a
+register and writes 14 more `source` lines.
 
 The `.qppm` before the certified stage gave 16 X reads (819,162 bytes, md5
 `cbea93e5cc8113e29798db0049241d10`). The one lost is `jcMeasureX`'s, the measured unlookup's readout
