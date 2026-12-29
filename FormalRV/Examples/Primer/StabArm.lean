@@ -904,10 +904,8 @@ theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < d
     exact h
   exact hv (outer_eq_zero dim v hzero)
 
-end FormalRV.QParamSpec.StabArm
+/-- This file's `gadgetPaperReq` and the one of `CorpusPrimer` are the same parsed block. -/
+theorem gadgetPaperReq_eq_corpusPrimer :
+    gadgetPaperReq = FormalRV.QParamSpec.CorpusPrimer.gadgetPaperReq := rfl
 
-/-- This file's `gadgetPaperReq` and `CorpusPrimer.gadgetPaperReq` are the same parsed block, by
-`rfl`. -/
-theorem gadgetPaperReq_is_the_lane_one :
-    FormalRV.QParamSpec.StabArm.gadgetPaperReq
-      = FormalRV.QParamSpec.CorpusPrimer.gadgetPaperReq := rfl
+end FormalRV.QParamSpec.StabArm

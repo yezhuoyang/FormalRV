@@ -22,8 +22,7 @@ This module proves the window facts a chain through these five callee rows needs
 and `powerProductRelease` actions read the address band and the power-product band and write only
 the latter (`ppOut`, `Frames_relAct`, `ppAct_off`, `relAct_off`), so the caller's address band rides
 the call. `meets_ofRW` gives the cell half of an `MxStep` from a callee row with a read window and a
-write window, and `ofCallRW_is_a_meets_ofRW_instance` shows that the call rule `CellStep.ofCallRW`
-is this rule plus the density argument (`QParamSpec.CallFrame.CellStep.ofCallRW`).
+write window; the call rule `CellStep.ofCallRW` states the same for densities.
 
 ## Scope
 
@@ -107,8 +106,8 @@ theorem relAct_off (k addrBase ppBase : Nat) (hsep : addrBase + k ≤ ppBase)
 
 `MxStep`'s cell half (`SpecTripleMeasFrame.lean` §4) is a statement about basis functions —
 `∀ f meeting L, ∀ p ∈ M, F f p.1 = p.2` — while `CellStep.ofCallRW` delivers a density statement.
-This section goes from a callee row to the function-level half. It is `CellStep.ofCallRW`'s `hmeet`,
-and §4a proves `CellStep.ofCallRW`'s statement from it (`ofCallRW_is_a_meets_ofRW_instance`). -/
+This section goes from a callee row to the function-level half, which is the hypothesis `hmeet` of
+`CellStep.ofMeet`. -/
 
 theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
     (hcongr : ∀ f f' : BasisFn, (∀ q, W q → f q = f' q) → ∀ q, V q → π f q = π f' q)
@@ -129,20 +128,11 @@ theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
   · rw [hcongr f g0 hagree p.1 hv]; exact hpostV p hp hv
   · rw [hframe f p.1 hv]; exact hf p (hpostF p hp hv)
 
-/-! ### §4a `CellStep.ofCallRW` is this rule plus the density argument -/
-
-/-- **`CellStep.ofCallRW` is `meets_ofRW` followed by `CellStep.ofMeet`.** The statement is the same
-proposition. -/
-theorem ofCallRW_is_a_meets_ofRW_instance :
-    @FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW
-      = @QParamSpec.CallFrame.CellStep.ofCallRW := rfl
-
 /-! ## §10 The gate -/
 
 #verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.Frames_relAct
 #verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.ppAct_off
 #verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.relAct_off
 #verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.meets_ofRW
-#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.ofCallRW_is_a_meets_ofRW_instance
 
 end FormalRV.Audit.SharedGadgets.SemanticProof

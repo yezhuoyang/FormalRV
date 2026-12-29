@@ -6,10 +6,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Roun
 
 This module lowers the actual outer third-loop range `statement` (`source_shape`: a `forRange "j"`
 from `2` to `W3a` over `iteration`), the range that computes modular exponentiation round by round:
-the round (`round_elab`, `round_lower`), each iteration (`iteration_lower`, `iteration_ground`) and
-the whole range (`lower`, the command `command`). It defines the residue after `u` outer rounds
-`residue`, with the generator the tables' `T.gr i`, and its recursion `residue_succ`. The
-composition of each iteration's inner multiplication, swap and readout contracts is not proved here.
+each iteration (`iteration_lower`, `iteration_ground`) and the whole range (`lower`, the command
+`command`). It defines the residue after `u` outer rounds `residue`, with the generator the tables'
+`T.gr i`, and its recursion `residue_succ`. The composition of each iteration's inner
+multiplication, swap and readout contracts is not proved here.
 -/
 
 set_option autoImplicit false
@@ -43,25 +43,13 @@ noncomputable def iterationCommand (v : String → Nat) (j : Nat) (aenv : ArrEnv
     BaseCom (v "dim") :=
   .useq (HoareLoop3BodyInnerInvariant.command v j aenv) (HoareLoop3RoundCalls.command v j)
 
-theorem round_elab (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
-    elabAt gGadgets aenv (G + 7) (outerEnv v j) HoareLoop3RoundCalls.statement =
-      elabAt ResourceProof.gGadgets aenv (G + 7) (outerEnv v j)
-        HoareLoop3RoundCalls.statement := by rfl
-
-theorem round_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
-    (elabAt gGadgets aenv (G + 7) (outerEnv v j)
-      HoareLoop3RoundCalls.statement).toBaseCom aenv (v "dim") (outerEnv v j) 0 =
-        some (HoareLoop3RoundCalls.command v j) := by
-  rw [round_elab]
-  exact HoareLoop3RoundCalls.lower G v j aenv
-
 theorem iteration_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     (elabAt gGadgets aenv (G + 47) (outerEnv v j) iteration).toBaseCom
       aenv (v "dim") (outerEnv v j) 0 = some (iterationCommand v j aenv) := by
   rw [source_shape.2, elab_seq]
   exact FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq _ _ _ _ _ _ _ _
     (HoareLoop3BodyInnerInvariant.lower G v j aenv)
-    (round_lower (G + 39) v j aenv)
+    (HoareLoop3RoundCalls.lower (G + 39) v j aenv)
 
 theorem iteration_ground : groundAfter gGadgets 47 iteration = true := by decide
 
@@ -102,8 +90,6 @@ theorem residue_succ (T : Tables) (v : String → Nat) (u x : Nat) :
 
 
 #verify_clean source_shape
-#verify_clean round_elab
-#verify_clean round_lower
 #verify_clean iteration_lower
 #verify_clean iteration_ground
 #verify_clean lower

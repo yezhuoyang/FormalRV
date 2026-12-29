@@ -263,11 +263,6 @@ end parse
 theorem toNat_bitN (e k : Nat) : (e.testBit k).toNat = bitN e k := by
   unfold bitN; cases e.testBit k <;> rfl
 
-theorem contribution_eq (T : Tables) (w i j k a : Nat) :
-    HoareLoop3TableAgreement.contribution T w i j k a = HoareLoop3TableAgreement.contribution T w i
-    j k a :=
-  rfl
-
 /-- The parent table's borrow is the parsed `l3Wrap` bit. -/
 theorem borrow_wrapN (T : Tables) (v : String → Nat) (hmod : v "modulus" = T.pr (v "i"))
     (u k d : Nat) :
@@ -285,7 +280,7 @@ theorem borrow_wrapN (T : Tables) (v : String → Nat) (hmod : v "modulus" = T.p
   rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareCascadeFamily.packed_lt _ _ _ hy hx)]
   unfold accumulator HoareLoop3BodyInnerInvariant.factor HoareCascadeFamily.packed
     HoareLoop3InnerState.window HoareUnloop3Coherent.wrapN
-  rw [hmod, hres, contribution_eq, Nat.add_comm (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d u /
+  rw [hmod, hres, Nat.add_comm (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d u /
     2 ^ (k * v "w3") % 2 ^ v "w3"), Nat.mul_comm (2 ^ v "w3")]
 
 section phase
@@ -375,7 +370,6 @@ theorem coef_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
     zpow_natCast, h2, Nat.cast_one]
 
 #verify_clean toNat_bitN
-#verify_clean contribution_eq
 #verify_clean borrow_wrapN
 #verify_clean phase_eq
 #verify_clean coef_value

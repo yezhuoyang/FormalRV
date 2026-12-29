@@ -5,12 +5,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Output
 # Parsed `gLoop3` parent: shape, lowering and inputs
 
 This module pins the parsed `gLoop3` parent (`parent_row`, `source_shape`: the copy, the lookup, the
-uncopy, the outer range and the final readout) and lowers it piece by piece (`copy_lower`,
-`lookup_lower`, `final_lower`) and as a whole (`lower`, to the command `command`); `withInputs` and
-`input_values` bind the prime index and the input. The complete parsed `gLoop3` pre/post contract,
-composing initialization, both nested ranges, swaps and readouts through the canonical Hoare rules,
-is not proved here; as a basis-support contract it would not claim coherence across different
-exponent binders.
+uncopy, the outer range and the final readout) and lowers it (`lower`, to the command `command`);
+`withInputs` and `input_values` bind the prime index and the input. The complete parsed `gLoop3`
+pre/post contract, composing initialization, both nested ranges, swaps and readouts through the
+canonical Hoare rules, is not proved here; as a basis-support contract it would not claim coherence
+across different exponent binders.
 -/
 
 set_option autoImplicit false
@@ -47,56 +46,23 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) : BaseCom (v "dim
       (.useq (HoareCascadeContract.command (copyValues v))
         (.useq (HoareLoop3BodyOuterInvariant.command v aenv) (HoareLoop3FinalReadout.command v))))
 
-theorem copy_elab (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
-    elabAt gGadgets aenv (G + 3) (parentEnv v) copyStatement =
-      elabAt ResourceProof.gGadgets aenv (G + 3) (parentEnv v) copyStatement := by rfl
-
-theorem copy_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
-    (elabAt gGadgets aenv (G + 3) (parentEnv v) copyStatement).toBaseCom
-      aenv (v "dim") (parentEnv v) 0 = some (HoareCascadeContract.command (copyValues v)) := by
-  rw [copy_elab]
-  exact HoareLoop3InitCalls.copy_lower G v aenv
-
-theorem lookup_elab (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
-    elabAt gGadgets aenv (G + 13) (parentEnv v) lookupStatement =
-      elabAt ResourceProof.gGadgets aenv (G + 13) (parentEnv v) lookupStatement := by rfl
-
-theorem lookup_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
-    (elabAt gGadgets aenv (G + 13) (parentEnv v) lookupStatement).toBaseCom
-      aenv (v "dim") (parentEnv v) 0 =
-        some (HoareLookupContract.command (lookupValues v) (arrAt aenv "Tanf")) := by
-  rw [lookup_elab]
-  exact HoareLoop3InitCalls.lookup_lower G v aenv
-
-theorem final_elab (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
-    elabAt gGadgets aenv (G + 6) (parentEnv v) HoareLoop3FinalReadout.statement =
-      elabAt ResourceProof.gGadgets aenv (G + 6) (parentEnv v)
-        HoareLoop3FinalReadout.statement := by rfl
-
-theorem final_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
-    (elabAt gGadgets aenv (G + 6) (parentEnv v)
-      HoareLoop3FinalReadout.statement).toBaseCom aenv (v "dim") (parentEnv v) 0 =
-        some (HoareLoop3FinalReadout.command v) := by
-  rw [final_elab]
-  exact HoareLoop3FinalReadout.lower G v aenv
-
 theorem lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
     (elabAt gGadgets aenv (G + 52) (parentEnv v) statement).toBaseCom
       aenv (v "dim") (parentEnv v) 0 = some (command v aenv) := by
   rw [source_shape, elab_seq]
   apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
-  · exact copy_lower (G + 48) v aenv
+  · exact HoareLoop3InitCalls.copy_lower (G + 48) v aenv
   · rw [elab_seq]
     apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
-    · exact lookup_lower (G + 37) v aenv
+    · exact HoareLoop3InitCalls.lookup_lower (G + 37) v aenv
     · rw [elab_seq]
       apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
       · rw [HoareLoop3InitCalls.source_shape.2.1]
-        exact copy_lower (G + 46) v aenv
+        exact HoareLoop3InitCalls.copy_lower (G + 46) v aenv
       · rw [elab_seq]
         exact FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq _ _ _ _ _ _ _ _
           (HoareLoop3BodyOuterInvariant.lower G v aenv)
-          (final_lower (G + 42) v aenv)
+          (HoareLoop3FinalReadout.lower (G + 42) v aenv)
 
 
 def withInputs (v : String → Nat) (i x : Nat) : String → Nat
@@ -117,12 +83,6 @@ theorem input_values (c : Ctx) (v : String → Nat)
 
 
 #verify_clean parent_row
-#verify_clean copy_elab
-#verify_clean copy_lower
-#verify_clean lookup_elab
-#verify_clean lookup_lower
-#verify_clean final_elab
-#verify_clean final_lower
 #verify_clean lower
 
 end FormalRV.Audit.Gidney2025.HoareLoop3BodyParentContract

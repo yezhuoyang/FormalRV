@@ -58,7 +58,7 @@ FormalRV.QParamSpecPPM.Semantics.CleanLowering::LowersUpToJunkOn               t
 # cost of Circ
 FormalRV.QParam.GateLang.CostAndInstantiation::Circ.cost?                            cost:Circ         HOME candidate (79 user files)
 FormalRV.Descent.Passes.LibRows::countsBy                       cost:Circ
-FormalRV.QParam.Elab::depth                                     cost:Circ         one of two `depth`; they differ only at the leaves
+FormalRV.QParam.Elab.Rules::depth                               cost:Circ         one of two `depth`; they differ only at the leaves
 FormalRV.QParam.ExAReversible::circDepth?                      cost:Circ
 FormalRV.QParam.ExBHPhase::gateDepth                           cost:Circ
 FormalRV.QParam.ExELoops::circLayerDepth                       cost:Circ
