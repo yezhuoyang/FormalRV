@@ -59,7 +59,7 @@
 (executable
  (name progress_lines)
  (modules progress_lines)
- (libraries str))
+ (libraries unix str))
 
 (rule
  (alias runtest)

@@ -2,12 +2,19 @@
    with it at 0 (a line at every tick), each listing gives the same verdict, byte for byte, as with
    it unset, and its stderr has the progress lines: at least one `PROGRESS statements a/b`, a <= b,
    and the closing `PROGRESS done statements a/b` with b > 0.  Unset, it writes nothing. *)
-(* the built VM's exit code, stdout and stderr on [listing] (it is run, not reimplemented) *)
-let vm_output exe listing env =
+(* the built VM's exit code, stdout and stderr on [listing] (it is run, not reimplemented), with the
+   progress variable set to [every] or unset *)
+let vm_output exe listing every =
   let out = Filename.temp_file "progress" ".json" and err = Filename.temp_file "progress" ".err" in
-  let cmd = Printf.sprintf "%s %s --json > %s 2> %s" env (Filename.quote exe ^ " " ^ Filename.quote listing)
-      (Filename.quote out) (Filename.quote err) in
-  let code = Sys.command cmd in
+  let variable = "FORMALRV_VM_PROGRESS_EVERY=" in
+  let environment =
+    List.filter (fun v -> not (String.starts_with ~prefix:variable v)) (Array.to_list (Unix.environment ()))
+    @ (match every with Some n -> [ variable ^ string_of_int n ] | None -> []) in
+  let fo = Unix.openfile out [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o600 in
+  let fe = Unix.openfile err [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o600 in
+  let pid = Unix.create_process_env exe [| exe; listing; "--json" |] (Array.of_list environment) Unix.stdin fo fe in
+  Unix.close fo; Unix.close fe;
+  let code = match snd (Unix.waitpid [] pid) with Unix.WEXITED c -> c | _ -> -1 in
   let read f = In_channel.with_open_bin f In_channel.input_all in
   let o = read out and e = read err in
   Sys.remove out; Sys.remove err;
@@ -22,8 +29,8 @@ let () =
   let line_re = Str.regexp "^PROGRESS statements \\([0-9]+\\)/\\([0-9]+\\) " in
   let done_re = Str.regexp "^PROGRESS done statements \\([0-9]+\\)/\\([0-9]+\\) " in
   List.iter (fun l ->
-    let c0, o0, e0 = vm_output exe l "env -u FORMALRV_VM_PROGRESS_EVERY" in
-    let c1, o1, e1 = vm_output exe l "FORMALRV_VM_PROGRESS_EVERY=0" in
+    let c0, o0, e0 = vm_output exe l None in
+    let c1, o1, e1 = vm_output exe l (Some 0) in
     if c0 <> c1 || verdict o0 <> verdict o1 then fail "%s: the verdict moves with the progress line" l;
     if List.exists (fun x -> String.length x >= 8 && String.sub x 0 8 = "PROGRESS") (String.split_on_char '\n' e0)
     then fail "%s: a progress line without the variable" l;

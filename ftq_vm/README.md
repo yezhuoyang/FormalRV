@@ -183,3 +183,9 @@ A new VM test is OCaml: a listing in `ocaml/test/fixtures` with a row of `ocaml/
 or a case in `ocaml/test/cases`. A change that is not meant to move a verdict is gated by
 `vm_equiv BASE CAND` on the corpus. Agreement between the engines is evidence, not a proof that
 either is free of bugs.
+
+On Windows, `--reactive-uniform` ends with `VM_FAILURE` (`REACTIVE_PASS`) and gives no verdict: the VM
+starts its second pass through the system shell, and `cmd.exe` drops the quotes around the command.
+Use Linux or macOS for this option; every other mode, `--require-specs` included, runs on Windows as
+well. The tests of the option fail on Windows, and so do the `neutral_cache` runs that make a
+temporary or diagnostic file unwritable. CI runs the tests on Linux, where all must pass.
