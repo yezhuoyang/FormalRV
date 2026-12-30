@@ -41,7 +41,7 @@ done.show()      # every pass of the compiler, what it changed, and the verdict
 ## In a notebook
 
 Write an object as the last line of a cell and it is drawn there, as on the website. The notebook
-[`tour.ipynb`](notebooks/tour.ipynb) shows each of these:
+[`tour.ipynb`](https://github.com/yezhuoyang/FormalRV/blob/main/python/notebooks/tour.ipynb) shows each of these:
 
 | In a cell | Shows |
 |---|---|
@@ -140,3 +140,8 @@ Tests: `pip install "./python[dev,notebook]"`, then `pytest python`.
 
 `src/formalrv/web/site` holds the website's own drawing and Explorer modules and its example programs, unchanged;
 `update_web.sh` copies them again from a checkout of the website.
+
+## License
+
+MIT. The compiled programs in a wheel also contain third-party libraries, listed with their licenses in
+[`THIRD_PARTY.md`](https://github.com/yezhuoyang/FormalRV/blob/main/python/THIRD_PARTY.md).

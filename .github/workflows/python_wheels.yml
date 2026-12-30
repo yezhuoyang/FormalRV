@@ -1,11 +1,11 @@
 # The Python package under python/: lint, then one wheel for each system. A wheel carries the compiler, the
 # resource VM and the Lean normaliser, and is tested in a clean environment outside the repository.
-# Publishing to PyPI is a separate, manual step.
+# A tag `python-vX.Y.Z` publishes the wheels to PyPI, which trusts this workflow: no password is stored.
 name: python-wheels
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["python-v*"]
   workflow_dispatch:
 
 jobs:
@@ -19,6 +19,9 @@ jobs:
           python-version: "3.13"
       - run: pip install ruff==0.15.6  # the version the sources are formatted with
       - run: ruff check python && ruff format --check python
+      - name: The tag names the package's version
+        if: github.ref_type == 'tag'
+        run: grep -qx "version = \"${GITHUB_REF_NAME#python-v}\"" python/pyproject.toml
 
   wheel:
     needs: lint
@@ -87,10 +90,13 @@ jobs:
 
       - name: Test the wheel outside the repository
         run: |
-          work="$(mktemp -d)"
+          work="$RUNNER_TEMP/wheel-test" scripts=bin
+          # Python is a native Windows program and cannot read a Cygwin path.
+          if [ "$RUNNER_OS" = Windows ]; then work="$(cygpath -m "$work")" scripts=Scripts; fi
+          mkdir -p "$work"
           cp -r python/tests "$work/"
           python -m venv "$work/venv"
-          if [ "$RUNNER_OS" = Windows ]; then py="$work/venv/Scripts/python"; else py="$work/venv/bin/python"; fi
+          py="$work/venv/$scripts/python"
           "$py" -m pip install pytest anywidget dist/*.whl
           cd "$work"
           "$py" -m pytest -q tests
@@ -99,3 +105,17 @@ jobs:
         with:
           name: wheel-${{ matrix.platform }}
           path: dist/*.whl
+
+  publish:
+    needs: wheel
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -8,8 +8,21 @@ version = "0.1.0.dev0"
 description = "Write, compile, check and draw fault-tolerant quantum programs"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md", "licenses/*.txt"]
 authors = [{ name = "John Zhuoyang Ye" }, { name = "Xiaodi Wu" }, { name = "Jens Palsberg" }]
 requires-python = ">=3.10"
+keywords = ["quantum computing", "fault tolerance", "lattice surgery", "resource estimation", "formal verification", "Lean"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Jupyter",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
 dependencies = []
 
 [project.optional-dependencies]
@@ -19,6 +32,7 @@ dev = ["pytest", "ruff"]
 [project.urls]
 Homepage = "https://formalrv.org"
 Repository = "https://github.com/yezhuoyang/FormalRV"
+Changelog = "https://github.com/yezhuoyang/FormalRV/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
