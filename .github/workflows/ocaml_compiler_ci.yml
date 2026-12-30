@@ -69,7 +69,9 @@ jobs:
       # and the example of compiler/README.md through the installed command.
       - name: Install the two packages and run the example through formalrv
         run: |
-          work="$(mktemp -d)"
+          work="$RUNNER_TEMP/formalrv"
+          # dune is a native Windows program and cannot read a Cygwin path.
+          if [ "$RUNNER_OS" = Windows ]; then work="$(cygpath -m "$work")"; fi
           prefix="$work/install"
           out="$work/reset"
           mkdir -p "$out"
