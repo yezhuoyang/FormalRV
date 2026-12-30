@@ -1,68 +1,26 @@
 [
  {
-  "session": "claude-closure-mac (the owner's 24 GB computer)",
-  "lane": "Feature closure, paper-level verification of Gidney2025 (with Gidney2025Fixed), Jacinto2026 and Zhou2025, branch closure/verify-mac (docs/maintenance/CLOSURE_SPLIT_2026-11-02.md)",
-  "rule": "released by the owner on 2026-12-02 (layer rows recomputed with the planner of 17 November 2026 by claude-hrs-rerun-477ed2ef); before: in flight: edited by this lane only; shared code changes go through a closure-shared GitHub issue and closure/missing-features",
-  "paths": "FormalRV/Audit/Gidney2025/**, FormalRV/Audit/Gidney2025Fixed/**, FormalRV/Audit/Jacinto2026/**, FormalRV/Audit/Zhou2025/**",
-  "since": "2026-11-02"
- },
- {
-  "session": "claude-closure-big (the owner's 32 GB Windows computer)",
-  "lane": "Feature closure, paper-level verification of GidneyEkera2021 (with GidneyEkera2021Fixed), CainXu2026, Beverland2022 and Pinnacle, branch closure/verify-big (docs/maintenance/CLOSURE_SPLIT_2026-11-02.md)",
-  "rule": "released by the owner on 2026-12-02 (layer rows recomputed with the planner of 17 November 2026 by claude-hrs-rerun-477ed2ef); before: in flight: edited by this lane only; shared code changes go through a closure-shared GitHub issue and closure/missing-features",
-  "paths": "FormalRV/Audit/GidneyEkera2021/**, FormalRV/Audit/GidneyEkera2021Fixed/**, FormalRV/Audit/CainXu2026/**, FormalRV/Audit/Beverland2022/**, FormalRV/Audit/Pinnacle/**",
-  "since": "2026-11-02"
- },
- {
   "session": "claude-ler-b27acf35 (Stim export and simulated logical error rates, owner decisions 2026-11-03)",
   "lane": "Read .sysprog text, export gadgets as noisy Stim circuits under a schedule-derived noise model, simulate logical error rates (docs/design/STIM_LER_EXPORT.md)",
   "rule": "in flight: do not move, rename or delete; ask in the owner's session",
   "paths": "compiler/lib/syntax/sys_text_input.ml, compiler/lib/sys_to_stim/**, compiler/bin/sys_stim.ml, compiler/test/sys_text_input*.ml, compiler/test/sys_stim*.ml, compiler/test/fixtures/sys_stim/**, docs/design/STIM_LER_EXPORT.md, docs/design/SCHEDULE_NOISE_JUSTIFICATION.md, compiler/lib/qec_to_sys/sysc_expand.ml (hook_safe, layer_ladders, the lattice-surgery section, rest_of_block), compiler/test/lattice_merge.ml, compiler/lib/qec_to_sys/sysc.ml (P4 one route for lattice units, P5 loop ranges and retry, a window unit's second band), compiler/lib/algebra/sysc_prove.ml (geq's second attempt: remainders as atoms, fresh memo, ~retry), compiler/lib/algebra/sysc_lin.ml (frame_above), compiler/lib/qec_to_sys/sysc.ml (window facts after C4c, optional facts), compiler/lib/qec_to_sys/sysc_listing.ml (L2: a lattice unit counts a round of each block), compiler/lib/qec_to_sys/sysc_schedule.ml (early-readouts), FormalRV/Audit/{GidneyEkera2021/GE2021,GidneyEkera2021Fixed/GE2021Fixed,Gidney2025/Gidney2025,Gidney2025Fixed/Gidney2025Fixed,Zhou2025/Zhou2025,Jacinto2026/Jacinto2026,Textbook/Textbook,Beverland2022/Beverland2022}.sysprog (owner 2026-11-05: regenerate with lattice-surgery, defer-frames, early-readouts on branch regen/lattice-surgery; the VM run waits for lane mac's VM of record, #37), compiler/test/hook_order.ml, compiler/lib/qec_admission/seam_surgery.ml, compiler/test/seam_surgery.ml, compiler/test/logical_readout.ml, FormalRV/QEC/LatticeSurgery/StimEmit.lean",
   "since": "2026-11-03"
  },
-  {
+ {
     "session": "claude-feature-gap-c9ccd122 (owner's order 2026-11-10: update the Feature->Gap study after the closure and explain why the gaps do not close; owner's order 2026-11-14: review features, gaps and assumptions again and update the five feature PDFs at the root)",
     "lane": "Scratch LaTeX and their PDFs; reads the closure ledgers and listings only; no compiler, VM or audit file changed",
     "rule": "in flight (owner 2026-11-14): every paper's part of the five feature PDFs recomputed on the machine-standard runs in compiler/_scratch/feature-review-2026-11-14 (rebuild.sh, gap/std_gap.py, integrate_std.py; Z25's standard run validated 2026-11-15 (QUEUE16, 9,018.741 d per run, 95,457 yr), its feature part still to recompute); B22's standard run revalidated on this computer in D:/formalrv_work/b22std-revalidate-20261114 (run_b22.sh: starts while d8's queue is closed and 18 GB are available); Lookup_Unlookup_Adder_gap_2026-11-11.pdf sources in the review folder's lua/; the 1 November sources and the cut runs deleted",
     "paths": "compiler/_scratch/feature-review-2026-11-14/**, Feature.pdf, feature_ledger.pdf, feature_ledger_short.pdf, assumption_notes.pdf, Feature_gap_2026-11-10.pdf, Lookup_Unlookup_Adder_gap_2026-11-11.pdf, D:/formalrv_work/b22std-revalidate-20261114/**",
     "since": "2026-11-10"
   },
-  {
-    "session": "codex-ledger-review-20261031",
-    "lane": "Second review of the assumption ledger; red LaTeX annotations and adjacent PDF only",
-    "rule": "installed and uncommitted: 37 numbered red review annotations added, original prose preserved, adjacent 42-page PDF rebuilt and visually checked; no further edits active; no compiler or production code changed",
-    "paths": "compiler/_scratch/feature-ledger-2026-10-31/feature_ledger.{tex,pdf}",
-    "since": "2026-10-31"
-  },
-  {
-    "session": "resourcevc-success-table-20261012 (Codex /root)",
-    "lane": "ResourceVC opening question, Q-day background and appreciative introduction to audited studies (2026-10-13); narrow Introduction and website bibliography edits",
-    "rule": "installed and uncommitted: Q-day Introduction opening, praise for audited studies, official ASD/Google website citations and PDF rebuild completed; no further production edits active; rendered layout, citations and cross-references checked. Coordinated system-conclusion, runtime and SI revisions may proceed preserving these changes, reproducibility framing, worked examples and short captions.",
-    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/{main.tex,main.pdf,main.bib,appendix.tex,appendix_cuccaro.tex,appendix_details.tex,appendix.pdf,README.md,figures/formalrv_main_comparison.*,figures/formalrv_lean_infrastructure.*}",
-    "since": "2026-10-12"
-  },
-  {
+ {
     "session": "formalrv-c6 (owner's order 2026-10-16: build the paper's port layout for Cain-Xu's parallel surgery), taking over the window paths of formalrv-4f/formalrv-17 (sessions ended; claim of 2026-10-08/09)",
     "lane": "paper port layout: CCZ ports as labels of shared port blocks, one window per (data block, port block) pair, batched CCZ delivery; adder cut first, then the full Cain-Xu program",
     "rule": "in flight: tell formalrv-c6 before editing; work on branch port-layout (worktree D:/formalrv_work/p6perf-20261010/l2b)",
     "paths": "compiler/lib/qppm_to_qec/{surgery_generator,surgery_windows,surgery_windows_pass,rules1}.ml, compiler/lib/qec_admission/qec_surgery_certificate.ml, compiler/lib/algebra/surgery_algebra.ml, compiler/lib/qec_to_sys/sysc_expand.ml (surgery-window section), compiler/test/surgery_*.ml",
     "since": "2026-10-16"
   },
-  {
-    "session": "codex-z25-figure-20261029",
-    "lane": "ResourceVC Figure 8 complete circuit with inline resource gap annotations",
-    "rule": "installed and uncommitted: Figure 8 source/PDF/PNG and atlas page include the complete circuit plus N=1098880, loaded-step bound 340.087652776 s, and additive totals 4325.411+21.026+8.810+21.250=4376.497 d. Arithmetic independently reviewed against stored contracts and VM receipt, layout visually checked in the manuscript. No edits active. User leaves caption and main PDF rebuild to the organization session.",
-    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/figures/formalrv_shor_runtime_zhou2025.{tex,pdf,png}, page 6 of C:/Users/yezhu/GitRepos/ResourceVC/figures/formalrv_shor_runtime_atlas.pdf",
-    "since": "2026-10-29"
-  },
-  {
-    "session": "codex-cainxu-figure-20261029",
-    "lane": "Cain-Xu parallel scheme versus installed LP24 schedule figure",
-    "rule": "installed and uncommitted: source, PDF, PNG and caption now compare complete CCZ-injection Toffoli gadgets at QEC on both sides, with CX/CX/CZ corrections and Pauli frames. QCLA shows successive G1/G2 carry columns; lookup and Fourier show multiple operations. Unlookup and record paths reflowed; standalone PDF compiled and rendered for visual review. Shared Figure 9 sources and manuscript prose preserved; no production edits active.",
-    "paths": "C:/Users/yezhu/GitRepos/ResourceVC/figures/formalrv_cainxu_parallelism*",
-    "since": "2026-10-29"
-  },
-  {
+ {
     "session": "claude-shot-layers-20261031 (owner's order 2026-10-31: hierarchical shot-count analysis, one infrastructure for all 7 papers)",
     "lane": "per-layer location budget Λ: .qppm counts and PPM schedule, .qec measurements and encoded ancilla blocks, the VM census of the System listing",
     "rule": "in flight: tell this session before editing",
