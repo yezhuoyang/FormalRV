@@ -1,44 +1,7 @@
-# Machine points (docs/design/PROGRAM_STAGE_FOLDERS.md, "Machine points") are tied together by md5 of the
-# file bytes, so git must not convert line endings in them: the point folders, the paper-root listing they
-# name, and the machine and execution inputs.  One group of four lines per paper that uses point folders;
-# a paper is added here when its owner adopts them.  Every tracked file these patterns match is LF in the
-# index and in the working tree, so the attribute changes no existing checkout.
-/FormalRV/Audit/GidneyEkera2021/*.sysprog/** -text
-/FormalRV/Audit/GidneyEkera2021/Resource/Inputs/** -text
-/FormalRV/Audit/GidneyEkera2021/Resource/Sensitivity/** -text
-/FormalRV/Audit/GidneyEkera2021/Resource/Reports/PaperPoint/** -text
-/FormalRV/Audit/Gidney2025/*.sysprog/** -text
-/FormalRV/Audit/Gidney2025/Resource/Inputs/** -text
-/FormalRV/Audit/Gidney2025/Resource/Sensitivity/** -text
-/FormalRV/Audit/Gidney2025/Resource/Reports/PaperPoint/** -text
-/FormalRV/Audit/Textbook/*.sysprog/** -text
-/FormalRV/Audit/Textbook/Resource/Inputs/** -text
-/FormalRV/Audit/Textbook/Resource/Sensitivity/** -text
-/FormalRV/Audit/Textbook/Resource/Reports/PaperPoint/** -text
-/FormalRV/Audit/Jacinto2026/*.sysprog/** -text
-/FormalRV/Audit/Jacinto2026/Resource/Inputs/** -text
-/FormalRV/Audit/Jacinto2026/Resource/Sensitivity/** -text
-/FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint/** -text
-/FormalRV/Audit/Zhou2025/*.sysprog/** -text
-/FormalRV/Audit/Zhou2025/Resource/Inputs/** -text
-/FormalRV/Audit/Zhou2025/Resource/Sensitivity/** -text
-/FormalRV/Audit/Zhou2025/Resource/Reports/PaperPoint/** -text
-/FormalRV/Audit/AliceBob/*.sysprog/** -text
-/FormalRV/Audit/AliceBob/Resource/Inputs/** -text
-/FormalRV/Audit/AliceBob/Resource/Reports/PaperPoint/** -text
-# These new audit stages have byte-identity ledgers; preserve their emitted bytes.
-/FormalRV/Audit/Beverland2022/*.prog/** -text
-/FormalRV/Audit/Beverland2022/*.qppm/** -text
-/FormalRV/Audit/Beverland2022/*.qec/** -text
-/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/*.qppm/** -text
-/FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/*.qec/** -text
-/FormalRV/Audit/Pinnacle/*.prog/** -text
-/FormalRV/Audit/Pinnacle/*.qppm/** -text
-/FormalRV/Audit/Pinnacle/*.qec/** -text
-/FormalRV/Audit/Pinnacle/*.sysprog/** -text
-# The VM writes the sha1 of its own sources into every verdict, and the point check compares it with these files.
-/ftq_vm/ocaml/resource_vm.ml -text
-/ftq_vm/ocaml/symsum.ml -text
+# Git converts no line endings: a file has the same bytes on every system.  Program stages, machine points,
+# emitted Lean modules and stored verdicts are compared byte for byte or tied together by hashes
+# (docs/design/PROGRAM_STAGE_FOLDERS.md, "Machine points").
+* -text
 # CainXu2026's .sysprog stage is 721 MB with gadget files up to 210 MB (over GitHub's 100 MB limit), so it is
 # stored in Git LFS; run `git lfs install` before cloning to get the listing instead of pointer files.
 /FormalRV/Audit/CainXu2026/CainXu2026.sysprog/** filter=lfs diff=lfs merge=lfs -text

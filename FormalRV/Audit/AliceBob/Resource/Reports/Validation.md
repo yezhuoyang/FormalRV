@@ -62,6 +62,3 @@ the two variables the stored verdict records (`FORMALRV_VM_ABSTRACT_TABLE_ARGS=1
 run again and printed the stored verdict (level 3)", 8 s; VM binary sha1 `a9f5c1fb…`, built from
 `resource_vm.ml` `0a2ebfcc`). Without those variables the VM was stopped after 10 minutes, at a
 resident size of 15 GB, with no verdict.
-
-The point's `.gitattributes` lines (`-text` for the point folder, the listing's stage folder and the inputs)
-are in the repository's `.gitattributes`, as the other audits' are.

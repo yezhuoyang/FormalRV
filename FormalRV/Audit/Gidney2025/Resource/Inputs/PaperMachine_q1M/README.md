@@ -69,8 +69,8 @@ The yoked code is `yoked.qec/`. Read stage folders only through
 ## Reproducing
 
 From the repository root, with
-`F=FormalRV/Audit/Gidney2025/Resource/Inputs/PaperMachine_q1M`. Use LF-exact inputs (for example
-`git -c core.autocrlf=false archive`); a CRLF checkout changes the joined md5s.
+`F=FormalRV/Audit/Gidney2025/Resource/Inputs/PaperMachine_q1M`. The joined md5s are of the files as git
+stores them, with LF line endings.
 
 1. **The cold `.qec`** (about 2 min).
 

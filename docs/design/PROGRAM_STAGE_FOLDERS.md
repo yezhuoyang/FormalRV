@@ -154,5 +154,5 @@ and `index` print JSON for `check_audit_layout.py`.
 beside their targets, exchanges them, checks again, and removes the old ones last. After an interruption
 `recover` completes the exchange or puts the old folders back.
 
-The files of a point are tied by MD5, so git must not change their line endings. `.gitattributes` has four
-lines for each audit with points.
+The files of a point are tied by MD5, so git must not change their line endings; `.gitattributes` turns the
+conversion off for the whole repository.
