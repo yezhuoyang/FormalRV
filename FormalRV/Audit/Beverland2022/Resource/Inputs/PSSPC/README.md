@@ -58,6 +58,8 @@ prepare_qec.exe FormalRV/Audit/Beverland2022/Beverland2022.qppm --closed-program
 ```
 
 The second command, built at commit `e1e0d1295`, takes 33 minutes and writes the installed stage byte for byte (md5
-`6d6bcdcc`). The current compiler leaves out 38 gadgets that nothing calls and writes two `requires` lines differently;
-every operation of the other gadgets is the same. The recipe and the
+`6d6bcdcc`). The current compiler leaves out 38 gadgets that nothing calls; every operation of the other gadgets is
+the same. In the `requires` of `ge2021UnlookPhaseup__segStride_ecb5a3b` and `ge2021Unlookup__segStride_ecb5a3b` the
+installed stage has the record base `cb` where the segment length belongs; the current compiler does not (`a21495bc5`).
+The recipe and the
 verdict of the System listing are in [the System report](../../Reports/HierarchicalRuntime/Beverland2022.system.json).
