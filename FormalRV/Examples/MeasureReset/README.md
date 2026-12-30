@@ -18,8 +18,8 @@ surgery on one Surface `[[9,1,3]]` block, and to a timed listing on the test mac
 | [`Row.lean`](Row.lean) | The `resource` line of `reset.prog` is what the program costs |
 
 The generated stages are not stored here: the commands below write them to `compiler/_scratch/reset/`.
-The root README shows each stage beside a circuit of it
-([figures](../../../docs/readme-figures/README.md)).
+The animation at the top of the [root README](../../../README.md) shows each stage beside its drawing, and the
+[Compiler Explorer](https://formalrv.org/explore/) steps through every pass.
 
 ## The four layers
 

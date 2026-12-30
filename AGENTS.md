@@ -1,7 +1,7 @@
 # Conventions
 
 Layout, naming, comment and document conventions are in `docs/reference/CONVENTIONS.md`; the folder map is in
-the root `README.md` ("Repository layout").
+`docs/reference/ARCHITECTURE.md` ("Repository map").
 
 # Code map: the shared knowledge base (owner rule, 2026-10-02)
 

@@ -2155,9 +2155,9 @@
     "paths": "docs/readme-figures/**",
     "status": "active",
     "level": "component",
-    "purpose": "The root README's figures, drawn in LaTeX in the paper's notation: the pipeline animation (pipeline.gif), the design diagram, the results chart and one panel per layer of the measure-and-reset example. Sources in src/ (frvkit.tex: colours, listing language, circuit primitives; frvlayers.tex: shared page parts), program excerpts in src/code/, rendered SVG/GIF committed.",
-    "add_here": "A new README figure: a src/<name>.tex that inputs frvkit, a line in build.sh, a row in the folder's README. Audit values in results.tex and pipeline.tex follow the values of record (FormalRV/Audit/README.md).",
-    "entry_points": "docs/readme-figures/build.sh; docs/readme-figures/README.md"
+    "purpose": "The root README's figures, rendered from formalrv.org by build.mjs: the animation of the measure-and-reset example through the four layers (pipeline.gif, laid out by src/pipeline.html), the diagram of the languages (design.png) and the results chart (results.png), with the wordmark and the two film posters. src/code/ (listing excerpts) and src/frvkit.tex (listing style) are read by the paper's figure scripts.",
+    "add_here": "A new README figure: a function in build.mjs that captures it from the website, and a row in the folder's README. Audit values come from the website's data, which follow the values of record (FormalRV/Audit/README.md).",
+    "entry_points": "docs/readme-figures/build.mjs; docs/readme-figures/README.md"
   },
   {
     "name": "MeasureReset example",

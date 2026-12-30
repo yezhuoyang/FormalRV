@@ -30,6 +30,31 @@ A gap can belong to the paper, to our implementation, or to an interface between
 specifies; each guide says which, and lists the premises a result rests on. **A slower compiled schedule
 is not a lower bound on the paper's best possible schedule.**
 
+## Why the gaps are large
+
+Three mechanisms recur across the audits:
+
+- **Work the estimate does not price.** One arithmetic step expands into measurements, corrections, state
+  preparation, cleanup and protection while waiting; the compiled programs keep all of it.
+- **Parallelism needs capacity.** Logically independent operations share code blocks, decoders, factories and
+  bandwidth; a schedule must supply them together or wait. Gidney–Ekerå's schedule peaks at 12,077 concurrent
+  decoder jobs and 2.23 TB/s of classical data.
+- **Longer runs fail more often, exponentially.** Added operations and waiting add fault locations; the proved
+  success bound falls as $`e^{-\Lambda}`$ with the fault exposure $`\Lambda`$, so the expected run count grows
+  as $`e^{\Lambda}`$.
+
+| Audit | One run, and what makes it longer |
+|---|---|
+| [Gidney–Ekerå 2021](GidneyEkera2021/README.md) | A run takes 14.2 d against the paper model's 5.05 h; the [gap table](GidneyEkera2021/Resource/README.md) names the causes (lookup hallways, layout moves, unlookup, reaction time). At distance 27 a run that long has a proved success bound of only 1 in 1.7·10⁵. |
+| [Gidney 2025](Gidney2025/README.md) | 6.75 d per run against 12.07 h: arithmetic shares the machine with the maintenance of yoked cold storage. At most 3.06 runs per useful sample; nine samples. |
+| [Jacinto et al. 2026](Jacinto2026/README.md) | 45.1 d per run on the single-machine reference, at most 2.28 runs. The network layer is not representable yet. |
+| [Alice & Bob 2026](AliceBob/README.md) (LDPC-cat chip) | 11.57 d per run against 7.84 h: each access to a heavy logical operator of the `[[5045,1434,16]]` block passes through a covering chain and 16 rounds of the whole block. At most 44.06 runs per sample, nine samples. The repetition-code chip: 5.6 yr against 2.67 d. |
+| [Pinnacle 2026](Pinnacle/README.md) | 1,347 d per run, 1.17 runs, per frequency sample. The compiled program keeps the Clifford work the estimator absorbs, and a compiled check round takes 5.0 µs against the 1 µs cycle. |
+| [Zhou et al. 2025](Zhou2025/README.md) | 9,019 d per run: table fan-outs and AutoCCZ couplings are lattice surgery where the paper proposes GHZ-state protocols. At most 3,866 runs. The paper's stated additions alone need more CCZ states than it states for the whole program. |
+| [Beverland et al. 2022](Beverland2022/README.md) | 404 d per run with the Clifford operations the estimator removes kept; at most 2.5·10⁷ runs. |
+| [Cain–Xu 2026](CainXu2026/README.md) (Oratomic) | 4,474 yr per run: logical qubits inside a shared high-rate block are addressed one at a time (our serial reconstruction), and a run that long has a success bound of 1 in 3.4·10²⁵¹⁵⁶. |
+| [IonQ 2026](IonQ/README.md) (256-bit ECDLP) | No System schedule yet, so no bound. The logical program has 40.49 M Toffolis (paper: 40.42 M) and, under named premises, succeeds with probability at least 0.4066 (paper: 40.7 %). The paper's factory cycle is 17.0 operation cycles where its transport rule gives at least 19.1; above 18.42 its supply criterion needs five CCZ factories, not four. |
+
 ## Studies that close a gap
 
 These keep a paper's program (a `use` of its source, no copy) and change what the paper leaves free.

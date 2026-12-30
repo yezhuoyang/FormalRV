@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- The frames of pipeline.gif: the measure-and-reset example at each layer, then the VM's verdict.
+     build.mjs loads this page inside formalrv.org and calls show(0) .. show(4). Program texts, drawings,
+     colours and the verdict are the website's own (explore/traces, diagram, highlight, styles). -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=block">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/diagram/diagram.css">
+<style>
+body{margin:0;background:#fff}
+#frame{box-sizing:border-box;width:1000px;height:640px;padding:16px 20px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:11px;font-family:'DM Sans',sans-serif;color:var(--ink)}
+#rail{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin:0;padding:0;list-style:none}
+#rail li{position:relative;padding:8px 13px 9px;border:1px solid #d4e0ec;border-top:3px solid var(--tone);border-radius:10px;opacity:.5}
+#rail li.on{opacity:1;background:var(--tone);border-color:var(--tone)}
+#rail li.done{opacity:1}
+#rail b{display:block;font:700 15px/1.35 Manrope,sans-serif;color:var(--tone)}
+#rail code{font:600 12px 'JetBrains Mono',monospace;color:#5b6b80;background:none;padding:0}
+#rail li.on b,#rail li.on code{color:#fff}
+#rail li+li::before{content:"→";position:absolute;left:-22px;top:50%;transform:translateY(-54%);font-weight:700;font-size:17px;color:#547896}
+#title{display:flex;align-items:baseline;gap:12px}
+#title b{font:700 19px Manrope,sans-serif}
+#title span{font-size:15px;color:var(--muted)}
+#body{min-height:0;display:grid;gap:11px;grid-template-rows:minmax(0,1fr) auto}
+.draw,.text{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.draw{display:grid;place-items:center;background:#fbfcfe;padding:2px 14px}
+.draw .dg-doc{border:0;padding:0;background:none}
+.text{display:flex;background:#fff}
+.text pre{flex:1;margin:0;padding:9px 16px;font:12.5px/1.44 'JetBrains Mono',monospace;font-variant-ligatures:none;color:#2b3f5c;white-space:pre;overflow:hidden}
+.text pre+pre{border-left:1px solid var(--line)}
+#check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+#check svg{width:17px;height:17px;flex:none}#check circle{fill:var(--frv-green)}#check path{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#check b,#check code{color:var(--frv-green);font-weight:650;background:none;padding:0}
+#body.verdict{align-content:center;grid-template-rows:auto auto auto;gap:44px}
+.verdict h2{margin:0;text-align:center;font:700 36px 'JetBrains Mono',monospace;color:var(--frv-green)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tiles div{border:1px solid var(--line);border-radius:10px;padding:20px 18px;text-align:center}
+.tiles strong{display:block;font:700 34px Manrope,sans-serif}.tiles span{font-size:14px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;font-size:13px;color:var(--muted)}
+.bars i{display:block;height:8px;margin:6px 0 4px;border-radius:4px;background:#e8eef6;overflow:hidden}
+.bars i::before{content:"";display:block;height:100%;width:var(--w);background:var(--frv-blue)}
+.bars b{color:var(--ink);font-weight:600}
+</style></head>
+<body><div id="frame"><ol id="rail"></ol><div id="title"></div><div id="body"></div><div id="check"></div></div>
+<script type="module">
+import {drawUnits} from '/diagram/index.js';
+import {highlight} from '/highlight.js';
+const trace=await (await fetch('/explore/traces/measure-reset.json')).json();
+const source=layer=>trace.layers[layer].text??trace.layers[layer];
+// The lines from the first one that starts with `head`, up to a blank line.
+const part=(layer,head,count=99)=>{const lines=source(layer).split('\n'),at=lines.findIndex(l=>l.startsWith(head));
+ const end=lines.findIndex((l,i)=>i>at&&!l.trim());return lines.slice(at,Math.min(at+count,end<0?lines.length:end)).join('\n');};
+const verdict=trace.stages.at(-1).verdict,machine=verdict.machine;
+const stages=[
+ {name:'QParam',file:'.prog',tone:'--frv-blue',title:'The algorithm and its contract',said:'Measure a qubit, and flip it back when the outcome is 1.',
+  text:[part('prog','program'),part('prog','spec reset').replace(/, rot.*\}/,', … }')],scale:2.3,check:'<b>Lean</b> proves <code>ensures</code> and <code>resource</code>'},
+ {name:'QParamPPM',file:'.qppm',tone:'--frv-purple',title:'Pauli-product measurements',said:'The gate becomes a Pauli-frame update.',
+  text:[part('qppm','program'),part('qppm','spec program').replace(/resource +/,'resource ').replace(/, synth.*\}/,', … }')],scale:2.3,check:'<b>Lean</b> proves the translation'},
+ {name:'QParamQEC',file:'.qec',tone:'--frv-teal',title:'Error correction',said:'Lattice surgery on a distance-3 surface code, decoded.',
+  text:[part('qec','program')],scale:1.04,check:'<b>Lean</b> proves that the surgery measures Z. An <b>OCaml</b> certificate covers the merge'},
+ {name:'QParamSys',file:'.sysprog',tone:'--frv-orange',title:'A timed schedule',said:'Every operation gets a start time. Here is one of the eight checks of a round.',
+  text:[part('sysprog','gadget surfaceRound',8)],scale:1.4,check:'<b>The resource VM</b> checks every operation against the machine'},
+ {name:'Resource VM',file:'verdict',tone:'--frv-green',title:'Checked against the machine',said:'Qubits, time and the capacity of every service.',check:'<b>Independent</b> of the compiler: the VM shares no code with it'}];
+const rail=document.querySelector('#rail');
+rail.innerHTML=stages.map(s=>`<li style="--tone:var(${s.tone})"><b>${s.name}</b><code>${s.file}</code></li>`).join('');
+const bar=(label,used,of,unit='')=>`<div>${label}<i style="--w:${100*used/of}%"></i><b>${used}</b> of ${of.toLocaleString('en-US')}${unit}</div>`;
+window.show=n=>{
+ const s=stages[n],use=verdict.service_reservations;
+ [...rail.children].forEach((li,i)=>{li.className=i===n?'on':i<n?'done':'';});
+ document.querySelector('#title').innerHTML=`<b style="color:var(${s.tone})">${s.title}</b><span>${s.said}</span>`;
+ const body=document.querySelector('#body');body.className=s.text?'':'verdict';
+ if(s.text){const layer=s.file.slice(1);
+  body.innerHTML=`<div class="draw"><div class="dg-doc" data-layer="${layer}">${drawUnits(s.text[0],layer)[0].svg}</div></div><div class="text">${s.text.map(t=>`<pre>${highlight(t)}</pre>`).join('')}</div>`;
+  const svg=body.querySelector('svg');for(const side of ['width','height'])svg.setAttribute(side,svg.getAttribute(side)*s.scale);
+ }else body.innerHTML=`<h2>${verdict.status}</h2><div class="tiles"><div><strong>${verdict.peak_qubits_upper_bound}</strong><span>physical qubits</span></div><div><strong>${(verdict.runtime_upper_bound_ns/1000).toFixed(2)} µs</strong><span>running time</span></div><div><strong>${verdict.dynamic_instruction_count}</strong><span>operations</span></div></div>
+<div class="bars">${bar('Gates at once',use.max_parallel_gates,machine.max_parallel_gates)}${bar('Decoders',use.decoders,machine.decoders)}${bar('Classical data',use.classical_data_bandwidth,machine.classical_data_bandwidth,' bits/µs')}${bar('Routing',use.qubit_routing_bandwidth,machine.qubit_routing_bandwidth,' qubits/µs')}${bar('Fresh ancillas',use.ancilla_bandwidth,machine.ancilla_bandwidth,' qubits/µs')}</div>`;
+ document.querySelector('#check').innerHTML=`<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="m4.4 8.2 2.4 2.4 4.8-5"/></svg><span>${s.check}</span>`;
+ return s.name;
+};
+window.ready=true;
+</script></body></html>

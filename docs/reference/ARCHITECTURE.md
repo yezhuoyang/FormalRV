@@ -8,11 +8,58 @@ FormalRV has three parts that meet only in text files:
 |---|---|---|---|
 | Compiler | OCaml | turns a `.prog` into `.qppm`, `.qec` and `.sysprog` | [`compiler/`](../../compiler/README.md) |
 | Resource VM | OCaml | decides whether a `.sysprog` fits its machine | [`ftq_vm/ocaml/`](../../ftq_vm/README.md) |
-| Library | Lean | states what each language means, proves programs, passes and rules, and reads the compiler's output back | [`FormalRV/`](../../README.md#repository-map) |
+| Library | Lean | states what each language means, proves programs, passes and rules, and reads the compiler's output back | [`FormalRV/`](#repository-map) |
 
 The VM shares no code with the compiler, so an error in the compiler's schedule or in its counting is not
 repeated in the check. Lean reads the same program files as the compiler: a theorem about a program is a
 theorem about the parsed text, not about a copy of the program written in Lean.
+
+## The four languages
+
+Each layer exposes one more decision of the estimate and has its own specification language, so a claim is
+checked at the layer where it is made.
+
+| Layer | Makes explicit | Language and its logic | Compiled by | Checked by |
+|---|---|---|---|---|
+| `.prog` | The algorithm and its contract: `requires`, `assumes`, `ensures`, `outcomes`, `resource` | [QParam](../../FormalRV/QParam/README.md), [QParamSpec](../../FormalRV/QParamSpec/README.md) | (authored) | Hoare proofs in Lean |
+| `.qppm` | Pauli-product measurements, magic states, Pauli frames, approximation and located noise | [QParamPPM](../../FormalRV/QParamPPM/README.md), [QParamSpecPPM](../../FormalRV/QParamSpecPPM/README.md) | `prepare_qppm`, proved in [Descent](../../FormalRV/Descent/README.md) | Lean: verified passes, transported specifications |
+| `.qec` | Codes, lattice surgery, syndrome extraction and decoding | [QParamQEC](../../FormalRV/QParamQEC/README.md), [QParamSpecQEC](../../FormalRV/QParamSpecQEC/README.md), [QEC](../../FormalRV/QEC/README.md) | `prepare_qec`, rules in [Compile](../../FormalRV/Compile/README.md) | Lean surgery theorems; OCaml certificates |
+| `.sysprog` | Timed system calls on an explicit machine | [QParamSys](../../FormalRV/QParamSys/README.md), [QParamSpecSys](../../FormalRV/QParamSpecSys/README.md) | `qec_sys_staged` ([compiler](../../compiler/README.md)) | The [resource VM](../../ftq_vm/README.md) |
+
+**The syntax at a glance.** Each language's statements and assertions:
+
+| Layer | Statements | Assertions |
+|---|---|---|
+| `.prog` | gates (`H`, `CX`, `CCX`, `Rz`, …), `measure q ↦ c[i]`, `when c[i]:`, `for`, `ctrl`, gadget calls, `uncompute` | `requires`, `assumes {{ ket }}`, `ensures {{ ket }}`, `outcomes Pr[…]`, `resource { toffoli, t, clifford, … }` |
+| `.qppm` | `measure P -> c[i]`, `prepare`, `ppmrot(θ) P with … magic states`, `frame P`, `when` | the same clauses, with `within ‖Tr_anc(·)‖₁ ≤ E + 2L` and a `noise` header |
+| `.qec` | `codes:` (`stab`, `logX`, `logZ`), `alloc`, `prepare`, `merge`, `mergeBatch`, `extract`, `decode`, `split`, `frame on` | `resource { merges, ppms, extracts, decodes, … }` |
+| `.sysprog` | `@t ns` `request_ancilla`, `route`, `CNOT`, `measure`, `decode_syndrome`, `pauli_frame_update`, `request_magic`, `call`, `for … every`, `machine { … }` | `spec … resource { qubits, runtime, … }` per gadget and program |
+
+The full specification grammar is [GRAMMAR.md](../../FormalRV/QParamSpec/QParam/GRAMMAR.md); the `.qec`
+language is described in [QParamQEC](../../FormalRV/QParamQEC/README.md), the instructions of a `.sysprog` in the
+[VM guide](../../ftq_vm/README.md#instruction-reference) and its machine in [MachineSpectable](../../MachineSpectable.md).
+
+## Repository map
+
+| Path | What it holds |
+|---|---|
+| [`FormalRV/Core`](../../FormalRV/Core/README.md), [`QFT`](../../FormalRV/QFT/README.md), [`QPE`](../../FormalRV/QPE/README.md) | Gates with unitary and density semantics; the SQIR-ported QFT and phase estimation |
+| [`FormalRV/Arithmetic`](../../FormalRV/Arithmetic/README.md), [`Shor`](../../FormalRV/Shor/README.md), [`Qualtran`](../../FormalRV/Qualtran/README.md) | Adders, multipliers and lookups with their proofs; Shor's algorithm and its success bounds |
+| [`FormalRV/QParam`](../../FormalRV/QParam/README.md), [`QParamSpec`](../../FormalRV/QParamSpec/README.md) | `.prog`: syntax, elaboration, the specification language and its Hoare logic |
+| [`FormalRV/Descent`](../../FormalRV/Descent/README.md) | `.prog` → `.qppm`: the compiler passes and their soundness |
+| [`FormalRV/PPM`](../../FormalRV/PPM/README.md), [`PauliRotation`](../../FormalRV/PauliRotation/README.md), [`QParamPPM`](../../FormalRV/QParamPPM/README.md), [`QParamSpecPPM`](../../FormalRV/QParamSpecPPM/README.md) | `.qppm`: Pauli-product measurements, rotations, the language, its specifications and certificates |
+| [`FormalRV/QEC`](../../FormalRV/QEC/README.md), [`QParamQEC`](../../FormalRV/QParamQEC/README.md), [`QParamSpecQEC`](../../FormalRV/QParamSpecQEC/README.md) | Codes, GF(2) algebra and lattice surgery; the `.qec` language and its resource line |
+| [`FormalRV/Compile`](../../FormalRV/Compile/README.md) | `.qppm` → `.qec` and `.qec` → `.sysprog`: rule soundness and translation-validation certificates |
+| [`FormalRV/System`](../../FormalRV/System/README.md), [`QParamSys`](../../FormalRV/QParamSys/README.md), [`QParamSpecSys`](../../FormalRV/QParamSpecSys/README.md) | `.sysprog`: the timed language, its reader, machine model and resource certificates |
+| [`FormalRV/Resource`](../../FormalRV/Resource/README.md), [`Contract`](../../FormalRV/Contract/README.md), [`Framework`](../../FormalRV/Framework/README.md), [`Verifier`](../../FormalRV/Verifier/README.md) | Resource counters and stage runtimes, the obligation framework, paper claims, the `#verify_clean` gate |
+| [`FormalRV/Audit`](../../FormalRV/Audit/README.md) | One folder per paper audit, and the rules, gadgets and inputs they share |
+| [`FormalRV/Examples`](../../FormalRV/Examples/README.md) | Worked examples and regression fixtures |
+| [`FormalRV/Targets`](../../FormalRV/Targets/README.md) | Build targets: one per paper, `Examples`, and `All` |
+| [`compiler/`](../../compiler/README.md) | The OCaml compiler `.prog` → `.qppm` → `.qec` → `.sysprog`, its tests and tools |
+| [`ftq_vm/`](../../ftq_vm/README.md) | The independent resource VM (OCaml) and machine points |
+| [`python/`](../../python/README.md) | The `formalrv` package: programs, compilation, drawings and Lean checks from Python |
+| [`scripts/`](../../scripts/README.md) | Repository guards run by CI, generators and the code map |
+| [`docs/`](../README.md) | Design documents, reference, maintenance records, the code map and the [README figures](../readme-figures/README.md) |
 
 ## Layers of the Lean library
 

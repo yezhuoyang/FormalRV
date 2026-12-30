@@ -2,48 +2,36 @@
 
 [FormalRV](../../README.md) · [Documentation guide](../README.md) · [MeasureReset example](../../FormalRV/Examples/MeasureReset/README.md)
 
-The root README's figures, drawn in LaTeX with the paper's notation: structure and assertion words in blue,
-gates and system calls in teal, registers in purple, proved checks in green and open items in red. The
-rendered files are committed so that GitHub shows them; `build.sh` regenerates all of them from `src/`.
+The figures show what [formalrv.org](https://formalrv.org) shows: `build.mjs` opens the website in Chrome and
+renders its drawings into this folder. The rendered files are committed so that GitHub shows them.
 
-| File | Shows | Source |
+| File | Shows | Taken from |
 |---|---|---|
-| `pipeline.gif` | The measure-and-reset gadget through the four layers, the proof or check at each step, then the audits | `src/pipeline.tex` |
-| `design.svg` | The four languages, the compiler, Lean, the explicit machine and the VM | `src/design.tex` |
-| `results.svg` | Each audited paper's claim against FormalRV's System-level bound | `src/results.tex` |
-| `layer-1-prog.svg` … `layer-4-sysprog.svg` | One page per layer: the text, a circuit of it, and what checks it | `src/layers.tex` |
-| `logo.svg` | The FormalRV mark | The mark of [formalrv.org](https://formalrv.org) (`assets/mark.svg`) |
-| `film-q-day.jpg`, `film-get-involved.jpg` | The two home-page films, linked from the README | Each film's poster frame on formalrv.org at 960 px, with a play mark and the film's length |
-
-`src/frvkit.tex` holds the colours, the listing language and the circuit primitives; `src/frvlayers.tex`
-the page parts and the four diagrams that `layers.tex` and `pipeline.tex` share.
-
-## Where the content comes from
-
-- Program text (`src/code/`): `mz-prog.txt`, `mz-spec-prog.txt`, `mz-qppm.txt` and `mz-spec-qppm.txt` are
-  the members of [`primer.prog`](../../FormalRV/Examples/Primer/primer.prog) and
-  [`primer.qppm`](../../FormalRV/Examples/Primer/primer.qppm), with line breaks added and three outcome
-  bounds of the `.qppm` specification elided. `reset-qec-*.txt` and `reset-sysprog.txt` are the compiler's
-  output on [`MeasureReset/reset.prog`](../../FormalRV/Examples/MeasureReset/reset.prog) (commands in that
-  folder's README), with one line broken and the gadget `surfaceRound`, the machine and a zero-trip
-  maintenance loop elided. The timeline in `layer-4-sysprog.svg` is drawn to scale from that listing, and
-  the VM figures are its `RESOURCE_VALIDATED` report.
-- Theorem names: `mz_correct` (`FormalRV/Examples/Primer/Proof/LadderAndReleaseRows.lean`),
-  `mz_specCostOK` (`Primer/Resource.lean`), `artifact_is_compilation` (`Primer/MzCompilerCertificate.lean`),
-  `mz_transport` (`Primer/SpecTargets.lean`), `mz_ppmSpecSat_at_cb_succ` (`Primer/MzPPMSpecSat.lean`),
-  `surgeryBlock_measures` (`FormalRV/Compile/Passes/SurgeryTemplate.lean`).
-- Audit figures (`results.svg`, the last animation frame): the System-level expected-time bounds of record
-  of the FormalRV paper (Table I), the same values as the
-  [audit index](../../FormalRV/Audit/README.md). When a value of record changes, edit `src/results.tex`
-  and the last frame of `src/pipeline.tex`, then rebuild.
+| `pipeline.gif` | The measure-and-reset example at each layer, what checks it, and the VM's verdict | The website's stored compilation of [`reset.prog`](../../FormalRV/Examples/MeasureReset/reset.prog) and its drawing code, laid out by `src/pipeline.html` |
+| `design.png` | The four languages, their inputs and what checks each | The home page |
+| `results.png` | The time of one run at each layer, for every audited paper | The [Gap page](https://formalrv.org/gap/) |
+| `logo-light.svg`, `logo-dark.svg` | The FormalRV wordmark, for a light and a dark page | The mark of the website with its name in Manrope, as outlines |
+| `film-q-day.jpg`, `film-get-involved.jpg` | The two home-page films | Each film's poster frame at 960 px, with a play mark and the film's length |
 
 ## Rebuild
 
-Needs TeX Live (`latex`, `pdflatex`, `dvisvgm`), Ghostscript and ImageMagick 7 (`magick`):
+Needs Node 22 or later, Chrome and `ffmpeg`:
 
 ```sh
-docs/readme-figures/build.sh
+node docs/readme-figures/build.mjs            # all three, or name one: pipeline, design, results
 ```
 
-The script works in a temporary directory and writes only the seven files above. To look at an SVG the
-way a browser draws it on macOS: `qlmanage -t -s 1600 -o /tmp docs/readme-figures/design.svg`.
+Run it after the website's drawings or results change. The green line under each layer of `pipeline.gif` is
+written in `src/pipeline.html` and states what the [example's page](../../FormalRV/Examples/MeasureReset/README.md#what-checks-it)
+lists as proved or checked. The audit values follow the [audit index](../../FormalRV/Audit/README.md).
+
+## Files the paper reads
+
+The paper's figure scripts read two parts of `src/`, so they keep their names:
+
+- `src/code/`: `mz-*.txt` are the members of [`primer.prog`](../../FormalRV/Examples/Primer/primer.prog) and
+  [`primer.qppm`](../../FormalRV/Examples/Primer/primer.qppm), with line breaks added and three outcome bounds of
+  the `.qppm` specification elided. `reset-*.txt` are excerpts of the compiler's output on `reset.prog`, with one
+  line broken and the gadget `surfaceRound`, the machine and a zero-trip maintenance loop elided.
+- `src/frvkit.tex`: the colours and keyword classes of FormalRV listings, also those of the website and the
+  Python package.
