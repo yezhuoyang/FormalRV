@@ -26,17 +26,43 @@ def _():
     prog.outcomes(pr(c[0] == b) == 1)
 
 print(prog)      # the .prog source
-prog.show()      # the drawing, in a browser; in a notebook, write `prog` in a cell
+prog.show()      # the drawing, in a browser
 ```
 
-Given a `frv.Machine`, `prog.compile(machine)` goes through all four layers and returns each one, with the
-VM's verdict:
+`prog.compile(machine)` goes through all four layers and returns each one, with the VM's verdict:
 
 ```python
-done = prog.compile(machine)
-done.qec.show()
+done = prog.compile(frv.machines.EXAMPLE)
 done.verdict     # RESOURCE_VALIDATED: 18 qubits, 3.6875e-05 s
+done.qec.show()  # one layer, drawn
+done.show()      # every pass of the compiler, what it changed, and the verdict
 ```
+
+## In a notebook
+
+Write an object as the last line of a cell and it is drawn there, as on the website. The notebook
+[`tour.ipynb`](notebooks/tour.ipynb) shows each of these:
+
+| In a cell | Shows |
+|---|---|
+| `prog`, `done.qppm`, `done.qec`, `done.sys` | the drawing and the text of a program at that layer, linked |
+| `done` | the compile, step by step |
+| `prog.explore()`, `done.qec.explore()` | the live Explorer on that program |
+| `frv.explore()` | the live Explorer on the website's examples |
+| `frv.examples.bell_pair` | one of those examples; `dir(frv.examples)` lists them |
+| `frv.papers.gidney_2025`, `frv.designs.ionq_fixed` | the website's map of an audited paper or of a design; needs the network |
+
+In the live Explorer you edit a program of any layer, choose or change the machine and the sizes, and compile it in
+your own Python session. `explorer.program` and `explorer.result` hold what is on the screen:
+
+```python
+explorer = prog.explore()
+explorer                     # edit and compile in the cell
+explorer.result.verdict      # in a later cell
+```
+
+The live Explorer needs the notebook extra: `pip install "formalrv[notebook]"`. Outside a notebook,
+`prog.explore().show()` opens it in a browser.
 
 ## One class for each language
 
@@ -86,10 +112,11 @@ lean.FormalRV.Examples.MeasureReset.reset_lands_in_zero()
 
 ## Install
 
-The package needs Python 3.10 or later and no other package.
+The package needs Python 3.10 or later and no other package; the live Explorer in a notebook also needs `anywidget`.
 
 ```sh
-pip install ./python
+pip install ./python                  # or, with the live Explorer for notebooks:
+pip install "./python[notebook]"
 ```
 
 The programs of the compiler and the VM are looked for in the package's `bin/` directory, then in the FormalRV
@@ -109,4 +136,7 @@ The `python-wheels` workflow builds and tests one wheel for each platform:
 | `macosx_15_0_arm64` | macOS 15 or later, Apple silicon |
 | `win_amd64` | Windows, x86-64 |
 
-Tests: `pip install "./python[dev]"`, then `pytest python`.
+Tests: `pip install "./python[dev,notebook]"`, then `pytest python`.
+
+`src/formalrv/web/site` holds the website's own drawing and Explorer modules and its example programs, unchanged;
+`update_web.sh` copies them again from a checkout of the website.

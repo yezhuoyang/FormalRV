@@ -1,6 +1,9 @@
 """FormalRV: write, compile, check and draw fault-tolerant quantum programs."""
 
+from . import examples, machines
+from .compilation import Compilation, Verdict
 from .document import Document
+from .explorer import Explorer, explore
 from .expr import (
     anc,
     ancilla,
@@ -38,6 +41,7 @@ from .expr import (
 )
 from .lean import Lean, LeanError
 from .machine import Factory, Machine
+from .papers import designs, papers
 from .pauli import X, Y, Z, angle, logic, logic_ancilla
 from .prog import Prog
 from .qec import PLUS, Y_PLUS, ZERO, Qec
@@ -58,8 +62,10 @@ __all__ = [
     "Y_STATE",
     "Z",
     "ZERO",
+    "Compilation",
     "CompileError",
     "Document",
+    "Explorer",
     "Factory",
     "Lean",
     "LeanError",
@@ -69,15 +75,19 @@ __all__ = [
     "Qppm",
     "Sys",
     "ToolchainError",
+    "Verdict",
     "anc",
     "ancilla",
     "angle",
     "c",
     "cos",
     "data",
+    "designs",
     "dim",
     "every",
+    "examples",
     "exp",
+    "explore",
     "floor",
     "iff",
     "ilog2",
@@ -90,11 +100,13 @@ __all__ = [
     "logic",
     "logic_ancilla",
     "m",
+    "machines",
     "max_",
     "min_",
     "minus",
     "num",
     "omega",
+    "papers",
     "pi",
     "plus",
     "pr",

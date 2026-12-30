@@ -2173,8 +2173,8 @@
     "paths": "python/",
     "status": "active",
     "level": "component",
-    "purpose": "The `formalrv` package for Python: one class for each language (Prog, Qppm, Qec, Sys) with one method per statement, which record source text; Document.compile runs the OCaml compiler and the resource VM as programs and returns every stage and the VM's verdict; Document.show draws a program with the website's drawing module (python/src/formalrv/diagram, a copy of the site's /diagram). Python decides nothing about a program: the compiler and the VM do.",
-    "add_here": "A statement of a language goes into that language's class (prog.py, qppm.py, qec.py, system.py); what several languages share goes into source.py, arithmetic and states into expr.py. No checker and no code definition is written in Python.",
-    "entry_points": "python/README.md, python/src/formalrv/__init__.py, python/tests"
+    "purpose": "The `formalrv` package for Python: one class for each language (Prog, Qppm, Qec, Sys) with one method per statement, which record source text; Document.compile (compilation.py) runs the OCaml compiler and the resource VM as programs and returns every stage, every pass and the VM's verdict; web.py shows a program, a compile or the live Explorer (explorer.py) with the website's own modules (python/src/formalrv/web/site, copied by python/update_web.sh). Python decides nothing about a program: the compiler and the VM do.",
+    "add_here": "A statement of a language goes into that language's class (prog.py, qppm.py, qec.py, system.py); what several languages share goes into source.py, arithmetic and states into expr.py. A new page is an entry module in web/page; web/site is changed on the website, then copied. No checker and no code definition is written in Python.",
+    "entry_points": "python/README.md, python/notebooks/tour.ipynb, python/src/formalrv/__init__.py, python/tests"
   }
 ]

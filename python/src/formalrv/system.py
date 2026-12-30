@@ -43,7 +43,7 @@ BOUNDS = {
 class Sys(Source):
     """One `.sysprog` source file: every operation carries its start time."""
 
-    layer = "sys"
+    layer = "sysprog"
     resources = tuple(BOUNDS)
     at_most, at_least, division = "<=", ">=", "/"
 

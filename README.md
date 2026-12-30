@@ -203,8 +203,9 @@ triples that hold up to an error, `{{ P }} C {{ Q }} within[d] ε`, are describe
 
 The [`formalrv` package](python/README.md) writes the same four languages in Python, one class for each and one
 method for each statement. It compiles a program, returns the VM's verdict, draws every layer as
-[formalrv.org](https://formalrv.org) does, and shows Lean theorems with the axioms they rest on. This is the
-measure-and-reset program with its specification:
+[formalrv.org](https://formalrv.org) does, and shows Lean theorems with the axioms they rest on. In a Jupyter
+notebook the website's Explorer runs on your own programs: edit any layer, compile, and step through every pass
+([tour](python/notebooks/tour.ipynb)). This is the measure-and-reset program with its specification:
 
 ```python
 import formalrv as frv

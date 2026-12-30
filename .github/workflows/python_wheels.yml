@@ -91,7 +91,7 @@ jobs:
           cp -r python/tests "$work/"
           python -m venv "$work/venv"
           if [ "$RUNNER_OS" = Windows ]; then py="$work/venv/Scripts/python"; else py="$work/venv/bin/python"; fi
-          "$py" -m pip install pytest dist/*.whl
+          "$py" -m pip install pytest anywidget dist/*.whl
           cd "$work"
           "$py" -m pytest -q tests
 

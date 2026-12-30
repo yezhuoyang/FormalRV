@@ -15,7 +15,8 @@ from programs import (
     two_t_states,
 )
 
-from formalrv import CompileError, Prog
+from formalrv import CompileError, Prog, examples
+from formalrv.examples import RECORDS
 
 pytestmark = pytest.mark.usefixtures("toolchain")
 
@@ -85,3 +86,33 @@ def test_the_compiler_is_the_checker():
 
     with pytest.raises(CompileError, match=r"^bad \(test_compile.py, line \d+\): `CX` has two"):
         prog.compile()
+
+
+def test_every_pass_of_a_compile_is_kept(machine):
+    done = reset().compile(machine)
+    passes = [[step["id"] for step in stage["passes"]] for stage in done.trace["stages"]]
+    assert passes == [["P3", "P4", "P5", "P6"], [], ["P2", "P4", "P5"], []]
+    assert done._repr_html_().startswith('<iframe srcdoc="')
+
+
+@pytest.mark.parametrize("name", RECORDS)
+def test_every_example_compiles_on_its_machine(name):
+    done = getattr(examples, name).compile()
+    if name == "narrow_link":
+        assert "above the machine's 64" in done.trace["diagnostics"][0]["message"]
+    else:
+        assert done.verdict.valid
+
+
+def test_a_refusal_carries_the_stages_up_to_it():
+    prog = Prog()
+
+    @prog.program
+    def bad():
+        prog.wires(q=1)
+        prog.cx(0, 0)
+
+    with pytest.raises(CompileError) as refused:
+        prog.compile()
+    result = refused.value.compilation.trace["result"]
+    assert (result["status"], result["failedStage"]) == ("COMPILE_FAILED", "prog-qppm")

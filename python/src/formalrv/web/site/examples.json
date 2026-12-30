@@ -1,0 +1,202 @@
+[
+ {
+  "id": "measure_reset",
+  "group": "Algorithm",
+  "title": "Measure and reset",
+  "about": "Measure a qubit and flip it back to |0⟩ when the outcome is 1. One logical measurement becomes a lattice-surgery merge on a distance-3 surface code: 18 physical qubits, 36.9 µs.",
+  "layer": "prog",
+  "text": "code surface d=3\n\nprogram reset[q: 1, c: 1]:\n  measure 0 ↦ c[0]\n  when c[0]:\n    X(0)\n\nspec reset:\n  ∀ b < 2 .\n  requires 1 ≤ dim\n  assumes {{ |b⟩_q[0] }}\n  ensures {{ |0⟩_q[0] ∧ c[0] = b }}\n  outcomes Pr[c[0] = b] = 1\n  resource { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 1, depth: 2, toffdepth: 0, ops: 2, qubits: 1 }\n",
+  "machine": "profile",
+  "inputs": ""
+ },
+ {
+  "id": "pauli_x",
+  "group": "Algorithm",
+  "title": "One Pauli gate",
+  "about": "A single X gate. Pauli gates are never executed on the hardware: the compiler turns them into a 25 ns Pauli-frame update.",
+  "layer": "prog",
+  "text": "\ncode surface d=3\n\nparams  n\n\nprogram[q: n]:\n  X(0)\n\nspec program:\n  ∀ v < 2 .\n    requires   0 < n  ∧  n ≤ dim\n    assumes    {{ |v⟩_q[0] }}\n    ensures    {{ |1 ⊕ v⟩_q[0] }}\n    outcomes   none\n    resource   { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 0,\n                 depth: 1, width: 1, ops: 1, qubits: 1 }\n",
+  "machine": "profile",
+  "inputs": "n=1\n"
+ },
+ {
+  "id": "pauli_loop",
+  "group": "Algorithm",
+  "title": "A loop of Pauli gates",
+  "about": "Flip every qubit of an n-qubit register. The loop survives all four layers; the bound is checked at n = 3.",
+  "layer": "prog",
+  "text": "\ncode surface d=3\n\nparams  n\n\ndefine bit(e, k)       = (e >> k) % 2\ndefine xorN(0, x, y)   = 0\ndefine xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)\n\nprogram[q: n]:\n  for 0 ≤ i < n:\n    X(i)\n\nspec program:\n  ∀ v < 2^n .\n    requires   0 < n  ∧  n ≤ dim\n    assumes    {{ |v⟩_q[0, n) }}\n    ensures    {{ |v ⊕ (2^n - 1)⟩_q[0, n) }}\n    outcomes   none\n    resource   { toffoli: 0, t: 0, clifford: n, rot: 0, meas: 0,\n                 depth: 1, width: n, ops: n, qubits: n }\n",
+  "machine": "profile",
+  "inputs": "n=3\n"
+ },
+ {
+  "id": "pauli_cond",
+  "group": "Algorithm",
+  "title": "Load a classical constant",
+  "about": "XOR a constant into a register: an `if` on a compile-time bit inside a loop. Checked at n = 3, cst = 5.",
+  "layer": "prog",
+  "text": "\ncode surface d=3\n\nparams  n, cst\n\ndefine bit(e, k)       = (e >> k) % 2\ndefine xorN(0, x, y)   = 0\ndefine xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)\ndefine popc(n, x)      = Σ b < n . bit(x, b)\n\nprogram[q: n]:\n  for 0 ≤ i < n:\n    if (cst >> i) % 2 = 1:\n      X(i)\n\nspec program:\n  ∀ v < 2^n .\n    requires   0 < n  ∧  n ≤ dim  ∧  cst < 2^n\n    assumes    {{ |v⟩_q[0, n) }}\n    ensures    {{ |v ⊕ cst⟩_q[0, n) }}\n    outcomes   none\n    resource   { toffoli: 0, t: 0, clifford: popc(n, cst), rot: 0, meas: 0,\n                 depth: 1, width: n, ops: popc(n, cst), qubits: n }\n",
+  "machine": "profile",
+  "inputs": "n=3\ncst=5\n"
+ },
+ {
+  "id": "pauli_call",
+  "group": "Algorithm",
+  "title": "Call a gadget",
+  "about": "The same constant load, factored into a gadget with its own contract and called through a placement map.",
+  "layer": "prog",
+  "text": "\ncode surface d=3\n\nparams  n, cst\n\nmap id()(i) = i\n\ndefine bit(e, k)       = (e >> k) % 2\ndefine xorN(0, x, y)   = 0\ndefine xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)\ndefine popc(n, x)      = Σ b < n . bit(x, b)\n\ngadget loadConst[q: w](w, k):\n  for 0 ≤ i < w:\n    if (k >> i) % 2 = 1:\n      X(i)\n\nspec loadConst:\n  ∀ v < 2^w .\n    requires   0 < w  ∧  w ≤ dim  ∧  k < 2^w\n    assumes    {{ |v⟩_q[0, w) }}\n    ensures    {{ |v ⊕ k⟩_q[0, w) }}\n    outcomes   none\n    resource   { toffoli: 0, t: 0, clifford: popc(w, k), rot: 0, meas: 0,\n                 depth: 1, width: w, ops: popc(w, k), qubits: w }\n\nprogram[q: n]:\n  loadConst(n, cst) @ id()\n\nspec program:\n  ∀ v < 2^n .\n    requires   0 < n  ∧  n ≤ dim  ∧  cst < 2^n\n    assumes    {{ |v⟩_q[0, n) }}\n    ensures    {{ |v ⊕ cst⟩_q[0, n) }}\n    outcomes   none\n    resource   { toffoli: 0, t: 0, clifford: popc(n, cst), rot: 0, meas: 0,\n                 depth: 1, width: n, ops: popc(n, cst), qubits: n }\n",
+  "machine": "profile",
+  "inputs": "n=3\ncst=5\n"
+ },
+ {
+  "id": "hadamard",
+  "group": "Algorithm",
+  "title": "One Hadamard gate",
+  "about": "A Hadamard is three π/4 rotations, each a measurement with a |Y⟩ ancilla. One gate costs 839 physical qubits and 761 µs: the factory dominates.",
+  "layer": "prog",
+  "text": "code surface d=3\n\nprogram[q: 1]:\n  H(0)\n",
+  "machine": "profile",
+  "inputs": ""
+ },
+ {
+  "id": "bell_pair",
+  "group": "Algorithm",
+  "title": "Bell pair",
+  "about": "H then CX. Watch the merge pass (P4) combine Clifford rotations before templates are chosen.",
+  "layer": "prog",
+  "text": "code surface d=3\n\nprogram[q: 2]:\n  H(0)\n  CX(0, 1)\n",
+  "machine": "profile",
+  "inputs": ""
+ },
+ {
+  "id": "t_gate",
+  "group": "Algorithm",
+  "title": "One T gate",
+  "about": "Rz(q, 2) is a π/8 rotation, the T gate. It consumes one |T⟩ magic state from the factory.",
+  "layer": "prog",
+  "text": "code surface d=3\n\nprogram[q: 1]:\n  Rz(0, 2)\n",
+  "machine": "profile",
+  "inputs": ""
+ },
+ {
+  "id": "narrow_link",
+  "group": "Algorithm",
+  "title": "A machine that is too small",
+  "about": "The measure-and-reset program on a machine with 64 bits/µs of classical bandwidth. The system compiler refuses: one operation needs more. A refusal is a result too.",
+  "layer": "prog",
+  "text": "code surface d=3\n\nprogram reset[q: 1, c: 1]:\n  measure 0 ↦ c[0]\n  when c[0]:\n    X(0)\n\nspec reset:\n  ∀ b < 2 .\n  requires 1 ≤ dim\n  assumes {{ |b⟩_q[0] }}\n  ensures {{ |0⟩_q[0] ∧ c[0] = b }}\n  outcomes Pr[c[0] = b] = 1\n  resource { toffoli: 0, t: 0, clifford: 1, rot: 0, meas: 1, depth: 2, toffdepth: 0, ops: 2, qubits: 1 }\n",
+  "machine": "narrow",
+  "inputs": ""
+ },
+ {
+  "id": "joint_zz",
+  "group": "Measurements",
+  "title": "Joint ZZ measurements",
+  "about": "Two joint parity measurements through a gadget, then a single-qubit readout.",
+  "layer": "qppm",
+  "text": "\ncode surface d=3\n\nparams  n\n\ngadget jointZZ(a, b):\n  measure Z data[a] Z data[b] -> c[0]\n\nprogram[q: 3, c: 3]:\n  jointZZ(0, 1)\n  jointZZ(1, 2)\n  measure Z data[0] -> c[2]\n",
+  "machine": "profile",
+  "inputs": "n=3\n"
+ },
+ {
+  "id": "t_injection",
+  "group": "Measurements",
+  "title": "T by injection",
+  "about": "Prepare a |T⟩ state, measure it jointly with the data qubit, read the ancilla out and correct in the Pauli frame.",
+  "layer": "qppm",
+  "text": "code surface d=3\n\nprogram[q: 1, c: 2]:\n  prepare |T> -> anc[0]\n  measure Z q[0] Z anc[0] -> c[0]\n  measure X anc[0] -> c[1]\n  when c[1]:\n    frame Z q[0]\n",
+  "machine": "profile",
+  "inputs": ""
+ },
+ {
+  "id": "memory",
+  "group": "Error correction",
+  "title": "Surface-code memory",
+  "about": "Three rounds of syndrome extraction on one distance-3 patch, then one decode. The expand pass (P2) shows every CNOT of a stabilizer round.",
+  "layer": "qec",
+  "text": "codes:\n  Surface [[9,1,3]]:\n    stab    X[1]X[2]\n    stab    X[0]X[1]X[3]X[4]\n    stab    X[4]X[5]X[7]X[8]\n    stab    X[6]X[7]\n    stab    Z[0]Z[3]\n    stab    Z[1]Z[2]Z[4]Z[5]\n    stab    Z[3]Z[4]Z[6]Z[7]\n    stab    Z[5]Z[8]\n    logX[0] X[0]X[3]X[6]\n    logZ[0] Z[0]Z[1]Z[2]\n\nprogram[LogicData: 1, c: 0, ancilla: 24] (Surface[1] LogicData, Surface[0] LogicalAncilla):\n  extract LogicData[0][0] rounds=3 using ancilla[0,24) -> syndrome[0,24)\n  decode rounds=3 syndrome[0,24)\n",
+  "machine": "profile",
+  "inputs": ""
+ },
+ {
+  "id": "prepare_two",
+  "group": "Error correction",
+  "title": "Prepare two ancillas",
+  "about": "The smallest .qec program: allocate two physical ancillas and prepare |+⟩ on each. Follow the request, the H gates and the release into the schedule.",
+  "layer": "qec",
+  "text": "codes:\n  Physical [[1,1,1]]:\n    logX[0] X[0]\n    logZ[0] Z[0]\n\nprogram[LogicData: 0, c: 0, ancilla: 2] (Physical[0] LogicData):\n  alloc ancilla[0,2)\n  prepare |+> -> ancilla[0,2)\n",
+  "machine": "test",
+  "inputs": ""
+ },
+ {
+  "id": "parallel_gates",
+  "group": "Machine schedule",
+  "title": "Two gate slots",
+  "about": "Four 100 ns gates on a machine with two gate slots: two waves, 200 ns.",
+  "layer": "sysprog",
+  "text": "resource { gate1q: 4, gate2q: 0, measures: 0, allocs: 0, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 7 }\nmachine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }\nspec factory:\n  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }\nspec program:\n  resource { qubits: 4 total, runtime: 200 ns }\n\nprogram[data: 4, ancilla: 0, c: 0, syndrome: 0]:\n  @0 ns  H  data[0]\n  @0 ns  H  data[1]\n  @100 ns  H  data[2]\n  @100 ns  H  data[3]\n",
+  "machine": null,
+  "inputs": ""
+ },
+ {
+  "id": "gate_capacity",
+  "group": "Machine schedule",
+  "title": "One gate slot",
+  "about": "The same four gates with one slot: four waves, 400 ns.",
+  "layer": "sysprog",
+  "text": "resource { gate1q: 4, gate2q: 0, measures: 0, allocs: 0, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 7 }\nmachine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 1 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }\nspec factory:\n  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }\nspec program:\n  resource { qubits: 4 total, runtime: 400 ns }\n\nprogram[data: 4, ancilla: 0, c: 0, syndrome: 0]:\n  @0 ns  H  data[0]\n  @100 ns  H  data[1]\n  @200 ns  H  data[2]\n  @300 ns  H  data[3]\n",
+  "machine": null,
+  "inputs": ""
+ },
+ {
+  "id": "gates_decode_frame",
+  "group": "Machine schedule",
+  "title": "Gate, route, measure, decode, correct",
+  "about": "One of each service in sequence: 100 + 1000 + 200 + 300 + 2000 + 50 = 3,650 ns on two qubits.",
+  "layer": "sysprog",
+  "text": "machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }\nspec factory:\n  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }\nspec program:\n  resource { qubits: 2 total, runtime: 3650 ns }\nprogram[data: 2, ancilla: 0, c: 1, syndrome: 0]:\n  @0 ns  H  data[0]\n  @0 ns  S  data[1]\n  @100 ns  route  data[0:1]\n  @1100 ns  CNOT  data[0], data[1]\n  @1300 ns  measure  basis=Z  data[1]  -> c[0]\n  @1600 ns  c[0] -> decode_syndrome  rounds=1\n  @3600 ns  c[0] -> pauli_frame_update  X data[0]\n",
+  "machine": null,
+  "inputs": ""
+ },
+ {
+  "id": "factory",
+  "group": "Machine schedule",
+  "title": "One magic state",
+  "about": "A factory delivers a |T⟩ state into an output ancilla using two workspace qubits: 4 qubits, 6,000 ns.",
+  "layer": "sysprog",
+  "text": "machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }\nspec factory:\n  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }\nspec program:\n  resource { qubits: 4 total, runtime: 6000 ns }\nprogram[data: 1, ancilla: 3, c: 0, syndrome: 0]:\n  @0 ns  request_ancilla  count=1  ancilla[0]\n  @1000 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2]\n  @1000 ns  H  data[0]\n  @6000 ns  release_ancilla  count=2  ancilla[1:2]\n  @6000 ns  release_ancilla  count=1  ancilla[0]\n",
+  "machine": null,
+  "inputs": ""
+ },
+ {
+  "id": "decoder_capacity",
+  "group": "Machine schedule",
+  "title": "Decoder contention",
+  "about": "Two measurements, one decoder: the second decode waits, 4,300 ns in place of 2,300 ns.",
+  "layer": "sysprog",
+  "text": "resource { gate1q: 0, gate2q: 0, measures: 2, allocs: 0, routes: 0, decodes: 2, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 0, loops: 0, guards: 0, nodes: 7 }\nmachine { qubits: 8 total, decoders: 1 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }\nspec factory:\n  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }\nspec program:\n  resource { qubits: 2 total, runtime: 4300 ns }\n\nprogram[data: 2, ancilla: 0, c: 2, syndrome: 0]:\n  @0 ns  measure  basis=Z  data[0]  -> c[0]\n  @0 ns  measure  basis=Z  data[1]  -> c[1]\n  @300 ns  c[0] -> decode_syndrome  rounds=1\n  @2300 ns  c[1] -> decode_syndrome  rounds=1\n",
+  "machine": null,
+  "inputs": ""
+ },
+ {
+  "id": "nested_calls",
+  "group": "Machine schedule",
+  "title": "Loops and calls",
+  "about": "Two nested loops call a 100 ns gadget four times on the same qubit: 1 qubit, 400 ns.",
+  "layer": "sysprog",
+  "text": "machine { qubits: 8 total, factories: 2 total, max_parallel_gates: 2 total, decoders: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }\nspec factory:\n  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }\nspec pulse:\n  resource { qubits: 1 total, runtime: 100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }\ngadget pulse[data: 2, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:\n  @0 ns  H  data[q]\nspec program:\n  resource { qubits: 1 total, runtime: 400 ns }\nprogram[data: 1, ancilla: 0, c: 0, syndrome: 0]:\n  for 2 <= i < 4 every 200 ns:\n    for 5 <= j < 7 every 100 ns:\n      @0 ns  call pulse(0)\n",
+  "machine": null,
+  "inputs": ""
+ },
+ {
+  "id": "private_calls",
+  "group": "Machine schedule",
+  "title": "Gadgets with private ancillas",
+  "about": "Two calls run side by side, each with its own pair of ancillas: 4 qubits, 1,100 ns.",
+  "layer": "sysprog",
+  "text": "resource { gate1q: 1, gate2q: 0, measures: 0, allocs: 1, routes: 0, decodes: 0, magic: 0, frame_updates: 0, idle_extracts: 0, call_sites: 2, loops: 0, guards: 0, nodes: 8 }\nmachine { qubits: 8 total, decoders: 2 total, factories: 2 total, classical_data_bandwidth: 32 bits/us, qubit_routing_bandwidth: 4 qubits/us, ancilla_bandwidth: 10 qubits/us, max_parallel_gates: 2 total, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 300 ns, reset_ns: 1000 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 2000 ns, magic_state_latency_ns: 5000 ns, pauli_frame_update_ns: 50 ns }\nspec factory:\n  resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }\nspec program:\n  resource { qubits: 4 total, runtime: 1100 ns }\nspec privatePair:\n  resource { qubits: 2 total, runtime: 1100 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 2 qubits/us }\n\ngadget privatePair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1100 ns:\n  @0 ns  request_ancilla  count=2  ancilla[base:base + 1]\n  @1000 ns  H  ancilla[base]\n  @1100 ns  release_ancilla  count=2  ancilla[base:base + 1]\n\nprogram[data: 0, ancilla: 4, c: 0, syndrome: 0]:\n  @0 ns  call privatePair(0)\n  @0 ns  call privatePair(2)\n",
+  "machine": null,
+  "inputs": ""
+ }
+]

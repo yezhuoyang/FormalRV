@@ -13,6 +13,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
+notebook = ["anywidget"]
 dev = ["pytest", "ruff"]
 
 [project.urls]
@@ -23,7 +24,7 @@ Repository = "https://github.com/yezhuoyang/FormalRV"
 where = ["src"]
 
 [tool.setuptools.package-data]
-formalrv = ["py.typed", "diagram/*.js", "diagram/*.css", "bin/*"]
+formalrv = ["py.typed", "bin/*", "web/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -37,4 +38,4 @@ select = ["E", "F", "I", "B", "UP", "D1"]
 ignore = ["D105", "D107"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["B018", "D1"]
+"{tests,notebooks}/*" = ["B018", "D1"]

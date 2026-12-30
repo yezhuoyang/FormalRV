@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import html
 from collections.abc import Mapping
 from pathlib import Path
 
-SUFFIXES = {".prog": "prog", ".qppm": "qppm", ".qec": "qec", ".sysprog": "sys"}
+LAYERS = ("prog", "qppm", "qec", "sysprog")
 
 
 class Document:
@@ -22,9 +21,9 @@ class Document:
     def read(cls, path: Path | str) -> Document:
         """The program in a file; its suffix names the layer."""
         path = Path(path)
-        if path.suffix not in SUFFIXES:
+        if path.suffix[1:] not in LAYERS:
             raise ValueError(f"{path.name} is not a .prog, .qppm, .qec or .sysprog file")
-        return Document(SUFFIXES[path.suffix], path.read_text(encoding="utf-8"))
+        return Document(path.suffix[1:], path.read_text(encoding="utf-8"))
 
     def source(self) -> str:
         """The program text."""
@@ -32,6 +31,10 @@ class Document:
 
     def __str__(self) -> str:
         return self.source()
+
+    def __repr__(self) -> str:
+        lines = len(self.source().splitlines())
+        return f"<{type(self).__name__}: a .{self.layer} program of {lines} lines>"
 
     def write(self, path: Path | str) -> Path:
         """Write the text to a file and return its path."""
@@ -44,35 +47,36 @@ class Document:
 
         Without a machine the compilation ends at codes and lattice surgery.  With one it goes on
         to timed system calls, and the resource VM replays them.  `point` gives the sizes:
-        `prog.compile(machine, point={n: 4, a: 5})`.
+        `prog.compile(machine, point={n: 4, a: 5})`.  A `code` line of the program decides the code;
+        `code` is for a program without one.
         """
-        from .toolchain import compile_document
+        from .compilation import compile_document
 
-        code = code or getattr(self, "chosen_code", None)
-        family, distance = ("surface", 3) if code is None else (code.family, code.distance)
-        return compile_document(
-            self, distance=distance, family=family, machine=machine, point=dict(point or {})
-        )
+        return compile_document(self, machine=machine, code=code, point=point)
 
-    def show(self) -> Path:
-        """Draw the program and open the drawing in a browser."""
-        import tempfile
-        import webbrowser
+    def explore(self, machine=None, *, point: Mapping | None = None):
+        """Open the program in the live Explorer: edit it, compile it, step through every pass.
 
-        target = Path(tempfile.mkdtemp(prefix="formalrv-")) / f"program-{self.layer}.html"
-        target.write_text(self.page(), encoding="utf-8", newline="\n")
-        webbrowser.open(target.as_uri())
-        return target
+        In a notebook the Explorer appears in the cell; elsewhere, `prog.explore(machine).show()`.
+        """
+        from .explorer import Explorer
+
+        return Explorer(self, machine, point)
 
     def page(self) -> str:
-        """The drawing as a web page that needs no other file."""
-        from .draw import page
+        """The drawing and the text, linked, as a web page that needs no other file."""
+        from .web import page
 
-        return page(self.source(), self.layer)
+        return page("program", {"text": self.source(), "layer": self.layer})
+
+    def show(self) -> Path:
+        """Open the drawing in a browser."""
+        from .web import open_in_browser
+
+        return open_in_browser(self.page(), f"program-{self.layer}")
 
     def _repr_html_(self) -> str:
         """The drawing inside a notebook."""
-        return (
-            f'<iframe srcdoc="{html.escape(self.page())}" '
-            'style="width:100%;height:480px;border:0"></iframe>'
-        )
+        from .web import frame
+
+        return frame(560, srcdoc=self.page())

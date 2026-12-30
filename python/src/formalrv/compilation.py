@@ -1,0 +1,328 @@
+"""A program compiled down the stack: every stage's output, every pass, and the VM's verdict.
+
+The record of one compile is a *trace*, the format the website's Explorer shows.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import tempfile
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .document import Document
+from .toolchain import CompileError, run
+
+SYSTEM_OPTIONS = "derive-contracts,region-qubits"
+CODE_LINE = re.compile(r"^code\s+(\w+)\s+d\s*=\s*(\d+)\s*$", re.M)
+COMPLAINT = re.compile(r"refused|error|exception|not |cannot|unknown|duplicate|unbound", re.I)
+FINDINGS = (
+    "gate_without_route",
+    "read_before_decode",
+    "read_unwritten",
+    "syndrome_never_decoded",
+    "record_overwrite",
+    "record_rewritten_before_read",
+)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """What the resource VM found when it replayed the listing on the machine."""
+
+    report: Mapping
+
+    @property
+    def status(self) -> str:
+        """The verdict in one word."""
+        return self.report.get("status", "UNKNOWN")
+
+    @property
+    def valid(self) -> bool:
+        """Whether every resource of the listing fits the machine."""
+        return self.status == "RESOURCE_VALIDATED"
+
+    @property
+    def qubits(self) -> int | None:
+        """The peak number of physical qubits."""
+        return self.report.get("peak_qubits_upper_bound")
+
+    @property
+    def seconds(self) -> float | None:
+        """The running time."""
+        time = self.report.get("runtime_upper_bound_ns")
+        return None if time is None else time / 1e9
+
+    def __repr__(self) -> str:
+        if self.valid:
+            return f"{self.status}: {self.qubits} qubits, {self.seconds:g} s"
+        return f"{self.status}: {self.report.get('message') or self.report.get('code') or ''}"
+
+
+@dataclass(frozen=True)
+class Compilation:
+    """One compile, from the source down to the last stage that ran.
+
+    In a notebook it shows as the website's Explorer: every pass, what it changed, and the verdict.
+    """
+
+    trace: Mapping = field(repr=False)
+    verdict: Verdict | None = None
+
+    def _layer(self, name: str) -> Document | None:
+        text = self.trace["layers"].get(name)
+        return None if text is None else Document(name, text)
+
+    @property
+    def prog(self) -> Document | None:
+        """The algorithm."""
+        return self._layer("prog")
+
+    @property
+    def qppm(self) -> Document | None:
+        """The Pauli-product measurements."""
+        return self._layer("qppm")
+
+    @property
+    def qec(self) -> Document | None:
+        """The codes and the lattice surgery."""
+        return self._layer("qec")
+
+    @property
+    def sys(self) -> Document | None:
+        """The timed system calls."""
+        return self._layer("sysprog")
+
+    def page(self) -> str:
+        """The steps as a web page that needs no other file."""
+        from .web import page
+
+        return page("trace", {"trace": self.trace})
+
+    def show(self) -> Path:
+        """Open the steps in a browser."""
+        from .web import open_in_browser
+
+        return open_in_browser(self.page(), "compilation")
+
+    def _repr_html_(self) -> str:
+        from .web import frame
+
+        return frame(760, srcdoc=self.page())
+
+
+def _message(log: str) -> str:
+    """The line of a stage's output that says why it refused."""
+    lines = [line.strip() for line in log.splitlines() if line.strip()]
+    line = next(filter(COMPLAINT.search, lines), lines[-1] if lines else "")
+    return re.sub(r"^[\w ]+ refused: (?:error )?", "", line)
+
+
+def _line_named(message: str, source: str) -> int | None:
+    """The line of `source` that a refusal points at, by number or by the text it quotes."""
+    if number := re.search(r"\bline (\d+)\b", message):
+        return int(number[1])
+    lines = source.split("\n")
+    quoted = re.findall(r"\bGot: (.+)$", message)
+    quoted += [text.split(": ")[-1] for text in re.findall(r'["`]([^"`\\]{3,})["`]', message)]
+    quoted += re.findall(r"\b[A-Za-z_]\w*\[[^\]\s]+\]", message)
+    for text in filter(None, map(str.strip, quoted)):
+        for number, line in enumerate(lines, 1):
+            if len(text) > 2 and text in line:
+                return number
+    return None
+
+
+def _summary(report: Mapping) -> dict:
+    """The parts of a VM report that the pages show."""
+    keep = (
+        "status code message line scope initial_data_qubits peak_qubits_upper_bound "
+        "runtime_upper_bound_ns service_reservations dynamic_instruction_count dynamic_call_count"
+    ).split()
+    out = {key: report[key] for key in keep if key in report}
+    out["machine"] = {
+        key: amount["value"] if isinstance(amount, dict) else amount
+        for key, amount in report.get("machine", {}).items()
+    }
+    counts = report.get("location", {}).get("opcode_counts", {})
+    out["opcode_counts"] = {name: count for name, count in counts.items() if count}
+    found = report.get("protocol_findings", {})
+    out["findings"] = {
+        name: {"count": found[name]["count"], "line": found[name].get("first_line")}
+        for name in FINDINGS
+        if isinstance(found.get(name), dict) and found[name].get("count") is not None
+    }
+    return out
+
+
+class _Run:
+    """The stages of one compile, run in a folder of their own."""
+
+    def __init__(self, folder: Path, layer: str, text: str, machine: str, inputs: str, limit):
+        self.folder, self.limit = folder, limit
+        self.verdict: Verdict | None = None
+        self.trace = {
+            "source": {"layer": layer, "text": text},
+            "options": {"machine": machine, "inputs": inputs},
+            "layers": {layer: text},
+            "stages": [],
+            "diagnostics": [],
+            "result": {"ok": False, "status": "NOT_RUN", "failedStage": None},
+        }
+        for name, content in {layer: text, "machine": machine, "inputs": inputs}.items():
+            self.file(name).write_text(content, encoding="utf-8", newline="\n")
+
+    def file(self, name: str) -> Path:
+        return self.folder / f"program.{name}"
+
+    def stage(self, source: str, target: str | None, tool: str, *arguments) -> str | None:
+        """Run one program; its output text, or None when it refused."""
+        name = f"{source}-{target}" if target else "vm"
+        done = run(tool, *arguments, limit=self.limit)
+        log = (done.stdout + done.stderr).replace(str(self.folder), ".").strip()
+        shown = " ".join([tool, *map(str, arguments)]).replace(str(self.folder), ".")
+        self.trace["stages"].append(
+            {"id": name, "tool": tool, "command": shown, "status": "ok", "log": log, "passes": []}
+        )
+        if target is None:
+            return done.stdout
+        if done.returncode:
+            self.refuse(source, _message(log) or f"{tool} exited with status {done.returncode}")
+            return None
+        text = self.trace["layers"][target] = self.file(target).read_text(encoding="utf-8")
+        return text
+
+    def passes(self, folder: Path) -> None:
+        """Record the passes the last stage printed: files such as `1_P4_merge.txt`."""
+        for path in sorted(folder.glob("*.txt")):
+            number, name = re.match(r"\d+_(P\d+)_(.*)$", path.stem).groups()
+            name = re.sub(r"__(.*?)_$", r" (\1)", name).replace("_", " ")
+            text = path.read_text(encoding="utf-8")
+            self.trace["stages"][-1]["passes"].append({"id": number, "name": name, "text": text})
+
+    def refuse(self, layer: str, message: str, *, line: int | None = None, code=None) -> None:
+        """Record that the last stage refused the program of `layer`."""
+        stage = self.trace["stages"][-1]
+        stage["status"] = "failed"
+        self.trace["result"] |= {
+            "status": "COMPILE_FAILED",
+            "failedStage": stage["id"],
+            "code": code,
+        }
+        self.trace["diagnostics"].append(
+            {
+                "stage": stage["id"],
+                "severity": "error",
+                "code": code,
+                "message": message,
+                "layer": layer,
+                "line": line or _line_named(message, self.trace["layers"][layer]),
+            }
+        )
+
+    def check(self, *arguments) -> None:
+        """Replay the listing on its machine."""
+        answer = self.stage("sysprog", None, "formalrv-vm", *arguments)
+        if not answer.lstrip().startswith("{"):
+            log = self.trace["stages"][-1]["log"]
+            self.refuse("sysprog", log or "the resource VM gave no answer")
+            return
+        report = json.loads(answer)
+        self.verdict = Verdict(report)
+        summary = _summary(report)
+        self.trace["stages"][-1] |= {"log": "", "verdict": summary}
+        if not self.verdict.valid:
+            message = report.get("message") or f"the resource VM answered {self.verdict.status}"
+            self.refuse("sysprog", message, line=report.get("line"), code=report.get("code"))
+        self.trace["result"] |= {
+            "ok": self.verdict.valid,
+            "status": self.verdict.status,
+            "peakQubits": report.get("peak_qubits_upper_bound"),
+            "runtimeNs": report.get("runtime_upper_bound_ns"),
+            "services": summary.get("service_reservations"),
+            "opcodes": summary["opcode_counts"],
+            "findings": summary["findings"],
+        }
+
+    def all(self, code: str, distance: int) -> None:
+        """Every stage from the source's layer on; stops at the first refusal."""
+        layers, options = self.trace["layers"], self.trace["options"]
+        if "prog" in layers:
+            dump = self.folder / "prog-passes"
+            paths = ("--source", self.file("prog"), "-o", self.file("qppm"), "--dump", dump)
+            if self.stage("prog", "qppm", "formalrv-qppm", *paths) is None:
+                return
+            self.passes(dump)
+        if "qppm" in layers:
+            if named := CODE_LINE.search(layers["qppm"]):
+                code, distance = named[1], int(named[2])
+            choice = ("--code", code, "--distance", distance, "-o", self.file("qec"))
+            if self.stage("qppm", "qec", "formalrv-qec", self.file("qppm"), *choice) is None:
+                return
+        if "qec" in layers:
+            if not options["machine"].strip():
+                self.trace["result"]["status"] = "NEEDS_MACHINE"
+                return
+            dump = self.folder / "system-passes"
+            point = ("--machine", self.file("machine"), "--point", self.file("inputs"))
+            choice = ("--opt", SYSTEM_OPTIONS, "--maintenance", "explicit")
+            paths = (self.file("qec"), "-o", self.file("sysprog"), "--dump", dump)
+            if self.stage("qec", "sysprog", "formalrv-sys", *paths, *point, *choice) is None:
+                return
+            self.passes(dump)
+        inputs = ("--inputs", self.file("inputs")) if options["inputs"].strip() else ()
+        self.check(self.file("sysprog"), "--json", "--validate-resources", *inputs)
+
+
+def compile_text(
+    layer: str,
+    text: str,
+    *,
+    machine: str = "",
+    inputs: str = "",
+    code: str = "surface",
+    distance: int = 3,
+    limit: float | None = None,
+) -> Compilation:
+    """Compile a program text down the stack; a refusal is recorded in the trace.
+
+    A `code` line of the program decides the code; `code` and `distance` are for a program without
+    one.  Without a machine the compile stops at `.qec`.  `limit` is the time for each stage, in
+    seconds.
+    """
+    with tempfile.TemporaryDirectory(prefix="formalrv-") as folder:
+        run_ = _Run(Path(folder), layer, text, machine, inputs, limit)
+        run_.all(code, distance)
+    return Compilation(run_.trace, run_.verdict)
+
+
+def inputs_of(point: Mapping | None) -> str:
+    """The sizes `{n: 4, a: 5}` as the compiler and the VM read them."""
+    return "".join(f"{name.text}={value}\n" for name, value in dict(point or {}).items())
+
+
+def compile_document(document: Document, *, machine, code, point: Mapping | None) -> Compilation:
+    """Compile what Python wrote; a refusal by the compiler is raised, with its place in Python."""
+    done = compile_text(
+        document.layer,
+        document.source(),
+        machine=machine.source() if machine else "",
+        inputs=inputs_of(point),
+        **({} if code is None else {"code": code.family, "distance": code.distance}),
+    )
+    if done.trace["result"]["failedStage"] and done.verdict is None:
+        message = done.trace["diagnostics"][-1]["message"]
+        raise CompileError(_placed(message, getattr(document, "units", {})), done)
+    return done
+
+
+def _placed(message: str, units: Mapping) -> str:
+    """A refusal that names a gadget as `[name]`, with the Python place of that gadget."""
+    named = re.match(r"\[(\w+)\]\s*", message)
+    if not named:
+        return message
+    unit = units.get(named[1])
+    place = f"{named[1]} ({unit.origin})" if unit else named[1]
+    return f"{place}: {message[named.end() :]}"
