@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "formalrv"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Write, compile, check and draw fault-tolerant quantum programs"
 readme = "README.md"
 license = "MIT"

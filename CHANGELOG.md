@@ -17,9 +17,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
 
 ### Added
 
-- `formalrv` for Python: the four languages as Python classes, compilation, the VM's verdict, drawings of
-  every layer, and Lean theorems with the axioms they rest on ([python/](python/README.md)). The website's
-  Explorer runs in a Jupyter notebook on your own programs.
+- `formalrv` 0.1.0 for Python, on PyPI: the four languages as Python classes, compilation, the VM's verdict,
+  drawings of every layer, and Lean theorems with the axioms they rest on ([python/](python/README.md)). The
+  website's Explorer runs in a Jupyter notebook on your own programs.
 - `prepare_qppm --dump DIR` writes the program after each of the passes P3 to P6.
 - The command `formalrv` and the opam packages `formalrv` (the compiler) and `formalrv-vm` (the resource VM).
 - Notation for the Hoare logic in Lean: `{{ P }} C {{ Q }}`, commands in concrete syntax, one tactic for each

@@ -115,9 +115,11 @@ lean.FormalRV.Examples.MeasureReset.reset_lands_in_zero()
 The package needs Python 3.10 or later and no other package; the live Explorer in a notebook also needs `anywidget`.
 
 ```sh
-pip install ./python                  # or, with the live Explorer for notebooks:
-pip install "./python[notebook]"
+pip install formalrv                  # or, with the live Explorer for notebooks:
+pip install "formalrv[notebook]"
 ```
+
+From a checkout, `pip install ./python`.
 
 The programs of the compiler and the VM are looked for in the package's `bin/` directory, then in the FormalRV
 checkout named by `FORMALRV_HOME`, then on `PATH`.  A wheel for one platform carries them, so nothing else has

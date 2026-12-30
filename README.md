@@ -232,7 +232,7 @@ def _():
 prog.show()
 ```
 
-Install it from a checkout with `pip install ./python`.
+Install it with `pip install formalrv`, or `pip install "formalrv[notebook]"` for the live Explorer in Jupyter.
 
 ## Quick start
 
