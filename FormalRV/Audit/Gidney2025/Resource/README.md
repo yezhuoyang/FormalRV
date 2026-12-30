@@ -37,23 +37,21 @@ Evidence: the saved [VM report](Inputs/Standard/vm.json).
 
 ## How the program fits the paper machine
 
-The paper saves space with 1,280 cold logical qubits. The cold implementation uses seven `[[30976,194,44]]` yoked blocks. Until 2026-10-10 it kept 511 hot surface blocks beside them:
+The paper saves space with 1,280 cold logical qubits. The compiled program stores them in seven yoked blocks beside 415 hot surface blocks. Without the workspace of the yoked code’s outer checks, keeping these blocks alive takes
 
 ```math
-Q_{\rm maintained}=511(625+624)+7(30976+30720+62)=1{,}070{,}545.
+Q_{\rm maintained}=415(625+624)+7(30976+30720+62)=950{,}641
 ```
 
-That already exceeded one million before operation-specific workspace and factories were added. The excess was **our disjoint register layout**, not evidence that the paper cannot fit: its board uses far fewer hot patches.
-
-The 96 gradient blocks serve only the final frequency measurement, after the modular exponentiation has returned the discrete-log register to |0⟩. The program now puts the gradient on those blocks (`bdd1c8cc`), leaving 415 hot blocks:
+qubits, and the program’s own requests add at most 43,845: **994,486**, inside the paper’s million ([gap study §3.4](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). The installed result charges that workspace, with the blocks `[[34969,194,44]]`:
 
 ```math
-Q_{\rm maintained}=415(625+624)+7(30976+30720+62)=950{,}641.
+Q_{\rm maintained}=415(625+624)+7(34969+34680+95)=1{,}006{,}543,
 ```
 
-The program's own requests add at most 43,845 at the peak, packed within the 49,359 left by the staged option `program-room`: **994,486** ([gap study §3.4](Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)). With the yoked code's outer-check workspace charged (§3.3), the workspace patches of the seven instances add 55,902 to the baseline (1,006,543) and the peak is 1,050,388: 5.0% over one million. That excess is our hot-register layout: three blocks per arithmetic bit and every register kept live.
+and its peak is 1,053,667, 5.4% over one million. The excess is the hot-register layout, three blocks for each bit of an arithmetic register and every register kept for the whole run; it is no evidence that the paper cannot fit, because its board uses far fewer hot patches.
 
-This example also explains why counting only data qubits is unsound for capacity: the data register is **476,207**, but maintaining its codes requires **474,434 additional measurement qubits**. The compiler’s earlier data-only check was repaired to include them.
+This example also explains why counting only data qubits is unsound for capacity: the data register is **504,158** qubits, and maintaining its codes requires **502,385 more** to measure the checks. The compiler and the VM count both.
 
 ## From a count to a physical result
 
@@ -78,9 +76,7 @@ Physical result limits also include route-before-gate validation, contracted fac
 | [Logical/Summary](Logical/Summary/README.md) | Parsed definitions and resource-column bindings |
 | [Logical/Witnesses](Logical/Witnesses/README.md) | Admissible witnesses; no vacuous cost claims |
 | [Paper inputs](Inputs/Paper/README.md) | Paper values versus derived engineering assumptions |
-| [Faithfulness ledger](Reports/FAITHFULNESS_LEDGER.md) | Dated findings, fixes and limits; read later updates before early entries |
+| [Faithfulness ledger](Reports/FAITHFULNESS_LEDGER.md) | What the audit takes from the paper, what it assumes, and every gap by its source |
 | [Shared component catalog](../../Resource/PaperInputs/README.md) | Focused code-family checks, not full-paper conclusions |
 
 The paper-point tools are [make_paper_machine.py](Tools/Staged/make_paper_machine.py), [make_paper_inputs.py](Tools/Staged/make_paper_inputs.py), [cost exploration](Tools/GridSearch/gidney2025_cost.py) and [prime selection](Tools/GridSearch/prime_set.py). Use the pinned replay guides for reproducing a saved result; regenerating inputs at HEAD may produce different artifacts.
-
-The old Surface25 system proof set was retired in October 2026; its historical status does not certify the current cold schedule.

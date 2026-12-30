@@ -2,7 +2,7 @@
 
 [Resource guide](../../README.md) · [Paper audit](../../../README.md) · [Installed result](../Standard/README.md)
 
-**Reviewed 2026-10-07.** This is the one-million-qubit comparison machine. The installed cold schedule needs 1,054,000 qubits; the excess is our hot-register layout. Paper values and audit-derived service assumptions are separated below.
+This is the one-million-qubit comparison machine. The installed cold schedule needs 1,054,000 qubits; the excess is our hot-register layout. Paper values and audit-derived service assumptions are separated below.
 
 `paper.machine` and `gadgets.sysspec` are written by
 [`make_paper_machine.py`](../../Tools/Staged/make_paper_machine.py) from the paper,
@@ -58,7 +58,7 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
 ## What this machine does not model
 
 - **Register reuse and geometry.** Cold storage and streaming are expressible. Since 2026-10-10 the program puts the phase gradient on the discrete-log register’s blocks (415 hot blocks) and fits this machine with the staged option `program-room`: 994,486 peak qubits ([point](../PaperMachine_q1M/README.md)). Without that option, the loose `gadgets.sysspec` (`qubits: 10¹²` per gadget) lets the compiler pack each gadget as if qubits were free. The registers still keep their own ranges and three blocks per bit, where the paper uses fewer hot patches ([gap study §3.4](../../Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)).
-- **Reaction as a single constant.** The 10 µs decoder job latency is combined with syndrome transfer and scheduling. In the provisional fan7 report, oldest-round completion is 20.6 µs for hot blocks and 319 µs for cold blocks; these depend on our derived bandwidth and batching model.
+- **Reaction as a single constant.** The 10 µs decoder job latency is combined with syndrome transfer and scheduling. A decode sends at most 10 rounds of syndrome at the decoder bandwidth before the latency, so its delay grows with the block: a yoked block has 34,680 inner checks, a hot patch 624.
 - **Factory internals.** Cultivation and 8T→CCZ distillation are contracts (latency, footprint,
   output), not compiled programs.
 
@@ -69,9 +69,9 @@ has d² − 1 = 624 measure qubits, each measured once per 1 µs cycle.
   capacities, with qubits and runtime unbounded. This is the loose system specification the staged
   compiler needs, as for GE2021.
 
-## Known differences from the paper's machine model (2026-10-07)
+## Known differences from the paper's machine model
 
-- **Round time.** The paper's surface code cycle is 1 µs (l.1158, l.1223), and the factory latency assumes it. Our compiled rounds are longer: the cold listings print 1175 ns for a hot `Surface` round (4 × 50 ns gates, 550 ns readout, 250 ns reset, plus single-qubit gates as compiled), and the older hot-layout listing, deleted from the paper root on 2026-10-09, printed 8825 ns. Factories therefore run fast relative to data rounds in our model. OURS.
+- **Round time.** The paper's surface code cycle is 1 µs (l.1158, l.1223), and the factory latency assumes it. The compiled rounds are longer: 1,075 ns for a hot `Surface` round of the installed listing (four layers of 50 ns gates, 550 ns readout, 250 ns reset and the single-qubit gates), 1,175 ns where a round keeps its route, and 21,325 ns for the inner round of a yoked block. The factories' 150 µs are the paper's, so they run fast relative to the data rounds.
 - **Hot patch.** We charge 1249 = 625 + 624 physical qubits per hot patch (data and measure qubits); the paper charges 2(d + 1)² = 1352 (l.1162), which includes space between patches. The factory workspace (nine tiles of 1352) uses the paper's figure, so the two are not yet consistent.
 - **Factory schedule.** The paper runs the factories continuously, one CCZ every 25 µs (l.1192). The compiler issues `request_magic` when a Toffoli needs one, so a chain of dependent Toffolis can pay the 150 µs latency each. This overstates time against the paper; it is a compiler scheduling question.
 

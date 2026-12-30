@@ -4,8 +4,7 @@
 
 Gidney, *How to factor 2048 bit RSA integers with less than a million noisy qubits* (arXiv 2505.15917;
 source `Library/Gidney2025/source/main.tex`, cited as `l.N`). This report takes each headline figure of the
-paper and splits the difference to our compiled program into terms. Each term carries a class, as in the
-ledger:
+paper and splits the difference to our compiled program into terms. Each term carries a class:
 - **F**: faithful; the difference is the paper's own accounting or our exact count of what it describes.
 - **A**: ours; a choice or limit of our program, compiler, machine model or layout.
 - **G**: a candidate gap in the paper; it omits a cost that a faithful implementation pays.
@@ -59,7 +58,7 @@ every 65,200 ns, the time it holds the address qubit of its level.
 
 | Quantity | Paper | Ours | Factor | Where the difference goes |
 |---|---|---|---:|---|
-| Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger, 2026-10-08](FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
+| Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger](FAITHFULNESS_LEDGER.md#toffoli-count)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
 | Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. **At the current point (19.05 d)**, our decoder model, which charges a decode's whole input after its last round where the paper assumes a 10 µs reaction time, is 3.92 d (2.9, 6); merged surgery rounds change the runtime by under 0.6 d either way (2.9). **Streamed decodes** with a latency growing with the job (installed 2026-10-10): 16.11 d (6). **Data rounds without routes** (installed 2026-10-10): 15.35 d, at 3,826 more qubits (6); 15.39 d on the program repaired on 2026-10-11 (56 more primes). |
 | Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). **On the paper's 1,000,000-qubit machine** (installed 2026-10-10): with the phase gradient on the discrete-log blocks, 994,486 qubits and 18.86 d (3.4). **With the yoked outer-check workspace charged** (3.3): 1,050,388 qubits and 19.05 d, 5.0% over one million, the excess our hot registers. |
 | Logical qubits | 1,409 at the loop-4 peak; 1,537 with idle hot patches (l.1167, l.1173) | 1,791 declared, all live for the whole run | 1.27 | **Attributed by register** (section 4): every register keeps its own range, arithmetic registers take 3 blocks per bit, and the phase gradient and power-product workspace stay allocated. |
@@ -75,7 +74,7 @@ conclusion.
 The paper multiplies the iteration counts of `tbl:subroutine-tallies` (l.1075) by 2 ms per addition, 2 ms
 per lookup and 1 ms per phaseup (l.1192–1215). With its symbolic prime count |P| = ⌈nm/(ℓw₁)⌉ = 20,806 the
 table gives **10.59 h**, not the stated 12.07 h. We could not find the missing 1.48 h (section 5). At our
-prime set, |P| = 21,640 (`Tools/GridSearch/prime_set.py`; the ledger's item F), the same model gives
+prime set, |P| = 21,640 (`Tools/GridSearch/prime_set.py`), the same model gives
 **11.01 h**, 1.832 s per prime.
 
 ### 2.2 The waterfall, per shot
