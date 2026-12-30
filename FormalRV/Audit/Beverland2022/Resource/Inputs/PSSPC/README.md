@@ -57,5 +57,7 @@ prepare_beverland_psspc.exe FormalRV/Audit/Beverland2022/Beverland2022.prog --ma
 prepare_qec.exe FormalRV/Audit/Beverland2022/Beverland2022.qppm --closed-program --specialize bits=2048 --specialize wExp=5 --specialize wMul=5 --code surface --distance 13 --requires --entry-contract --opt synth-rotations --opt reset-read --opt reset-read-transported --opt fuse-hcxh --opt fuse-cx --opt fuse-cz --opt fuse-h --opt clone-by-value --opt fuse-fanout -o FormalRV/Audit/Beverland2022/Beverland2022.qec
 ```
 
-The second command takes 33 minutes and writes the installed stage byte for byte (md5 `6d6bcdcc`). The recipe and the
+The second command, built at commit `e1e0d1295`, takes 33 minutes and writes the installed stage byte for byte (md5
+`6d6bcdcc`). The current compiler leaves out 38 gadgets that nothing calls and writes two `requires` lines differently;
+every operation of the other gadgets is the same. The recipe and the
 verdict of the System listing are in [the System report](../../Reports/HierarchicalRuntime/Beverland2022.system.json).
