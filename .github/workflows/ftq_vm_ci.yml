@@ -6,6 +6,7 @@ name: FTQ-VM CI
 
 on:
   push:
+    branches: ["**"]  # not on a release tag
   pull_request:
   workflow_dispatch:
 

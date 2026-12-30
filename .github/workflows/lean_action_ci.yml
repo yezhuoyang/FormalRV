@@ -2,6 +2,7 @@ name: Lean Action CI
 
 on:
   push:
+    branches: ["**"]  # not on a release tag
   pull_request:
   workflow_dispatch:
 
@@ -42,7 +43,7 @@ jobs:
       - name: Import rules
         if: ${{ !cancelled() }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml-nox
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml
           ocaml compiler/tools/import_rules.ml
       # Every module under FormalRV/System/ belongs to the system model or has a row with a reason in
       # system_ledger.tsv, so a second model of a quantity cannot appear without notice.

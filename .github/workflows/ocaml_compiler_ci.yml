@@ -6,6 +6,7 @@ name: ocaml-compiler
 
 on:
   push:
+    branches: ["**"]  # not on a release tag
     paths:
       - "compiler/**"
       - "ftq_vm/ocaml/**"
