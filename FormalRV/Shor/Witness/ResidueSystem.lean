@@ -2,12 +2,16 @@ import FormalRV.Shor.Witness.Certificates
 import Mathlib.FieldTheory.Finite.Basic
 import FormalRV.Verifier.ProofGate
 
-/-! # Residue-system witnesses: distinct primes, and discrete logarithms from a primitive root
+/-! # Residue-system witnesses: distinct primes, coprime products, discrete logarithms
 
 **Distinct primes.** A residue system's primes are certified in ascending order, chunk by chunk:
 `segB lo l hi` checks that the chunk `l` increases strictly from above `lo` to at most `hi`
 (`seg_of_segB`), and consecutive segments concatenate (`Seg.append`), so the whole list is
 pairwise increasing without a kernel walk over all of it.
+
+**Coprime products.** That a long product `cs.prod` is coprime to every row of a table is checked one factor
+at a time against the rows' product reduced by that factor (`coprime_prod_of_gcd_mod`), so the kernel only
+takes gcds of numbers of a factor's size.
 
 **Discrete logarithms.**
 A windowed residue-number exponentiation looks up, for each residue-system prime `p` and each
@@ -56,6 +60,16 @@ theorem Seg.append {lo mid hi : ℕ} {l1 l2 : List ℕ} (h1 : Seg lo l1 mid) (h2
   · exact ⟨(h1.2.1 a ha).1, (h1.2.1 a ha).2.trans h2.1⟩
   · exact ⟨lt_of_le_of_lt h1.1 (h2.2.1 a ha).1, (h2.2.1 a ha).2⟩
 
+/-- A product is coprime to every row, if each of its factors is coprime to the rows' product reduced by it. -/
+theorem coprime_prod_of_gcd_mod {cs rows : List ℕ}
+    (h : cs.all (fun c => Nat.gcd c (rows.prod % c) == 1) = true) {r : ℕ} (hr : r ∈ rows) :
+    Nat.Coprime cs.prod r := by
+  rw [Nat.coprime_list_prod_left_iff]
+  intro c hc
+  have h1 := List.all_eq_true.mp h c hc
+  rw [beq_iff_eq, Nat.gcd_comm, ← Nat.gcd_rec] at h1
+  exact Nat.Coprime.coprime_dvd_right (List.dvd_prod hr) h1
+
 /-- Discrete logs mod a prime with a primitive root. -/
 theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p - 1)
     (hx : x % p ≠ 0) : ∃ e < p - 1, g ^ e % p = x % p := by
@@ -90,6 +104,7 @@ theorem exists_log {p g x : ℕ} (hp : p.Prime) (hg : orderOf (g : ZMod p) = p -
 #verify_clean incAbove_spec
 #verify_clean seg_of_segB
 #verify_clean Seg.append
+#verify_clean coprime_prod_of_gcd_mod
 #verify_clean exists_log
 
 end FormalRV.Shor.Witness

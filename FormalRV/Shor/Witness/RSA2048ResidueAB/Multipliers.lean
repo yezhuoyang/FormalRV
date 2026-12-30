@@ -1,6 +1,7 @@
 import FormalRV.Shor.Witness.RSA2048ResidueAB.Primes
 import FormalRV.Shor.Witness.RSA2048BaseH
 import FormalRV.Shor.Witness.WindowProducts
+import FormalRV.Shor.Witness.ResidueSystem
 import FormalRV.Verifier.ProofGate
 
 /-! # RSA-2048 residue system `RSA2048ResidueAB`: the window products and the prime condition
@@ -8,8 +9,9 @@ import FormalRV.Verifier.ProofGate
 The exponentiation is `g^x * h^y mod N` with `g = 5`, `x` of `mx = 1152` bits, `y` of `my = 128`
 bits and `h = RSA2048Residue.baseH = g^(-d) mod N`. Loop 1 reads the exponent word in `W1 = 214`
 windows of `w1 = 6` bits; no window straddles `mx` (`6 ∣ 1152`), so row `j` is the powers of one
-base `winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition is one
-kernel gcd per row: `Nat.Coprime (∏ primes) (winRow j)`. -/
+base `winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition
+`Nat.Coprime (∏ primes) (winRow j)` is checked by one kernel gcd for each chunk of primes and group of
+rows: the chunk's product against the rows' product reduced by it (`coprime_prod_of_gcd_mod`). -/
 
 namespace FormalRV.Shor.Witness.RSA2048ResidueAB
 
@@ -34,68 +36,125 @@ theorem winBase_eq (j : ℕ) :
 def winRow (j : ℕ) : ℕ :=
   ((List.range 64).map fun a => winBase j ^ (a % 2 ^ min 6 (1280 - j * 6)) % RSA2048.N).prod
 
-private theorem window_g00 : ∀ j < 23, 0 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+/-- The product of each chunk's primes. -/
+private def chunkProds : List ℕ := [
+  (Chunk000.certs.map (·.1)).prod,
+  (Chunk001.certs.map (·.1)).prod,
+  (Chunk002.certs.map (·.1)).prod,
+  (Chunk003.certs.map (·.1)).prod,
+  (Chunk004.certs.map (·.1)).prod,
+  (Chunk005.certs.map (·.1)).prod,
+  (Chunk006.certs.map (·.1)).prod,
+  (Chunk007.certs.map (·.1)).prod,
+  (Chunk008.certs.map (·.1)).prod,
+  (Chunk009.certs.map (·.1)).prod,
+  (Chunk010.certs.map (·.1)).prod,
+  (Chunk011.certs.map (·.1)).prod,
+  (Chunk012.certs.map (·.1)).prod,
+  (Chunk013.certs.map (·.1)).prod,
+  (Chunk014.certs.map (·.1)).prod,
+  (Chunk015.certs.map (·.1)).prod,
+  (Chunk016.certs.map (·.1)).prod,
+  (Chunk017.certs.map (·.1)).prod,
+  (Chunk018.certs.map (·.1)).prod,
+  (Chunk019.certs.map (·.1)).prod,
+  (Chunk020.certs.map (·.1)).prod,
+  (Chunk021.certs.map (·.1)).prod,
+  (Chunk022.certs.map (·.1)).prod,
+  (Chunk023.certs.map (·.1)).prod,
+  (Chunk024.certs.map (·.1)).prod,
+  (Chunk025.certs.map (·.1)).prod,
+  (Chunk026.certs.map (·.1)).prod,
+  (Chunk027.certs.map (·.1)).prod,
+  (Chunk028.certs.map (·.1)).prod,
+  (Chunk029.certs.map (·.1)).prod,
+  (Chunk030.certs.map (·.1)).prod,
+  (Chunk031.certs.map (·.1)).prod,
+  (Chunk032.certs.map (·.1)).prod,
+  (Chunk033.certs.map (·.1)).prod,
+  (Chunk034.certs.map (·.1)).prod,
+  (Chunk035.certs.map (·.1)).prod,
+  (Chunk036.certs.map (·.1)).prod,
+  (Chunk037.certs.map (·.1)).prod,
+  (Chunk038.certs.map (·.1)).prod,
+  (Chunk039.certs.map (·.1)).prod,
+  (Chunk040.certs.map (·.1)).prod,
+  (Chunk041.certs.map (·.1)).prod,
+  (Chunk042.certs.map (·.1)).prod,
+  (Chunk043.certs.map (·.1)).prod,
+  (Chunk044.certs.map (·.1)).prod,
+  (Chunk045.certs.map (·.1)).prod]
+
+private theorem window_g00 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 0 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g01 : ∀ j < 46, 23 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g01 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 23 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g02 : ∀ j < 69, 46 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g02 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 46 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g03 : ∀ j < 92, 69 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g03 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 69 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g04 : ∀ j < 115, 92 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g04 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 92 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g05 : ∀ j < 138, 115 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g05 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 115 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g06 : ∀ j < 161, 138 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g06 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 138 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g07 : ∀ j < 184, 161 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g07 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 161 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g08 : ∀ j < 207, 184 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g08 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 184 23).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-private theorem window_g09 : ∀ j < 214, 207 ≤ j → Nat.Coprime primes.prod (winRow j) := by
-  simp only [primes, certs_def, List.map_append, List.prod_append]
+private theorem window_g09 : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' 207 7).map winRow).prod % c) == 1) = true := by
   decide +kernel
 
-/-- The windowed prime condition, one kernel gcd per window row (rows in groups of 23). -/
+/-- The windowed prime condition, checked in groups of 23 rows. -/
 theorem window_condition : ∀ j < 214, Nat.Coprime primes.prod (winRow j) := by
+  have hprod : primes.prod = chunkProds.prod := by
+    simp only [primes, certs_def, chunkProds, List.map_append, List.prod_append, List.prod_cons,
+      List.prod_nil, Nat.mul_one, Nat.mul_assoc]
+  have hrow {lo n j : ℕ} (h : chunkProds.all
+    (fun c => Nat.gcd c (((List.range' lo n).map winRow).prod % c) == 1) = true)
+      (hj : lo ≤ j ∧ j < lo + n) : Nat.Coprime chunkProds.prod (winRow j) :=
+    coprime_prod_of_gcd_mod h (List.mem_map_of_mem (List.mem_range'_1.mpr hj))
   intro j hj
+  rw [hprod]
   by_cases h00 : j < 23
-  · exact window_g00 j h00 (by omega)
+  · exact hrow window_g00 (by omega)
   by_cases h01 : j < 46
-  · exact window_g01 j h01 (by omega)
+  · exact hrow window_g01 (by omega)
   by_cases h02 : j < 69
-  · exact window_g02 j h02 (by omega)
+  · exact hrow window_g02 (by omega)
   by_cases h03 : j < 92
-  · exact window_g03 j h03 (by omega)
+  · exact hrow window_g03 (by omega)
   by_cases h04 : j < 115
-  · exact window_g04 j h04 (by omega)
+  · exact hrow window_g04 (by omega)
   by_cases h05 : j < 138
-  · exact window_g05 j h05 (by omega)
+  · exact hrow window_g05 (by omega)
   by_cases h06 : j < 161
-  · exact window_g06 j h06 (by omega)
+  · exact hrow window_g06 (by omega)
   by_cases h07 : j < 184
-  · exact window_g07 j h07 (by omega)
+  · exact hrow window_g07 (by omega)
   by_cases h08 : j < 207
-  · exact window_g08 j h08 (by omega)
-  exact window_g09 j hj (by omega)
+  · exact hrow window_g08 (by omega)
+  exact hrow window_g09 (by omega)
 
 /-- A window product is the corresponding power of its row's base. -/
 theorem winProd_eq_winBase_pow (j a : ℕ) :

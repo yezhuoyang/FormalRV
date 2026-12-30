@@ -11,8 +11,8 @@
                     `2^f · |∏ primes bmod N| < N`,
      Distinct.lean  the primes strictly increase chunk by chunk (`ResidueSystem.segB`), so an
                     index is determined by its prime,
-     Multipliers.lean  the window products' rows and the windowed prime condition (one kernel gcd
-                    per row; row bases by `pmAux`), no window straddling `mx`,
+     Multipliers.lean  the window products' rows and the windowed prime condition (kernel gcds of a
+                    chunk's size; row bases by `pmAux`), no window straddling `mx`,
      Logs.lean      the window discrete-log table `dwT` and its law.
    CERTS is gen_residue_instance's certs.txt (`p a [fs] [ds]` per line, ascending), POINT its point
    file, WITNESS the inputs file that names N, g, h and d (RSA2048 and RSA2048BaseH state them).
@@ -217,13 +217,14 @@ let () =
   (* Multipliers *)
   let jg = mx / w1 in
   let b = Buffer.create 16384 in
-  Printf.bprintf b "import %s.Primes\nimport FormalRV.Shor.Witness.RSA2048BaseH\nimport FormalRV.Shor.Witness.WindowProducts\nimport FormalRV.Verifier.ProofGate\n\n" ns;
+  Printf.bprintf b "import %s.Primes\nimport FormalRV.Shor.Witness.RSA2048BaseH\nimport FormalRV.Shor.Witness.WindowProducts\nimport FormalRV.Shor.Witness.ResidueSystem\nimport FormalRV.Verifier.ProofGate\n\n" ns;
   Printf.bprintf b "/-! # RSA-2048 residue system `%s`: the window products and the prime condition\n\n\
     The exponentiation is `g^x * h^y mod N` with `g = 5`, `x` of `mx = %d` bits, `y` of `my = %d`\n\
     bits and `h = RSA2048Residue.baseH = g^(-d) mod N`. Loop 1 reads the exponent word in `W1 = %d`\n\
     windows of `w1 = %d` bits; no window straddles `mx` (`%d ∣ %d`), so row `j` is the powers of one\n\
-    base `winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition is one\n\
-    kernel gcd per row: `Nat.Coprime (∏ primes) (winRow j)`. -/\n\n\
+    base `winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition\n\
+    `Nat.Coprime (∏ primes) (winRow j)` is checked by one kernel gcd for each chunk of primes and group of\n\
+    rows: the chunk's product against the rows' product reduced by it (`coprime_prod_of_gcd_mod`). -/\n\n\
     namespace %s\n\n\
     open FormalRV.Shor.Witness\nopen FormalRV.Shor.Witness.RSA2048Residue (baseH)\n\n"
     name mx (m - mx) big_w1 w1 w1 mx ns;
@@ -239,23 +240,33 @@ let () =
   Printf.bprintf b "/-- The product of the %d values of window row `j`. -/\n\
     def winRow (j : ℕ) : ℕ :=\n  ((List.range %d).map fun a => winBase j ^ (a %% 2 ^ min %d (%d - j * %d)) %% RSA2048.N).prod\n\n"
     (pow2 w1) (pow2 w1) w1 m w1;
-  (* One kernel check over every row exceeds the kernel's memory at W1 = 506: the rows are
-     checked in groups of [row_group], each its own `decide`. *)
+  Printf.bprintf b "/-- The product of each chunk's primes. -/\nprivate def chunkProds : List ℕ := [\n  %s]\n\n"
+    (all_chunks ",\n  " (fun i -> Printf.sprintf "(%s.certs.map (·.1)).prod" (cname i)));
+  (* The rows are checked in groups of [row_group], each its own `decide`: one check over every row
+     exceeds the kernel's memory at W1 = 506.  No gcd is longer than a chunk's product, because a
+     checker without a fast gcd needs hours for one of the full product's length. *)
   let row_group = 23 in
   let ngroups = (big_w1 + row_group - 1) / row_group in
+  let gcds rows = Printf.sprintf "chunkProds.all\n    (fun c => Nat.gcd c (((List.range' %s).map winRow).prod %% c) == 1) = true" rows in
   for g = 0 to ngroups - 1 do
-    let lo = g * row_group and hi = min big_w1 ((g + 1) * row_group) in
-    Printf.bprintf b "private theorem window_g%02d : ∀ j < %d, %d ≤ j → Nat.Coprime primes.prod (winRow j) := by\n  \
-      simp only [primes, certs_def, List.map_append, List.prod_append]\n  decide +kernel\n\n" g hi lo
+    let lo = g * row_group in
+    Printf.bprintf b "private theorem window_g%02d : %s := by\n  decide +kernel\n\n" g
+      (gcds (Printf.sprintf "%d %d" lo (min big_w1 (lo + row_group) - lo)))
   done;
-  Printf.bprintf b "/-- The windowed prime condition, one kernel gcd per window row (rows in groups of %d). -/\n\
-    theorem window_condition : ∀ j < %d, Nat.Coprime primes.prod (winRow j) := by\n  intro j hj\n"
-    row_group big_w1;
+  Printf.bprintf b "/-- The windowed prime condition, checked in groups of %d rows. -/\n\
+    theorem window_condition : ∀ j < %d, Nat.Coprime primes.prod (winRow j) := by\n  \
+    have hprod : primes.prod = chunkProds.prod := by\n    \
+    simp only [primes, certs_def, chunkProds, List.map_append, List.prod_append, List.prod_cons,\n      \
+    List.prod_nil, Nat.mul_one, Nat.mul_assoc]\n  \
+    have hrow {lo n j : ℕ} (h : %s)\n      (hj : lo ≤ j ∧ j < lo + n) : Nat.Coprime chunkProds.prod (winRow j) :=\n    \
+    coprime_prod_of_gcd_mod h (List.mem_map_of_mem (List.mem_range'_1.mpr hj))\n  \
+    intro j hj\n  rw [hprod]\n"
+    row_group big_w1 (gcds "lo n");
   for g = 0 to ngroups - 2 do
-    Printf.bprintf b "  by_cases h%02d : j < %d\n  · exact window_g%02d j h%02d (by omega)\n"
-      g (min big_w1 ((g + 1) * row_group)) g g
+    Printf.bprintf b "  by_cases h%02d : j < %d\n  · exact hrow window_g%02d (by omega)\n"
+      g ((g + 1) * row_group) g
   done;
-  Printf.bprintf b "  exact window_g%02d j hj (by omega)\n\n" (ngroups - 1);
+  Printf.bprintf b "  exact hrow window_g%02d (by omega)\n\n" (ngroups - 1);
   Printf.bprintf b "/-- A window product is the corresponding power of its row's base. -/\n\
     theorem winProd_eq_winBase_pow (j a : ℕ) :\n    winProd 5 baseH RSA2048.N %d %d %d j a =\n      \
     winBase j ^ (a %% 2 ^ min %d (%d - j * %d)) %% RSA2048.N := by\n  \
