@@ -910,6 +910,30 @@ let compile_path (path : string) : string =
   | [] -> assemble f src_lines gs Qppm_ast.Nop (Lit 0) (Lit 0) "program"
   | d :: _ -> assemble f src_lines gs (Passes.to_ppm d.pbody) d.pqubits d.precords d.pname
 
+(** Every body of a file under its name: the gadgets, then the programs. *)
+let bodies (f : prog_file) : (string * circ) list =
+  List.map (fun (g : gadget_decl) -> (g.dname, g.dbody)) f.fgadgets
+  @ List.map (fun (p : prog_decl) -> ("program " ^ p.pname, p.pbody)) f.fprograms
+
+(** The program of one body after each of the passes P3 to P6, as lines for a reader. *)
+let rendered_passes (c : circ) : (string * string list) list =
+  let t = Passes.trace c in
+  [ "P3 dictionary", Pass_dict.render t.rot
+  ; "P4 merge", Pass_dict.render t.merged
+  ; "P5 selection", Pass_select.render t.tmpl
+  ; "P6 allocation", Ppmc.render_body 2 (simplified t.ppm) ]
+
+(** The whole program at [path] after each of those passes, every body under its name. *)
+let dumps (path : string) : (string * string) list =
+  let compiled =
+    List.map (fun (name, c) -> (name, rendered_passes c)) (bodies (elaborate (parse_file (load_prog path)))) in
+  let text pass =
+    String.concat "\n"
+      (List.concat_map (fun (name, passes) -> (name ^ ":") :: List.assoc pass passes @ [ "" ]) compiled) in
+  match compiled with
+  | [] -> []
+  | (_, passes) :: _ -> List.map (fun (pass, _) -> (pass, text pass)) passes
+
 (** The optional passes of each unit.  A canonical artifact is compiled with exactly the
     options listed here, so its Lean pin states the same option set.  `S-CCZ`
     (`Pass_select.ccz_enabled`) is on for no unit yet. *)

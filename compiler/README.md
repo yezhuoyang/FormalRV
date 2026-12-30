@@ -60,6 +60,9 @@ a split. The X gate becomes a Pauli frame update, the last of the 219 instructio
 and 2 decoders reserved at once. The [MeasureReset guide](../FormalRV/Examples/MeasureReset/README.md) shows
 what each stage prints.
 
+`--dump DIR` at the end of the `prepare_qppm --source` command writes the program after each of the passes P3 to P6
+into `DIR`; `qec_sys_staged` takes the same option for its passes.
+
 ## The `formalrv` command
 
 `dune install` in `compiler/` (opam package `formalrv`) installs one program per stage and the command

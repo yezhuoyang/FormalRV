@@ -116,6 +116,15 @@ let write_file ?layout target contents =
   Fun.protect ~finally:(fun () -> remove_temp temporary) (fun () ->
     retry (fun () -> Unix.rename temporary target))
 
+(* The intermediate programs of a compile, for `--dump DIR`: one file `N_PASS.txt` for each pass, in order. *)
+let write_dumps directory dumps =
+  (try Unix.mkdir directory 0o755 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
+  List.iteri (fun i (pass, text) ->
+    let name = String.map (function ' ' | '(' | ')' -> '_' | c -> c) pass in
+    let channel = open_out_bin (Filename.concat directory (Printf.sprintf "%d_%s.txt" i name)) in
+    output_string channel (Lazy.force text);
+    close_out channel) dumps
+
 let replace_if_unchanged ?(rename = Unix.rename) ?(pause = Unix.sleepf)
     ~source_path ~source_before ~target_path ~target_before ~contents () =
   if folder_target target_path then begin

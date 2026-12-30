@@ -19,10 +19,6 @@ let lines_of s = List.map (Prog.replace "\r" "") (Prog.split_on "\n" s)
 let elaborated (nm : string) : Prog.prog_file =
   Progc.elaborate (Prog.parse_file (Progc.load_prog (Progc.src_of nm)))
 
-let bodies (f : Prog.prog_file) : (string * Prog.circ) list =
-  List.map (fun (g : Prog.gadget_decl) -> (g.dname, g.dbody)) f.fgadgets
-  @ List.map (fun (p : Prog.prog_decl) -> ("program " ^ p.pname, p.pbody)) f.fprograms
-
 let first_difference a b =
   let rec go i x y =
     match (x, y) with
@@ -52,7 +48,7 @@ let check (names : string list) : bool =
               match Passes.to_ppm c with
               | _ -> ()
               | exception Ppmc.Refuse _ -> incr refused)
-            (bodies f);
+            (Progc.bodies f);
           tot_refused := !tot_refused + !refused;
           let artifact =
             match Progc.compile_unit nm with
@@ -67,7 +63,7 @@ let check (names : string list) : bool =
                   | Some (i, x, y) ->
                       Error (Printf.sprintf "line %d\n      passes: %s\n      stored: %s" (i + 1) x y))
           in
-          let n = List.length (bodies f) in
+          let n = List.length (Progc.bodies f) in
           (match (!bad, artifact) with
            | [], Ok l ->
                Printf.printf "  %-14s OK  %3d bodies (%d refused)  artifact %d lines identical\n"
@@ -158,7 +154,7 @@ let ssa (names : string list) : bool =
                       if not (Ppm_ssa.ok r) then
                         bad := Printf.sprintf "%s at all=%d: %s" bn v (Ppm_ssa.describe r) :: !bad)
                 [ 1; 2; 3 ])
-        (bodies f);
+        (Progc.bodies f);
       if !bad = [] then Printf.printf "  %-14s OK\n" nm
       else begin
         ok := false;
@@ -176,14 +172,11 @@ let dump (nm : string) (dir : string) : unit =
   let text =
     List.concat_map
       (fun (bn, c) ->
-        match Passes.trace c with
+        match Progc.rendered_passes c with
         | exception Ppmc.Refuse e -> section bn [ "  REFUSED: " ^ e ]
-        | t ->
-            section (bn ^ "  [P3 dictionary]") (Pass_dict.render t.rot)
-            @ section (bn ^ "  [P4 merge]") (Pass_dict.render t.merged)
-            @ section (bn ^ "  [P5 selection]") (Pass_select.render t.tmpl)
-            @ section (bn ^ "  [P6 allocation]") (Ppmc.render_body 2 (Progc.simplified t.ppm)))
-      (bodies f)
+        | passes ->
+            List.concat_map (fun (pass, lines) -> section (Printf.sprintf "%s  [%s]" bn pass) lines) passes)
+      (Progc.bodies f)
   in
   let dst = Filename.concat dir (nm ^ ".passes.txt") in
   Progc.write_file dst (String.concat "\n" text ^ "\n");

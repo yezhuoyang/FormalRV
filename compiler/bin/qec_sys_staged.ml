@@ -164,11 +164,8 @@ let () =
         ~machine_inputs:(if derive then machine_inputs else []) ~machine ~spec_text input in
     (match get "--dump" with
      | Some dir ->
-         (try Unix.mkdir dir 0o755 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
-         List.iteri (fun i (d : Sysc.stage_dump) ->
-           let path = Filename.concat dir (Printf.sprintf "%d_%s.txt" i
-             (String.map (fun c -> if c = ' ' || c = '(' || c = ')' then '_' else c) d.Sysc.stage)) in
-           let oc = open_out_bin path in output_string oc (Lazy.force d.Sysc.text); close_out oc) out.Sysc.dumps
+         Artifact_io.write_dumps dir
+           (List.map (fun (d : Sysc.stage_dump) -> (d.Sysc.stage, d.Sysc.text)) out.Sysc.dumps)
      | None -> ());
     let text = Sysc.timed "P7 render" (fun () -> Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file) in
     (* keeps the target's form: a stage folder is rewritten as a folder, a file stays a file *)

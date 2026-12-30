@@ -1,12 +1,14 @@
 open Formalrv_compile
 
-(* Generate a review candidate without replacing the canonical proof input. *)
+(* Generate a review candidate without replacing the canonical proof input.  `--dump DIR` writes the
+   program after each of the passes P3 to P6 for inspection. *)
 let () =
   try
-    let source, target = match Array.to_list Sys.argv with
-      | [_; name; "-o"; target] -> Progc.src_of name, target
-      | [_; "--source"; path; "-o"; target] -> path, target
-      | _ -> failwith "usage: prepare_qppm UNIT -o output.qppm | prepare_qppm --source input.prog -o output.qppm" in
+    let source, target, dump = match List.tl (Array.to_list Sys.argv) with
+      | [name; "-o"; target] -> Progc.src_of name, target, None
+      | ["--source"; path; "-o"; target] -> path, target, None
+      | ["--source"; path; "-o"; target; "--dump"; directory] -> path, target, Some directory
+      | _ -> failwith "usage: prepare_qppm UNIT -o output.qppm | prepare_qppm --source input.prog -o output.qppm [--dump DIR]" in
     if not (Filename.check_suffix target ".qppm") then
       failwith "output must be .qppm";
     let source_before = Artifact_io.read_file source in
@@ -18,6 +20,9 @@ let () =
       failwith "source include closure changed during compilation";
     Artifact_io.replace_if_unchanged ~source_path:source ~source_before
       ~target_path:target ~target_before ~contents ();
+    Option.iter (fun directory ->
+      Artifact_io.write_dumps directory
+        (List.map (fun (pass, text) -> (pass, lazy text)) (Progc.dumps source))) dump;
     Printf.printf "Compiled %s -> %s. Generation is not semantic or resource certification.\n"
       source target
   with error ->
