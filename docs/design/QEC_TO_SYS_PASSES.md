@@ -790,7 +790,7 @@ made without them.
 
 `sysc_listing_mutants` plants one fault at a time and expects a refusal: dropped, moved or overlapped
 operations by default, and with `--fan`, `--family`, `--clocks`, `--spans` and `--routes` the faults of those
-features.
+features. The test `listing_mutant_tests` runs every mode on small programs.
 
 ## Tests
 
