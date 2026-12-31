@@ -40,7 +40,7 @@ let fmt_region : region -> string = function
 
 let fmt_band (b : band) : string = "[" ^ pp (fold_pr b.lo) ^ "," ^ pp (fold_pr b.hi) ^ ")"
 
-(** What a guard is conditioned on — `c[0,3)`, `syndrome[0,72)`, or `seam`.
+(* What a guard is conditioned on — `c[0,3)`, `syndrome[0,72)`, or `seam`.
     The register is named, exactly as `decode` names its own.  Printing `c[<idx>]` for every
       selector would name a bit in a register the guard has nothing to do with; see
       `Qec_ast.csel`. *)

@@ -108,8 +108,8 @@ let rec plan_contents lp shared (p:Layer_walk.execution_plan) =
           Array.iter (fun w -> Hashtbl.replace wires w ()) inst.wires;
           iter_ids (fun id -> if lp.record_kind.(id)<>k_dropped then Hashtbl.replace recs id ()) inst
         end
-        (* the records of a guard are read by everything under it *)
         else if tag=guard_tag then
+          (* the records of a guard are read by everything under it *)
           iter_ids (fun id -> if lp.record_kind.(id)<>k_dropped then Hashtbl.replace recs id ()) (Hashtbl.find lp.instances iid)) cs
     | Plan_seq (a,b) | Plan_envelope (a,b) -> go a; go b
     | Plan_repeat (_,b) -> go b

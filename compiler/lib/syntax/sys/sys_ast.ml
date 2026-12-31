@@ -98,7 +98,7 @@ type paxis = PaX | PaY | PaZ
 
 let paxis_pretty = function PaX -> "X" | PaY -> "Y" | PaZ -> "Z"
 
-(** Which distilled state a `request_magic` delivers.  The spelling is the `.qec`'s own —
+(* Which distilled state a `request_magic` delivers.  The spelling is the `.qec`'s own —
     `1 magic |T> -> LogicalAncilla[6,7)` — so one name travels both layers. *)
 let magic_state_pretty = function
   | 0 -> "|T>"
@@ -276,7 +276,7 @@ type opkind =
       a convention that appears nowhere in the artifact; `basis=X` does not. *)
   | Measure of basis
   | Route
-  (** The magic state, and it is the **kind** — `0` is `|T>`, `1` is `|CCZ>`.
+  (* The magic state, and it is the **kind** — `0` is `|T>`, `1` is `|CCZ>`.
 
       It is printed `state=…`, not `factory=%d`: that label would be false.  A field named
         `factory` reads as a count or an index of factories.  The

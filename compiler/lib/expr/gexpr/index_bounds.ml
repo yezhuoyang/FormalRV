@@ -43,7 +43,7 @@ open Index_subst
      reported (`Rules1.pitched`), so no header is read as
      tight that is not. *)
 
-(** `Some (l, h)`: binder-free `l`, `h` with `l <= x[v] <= h` for every `v` in
+(* `Some (l, h)`: binder-free `l`, `h` with `l <= x[v] <= h` for every `v` in
     `[lo, hi)` (over ℕ with monus and floor division); `None`: `x` reads a table
     at the binder, which no endpoint bounds. *)
 (* Clock callers may preserve binder-independent subexpressions exactly. Besides
@@ -136,7 +136,7 @@ let extremes ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) 
   | IfLt _ | RecBand _ -> no_index_image x
   in go x
 
-(** `Some b`: a binder-free `b` with `x[v] <= b` for every `v` in `[lo, hi)`;
+(* `Some b`: a binder-free `b` with `x[v] <= b` for every `v` in `[lo, hi)`;
     `None`: no endpoint is known to dominate. *)
 let bound_over ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) (x : idx) : idx option =
   if not (mentions v x) then Some x

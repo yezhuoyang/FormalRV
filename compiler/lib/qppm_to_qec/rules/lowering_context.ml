@@ -109,7 +109,7 @@ and ctx =
      separate index spaces and each is SSA in its own. *)
   ; mutable syn_next : idx       (* syndrome[] - A8c/A8d *)
   ; mutable c_next : idx         (* c[] - the upper layer's own register *)
-  (** **Where each `.qppm` outcome slot landed in the `.qec`.**
+  (* **Where each `.qppm` outcome slot landed in the `.qec`.**
 
       Keyed by the source slot's printed form (`m[0]`, `c[cb]`), valued by the `.qec` selector the
       measurement that wrote it produced.  Last writer wins, and it must: 6,122 slots in the
@@ -118,7 +118,7 @@ and ctx =
       A loop body gets a copy, which is the right scope: a binding made inside a trip does not
         escape it, and `{ c with … }` gives that for free. *)
   ; mutable c_slots : (string * Qec_ast.csel) list
-  (** **Where every outcome this unit produces can be found by a later
+  (* **Where every outcome this unit produces can be found by a later
       reader — including one in another gadget.**
 
       `c_slots` is keyed on the printed source slot and starts empty in every

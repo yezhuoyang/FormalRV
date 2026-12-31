@@ -679,9 +679,9 @@ let parse (text : string) : t =
             body := Some b;
             top tl
           end
-          (* the older dialect: the program's statements at column 0, with no `program:` header *)
           else if (t.[0] = '@' || starts_with "for " t || starts_with "when " t || starts_with "case " t
                    || t = "skip") && !body = None then begin
+            (* the older dialect: the program's statements at column 0, with no `program:` header *)
             let b, tl = block 0 (l :: tl) in
             body := Some b;
             top tl

@@ -16,7 +16,7 @@
 
 open Formalrv_compile
 
-(** The repetition code of distance [d] on cat qubits as a code block, in the frame conjugate to
+(* The repetition code of distance [d] on cat qubits as a code block, in the frame conjugate to
     the paper's. The paper's code has the checks X_i X_{i+1}, a logical X of weight one and a
     logical Z of weight d, and holds its data in the X basis (Secs. `sssec:error_correcting_codes`,
     `ssec:colour_changed`). Renaming X and Z on every cat qubit gives the checks Z_i Z_{i+1}, a

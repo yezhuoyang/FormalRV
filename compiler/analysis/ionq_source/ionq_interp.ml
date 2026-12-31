@@ -47,7 +47,7 @@ let get b q = Char.code (Bytes.unsafe_get b (q lsr 3)) land (1 lsl (q land 7)) <
 let flip b q =
   Bytes.unsafe_set b (q lsr 3) (Char.unsafe_chr (Char.code (Bytes.unsafe_get b (q lsr 3)) lxor (1 lsl (q land 7))))
 
-(** Write the low [n] bits of [v] at wires [base, base + n) of every term (the wires must be zero). *)
+(* Write the low [n] bits of [v] at wires [base, base + n) of every term (the wires must be zero). *)
 let set_bits s ~base ~n (v : Z.t) =
   List.iter (fun t ->
     for i = 0 to n - 1 do
@@ -55,7 +55,7 @@ let set_bits s ~base ~n (v : Z.t) =
       if Z.testbit v i then flip t.bits (base + i)
     done) s.terms
 
-(** The value of wires [base, base + n) with stride [stride], when the state is one basis state. *)
+(* The value of wires [base, base + n) with stride [stride], when the state is one basis state. *)
 let get_bits ?(stride = 1) s ~base ~n =
   match s.terms with
   | [ t ] ->

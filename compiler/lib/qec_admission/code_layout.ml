@@ -653,7 +653,7 @@ let below_by_facts ~binders wire count =
     || (let w' = decide_guards ~hyps w in
         w' != w && prove_le ~hyps ~monus:true ~finite:true ~quotients:true (Add (w', Lit 1)) count))
 
-(** The wire lies outside [lo, hi): below it or at or above it, at every trip. *)
+(* The wire lies outside [lo, hi): below it or at or above it, at every trip. *)
 let outside_by_facts ~binders wire ~lo ~hi =
   by_trip_facts ~binders wire (fun ~hyps w ->
     prove_le ~hyps ~monus:true (Add (w, Lit 1)) lo || prove_le ~hyps ~monus:true hi w)

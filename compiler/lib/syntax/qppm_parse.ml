@@ -659,9 +659,9 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
                   | _ -> fail "line %d: expected `phase <name> every <period> checks [lo,hi)`" l.ln)
               | _ -> fail "line %d: expected `phase <name> every <period> checks [lo,hi)`" l.ln
             end
-            (* `gate <name> layer <op> <op> ... [relabel <i>,<j>,...]`: a declared transversal gate of
-               one block (docs/design/TRANSVERSAL_GATES.md); an op is `G[q]` or `G[q,r]` *)
             else if starts_with "gate " t then begin
+              (* `gate <name> layer <op> <op> ... [relabel <i>,<j>,...]`: a declared transversal gate of
+                 one block (docs/design/TRANSVERSAL_GATES.md); an op is `G[q]` or `G[q,r]` *)
               let bad () = fail "line %d: expected `gate <name> layer <op> ... [relabel <i>,...]`, an op `G[q]` or `G[q,r]`" l.ln in
               let ints s = List.map (fun x -> match int_of_string_opt (trim x) with Some i -> i | None -> bad ())
                   (String.split_on_char ',' s) in

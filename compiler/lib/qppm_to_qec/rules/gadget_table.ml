@@ -135,7 +135,7 @@ let note_pitch ~(v : string) ~(hi : idx) (what : string) (w : idx) (b : idx) : u
        what (clip 100 (Gexpr.pp w)) (clip 100 (Gexpr.pp b)))
     ()
 
-(** The binder-free slot width of one cursor for a loop `for v in [lo,hi)`, or a
+(* The binder-free slot width of one cursor for a loop `for v in [lo,hi)`, or a
     refusal that names the loop, the register and the width.  One helper for
     the three loop arms (R1.3/R1.4/R1.5) and all four cursors. *)
 let slot_width ~(v : string) ~(lo : idx) ~(hi : idx) (what : string) (w : idx) : idx =

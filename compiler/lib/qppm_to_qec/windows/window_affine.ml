@@ -98,7 +98,7 @@ let ceil_div a b = - (floor_div (- a) b)
 let rec egcd a b = if b = 0 then (abs a, (if a < 0 then -1 else 1), 0)
   else let g, x, y = egcd b (a mod b) in (g, y, x - (a / b) * y)
 
-(** Do two operand forms a1 v + b1 and a2 v' + b2 meet at two different trips v <> v' of [lo, hi)?  Decided on the
+(* Do two operand forms a1 v + b1 and a2 v' + b2 meet at two different trips v <> v' of [lo, hi)?  Decided on the
     integer solutions of a1 u - a2 u' = d (u = v - lo), a line in the plane: its points in the trip square, less
     the one on the diagonal. Linear in nothing: a constant number of divisions. *)
 let conflict (a1, b1) (a2, b2) lo hi =

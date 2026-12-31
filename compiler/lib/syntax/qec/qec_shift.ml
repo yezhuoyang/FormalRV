@@ -146,7 +146,7 @@ let rec shift_anc (base : idx) (p : prog) : prog =
      is 5 from the end. *)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 5 args (fun e -> Add (base, e)))
 
-(** Add [base] to every logical ancilla band — encoded ancilla blocks and the magic
+(* Add [base] to every logical ancilla band — encoded ancilla blocks and the magic
     destination that names one — and to every `LogicalAncilla` factor whose patch
     was bound deeper than [above], i.e. inside the body being shifted.
 
@@ -242,7 +242,7 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
 
 (* The synthetic formals every gadget gains.  No source line can write one:
     they carry the reserved prefix below. *)
-(** Generated names carry no special character.
+(* Generated names carry no special character.
 
     `#` is the comment character.  `QParamQEC/Parser.lean`
       :56 is `((l.splitOn "#").headD "").trim`, so every emitted line containing

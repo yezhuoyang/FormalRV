@@ -104,8 +104,8 @@ and parse_line ind t rest : timed option * string list =
         let body, rest = parse_block (ind + 2) rest in
         (Some { at = "0"; it = Loop { v; lo; hi; every = p; body } }, rest)
       end
-      (* a loop with no pitch: its trips are timed inside it, one after another *)
       else if starts "for " t && String.ends_with ~suffix:":" t && find_sub " <= " t <> None then begin
+        (* a loop with no pitch: its trips are timed inside it, one after another *)
         let le = Option.get (find_sub " <= " t) in
         let lt = match find_sub ~from:le " < " t with Some i -> i | None -> failwith ("factory rate: a loop line: " ^ t) in
         let lo = String.sub t 4 (le - 4) in

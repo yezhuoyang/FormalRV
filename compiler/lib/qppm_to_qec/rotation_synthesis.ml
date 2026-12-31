@@ -73,7 +73,7 @@ let word (e : int) (neg : bool) : int array =
   else if e <= 3 then [| 2 * e + (if neg then 1 else 0) |]
   else Option.value ~default:[||] (Clifford_t_words.cert e neg)
 
-(** The |T> states the word of depth [e] requests: its pi/8 items, code mod 8 in {6,7}. *)
+(* The |T> states the word of depth [e] requests: its pi/8 items, code mod 8 in {6,7}. *)
 let t_items (e : int) (neg : bool) : int =
   Array.fold_left (fun n c -> if (c mod 8) / 2 = 3 then n + 1 else n) 0 (word e neg)
 

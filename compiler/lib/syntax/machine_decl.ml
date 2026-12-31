@@ -43,7 +43,7 @@ let starts_with p s =
     `d` is deliberately absent — it comes from the `code` line; declaring it twice is the drift
     `FormalRV/System/Machine.lean` (`ge2021_distance_matches_code`) exists to
     forbid. *)
-(** The supply half of the machine -- what the hardware has, as opposed to how long
+(* The supply half of the machine -- what the hardware has, as opposed to how long
     its operations take.  These reach the `machine { … }` block and nothing else: the
     clock never reads them, so they are carried verbatim and not folded into [machine]. *)
 let supply_keys : string list =

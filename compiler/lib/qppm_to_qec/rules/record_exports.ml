@@ -72,7 +72,7 @@ let store_after (dst : csite) (sel : Qec_ast.csel) (p : prog) : prog =
      | _ -> Seq (p, Stmt (Qec_ast.StoreSrc (dst.creg, index, sel))))
   else p
 
-(** Is [k] provably inside `[lo, hi)` given the binder ranges [bs] in scope?
+(* Is [k] provably inside `[lo, hi)` given the binder ranges [bs] in scope?
 
     Conservative by construction.  `Gexpr.extremes` closes `k` over each
     enclosing binder in turn; the answer is accepted only when both endpoints

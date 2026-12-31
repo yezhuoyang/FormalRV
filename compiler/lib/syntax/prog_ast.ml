@@ -233,7 +233,7 @@ let rec mentions_e (v : string) (e : gexpr) : bool =
   | Sum (u, bd, b) ->
       mentions_e v bd || ((not (String.equal u v)) && mentions_e v b)
 
-(** `Some (l, h)`: binder-free `l`, `h` with `l <= e[v] <= h` for every `v` in
+(* `Some (l, h)`: binder-free `l`, `h` with `l <= e[v] <= h` for every `v` in
     `[lo, hi)` over ℕ (monus, floor division).  `None`: a table read or a record
     band at the binder, which no endpoint bounds. *)
 let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
@@ -294,7 +294,7 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
      instead of pricing it at a pitch. *)
   | Sum (_, _, _) -> if mentions_e v e then None else Some (e, e)
 
-(** `Some b`: a binder-free `b` with `e[v] <= b` for every `v` in `[lo, hi)`. *)
+(* `Some b`: a binder-free `b` with `e[v] <= b` for every `v` in `[lo, hi)`. *)
 let bound_over_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) : gexpr option =
   if not (mentions_e v e) then Some e
   else if mentions_e v lo || mentions_e v hi then None

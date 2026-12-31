@@ -335,7 +335,7 @@ let quarter (f : Qec_ast.lfactor) (items : prog list) : (idx * Qppm_ast.csite li
       | _ -> None)
   | _ -> None
 
-(** R1's `fusable_h` on fifteen items: ppmc's `H`, the quarters on `P`, `P'`, `P` with
+(* R1's `fusable_h` on fifteen items: ppmc's `H`, the quarters on `P`, `P'`, `P` with
     `{P, P'} = {Z_q, X_q}`; the qubit's `Z` factor, the ports and the records. *)
 let match_h (items : prog list) : (operand * idx list * Qppm_ast.csite list) option =
   match items with
@@ -558,7 +558,7 @@ let match_toffoli (p : prog) : (prog option * leaf * prog option * prog) option 
 let enabled_fan () = !(Optional_passes.fuse_fanout.cell)
 let enabled_cover_fan () = !(Optional_passes.cover_gates.cell) && !(Optional_passes.cover_fanout.cell)
 
-(** R1's `fanout_target` and the rule that calls it, on VQEC: the loop
+(* R1's `fanout_target` and the rule that calls it, on VQEC: the loop
     `for v in [lo, hi): if g: <ppmc's CX(c, t(v))>` with no else arm ([src] is the loop's source
     body), the control not mentioning [v] and the target mentioning it.  The mask is the folded
     bracket `g`.  The verified pass also asks that neither factor carry a record selector, that
@@ -606,7 +606,7 @@ let match_fan ~(family_ok : string -> bool) (v : string) (lo : idx) (hi : idx) (
 
 let enabled_row () = !(Optional_passes.record_fanout.cell)
 
-(** R1's `record_row` and the rule that calls it (`record-fanout`), on VQEC: the loop
+(* R1's `record_row` and the rule that calls it (`record-fanout`), on VQEC: the loop
     `for v in [lo, hi): parity r(v) <- ...; when r(v): <ppmc's CX or CZ(c, t(v))>`, or a row whose
     guard reads an earlier record (`when s: G`, `if p: when s: G`), the control not mentioning [v] and
     the target mentioning it.  R1's predicate decides on the source body [src]; the operands are the

@@ -19,10 +19,10 @@ type creg = CSyn | CRec
 let creg_pretty = function CSyn -> "syndrome" | CRec -> "c"
 
 
-(** A half-open band `[lo, hi)`. *)
+(* A half-open band `[lo, hi)`. *)
 type band = { lo : idx; hi : idx }
 
-(** **What a conditional frame is conditioned on.**
+(* **What a conditional frame is conditioned on.**
 
     Not a bare `idx`: that index would come from the wrong language.  The `.qppm` has
       two classical registers (`qppm_ast.ml`, `type creg = C | M`): `m[k]` is a measurement
@@ -176,7 +176,7 @@ let areg_pretty = function ALogical -> lanc | APhys -> "ancilla" | ALogicalOf co
    These are check observables. Their signed eigenvalue branch comes from the
    decoded mout outcomes (new checks) and extraction outcomes (base checks),
    rather than asserting a +1 code sector independent of the measurement. *)
-(** A parametric family of factors in a
+(* A parametric family of factors in a
     merge target: for fbinder in [flo, fhi) with fmask = 1, the factor
     ffactor, which may mention fbinder. *)
 (* `finput` (`mask=input`): the members' selection bits are
@@ -271,7 +271,7 @@ type region = RCells of (idx * idx) list | RRect of idx * idx * idx
 
 type magic_kind = MTState | MCczState | MAutoCczState
 
-(** **A logical state that is prepared, not distilled.**
+(* **A logical state that is prepared, not distilled.**
 
     Lowering `|Y+>` to a bare `alloc` erases the state.  R1.12's
       own note is right that `|Y+>` is a stabiliser state and must not go to a T
@@ -525,7 +525,7 @@ type stmt =
      makes a decode claim to read a band the writer never wrote. *)
   | Decode of idx * (creg * band) option                (* Syscall *)
   | Magic of magic_kind * idx * band option             (* Syscall *)
-  (** `prepare |Y+> -> LogicalAncilla[lo,hi)` — the state, on the block that was
+  (* `prepare |Y+> -> LogicalAncilla[lo,hi)` — the state, on the block that was
       just allocated; `prepare |0> -> LogicData[b][l]` — the state, on an existing
       logical qubit, discarding its previous state.  Separate from `Magic`, so
       no resource column charges it a distilled state, and separate from `Alloc`,
@@ -609,7 +609,7 @@ type stmt =
       has, so that a list reads one way only.  Build and read it with [cover_operands] and
       [transversal_form]. *)
   | Transversal of { tgate : string; tblocks : ltarget }
-  (** `transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]`
+  (* `transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j]]`
       (docs/design/COVER_ACCESS_PROPOSAL.md, D): the block F[e], the cover, laid over the union of
       the supports of the family's rows, the logical X rows j(v) of one block G[b] for v in
       [lo, hi).  With q_0 < q_1 < .. the qubits of that union, covering qubit i is paired with q_i,

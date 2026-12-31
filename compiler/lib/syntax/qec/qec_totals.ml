@@ -23,7 +23,7 @@ open Qec_shift
       program order is the highest.  A symbolic `max` is not available and
       guessing one would be worse than relying on the discipline that is
       actually enforced (the SSA checker). *)
-(** A conservative upper bound on two non-negative indices.
+(* A conservative upper bound on two non-negative indices.
 
     With `t_bits` as `bits := fold b.hi` — an assignment — the declared total is
     whichever band happens to come last in the body.  `probe` then declares

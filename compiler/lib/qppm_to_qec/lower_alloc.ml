@@ -188,7 +188,7 @@ let fused_block (st : state) (cf : lfactor) (tfs : lfactor list) : prog =
     ; readout; Stmt (CondFrame ([ m2 ], [ cf ])); Stmt (CondFrame ([ m1 ], tfs))
     ; Stmt (CondFrame ([ m3 ], tfs)) ]
 
-(** R1 [lower_fanout]: |+> on a fresh logical-ancilla block x; M(Z_c Z_x) -> m1; one merge of
+(* R1 [lower_fanout]: |+> on a fresh logical-ancilla block x; M(Z_c Z_x) -> m1; one merge of
     X_x and the family X_t(v), v in [lo, hi) where [mask] is 1 -> m2, with one helper, 2*rounds
     checks and outcomes and extraction for 1 + (hi - lo) parents; the readout of Z_x -> m3;
     frames Z_c^m2 and, for every selected v, X_t(v)^m1 and X_t(v)^m3.  The family's code is the

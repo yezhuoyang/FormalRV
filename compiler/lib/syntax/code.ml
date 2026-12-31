@@ -90,7 +90,7 @@ let oper_of_word ?(negative = false) (w : string) : oper =
       the data qubit count of the rotated patch, d^2: 729 and 625.  Writing the
       footprint into [[n,...]] would claim `rotatedSurface 27` has 1568 data
       qubits.  Both numbers are true and they are about different things. *)
-(** A named check phase of a code block (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1): the
+(* A named check phase of a code block (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1): the
     checks `stabs[lo, hi)`, extracted once every `period` rounds.  The period is a resource
     expression over the program's parameters, not a constant of the language.  A phase is a
     property of the code, never of a PPM. *)
@@ -126,7 +126,7 @@ type block =
        none, which prints as it always has. *)
   ; tgates : tgate list }
 
-(** The checks a phase extracts: `stabs[lo, hi)` in declared order.  `None` is every check,
+(* The checks a phase extracts: `stabs[lo, hi)` in declared order.  `None` is every check,
     the unphased extraction.  An undeclared phase name is an error naming the declared ones. *)
 let phase_checks (b : block) (phase : string option) : oper list =
   match phase with
@@ -654,7 +654,7 @@ let logical_basis (k : pauli) : pauli option =
    claim like that is worth exactly what tests it, so here is a code with a
    different length, a different check weight and a different logical support. *)
 
-(** The [[7,1,3]] Steane code.  Not a surface patch: 7 data qubits (not a
+(* The [[7,1,3]] Steane code.  Not a surface patch: 7 data qubits (not a
     square), 6 checks of weight 4 (not a mix of 4 and 2), and logicals of weight
     3 supported on {0,1,2} rather than a lattice row. *)
 let steane : block =
