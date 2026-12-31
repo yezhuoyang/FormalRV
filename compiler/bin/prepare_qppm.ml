@@ -2,14 +2,18 @@ open Formalrv_compile
 
 (* Generate a review candidate without replacing the canonical proof input.  `--dump DIR` writes the
    program after each of the passes P3 to P6 for inspection, and `rewriting.json`: which rule
-   rewrote each statement (`Rewriting`). *)
+   rewrote each statement (`Rewriting`).  `--canon` prints every index expression in the normal form
+   of the verified normaliser, which is also the spelling of Lean's own compilation
+   (`Descent/Passes/Printed.lean`). *)
 let () =
   try
-    let source, target, dump = match List.tl (Array.to_list Sys.argv) with
+    let canonical, arguments = List.partition ((=) "--canon") (List.tl (Array.to_list Sys.argv)) in
+    if canonical <> [] then Canon_emit.enable ();
+    let source, target, dump = match arguments with
       | [name; "-o"; target] -> Progc.src_of name, target, None
       | ["--source"; path; "-o"; target] -> path, target, None
       | ["--source"; path; "-o"; target; "--dump"; directory] -> path, target, Some directory
-      | _ -> failwith "usage: prepare_qppm UNIT -o output.qppm | prepare_qppm --source input.prog -o output.qppm [--dump DIR]" in
+      | _ -> failwith "usage: prepare_qppm UNIT -o output.qppm | prepare_qppm --source input.prog -o output.qppm [--dump DIR], and --canon for the normal form of index expressions" in
     if not (Filename.check_suffix target ".qppm") then
       failwith "output must be .qppm";
     let source_before = Artifact_io.read_file source in

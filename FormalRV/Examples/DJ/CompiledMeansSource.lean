@@ -1,5 +1,3 @@
-import FormalRV.Compile.Passes.Certify.CertifyDistinctOne
-import FormalRV.Compile.Passes.Link.Contract
 import FormalRV.Compile.Artifact.ArtifactReflection
 import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.CompilerExport.SurfaceCodeReceipt
@@ -70,8 +68,7 @@ theorem obligations : qokB (codeLogicalB code (code.n * (3 + 21)) (famPlacement 
 
 /-- `DJ.qec` run against its declared code, on 24 blocks: three data, 21 logical ancilla. -/
 noncomputable abbrev M : Model (Fin (2 ^ (code.n * (3 + 21)))) :=
-  codeModel code (code.n * (3 + 21)) (famPlacement code.n 3)
-    (encDeliver (BlockRegister.certificate receipt.block (3 + 21)).matrix (code.k * 3) code.k)
+  Link.blocksModel receipt 3 21
 
 noncomputable def E : Encoding M "LogicData" (code.k * 3) (code.k * (3 + 21)) code.k :=
   multiBlock receipt 3 21 "LogicData"
@@ -86,18 +83,9 @@ theorem dj_qec_means_source :
           Sim E (qenv { env := env, aenv := ae, base := 0 }) Γ' S T ∧
           ∀ O : Square 78, DObs 5 O →
             Matrix.trace (O * c_eval Cs ρ) =
-            Matrix.trace (O * (Link.placed layout S : DensityMat 78)) := by
-  obtain ⟨Cs, hsrc, h⟩ := dj_branches_mean_source
-  refine ⟨Cs, hsrc, fun ρ hρ hclean r y ↦ ?_⟩
-  obtain ⟨S, hS, hO⟩ := h ρ hρ hclean 50 le_rfl
-  obtain ⟨Γ', S', T, hS', hT, hsim⟩ := compile_sound_certified receipt (by decide) 3 21 (by decide)
-    (π := π) (by decide) valid 50 env ae fuel_enough operands obligations
-    (Link.input layout ρ).quantum (fun _ _ ↦ false) r y
-  rw [show (dataWiring (code.k * 3) (code.k * (3 + 21))).view (Link.input layout ρ).quantum =
-    (Link.input layout ρ).quantum from Link.dataWiring_input (L := layout) ρ] at hS'
-  have : S' = S := Except.ok.inj (hS'.symm.trans hS)
-  subst this
-  exact ⟨Γ', S', T, hT, hsim, hO⟩
+            Matrix.trace (O * (Link.placed layout S : DensityMat 78)) :=
+  Link.BranchesMean.blocks receipt (by decide) (cd := 3) (ca := 21) (D := 5) (b := 18) (r := 54)
+    (by decide) dj_branches_mean_source ⟨by decide, valid, fuel_enough, operands, obligations⟩
 
 #verify_clean dj_qec_means_source
 

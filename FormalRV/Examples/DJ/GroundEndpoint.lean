@@ -1,5 +1,4 @@
-import FormalRV.Descent.Passes.Ground.GroundAdmit
-import FormalRV.Descent.Passes.SynthWitness
+import FormalRV.Compile.Passes.Link.Files
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 import FormalRV.QParamSpecPPM.Surface.KernelSyntax
@@ -7,8 +6,7 @@ import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 /-!
 # DJ at a parameter point: the artifact on disk means its source
 
-The pass chain's endpoint (`ground_endpoint_truncate`), instantiated on `DJ.prog` and
-`DJ.qppm` at `n = 2, a = 1`. Every hypothesis is discharged by kernel evaluation:
+`Link.PrintedFrom.channel`, instantiated on `DJ.prog` and `DJ.qppm` at `n = 2, a = 1`. Every hypothesis is discharged by kernel evaluation:
 
 - the artifact's program and gadget library are the compilation of the source's;
 - the source's gadget library is well formed, and no source body uses a raw shift;
@@ -53,7 +51,7 @@ theorem gadgets_ok : gadgetsOKB djGadgets = true := by
   qppm_kernel_rfl
 
 theorem shift_free :
-    rawShiftFree djSource = true ∧ djGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
+    (rawShiftFree djSource && djGadgets.all fun d ↦ rawShiftFree d.body) = true := by
   decide +kernel
 
 /-- Five data wires, call depth 2. -/
@@ -73,6 +71,12 @@ theorem request_free :
       some true := by
   qppm_kernel_rfl
 
+/-- The seven facts together. -/
+theorem printed_from_source : Compile.Passes.Link.PrintedFrom djGadgets djSource djArtifact.gadgets
+    djArtifact.prog ae env 5 18 54 2 50 50 :=
+  ⟨program_is_the_compilation, gadgets_are_the_compilation, gadgets_ok, shift_free, admitted, fits,
+    request_free⟩
+
 /-! ## The endpoint -/
 
 /-- **`DJ.qppm` means `DJ.prog` at `n = 2, a = 1`, exactly on the data.** -/
@@ -81,30 +85,8 @@ theorem dj_artifact_means_source :
       groundDenote Synthesis.truncate djArtifact.gadgets 50 50 ae 78 5 23 77 env
         djArtifact.prog = some actual ∧
       GAt djGadgets ae 78 env 0 djSource Cs ∧
-      OCapsule 78 5 77 23 (23 + 54) actual (c_eval Cs) 0 := by
-  obtain ⟨T, hT, hTp⟩ := Option.map_eq_some_iff.mp program_is_the_compilation
-  have hg := gadgets_are_the_compilation
-  rw [compileGadgets_raw] at hg
-  obtain ⟨L, hL, hLp⟩ := Option.map_eq_some_iff.mp hg
-  have hlib : LibCompiled djGadgets L :=
-    libCompiled_raw djGadgets L hL (fun d hd ↦ List.all_eq_true.mp shift_free.2 d hd)
-  have hadm : ∀ R, dict djSource = some R →
-      AdmitL (AdmitCall djGadgets (SynthOK 5 ae) 5 ae 2) (SynthOK 5 ae) 5 ae env 0 R := by
-    intro R hR
-    have h := admitted
-    rw [hR, Option.map_some, Option.some.injEq] at h
-    exact admit_of_b djGadgets 2 env 0 R h
-  have hend := ground_endpoint_truncate djGadgets L ae 78 5 18 54 5 23 77 env djSource T
-    (gadgetsOK_of_b gadgets_ok) hlib hT shift_free.1 le_rfl le_rfl le_rfl (by norm_num) 2 hadm
-  obtain ⟨-, hall⟩ := hend
-  rw [hLp, hTp] at hall
-  obtain ⟨actual, Cs, ε, Gp, hden, hinst, hε, hsrc, hcap⟩ := hall 50 50 18 54 fits le_rfl le_rfl
-  have hfree := request_free
-  rw [hinst, Option.map_some, Option.some.injEq, List.all_eq_true] at hfree
-  rw [budget_free _ Gp hfree] at hε
-  have h0 : ε = 0 := le_antisymm hε hcap.error_nonneg
-  subst h0
-  exact ⟨actual, Cs, hden, hsrc, hcap⟩
+      OCapsule 78 5 77 23 (23 + 54) actual (c_eval Cs) 0 :=
+  printed_from_source.channel
 
 #verify_clean dj_artifact_means_source
 

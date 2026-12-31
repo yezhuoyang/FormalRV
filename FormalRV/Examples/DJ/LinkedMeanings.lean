@@ -1,4 +1,3 @@
-import FormalRV.Compile.Passes.Link.Program
 import FormalRV.Examples.DJ.GroundEndpoint
 
 /-!
@@ -30,10 +29,9 @@ abbrev layout : Layout := ⟨78, 24, 3, 5, 5, 23, 77⟩
 
 theorem layout_ok : layout.OK := by constructor <;> decide
 
-theorem gadgets_shift : djArtifact.gadgets.all (fun g ↦ shiftClean g.body) = true := by
+theorem shift_clean :
+    (shiftClean djArtifact.prog && djArtifact.gadgets.all fun g ↦ shiftClean g.body) = true := by
   decide +kernel
-
-theorem body_shift : shiftClean djArtifact.prog = true := by decide +kernel
 
 /-- The walk accepts the unrolled artifact. -/
 theorem walked :
@@ -49,24 +47,9 @@ theorem dj_branches_mean_source :
             { env := env, aenv := ae } djArtifact.prog (input layout ρ) = .ok S ∧
           ∀ O : Square 78, DObs 5 O →
             Matrix.trace (O * c_eval Cs ρ) =
-            Matrix.trace (O * (placed layout S : DensityMat 78)) := by
-  obtain ⟨actual, Cs, hC, hsrc, hcap⟩ := dj_artifact_means_source
-  obtain ⟨st', h⟩ := Option.isSome_iff_exists.mp walked
-  obtain ⟨G, hG, hlink⟩ := Option.bind_eq_some_iff.mp h
-  refine ⟨Cs, hsrc, fun ρ hρ hclean fuel hf ↦ ?_⟩
-  obtain ⟨S, hS, hO⟩ := groundDenote_branches (L := layout) layout_ok
-    (fun g hg ↦ List.all_eq_true.mp gadgets_shift g hg) body_shift hG hlink hC hclean hf
-  refine ⟨S, hS, fun O hD ↦ ?_⟩
-  have hpool : CleanOn 78 (FormalRV.QParamSpecPPM.RegionComposition.pool 77 23 (23 + 54)) ρ := by
-    intro w hw
-    rcases (FormalRV.QParamSpecPPM.RegionComposition.mem_pool _ _ _ _).mp hw with rfl | ⟨h1, h2⟩
-    · exact hclean _ (by decide) (by decide)
-    · exact hclean _ (by change 3 ≤ w; omega) (by change w < 78; omega)
-  have hle := hcap.lowering ρ hpool hρ O hD
-  rw [zero_mul] at hle
-  have heq := norm_le_zero_iff.mp hle
-  rw [Matrix.mul_sub, Matrix.trace_sub, sub_eq_zero] at heq
-  exact heq.symm.trans (hO O hD)
+            Matrix.trace (O * (placed layout S : DensityMat 78)) :=
+  ChannelMeans.branches (lw := 24) (dc := 3) (D := 5) (b := 18) (r := 54) dj_artifact_means_source
+    layout_ok shift_clean walked
 
 #verify_clean dj_branches_mean_source
 
