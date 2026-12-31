@@ -2,7 +2,6 @@
 
    Mirrors  scripts/emitters/EmitQppmExamples.lean       (what the artifact contains)
             FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (srcOf / dstOf / the slicers)
-            FormalRV/QParamSpec/Core/SourceLoad.lean (`use` expansion)
 
    The `resource` line is derived, never transcribed.  Every key is counted off
    the parametric program with calls resolved through the gadget memo, so the
@@ -17,7 +16,7 @@ open Gexpr
 open Prog
 open Ppmc
 
-(* §1.  `use` expansion — `SourceLoad.expandUses`. *)
+(* §1.  Files. *)
 
 let read_file (p : string) : string =
   (* a program stage may be a source folder: its listed members joined (Program_source) *)
@@ -35,56 +34,7 @@ let write_file (p : string) (s : string) : unit =
   output_string oc s;
   close_out oc
 
-let dir_of (p : string) : string =
-  let n = String.length p in
-  let rec go i = if i < 0 then 0 else if p.[i] = '/' || p.[i] = '\\' then i + 1 else go (i - 1) in
-  String.sub p 0 (go (n - 1))
-
-let is_body_head (l : string) : bool =
-  let t = (* trimLeft *)
-    let n = String.length l in
-    let i = ref 0 in
-    while !i < n && l.[!i] = ' ' do incr i done;
-    String.sub l !i (n - !i)
-  in
-  starts_with "gadget " t || starts_with "program" t || starts_with "spec " t
-
-let split_file (ls : string list) : string list * string list =
-  let rec go acc = function
-    | [] -> (List.rev acc, [])
-    | l :: rest -> if is_body_head l then (List.rev acc, l :: rest) else go (l :: acc) rest
-  in
-  go [] ls
-
-(** Paths resolve relative to the using file's directory first, then the repo
-    root.  A cycle or a runaway chain is refused, never silently truncated. *)
-let rec expand_uses (fuel : int) (seen : string list) (p : string) : string =
-  if fuel = 0 then err "`use` chain too deep at `%s` — cycle, or more than 8 files deep" p;
-  if List.mem p seen then err "`use` cycle: `%s` is already in scope" p;
-  let src = read_file p in
-  let dir = dir_of p in
-  let lines = split_on "\n" src in
-  let is_use l = starts_with "use " (trim l) in
-  let targets = List.map (fun l -> trim (drp 4 (trim l))) (List.filter is_use lines) in
-  let acc =
-    String.concat ""
-      (List.map
-         (fun t ->
-           let sib = dir ^ t in
-           let tgt =
-             if Sys.file_exists sib then sib
-             else if Sys.file_exists t then t
-             else err "`use %s` in `%s`: no such file — tried `%s` and `%s`" t p sib t
-           in
-           expand_uses (fuel - 1) (p :: seen) tgt ^ "\n")
-         targets)
-  in
-  let mine = List.filter (fun l -> not (is_use l)) lines in
-  let used_hdr, used_body = split_file (split_on "\n" acc) in
-  let my_hdr, my_body = split_file mine in
-  String.concat "\n" (used_hdr @ my_hdr @ used_body @ my_body)
-
-let load_prog (p : string) : string = expand_uses 8 [] p
+let load_prog (path : string) : string = Prog_load.text_of (Prog_load.lines path)
 
 (* §2.  The location table — `SourceSpecs.srcOf` / `dstOf`.
 
@@ -227,113 +177,8 @@ let rec drop_rec_base (c : circ) : circ =
   | CForRangeDown (v, hi, b) -> CForRangeDown (v, hi, drop_rec_base b)
   | c -> c
 
-let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
-  let e = subst_e s in
-  match c with
-  | CSkip -> CSkip
-  | CX_ q -> CX_ (e q)
-  | CCXg (a, b) -> CCXg (e a, e b)
-  | CCCX (a, b, c') -> CCCX (e a, e b, e c')
-  | CH q -> CH (e q)
-  | CRz (q, k) -> CRz (e q, e k)
-  | CCtrl (q, b) -> CCtrl (e q, subst_circ s b)
-  | CSeq (a, b) -> CSeq (subst_circ s a, subst_circ s b)
-  | CMeasure (q, c') -> CMeasure (e q, e c')
-  | CCif (c', b) -> CCif (e c', subst_circ s b)
-  | CCifPar (v, n, c', p, b) ->
-      let s' = List.filter (fun (name, _) -> name <> v) s in
-      let e' = subst_e s' in
-      let p' = match p with
-        | PIsZero x -> PIsZero (e' x)
-        | PNonzero x -> PNonzero (e' x)
-        | PTestBit (x, y) -> PTestBit (e' x, e' y) in
-      CCifPar (v, e n, e' c', p', subst_circ s' b)
-  | CEmbed (o, b) -> CEmbed (e o, subst_circ s b)
-  | CForRange (v, lo, hi, b) ->
-      CForRange (v, e lo, e hi, subst_circ (List.filter (fun (n, _) -> n <> v) s) b)
-  | CForRangeH (v, lo, hi, b) ->
-      CForRangeH (v, e lo, e hi, subst_circ (List.filter (fun (n, _) -> n <> v) s) b)
-  | CForRangeDown (v, hi, b) ->
-      CForRangeDown (v, e hi, subst_circ (List.filter (fun (n, _) -> n <> v) s) b)
-  | CIte (p, a, b) ->
-      let p' =
-        match p with
-        | PIsZero x -> PIsZero (e x)
-        | PNonzero x -> PNonzero (e x)
-        | PTestBit (x, y) -> PTestBit (e x, e y)
-      in
-      CIte (p', subst_circ s a, subst_circ s b)
-  | CCall (nm, args, m) ->
-      let sm = List.filter (fun (n, _) -> n <> idx_var) s in
-      let m' = match m with
-        | MGen x -> MGen (subst_e sm x)
-        | MTable xs -> MTable (List.map (subst_e sm) xs)
-      in
-      CCall (nm, List.map e args, m')
-
-(* Source reversal, matching Circ.reverse. It is used only after reverse_closure_ok.
-   Measurement/feedforward PPM instructions are never reversed. *)
-let rec reverse_circ = function
-  | CSeq (a, b) -> CSeq (reverse_circ b, reverse_circ a)
-  | CCall (nm, args, m) ->
-      CCall ((if is_reversed nm then callee_of nm else rev_prefix ^ nm), args, m)
-  | CCif (c, b) -> CCif (c, reverse_circ b)
-  | CCifPar (v, n, c, p, b) -> CCifPar (v, n, c, p, reverse_circ b)
-  | CCtrl (q, b) -> CCtrl (q, reverse_circ b)
-  | CEmbed (o, b) -> CEmbed (o, reverse_circ b)
-  | CIte (p, a, b) -> CIte (p, reverse_circ a, reverse_circ b)
-  | CForRange (v, lo, hi, b) | CForRangeH (v, lo, hi, b) ->
-      let backwards = Sub (Sub (Add (lo, hi), Lit 1), Var v) in
-      CForRange (v, lo, hi, subst_circ [v, backwards] (reverse_circ b))
-  | CForRangeDown (v, hi, b) -> CForRange (v, Lit 0, hi, reverse_circ b)
-  | c -> c
-
-let rec reverse_body_ok = function
-  | CRz _ | CMeasure _ -> false
-  | CCif (_, b) | CCifPar (_, _, _, _, b) | CCtrl (_, b) | CEmbed (_, b) -> reverse_body_ok b
-  | CSeq (a, b) | CIte (_, a, b) -> reverse_body_ok a && reverse_body_ok b
-  | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) ->
-      reverse_body_ok b
-  | _ -> true
-
-let rec reverse_closure_ok gs fuel nm =
-  if fuel <= 0 then false else
-  match List.find_opt (fun (g : gadget_decl) -> g.dname = nm) gs with
-  | None -> false
-  | Some g -> reverse_body_ok g.dbody &&
-      List.for_all (fun (called, _) -> reverse_closure_ok gs (fuel - 1) (callee_of called))
-        (call_arg_sites g.dbody)
-
 let erase_dups (l : 'a list) : 'a list =
   List.rev (List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) [] l)
-
-let materialize_reverses (f : prog_file) : prog_file =
-  let gs = f.fgadgets in
-  if List.exists (fun (g : gadget_decl) -> is_reversed g.dname) gs then
-    err "source gadget names must not use the reserved reverse marker";
-  let roots = List.map (fun p -> p.pbody) f.fprograms @ List.map (fun g -> g.dbody) gs in
-  let selected names =
-    List.filter_map (fun (g : gadget_decl) ->
-      if List.mem (rev_prefix ^ g.dname) names then
-        Some {g with dname = rev_prefix ^ g.dname; dbody = reverse_circ g.dbody}
-      else None) gs
-  in
-  let rec close fuel names =
-    let bodies = roots @ List.map (fun g -> g.dbody) (selected names) in
-    let pending = bodies |> List.concat_map call_arg_sites |> List.map fst
-      |> List.filter (fun n -> is_reversed n && not (List.mem n names)) |> erase_dups in
-    if pending = [] then selected names else begin
-      if fuel <= 0 then err "reverse gadget closure did not stabilize";
-      List.iter (fun nm ->
-        let key = callee_of nm in
-        if not (List.exists (fun (g : gadget_decl) -> g.dname = key) gs) then
-          err "reversed call `%s` has no source gadget `%s`" nm key;
-        if not (reverse_closure_ok gs (List.length gs + 1) key) then
-          err "source gadget `%s` has no supported reversible call closure" key) pending;
-      close (fuel - 1) (names @ pending)
-    end
-  in
-  {f with fgadgets = gs @ close (List.length gs + 1) []}
 
 (** Each program resolves its own base; a gadget's `c[k]` is `k` in its own
     0-based namespace, so the base is not `0` — it is absent.  Substituting
@@ -344,7 +189,7 @@ let resolve_bases (f : prog_file) : prog_file =
       List.map
         (fun d ->
           { d with
-            pbody = subst_circ [ (rec_base_var, d.pqubits) ] d.pbody
+            pbody = Circ_subst.subst_circ [ (rec_base_var, d.pqubits) ] d.pbody
           ; precords = subst_e [ (rec_base_var, d.pqubits) ] d.precords })
         f.fprograms
   ; fgadgets =
@@ -870,45 +715,47 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
 
 (* §7.  The compiler, end to end. *)
 
-(** P2 — the source-to-source elaboration: record bases, record arguments, control
-    elimination (`Shor.prog` wraps its modexp stage in `ctrl j:`, which has no PPM
-    image; a file with no control comes back unchanged), then reversal. *)
-let elaborate (f : prog_file) : prog_file =
-  f |> resolve_bases |> resolve_rec_args |> Ctrl_elim.descend |> materialize_reverses
+(** P2 — the source-to-source elaboration: controls and placements, record bases, record
+    arguments, then reversal.  [reserved_slots]: the source keeps the scratch wires of its
+    controls inside its own registers (`Ctrl_elim`), and none is added. *)
+let elaborate ?(reserved_slots = false) (f : prog_file) : prog_file =
+  (if reserved_slots then Ctrl_elim.descend f else Gadget_copy.apply f)
+  |> resolve_bases |> resolve_rec_args |> Reversal.materialize
 
-let compile_path (path : string) : string =
+(** The units that keep the scratch wires of their controls in their own registers, at the
+    places which `FormalRV/Examples/Shor/Slots.lean` proves to be free. *)
+let reserves_slots (nm : string) : bool = nm = "Shor" || nm = "ShorLegacy"
+
+let compile_path ?(reserved_slots = false) (path : string) : string =
   if not (Filename.check_suffix path ".prog") then err "source must be a `.prog`: `%s`" path;
   if not (Sys.file_exists path) then err "no `.prog` at `%s`" path;
-  let src = load_prog path in
-  let src_lines = List.map (fun l -> replace "\r" "" l) (split_on "\n" src) in
-  let f = parse_file src in
-  (* The preamble is the root file's, not the `use`-expanded text's.  `src`
-     above is the expanded source, in which a used library's header sits above
-     this file's -- so reading the preamble from it would give `DJ` the `code`
-     line of `primer` (which `DJ.qppm` must not carry) and give `modmult`
-     both `cuccaro`'s and its own.  Re-read from the root file alone. *)
-  let f =
-    { f with
-      fpreamble =
-        header_preamble (List.map (fun l -> replace "
-" "" l) (split_on "
-" (read_file path))) }
+  let lines = Prog_load.lines path in
+  let src = Prog_load.text_of lines in
+  let src_lines = split_on "\n" src in
+  let f = parse_lines lines in
+  (* `code`, `witness` and `machine` belong to the program and not to the files that it uses. *)
+  let f = { f with fpreamble = header_preamble (List.map (fun l -> l.text) (Prog_load.read path)) } in
+  let refuse_errors diags =
+    let message (d : Prog_check.diag) = Prog_load.located lines (Printf.sprintf "in `%s`: %s" d.unit_ d.msg) in
+    match Prog_check.errors diags with
+    | [] -> ()
+    | errors -> err "%s" (String.concat "\n" (List.map message errors))
   in
   (* P1.  A source with a well-formedness error is refused, with every error named. *)
-  (match Prog_check.errors (Prog_check.check_file ~source:src f) with
-   | [] -> ()
-   | ds -> err "%s" (String.concat "; " (List.map Prog_check.diag_string ds)));
-  let f = elaborate f in
-  (* P1 again, on what P2 produced: the control twins and the rewritten program. *)
-  (match Prog_check.errors (Prog_check.check_elaborated ~source:src f) with
-   | [] -> ()
-   | ds -> err "after elaboration: %s" (String.concat "; " (List.map Prog_check.diag_string ds)));
+  refuse_errors (Prog_check.check_file ~source:src ~reserved_slots f);
+  let f = try elaborate ~reserved_slots f with Perr message -> err "%s" (Prog_load.located lines message) in
+  (* P1 again, on what P2 produced: the copies of gadgets and the rewritten program. *)
+  refuse_errors (Prog_check.check_elaborated ~source:src f);
+  let to_ppm unit_ body =
+    try Passes.to_ppm body
+    with Ppmc.Refuse why -> err "%s" (Prog_load.located lines (Printf.sprintf "in `%s`: %s" unit_ why))
+  in
   let gs =
-    List.map (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = Passes.to_ppm g.dbody }) f.fgadgets
+    List.map (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = to_ppm g.dname g.dbody }) f.fgadgets
   in
   match f.fprograms with
   | [] -> assemble f src_lines gs Qppm_ast.Nop (Lit 0) (Lit 0) "program"
-  | d :: _ -> assemble f src_lines gs (Passes.to_ppm d.pbody) d.pqubits d.precords d.pname
+  | d :: _ -> assemble f src_lines gs (to_ppm d.pname d.pbody) d.pqubits d.precords d.pname
 
 (** Every body of a file under its name: the gadgets, then the programs. *)
 let bodies (f : prog_file) : (string * circ) list =
@@ -926,7 +773,7 @@ let rendered_passes (c : circ) : (string * string list) list =
 (** The whole program at [path] after each of those passes, every body under its name. *)
 let dumps (path : string) : (string * string) list =
   let compiled =
-    List.map (fun (name, c) -> (name, rendered_passes c)) (bodies (elaborate (parse_file (load_prog path)))) in
+    List.map (fun (name, c) -> (name, rendered_passes c)) (bodies (elaborate (parse_lines (Prog_load.lines path)))) in
   let text pass =
     String.concat "\n"
       (List.concat_map (fun (name, passes) -> (name ^ ":") :: List.assoc pass passes @ [ "" ]) compiled) in
@@ -936,7 +783,7 @@ let dumps (path : string) : (string * string) list =
 
 (** Which rule rewrote each statement of the program at [path], as JSON (`Rewriting`). *)
 let history (path : string) : string =
-  Rewriting.json (bodies (elaborate (parse_file (load_prog path))))
+  Rewriting.json (bodies (elaborate (parse_lines (Prog_load.lines path))))
 
 (** The optional passes of each unit.  A canonical artifact is compiled with exactly the
     options listed here, so its Lean pin states the same option set.  `S-CCZ`
@@ -976,4 +823,4 @@ let compile_unit (nm : string) : string =
   Fun.protect ~finally:(fun () ->
       trace_norm_metric := false; Pass_select.ccz_enabled := false;
       Pass_select.tof_form := Pass_select.TofOff)
-    (fun () -> compile_path (src_of nm))
+    (fun () -> compile_path ~reserved_slots:(reserves_slots nm) (src_of nm))

@@ -6,7 +6,7 @@ open Formalrv_compile
 let () = Sys.chdir (Filename.dirname (Filename.dirname (Qppm_statevector.repo_path "FormalRV/Audit")))
 
 let of_unit name =
-  let file = Progc.elaborate (Prog.parse_file (Progc.load_prog (Progc.src_of name))) in
+  let file = Progc.elaborate ~reserved_slots:(Progc.reserves_slots name) (Prog.parse_file (Progc.load_prog (Progc.src_of name))) in
   List.iter (fun (body, circ) ->
     match Passes.to_ppm circ with
     | exception Ppmc.Refuse _ -> ()

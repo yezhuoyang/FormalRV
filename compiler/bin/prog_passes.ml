@@ -17,7 +17,8 @@ open Formalrv_compile
 let lines_of s = List.map (Prog.replace "\r" "") (Prog.split_on "\n" s)
 
 let elaborated (nm : string) : Prog.prog_file =
-  Progc.elaborate (Prog.parse_file (Progc.load_prog (Progc.src_of nm)))
+  Progc.elaborate ~reserved_slots:(Progc.reserves_slots nm)
+    (Prog.parse_file (Progc.load_prog (Progc.src_of nm)))
 
 let first_difference a b =
   let rec go i x y =
@@ -87,9 +88,10 @@ let wf (names : string list) : bool =
           match Prog.parse_file src with
           | exception Prog.Perr e -> Printf.printf "  %-14s PARSE ERROR  %s\n" nm e
           | f ->
+              let reserved_slots = Progc.reserves_slots nm in
               let ds =
-                Prog_check.check_file ~source:src f
-                @ (match Progc.elaborate f with
+                Prog_check.check_file ~source:src ~reserved_slots f
+                @ (match Progc.elaborate ~reserved_slots f with
                    | exception (Prog.Perr _ | Ppmc.Refuse _ | Ctrl_elim.Refuse _ | Failure _) -> []
                    | g when g == f || g.Prog.fgadgets = f.Prog.fgadgets -> []
                    | g ->

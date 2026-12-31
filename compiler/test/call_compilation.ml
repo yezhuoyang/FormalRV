@@ -20,7 +20,7 @@ let () =
   let leaf = gadget "leaf" (CSeq (CX_ (Lit 0), CX_ (Lit 1))) in
   let outer = gadget "outer" (CCall ("leaf", [], map_id)) in
   let f = source [leaf; outer] (CCall ("!rev!outer", [], map_id)) in
-  let result = Progc.materialize_reverses f in
+  let result = Reversal.materialize f in
   check "transitive reverse definitions"
     (List.map (fun g -> g.dname) result.fgadgets =
       ["leaf"; "outer"; "!rev!leaf"; "!rev!outer"]);
@@ -29,39 +29,40 @@ let () =
   check "nested reverse citation"
     ((find result.fgadgets "!rev!outer").dbody = CCall ("!rev!leaf", [], map_id));
   check "reverse twice flips the citation"
-    (Progc.reverse_circ (CCall ("!rev!leaf", [], map_id)) = CCall ("leaf", [], map_id));
+    (Reversal.reverse_circ (CCall ("!rev!leaf", [], map_id)) = CCall ("leaf", [], map_id));
   check "no unsolicited inverse definitions"
-    ((Progc.materialize_reverses (source [leaf; outer] CSkip)).fgadgets = [leaf; outer]);
+    ((Reversal.materialize (source [leaf; outer] CSkip)).fgadgets = [leaf; outer]);
   let frame wire = Qppm_ast.FrameP
     [{Qppm_ast.qubit = Lit wire; kind = Qppm_ast.X; reg = Qppm_ast.Q; sel = None }] in
   check "compiled inverse is locally closed frames"
     (Passes.to_ppm (find result.fgadgets "!rev!leaf").dbody =
       Qppm_ast.App (frame 1, frame 0));
   rejects "unknown reverse" (fun () ->
-    Progc.materialize_reverses (source [leaf] (CCall ("!rev!missing", [], map_id))));
-  List.iter (fun (name, body) -> rejects name (fun () ->
-    Progc.materialize_reverses
-      (source [gadget "leaf" body] (CCall ("!rev!leaf", [], map_id)))))
-    ["phase inverse", CRz (Lit 0, Lit 2);
-     "measurement inverse", CMeasure (Lit 0, Lit 0);
-     "recursive inverse", CCall ("leaf", [], map_id)];
+    Reversal.materialize (source [leaf] (CCall ("!rev!missing", [], map_id))));
+  let inverse_of body =
+    (find (Reversal.materialize (source [gadget "leaf" body] (CCall ("!rev!leaf", [], map_id)))).fgadgets "!rev!leaf").dbody in
+  rejects "measurement inverse" (fun () -> inverse_of (CMeasure (Lit 0, Lit 0)));
+  check "a rotation reverses between two flips"
+    (inverse_of (CRz (Lit 0, Lit 2)) = CSeq (CX_ (Lit 0), CSeq (CRz (Lit 0, Lit 2), CX_ (Lit 0))));
+  check "a gadget that calls itself has an inverse that calls itself"
+    (inverse_of (CCall ("leaf", [], map_id)) = CCall ("!rev!leaf", [], map_id));
   rejects "reserved declaration name" (fun () ->
-    Progc.materialize_reverses (source [{leaf with dname = "!rev!leaf"}] CSkip));
+    Reversal.materialize (source [{leaf with dname = "!rev!leaf"}] CSkip));
   let shadow = CForRange ("i", Var "i", Lit 2, CX_ (Var "i")) in
   check "source substitution shadows bound formal but updates bound"
-    (Progc.subst_circ ["i", Lit 7] shadow =
+    (Circ_subst.subst_circ ["i", Lit 7] shadow =
       CForRange ("i", Lit 7, Lit 2, CX_ (Var "i")));
   let placed = CCall ("leaf", [Var "i"], MGen (Add (Var "i", Var idx_var))) in
   check "source substitution reaches nested call placement"
-    (Progc.subst_circ ["i", Lit 7; idx_var, Lit 99] placed =
+    (Circ_subst.subst_circ ["i", Lit 7; idx_var, Lit 99] placed =
       CCall ("leaf", [Lit 7], MGen (Add (Lit 7, Var idx_var))));
   let backwards = Sub (Sub (Add (Lit 0, Var "n"), Lit 1), Var "i") in
   check "loop reversal keeps symbolic structure and reverses placement"
-    (Progc.reverse_circ (CForRangeH ("i", Lit 0, Var "n", placed)) =
+    (Reversal.reverse_circ (CForRangeH ("i", Lit 0, Var "n", placed)) =
       CForRange ("i", Lit 0, Var "n",
         CCall ("!rev!leaf", [backwards], MGen (Add (backwards, Var idx_var)))));
   check "descending loop reverses to ascending"
-    (Progc.reverse_circ (CForRangeDown ("i", Var "n", CX_ (Var "i"))) =
+    (Reversal.reverse_circ (CForRangeDown ("i", Var "n", CX_ (Var "i"))) =
       CForRange ("i", Lit 0, Var "n", CX_ (Var "i")));
   let forward_count = {Ppmc.zero_counts with frame = Lit 1} in
   let reverse_count = {Ppmc.zero_counts with frame = Lit 7} in

@@ -19,14 +19,16 @@ type t =
   ; rng : Random.State.t
   ; mutable measurements : int
   ; mutable merges : int
-  ; mutable autoccz : int }
+  ; mutable autoccz : int
+  ; mutable forced : float  (** the probability of the outcomes that were forced so far *) }
 
 let create seed =
   let amps = Hashtbl.create 64 in
   Hashtbl.replace amps 0 C.one;
   { amps; pos = Hashtbl.create 64; product = Hashtbl.create 64
   ; free = List.init 62 Fun.id; records = Hashtbl.create 64
-  ; rng = Random.State.make [| seed |]; measurements = 0; merges = 0; autoccz = 0 }
+  ; rng = Random.State.make [| seed |]; measurements = 0; merges = 0; autoccz = 0
+  ; forced = 1. }
 
 let re x = { C.re = x; im = 0. }
 let scale r z = C.mul (re r) z
@@ -95,7 +97,7 @@ let measure ?forced st (factors : (site * pkind) list) =
   let total = norm st.amps in
   let p0 = norm plus /. total in
   let r = match forced with
-    | Some f -> f
+    | Some f -> st.forced <- st.forced *. (if f then 1. -. p0 else p0); f
     | None -> if p0 > 1. -. 1e-9 then false else if p0 < 1e-9 then true
         else Random.State.float st.rng 1. >= p0 in
   let chosen = if r then project (-1.) else plus in
@@ -168,7 +170,8 @@ let prepare st species first =
                   *. pair (b 3) (b 4) y z *. pair (b 5) (b 6) x z *. pair (b 7) (b 8) x y in
           re (s *. sqrt (1. /. 512.)))
 
-let run st (file : qppm_file) ?(tables = fun _ _ -> 0) (values : (string * int) list) (body : ast) =
+(* [outcome] forces the outcome of the measurement that writes a record, where it returns one. *)
+let run st (file : qppm_file) ?(tables = fun _ _ -> 0) ?(outcome = fun _ _ -> None) (values : (string * int) list) (body : ast) =
   let rec expr env = function
     | Lit n -> n
     | Var v -> (try List.assoc v env with Not_found -> failwith ("statevector: unbound " ^ v))
@@ -211,9 +214,11 @@ let run st (file : qppm_file) ?(tables = fun _ _ -> 0) (values : (string * int) 
             if not on then None else
             Some (((f.reg, (if f.reg = Q then offset else 0) + expr env f.qubit)), f.kind)) fs in
         if List.length fs > 1 then st.merges <- st.merges + 1;
-        Hashtbl.replace st.records (s.creg, expr env s.cidx) (measure st factors)
+        let slot = expr env s.cidx in
+        Hashtbl.replace st.records (s.creg, slot) (measure ?forced:(outcome s.creg slot) st factors)
     | Meas (q, c) ->
-        Hashtbl.replace st.records (C, expr env c) (measure st [ ((Q, offset + expr env q), Z) ])
+        let slot = expr env c in
+        Hashtbl.replace st.records (C, slot) (measure ?forced:(outcome C slot) st [ ((Q, offset + expr env q), Z) ])
     | ParityC (v, cnt, src, mask, dst) ->
         let total = ref false in
         for k = 0 to expr env cnt - 1 do
@@ -227,15 +232,18 @@ let run st (file : qppm_file) ?(tables = fun _ _ -> 0) (values : (string * int) 
             let on = match f.sel with None -> true | Some c -> record (expr env c.cidx) c.creg in
             if on then Some ((f.reg, (if f.reg = Q then offset else 0) + expr env f.qubit), f.kind) else None) fs)
     | PpmRot { pneg; paxis; pexp; _ } ->
-        (* exp(-i phi P) for a Z axis, phi = +-pi/2^e *)
+        (* exp(-i phi P) = cos phi - i sin phi P, with phi = +-pi/2^e *)
         let phi = (if pneg then -1. else 1.) *. Float.pi /. (2. ** float_of_int (expr env pexp)) in
-        let positions = List.map (fun (f : pfactor) ->
-            if f.kind <> Z then failwith "statevector: a rotation about an axis that is not Z";
-            bit st (f.reg, (if f.reg = Q then offset else 0) + expr env f.qubit)) paxis in
-        let next = Hashtbl.create (Hashtbl.length st.amps) in
-        Hashtbl.iter (fun key a ->
-            let odd = List.fold_left (fun o b -> if key land (1 lsl b) <> 0 then not o else o) false positions in
-            Hashtbl.replace next key (C.mul a (C.polar 1. (if odd then phi else -. phi)))) st.amps;
+        let axis = List.map (fun (f : pfactor) ->
+            ((f.reg, (if f.reg = Q then offset else 0) + expr env f.qubit), f.kind)) paxis in
+        List.iter (fun (s, _) -> ignore (bit st s)) axis;
+        let before = st.amps in
+        apply_pauli st axis;
+        let next = Hashtbl.create (Hashtbl.length before * 2) in
+        let add z k a = Hashtbl.replace next k (C.add (C.mul z a) (Option.value (Hashtbl.find_opt next k) ~default:C.zero)) in
+        Hashtbl.iter (add (re (cos phi))) before;
+        Hashtbl.iter (add { C.re = 0.; im = -.sin phi }) st.amps;
+        Hashtbl.filter_map_inplace (fun _ z -> if C.norm2 z < 1e-24 then None else Some z) next;
         st.amps <- next
     | Gate _ | Rot _ -> failwith "statevector: gate leaf not supported" in
   walk values 0 body

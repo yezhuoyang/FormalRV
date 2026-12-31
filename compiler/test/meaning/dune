@@ -1,0 +1,5 @@
+; The meaning of a program, before and after compilation, on the state of a few wires.
+(library
+ (name meaning)
+ (wrapped false)
+ (libraries formalrv_compile qppm_statevector))

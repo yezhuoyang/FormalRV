@@ -59,6 +59,6 @@ let () =
   let status, _, err = run command [ "qppm"; "--source"; source; "-o"; source ^ ".qppm" ] in
   Sys.remove source;
   check "a refusal reads as text"
-    (status = 1 && contains err "refused: error [p] unbound variable `k`");
+    (status = 1 && contains err "in `p`: unbound variable `k`");
   if !failures > 0 then exit 1;
   print_endline "formalrv command: 9 checks pass"

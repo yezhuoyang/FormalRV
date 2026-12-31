@@ -440,8 +440,7 @@ let () =
       |> List.filter(fun line->Prog.starts_with "powerProductRelease(" line) in
     require "two actual Pinnacle release calls" (List.length releases=2);
     List.iteri(fun half line->
-      let call,rest=Prog.parse_block pinnacle.fmaps 0 [line] in
-      require "complete release call parse" (rest=[]);
+      let call=Prog.parse_statement pinnacle.fmaps line in
       let wrapper=gadget "release_actual"
         ["w3";"w4";"pnB";"ell";"pnA";"cb";"pnStep";"W3a";"W3b"] call in
       let release_file={phase_file with fgadgets=wrapper::phase_file.fgadgets} in
