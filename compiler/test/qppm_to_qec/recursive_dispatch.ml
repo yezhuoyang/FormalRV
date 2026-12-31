@@ -25,7 +25,7 @@ let rec deliveries = function
 
 let refusal name text = match compile text with
   | _ -> failwith ("accepted an uncertain recursive export: " ^ name)
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 let () =
   let nested_text = read Sys.argv.(1) in

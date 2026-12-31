@@ -16,8 +16,8 @@ open Gexpr
 let check label ok = if not ok then (Printf.printf "FAIL keep monus: %s\n" label; exit 1)
 
 let n = Var "n"
-let key = Sysc_keep.ck
-let nest_key e = Sysc_keep.with_nest_keys (fun () -> Sysc_keep.ck e)
+let key = Canonical_keys.ck
+let nest_key e = Canonical_keys.with_nest_keys (fun () -> Canonical_keys.ck e)
 (* `normal-keys` switched with the keys' memos cleared, as a compile starts *)
 let normal_keys on = Sysc_lin.reset (); Sysc_keep.reset (); Sysc_lin.normal_keys := on
 
@@ -78,31 +78,31 @@ let () =
   let same_value e e' = List.for_all (fun env -> value env e = value env e') points in
   let exprs = List.init 400 (fun _ -> gen 5) in
   check "merge_monus_nest keeps the value of 400 random expressions"
-    (List.for_all (fun e -> same_value e (Sysc_keep.merge_monus_nest e)) exprs);
+    (List.for_all (fun e -> same_value e (Canonical_keys.merge_monus_nest e)) exprs);
   let multiples = List.concat_map (fun d -> List.concat_map (fun k ->
       List.init 6 (fun _ -> let x = gen 4 in Div (Mul (Lit (k*d), x), Lit d))) (List.init 5 Fun.id)) [ 1; 2; 3; 4; 7 ] in
   check "merge_monus keeps the value of 150 exact divisions of multiples"
-    (List.for_all (fun e -> same_value e (Sysc_keep.merge_monus e)) multiples);
+    (List.for_all (fun e -> same_value e (Canonical_keys.merge_monus e)) multiples);
   let keyed = List.map (fun e -> (nest_key e, e)) exprs in
   check "equal nest keys have equal values"
     (List.for_all (fun (k, e) -> List.for_all (fun (k', e') -> k <> k' || same_value e e') keyed) keyed);
   (* the flag: plain keys again after a reading under the nest identity, also when it raises *)
-  (try ignore (Sysc_keep.with_nest_keys (fun () -> failwith "raised inside")) with Failure _ -> ());
-  check "the plain keys are back after a raise" (not !Sysc_keep.nest_keys);
+  (try ignore (Canonical_keys.with_nest_keys (fun () -> failwith "raised inside")) with Failure _ -> ());
+  check "the plain keys are back after a raise" (not !Canonical_keys.nest_keys);
   (* a pass starts with no nest key: `reset` clears the flag and the memo *)
   ignore (nest_key (Sub (Sub (n, a), b)));
-  check "the nest memo holds a key" (Hashtbl.length Sysc_keep.ck_nest_memo > 0);
-  Sysc_keep.nest_keys := true;
+  check "the nest memo holds a key" (Hashtbl.length Canonical_keys.ck_nest_memo > 0);
+  Canonical_keys.nest_keys := true;
   Sysc_keep.reset ();
   check "reset clears the nest memo and the flag"
-    (Hashtbl.length Sysc_keep.ck_nest_memo = 0 && not !Sysc_keep.nest_keys);
+    (Hashtbl.length Canonical_keys.ck_nest_memo = 0 && not !Canonical_keys.nest_keys);
   (* a shared graph of doubling sums, 2^60 leaves as a tree: `merge_monus` visits each node once
      (a tree walk never ended: GE2021's P6 ran for hours), returns a graph without a nest as it is,
      and merges the nest above it keeping the graph shared *)
   let rec doubling k x = if k = 0 then x else doubling (k - 1) (Add (x, x)) in
   let x60 = doubling 60 n in
   let t0 = Sys.time () in
-  let same = Sysc_keep.merge_monus x60 and merged = Sysc_keep.merge_monus (Sub (Sub (x60, Lit 1), Lit 1)) in
+  let same = Canonical_keys.merge_monus x60 and merged = Canonical_keys.merge_monus (Sub (Sub (x60, Lit 1), Lit 1)) in
   check "a 60-deep shared graph is merged at once" (Sys.time () -. t0 < 10.0);
   check "a graph without a nest is returned as it is" (same == x60);
   check "the nest above it is one subtraction of the shared graph"
@@ -110,7 +110,7 @@ let () =
   (* the symbolic nest step: once per shared node, the graph without a nest returned as it is,
      and the nest above it one subtraction of the shared graph (not keyed: `ck` folds first) *)
   let t1 = Sys.time () in
-  let same2 = Sysc_keep.merge_monus_nest x60 and nest = Sysc_keep.merge_monus_nest (Sub (Sub (x60, a), b)) in
+  let same2 = Canonical_keys.merge_monus_nest x60 and nest = Canonical_keys.merge_monus_nest (Sub (Sub (x60, a), b)) in
   check "a 60-deep shared graph is nest-merged at once" (Sys.time () -. t1 < 10.0);
   check "a graph without a symbolic nest is returned as it is" (same2 == x60);
   check "the symbolic nest above it is one subtraction of the shared graph"

@@ -32,7 +32,7 @@ let loop_return_controls (source : Qppm_ast.qppm_file) =
   let compile body = Rules1.compile (Code.of_name "surface" 1) (file body) in
   (match compile (App (loop, frame)) with
    | _ -> failwith "guarded-loop return exposed an uncertain ancilla port"
-   | exception Rules1.Refuse1 reason ->
+   | exception Lowering_context.Refuse1 reason ->
        let needle = "escaping loop/branch preparation" in
        let rec contains i = i + String.length needle <= String.length reason &&
          (String.sub reason i (String.length needle) = needle || contains (i + 1)) in
@@ -57,7 +57,7 @@ let choice_return_controls (source : Qppm_ast.qppm_file) =
       { source with prog_body = Some (App (body, tail)) } in
   (match compile 2 with
    | _ -> failwith "nested choice return exposed an uncertain ancilla port"
-   | exception Rules1.Refuse1 reason ->
+   | exception Lowering_context.Refuse1 reason ->
        let needle = "runtime-guarded preparation requires guarded lifetime/state selection" in
        let rec contains i = i + String.length needle <= String.length reason &&
          (String.sub reason i (String.length needle) = needle || contains (i + 1)) in

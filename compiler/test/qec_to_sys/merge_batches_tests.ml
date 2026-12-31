@@ -1,4 +1,4 @@
-(* `merge-batches` (Merge_batches, Sysc_expand.expand_batch, Sysc_seam_rounds.fuse_batch): commuting products in one
+(* `merge-batches` (Merge_batches, Expand_merge.expand_batch, Sysc_seam_rounds.fuse_batch): commuting products in one
    set of rounds.  Run with MB_OUT=DIR to write the listings for the resource VM. *)
 open Formalrv_compile
 

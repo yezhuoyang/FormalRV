@@ -232,14 +232,14 @@ let identity ?(distinct=[]) ?(bounds=[]) frame =
    records and unselected data axes; no ancilla frame may cross preparation.
    The inventory may opt into ancilla axes; transformation callers never do. *)
 let take_quarter ?(data_only=true) p =
-  match Rules1.spine_take 5 p with
+  match Fused_two_qubit.spine_take 5 p with
   | Some ((PrepMagic(YPlus,_)::MeasP(fs,r0)::MeasP(_,r1)::_ as five),rest)
       when List.length fs>=2 && r0.creg=M && r1.creg=M ->
       let axis=List.filteri (fun i _ -> i<List.length fs-1) fs in
       if not (List.for_all (fun f -> (not data_only || f.reg=Q) && f.sel=None) axis)
-         || not (Rules1.quarter_items axis false five) then None
+         || not (Fused_ccz.quarter_items axis false five) then None
       else begin
-        match Rules1.spine_take 1 rest with
+        match Fused_two_qubit.spine_take 1 rest with
         | Some ([FrameP fs'],tail) when fs'=axis ->
             Some ({rotation={rneg=true;rexp=Lit 2;raxis=axis};
                    original=seq_all (five@[FrameP fs']);ctx=Plain},tail)
@@ -405,12 +405,12 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
     a.creg<>b.creg ||
     Nat_inequality.le ~hyps:bounds ~monus:true (Add(a.cidx,Lit 1)) b.cidx ||
     Nat_inequality.le ~hyps:bounds ~monus:true (Add(b.cidx,Lit 1)) a.cidx in
-  try match Rules1.spine_take 2 p with
+  try match Fused_two_qubit.spine_take 2 p with
   | Some ([MeasP([target],outcome) as measured; Cond(guard,correction) as corrected],tail)
       when target.reg=Q && target.kind=X && target.sel=None && same_record outcome guard ->
-      (match Rules1.spine_take 17 tail with
-       | Some (items,rest) -> (match Rules1.match_fused items with
-         | Some(Rules1.FusedCX,control,cx_target)
+      (match Fused_two_qubit.spine_take 17 tail with
+       | Some (items,rest) -> (match Fused_two_qubit.match_fused items with
+         | Some(Fused_two_qubit.FusedCX,control,cx_target)
              when site target=site cx_target && site target<>site control ->
              let records=List.filter_map(function MeasP(_,dst)->Some dst | _->None) items in
              if List.length records<>6 || not(List.for_all(fun r->
@@ -441,12 +441,12 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
                Option.fold ~none:true ~some:(safe bounds) f.sel) fs in
              if not(List.for_all(untouched bounds) [measured;corrected;rest]) ||
                 not(List.for_all(untouched []) outside) then None else
-             (match List.rev(Rules1.flatten_items correction) with
+             (match List.rev(Measurement_lowering.flatten_items correction) with
               | FrameP fs::prefix ->
                   let on_target,others=List.partition(fun f->site f=site target) fs in
                   if on_target<>[{target with kind=Z}] || not(unselected fs) then None else
                   let other_body=seq_all(List.rev prefix @ [FrameP others]) in
-                  (match Rules1.q_keys other_body with
+                  (match Measurement_lowering.q_keys other_body with
                    | Some keys when not(List.exists(fun q->canonical q=canonical target.qubit) keys) ->
                        ignore(sites ~distinct ~bounds
                          [[target;control];List.map(fun qubit->{target with qubit}) keys]);

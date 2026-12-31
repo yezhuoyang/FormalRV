@@ -95,9 +95,9 @@ let check_two_qubit_gates () =
         count (name ^ ": fused patterns") (Bool.to_int fused) !counter;
         check_runs ~code (Printf.sprintf "%s %s" label name) qec 2 [ ideal ])
       [ false, trivial, "unfused"; true, trivial, "fused"; true, repetition, "fused, encoded" ] in
-  check "CNOT" Rules1.fuse_cx_enabled Rules1.fused_cx_count (Ppmc.cx_rots_sym (Lit 0) (Lit 1))
+  check "CNOT" Fused_two_qubit.fuse_cx_enabled Fused_two_qubit.fused_cx_count (Ppmc.cx_rots_sym (Lit 0) (Lit 1))
     (controlled "CNOT" (wire 0) (wire 1));
-  check "CZ" Rules1.fuse_cz_enabled Rules1.fused_cz_count (Ppmc.cp_rung_sym (Lit 0) (Lit 0) (Lit 1))
+  check "CZ" Fused_two_qubit.fuse_cz_enabled Fused_two_qubit.fused_cz_count (Ppmc.cp_rung_sym (Lit 0) (Lit 0) (Lit 1))
     (controlled "CZ" (wire 0) (wire 1))
 
 (* a T injection whose port is read destructively *)
@@ -105,7 +105,7 @@ let check_t () =
   List.iter (fun negative ->
       let rotation : Qppm_ast.rot_sym =
         { rneg = negative; rexp = Lit 3; raxis = [ { qubit = Lit 0; kind = Z; reg = Q; sel = None } ] } in
-      let qec = with_rules [ Rules1.dead_port_read ] (fun () ->
+      let qec = with_rules [ Measurement_lowering.dead_port_read ] (fun () ->
           lower 1 (Ppmc.inject_t_rot (Lit 0) (Lit 1) (Lit 2) (Lit 0) rotation)) in
       if number (function Qec_ast.MeasLogical _ -> true | _ -> false) qec = 0 then fail "no port is read out";
       let name = if negative then "Tdg" else "T" in
@@ -113,11 +113,11 @@ let check_t () =
 
 let check_ccz () =
   List.iter (fun auto ->
-      Rules1.fused_ccz_count := 0;
+      Fused_ccz.fused_ccz_count := 0;
       let body, _, _ = Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) (Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 2)) in
-      let qec = with_rules (Rules1.fuse_ccz_enabled :: if auto then [ Rules1.autoccz_enabled ] else [])
+      let qec = with_rules (Fused_ccz.fuse_ccz_enabled :: if auto then [ Ccz_lowering.autoccz_enabled ] else [])
           (fun () -> lower 3 body) in
-      count "fused CCZ cores" 1 !Rules1.fused_ccz_count;
+      count "fused CCZ cores" 1 !Fused_ccz.fused_ccz_count;
       count "requested states" 1 (number (is_magic (if auto then MAutoCczState else MCczState)) qec);
       check_runs (if auto then "CCZ from |AutoCCZ>" else "CCZ") qec 3 [ phase_all [ wire 0; wire 1; wire 2 ] ];
       match check_runs "a CCZ taken for the identity" qec 3 [ Fun.id ] with
@@ -128,15 +128,15 @@ let check_ccz () =
 (* A Toffoli among CNOTs that absorb its outer quarter turns: one CCZ state and no T state. *)
 let check_toffoli () =
   let check ?(auto = false) ?(pairs = 0) ?(cxs = 0) ?opts name gates =
-    Rules1.fused_toffoli_count := 0; Rules1.fused_cx_pair_count := 0; Rules1.fused_cx_count := 0;
-    let rules = [ Rules1.fuse_toffoli_enabled; Rules1.dead_port_read ]
-      @ (if auto then [ Rules1.autoccz_enabled ] else [])
-      @ (if pairs + cxs > 0 then [ Rules1.fuse_cx_pair_enabled ] else [])
-      @ (if cxs > 0 then [ Rules1.fuse_cx_enabled ] else []) in
+    Fused_toffoli.fused_toffoli_count := 0; Fused_two_qubit.fused_cx_pair_count := 0; Fused_two_qubit.fused_cx_count := 0;
+    let rules = [ Fused_toffoli.fuse_toffoli_enabled; Measurement_lowering.dead_port_read ]
+      @ (if auto then [ Ccz_lowering.autoccz_enabled ] else [])
+      @ (if pairs + cxs > 0 then [ Fused_two_qubit.fuse_cx_pair_enabled ] else [])
+      @ (if cxs > 0 then [ Fused_two_qubit.fuse_cx_enabled ] else []) in
     let qec = with_rules rules (fun () -> lower 3 (Passes.to_ppm (circuit gates))) in
-    count (name ^ ": fused Toffolis") 1 !Rules1.fused_toffoli_count;
-    count (name ^ ": fused CNOT pairs") pairs !Rules1.fused_cx_pair_count;
-    count (name ^ ": fused CNOTs") cxs !Rules1.fused_cx_count;
+    count (name ^ ": fused Toffolis") 1 !Fused_toffoli.fused_toffoli_count;
+    count (name ^ ": fused CNOT pairs") pairs !Fused_two_qubit.fused_cx_pair_count;
+    count (name ^ ": fused CNOTs") cxs !Fused_two_qubit.fused_cx_count;
     count (name ^ ": CCZ states") 1 (number (is_magic (if auto then MAutoCczState else MCczState)) qec);
     count (name ^ ": T states") 0 (number (is_magic MTState) qec);
     check_runs ?opts name qec 3 [ meaning (circuit gates) ] in
@@ -156,13 +156,13 @@ let check_toffoli () =
 (* H, a measurement and a flip back to |0> become an X read-out and a reset; the guarded body acts on outcome 1. *)
 let check_reset_read () =
   let check ?(hcxh = false) name wires body =
-    Rules1.reset_read_count := 0; Rules1.fused_hcxh_count := 0;
+    Measurement_lowering.reset_read_count := 0; Fused_two_qubit.fused_hcxh_count := 0;
     let source = circuit [ h 0; Prog.CMeasure (Lit 0, Lit 0)
                          ; Prog.CCif (Lit 0, circuit [ body; Prog.CX_ (Lit 0) ]) ] in
-    let qec = with_rules ([ Rules1.reset_read_enabled; Rules1.fuse_cx_enabled; Rules1.dead_port_read ]
-        @ if hcxh then [ Rules1.fuse_hcxh_enabled ] else []) (fun () -> lower wires (Passes.to_ppm source)) in
-    count (name ^ ": reset reads") 1 !Rules1.reset_read_count;
-    count (name ^ ": fused H CNOT H") (Bool.to_int hcxh) !Rules1.fused_hcxh_count;
+    let qec = with_rules ([ Measurement_lowering.reset_read_enabled; Fused_two_qubit.fuse_cx_enabled; Measurement_lowering.dead_port_read ]
+        @ if hcxh then [ Fused_two_qubit.fuse_hcxh_enabled ] else []) (fun () -> lower wires (Passes.to_ppm source)) in
+    count (name ^ ": reset reads") 1 !Measurement_lowering.reset_read_count;
+    count (name ^ ": fused H CNOT H") (Bool.to_int hcxh) !Fused_two_qubit.fused_hcxh_count;
     count (name ^ ": resets") 1
       (number (function Qec_ast.PrepState (_, PLogical _) -> true | _ -> false) qec);
     let project one = on [ wire 0 ] (fun s ->
@@ -182,9 +182,9 @@ let check_fanout () =
   let rotations = Ppmc.cx_rots_sym (Lit 0) (Add (Lit 1, Var "j")) in
   let gate, _, _ = Ppmc.rots_to_ppm_from (Mul (Var "j", Lit 3)) (Mul (Var "j", Lit 6)) rotations in
   let body = Qppm_ast.ForRange ("j", Lit 0, Lit 3, Ite (PTestBit (Arr ("T", Var "j"), Lit 0), gate, Nop)) in
-  Rules1.fused_fanout_count := 0;
-  let qec = with_rules [ Rules1.fuse_fanout_enabled ] (fun () -> lower ~params:[ "T" ] 4 body) in
-  count "fused fan-outs" 1 !Rules1.fused_fanout_count;
+  Fused_fanout.fused_fanout_count := 0;
+  let qec = with_rules [ Fused_fanout.fuse_fanout_enabled ] (fun () -> lower ~params:[ "T" ] 4 body) in
+  count "fused fan-outs" 1 !Fused_fanout.fused_fanout_count;
   count "fan-out measurements" 1
     (number (function Qec_ast.MergeOp (_, Some { mfan = Some _; _ }) -> true | _ -> false) qec);
   for table = 0 to 7 do
@@ -197,14 +197,14 @@ let check_fanout () =
 (* --- a carry handed on by teleportation (Spacelike, Spacelike_chain) --- *)
 
 let maj c b a = [ cx a b; cx a c; ccx c b a ]
-let box_rules = [ Rules1.fuse_toffoli_enabled; Rules1.dead_port_read; Rules1.autoccz_enabled; Rules1.fuse_cx_pair_enabled ]
+let box_rules = [ Fused_toffoli.fuse_toffoli_enabled; Measurement_lowering.dead_port_read; Ccz_lowering.autoccz_enabled; Fused_two_qubit.fuse_cx_pair_enabled ]
 
 (* Source bodies lowered one after another in one context, and a program on [wires] wires with a given body. *)
 let segments bodies =
-  Rules1.fused_toffoli_count := 0;
-  let context = Rules1.ctx_of_code trivial in
+  Fused_toffoli.fused_toffoli_count := 0;
+  let context = Lowering_context.ctx_of_code trivial in
   with_rules box_rules (fun () ->
-      List.map (fun body -> let qec, _, _ = Rules1.lower_in context [] [] 0 body in
+      List.map (fun body -> let qec, _, _ = Statement_lowering.lower_in context [] [] 0 body in
           Qec_ast.expand_negated_frames qec) bodies)
 let program wires body = { (lower wires Qppm_ast.Nop) with body }
 
@@ -230,7 +230,7 @@ let fresh_record body = 1 + List.fold_left (fun last s ->
 let check_box_ahead () =
   match segments [ teleport ~from:0 ~middle:3 ~last:4 100; Passes.to_ppm (circuit [ cx 2 1; cx 2 4; ccx 4 1 2 ]) ] with
   | [ carry; box ] ->
-      count "fused Toffolis" 1 !Rules1.fused_toffoli_count;
+      count "fused Toffolis" 1 !Fused_toffoli.fused_toffoli_count;
       let whole = Qec_ast.Seq (carry, box) in
       let own = Spacelike.flatten box in
       let ahead = Spacelike.rewrite ~hoisted:(fun p -> List.memq p own) ~fresh_bits:(fresh_record whole) whole in
@@ -253,7 +253,7 @@ let check_two_boxes () =
   let box c b a = Passes.to_ppm (circuit (maj c b a)) in
   match segments [ box 0 1 2; teleport ~from:2 ~middle:5 ~last:6 100; box 6 3 4; back ] with
   | [ _; out; second; _ ] as parts ->
-      count "fused Toffolis" 2 !Rules1.fused_toffoli_count;
+      count "fused Toffolis" 2 !Fused_toffoli.fused_toffoli_count;
       let whole = Spacelike.seq_of parts in
       let own = Spacelike.flatten second and bell = List.hd (Spacelike.flatten out) in
       let ahead defer_frames = Spacelike.rewrite ~hoisted:(fun p -> List.memq p own) ~barrier:(fun p -> p == bell)
@@ -327,8 +327,8 @@ let check_trips () =
   check "a chain of reversed MAJ trips" [ ccx 0 1 2; cx 2 0; cx 2 1 ] ~upwards:false ~stride:4000;
   check "a chain of reversed UMA trips" [ cx 0 1; cx 2 0; ccx 0 1 2 ] ~upwards:true ~stride:4000;
   check "a chain of MAJ trips, every gate fused" [ cx 2 1; cx 2 0; ccx 0 1 2 ] ~upwards:true ~stride:2000
-    ~own_rules:[ Rules1.fuse_cx_enabled; Rules1.fuse_cz_enabled; Rules1.fuse_fanout_enabled
-               ; Rules1.fuse_ccz_enabled; Rules1.fuse_hcxh_enabled ]
+    ~own_rules:[ Fused_two_qubit.fuse_cx_enabled; Fused_two_qubit.fuse_cz_enabled; Fused_fanout.fuse_fanout_enabled
+               ; Fused_ccz.fuse_ccz_enabled; Fused_two_qubit.fuse_hcxh_enabled ]
 
 let () =
   check_two_qubit_gates ();

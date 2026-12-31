@@ -68,7 +68,7 @@ let () =
             else Rules1.compile ~plans:(fun _ _ -> incr callbacks) code source in
           match run () with
           | _ -> failwith "code selection: API replaced source-selected code"
-          | exception Rules1.Refuse1 _ -> require "rejected before allocation" (!callbacks=0))
+          | exception Lowering_context.Refuse1 _ -> require "rejected before allocation" (!callbacks=0))
           [false;true]) [Code.rotated_surface 1;wrong_sign];
       List.iter (fun header ->
         match Qppm_parse.parse_file (header ^ "\nprogram[q: 1, c: 0]:\n  frame Z data[0]\n") with
@@ -78,7 +78,7 @@ let () =
       let duplicate={source with codes_decl=[Code.steane;{Code.steane with name="sTeAnE"}]} in
       (match Rules1.compile Code.steane duplicate with
        | _ -> failwith "code selection: ambiguous declared names accepted"
-       | exception Rules1.Refuse1 _ -> ());
+       | exception Lowering_context.Refuse1 _ -> ());
       List.iter (fun (selected,code) ->
         let src={source with code_decl=Some selected} in
         require "registry selection retained" ((Rules1.compile code src).refusals=[]))

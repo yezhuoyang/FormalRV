@@ -77,7 +77,7 @@ The compiler option `software-frames` prints the table form.
   or the right target.
 - The check follows the clock. An update issued after a guard has read the table is not waited for, whatever
   the source program says. The scheduler keeps the source order between guards and updates
-  (`Sysc_schedule.software_frames`). This is not proved in Lean.
+  (`Service_demand.software_frames`). This is not proved in Lean.
 - Merged windows only grow, so some correct schedules with many updates are refused.
 - The Pauli frame's classical memory is charged for every listing with `--classical-memory`, two bits per
   qubit of the peak. The table adds nothing to it.

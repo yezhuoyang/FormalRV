@@ -1,4 +1,4 @@
-(* `software-frames` (Sysc_schedule.software_frames): a Pauli frame update is a table the controller keeps.  A surgery on
+(* `software-frames` (Service_demand.software_frames): a Pauli frame update is a table the controller keeps.  A surgery on
    the updated qubit need not wait for it; a guard's read of a later outcome does.  Run with SF_OUT=DIR to write the
    listings for the resource VM. *)
 open Formalrv_compile
@@ -175,30 +175,30 @@ let () =
      item, a pipelined trip's among them, issued by then must be complete by then: a guard's footprint writes the
      ledger, and an update's reads it.  Found on Jacinto2026's `jcUnaryInit` at a small point: the next trip's first
      update was issued at the instant the last guard of the trip before began (RECORD_NOT_READY). *)
-  let ledger (fps : Sysc_schedule.fp list option) =
-    List.filter_map (fun (f : Sysc_schedule.fp) ->
-        if f.Sysc_schedule.fspace = Sysc_schedule.ledger_space then Some f.Sysc_schedule.fwrite else None)
+  let ledger (fps : Footprints.fp list option) =
+    List.filter_map (fun (f : Footprints.fp) ->
+        if f.Footprints.fspace = Service_demand.ledger_space then Some f.Footprints.fwrite else None)
       (Option.value ~default:[] fps) in
   let guard = Sysc_ir.Guard ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 0, Gexpr.Lit 1) ],
                              Sysc_ir.Op (Sysc_ir.Frame ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 1, Gexpr.Lit 1) ],
                                                         [ (Sysc_ir.QD (Gexpr.Lit 2), Sys_ast.PaX) ]))) in
   let formals = Hashtbl.create 1 in
-  Sysc_schedule.software_frames := true;
+  Service_demand.software_frames := true;
   check "a guard writes the frame ledger, its body's update reads it"
-    (List.sort compare (ledger (Sysc_schedule.summarize formals guard)) = [ false; true ]);
+    (List.sort compare (ledger (Footprints.summarize formals guard)) = [ false; true ]);
   Sysc_schedule.reset ();
-  check "off, no ledger in a guard's footprint" (ledger (Sysc_schedule.summarize formals guard) = []);
+  check "off, no ledger in a guard's footprint" (ledger (Footprints.summarize formals guard) = []);
   (* `frame-layers` overlaps the trips of a loop that only updates frames; a guard waits for earlier updates under the
      table rule, so with `software-frames` a loop holding one is not such a loop (Jacinto2026's record fan-out guards) *)
   check "off, a guarded targeted update is not a frames-only body: the update holds its qubit"
-    (not (Sysc_schedule.only_frames guard));
-  Sysc_schedule.software_frames := true;
-  check "software-frames: a guard is not a frames-only body" (not (Sysc_schedule.only_frames guard));
+    (not (Service_load.only_frames guard));
+  Service_demand.software_frames := true;
+  check "software-frames: a guard is not a frames-only body" (not (Service_load.only_frames guard));
   check "software-frames: a table update still is"
-    (Sysc_schedule.only_frames (Sysc_ir.Op (Sysc_ir.Frame ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 1, Gexpr.Lit 1) ],
+    (Service_load.only_frames (Sysc_ir.Op (Sysc_ir.Frame ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 1, Gexpr.Lit 1) ],
                                                            [ (Sysc_ir.QD (Gexpr.Lit 2), Sys_ast.PaX) ]))));
   check "software-frames: a guard's decision read is not"
-    (not (Sysc_schedule.only_frames (Sysc_ir.Op (Sysc_ir.Frame ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 1, Gexpr.Lit 1) ], [])))));
+    (not (Service_load.only_frames (Sysc_ir.Op (Sysc_ir.Frame ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 1, Gexpr.Lit 1) ], [])))));
   Sysc_schedule.reset ();
   let tied_text = listing ~on:true (lowered tied) in
   let ties = guard_ties tied_text in
@@ -213,49 +213,49 @@ let () =
      issued by the read; found at CainXu2026's and GidneyEkera2021's paper points, where a packed call's first update
      was issued at the instant the call before it made its last guard's read (RECORD_NOT_READY) *)
   Sysc_schedule.reset ();
-  Sysc_schedule.software_frames := true;
-  let cell write = { Sysc_schedule.space = Sysc_schedule.ledger_space; sp = Sysc_lin.point (Gexpr.Lit 0); write } in
-  Sysc_schedule.record (cell true) 1000;
-  check "an update after a guard's last read starts one ns after it" (Sysc_schedule.ready (cell false) = 1001);
-  Sysc_schedule.record (cell false) 2000;
-  check "a guard after an update may read at the update's end" (Sysc_schedule.ready (cell true) = 2000);
-  Sysc_schedule.record (cell true) 3000;
+  Service_demand.software_frames := true;
+  let cell write = { Dependences.space = Service_demand.ledger_space; sp = Sysc_lin.point (Gexpr.Lit 0); write } in
+  Dependences.record (cell true) 1000;
+  check "an update after a guard's last read starts one ns after it" (Dependences.ready (cell false) = 1001);
+  Dependences.record (cell false) 2000;
+  check "a guard after an update may read at the update's end" (Dependences.ready (cell true) = 2000);
+  Dependences.record (cell true) 3000;
   check "a packed call holding guards (a ledger write) starts one ns after an earlier guard's read"
-    (Sysc_schedule.ready (cell true) = 3001);
+    (Dependences.ready (cell true) = 3001);
   (* a unit that writes the ledger (a guard, or a call of such a unit) declares its span one ns past its last
      operation, so the statement after its call never starts at its last guard's read *)
   let update = Sysc_ir.Op (Sysc_ir.Frame ([ Sysc_ir.BA (Sysc_ir.Rec, Gexpr.Lit 1, Gexpr.Lit 1) ],
                                           [ (Sysc_ir.QD (Gexpr.Lit 2), Sys_ast.PaX) ])) in
-  check "a guard writes the ledger" (Sysc_schedule.writes_ledger guard);
-  check "a table update alone does not" (not (Sysc_schedule.writes_ledger update));
-  check "a call of a unit not known to write it does not" (not (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", []))));
-  Hashtbl.replace Sysc_schedule.ledger_writers "g" ();
-  check "a call of a unit that writes it does" (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", [])));
+  check "a guard writes the ledger" (Footprints.writes_ledger guard);
+  check "a table update alone does not" (not (Footprints.writes_ledger update));
+  check "a call of a unit not known to write it does not" (not (Footprints.writes_ledger (Sysc_ir.Call ("g", []))));
+  Hashtbl.replace Footprints.ledger_writers "g" ();
+  check "a call of a unit that writes it does" (Footprints.writes_ledger (Sysc_ir.Call ("g", [])));
   Sysc_schedule.reset ();
-  check "reset forgets the writers" (not (Sysc_schedule.writes_ledger (Sysc_ir.Call ("g", []))));
+  check "reset forgets the writers" (not (Footprints.writes_ledger (Sysc_ir.Call ("g", []))));
   (* a readout trip whose loops of guards on earlier outcomes run no trip in the first trip starts its first
      operation two ns into the trip; the ns after a loop of such trips grow by that lead *)
   let guards = Sysc_ir.For ("d", Gexpr.Lit 1, Gexpr.Var "i", guard) in
   let readout = Sysc_ir.Seq (guards, Sysc_ir.Seq (guards, update)) in
   check "a trip that starts with two loops of guards may start its first operation two ns late"
-    (Sysc_schedule.ledger_lead readout = 2);
-  check "a trip that starts with a guard starts it on time" (Sysc_schedule.ledger_lead (Sysc_ir.Seq (guard, guards)) = 0);
+    (Footprints.ledger_lead readout = 2);
+  check "a trip that starts with a guard starts it on time" (Footprints.ledger_lead (Sysc_ir.Seq (guard, guards)) = 0);
   check "the lead of a leading loop's own trips adds"
-    (Sysc_schedule.ledger_lead (Sysc_ir.For ("i", Gexpr.Lit 0, Gexpr.Lit 3, readout)) = 3);
+    (Footprints.ledger_lead (Sysc_ir.For ("i", Gexpr.Lit 0, Gexpr.Lit 3, readout)) = 3);
   (* those ns make a case's arms that were equal differ (CainXu2026's maskedPhaseParity: 2^kL trips of 2^kH, or 2^kH
      of 2^kL); the case is their coefficient-wise maximum, not their sum *)
-  Sysc_schedule.software_frames := true;
+  Service_demand.software_frames := true;
   let grid = Gexpr.Mul (Gexpr.Pow (Gexpr.Lit 2, Gexpr.Var "kH"), Gexpr.Pow (Gexpr.Lit 2, Gexpr.Var "kL")) in
   let arm extra = Gexpr.Add (Gexpr.Add (Gexpr.Mul (Gexpr.Lit 961252005, grid), Gexpr.Pow (Gexpr.Lit 2, Gexpr.Var extra)), Gexpr.Lit 2) in
-  let both = Sysc_schedule.case_max (arm "kL") (arm "kH") in
+  let both = Footprints.case_max (arm "kL") (arm "kH") in
   let text = Gexpr.pp both in
   Printf.printf "a case of arms %s and %s spans %s\n" (Gexpr.pp (arm "kL")) (Gexpr.pp (arm "kH")) text;
   check "the case bounds both arms" (Sysc_lin.geq both (arm "kL") && Sysc_lin.geq both (arm "kH"));
   check "the case is not the arms' sum"
     (not (List.exists (fun i -> String.sub text i 10 = "1922504010") (List.init (max 0 (String.length text - 9)) Fun.id)));
-  Sysc_schedule.software_frames := false;
+  Service_demand.software_frames := false;
   check "without software-frames a case's span is unchanged"
-    (Gexpr.pp (Sysc_schedule.case_max (arm "kL") (arm "kH")) = Gexpr.pp (Sysc_alloc.wmax (arm "kL") (arm "kH")));
+    (Gexpr.pp (Footprints.case_max (arm "kL") (arm "kH")) = Gexpr.pp (Sysc_alloc.wmax (arm "kL") (arm "kH")));
   (match Sys.getenv_opt "SF_OUT" with
    | Some d ->
        write (d ^ "/off.sysprog") off; write (d ^ "/on.sysprog") on; write (d ^ "/ordered.sysprog") text;

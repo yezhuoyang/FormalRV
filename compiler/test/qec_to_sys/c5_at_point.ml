@@ -23,18 +23,18 @@ let h = { uname = "h"; uformals = [ "n"; "k"; "m" ]; uprogram = false
 let open_of ?env () : int * int =
   Sysc_keep.reset ();
   (match env with
-   | Some e -> Sysc_keep.point_env := (fun n -> List.assoc_opt n e)
+   | Some e -> Allocation_overlap.point_env := (fun n -> List.assoc_opt n e)
    | None -> ());
-  let rep = { Sysc_keep.separations = 0; c5_open = [] } in
+  let rep = { Allocation_overlap.separations = 0; c5_open = [] } in
   let width_of = function
     | "g" -> Some (Var "k")
     | "h" -> Some (Add (Mul (Sub (Var "n", Lit 1), Var "k"), Var "m"))
     | _ -> None in
   let formals_of n = if n = "g" then g.uformals else h.uformals in
-  List.iter (fun u -> ignore (Sysc_keep.c5 ~helper_width:0 ~width_of ~formals_of ~framed:(fun _ -> true) rep u)) [ g; h ];
-  let proved_at = !Sysc_keep.c5_point_proved in
+  List.iter (fun u -> ignore (Allocation_overlap.c5 ~helper_width:0 ~width_of ~formals_of ~framed:(fun _ -> true) rep u)) [ g; h ];
+  let proved_at = !Allocation_overlap.c5_point_proved in
   Sysc_keep.reset ();
-  (List.length rep.Sysc_keep.c5_open, proved_at)
+  (List.length rep.Allocation_overlap.c5_open, proved_at)
 
 let at k m = [ ("g", [ ("k", Sysc_box.point k); ("m", Sysc_box.point m) ])
              ; ("h", [ ("n", Sysc_box.point 4); ("k", Sysc_box.point k); ("m", Sysc_box.point m) ]) ]

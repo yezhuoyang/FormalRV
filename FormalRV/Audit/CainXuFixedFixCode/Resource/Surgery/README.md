@@ -9,7 +9,7 @@ with one difference that follows from LP24's seed, its residual rows.
 and every window on a row its two `X` operators ([the residual sector](../Inputs/README.md#the-residual-sector)).
 The window's system lists them as products of their own, with outcome bits nothing reads. They change nothing
 of the program when no wire sits on a residual label, and the window pass checks that on the stage it rewrites:
-every label the stage names on a block is below 1,456 (`Surgery_windows_pass.residual_idle`). The stage is
+every label the stage names on a block is below 1,456 (`Window_shapes.residual_idle`). The stage is
 therefore lowered on the canonical labels, `prepare_qec --wires-per-block 1456`; on the default layout of 1,480
 wires a block the pass refuses the window and names the label it found.
 

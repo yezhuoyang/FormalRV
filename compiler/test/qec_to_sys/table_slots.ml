@@ -1,4 +1,4 @@
-(* `table-slots` (Sysc_opt.table_presences): a loop of at most one trip on a table bit `T[r]/2^i % 2`,
+(* `table-slots` (Unit_rewrites.table_presences): a loop of at most one trip on a table bit `T[r]/2^i % 2`,
    or on its complement, gets its bound in R1's presence form `1 - (1 - b)`.
 
    Checked: both arms of a table bit's if/else are rewritten and counted; the new bound has the old
@@ -30,9 +30,9 @@ let bound_of = function For (_, _, hi, _) -> hi | _ -> failwith "not a loop"
 let () =
   let bit = Mod (Div (Arr ("KC", Var "r"), Pow (Lit 2, Var "i")), Lit 2) in
   let arms = [ For ("g", Lit 0, bit, Op (Rel "a")); For ("e", Lit 0, Sub (Lit 1, bit), Skip) ] in
-  Sysc_opt.table_slots := 0;
-  let out = items (Sysc_opt.table_presences (seq_all arms)) in
-  check "both arms rewritten" (!Sysc_opt.table_slots = 2 && List.length out = 2);
+  Unit_rewrites.table_slots := 0;
+  let out = items (Unit_rewrites.table_presences (seq_all arms)) in
+  check "both arms rewritten" (!Unit_rewrites.table_slots = 2 && List.length out = 2);
   List.iter2 (fun before after ->
     let b = bound_of before and a = bound_of after in
     check "presence form" (a = Sub (Lit 1, Sub (Lit 1, b)));
@@ -45,7 +45,7 @@ let () =
     arms out;
   check "bodies kept" (match out with [ For (_, _, _, Op (Rel "a")); For (_, _, _, Skip) ] -> true | _ -> false);
   (* controls *)
-  let untouched p = Sysc_opt.table_slots := 0; Sysc_opt.table_presences p = p && !Sysc_opt.table_slots = 0 in
+  let untouched p = Unit_rewrites.table_slots := 0; Unit_rewrites.table_presences p = p && !Unit_rewrites.table_slots = 0 in
   check "a parameter's bit is left" (untouched (For ("g", Lit 0, Mod (Div (Var "kc", Pow (Lit 2, Var "i")), Lit 2), Skip)));
   check "a loop not from 0 is left" (untouched (For ("g", Lit 1, Add (Lit 1, bit), Skip)));
   check "a table read that is no bit test is left" (untouched (For ("g", Lit 0, Arr ("KC", Var "r"), Skip)));

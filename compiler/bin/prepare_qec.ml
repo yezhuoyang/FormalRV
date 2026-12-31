@@ -34,7 +34,7 @@ let () = try
     | "--layout"::value::rest -> set "--layout" layout_path value;options rest
     | "--wires-per-block"::value::rest ->
         (match int_of_string_opt value with
-         | Some n when n>=1 && !(Rules1.wires_per_block)=None -> Rules1.wires_per_block:=Some n
+         | Some n when n>=1 && !(Lowering_context.wires_per_block)=None -> Lowering_context.wires_per_block:=Some n
          | Some _ -> failwith "--wires-per-block is given once, a positive number"
          | None -> failwith "--wires-per-block needs a natural number");
         options rest
@@ -292,7 +292,7 @@ let () = try
       input.Qppm_ast.codes_decl catalogs in
   let input={input with Qppm_ast.codes_decl=declared} in
   let code_surgery=List.fold_left (fun acc (_,surgery) ->
-    Surgery_windows_pass.append_declarations acc surgery) [] catalogs in
+    Window_shapes.append_declarations acc surgery) [] catalogs in
   (* Symmetry-driven copies use only symmetries; exact graph providers do not
      require an orbit assumption. All authored declarations remain in QEC. *)
   let code_symmetries=List.filter (function Qec_ast.SSym _ -> true | _ -> false) code_surgery in
@@ -309,7 +309,7 @@ let () = try
       | [name;value] -> Option.map (fun n -> (String.trim name,n)) (int_of_string_opt (String.trim value))
       | _ -> None) (String.split_on_char '\n' (Artifact_io.read_file path));
     let k=match List.find_opt (fun (c:Code.block) -> String.lowercase_ascii c.name=String.lowercase_ascii code_name) declared with
-      | Some c -> Rules1.data_per_block c | None -> failwith ("--opt window-copies: code " ^ code_name ^ " is not declared by --codes-from") in
+      | Some c -> Lowering_context.data_per_block c | None -> failwith ("--opt window-copies: code " ^ code_name ^ " is not declared by --codes-from") in
     Split_residues.orbits := List.find_map (function
       | Qec_ast.SSym y when String.lowercase_ascii y.Qec_ast.ycode=String.lowercase_ascii code_name ->
           Some { Surgery_windows.k; ell=y.Qec_ast.yorder; nfree=y.Qec_ast.ystride }
@@ -409,7 +409,7 @@ let () = try
     code.name code.n code.k code.d (List.length input.gadgets);
   (* Carry pipelining (--opt pipeline-carry): R1 reserves the records the
      rewritten trips need, and the rewrite runs on the lowered file. *)
-  if Spacelike_pass.enabled () then Rules1.loop_record_need := (fun p gs -> Spacelike_pass.record_need gs p);
+  if Spacelike_pass.enabled () then Statement_lowering.loop_record_need := (fun p gs -> Spacelike_pass.record_need gs p);
   let lowering=Qec_lowering.lowering_of ~layout in
   Printf.printf "Lowering with %s\n%!" (Qec_lowering.describe ?layout lowering);
   if lowering = Qec_lowering.Chain && Qec_lowering.source_uses_s_accx input then
@@ -424,7 +424,7 @@ let () = try
     (* The authored parts, systems and placements of the --codes-from catalogs are carried into the
        QEC; a symmetry is declared only where surgery-windows uses one, as before them. *)
     let lowered={lowered with Rules1.file={lowered.file with Qec_ast.fsurgery=
-      Surgery_windows_pass.append_declarations lowered.file.fsurgery
+      Window_shapes.append_declarations lowered.file.fsurgery
         (List.filter (function Qec_ast.SSym _ -> false | _ -> true) code_surgery)}} in
     (* --requires: each gadget spec's precondition, carried into the .qec (Qec_requires) before
        the spacelike rewrite, whose trips inherit it *)
@@ -485,7 +485,7 @@ let () = try
     let holes fam = match layout with Some fs -> Code_layout.holes fs fam | None -> [] in
     let cats=Cat_measure_pass.lowerer ~holes ~catalog:(input.Qppm_ast.codes_decl,code_surgery) lower in
     fun ~quiet -> let lowered,log=cats ~quiet in if not quiet then List.iter (Printf.eprintf "%s\n%!") log; lowered end in
-  let lowered=if not (Surgery_windows_pass.enabled ()) then lower ~quiet:false else begin
+  let lowered=if not (Window_affine.enabled ()) then lower ~quiet:false else begin
     (* `lp-windows` names the data code's labels through its declared symmetry (the canonical labels are its
        orbit labels), so the symmetries are passed to the pass and declared in the output *)
     let lowered,log=Surgery_windows_pass.lower_with_native_windows
@@ -541,25 +541,25 @@ let () = try
                      separates them, or compile without the option"
        end
    | Qec_lowering.R1 _ ->
-  if !Rules1.fuse_ccz_enabled then
-    Printf.eprintf "Fused CCZ-state Toffolis: %d\n%!" !Rules1.fused_ccz_count;
-  if !Rules1.fuse_toffoli_enabled then
-    Printf.eprintf "Fused Toffolis (target coupled in X, no Hadamard): %d\n%!" !Rules1.fused_toffoli_count;
-  if !Rules1.fuse_fanout_enabled then
-    Printf.eprintf "Fused fan-out loops: %d\n%!" !Rules1.fused_fanout_count;
-  if !Rules1.fuse_cx_enabled || !Rules1.fuse_cz_enabled then
+  if !Fused_ccz.fuse_ccz_enabled then
+    Printf.eprintf "Fused CCZ-state Toffolis: %d\n%!" !Fused_ccz.fused_ccz_count;
+  if !Fused_toffoli.fuse_toffoli_enabled then
+    Printf.eprintf "Fused Toffolis (target coupled in X, no Hadamard): %d\n%!" !Fused_toffoli.fused_toffoli_count;
+  if !Fused_fanout.fuse_fanout_enabled then
+    Printf.eprintf "Fused fan-out loops: %d\n%!" !Fused_fanout.fused_fanout_count;
+  if !Fused_two_qubit.fuse_cx_enabled || !Fused_two_qubit.fuse_cz_enabled then
     Printf.eprintf "Fused lattice-surgery blocks: CX %d, CZ %d (unproved symbolic operand separations kept as obligations: %d)\n%!"
-      !Rules1.fused_cx_count !Rules1.fused_cz_count !Rules1.fused_cx_obligations;
-  if !Rules1.fuse_cx_pair_enabled then
+      !Fused_two_qubit.fused_cx_count !Fused_two_qubit.fused_cz_count !Fused_two_qubit.fused_cx_obligations;
+  if !Fused_two_qubit.fuse_cx_pair_enabled then
     Printf.eprintf "Fused CX pairs (one control, fan-out): %d
-%!" !Rules1.fused_cx_pair_count;
-  if !Rules1.fuse_hcxh_enabled then
+%!" !Fused_two_qubit.fused_cx_pair_count;
+  if !Fused_two_qubit.fuse_hcxh_enabled then
     Printf.eprintf "H.CX.H fused as one CZ: %d
-%!" !Rules1.fused_hcxh_count;
-  if !Rules1.reset_read_enabled then
+%!" !Fused_two_qubit.fused_hcxh_count;
+  if !Measurement_lowering.reset_read_enabled then
     Printf.eprintf "Hadamard readouts as X read and reset: %d (guard bodies after the reset naming a wire not proved distinct: %d)
 %!"
-      !Rules1.reset_read_count !Rules1.reset_read_obligations);
+      !Measurement_lowering.reset_read_count !Measurement_lowering.reset_read_obligations);
   if Qec_ast.drops_lost lowered.drops<>0 || lowered.drops.anc_unprepared<>0 then
     failwith ("incomplete lowering: " ^ Qec_ast.drops_report lowered.drops);
   if lowered.unresolved<>[] then
@@ -571,7 +571,7 @@ let () = try
   Buffer.add_string notes (Printf.sprintf
     "# Layout obligations: %d. These require discharge before source correctness is claimed.\n"
     (List.length lowered.bounds));
-  List.iter (fun (b:Rules1.bound_obligation) ->
+  List.iter (fun (b:Gadget_table.bound_obligation) ->
     Buffer.add_string notes (Printf.sprintf
       "# layout %s: forall %s <= %s < %s, %s <= %s\n" b.register
       (Gexpr.pp b.lower) b.binder (Gexpr.pp b.upper)

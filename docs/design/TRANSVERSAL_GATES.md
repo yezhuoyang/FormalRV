@@ -119,7 +119,7 @@ for the target of a Toffoli), each under an outcome and each transversal in turn
 
 ## From `.qec` to `.sysprog`
 
-`Sysc_expand.expand_transversal` emits the list of physical gates that was certified. A layer over the whole
+`Expand_states.expand_transversal` emits the list of physical gates that was certified. A layer over the whole
 block is a loop, and the scheduler puts a `route` before each two-qubit gate. This route stands for whatever
 brings the blocks together on the machine, with the constant latency and the bandwidth of the machine file;
 see [MachineSpectable.md](../../MachineSpectable.md). The rounds after the gate are the explicit `extract`

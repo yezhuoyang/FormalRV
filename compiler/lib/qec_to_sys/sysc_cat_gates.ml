@@ -31,7 +31,7 @@
    [plus_preparations] count the three.
 
    A factor whose logical index is not a number in its unit is coupled by a call of the row's
-   alternative of `logicalLadder<K>(sel, cq, dbase)` (`Sysc_expand.ladder_helper`).  For K = Z the
+   alternative of `logicalLadder<K>(sel, cq, dbase)` (`Expand_ladders.ladder_helper`).  For K = Z the
    alternatives are CZ gates from `cq`.  The same identity serves: the helper's every CZ(cq, q)
    becomes CNOT(q, cq) and its sign Z on `cq` an X, and a window whose control is the `cq` of such a
    call is rewritten as one that holds a CZ.  The helper is rewritten whenever the option is on, so
@@ -57,8 +57,8 @@ let reset () =
 
 (* the Pauli letter of a `logicalLadder<K>` helper, by its name *)
 let ladder_letter (name : string) : char option =
-  let p = Sysc_expand.ladder_prefix in
-  if Sysc_expand.has_prefix p name && String.length name > String.length p then Some name.[String.length p] else None
+  let p = Expand_env.ladder_prefix in
+  if Expand_env.has_prefix p name && String.length name > String.length p then Some name.[String.length p] else None
 
 let fail fmt = Printf.ksprintf (fun s -> raise (Not_cat s)) fmt
 
@@ -71,7 +71,7 @@ let same (q : qubit) (r : qubit) : bool =
 let ladder_call (x : qubit) : prog -> bool = function
   | Call (name, [ _; cq; _ ]) when ladder_letter name = Some 'Z' ->
       (match x with
-       | QG (g, e) -> Gexpr.fold cq = Gexpr.fold (Gexpr.Add (Gexpr.Var (Sysc_expand.base_var g), e))
+       | QG (g, e) -> Gexpr.fold cq = Gexpr.fold (Gexpr.Add (Gexpr.Var (Expand_env.base_var g), e))
        | _ -> false)
   | _ -> false
 

@@ -165,7 +165,7 @@ let pairing (n0 : int) (phys : string) : S.rgate array =
   Array.of_list (List.concat (List.init n0 (fun i -> S.rgates2 phys i (n0 + i))))
 
 (* The physical ops of a two-block gate realised as [r], in order, on a register of 2 n0 qubits
-   (block A at 0..n0-1, B at n0..2n0-1): exactly what P2 emits (`Sysc_expand.expand_transversal`),
+   (block A at 0..n0-1, B at n0..2n0-1): exactly what P2 emits (`Expand_states.expand_transversal`),
    and what the certificate of a gate through H̄ conjugates, so the certified map is the emitted
    one.  No qubit moves: H̄'s relabelling gives the content of qubit q the label r(q), so code
    qubit r(q) is then held by q, and [pos.(j)] is the qubit of the H̄ block holding code qubit j;

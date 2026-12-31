@@ -24,7 +24,7 @@ let () =
       let widths : Recursive_contract.resources =
         {syndrome=Mul(Lit 2,Var "d"); physical=Mul(Lit 3,Var "d");
          logical=Mul(Lit 5,Var "d"); records=Mul(Lit 7,Var "d");source=Lit 0} in
-      let stub = Rules1.recursive_stub contract ~data_family:"Data"
+      let stub = Gadget_table.recursive_stub contract ~data_family:"Data"
         ~ancilla_family:"Magic" effects widths in
       require "source formals followed by all generated formals"
         (Call_summary.formals stub.lsummary = gadget.gparams @ [Qec_ast.data_base_formal; Qec_ast.anc_base_formal;
@@ -36,23 +36,23 @@ let () =
       require "four distinct resource widths retained"
         (Call_summary.widths stub.lsummary = widths);
       require "only written record namespaces are blocked"
-        (List.map (fun (e : Rules1.cexport) -> e.esrc_reg) stub.lcmap =
+        (List.map (fun (e : Lowering_context.cexport) -> e.esrc_reg) stub.lcmap =
          List.filter_map (fun (reg,written) -> if written then Some reg else None)
            [Qppm_ast.C,c; Qppm_ast.M,m]);
       require "barriers cannot invent a source writer or concrete selector"
-        (List.for_all (fun (e : Rules1.cexport) -> e.eopaque && e.emaybe_written &&
+        (List.for_all (fun (e : Lowering_context.cexport) -> e.eopaque && e.emaybe_written &&
           e.eunsupported_escape <> None && e.ebnd = None) stub.lcmap);
       require "preparation blocks all source ports, including CCZ's last port"
         (match stub.lamap with [] -> not ports
-         | [Rules1.UncertainPort (None,_)] -> ports | _ -> false);
+         | [Lowering_context.UncertainPort (None,_)] -> ports | _ -> false);
       (* Exercise the actual call arm with the extracted stub, distinguishing
          all four counters and checking rank substitution in either position. *)
-      let ctx = Rules1.ctx_of_code ~fam:"Data" (Code.of_name "surface" 1) in
+      let ctx = Lowering_context.ctx_of_code ~fam:"Data" (Code.of_name "surface" 1) in
       ctx.syn_next <- Lit 11; ctx.anc_next <- Lit 13;
       ctx.lanc_next <- Lit 17; ctx.c_next <- Lit 19;
       let down = Sub (Var "d",Lit 1) in
       let args = if second then [Var "W";down] else [down;Var "W"] in
-      let emitted,_,_ = Rules1.lower_in ctx ["walk"] [stub] 0
+      let emitted,_,_ = Statement_lowering.lower_in ctx ["walk"] [stub] 0
         (Qppm_ast.Call ("walk",args,Qppm_ast.MapId)) in
       require "recursive call is retained" (match emitted with
         | Qec_ast.Call ("walk",xs) -> List.length xs = 9 | _ -> false);

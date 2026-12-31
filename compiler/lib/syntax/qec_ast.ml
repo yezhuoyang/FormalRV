@@ -863,7 +863,7 @@ let drops_add a b =
 
 (** Information loss, excluding the handled-case counters [mixed_axis] and
     [cond_merged]. Mixed factors survive in the canonical product target;
-    known noncommuting aliases are refused by [Rules1.check_pauli_factors]. *)
+    known noncommuting aliases are refused by [Measurement_lowering.check_pauli_factors]. *)
 let drops_lost (d : drops) : int =
   d.axis_erased + d.outcome_slot + d.cond_flattened
   + d.magic_site_erased + d.y_prep_unfreed + d.prep_state_erased + d.rot_detail

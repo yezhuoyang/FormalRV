@@ -239,7 +239,7 @@ let rec calls (b : ast) : (string * expr list) list =
    as one item (its cat `seam-layer`, its trips `seam-rounds`). *)
 let rec fan_bounds (b : ast) : expr list =
   match b with
-  | ForRange (v, lo, hi, Ite (_, body, Nop)) when Rules1.fanout_target v body <> None -> [ lo; hi ]
+  | ForRange (v, lo, hi, Ite (_, body, Nop)) when Fused_fanout.fanout_target v body <> None -> [ lo; hi ]
   | App (x, y) | Ite (_, x, y) -> fan_bounds x @ fan_bounds y
   | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> fan_bounds x
   | _ -> []

@@ -12,7 +12,7 @@
 open Formalrv_compile
 open Gexpr
 module S = Sys_ast
-module K = Sysc_keep
+module K = Declared_spans
 
 let check label ok = if not ok then failwith ("c6 forms: " ^ label)
 
@@ -22,7 +22,7 @@ let () =
   let start c = Add (Mul (Lit 40, n), Lit c) and finish c = Add (Mul (Lit 30, n), Lit c) in
   let proved = Hashtbl.create 8 and asked = ref 0 in
   let prove a b = incr asked; Sysc_prove.geq a b in
-  let after a b = K.after_by_forms proved prove a b in
+  let after a b = Scope_order.after_by_forms proved prove a b in
   check "40n + 100 is no earlier than 30n + 50, by the prover" (after (start 100) (finish 50) && !asked = 1);
   check "a pair of those forms further apart is not asked"
     (after (start 200) (finish 50) && after (start 100) (finish 40) && after (start 100) (finish 50) && !asked = 1);

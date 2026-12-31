@@ -318,7 +318,7 @@ let block_frames () =
           ^ "spec factory:\n  resource { output_qubits: 6 total, workspace_qubits: 100 total, latency: 1000 ns, gates: 10 total, decoders: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us }\n"
           ^ (if premise then
             "spec premise.clifford_frame:\n  resource { latency: 1000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }\n  source \"test: a block's Clifford frame tracked at run time\"\n" else "") in
-        Fun.protect ~finally:(fun () -> Sysc_expand.premises := []) (fun () ->
+        Fun.protect ~finally:(fun () -> Expand_premise.premises := []) (fun () ->
             match Sysc.compile ~maintain:true ~keep_ir:false ~opts:(if premise then [ "premise=clifford_frame" ] else [])
                     ~machine:(Sysc_machine.of_text machine)
                     ~spec_text:"spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n"

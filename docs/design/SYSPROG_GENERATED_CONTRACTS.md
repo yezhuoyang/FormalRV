@@ -135,7 +135,7 @@ The compile report prints the blocks that the machine file needs. The VM refuses
 restated, that differs, or that it verifies itself.
 
 `reserve-maintenance` and the maintenance load of encoded ancilla blocks use the same numbers as the printed
-contract (`Sysc_schedule.maintenance_services`).
+contract (`Service_demand.maintenance_services`).
 
 **Room for a round.** A round may hold at most the qubits of the machine less the data register and, under
 background maintenance, less the measure qubits of its blocks. `round-room=K` lowers that bound for a program

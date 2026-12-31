@@ -18,9 +18,9 @@ let rec statements = function
   | Qec_ast.ForRange (_,_,_,b) | Qec_ast.Guard (_,b) -> statements b
 
 let check_descriptor name code source expected_parents =
-  let ctx = Rules1.ctx_of_code code in
+  let ctx = Lowering_context.ctx_of_code code in
   let dst : Qppm_ast.csite = { cidx = Lit 0; creg = Qppm_ast.M } in
-  let body, _ = Rules1.lower_measp ctx source dst in
+  let body, _ = Measurement_lowering.lower_measp ctx source dst in
   let sts = statements body in
   let merges = List.filter_map (function
     | Qec_ast.MergeOp (target, Some m) -> Some (target,m) | _ -> None) sts in
@@ -51,20 +51,20 @@ let check_descriptor name code source expected_parents =
 let source_factor n kind : Qppm_ast.pfactor = { qubit = Lit n; kind; reg = Qppm_ast.Q; sel = None }
 
 let check_alias_contract () =
-  let ctx = Rules1.ctx_of_code trivial in
+  let ctx = Lowering_context.ctx_of_code trivial in
   let dst : Qppm_ast.csite = { cidx = Lit 0; creg = Qppm_ast.M } in
   let source = [{ Qppm_ast.qubit = Var "a"; kind = Qppm_ast.X; reg = Qppm_ast.Q; sel = None }
                ; { Qppm_ast.qubit = Var "b"; kind = Qppm_ast.Z; reg = Qppm_ast.Q; sel = None }] in
-  let qec,_ = Rules1.lower_measp ctx source dst in
+  let qec,_ = Measurement_lowering.lower_measp ctx source dst in
   let merges = List.filter_map (function
     | Qec_ast.MergeOp (_,Some m) -> Some m | _ -> None) (statements qec) in
   (match merges with
    | [m] when not m.Qec_ast.mcommuting -> ()
    | _ -> fail "unresolved mixed-axis aliases lost their Hermiticity obligation");
   let source = List.map (fun (f : Qppm_ast.pfactor) -> {f with qubit = Lit 0}) source in
-  match Rules1.lower_measp ctx source dst with
+  match Measurement_lowering.lower_measp ctx source dst with
   | _ -> fail "known mixed-axis alias accepted as a Hermitian measurement"
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 let check_invalid_codes () =
   let base = {trivial with d=1} in
@@ -84,14 +84,14 @@ let check_invalid_codes () =
     if (Code.check_wf code).Code.wf_ok then fail "malformed code accepted: %s" name;
     (match Rules1.compile code source with
      | _ -> fail "the first lowering accepted %s" name
-     | exception Rules1.Refuse1 _ -> ());
+     | exception Lowering_context.Refuse1 _ -> ());
     match Sysc_admit.admit { target with codes = [ code ] } with
     | _ -> fail "the staged compiler accepted %s" name
     | exception Sysc_ir.Refused _ -> ()) cases
 
 let check_source_meas () =
-  let r1 = Rules1.ctx_of_code Code.two_logical in
-  let qec,_,_ = Rules1.lower_in r1 [] [] 0 (Qppm_ast.Meas (Lit 1,Lit 7)) in
+  let r1 = Lowering_context.ctx_of_code Code.two_logical in
+  let qec,_,_ = Statement_lowering.lower_in r1 [] [] 0 (Qppm_ast.Meas (Lit 1,Lit 7)) in
   let sts = statements qec in
   if List.exists (function Qec_ast.MeasLogical _ -> true | _ -> false) sts then
     fail "source Meas destroyed an LP2 block";
@@ -130,7 +130,7 @@ let check_prepared_call_exports () =
   let refuse_case label file = match Rules1.compile trivial file with
     | result when result.Rules1.refusals <> [] -> ()
     | _ -> fail "%s accepted without a prepared-port binding" label
-    | exception Rules1.Refuse1 _ -> () in
+    | exception Lowering_context.Refuse1 _ -> () in
   refuse_case "unprepared ancilla" (source (measure (Lit 7)));
   let loop_leaf = {leaf with gbody=ForRange ("i",Lit 0,Var "n",leaf.gbody)} in
   refuse_case "callee loop output" {(source (seq_all [PrepMagic (YPlus,Lit 7);
@@ -183,7 +183,7 @@ let reads_source_register label cell file =
   match Rules1.compile trivial file with
   | result -> if not (List.mem cell (Qec_ast.file_source_reads result.file)) then
       fail "%s is not read from the source record register" label
-  | exception Rules1.Refuse1 reason -> fail "%s was refused: %s" label reason
+  | exception Lowering_context.Refuse1 reason -> fail "%s was refused: %s" label reason
 
 let check_conditional_record_refusal () =
   let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 0} in
@@ -202,13 +202,13 @@ let check_conditional_record_refusal () =
        {Qppm_ast.qubit=Lit 7;kind=Qppm_ast.Z;reg=Qppm_ast.Anc; sel = None }],m0)])} in
   match Rules1.compile trivial source with
   | _ -> fail "conditionally unprepared encoded ancilla escaped its guard"
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 let check_ccz_ports () =
-  let r1 = Rules1.ctx_of_code Code.steane in
-  let _,_,_ = Rules1.lower_in r1 [] [] 0 (Qppm_ast.PrepMagic (Qppm_ast.CczState,Lit 7)) in
+  let r1 = Lowering_context.ctx_of_code Code.steane in
+  let _,_,_ = Statement_lowering.lower_in r1 [] [] 0 (Qppm_ast.PrepMagic (Qppm_ast.CczState,Lit 7)) in
   let ports = List.init 3 (fun j ->
-    Rules1.of_factor r1 {Qppm_ast.qubit=Lit (7+j);kind=Qppm_ast.Z;reg=Qppm_ast.Anc; sel = None }) in
+    Operand_lowering.of_factor r1 {Qppm_ast.qubit=Lit (7+j);kind=Qppm_ast.Z;reg=Qppm_ast.Anc; sel = None }) in
   if List.map (fun (f : Qec_ast.lfactor) -> eval [] f.patch) ports <> [0;1;2] then
     fail "CCZ source ports do not bind three distinct encoded blocks"
 
@@ -242,7 +242,7 @@ let check_escaping_loop_record_refusals () =
        Qppm_ast.MeasP ([source_factor 0 Qppm_ast.Z;port],dst)])} in
   match Rules1.compile trivial source with
   | _ -> fail "loop-reprepared encoded ancilla selected its stale pre-loop port"
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 let check_escaping_ite_refusals () =
   let c0 : Qppm_ast.csite = {creg=Qppm_ast.C;cidx=Lit 0} in
@@ -263,7 +263,7 @@ let check_escaping_ite_refusals () =
      Qppm_ast.MeasP ([source_factor 0 Qppm_ast.Z;port],dst)])} in
   match Rules1.compile trivial source with
   | _ -> fail "parameter-branch preparation escaped and selected an inactive source port"
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 let check_rotation_alias_contract () =
   let contains needle text =
@@ -292,10 +292,10 @@ let check_rotation_alias_contract () =
         ;{(source_factor 1 Qppm_ast.Z) with qubit=Var "b"}] false;
   (match Rules1.compile trivial (source [source_factor 0 Qppm_ast.X;source_factor 0 Qppm_ast.Z]) with
    | _ -> fail "anti-Hermitian aliased rotation was accepted"
-   | exception Rules1.Refuse1 _ -> ());
+   | exception Lowering_context.Refuse1 _ -> ());
   (match Rules1.compile trivial (source []) with
    | _ -> fail "empty rotation axis was accepted by the public compiler API"
-   | exception Rules1.Refuse1 _ -> ())
+   | exception Lowering_context.Refuse1 _ -> ())
 
 let () =
   check_descriptor "singleton" Code.steane [source_factor 0 Qppm_ast.Y] 1;

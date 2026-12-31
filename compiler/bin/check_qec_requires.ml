@@ -390,7 +390,7 @@ let () =
       | Some g -> g.Qec_ast.grequires | None -> [] in
     let form (e : idx) = Sysc_lin.exact (fold e) in
     let at_least (pairs : (idx * idx) list) (a : idx) (b : idx) : bool =
-      (match Sysc_listing.lit_diff a b with Some k -> k >= 0 | None -> false)
+      (match Listing_walk.lit_diff a b with Some k -> k >= 0 | None -> false)
       || Sysc_lin.provable_ge (Sysc_lin.fsub (form a) (form b))
       || (try Sysc_prove.geq a b with _ -> false)
       || (pairs <> []

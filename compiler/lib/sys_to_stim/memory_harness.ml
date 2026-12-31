@@ -12,7 +12,6 @@
 
    Entry point: [build]. *)
 
-open Gexpr
 module A = Sys_ast
 module E = Sys_expand
 

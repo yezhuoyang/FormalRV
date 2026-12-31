@@ -218,14 +218,14 @@ let () =
          | dm :: prep :: rest -> seq_all ((dm :: rest) @ [ prep ])
          | _ -> Skip));
   (* ---- `cat-rotations-outside` on a block with several logical qubits ---- *)
-  let ladder k = Sysc_expand.ladder_prefix ^ k ^ "__Toy" in
+  let ladder k = Expand_env.ladder_prefix ^ k ^ "__Toy" in
   let cq = QP (var "cq") and row k = QD (var "dbase" +! lit k) in
   (* two rows: logical Z on one qubit; logical Y a CY on it and a CNOT onto the rest of the X row *)
   let z_ladder = Cases (var "sel", [ (0, Op (G2 ("CZ", cq, row 0))); (1, Op (G2 ("CZ", cq, row 1))) ]) in
   let y_ladder = Cases (var "sel",
       [ (0, Seq (Op (G2 ("CY", cq, row 0)), Op (G2 ("CNOT", cq, row 2)))); (1, Op (G2 ("CY", cq, row 1))) ]) in
-  let calling name = Call (name, [ var "w0"; var (Sysc_expand.base_var "k") +! lit 0; lit 0 ]) in
-  let item = Sysc_expand.has_prefix "synthItem" in
+  let calling name = Call (name, [ var "w0"; var (Expand_env.base_var "k") +! lit 0; lit 0 ]) in
+  let item = Expand_env.has_prefix "synthItem" in
   let units =
     [ ("synthItemZ21__Data", calling (ladder "Y")); ("synthItemZ5__Data", calling (ladder "Z"))
     ; ("synthItemZ3__Data", Skip); (ladder "Y", y_ladder); (ladder "Z", z_ladder) ] in
@@ -254,7 +254,7 @@ let () =
       ; Def ("k", lit (2 * rounds), GPhys)
       ; For ("s", lit 0, lit rounds, seq_all
           [ Op (G1 ("H", k (s *! lit 2)))
-          ; Call (ladder "Z", [ lit sel; var (Sysc_expand.base_var "k") +! (s *! lit 2); lit 0 ])
+          ; Call (ladder "Z", [ lit sel; var (Expand_env.base_var "k") +! (s *! lit 2); lit 0 ])
           ; Op (G2 ("CZ", k (s *! lit 2), QD (lit 2)))
           ; Op (G2 ("CNOT", k (s *! lit 2), m))
           ; Op (Meas (Sys_ast.BX, k (s *! lit 2), rec_ (s *! lit 2)))
@@ -262,7 +262,7 @@ let () =
           ; Op (G2 ("CNOT", k (s *! lit 2 +! lit 1), m))
           ; Op (Meas (Sys_ast.BX, k (s *! lit 2 +! lit 1), rec_ (s *! lit 2 +! lit 1))) ])
       ; Op (Meas (Sys_ast.BZ, m, rec_ (lit (2 * rounds)))) ] in
-  let env = [ (Sysc_expand.base_var "k", lit (d + 1)) ] in
+  let env = [ (Expand_env.base_var "k", lit (d + 1)) ] in
   let formals = [ "sel"; "cq"; "dbase" ] in
   Sysc_cat_gates.reset ();
   let z_turned = Sysc_cat_gates.apply (ladder "Z") z_ladder in

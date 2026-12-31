@@ -101,7 +101,7 @@ let windows (f : sys_file) : (int * int) list =
   go 1 f.body
 (* the span of the one round helper whose name ends with [suffix] *)
 let round_span (f : sys_file) (suffix : string) : int =
-  match List.filter (fun (g : gadget) -> Sysc_expand.is_round_helper g.gname && String.ends_with ~suffix g.gname)
+  match List.filter (fun (g : gadget) -> Expand_env.is_round_helper g.gname && String.ends_with ~suffix g.gname)
           f.gadgets with
   | [ g ] -> lit "a round helper's span" g.gspan
   | gs -> Printf.printf "FAIL cell decode: %d round helpers named *%s\n" (List.length gs) suffix; exit 1

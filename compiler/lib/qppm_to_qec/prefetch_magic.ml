@@ -48,7 +48,7 @@ let leading (g : gadget) : (magic_kind * band * prog) option =
 
 (* `prefetch-requests`: the first `alloc LogicalAncilla[lo, hi); 1 magic |K> -> LogicalAncilla[lo, hi)` among the
    statements of a list.  Every `alloc` is a fresh group, so nothing before this one names these blocks
-   (`Sysc_expand.port_of` refuses a block with no allocation), and a state delivered earlier is the same channel on
+   (`Expand_operands.port_of` refuses a block with no allocation), and a state delivered earlier is the same channel on
    them.  Not proved in Lean: the delivery half of the locality law (docs/design/QEC_TO_SYS_PASSES.md). *)
 let split_request (items : prog list) : (magic_kind * band * prog list) option =
   let literal (b : band) = match fold (Sub (b.hi, b.lo)) with Lit w -> w > 0 | _ -> false in
@@ -156,7 +156,7 @@ let apply (f : qec_file) : qec_file * (string * string) list =
          | n :: _ -> go (List.filter (( <> ) n) chosen) ((n, m) :: dropped)
          | [] -> (f, List.map (fun n -> (n, m)) chosen @ dropped)) in
   (* only a gadget the .qec itself calls: a gadget invoked otherwise (the rotation items, which the
-     staged compiler's word walk calls; Sysc_expand `synthItem`) would lose its request with no
+     staged compiler's word walk calls; Expand_rotations `synthItem`) would lose its request with no
      delivery in its place, and the validator sees no call to check *)
   let calls = List.fold_left (fun acc g -> called acc g.gbody) (called [] f.body) f.gadgets in
   let all = List.filter_map (fun g ->

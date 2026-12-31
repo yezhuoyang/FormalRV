@@ -4,7 +4,7 @@
      P2 expand     Sysc_expand     templates over virtual qubits            C2 Sysc_templates.check
      P3 maintain   in P2 or P7     idle maintenance, explicit or background
      P4 syscalls   Sysc_syscall    requests, releases, routes               C4 Sysc_check.syscalls
-     P5 allocate   Sysc_alloc      ancilla indices, invented records        C5 Sysc_keep.c5
+     P5 allocate   Sysc_alloc      ancilla indices, invented records        C5 Allocation_overlap.c5
      P6 schedule   Sysc_schedule   times, periods, machine services         C6 capacity, dependences, spans
      P7 assemble   this module     headers, spans, machine and spec blocks
 
@@ -126,7 +126,7 @@ and listing_inputs =
 (* The listing checkers, on any listing: the report lines, or a refusal.
    L1: the helpers' gate content, read back from the listing as printed.
    L2: the listing against the work the .qec demands. *)
-let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_kept = false) (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
+let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_kept = false) (i : listing_inputs) (file : Sys_ast.sys_file) : string list =
   let report_only = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
   let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
   (* L1 header, always on: the listing's program header prints the data width of the `.qec`
@@ -134,21 +134,21 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
      for a file without a data family), equal at every valuation: identical normal forms, else
      the prover in the empty context (no `requires`, no parameter value).  The VM bounds every
      data operand by the printed width.  Silent when it holds. *)
-  (match Sysc_listing.header_data_width_is_layout i.lqec file with
+  (match Round_blocks.header_data_width_is_layout i.lqec file with
    | true -> ()
    | false ->
        refuse "L1 (listing header) refused: the program header prints the data width %s, which is not proved equal to the data register %s that the .qec families declare"
-         (Gexpr.pp (Gexpr.fold file.Sys_ast.ftotals.Sys_ast.t_data)) (Gexpr.pp (Sysc_listing.data_layout_total i.lqec))
-   | exception Sysc_listing.Refusal m -> refuse "L1 (listing header) refused: %s" m);
+         (Gexpr.pp (Gexpr.fold file.Sys_ast.ftotals.Sys_ast.t_data)) (Gexpr.pp (Round_blocks.data_layout_total i.lqec))
+   | exception Listing_walk.Refusal m -> refuse "L1 (listing header) refused: %s" m);
   (* the operations' durations: C6's dependence check runs inside K6 *)
-  let dur = Sysc_keep.durations_of i.lmachine in
-  Sysc_keep.c6_durations := Some dur;
+  let dur = Scope_order.durations_of i.lmachine in
+  Scope_order.c6_durations := Some dur;
   (* the callees' footprints, for a loop of calls as one item *)
-  Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
-  Hashtbl.reset Sysc_keep.c6_footprints;
-  Hashtbl.reset Sysc_keep.serial_fits;
-  let rep = Sysc_keep.c6_report in
-  rep.Sysc_keep.ordered <- 0; rep.Sysc_keep.not_compared <- 0; rep.Sysc_keep.c6_open <- [];
+  Scope_order.c6_gadgets := file.Sys_ast.gadgets;
+  Hashtbl.reset Scope_order.c6_footprints;
+  Hashtbl.reset Trip_order.serial_fits;
+  let rep = Kept_schedule.c6_report in
+  rep.Scope_order.ordered <- 0; rep.Scope_order.not_compared <- 0; rep.Scope_order.c6_open <- [];
   (* K6 again, on this listing, when the allocated units were kept *)
   List.iter (fun (u : unit_) ->
     let body = if u.uprogram then Some file.Sys_ast.body
@@ -158,27 +158,27 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
     | None -> refuse "K6 (the listing keeps the operations) refused: the listing has no unit `%s`" u.uname
     | Some b ->
         let t0 = Unix.gettimeofday () in
-        (try Sysc_keep.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
-         with Sysc_keep.Changed m -> refuse "K6 (the listing keeps the operations) refused: %s" m);
+        (try Kept_schedule.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
+         with Canonical_keys.Changed m -> refuse "K6 (the listing keeps the operations) refused: %s" m);
         let dt = Unix.gettimeofday () -. t0 in
         if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   K6+C6 %-22s %8.2f s\n%!" u.uname dt) i.lasc;
   (* C6, spans: every unit ends within its declared span (design 4.8) *)
-  let sr = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
-  Sysc_keep.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
-  (match List.rev sr.Sysc_keep.span_open with
+  let sr = { Declared_spans.span_proved = 0; span_not_compared = 0; span_open = [] } in
+  Declared_spans.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
+  (match List.rev sr.Declared_spans.span_open with
    | x :: rest when not report_only ->
        refuse "C6 (declared spans) refused: %s%s" x
          (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
    | _ -> ());
   (* C6, dependences between the trips of a loop (F32): from the listing alone *)
-  let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
+  let tr = { Trip_order.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
   List.iter (fun (g : Sys_ast.gadget) ->
     let t0 = Unix.gettimeofday () in
-    Sysc_keep.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody;
+    Trip_order.c6_trips ~dur tr g.Sys_ast.gname g.Sys_ast.gbody;
     let dt = Unix.gettimeofday () -. t0 in
     if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C6 trips %-22s %8.2f s\n%!" g.Sys_ast.gname dt) file.Sys_ast.gadgets;
-  Sysc_keep.c6_trips ~dur tr "program" file.Sys_ast.body;
-  (match List.rev tr.Sysc_keep.trip_open with
+  Trip_order.c6_trips ~dur tr "program" file.Sys_ast.body;
+  (match List.rev tr.Trip_order.trip_open with
    | x :: rest when not report_only ->
        refuse "C6 (dependences between trips) refused: %s%s" x
          (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
@@ -187,111 +187,111 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
     (* the first count is of pairs examined: two operations of two trips that overlap in time, or
        that may share a cell; each is proved apart in cells or in order in time, or is listed *)
     [ Printf.sprintf "C6 trips: %d trip pairs examined (apart in cells or in order in time unless listed), %d loops not compared, %d not proved, %d overlapping loops unverified"
-        tr.Sysc_keep.trip_pairs tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open)
-        (List.length tr.Sysc_keep.trip_unverified) ]
+        tr.Trip_order.trip_pairs tr.Trip_order.trip_not_compared (List.length tr.Trip_order.trip_open)
+        (List.length tr.Trip_order.trip_unverified) ]
     (* every overlapping loop the check could not compare: an open obligation, listed in full *)
-    @ List.map (fun m -> "C6 trips unverified: " ^ m) (List.rev tr.Sysc_keep.trip_unverified) @
+    @ List.map (fun m -> "C6 trips unverified: " ^ m) (List.rev tr.Trip_order.trip_unverified) @
     (if i.lasc = [] then [] else
        [ Printf.sprintf "C6 dependences (within scopes): %d orderings proved, %d not compared, %d violated"
-           rep.Sysc_keep.ordered rep.Sysc_keep.not_compared (List.length rep.Sysc_keep.c6_open) ])
+           rep.Scope_order.ordered rep.Scope_order.not_compared (List.length rep.Scope_order.c6_open) ])
     @ [ Printf.sprintf "C6 spans: %d ends proved within their unit's declared span%s, %d scopes not compared, %d not proved"
-          sr.Sysc_keep.span_proved
-          (if !Sysc_keep.c6_point_proved = 0 then ""
-           else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" !Sysc_keep.c6_point_proved)
-          sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open) ]
+          sr.Declared_spans.span_proved
+          (if !Allocation_overlap.c6_point_proved = 0 then ""
+           else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" !Allocation_overlap.c6_point_proved)
+          sr.Declared_spans.span_not_compared (List.length sr.Declared_spans.span_open) ]
     (* report-only mode lists up to 400, as L3 does: the open obligations a prover change is judged on *)
-    @ List.filteri (fun k _ -> k < (if report_only then 400 else 12)) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Sysc_keep.span_open)) in
+    @ List.filteri (fun k _ -> k < (if report_only then 400 else 12)) (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Declared_spans.span_open)) in
   (* the round helpers' names are read with the file's codes (a replayed dump has not run P2) *)
-  Sysc_expand.file_codes := (if Qec_families.is_multi i.lqec then i.lqec.Qec_ast.codes else []);
+  Expand_env.file_codes := (if Qec_families.is_multi i.lqec then i.lqec.Qec_ast.codes else []);
   let tm name f = let t0 = Unix.gettimeofday () in let r = f () in
     let dt = Unix.gettimeofday () -. t0 in
     if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   %-30s %8.2f s\n%!" name dt; r in
-  let l = try tm "L1 templates" @@ fun () -> Sysc_listing.templates ~local_rounds:i.llocal_rounds ~machine:i.lmachine ~code:i.lcode file
-    with Sysc_listing.Refusal m -> refuse "L1 (listing templates) refused: %s" m in
+  let l = try tm "L1 templates" @@ fun () -> Helper_check.templates ~local_rounds:i.llocal_rounds ~machine:i.lmachine ~code:i.lcode file
+    with Listing_walk.Refusal m -> refuse "L1 (listing templates) refused: %s" m in
   (* `local-rounds` only (off, neither check runs): L1r, a completed route
      before every two-qubit gate outside the compiler helpers, and L2b, every call of a
      patch-local round helper names one block *)
   let routed = if not i.llocal_rounds then 0 else
-    try Sysc_listing.routes_present ~machine:i.lmachine file
-    with Sysc_listing.Refusal m -> refuse "L1 (listing routes) refused: %s" m in
+    try Helper_check.routes_present ~machine:i.lmachine file
+    with Listing_walk.Refusal m -> refuse "L1 (listing routes) refused: %s" m in
   (* L2b accepts only a whole proof: a call that is not proved, or a run over some units only
      (a tool's), refuses.  [blocks]: the judgement `compile` already made of this listing, or
      ([blocks_kept]) of the listing before its contract block was derived, equal to this one in
-     everything L2b reads (Sysc_listing.round_blocks_or_kept). *)
+     everything L2b reads (Round_blocks.round_blocks_or_kept). *)
   let blocks = if not i.llocal_rounds then None else
     let b = match blocks with
       | Some b -> b
-      | None -> (try Sysc_listing.round_blocks ~machine:i.lmachine ~code:i.lcode i.lqec file
-                 with Sysc_listing.Refusal m -> refuse "L2 (round blocks) refused: %s" m) in
-    if b.Sysc_listing.rb_partial then refuse "L2 (round blocks) refused: only some units were read (partial); not an acceptance";
-    (match b.Sysc_listing.rb_unproved with
+      | None -> (try Round_blocks.round_blocks ~machine:i.lmachine ~code:i.lcode i.lqec file
+                 with Listing_walk.Refusal m -> refuse "L2 (round blocks) refused: %s" m) in
+    if b.Round_blocks.rb_partial then refuse "L2 (round blocks) refused: only some units were read (partial); not an acceptance";
+    (match b.Round_blocks.rb_unproved with
      | [] -> ()
      | (_, m) :: rest -> refuse "L2 (round blocks) refused: %s%s" m
                            (if rest = [] then "" else Printf.sprintf " (and calls of %d more round helpers)" (List.length rest)));
     Some b in
-  let d = try tm "L2 demand" @@ fun () -> Sysc_listing.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
-    with Sysc_listing.Refusal m -> refuse "L2 (listing demand) refused: %s" m in
+  let d = try tm "L2 demand" @@ fun () -> Work_demand.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
+    with Listing_walk.Refusal m -> refuse "L2 (listing demand) refused: %s" m in
   let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
-  (match d.Sysc_listing.unproved with
+  (match d.Work_demand.unproved with
    | [] -> ()
    | x :: _ -> refuse "L2 (listing demand) refused: not proved at least the demand at every valuation: %s%s"
-                 (line x) (match List.length d.Sysc_listing.unproved with
+                 (line x) (match List.length d.Work_demand.unproved with
                            | 1 -> "" | n -> Printf.sprintf " (and %d more)" (n - 1)));
   [ Printf.sprintf "L1 listing templates: in the emitted listing, %d round-helper checks measure their declared rows, %d representative alternatives are their declared rows"
-      l.Sysc_listing.round_checks l.Sysc_listing.alternatives
-    ^ (if l.Sysc_listing.fan_calls = 0 then "" else
-         Printf.sprintf "; %d fan calls pass a requested |0> workspace" l.Sysc_listing.fan_calls) ]
+      l.Helper_check.round_checks l.Helper_check.alternatives
+    ^ (if l.Helper_check.fan_calls = 0 then "" else
+         Printf.sprintf "; %d fan calls pass a requested |0> workspace" l.Helper_check.fan_calls) ]
   (* printed with `local-rounds` only, so that every other report is unchanged *)
   @ (match blocks with
      | None -> []
      | Some blocks ->
        [ Printf.sprintf "L1 listing routes: %d two-qubit gates outside the compiler helpers have a completed route over both operands in their scope; round-helper gates within their own patch need none when its code is one planar patch (local-rounds)" routed
        ; Printf.sprintf "L2 round blocks: %d calls of round helpers that use the exemption (their code is one planar patch, a gate of theirs has no route) name one block of their code: %d data calls inside a data family's extent (b = base + k*n, 0 <= k < count), %d data calls aligned only: proved (1) b = k*n, a block boundary of the single-code data register, (2) the listing's program header prints a data width equal to the families' total n*sum(counts), and (3) the calling unit's data frame is within that total; that the window lies inside the register is NOT proved by L2b and rests on the VM's register bound against those printed widths at the executed values (and on K6), %d logical-ancilla calls on one block of a range the unit requests as a patch before the call, every release, `consumes` and call of the unit proved apart from the window until the call ends; 0 not proved; %d calls of planar round helpers that keep every route are not exempt (local-rounds); %s"
-           (blocks.Sysc_listing.rb_data_extent + blocks.Sysc_listing.rb_data_aligned + blocks.Sysc_listing.rb_held)
-           blocks.Sysc_listing.rb_data_extent blocks.Sysc_listing.rb_data_aligned blocks.Sysc_listing.rb_held
-           blocks.Sysc_listing.rb_routed
+           (blocks.Round_blocks.rb_data_extent + blocks.Round_blocks.rb_data_aligned + blocks.Round_blocks.rb_held)
+           blocks.Round_blocks.rb_data_extent blocks.Round_blocks.rb_data_aligned blocks.Round_blocks.rb_held
+           blocks.Round_blocks.rb_routed
            (if blocks_kept then "judged before the contract block was derived, the final listing equal in everything the check reads"
             else "judged on the final listing") ])
   @ [ Printf.sprintf "L2 listing demand: %d units; %d census entries equal the demand of the .qec, %d exceed it%s; %d compiler-introduced units without a .qec demand"
-      d.Sysc_listing.units d.Sysc_listing.exact (List.length d.Sysc_listing.more)
-      (if d.Sysc_listing.at_point = 0 then ""
-       else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" d.Sysc_listing.at_point)
-      (List.length d.Sysc_listing.unchecked) ]
-  @ (if d.Sysc_listing.cadence = 0 then [] else
+      d.Work_demand.units d.Work_demand.exact (List.length d.Work_demand.more)
+      (if d.Work_demand.at_point = 0 then ""
+       else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" d.Work_demand.at_point)
+      (List.length d.Work_demand.unchecked) ]
+  @ (if d.Work_demand.cadence = 0 then [] else
        [ Printf.sprintf "L2 idle cadence: %d idle-maintenance entries of this multi-code file are checked as \
                          listing >= ceil(rounds * wall / span), the wall of the extraction from the scheduled \
                          spans of its slots' round helpers and the span of the family's base round helper \
-                         (the listing's own gadgets)" d.Sysc_listing.cadence ])
-  @ List.map (fun x -> "L2 more: " ^ line x) d.Sysc_listing.more
-  @ List.map (fun u -> "L2 unchecked: " ^ u) d.Sysc_listing.unchecked
-  @ (let r = try tm "L3 records" @@ fun () -> Sysc_listing.records ~machine:i.lmachine file
-       with Sysc_listing.Refusal m -> refuse "L3 (record discipline) refused: %s" m in
+                         (the listing's own gadgets)" d.Work_demand.cadence ])
+  @ List.map (fun x -> "L2 more: " ^ line x) d.Work_demand.more
+  @ List.map (fun u -> "L2 unchecked: " ^ u) d.Work_demand.unchecked
+  @ (let r = try tm "L3 records" @@ fun () -> Record_discipline.records ~machine:i.lmachine file
+       with Listing_walk.Refusal m -> refuse "L3 (record discipline) refused: %s" m in
      let some tag l = List.filteri (fun k _ -> k < (if Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" then 400 else 6)) (List.map (fun x -> "L3 " ^ tag ^ ": " ^ x) (List.rev l)) in
      let fail what l = match List.rev l with
        | [] -> ()
        | _ when Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" -> ()   (* development: report, do not refuse *)
        | x :: rest -> refuse "L3 (record discipline) refused: %s: %s%s" what x
                         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest)) in
-     fail "a decode band is not tiled exactly by writes" r.Sysc_listing.untiled;
-     fail "syndrome bits are written and read by no decode" r.Sysc_listing.undecoded;
-     fail "a decode is not proved to start after its writes" r.Sysc_listing.order_open;
+     fail "a decode band is not tiled exactly by writes" r.Record_discipline.untiled;
+     fail "syndrome bits are written and read by no decode" r.Record_discipline.undecoded;
+     fail "a decode is not proved to start after its writes" r.Record_discipline.order_open;
      (* a unit whose own decodes and syndrome writes stay unmatched: refused like an untiled
         decode at the top (its records are not handed to callers, which would only grow them) *)
-     fail "a unit leaves its own decodes and syndrome writes unmatched" r.Sysc_listing.unmatched_units;
+     fail "a unit leaves its own decodes and syndrome writes unmatched" r.Record_discipline.unmatched_units;
      [ Printf.sprintf "L3 record discipline: %d decode bands tiled exactly by writes; the decode starts after its writes: %d proved, %d open; %d decode bands not tiled, %d syndrome writes not decoded, %d units leave records to their callers"
-         r.Sysc_listing.tiled r.Sysc_listing.order_proved (List.length r.Sysc_listing.order_open)
-         (List.length r.Sysc_listing.untiled) (List.length r.Sysc_listing.undecoded)
-         (List.length r.Sysc_listing.open_units) ]
-     @ some "NOT TILED" r.Sysc_listing.untiled @ some "NOT DECODED" r.Sysc_listing.undecoded
-     @ some "order open" r.Sysc_listing.order_open
-     @ some "open unit" r.Sysc_listing.open_units
+         r.Record_discipline.tiled r.Record_discipline.order_proved (List.length r.Record_discipline.order_open)
+         (List.length r.Record_discipline.untiled) (List.length r.Record_discipline.undecoded)
+         (List.length r.Record_discipline.open_units) ]
+     @ some "NOT TILED" r.Record_discipline.untiled @ some "NOT DECODED" r.Record_discipline.undecoded
+     @ some "order open" r.Record_discipline.order_open
+     @ some "open unit" r.Record_discipline.open_units
      (* every unit whose own records stay unmatched (refused above), listed in full *)
-     @ (match r.Sysc_listing.unmatched_units with
+     @ (match r.Record_discipline.unmatched_units with
         | [] -> []
         | l -> Printf.sprintf "L3 unmatched: %d units leave their own decodes and syndrome writes unmatched (refused; not handed to callers)"
                  (List.length l)
                :: List.map (fun m -> "L3 unmatched unit: " ^ m) (List.rev l))
-     @ (match r.Sysc_listing.masked_units with
+     @ (match r.Record_discipline.masked_units with
         | [] -> []
         | l -> [ Printf.sprintf "L3 masked slots: %d units decode slots their extraction never writes (the excluded members of a family merge): %s"
                    (List.length l) (String.concat ", " (List.rev l)) ]))
@@ -317,12 +317,12 @@ type c5_inputs =
   ; c5_units : unit_ list }
 
 (* C5 on every unit (or those of SYSC_C5_UNITS); per-unit times under SYSC_PROFILE *)
-let c5_run (i : c5_inputs) : Sysc_keep.c5_report =
-  let c5 = { Sysc_keep.separations = 0; c5_open = [] } in
+let c5_run (i : c5_inputs) : Allocation_overlap.c5_report =
+  let c5 = { Allocation_overlap.separations = 0; c5_open = [] } in
   let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
   List.iter (fun (u : unit_) ->
     let t0 = Unix.gettimeofday () in
-    ignore (Sysc_keep.c5 ~helper_width:i.c5_helper_width
+    ignore (Allocation_overlap.c5 ~helper_width:i.c5_helper_width
       ~width_of:(fun n -> List.assoc_opt n i.c5_widths)
       ~formals_of:(fun n -> match List.find_opt (fun (x : unit_) -> x.uname = n) i.c5_units with
         | Some x -> x.uformals | None -> [])
@@ -356,13 +356,13 @@ let cap_of (name : string) (o : string) : int option =
   if String.length o > String.length pre && String.sub o 0 (String.length pre) = pre then
     Option.map (max 1) (int_of_string_opt (String.sub o (String.length pre) (String.length o - String.length pre)))
   else None
-(* `adaptive-pitch=K` (Sysc_schedule.adaptive_pitch) *)
+(* `adaptive-pitch=K` (Loop_windows.adaptive_pitch) *)
 let adaptive_cap_of = cap_of "adaptive-pitch"
-(* `independent-trips=K` (Sysc_schedule.independent_trips) *)
+(* `independent-trips=K` (Loop_windows.independent_trips) *)
 let trips_cap_of = cap_of "independent-trips"
 (* `round-room=K` (with `derive-contracts`): a round holds at most K check ancillas at once *)
 let room_cap_of = cap_of "round-room"
-(* `maintenance-routing=K`, `maintenance-classical=K` (Sysc_schedule.background_caps): a maintained
+(* `maintenance-routing=K`, `maintenance-classical=K` (Service_load.background_caps): a maintained
    block's round helpers schedule within K qubits/us of routing, K bits/us of classical data *)
 let maintenance_routing_of = cap_of "maintenance-routing"
 let maintenance_classical_of = cap_of "maintenance-classical"
@@ -415,10 +415,10 @@ let op_hold (m : Sysc_machine.t) (o : Sys_ast.op) : idx option =
   | Sys_ast.RequestMagic k ->
       let hold = Sysc_machine.magic_hold m k in
       Some (Lit (match Sysc_machine.slot_ns m k with Some p -> max p hold | None -> hold))
-  | Sys_ast.DecodeSyndrome _ -> Some (Sysc_machine.decode_latency_idx m (Sysc_keep.decode_bits o))
+  | Sys_ast.DecodeSyndrome _ -> Some (Sysc_machine.decode_latency_idx m (Scope_order.decode_bits o))
   | Sys_ast.DecodeSyndromeInput (_, input) ->
-      Some (fold (Add (Sysc_machine.decode_latency_idx m (Sysc_keep.decode_bits o), input)))
-  | Sys_ast.DecodeSyndromeStreamed _ -> Some (Sysc_keep.durations_of m o)
+      Some (fold (Add (Sysc_machine.decode_latency_idx m (Scope_order.decode_bits o), input)))
+  | Sys_ast.DecodeSyndromeStreamed _ -> Some (Scope_order.durations_of m o)
   | Sys_ast.PauliFrameUpdate | Sys_ast.PauliFrameTable | Sys_ast.ParityRecord _ -> Some (Lit m.Sysc_machine.frame_ns)
   (* a premise lasts its declared latency (docs/design/PREMISE_LAYER.md) *)
   | Sys_ast.Premise n -> Some (Lit (Premise_decl.field (Sysc_machine.premise m n) "latency"))
@@ -431,7 +431,7 @@ let premise_workspace (m : Sysc_machine.t) (n : string) : int =
   | None -> 0
 
 let rec qubits_contracts ?(region = false) ~(machine : Sysc_machine.t) ~(patch : (int * int) option)
-    ~(params : Sysc_box.env) ~(roots : string list) ~(footprint : string -> Sysc_schedule.fp list option)
+    ~(params : Sysc_box.env) ~(roots : string list) ~(footprint : string -> Footprints.fp list option)
     ~(data_register : int option) ~(helper : string -> int option) (gadgets : Sys_ast.gadget list)
     (program : Sys_ast.prog) : qubits_contracts =
   let machine_qubits = machine.Sysc_machine.qubits in
@@ -493,7 +493,7 @@ let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (
    process has them (each module's `reset`).  So the pass `local-rounds` runs after a `Reroute` is the
    compile `keep-routes` names, byte for byte, and a compile does not depend on the compiles before it
    in the process (test/pass_state).  Not reset: what the caller sets before a compile (`point` and its tables and texts,
-   Sysc_expand.explicit_maintenance, the printer's normaliser), the hooks modules wire at start-up, and
+   Expand_maintenance.explicit_maintenance, the printer's normaliser), the hooks modules wire at start-up, and
    Sysc_lin.facts_gen, which only stamps memo entries and so never repeats: the default rule moves it on at
    every entry and exit, and under `fact-contexts` a generation names one fact context and one given out
    after a reset is new (Sysc_lin.fresh_gen). *)
@@ -511,10 +511,10 @@ let set_prover_options (opts : string list) =
   Sysc_lin.fact_contexts := List.mem "fact-contexts" opts;
   Sysc_lin.normal_keys := List.mem "normal-keys" opts;
   Sysc_lin.opaque_keys := List.mem "opaque-keys" opts;
-  Sysc_keep.presence_cap := List.mem "presence-cap" opts;
-  Sysc_keep.empty_ranges := List.mem "empty-ranges" opts;
+  Allocation_overlap.presence_cap := List.mem "presence-cap" opts;
+  Trip_order.empty_ranges := List.mem "empty-ranges" opts;
   Sysc_prove.atom_bounds_checks := List.mem "atom-bounds" opts;
-  Sysc_listing.census_forms := List.mem "census-forms" opts
+  Work_demand.census_forms := List.mem "census-forms" opts
 
 let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_checks = true)
     ?(budgets : (string * string * int) list = []) ?(machine_inputs : string list = [])
@@ -534,7 +534,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
      margin), at most four times; the compile is refused only when that does not end it. *)
   let extra = Sysc_machine.zero_services () and replans = ref 0 and first_over = ref None in
   let rec run (routed : (string * string) list) =
-    Sysc_schedule.last_over := None;
+    Service_load.last_over := None;
     match Gexpr.with_physical_fold_cache (fun () ->
         compile_shared ~routed ~extra ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~machine ~spec_text input) with
     | out -> out
@@ -542,7 +542,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
         List.iter (fun (h, m) -> Printf.eprintf "[sysc] local-rounds: `%s` keeps its routes: %s\n%!" h m) more;
         run (routed @ more)
     | exception (Sysc_ir.Refused msg as e) ->
-        (match !Sysc_schedule.last_over, !first_over with
+        (match !Service_load.last_over, !first_over with
          (* `replan-once`: the same finding after a plan that held it back: more of it will not help *)
          | Some _, Some first when first = msg && List.mem "replan-once" opts -> raise e
          | Some (i, excess, m), _ when m = msg && excess > 0 && !replans < 4 ->
@@ -561,7 +561,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
   let out = run (List.map (fun h -> (h, "named by `keep-routes`")) kept) in
   (* a named helper must be a round helper of this listing: a misspelt name would be silently inert *)
   List.iter (fun h ->
-    if not (Sysc_expand.is_round_helper h && List.exists (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = h) out.file.Sys_ast.gadgets)
+    if not (Expand_env.is_round_helper h && List.exists (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = h) out.file.Sys_ast.gadgets)
     then refuse "`keep-routes` names `%s`, which is not a round helper of this listing" h) kept;
   out
 
@@ -628,8 +628,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         (Lit 0) (Qec_families.data fs) in
   (* the block size of a compiler helper: its own code's (multi-code), else the file's *)
   let helper_n name =
-    if Sysc_expand.is_round_helper name then (Sysc_expand.helper_code code name).Code.n
-    else (Sysc_expand.tagged_code code name).Code.n in
+    if Expand_env.is_round_helper name then (Expand_env.helper_code code name).Code.n
+    else (Expand_env.tagged_code code name).Code.n in
   (* `derive-contracts`: the check ancillas a round holds at once.  Without the option it is
      the round helper's authored qubit limit; with it, what the machine has beside the qubits
      the VM charges before any ancilla is requested at the point: the data register and, under
@@ -658,32 +658,32 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       if not (List.mem_assoc name !point_texts) then Sys_ast.register_table name entries)
       (Rotation_synthesis.tables ());
   Sys_ast.certificates := [];
-  Sysc_expand.colour_rounds := List.mem "colour-rounds" opts;
-  Sysc_expand.route_rounds := List.mem "route-rounds" opts;
-  Sysc_expand.layered_windows := List.mem "layered-windows" opts;
+  Expand_checks.colour_rounds := List.mem "colour-rounds" opts;
+  Expand_checks.route_rounds := List.mem "route-rounds" opts;
+  Expand_windows.layered_windows := List.mem "layered-windows" opts;
   Table_numbers.enabled := List.mem "table-numbers" opts;
-  Sysc_schedule.stream_decodes := List.mem "stream-decodes" opts;
-  Sysc_schedule.stream_records := List.mem "stream-records" opts;
-  Sysc_listing.div_blocks := List.mem "div-blocks" opts;
-  Sysc_listing.site_blocks := List.mem "site-blocks" opts;
-  Sysc_expand.round_major := List.mem "round-major" opts || List.mem "seam-rounds" opts;
-  Sysc_expand.layered_rounds := List.mem "layered-rounds" opts;
-  Sysc_expand.transversal_layers := List.mem "transversal-layers" opts;
-  Sysc_expand.reset_once := List.mem "reset-once" opts;
-  Sysc_expand.merge_prep := List.mem "merge-prep" opts;
-  Sysc_expand.seam_rounds := List.mem "seam-rounds" opts;
+  Service_demand.stream_decodes := List.mem "stream-decodes" opts;
+  Service_demand.stream_records := List.mem "stream-records" opts;
+  Round_blocks.div_blocks := List.mem "div-blocks" opts;
+  Round_blocks.site_blocks := List.mem "site-blocks" opts;
+  Expand_checks.round_major := List.mem "round-major" opts || List.mem "seam-rounds" opts;
+  Expand_checks.layered_rounds := List.mem "layered-rounds" opts;
+  Expand_checks.transversal_layers := List.mem "transversal-layers" opts;
+  Expand_checks.reset_once := List.mem "reset-once" opts;
+  Expand_checks.merge_prep := List.mem "merge-prep" opts;
+  Expand_checks.seam_rounds := List.mem "seam-rounds" opts;
   (* `premise=NAME` (docs/design/PREMISE_LAYER.md): a paper's undemonstrated construction lowered to the
      machine file's `spec premise.NAME`; a figure that uses one is conditional on it *)
   (* `premise=NAME@CODE`: only the constructions whose blocks are all of code CODE, a code of the program *)
-  Sysc_expand.premise_codes := [];
+  Expand_premise.premise_codes := [];
   (* `premise=NAME:GADGET` (the `call` kind): each call of GADGET or of a copy of it is the declared premise *)
-  Sysc_expand.premise_calls := List.filter_map (fun o ->
+  Expand_premise.premise_calls := List.filter_map (fun o ->
       if String.length o > 8 && String.sub o 0 8 = "premise=" && String.contains o ':' then begin
         let k = String.sub o 8 (String.length o - 8) in
         let i = String.index k ':' in
         let name = String.sub k 0 i and g = String.sub k (i + 1) (String.length k - i - 1) in
         if name = "" || g = "" then refuse "`premise=%s`: the call kind is `premise=NAME:GADGET`" k;
-        if List.mem name Sysc_expand.premise_kinds then
+        if List.mem name Expand_premise.premise_kinds then
           refuse "`premise=%s`: `%s` names a lowering of its own; a call premise needs a name of its own" k name;
         let n = String.length g in
         if not (List.exists (fun (x : Qec_ast.gadget) -> let x = x.Qec_ast.gname in
@@ -692,7 +692,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         ignore (Sysc_machine.premise machine name);
         Some (name, g)
       end else None) opts;
-  Sysc_expand.premises := List.filter_map (fun o ->
+  Expand_premise.premises := List.filter_map (fun o ->
       if String.length o > 8 && String.sub o 0 8 = "premise=" && String.contains o ':' then
         Some (String.sub o 8 (String.index o ':' - 8))
       else if String.length o > 8 && String.sub o 0 8 = "premise=" then begin
@@ -704,28 +704,28 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
               let codes = List.map (fun (b : Code.block) -> b.Code.name) input.Qec_ast.codes in
               if not (List.mem c codes) then
                 refuse "`premise=%s@%s`: `%s` is not a code of the program (its codes: %s)" name c c (String.concat ", " codes);
-              Sysc_expand.premise_codes := (name, c) :: !Sysc_expand.premise_codes;
+              Expand_premise.premise_codes := (name, c) :: !Expand_premise.premise_codes;
               name in
-        if not (List.mem k Sysc_expand.premise_kinds) then
-          refuse "`premise=%s`: no lowering is named `%s` (known: %s)" k k (String.concat ", " Sysc_expand.premise_kinds);
+        if not (List.mem k Expand_premise.premise_kinds) then
+          refuse "`premise=%s`: no lowering is named `%s` (known: %s)" k k (String.concat ", " Expand_premise.premise_kinds);
         ignore (Sysc_machine.premise machine k);
         Some k
       end else None) opts;
-  Sysc_expand.seam_layer := List.mem "seam-layer" opts;
-  Sysc_expand.literal_members := List.mem "literal-members" opts;
-  Sysc_expand.cat_labels := List.mem "cat-labels" opts;
-  Sysc_expand.contact_rounds := List.mem "contact-rounds" opts;
+  Expand_checks.seam_layer := List.mem "seam-layer" opts;
+  Expand_checks.literal_members := List.mem "literal-members" opts;
+  Expand_checks.cat_labels := List.mem "cat-labels" opts;
+  Expand_env.contact_rounds := List.mem "contact-rounds" opts;
   Sysc_lin.kbase_apart := List.mem "contact-rounds" opts;
   Gexpr.keep_wide_powers := List.mem "seam-layer" opts || List.mem "wide-powers" opts;
-  Sysc_expand.clone_requires := List.mem "clone-requires" opts;
-  Sysc_expand.heavy_route := List.mem "heavy-route" opts;
-  Sysc_expand.local_rounds := List.mem "local-rounds" opts;
-  Sysc_expand.local_rounds_code := (if !Sysc_expand.local_rounds then Some code else None);
-  Sysc_expand.routed_helpers := List.map fst routed;
+  Expand_checks.clone_requires := List.mem "clone-requires" opts;
+  Expand_checks.heavy_route := List.mem "heavy-route" opts;
+  Expand_checks.local_rounds := List.mem "local-rounds" opts;
+  Expand_checks.local_rounds_code := (if !Expand_checks.local_rounds then Some code else None);
+  Expand_checks.routed_helpers := List.map fst routed;
   (* `local-rounds`: P4's patch-local operands of a round helper, and C4's own rule (neither
      for a helper that keeps its routes) *)
   let p4_local (u : unit_) = Sysc_syscall.patch_local ~code u in
-  let c4_local (u : unit_) = Sysc_expand.c4_local_rounds code u.uname in
+  let c4_local (u : unit_) = Expand_checks.c4_local_rounds code u.uname in
   (* The codes whose blocks background maintenance covers (a multi-code file: its data families'
      codes in order, then the encoded-ancilla code), and the round helpers their contracts are
      derived from. *)
@@ -737,20 +737,20 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             else acc @ [ fm.Qec_families.code ]) [] (Qec_families.data fs) in
         if List.exists (fun (c : Code.block) -> c.Code.name = code.Code.name) codes then codes
         else codes @ [ code ] in
-  (* a helper's code tag: a multi-code file's (Sysc_expand.code_tag, which P2 sets up; here from
+  (* a helper's code tag: a multi-code file's (Expand_env.code_tag, which P2 sets up; here from
      the families, so that the names are right before P2 too) *)
   let maintenance_rounds (c : Code.block) : string list =
     let tag = if families = None then None else Some c.Code.name in
     match c.Code.phases with
-    | [] -> [ Sysc_expand.round_helper_name ?code:tag ~port:false None ]
+    | [] -> [ Expand_env.round_helper_name ?code:tag ~port:false None ]
     | phases -> List.map (fun (ph : Code.phase) ->
-        Sysc_expand.round_helper_name ?code:tag ~port:false (Some ph.Code.pname)) phases in
+        Expand_env.round_helper_name ?code:tag ~port:false (Some ph.Code.pname)) phases in
   (* `maintenance-routing=K`, `maintenance-classical=K`: every maintenance round helper is routed
      (P4) and scheduled (P6) within K qubits/us of routing, K bits/us of classical data, before
      any of them is compiled: the reserve, the program's calls and the contracts of P3 read the
      same helper.  A round of all its checks at once is bursty (its measurements' bits in one
      measurement time); a share spreads it, and the block is charged at most the share. *)
-  Hashtbl.reset Sysc_schedule.background_caps;
+  Hashtbl.reset Service_load.background_caps;
   let share of_opt = List.fold_left (fun acc o -> match of_opt o with Some k -> min acc k | None -> acc) max_int opts in
   let routing_share = share maintenance_routing_of and classical_share = share maintenance_classical_of in
   if routing_share < max_int || classical_share < max_int then begin
@@ -759,15 +759,15 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     let cap = Array.make 5 max_int in
     cap.(3) <- classical_share;
     cap.(4) <- routing_share;
-    List.iter (fun name -> Hashtbl.replace Sysc_schedule.background_caps name cap)
+    List.iter (fun name -> Hashtbl.replace Service_load.background_caps name cap)
       (List.concat_map maintenance_rounds (maintained_codes ()))
   end;
   (* P4's route size: one route holds what the routing bandwidth delivers in a route's latency;
      a helper under a share is routed within its share *)
-  let p4_limit (u : unit_) : int = match Hashtbl.find_opt Sysc_schedule.background_caps u.uname with
+  let p4_limit (u : unit_) : int = match Hashtbl.find_opt Service_load.background_caps u.uname with
     | Some cap -> Sysc_syscall.route_limit { machine with Sysc_machine.routing_bw = min machine.Sysc_machine.routing_bw cap.(4) }
     | None -> Sysc_syscall.route_limit machine in
-  Sysc_expand.route_capacity := Sysc_syscall.route_limit machine;
+  Expand_checks.route_capacity := Sysc_syscall.route_limit machine;
   (* An authored resource_interface bounds the private qubits a call holds at once
      (`private_qubits`, checked by the VM against the call's peak less its borrows). *)
   let interface_private name =
@@ -787,21 +787,21 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | _ -> None in
   let cap_private name b = match interface_private name, b with
     | Some p, Some b -> Some (min p b) | Some p, None -> Some p | None, b -> b in
-  Sysc_expand.round_room := (fun name -> cap_private name @@
+  Expand_checks.round_room := (fun name -> cap_private name @@
     match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> Option.map (fun q -> q - helper_n name) (List.assoc_opt "qubits" d.System_contracts.fields)
     | None -> derived_room);
-  Sysc_expand.parallel_decode := List.mem "parallel-decode" opts;
-  Sysc_expand.independent_decodes := List.mem "independent-decodes" opts;
-  Sysc_expand.cell_decode := List.mem "cell-decode" opts;
-  Sysc_expand.cat_checks := List.mem "cat-checks" opts;
-  Sysc_expand.lattice_surgery := List.mem "lattice-surgery" opts;
-  Sysc_expand.defer_frames := List.mem "defer-frames" opts;
-  Sysc_expand.frame_widths := List.mem "frame-widths" opts;
-  Sysc_expand.extractors := List.mem "extractors" opts;
-  Sysc_schedule.early_readouts := List.mem "early-readouts" opts;
-  Sysc_expand.fan_ladders := List.mem "fan-ladders" opts;
-  Sysc_expand.fan_literals := List.mem "fan-literals" opts;
+  Expand_checks.parallel_decode := List.mem "parallel-decode" opts;
+  Expand_checks.independent_decodes := List.mem "independent-decodes" opts;
+  Expand_checks.cell_decode := List.mem "cell-decode" opts;
+  Expand_checks.cat_checks := List.mem "cat-checks" opts;
+  Expand_lattice.lattice_surgery := List.mem "lattice-surgery" opts;
+  Expand_env.defer_frames := List.mem "defer-frames" opts;
+  Expand_ladders.frame_widths := List.mem "frame-widths" opts;
+  Expand_extractor.extractors := List.mem "extractors" opts;
+  Service_load.early_readouts := List.mem "early-readouts" opts;
+  Expand_ladders.fan_ladders := List.mem "fan-ladders" opts;
+  Expand_ladders.fan_literals := List.mem "fan-literals" opts;
   (* `factory-holds` is read by P2 (the request check), P6 and C6: set before all of them *)
   Sysc_machine.factory_holds := List.mem "factory-holds" opts;
   Sysc_machine.factory_supply := List.mem "factory-supply" opts;
@@ -816,75 +816,75 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     (supply_contracts machine);
   if !Sysc_machine.factory_supply && List.mem "late-requests" opts then
     refuse "`factory-supply` and `late-requests` do not go together: a supply request has no latency to move";
-  Sysc_expand.fan_cap := min 256 machine.Sysc_machine.max_parallel_gates;
-  Hashtbl.reset Sysc_expand.fan_widths;
-  Hashtbl.reset Sysc_expand.independent_binders;
+  Expand_ladders.fan_cap := min 256 machine.Sysc_machine.max_parallel_gates;
+  Hashtbl.reset Expand_ladders.fan_widths;
+  Hashtbl.reset Expand_checks.independent_binders;
   Sysc_lin.reset_apart ();
-  Hashtbl.reset Sysc_expand.family_binders;
-  Sysc_expand.family_conditions := [];
-  Sysc_expand.families_proved := 0;
+  Hashtbl.reset Expand_checks.family_binders;
+  Expand_checks.family_conditions := [];
+  Expand_checks.families_proved := 0;
   (* The scheduler's options, set before P6 and before the helper-span pre-pass below. *)
   let set_schedule_flags () =
     (* pack-calls: the profile the VM reserves for each authored contract *)
-    Sysc_schedule.pack_calls := List.mem "pack-calls" opts;
-    Sysc_schedule.pipeline_loops := List.mem "pipeline-loops" opts;
-    Sysc_schedule.pack_loops := List.mem "pack-loops" opts;
-    Sysc_schedule.trip_clocks := List.mem "trip-clocks" opts;
-    Sysc_schedule.set_bits := List.mem "set-bits" opts;
-    Sysc_schedule.merge_maintenance := List.mem "merge-maintenance" opts;
-    if !Sysc_schedule.set_bits then List.iter (fun (t, a) -> Hashtbl.replace Sysc_schedule.point_tables t a) !point_tables;
-    Sysc_schedule.dyadic_clocks := List.mem "dyadic-clocks" opts;
-    Sysc_schedule.min_arms := List.mem "min-arms" opts;
-    Sysc_schedule.reuse_instances := List.mem "reuse-instances" opts;
-    Sysc_schedule.derive_decoders := List.mem "derive-decoders" opts || (derive && maintain);
+    Footprints.pack_calls := List.mem "pack-calls" opts;
+    Loop_windows.pipeline_loops := List.mem "pipeline-loops" opts;
+    Loop_windows.pack_loops := List.mem "pack-loops" opts;
+    Loop_clocks.trip_clocks := List.mem "trip-clocks" opts;
+    Loop_clocks.set_bits := List.mem "set-bits" opts;
+    Footprints.merge_maintenance := List.mem "merge-maintenance" opts;
+    if !Loop_clocks.set_bits then List.iter (fun (t, a) -> Hashtbl.replace Loop_clocks.point_tables t a) !point_tables;
+    Loop_clocks.dyadic_clocks := List.mem "dyadic-clocks" opts;
+    Span_bounds.min_arms := List.mem "min-arms" opts;
+    Pipelining.reuse_instances := List.mem "reuse-instances" opts;
+    Service_demand.derive_decoders := List.mem "derive-decoders" opts || (derive && maintain);
     (* `derive-contracts`: the contract declares the round's routing, and it is charged *)
-    Sysc_schedule.maintenance_routing := derive;
-    Sysc_schedule.actual_services := List.mem "actual-services" opts || derive;
-    Sysc_schedule.recursion_share := List.mem "recursion-share" opts;
-    Sysc_schedule.late_items := List.mem "late-items" opts;
-    Sysc_schedule.late_holders := List.mem "late-holders" opts;
+    Service_demand.maintenance_routing := derive;
+    Footprints.actual_services := List.mem "actual-services" opts || derive;
+    Service_load.recursion_share := List.mem "recursion-share" opts;
+    Service_load.late_items := List.mem "late-items" opts;
+    Service_load.late_holders := List.mem "late-holders" opts;
     Sysc_lin.magic_in_apart := List.mem "magic-in-apart" opts;
-    Sysc_schedule.late_requests := List.mem "late-requests" opts;
-    Sysc_schedule.frame_layers := List.mem "frame-layers" opts;
-    Sysc_schedule.prompt_releases := List.mem "prompt-releases" opts;
-    Sysc_schedule.memory_tails := List.mem "memory-tails" opts;
-    Sysc_schedule.late_prep := List.mem "late-prep" opts;
-    Sysc_schedule.software_frames := List.mem "software-frames" opts;
-    Sysc_schedule.patch_loads := List.mem "patch-loads" opts;
-    Sysc_schedule.wide_loops := List.mem "wide-loops" opts;
-    Sysc_schedule.guard_windows := List.mem "guard-windows" opts;
-    Sysc_schedule.guard_cuts := List.mem "guard-cuts" opts;
-    Sysc_schedule.case_windows := List.mem "case-windows" opts;
-    Sysc_schedule.call_windows := List.mem "call-windows" opts;
-    Sysc_schedule.spacelike_trips := List.mem "spacelike-trips" opts;
-    Sysc_schedule.exact_clocks := List.mem "exact-clocks" opts;
-    Sysc_schedule.bit_slots := List.mem "bit-slots" opts;
-    Sysc_schedule.parity_hulls := List.mem "parity-hulls" opts;
-    Sysc_schedule.level_clocks := List.mem "level-clocks" opts;
-    Sysc_keep.monus_keys := List.mem "monus-keys" opts;
-    Sysc_schedule.yield_decodes := List.mem "yield-decodes" opts;
-    Sysc_schedule.adaptive_cap := List.fold_left (fun acc o -> match adaptive_cap_of o with
+    Service_load.late_requests := List.mem "late-requests" opts;
+    Service_load.frame_layers := List.mem "frame-layers" opts;
+    Service_load.prompt_releases := List.mem "prompt-releases" opts;
+    Packed_items.memory_tails := List.mem "memory-tails" opts;
+    Service_load.late_prep := List.mem "late-prep" opts;
+    Service_demand.software_frames := List.mem "software-frames" opts;
+    Service_load.patch_loads := List.mem "patch-loads" opts;
+    Pipelining.wide_loops := List.mem "wide-loops" opts;
+    Loop_windows.guard_windows := List.mem "guard-windows" opts;
+    Loop_windows.guard_cuts := List.mem "guard-cuts" opts;
+    Loop_windows.case_windows := List.mem "case-windows" opts;
+    Loop_windows.call_windows := List.mem "call-windows" opts;
+    Footprints.spacelike_trips := List.mem "spacelike-trips" opts;
+    Loop_clocks.exact_clocks := List.mem "exact-clocks" opts;
+    Span_bounds.bit_slots := List.mem "bit-slots" opts;
+    Dependences.parity_hulls := List.mem "parity-hulls" opts;
+    Loop_clocks.level_clocks := List.mem "level-clocks" opts;
+    Operation_keys.monus_keys := List.mem "monus-keys" opts;
+    Footprints.yield_decodes := List.mem "yield-decodes" opts;
+    Loop_windows.adaptive_cap := List.fold_left (fun acc o -> match adaptive_cap_of o with
       | Some k -> min acc k | None -> acc) max_int opts;
-    Sysc_schedule.adaptive_pitch := List.mem "adaptive-pitch" opts || !Sysc_schedule.adaptive_cap < max_int;
-    Sysc_schedule.enclosing_loops := [];
-    Sysc_schedule.trips_cap := List.fold_left (fun acc o -> match trips_cap_of o with
+    Loop_windows.adaptive_pitch := List.mem "adaptive-pitch" opts || !Loop_windows.adaptive_cap < max_int;
+    Loop_windows.enclosing_loops := [];
+    Loop_windows.trips_cap := List.fold_left (fun acc o -> match trips_cap_of o with
       | Some k -> min acc k | None -> acc) max_int opts;
-    Sysc_schedule.independent_trips := List.mem "independent-trips" opts || !Sysc_schedule.trips_cap < max_int;
+    Loop_windows.independent_trips := List.mem "independent-trips" opts || !Loop_windows.trips_cap < max_int;
     Sysc_ir.closed_spans := List.mem "closed-spans" opts;
-    Sysc_keep.point_ends := List.mem "point-ends" opts;
-    Sysc_schedule.coarse_footprints := List.mem "coarse-footprints" opts;
-    Sysc_schedule.split_hulls := List.mem "split-hulls" opts;
-    Sysc_schedule.printed_reservations := List.mem "printed-reservations" opts && derive;
-    Sysc_schedule.bounded_peaks := List.mem "bounded-peaks" opts;
-    Sysc_schedule.fp_limit_ref := List.fold_left (fun acc o -> match cap_of "footprint-limit" o with
+    Declared_spans.point_ends := List.mem "point-ends" opts;
+    Footprints.coarse_footprints := List.mem "coarse-footprints" opts;
+    Footprints.split_hulls := List.mem "split-hulls" opts;
+    Footprints.printed_reservations := List.mem "printed-reservations" opts && derive;
+    Footprints.bounded_peaks := List.mem "bounded-peaks" opts;
+    Footprints.fp_limit_ref := List.fold_left (fun acc o -> match cap_of "footprint-limit" o with
       | Some k -> max acc k | None -> acc) 4096 opts;
-    Sysc_schedule.unit_share := List.fold_left (fun acc o ->
+    Service_load.unit_share := List.fold_left (fun acc o ->
       match String.split_on_char '=' o with
       | [ "unit-share"; k ] -> (try max acc (int_of_string k) with _ -> acc) | _ -> acc) 1 opts;
-    Sysc_schedule.trip_conditions := [];
-    Sysc_schedule.fp_guards := !Sysc_schedule.independent_trips;
-    Sysc_schedule.derive_contracts := derive;
-    Sysc_schedule.decoder_bw_bound := machine.Sysc_machine.decoder_bw in
+    Loop_windows.trip_conditions := [];
+    Footprints.fp_guards := !Loop_windows.independent_trips;
+    Derived_contract.derive_contracts := derive;
+    Service_load.decoder_bw_bound := machine.Sysc_machine.decoder_bw in
   (* `derive-decoders` (given, or implied by `derive-contracts` under background maintenance)
      prints `decode_batch_rounds` in every maintenance contract, and only the machine's
      `decoder_window_rounds` bounds that batch: the VM refuses the field on a machine without it
@@ -897,7 +897,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             bounds, and the VM refuses such a listing on a machine without it (MAINTENANCE_DECODE)"
       (if List.mem "derive-decoders" opts then "`derive-decoders`"
        else "`derive-contracts` under background maintenance");
-  (* Multi-code explicit maintenance by wall time (Sysc_expand.maintain_register's [wall]): an
+  (* Multi-code explicit maintenance by wall time (Expand_maintenance.maintain_register's [wall]): an
      idle block gets the rounds of its own helper that cover the extraction's wall time, so P2
      needs each round helper's scheduled span before it expands anything.  Every round helper
      of the file's codes (data and port registers, every phase and all checks) is compiled
@@ -905,22 +905,22 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      P6), as the maintenance-only helpers of background mode are; one that does not compile
      alone has no span, and P2 refuses only if it needs it.  Single-code files and the other
      maintenance modes skip this: their bytes cannot move. *)
-  Hashtbl.reset Sysc_expand.helper_spans;
-  if families <> None && !Sysc_expand.explicit_maintenance then
+  Hashtbl.reset Expand_maintenance.helper_spans;
+  if families <> None && !Expand_maintenance.explicit_maintenance then
     timed "P2 helper spans" (fun () ->
-      Sysc_expand.file_codes := f.Qec_ast.codes;
+      Expand_env.file_codes := f.Qec_ast.codes;
       set_schedule_flags ();
       let batch_limit = match Ancilla_prepare.capacity ~qubits_per_us:machine.Sysc_machine.ancilla_bw
           ~latency_ns:machine.Sysc_machine.reset_ns with
         | Ok n when n >= 1 -> n
         | _ -> refuse "the ancilla bandwidth cannot prepare one qubit per reset" in
-      let ctx = { Sysc_schedule.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
+      let ctx = { Service_demand.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
                 ; batch_limit; helper = false; counter = 0 } in
       let span_of name =
-        let u = Sysc_expand.round_helper_named code name in
+        let u = Round_helpers.round_helper_named code name in
         let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
-        let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
-        let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit:(p4_limit u) u in
+        let u = if List.mem "unroll-small" opts then { u with ubody = Unit_rewrites.unroll_small u.ubody } else u in
+        let u = Sysc_syscall.unit_ ~one_route:!Expand_checks.route_rounds ?local:(p4_local u) ~limit:(p4_limit u) u in
         Sysc_check.syscalls ?local_rounds:(c4_local u) u;
         if Sysc_check.group_bounds u <> [] then refuse "group bounds";
         let saved = Hashtbl.copy Sysc_alloc.recursions in
@@ -939,10 +939,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       List.iter (fun (c : Code.block) ->
         List.iter (fun port ->
           List.iter (fun phase ->
-            let name = Sysc_expand.round_helper_name ~code:c.Code.name ~port phase in
+            let name = Expand_env.round_helper_name ~code:c.Code.name ~port phase in
             match (try span_of name with
                    | Sysc_ir.Refused _ | Sysc_check.Violation _ | Failure _ | Invalid_argument _ -> None) with
-            | Some v -> Hashtbl.replace Sysc_expand.helper_spans name v
+            | Some v -> Hashtbl.replace Expand_maintenance.helper_spans name v
             | None -> ())
             (None :: List.map (fun (ph : Code.phase) -> Some ph.Code.pname) c.Code.phases))
           [ false; true ])
@@ -953,31 +953,31 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let ex = { ex with Sysc_expand.units =
     Sysc_expand.walk_units f @ ex.Sysc_expand.units } in
   (* `premise=NAME:GADGET`: the calls of GADGET, and of its copies, become the premise *)
-  let ex = { ex with Sysc_expand.units = Sysc_expand.lower_premise_calls ~code ~units:ex.Sysc_expand.units } in
+  let ex = { ex with Sysc_expand.units = Expand_premise.lower_premise_calls ~code ~units:ex.Sysc_expand.units } in
   let d2 = if keep_ir then [ dump_units "P2 expand (VPC)" ex.Sysc_expand.units ] else [] in
   (* C2: the emitted templates against the declared code. *)
   let c2 = try timed "C2 templates" (fun () -> Sysc_templates.check ~code ex.Sysc_expand.units)
-    with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m in
+    with Fragment_simulation.Mismatch m -> refuse "C2 (templates) refused: %s" m in
   (* C2's verdict as soon as it is known: a long compile may end before the report *)
   Printf.eprintf "[sysc] C2: %d helper checks, %d merges, %d representative alternatives, %d dispatched merges (%d parametric), %d unverified, %d side conditions\n%!"
-    c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.dispatch_alternatives
-    c2.Sysc_templates.dispatched_merges c2.Sysc_templates.parametric_merges
-    (List.length c2.Sysc_templates.unverified) (List.length c2.Sysc_templates.side_conditions);
-  Printf.eprintf "[sysc] C2 families: %d instances of emitted family merges\n%!" c2.Sysc_templates.family_cases;
-  if !Sysc_expand.seam_rounds then
-    Printf.eprintf "[sysc] seam-rounds: %d merges read their seam within their rounds\n%!" !Sysc_expand.seam_fused;
+    c2.Merge_checks.helper_checks c2.Merge_checks.merges c2.Merge_checks.dispatch_alternatives
+    c2.Merge_checks.dispatched_merges c2.Merge_checks.parametric_merges
+    (List.length c2.Merge_checks.unverified) (List.length c2.Merge_checks.side_conditions);
+  Printf.eprintf "[sysc] C2 families: %d instances of emitted family merges\n%!" c2.Merge_checks.family_cases;
+  if !Expand_checks.seam_rounds then
+    Printf.eprintf "[sysc] seam-rounds: %d merges read their seam within their rounds\n%!" !Expand_prog.seam_fused;
   List.iter (fun k -> Printf.eprintf "[sysc] premise %s: %d constructions lowered to `spec premise.%s` (a figure conditional on it)\n%!"
-      k (Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.premise_counts k)) k)
-    (List.concat_map (fun k -> if k = "expected_fixup" then [ k; "expected_fixup2" ] else [ k ]) (List.sort_uniq compare !Sysc_expand.premises));
-  (* presences the carried preconditions decide (always on; Sysc_opt.decide_presences): the
+      k (Option.value ~default:0 (Hashtbl.find_opt Expand_premise.premise_counts k)) k)
+    (List.concat_map (fun k -> if k = "expected_fixup" then [ k; "expected_fixup2" ] else [ k ]) (List.sort_uniq compare !Expand_premise.premises));
+  (* presences the carried preconditions decide (always on; Unit_rewrites.decide_presences): the
      body is the same program at every call, where the precondition holds *)
   let units = List.map (fun (u : unit_) ->
-    match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
+    match Hashtbl.find_opt Expand_env.unit_requires u.uname with
     | None -> u
     | Some r ->
         let ge, ne = Sysc_lin.facts_of_requires r in
         Sysc_lin.with_facts ~ge ~ne (fun () ->
-          { u with ubody = Sysc_opt.monus_bounds (Sysc_opt.map_idx_prog (fun x -> Sysc_opt.decide_presences x) u.ubody) }))
+          { u with ubody = Unit_rewrites.monus_bounds (Unit_rewrites.map_idx_prog (fun x -> Unit_rewrites.decide_presences x) u.ubody) }))
     ex.Sysc_expand.units in
   let ex = { ex with Sysc_expand.units } in
   (* optional: the controls of product measurements and the merge qubits in the conjugate basis,
@@ -991,12 +991,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
          unit refuses the compile.  On a block with several logical qubits an item's factor is a call
          of its row's ladder (Sysc_cat_gates.left_as_written): an item that calls a Z ladder is
          rewritten with it, and a Y ladder only kept items call stays as written with them, its
-         contract printed over every arm (Sysc_schedule.every_arm). *)
-      let is_item = Sysc_expand.has_prefix "synthItem" in
+         contract printed over every arm (Derived_contract.every_arm). *)
+      let is_item = Expand_env.has_prefix "synthItem" in
       let items, ladders = if not (List.mem "cat-rotations-outside" opts) then ([], []) else
           Sysc_cat_gates.left_as_written ~item:is_item
             (List.map (fun (u : unit_) -> (u.uname, u.ubody)) ex.Sysc_expand.units) in
-      Sysc_schedule.every_arm := ladders;
+      Derived_contract.every_arm := ladders;
       let ex = { ex with Sysc_expand.units = List.map (fun (u : unit_) ->
           if List.mem u.uname items || List.mem u.uname ladders then u else
           try { u with ubody = Sysc_cat_gates.apply u.uname u.ubody }
@@ -1030,15 +1030,15 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       Printf.eprintf "[sysc] table-cert: %d bit nests run their certified set bits, %d left as they were\n%!"
         !Sysc_table_cert.rewritten !Sysc_table_cert.left;
       ex end else ex in
-  (* optional: a table bit's if/else in R1's presence form (Sysc_opt.table_presences), before P5
+  (* optional: a table bit's if/else in R1's presence form (Unit_rewrites.table_presences), before P5
      reserves and P6 schedules it *)
-  Sysc_opt.table_slots := 0;
+  Unit_rewrites.table_slots := 0;
   let ex = if List.mem "table-slots" opts then
       { ex with Sysc_expand.units = timed "opt table-slots" (fun () -> List.map (fun (u : unit_) ->
-          { u with ubody = Sysc_opt.table_presences u.ubody }) ex.Sysc_expand.units) }
+          { u with ubody = Unit_rewrites.table_presences u.ubody }) ex.Sysc_expand.units) }
     else ex in
   if List.mem "table-slots" opts then
-    Printf.eprintf "[sysc] table-slots: %d loops on a table bit in presence form\n%!" !Sysc_opt.table_slots;
+    Printf.eprintf "[sysc] table-slots: %d loops on a table bit in presence form\n%!" !Unit_rewrites.table_slots;
   (* optional: small literal loops unrolled (after C2, which checked their bodies) *)
   let units = if List.mem "peel-first" opts then
       timed "opt peel-first" (fun () -> List.map (fun u -> { u with ubody = Sysc_opt.peel_first u.ubody })
@@ -1052,8 +1052,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       let units = List.map (fun u -> { u with ubody = Split_parities.apply ~reads u.ubody }) ex.Sysc_expand.units in
       Printf.eprintf "[sysc] split-parities: %d parities in steps of at most %d records\n%!" !Split_parities.count reads;
       { ex with Sysc_expand.units } end in
-  let unroll = if List.mem "unroll-small" opts then Some Sysc_opt.unroll_small
-    else if List.mem "empty-ranges" opts then Some Sysc_opt.settled_loops
+  let unroll = if List.mem "unroll-small" opts then Some Unit_rewrites.unroll_small
+    else if List.mem "empty-ranges" opts then Some Unit_rewrites.settled_loops
     else None in
   let units = match unroll with
     | Some unroll -> timed "opt unroll-small" (fun () ->
@@ -1062,25 +1062,25 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* optional: loops cut at a presence's breakpoint, under the unit's carried preconditions
      (after unroll-small: a one-trip binder is substituted first, so the presence reads the
      outer index) *)
-  Sysc_opt.presence_splits := 0; Sysc_opt.presence_split_refused := 0;
-  Sysc_opt.scaled_presences := List.mem "scaled-presences" opts;
-  if !Sysc_opt.scaled_presences && not (List.mem "presence-split" opts) then
+  Presence_split.presence_splits := 0; Presence_split.presence_split_refused := 0;
+  Presence_split.scaled_presences := List.mem "scaled-presences" opts;
+  if !Presence_split.scaled_presences && not (List.mem "presence-split" opts) then
     refuse "scaled-presences extends presence-split; name both";
   let units = if List.mem "presence-split" opts then
       timed "opt presence-split" (fun () -> List.map (fun (u : unit_) ->
-        let run () = { u with ubody = Sysc_opt.presence_split u.ubody } in
-        match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
+        let run () = { u with ubody = Presence_split.presence_split u.ubody } in
+        match Hashtbl.find_opt Expand_env.unit_requires u.uname with
         | None -> run ()
         | Some r ->
             let ge, ne = Sysc_lin.facts_of_requires r in
-            Sysc_opt.split_pre := Sysc_lin.ge_pairs r;
-            Fun.protect ~finally:(fun () -> Sysc_opt.split_pre := [])
+            Presence_split.split_pre := Sysc_lin.ge_pairs r;
+            Fun.protect ~finally:(fun () -> Presence_split.split_pre := [])
               (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
     else units in
   if List.mem "presence-split" opts then
     Printf.eprintf "[sysc] presence-split: %d loops cut, %d cuts not taken (the second proof or the work census disagreed)
 %!"
-      !Sysc_opt.presence_splits !Sysc_opt.presence_split_refused;
+      !Presence_split.presence_splits !Presence_split.presence_split_refused;
   (* optional: a nest whose inner trips call word walks at the distance to the outer index is cut
      so that the distance is the inner index, and a far trip's call of an empty walk is written
      at the walk's first empty index (after presence-split; the walks are units of this list) *)
@@ -1090,29 +1090,29 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             (List.find_opt (fun (u : unit_) -> u.uname = name) units) in
         List.map (fun (u : unit_) ->
           let run () =
-            let before = !Sysc_opt.distance_cuts + !Sysc_opt.depth_cuts in
-            let body = Sysc_opt.distance_loops callee u.ubody in
-            if !Sysc_opt.distance_cuts + !Sysc_opt.depth_cuts > before then
-              Sysc_opt.distance_units := u.uname :: !Sysc_opt.distance_units;
+            let before = !Distance_split.distance_cuts + !Distance_split.depth_cuts in
+            let body = Distance_split.distance_loops callee u.ubody in
+            if !Distance_split.distance_cuts + !Distance_split.depth_cuts > before then
+              Distance_split.distance_units := u.uname :: !Distance_split.distance_units;
             { u with ubody = body } in
-          match Hashtbl.find_opt Sysc_expand.unit_requires u.uname with
+          match Hashtbl.find_opt Expand_env.unit_requires u.uname with
           | None -> run ()
           | Some r ->
               let ge, ne = Sysc_lin.facts_of_requires r in
-              Sysc_opt.split_pre := Sysc_lin.ge_pairs r;
-              Fun.protect ~finally:(fun () -> Sysc_opt.split_pre := [])
+              Presence_split.split_pre := Sysc_lin.ge_pairs r;
+              Fun.protect ~finally:(fun () -> Presence_split.split_pre := [])
                 (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
     else units in
   if List.mem "distance-loops" opts then
     Printf.eprintf "[sysc] distance-loops: %d nests cut, %d loops cut at the depth their walks are empty, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
 %!"
-      !Sysc_opt.distance_cuts !Sysc_opt.depth_cuts !Sysc_opt.distance_empty_calls
-      (!Sysc_opt.distance_refused + !Sysc_opt.depth_refused);
+      !Distance_split.distance_cuts !Distance_split.depth_cuts !Distance_split.distance_empty_calls
+      (!Distance_split.distance_refused + !Distance_split.depth_refused);
   (* optional: a loop of one call printed as ranges of its index (after distance-loops, which
      gives a callee the forms the ranges separate).  The points are found at the parameter
      point, in a unit whose formals have one value each over its call sites; they decide the
-     cost only (Sysc_opt.cut_ranges prints the same program for any points) *)
-  Sysc_opt.range_cuts := 0; Sysc_opt.range_refused := 0;
+     cost only (Range_split.cut_ranges prints the same program for any points) *)
+  Range_split.range_cuts := 0; Range_split.range_refused := 0;
   let units = if List.mem "call-ranges" opts then
       timed "opt call-ranges" (fun () ->
         let params = match !point with
@@ -1151,29 +1151,29 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             | _ -> None
           end in
         List.map (fun (u : unit_) ->
-          let callees = !Sysc_opt.distance_units in
+          let callees = !Distance_split.distance_units in
           if not (List.exists (function For (_, Lit _, _, Call (g, _)) -> List.mem g callees | _ -> false) (items u.ubody))
           then u else match numbers u 0 with
           | None -> u
           | Some env ->
             let lookup = lookup env in
             let points v lo hi body =
-              let ps = Sysc_opt.regime_points callee lookup v lo hi body in
+              let ps = Range_split.regime_points callee lookup v lo hi body in
               if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
                 Printf.eprintf "[ranges] %s, loop %s from %d: %d points%s\n%!" u.uname v lo (List.length ps)
                   (if ps = [] then "" else ": " ^ String.concat "," (List.map string_of_int ps));
               ps in
-            { u with ubody = Sysc_opt.call_ranges ~callees points u.ubody }) units)
+            { u with ubody = Range_split.call_ranges ~callees points u.ubody }) units)
     else units in
   if List.mem "call-ranges" opts then
     Printf.eprintf "[sysc] call-ranges: %d loops printed as ranges, %d not (an order proof or the work census disagreed)
 %!"
-      !Sysc_opt.range_cuts !Sysc_opt.range_refused;
+      !Range_split.range_cuts !Range_split.range_refused;
   (* P4 and C4 *)
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun (u : unit_) ->
-      Sysc_syscall.unit_ ~one_route:(!Sysc_expand.route_rounds && (Sysc_expand.is_round_helper u.uname
-                                       || (!Sysc_expand.layered_windows && Sysc_expand.is_window_unit u.uname)
-                                       || Sysc_expand.is_lattice_unit u.uname))
+      Sysc_syscall.unit_ ~one_route:(!Expand_checks.route_rounds && (Expand_env.is_round_helper u.uname
+                                       || (!Expand_windows.layered_windows && Expand_windows.is_window_unit u.uname)
+                                       || Expand_lattice.is_lattice_unit u.uname))
         ?local:(p4_local u) ~limit:(p4_limit u) u) units) in
   timed "C4 syscalls" (fun () -> List.iter (fun u ->
     try Sysc_check.syscalls ?local_rounds:(c4_local u) u
@@ -1182,11 +1182,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let kept = ref 0 in
   let keep stage f =
     try f (); incr kept
-    with Sysc_keep.Changed m ->
+    with Canonical_keys.Changed m ->
       if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then Printf.eprintf "[keep] %s: %s\n%!" stage m
       else refuse "%s refused: %s" stage m in
   timed "K4 syscalls keep" (fun () -> List.iter2 (fun (a : unit_) (b : unit_) ->
-    keep "K4 (the system-call pass keeps the operations)" (fun () -> Sysc_keep.k4 a.uname a.ubody b.ubody)) units vsc);
+    keep "K4 (the system-call pass keeps the operations)" (fun () -> Kept_addresses.k4 a.uname a.ubody b.ubody)) units vsc);
   let d4 = if keep_ir then [ dump_units "P4 syscalls (VSC)" vsc ] else [] in
   (* optional: the covering blocks of each unit and the operations on them, read here, where a group has
      its name and its request; their lifetimes are compared on the schedule, after P6 (Sysc_cover_overlap) *)
@@ -1196,7 +1196,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         with Sysc_cover_overlap.Overlap m -> refuse "cover-overlap refused: %s" m)) in
   let n_vsc = List.length vsc in
   (* P2's helper table is not needed past C2 *)
-  Hashtbl.reset Sysc_expand.dispatch_units;
+  Hashtbl.reset Expand_env.dispatch_units;
   let bounds = timed "C4 group bounds" (fun () -> List.concat_map Sysc_check.group_bounds vsc) in
   (* SYSC_C4=report: the VM checks register bounds itself; the listing is then not C4-checked *)
   let c4_report = Sys.getenv_opt "SYSC_C4" = Some "report" in
@@ -1217,17 +1217,17 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         (String.concat "; " (List.filteri (fun i _ -> i < 6) bad)) (if List.length bad > 6 then "; ..." else "")
     end in
   let c4c = if not frame_order then None else Some (timed "C4 record frames" (fun () ->
-    let r = Sysc_check.record_frames ~extents ~requires:(Hashtbl.find_opt Sysc_expand.unit_requires)
-        ~decide:(fun e -> Sysc_opt.decide_presences e) ~round_helper:Sysc_expand.is_round_helper
-        ~base_var:(fun v -> if Sysc_expand.is_base_var v then Some (Sysc_expand.group_of_base_var v) else None)
-        ~syn_frame:Sysc_expand.qec_syn_frame ~rec_frame:Sysc_expand.qec_rec_frame vsc in
+    let r = Sysc_check.record_frames ~extents ~requires:(Hashtbl.find_opt Expand_env.unit_requires)
+        ~decide:(fun e -> Unit_rewrites.decide_presences e) ~round_helper:Expand_env.is_round_helper
+        ~base_var:(fun v -> if Expand_env.is_base_var v then Some (Expand_env.group_of_base_var v) else None)
+        ~syn_frame:Expand_env.qec_syn_frame ~rec_frame:Expand_env.qec_rec_frame vsc in
     c4c_refuse r.Sysc_check.rf_unproved; r)) in
   (* each unit's invented frames lie above its `.qec` frames' extents (P6's frame facts) *)
-  Hashtbl.reset Sysc_schedule.frame_facts;
+  Hashtbl.reset Pipelining.frame_facts;
   List.iter (fun (name, (syn, rc)) ->
-    Hashtbl.replace Sysc_schedule.frame_facts name
-      [ (Sysc_alloc.frame_is, Sysc_expand.qec_syn_frame, syn)
-      ; (Sysc_alloc.frame_ic, Sysc_expand.qec_rec_frame, rc) ]) extents;
+    Hashtbl.replace Pipelining.frame_facts name
+      [ (Sysc_alloc.frame_is, Expand_env.qec_syn_frame, syn)
+      ; (Sysc_alloc.frame_ic, Expand_env.qec_rec_frame, rc) ]) extents;
   let qec_syn, qec_rec = List.assoc "program" extents in
   let al = timed "P5 allocate" (fun () -> Sysc_alloc.file ~maintain ~qec_syn ~qec_rec vsc) in
   (* SYSC_P6_CACHE=dir: per-unit checkpoints.  After P6 schedules a unit (before K6, so a K6
@@ -1288,7 +1288,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Some a ->
         let accepted = ref false in
         let t0 = Unix.gettimeofday () in
-        keep "K5 (the allocator keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
+        keep "K5 (the allocator keeps the operations)" (fun () -> Kept_addresses.k5 a b; accepted := true);
         if Sysc_alloc.p5_stats then
           Printf.eprintf "[k5 unit] %s: %.1f s, heap %d MB\n%!" b.uname (Unix.gettimeofday () -. t0)
             ((Gc.quick_stat ()).Gc.heap_words * 8 / 1048576);
@@ -1304,15 +1304,15 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           let bases = if u.uprogram then (qec_syn, qec_rec)
             else (Var Sysc_alloc.frame_is, Var Sysc_alloc.frame_ic) in
           let k, hk, bad = Sysc_check.frame_cursors ~formals:(unit_formals al.Sysc_alloc.aunits)
-              ~extents:r.Sysc_check.rf_extents ~requires:(Hashtbl.find_opt Sysc_expand.unit_requires)
-              ~syn_frame:Sysc_expand.qec_syn_frame ~rec_frame:Sysc_expand.qec_rec_frame
+              ~extents:r.Sysc_check.rf_extents ~requires:(Hashtbl.find_opt Expand_env.unit_requires)
+              ~syn_frame:Expand_env.qec_syn_frame ~rec_frame:Expand_env.qec_rec_frame
               ~inv_syn:Sysc_alloc.frame_is ~inv_rec:Sysc_alloc.frame_ic ~bases
               ~program_hosts:r.Sysc_check.rf_program_hosts u in
           c4c_refuse bad;
           (n + k, h + hk)) (0, 0) al.Sysc_alloc.aunits in
-        Sysc_lin.frame_atoms := [ (Sysc_expand.qec_rec_frame, Sysc_alloc.frame_ic); (Sysc_expand.qec_syn_frame, Sysc_alloc.frame_is) ];
+        Sysc_lin.frame_atoms := [ (Expand_env.qec_rec_frame, Sysc_alloc.frame_ic); (Expand_env.qec_syn_frame, Sysc_alloc.frame_is) ];
         counts in
-  (* the window round units' frame facts (Sysc_expand.window_unit), each proved at every call as
+  (* the window round units' frame facts (Expand_windows.window_unit), each proved at every call as
      placed (after C4c, whose rule can show an invented band above a `.qec` one); then P6 and C6
      read them.  Without them P6 serialized every row touching the window
      band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
@@ -1326,7 +1326,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (hi, fold (Add (Var v, Lit 1))) :: ranges) b
     | Guard (_, b) | GuardNot (_, b) -> walk caller ranges b
     | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
-    | Call (name, args) when Sysc_expand.is_window_unit name ->
+    | Call (name, args) when Expand_windows.is_window_unit name ->
         let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
           | Some c -> c | None -> refuse "a call of the window unit `%s`, which the allocator (P5) did not place" name in
         let bound = try List.combine callee.uformals args with Invalid_argument _ ->
@@ -1334,7 +1334,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Hashtbl.replace unit_calls name ((caller, bound, ranges) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
     | _ -> () in
   List.iter (fun (u : unit_) -> walk u.uname [] u.ubody) al.Sysc_alloc.aunits;
-  Hashtbl.iter (fun name (wu : Sysc_expand.window_unit) ->
+  Hashtbl.iter (fun name (wu : Expand_windows.window_unit) ->
     let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
     let holds (a, b, k) = List.for_all (fun (caller, bound, ranges) ->
         let arg f = match List.assoc_opt f bound with
@@ -1345,32 +1345,32 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k))) || Sysc_lin.frame_above (arg a) (arg b)) calls in
     (* the frame above the window band, and above a port block *)
     let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
-                :: (if wu.Sysc_expand.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Sysc_expand.wu_n) ] else [])
-                @ wu.Sysc_expand.wu_facts in
-    let optional = List.filter holds wu.Sysc_expand.wu_optional in
+                :: (if wu.Expand_windows.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Expand_windows.wu_n) ] else [])
+                @ wu.Expand_windows.wu_facts in
+    let optional = List.filter holds wu.Expand_windows.wu_optional in
     List.iter (fun ((a, b, k) as fact) -> if not (holds fact) then
         refuse "allocator (P5): a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k)) facts;
-    let order = if not wu.Sysc_expand.wu_port then [] else
+    let order = if not wu.Expand_windows.wu_port then [] else
       let above = [ ("dbase", "wtop", Lit 0) ]
-      and below = ("pbase", "dbase", Lit wu.Sysc_expand.wu_n)
-                  :: (if wu.Sysc_expand.wu_bqbase <> None then [ ("bqbase", "dbase", Lit wu.Sysc_expand.wu_n) ]
-                      else List.init wu.Sysc_expand.wu_bridges (fun j -> (Sysc_expand.bq_formal j, "dbase", Lit wu.Sysc_expand.wu_n))) in
+      and below = ("pbase", "dbase", Lit wu.Expand_windows.wu_n)
+                  :: (if wu.Expand_windows.wu_bqbase <> None then [ ("bqbase", "dbase", Lit wu.Expand_windows.wu_n) ]
+                      else List.init wu.Expand_windows.wu_bridges (fun j -> (Expand_windows.bq_formal j, "dbase", Lit wu.Expand_windows.wu_n))) in
       if List.for_all holds above then above else if List.for_all holds below then below else [] in
-    Hashtbl.replace Sysc_schedule.frame_facts name (facts @ optional @ order)) Sysc_expand.window_units;
+    Hashtbl.replace Pipelining.frame_facts name (facts @ optional @ order)) Expand_windows.window_units;
   (* C5: the ancilla allocations of every placed unit never overlap *)
   let c5_in = { c5_helper_width = Code.check_count code
               ; c5_widths = List.map (fun (n, w) -> (n, w.Sysc_alloc.w_anc)) al.Sysc_alloc.unit_widths
               ; c5_framed = List.filter_map (fun (x : unit_) ->
-                  if x.uname <> "program" && not (Sysc_expand.is_local_helper x.uname) && not x.uprogram
+                  if x.uname <> "program" && not (Expand_env.is_local_helper x.uname) && not x.uprogram
                   then Some x.uname else None) al.Sysc_alloc.aunits
-              ; c5_requires = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sysc_expand.unit_requires []
+              ; c5_requires = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Expand_env.unit_requires []
               ; c5_units = al.Sysc_alloc.aunits } in
   (* SYSC_C5_DUMP=path: what C5 reads, for `sysc_listing_replay` with SYSC_REPLAY_C5 *)
   (match Sys.getenv_opt "SYSC_C5_DUMP" with
    | Some path ->
        let oc = open_out_bin path in
        let tables = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sys_ast.listing_tables [] in
-       Marshal.to_channel oc (c5_in, tables, !Sysc_expand.explicit_maintenance) [];
+       Marshal.to_channel oc (c5_in, tables, !Expand_maintenance.explicit_maintenance) [];
        close_out oc
    | None -> ());
   (* `point-checks`: C5's open obligations are decided at the parameter
@@ -1381,14 +1381,14 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       | None -> refuse "`point-checks` decides open obligations at one parameter point: give the point (--point)" in
     let b = timed "C5 point boxes" (fun () -> Sysc_box.compute ~params:pt
         ~roots:(if maintain then List.concat_map maintenance_rounds (maintained_codes ()) else []) al.Sysc_alloc.aunits) in
-    Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n));
+    Allocation_overlap.point_env := (fun n -> Some (Sysc_box.env_of b n));
     Point_instances.environments := Sysc_box.envs_of b;
     (* and L2's open entries, under each instance's environment *)
-    Sysc_listing.l2_point_envs := Some (Sysc_box.envs_of b)
+    Work_demand.l2_point_envs := Some (Sysc_box.envs_of b)
   end;
   let c5 = timed "C5 allocation" (fun () -> Sysc_prove.in_checks (fun () -> c5_run c5_in)) in
   if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then
-    List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Sysc_keep.c5_open);
+    List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Allocation_overlap.c5_open);
   let d5 = if keep_ir then [ dump_units "P5 allocate (ASC)" al.Sysc_alloc.aunits ] else [] in
   (* only the widths outlive P6; the placed programs are consumed by it *)
   let unit_widths = al.Sysc_alloc.unit_widths and aunits = al.Sysc_alloc.aunits in
@@ -1415,7 +1415,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Ok n when n >= 1 -> n
     | Ok _ -> refuse "the ancilla bandwidth cannot prepare one qubit per reset"
     | Error m -> refuse "%s" m in
-  let ctx = { Sysc_schedule.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
+  let ctx = { Service_demand.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
             ; batch_limit; helper = false; counter = 0 } in
   (* Live-ancilla budgets from the authored contracts and the machine: a round
      helper may hold (contract qubits - block size) ancillas; the program
@@ -1427,7 +1427,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* `derive-contracts`: an authored gadget schedules against the machine's own qubits and
      capacities (a compiler helper and the program as always) *)
   let unlimited name =
-    derive && name <> "program" && not (Sysc_expand.is_local_helper name || Sysc_expand.is_walk name) in
+    derive && name <> "program" && not (Expand_env.is_local_helper name || Expand_env.is_walk name) in
   let contract_qubits name =
     match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> List.assoc_opt "qubits" d.System_contracts.fields
@@ -1461,7 +1461,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Some (max 0 (cap - dw - bm))
     | _ -> None in
   let budget (u : unit_) = cap_private u.uname @@
-    if Sysc_expand.is_round_helper u.uname then
+    if Expand_env.is_round_helper u.uname then
       (if derive then derived_room else Option.map (fun q -> q - helper_n u.uname) (contract_qubits u.uname))
     else if u.uprogram then
       (* at the parameter point when the widths read the program's parameters, as the check before
@@ -1483,22 +1483,22 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         | Some q, Some r -> Some (min q r)
         | q, None -> q
         | None, r -> r in
-      Sysc_schedule.share_budget u.uname b in
-  Sysc_schedule.c6_checked := 0;
+      Service_load.share_budget u.uname b in
+  Derived_contract.c6_checked := 0;
   set_schedule_flags ();
 
-  Hashtbl.reset Sysc_schedule.footprints;
-  Hashtbl.reset Sysc_schedule.live_peaks; Hashtbl.reset Sysc_schedule.peak_exact;
-  Hashtbl.reset Sysc_schedule.contract_services;
-  Hashtbl.reset Sysc_schedule.printed_services;
-  Hashtbl.reset Sysc_schedule.printed_fallbacks;
-  Hashtbl.reset Sysc_schedule.printed_windows;
-  Hashtbl.reset Sysc_schedule.printed_patch_peaks;
-  Hashtbl.reset Sysc_schedule.contract_footprints;
-  Sysc_schedule.box_env := [];
+  Hashtbl.reset Footprints.footprints;
+  Hashtbl.reset Footprints.live_peaks; Hashtbl.reset Footprints.peak_exact;
+  Hashtbl.reset Footprints.contract_services;
+  Hashtbl.reset Derived_contract.printed_services;
+  Hashtbl.reset Derived_contract.printed_fallbacks;
+  Hashtbl.reset Derived_contract.printed_windows;
+  Hashtbl.reset Footprints.printed_patch_peaks;
+  Hashtbl.reset Footprints.contract_footprints;
+  Derived_contract.box_env := [];
   List.iter (fun (u : unit_) ->
     if not u.uprogram && unlimited u.uname then
-      Hashtbl.replace Sysc_schedule.contract_services u.uname
+      Hashtbl.replace Footprints.contract_services u.uname
         (Array.init Sysc_machine.n_services (fun i ->
            if i < 6 then (Sysc_machine.capacity machine).(i)
            else match machine.Sysc_machine.routes with Some x -> x | None -> 0))) aunits;
@@ -1507,14 +1507,14 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     match get "gates", get "factories", get "decoders", get "classical_data_bandwidth",
           get "qubit_routing_bandwidth", get "ancilla_bandwidth" with
     | Some g, Some f, Some dc, Some c, Some r, Some a ->
-        Hashtbl.replace Sysc_schedule.contract_services d.System_contracts.name
+        Hashtbl.replace Footprints.contract_services d.System_contracts.name
           [| g; f; dc; c; r; a; (match machine.Sysc_machine.routes with Some x -> x | None -> 0) |]
     | _ -> ()) declarations;
   (* An emitted gadget whose authored profile exceeds the machine can never be called:
      the VM reserves the whole profile for every call. *)
   let cap = Sysc_machine.capacity machine in
   List.iter (fun (u : unit_) ->
-    match Hashtbl.find_opt Sysc_schedule.contract_services u.uname with
+    match Hashtbl.find_opt Footprints.contract_services u.uname with
     | Some d when not u.uprogram ->
         for i = 0 to 5 do
           if d.(i) > cap.(i) then
@@ -1532,7 +1532,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let keep_asc = keep_ir || not listing_checks || Sys.getenv_opt "SYSC_DUMP_LISTING" <> None in
   let asc_kept = ref [] in
   (* K6 below checks C6's dependences too, with the operations' durations on this machine *)
-  Sysc_keep.c6_durations := Some (Sysc_keep.durations_of machine);
+  Scope_order.c6_durations := Some (Scope_order.durations_of machine);
   (* SYSC_P6_ONLY=unit (development): P6 of that unit and its callees only, then exit; a
      profile harness for one unit without the hours of the others *)
   let p6_only = match Sys.getenv_opt "SYSC_P6_ONLY" with
@@ -1566,13 +1566,13 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let alone_c2 : (string * string, unit_ * int) Hashtbl.t = Hashtbl.create 4 in
   let alone_c4 : (string * string, unit_ * unit) Hashtbl.t = Hashtbl.create 4 in
   let helper_alone hctx name =
-    let u = Sysc_expand.round_helper_named code name in
+    let u = Round_helpers.round_helper_named code name in
     let checks = checked_once alone_c2 u (fun u ->
-        try Sysc_templates.check_helper code u
-        with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m) in
+        try Round_templates.check_helper code u
+        with Fragment_simulation.Mismatch m -> refuse "C2 (templates) refused: %s" m) in
     let u = if List.mem "peel-first" opts then { u with ubody = Sysc_opt.peel_first u.ubody } else u in
-    let u = if List.mem "unroll-small" opts then { u with ubody = Sysc_opt.unroll_small u.ubody } else u in
-    let u = Sysc_syscall.unit_ ~one_route:!Sysc_expand.route_rounds ?local:(p4_local u) ~limit:(p4_limit u) u in
+    let u = if List.mem "unroll-small" opts then { u with ubody = Unit_rewrites.unroll_small u.ubody } else u in
+    let u = Sysc_syscall.unit_ ~one_route:!Expand_checks.route_rounds ?local:(p4_local u) ~limit:(p4_limit u) u in
     checked_once alone_c4 ~arg:(match c4_local u with Some _ -> "local rounds" | None -> "") u (fun u ->
       (try Sysc_check.syscalls ?local_rounds:(c4_local u) u with Sysc_check.Violation m -> refuse "C4 (system calls) refused: %s" m);
       (match Sysc_check.group_bounds u with
@@ -1592,26 +1592,26 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     (checks, span) in
   (* `reserve-maintenance`: the load of one maintained block, from its round helper compiled
      alone on a context of its own, and the data register's at the parameter point *)
-  Sysc_schedule.patch_maintenance := None;
-  Sysc_schedule.background_reserve := None;
+  Service_load.patch_maintenance := None;
+  Service_load.background_reserve := None;
   (* admission control: a maintained patch's live count includes its measure qubits (Sysc_schedule) *)
-  Sysc_schedule.patch_measure := if maintain then Some (code.Code.n, Code.check_count code) else None;
+  Service_demand.patch_measure := if maintain then Some (code.Code.n, Code.check_count code) else None;
   if List.mem "reserve-maintenance" opts && maintain then begin
     (* One maintained block of code [c]: the sum of its round helpers' loads (one helper, or one
        per phase: the VM charges a block every contract of its code), each from the helper
        compiled alone on a context of its own. *)
     let block_load (c : Code.block) : int array =
       List.fold_left (fun acc name ->
-        let hctx = { Sysc_schedule.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
+        let hctx = { Service_demand.m = machine; spans = Hashtbl.create 16; formals = Hashtbl.create 16
                    ; batch_limit; helper = false; counter = 0 } in
         set_schedule_flags ();
         let _, span = Gexpr.with_physical_fold_cache (fun () -> helper_alone hctx name) in
         let round = match fold span with Lit v -> v | e -> refuse "maintenance round `%s` is not a literal" (pp e) in
-        let peaks = match Hashtbl.find_opt Sysc_schedule.last_peaks name with
+        let peaks = match Hashtbl.find_opt Service_load.last_peaks name with
           | Some p -> p | None -> Sysc_machine.zero_services () in
-        let per = List.length (Sysc_expand.helper_checks code name) in
+        let per = List.length (Expand_env.helper_checks code name) in
         (* the contract P3 prints: gates, decoders, classical and ancilla rates *)
-        let load = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
+        let load = Service_demand.maintenance_services machine ~checks:per ~round peaks in
         Printf.eprintf "[sysc] reserve-maintenance: `%s` %d checks, round %d ns, peaks %s, load %s\n%!" name per round
           (String.concat "," (Array.to_list (Array.map string_of_int peaks)))
           (String.concat "," (Array.to_list (Array.map string_of_int load)));
@@ -1639,7 +1639,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       (c, block_load c, blocks)) (maintained_codes ()) in
     (* a `patch` request is a block of the file's code *)
     (match List.find_opt (fun ((c : Code.block), _, _) -> c.Code.name = code.Code.name) loads with
-     | Some (_, load, _) -> Sysc_schedule.patch_maintenance := Some (code.Code.n, load)
+     | Some (_, load, _) -> Service_load.patch_maintenance := Some (code.Code.n, load)
      | None -> ());
     let reserve = List.fold_left (fun acc (_, load, blocks) ->
         Array.mapi (fun i x -> Gexpr.checked_add x (Gexpr.checked_mul load.(i) blocks)) acc)
@@ -1651,7 +1651,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           (String.concat "; " (List.map (fun ((cd : Code.block), load, blocks) ->
              Printf.sprintf "`%s`: %d blocks of %d" cd.Code.name blocks load.(i)) loads)))
       (Sysc_machine.capacity machine);
-    Sysc_schedule.background_reserve := Some reserve;
+    Service_load.background_reserve := Some reserve;
     let show (v : int array) = String.concat " " (List.filter_map (fun i -> if v.(i) = 0 then None else
         Some (Printf.sprintf "%s=%d" Sysc_machine.service_names.(i) v.(i))) [ 0; 2; 3; 4; 5 ]) in
     List.iter (fun ((c : Code.block), load, blocks) ->
@@ -1661,10 +1661,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* `factory-supply`: the factories' load comes off every service *)
   (let load, _, _ = supply_load machine in
    if !Sysc_machine.factory_supply && Array.exists (( <> ) 0) load then
-     Sysc_schedule.background_reserve := Some (match !Sysc_schedule.background_reserve with
+     Service_load.background_reserve := Some (match !Service_load.background_reserve with
        | Some r -> Array.mapi (fun i x -> x + load.(i)) r
        | None -> load));
-  (* Admission control's planning margin (Sysc_schedule.headroom): `<service>-headroom=K`
+  (* Admission control's planning margin (Service_load.headroom): `<service>-headroom=K`
      (`decoder-headroom`, `classical-headroom`, `gate-headroom`, `routing-headroom`,
      `ancilla-headroom`) and [extra], the excess C6 found on an earlier plan of this compile
      (`compile` plans again with it).  P6 plans with the margin held back; C6 and the listing keep
@@ -1678,7 +1678,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Some (i, k) -> margin.(i) <- Gexpr.checked_add margin.(i) k) opts;
   Array.iteri (fun i k ->
     if k > 0 then begin
-      let reserve = match !Sysc_schedule.background_reserve with Some r -> r.(i) | None -> 0 in
+      let reserve = match !Service_load.background_reserve with Some r -> r.(i) | None -> 0 in
       let c = (Sysc_machine.capacity machine).(i) in
       if c <> max_int && reserve + k >= c then
         refuse "admission control: with %d of %s held for maintenance and %d held back, the machine's %d leave none to plan with"
@@ -1686,7 +1686,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       Printf.eprintf "[sysc] admission control: %d of %s held back, %s planned for the program\n%!" k
         Sysc_machine.service_names.(i) (if c = max_int then "all" else string_of_int (c - reserve - k))
     end) margin;
-  Sysc_schedule.headroom := margin;
+  Service_load.headroom := margin;
   (* SYSC_MACHINE_CHECK=1: the machine's admission of what no schedule can avoid, before P6.
      The storage of the data register and its maintained blocks' measure qubits, and the steady
      background maintenance (under `reserve-maintenance`), have been checked above; a machine
@@ -1701,7 +1701,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     Printf.printf "{\"machine_check\":\"admitted\",\"machine_qubits\":%d,\"data_qubits\":%s,\
                    \"maintained_measure_qubits\":%s,\"maintenance_reserve\":%s,\"machine_capacity\":{%s}}\n%!"
       machine.Sysc_machine.qubits (num (eval_at_point data_width)) (num (eval_at_point background_measure))
-      (match !Sysc_schedule.background_reserve with
+      (match !Service_load.background_reserve with
        | Some r -> "{" ^ services r ^ "}" | None -> "null")
       (services (Sysc_machine.capacity machine));
     exit 0
@@ -1712,7 +1712,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        if String.length o > String.length pre && String.sub o 0 (String.length pre) = pre then
          Some (String.split_on_char '+' (String.sub o (String.length pre) (String.length o - String.length pre)))
        else None) opts with
-   | None -> Sysc_schedule.share_units := None
+   | None -> Service_load.share_units := None
    | Some roots ->
        let t = Hashtbl.create 64 in
        let body = Hashtbl.create 64 in
@@ -1726,7 +1726,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
          end in
        List.iter visit roots;
        Printf.eprintf "[sysc] unit-share applies to %d units reached from %s\n%!" (Hashtbl.length t) (String.concat "+" roots);
-       Sysc_schedule.share_units := Some t);
+       Service_load.share_units := Some t);
   let scheduled = timed "P6 schedule" (fun () ->
     Array.to_list (Array.mapi (fun i u ->
      match p6_only with
@@ -1734,7 +1734,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      | _ ->
      units.(i) <- { u with ubody = Skip };
      if keep_asc then asc_kept := u :: !asc_kept;
-     if Sysc_expand.is_derived_helper u.uname then begin
+     if Expand_env.is_derived_helper u.uname then begin
        let ops = ops_of u.ubody in
        Hashtbl.replace helper_port u.uname (List.exists (function
          | QP e -> List.mem "dbase" (expr_vars e) | _ -> false) (List.concat_map op_qubits ops));
@@ -1751,7 +1751,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Sysc_lin.PhysMemo.reset Sysc_lin.poly_memo;
         Sysc_lin.PhysMemo.reset Sysc_lin.simp_memo;
         Gexpr.with_physical_fold_cache (fun () ->
-          if derive then Sysc_schedule.box_env := contract_env u.uname;
+          if derive then Derived_contract.box_env := contract_env u.uname;
           (* a unit's checkpoint is its `.p6` record and the listing tables scheduling it
              registered (`.tables`); a `.p6` without them derives its step tables again *)
           let tables_back (c : Sysc_schedule.unit_checkpoint) =
@@ -1771,7 +1771,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                     if Hashtbl.mem known n then acc else (n, e) :: acc) Sys_ast.listing_tables []);
                 r in
           keep "K6 (the scheduler keeps the operations)" (fun () ->
-            Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
+            Kept_schedule.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
           (match p6_only with
            | Some (target, _) when target = u.uname ->
                Printf.eprintf "[sysc] SYSC_P6_ONLY: %s scheduled, span %s; stopping
@@ -1802,15 +1802,15 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | _ -> ()) scheduled;
   (* C6, idle cadence (multi-code explicit maintenance).  P2 counted the idle rounds of every
      extraction from the span its slot loops would take, run one after another
-     (Sysc_expand.cadence_certs).  Here the scheduled loops are read back: from the first
+     (Expand_maintenance.cadence_certs).  Here the scheduled loops are read back: from the first
      one's start to the last one's end is at most that span, so the idle rounds cover the
      extraction as scheduled.  A loop that is not found, or a time that is not compared,
      refuses: the count is never left below what the wall time requires. *)
   let cadence_checked = ref 0 in
-  List.iter (fun (c : Sysc_expand.cadence_cert) ->
-    let what = Printf.sprintf "C6 (idle cadence) refused: in `%s`" c.Sysc_expand.cc_unit in
+  List.iter (fun (c : Expand_maintenance.cadence_cert) ->
+    let what = Printf.sprintf "C6 (idle cadence) refused: in `%s`" c.Expand_maintenance.cc_unit in
     let body = match List.find_opt (fun ((u : unit_), _) ->
-        (if u.uprogram then "program" else u.uname) = c.Sysc_expand.cc_unit) scheduled with
+        (if u.uprogram then "program" else u.uname) = c.Expand_maintenance.cc_unit) scheduled with
       | Some (_, (b, _)) -> b
       | None -> refuse "%s: the unit was not scheduled" what in
     let span_of name = match List.find_opt (fun ((u : unit_), _) -> u.uname = name && not u.uprogram) scheduled with
@@ -1828,33 +1828,33 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> extent b
       | Sys_ast.Op _ | Sys_ast.Case _ -> refuse "%s: an extraction loop holds more than calls of round helpers" what in
     (* each slot loop with its presence: the trip count of the 0/1-trip loop around it
-       (Sysc_expand.when_present), 1 when there is none *)
+       (Expand_operands.when_present), 1 when there is none *)
     let found = ref [] in
     let rec find (present : idx) (p : Sys_ast.prog) = match p with
       | Sys_ast.Skip | Sys_ast.Op _ | Sys_ast.Call _ -> ()
       | Sys_ast.Seq (a, b) -> find present a; find present b
       | Sys_ast.ForRange (v, lo, hi, _, b) ->
-          if List.mem v c.Sysc_expand.cc_loops then found := (v, (extent p, present)) :: !found
-          else if Sysc_expand.has_prefix "rv_case" v && fold lo = Lit 0 then find (fold (Mul (present, hi))) b
+          if List.mem v c.Expand_maintenance.cc_loops then found := (v, (extent p, present)) :: !found
+          else if Expand_env.has_prefix "rv_case" v && fold lo = Lit 0 then find (fold (Mul (present, hi))) b
           else find present b
       | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> find present b
       | Sys_ast.Case (_, arms) -> List.iter (fun (_, b) -> find present b) arms in
     find (Lit 1) body;
     List.iter (fun v -> if not (List.mem_assoc v !found) then
       refuse "%s: the extraction loop over `%s` is not in the schedule, so its span is not compared with \
-              the wall time its idle maintenance covers" what v) c.Sysc_expand.cc_loops;
+              the wall time its idle maintenance covers" what v) c.Expand_maintenance.cc_loops;
     let starts = List.concat_map (fun (_, ((s, _), _)) -> s) !found
     and ends = List.concat_map (fun (_, ((_, e), present)) -> List.map (fun x -> (x, present)) e) !found in
     List.iter (fun s -> List.iter (fun (e, present) ->
-      let within e = match fold (Add (s, c.Sysc_expand.cc_wall)), fold e with
+      let within e = match fold (Add (s, c.Expand_maintenance.cc_wall)), fold e with
         | Lit a, Lit b -> a >= b
         | a, b -> Sysc_prove.geq a b in
       (* an absent slot (presence 0) ends nothing *)
       let ok = within e || (present <> Lit 1 && within (Add (s, Mul (present, Sub (e, s))))) in
       if not ok then
         refuse "%s: the extraction is scheduled from %s ns to %s ns, more than the %s ns its idle \
-                maintenance covers" what (pp s) (pp e) (pp c.Sysc_expand.cc_wall)) ends) starts;
-    incr cadence_checked) !Sysc_expand.cadence_certs;
+                maintenance covers" what (pp s) (pp e) (pp c.Expand_maintenance.cc_wall)) ends) starts;
+    incr cadence_checked) !Expand_maintenance.cadence_certs;
   (* optional: no two covering blocks that may face one qubit are alive at once in the schedule
      (Sysc_cover_overlap; after P6, whose printed starts it reads; it changes no unit) *)
   (match cover_roles with
@@ -1862,7 +1862,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
    | Some roles ->
        timed "cover-overlap" (fun () ->
          try Sysc_cover_overlap.check ~measure_ns:machine.Sysc_machine.measure_ns
-               ~decode_fit:(Sysc_schedule.decode_fit machine) roles
+               ~decode_fit:(Service_demand.decode_fit machine) roles
                (List.map (fun ((u : unit_), (body, _)) -> (u.uname, u.uformals, body)) scheduled)
          with Sysc_cover_overlap.Overlap m -> refuse "cover-overlap refused: %s" m);
        Printf.eprintf "[sysc] cover-overlap: %d covers in %d units, no two that may face one qubit alive at once; %d pairs alive together face different qubits\n%!"
@@ -1886,15 +1886,15 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
          | [] -> Var "rv_datawidth"
          | parts -> List.fold_left (fun sum (count, k) -> fold (Add (sum, Mul (count, Lit k)))) (Lit 0) parts) in
   (* the checks one round of a round helper measures: every check, or its phase's *)
-  let helper_per name = List.length (Sysc_expand.helper_checks code name) in
+  let helper_per name = List.length (Expand_env.helper_checks code name) in
   (* a contact round's cat qubits (`contact-rounds`), ancilla[kbase, kbase + k) *)
-  let contacts_of name = match Hashtbl.find_opt Sysc_expand.contact_variants name with
+  let contacts_of name = match Hashtbl.find_opt Expand_env.contact_variants name with
     | Some (_, cs) -> List.length cs | None -> 0 in
   let with_contacts name (anc : idx) = match contacts_of name with
     | 0 -> anc
     | k -> Add (anc, Add (Var "kbase", Lit k)) in
   let totals (u : unit_) : Sys_ast.totals =
-    match Sysc_expand.round_helper_kind u.uname with
+    match Expand_env.round_helper_kind u.uname with
     | Some (false, _) ->
       let per = helper_per u.uname and n = helper_n u.uname in
       { Sys_ast.t_data = Add (Var "dbase", Lit n); t_anc = with_contacts u.uname (Add (Var "abase", Lit per))
@@ -1904,7 +1904,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       { Sys_ast.t_data = Lit 0; t_anc = with_contacts u.uname (Add (Add (Var "dbase", Lit n), Add (Var "abase", Lit per)))
       ; t_c = Lit 0; t_syn = Add (Var "cbase", Lit per) }
     | None ->
-    if Sysc_expand.is_walk u.uname then begin
+    if Expand_env.is_walk u.uname then begin
       let w = widths u.uname in
       (* its items address the program's data register through the wires *)
       { Sys_ast.t_data = data_width
@@ -1912,32 +1912,32 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       ; t_c = fold (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic))
       ; t_syn = fold (Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is)) }
     end
-    else if Sysc_expand.is_window_unit u.uname then begin
-      (* a surgery window's round unit (Sysc_expand.window_unit): its check qubits in its frame, its
+    else if Expand_windows.is_window_unit u.uname then begin
+      (* a surgery window's round unit (Expand_windows.window_unit): its check qubits in its frame, its
          window-band qubits below `wtop`, a data block of the program's register or an encoded
          ancilla block at `dbase`, outcomes at `cbase`; the absolute ancilla ends are summed (a bound) *)
       let w = widths u.uname in
-      let wu = Hashtbl.find Sysc_expand.window_units u.uname in
-      let port = if wu.Sysc_expand.wu_port then Add (Var "dbase", Lit wu.Sysc_expand.wu_n) else Lit 0 in
-      (* an extractor's round unit also names records through its formals (Sysc_expand.extractor_unit_records) *)
+      let wu = Hashtbl.find Expand_windows.window_units u.uname in
+      let port = if wu.Expand_windows.wu_port then Add (Var "dbase", Lit wu.Expand_windows.wu_n) else Lit 0 in
+      (* an extractor's round unit also names records through its formals (Expand_windows.extractor_unit_records) *)
       let named = List.fold_left (fun acc (f, k) -> Add (acc, Add (Var f, Lit k))) (Lit 0)
-          (Option.value ~default:[] (Hashtbl.find_opt Sysc_expand.extractor_unit_records u.uname)) in
+          (Option.value ~default:[] (Hashtbl.find_opt Expand_windows.extractor_unit_records u.uname)) in
       { Sys_ast.t_data = data_width
       ; t_anc = fold (Add (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc), Add (Var "wtop", port)))
       ; t_c = fold (Add (Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic), named))
-      ; t_syn = fold (Add ((match wu.Sysc_expand.wu_bands with
-                            | [] -> Add (Var "cbase", Lit wu.Sysc_expand.wu_rows)
+      ; t_syn = fold (Add ((match wu.Expand_windows.wu_bands with
+                            | [] -> Add (Var "cbase", Lit wu.Expand_windows.wu_rows)
                             (* a lattice unit's bands, summed (a bound) *)
                             | bands -> List.fold_left (fun acc (f, k) -> Add (acc, Add (Var f, Lit k))) (Lit 0) bands),
                            Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) }
     end
-    else if Sysc_expand.is_derived_helper u.uname then begin
+    else if Expand_env.is_derived_helper u.uname then begin
       (* absolute operands: the block at dbase, the check qubit cq, the read bands *)
       let port = Option.value ~default:false (Hashtbl.find_opt helper_port u.uname) in
       let block = Add (Var "dbase", Lit (helper_n u.uname)) in
       let cq = if List.mem "cq" u.uformals then Add (Var "cq", Lit 1) else Lit 0 in
       (* a fan helper's workspace [cw, cw + M) *)
-      let cw = match Hashtbl.find_opt Sysc_expand.fan_widths u.uname with
+      let cw = match Hashtbl.find_opt Expand_ladders.fan_widths u.uname with
         | Some w -> Add (Var "cw", Lit w) | None -> Lit 0 in
       let reads = Option.value ~default:[] (Hashtbl.find_opt helper_reads u.uname) in
       let ends k = List.fold_left (fun acc -> function
@@ -1957,14 +1957,14 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let frame f = if List.mem f u.uformals then Var f else Lit 0 in
         { Sys_ast.t_data = data_width_of g
         ; t_anc = fold (Add (Var Sysc_alloc.frame_anc, w.Sysc_alloc.w_anc))
-        ; t_c = fold (Add (Add (frame Sysc_expand.qec_rec_frame, erec), Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic)))
-        ; t_syn = fold (Add (Add (frame Sysc_expand.qec_syn_frame, esyn), Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) } in
+        ; t_c = fold (Add (Add (frame Expand_env.qec_rec_frame, erec), Add (Var Sysc_alloc.frame_ic, w.Sysc_alloc.w_ic)))
+        ; t_syn = fold (Add (Add (frame Expand_env.qec_syn_frame, esyn), Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is))) } in
   let gadgets = List.filter_map (fun (u, (body, span)) ->
     if u.uprogram then None
     else if Hashtbl.mem Sysc_alloc.recursions u.uname then
-      (* the span is the caller's argument (Sysc_schedule.call_args) *)
-      Some { Sys_ast.gname = u.uname; gformals = u.uformals @ [ Sysc_schedule.span_formal ]
-           ; gspan = Var Sysc_schedule.span_formal; gbody = body; gtotals = totals u }
+      (* the span is the caller's argument (Loop_windows.call_args) *)
+      Some { Sys_ast.gname = u.uname; gformals = u.uformals @ [ Loop_windows.span_formal ]
+           ; gspan = Var Loop_windows.span_formal; gbody = body; gtotals = totals u }
     else Some { Sys_ast.gname = u.uname; gformals = u.uformals; gspan = span; gbody = body; gtotals = totals u })
     scheduled in
   let prog_u, (prog_body, _) = List.find (fun (u, _) -> u.uprogram) scheduled in
@@ -1992,20 +1992,20 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        symbolic width: placed alone and unmeasured) is declared at the machine's
        capacity, which no emitted operation exceeds.  A call's own callees are charged by
        the VM from their contracts, so a helper that calls (a walk) is at capacity too. *)
-    let pk = Sysc_schedule.derived_services machine ~walk:(Sysc_expand.is_walk name) name in
+    let pk = Packed_items.derived_services machine ~walk:(Expand_env.is_walk name) name in
     Printf.sprintf "spec %s:\n  resource { qubits: %d total, runtime: %d ns, gates: %d total, \
                     factories: %d total, decoders: %d total, classical_data_bandwidth: %d bits/us, \
                     qubit_routing_bandwidth: %d qubits/us, ancilla_bandwidth: %d qubits/us }"
-      name (if Sysc_expand.is_walk name then machine.Sysc_machine.qubits
-            else if Sysc_expand.is_window_unit name then Option.get (Sysc_expand.window_unit_qubits name)
-            else if Sysc_expand.is_round_helper name then helper_n name + helper_per name + contacts_of name
+      name (if Expand_env.is_walk name then machine.Sysc_machine.qubits
+            else if Expand_windows.is_window_unit name then Option.get (Expand_windows.window_unit_qubits name)
+            else if Expand_env.is_round_helper name then helper_n name + helper_per name + contacts_of name
             else helper_n name + 1
-                 + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
+                 + Option.value ~default:0 (Hashtbl.find_opt Expand_ladders.fan_widths name))
       (max 1 span) pk.(0) pk.(1) pk.(2) pk.(3) pk.(4) pk.(5) in
   let contract name = match List.find_opt (fun d -> d.System_contracts.name = name) declarations with
     | Some d -> d.System_contracts.text
-    | None when Sysc_expand.is_derived_helper name || Sysc_expand.is_walk name
-                || Sysc_expand.is_round_helper name || Sysc_expand.is_window_unit name -> derived_contract name
+    | None when Expand_env.is_derived_helper name || Expand_env.is_walk name
+                || Expand_env.is_round_helper name || Expand_windows.is_window_unit name -> derived_contract name
     | None -> refuse "missing system resource contract for `%s`" name in
   (* P3: every data block, and every logical-ancilla block while it is live, is
      maintained in the background.  Its load is the round helper's own: the block's n
@@ -2031,17 +2031,17 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           match List.find_opt (fun ((x : unit_), _) -> x.uname = name) !maintenance_units with
           | Some (_, (_, sp)) -> sp
           | None ->
-              let formals = (Sysc_expand.round_helper_named code name).uformals in
+              let formals = (Round_helpers.round_helper_named code name).uformals in
               let env = List.map (fun f -> (f, Sysc_box.point 0)) formals
                         @ List.map (fun (k, v) -> (k, Sysc_box.point v)) (Option.get !point) in
               Hashtbl.replace round_envs name env;
-              Sysc_schedule.box_env := env;
+              Derived_contract.box_env := env;
               let checks, sp = helper_alone ctx name in
               maintenance_checks := !maintenance_checks + checks;
               (match !helper_last with
                | Some (u, body) when u.uname = name ->
                    keep "K6 (the scheduler keeps the operations)" (fun () ->
-                     Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody body);
+                     Kept_schedule.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody body);
                    maintenance_units := !maintenance_units @ [ ({ u with ubody = Skip }, (body, sp)) ]
                | _ -> refuse "`derive-contracts`: the round `%s` of a maintenance contract was not scheduled" name);
               sp
@@ -2055,14 +2055,14 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        peak services, its span. *)
     let load name =
       let span = maintenance_helper name in
-      let peaks = match Hashtbl.find_opt Sysc_schedule.last_peaks name with
+      let peaks = match Hashtbl.find_opt Service_load.last_peaks name with
         | Some p -> p | None -> Sysc_machine.zero_services () in
       let round = match fold span with Lit v -> v | e -> refuse "maintenance round `%s` is not a literal" (pp e) in
       (helper_per name, peaks, round) in
     (* The contracts of the blocks of code [c]: `spec <stem>` and one `spec <stem>.<phase>` per
        phase but the base one.  [lead] opens every resource block, [trail] closes the base one. *)
     let contracts_of ?blocks (c : Code.block) ~(stem : string) ~(lead : string) ~(trail : string) =
-      let tag = Sysc_expand.code_tag c in
+      let tag = Expand_env.code_tag c in
       let noted = ref (Array.make 6 0, 0) in
       let note ~per (d : int array) =
         noted := (Array.mapi (fun i x -> x + d.(i)) (fst !noted), snd !noted + per) in
@@ -2071,7 +2071,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         if not derive then "" else
         Printf.sprintf "\n  round_body %s(%s)" helper
           (String.concat ", " (List.map (fun _ -> "0")
-             (Option.value ~default:[] (Hashtbl.find_opt ctx.Sysc_schedule.formals helper)))) in
+             (Option.value ~default:[] (Hashtbl.find_opt ctx.Service_demand.formals helper)))) in
       (* The syndrome history a decoder keeps for one maintained block, when the machine
          declares its window: |S| bits per round, S the checks of `spec maintenance` (a phased
          code: its period-1 phase's).  Only `spec maintenance` carries it: the VM refuses the
@@ -2103,11 +2103,11 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         (* the decoders the block holds: 1 by default (a model input no checker verifies);
            with `derive-decoders`, the least count that keeps up, and its batch (F44) *)
         let batch =
-          if !Sysc_schedule.derive_decoders then
-            Printf.sprintf ", decode_batch_rounds: %d total" (snd (Sysc_schedule.maintenance_decoding machine ~checks:per ~round))
+          if !Service_demand.derive_decoders then
+            Printf.sprintf ", decode_batch_rounds: %d total" (snd (Service_demand.maintenance_decoding machine ~checks:per ~round))
           else "" in
         (* the same numbers `reserve-maintenance` reserves *)
-        let d = Sysc_schedule.maintenance_services machine ~checks:per ~round peaks in
+        let d = Service_demand.maintenance_services machine ~checks:per ~round peaks in
         note ~per d;
         let batch = routing d ^ batch in
         Printf.sprintf "spec %s:\n  resource { %sblock_qubits: %d total, measure_qubits: %d total, \
@@ -2116,7 +2116,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           name lead c.Code.n per d.(0) d.(2) d.(3) d.(5) round batch (buffer ~name per ^ idle ~name ^ bases ~name) trail in
       let texts = match c.Code.phases with
       | [] ->
-          let helper = Sysc_expand.round_helper_name ?code:tag ~port:false None in
+          let helper = Expand_env.round_helper_name ?code:tag ~port:false None in
           let per, peaks, round = load helper in
           [ contract stem ~per ~peaks ~round ^ round_body helper ]
       | phases when machine.Sysc_machine.idle_period <> None && stem = "maintenance" ->
@@ -2135,7 +2135,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                               (its declared periods: %s)" c.Code.name
                         (String.concat ", " (List.map (fun (ph : Code.phase) ->
                            ph.Code.pname ^ " every " ^ pp ph.Code.period) phases)) in
-          let helper (ph : Code.phase) = Sysc_expand.round_helper_name ?code:tag ~port:false (Some ph.Code.pname) in
+          let helper (ph : Code.phase) = Expand_env.round_helper_name ?code:tag ~port:false (Some ph.Code.pname) in
           let per, peaks, round = load (helper base) in
           (contract stem ~per ~peaks ~round ^ round_body (helper base))
           :: List.filter_map (fun (ph : Code.phase) ->
@@ -2145,12 +2145,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                   decoder the phase line prints; under `derive-contracts` the decoders that keep up
                   with its syndrome, |phase| bits once a period, and their batch (the VM recomputes
                   them from the batch: job(b) <= k x b x period) *)
-               let d = Sysc_schedule.maintenance_services machine ~checks:per ~round:r peaks in
+               let d = Service_demand.maintenance_services machine ~checks:per ~round:r peaks in
                (* the one-basis model: the phase's round follows the base's, so its period is the full syndrome *)
                let period = if basis_rounds then Lit (round + r) else fold (Mul (ph.Code.period, Lit round)) in
                let decoders, batch = match period with
                  | Lit p when derive && per > 0 ->
-                     let k, b = Sysc_schedule.maintenance_decoding machine ~checks:per ~round:p in
+                     let k, b = Service_demand.maintenance_decoding machine ~checks:per ~round:p in
                      (k, Printf.sprintf ", decode_batch_rounds: %d total" b)
                  | _ -> (1, "") in
                d.(2) <- decoders;
@@ -2197,10 +2197,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      abandoned now and not after C1 (GidneyEkera2021: 20 of the first pass's 25 minutes).  This only
      abandons a pass: a refusal is left to the judgement of the finished listing below.  The
      judgement of a pass that is kept is kept too, with the digest of everything it read
-     (Sysc_listing.round_blocks_reads): the finished listing is judged again unless it reads the
+     (Round_blocks.round_blocks_reads): the finished listing is judged again unless it reads the
      same. *)
-  let l2b_kept : (Digest.t * Sysc_listing.round_block_counts) option ref = ref None in
-  if !Sysc_expand.local_rounds && routed = [] then begin
+  let l2b_kept : (Digest.t * Round_blocks.round_block_counts) option ref = ref None in
+  if !Expand_checks.local_rounds && routed = [] then begin
     let early = { Sys_ast.mhdr = []; mblock = []; sblock = []; params = f.Qec_ast.params; witness = f.Qec_ast.witness
                 ; gadgets; body = prog_body; ftotals = totals prog_u } in
     (* SYSC_DUMP_EARLY=path (development): this listing in the format of SYSC_DUMP_LISTING, written
@@ -2213,16 +2213,16 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                       ; lextent = (qec_syn, qec_rec); lasc = []
                       ; lrecursive = Hashtbl.fold (fun n _ acc -> n :: acc) Sysc_alloc.recursions []
                       ; llocal_rounds = true } in
-         Marshal.to_channel oc (inputs, early, tables, !Sysc_expand.explicit_maintenance) [];
+         Marshal.to_channel oc (inputs, early, tables, !Expand_maintenance.explicit_maintenance) [];
          close_out oc
      | None -> ());
-    let reads = Sysc_listing.round_blocks_reads ~machine ~code f early in
+    let reads = Round_blocks.round_blocks_reads ~machine ~code f early in
     match timed "L2b round blocks, early" (fun () ->
-        try Some (Sysc_listing.round_blocks ~machine ~code f early)
-        with Sysc_listing.Refusal _ -> None) with
+        try Some (Round_blocks.round_blocks ~machine ~code f early)
+        with Listing_walk.Refusal _ -> None) with
     | None -> ()
     | Some b ->
-        (match b.Sysc_listing.rb_unproved, reads with
+        (match b.Round_blocks.rb_unproved, reads with
          | [], Some d -> l2b_kept := Some (d, b)
          | [], None -> ()
          | more, _ -> raise (Reroute more))
@@ -2249,7 +2249,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       | None -> Some 0
       | Some (_, bn, _, _, _) ->
           Option.map (fun q -> (q + bn - 1) / bn)
-            (Option.join (Hashtbl.find_opt Sysc_schedule.printed_patch_peaks name)) in
+            (Option.join (Hashtbl.find_opt Footprints.printed_patch_peaks name)) in
     let box_text name = String.concat ", " (List.map (fun (k, i) -> k ^ " in " ^ Sysc_box.pretty i)
         (List.filter (fun (k, _) -> not (List.mem_assoc k bx.Sysc_box.params)) (contract_env name))) in
     let runtime_of name envs span = match Sysc_box.upper_over envs (fold span) with
@@ -2259,9 +2259,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     (* the six printed peaks: P6's, plus the maintenance load of the patches held *)
     let services name =
       let printed = Option.value ~default:(Sysc_machine.zero_services ())
-          (Hashtbl.find_opt Sysc_schedule.printed_services name) in
+          (Hashtbl.find_opt Derived_contract.printed_services name) in
       let fb = List.filter (fun (i, _) -> i < 6)
-          (Option.value ~default:[] (Hashtbl.find_opt Sysc_schedule.printed_fallbacks name)) in
+          (Option.value ~default:[] (Hashtbl.find_opt Derived_contract.printed_fallbacks name)) in
       List.iter (fun (i, what) -> fallback := (name, fst fields.(i), what) :: !fallback) fb;
       let blocks = patch_blocks name in
       let v = Array.init 6 (fun i ->
@@ -2270,9 +2270,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           | None, _ -> printed.(i)
           (* `patch-loads`: the sweep reads one trip of a loop, so it is printed only where the sum of the peak and
              the patches' load does not fit the machine; a sweep too low for overlapping trips is a refused listing *)
-          | Some _, _ when Hashtbl.mem Sysc_schedule.patches_in_printed name ->
-              (* P6 decided it (`Sysc_schedule.patch_extra`), so that callers charged what is printed here *)
-              printed.(i) + (match Hashtbl.find_opt Sysc_schedule.patch_extra name with Some e -> e.(i) | None -> 0)
+          | Some _, _ when Hashtbl.mem Service_load.patches_in_printed name ->
+              (* P6 decided it (`Service_load.patch_extra`), so that callers charged what is printed here *)
+              printed.(i) + (match Hashtbl.find_opt Service_load.patch_extra name with Some e -> e.(i) | None -> 0)
           | Some (_, _, load, _, _), Some b -> printed.(i) + b * load.(i)
           | Some (_, _, load, _, _), None ->
               if load.(i) = 0 then printed.(i)
@@ -2287,24 +2287,24 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     let at e = Sysc_box.upper bx.Sysc_box.params (fold e) in
     let data = at data_width in
     let helper name =
-      if Sysc_expand.is_walk name then None
-      else if Sysc_expand.is_window_unit name then Sysc_expand.window_unit_qubits name
-      else if Sysc_expand.is_round_helper name then Some (helper_n name + helper_per name + contacts_of name)
-      else if Sysc_expand.is_derived_helper name then
-        Some (helper_n name + 1 + Option.value ~default:0 (Hashtbl.find_opt Sysc_expand.fan_widths name))
+      if Expand_env.is_walk name then None
+      else if Expand_windows.is_window_unit name then Expand_windows.window_unit_qubits name
+      else if Expand_env.is_round_helper name then Some (helper_n name + helper_per name + contacts_of name)
+      else if Expand_env.is_derived_helper name then
+        Some (helper_n name + 1 + Option.value ~default:0 (Hashtbl.find_opt Expand_ladders.fan_widths name))
       else None in
     let qb = timed "C1 qubits" (fun () ->
       qubits_contracts ~region:region_qubits ~machine
         ~patch:(Option.map (fun (_, bn, _, per, _) -> (bn, per)) patch_load) ~params:bx.Sysc_box.params
         ~roots:(List.map (fun ((u : unit_), _) -> u.uname) !maintenance_units)
-        ~footprint:(fun name -> Option.join (Hashtbl.find_opt Sysc_schedule.contract_footprints name))
+        ~footprint:(fun name -> Option.join (Hashtbl.find_opt Footprints.contract_footprints name))
         ~data_register:data ~helper gadgets prog_body) in
     let gadget_values (u : unit_) (span : idx) : (string * int) list =
       let name = u.uname in
       let envs = contract_envs name in
       let runtime = runtime_of name envs span in
       let sv = services name in
-      let lo, hi = match Hashtbl.find_opt Sysc_schedule.printed_windows name with
+      let lo, hi = match Hashtbl.find_opt Derived_contract.printed_windows name with
         | Some (lo, (_ :: _ as ends)) when patch_blocks name <> None ->
             (* at each instance: the latest end of a busy item, within that instance's span *)
             let hi = List.fold_left (fun acc e1 ->
@@ -2413,12 +2413,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        checks that the program holds rounds on its data register; a program compiled explicit
        that calls no round on the data register declares `none` *)
     let explicit_round () =
-      if not !Sysc_expand.explicit_maintenance then "none" else
+      if not !Expand_maintenance.explicit_maintenance then "none" else
       match List.find_opt reached (List.concat_map maintenance_rounds (maintained_codes ())) with
       | Some helper ->
           Printf.sprintf "explicit %s(%s)" helper
             (String.concat ", " (List.map (fun _ -> "0")
-               (Option.value ~default:[] (Hashtbl.find_opt ctx.Sysc_schedule.formals helper))))
+               (Option.value ~default:[] (Hashtbl.find_opt ctx.Service_demand.formals helper))))
       | None -> "none" in
     (* the fields of the printed maintenance contracts that no body verifies: the VM requires
        each restated in `spec inputs.<contract>` of the machine file *)
@@ -2485,18 +2485,18 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let checked = { lmachine = machine; lcode = code; lqec = f; lfamily = adm.Sysc_admit.data_family
                 ; lextent = (qec_syn, qec_rec); lasc = List.rev !asc_kept
                 ; lrecursive = Hashtbl.fold (fun n _ acc -> n :: acc) Sysc_alloc.recursions []
-                ; llocal_rounds = !Sysc_expand.local_rounds } in
+                ; llocal_rounds = !Expand_checks.local_rounds } in
   (* `local-rounds`: L2b's judgement of this listing, made once (the listing report below
      reads it): the early one above when this listing reads the same as the one it judged (they
      differ in the machine and contract blocks, which L2b does not read), else a new one.  A round
      helper with a call that is not proved keeps its routes: the compile is run again with it
      routed, and judged again.  A helper that is already routed has no exempt gate, so L2b does
      not read its calls; were one reported, the report refuses. *)
-  let blocks = if not !Sysc_expand.local_rounds then None else begin
+  let blocks = if not !Expand_checks.local_rounds then None else begin
     let b, how = timed "L2b round blocks" (fun () ->
-      try Sysc_listing.round_blocks_or_kept ?kept:!l2b_kept ~machine ~code f file
-      with Sysc_listing.Refusal m -> refuse "L2 (round blocks) refused: %s" m) in
-    (match List.filter (fun (h, _) -> not (List.mem_assoc h routed)) b.Sysc_listing.rb_unproved with
+      try Round_blocks.round_blocks_or_kept ?kept:!l2b_kept ~machine ~code f file
+      with Listing_walk.Refusal m -> refuse "L2 (round blocks) refused: %s" m) in
+    (match List.filter (fun (h, _) -> not (List.mem_assoc h routed)) b.Round_blocks.rb_unproved with
      | [] -> ()
      | more -> raise (Reroute more));
     Some (b, how = `Kept)
@@ -2507,7 +2507,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
    | Some path ->
        let oc = open_out_bin path in
        let tables = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sys_ast.listing_tables [] in
-       Marshal.to_channel oc (checked, file, tables, !Sysc_expand.explicit_maintenance) [];
+       Marshal.to_channel oc (checked, file, tables, !Expand_maintenance.explicit_maintenance) [];
        close_out oc
    | None -> ());
   (* SYSC_LISTING_CHECKS=off (development): the checks of the finished listing are not run; the
@@ -2526,39 +2526,39 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     [ (match families with
        | None ->
            Printf.sprintf "C2 templates: %d helper checks and %d merges (%d aliasing cases) match the declared code `%s`"
-             c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.merge_cases code.Code.name
+             c2.Merge_checks.helper_checks c2.Merge_checks.merges c2.Merge_checks.merge_cases code.Code.name
        | Some _ ->
            (* multi-code: each helper against its own code, each merge factor against its family's *)
            Printf.sprintf "C2 templates: %d helper checks and %d merges (%d aliasing cases) match the declared codes %s"
-             c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.merge_cases
+             c2.Merge_checks.helper_checks c2.Merge_checks.merges c2.Merge_checks.merge_cases
              (String.concat ", " (List.map (fun (c : Code.block) -> "`" ^ c.Code.name ^ "`") f.Qec_ast.codes)))
     ; Printf.sprintf "C2 surgery windows: %d emitted rows of %d round units measure their signed merged rows"
-        !Sysc_templates.window_rows (List.length !Sysc_expand.window_certs)
-      ^ (if !Sysc_expand.extractor_certs = [] then ""
+        !Window_templates.window_rows (List.length !Expand_windows.window_certs)
+      ^ (if !Expand_extractor.extractor_certs = [] then ""
          else Printf.sprintf "\nC2 extractors: %d emitted rows of %d round units measure their rows at every valuation of their guards read; %d merges measured through an extractor run as emitted at four patterns of their source cells%s: the outcome is the product, every other logical and every check is kept"
-             !Sysc_templates.extractor_rows (List.length !Sysc_expand.extractor_certs) !Sysc_templates.extractor_merges
-             (if !Sysc_templates.extractor_first_slots = 0 then ""
-              else Printf.sprintf " (%d of them, of more than four blocks, at their first three)" !Sysc_templates.extractor_first_slots))
+             !Extractor_templates.extractor_rows (List.length !Expand_extractor.extractor_certs) !Extractor_templates.extractor_merges
+             (if !Extractor_templates.extractor_first_slots = 0 then ""
+              else Printf.sprintf " (%d of them, of more than four blocks, at their first three)" !Extractor_templates.extractor_first_slots))
     ; Printf.sprintf "C2 families: %d instances of the emitted family merges (sizes 1-3 at every mask pattern; a family of literal size above 3 at its own size, at the all-zero, the all-ones and two sampled masks) measure the declared product%s%s"
-        c2.Sysc_templates.family_cases
-        ((if !Sysc_templates.shared_instances = 0 then ""
-          else Printf.sprintf ", %d of them with members sharing a block" !Sysc_templates.shared_instances)
-         ^ (if !Sysc_templates.truncated_families = 0 then ""
+        c2.Merge_checks.family_cases
+        ((if !Family_templates.shared_instances = 0 then ""
+          else Printf.sprintf ", %d of them with members sharing a block" !Family_templates.shared_instances)
+         ^ (if !Family_templates.truncated_families = 0 then ""
             else Printf.sprintf "; %d families of more than %d cat qubits simulated at their first members, the %d contacts of their whole emissions read against the declared rows"
-                !Sysc_templates.truncated_families (Sysc_expand.labelled_sim_cells ()) !Sysc_templates.contacts_read))
-        (if !Sysc_expand.families_proved = 0 then ""
-         else Printf.sprintf "; members proved distinct blocks %d times (the others run one after another)" !Sysc_expand.families_proved)
+                !Family_templates.truncated_families (Expand_checks.labelled_sim_cells ()) !Family_templates.contacts_read))
+        (if !Expand_checks.families_proved = 0 then ""
+         else Printf.sprintf "; members proved distinct blocks %d times (the others run one after another)" !Expand_checks.families_proved)
     ; Printf.sprintf "C2 representatives: %d helper alternatives match the declared rows; %d merges with a \
                       symbolic index checked at one representative (%d of them for every block \
                       identification, by the template lemma)"
-        c2.Sysc_templates.dispatch_alternatives c2.Sysc_templates.dispatched_merges
-        c2.Sysc_templates.parametric_merges
+        c2.Merge_checks.dispatch_alternatives c2.Merge_checks.dispatched_merges
+        c2.Merge_checks.parametric_merges
     ; Printf.sprintf "C4 system calls: %d units satisfy the route/request/release judgement" n_vsc
     ] @ (match c4c with None -> [] | Some r ->
     [ Printf.sprintf "C4 record frames (`frame-order`): %d `.qec` bands, %d `.qec` frames handed to gadgets and %d bands of the units the compiler added lie inside their unit's `.qec` extents; %d more lie inside an invented group; %d invented frames handed on lie at or above their caller's, %d of them above a `.qec` frame the caller hosts: a `.qec` record and an invented record of one run share no cell"
         r.Sysc_check.rf_bands r.Sysc_check.rf_frames r.Sysc_check.rf_through r.Sysc_check.rf_hosted c4c_cursors c4c_hosted ]) @ [
       Printf.sprintf "C6 capacity: %d scheduled segments within every machine service and the live-ancilla budget"
-        !Sysc_schedule.c6_checked
+        !Derived_contract.c6_checked
     (* the program's data register against the machine's qubits: checked (as the live-ancilla
        budget's base) only where the width is a number; a width that reads parameters is not
        compared (F31): the listing is valid on this machine only where it fits, which a VM run
@@ -2610,14 +2610,14 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                  | Some v -> [ Printf.sprintf "program end at the parameter point: %d ns" v ]
                  | None -> [ "program end at the parameter point: NOT EVALUATED (the program's span reads a table or a name the point does not give)" ])))
     @ [ Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved%s, %d not proved"
-        c5.Sysc_keep.separations
-        (if !Sysc_keep.c5_point_proved = 0 then ""
-         else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" !Sysc_keep.c5_point_proved)
-        (List.length c5.Sysc_keep.c5_open) ]
+        c5.Allocation_overlap.separations
+        (if !Allocation_overlap.c5_point_proved = 0 then ""
+         else Printf.sprintf " (%d of them at the parameter point only, `point-checks`)" !Allocation_overlap.c5_point_proved)
+        (List.length c5.Allocation_overlap.c5_open) ]
     @ (let full = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
        let cut = if full then 4000 else 400 in
        List.filteri (fun k _ -> k < (if full then 400 else 12)) (List.rev_map (fun m ->
-        "C5 not proved: " ^ (if String.length m > cut then String.sub m 0 cut ^ " ..." else m)) c5.Sysc_keep.c5_open))
+        "C5 not proved: " ^ (if String.length m > cut then String.sub m 0 cut ^ " ..." else m)) c5.Allocation_overlap.c5_open))
     @ (if !cadence_checked = 0 then [] else
          [ Printf.sprintf "C6 idle cadence: %d multi-code extractions are scheduled within the wall time their \
                            idle maintenance covers (the slots' round helpers one after another)" !cadence_checked ])
@@ -2626,10 +2626,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                            maintenance contracts, not emitted) match the declared code" !maintenance_checks ])
     @ listing
     @ List.map (fun (h, m) -> Printf.sprintf "L2 round blocks, routed: `%s` keeps every route in every call (local-rounds does not apply to it): %s" h m) routed
-    @ List.map (fun m -> "unverified: " ^ m) c2.Sysc_templates.unverified
-    @ List.map (fun m -> "side condition: " ^ m) c2.Sysc_templates.side_conditions
-    @ List.map (fun m -> "side condition: " ^ m) (List.sort_uniq compare !Sysc_expand.family_conditions)
-    @ List.map (fun m -> "side condition: " ^ m) (List.sort_uniq compare !Sysc_schedule.trip_conditions)
+    @ List.map (fun m -> "unverified: " ^ m) c2.Merge_checks.unverified
+    @ List.map (fun m -> "side condition: " ^ m) c2.Merge_checks.side_conditions
+    @ List.map (fun m -> "side condition: " ^ m) (List.sort_uniq compare !Expand_checks.family_conditions)
+    @ List.map (fun m -> "side condition: " ^ m) (List.sort_uniq compare !Loop_windows.trip_conditions)
     (* multi-code: the layout obligations the family admission left to the program's `requires` *)
     @ List.map (fun m -> "side condition: layout: " ^ m) adm.Sysc_admit.layout_obligations
     @ [ Printf.sprintf "C4 group bounds: %s" (if bounds = [] then "every group element is provably in bounds"
@@ -2676,9 +2676,9 @@ let qubits_replay ?(region = false) ~(params : (string * int) list) (i : listing
   List.iter (fun (u : unit_) -> Hashtbl.replace formals u.uname u.uformals) units;
   let table = Hashtbl.create 64 in
   List.iter (fun (u : unit_) ->
-    let fr = if Sysc_expand.is_round_helper u.uname then Sysc_schedule.round_frame else Sysc_schedule.no_frame in
+    let fr = if Expand_env.is_round_helper u.uname then Footprints.round_frame else Footprints.no_frame in
     Hashtbl.replace table u.uname
-      (Option.bind (Sysc_schedule.summarize ~fr ~table formals u.ubody) Sysc_schedule.compress)) units;
+      (Option.bind (Footprints.summarize ~fr ~table formals u.ubody) Footprints.compress)) units;
   (* a field of a printed spec *)
   let field text key =
     let k = key ^ ": " in
@@ -2699,8 +2699,8 @@ let qubits_replay ?(region = false) ~(params : (string * int) list) (i : listing
     | None -> None in
   let env = List.map (fun (k, v) -> (k, Sysc_box.point v)) params in
   let helper name =
-    if Sysc_expand.is_walk name then None
-    else if Sysc_expand.is_round_helper name || Sysc_expand.is_derived_helper name || Sysc_expand.is_window_unit name then
+    if Expand_env.is_walk name then None
+    else if Expand_env.is_round_helper name || Expand_env.is_derived_helper name || Expand_windows.is_window_unit name then
       Option.bind (spec name) (fun t -> field t "qubits")
     else None in
   let qb = qubits_contracts ~region ~machine:i.lmachine ~patch ~params:env ~roots:[]

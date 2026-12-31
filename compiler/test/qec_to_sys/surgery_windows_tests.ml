@@ -129,9 +129,9 @@ let divmod_test () =
   let open Gexpr in
   let e = Add (Add (Mod (Var "i", Lit 2086), Mul (Div (Var "i", Lit 2086), Lit 2087)), Lit 2086) in
   check "i mod 2086 + 2087 (i / 2086) + 2086 over [0, 2048) is i + 2086"
-    (Surgery_windows_pass.affine ~range:(0, 2048) "i" e = Some (1, 2086));
-  check "over [2086, 4000) it is i + 2087" (Surgery_windows_pass.affine ~range:(2086, 4000) "i" e = Some (1, 2087));
-  check "across 2086 it is not affine" (Surgery_windows_pass.affine ~range:(2000, 2100) "i" e = None);
+    (Window_affine.affine ~range:(0, 2048) "i" e = Some (1, 2086));
+  check "over [2086, 4000) it is i + 2087" (Window_affine.affine ~range:(2086, 4000) "i" e = Some (1, 2087));
+  check "across 2086 it is not affine" (Window_affine.affine ~range:(2000, 2100) "i" e = None);
   print_endline "surgery windows pass: mod and div within one multiple are affine"
 
 let conflict_test () =
@@ -143,7 +143,7 @@ let conflict_test () =
           if v <> v' && a1 * v + b1 = a2 * v' + b2 then want := true done done;
         incr cases;
         check (Printf.sprintf "conflict (%d v + %d) (%d v' + %d) on [%d,%d)" a1 b1 a2 b2 lo hi)
-          (Surgery_windows_pass.conflict (a1, b1) (a2, b2) lo hi = !want)) [ (0, 1); (0, 2); (0, 5); (3, 9); (2, 12) ]
+          (Window_affine.conflict (a1, b1) (a2, b2) lo hi = !want)) [ (0, 1); (0, 2); (0, 5); (3, 9); (2, 12) ]
   done done done done;
   Printf.printf "surgery windows: %d operand-form pairs decided as the trip enumeration does\n" !cases;
   (* a frame on the block the next trip prepares: split, the frame of trip 1 would act on block 2 before trip 2's
@@ -153,10 +153,10 @@ let conflict_test () =
   let items = [ Qec_ast.Stmt (Qec_ast.Frame [ la (Gexpr.Add (v, Gexpr.Lit 1)) ]);
                 Qec_ast.Stmt (Qec_ast.Magic (Qec_ast.MTState, Gexpr.Lit 1, Some { Qec_ast.lo = v; hi = Gexpr.Add (v, Gexpr.Lit 1) })) ] in
   check "a trip acting on the block another trip prepares is not independent"
-    (Surgery_windows_pass.independence ~wire:(fun _ -> None) "v" 1 3 items <> None);
+    (Window_groups.independence ~wire:(fun _ -> None) "v" 1 3 items <> None);
   let own = [ Qec_ast.Stmt (Qec_ast.Magic (Qec_ast.MTState, Gexpr.Lit 1, Some { Qec_ast.lo = v; hi = Gexpr.Add (v, Gexpr.Lit 1) }));
               Qec_ast.Stmt (Qec_ast.Frame [ la v ]) ] in
-  check "a trip acting on its own block is independent" (Surgery_windows_pass.independence ~wire:(fun _ -> None) "v" 1 3 own = None)
+  check "a trip acting on its own block is independent" (Window_groups.independence ~wire:(fun _ -> None) "v" 1 3 own = None)
 
 (* Two-body windows end to end, in process: a gadget of 12 CCZ-style teleports, `measure Z q[k] Z anc[3k]` and
    `measure Z q[12 + k] Z anc[3k + 1]`, X readouts of the ports, frames on the outcomes; Il422 with its shift
@@ -361,7 +361,7 @@ let authored_graph_test () =
    | a,b,c -> List.iter (function Error why -> Printf.printf "authored graph admission: %s\n" why | Ok () -> ()) [a;b;c];
        check "full authored graph QEC is admitted" false);
   let graph = Option.get (Qec_surgery_certificate.graph_of_part codes w.part) in
-  let shape = Surgery_windows_pass.gshape (Surgery_windows_pass.genv f) [code,[Qppm_ast.X,0]] in
+  let shape = Merge_group_windows.gshape (Merge_group_windows.genv f) [code,[Qppm_ast.X,0]] in
   check "provider reserves cycle rows in addition to base and vertex rows"
     (Array.length graph.gd_cycles = 1 && shape.sys = w.system.sname &&
      shape.rows = Array.length graph.gd_base + Array.length graph.gd_new + Array.length graph.gd_cycles);
@@ -387,7 +387,7 @@ let authored_graph_test () =
      List.exists (fun s -> has s "1 exact authored graph sites; 0 serial") paired_log);
   (match Qec_surgery_certificate.validate paired_result.file with
    | Ok () -> () | Error m -> check ("combined symmetry/provider output is admitted: " ^ m) false);
-  (match Surgery_windows_pass.append_declarations decls [SPart {w.part with psites=w.part.psites+1}] with
+  (match Window_shapes.append_declarations decls [SPart {w.part with psites=w.part.psites+1}] with
    | _ -> check "conflicting catalog declarations are refused" false
    | exception Failure m -> check "conflicting catalog declarations name the conflict" (has m "conflicting surgery part"));
   (* Native symbolic readout: the real loop stays parameterized; only its finite
@@ -506,17 +506,17 @@ let authored_graph_test () =
      result and subsequent source-cell continuation keep absolute indices. *)
   let one={lo=Gexpr.Lit 2;hi=Gexpr.Lit 3} and checks={lo=Gexpr.Lit 3;hi=Gexpr.Lit 6} in
   let syn={lo=Gexpr.Lit 4;hi=Gexpr.Lit 13} and rd={lo=Gexpr.Lit 3;hi=Gexpr.Lit 5} in
-  let shape=Surgery_windows_pass.gshape
-    (Surgery_windows_pass.genv_catalog [paired] native_decls) [paired,[Qppm_ast.X,0]] in
+  let shape=Merge_group_windows.gshape
+    (Merge_group_windows.genv_catalog [paired] native_decls) [paired,[Qppm_ast.X,0]] in
   let target=[{f with logical=Gexpr.Lit 0}] in
-  let body=seq_all(Surgery_windows_pass.gwindow_body ~shape ~wname:"Relocated"
+  let body=seq_all(Merge_group_windows.gwindow_body ~shape ~wname:"Relocated"
     ~target ~blocks:["LogicData",Gexpr.Lit 0] ~rounds:(Gexpr.Lit 3)
     ~sanc:one ~chk:checks ~syn ~sout:one ~rd @
     [Stmt(StoreSrc(Qppm_ast.C,Gexpr.Lit 7,SelBits(CRec,one,2)));
      Stmt(CondFrame([SelSrc(Qppm_ast.C,Gexpr.Lit 7)],target))]) in
   let shifted=shift_rec (Gexpr.Lit 30) 1 (shift_syn (Gexpr.Lit 20) 1 (shift_anc (Gexpr.Lit 10) body)) in
   let bshift n (b:band) = {lo=Gexpr.Add(Gexpr.Lit n,b.lo);hi=Gexpr.Add(Gexpr.Lit n,b.hi)} in
-  let items=Surgery_windows_pass.flatten shifted in
+  let items=Window_operands.flatten shifted in
   check "graph allocation and decoder bands relocate in their own namespaces"
     (List.exists(function Stmt(Surgery s)->s.sanc=bshift 10 one && s.sout=bshift 30 one|_->false)items &&
      List.exists(function Stmt(ExtractSurgery(_,_,a,s))->a=bshift 10 checks && s=bshift 20 syn|_->false)items &&
@@ -527,13 +527,13 @@ let authored_graph_test () =
   check "native graph record census includes syndrome and split outcomes"
     ((totals_env [] shifted).t_bits=Gexpr.Lit 35);
   let port depth={(List.hd target) with lfam="LogicalAncilla";patch=Gexpr.Lit 3;bound_depth=depth} in
-  let port_body depth=seq_all(Surgery_windows_pass.gwindow_body ~shape ~wname:"PortRelocated"
+  let port_body depth=seq_all(Merge_group_windows.gwindow_body ~shape ~wname:"PortRelocated"
     ~target:[port depth] ~blocks:["LogicalAncilla",Gexpr.Lit 3] ~rounds:(Gexpr.Lit 3)
     ~sanc:one ~chk:checks ~syn ~sout:one ~rd) in
   List.iter(fun depth->
     let moved=shift_lanc (Gexpr.Lit 10) 1 (port_body depth) in
     let expected=if depth>1 then Gexpr.Add(Gexpr.Lit 10,Gexpr.Lit 3) else Gexpr.Lit 3 in
-    let ss=Surgery_windows_pass.flatten moved in
+    let ss=Window_operands.flatten moved in
     check "logical-port surgery target, slot and split share the producer depth"
       (List.exists(function Stmt(Surgery {products=[[x]];blocks=[(_,patch)];_})->
         x.patch=expected && patch=expected|_->false)ss &&
@@ -545,7 +545,7 @@ let authored_graph_test () =
   let readers=Seq(Stmt(Frame[factor]),
     Stmt(ParityRec("parityIndex",Gexpr.Lit 1,Gexpr.Lit 1,
       [SelBits(CRec,old,0);SelBits(CRec,untouched,2)],untouched))) in
-  (match Surgery_windows_pass.rewrite_reads (Surgery_windows_pass.same_band old) moved 3 readers with
+  (match Window_operands.rewrite_reads (Window_operands.same_band old) moved 3 readers with
    | Seq(Stmt(Frame[{lsel=Some(SelNot(SelBits(CRec,b,3)));_}]),
        Stmt(ParityRec(_,_,_,[SelBits(CRec,c,3);SelBits(CRec,keep,2)],dest))) ->
        check "selected-factor and parity readers move together without changing unrelated bands"
@@ -553,7 +553,7 @@ let authored_graph_test () =
    | _ -> check "selected-factor and parity reader rewrite keeps guards and writer depth" false);
   let rotation=Stmt(PpmRot {rneg=false;rcommuting=true;raxis=[factor];rexp=Gexpr.Lit 3;
     rmagic=Gexpr.Lit 1;ranc=untouched;rbits=untouched;rrounds=Gexpr.Lit 3}) in
-  (match Surgery_windows_pass.rewrite_reads (Surgery_windows_pass.same_band old) moved 3 rotation with
+  (match Window_operands.rewrite_reads (Window_operands.same_band old) moved 3 rotation with
    | Stmt(PpmRot {raxis=[{lsel=Some(SelNot(SelBits(CRec,b,3)));_}];ranc;rbits;_}) ->
        check "rotation selector moves while its allocated bands stay fixed" (b=moved && ranc=untouched && rbits=untouched)
    | _ -> check "rotation selector participates in the shared factor mapper" false);

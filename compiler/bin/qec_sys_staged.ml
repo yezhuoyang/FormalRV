@@ -117,7 +117,7 @@ let () =
        extraction, for machines without that service; none: no maintenance *)
     let maintain = match get "--maintenance" with
       | None | Some "background" -> true | Some "none" -> false
-      | Some "explicit" -> Sysc_expand.explicit_maintenance := true; false
+      | Some "explicit" -> Expand_maintenance.explicit_maintenance := true; false
       | Some m -> failwith ("--maintenance must be background, explicit or none, not " ^ m) in
     let keep_ir = get "--dump" <> None || get "--lean-syscalls" <> None in
     (* --point FILE: a parameter point (`name=value` lines, the VM's execution inputs); the

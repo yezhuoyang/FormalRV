@@ -1,5 +1,5 @@
-(* `local-rounds` read per round helper on tiles (Sysc_expand.local_round) and the background
-   routing share `maintenance-routing=K` (Sysc_schedule.background_caps), on the yoked fixture
+(* `local-rounds` read per round helper on tiles (Expand_checks.local_round) and the background
+   routing share `maintenance-routing=K` (Service_load.background_caps), on the yoked fixture
    (scripts/generators/make_yoked_code.py 3 4: sixteen rotated d = 3 patches laid out patch by
    patch, the inner phase their faces, the outer phase checks that join patches).
 
@@ -50,18 +50,18 @@ let compile ?(maintain = true) opts text =
 
 let () =
   let s3 = Code.rotated_surface 3 in
-  check "a rotated surface code is one planar patch" (Sysc_expand.planar_patch s3);
-  check "its round helper is local" (Sysc_expand.local_round s3 "surfaceRound");
-  check "Steane's round helper is not" (not (Sysc_expand.local_round Code.steane "surfaceRound"));
+  check "a rotated surface code is one planar patch" (Expand_checks.planar_patch s3);
+  check "its round helper is local" (Expand_checks.local_round s3 "surfaceRound");
+  check "Steane's round helper is not" (not (Expand_checks.local_round Code.steane "surfaceRound"));
   match Sys.argv with
   | [| _; fixture |] ->
       let text = Artifact_io.read_file fixture in
       let yoked = match (Qec_text_input.parse text).Qec_ast.codes with
         | [ c ] -> c | _ -> failwith "local round tiles: one fixture code" in
-      check "the yoked block is not one planar patch" (not (Sysc_expand.planar_patch yoked));
-      check "the inner phase is local" (Sysc_expand.local_round yoked "surfaceRound__inner");
-      check "the outer phase is not" (not (Sysc_expand.local_round yoked "surfaceRound__outer"));
-      check "the all-checks helper is not" (not (Sysc_expand.local_round yoked "surfaceRound"));
+      check "the yoked block is not one planar patch" (not (Expand_checks.planar_patch yoked));
+      check "the inner phase is local" (Expand_checks.local_round yoked "surfaceRound__inner");
+      check "the outer phase is not" (not (Expand_checks.local_round yoked "surfaceRound__outer"));
+      check "the all-checks helper is not" (not (Expand_checks.local_round yoked "surfaceRound"));
       let inner = Code.phase_checks yoked (Some "inner") in
       check "the inner checks are faces of 3 x 3 tiles" (Code.faces_of_tiles ~n:yoked.Code.n ~w:3 inner);
       check "but not of 6 x 6 ones" (not (Code.faces_of_tiles ~n:yoked.Code.n ~w:6 inner));

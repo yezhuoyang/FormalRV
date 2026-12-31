@@ -111,7 +111,7 @@ let chain () =
       ~tail:"  single() @ shift(14)\n" 4 in
   check "R1 refuses the shifted call under the layout"
     (match lowered ~layout ~src 4 with
-     | _ -> false | exception Rules1.Refuse1 why -> has "shifted calls need specialization" why);
+     | _ -> false | exception Lowering_context.Refuse1 why -> has "shifted calls need specialization" why);
   let on = lowered ~lowering:Qec_lowering.Chain ~layout ~src 4 in
   let off = lowered ~on:false ~lowering:Qec_lowering.Chain ~layout ~src 4 in
   check "the chain lowers it, the row one product" (count "mask=record c[" on = 1 && has "single" on);

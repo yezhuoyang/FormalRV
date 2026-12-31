@@ -52,7 +52,7 @@ machine's 34 ms; then the state's three couplings to the data are lattice-surger
 rounds each (the `.qppm`'s joint measurements on the state's ports), followed by the reads of the
 state and of its routing blocks and their decodes. The encoded stage keeps the two CX of the MAJ
 transversal. Before the change the seven-T body was fused into a plain `|CCZ>` consumed through
-transversal gates (`Rules1.transversal_ccz`), 13.4 ms after its 34 ms wait (47.4 ms in all). R1 has
+transversal gates (`Transversal_rules.transversal_ccz`), 13.4 ms after its 34 ms wait (47.4 ms in all). R1 has
 that transversal coupling for a plain CCZ state only; for the `|AutoCCZ>` it lowers the couplings
 by surgery. The paper's Toffoli is reaction-limited at 1 ms, with states produced in advance by up
 to 192 factories.

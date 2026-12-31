@@ -11,7 +11,7 @@ let () =
     (match Rules1.compile ~plans:(fun _ _ -> incr callbacks) ~fam:family Code.steane
       (Qppm_parse.parse_file text) with
      | _ -> failwith "call summary: family/formal collision emitted"
-     | exception Rules1.Refuse1 _ -> require "refused before lowering" (!callbacks=0)))
+     | exception Lowering_context.Refuse1 _ -> require "refused before lowering" (!callbacks=0)))
     ["LogicData","LogicData";"LogicData","LogicalAncilla";"width","width"];
   List.iter (fun name ->
     refused(fun () -> Call_summary.signature ~parameters:[name]

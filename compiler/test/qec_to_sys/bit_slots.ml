@@ -1,4 +1,4 @@
-(* `bit-slots` (Sysc_schedule.bit_slots; off by default): a span charges a bit of a parameter table as set.
+(* `bit-slots` (Span_bounds.bit_slots; off by default): a span charges a bit of a parameter table as set.
 
    A gadget that updates a frame under each of four bits of a table `T`, and a gadget that calls it three times
    at three offsets of the table, on the toy canonical lifted-product code [[100, 26, 4]].  The update under a
@@ -7,7 +7,7 @@
      that reads it, and the loop over the three calls a step that reads it;
    - on: no step, no span and no time stamp reads the table; the loops have periods; the trip count of an update
      still reads its bit, so what runs is the same;
-   - the bound itself (`Sysc_schedule.bits_bound`): on expressions of the forms a span takes, at tables drawn at
+   - the bound itself (`Span_bounds.bits_bound`): on expressions of the forms a span takes, at tables drawn at
      random, the upper bound is at least the expression and the lower bound at most, and neither reads a table
      where every read is under `% 2`. *)
 open Formalrv_compile
@@ -40,8 +40,8 @@ let qec =
       @ [ ""; "program[LogicData: 1, c: 0, ancilla: 0] (Toy[1] LogicData):"; "  skip"; "" ])) in
   let source = { source with Qppm_ast.codes_decl = source.Qppm_ast.codes_decl @ catalog.Qec_ast.codes } in
   let declared = Code.resolve ~declared:source.Qppm_ast.codes_decl "Toy" 4 in
-  Rules1.wires_per_block := Some 20;
-  Fun.protect ~finally:(fun () -> Rules1.wires_per_block := None) @@ fun () ->
+  Lowering_context.wires_per_block := Some 20;
+  Fun.protect ~finally:(fun () -> Lowering_context.wires_per_block := None) @@ fun () ->
   Qec_print.render (Qec_lowering.compile_with (Qec_lowering.R1 "test") declared source).Rules1.file
 
 let machine = String.concat "" [
@@ -119,7 +119,7 @@ let () =
   try
     let state = Random.State.make [| 20261113 |] in
     List.iter (fun (what, e) ->
-        let up = Sysc_schedule.bits_bound true e and down = Sysc_schedule.bits_bound false e in
+        let up = Span_bounds.bits_bound true e and down = Span_bounds.bits_bound false e in
         let ok = ref true in
         for _ = 1 to 200 do
           let seed = Random.State.bits state in
@@ -133,7 +133,7 @@ let () =
         if not (reads e) then check (Printf.sprintf "%s: left as it is" what) (up = e && down = e)) samples;
     (* a table read that is no bit stays *)
     let word = Mul (Lit 10, Arr ("T", Var "a")) in
-    check "a table's word, not a bit of it, is left as it is" (Sysc_schedule.bits_bound true word = word);
+    check "a table's word, not a bit of it, is left as it is" (Span_bounds.bits_bound true word = word);
     check "the update under a table bit is lowered under the bit" (has "T[" qec);
     let off = compile [] in
     check "off: a loop's step reads the table" (List.exists reads_table (steps off));

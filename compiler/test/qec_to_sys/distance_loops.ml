@@ -1,4 +1,4 @@
-(* `distance-loops` (Sysc_opt.distance_loops): a nest whose inner trips call word walks at the
+(* `distance-loops` (Distance_split.distance_loops): a nest whose inner trips call word walks at the
    distance to the outer index is cut so that the distance is the inner index.
 
    The nest is textbook Shor's inverse QFT in small: `for i < n: (for s < i: walk(i - s + 2, base
@@ -8,7 +8,7 @@
    as they are it makes the same calls with the same arguments; the pass counts what it did; and
    it leaves alone a nest it has no reason or no right to cut.
 
-   Also `scaled-presences` (with `presence-split`, Sysc_opt.split_at_presence): a window loop
+   Also `scaled-presences` (with `presence-split`, Presence_split.split_at_presence): a window loop
    `for m < n: hadamards(min(w, a - m*w)); for i < min(w, a - m*w): H(m*w + i)`, the min written
    as its presences as R1 writes it, is cut at the ceiling (a - 1)/w clipped to [0, n): run before
    and after at a = 1..13, w = 1..4, n = 0..7, the same operations in the same order; cut only with
@@ -94,13 +94,13 @@ let () =
   let cut ?(keep_far = false) p =
     Sysc_opt.reset ();
     if keep_far then Unix.putenv "SYSC_DISTANCE_KEEP_FAR" "1";
-    let r = Sysc_opt.distance_loops callee p in
+    let r = Distance_split.distance_loops callee p in
     if keep_far then Unix.putenv "SYSC_DISTANCE_KEEP_FAR" "0";
     r in
   let original = nest () in
   let c = cut original in
-  check "one nest is cut" (!Sysc_opt.distance_cuts = 1 && !Sysc_opt.distance_refused = 0);
-  check "the two far calls are written at the walk's first empty index" (!Sysc_opt.distance_empty_calls = 2);
+  check "one nest is cut" (!Distance_split.distance_cuts = 1 && !Distance_split.distance_refused = 0);
+  check "the two far calls are written at the walk's first empty index" (!Distance_split.distance_empty_calls = 2);
   check "the outer loop is cut at the last distance with a word, 2"
     (loops c = [ ("i", "0", "n - (n - 2)"); ("i", "0", "n - 2") ]);
   let second = match items c with [ _; For (_, _, _, b) ] -> b | _ -> failwith "distance loops: two loops expected" in
@@ -115,7 +115,7 @@ let () =
   let defined = fold_prog (fun acc -> function Def (g, _, _) -> g :: acc | _ -> acc) [] c in
   check "the second copy's group is renamed" (List.sort compare defined = [ "p1"; "p1#dist1" ]);
   let kept = cut ~keep_far:true original in
-  check "the control keeps the far calls as they were" (!Sysc_opt.distance_cuts = 1 && !Sysc_opt.distance_empty_calls = 0);
+  check "the control keeps the far calls as they were" (!Distance_split.distance_cuts = 1 && !Distance_split.distance_empty_calls = 0);
   for n = 0 to 9 do
     let calls0, ops0 = run original n and calls1, ops1 = run c n and calls2, ops2 = run kept n in
     check (Printf.sprintf "the cut nest runs the same operations in the same order at n = %d" n) (ops0 = ops1);
@@ -125,7 +125,7 @@ let () =
   check "the nest does something at n = 9" (List.length (snd (run original 9)) > 9);
   (* a window: lo and the offset symbolic *)
   let wc = cut window_nest in
-  check "a nest over a window is cut" (!Sysc_opt.distance_cuts = 1 && !Sysc_opt.distance_refused = 0);
+  check "a nest over a window is cut" (!Distance_split.distance_cuts = 1 && !Distance_split.distance_refused = 0);
   let wkept = cut ~keep_far:true window_nest in
   List.iter (fun w -> List.iter (fun i0 -> List.iter (fun q ->
     let env = [ ("w", w); ("i0", i0); ("q", q) ] in
@@ -137,7 +137,7 @@ let () =
   (* nothing to cut, or no right to *)
   let same label p =
     let r = cut p in
-    check label (r = p && !Sysc_opt.distance_cuts = 0) in
+    check label (r = p && !Distance_split.distance_cuts = 0) in
   same "a table whose last entry is not zero has no empty walk" (nest ~g:"walkFull" ());
   same "a unit that is not a word walk gives no distance" (nest ~g:"plain" ());
   same "an inner loop whose bound is not the outer index plus a constant stays" (nest ~hi:(Mul (Lit 2, Var "i")) ());
@@ -156,18 +156,18 @@ let () =
   let d0 = depth () in
   let dc = cut d0 in
   check "one loop is cut at the depth its walks are empty"
-    (!Sysc_opt.depth_cuts = 1 && !Sysc_opt.depth_refused = 0 && !Sysc_opt.distance_cuts = 0 && !Sysc_opt.distance_empty_calls = 1);
+    (!Distance_split.depth_cuts = 1 && !Distance_split.depth_refused = 0 && !Distance_split.distance_cuts = 0 && !Distance_split.distance_empty_calls = 1);
   (match inner dc with
    | [ (Lit 1, (Sub (h, Sub (h', Lit 3)) as m), near); (m', hi, far) ] when h = h' && m' = m ->
        (* the listing's census joins two ranges that meet at min(H, literal), lo <= m <= hi proved
-          without a context (Sysc_listing.range_pair) *)
+          without a context (Work_census.range_pair) *)
        check "near and far meet at min(hi, 3), in order" (Sysc_prove.geq m (Lit 1) && Sysc_prove.geq hi m);
        check "a near call reads the depth" (List.sort_uniq compare (args_of near) = [ "d + 2" ]);
        check "a far call reads the first empty index" (List.sort_uniq compare (args_of far) = [ "5" ])
    | _ -> failwith "distance loops: a near loop from 1 to min(hi, 3) and a far loop from there expected");
   let dw = depth ~lo:(Var "a") () in
   let dwc = cut dw in
-  check "a symbolic lower bound (no literal meeting point) is left" (dwc = dw && !Sysc_opt.depth_cuts = 0 && !Sysc_opt.depth_refused = 1);
+  check "a symbolic lower bound (no literal meeting point) is left" (dwc = dw && !Distance_split.depth_cuts = 0 && !Distance_split.depth_refused = 1);
   for n = 0 to 9 do for m = 1 to 7 do for a = 0 to 4 do
     let env = [ ("m", m); ("a", a) ] in
     let calls0, ops0 = run ~env d0 n and calls1, ops1 = run ~env dc n in
@@ -180,7 +180,7 @@ let () =
   check "the depth loop makes far calls at n = 9, m = 7" (List.length (fst (run ~env:[ ("m", 7); ("a", 0) ] d0 9)) > 9);
   let same_depth label p =
     let r = cut p in
-    check label (r = p && !Sysc_opt.depth_cuts = 0) in
+    check label (r = p && !Distance_split.depth_cuts = 0) in
   same_depth "a table whose last entry is not zero has no empty depth" (depth ~g:"walkFull" ());
   same_depth "a walk not called at the index plus a literal stays" (depth ~arg:(Mul (Lit 2, Var "d")) ());
   same_depth "a loop that ends before its first empty depth stays" (depth ~hi:(Lit 3) ());
@@ -192,13 +192,13 @@ let () =
     seq_all [ Call ("hadamards", [ win ]); For ("i", Lit 0, win, Op (G1 ("H", QD (Add (Mul (Var "m", Var "w"), Var "i"))))) ]) in
   let split ~scaled p =
     Sysc_opt.reset ();
-    Sysc_opt.scaled_presences := scaled;
-    Sysc_opt.split_pre := [ (Var "w", Lit 1); (Var "a", Lit 1) ];
+    Presence_split.scaled_presences := scaled;
+    Presence_split.split_pre := [ (Var "w", Lit 1); (Var "a", Lit 1) ];
     let f = Sysc_lin.form_of in
     let r = Sysc_lin.with_facts ~ge:[ Sysc_lin.fadd (f (Var "w")) ([], -1); Sysc_lin.fadd (f (Var "a")) ([], -1) ]
-        (fun () -> Sysc_opt.presence_split p) in
-    Sysc_opt.split_pre := [];
-    let cuts = !Sysc_opt.presence_splits in
+        (fun () -> Presence_split.presence_split p) in
+    Presence_split.split_pre := [];
+    let cuts = !Presence_split.presence_splits in
     Sysc_opt.reset ();
     r, cuts in
   let off, off_cuts = split ~scaled:false window in

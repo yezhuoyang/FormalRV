@@ -3,7 +3,7 @@
    into a later phaseup; the adder's contract exports the pending correction, applied once").
 
      measure Z q[t] -> c[s]
-     when c[s]: CZ(q[a], q[b])              -- three quarter-turn merges (Rules1.match_fused)
+     when c[s]: CZ(q[a], q[b])              -- three quarter-turn merges (Fused_two_qubit.match_fused)
      ...                                    -- nothing here has an X factor on q[a] or q[b]
      grid: for mL: for mH: parity r <- ...; when r: CZ(q[row + mL], q[col + mH])
        becomes
@@ -44,8 +44,8 @@ let fixup = function
                  (List.rev mid, Some w)
              | _ -> (items, None))
         | [] -> (items, None) in
-      (match Rules1.match_fused core with
-       | Some (Rules1.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->
+      (match Fused_two_qubit.match_fused core with
+       | Some (Fused_two_qubit.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->
            let other = match conj with
              | None -> Some []
              | Some w when Phase_grid.same_expr w b.qubit -> Some [ FrameP [ { a with kind = Z; sel = None } ] ]

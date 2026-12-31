@@ -34,7 +34,7 @@ let replace_first text needle by =
 let refused_with label needle f =
   match f () with
   | _ -> check (label ^ ": should be refused") false
-  | exception Rules1.Refuse1 m -> check (label ^ ": " ^ m) (has m needle)
+  | exception Lowering_context.Refuse1 m -> check (label ^ ": " ^ m) (has m needle)
   | exception Sysc_ir.Refused m -> check (label ^ ": " ^ m) (has m needle)
   | exception Failure m -> check (label ^ ": " ^ m) (has m needle)
 

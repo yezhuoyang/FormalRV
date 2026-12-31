@@ -47,8 +47,8 @@ let spec_text qubits = Printf.sprintf
 (* mode: `background`, `explicit` or `none`, as `qec_sys_staged --maintenance` *)
 let compile ~mode ~qubits text =
   let f = Qec_text_input.parse text in
-  Sysc_expand.explicit_maintenance := (mode = `Explicit);
-  Fun.protect ~finally:(fun () -> Sysc_expand.explicit_maintenance := false) @@ fun () ->
+  Expand_maintenance.explicit_maintenance := (mode = `Explicit);
+  Fun.protect ~finally:(fun () -> Expand_maintenance.explicit_maintenance := false) @@ fun () ->
   let out = Sysc.compile ~maintain:(mode = `Background) ~keep_ir:true ~opts:[]
       ~machine:(Sysc_machine.of_text (machine_text qubits)) ~spec_text:(spec_text qubits) f in
   (f, out, Sys_ast.render out.Sysc.file)

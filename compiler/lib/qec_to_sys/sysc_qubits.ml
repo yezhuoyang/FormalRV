@@ -14,7 +14,7 @@
      peak; a callee is charged its own live peak at the call's arguments.  The instances are
      the listing's own: the walk starts at the program and follows every call, a recursion
      down its rank;
-   * lent: the quantum sites of the unit's footprint (Sysc_schedule.summarize) that lie
+   * lent: the quantum sites of the unit's footprint (Footprints.summarize) that lie
      outside its own ancilla frame and that it does not open, per register, as the measure of
      the union of their address ranges at the instance (or the sum of their lengths, when that
      is smaller), and never more than the register can lend: the program's data register for
@@ -381,12 +381,12 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
         next ();
         let mine = !here in
         (* the trips: the bounds' difference simplified exactly, so that a base both share cancels *)
-        let count_lo, count_hi = pointwise sc (Sysc_schedule.clean (Sub (hi, lo))) in
+        let count_lo, count_hi = pointwise sc (Span_bounds.clean (Sub (hi, lo))) in
         (* a loop of zero or one trip over the enclosing loops' ranges (a presence loop, `x/2^k%2` of an
            enclosing index k) is one trip, as the VM's compressed walk charges it (its optional loop): a
            trip walked at its own index may read the bit 0 there *)
         let count_lo, count_hi = match count_hi with
-          | Some 0 when c.ranges <> [] && pointwise (over_ranges c sc) (Sysc_schedule.clean (Sub (hi, lo))) = (0, Some 1) -> (0, Some 1)
+          | Some 0 when c.ranges <> [] && pointwise (over_ranges c sc) (Span_bounds.clean (Sub (hi, lo))) = (0, Some 1) -> (0, Some 1)
           | _ -> (count_lo, count_hi) in
         let first_lo, first_hi = value sc lo in
         let serial = S.declared_step v per in
@@ -522,12 +522,12 @@ let union (ranges : (int * int) list) : int =
 
 (* The sites of one register among [fps], at most: the sum of the entries' lengths or the
    union of their address ranges over [sc], whichever is smaller (None: an entry with no bound). *)
-let sites sc (fps : Sysc_schedule.fp list) : int option =
-  let sum = List.fold_left (fun acc (x : Sysc_schedule.fp) ->
-      match acc, snd (value sc (fold x.Sysc_schedule.flen)) with
+let sites sc (fps : Footprints.fp list) : int option =
+  let sum = List.fold_left (fun acc (x : Footprints.fp) ->
+      match acc, snd (value sc (fold x.Footprints.flen)) with
       | Some s, Some k -> Some (s + k) | _ -> None) (Some 0) fps in
-  let ranges = List.fold_left (fun acc (x : Sysc_schedule.fp) ->
-      match acc, value sc (fold x.Sysc_schedule.fbase), snd (value sc (fold x.Sysc_schedule.flen)) with
+  let ranges = List.fold_left (fun acc (x : Footprints.fp) ->
+      match acc, value sc (fold x.Footprints.fbase), snd (value sc (fold x.Footprints.flen)) with
       | Some l, (lo, Some hi), Some k -> Some ((lo, hi + k) :: l)
       | _ -> None) (Some []) fps in
   match sum, Option.map union ranges with
@@ -538,19 +538,19 @@ let sites sc (fps : Sysc_schedule.fp list) : int option =
 (* The lent entries of a footprint: (data, ancilla).  An ancilla entry inside the unit's own
    frame (its address reads the frame formal) or inside a band the unit opens is private: it
    is counted live.  A data site is always lent. *)
-let lent_entries (fps : Sysc_schedule.fp list) : Sysc_schedule.fp list * Sysc_schedule.fp list =
-  let opened = List.filter (fun (x : Sysc_schedule.fp) -> x.Sysc_schedule.fspace = "ancilla" && x.Sysc_schedule.fopen) fps in
-  let within (x : Sysc_schedule.fp) = List.exists (fun (o : Sysc_schedule.fp) ->
-      let a = Sysc_lin.span_of x.Sysc_schedule.fbase x.Sysc_schedule.flen
-      and b = Sysc_lin.span_of o.Sysc_schedule.fbase o.Sysc_schedule.flen in
+let lent_entries (fps : Footprints.fp list) : Footprints.fp list * Footprints.fp list =
+  let opened = List.filter (fun (x : Footprints.fp) -> x.Footprints.fspace = "ancilla" && x.Footprints.fopen) fps in
+  let within (x : Footprints.fp) = List.exists (fun (o : Footprints.fp) ->
+      let a = Sysc_lin.span_of x.Footprints.fbase x.Footprints.flen
+      and b = Sysc_lin.span_of o.Footprints.fbase o.Footprints.flen in
       a.Sysc_lin.sig_ = b.Sysc_lin.sig_ && (match a.Sysc_lin.len, b.Sysc_lin.len with
         | Some la, Some lb -> b.Sysc_lin.lo <= a.Sysc_lin.lo && a.Sysc_lin.lo + la <= b.Sysc_lin.lo + lb
         | _ -> a.Sysc_lin.lo = b.Sysc_lin.lo
-               && Gexpr.equal_shared (fold x.Sysc_schedule.flen) (fold o.Sysc_schedule.flen))) opened in
-  let own (x : Sysc_schedule.fp) = List.mem Sysc_alloc.frame_anc (expr_vars x.Sysc_schedule.fbase) in
-  (List.filter (fun (x : Sysc_schedule.fp) -> x.Sysc_schedule.fspace = "data") fps,
-   List.filter (fun (x : Sysc_schedule.fp) ->
-     x.Sysc_schedule.fspace = "ancilla" && not x.Sysc_schedule.fopen && not (own x) && not (within x)) fps)
+               && Gexpr.equal_shared (fold x.Footprints.flen) (fold o.Footprints.flen))) opened in
+  let own (x : Footprints.fp) = List.mem Sysc_alloc.frame_anc (expr_vars x.Footprints.fbase) in
+  (List.filter (fun (x : Footprints.fp) -> x.Footprints.fspace = "data") fps,
+   List.filter (fun (x : Footprints.fp) ->
+     x.Footprints.fspace = "ancilla" && not x.Footprints.fopen && not (own x) && not (within x)) fps)
 
 (* The contracts *)
 
@@ -571,7 +571,7 @@ type derived =
    [footprint name]: its footprint, when known; [fixed name]: a bound of a gadget's
    footprint known by its construction, at every instance; [data_register]: the program's
    data qubits. *)
-let derive (c : ctx) ~(roots : string list) ~(footprint : string -> Sysc_schedule.fp list option)
+let derive (c : ctx) ~(roots : string list) ~(footprint : string -> Footprints.fp list option)
     ~(fixed : string -> int option) ~(data_register : int option) (gadgets : S.gadget list) (program : S.prog) : derived =
   (* 1. what every instance holds, from the program down (fills the memo) *)
   let program_lends = ref [] and program_calls = Hashtbl.create 8 in
@@ -645,11 +645,11 @@ let derive (c : ctx) ~(roots : string list) ~(footprint : string -> Sysc_schedul
                 | None -> if outside then None else limit
                 | Some l ->
                     (* the entries at one address over the box, and those whose address moves *)
-                    let still, moving = List.partition (fun (x : Sysc_schedule.fp) ->
-                        match value sc (fold x.Sysc_schedule.fbase) with (lo, Some hi) -> lo = hi | _ -> false) l in
+                    let still, moving = List.partition (fun (x : Footprints.fp) ->
+                        match value sc (fold x.Footprints.fbase) with (lo, Some hi) -> lo = hi | _ -> false) l in
                     if c.region then begin
-                      let extra = List.fold_left (fun acc (x : Sysc_schedule.fp) ->
-                          match acc, snd (value sc (fold x.Sysc_schedule.flen)) with
+                      let extra = List.fold_left (fun acc (x : Footprints.fp) ->
+                          match acc, snd (value sc (fold x.Footprints.flen)) with
                           | Some a, Some k -> Some (a + k) | _ -> None) (Some 0) moving in
                       match (if outside then sites sc still else cap (sites sc still) limit), extra with
                       | Some a, Some b -> Some (a + b) | _ -> None

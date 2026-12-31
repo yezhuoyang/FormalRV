@@ -441,7 +441,7 @@ let () =
   (* the straddling call is refused by the layout as it stands ... *)
   (match lower yoked ~layout:call_layout (parse yoked src) with
    | _ -> failwith "stream-z: the straddling call was lowered without the pass"
-   | exception (Rules1.Refuse1 m) ->
+   | exception (Lowering_context.Refuse1 m) ->
        check "the layout refuses the straddling call" (has m "cannot establish a single code family")
    | exception (Code_layout.Invalid m) ->
        check "the layout refuses the straddling call" (has m "cannot establish a single code family"));
@@ -564,7 +564,7 @@ Hot2 surface d=3 wires=[9, 13)
   check "the cascade is called shifted into Hot2, its bases relative to it" (has (render gl1.gbody) "cxCascade(3, 1, 20, 1, 4) @ shift(20)");
   (match lower yoked ~layout:g25_layout (parse yoked g25_src) with
    | _ -> failwith "stream-z: the Gidney-shaped straddle was lowered without the pass"
-   | exception (Rules1.Refuse1 m) -> check "the layout refuses the Gidney-shaped straddle" (has m "cannot establish a single code family")
+   | exception (Lowering_context.Refuse1 m) -> check "the layout refuses the Gidney-shaped straddle" (has m "cannot establish a single code family")
    | exception (Code_layout.Invalid m) -> check "the layout refuses the Gidney-shaped straddle" (has m "cannot establish a single code family"));
   ignore (staged ~gadgets:[ "cxCascade"; "gLoop1" ] (lower yoked ~layout:g25_layout gfile));
   (* the same call with the cold wire read as X by the callee (an extra frame) stays refused *)

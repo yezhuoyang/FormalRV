@@ -2,19 +2,18 @@ open Formalrv_compile
 open Gexpr
 module S = Qppm_ast
 module T = Qec_ast
-module R = Rules1
 
 let require label p = if not p then failwith ("lowering plan: " ^ label)
 let read_fixture name =
   let root = if Sys.file_exists "test/fixtures/translation" then "test/" else "" in
   Artifact_io.read_file (root ^ "../fixtures/translation/" ^ name ^ ".qppm")
 
-let rec size (p : R.lowering_plan) = 1 + List.fold_left (fun n p -> n + size p) 0 p.children
+let rec size (p : Gadget_table.lowering_plan) = 1 + List.fold_left (fun n p -> n + size p) 0 p.children
 
-let rec inspect (p : R.lowering_plan) =
+let rec inspect (p : Gadget_table.lowering_plan) =
   List.iter inspect p.children;
   require "lossless successful node" (T.drops_lost p.losses = 0);
-  let sources = List.map (fun (p : R.lowering_plan) -> p.source_node) p.children in
+  let sources = List.map (fun (p : Gadget_table.lowering_plan) -> p.source_node) p.children in
   let expected = match p.source_node with
     | S.App (a,b) -> [a;b]
     | S.ForRange (_,_,_,b) | S.ForRangeH (_,_,_,b) | S.ForRangeDown (_,_,b)
@@ -52,8 +51,8 @@ let compile text =
   let name,d = Option.value source.code_decl ~default:("surface",1) in
   let code = Code.resolve ~declared:source.codes_decl name d in
   let roots = ref [] in
-  let result = R.compile ~plans:(fun owner plan -> roots := (owner,plan) :: !roots) code source in
-  let plain = R.compile code source in
+  let result = Rules1.compile ~plans:(fun owner plan -> roots := (owner,plan) :: !roots) code source in
+  let plain = Rules1.compile code source in
   require "capturing evidence changes no compiler result" (result=plain);
   require "one plan per emitted definition plus the main body"
     (List.length !roots=List.length result.file.gadgets + List.length (Option.to_list source.prog_body));
@@ -64,7 +63,7 @@ let compile text =
           (List.find (fun (g:S.gadget) -> g.gname=name) normalized.gadgets).gbody,
           (List.find (fun (g:T.gadget) -> g.gname=name) result.file.gadgets).gbody in
     require "plan is attached to the actual source and emitted body"
-      (plan.R.source_node=source_body && plan.target_node=target_body);
+      (plan.Gadget_table.source_node=source_body && plan.target_node=target_body);
     inspect plan) !roots;
   result,!roots
 
@@ -80,7 +79,7 @@ let () =
     require "actual recursive fixtures accepted" (result.refusals=[]);
     List.iter (fun (report : Recursive_contract.report) ->
       let root = List.assoc (Some report.name) roots in
-      let rec check (p : R.lowering_plan) =
+      let rec check (p : Gadget_table.lowering_plan) =
         (match p.callee with
          | Some callee when callee.lself_rank<>None ->
              require "self-call evidence does not depend on an external caller"
@@ -110,20 +109,20 @@ let () =
   let control =
     "params n\ncode surface d=1\nprogram[q: 1, c: 2]:\n  measure Z data[0] -> c[0]\n  when c[0]:\n    prepare |CCZ> -> ancilla[7]\n  for n > j >= 0:\n    measure Z data[0] -> c[1]\n  if n != 0:\n    prepare |T> -> ancilla[10]\n  else:\n    prepare |Y+> -> ancilla[11]\n" in
   let _,roots = compile control in
-  let rec guarded (p:R.lowering_plan) = match p.source_node,p.children with
+  let rec guarded (p:Gadget_table.lowering_plan) = match p.source_node,p.children with
     | S.Cond (_,S.PrepMagic _),[child] ->
         require "guard reserves all three CCZ slots"
           (p.after.resources.logical=child.after.resources.logical);
         require "body has definite ports but guard exit has uncertain ports"
-          (List.exists (function R.PreparedPort _ -> true | _ -> false) child.after.ports &&
-           List.for_all (function R.UncertainPort _ -> true | _ -> false) p.after.ports)
+          (List.exists (function Lowering_context.PreparedPort _ -> true | _ -> false) child.after.ports &&
+           List.for_all (function Lowering_context.UncertainPort _ -> true | _ -> false) p.after.ports)
     | _ -> List.iter guarded p.children in
   List.iter (fun (_,p) -> guarded p) roots;
-  let ctx = R.ctx_of_code (Code.of_name "surface" 1) in
+  let ctx = Lowering_context.ctx_of_code (Code.of_name "surface" 1) in
   let emitted = ref [] in
-  (try ignore (R.lower_in ~capture:(fun p -> emitted := p :: !emitted) ctx [] [] 0
+  (try ignore (Statement_lowering.lower_in ~capture:(fun p -> emitted := p :: !emitted) ctx [] [] 0
      (S.App (S.PrepMagic (S.TState,Lit 0), S.Call ("missing",[],S.MapId))));
      failwith "expected failed body"
-   with R.Refuse1 _ -> ());
+   with Lowering_context.Refuse1 _ -> ());
   require "failed subtree is not published" (!emitted=[]);
   print_endline "lowering plans: source/emission links, final recursive summaries, branch states and failed-probe isolation passed"

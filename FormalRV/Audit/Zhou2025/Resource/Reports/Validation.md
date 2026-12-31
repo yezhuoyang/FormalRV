@@ -52,7 +52,7 @@ code's H̄). Seventeen merges remain lattice surgery: the fan-outs of `cPrepMask
 `unaryQROMSegCoh` (a Z⊗Z merge and a multi-target X merge each; the paper's GHZ copies are not
 implemented), one Y⊗Z item in `synthItemZ21`, and the three couplings of each `|AutoCCZ>` (in
 `cuccaroMAJ`, `cuccaroUMA`, `powerProduct` and `unaryQROMSegCoh`), which R1 lowers by surgery: its
-transversal coupling (`Rules1.transversal_ccz`) covers a plain CCZ state only. Before 2026-10-21 the
+transversal coupling (`Transversal_rules.transversal_ccz`) covers a plain CCZ state only. Before 2026-10-21 the
 seven-T bodies were re-fused by `fuse-toffoli` into plain CCZ states consumed transversally (39 CX,
 10 CZ, 6 XCX, five merges). The listing's options are Jacinto2026's (GE2021's
 25, `exact-quotients` and `table-slots`) and `scaled-presences`, which cuts the window loop at its

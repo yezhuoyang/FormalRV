@@ -61,6 +61,6 @@ let () =
         "A translation-validation proof obligation was added. Run Lean; a generated obligation is not yet a checked certificate."
         else "This is data for independent Lean validation, not a compiler-correctness certificate.")
   with
-  | Qppm_parse.Parse_error why | Rules1.Refuse1 why | Gexpr.Refused why
+  | Qppm_parse.Parse_error why | Lowering_context.Refuse1 why | Gexpr.Refused why
   | Lean_export.Refused why | Failure why ->
       prerr_endline ("Lean export refused: " ^ why); exit 1

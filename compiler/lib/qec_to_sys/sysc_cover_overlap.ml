@@ -12,7 +12,7 @@
    The words, as the compiler holds them:
 
    - A cover is a group of qubits a unit requests (`alloc LogicalAncilla[..]`, `LogicalAncilla@CODE`)
-     that holds a covering block: P2 records the group at the statement (`Sysc_expand.cover_groups`); a
+     that holds a covering block: P2 records the group at the statement (`Expand_env.cover_groups`); a
      copy of the group that a loop pass makes is a cover too (`Sysc_ir.group_origin`).
    - Its support is every qubit of another block that a two-qubit gate couples to one of its qubits,
      anywhere in the unit, taken or not: the pairs of a row that is a number, the pairs of a family
@@ -42,7 +42,7 @@
    above the other (`Sysc_lin.geq_by`).  Two times are ordered by their constants when their symbolic
    parts are one, else by `Sysc_lin.geq`.  An end that reads a count written as a minimum with an arm
    that is a number (a callee's loop of `min(6, m - 6j)` trips, `[x >= 1]*a + [x = 0]*b` with
-   `x = b - a`, the identity proved by `Sysc_keep.min_arms`) has a second end with the minimum taken at
+   `x = b - a`, the identity proved by `Declared_spans.min_arms`) has a second end with the minimum taken at
    that number, where the end grows with it ([raised]); a refusal that still stands names the bound.
 
    Refused as undecided, never accepted: times the provers do not order; supports not shown apart
@@ -58,7 +58,7 @@
      schedule, where they have times.  The walk checks it as far as it reads: the kinds agree one by
      one, and every operation of a cover names qubits of that cover's request.
    - One operation of a unit that P6 lists twice is read as the one it is: a decode whose width is not a
-     number and may pass the widest band that fits the decoder's latency (`Sysc_schedule.decode_fit`) is
+     number and may pass the widest band that fits the decoder's latency (`Service_demand.decode_fit`) is
      listed in its plain form and in its form with an input phase, one after the other, each alone under
      its presence.  The pair is that decode only where both read the same records over the same rounds
      from the same start and their two counts are the scheduler's for the width of those records at the
@@ -136,9 +136,9 @@ let helper_sites (u : unit_) : int array =
 let roles (units : unit_ list) : (string, roles) Hashtbl.t * (string, int array) Hashtbl.t =
   let by_unit = Hashtbl.create 16 and helpers = Hashtbl.create 4 in
   List.iter (fun (u : unit_) ->
-      if Sysc_expand.has_prefix Sysc_expand.cover_prefix u.uname then Hashtbl.replace helpers u.uname (helper_sites u)) units;
+      if Expand_env.has_prefix Expand_env.cover_prefix u.uname then Hashtbl.replace helpers u.uname (helper_sites u)) units;
   List.iter (fun (u : unit_) ->
-      let recorded = List.filter (fun (n, _, _) -> n = u.uname) !Sysc_expand.cover_groups in
+      let recorded = List.filter (fun (n, _, _) -> n = u.uname) !Expand_env.cover_groups in
       List.iter (function
           | (_, None, s) ->
               fail "%s: `%s` lays a stored block over the rows: a cover the check follows is a block its unit \
@@ -146,15 +146,15 @@ let roles (units : unit_ list) : (string, roles) Hashtbl.t * (string, int array)
           | _ -> ()) recorded;
       let statements g = List.sort_uniq compare (List.filter_map (fun (_, h, s) -> if h = Some g then Some s else None) recorded) in
       let is_cover g = List.exists (fun (_, h, _) -> h = Some (group_origin g)) recorded in
-      let block g = List.mem (u.uname, group_origin g) !Sysc_expand.port_groups
-                    || Hashtbl.mem Sysc_expand.port_group_n (group_origin g) in
+      let block g = List.mem (u.uname, group_origin g) !Expand_env.port_groups
+                    || Hashtbl.mem Expand_env.port_group_n (group_origin g) in
       (* a call of a `coverLayer` helper names its cover by the group's base: one no statement recorded is a
          cover the table does not hold *)
       let names_base e = List.filter_map (fun v ->
-          if Sysc_expand.is_base_var v then Some (Sysc_expand.group_of_base_var v) else None) (expr_vars e) in
+          if Expand_env.is_base_var v then Some (Expand_env.group_of_base_var v) else None) (expr_vars e) in
       if recorded = [] then
         ignore (fold_prog (fun () -> function
-            | Call (name, [ _; cw; _ ]) when Sysc_expand.has_prefix Sysc_expand.cover_prefix name ->
+            | Call (name, [ _; cw; _ ]) when Expand_env.has_prefix Expand_env.cover_prefix name ->
                 fail "%s: the call of %s lays the block at %s over a row, and no statement of the unit is recorded \
                       for it" u.uname name (pp cw)
             | _ -> ()) () u.ubody)
@@ -200,18 +200,18 @@ let roles (units : unit_ list) : (string, roles) Hashtbl.t * (string, int array)
             | Call (name, args) ->
                 let named = List.filter_map (fun g -> Hashtbl.find_opt ids g) (List.concat_map names_base args) in
                 (match args with
-                 | [ _; cw; _ ] when Sysc_expand.has_prefix Sysc_expand.cover_prefix name ->
+                 | [ _; cw; _ ] when Expand_env.has_prefix Expand_env.cover_prefix name ->
                      (match List.filter_map (fun g -> Hashtbl.find_opt ids g) (names_base cw) with
                       | [ id ] -> Hashtbl.replace calls !j id
                       | _ -> fail "%s: the call of %s lays the block at %s over a row, and the block is not one \
                                    cover of the unit" u.uname name (pp cw))
-                 | [ _; cq; _ ] when (Sysc_expand.has_prefix Sysc_expand.ladder_prefix name
-                                      || Sysc_expand.has_prefix Sysc_expand.fan_prefix name)
+                 | [ _; cq; _ ] when (Expand_env.has_prefix Expand_env.ladder_prefix name
+                                      || Expand_env.has_prefix Expand_env.fan_prefix name)
                                      && List.exists (fun g -> Hashtbl.mem ids g) (names_base cq) ->
                      fail "%s: a qubit of the cover of `%s` is the check qubit of %s" u.uname
                        (what (List.hd named)) name
                  | _ ->
-                     if named <> [] && not (Sysc_expand.is_round_helper name || Sysc_expand.is_dispatch_helper name) then
+                     if named <> [] && not (Expand_env.is_round_helper name || Expand_env.is_dispatch_helper name) then
                        fail "%s: the cover of `%s` is handed to %s: a cover is followed in the unit that \
                              prepares it" u.uname (what (List.hd named)) name);
                 incr j
@@ -242,7 +242,7 @@ type life =
 let keyed (e : idx) : idx * (string * int) = let e = fold e in (e, Sysc_lin.split e)
 
 (* An end that reads a count written as a minimum.  `[x >= 1]*a + [x = 0]*b` with `x = b - a` is the
-   lesser of a and b (Sysc_keep.min_arms proves the identity, under the facts in force), so it is at most
+   lesser of a and b (Declared_spans.min_arms proves the identity, under the facts in force), so it is at most
    an arm that is a number.  [raised e]: [e] with each such minimum taken at that number where [e] grows
    with it (a sum, a product, the left of a truncated subtraction, the dividend of a division by a
    positive number: all over the naturals), and the minima taken; None when [e] holds none.  A minimum
@@ -251,7 +251,7 @@ let raised (e : idx) : (idx * string) option =
   let taken = ref [] in
   let rec up e =
     let minimum = match e with
-      | Add _ | Mul _ | Sub (Lit 1, _) -> (try Sysc_keep.min_arms e with _ -> None)
+      | Add _ | Mul _ | Sub (Lit 1, _) -> (try Declared_spans.min_arms e with _ -> None)
       | _ -> None in
     match minimum with
     | Some (a, b) when (match fold a, fold b with Lit _, _ | _, Lit _ -> true | _ -> false) ->
@@ -440,7 +440,7 @@ let check ~(measure_ns : int) ?(decode_fit : int option)
   let summaries : (string, string list * life list) Hashtbl.t = Hashtbl.create 64 in
   List.iter (fun (name, formals, body) ->
       (* under the unit's carried precondition, as P6 scheduled it *)
-      let facts k = match Hashtbl.find_opt Sysc_expand.unit_requires name with
+      let facts k = match Hashtbl.find_opt Expand_env.unit_requires name with
         | None -> k ()
         | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k in
       facts @@ fun () ->

@@ -71,11 +71,11 @@ let span (out : Sysc.output) (name : string) : int =
 let read b = Op (Frame ([ b ], []))
 let gadget name formals body = { uname = name; uformals = formals; ubody = body; uprogram = false }
 let program body = { uname = "program"; uformals = []; ubody = body; uprogram = true }
-let qsyn = Sysc_expand.qec_syn_frame and qrec = Sysc_expand.qec_rec_frame
+let qsyn = Expand_env.qec_syn_frame and qrec = Expand_env.qec_rec_frame
 let frames ?(requires = fun _ -> None) extents units =
-  Sysc_check.record_frames ~extents ~requires ~decide:(fun e -> Sysc_opt.decide_presences e)
-    ~round_helper:Sysc_expand.is_round_helper
-    ~base_var:(fun v -> if Sysc_expand.is_base_var v then Some (Sysc_expand.group_of_base_var v) else None)
+  Sysc_check.record_frames ~extents ~requires ~decide:(fun e -> Unit_rewrites.decide_presences e)
+    ~round_helper:Expand_env.is_round_helper
+    ~base_var:(fun v -> if Expand_env.is_base_var v then Some (Expand_env.group_of_base_var v) else None)
     ~syn_frame:qsyn ~rec_frame:qrec units
 (* [want]: the unit bands, the frames handed on, the bands through a formal, the bands in a group *)
 let proved label want (r : Sysc_check.record_frames) =
@@ -141,7 +141,7 @@ let () =
     (frames extents [ h; g (Call ("h", [ Add (Var qsyn, Lit 5) ])); call_g 0 ]);
   refused "the same one cell further" "is not proved inside the unit's extent"
     (frames extents [ h; g (Call ("h", [ Add (Var qsyn, Lit 6) ])); call_g 0 ]);
-  let base = Var (Sysc_expand.base_var "o1") in
+  let base = Var (Expand_env.base_var "o1") in
   proved "a helper's band in an invented group of its register" (0, 2, 0, 1)
     (frames extents [ h; g (Seq (IDef ("o1", Lit 8, Syn), Call ("h", [ base ]))); call_g 0 ]);
   refused "a helper's syndrome band in an invented group of the record register" "of another register"
@@ -165,7 +165,7 @@ let () =
   (* a compiler-added unit that hosts a gadget's `.qec` frame in a group of its own *)
   let host at = gadget "w" []
       (Seq (IDef ("o1", Lit 9, Syn), Seq (IDef ("o2", Lit 8, Rec),
-         Call ("g", [ Lit 4; Add (Var (Sysc_expand.base_var "o1"), Lit at); Var (Sysc_expand.base_var "o2") ])))) in
+         Call ("g", [ Lit 4; Add (Var (Expand_env.base_var "o1"), Lit at); Var (Expand_env.base_var "o2") ])))) in
   proved "a gadget's frames hosted in a compiler-added unit's groups" (0, 0, 0, 2)
     (frames extents [ g Skip; host 0; program (Call ("w", [])) ]);
   (* after allocation: an invented frame handed on below the caller's *)

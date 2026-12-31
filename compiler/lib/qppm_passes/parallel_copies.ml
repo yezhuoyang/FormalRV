@@ -5,7 +5,7 @@
 
    A level of a unary decoder copies disjoint wires: every trip of the inner loops touches its own.  The pass
    checks that on sample sizes and renames the loop binders so the System stage's scheduler may start their trips
-   together (`Sysc_expand.trips_independent`, prefix `partrip_`).  The check is on samples and the hint is unproved;
+   together (`Expand_checks.trips_independent`, prefix `partrip_`).  The check is on samples and the hint is unproved;
    as with every scheduling hint, the VM decides each overlap, so a wrong one is a refused listing and not a wrong
    figure.  A trip holding a factory state stays serial: that is the factories' budget to decide.
    Test: compiler/test/qppm_to_qec/phase_tables.ml. *)

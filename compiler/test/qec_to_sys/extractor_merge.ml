@@ -59,8 +59,8 @@ let qec_of w =
   let cells = [ Optional_passes.fuse_cx.Optional_passes.cell; Optional_passes.fuse_fanout.Optional_passes.cell
               ; Optional_passes.literal_families.Optional_passes.cell ] in
   List.iter (fun c -> c := true) cells;
-  Rules1.wires_per_block := Some 20;
-  Fun.protect ~finally:(fun () -> List.iter (fun c -> c := false) cells; Rules1.wires_per_block := None) @@ fun () ->
+  Lowering_context.wires_per_block := Some 20;
+  Fun.protect ~finally:(fun () -> List.iter (fun c -> c := false) cells; Lowering_context.wires_per_block := None) @@ fun () ->
   let r = Qec_lowering.compile_with (Qec_lowering.R1 "test") declared source in
   let file, _ = Surgery_windows_pass.literal_families r.Rules1.file in
   (* the code's cyclic symmetry, which names its lift size and its canonical labels *)

@@ -86,8 +86,8 @@ For a listing that the compiler prints, its own checks cover part of the first f
 
 | Rule | Check of the compiler |
 |---|---|
-| Routes | `Sysc_check.syscalls` on every unit before allocation, `Sysc_listing.routes_present` on the printed listing |
-| Records and decodes | `Sysc_listing.records` on the printed listing: a decode reads written bits, and every syndrome bit is decoded |
+| Routes | `Sysc_check.syscalls` on every unit before allocation, `Helper_check.routes_present` on the printed listing |
+| Records and decodes | `Record_discipline.records` on the printed listing: a decode reads written bits, and every syndrome bit is decoded |
 
 No check of the compiler states that a parity or a frame update reads only decoded bits.
 

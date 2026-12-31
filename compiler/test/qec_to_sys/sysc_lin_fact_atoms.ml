@@ -54,7 +54,7 @@ let key e = Sysc_lin.canon_key e
    compile starts: `opaque-keys`, `presence-cap` (C5), `fact-contexts` (generations) *)
 let options ?(opaque = false) ?(contexts = false) ?(cap = false) ?(bounds = false) () =
   Sysc_lin.reset (); Sysc_keep.reset (); Sysc_prove.reset ();
-  Sysc_lin.opaque_keys := opaque; Sysc_lin.fact_contexts := contexts; Sysc_keep.presence_cap := cap;
+  Sysc_lin.opaque_keys := opaque; Sysc_lin.fact_contexts := contexts; Allocation_overlap.presence_cap := cap;
   Sysc_prove.atom_bounds := bounds
 
 let () =
@@ -72,10 +72,10 @@ let () =
       (Lit 1) (List.init 1500 Fun.id)) in
   options ();
   check "control: without `presence-cap` C5 keeps an oversized product" false
-    (Sysc_keep.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
+    (Allocation_overlap.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
   options ~cap:true ();
-  check "C5: an oversized presence product is read as present" true (Sysc_keep.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
-  check "C5: a small presence product is kept" true (Sysc_keep.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
+  check "C5: an oversized presence product is read as present" true (Allocation_overlap.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
+  check "C5: a small presence product is kept" true (Allocation_overlap.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
   (* C6 (under `empty-ranges`): a loop from max(5k, q) to min(5k + 5, q), written with presences as
      a residue split leaves it, never runs; from 5k to that minimum it may *)
   let pres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, x))) and npres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x)))) in
@@ -83,8 +83,8 @@ let () =
   let lo = Gexpr.(Add (Mul (Lit 5, Mul (Var "k", npres (Sub (q, k5)))), Mul (q, pres (Sub (q, k5))))) in
   let x0 = Gexpr.(Sub (q, Add (k5, Lit 5))) in
   let hi = Gexpr.(Add (Add (Mul (Lit 5, Mul (Var "k", pres x0)), Mul (q, npres x0)), Mul (Lit 5, pres x0))) in
-  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Sysc_keep.never_runs lo hi);
-  check "control: a loop from 5k to min(5k + 5, q) may run" false (Sysc_keep.never_runs k5 hi);
+  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Declared_spans.never_runs lo hi);
+  check "control: a loop from 5k to min(5k + 5, q) may run" false (Declared_spans.never_runs k5 hi);
   (* the product rules, with main's fact contexts and under `fact-contexts` *)
   List.iter (fun contexts ->
       options ~contexts ();

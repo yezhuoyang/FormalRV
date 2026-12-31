@@ -14,7 +14,7 @@ let rec statements = function
   | ForRange(_,_,_,b) | Guard(_,b) -> statements b
 let rejected name f =
   let refused=try f ();false with
-    | Code_layout.Invalid _ | Qec_families.Invalid _ | Rules1.Refuse1 _ -> true in
+    | Code_layout.Invalid _ | Qec_families.Invalid _ | Lowering_context.Refuse1 _ -> true in
   check name refused; incr rejection_count
 let rec map_statements f = function
   | Stmt s -> Stmt(f s) | Seq(a,b)->Seq(map_statements f a,map_statements f b)
@@ -249,14 +249,14 @@ let () =
           let family,patch,logical=Code_layout.resolve banks ~binders wire in
           check "source popcount final resolution" (family="Processing");
           let factor : Qppm_ast.pfactor={reg=Qppm_ast.Q;kind=Qppm_ast.X;qubit=wire;sel=None} in
-          let ctx={(Rules1.ctx_of_code Code.steane) with Rules1.layout=Some banks;c_binders=binders} in
+          let ctx={(Lowering_context.ctx_of_code Code.steane) with Lowering_context.layout=Some banks;c_binders=binders} in
           let env={(Lower_passes.selection_env ctx ~gadget:false) with Lower_select.binders=binders} in
           (match Lower_select.operand env factor with
            | Lower_ir.Data(f,None) ->
                check "source popcount chain selection"
                  (f.lfam=family && f.patch=patch && f.logical=logical)
            | _ -> failwith "source popcount operand was not selected");
-          let f=Rules1.of_factor ctx factor in
+          let f=Operand_lowering.of_factor ctx factor in
           check "source popcount R1 selection"
             (f.lfam=family && f.patch=patch && f.logical=logical);
           let short=List.map(fun(f:Code_layout.family)->
@@ -561,7 +561,7 @@ let () =
         check ("source selector " ^ label) (hi && lo && placed);
         if label="complete hook" then Gexpr.with_physical_fold_cache (fun () ->
           let env = { (Lower_passes.selection_env
-              { (Rules1.ctx_of_code Code.steane) with Rules1.layout=Some banks }
+              { (Lowering_context.ctx_of_code Code.steane) with Lowering_context.layout=Some banks }
               ~gadget:false) with Lower_select.binders=bs } in
           let factor : Qppm_ast.pfactor =
             {reg=Qppm_ast.Q;kind=Qppm_ast.X;qubit=wire;sel=None} in
@@ -648,7 +648,7 @@ let () =
   (* L4's unit-local memo must never reuse membership across changed contexts.
      Use the real operand selector and membership prover, including refusals. *)
   let make_env () = Lower_passes.selection_env
-      { (Rules1.ctx_of_code Code.steane) with Rules1.layout = Some layout } ~gadget:false in
+      { (Lowering_context.ctx_of_code Code.steane) with Lowering_context.layout = Some layout } ~gadget:false in
   let env = make_env () in
   let factor qubit : Qppm_ast.pfactor =
     { reg=Qppm_ast.Q; kind=Qppm_ast.X; qubit; sel=None } in
@@ -847,7 +847,7 @@ Processor steane d=3 wires=[2,3)
     let rec at i = i + m <= n && (String.sub text i m = sub || at (i + 1)) in at 0 in
   let refused_with name sub f =
     match (try f (); None with
-      | Code_layout.Invalid m | Qec_families.Invalid m | Rules1.Refuse1 m -> Some m) with
+      | Code_layout.Invalid m | Qec_families.Invalid m | Lowering_context.Refuse1 m -> Some m) with
     | Some m when contains m sub -> incr rejection_count
     | Some m -> failwith ("multi-code layout: " ^ name ^ ": unexpected refusal: " ^ m)
     | None -> failwith ("multi-code layout: " ^ name ^ ": accepted") in
@@ -1308,7 +1308,7 @@ Processor steane d=3 wires=[2,3)
    | _ -> failwith "multi-code layout: a Free gadget reaching a gadget with data wires was not refused");
   (* L4 selection itself: a Free unit refuses a call to a non-Free gadget *)
   let free_env = Lower_passes.selection_env ~placements:(fun _ -> Data_footprint.Global)
-      ~placement:Data_footprint.Free { (Rules1.ctx_of_code surface) with Rules1.layout = Some lit_two } ~gadget:true in
+      ~placement:Data_footprint.Free { (Lowering_context.ctx_of_code surface) with Lowering_context.layout = Some lit_two } ~gadget:true in
   (match Lower_select.select free_env (Qppm_ast.Call ("pair", [], Qppm_ast.MapId)) with
    | Lower_ir.Stop m when contains m "(Free) may call only" -> incr rejection_count
    | _ -> failwith "multi-code layout: L4 admitted a call from a Free unit to a Global gadget");
@@ -1393,12 +1393,12 @@ let () =
           Rules1.with_source_register (fun () ->
             incr attempts;
             try Lower_passes.compile_analyzed ~layout surface analysis with
-            | Rules1.Refuse1 why -> Rules1.refuse "%s"
+            | Lowering_context.Refuse1 why -> Lowering_context.refuse "%s"
                 (Qppm_hygiene.source_diagnostic cloned (Qppm_admission.source analysis) why))) in
       Ok result
-    with Rules1.Refuse1 why -> Error why in
+    with Lowering_context.Refuse1 why -> Error why in
     check "retention namespace/demand reset after success or exception"
-      (!Rules1.store_regs = [] && !Rules1.store_wanted = []);
+      (!Record_exports.store_regs = [] && !Record_exports.store_wanted = []);
     outcome, state (), !attempts, !queries in
   let compare_run label source =
     let expected, before, attempts, uncached_queries = run ~cached:false source in

@@ -62,7 +62,7 @@ let check distance text n =
 
 let refusal label text = match compile 1 text with
   | _ -> failwith ("unexpected descending acceptance: " ^ label)
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 let () =
   let text = read Sys.argv.(1) in

@@ -178,4 +178,4 @@ presence decided under parsed `requires` as L2 decides it, and controls (off by 
 decided without the rule, a false quotient and an equal pair never proved), under the prover's
 `SYSC_PROVE_CHECK=1` soundness control. With the option off, `dune build @test/runtest` from
 `compiler/` has one failure, the pre-existing `pass_state_reset` finding on
-`Sysc_schedule.patch_measure` (added 2026-10-14, not part of this change).
+`Service_demand.patch_measure` (added 2026-10-14, not part of this change).

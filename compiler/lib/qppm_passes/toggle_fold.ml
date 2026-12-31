@@ -10,8 +10,8 @@
    after the readout can tell.  This is the unary-iteration lookup's second toggle: the node's measured
    uncompute (GE21 F08, J26 F05, and every lookup written the same way).
 
-   Both windows are recognised by the lowering's own matchers (`Rules1.match_fused`,
-   `Rules1.match_reset_read`), so what is folded is exactly what they would fuse.  Test:
+   Both windows are recognised by the lowering's own matchers (`Fused_two_qubit.match_fused`,
+   `Measurement_lowering.match_reset_read`), so what is folded is exactly what they would fuse.  Test:
    compiler/test/qppm_to_qec/toggle_fold_tests.ml. *)
 open Qppm_ast
 
@@ -34,10 +34,10 @@ let rec last_and_front = function
 (* The window at the head of [items]: the readout with the frame, and what follows. *)
 let fold_head (items : ast list) : (ast list * ast list) option =
   Option.bind (split_at 17 items) (fun (cx, after) ->
-  match Rules1.match_fused cx with
-  | Some (Rules1.FusedCX, ctrl, targ) when ctrl.reg = Q && targ.reg = Q ->
+  match Fused_two_qubit.match_fused cx with
+  | Some (Fused_two_qubit.FusedCX, ctrl, targ) when ctrl.reg = Q && targ.reg = Q ->
       Option.bind (split_at 17 after) (fun (read, rest) ->
-      match Rules1.match_reset_read read with
+      match Measurement_lowering.match_reset_read read with
       | Some (q, _, _, _) when q.reg = Q && key q.qubit = key targ.qubit && key ctrl.qubit <> key targ.qubit ->
           Option.bind (last_and_front read) (function
             | front, Cond (s, body) ->

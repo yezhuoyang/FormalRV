@@ -95,7 +95,7 @@ A row that is a loop variable or depends on a call argument is not a number in i
 staged compiler calls a helper `coverLayer<K>__<Code>` with one alternative for each row. Several rows of
 which one is not a number are lowered by surgery.
 
-`Sysc_expand.expand_cover` writes the layer as CNOT gates with a `route` before them. The VM has no rule of
+`Expand_states.expand_cover` writes the layer as CNOT gates with a `route` before them. The VM has no rule of
 its own for a cover.
 
 ## D. A row that a table word selects

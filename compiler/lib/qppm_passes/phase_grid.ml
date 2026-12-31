@@ -32,8 +32,8 @@ let of_ast = function
        | [ ParityC (binder, count, source, mask, dest); Cond (s, body) ]
          when s.creg = dest.creg && same_expr s.cidx dest.cidx ->
            let body = list_of body in
-           (match Rules1.match_fused body with
-            | Some (Rules1.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->
+           (match Fused_two_qubit.match_fused body with
+            | Some (Fused_two_qubit.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->
                 Some { row; row_lo; row_hi; col; col_lo; col_hi; binder; count; source; mask; dest; body; a; b }
             | _ -> None)
        | _ -> None)

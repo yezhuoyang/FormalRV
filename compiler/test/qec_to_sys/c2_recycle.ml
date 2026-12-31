@@ -1,4 +1,4 @@
-(* C2's fragment simulator recycles a fresh qubit whose last operation measures it (Sysc_templates.simulate
+(* C2's fragment simulator recycles a fresh qubit whose last operation measures it (Fragment_simulation.simulate
    ~recycle, used by the merge check): the qubit is reset to |0> and its tableau index serves the next fresh
    qubit.  The state on the data and their references must not change, so every verdict of the merge check
    (`against`, signs of Paulis on data and references) is the same with and without recycling.
@@ -29,16 +29,16 @@ let guarded_skip () =
   let ops =
     [ (Parity ("v", Gexpr.Lit 1, Gexpr.Lit 1, [ BS (Qppm_ast.C, Gexpr.Lit 0) ], r 0, Gexpr.Lit 1), [])
     ; (G2 ("CNOT", d0, a), [])
-    ; (Meas (Sys_ast.BZ, a, r 1), [ (Sysc_templates.guard_name, 0) ])
+    ; (Meas (Sys_ast.BZ, a, r 1), [ (Fragment_simulation.guard_name, 0) ])
     ; (G1 ("H", b), []); (G2 ("CNOT", b, d0), []); (Meas (Sys_ast.BX, b, r 2), []) ] in
-  let sim recycle = Sysc_templates.simulate ~key ~is_data ~source:(fun _ -> false) ~guards:(Hashtbl.find guards) ~recycle ops in
+  let sim recycle = Fragment_simulation.simulate ~key ~is_data ~source:(fun _ -> false) ~guards:(Hashtbl.find guards) ~recycle ops in
   let plain = sim false and recycled = sim true in
   let paulis = [ Code.PX; Code.PY; Code.PZ ] in
   List.iter (fun p -> List.iter (fun p' ->
       let sites = [ (0, p); (1, p') ] in
       check "a skipped measurement: the data and reference signs"
-        (Sysc_stab.sign_of plain.Sysc_templates.t sites = Sysc_stab.sign_of recycled.Sysc_templates.t sites)) paulis) paulis;
-  check "a skipped measurement leaves the ancilla entangled" (Sysc_stab.sign_of recycled.Sysc_templates.t [ (0, Code.PX); (1, Code.PX) ] = None)
+        (Sysc_stab.sign_of plain.Fragment_simulation.t sites = Sysc_stab.sign_of recycled.Fragment_simulation.t sites)) paulis) paulis;
+  check "a skipped measurement leaves the ancilla entangled" (Sysc_stab.sign_of recycled.Fragment_simulation.t [ (0, Code.PX); (1, Code.PX) ] = None)
 
 let () =
   Random.init 2026;
@@ -70,17 +70,17 @@ let () =
           end) ancs
     done;
     let ops = List.rev !ops in
-    let plain = Sysc_templates.simulate ~key ~is_data ops in
-    let recycled = Sysc_templates.simulate ~key ~is_data ~recycle:true ops in
-    if recycled.Sysc_templates.t.Sysc_stab.n < plain.Sysc_templates.t.Sysc_stab.n then incr smaller;
+    let plain = Fragment_simulation.simulate ~key ~is_data ops in
+    let recycled = Fragment_simulation.simulate ~key ~is_data ~recycle:true ops in
+    if recycled.Fragment_simulation.t.Sysc_stab.n < plain.Fragment_simulation.t.Sysc_stab.n then incr smaller;
     List.iter (fun r ->
-        let k = Sysc_templates.bkey [] r in
+        let k = Fragment_simulation.bkey [] r in
         check (Printf.sprintf "fragment %d: outcome %s" f k)
-          (Hashtbl.find plain.Sysc_templates.outs k = Hashtbl.find recycled.Sysc_templates.outs k)) !outs;
+          (Hashtbl.find plain.Fragment_simulation.outs k = Hashtbl.find recycled.Fragment_simulation.outs k)) !outs;
     (* the fragment's data (those it touches, first-use order) are indices [0, m), their references [m, 2m), in
        both tableaux *)
-    let m = List.length plain.Sysc_templates.data in
-    check (Printf.sprintf "fragment %d: the same data" f) (plain.Sysc_templates.data = recycled.Sysc_templates.data);
+    let m = List.length plain.Fragment_simulation.data in
+    check (Printf.sprintf "fragment %d: the same data" f) (plain.Fragment_simulation.data = recycled.Fragment_simulation.data);
     let paulis = [ Code.PX; Code.PY; Code.PZ ] in
     let wires = List.init (2 * m) Fun.id in
     let singles = List.concat_map (fun i -> List.map (fun p -> [ (i, p) ]) paulis) wires in
@@ -88,10 +88,10 @@ let () =
         if j <= i then [] else List.concat_map (fun p -> List.map (fun p' -> [ (i, p); (j, p') ]) paulis) paulis) wires) wires in
     List.iter (fun sites ->
         check (Printf.sprintf "fragment %d: a Pauli on the data and references" f)
-          (Sysc_stab.sign_of plain.Sysc_templates.t sites = Sysc_stab.sign_of recycled.Sysc_templates.t sites))
+          (Sysc_stab.sign_of plain.Fragment_simulation.t sites = Sysc_stab.sign_of recycled.Fragment_simulation.t sites))
       (singles @ pairs);
     (* the sparse anticommutation test (a bit per site) is the full-width symplectic product, on every row *)
-    let t = plain.Sysc_templates.t in
+    let t = plain.Fragment_simulation.t in
     let n = t.Sysc_stab.n in
     for _ = 1 to 20 do
       let k = 1 + Random.int (min n 6) in

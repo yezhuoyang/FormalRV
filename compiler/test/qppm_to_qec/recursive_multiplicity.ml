@@ -7,11 +7,11 @@ let source = Qppm_parse.parse_file (Artifact_io.read_file Sys.argv.(1))
 let gadget = List.hd source.gadgets
 let child = Call ("walk", [Sub (Var "d", Lit 1)], MapId)
 
-let count body = Rules1.self_call_count { gadget with gbody = body }
+let count body = Gadget_lowering.self_call_count { gadget with gbody = body }
 let refused body =
   match count body with
   | _ -> failwith "unknown recursive loop multiplicity was accepted"
-  | exception Rules1.Refuse1 reason ->
+  | exception Lowering_context.Refuse1 reason ->
       require "specific multiplicity refusal"
         (String.starts_with ~prefix:"gadget `walk`: recursive call multiplicity" reason)
 
@@ -22,7 +22,7 @@ let rec calls = function
   | _ -> []
 
 let () =
-  require "actual two-trip loop has two children" (Rules1.self_call_count gadget = 2);
+  require "actual two-trip loop has two children" (Gadget_lowering.self_call_count gadget = 2);
   require "head-first multiplicity" (count (ForRangeH ("j", Lit 0, Lit 2, child)) = 2);
   require "descending multiplicity" (count (ForRangeDown ("j", Lit 2, child)) = 2);
   require "empty recursive range" (count (ForRange ("j", Lit 2, Lit 0, child)) = 0);

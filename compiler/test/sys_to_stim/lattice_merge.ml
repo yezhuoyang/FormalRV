@@ -1,5 +1,5 @@
 (* `lattice-surgery`: canonical merges of d = 3 rotated surface-code blocks lowered to the seam strip and the
-   bus (Sysc_expand.expand_lattice_merge, docs/design/STIM_LER_EXPORT.md "Lattice surgery").
+   bus (Expand_lattice.expand_lattice_merge, docs/design/STIM_LER_EXPORT.md "Lattice surgery").
 
    Cases: a ZZ merge (the strip; blocks named by parameters, distinct by the canonical product's
    `blocks=distinct`), a Z̄·X̄ merge (the strip, B turned by H), a Z̄Z̄Z̄ merge and an X̄Z̄Z̄ merge (the bus;

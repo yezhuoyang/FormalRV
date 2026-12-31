@@ -17,16 +17,16 @@ let () =
   match Sys.argv with
   | [| _; "--refuse" |] ->
       Refusal.report_uncaught "refusal_messages";
-      raise (Rules1.Refuse1 "the rule \"S-CCZ\" does not apply")
+      raise (Lowering_context.Refuse1 "the rule \"S-CCZ\" does not apply")
   | _ -> ()
 
 let () =
   check "Failure" "no such gadget" (Refusal.message (Failure "no such gadget"));
   check "a refusal of a stage" "the rule \"S-CCZ\" does not apply"
-    (Refusal.message (Rules1.Refuse1 "the rule \"S-CCZ\" does not apply"));
+    (Refusal.message (Lowering_context.Refuse1 "the rule \"S-CCZ\" does not apply"));
   check "text with line breaks and non-ASCII letters" "line 1\nangle 3π/4"
-    (Refusal.message (Rules1.Refuse1 "line 1\nangle 3π/4"));
-  check "an empty reason" "" (Refusal.message (Rules1.Refuse1 ""));
+    (Refusal.message (Lowering_context.Refuse1 "line 1\nangle 3π/4"));
+  check "an empty reason" "" (Refusal.message (Lowering_context.Refuse1 ""));
   check "a system error names the file" "no.qec: No such file or directory"
     (Refusal.message (Unix.Unix_error (Unix.ENOENT, "open", "no.qec")));
   check "a system error without a file names the call" "fork: Resource temporarily unavailable"

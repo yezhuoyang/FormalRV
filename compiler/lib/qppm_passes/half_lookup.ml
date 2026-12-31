@@ -159,7 +159,7 @@ let strip_release (cell : gadget) : gadget option =
       when guard.creg = site.creg && same guard.cidx site.cidx ->
         (match List.rev (list_of body) with
          | (FrameP [ { reg = Q; kind = X; _ } ] as frame) :: front
-           when (match Rules1.match_fused (List.rev front) with Some (Rules1.FusedCZ, _, _) -> true | _ -> false) ->
+           when (match Fused_two_qubit.match_fused (List.rev front) with Some (Fused_two_qubit.FusedCZ, _, _) -> true | _ -> false) ->
              Some (read :: Cond (guard, frame) :: rest)
          | _ -> None)
     | x :: rest -> Option.map (fun t -> x :: t) (strip rest)

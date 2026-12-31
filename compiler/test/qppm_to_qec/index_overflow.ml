@@ -5,7 +5,7 @@ let refused name action =
   match action () with
   | _ -> failwith ("index overflow was silently accepted: " ^ name)
   | exception Gexpr.Refused _ -> ()
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 let () =
   let huge = Pow (Lit 2, Lit Sys.int_size) in

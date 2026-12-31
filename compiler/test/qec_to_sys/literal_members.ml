@@ -1,4 +1,4 @@
-(* `literal-members` (Sysc_expand.members_enumerated; off by default; GidneyEkera2021 F18).
+(* `literal-members` (Expand_checks.members_enumerated; off by default; GidneyEkera2021 F18).
 
    A table word's fan-out onto targets in mixed radix, `for j < W: if (T[0] >> j) % 2 = 1: CX(q[0], q[1 + k%2 + 3*(k/2)])`
    with k = W - (j + 1), fused by `fuse-fanout` into a family merge whose member patch has no linear form.  Checked:
@@ -87,16 +87,16 @@ let () =
     { Qec_ast.fbinder = "j"; flo = lo; fhi = hi; fmask = Lit 1; finput = false; fsrc = None; frec = None
     ; ffactor = { Qec_ast.lfam = "LogicData"; patch; logical = Lit 0; lkind = Qppm_ast.X; bound_depth = 0; lsel = None } } in
   let mixed = Add (Var "base", Add (Mod (k, Lit 4), Mul (Div (k, Lit 4), Lit 7))) in
-  let proved ?lo ?hi p = Sysc_expand.members_enumerated (fan ?lo ?hi p) (fold p) in
+  let proved ?lo ?hi p = Expand_checks.members_enumerated (fan ?lo ?hi p) (fold p) in
   check "off: nothing is counted" (not (proved mixed));
-  Sysc_expand.literal_members := true;
+  Expand_checks.literal_members := true;
   check "GE2021's leaf targets k%4 + 7*(k/4), k = 8 - (j + 1): distinct over j < 8" (proved mixed);
   check "a repeat (k%4 over j < 8) is not distinct" (not (proved (Add (Var "base", Mod (k, Lit 4)))));
   check "a symbolic range is not counted" (not (proved ~hi:(Var "W") mixed));
   check "a summand naming another variable with j is not counted"
     (not (proved (Add (Var "base", Mod (Add (Var "j", Var "x"), Lit 4)))));
   check "one member is not a family to prove" (not (proved ~hi:(Lit 1) mixed));
-  Sysc_expand.literal_members := false
+  Expand_checks.literal_members := false
 
 (* the compiled word write *)
 let () =

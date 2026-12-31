@@ -126,12 +126,12 @@ let delegate_ccz source =
       | FrameP fs -> plain fs
       | PrepMagic _ | Nop -> true
       | _ -> false in
-    let rec go n p=if n=0 then true else match Rules1.take_injection p with
+    let rec go n p=if n=0 then true else match Fused_ccz.take_injection p with
       | Some(axis,negative,rest) when List.for_all(fun f->f.reg=Q && f.kind=Z && f.sel=None)axis ->
           (* The existing recognizer consumes five injection items, plus the
              six-item negative correction. Check their private provenance too:
              its factor equality deliberately ignores runtime selectors. *)
-          (match Rules1.spine_take (if negative then 11 else 5) p with
+          (match Fused_two_qubit.spine_take (if negative then 11 else 5) p with
            | Some(items,_) -> List.for_all private_capsule items && go(n-1)rest
            | None -> false)
       | _ -> false in go 7 p in
@@ -140,7 +140,7 @@ let delegate_ccz source =
      body entries still normalize, including CondNot (not visited by flat). *)
   let rec walk p = spine (Passes.flat p)
   and spine p =
-    match Rules1.match_ccz p with
+    match Fused_ccz.match_ccz p with
     | Some(a,b,c,rest) when unselected_core p ->
         incr sites;Ppmc.app_s(Call(name,[a.qubit;b.qubit;c.qubit],MapId))(spine rest)
     | _ -> match p with
@@ -398,7 +398,7 @@ let delegate_t source =
     | _ -> None in
   let rec walk p = spine (Passes.flat p)
   and spine p =
-    match Rules1.take_injection p with
+    match Fused_ccz.take_injection p with
     | Some(raxis,rneg,rest) when List.for_all (fun f -> f.reg=Q && f.sel=None) raxis ->
         incr sites;Ppmc.app_s (emit {raxis;rneg;rexp=Lit 3}) (spine rest)
     | _ -> match p with

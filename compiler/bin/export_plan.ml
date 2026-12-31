@@ -48,5 +48,5 @@ let () =
       (List.length !roots) output qec_path;
     print_endline "Run Lean on the exported proof from the project root: source parsing, selected code, complete QEC text, final extraction bands, recursive admission, global capacities, typed data width, current-file freshness and native-plan checks are mandatory. Export alone is not certification; general resource composition remains separate."
   with
-  | Qppm_parse.Parse_error why | Rules1.Refuse1 why | Gexpr.Refused why
+  | Qppm_parse.Parse_error why | Lowering_context.Refuse1 why | Gexpr.Refused why
   | Lean_export.Refused why | Failure why -> prerr_endline ("Plan export refused: " ^ why); exit 1

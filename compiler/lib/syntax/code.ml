@@ -191,7 +191,7 @@ let merged_type_name (code : block) arity =
 (** How many logical qubits one block of this family holds.  The A5 addressing
     rule turns on this being 1: at k = 1 the inverse of the flat map is the
     identity and no division is needed.  At k > 1 it is refused by name — see
-    `Rules1.band_resolve`. *)
+    `Lowering_context.band_resolve`. *)
 let logical_per_block (b : block) : int = b.k
 
 (** The check count is read off the declared stabilisers, not computed from d.
@@ -874,7 +874,7 @@ let resolve ?(declared : block list = []) (nm : string) (d : int) : block =
        on the border keeps the points inside the grid), each qubit at most once;
      - no two checks have the same face of the same tile, so each check's measure qubit has a
        face of its own, at distance one from every data qubit it couples to.
-   `local-rounds` (Sysc_expand.local_round), hook-safe ladders and lattice surgery read it.  Such a
+   `local-rounds` (Expand_checks.local_round), hook-safe ladders and lattice surgery read it.  Such a
    round's two-qubit gates are each between a measure qubit and a data qubit of its own
    face (C2 holds every gate of a round helper to its check's template): the native
    nearest-neighbour couplers of one patch, which by design are not routed.  A check

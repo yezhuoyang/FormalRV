@@ -83,7 +83,7 @@ let nest ~(value : idx -> int option) (k : string) (lo : idx) (hi : idx) (body :
               | For (_, l', b', Skip) -> fold l' = Lit 0 && fold b' = fold (Sub (Lit 1, b))
               | _ -> false) rest in
           let shape = fold l = Lit 0 && free k e && free r e in
-          let reads_r = Sysc_opt.subst_prog [ (r, Lit 0) ] inner <> inner in
+          let reads_r = Unit_rewrites.subst_prog [ (r, Lit 0) ] inner <> inner in
           let top = fold (Sub (Sub (hi, Lit 1), Var k)) in
           if not (complement_ok && shape) || reads_r || fold x <> top then (incr left; None)
           else match value hi with
@@ -92,7 +92,7 @@ let nest ~(value : idx -> int option) (k : string) (lo : idx) (hi : idx) (body :
                 let t = Printf.sprintf "rv_tc%d" !fresh in
                 let row = fold (Sub (e, Lit c.base)) in
                 let kv = fold (Sub (Sub (hi, Lit 1), Arr (c.pos, Add (Mul (row, Lit c.width), Var t)))) in
-                Some (For (t, Lit 0, Arr (c.pop, row), Sysc_opt.subst_prog [ (k, kv) ] inner))
+                Some (For (t, Lit 0, Arr (c.pop, row), Unit_rewrites.subst_prog [ (k, kv) ] inner))
             | _ -> incr left; None
 
 let rec apply ~value (p : prog) : prog =

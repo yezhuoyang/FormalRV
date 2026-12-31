@@ -54,7 +54,7 @@ let () =
   check "noncommuting equal quarters retain distinct original private capsules"
     (Passes.flat retained=Passes.flat h);
   let boundary_program=seq_all[h;Call("opaqueFrameBoundary",[],MapId)] in
-  let left=List.fold_left(fun a b->App(a,b)) Nop (Rules1.flatten_items boundary_program) in
+  let left=List.fold_left(fun a b->App(a,b)) Nop (Measurement_lowering.flatten_items boundary_program) in
   let control={creg=C;cidx=Lit 9} in
   List.iter(fun wrap->
     let a,ra=Pbc_frame.apply_generated(wrap boundary_program)
@@ -323,25 +323,25 @@ let () =
     let costs=Ppmc.fold_counts (Ppmc.counts_with [] recipe) in
     check "external synthesis consumes exactly one T state" (costs.magic_t=Lit 1);
     check "external synthesis executes no data quarter" (Pbc_frame.data_quarters recipe=0);
-    let items=Rules1.flatten_items recipe in
+    let items=Measurement_lowering.flatten_items recipe in
     let take n xs=List.filteri (fun i _ -> i<n) xs in
     let drop n xs=List.filteri (fun i _ -> i>=n) xs in
     let synthesis={qubit=Lit 0;kind=Z;reg=Anc;sel=None} in
     check "Sdag prepares the synthesis plus state"
-      (Rules1.quarter_items [synthesis] true (take 6 (drop 1 items)));
-    let injected=Rules1.take_injection (seq_all (drop 8 items)) in
+      (Fused_ccz.quarter_items [synthesis] true (take 6 (drop 1 items)));
+    let injected=Fused_ccz.take_injection (seq_all (drop 8 items)) in
     let rest=match injected with
-      | Some([f],false,rest) when f=synthesis -> Rules1.flatten_items rest
+      | Some([f],false,rest) when f=synthesis -> Measurement_lowering.flatten_items rest
       | _ -> failwith "external T capsule is absent or has wrong sign" in
     let correction_when,has_final_pauli=match rest with
       | Cond(site,body)::MeasP([read],dst)::[Cond(site',FrameP [data])]
           when site=Ppmc.m_at (Lit 0) 2 && read.reg=Anc && read.kind=X
            && dst=site' && data=factor Z 0
-           && Rules1.quarter_items [synthesis] true (Rules1.flatten_items body) -> true,true
+           && Fused_ccz.quarter_items [synthesis] true (Measurement_lowering.flatten_items body) -> true,true
       | CondNot(site,body)::MeasP([read],dst)::[Cond(site',FrameP [data])]
           when site=Ppmc.m_at (Lit 0) 2 && read.reg=Anc && read.kind=X
            && dst=site' && data=factor Z 0
-           && Rules1.quarter_items [synthesis] true (Rules1.flatten_items body) -> false,true
+           && Fused_ccz.quarter_items [synthesis] true (Measurement_lowering.flatten_items body) -> false,true
       | _ -> failwith "external phase-kickback instrument is malformed" in
     let amplitude ~angle_choice ~final_pauli m0 m1 eigen =
       let bit=if eigen=1 then false else true in
@@ -372,12 +372,12 @@ let () =
     let request=PpmRot {pneg=negative;paxis=[factor Z 0];pexp=Lit exponent;
       pmagic=Lit 17;anc_lo=Lit 3;anc_hi=Lit 6;c_lo=Lit 4;c_hi=Lit 9} in
     let recipe=Beverland_psspc.external_synthesis request in
-    let items=Rules1.flatten_items recipe in
+    let items=Measurement_lowering.flatten_items recipe in
     let synth={qubit=Lit 0;kind=Z;reg=Anc;sel=None} in
     let head=List.filteri(fun i _->i<8) items in
     check "symbolic helper prepares plus and measures the data parity"
       (List.hd head=PrepMagic(YPlus,Lit 0) &&
-       Rules1.quarter_items [synth] true (List.filteri(fun i _->i>0 && i<7) head) &&
+       Fused_ccz.quarter_items [synth] true (List.filteri(fun i _->i>0 && i<7) head) &&
        List.nth head 7=MeasP([factor Z 0;synth],Ppmc.m_at (Lit 0) 2));
     let sign0,sign1=match List.filteri(fun i _->i>=8) items with
       | [CondNot(z,PpmRot a);Cond(o,PpmRot b);MeasP([x],dst);Cond(last,FrameP [data])]
@@ -442,7 +442,7 @@ let () =
       MeasP([factor Z 0],control);Cond(control,request);CondNot(control,request)])} in
     let translated,_=Beverland_psspc.delegate_synthesis source in
     check "external source measurement guard retains its C record around private helpers"
-      (match Option.map Rules1.flatten_items translated.prog_body with
+      (match Option.map Measurement_lowering.flatten_items translated.prog_body with
        | Some [MeasP(_,dst);Cond(a,Call _);CondNot(b,Call _)] -> dst=control && a=control && b=control
        | _ -> false);
     let lowered=Qec_lowering.compile (Code.of_name "surface" 3) translated in
@@ -519,7 +519,7 @@ let () =
   List.iter(fun negative ->
     let word=Beverland_psspc.scoped_word ~negative (Var "depth") in
     let binder,upper,arms=match word with
-      | ForRange(v,Lit 0,upper,body)->v,upper,Rules1.flatten_items body
+      | ForRange(v,Lit 0,upper,body)->v,upper,Measurement_lowering.flatten_items body
       | _ -> failwith "scoped synthesis must retain one ordered position loop" in
     let synth={qubit=Lit 0;kind=Z;reg=Anc;sel=None} in
     for depth=0 to Rotation_synthesis.max_depth+8 do
@@ -645,13 +645,13 @@ let () =
   check "external CCZ uses exactly the three corrected data/synthesis couplings"
     (List.rev !couplings=List.init 3(fun i->
       [factor Z i;{qubit=Lit i;reg=Anc;kind=Z;sel=None}],6+i));
-  let items=Rules1.flatten_items recipe in
+  let items=Measurement_lowering.flatten_items recipe in
   let take n xs=List.filteri(fun i _->i<n)xs and drop n xs=List.filteri(fun i _->i>=n)xs in
   List.iteri(fun i axis ->
     let synth={qubit=Lit i;reg=Anc;kind=Z;sel=None} in
     check "actual CCZ helper prepares each synthesis rail in plus"
       (List.nth items (7*i)=PrepMagic(YPlus,Lit i) &&
-       Rules1.quarter_items [synth] true (take 6(drop(7*i+1)items)));
+       Fused_ccz.quarter_items [synth] true (take 6(drop(7*i+1)items)));
     check "actual CCZ parity outcome corrects its own copied synthesis bit"
       (take 2(drop(21+2*i)items)=
        [MeasP(axis@[synth],Ppmc.m_at(Lit 0)(6+i));
@@ -677,7 +677,7 @@ let () =
   check "repeated seven-T cores share one external four-T helper" (sites=2 && List.length translated.gadgets=1);
   let helper=List.hd translated.gadgets in
   check "CCZ delegation preserves the original data record and repeated helper calls"
-    (match Option.map Rules1.flatten_items translated.prog_body with
+    (match Option.map Measurement_lowering.flatten_items translated.prog_body with
      | Some[Call(a,args,MapId);Call(b,args',MapId);MeasP(_,s)] ->
          a=helper.gname && b=a && args=[Lit 0;Lit 1;Lit 2] && args=args' && s.creg=C && s.cidx=Lit 0
      | _ -> false);
@@ -717,7 +717,7 @@ let () =
        gbody=Call("psspcExternalCCZ",[Lit 0;Lit 1;Lit 2],MapId)}]}];
   let signed_axes=[true,[factor X 0];false,[factor Z 1];true,[factor Z 2]] in
   let signed_recipe=Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] signed_axes in
-  let signed_items=Rules1.flatten_items signed_recipe in
+  let signed_items=Measurement_lowering.flatten_items signed_recipe in
   check "negative CCZ axes invert only their corresponding synthesis-copy conditions"
     (List.for_all(fun i->match List.nth signed_items(22+2*i)with
       | CondNot(s,FrameP[f]) -> i<>1 && s=Ppmc.m_at(Lit 0)(6+i) && f.reg=Anc && f.qubit=Lit i && f.kind=X
@@ -743,7 +743,7 @@ let () =
       (String.concat "," (List.map(fun (why,n)->why^":"^string_of_int n)result.frame_report.boundaries)))
       (result.ccz_sites=1 && Beverland_psspc.remaining_quarters result=0 &&
        not(List.mem_assoc "call boundary" result.frame_report.boundaries));
-    let call=match Rules1.flatten_items(Option.get result.transformed.prog_body)with
+    let call=match Measurement_lowering.flatten_items(Option.get result.transformed.prog_body)with
       | [Call(name,args,MapId)] -> name,args
       | _ -> failwith "transported CCZ did not leave exactly one helper call" in
     let emitted=List.find(fun g->g.gname=fst call)result.transformed.gadgets in
@@ -783,7 +783,7 @@ let () =
   let jsource body={(source body) with gadgets=[jones]} in
   let js=[Lit 0;Lit 1;Lit 2] in
   let jt=Beverland_psspc.transform ~jones_synthesis:true (jsource(jcall js MapId)) in
-  let name,args=match Option.map Rules1.flatten_items jt.transformed.prog_body with
+  let name,args=match Option.map Measurement_lowering.flatten_items jt.transformed.prog_body with
     | Some[Call(name,args,MapId)] -> name,args
     | _ -> failwith(Printf.sprintf "identity Jones call did not externalize (%d sites)" jt.jones_sites) in
   let emitted=List.find(fun g->g.gname=name)jt.transformed.gadgets in
@@ -919,7 +919,7 @@ let () =
       (seq_all [sq (Lit 0);MeasP([factor X 0],{creg=C;cidx=Lit 0});sq (Lit 0);MeasP([factor X 0],{creg=C;cidx=Lit 1})]) in
   check "frame-unroll reads each trip through the earlier trips' quarters, as the written-out program"
     (Passes.flat out=Passes.flat expected
-     && (match Passes.flat out with App(MeasP([{kind=Y;_}],_),_) | App(App(_,MeasP([{kind=Y;_}],_)),_) -> true | p -> Rules1.flatten_items p |> List.exists (function MeasP([{kind=Y;_}],_) -> true | _ -> false)));
+     && (match Passes.flat out with App(MeasP([{kind=Y;_}],_),_) | App(App(_,MeasP([{kind=Y;_}],_)),_) -> true | p -> Measurement_lowering.flatten_items p |> List.exists (function MeasP([{kind=Y;_}],_) -> true | _ -> false)));
   (* frame-contracts (C-frame): a callee exports the frame it leaves; a caller that absorbs it reads as the
      program with the callee written out *)
   let exported=ref [] in
@@ -984,7 +984,7 @@ let () =
   (* frame-loops: a loop whose body leaves a Clifford C of order m carries C^k into trip k, as a choice on k mod m;
      each trip's read is the read of the written-out loop (frame-unroll, the exact reference) *)
   let reads p=List.filter_map (function MeasP(fs,c) -> Some (List.map (fun (f : pfactor) -> f.kind) fs,c) | _ -> None)
-      (Rules1.flatten_items p) in
+      (Measurement_lowering.flatten_items p) in
   let rec arms = function Ite (_,a,b) -> a :: arms b | a -> [a] in
   let loop_body extra=seq_all ([MeasP([factor X 0],{creg=C;cidx=Var "fi"})]@extra) in
   let check_loop name extra m=
@@ -1001,7 +1001,7 @@ let () =
          check (name^": every trip reads what the written-out loop reads, kinds and records")
            (List.concat_map reads trips @ reads after=expected);
          check (name^": every trip is the written-out loop's trip, signs included")
-           (Rules1.flatten_items (Passes.flat (seq_all (trips@[after])))=Rules1.flatten_items (Passes.flat reference));
+           (Measurement_lowering.flatten_items (Passes.flat (seq_all (trips@[after])))=Measurement_lowering.flatten_items (Passes.flat reference));
          check (name^": the arms execute no quarter") (List.for_all (fun x -> Pbc_frame.data_quarters x=0) a);
          check (name^": reported") (List.assoc_opt "loop frame carried" report.boundaries=Some 1)
      | _ -> check (name^": the loop is a choice on its index") false);

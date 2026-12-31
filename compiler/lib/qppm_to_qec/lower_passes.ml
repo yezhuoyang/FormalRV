@@ -22,10 +22,9 @@
 
 open Gexpr
 open Qec_ast
-module R = Rules1
 module V = Lower_ir
 
-let refuse = R.refuse
+let refuse = Lowering_context.refuse
 
 (* S3 + S4: every unit to VQEC *)
 
@@ -33,7 +32,7 @@ let refuse = R.refuse
    its data base like a gadget without a layout; every other gadget keeps the absolute global
    wires it always had. *)
 let selection_env ?(placements = fun _ -> Data_footprint.Global)
-    ?(placement = Data_footprint.Global) (c : R.ctx) ~(gadget : bool) : Lower_select.env =
+    ?(placement = Data_footprint.Global) (c : Lowering_context.ctx) ~(gadget : bool) : Lower_select.env =
   { code = c.code; data = c.q_band; layout = c.layout; binders = []
   ; wire_off =
       (if gadget then (match c.layout, placement with
@@ -45,7 +44,7 @@ let selection_env ?(placements = fun _ -> Data_footprint.Global)
       | Some _, Data_footprint.Placed _ when gadget -> false | _ -> true)
   ; placement; placements; resolution_cache = Lower_select.Resolutions.create 32 }
 
-let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
+let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : Lowering_context.ctx)
     (g : Qppm_ast.gadget) : V.gadget =
   (* A synthesis item's copy for family F (Clone_by_family.synth_items) is addressed family-locally:
      no data base, and wire w is F's block w / k, logical w mod k (F's map with its start at 0). *)
@@ -90,7 +89,7 @@ let alloc_callee (l : lowered) : Lower_alloc.callee =
 (** A self-recursive gadget's allocation interface while its own body is laid out (R1
     [recursive_stub]): the recurrence's widths, called at positive rank only.  Its exports
     are opaque, so no definition of it is ever interpreted. *)
-let recursion_stub (c : R.ctx) (plan : Recursive_contract.t) (widths : Resource_frame.t) :
+let recursion_stub (c : Lowering_context.ctx) (plan : Recursive_contract.t) (widths : Resource_frame.t) :
     Lower_alloc.callee =
   let none _ = failwith "a recursive stub defines nothing" in
   { summary = Call_summary.create
@@ -99,10 +98,10 @@ let recursion_stub (c : R.ctx) (plan : Recursive_contract.t) (widths : Resource_
   ; self_rank = Some (Recursive_contract.rank plan); drops = drops_zero
   ; band_of = none; patch_of = none }
 
-let resolve_unit (c : R.ctx) ~find ~declared (body : V.prog) =
-  Lower_resolve.unit ~kept:!R.store_regs ~effects:c.effects ~find ~declared body
+let resolve_unit (c : Lowering_context.ctx) ~find ~declared (body : V.prog) =
+  Lower_resolve.unit ~kept:!Record_exports.store_regs ~effects:c.effects ~find ~declared body
 
-let alloc_start (c : R.ctx) ~find : Lower_alloc.state =
+let alloc_start (c : Lowering_context.ctx) ~find : Lower_alloc.state =
   Lower_alloc.start ~code:c.code ~layout:c.layout ~data_family:c.q_band.fam
     ~logical_family:c.lanc_band.fam ~find
 
@@ -112,7 +111,7 @@ let alloc_start (c : R.ctx) ~find : Lower_alloc.state =
     A self-recursive gadget is first allocated against a zero-width stub of itself;
     `Recursive_contract` solves its widths from that probe; the final allocation uses the
     solved stub. *)
-let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) : lenv =
+let lower_gadget (c : Lowering_context.ctx) (declared : string list) (a : lenv) (g : V.gadget) : lenv =
   let src = g.source in
   try
     let signature = match List.assoc_opt src.gname c.call_signatures with
@@ -120,7 +119,7 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
       | None -> (try Call_summary.signature ~parameters:src.gparams
           ~data_family:c.q_band.fam ~logical_family:c.lanc_band.fam with
           | Call_summary.Refused why -> refuse "gadget `%s`: %s" src.gname why) in
-    let recursion = R.recursive_check (fun () -> Recursive_contract.analyze src) in
+    let recursion = Gadget_lowering.recursive_check (fun () -> Recursive_contract.analyze src) in
     let effects = Qppm_effects.lookup c.effects src.gname in
     let self_resolve = Option.map (fun plan -> Lower_resolve.recursive_callee plan effects)
         recursion in
@@ -141,7 +140,7 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
           let probe = alloc_start c ~find:(find7 (Some (recursion_stub c plan zero))) in
           ignore (Compile_profile.stage ("qec recursive probe " ^ src.gname)
             (fun () -> Lower_alloc.lower probe 0 r));
-          let report = R.recursive_check (fun () ->
+          let report = Gadget_lowering.recursive_check (fun () ->
             Recursive_contract.solve_report plan (Lower_alloc.cursors probe)) in
           (Some (recursion_stub c plan report.solved), Some report)
     in
@@ -152,12 +151,12 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
      | Some contract when not (Recursive_contract.emitted_guarded contract p) ->
          refuse "gadget `%s`: emitted recursive call lost positive-rank protection" src.gname
      | _ -> ());
-    Hashtbl.remove R.failed src.gname;
-    (* a frame tail a QEC -> QEC pass asked for (Rules1.tail_reserve, surgery and merge windows): where the gadget's
+    Hashtbl.remove Gadget_table.failed src.gname;
+    (* a frame tail a QEC -> QEC pass asked for (Gadget_lowering.tail_reserve, surgery and merge windows): where the gadget's
        own frame ends, then its frame widened by the tail; empty unless such a pass asks *)
     let finish = Lower_alloc.cursors st in
-    Hashtbl.replace R.tail_start src.gname finish;
-    let finish = match Hashtbl.find_opt R.tail_reserve src.gname with
+    Hashtbl.replace Gadget_lowering.tail_start src.gname finish;
+    let finish = match Hashtbl.find_opt Gadget_lowering.tail_reserve src.gname with
       | Some t -> Resource_frame.advance ~start:finish t
       | None -> finish in
     let a = List.filter (fun (l : lowered) -> l.name <> src.gname) a in
@@ -171,8 +170,8 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
           ; band_of = Lower_alloc.band_of st.tables
           ; patch_of = Lower_alloc.patch_of st.tables } ]
   with
-  | R.Refuse1 e -> R.note_failure src.gname e; a
-  | Gexpr.Refused e -> R.note_failure src.gname e; a
+  | Lowering_context.Refuse1 e -> Gadget_table.note_failure src.gname e; a
+  | Gexpr.Refused e -> Gadget_table.note_failure src.gname e; a
 
 (* S5: the stratified dependency order *)
 
@@ -181,10 +180,10 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
     A gadget is ready when every live callee other than itself is already lowered.  Sweeps go
     in declaration order, and a sweep may use gadgets lowered earlier in the same sweep; a
     gadget that is never ready (its callee failed, or a cycle) is left out.  This is the order
-    `Rules1.lower_to_fix` reaches by retrying every unlowered gadget each sweep: a retry
+    `Gadget_lowering.lower_to_fix` reaches by retrying every unlowered gadget each sweep: a retry
     succeeds exactly when its live callees are present, and otherwise fails the same way
     every time.  Here nothing is attempted before it can succeed. *)
-let order (c : R.ctx) (declared : string list) (gs : V.gadget list) : lenv =
+let order (c : Lowering_context.ctx) (declared : string list) (gs : V.gadget list) : lenv =
   let ready (a : lenv) (g : V.gadget) =
     List.for_all (fun callee -> callee = g.name || find a callee <> None)
       (V.live_callees g.body) in
@@ -197,7 +196,7 @@ let order (c : R.ctx) (declared : string list) (gs : V.gadget list) : lenv =
   fix []
 
 (** Resolve and allocate a body against the lowered gadgets, from zero cursors. *)
-let lower_body (c : R.ctx) (declared : string list) (lg : lenv) (body : V.prog) =
+let lower_body (c : Lowering_context.ctx) (declared : string list) (lg : lenv) (body : V.prog) =
   let r, _ = resolve_unit c ~find:(fun name -> Option.map resolve_callee (find lg name))
       ~declared body in
   let st = alloc_start c ~find:(fun name -> Option.map alloc_callee (find lg name)) in
@@ -225,11 +224,11 @@ type prepared_selection =
   ; site_facts : string -> (idx * idx) list }
 
 let reset_attempt_state () =
-  R.unprepared_total := 0;
-  Hashtbl.reset R.failed;
-  Hashtbl.reset R.pitched;
-  R.bound_obligations := [];
-  Hashtbl.reset R.unresolved_slots
+  Operand_lowering.unprepared_total := 0;
+  Hashtbl.reset Gadget_table.failed;
+  Hashtbl.reset Gadget_table.pitched;
+  Gadget_table.bound_obligations := [];
+  Hashtbl.reset Record_exports.unresolved_slots
 
 (* Restore the post-selection baseline only when starting a retry.  Do not restore
    it on return or exception: consumers observe the final attempt's obligations.
@@ -296,7 +295,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
   if not wf.Code.wf_ok then
     refuse "declared stabilizer code is not well formed: %s" (String.concat "; " wf.Code.wf_notes);
   reset_attempt_state ();
-  let c = { (R.ctx_of_code ~fam code) with layout;
+  let c = { (Lowering_context.ctx_of_code ~fam code) with layout;
     effects = Qppm_admission.effects analysis; call_signatures } in
   (* S3 + S4.  Under a layout, Data_footprint first places every gadget. *)
   let placements = match layout with
@@ -336,7 +335,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
      is read only where it cannot decrease in a trip (`rises`), so the same holds at every trip:
        ∀ t_1 < h_1 . ... . rv_database + thi + 1 <= family.hi
      and an empty loop has no trip to bound.  A reader of the `.qec` instantiates it at a loop of
-     its own (the staged compiler's round-block check, Sysc_listing.round_blocks).  Only for a
+     its own (the staged compiler's round-block check, Round_blocks.round_blocks).  Only for a
      family that ends at a literal wire, as the lower end; a term that is not read this way carries
      nothing. *)
   Compile_profile.stage "layout carry upper bounds" (fun () -> match layout with
@@ -441,12 +440,12 @@ let reached_gadgets (f : Qppm_ast.qppm_file) (pb : Qppm_ast.ast) : (string, unit
   calls pb;
   reached
 
-let rec compile_prepared (p : prepared_selection) : R.result =
+let rec compile_prepared (p : prepared_selection) : Rules1.result =
   let code = p.code and fam = p.fam and layout = p.layout in
   let f = Qppm_admission.source p.analysis in
   (* The selection context is never retained: each allocation attempt starts with
      fresh mutable context fields and discovers records through the existing resolver. *)
-  let c = { (R.ctx_of_code ~fam code) with layout;
+  let c = { (Lowering_context.ctx_of_code ~fam code) with layout;
     effects = Qppm_admission.effects p.analysis; call_signatures = p.call_signatures } in
   let declared = Qppm_admission.declared p.analysis in
   let vgadgets = p.vgadgets and vbody = p.vbody in
@@ -482,7 +481,7 @@ let rec compile_prepared (p : prepared_selection) : R.result =
     else
       match lower_body c declared lg g.body with
       | _ -> Some (g.name, "not reached by the fixpoint (internal)")
-      | exception R.Refuse1 e -> Some (g.name, e)
+      | exception Lowering_context.Refuse1 e -> Some (g.name, e)
       | exception Gexpr.Refused e -> Some (g.name, e)
   in
   let refusals = Compile_profile.stage "qec diagnose refusals"
@@ -493,7 +492,7 @@ let rec compile_prepared (p : prepared_selection) : R.result =
     let rec settle (rs : (string * string) list) (fuel : int) =
       if fuel <= 0 then rs
       else begin
-        List.iter (fun (nm, why) -> R.note_failure nm why) rs;
+        List.iter (fun (nm, why) -> Gadget_table.note_failure nm why) rs;
         let rs' = Compile_profile.stage (Printf.sprintf "qec settle round, %d refused, fuel %d" (List.length rs) fuel)
             (fun () -> List.filter_map (reason_for lg) vgadgets) in
         if rs' = rs then rs' else settle rs' (fuel - 1)
@@ -512,7 +511,7 @@ let rec compile_prepared (p : prepared_selection) : R.result =
     | Some b -> (
         match lower_body c declared lg b with
         | result -> result
-        | exception R.Refuse1 e -> refuse "program body: %s" e
+        | exception Lowering_context.Refuse1 e -> refuse "program body: %s" e
         | exception Gexpr.Refused e -> refuse "program body: %s" e))
   in
   let result = Compile_profile.stage "qec assemble"
@@ -525,31 +524,31 @@ let rec compile_prepared (p : prepared_selection) : R.result =
   match layout, f.prog_body with
   | Some _, Some pb ->
       let reached = reached_gadgets f pb in
-      let dead = List.filter (fun (n, _) -> not (Hashtbl.mem reached n)) result.R.refusals in
+      let dead = List.filter (fun (n, _) -> not (Hashtbl.mem reached n)) result.Rules1.refusals in
       if dead = [] then result else begin
         List.iter (fun (n, why) ->
           Printf.eprintf "Unreachable gadget %s is not lowered and is dropped: %s\n%!" n why) dead;
         let names = List.map fst dead in
-        { result with R.refusals = List.filter (fun (n, _) -> not (List.mem n names)) result.R.refusals
-        ; file = { result.R.file with Qec_ast.gadgets =
-            List.filter (fun (g : Qec_ast.gadget) -> not (List.mem g.Qec_ast.gname names)) result.R.file.Qec_ast.gadgets } }
+        { result with Rules1.refusals = List.filter (fun (n, _) -> not (List.mem n names)) result.Rules1.refusals
+        ; file = { result.Rules1.file with Qec_ast.gadgets =
+            List.filter (fun (g : Qec_ast.gadget) -> not (List.mem g.Qec_ast.gname names)) result.Rules1.file.Qec_ast.gadgets } }
       end
   | _ -> result
 
 (** L6: every declaration is derived from the lowered units and the final cursors. *)
 and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_frame.t)
-    ~(lg : lenv) ~body ~dr ~refusals : R.result =
+    ~(lg : lenv) ~body ~dr ~refusals : Rules1.result =
   (* S-ACCX routing pairs read out by `dead-port-read`: per-readout complementary pairs, as R1 emits. *)
   let body = Qec_pairs.split_qec_pairs body in
   let total =
     let t = List.fold_left (fun a (l : lowered) -> drops_add a l.drops) dr lg in
-    { t with Qec_ast.anc_unprepared = !R.unprepared_total }
+    { t with Qec_ast.anc_unprepared = !Operand_lowering.unprepared_total }
   in
   let lanc_blocks = fold finish.logical in
   let prog_blocks =
     match layout with Some fs -> Code_layout.block_count fs | None ->
     match f.prog_qubits with
-    | Some e -> let per = R.data_per_block code in fold (Div (Add (of_gexpr e, Lit (per - 1)), Lit per))
+    | Some e -> let per = Lowering_context.data_per_block code in fold (Div (Add (of_gexpr e, Lit (per - 1)), Lit per))
     | None -> Lit 1
   in
   let gadgets =
@@ -591,7 +590,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
   in
   let tot = { t_qubits = prog_blocks;
     t_bits = Qec_ast.max_idx finish.syndrome finish.records; t_anc = finish.physical } in
-  let result = { R.file =
+  let result = { Rules1.file =
       { params = f.Qppm_ast.params
       ; witness =
           (match f.Qppm_ast.witness_decl with Some w -> w | None -> [])
@@ -619,10 +618,10 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
       (report, Call_summary.widths l.summary)) l.recursion) lg
   ; drops = total
   ; refusals
-  ; pitched = List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) R.pitched [])
-  ; bounds = List.sort_uniq compare !R.bound_obligations
+  ; pitched = List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) Gadget_table.pitched [])
+  ; bounds = List.sort_uniq compare !Gadget_table.bound_obligations
   ; unresolved =
-      List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) R.unresolved_slots []) } in
+      List.sort compare (Hashtbl.fold (fun k () acc -> k :: acc) Record_exports.unresolved_slots []) } in
   let result = match layout with None -> result | Some fs ->
     let blocks=Code_layout.block_families fs in
     let extra=List.tl blocks |> List.map(fun b->Var b.Code_layout.bname) in
@@ -676,7 +675,7 @@ let compile ?fam ?layout code source =
   let analysis = try Qppm_admission.prepare source with
     | Qppm_admission.Refused why -> refuse "%s" why in
   let prepared = ref None in
-  R.with_source_register (fun () ->
+  Rules1.with_source_register (fun () ->
     try
       match layout with
       | None -> compile_analyzed ?fam code analysis
@@ -691,7 +690,7 @@ let compile ?fam ?layout code source =
                    remains in prepare_analyzed; only later attempts replay it. *)
                 prepared := Some p; p in
           compile_prepared p
-    with R.Refuse1 why -> refuse "%s"
+    with Lowering_context.Refuse1 why -> refuse "%s"
         (Qppm_hygiene.source_diagnostic source (Qppm_admission.source analysis) why)) in
   match layout with
   | None -> run ()
@@ -705,7 +704,7 @@ let body_vqec ?(fam = "LogicData") (code : Code.block) (source : Qppm_ast.qppm_f
   let selected = Qppm_admission.select code analysis in
   let code = Qppm_admission.selected_code selected in
   let f = Qppm_admission.source (Qppm_admission.selected_source selected) in
-  let c = R.ctx_of_code ~fam code in
+  let c = Lowering_context.ctx_of_code ~fam code in
   Option.map (fun b -> Lower_select.select (selection_env c ~gadget:false)
                          (Lower_desugar.desugar b)) f.prog_body
 
@@ -716,5 +715,5 @@ let gadgets_vqec ?(fam = "LogicData") (code : Code.block) (source : Qppm_ast.qpp
   let selected = Qppm_admission.select code analysis in
   let code = Qppm_admission.selected_code selected in
   let f = Qppm_admission.source (Qppm_admission.selected_source selected) in
-  let c = R.ctx_of_code ~fam code in
+  let c = Lowering_context.ctx_of_code ~fam code in
   List.map (select_gadget c) f.gadgets

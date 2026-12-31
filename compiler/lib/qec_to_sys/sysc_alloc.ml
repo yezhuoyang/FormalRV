@@ -193,7 +193,7 @@ let base_of (pl : place) (g : string) : idx =
 
 let subst_bases (pl : place) (e : idx) : idx =
   let env = List.filter_map (fun v ->
-    if Sysc_expand.is_base_var v then Some (v, base_of pl (Sysc_expand.group_of_base_var v)) else None)
+    if Expand_env.is_base_var v then Some (v, base_of pl (Expand_env.group_of_base_var v)) else None)
     (expr_vars e) in
   if env = [] then e else fold_shared (subst_idx env e)
 
@@ -317,16 +317,16 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
   Hashtbl.reset recursions;
   let t = { widths_of = Hashtbl.create 16; formals_of = Hashtbl.create 16; framed = Hashtbl.create 16 } in
   List.iter (fun u ->
-    Hashtbl.replace t.framed u.uname (not u.uprogram && not (Sysc_expand.is_local_helper u.uname));
+    Hashtbl.replace t.framed u.uname (not u.uprogram && not (Expand_env.is_local_helper u.uname));
     Hashtbl.replace t.formals_of u.uname u.uformals) units;
   (* the encoded blocks P2 recorded, (unit, group), looked up once per request or release *)
   let ports = Hashtbl.create 1024 in
-  List.iter (fun k -> Hashtbl.replace ports k ()) !Sysc_expand.port_groups;
+  List.iter (fun k -> Hashtbl.replace ports k ()) !Expand_env.port_groups;
   let placed = List.map (fun u ->
-    let helper = Sysc_expand.is_local_helper u.uname in
+    let helper = Expand_env.is_local_helper u.uname in
     let pl = { t; kinds = Hashtbl.create 16; bases = Hashtbl.create 16
-             ; qsyn = (if List.mem Sysc_expand.qec_syn_frame u.uformals then Var Sysc_expand.qec_syn_frame else Lit 0)
-             ; qrec = (if List.mem Sysc_expand.qec_rec_frame u.uformals then Var Sysc_expand.qec_rec_frame else Lit 0)
+             ; qsyn = (if List.mem Expand_env.qec_syn_frame u.uformals then Var Expand_env.qec_syn_frame else Lit 0)
+             ; qrec = (if List.mem Expand_env.qec_rec_frame u.uformals then Var Expand_env.qec_rec_frame else Lit 0)
              ; local_helper = helper
              (* a copy of a loop body (`peel-first`, `presence-split`) holds renamed groups: an
                 encoded block of the copy is one too (S11: printed without `patch`, the VM does

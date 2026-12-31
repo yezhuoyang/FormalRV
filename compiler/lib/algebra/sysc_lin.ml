@@ -127,7 +127,7 @@ let fact_contexts = ref false
 
 (* `normal-keys` (off unless named): one natural, one key, in the normal forms below: a nested
    truncated subtraction (`monus`), a literal base to a sum (`poly`), and in K6 an exact quotient of
-   a multiple (Sysc_keep.exact_div).  `opaque-keys`: an opaque atom keyed by its structure.  Off,
+   a multiple (Canonical_keys.exact_div).  `opaque-keys`: an opaque atom keyed by its structure.  Off,
    the keys are the default ones. *)
 let normal_keys = ref false
 let opaque_keys = ref false
@@ -772,7 +772,7 @@ let known_atom (a : Requires.atom) : bool =
    indices in scope): every assignment of terms to a clause's variables whose bounds hold
    (term < bound) and whose premise is known gives its conclusion as facts.  `seen` skips an
    assignment (the clause's position, its terms) instantiated already, and `note` is told of each one
-   instantiated here (`reuse-instances`, Sysc_schedule.with_more_facts). *)
+   instantiated here (`reuse-instances`, Pipelining.with_more_facts). *)
 let instances ?(seen = fun _ -> false) ?(note = fun _ -> ()) (terms : idx list) : form list * form list =
   let out_ge = ref [] and out_ne = ref [] in
   List.iteri (fun ci (c : Requires.clause) ->
@@ -892,7 +892,7 @@ let apart_pending : (idx * idx * int) list ref = ref []
 let apart_blocks : (string * string, int * int * int) Hashtbl.t = Hashtbl.create 16
 let declare_apart (a : idx) (b : idx) (n : int) = apart_pending := (a, b, n) :: !apart_pending
 let reset_apart () = apart_pending := []; Hashtbl.reset apart_blocks
-(* `magic-in-apart`: a delivered state's blocks (`rv_magicin<i>`, in the caller's group, Sysc_expand.magic_in_args)
+(* `magic-in-apart`: a delivered state's blocks (`rv_magicin<i>`, in the caller's group, Expand_stmt.magic_in_args)
    against the unit's own ancillas.  The caller's group stays live across the call, so the callee's frame cannot hold
    it.  Not proved here; the VM decides every overlap, so a wrong hint is a refused listing, not a wrong figure. *)
 let magic_in_apart = ref false

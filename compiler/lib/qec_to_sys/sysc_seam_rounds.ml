@@ -37,7 +37,7 @@ let without (prep : prog) (trip : prog) : prog option =
     | _ -> None in
   Option.map seq_all (drop (its, ps))
 
-(* [contacts] (`contact-rounds`, Sysc_expand.contact_trip): the trip's check without the preparation and its
+(* [contacts] (`contact-rounds`, Round_helpers.contact_trip): the trip's check without the preparation and its
    rounds, as (statements before the rounds, the rounds, statements after them) *)
 let fuse ?cat ?(contacts : rest:prog -> rounds:prog -> (prog * prog * prog) option = fun ~rest:_ ~rounds:_ -> None)
     ~(seam : prog) ~(extraction : prog) () : prog option =

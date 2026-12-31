@@ -402,7 +402,7 @@ let lower_measp_placed ~name ~rounds ~physical_base ~blocks ~placement family as
 
 let physical_sites ~physical_base (op:Code.oper) =
   List.map(fun(q,p)->Sysc_ir.QD(Gexpr.Lit(physical_base+q)),
-    Sysc_expand.paxis_of p)op.sites
+    Expand_operands.paxis_of p)op.sites
 
 (* Logical Pauli frames act on their declared normalizer representatives;
    distinct source register identities are resolved before physical expansion. *)
@@ -530,7 +530,7 @@ let lower_jones_call ~name ~rounds ~physical_base ~blocks ~placement ~preloaded_
     Sysc_ir.BI(records,Gexpr.Lit(literal_operand s.cidx),Gexpr.Lit 1) in
   let take unit_ checked =
     incr serial;rows:= !rows+checked;incr protocols;
-    Sysc_opt.rename_groups(fun group->if group=records then group
+    Unit_rewrites.rename_groups(fun group->if group=records then group
       else group^"#pinnacle"^string_of_int !serial)unit_.Sysc_ir.ubody in
   let rec lower = function
     | Nop->Sysc_ir.Skip
@@ -618,8 +618,8 @@ let lower_symbolic_data ~name ~rounds ~families ~requires body =
     Code_layout.with_facts facts(fun()->
       Code_layout.validate layout;
       let first=List.hd layout in
-      let context={(Rules1.ctx_of_code ~fam:first.name first.code) with
-        q_band={Rules1.fam=first.name;base=first.lo;per_block=first.code.k};
+      let context={(Lowering_context.ctx_of_code ~fam:first.name first.code) with
+        q_band={Lowering_context.fam=first.name;base=first.lo;per_block=first.code.k};
         layout=Some layout} in
       let env=Lower_passes.selection_env context ~gadget:false in
       Lower_select.select env (Lower_desugar.desugar body),!Code_layout.obligations)) in
@@ -642,7 +642,7 @@ let lower_symbolic_data ~name ~rounds ~families ~requires body =
     let n=name^"_"^family.layout.name^"_"^(if measure then "measure" else "frame")^
       Qppm_ast.pkind_pretty kind in
     let u=if not measure then
-      { (Sysc_expand.frame_helper family.layout.code kind ~port:false []) with S.uname=n }
+      { (Expand_ladders.frame_helper family.layout.code kind ~port:false []) with S.uname=n }
     else begin
       let arms=List.init family.family.k(fun j->
         let arm=n^"_"^string_of_int j in

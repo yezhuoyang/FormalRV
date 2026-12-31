@@ -1,6 +1,8 @@
 open Formalrv_compile
 open Gexpr
-open Rules1
+open Lowering_context
+open Gadget_table
+open Gadget_lowering
 let check why yes = if not yes then failwith ("export compaction: "^why)
 let record n band =
   {esrc=Lit n;esrc_reg=Qppm_ast.M;emaybe_written=false;eopaque=false;
@@ -31,7 +33,7 @@ let () =
     "program[q: 1, c: 0]:\n  repeated() @ id()\n  when m[0]:\n    frame X q[0]\n" in
   let input=Qppm_parse.parse_file text in
   let code=Code.rotated_surface 1 in
-  let lowered=Rules1.lower_env_of (Rules1.ctx_of_code code) input.gadgets in
+  let lowered=Gadget_lowering.lower_env_of (Lowering_context.ctx_of_code code) input.gadgets in
   let repeated=List.find(fun x->x.lname="repeated")lowered in
   check "record summary remains one slot" (List.length repeated.lcmap=1);
   check "port summary remains one slot" (List.length repeated.lamap=1);

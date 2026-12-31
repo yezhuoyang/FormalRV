@@ -76,7 +76,7 @@ let () =
       (fun p->Embed(Var "delegationOffset",p))] in
     let compare_shapes rotations delegate =
       let core,_,_=Ppmc.rots_to_ppm_from(Lit 0)(Lit 0)rotations in
-      let items=Rules1.flatten_items core in
+      let items=Measurement_lowering.flatten_items core in
       let left=List.fold_left(fun a b->App(a,b)) Nop items in
       List.iter(fun wrap->
         let source p={empty_file with prog_body=Some(wrap p)} in

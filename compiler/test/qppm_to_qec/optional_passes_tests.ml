@@ -12,18 +12,18 @@ let () =
   check "aliases distinct" (distinct (List.map (fun (o : Optional_passes.t) -> o.alias) all));
   (* The cells R1 reads are the registry's cells, not copies. *)
   List.iter (fun (cell, (o : Optional_passes.t)) -> check ("R1 reads " ^ o.name) (cell == o.cell))
-    [ Rules1.dead_port_read, Optional_passes.dead_port_read;
-      Rules1.reset_read_enabled, Optional_passes.reset_read;
-      Rules1.fuse_cx_enabled, Optional_passes.fuse_cx;
-      Rules1.fuse_cz_enabled, Optional_passes.fuse_cz;
-      Rules1.fuse_cx_pair_enabled, Optional_passes.fuse_cx_pair;
-      Rules1.fuse_hcxh_enabled, Optional_passes.fuse_hcxh;
-      Rules1.fuse_fanout_enabled, Optional_passes.fuse_fanout;
-      Rules1.fuse_ccz_enabled, Optional_passes.fuse_ccz;
-      Rules1.parallel_toffoli, Optional_passes.parallel_toffoli;
-      Rules1.fuse_h_enabled, Optional_passes.fuse_h;
-      Rules1.autoccz_enabled, Optional_passes.autoccz;
-      Rules1.fuse_toffoli_enabled, Optional_passes.fuse_toffoli ];
+    [ Measurement_lowering.dead_port_read, Optional_passes.dead_port_read;
+      Measurement_lowering.reset_read_enabled, Optional_passes.reset_read;
+      Fused_two_qubit.fuse_cx_enabled, Optional_passes.fuse_cx;
+      Fused_two_qubit.fuse_cz_enabled, Optional_passes.fuse_cz;
+      Fused_two_qubit.fuse_cx_pair_enabled, Optional_passes.fuse_cx_pair;
+      Fused_two_qubit.fuse_hcxh_enabled, Optional_passes.fuse_hcxh;
+      Fused_fanout.fuse_fanout_enabled, Optional_passes.fuse_fanout;
+      Fused_ccz.fuse_ccz_enabled, Optional_passes.fuse_ccz;
+      Fused_ccz.parallel_toffoli, Optional_passes.parallel_toffoli;
+      Fused_ccz.fuse_h_enabled, Optional_passes.fuse_h;
+      Ccz_lowering.autoccz_enabled, Optional_passes.autoccz;
+      Fused_toffoli.fuse_toffoli_enabled, Optional_passes.fuse_toffoli ];
   (* Off by default unless the deprecated alias is set. *)
   List.iter (fun (o : Optional_passes.t) ->
     check ("default of " ^ o.name) (!(o.cell) = (Sys.getenv_opt o.alias = Some "1"))) all;

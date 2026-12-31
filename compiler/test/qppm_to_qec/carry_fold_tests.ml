@@ -96,12 +96,12 @@ let () =
     ^ "\n  measure Z q[i] -> c[0]\n" in
   let rf = Qppm_parse.parse_file g in
   check "read-frames: the window as written does not reset"
-    (Rules1.match_reset_read (Carry_fold.list_of (List.hd rf.gadgets).gbody) = None);
+    (Measurement_lowering.match_reset_read (Carry_fold.list_of (List.hd rf.gadgets).gbody) = None);
   let rf', n = Read_frames.apply rf in
   check "read-frames: one readout" (n = 1);
   let items = Carry_fold.list_of (List.hd rf'.gadgets).gbody in
   check "read-frames: reset-read takes the first frame"
-    (Rules1.match_reset_read (List.filteri (fun k _ -> k < 17) items) <> None);
+    (Measurement_lowering.match_reset_read (List.filteri (fun k _ -> k < 17) items) <> None);
   let st0 = input 1 [ 0 ] in
   let a = copy st0 and b = copy st0 in
   run rf a "r" [ 0 ];

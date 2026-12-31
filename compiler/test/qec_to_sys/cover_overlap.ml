@@ -226,7 +226,7 @@ let helper_unit : unit_ =
 let dispatched (g : string) ~(base : Gexpr.idx) ~(block : int) ~(t : int) ~(read : int) : prog list * S.prog list =
   let w = 3 in
   let whole = S.site_block S.RAnc base (lit w) in
-  ( [ Def (g, lit w, GPhys); Op (Req g); Call (helper, [ var "j"; var (Sysc_expand.base_var g); lit block ]) ]
+  ( [ Def (g, lit w, GPhys); Op (Req g); Call (helper, [ var "j"; var (Expand_env.base_var g); lit block ]) ]
     @ List.init w (fun i -> Op (Meas (S.BX, QG (g, lit i), BQ (Rec, lit i, lit 1))))
     @ [ Op (Rel g) ],
     [ S.Op (S.mk ~at:(lit t) ~sites:[ whole ] (S.RequestAncilla (lit w)))
@@ -241,8 +241,8 @@ let unit_ ?(formals = []) name (body : prog list) : unit_ =
 let verdict ?(stored = []) ?decode_fit (covers : (string * string * string) list) (units : (unit_ * S.prog list) list)
   : (unit, string) result =
   Sysc_cover_overlap.reset ();
-  Sysc_expand.cover_groups := List.map (fun (u, g, s) -> (u, Some g, s)) covers @ List.map (fun (u, s) -> (u, None, s)) stored;
-  Fun.protect ~finally:(fun () -> Sysc_expand.cover_groups := []) (fun () ->
+  Expand_env.cover_groups := List.map (fun (u, g, s) -> (u, Some g, s)) covers @ List.map (fun (u, s) -> (u, None, s)) stored;
+  Fun.protect ~finally:(fun () -> Expand_env.cover_groups := []) (fun () ->
     match Sysc_cover_overlap.check ~measure_ns ?decode_fit (Sysc_cover_overlap.roles (List.map fst units))
             (List.map (fun ((u : unit_), body) -> (u.uname, u.uformals, S.seq_all body)) units) with
     | () -> Ok ()
@@ -457,7 +457,7 @@ let by_hand () =
      "program: the schedule lists 7 operations and the unit has 8: the check cannot place its covers";
    refused "a cover handed to a gadget" (verdict covers
        [ (unit_ ~formals:[ "x" ] "other" [], []);
-         (unit_ "program" (a @ [ Call ("other", [ var (Sysc_expand.base_var "p1") ]) ]), sa @ [ S.Call ("other", [ lit 0 ], lit 0) ]) ])
+         (unit_ "program" (a @ [ Call ("other", [ var (Expand_env.base_var "p1") ]) ]), sa @ [ S.Call ("other", [ lit 0 ], lit 0) ]) ])
      "program: the cover of `A` is handed to other: a cover is followed in the unit that prepares it";
    refused "a stored block as a cover" (verdict ~stored:[ ("program", "S") ] [] [ (unit_ "program" [], []) ])
      "program: `S` lays a stored block over the rows: a cover the check follows is a block its unit prepares and reads")

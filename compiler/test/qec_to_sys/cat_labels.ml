@@ -1,4 +1,4 @@
-(* `cat-labels` (Sysc_expand.labelled_members, label_runs, the labelled branch of expand_merge; off by default) and
+(* `cat-labels` (Expand_checks.labelled_members, label_runs, the labelled branch of expand_merge; off by default) and
    `literal-families` (Surgery_windows_pass.literal_families).
 
    A word's fan-out from one control onto W wires of a code with several logicals a block: the toy canonical
@@ -61,8 +61,8 @@ let qec_of ?(ground = true) w =
   let declared = Code.resolve ~declared:source.Qppm_ast.codes_decl "Toy" 4 in
   let cells = [ Optional_passes.fuse_fanout.Optional_passes.cell; Optional_passes.literal_families.Optional_passes.cell ] in
   List.iter (fun c -> c := true) cells;
-  Rules1.wires_per_block := Some 20;
-  Fun.protect ~finally:(fun () -> List.iter (fun c -> c := false) cells; Rules1.wires_per_block := None) @@ fun () ->
+  Lowering_context.wires_per_block := Some 20;
+  Fun.protect ~finally:(fun () -> List.iter (fun c -> c := false) cells; Lowering_context.wires_per_block := None) @@ fun () ->
   let r = Qec_lowering.compile_with (Qec_lowering.R1 "test") declared source in
   let file, log = if ground then Surgery_windows_pass.literal_families r.Rules1.file else (r.Rules1.file, []) in
   (Qec_print.render file, log)
@@ -107,26 +107,26 @@ let () =
   let fan ?(hi = Lit 30) ?(patch = Div (wire, Lit 20)) ?(logical = Mod (wire, Lit 20)) () =
     { Qec_ast.fbinder = "j"; flo = Lit 0; fhi = hi; fmask = Lit 1; finput = false; fsrc = None; frec = None
     ; ffactor = { Qec_ast.lfam = "LogicData"; patch; logical; lkind = Qppm_ast.X; bound_depth = 0; lsel = None } } in
-  (match Sysc_expand.labelled_members (fan ()) with
+  (match Expand_checks.labelled_members (fan ()) with
    | Some ms ->
        check "wires 45 - j, j < 30: 30 members, the first on block 2 label 5, the last on block 0 label 16"
          (List.length ms = 30 && List.hd ms = (0, 2, 5) && List.nth ms 29 = (29, 0, 16));
-       let runs = Sysc_expand.label_runs ms in
+       let runs = Expand_checks.label_runs ms in
        check "their runs: every member once, each run from its least block up"
          (List.fold_left (fun c (_, _, _, _, _, n) -> c + n) 0 runs = 30
           && List.for_all (fun (_, _, _, _, db, n) -> n = 1 || db > 0) runs);
        check "label 5 is on blocks 1 and 2: one run of two members, the index falling by 20"
          (List.mem (5, 20, -20, 1, 1, 2) runs)
    | None -> check "the members of a literal family are literals" false);
-  check "a symbolic range has no literal members" (Sysc_expand.labelled_members (fan ~hi:(Var "W") ()) = None);
+  check "a symbolic range has no literal members" (Expand_checks.labelled_members (fan ~hi:(Var "W") ()) = None);
   check "a block and label named twice has none"
-    (Sysc_expand.labelled_members (fan ~patch:(Lit 0) ~logical:(Mod (Var "j", Lit 20)) ()) = None);
+    (Expand_checks.labelled_members (fan ~patch:(Lit 0) ~logical:(Mod (Var "j", Lit 20)) ()) = None);
   check "a member that names rv_database has none"
-    (Sysc_expand.labelled_members (fan ~patch:(Div (Add (Var "rv_database", wire), Lit 20)) ()) = None);
+    (Expand_checks.labelled_members (fan ~patch:(Div (Add (Var "rv_database", wire), Lit 20)) ()) = None);
   check "three members of one label on blocks 2, 1, 0 are one run from block 0"
-    (Sysc_expand.label_runs [ (0, 2, 5); (20, 1, 5); (40, 0, 5) ] = [ (5, 40, -20, 0, 1, 3) ]);
+    (Expand_checks.label_runs [ (0, 2, 5); (20, 1, 5); (40, 0, 5) ] = [ (5, 40, -20, 0, 1, 3) ]);
   check "an uneven step cuts a run"
-    (List.length (Sysc_expand.label_runs [ (0, 0, 5); (20, 1, 5); (30, 3, 5) ]) = 2)
+    (List.length (Expand_checks.label_runs [ (0, 0, 5); (20, 1, 5); (30, 3, 5) ]) = 2)
 
 (* the compiled fan-out *)
 let () =

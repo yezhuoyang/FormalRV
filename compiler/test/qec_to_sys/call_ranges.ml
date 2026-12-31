@@ -1,4 +1,4 @@
-(* `call-ranges` (Sysc_opt.cut_ranges, regime_points, call_ranges): a loop of one call printed as
+(* `call-ranges` (Range_split.cut_ranges, regime_points, call_ranges): a loop of one call printed as
    consecutive ranges of its index, at literal points clipped by the loop's upper bound.
 
    1. The ranges are the loop at every value of the upper bound, whatever the points: checked by
@@ -122,24 +122,24 @@ let () =
   Sysc_opt.reset ();
   (* 1 *)
   let original = loop () in
-  let cut = match Sysc_opt.cut_ranges [ 7; 3; 12; 7 ] original with
+  let cut = match Range_split.cut_ranges [ 7; 3; 12; 7 ] original with
     | Some q -> q | None -> failwith "call ranges: the loop is not cut" in
-  check "one loop is cut, none refused" (!Sysc_opt.range_cuts = 1 && !Sysc_opt.range_refused = 0);
+  check "one loop is cut, none refused" (!Range_split.range_cuts = 1 && !Range_split.range_refused = 0);
   check "four ranges, at the points in order, each clipped by the upper bound"
     (bounds cut = [ ("0", "n - (n - 3)"); ("n - (n - 3)", "n - (n - 7)")
                   ; ("n - (n - 7)", "n - (n - 12)"); ("n - (n - 12)", "n") ]);
   same_runs "points 3, 7, 12" original cut;
   check "the loop does something at n = 20" (List.length (run [ ("n", 20); ("base", 100) ] original) = 20);
-  let alone label points p = check label (Sysc_opt.cut_ranges points p = None) in
+  let alone label points p = check label (Range_split.cut_ranges points p = None) in
   alone "a loop from 5 is left (the listing check joins ranges of a loop from 0 only)" [ 8 ] (loop ~lo:(Lit 5) ());
   alone "no point above the start: no cut" [ 0 ] original;
   alone "a body that is not one call is left" [ 3 ] (loop ~body:(seq call call) ());
   alone "a start that is not a literal is left" [ 3 ] (loop ~lo:(Var "base") ());
-  check "nothing was counted for the loops left alone" (!Sysc_opt.range_cuts = 1 && !Sysc_opt.range_refused = 0);
+  check "nothing was counted for the loops left alone" (!Range_split.range_cuts = 1 && !Range_split.range_refused = 0);
   (* a unit: every loop of one call is offered its points; the other statements stay *)
   let before = Op (G1 ("H", QD (Var "base"))) in
   let unit_body = seq_all [ before; original; loop ~hi:(Lit 4) () ] in
-  let u = Sysc_opt.call_ranges ~callees:[ "g" ] (fun _ _ hi _ -> if hi = Var "n" then [ 3 ] else []) unit_body in
+  let u = Range_split.call_ranges ~callees:[ "g" ] (fun _ _ hi _ -> if hi = Var "n" then [ 3 ] else []) unit_body in
   (match items u with
    | [ b; For (_, Lit 0, _, _); For (_, _, _, _); For (_, Lit 0, Lit 4, _) ] ->
        check "the statement before the loop stays" (b = before)
@@ -148,7 +148,7 @@ let () =
   (* 2: the points at n = 20, w = 10 *)
   let n = 20 and w = 10 in
   let point = [ ("n", n); ("w", w); ("base", 0) ] in
-  let found = Sysc_opt.regime_points callee (lookup point) "p" 0 (Var "n") (Call ("rd", [ Var "p"; Var "w" ])) in
+  let found = Range_split.regime_points callee (lookup point) "p" 0 (Var "n") (Call ("rd", [ Var "p"; Var "w" ])) in
   (* the form of trip p, computed directly: the old form is a form of its own at every trip;
      elsewhere whether the far loop runs, and the blocks of the near loop's wires and of the
      trip's own wire *)
@@ -170,8 +170,8 @@ let () =
     (List.mem 10 found && List.mem 12 found && List.mem 8 found && List.mem 16 found
      && not (List.mem 5 found) && not (List.mem 17 found));
   check "a loop that calls a unit outside `callees` is left"
-    (Sysc_opt.call_ranges ~callees:[ "other" ] (fun _ _ _ _ -> [ 3 ]) read_loop = read_loop);
-  let ranged = Sysc_opt.call_ranges ~callees:[ "rd" ] (fun x lo hi body -> Sysc_opt.regime_points callee (lookup point) x lo hi body) read_loop in
+    (Range_split.call_ranges ~callees:[ "other" ] (fun _ _ _ _ -> [ 3 ]) read_loop = read_loop);
+  let ranged = Range_split.call_ranges ~callees:[ "rd" ] (fun x lo hi body -> Range_split.regime_points callee (lookup point) x lo hi body) read_loop in
   check "the read loop is printed as one range more than it has points"
     (List.length (items ranged) = List.length expected + 1);
   (* the same program at the point and away from it *)
@@ -184,5 +184,5 @@ let () =
   check "the read loop does something" (List.length (run point read_loop) > 60);
   (* nothing reads the index: no points *)
   check "a callee that does not read the index gives no point"
-    (Sysc_opt.regime_points callee (lookup point) "p" 0 (Var "n") (Call ("item", [ Var "base" ])) = []);
+    (Range_split.regime_points callee (lookup point) "p" 0 (Var "n") (Call ("item", [ Var "base" ])) = []);
   print_endline "ok   call ranges: clipped literal points give the same calls at every upper bound; the points found at a parameter point are where the callee changes form; controls"

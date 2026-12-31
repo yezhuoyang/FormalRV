@@ -93,9 +93,9 @@ let () =
    | Ok l -> check "stream-decodes prints the streamed decode with its window" (has l "streamed  window_ns=")
    | Error e -> check ("stream-decodes: compiled (" ^ e ^ ")") false);
   (* F82: a streamed decode's window opens before its statement, over what was placed before it
-     (Sysc_schedule.window_holds): GE2021's `cPrepMasked` places a batch decode that ends 1,080 ns
+     (Packed_items.window_holds): GE2021's `cPrepMasked` places a batch decode that ends 1,080 ns
      before a loop of cell decodes whose windows open 29,025 ns before it *)
-  let module S = Sysc_schedule in
+  let module S = Packed_items in
   let open Gexpr in
   let h f t d = { S.h_from = f; S.h_to = t; S.h_dec = d } in
   let at = Lit 100_000 and x = Var "x" in

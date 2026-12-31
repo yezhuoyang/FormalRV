@@ -57,7 +57,7 @@ let compile ?(routing = 400) opts =
     (Qec_text_input.parse qec)
 
 let helper (out : Sysc.output) : Sys_ast.gadget =
-  match List.find_opt (fun (g : Sys_ast.gadget) -> Sysc_expand.is_round_helper g.Sys_ast.gname) out.Sysc.file.Sys_ast.gadgets with
+  match List.find_opt (fun (g : Sys_ast.gadget) -> Expand_env.is_round_helper g.Sys_ast.gname) out.Sysc.file.Sys_ast.gadgets with
   | Some g -> g
   | None -> Printf.printf "FAIL heavy route: no round helper in the listing\n"; exit 1
 let span (out : Sysc.output) : int =
@@ -112,11 +112,11 @@ let () =
     (Sys_ast.render narrow.Sysc.file = Sys_ast.render narrow'.Sysc.file);
   (* C2 on a round in two blocks: an operation before its ancilla's definition is refused *)
   let code = List.hd (Qec_text_input.parse qec).Qec_ast.codes in
-  Sysc_expand.route_rounds := true; Sysc_expand.layered_rounds := true; Sysc_expand.heavy_route := true;
-  Sysc_expand.route_capacity := 40;
-  let u = Sysc_expand.round_helper code ~port:false in
+  Expand_checks.route_rounds := true; Expand_checks.layered_rounds := true; Expand_checks.heavy_route := true;
+  Expand_checks.route_capacity := 40;
+  let u = Round_helpers.round_helper code ~port:false in
   Sysc_expand.reset ();
-  let n = Sysc_templates.check_helper code u in
+  let n = Round_templates.check_helper code u in
   check "C2 accepts the round in two blocks" (n = checks);
   let its = items u.ubody in
   let is_def = function Def _ -> true | _ -> false in
@@ -130,9 +130,9 @@ let () =
   let last_def = List.nth defs (checks - 1) in
   let moved = { u with ubody = seq_all (List.filter (fun it -> it != last_def) its @ [ last_def ]) } in
   check "C2 refuses an operation on an ancilla defined after it"
-    (match Sysc_templates.check_helper code moved with
+    (match Round_templates.check_helper code moved with
      | _ -> false
-     | exception Sysc_templates.Mismatch m -> has m "before its definition");
+     | exception Fragment_simulation.Mismatch m -> has m "before its definition");
   print_endline
     (Printf.sprintf "heavy route: the round's two heavy checks share one route and the round takes %d ns instead of %d; \
                      C2 accepts it and refuses an ancilla defined after its use" (span packed) (span plain))

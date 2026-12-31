@@ -62,8 +62,8 @@ let shape_of (g : gadget) : (shape * ast) option =
              | (FrameP [ { reg = Q; kind = X; qubit = reset; _ } ] as frame) :: front
                when same reset w ->
                  let cz = List.rev front in
-                 (match Rules1.match_fused cz with
-                  | Some (Rules1.FusedCZ, a, b)
+                 (match Fused_two_qubit.match_fused cz with
+                  | Some (Fused_two_qubit.FusedCZ, a, b)
                     when (same a.qubit (Add (Var sub, Var pp)) && same b.qubit bit_t)
                       || (same b.qubit (Add (Var sub, Var pp)) && same a.qubit bit_t) ->
                       strip (Cond (guard, frame) :: read :: acc) (Some site.cidx) rest

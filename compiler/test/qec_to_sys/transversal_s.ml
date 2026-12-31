@@ -1,4 +1,4 @@
-(* `transversal-s` (Rules1.transversal_s_window, Sysc_expand.expand_transversal): a quarter rotation of a Z logical is
+(* `transversal-s` (Transversal_rules.transversal_s_window, Expand_states.expand_transversal): a quarter rotation of a Z logical is
    S on a code that declares it.  Run with TS_OUT=DIR to write the listings for the resource VM. *)
 open Formalrv_compile
 open Qppm_sim

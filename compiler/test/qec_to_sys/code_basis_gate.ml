@@ -7,7 +7,7 @@ let target = (Rules1.compile (Code.of_name "surface" 1) empty).Rules1.file
 let refused label code source =
   require (label ^ ": code gate accepted") (not (Code.check_wf code).Code.wf_ok);
   (match Rules1.compile code source with
-   | _ -> failwith (label ^ ": lowered") | exception Rules1.Refuse1 _ -> ());
+   | _ -> failwith (label ^ ": lowered") | exception Lowering_context.Refuse1 _ -> ());
   match Sysc_admit.admit { target with codes = [ code ] } with
   | _ -> failwith (label ^ ": admitted") | exception Sysc_ir.Refused _ -> ()
 

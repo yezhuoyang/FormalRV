@@ -110,7 +110,7 @@ let () =
   check "attribution: all granted (2 ms: 75%)" (has_t "| 2.000 ms | 9 | 75.0% |");
   check "attribution: the audited figure is the one without" (has_t "| ours, audited | none | 5.000 ms | 10 |  |");
   Sysc_expand.reset ();
-  check "reset: no premise selected" (!Sysc_expand.premises = []);
+  check "reset: no premise selected" (!Expand_premise.premises = []);
   if !fails > 0 then exit 1
 
 (* Two factors on one block: surely (the same patch) and by the call's values (formals x, y), on a code of two
@@ -383,13 +383,13 @@ let () =
    2,500 ns are 8 bits/us. *)
 let () =
   let m = Sysc_machine.of_text (declared ^ premise "pair_op" 2500) in
-  let ctx = { Sysc_schedule.m; spans = Hashtbl.create 1; formals = Hashtbl.create 1; batch_limit = 1; helper = false; counter = 0 } in
-  let f = Sysc_schedule.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [ Sysc_ir.BQ (Sysc_ir.Rec, Gexpr.Lit 0, Gexpr.Lit 20) ])) in
+  let ctx = { Service_demand.m; spans = Hashtbl.create 1; formals = Hashtbl.create 1; batch_limit = 1; helper = false; counter = 0 } in
+  let f = Service_demand.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [ Sysc_ir.BQ (Sysc_ir.Rec, Gexpr.Lit 0, Gexpr.Lit 20) ])) in
   check "premise demand: its records' traffic is classical bandwidth (20 bits over 2.5 us: 8 bits/us)"
-    (match f.Sysc_schedule.demand with Some d -> d.(3) = 8 | None -> false);
-  let g = Sysc_schedule.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [])) in
+    (match f.Service_demand.demand with Some d -> d.(3) = 8 | None -> false);
+  let g = Service_demand.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [])) in
   check "premise demand: no records, the declared classical bandwidth only (0)"
-    (match g.Sysc_schedule.demand with Some d -> d.(3) = 0 | None -> false);
+    (match g.Service_demand.demand with Some d -> d.(3) = 0 | None -> false);
   if !fails > 0 then exit 1
 
 (* The `call` kind takes a loop whose bound is no number at the call but has a literal bound by its shape (a presence
@@ -435,10 +435,10 @@ let () =
 let () =
   let open Gexpr in
   let addr k = Mul (Sub (Add (Var "rv_database", Lit k), Lit 1280), Lit 625) in
-  check "span: (rv_database + 63 - 1280)*625 over (rv_database - 1280)*625 is 63*625" (Sysc_expand.span (addr 63) (addr 0) = Some 39375);
-  check "span: two addresses in different variables have none" (Sysc_expand.span (Var "a") (Var "b") = None);
+  check "span: (rv_database + 63 - 1280)*625 over (rv_database - 1280)*625 is 63*625" (Expand_premise.span (addr 63) (addr 0) = Some 39375);
+  check "span: two addresses in different variables have none" (Expand_premise.span (Var "a") (Var "b") = None);
   Sys_ast.register_table "rvTestLayers" [| 0; 1; 1; 2; 2 |];
-  check "tables: a read at a literal index is its entry" (fold (Sysc_expand.tables_in (Arr ("rvTestLayers", Lit 3))) = Lit 2);
+  check "tables: a read at a literal index is its entry" (fold (Expand_premise.tables_in (Arr ("rvTestLayers", Lit 3))) = Lit 2);
   check "tables: the shape bound of a read at any index is the table's largest entry"
-    (Sysc_expand.upper_literal (Arr ("rvTestLayers", Var "k")) = Some 2);
+    (Expand_premise.upper_literal (Arr ("rvTestLayers", Var "k")) = Some 2);
   if !fails > 0 then exit 1

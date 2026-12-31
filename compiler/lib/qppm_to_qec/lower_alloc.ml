@@ -21,7 +21,6 @@
 open Gexpr
 open Qec_ast
 module L = Lower_ssa
-module R = Rules1
 
 (** What allocation needs from a lowered callee: its summary, and its own definitions' bands
     and blocks in its frame. *)
@@ -73,10 +72,10 @@ let rec band_of (t : tables) (d : L.def) : band * int =
       let b, _ = band_of t d in
       let info = Hashtbl.find t.loops l in
       let lifted = { lo = fold (Add (info.base, b.lo)); hi = fold (Add (info.base, b.hi)) } in
-      ((if final then R.subst_band [ (info.v, info.last) ] lifted else lifted), info.depth)
+      ((if final then Record_exports.subst_band [ (info.v, info.last) ] lifted else lifted), info.depth)
   | L.At (sigma, d) | L.Rename (sigma, d) ->         (* R1 [export_selector], [protect_export_binder] *)
       let b, depth = band_of t d in
-      (R.subst_band sigma b, depth)
+      (Record_exports.subst_band sigma b, depth)
   | L.Via (k, d) ->                                  (* R1's call arm *)
       let info = Hashtbl.find t.calls k in
       let b, _ = info.callee.band_of d in
@@ -99,8 +98,8 @@ let selector (st : state) : L.read -> csel = function
   | L.Def d -> let b, depth = band_of st.tables d in SelBits (CRec, b, depth)
   | L.Src (reg, i) -> SelSrc (reg, i)
   | L.Need (reg, message) ->
-      if not (List.mem reg !R.store_wanted) then R.store_wanted := reg :: !R.store_wanted;
-      raise (R.Refuse1 message)
+      if not (List.mem reg !Record_exports.store_wanted) then Record_exports.store_wanted := reg :: !Record_exports.store_wanted;
+      raise (Lowering_context.Refuse1 message)
   | L.Fail e -> raise e
 
 let operand (st : state) : L.operand -> lfactor = function
@@ -135,7 +134,7 @@ let code_of (st : state) (fam : string) : Code.block =
       (match Hashtbl.find_opt covers name with
        | Some c -> c
        | None -> if name = st.code.Code.name then st.code
-           else raise (R.Refuse1 (Printf.sprintf "family `%s` names a code this lowering did not declare" fam)))
+           else raise (Lowering_context.Refuse1 (Printf.sprintf "family `%s` names a code this lowering did not declare" fam)))
   | None, None -> st.code
   | None, Some fs -> Code_layout.code_for fs ~ancilla:st.code fam
 
@@ -421,7 +420,7 @@ let transversal_cx (st : state) (cf : lfactor) (tfs : lfactor list) : prog optio
       | Ok r ->
           let block (f : lfactor) = Qec_ast.block_factor ~depth:f.bound_depth f.lfam f.patch in
           let checks = Code.check_count code in
-          let ra = Rules1.rounds_of r 0 and rb = Rules1.rounds_of r 1 in
+          let ra = Fused_two_qubit.rounds_of r 0 and rb = Fused_two_qubit.rounds_of r 1 in
           (* R1's `transversal_rounds`: the gate, the rounds of the two blocks, their decodes *)
           Some (seq_all (List.map (fun (t : lfactor) ->
               let at = cursors st in
@@ -483,7 +482,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
       let sub = { st with syn_next = Lit 0; anc_next = Lit 0; lanc_next = Lit 0
                 ; c_next = Lit 0; depth = st.depth + 1 } in
       let pb, db, n1 = inside_loop (v, lo', hi') (fun () -> lower sub n body) in
-      let bound = R.slot_width ~v ~lo:lo' ~hi:hi' in
+      let bound = Gadget_table.slot_width ~v ~lo:lo' ~hi:hi' in
       let sw = bound "syndrome" sub.syn_next
       and aw = bound "physical-ancilla" sub.anc_next
       and lw = bound "logical-ancilla" sub.lanc_next in
@@ -503,7 +502,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
                 ; c_next = Lit 0; depth = st.depth + 1 } in
       let pb, db, n1 = inside_loop (v, Lit 0, hi') (fun () -> lower sub (n + 1) body) in
       let k = Printf.sprintf "rv_d%d" n in
-      let bound = R.slot_width ~v ~lo:(Lit 0) ~hi:hi' in
+      let bound = Gadget_table.slot_width ~v ~lo:(Lit 0) ~hi:hi' in
       let sw = bound "syndrome" sub.syn_next
       and aw = bound "physical-ancilla" sub.anc_next
       and lw = bound "logical-ancilla" sub.lanc_next in
@@ -532,7 +531,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
             ; lanc_next = cx.lanc_next; c_next = cx.c_next; blk_next = cx.blk_next } in
           let py, dy, n2 = lower cy n1 y in
           if dx.outcome_slot > 0 || dy.outcome_slot > 0 then
-            raise (R.Refuse1 "parameter conditional branch reads an outcome or ancilla without an entry/body producer; bindings from the other branch are unavailable");
+            raise (Lowering_context.Refuse1 "parameter conditional branch reads an outcome or ancilla without an entry/body producer; bindings from the other branch are unavailable");
           st.syn_next <- cy.syn_next; st.anc_next <- cy.anc_next;
           st.lanc_next <- cy.lanc_next; st.c_next <- cy.c_next;
           st.blk_next <- cy.blk_next;
@@ -554,11 +553,11 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
   | L.Call { label; name; args; data_base } ->                               (* A-Call *)
       let l = match st.find name with
         | Some l -> l
-        | None -> raise (R.Refuse1 (Printf.sprintf "call `%s`: no lowered callee" name)) in
+        | None -> raise (Lowering_context.Refuse1 (Printf.sprintf "call `%s`: no lowered callee" name)) in
       let invocation = try Call_summary.instantiate ~actuals:args ~data_base
           ~start:(cursors st) ~data_family:st.data_family
           ~logical_family:st.logical_family ~self_rank:l.self_rank l.summary with
-        | Call_summary.Refused why -> raise (R.Refuse1 (Printf.sprintf "call `%s`: %s" name why)) in
+        | Call_summary.Refused why -> raise (Lowering_context.Refuse1 (Printf.sprintf "call `%s`: %s" name why)) in
       Hashtbl.replace st.tables.calls label
         { callee = l; cr = st.c_next; lab = st.lanc_next
         ; cenv = Call_summary.bindings invocation; depth = st.depth };
@@ -586,7 +585,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
         | None, None -> assert false in
       let width = fold (Sub (st.c_next, select)) in
       if fold (Sub (width, Sub (hi, lo))) <> Lit 0 || fold (Sub (Sub (hi, lo), width)) <> Lit 0 then
-        raise (R.Refuse1 (Printf.sprintf "record-fanout: the row's parities take %s records for %s trips"
+        raise (Lowering_context.Refuse1 (Printf.sprintf "record-fanout: the row's parities take %s records for %s trips"
                             (pp width) (pp (fold (Sub (hi, lo))))));
       let cf = operand st ctrl in
       let tf = operand st targ in
@@ -777,7 +776,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
        (* A family no statement of this unit writes (the caller's records) is read from
           the kept source record register, one cell per trip, as R1 reads it. *)
        | SelSrc (_, i) when fixed || mentions v i -> ()
-       | _ -> raise (R.Refuse1 (Printf.sprintf
+       | _ -> raise (Lowering_context.Refuse1 (Printf.sprintf
                 "record-parity family %s[%s] does not resolve to a per-trip band"
                 (Qppm_ast.creg_pretty src_site.creg) (pp (fold (of_gexpr src_site.cidx))))));
       let bits = { lo = st.c_next; hi = fold (Add (st.c_next, Lit 1)) } in

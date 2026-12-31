@@ -77,12 +77,12 @@ let () =
   check "and streamed with it" (streamed stream);
   let geq a b = idx_eval (function "x" -> 1279 | "y" -> 1358 | v -> failwith v) a >= idx_eval (function "x" -> 1279 | "y" -> 1358 | v -> failwith v) b in
   let b = Mul (Div (Var "x", Lit 194), Lit 34969) in
-  Sysc_listing.div_blocks := false;
-  check "off without the option" (not (Sysc_listing.divided_block ~geq ~n:34969 b (Lit 0) (Lit 7)));
-  Sysc_listing.div_blocks := true;
-  check "x = 1279 is in the seven blocks of 194" (Sysc_listing.divided_block ~geq ~n:34969 b (Lit 0) (Lit 7));
-  check "not in six" (not (Sysc_listing.divided_block ~geq ~n:34969 b (Lit 0) (Lit 6)));
-  check "not at another block size" (not (Sysc_listing.divided_block ~geq ~n:625 b (Lit 0) (Lit 7)));
-  check "not in a family at another base" (not (Sysc_listing.divided_block ~geq ~n:34969 b (Lit 625) (Lit 7)));
-  Sysc_listing.div_blocks := false;
+  Round_blocks.div_blocks := false;
+  check "off without the option" (not (Round_blocks.divided_block ~geq ~n:34969 b (Lit 0) (Lit 7)));
+  Round_blocks.div_blocks := true;
+  check "x = 1279 is in the seven blocks of 194" (Round_blocks.divided_block ~geq ~n:34969 b (Lit 0) (Lit 7));
+  check "not in six" (not (Round_blocks.divided_block ~geq ~n:34969 b (Lit 0) (Lit 6)));
+  check "not at another block size" (not (Round_blocks.divided_block ~geq ~n:625 b (Lit 0) (Lit 7)));
+  check "not in a family at another base" (not (Round_blocks.divided_block ~geq ~n:34969 b (Lit 625) (Lit 7)));
+  Round_blocks.div_blocks := false;
   print_endline "frame records: word frames, streamed records and divided block arguments"

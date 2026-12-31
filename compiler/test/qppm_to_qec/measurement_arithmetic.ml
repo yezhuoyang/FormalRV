@@ -20,7 +20,7 @@ let refused label run =
     require (label ^ " refused for its arithmetic: " ^ reason) (contains 0) in
   match run () with
   | _ -> failwith ("measurement arithmetic: accepted overflowing " ^ label)
-  | exception Gexpr.Refused reason | exception Rules1.Refuse1 reason -> check reason
+  | exception Gexpr.Refused reason | exception Lowering_context.Refuse1 reason -> check reason
 
 let () =
   let ordinary = Code.of_name "surface" 3 in

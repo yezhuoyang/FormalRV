@@ -64,12 +64,12 @@ let () =
     (Sysc_lin.known_distinct (tri (three_k_plus 2)) (Add (Var "c", Add (k, Lit 2))));
   check "linear: tri(3k + 1) and y + k are not proved distinct"
     (not (Sysc_lin.known_distinct (tri (three_k_plus 1)) (Add (Var "y", k))));
-  (* L2's decision (Sysc_listing.demand): a wire-coincidence presence decided under a unit's carried
+  (* L2's decision (Work_demand.demand): a wire-coincidence presence decided under a unit's carried
      preconditions, with the linear judge *)
   let decided text e =
     let r = Requires.parse text in
     let ge, ne = Sysc_lin.facts_of_requires r in
-    Sysc_lin.with_facts ~ge ~ne (fun () -> Sysc_opt.decide_presences ~sums:true (fold (Sub (Lit 1, Sub (Lit 1, e))))) in
+    Sysc_lin.with_facts ~ge ~ne (fun () -> Unit_rewrites.decide_presences ~sums:true (fold (Sub (Lit 1, Sub (Lit 1, e))))) in
   let apart a b = Add (Sub (a, b), Sub (b, a)) in
   let order = "0 < nn ∧ nn < nL ∧ yB + nL ≤ cB ∧ cB + nL ≤ tB + 1 ∧ yB < cB ∧ cB < tB ∧ yB < tB" in
   check "[tB <> yB] is 1 under the register order" (decided order (apart (Var "tB") (Var "yB")) = Lit 1);

@@ -24,7 +24,7 @@ let rec exact (e : Gexpr.expr) : Gexpr.expr =
   | e -> e
 
 (* The constant difference of two indices, when there is one. *)
-let diff (a : gexpr) (b : gexpr) : int option = Rules1.const_diff (exact a) (exact b)
+let diff (a : gexpr) (b : gexpr) : int option = Measurement_lowering.const_diff (exact a) (exact b)
 
 let same a b = diff a b = Some 0
 

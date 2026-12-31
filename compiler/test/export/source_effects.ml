@@ -48,7 +48,7 @@ let port_return_controls () =
         require (species ^ ": printed recursive QEC round trip")
           (Qec_print.render parsed = printed);
         result.refusals=[]
-        with Rules1.Refuse1 _ -> false in
+        with Lowering_context.Refuse1 _ -> false in
       require (species ^ " recursive port return: " ^ label) (accepted=expected))
       ["stale last port", Printf.sprintf "  frame X ancilla[%d]" last, false;
        "definite delivery restores all ports", Printf.sprintf
@@ -100,7 +100,7 @@ let literal_port_controls () =
     List.iter(fun(target,upper,preparation,expected)->
       let accepted=try (lower (Code.of_name "surface" 1)
         (sample target upper preparation)).Rules1.refusals=[]
-        with Rules1.Refuse1 _ -> false in
+        with Lowering_context.Refuse1 _ -> false in
       require "literal loop admission preserves only provably untouched imports"
         (accepted=expected))
       ["0","n","prepare |T> -> anc[2]",true;
@@ -178,18 +178,18 @@ let controls () =
     preserved.gadgets} in
   (match compile writes_port with
    | _ -> failwith "recursive preparation exposed a stale caller port"
-   | exception Rules1.Refuse1 reason ->
+   | exception Lowering_context.Refuse1 reason ->
        require ("specific recursive preparation refusal: " ^ reason)
          (String.starts_with ~prefix:"program body: source ancilla anc[7]:" reason));
-  let opaque : Rules1.cexport =
+  let opaque : Lowering_context.cexport =
     { esrc = Gexpr.Lit 0; esrc_reg = Qppm_ast.C; emaybe_written = true; eopaque = true
     ; eunsupported_escape = Some "recursive record barrier"; ebnd = None
     ; eband = { lo = Gexpr.Lit 0; hi = Gexpr.Lit 0 }; edepth = 0 } in
-  let context = Rules1.ctx_of_code (Code.of_name "surface" 1) in
+  let context = Lowering_context.ctx_of_code (Code.of_name "surface" 1) in
   require "an opaque export aliases even a distant constant"
-    (Rules1.export_may_alias context (Gexpr.Lit 999) opaque);
+    (Record_exports.export_may_alias context (Gexpr.Lit 999) opaque);
   require "a barrier is scoped to its source namespace"
-    (Rules1.match_export context Qppm_ast.M (Gexpr.Lit 999) opaque = None);
+    (Record_exports.match_export context Qppm_ast.M (Gexpr.Lit 999) opaque = None);
   let mutual = Qppm_parse.parse_file
     "gadget a():\n  b()\ngadget b():\n  a()\n  prepare |T> -> ancilla[0]\nprogram[q: 1, c: 0]:\n  a()\n" in
   let effects = Qppm_effects.infer mutual.gadgets in

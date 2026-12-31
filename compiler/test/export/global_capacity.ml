@@ -16,7 +16,7 @@ let compile_source source = let qec = lower source in qec, data_qubits qec
 let require name ok = if not ok then failwith ("global capacity: " ^ name)
 let refused source = match Rules1.compile Code.steane source with
   | _ -> failwith "global capacity: captured source admitted"
-  | exception Rules1.Refuse1 message ->
+  | exception Lowering_context.Refuse1 message ->
       require "diagnostic identifies implicit capacity"
         (String.contains message '`')
 

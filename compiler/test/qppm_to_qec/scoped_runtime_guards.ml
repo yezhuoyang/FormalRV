@@ -10,7 +10,7 @@ let rejected source_text suffix =
   let source = Qppm_parse.parse_file (source_text ^ "\n" ^ suffix ^ "\n") in
   match Rules1.compile (Code.of_name "surface" 1) source with
   | _ -> failwith "conditionally available output unexpectedly accepted"
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 (* A read whose latest write is not static names its cell of the source record register,
    which every write of the register stores. *)

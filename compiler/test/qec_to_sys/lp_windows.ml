@@ -2,7 +2,7 @@
    teleports is lowered to windows over a data block and its port blocks, admitted (operand families, scalar
    scope, the surgery certificate with its statement checks) and compiled by the staged compiler. On a code with
    residual pairs a window is refused while a wire of the file may sit on a residual label; laid out on the
-   canonical labels (`--wires-per-block`, Rules1.wires_per_block) it is built, and names the residual rows it also
+   canonical labels (`--wires-per-block`, Lowering_context.wires_per_block) it is built, and names the residual rows it also
    measures among its products. With `window-runs` the windows of a run of blocks that repeat are one loop over the
    run, and a loop that reads their outcomes is not cut. Every windowed stage is compared with its serial stage
    (Qec_window_trace): the same logical operations on every qubit and outcome; a window on other labels, on
@@ -394,12 +394,12 @@ let () =
   let wide, refused = lower_with bt st ~trips:3 windows in
   check "toy: on a layout of 26 wires a block a window that also measures residual rows is refused"
     (match refused with Error m -> has m "names the label (rv_database + k)%26 of a LogicData block" && has m "--wires-per-block 20" | Ok _ -> false);
-  let idle text kc = Surgery_windows_pass.residual_idle (Qec_text_input.parse text) ~families:[ "LogicData"; "LogicalAncilla" ] ~kc in
+  let idle text kc = Window_shapes.residual_idle (Qec_text_input.parse text) ~families:[ "LogicData"; "LogicalAncilla" ] ~kc in
   check "toy: the residual labels are not idle in that stage" (match idle wide 20 with Error _ -> true | Ok () -> false);
-  Rules1.wires_per_block := Some 27;
+  Lowering_context.wires_per_block := Some 27;
   check "toy: a layout of more wires than the block's labels is refused"
     (match lower_with bt st ~trips:3 [] with exception Failure m -> has m "--wires-per-block 27" | _ -> false);
-  Rules1.wires_per_block := Some 20;
+  Lowering_context.wires_per_block := Some 20;
   let serial, r = lower_with bt st ~trips:3 windows in
   check "toy: laid out on the 20 canonical labels, a wire's label is a remainder by 20" (has serial "Z[LogicData[(rv_database + k)/20][(rv_database + k)%20]]");
   check "toy: the residual labels are idle in that stage, and not when 19 labels are canonical"
@@ -444,14 +444,14 @@ let () =
        check "toy, two blocks: the second block's window is on labels 0 to 5 of block 1" (has out "X[LogicData[1][0]] Z[LogicalAncilla[" && has out "X[LogicData[1][5]] Z[LogicalAncilla[");
        (match admit out with Ok () -> check "toy, two blocks: the windowed stage is admitted" true | Error m -> check ("toy, two blocks: the windowed stage is admitted: " ^ m) false);
        same_trace "toy, two blocks" serial out);
-  Rules1.wires_per_block := None;
+  Lowering_context.wires_per_block := None;
   (* a block of fewer wires than canonical labels: a trip is in the block of its wire, never in an earlier one *)
   check "four wires a block of 36 labels: the trips of a block are those of its four wires"
     (Surgery_windows.block_runs { Surgery_windows.k = 4; ell = 6; nfree = 6 } ~c:0 ~a:1 ~lo:0 ~hi:12 = [ (0, 0, 3); (1, 4, 7); (2, 8, 11) ]
      && Surgery_windows.block_runs { Surgery_windows.k = 4; ell = 6; nfree = 6 } ~c:2 ~a:3 ~lo:1 ~hi:5 = [ (1, 1, 1); (2, 2, 3); (3, 4, 4) ]);
   (* runs of blocks: 12 teleports on LP36 laid out four wires a block are three blocks for each letter *)
   Unix.putenv "FORMALRV_LP_LAYERS" "1"; Unix.putenv "FORMALRV_LP_COPIES" "1";
-  Rules1.wires_per_block := Some 4;
+  Lowering_context.wires_per_block := Some 4;
   let count sub text = let n = String.length sub in
     let rec go i acc = if i + n > String.length text then acc else go (i + 1) (if String.sub text i n = sub then acc + 1 else acc) in go 0 0 in
   let serial, block_by_block = lower_with b36 s36 ~trips:12 windows in
@@ -515,16 +515,16 @@ let () =
             (replace "frame on c[k - 1 + " "frame on c[(k - 1)*80 + 38,(k - 1)*80 + 40) Z[LogicData[(rv_database + k + 14)/4][(rv_database + k + 14)%4]]\n    frame on c[k - 1 + " out);
           same_trace label serial out)
     [ ("a loop from 1", windows); ("a loop from 1, runs", Optional_passes.window_runs :: windows) ];
-  Rules1.wires_per_block := None;
+  Lowering_context.wires_per_block := None;
   (* a record parity beside the windows: the stage comparison reads it as an operation of its own *)
-  Rules1.wires_per_block := Some 4;
+  Lowering_context.wires_per_block := Some 4;
   (match lower_with ~source:with_parity b36 s36 ~trips:8 windows with
    | serial, Ok (out, _) ->
        check "a parity beside windows: the stage has both" (has out "surgery" && has out "parity c[");
        same_trace "a parity beside windows" serial out;
        refused_trace "a parity beside windows: another mask" serial out (replace "T[i]" "T[i + 1]" out)
    | _, Error m -> check ("a parity beside windows: the windows are built: " ^ m) false);
-  Rules1.wires_per_block := None;
+  Lowering_context.wires_per_block := None;
   (* `unroll-levels`: the levels of a copy tree, for k < 2: for i < 2^k: a frame on wire 2^(k + 1) - 1 + i.  Written
      out, level 0 is one statement on wire 1 and level 1 a loop over i on wires 3 + i *)
   (let open Gexpr in
@@ -535,26 +535,26 @@ let () =
    let rec loops = function ForRange (v, _, _, b) -> v :: loops b | Seq (a, b) -> loops a @ loops b | _ -> [] in
    let rec wires = function
      | Stmt (Frame [ f ]) -> [ Gexpr.pp f.patch ] | ForRange (_, _, _, b) -> wires b | Seq (a, b) -> wires a @ wires b | _ -> [] in
-   let out = Surgery_windows_pass.unroll_levels (ForRange ("k", Lit 0, Lit 2, level)) in
+   let out = Window_loops.unroll_levels (ForRange ("k", Lit 0, Lit 2, level)) in
    check "unroll-levels: a level loop indexed in an exponent is written out, its inner loops kept"
      (loops out = [ "i" ] && wires out = [ "1"; "3 + i" ]);
    let plain = ForRange ("k", Lit 0, Lit 2, Stmt (Frame [ factor (Add (Var "k", Lit 3)) ])) in
-   check "unroll-levels: a loop whose index is in no exponent stays" (Surgery_windows_pass.unroll_levels plain = plain);
+   check "unroll-levels: a loop whose index is in no exponent stays" (Window_loops.unroll_levels plain = plain);
    let long = ForRange ("k", Lit 0, Lit 65, level) in
-   check "unroll-levels: a loop of more than 64 trips stays" (loops (Surgery_windows_pass.unroll_levels long) = [ "k"; "i" ]);
+   check "unroll-levels: a loop of more than 64 trips stays" (loops (Window_loops.unroll_levels long) = [ "k"; "i" ]);
    let symbolic = ForRange ("k", Lit 0, Var "d", level) in
-   check "unroll-levels: a loop of a symbolic count stays" (Surgery_windows_pass.unroll_levels symbolic = symbolic);
+   check "unroll-levels: a loop of a symbolic count stays" (Window_loops.unroll_levels symbolic = symbolic);
    (* the rows of a grid layer: a body taken on rows 0 and 1, another on rows 2 and 3 *)
    let low = Sub (Lit 1, Sub (Var "r", Lit 1)) and high = Sub (Lit 1, Sub (Lit 1, Sub (Var "r", Lit 1))) in
    let taken bound wire = ForRange ("g", Lit 0, bound, Stmt (Frame [ factor (Add (Var "r", Lit wire)) ])) in
    let ranges p = let rec go = function
        | ForRange (v, lo, hi, _) -> [ Printf.sprintf "%s in [%s, %s)" v (Gexpr.pp lo) (Gexpr.pp hi) ] | Seq (a, b) -> go a @ go b | _ -> [] in go p in
-   let rows = Surgery_windows_pass.unroll_levels (ForRange ("r", Lit 0, Lit 4, Seq (taken low 10, taken high 20))) in
+   let rows = Window_loops.unroll_levels (ForRange ("r", Lit 0, Lit 4, Seq (taken low 10, taken high 20))) in
    check "unroll-levels: bodies taken on one interval of the trips after another are the loops over those intervals"
      (ranges rows = [ "r in [0, 2)"; "r in [2, 4)" ] && wires rows = [ "r + 10"; "r + 20" ]);
    let swapped = ForRange ("r", Lit 0, Lit 4, Seq (taken high 20, taken low 10)) in
    check "unroll-levels: intervals in the other order would reorder the trips: written out trip by trip instead"
-     (ranges (Surgery_windows_pass.unroll_levels swapped) = [] && wires (Surgery_windows_pass.unroll_levels swapped) = [ "10"; "11"; "22"; "23" ]));
+     (ranges (Window_loops.unroll_levels swapped) = [] && wires (Window_loops.unroll_levels swapped) = [ "10"; "11"; "22"; "23" ]));
   (* `commuting-groups`: a table write of 8 words of 6 bits.  Its trips share the word, so the loop is no window; cut
      into the loops of its groups, the eight `Z Z` of an address's line with its ancilla are one window *)
   Unix.putenv "FORMALRV_LP_LAYERS" "1"; Unix.putenv "FORMALRV_LP_COPIES" "1";
@@ -610,8 +610,8 @@ let () =
    let wire (f : lfactor) = Some f.patch in
    let own letter = Stmt (Frame [ factor letter (Var "v") ]) in
    let word letter = ForRange ("j", Lit 0, Lit 6, Stmt (Frame [ factor letter (Add (Var "j", Lit 10)) ])) in
-   let segments ?(hi = 8) body = match Surgery_windows_pass.commuting_segments ~wire "v" 0 hi (Surgery_windows_pass.groups body) with
-     | Ok l -> List.map (fun (g : Surgery_windows_pass.group) -> List.length g.Surgery_windows_pass.items) l | Error _ -> [] in
+   let segments ?(hi = 8) body = match Window_groups.commuting_segments ~wire "v" 0 hi (Window_groups.groups body) with
+     | Ok l -> List.map (fun (g : Window_groups.group) -> List.length g.Window_groups.items) l | Error _ -> [] in
    check "commuting-groups: a frame on the trip's own wire and X frames on a word of other wires are two loops, and so are two X frames on the word"
      (segments [ own Qppm_ast.Z; word Qppm_ast.X; word Qppm_ast.X ] = [ 1; 1; 1 ]);
    check "commuting-groups: an X frame and a Z frame on the word stay in one loop"
@@ -644,11 +644,11 @@ let () =
    let at f e = Option.map Gexpr.pp (f "v" ~pitch:2 ~l:10 ~h:12 ~lo:0 ~hi:8 ~t0:100 e) in
    let blk j = Add (Mul (Lit 2, Var "v"), Lit j) in
    check "port-lanes: side by side a trip's two blocks are neighbours; in lanes the first blocks of all trips come before the second"
-     (at Surgery_windows_pass.relocate (blk 10) = Some "2*v + 100" && at Surgery_windows_pass.relocate (blk 11) = Some "2*v + 101"
-      && at Surgery_windows_pass.relocate_lanes (blk 10) = Some "v + 100" && at Surgery_windows_pass.relocate_lanes (blk 11) = Some "v + 108"
-      && at Surgery_windows_pass.relocate_lanes (blk 12) = None);
+     (at Window_rewrite.relocate (blk 10) = Some "2*v + 100" && at Window_rewrite.relocate (blk 11) = Some "2*v + 101"
+      && at Window_rewrite.relocate_lanes (blk 10) = Some "v + 100" && at Window_rewrite.relocate_lanes (blk 11) = Some "v + 108"
+      && at Window_rewrite.relocate_lanes (blk 12) = None);
    let band j w = { lo = blk j; hi = blk (j + w) } in
-   let named p = Surgery_windows_pass.blockwise "v" 0 8 ~pitch:2 ~l:10 ~h:12 p in
+   let named p = Window_rewrite.blockwise "v" 0 8 ~pitch:2 ~l:10 ~h:12 p in
    check "port-lanes: blocks prepared one at a time may go in lanes; a magic state on both, or a band the trip does not index, may not"
      (named (Seq (Stmt (PrepState (PSPlus, PFresh (band 10 1))), Stmt (PrepState (PSZero, PFresh (band 11 1)))))
       && not (named (Stmt (Magic (MCczState, Lit 1, Some (band 10 2)))))
@@ -656,9 +656,9 @@ let () =
       && not (named (Stmt (PrepState (PSPlus, PFresh { lo = Var "w"; hi = Add (Var "w", Lit 1) })))));
    let port letter = { (factor letter (Var "v")) with lfam = "LogicalAncilla" } in
    check "trip-bodies: a frame on a port block names no data wire; a frame on a data wire does, also under a guard"
-     (Surgery_windows_pass.off_data (Stmt (Frame [ port Qppm_ast.X ]))
-      && not (Surgery_windows_pass.off_data (own Qppm_ast.Z))
-      && not (Surgery_windows_pass.off_data (Guard ([ SelSrc (Qppm_ast.C, Var "v") ], Seq (Stmt (Frame [ port Qppm_ast.X ]), own Qppm_ast.Z)))));
+     (Window_groups.off_data (Stmt (Frame [ port Qppm_ast.X ]))
+      && not (Window_groups.off_data (own Qppm_ast.Z))
+      && not (Window_groups.off_data (Guard ([ SelSrc (Qppm_ast.C, Var "v") ], Seq (Stmt (Frame [ port Qppm_ast.X ]), own Qppm_ast.Z)))));
    (* `data-first` on statements written here.  A trip v: a fresh block A = 2 v + 10 and a product of the wire v
       with it, A read out and a frame update of the wire on that outcome; then the same with B = 2 v + 11. *)
    let blk j = Add (Mul (Lit 2, Var "v"), Lit j) in
@@ -672,9 +672,9 @@ let () =
    let readout j o = Stmt (MeasLogical (anc Qppm_ast.X j, cell 20 o 1)) in
    let update letter o = Stmt (CondFrame ([ SelBits (CRec, cell 20 o 1, 0) ], [ factor letter (Var "v") ])) in
    let order body =
-     let gs = Surgery_windows_pass.groups body in
-     let at (g : Surgery_windows_pass.group) = let rec go i = function [] -> -1 | x :: rest -> if x == g then i else go (i + 1) rest in go 0 gs in
-     List.map at (Surgery_windows_pass.data_first ~wire "v" 0 8 gs) in
+     let gs = Window_groups.groups body in
+     let at (g : Window_groups.group) = let rec go i = function [] -> -1 | x :: rest -> if x == g then i else go (i + 1) rest in go 0 gs in
+     List.map at (Window_groups.data_first ~wire "v" 0 8 gs) in
    let first = [ prep 10; product Qppm_ast.Z 10 0; readout 10 4; update Qppm_ast.Z 4 ] in
    check "data-first: each block prepared before its product, the two products, the two readouts, the two frame updates"
      (order (first @ [ prep 11; product Qppm_ast.Z 11 10; readout 11 14; update Qppm_ast.Z 14 ]) = [ 0; 1; 4; 5; 2; 6; 3; 7 ]);
@@ -690,13 +690,13 @@ let () =
    check "data-first: a statement the pass does not read keeps every group on its side of it"
      (order (first @ [ store; prep 11; product Qppm_ast.Z 11 10; readout 11 14; update Qppm_ast.Z 14 ]) = [ 0; 1; 2; 3; 4; 5; 6; 7; 8 ]);
    check "data-first: a frame update on the fresh block is no group on the data, and one on the wire under a guard is a frame update"
-     (Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ Stmt (Frame [ anc Qppm_ast.X 10 ]) ]; merge = None } = 3
-      && Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ Guard ([ SelSrc (Qppm_ast.C, Var "v") ], update Qppm_ast.Z 4) ]; merge = None } = 3
-      && Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ readout 10 4 ]; merge = None } = 2
-      && Surgery_windows_pass.group_class { Surgery_windows_pass.items = [ product Qppm_ast.Z 10 0 ]; merge = None } = 1);
+     (Window_groups.group_class { Window_groups.items = [ Stmt (Frame [ anc Qppm_ast.X 10 ]) ]; merge = None } = 3
+      && Window_groups.group_class { Window_groups.items = [ Guard ([ SelSrc (Qppm_ast.C, Var "v") ], update Qppm_ast.Z 4) ]; merge = None } = 3
+      && Window_groups.group_class { Window_groups.items = [ readout 10 4 ]; merge = None } = 2
+      && Window_groups.group_class { Window_groups.items = [ product Qppm_ast.Z 10 0 ]; merge = None } = 1);
    (* the stage comparison on frames written here: on a qubit, operations of one letter in any order *)
    let frame l = Stmt (Frame (List.map (fun (letter, q) -> factor letter (Lit q)) l)) in
-   let same a b = (Qec_window_trace.compare_bodies ~residual:[] ~name:"frames" (Surgery_windows_pass.seq a) (Surgery_windows_pass.seq b)).Qec_window_trace.result = Ok () in
+   let same a b = (Qec_window_trace.compare_bodies ~residual:[] ~name:"frames" (Window_operands.seq a) (Window_operands.seq b)).Qec_window_trace.result = Ok () in
    let xx = frame [ (Qppm_ast.X, 0); (Qppm_ast.X, 1) ] and x0 = frame [ (Qppm_ast.X, 0) ] and xz = frame [ (Qppm_ast.X, 0); (Qppm_ast.Z, 1) ] in
    check "the stage comparison: two X frames on one qubit in either order" (same [ xx; x0 ] [ x0; xx ]);
    check "the stage comparison: frames with X and with Z on one qubit are not exchanged, though they share another qubit with one letter"

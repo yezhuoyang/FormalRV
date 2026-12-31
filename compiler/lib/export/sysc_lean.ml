@@ -30,8 +30,8 @@ let qlist qs = "[" ^ String.concat ", " (List.map qubit qs) ^ "]"
 (* The groups whose base a call passes (physical groups only). *)
 let call_reads (kinds : (string * gkind) list) (args : Gexpr.idx list) : string list =
   List.sort_uniq compare (List.filter_map (fun v ->
-    if Sysc_expand.is_base_var v then
-      let g = Sysc_expand.group_of_base_var v in
+    if Expand_env.is_base_var v then
+      let g = Expand_env.group_of_base_var v in
       match List.assoc_opt g kinds with Some GPhys -> Some g | _ -> None
     else None) (List.concat_map expr_vars args))
 

@@ -1,4 +1,4 @@
-(* Hook-safe round ladders (Sysc_expand.hook_safe).
+(* Hook-safe round ladders (Expand_checks.hook_safe).
 
    A fault on a check's ancilla after two gates of a weight-4 face spreads the check's Pauli onto the
    two data qubits the ladder reaches last.  Along the logical of that Pauli such hooks halve the
@@ -43,7 +43,7 @@ let compile opts =
   Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine ~spec_text (Qec_text_input.parse qec)
 
 let helper (out : Sysc.output) : Sys_ast.gadget =
-  match List.find_opt (fun (g : Sys_ast.gadget) -> Sysc_expand.is_round_helper g.Sys_ast.gname) out.Sysc.file.Sys_ast.gadgets with
+  match List.find_opt (fun (g : Sys_ast.gadget) -> Expand_env.is_round_helper g.Sys_ast.gname) out.Sysc.file.Sys_ast.gadgets with
   | Some g -> g
   | None -> Printf.printf "FAIL hook order: no round helper in the listing\n"; exit 1
 
@@ -102,5 +102,5 @@ let () =
   check "a bent logical has no direction" (Code.logical_direction bent ~w:d Code.PZ = None);
   check "its Z faces keep their declared order"
     (List.for_all (fun ((h' : Code.oper), set) -> Code.uniform_kind h' <> Some Code.PZ || not set)
-       (Sysc_expand.hook_safe bent bent.Code.stabs));
+       (Expand_checks.hook_safe bent bent.Code.stabs));
   print_endline (Printf.sprintf "hook order: d = %d rounds, sequential and layered, end every face across its logical; C2 accepts them" d)

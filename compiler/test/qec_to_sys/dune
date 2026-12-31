@@ -79,11 +79,11 @@
  (name pass_state_reset)
  (modules pass_state_reset)
  (deps
-  (glob_files ../../lib/qec_to_sys/sysc*.ml)
-  (glob_files ../../lib/algebra/sysc*.ml)
-  (glob_files ../../lib/syntax/sysc*.ml))
+  (glob_files_rec ../../lib/qec_to_sys/*.ml)
+  (glob_files_rec ../../lib/algebra/*.ml)
+  ../../lib/syntax/sysc_ir.ml)
  (libraries str)
- (action (run %{test} ../../lib/qec_to_sys ../../lib/algebra ../../lib/syntax)))
+ (action (run %{test} ../../lib/qec_to_sys ../../lib/algebra ../../lib/syntax/sysc_ir.ml)))
 
 (test
  (name merge_phase)
@@ -111,7 +111,7 @@
  (deps ../../bin/qec_sys_staged.exe)
  (libraries formalrv_compile stage_reduce test_support))
 
-; `parity-hulls` (Sysc_schedule.affine_hull): the band a record-parity family reads when its base is `c + a v`
+; `parity-hulls` (Dependences.affine_hull): the band a record-parity family reads when its base is `c + a v`
 (test
  (name parity_hulls)
  (modules parity_hulls)

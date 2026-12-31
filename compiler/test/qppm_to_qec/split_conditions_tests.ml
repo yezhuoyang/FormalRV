@@ -105,7 +105,7 @@ let () =
       "program[q: 8, c: 8]:"; "  for 0 <= j < 4:"; "    measure Z q[if j < 2 then j else 4 + (j - 2)] -> c[j]"; "" ]) in
   let lower f = Lower_passes.compile ~layout code { f with codes_decl = codes } in
   check "the padded wire is refused by the layout as it is"
-    (match lower fixed with _ -> false | exception Rules1.Refuse1 m ->
+    (match lower fixed with _ -> false | exception Lowering_context.Refuse1 m ->
        let has s sub = let n = String.length sub in
          let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in go 0 in
        has m "crosses a family boundary");

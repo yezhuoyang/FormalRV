@@ -62,15 +62,15 @@ The output name must end in `.sysprog`; a stage folder is written as a folder
 | P3 | Maintain idle blocks (4.3) | in P2 (explicit) or in the contracts of P7 (background) | `Sysc_expand`, `Sysc_schedule` | none |
 | P4 | Insert requests, releases and routes (4.4) | VSC | `Sysc_syscall.unit_` | |
 | C4 | Judge the system calls | | `Sysc_check.syscalls` | `Syscall`, `SyscallOrder` |
-| K4 | P4 only added system calls | | `Sysc_keep.k4` | `Keep` |
+| K4 | P4 only added system calls | | `Kept_addresses.k4` | `Keep` |
 | C4b | Every element index lies inside its group | | `Sysc_check.group_bounds` | hypothesis of `Allocation` |
 | P5 | Choose ancilla addresses and record bands (4.5) | ASC | `Sysc_alloc.file` | `Layout` |
 | K5 | P5 only renamed addresses | | `Sysc_keep` | `Keep` |
 | C4c | Record frames of `.qec` and invented records stay apart (`frame-order`) | | `Sysc_check.record_frames` | none |
-| C5 | Live ancilla allocations never overlap | | `Sysc_keep.c5` | `Allocation` |
+| C5 | Live ancilla allocations never overlap | | `Allocation_overlap.c5` | `Allocation` |
 | P6 | Choose start times and loop periods (4.6) | TSC | `Sysc_schedule.unit_` | `Reorder` |
-| K6 | P6 kept the operations | | `Sysc_keep.k6` | `Keep` |
-| C6 | Capacity, order, trips and spans (4.8) | | `Sysc_schedule.c6_segment`, `Sysc_keep.c6_order`, `c6_trips`, `c6_spans` | `Capacity`, `Order`, `Trips`, `Spans`, `Monotone` |
+| K6 | P6 kept the operations | | `Kept_schedule.k6` | `Keep` |
+| C6 | Capacity, order, trips and spans (4.8) | | `Derived_contract.c6_segment`, `Scope_order.c6_order`, `c6_trips`, `c6_spans` | `Capacity`, `Order`, `Trips`, `Spans`, `Monotone` |
 | P7 | Assemble headers, contracts and text | `.sysprog` | `Sysc`, `Sys_ast.render` | none |
 | L1, L2, L3 | Judge the final listing against the code and the `.qec` (4.7) | | `Sysc_listing` | `Census`, `Records` |
 
@@ -208,8 +208,8 @@ decode ...
 P.. = split W -> c[..)
 ```
 
-(`Sysc_expand.open_window`, `extract_window`, `decode_window`, `split_window`). One round unit
-`surgeryRound_..` is made per shape of the window's slots, and `Sysc_templates.check_window` checks it against
+(`Expand_windows.open_window`, `extract_window`, `decode_window`, `split_window`). One round unit
+`surgeryRound_..` is made per shape of the window's slots, and `Window_templates.check_window` checks it against
 the merged code. The generators and their certificates are described in
 [CANONICAL_LP_SURGERY.md](CANONICAL_LP_SURGERY.md). A window whose products run under selectors is checked
 with every selected row measured, with none, and at four sampled selections (`check_masked_window`). Tests:
@@ -397,7 +397,7 @@ How to read the tables:
 | `extractors` | Measures a `mask=input` family with the canonical extractor of the code ([CANONICAL_LP_SURGERY.md](CANONICAL_LP_SURGERY.md)). | With `layered-windows`. C2 checks the unit and the merge. Test `extractor_merge`. |
 | `lattice-surgery` | Measures an X or Z product of planar blocks through a seam strip (one or two blocks) or a bus (three or more, or a family), with low-weight checks in every round, so the distance is kept ([STIM_LER_EXPORT.md](STIM_LER_EXPORT.md)). | One code family. `mask=input` families, and families under explicit maintenance, keep the canonical product. Extra qubits for the strip. Test `lattice_merge`. |
 | `defer-frames` | Holds a one-band frame update. A later lattice merge that anticommutes with it has its outcome flipped; a commuting destructive readout ends it; any other statement writes it first. | Test `defer_frames`. |
-| `fan-ladders` | A representative ladder uses a fan-out workspace of `M` qubits (helper `fanLadder<K>`), `M` a power of two at most `min(256, max_parallel_gates)`. | `M` more qubits. The fan-out is not fault tolerant. Pays only where gates, not routes, set the time. Checked by `Sysc_templates.fan_arm`. |
+| `fan-ladders` | A representative ladder uses a fan-out workspace of `M` qubits (helper `fanLadder<K>`), `M` a power of two at most `min(256, max_parallel_gates)`. | `M` more qubits. The fan-out is not fault tolerant. Pays only where gates, not routes, set the time. Checked by `Dispatch_templates.fan_arm`. |
 | `fan-literals` | Does the same for the fixed factors of a merge with symbolic factors. | With `fan-ladders`. Test `fan_literals`. |
 | `frame-widths` | One frame helper per literal width, `logicalFrame<K>_c<w>`, so its classical demand is a number. | More helpers. Test `frame_widths`. |
 | `literal-members` | Counts a family over a literal range as distinct members up to 4,096. | Test `literal_members`. |
@@ -406,7 +406,7 @@ How to read the tables:
 | `transversal-layers` | Starts together the pairs of a transversal gate whose permutation is not affine. | The pairs are declared apart to the scheduler and not proved apart; the VM decides. Test `transversal_gates`. |
 | `reset-once` | A destructive readout followed at once by a preparation of the same block keeps one re-encoding, that of the preparation. | |
 | `merge-prep` | A fresh block prepared right before a merge keeps only its physical layer. | Rests on the argument that the rounds of the merge establish the checks of the block; not proved here. |
-| `local-rounds` | Rounds inside one planar patch have no route (`Sysc_expand.local_round`). | L2b proves for every call that the round stays inside one block. A helper with a call that is not proved gets its routes back, and the compile runs again. Test `local_round_tiles`. |
+| `local-rounds` | Rounds inside one planar patch have no route (`Expand_checks.local_round`). | L2b proves for every call that the round stays inside one block. A helper with a call that is not proved gets its routes back, and the compile runs again. Test `local_round_tiles`. |
 | `wide-powers` | Keeps powers above native integers as powers. | |
 
 **Between C2 and P4.**
@@ -478,7 +478,7 @@ with `late-items`.
 | `late-items` | A second pass moves packed items that hold no ancillas, one-qubit gates, measurements, frames, requests and releases as late as the items after them allow, within the contract of the unit. | |
 | `late-holders` | Also moves packed calls and loops that hold ancillas. | Helps some programs and slows others; compare. |
 | `late-requests` | Also moves magic requests toward the item that uses the state. | Refused with `factory-supply`. The workspace release moves too. |
-| `late-prep` | Also moves the rounds that follow a preparation (`Sysc_expand.reencode`), so a fresh patch waits less. | Test `late_prep`. |
+| `late-prep` | Also moves the rounds that follow a preparation (`Expand_maintenance.reencode`), so a fresh patch waits less. | Test `late_prep`. |
 | `prompt-releases` | Keeps a release right after the last use. | Test `prompt_releases`. |
 | `early-readouts` | Keeps the measurements of the program and of gadgets at their first start; check measurements of round helpers still move. | Less idle noise, no change in qubits. |
 | `yield-decodes` | Slows the transfer of a decode so that later items can run beside it. | |
@@ -538,7 +538,7 @@ listing, except where the table says so.
 | `keep-routes=H1+H2` | These round helpers keep their routes. | Without `local-rounds`, or for a name that is no round helper of the listing |
 | `premise=NAME`, `premise=NAME@CODE`, `premise=NAME:GADGET` | Lowers a construction, or a call, by a premise contract of the machine ([PREMISE_LAYER.md](PREMISE_LAYER.md)). | An unknown name, code or gadget, and a premise the machine does not declare |
 
-The kinds of `premise=NAME` are in `Sysc_expand.premise_kinds`: `bridged_measure`, `in_block_measure`,
+The kinds of `premise=NAME` are in `Expand_premise.premise_kinds`: `bridged_measure`, `in_block_measure`,
 `one_round_prep`, `pipelined_round`, `expected_fixup` and `clifford_frame`.
 
 #### The option `cover-overlap`
@@ -675,11 +675,11 @@ listing and the prover are described in 4.7, the operation checks in 4.8.
 |---|---|---|
 | `Syscall`, `SyscallOrder` | `Sysc_check.syscalls` | `check_runs`, `check_unit_no_leak`, `time_order_runs` |
 | `Reorder` | `Sysc_schedule` | `run_time_order` |
-| `Capacity` | `Sysc_schedule.c6_segment` | `capOK_sound` |
-| `Layout`, `Allocation` | `Sysc_alloc`, `Sysc_keep.c5` | `place_disjoint`, `place_within`, `bands_disjoint` |
+| `Capacity` | `Derived_contract.c6_segment` | `capOK_sound` |
+| `Layout`, `Allocation` | `Sysc_alloc`, `Allocation_overlap.c5` | `place_disjoint`, `place_within`, `bands_disjoint` |
 | `Ladder` | `Sysc_templates` | `ctrl_list_prod`, `ctrl_neg`, `ctrl_conj`, `round_measures` |
-| `Keep` | `Sysc_keep.k4`, `k5`, `k6` | `keeps_ops` |
-| `Order`, `Trips`, `Spans`, `Monotone` | `Sysc_keep.c6_order`, `c6_trips`, `c6_spans`, `nondecreasing` | `check_sound`, `trips_ordered`, `within_span`, `nondecreasing_sound` |
+| `Keep` | `Kept_addresses.k4`, `k5`, `k6` | `keeps_ops` |
+| `Order`, `Trips`, `Spans`, `Monotone` | `Scope_order.c6_order`, `c6_trips`, `c6_spans`, `nondecreasing` | `check_sound`, `trips_ordered`, `within_span`, `nondecreasing_sound` |
 | `Census`, `Records` | `Sysc_listing` | `census_eq`, `census_keeps`, `group_exact`, `check_sound` |
 | `Certificate`, `ProverFacts` | `Sysc_prove`, `Sysc_lin` | `checkTree_sound`, one lemma per fact |
 | `Chain` | `Sysc.compile_shared` | `resource_sound`, `unit_resource_sound`, `loop_ordered`, `loop_trips_ordered` |
@@ -713,14 +713,14 @@ with the name of a paper (for example "Pinnacle F22"); those are not in this tab
 | F23 | A masked family extraction may decode slots of members that it did not write; L3 accepts such a unit only when the writes match with every member present, and lists it. | L3 |
 | F26 | A copied loop renames its groups together with the base addresses that name them. | `sysc_opt.ml` |
 | F31 | The declared data register is compared with the program's. When it is symbolic, the point decides; without a point the report says `NOT DECIDED`. | L1 |
-| F32 | Operations of different trips of one loop keep their order. | `Sysc_keep.c6_trips` |
+| F32 | Operations of different trips of one loop keep their order. | `Trip_order.c6_trips` |
 | F33 | A call that is a barrier raises the service peaks of its caller to those of the callee. | `sysc_schedule.ml` |
 | F34 | C6 trips reads the later trip at its own index. | `c6_trips` |
 | F35 | An atom depends on a loop index when its expression mentions the index. | `c6_trips` |
 | F36 | Accesses whose symbolic terms differ are compared too: a proved conflict refuses, an undecided pair is listed. | `c6_trips` |
 | F41 | A proved minimum of two spans is charged as the minimum. | `min-arms` |
 | F42 | The background load of data blocks is held back from the capacity that P6 uses. | `reserve-maintenance` |
-| F43 | Members of a family are distinct when a clause of the unit says that the index map is injective. | `sysc_expand.ml` |
+| F43 | Members of a family are distinct when a clause of the unit says that the index map is injective. | `expand_checks.ml` |
 | F44 | The decoder count of the maintenance contract is the least one that keeps up. | `derive-decoders` |
 | F50 | Measure qubits of maintained blocks count in the qubit budget. | test `program_point_budget` |
 | F54 | Bases of fan-out workspaces are compared by linear forms. | `sysc_listing.ml` |
@@ -730,7 +730,7 @@ with the name of a paper (for example "Pinnacle F22"); those are not in this tab
 | F59 | The live peak of a pipelined loop is `ceil(S / P)` times that of a trip. | `sysc_schedule.ml` |
 | F61 | Bases are also compared in the normal form of the printer. | `sysc_listing.ml` |
 | F62 | The pipeliner tests the bound of an overlap window before it asks the prover. | `sysc_schedule.ml` |
-| F63 | The width of a range of blocks does not depend on where the range is placed. | `sysc_expand.ml` |
+| F63 | The width of a range of blocks does not depend on where the range is placed. | `expand_extract.ml` |
 | F64 | Order facts for quotients by symbolic divisors and for prefix maxima. | `Sysc_prove.order_facts`, `ProverFacts`, test `order_facts` |
 | F67 | A packed guard starts after the read of its selector. | test `guard_after_read` |
 | F68 | L2b compares block arguments that are products with powers of two, using the preconditions of the unit. | test `pow_products` |

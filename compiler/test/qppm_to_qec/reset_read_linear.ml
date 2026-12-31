@@ -32,11 +32,11 @@ let applications ~(linear : bool) (text : string) : int =
   Optional_passes.reset_read_linear.cell := linear;
   Fun.protect ~finally:(fun () ->
       Optional_passes.reset_read.cell := false; Optional_passes.reset_read_linear.cell := false) @@ fun () ->
-  Rules1.reset_read_count := 0;
+  Measurement_lowering.reset_read_count := 0;
   let surface = Code.resolve ~declared:[] "surface" 3 in
   let r = Qec_lowering.compile_with (Qec_lowering.R1 "test") surface (Qppm_parse.parse_file text) in
   check "the source lowers" (r.Rules1.refusals = []);
-  !Rules1.reset_read_count
+  !Measurement_lowering.reset_read_count
 
 let () =
   let trip k = Printf.sprintf "6·i+%d" k in

@@ -43,7 +43,7 @@ type leaf =
   | Readout of { operand : operand; dst : Qppm_ast.csite; width : int; reset : bool }
   (* ppmc's seventeen-leaf CX pattern, or its CZ variant, fused (`fuse-cx`, `fuse-cz`,
      Lower_fuse).  Its source meaning is the seventeen leaves'; its layout is R1's
-     lattice-surgery CNOT or CZ (`Rules1.lower_fused`).  [ports] are the pattern's three port
+     lattice-surgery CNOT or CZ (`Fused_two_qubit.lower_fused`).  [ports] are the pattern's three port
      slots and [records] its six record slots: the fused layout binds none of them. *)
   | Fused of
       { gate : gate; ctrl : operand; targ : operand; ports : idx list

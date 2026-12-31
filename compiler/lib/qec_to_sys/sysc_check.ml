@@ -62,14 +62,14 @@ let first_bindings (l : (string * 'a) list) : (string, 'a) Hashtbl.t =
 let defs_of (p : prog) : (string * gkind) list =
   fold_prog (fun acc -> function Def (g, _, k) -> (g, k) :: acc | _ -> acc) [] p
 
-(* `local_rounds` (the code of the file; Sysc_expand.local_rounds): in a round helper, a
+(* `local_rounds` (the code of the file; Expand_checks.local_rounds): in a round helper, a
    two-qubit gate whose operands both lie in the helper's own patch extraction needs no
    route.  The set is derived here from the helper's name (its code and register) and its
    own definitions, not from P4: a data qubit whose index is exactly `dbase + i` with
    0 <= i < n of the helper's code, in the helper's block register (`data`, or the port
    register of a logical-ancilla helper), or an element of a group the helper defines and
    requests itself (live, as every operand must be).  Only when every check the helper measures
-   is a face of one planar patch of its block (Sysc_expand.local_round, read from the code's
+   is a face of one planar patch of its block (Expand_checks.local_round, read from the code's
    declaration and the helper's phase here): any other helper keeps the route test on every
    gate.  And only when the helper's body has
    no route operation at all, read here: P4 gives a helper under the rule no route (all its
@@ -78,16 +78,16 @@ let defs_of (p : prog) : (string * gkind) list =
 let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
   let kinds = first_bindings (defs_of u.ubody) in
   let has_route = fold_prog (fun acc -> function Op (Route _) -> true | _ -> acc) false u.ubody in
-  let in_patch : qubit -> bool = match local_rounds, Sysc_expand.round_helper_info u.uname with
-    | Some code, Some k when not has_route && Sysc_expand.local_round code u.uname ->
-        let n = (Sysc_expand.helper_code code u.uname).Code.n in
+  let in_patch : qubit -> bool = match local_rounds, Expand_env.round_helper_info u.uname with
+    | Some code, Some k when not has_route && Expand_checks.local_round code u.uname ->
+        let n = (Expand_env.helper_code code u.uname).Code.n in
         let site e = match Sysc_lin.exact (Gexpr.fold e) with
           | [ ("dbase", 1) ], i -> i >= 0 && i < n
           | _ -> false in
         (function
           | QG (g, _) -> Hashtbl.find_opt kinds g = Some GPhys
-          | QD e -> not k.Sysc_expand.hport && site e
-          | QP e -> k.Sysc_expand.hport && site e
+          | QD e -> not k.Expand_env.hport && site e
+          | QP e -> k.Expand_env.hport && site e
           | QA _ -> false)
     | _ -> fun _ -> false in
   let records = fold_prog (fun acc -> function IDef (g, _, _) -> g :: acc | _ -> acc) [] u.ubody in
@@ -132,8 +132,8 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
         { st with routes = no_routes }
     | Call (name, args) ->
         List.iter (fun v ->
-          if Sysc_expand.is_base_var v && not (List.mem (Sysc_expand.group_of_base_var v) records) then
-            let g = Sysc_expand.group_of_base_var v in
+          if Expand_env.is_base_var v && not (List.mem (Expand_env.group_of_base_var v) records) then
+            let g = Expand_env.group_of_base_var v in
             match kind g with
             | GPhys -> if not (SS.mem g st.live_set) then
                 violation "%s: call `%s` reads group `%s` outside its lifetime" where name g
@@ -394,7 +394,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
              and band loops (x : band) = match x with
                | BQ (k, lo, len) -> one loops k (band_pretty x) lo [ (Gexpr.Add (lo, len), 0) ]
                (* a round helper is built frame-local: its syndrome bits are at `cbase` plus the
-                  band's base (Sysc_schedule.round_frame) *)
+                  band's base (Footprints.round_frame) *)
                | BA (Syn, lo, len) when round_helper name ->
                    one loops Syn (band_pretty x) (Gexpr.Add (Gexpr.Var "cbase", lo))
                      [ (Gexpr.Add (Gexpr.Var "cbase", Gexpr.Add (lo, len)), 0) ]

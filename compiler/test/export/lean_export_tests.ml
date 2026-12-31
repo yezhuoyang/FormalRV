@@ -441,14 +441,14 @@ let check_refusals () =
    | exception Qppm_parse.Parse_error _ -> ());
   List.iter (fun body -> match Rules1.compile surface (file body) with
     | _ -> fail "R1 accepted a programmatic FrameC with an erased angle"
-    | exception Rules1.Refuse1 _ -> ())
+    | exception Lowering_context.Refuse1 _ -> ())
     [Qppm_ast.FrameC [z (Lit 0)];Qppm_ast.seq_all [Qppm_ast.Meas (Lit 0,Lit 0);
       Qppm_ast.Cond (slot (Lit 0),Qppm_ast.FrameC [z (Lit 0)])]];
   let missing_reverse = {reverse_call_source with gadgets=List.filter
     (fun (g : Qppm_ast.gadget) -> g.gname="leaf") reverse_call_source.gadgets} in
   (match Rules1.compile surface missing_reverse with
    | _ -> fail "R1 resolved an absent materialized reverse through the forward declaration"
-   | exception Rules1.Refuse1 _ -> ())
+   | exception Lowering_context.Refuse1 _ -> ())
 
 let local_helpers = {|
 open FormalRV.QParamQEC.Syntax
@@ -790,7 +790,7 @@ let () =
     let source = injection_axis_source negative [factor (Lit 0) Qppm_ast.X;z (Lit 0)] in
     match Rules1.compile surface source with
     | _ -> fail "R1 accepted aliased X/Z injection factors"
-    | exception Rules1.Refuse1 _ -> ()) [false;true];
+    | exception Lowering_context.Refuse1 _ -> ()) [false;true];
   let manifest = Buffer.create 1024 in
   let aggregate = Buffer.create 65536 in
   Buffer.add_string aggregate "import FormalRV.QParamQEC.Syntax\n";

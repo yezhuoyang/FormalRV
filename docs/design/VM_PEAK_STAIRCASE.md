@@ -127,7 +127,7 @@ charge does not change.
 ### Compiler side
 
 The compiler option `memory-tails` lets the scheduler overlap trips up to the same sum
-(`Sysc_schedule.memory_tails`). It computes the tails from its own schedule, and its figures may differ
+(`Packed_items.memory_tails`). It computes the tails from its own schedule, and its figures may differ
 slightly from those of the VM. The VM decides: a listing that overlaps more than the rule admits is refused
 with `CAPACITY_NOT_ADMITTED`. A listing compiled this way can be refused by the VM without `--memory-tails`.
 

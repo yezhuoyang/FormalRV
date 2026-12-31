@@ -1,4 +1,4 @@
-(* `seam-layer` and `seam-rounds` (Sysc_expand.expand_merge, Sysc_seam_rounds; off by default).
+(* `seam-layer` and `seam-rounds` (Expand_merge.expand_merge, Sysc_seam_rounds; off by default).
 
    A table word's fan-out, `for j < W: if (T[0] >> j) % 2 = 1: CX(q[0], q[1 + j])`, fused by `fuse-fanout` into two
    merges, and one merge of two data qubits.  Checked:

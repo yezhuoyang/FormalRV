@@ -1,4 +1,4 @@
-(* `parity-hulls` (Sysc_schedule.affine_hull; off unless named): the band a record-parity family `⊕ v < n` reads
+(* `parity-hulls` (Dependences.affine_hull; off unless named): the band a record-parity family `⊕ v < n` reads
    when its base is `c + a v`.
 
    Checked on the hull itself: for bases of that form it is [c, c + a (n - 1) + len), every member's band lies in
@@ -25,7 +25,7 @@ let rec reads v (e : idx) : bool = match e with
   | Add (a, b) | Sub (a, b) | Mul (a, b) -> reads v a || reads v b
   | _ -> true
 
-let hull base len n = Sysc_schedule.affine_hull "v" n (BA (Syn, base, len))
+let hull base len n = Dependences.affine_hull "v" n (BA (Syn, base, len))
 
 let () =
   let st = Random.State.make [| 20261114 |] in

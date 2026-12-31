@@ -7,7 +7,7 @@ let refused source =
   let callbacks = ref 0 in
   match Rules1.compile ~plans:(fun _ _ -> incr callbacks) Code.steane source with
   | _ -> failwith "source passes: invalid interface accepted"
-  | exception Rules1.Refuse1 _ -> require "refused before any lowering plan" (!callbacks=0)
+  | exception Lowering_context.Refuse1 _ -> require "refused before any lowering plan" (!callbacks=0)
 
 let check source code =
   let admitted = Qppm_admission.check_names source in
@@ -40,9 +40,9 @@ let () =
   refused (Qppm_parse.parse_file duplicate);
   let g={gname="unused";gparams=["n";"n"];gbody=Nop} in
   refused {empty_file with gadgets=[g];prog_body=Some Nop};
-  (match Rules1.lower_env_of (Rules1.ctx_of_code Code.steane) [g] with
+  (match Gadget_lowering.lower_env_of (Lowering_context.ctx_of_code Code.steane) [g] with
    | _ -> failwith "source passes: low-level gadget entry bypassed interface admission"
-   | exception Rules1.Refuse1 _ -> ());
+   | exception Lowering_context.Refuse1 _ -> ());
   refused {empty_file with params=["n";"n"];prog_body=Some Nop};
   refused {empty_file with gadgets=[{g with gparams=["rv_hidden"]}];prog_body=Some Nop};
   List.iter (fun body -> refused (Qppm_parse.parse_file ("params n\n" ^ body)))

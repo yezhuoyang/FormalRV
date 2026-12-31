@@ -11,7 +11,7 @@ let rec calls = function
 let refuses fragment run =
   match run () with
   | _ -> failwith ("accepted: " ^ fragment)
-  | exception Rules1.Refuse1 reason | exception Recursive_contract.Refused reason ->
+  | exception Lowering_context.Refuse1 reason | exception Recursive_contract.Refused reason ->
       let n = String.length fragment in
       let rec contains i = i+n <= String.length reason &&
         (String.sub reason i n = fragment || contains (i+1)) in
@@ -114,13 +114,13 @@ let () =
   let later = {gname="later";gparams=[];gbody=FrameP []} in
   let walk = {(List.hd fixed.gadgets) with gbody=App(Call("later",[],MapId),
     (List.hd fixed.gadgets).gbody)} in
-  let ctx = Rules1.ctx_of_code (Code.of_name "surface" 1) in
-  let first = Rules1.lower_pass ctx ["walk";"later"] [walk;later] [] in
+  let ctx = Lowering_context.ctx_of_code (Code.of_name "surface" 1) in
+  let first = Gadget_lowering.lower_pass ctx ["walk";"later"] [walk;later] [] in
   require "failed probe did not install an unsolved recursive gadget"
-    (Rules1.lenv_find first "walk" = None);
-  require "forward callee was lowered" (Rules1.lenv_find first "later" <> None);
-  let second = Rules1.lower_pass ctx ["walk";"later"] [walk;later] first in
-  (match Rules1.lenv_find second "walk" with
+    (Gadget_table.lenv_find first "walk" = None);
+  require "forward callee was lowered" (Gadget_table.lenv_find first "later" <> None);
+  let second = Gadget_lowering.lower_pass ctx ["walk";"later"] [walk;later] first in
+  (match Gadget_table.lenv_find second "walk" with
    | Some lowered -> require "retried recursion has a solved report" (lowered.lrecursion <> None)
    | None -> failwith "recursive lowering did not recover after a transient probe failure");
   List.iter (fun (lo, hi, children) ->

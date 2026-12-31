@@ -73,7 +73,7 @@ let compile ?layout ~chain ~fan source : outcome =
     | [] -> last_fans := fans r.file;
         Printed (Qec_print.render r.file, List.assoc "fan-out" Lower_fuse.counts |> ( ! )) in
   let result = try run () with
-    | Rules1.Refuse1 why | Gexpr.Refused why -> Refused why
+    | Lowering_context.Refuse1 why | Gexpr.Refused why -> Refused why
     | Code_layout.Invalid why | Qec_families.Invalid why -> Refused why in
   Optional_passes.fuse_fanout.cell := false;
   result
