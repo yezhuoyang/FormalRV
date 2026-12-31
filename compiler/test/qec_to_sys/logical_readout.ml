@@ -77,12 +77,12 @@ let readout_starts (opts : string list) : int list * int list =
     | Sys_ast.ForRange (_, _, _, _, b) | Sys_ast.Guard (_, b) | Sys_ast.GuardNot (_, b) -> go b
     | Sys_ast.Case (_, arms) -> List.fold_left (fun (x, y) (_, b) -> let (z, w) = go b in (x @ z, y @ w)) ([], []) arms
     | Sys_ast.Skip | Sys_ast.Call _ | Sys_ast.Op _ -> ([], []) in
-  go out.Sysc.file.Sys_ast.body
+  go out.Compile_output.file.Sys_ast.body
 
 let () =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine ~spec_text (Qec_text_input.parse qec) in
   (* X measurements of the logical-ancilla block outside the merge's check qubits: the readout *)
-  let body = ops out.Sysc.file.Sys_ast.body in
+  let body = ops out.Compile_output.file.Sys_ast.body in
   let readout = List.filter (fun (o : Sys_ast.op) ->
       o.Sys_ast.kind = Sys_ast.Measure Sys_ast.BX
       && List.exists (fun (s : Sys_ast.site) -> s.Sys_ast.sreg = Sys_ast.RAncPatch || s.Sys_ast.sreg = Sys_ast.RAnc) o.Sys_ast.sites
@@ -92,9 +92,9 @@ let () =
   check (Printf.sprintf "the declared band gets the logical's three qubits (%d)" (List.length into_band)) (List.length into_band = d);
   check (Printf.sprintf "every qubit of the ancilla block is read in X (%d readout measurements)" (List.length readout))
     (List.length readout >= d * d);
-  let loops = run_loops out.Sysc.file.Sys_ast.body in
+  let loops = run_loops out.Compile_output.file.Sys_ast.body in
   check (Printf.sprintf "the other qubits are read as runs, one loop each (%d loops)" loops) (loops >= 1 && loops < d * d - d);
-  check "C2 accepts the listing" (List.exists (fun l -> String.length l > 12 && String.sub l 0 12 = "C2 templates") out.Sysc.report);
+  check "C2 accepts the listing" (List.exists (fun l -> String.length l > 12 && String.sub l 0 12 = "C2 templates") out.Compile_output.report);
   let show l = String.concat "," (List.map string_of_int l) in
   let early_supp, early_runs = readout_starts [ "pack-loops"; "late-items"; "early-readouts" ] in
   let late_supp, late_runs = readout_starts [ "pack-loops"; "late-items" ] in

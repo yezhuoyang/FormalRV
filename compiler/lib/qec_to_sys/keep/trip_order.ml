@@ -34,7 +34,7 @@ type trip_acc = { t_sp : string; t_key : string; t_rest : (string * int) list; t
    grows.  Values are naturals: sums, products, the left of a truncated subtraction, a numerator,
    a base under a fixed exponent, an exponent over a literal base >= 1, the bound of a prefix
    maximum, and the bound and the terms of a sum all keep the order. *)
-(* `empty-ranges` (off unless named; Sysc.compile_shared): C6 reads a loop by its trip count: one
+(* `empty-ranges` (off unless named; Sysc.compile_once): C6 reads a loop by its trip count: one
    from a maximum to a minimum that share an arm runs no trip (`never_runs`), and one of one trip at
    most is its body at its only index (C6 spans and C6 trips) *)
 let empty_ranges = ref false

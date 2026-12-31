@@ -36,7 +36,7 @@ let src (merges : int) : string =
      @ [ Printf.sprintf "    measure X anc[t] -> c[%d·t+%d]" c merges; "" ])
 
 let qec (merges : int) : string = Pipeline_fixture.qec ~test ~wires:(4 * merges) (src merges)
-let compile opts text = (Pipeline_fixture.compile opts text).Sysc.file
+let compile opts text = (Pipeline_fixture.compile opts text).Compile_output.file
 let trips = Pipeline_fixture.trips ~test
 
 let () =

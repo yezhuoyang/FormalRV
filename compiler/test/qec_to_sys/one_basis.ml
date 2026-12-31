@@ -38,12 +38,12 @@ let source = String.concat "\n"
     ; "" ]
 
 let listing text =
-  Sysc.point := Some [];
+  Parameter_point.point := Some [];
   let machine = Sysc_machine.of_text text in
   let qec = (Qec_lowering.compile_with Qec_lowering.Chain css (Qppm_parse.parse_file source)).Rules1.file in
   let out = Sysc.compile ~maintain:true ~keep_ir:false ~opts:[ "derive-contracts"; "pack-calls" ]
-      ~machine_inputs:(Sysc.machine_inputs text) ~machine ~spec_text:"" (Qec_text_input.parse (Qec_print.render qec)) in
-  Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
+      ~machine_inputs:(Machine_text.machine_inputs text) ~machine ~spec_text:"" (Qec_text_input.parse (Qec_print.render qec)) in
+  Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file
 
 (* the integer after `key: ` on the line after `header` *)
 let field text header key =

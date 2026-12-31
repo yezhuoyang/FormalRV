@@ -166,7 +166,7 @@ let aux (c : ctx) (facts : (idx * idx) list) (a : idx) (b : idx) : bool =
    both ways. *)
 let use_monus_facts = ref true
 
-(* `atom-bounds` (off unless named; Sysc.compile_shared): an atom of the goal or the context whose
+(* `atom-bounds` (off unless named; Sysc.compile_once): an atom of the goal or the context whose
    expression has a literal interval over the naturals (Sysc_box.eval, every name in [0, inf)) gives
    its bounds as facts: `2^(4 -. q) <= 16`, so `(2^(4 -. q) -. 1) -. 1 <= 14`, and a table maximum is
    at most its table's largest value.  Beverland2022's powerProductRelease separates its trips only
@@ -905,7 +905,7 @@ let sum_range (v : string) (lo : idx) (hi : idx) (body : idx) : idx =
     | lo -> let w = v ^ "'" in sum w (fold (Sub (hi, lo))) (subst_idx [ (v, Add (lo, Var w)) ] body)
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   split_fuel := None;

@@ -387,7 +387,7 @@ and then `dead-port-read`. A pattern that does not match is left.
 | `placed-requires` | Carries a specification's placement variable as `rv_database` | With `--requires` | `placed_requires` |
 | `specialize-requires` | Reads a specialized parameter as its value in a carried clause | With `--requires` and `--specialize` | `specialize_requires` |
 
-#### Surgery windows (`surgery_windows_pass.ml`)
+#### Surgery windows (`windows/`)
 
 These options measure several products of a loop in one merged code. The construction and its certificates are
 in [CANONICAL_LP_SURGERY.md](CANONICAL_LP_SURGERY.md). Every window is checked by `Qec_surgery_certificate`,
@@ -420,7 +420,7 @@ does not qualify stays serial. All of them except `merge-windows`, `literal-fami
 `Qec_lowering` chooses the lowering. The chain compiles every program unless an option that only R1 implements
 is selected (`r1_only`: `ccz-twist`, `autoccz`, `batch`, `parallel-toffoli`, `uniform-fixups`,
 `pipeline-carry`, `transversal-gates`, `transversal-s`, `transversal-autoccz`, `transversal-ghz`). R1
-(`rules1.ml`) is one recursive walk that does all jobs at once. It has file-by-file validators in Lean
+(`rules/`) is one recursive walk that does all jobs at once. It has file-by-file validators in Lean
 ([PASS_ARCHITECTURE.md](../../FormalRV/Compile/PASS_ARCHITECTURE.md)), but no soundness theorem for all
 inputs.
 

@@ -42,11 +42,11 @@ let machine_of ~routing = String.concat ""
 let machine_text = machine_of ~routing:16
 
 let compile ?(maintain = true) opts text =
-  Sysc.point := Some [ ("rounds", 1) ];
+  Parameter_point.point := Some [ ("rounds", 1) ];
   let machine = Sysc_machine.of_text machine_text in
-  let out = Sysc.compile ~maintain ~keep_ir:false ~opts ~machine_inputs:(Sysc.machine_inputs machine_text)
+  let out = Sysc.compile ~maintain ~keep_ir:false ~opts ~machine_inputs:(Machine_text.machine_inputs machine_text)
       ~machine ~spec_text:"" (Qec_text_input.parse text) in
-  Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
+  Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file
 
 let () =
   let s3 = Code.rotated_surface 3 in
@@ -115,14 +115,14 @@ let () =
       let multi = Qec_print.render lowered.Rules1.file in
       let multi = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
           (String.split_on_char '\n' multi)) in
-      Sysc.point := Some [];
+      Parameter_point.point := Some [];
       (* the program's cross-family merge routes 13 qubits at once: a machine with room for it
          beside two Cold blocks' shares *)
       let wide_machine = machine_of ~routing:32 in
       let mout = Sysc.compile ~maintain:true ~keep_ir:false ~opts:(base @ [ "maintenance-routing=4" ])
-          ~machine_inputs:(Sysc.machine_inputs wide_machine) ~machine:(Sysc_machine.of_text wide_machine)
+          ~machine_inputs:(Machine_text.machine_inputs wide_machine) ~machine:(Sysc_machine.of_text wide_machine)
           ~spec_text:"" (Qec_text_input.parse multi) in
-      let msys = Sys_render.render ?layout:mout.Sysc.layout mout.Sysc.file in
+      let msys = Sys_render.render ?layout:mout.Compile_output.layout mout.Compile_output.file in
       let mo = contract msys "maintenance@YokedSurface2D_d3_w4.outer" in
       Printf.printf "  multi-code, maintenance-routing=4: spec maintenance@YokedSurface2D_d3_w4.outer: %s\n" mo;
       check "multi-code: the Cold outer contract routes at most the share"

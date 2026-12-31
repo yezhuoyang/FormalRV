@@ -497,7 +497,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
           else List.filter has_syndrome w in
         Hashtbl.remove active g.S.gname;
         (* A unit that leaves both decode reads and writes of syndrome records unmatched failed
-           to match inside itself: it is refused (Sysc.listing_report), and its syndrome records
+           to match inside itself: it is refused (Listing_report.listing_report), and its syndrome records
            are not handed to its callers (they would only grow there, call by call). *)
         let unmatched = not (Expand_env.is_round_helper g.S.gname)
                         && List.exists has_syndrome w && List.exists has_syndrome r in

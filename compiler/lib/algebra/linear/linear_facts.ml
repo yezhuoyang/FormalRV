@@ -17,7 +17,7 @@ let facts_ge : form list ref = ref []
 let facts_ne : form list ref = ref []
 let facts_gen = ref 0
 
-(* `fact-contexts` (off unless named; Sysc.compile_shared): a fact context keeps its generation
+(* `fact-contexts` (off unless named; Sysc.compile_once): a fact context keeps its generation
    (`context_gen`), provable_ge and two facts are kept per context and form, a fact in force is
    not added again (`fresh_facts`), and a two-facts or Farkas search that cannot cancel a negative
    atom is not run (`can_cancel`).  Each is meant to keep every answer; off, the contexts, memos

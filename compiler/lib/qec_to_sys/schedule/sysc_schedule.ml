@@ -260,9 +260,9 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   (body, finish)
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
-(* P6 checkpoints (SYSC_P6_CACHE, Sysc.compile_shared).
+(* P6 checkpoints (SYSC_P6_CACHE, Sysc.compile_once).
    What scheduling a unit leaves for the units after it and for the later phases: its scheduled
    body and span, its entries in the per-unit tables, the two name counters and the trip
    conditions.  A unit restored from a checkpoint puts them back as scheduling it would have; K6

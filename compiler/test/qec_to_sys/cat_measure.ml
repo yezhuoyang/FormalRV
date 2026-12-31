@@ -218,7 +218,7 @@ let spec_text = String.concat "" [
 let compile ?(opts = []) text =
   match Sysc.compile ~maintain:true ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
           (Qec_text_input.parse text) with
-  | out -> Ok (Sys_render.render out.Sysc.file, out.Sysc.report)
+  | out -> Ok (Sys_render.render out.Compile_output.file, out.Compile_output.report)
   | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)
 
 let () =

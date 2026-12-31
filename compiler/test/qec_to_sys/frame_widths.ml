@@ -56,7 +56,7 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
                "pack-loops"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "seam-layer"; "actual-services" ]
 let compile_file opts =
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
-     (Qec_text_input.parse qec)).Sysc.file
+     (Qec_text_input.parse qec)).Compile_output.file
 let compile opts = Sys_render.render (compile_file opts)
 
 let lines s = String.split_on_char '\n' s

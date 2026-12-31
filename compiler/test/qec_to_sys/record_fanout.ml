@@ -145,10 +145,10 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
 
 (* the compile's own contract (C2 raises if it refuses) *)
 let compile text =
-  Sysc.point := Some [ ("rv_none", 0) ];
+  Parameter_point.point := Some [ ("rv_none", 0) ];
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:recipe ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse text) in
-  Sys_render.render out.Sysc.file
+  Sys_render.render out.Compile_output.file
 
 (* the program's runtime, from its printed contract *)
 let span listing =

@@ -221,7 +221,7 @@ let two_body_test letter =
     "classical_data_bandwidth: 1000000000 bits/us, qubit_routing_bandwidth: 1000000000 qubits/us, ancilla_bandwidth: 1000000000 qubits/us }\n" ] in
   let staged label text =
     match Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse text) with
-    | out -> out.Sysc.report
+    | out -> out.Compile_output.report
     | exception e -> check (label ^ " compiles: " ^ (match e with Failure m -> m | e -> Printexc.to_string e)) false; [] in
   ignore (staged "the serial program" serial);
   let report = staged "the windowed program" out in

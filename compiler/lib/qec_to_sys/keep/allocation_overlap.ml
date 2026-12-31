@@ -53,7 +53,7 @@ let rec bound_presences ~(upper : bool) (e : idx) : idx =
    exhausts 16 GB when multiplied out.  C5 reads such a presence as 1 in a comparison (a stronger
    goal) and takes no fact from such a loop bound (a weaker context): fewer separations proved,
    never a wrong one. *)
-(* `presence-cap` (off unless named; Sysc.compile_shared): without it every presence is expanded *)
+(* `presence-cap` (off unless named; Sysc.compile_once): without it every presence is expanded *)
 let presence_cap = ref false
 let small_presence ?(limit = 2000) (e : idx) : bool =
   not !presence_cap ||
@@ -87,7 +87,7 @@ let c5_witness_cache : (string * int) list option Lazy.t = lazy (
 let c5_witness () = Lazy.force c5_witness_cache
 
 (* `point-checks` (off unless named): C5's obligations the symbolic proof
-   leaves open are decided at the parameter point.  Sysc.compile_shared sets [point_env] to each
+   leaves open are decided at the parameter point.  Sysc.compile_once sets [point_env] to each
    unit's environment there: its formals over the instances called at the point (Sysc_box), then the
    program's parameters.  [c5_point_proved] counts the separations so proved: they hold at the
    point, not at every parameter value. *)

@@ -85,9 +85,9 @@ let () =
     (List.map String.trim (List.filter is_requires (lines ext)) = [ lower ^ " ∧ " ^ upper ]);
   check "the option changes the `requires` lines only"
     (List.filter (fun l -> not (is_requires l)) (lines plain) = List.filter (fun l -> not (is_requires l)) (lines ext));
-  let proved (out : Sysc.output) = List.exists (fun l -> has l "L2 round blocks: 1 calls" && has l "1 data calls inside a data family's extent") out.Sysc.report in
-  let routed (out : Sysc.output) = List.exists (fun l ->
-    has l "L2 round blocks, routed: `surfaceRound__Surface` keeps every route" && has l "not proved to be a block inside a data family") out.Sysc.report in
+  let proved (out : Compile_output.output) = List.exists (fun l -> has l "L2 round blocks: 1 calls" && has l "1 data calls inside a data family's extent") out.Compile_output.report in
+  let routed (out : Compile_output.output) = List.exists (fun l ->
+    has l "L2 round blocks, routed: `surfaceRound__Surface` keeps every route" && has l "not proved to be a block inside a data family") out.Compile_output.report in
   let p = compile plain in
   check "without the conjunct the data round helper keeps its routes" (routed p && not (proved p));
   let e = compile ext in

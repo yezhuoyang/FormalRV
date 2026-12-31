@@ -1,6 +1,6 @@
 (* A staged compile pass starts from fresh module state.
 
-   Sysc.compile_shared calls every module's `reset` first thing (Sysc.reset_pass_state), so a
+   Sysc.compile_once calls every module's `reset` first thing (Sysc.reset_pass_state), so a
    pass is a function of its arguments: the pass `local-rounds` runs after a helper keeps its routes
    is the compile `keep-routes` names, byte for byte (pass_state.ml).  That holds only while every
    counter, table and memo a module keeps at module level is restored by its `reset`.
@@ -18,10 +18,11 @@
 
 (* module-level state a pass keeps, and why *)
 let kept : (string * (string * string) list) list =
-  [ ("sysc.ml", [ ("point", "the caller sets it before a compile")
-                ; ("point_tables", "the caller sets it before a compile")
-                ; ("point_texts", "the caller sets it before a compile")
-                ; ("checkpoint_inputs", "the caller sets it before a compile") ])
+  [ ("parameter_point.ml",
+     [ ("point", "the caller sets it before a compile")
+     ; ("point_tables", "the caller sets it before a compile")
+     ; ("point_texts", "the caller sets it before a compile") ])
+  ; ("checkpoints.ml", [ ("inputs", "the caller sets it before a compile") ])
   ; ("expand_checks.ml", [ ("round_room", "a hook the driver assigns every pass") ])
   ; ("expand_maintenance.ml", [ ("explicit_maintenance", "the caller sets it before a compile") ])
   ; ("expand_merge.ml",

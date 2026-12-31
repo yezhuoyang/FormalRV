@@ -242,9 +242,9 @@ let staged ?(gadgets = []) text =
   let f = Qec_text_input.parse text in
   let out = Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text f in
   List.iter (fun needle -> check ("the staged compiler accepts: " ^ needle)
-    (List.exists (fun l -> has l needle) out.Sysc.report))
+    (List.exists (fun l -> has l needle) out.Compile_output.report))
     [ "match the declared codes `Surface`, `YokedSurface2D_d3_w4`"; "C4 system calls:"; "C6 capacity:" ];
-  Sys_render.render out.Sysc.file
+  Sys_render.render out.Compile_output.file
 
 let replace_first text old by =
   let n = String.length old in
@@ -460,7 +460,7 @@ let () =
        (String.split_on_char '\n' cqec)) in
    let out = Sysc.compile ~maintain:true ~keep_ir:false ~opts:[ "local-rounds"; "site-blocks" ] ~machine:(Sysc_machine.of_text machine_text)
        ~spec_text:(spec_text ^ gadget_spec "cx") (Qec_text_input.parse text) in
-   let l2 = List.filter (fun l -> has l "L2 round blocks") out.Sysc.report in
+   let l2 = List.filter (fun l -> has l "L2 round blocks") out.Compile_output.report in
    check "the moved call's rounds are proved local"
      (List.exists (fun l -> has l "5 data calls inside a data family's extent" && has l "0 not proved") l2);
    check "no round helper keeps its routes" (not (List.exists (fun l -> has l "keeps every route") l2)));

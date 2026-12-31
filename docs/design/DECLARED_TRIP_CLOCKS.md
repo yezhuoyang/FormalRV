@@ -92,7 +92,7 @@ beyond 32, where the source accounts for the truncation error.
    call of `synthRot<n|p><shape>(e, wires, ...)`. This gadget walks the word in its exact order, as in the
    example above. `n` and `p` are the signs.
 3. The tables hold the codes of all words in one list (`synthCode…`), and for each depth the start and
-   length of its word (`synthStart…`, `synthLen…`). `declared_step` in `sysc_schedule.ml` derives
+   length of its word (`synthStart…`, `synthLen…`). `declared_step` in `schedule/loop_windows.ml` derives
    `synthCode…Step`, the span of the item at each position.
 
 No loop is peeled or unrolled by depth, so one gadget serves every depth. The depth tables cover 65,536

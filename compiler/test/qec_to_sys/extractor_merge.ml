@@ -85,7 +85,7 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
 let compile text opts =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse text) in
-  (Sys_render.render out.Sysc.file, String.concat "\n" out.Sysc.report)
+  (Sys_render.render out.Compile_output.file, String.concat "\n" out.Compile_output.report)
 let refused text opts = match compile text opts with
   | exception e -> Some (Printexc.to_string e)
   | _ -> None
@@ -124,7 +124,7 @@ let () =
     (* without `layered-windows` the option takes nothing *)
     let flat = Sysc.compile ~maintain:false ~keep_ir:false ~opts:(List.filter (fun o -> o <> "layered-windows") recipe @ [ "extractors" ])
         ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse w30) in
-    check "without `layered-windows` the product goes through the cat" (not (has "extractorRound" (Sys_render.render flat.Sysc.file)));
+    check "without `layered-windows` the product goes through the cat" (not (has "extractorRound" (Sys_render.render flat.Compile_output.file)));
     (* a product over six blocks: run at its first three slots *)
     let w90 = qec_of 90 in
     let on90, report90 = compile w90 [ "extractors" ] in

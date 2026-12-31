@@ -72,7 +72,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   ; parametric_merges = List.length (List.filter (fun c -> c.Expand_env.mc_parametric) certs) }
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Dispatch_templates.reset (); Extractor_templates.reset (); Family_templates.reset (); Merge_templates.reset ();

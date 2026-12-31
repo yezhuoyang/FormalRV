@@ -248,7 +248,7 @@ let factory_holds = ref false
 (* Option `factory-supply`: a contract that declares `output_period` and `delivery` keeps its factories
    running for the whole program, each keeping one finished state until a request takes it (the VM's
    rule 2): a request holds its output for `delivery` and one factory slot for `output_period`, and
-   the factories' load (Sysc.supply_load) is carried for the whole run. *)
+   the factories' load (Machine_text.supply_load) is carried for the whole run. *)
 let factory_supply = ref false
 let supply_declared (f : Factory_decl.t) = List.mem_assoc "output_period" (Factory_decl.fields f)
 let slot_ns (m : t) (kind : int) : int option =

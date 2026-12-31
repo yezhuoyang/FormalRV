@@ -72,7 +72,7 @@ let spec_text = String.concat ""
 
 let compile (text : string) (opts : string list) : sys_file =
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine) ~spec_text
-     (Qec_text_input.parse text)).Sysc.file
+     (Qec_text_input.parse text)).Compile_output.file
 
 let lit label (e : Gexpr.idx) : int =
   match Gexpr.fold e with Gexpr.Lit n -> n | _ -> Printf.printf "FAIL guard after read: %s: a time is not a literal\n" label; exit 1

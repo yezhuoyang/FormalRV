@@ -37,13 +37,13 @@ let rec merges = function
   | _ -> []
 
 let runtime file =
-  Sysc.point := Some [];
+  Parameter_point.point := Some [];
   let machine = Sysc_machine.of_text machine_text in
   let strip text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' text)) in
-  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine
+  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine_inputs:(Machine_text.machine_inputs machine_text) ~machine
       ~spec_text:"" (Qec_text_input.parse (strip (Qec_print.render file))) in
-  let text = Sys_render.render ?layout:out.Sysc.layout out.Sysc.file in
+  let text = Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file in
   let rec find = function
     | "spec program:" :: r :: _ -> r
     | _ :: rest -> find rest

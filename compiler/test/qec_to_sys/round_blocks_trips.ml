@@ -58,7 +58,7 @@ let () =
   let code = List.hd q.Qec_ast.codes in
   let judge (f : sys_file) = Round_blocks.round_blocks ~machine:m ~code q f in
   let held (b : Round_blocks.round_block_counts) = b.Round_blocks.rb_unproved = [] && b.Round_blocks.rb_held = 1 in
-  let file = out.Sysc.file in
+  let file = out.Compile_output.file in
   check "as compiled (a trip's block at 33*i + n), the round call is on a held block" (held (judge file));
   let period = ref 0 in
   let same_block per =
@@ -83,7 +83,7 @@ let () =
     let rec go i = i + n <= String.length l && (String.sub l i n = s || go (i + 1)) in go 0 in
   check "the compile kept its early judgement of this listing, and its report says so"
     (List.exists (fun l -> has l "L2 round blocks: 1 calls"
-                           && has l "judged before the contract block was derived") out.Sysc.report);
+                           && has l "judged before the contract block was derived") out.Compile_output.report);
   let reads g = Round_blocks.round_blocks_reads ~machine:m ~code q g in
   let again ?kept g = Round_blocks.round_blocks_or_kept ?kept ~machine:m ~code q g in
   let b = judge file in

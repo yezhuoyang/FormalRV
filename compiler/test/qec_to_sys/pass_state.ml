@@ -1,4 +1,4 @@
-(* A compile pass is a function of its arguments: Sysc.compile_shared starts every pass from the counters,
+(* A compile pass is a function of its arguments: Sysc.compile_once starts every pass from the counters,
    tables and memos of a fresh process (each module's `reset`).  So
 
    - the pass `local-rounds` runs after a helper keeps its routes is the compile `keep-routes` names: the
@@ -40,7 +40,7 @@ let spec_text = String.concat ""
 let compile (opts : string list) : string * string list =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse qec) in
-  (Sys_render.render ?layout:out.Sysc.layout out.Sysc.file, out.Sysc.report)
+  (Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file, out.Compile_output.report)
 
 let routed_prefix = "L2 round blocks, routed: `surfaceRoundLogicalAncilla`"
 let starts_with p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p

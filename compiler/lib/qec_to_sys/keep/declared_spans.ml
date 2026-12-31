@@ -217,7 +217,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
   let holds (k : unit -> bool) =
     k () || (Sysc_prove.strong := true; Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k) in
   (* `point-checks`: [f sub c] with the unit's names of one value at the point replaced by [sub] and
-     the arms' facts and [extra] rewritten by it in the context [c] (Sysc.compile_shared sets the
+     the arms' facts and [extra] rewritten by it in the context [c] (Sysc.compile_once sets the
      environments, as for C5) *)
   let at_point = !point_env name in
   let with_point (extra : (idx * idx) list) (f : (idx -> idx) -> Sysc_prove.ctx -> bool) : bool =

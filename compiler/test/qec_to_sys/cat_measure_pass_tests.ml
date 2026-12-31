@@ -327,7 +327,7 @@ let block_frames () =
             | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)) in
       (match staged true with
        | Ok out -> check "block frames: the staged compiler lowers a Clifford frame to the premise clifford_frame"
-                     (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+                     (List.exists (fun l -> has l "C4 system calls:") out.Compile_output.report)
        | Error m -> check ("block frames: the staged compiler lowers a Clifford frame to the premise clifford_frame (" ^ m ^ ")") false);
       (match staged false with
        | Error m -> check "block frames: without the premise the staged compiler refuses a Clifford frame" (has m "premise clifford_frame")
@@ -437,7 +437,7 @@ let trip_arms () =
       (match Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text
                (Qec_text_input.parse text) with
        | out -> check "trip arms: the staged compiler lowers the output"
-                  (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+                  (List.exists (fun l -> has l "C4 system calls:") out.Compile_output.report)
        | exception e -> check ("trip arms: the staged compiler lowers the output (" ^ (match e with Failure m -> m | e -> Printexc.to_string e) ^ ")") false)
 
 (* A wire written with an exact quotient, `(6·k + 3)/3 = 2·k + 1`, is the other wire plus one: the
@@ -503,7 +503,7 @@ let () =
        (match Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text
                 (Qec_text_input.parse text) with
         | out -> check "the staged compiler lowers the output"
-                   (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+                   (List.exists (fun l -> has l "C4 system calls:") out.Compile_output.report)
         | exception e -> check ("the staged compiler lowers the output (" ^ (match e with Failure m -> m | e -> Printexc.to_string e) ^ ")") false));
   (* 4 *)
   (match lower [ "  measure Z q[0] Z q[2] Z q[4] -> c[0]" ] with

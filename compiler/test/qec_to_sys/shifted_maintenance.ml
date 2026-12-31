@@ -27,7 +27,7 @@ let compile text =
   Sysc.compile ~maintain:false ~keep_ir:true ~opts:[] ~machine ~spec_text qec
 
 (* the first qubit of the block of every round the compiler adds, at n = 3 *)
-let blocks (out : Sysc.output) =
+let blocks (out : Compile_output.output) =
   let unit_ name = List.find (fun (u : Sysc_ir.unit_) -> u.uname = name) out.vsc in
   let found = ref [] in
   let rec go env (p : Sysc_ir.prog) =

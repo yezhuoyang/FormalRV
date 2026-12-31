@@ -19,7 +19,7 @@ open Exact_forms
 open Polynomial_forms
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Address_separation.reset (); Conditional_facts.reset (); Exact_forms.reset (); Farkas_certificates.reset ();

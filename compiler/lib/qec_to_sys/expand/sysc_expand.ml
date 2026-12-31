@@ -319,7 +319,7 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
     (List.rev !walk_requests)
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Expand_checks.reset (); Expand_env.reset (); Expand_extractor.reset (); Expand_ladders.reset ();

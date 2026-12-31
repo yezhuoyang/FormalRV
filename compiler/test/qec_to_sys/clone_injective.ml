@@ -87,7 +87,7 @@ let listing opts =
   let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' (Qec_print.render r.Rules1.file))) in
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
-    (Qec_text_input.parse text)).Sysc.file
+    (Qec_text_input.parse text)).Compile_output.file
 
 (* the periods of the per-block decode loops (binder `rv_dec…`) *)
 let decode_periods (f : Sys_ast.sys_file) : idx list =

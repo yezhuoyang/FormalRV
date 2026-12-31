@@ -60,8 +60,8 @@ let compile opts text =
     (Qec_text_input.parse text)
 
 (* a gadget's span at k = 1 *)
-let span (out : Sysc.output) (name : string) : int =
-  match List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = name) out.Sysc.file.Sys_ast.gadgets with
+let span (out : Compile_output.output) (name : string) : int =
+  match List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = name) out.Compile_output.file.Sys_ast.gadgets with
   | Some g -> (match fold (subst_idx [ ("k", Lit 1) ] g.Sys_ast.gspan) with
                | Lit n -> n
                | e -> Printf.printf "FAIL frame order: the span of `%s` is not a number at k = 1: %s\n" name (pp e); exit 1)
@@ -96,7 +96,7 @@ let () =
   check (Printf.sprintf "the option shortens `grid` (%d ns with it, %d without, at k = 1)" (span ordered "grid") (span plain "grid"))
     (span ordered "grid" < span plain "grid");
   check "the round helper is as it was" (span ordered "surfaceRound" = span plain "surfaceRound");
-  let line (out : Sysc.output) = List.find_opt (fun l -> has l "C4 record frames") out.Sysc.report in
+  let line (out : Compile_output.output) = List.find_opt (fun l -> has l "C4 record frames") out.Compile_output.report in
   check "without the option the report has no record-frame line" (line plain = None);
   (match line ordered with
    | Some l ->

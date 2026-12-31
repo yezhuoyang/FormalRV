@@ -34,13 +34,13 @@ let source = String.concat "\n"
 let qec = lazy (Qec_lowering.compile_with Qec_lowering.Chain code (Qppm_parse.parse_file source)).Rules1.file
 
 let listing ?(opts = base) text =
-  Sysc.point := Some [];
+  Parameter_point.point := Some [];
   let machine = Sysc_machine.of_text text in
   let strip s = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' s)) in
-  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine_inputs:(Sysc.machine_inputs text) ~machine
+  let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine_inputs:(Machine_text.machine_inputs text) ~machine
       ~spec_text:"" (Qec_text_input.parse (strip (Qec_print.render (Lazy.force qec)))) in
-  Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
+  Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file
 
 let contract_of text =
   let rec find = function
@@ -87,10 +87,10 @@ let () =
   let request = Sys_ast.mk (Sys_ast.RequestMagic 1) in
   Sysc_machine.factory_supply := true;
   check "the qubit derivation reads a supply request to its window's end"
-    (Sysc.op_hold (Sysc_machine.of_text (supply 135000)) request = Some (Gexpr.Lit 135000));
+    (Gadget_qubits.op_hold (Sysc_machine.of_text (supply 135000)) request = Some (Gexpr.Lit 135000));
   Sysc_machine.factory_supply := false;
   check "without a supply, to its hold"
-    (Sysc.op_hold (Sysc_machine.of_text plain) request = Some (Gexpr.Lit (Sysc_machine.magic_hold (Sysc_machine.of_text plain) 1)));
+    (Gadget_qubits.op_hold (Sysc_machine.of_text plain) request = Some (Gexpr.Lit (Sysc_machine.magic_hold (Sysc_machine.of_text plain) 1)));
   (match Sys.getenv_opt "FS_OUT" with
    | Some d -> write (d ^ "/off.sysprog") off; write (d ^ "/on.sysprog") on; write (d ^ "/slow.sysprog") slow
    | None -> ());

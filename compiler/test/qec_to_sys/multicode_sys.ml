@@ -86,10 +86,10 @@ let compile ~mode text =
   Fun.protect ~finally:(fun () -> Expand_maintenance.explicit_maintenance := false) @@ fun () ->
   let out = Sysc.compile ~maintain:(mode = `Background) ~keep_ir:false ~opts:[]
       ~machine:(Sysc_machine.of_text machine_text) ~spec_text f in
-  (out, Sys_render.render out.Sysc.file)
+  (out, Sys_render.render out.Compile_output.file)
 
-let report_has (out : Sysc.output) needle = List.exists (fun l -> has l needle) out.Sysc.report
-let accepted what (out : Sysc.output) =
+let report_has (out : Compile_output.output) needle = List.exists (fun l -> has l needle) out.Compile_output.report
+let accepted what (out : Compile_output.output) =
   check (what ^ ": C2 accepts every helper against its own code")
     (report_has out "match the declared codes `Surface`, `YokedSurface2D_d3_w4`");
   check (what ^ ": C4 accepts") (report_has out "C4 system calls:");

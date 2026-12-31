@@ -245,7 +245,7 @@ let staged ?also ?(opts = []) label n text =
         let mine = String.sub spec_text at (String.length spec_text - at) in
         spec_text ^ "spec " ^ g ^ String.sub mine 11 (String.length mine - 11) in
   match Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text (machine n)) ~spec_text (Qec_text_input.parse text) with
-  | out -> out.Sysc.report
+  | out -> out.Compile_output.report
   | exception e -> check (label ^ " compiles: " ^ (match e with Failure m -> m | e -> Printexc.to_string e)) false; []
 
 let () =

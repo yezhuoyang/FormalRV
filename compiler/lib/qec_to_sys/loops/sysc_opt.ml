@@ -38,7 +38,7 @@ let rec peel_first (p : prog) : prog =
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Distance_split.reset (); Presence_split.reset (); Range_split.reset (); Unit_rewrites.reset ()

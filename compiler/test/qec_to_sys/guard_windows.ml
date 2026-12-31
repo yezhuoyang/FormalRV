@@ -64,8 +64,8 @@ let has (s : string) (sub : string) : bool =
 let () =
   let base = [ "pack-calls"; "pack-loops"; "pipeline-loops" ] in
   let windows = base @ [ "guard-windows" ] in
-  let trips o = Pipeline_fixture.trips ~test o.Sysc.file in
-  let in_order o = List.exists (fun l -> has l "C6 trips:" && has l " 0 not proved, 0 overlapping loops unverified") o.Sysc.report in
+  let trips o = Pipeline_fixture.trips ~test o.Compile_output.file in
+  let in_order o = List.exists (fun l -> has l "C6 trips:" && has l " 0 not proved, 0 overlapping loops unverified") o.Compile_output.report in
   List.iter (fun (order, whole, held) ->
     let text = Pipeline_fixture.fresh_zero ~test (Pipeline_fixture.qec ~test ~wires:5 (src order)) in
     let plain = Pipeline_fixture.compile base text and win = Pipeline_fixture.compile windows text in
@@ -76,7 +76,7 @@ let () =
     check (order ^ ": every pair of two trips on a common cell is proved in order") (in_order win);
     let without opt =
       let o = List.filter (fun x -> x <> opt) in
-      render (Pipeline_fixture.compile (o windows) text).Sysc.file = render (Pipeline_fixture.compile (o base) text).Sysc.file in
+      render (Pipeline_fixture.compile (o windows) text).Compile_output.file = render (Pipeline_fixture.compile (o base) text).Compile_output.file in
     check (order ^ ": nothing changes without `pack-loops`") (without "pack-loops");
     check (order ^ ": nothing changes without `pipeline-loops`") (without "pipeline-loops"))
     [ ("os", 115000, 24950); ("so", 115000, 24950); ("sos", 139950, 74850) ];

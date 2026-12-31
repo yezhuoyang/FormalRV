@@ -51,10 +51,10 @@ let compile ~mode ~qubits text =
   Fun.protect ~finally:(fun () -> Expand_maintenance.explicit_maintenance := false) @@ fun () ->
   let out = Sysc.compile ~maintain:(mode = `Background) ~keep_ir:true ~opts:[]
       ~machine:(Sysc_machine.of_text (machine_text qubits)) ~spec_text:(spec_text qubits) f in
-  (f, out, Sys_render.render out.Sysc.file)
+  (f, out, Sys_render.render out.Compile_output.file)
 
 (* calls of [name] the program unit makes at its witness, loops multiplied out (P4 program) *)
-let calls (f : Qec_ast.qec_file) (out : Sysc.output) name =
+let calls (f : Qec_ast.qec_file) (out : Compile_output.output) name =
   let env = List.map (fun (k, v) -> (k, Lit v)) f.Qec_ast.witness in
   let ev e = match fold (subst_idx env e) with Lit v -> v | e -> failwith ("phased maintenance: symbolic " ^ pp e) in
   let rec go (p : Sysc_ir.prog) = match p with
@@ -64,7 +64,7 @@ let calls (f : Qec_ast.qec_file) (out : Sysc.output) name =
     | Guard (_, b) | GuardNot (_, b) -> go b
     | Cases (_, alts) -> List.fold_left (fun m (_, b) -> max m (go b)) 0 alts
     | Call (n, _) -> if n = name then 1 else 0 in
-  let prog = List.find (fun (u : Sysc_ir.unit_) -> u.Sysc_ir.uprogram) out.Sysc.vsc in
+  let prog = List.find (fun (u : Sysc_ir.unit_) -> u.Sysc_ir.uprogram) out.Compile_output.vsc in
   go prog.Sysc_ir.ubody
 
 (* Steane: its three X checks every round, its three Z checks every [zs] rounds. *)
@@ -78,7 +78,7 @@ let prog ~params ~code ~blocks ~anc lines =
     @ [ ""; Printf.sprintf "program[LogicData: %d, c: 0, ancilla: %s] (%s[%d] LogicData):"
               blocks anc code.Code.name blocks ] @ lines @ [ "" ])
 
-let report_has (out : Sysc.output) needle = List.exists (fun l -> has l needle) out.Sysc.report
+let report_has (out : Compile_output.output) needle = List.exists (fun l -> has l needle) out.Compile_output.report
 
 let () =
   (* ---- Steane, background ---- *)
@@ -165,7 +165,7 @@ let () =
   let f, out, _ = compile ~mode:`Explicit ~qubits:200 (three "xs" 7) in
   ignore f;
   let decodes = List.length (List.filter (fun l -> has l "decode") (String.split_on_char '\n'
-      (Sys_render.render out.Sysc.file))) in
+      (Sys_render.render out.Compile_output.file))) in
   check "explicit mode decodes its phase groups" (decodes >= 2);
   (* ---- the yoked fixture ---- *)
   (match Sys.argv with

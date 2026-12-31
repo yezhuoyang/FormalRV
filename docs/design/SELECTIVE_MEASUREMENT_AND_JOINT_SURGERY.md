@@ -63,7 +63,7 @@ three CZ gates are conjugated into the readouts. The three readouts commute with
 blocks of the magic state. For a Toffoli gate the coupling of the target is in X, and the same readouts serve.
 
 The option `--opt ccz-twist`, with `fuse-ccz` or `fuse-toffoli`, makes the compiler write this form (`Rules1`,
-`compiler/lib/qppm_to_qec/rules1.ml`).
+`compiler/lib/qppm_to_qec/rules/`).
 
 ### Where selected factors are lowered
 

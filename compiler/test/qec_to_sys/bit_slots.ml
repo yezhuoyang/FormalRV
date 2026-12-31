@@ -58,7 +58,7 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
                "trip-clocks" ]
 let compile opts =
   Sys_render.render (Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
-     (Qec_text_input.parse qec)).Sysc.file
+     (Qec_text_input.parse qec)).Compile_output.file
 
 let lines s = String.split_on_char '\n' s
 (* the part of a loop's header after ` step `, and the part of a gadget's header after ` spans ` *)

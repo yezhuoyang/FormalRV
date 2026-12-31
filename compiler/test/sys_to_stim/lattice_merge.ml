@@ -81,17 +81,17 @@ let case ?(opts = [ "lattice-surgery" ]) ?(no_guard_between = false) name ~prefi
    | Some dir -> Out_channel.with_open_bin (Filename.concat dir (name ^ ".qec")) (fun oc -> output_string oc text) | None -> ());
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text)
       ~spec_text (Qec_text_input.parse text) in
-  let gadgets = out.Sysc.file.Sys_ast.gadgets in
+  let gadgets = out.Compile_output.file.Sys_ast.gadgets in
   let mine = List.filter (fun (g : Sys_ast.gadget) -> String.starts_with ~prefix g.Sys_ast.gname) gadgets in
   if Sys.getenv_opt "LATTICE_COUNT" = Some "1" then Printf.printf "%s: %d units\n" name (List.length mine);
   check (Printf.sprintf "%s: %d round units of %s (%d)" name units prefix (List.length mine))
     (Sys.getenv_opt "LATTICE_COUNT" = Some "1" || List.length mine = units);
   check (name ^ ": no CZ ladder onto the logical rows")
-    (not (List.exists (fun (o : Sys_ast.op) -> o.Sys_ast.kind = Sys_ast.Gate2q "CZ") (ops out.Sysc.file.Sys_ast.body)));
+    (not (List.exists (fun (o : Sys_ast.op) -> o.Sys_ast.kind = Sys_ast.Gate2q "CZ") (ops out.Compile_output.file.Sys_ast.body)));
   check (name ^ ": C2 accepts the round units' rows")
-    (List.exists (fun l -> String.starts_with ~prefix:"C2 templates" l) out.Sysc.report);
+    (List.exists (fun l -> String.starts_with ~prefix:"C2 templates" l) out.Compile_output.report);
   if no_guard_between then begin
-    let marks = guards_between_units ~prefix out.Sysc.file.Sys_ast.body in
+    let marks = guards_between_units ~prefix out.Compile_output.file.Sys_ast.body in
     let rec after_unit seen_unit = function
       | [] -> []
       | (true, _) :: rest -> after_unit true rest
@@ -101,7 +101,7 @@ let case ?(opts = [ "lattice-surgery" ]) ?(no_guard_between = false) name ~prefi
       (List.for_all (fun rest -> not (List.exists fst rest)) (after_unit false marks))
   end;
   (* through the printed text, as the exporter reads listings *)
-  let parsed = Sys_text_input.parse (Sys_render.render out.Sysc.file) in
+  let parsed = Sys_text_input.parse (Sys_render.render out.Compile_output.file) in
   let machine = if parsed.machine <> [] then parsed.machine
     else (Sys_text_input.parse (machine_text ^ "\nprogram:\n")).machine in
   let bound = Noise_profile.bind (Noise_profile.read (Test_support.repo "compiler/test/fixtures/sys_stim/si1000.noise")) ~machine in

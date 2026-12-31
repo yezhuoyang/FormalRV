@@ -66,7 +66,7 @@ verdicts with and without the switch.
 ## The staged compiler
 
 - **Conflicts in a loop body.** Pipelining needs to know which pairs of statements touch a common qubit or
-  record. `conflict_matrix` in `compiler/lib/qec_to_sys/sysc_schedule.ml` answers this for all pairs
+  record. `conflict_matrix` in `compiler/lib/qec_to_sys/schedule/conflicts.ml` answers this for all pairs
   together: accesses with the same symbolic part are swept as intervals, and the prover is asked only about
   distinct pairs of spans that are still undecided.
 - **Fewer prover calls.** If the difference of two addresses has only positive coefficients, a proof that

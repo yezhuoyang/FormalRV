@@ -22,7 +22,7 @@
    respect the dependences (C6). *)
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Allocation_overlap.reset (); Canonical_keys.reset (); Declared_spans.reset (); Kept_schedule.reset ();

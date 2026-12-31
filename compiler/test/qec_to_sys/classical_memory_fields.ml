@@ -27,7 +27,7 @@ let () =
   if List.mem_assoc "classical_memory" fields || List.mem_assoc "decoder_window_rounds" fields then
     failwith "an undeclared field was invented";
   let staged = Sysc_machine.of_text plain in
-  if Sysc.machine_block staged <> [ plain ] then failwith "the block changed without the fields";
+  if Machine_text.machine_block staged <> [ plain ] then failwith "the block changed without the fields";
   if staged.Sysc_machine.classical_memory <> None || staged.Sysc_machine.decoder_window_rounds <> None then
     failwith "staged machine invented a field";
   (* Declared, in either order in the source: printed last, memory before window. *)
@@ -35,7 +35,7 @@ let () =
     let text = "machine { " ^ block_fields ^ suffix ^ " }" in
     let fields = Machine_decl.required_of_text text in
     let printed = "machine { " ^ block_fields ^ expected ^ " }" in
-    if Sysc.machine_block (Sysc_machine.of_text text) <> [ printed ] then failwith ("block: " ^ suffix);
+    if Machine_text.machine_block (Sysc_machine.of_text text) <> [ printed ] then failwith ("block: " ^ suffix);
     if List.sort compare (Machine_decl.parse_line printed) <> List.sort compare fields then
       failwith ("roundtrip: " ^ suffix))
     [ memory, memory; window, window; memory ^ window, memory ^ window; window ^ memory, memory ^ window ];

@@ -50,7 +50,7 @@ The output name must end in `.sysprog`; a stage folder is written as a folder
             parse     admit     expand    maintain  syscalls  allocate  schedule  assemble
 ```
 
-`Sysc.compile` in `sysc.ml` runs the chain. The checks run inside it, in this order.
+`Sysc.compile` in `driver/sysc.ml` runs the chain, one module of `driver/` per stage. The checks run inside it, in this order.
 
 | Step | Job | Output | OCaml | Lean module of the check |
 |---|---|---|---|---|
@@ -366,7 +366,7 @@ These rules of the scheduler are always on.
 ### 4.6a Options
 
 `--opt a,b` turns on options; without it the compiler runs the plain chain. The list is
-`Sysc.optimizations` in `sysc.ml`; the options with a value are parsed beside it. Code comments call the
+`Compile_options.optimizations` in `driver/compile_options.ml`; the options with a value are parsed beside it. Code comments call the
 group of `presence-split` and `dyadic-clocks` S3, `distance-loops` S4 and `call-ranges` S5.
 
 How to read the tables:
@@ -591,7 +591,7 @@ blocks apart (see [Limits](#limits)).
 
 C2, C4 and C6 read one intermediate program, so a fault of a later pass is outside them. L1, L2 and L3 read the
 final listing as the printer writes it, with the code, the machine and the `.qec`. They run on every
-compile (`Sysc.listing_report`, `sysc_listing.ml`) and refuse on failure.
+compile (`Listing_report.listing_report`, `listing/`) and refuse on failure.
 
 **L1, helpers.** Every helper body is read in time order.
 
@@ -638,7 +638,7 @@ quotients, powers, prefix maxima and sums. `SYSC_CERT_OUT=FILE` writes the certi
 ### 4.8 The passes after C2 keep the operations
 
 C2 judges the gates of the VPC. K4, K5 and K6 carry that judgement to the listing, unit by unit and for all
-parameters (`sysc_keep.ml`). A failure refuses the compile.
+parameters (`keep/`). A failure refuses the compile.
 
 | Check | Statement |
 |---|---|
@@ -682,7 +682,7 @@ listing and the prover are described in 4.7, the operation checks in 4.8.
 | `Order`, `Trips`, `Spans`, `Monotone` | `Scope_order.c6_order`, `c6_trips`, `c6_spans`, `nondecreasing` | `check_sound`, `trips_ordered`, `within_span`, `nondecreasing_sound` |
 | `Census`, `Records` | `Sysc_listing` | `census_eq`, `census_keeps`, `group_exact`, `check_sound` |
 | `Certificate`, `ProverFacts` | `Sysc_prove`, `Sysc_lin` | `checkTree_sound`, one lemma per fact |
-| `Chain` | `Sysc.compile_shared` | `resource_sound`, `unit_resource_sound`, `loop_ordered`, `loop_trips_ordered` |
+| `Chain` | `Sysc.compile_once` | `resource_sound`, `unit_resource_sound`, `loop_ordered`, `loop_trips_ordered` |
 
 `Chain.resource_sound` joins them for one execution of a listing at one point. From the verdicts of K6, L2, C6
 and C5 it concludes that the demanded work is executed, that dependent operations are ordered, that every
@@ -705,16 +705,16 @@ with the name of a paper (for example "Pinnacle F22"); those are not in this tab
 
 | Rule | Statement | Where |
 |---|---|---|
-| F5 | A route licenses the gates that follow it until another route, request or release touches one of its qubits. Scheduling keeps this per route. | `sysc_schedule.ml` |
-| F15 | The last decode job of a split decode is present exactly when bits remain. | `Decode_batch`, `sysc_schedule.ml` |
-| F16, F17, F18 | The VM does not judge the gate content of a listing (F16), whether it does the demanded work (F17), or whether decodes read the records they need (F18). L1, L2 and L3 do. | `sysc_listing.ml` |
-| F20 | The gate content of units that are not helpers is judged by K4, K5 and K6 with C2. | `sysc_keep.ml` |
+| F5 | A route licenses the gates that follow it until another route, request or release touches one of its qubits. Scheduling keeps this per route. | `schedule/` |
+| F15 | The last decode job of a split decode is present exactly when bits remain. | `Decode_batch`, `schedule/` |
+| F16, F17, F18 | The VM does not judge the gate content of a listing (F16), whether it does the demanded work (F17), or whether decodes read the records they need (F18). L1, L2 and L3 do. | `listing/` |
+| F20 | The gate content of units that are not helpers is judged by K4, K5 and K6 with C2. | `keep/` |
 | F21 | Bits decoded from bands of the `.qec` and from invented bands are counted apart, so one cannot stand for the other. | L2 |
 | F23 | A masked family extraction may decode slots of members that it did not write; L3 accepts such a unit only when the writes match with every member present, and lists it. | L3 |
-| F26 | A copied loop renames its groups together with the base addresses that name them. | `sysc_opt.ml` |
+| F26 | A copied loop renames its groups together with the base addresses that name them. | `loops/` |
 | F31 | The declared data register is compared with the program's. When it is symbolic, the point decides; without a point the report says `NOT DECIDED`. | L1 |
 | F32 | Operations of different trips of one loop keep their order. | `Trip_order.c6_trips` |
-| F33 | A call that is a barrier raises the service peaks of its caller to those of the callee. | `sysc_schedule.ml` |
+| F33 | A call that is a barrier raises the service peaks of its caller to those of the callee. | `schedule/` |
 | F34 | C6 trips reads the later trip at its own index. | `c6_trips` |
 | F35 | An atom depends on a loop index when its expression mentions the index. | `c6_trips` |
 | F36 | Accesses whose symbolic terms differ are compared too: a proved conflict refuses, an undecided pair is listed. | `c6_trips` |
@@ -723,13 +723,13 @@ with the name of a paper (for example "Pinnacle F22"); those are not in this tab
 | F43 | Members of a family are distinct when a clause of the unit says that the index map is injective. | `expand_checks.ml` |
 | F44 | The decoder count of the maintenance contract is the least one that keeps up. | `derive-decoders` |
 | F50 | Measure qubits of maintained blocks count in the qubit budget. | test `program_point_budget` |
-| F54 | Bases of fan-out workspaces are compared by linear forms. | `sysc_listing.ml` |
-| F56 | At a symbolic distance, the pipeliner first decides which pairs of accesses can meet. | `sysc_schedule.ml` |
+| F54 | Bases of fan-out workspaces are compared by linear forms. | `listing/` |
+| F56 | At a symbolic distance, the pipeliner first decides which pairs of accesses can meet. | `schedule/` |
 | F57 | F42 also covers programs with several code families and phased maintenance. | `reserve-maintenance` |
-| F58 | Only an exact live peak may refuse a call; an estimate may not. | `sysc_schedule.ml` |
-| F59 | The live peak of a pipelined loop is `ceil(S / P)` times that of a trip. | `sysc_schedule.ml` |
-| F61 | Bases are also compared in the normal form of the printer. | `sysc_listing.ml` |
-| F62 | The pipeliner tests the bound of an overlap window before it asks the prover. | `sysc_schedule.ml` |
+| F58 | Only an exact live peak may refuse a call; an estimate may not. | `schedule/` |
+| F59 | The live peak of a pipelined loop is `ceil(S / P)` times that of a trip. | `schedule/` |
+| F61 | Bases are also compared in the normal form of the printer. | `listing/` |
+| F62 | The pipeliner tests the bound of an overlap window before it asks the prover. | `schedule/` |
 | F63 | The width of a range of blocks does not depend on where the range is placed. | `expand_extract.ml` |
 | F64 | Order facts for quotients by symbolic divisors and for prefix maxima. | `Sysc_prove.order_facts`, `ProverFacts`, test `order_facts` |
 | F67 | A packed guard starts after the read of its selector. | test `guard_after_read` |
@@ -745,10 +745,10 @@ with the name of a paper (for example "Pinnacle F22"); those are not in this tab
 | F77 | Pipelined bodies of up to 1,024 items. | `wide-loops` |
 | F78, F80 | A packed guard is placed by the times of its accesses. | `guard-windows` |
 | F79 | C6 trips lists every loop that it cannot read, and counts the pairs that it examined. | `c6_trips` |
-| F81 | K6 gives `(x - a) - b` one key, also for symbolic `a` and `b`. | `sysc_keep.ml`, test `keep_monus` |
+| F81 | K6 gives `(x - a) - b` one key, also for symbolic `a` and `b`. | `keep/`, test `keep_monus` |
 | F82 | The decoder window of a streamed decode opens before its statement and is charged with everything placed there. | `stream-decodes`, test `decoder_latency` |
 | F83 | The declared table `tSynth` of a point must equal the T counts of the certified words; otherwise the compile is refused. | `Rotation_synthesis.declared_t_mismatch`, test `staged_refusal_report` |
-| F84 | The program's budget of live ancillas is evaluated at the point. | `sysc.ml` |
+| F84 | The program's budget of live ancillas is evaluated at the point. | `driver/live_budgets.ml` |
 | F85 | An instance of a quantified clause is derived once, in its outermost scope. | `reuse-instances` |
 | F86 | A saved P6 result carries the listing tables that it refers to. | `SYSC_P6_CACHE` |
 | F87 | A nested truncated subtraction that appears only after a common part cancels has one key too. | `normal-keys` |

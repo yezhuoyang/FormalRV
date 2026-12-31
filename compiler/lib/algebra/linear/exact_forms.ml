@@ -48,7 +48,7 @@ let fact_uses = ref 0
    derived without facts must not stand in where the facts can make a subtraction exact. *)
 let fact_memo : (int * ((string * int) list * int)) PhysMemo.t = PhysMemo.create ()
 
-(* `exact-quotients` (off unless named; set by Sysc.compile_shared, read here and by Sysc_prove):
+(* `exact-quotients` (off unless named; set by Sysc.compile_once, read here and by Sysc_prove):
    a quotient by a literal g of a form whose terms all have coefficients that are multiples of g
    is that form's quotient, (g*Q + r)/g = Q + r/g for every integer Q and natural r, since g*Q is
    a multiple of g; n % g = n - g*(n/g); a factor of constant form scales the other; and a truncated subtraction of

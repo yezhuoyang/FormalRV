@@ -56,7 +56,7 @@ The second rule keeps the summary of a gadget valid: a call cannot reserve a dec
 ## The compiler
 
 `qec_sys_staged --opt stream-decodes` emits the streamed form for each decode of a literal syndrome band over
-a literal number of rounds (`compiler/lib/qec_to_sys/sysc_schedule.ml`).
+a literal number of rounds (`compiler/lib/qec_to_sys/schedule/service_demand.ml`).
 
 | Option | Effect |
 |---|---|
