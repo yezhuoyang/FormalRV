@@ -25,7 +25,8 @@ open Sysc_ir
 module S = Sys_ast
 open Canonical_keys
 open Operation_keys
-open Trip_order
+open Monotone
+open Serial_loops
 open Allocation_overlap
 open Presence_bounds
 
@@ -241,9 +242,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
        (Beverland2022's tail multiplication, `for t1 < numMults % 2`) *)
     | S.ForRange (v, lo, hi, _, b) when !empty_ranges && Sysc_ir.at_most_one lo hi && free lo ->
         let count = fold (Sub (hi, lo)) in
-        Option.map
-          (List.map (fun e -> fold (Mul (count, e))))
-          (ends binders (S.map_indices (fun e -> fold (subst_idx [ (v, lo) ] e)) b))
+        Option.map (List.map (fun e -> fold (Mul (count, e)))) (ends binders (only_trip v lo b))
     | S.ForRange (v, lo, hi, per, b) -> (
         (* one trip at most: the period plays no part *)
         let per = if Sysc_ir.at_most_one lo hi then Lit 0 else per in
@@ -564,11 +563,8 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                           (pp (fold per))
                           (List.length rep.span_open = open0)
                           (after_base ());
-                      if List.length rep.span_open = open0 && after_base () then begin
-                        let key = (name, v, pp (fold per)) in
-                        Hashtbl.replace serial_fits key
-                          (1 + Option.value ~default:0 (Hashtbl.find_opt serial_fits key))
-                      end)
+                      if List.length rep.span_open = open0 && after_base () then
+                        record_fit ~unit_name:name ~binder:v ~step:(pp (fold per)))
                   @@ fun () ->
                   match table_rule with
                   | Some None -> rep.span_proved <- rep.span_proved + 1

@@ -82,14 +82,12 @@ let empty () = { ge = []; zeros = []; values = []; memo = Phys.create 256; forms
 (* A fact over integers: `g*(c1*m1 + ...) + k >= 0` gives `c1*m1 + ... + floor(k/g) >= 0`,
    every monomial being an integer. *)
 let tighten (p : poly) : poly =
-  let rec gcd a b = if b = 0 then abs a else gcd b (a mod b) in
-  let g = Mono.fold (fun m k acc -> if m = [] then acc else gcd acc k) p 0 in
+  let g = Mono.fold (fun m k acc -> if m = [] then acc else Integers.gcd acc k) p 0 in
   if g <= 1 then p
   else
-    let fdiv a b = if a >= 0 then a / b else -((-a + b - 1) / b) in
     Mono.filter_map
       (fun m k ->
-        let q = if m = [] then fdiv k g else k / g in
+        let q = if m = [] then Integers.floor_div k g else k / g in
         if q = 0 then None else Some q)
       p
 

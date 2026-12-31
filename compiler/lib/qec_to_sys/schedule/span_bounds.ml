@@ -144,7 +144,6 @@ let exclusive_max (e : idx) : idx =
     | Mul (x, p) when pres p <> None -> Some (Option.get (pres p), x)
     | _ -> None
   in
-  let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
   let rec go e =
     match e with
     | Add _ -> (

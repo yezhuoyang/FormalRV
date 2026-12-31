@@ -289,7 +289,6 @@ let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx
   let by_numerators (pmin : idx) (pmax : idx) =
     match (fold plo, fold pmin, fold pmax) with
     | Div (y, Lit k), Div (x0, Lit k0), Div (x1, Lit k1) when k > 0 && k0 = k && k1 = k -> (
-        let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
         let ts = summands (fold phi) in
         let same a b = fold a = fold b || try Sysc_prove.equal ~ctx a b with _ -> false in
         let has_y = List.exists (fun t -> same t (Div (y, Lit k))) ts in
@@ -320,7 +319,6 @@ let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx
    blocks and every span above it would read the base, a formal of the gadget, which callers
    substitute level by level (F63: refused by the scope check of a caller two levels up). *)
 let range_width (plo : idx) (phi : idx) : idx =
-  let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
   let lo = fold plo in
   let rec drop = function
     | [] -> None

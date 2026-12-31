@@ -16,7 +16,6 @@ type span_report = {
    two weights, a where x0 >= 1 and b where x0 = 0.  [deep]: a term is any product with one
    presence factor (`5*(k*p)`), not only `c*p`. *)
 let presence_split ?(deep = false) (e : idx) : (idx * idx * idx) option =
-  let rec summands e = match e with Add (a, b) -> summands a @ summands b | e -> [ e ] in
   let classify t =
     let pres = function
       | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) -> Some (x, false)

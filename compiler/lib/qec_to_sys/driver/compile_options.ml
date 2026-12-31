@@ -193,6 +193,6 @@ let set_prover_options (opts : string list) =
   Linear_facts.normal_keys := List.mem "normal-keys" opts;
   Linear_facts.opaque_keys := List.mem "opaque-keys" opts;
   Allocation_overlap.presence_cap := List.mem "presence-cap" opts;
-  Trip_order.empty_ranges := List.mem "empty-ranges" opts;
+  Serial_loops.empty_ranges := List.mem "empty-ranges" opts;
   Sysc_prove.atom_bounds_checks := List.mem "atom-bounds" opts;
   Work_demand.census_forms := List.mem "census-forms" opts

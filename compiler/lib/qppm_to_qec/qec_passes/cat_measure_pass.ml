@@ -113,8 +113,6 @@ let by_trips (target : ltarget) : ((string * int) list * placed list) list optio
         else Some (List.map (fun (env, ps) -> (env, List.filter_map Fun.id ps)) cases)
   with Refused _ -> None
 
-let floor_div a k = if a >= 0 then a / k else -((-a + k - 1) / k)
-
 (* An index as an affine form: its constant and the coefficients of its names, subtraction read as
    exact, a product with a constant form, and a quotient or remainder by k of a form whose
    coefficients k divides (`(k·m + c) / k = m + ⌊c / k⌋`, `(k·m + c) mod k = c mod k`, for an
@@ -143,8 +141,8 @@ let rec affine (e : idx) : (int * (string * int) list) option =
           if List.exists (fun (_, x) -> x mod k <> 0) xs then None
           else
             match e with
-            | Div _ -> Some (floor_div c k, List.map (fun (v, x) -> (v, x / k)) xs)
-            | _ -> Some (c - (k * floor_div c k), []))
+            | Div _ -> Some (Integers.floor_div c k, List.map (fun (v, x) -> (v, x / k)) xs)
+            | _ -> Some (c - (k * Integers.floor_div c k), []))
   | _ -> None
 
 (* [a - b] as a number: by folding, else by the two affine forms, which is exact when neither
@@ -212,7 +210,7 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
               match o with
               | `At at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
               | `Off (c, s) ->
-                  let q = floor_div (j + c) n in
+                  let q = Integers.floor_div (j + c) n in
                   let at = s + j + c - (q * n) in
                   let patch =
                     fold_
@@ -264,7 +262,7 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
                        List.find (fun ((_, _, _, ms), _) -> List.exists (fun (g, _, _) -> g == f) ms) chosen
                      in
                      let _, c, s = List.find (fun (g, _, _) -> g == f) members in
-                     let q = floor_div (j + c) n in
+                     let q = Integers.floor_div (j + c) n in
                      let at = s + j + c - (q * n) in
                      let patch =
                        fold_

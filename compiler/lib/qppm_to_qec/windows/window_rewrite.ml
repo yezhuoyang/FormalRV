@@ -1,6 +1,7 @@
 (* Surgery windows, the rewrite: windows in place of trips, and the readers of their records. *)
 
 open Gexpr
+open Integers
 open Qec_ast
 open Window_affine
 open Window_operands
@@ -49,7 +50,6 @@ let runs_of env (pr : product) (mv : moved) : runs =
   let k = env.wires in
   let ws = Array.of_list mv.ws in
   let nw = Array.length ws in
-  let rec gcd x y = if y = 0 then x else gcd y (x mod y) in
   let q = mv.a / gcd mv.a k and tper = k / gcd mv.a k in
   let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (lit p.logical))) pr.pfac in
   let label0 (w : win) = mv.b + (mv.a * w.wr1) - (k * w.wblk) in

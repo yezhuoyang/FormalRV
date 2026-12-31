@@ -85,9 +85,8 @@ let max_modulus = 8
 let max_common = 24
 
 let common_modulus (ks : int list) : int =
-  let rec gcd a b = if b = 0 then a else gcd b (a mod b) in
   let ms = List.filter (fun k -> k >= 2) ks in
-  let l = List.fold_left (fun l k -> if l > max_common then l else l / gcd l k * k) 1 ms in
+  let l = List.fold_left (fun l k -> if l > max_common then l else l / Integers.gcd l k * k) 1 ms in
   if ms = [] then List.fold_left max 0 ks else if l <= max_common then l else List.fold_left max 0 ms
 
 (* fold, or the expression as it is when folding overflows (`2^bits` at a specialised point) *)

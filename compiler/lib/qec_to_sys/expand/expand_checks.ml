@@ -262,7 +262,6 @@ let names_hash (hex : string) (c : idx) : bool =
    A binding can expose the next (`segStride*(u/segLen)` needs segLen first), so the formals are tried again
    while one is bound. *)
 let bind_expression_formals (unit_name : string) (p : idx) (g : idx) : idx =
-  let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
   let rec subterms e =
     e
     ::
@@ -319,7 +318,6 @@ let members_enumerated (fn : Qec_ast.fan) (p : idx) : bool =
   match (fold fn.Qec_ast.flo, fold fn.Qec_ast.fhi) with
   | Lit lo, Lit hi when hi - lo >= 2 && hi - lo <= max_enumerated_members -> (
       let v = fn.Qec_ast.fbinder in
-      let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
       let h = List.filter (fun t -> List.mem v (expr_vars t)) (summands p) in
       h <> []
       && List.for_all (fun t -> List.for_all (( = ) v) (expr_vars t)) h
@@ -458,7 +456,6 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
               | _ -> false)
           | _ -> false
         in
-        let rec summands = function Add (a, b) -> summands a @ summands b | e -> [ e ] in
         (* with `clone-requires`, only the summands of g(u) that mention v: g(u) = A + h(u) with A free of v,
            so the clause's g(m) <> g(n) for m <> n is h(m) <> h(n), and the patch B + h(v), B free of v, is
            injective whatever A is (a copy's formal standing alone, `posBase`, need not be bound) *)

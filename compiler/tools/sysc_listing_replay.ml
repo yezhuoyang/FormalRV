@@ -14,14 +14,7 @@ open Formalrv_compile
 let replay_point (units : Sysc_ir.unit_ list) =
   match Sys.getenv_opt "SYSC_REPLAY_POINT" with
   | Some file ->
-      let params =
-        List.filter_map
-          (fun l ->
-            match String.split_on_char '=' (String.trim l) with
-            | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
-            | _ -> None)
-          (String.split_on_char '\n' (Artifact_io.read_file file))
-      in
+      let params = Point_file.read_numbers file in
       let b = Sysc_box.compute ~params ~roots:[] units in
       (Allocation_overlap.point_env := fun n -> Some (Sysc_box.env_of b n));
       Work_demand.l2_point_envs := Some (Sysc_box.envs_of b)
@@ -361,7 +354,7 @@ let () =
              !Allocation_overlap.c6_point_proved);
         Scope_order.c6_gadgets := file.Sys_ast.gadgets;
         Hashtbl.reset Scope_order.c6_footprints;
-        let tr = { Trip_order.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
+        let tr = Trip_order.report () in
         (* SYSC_TRIPS_MUTATE=1: a control, every literal loop period of 2 or more halved (trips
        overlap that did not): the check must refuse wherever a conflict is then early *)
         let rec halve (p : Sys_ast.prog) : Sys_ast.prog =
@@ -396,18 +389,16 @@ let () =
         Printf.printf
           "C6 trips: %d conflicting trip pairs compared, %d loops not compared, %d not proved, %d \
            unverified, %.1f s\n"
-          tr.Trip_order.trip_pairs tr.Trip_order.trip_not_compared
-          (List.length tr.Trip_order.trip_open)
-          (List.length tr.Trip_order.trip_unverified)
+          tr.Trip_order.pairs tr.Trip_order.not_compared
+          (List.length tr.Trip_order.conflicts)
+          (List.length tr.Trip_order.unverified)
           (Unix.gettimeofday () -. t0);
-        List.iter
-          (fun m -> print_endline ("C6 TRIP UNVERIFIED: " ^ m))
-          (List.rev tr.Trip_order.trip_unverified);
+        List.iter (fun m -> print_endline ("C6 TRIP UNVERIFIED: " ^ m)) (List.rev tr.Trip_order.unverified);
         List.iteri
           (fun i m ->
             if i < match Sys.getenv_opt "SYSC_TRIPS_SHOW" with Some n -> int_of_string n | None -> 40 then
               print_endline ("C6 TRIP OPEN: " ^ m))
-          (List.rev tr.Trip_order.trip_open);
+          (List.rev tr.Trip_order.conflicts);
         exit 3);
   (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3).
      `program` selects the program unit, which L1's fan callers' rule checks too.  Before

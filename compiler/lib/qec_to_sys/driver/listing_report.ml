@@ -41,7 +41,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
   (* the callees' footprints, for a loop of calls as one item *)
   Scope_order.c6_gadgets := file.Sys_ast.gadgets;
   Hashtbl.reset Scope_order.c6_footprints;
-  Hashtbl.reset Trip_order.serial_fits;
+  Hashtbl.reset Serial_loops.fits;
   let rep = Kept_schedule.c6_report in
   rep.Scope_order.ordered <- 0;
   rep.Scope_order.not_compared <- 0;
@@ -74,7 +74,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
   | _ -> ());
   (* C6, dependences between the trips of a loop (F32): from the listing alone *)
-  let tr = { Trip_order.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
+  let tr = Trip_order.report () in
   List.iter
     (fun (g : Sys_ast.gadget) ->
       let t0 = Unix.gettimeofday () in
@@ -83,7 +83,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
       if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C6 trips %-22s %8.2f s\n%!" g.Sys_ast.gname dt)
     file.Sys_ast.gadgets;
   Trip_order.c6_trips ~dur tr "program" file.Sys_ast.body;
-  (match List.rev tr.Trip_order.trip_open with
+  (match List.rev tr.Trip_order.conflicts with
   | x :: rest when not report_only ->
       refuse "C6 (dependences between trips) refused: %s%s" x
         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
@@ -95,12 +95,12 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
       Printf.sprintf
         "C6 trips: %d trip pairs examined (apart in cells or in order in time unless listed), %d loops not \
          compared, %d not proved, %d overlapping loops unverified"
-        tr.Trip_order.trip_pairs tr.Trip_order.trip_not_compared
-        (List.length tr.Trip_order.trip_open)
-        (List.length tr.Trip_order.trip_unverified);
+        tr.Trip_order.pairs tr.Trip_order.not_compared
+        (List.length tr.Trip_order.conflicts)
+        (List.length tr.Trip_order.unverified);
     ]
     (* every overlapping loop the check could not compare: an open obligation, listed in full *)
-    @ List.map (fun m -> "C6 trips unverified: " ^ m) (List.rev tr.Trip_order.trip_unverified)
+    @ List.map (fun m -> "C6 trips unverified: " ^ m) (List.rev tr.Trip_order.unverified)
     @ (if i.lasc = [] then []
        else
          [

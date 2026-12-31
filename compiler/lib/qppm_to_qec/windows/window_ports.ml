@@ -1,6 +1,7 @@
 (* Rewriting a window: what may move, readers cut at a round, and ports hoisted out of a loop. *)
 
 open Gexpr
+open Integers
 open Qec_ast
 open Window_affine
 open Window_operands

@@ -15,9 +15,8 @@
 
 type orbits = { k : int; ell : int; nfree : int }
 
-(* floor division and modulo for possibly negative numerators *)
-let fdiv x y = if x >= 0 then x / y else -((-x + y - 1) / y)
-let fmod x y = x - (y * fdiv x y)
+(* the remainder in [0, y), for possibly negative numerators *)
+let fmod x y = x - (y * Integers.floor_div x y)
 
 (** The whole orbits a progression measures in one block: orbits first_orbit, first_orbit + stride, ...
     ([count] of them), each with ell products. *)
@@ -32,7 +31,7 @@ let windows ?(complete = false) (o : orbits) ~c ~a ~lo ~hi : window list =
   else
     let first = c + (a * lo) and last = c + (a * (hi - 1)) in
     let span = o.nfree * (o.ell - 1) in
-    let b0 = max 0 (fdiv first o.k) and b1 = fdiv last o.k in
+    let b0 = max 0 (Integers.floor_div first o.k) and b1 = Integers.floor_div last o.k in
     let rec go b acc =
       if b > b1 then List.rev acc
       else
@@ -41,7 +40,7 @@ let windows ?(complete = false) (o : orbits) ~c ~a ~lo ~hi : window list =
         (* the hit orbits are r0, r0 + a, ... < nfree *)
         (* orbit o is whole when first <= base + o and base + o + span <= last *)
         let omin = max r0 (first - base) and omax = min (o.nfree - 1) (last - base - span) in
-        let o_lo = r0 + (a * max 0 (fdiv (omin - r0 + a - 1) a)) in
+        let o_lo = r0 + (a * max 0 (Integers.floor_div (omin - r0 + a - 1) a)) in
         (* least hit orbit >= omin *)
         let acc =
           if omax < o_lo || (complete && ((omax - o_lo) / a) + 1 < o.nfree / a) then acc
@@ -66,12 +65,12 @@ let completions (o : orbits) ~c ~a ~lo ~hi : completion list =
   else
     let first = c + (a * lo) and last = c + (a * (hi - 1)) in
     let nl = o.nfree * o.ell in
-    let cdiv x y = -(fdiv (-x) y) in
     let rec go b acc =
       if o.k * b > last then List.rev acc
       else
         let base = o.k * b in
-        let rlo = max lo (cdiv (base - c) a) and rhi = min (hi - 1) (fdiv (base + nl - 1 - c) a) in
+        let rlo = max lo (Integers.ceil_div (base - c) a)
+        and rhi = min (hi - 1) (Integers.floor_div (base + nl - 1 - c) a) in
         let acc =
           if rlo > rhi then acc
           else
@@ -106,7 +105,7 @@ let completions (o : orbits) ~c ~a ~lo ~hi : completion list =
         in
         go (b + 1) acc
     in
-    go (max 0 (fdiv first o.k)) []
+    go (max 0 (Integers.floor_div first o.k)) []
 
 (** The trips of the progression c + a*r (lo <= r < hi) in each block it touches, on orbit labels only:
     (block, first trip, last trip). No orbit condition: a window generator that measures any set of labels
@@ -118,15 +117,15 @@ let block_runs (o : orbits) ~c ~a ~lo ~hi : (int * int * int) list =
   else
     let first = c + (a * lo) and last = c + (a * (hi - 1)) in
     let nl = min (o.nfree * o.ell) o.k in
-    let cdiv x y = -(fdiv (-x) y) in
     let rec go b acc =
       if o.k * b > last then List.rev acc
       else
         let base = o.k * b in
-        let rlo = max lo (cdiv (base - c) a) and rhi = min (hi - 1) (fdiv (base + nl - 1 - c) a) in
+        let rlo = max lo (Integers.ceil_div (base - c) a)
+        and rhi = min (hi - 1) (Integers.floor_div (base + nl - 1 - c) a) in
         go (b + 1) (if rlo > rhi then acc else (b, rlo, rhi) :: acc)
     in
-    go (max 0 (fdiv first o.k)) []
+    go (max 0 (Integers.floor_div first o.k)) []
 
 (** The number of products of the progression that whole-orbit windows measure. *)
 let window_products ?complete o ~c ~a ~lo ~hi =

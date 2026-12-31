@@ -31,5 +31,5 @@ let reset () =
   Kept_schedule.reset ();
   Operation_keys.reset ();
   Scope_order.reset ();
-  Trip_order.reset ();
+  Serial_loops.reset ();
   Point_instances.reset ()
