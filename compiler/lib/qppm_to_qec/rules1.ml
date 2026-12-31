@@ -2904,20 +2904,22 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       result
   (* Record parity.  The family c[e(v)] resolves, for the binder v in
      [0, n), through the same loop exports a guard uses: the reader's binder is
-     scoped so the export's affine inversion and range check apply.  The family
-     must depend on the binder, and the result lands in one fresh record bit. *)
+     scoped so the export's affine inversion and range check apply.  A family whose
+     slot does not name the binder is one record, read in every trip.  The result
+     lands in one fresh record bit. *)
   | ParityC (v, cnt, src, mask, dst) ->
       let n' = of_gexpr cnt in
       if List.exists (fun (b, _, _) -> String.equal b v) c.c_binders then
         refuse "record-parity binder `%s` shadows an enclosing loop binder" v;
       let scoped = { c with c_binders = (v, Lit 0, n') :: c.c_binders } in
       let sel, dsel = of_csite scoped src in
+      let fixed = not (mentions v (of_gexpr src.cidx)) in
       (match sel with
-       | Qec_ast.SelBits (_, b, _) when mentions v b.lo -> ()
+       | Qec_ast.SelBits (_, b, _) when fixed || mentions v b.lo -> ()
        (* A family no statement of this unit writes (the caller's records, e.g. the
           outcomes a gadget measures before calling its phase fixup) is read from the
           kept source record register, one cell per trip, like any other such read. *)
-       | Qec_ast.SelSrc (_, i) when mentions v i -> ()
+       | Qec_ast.SelSrc (_, i) when fixed || mentions v i -> ()
        | _ -> refuse "record-parity family %s[%s] does not resolve to a per-trip band"
                 (Qppm_ast.creg_pretty src.creg) (pp (fold (of_gexpr src.cidx))));
       let bits = { lo = c.c_next; hi = fold (Add (c.c_next, Lit 1)) } in

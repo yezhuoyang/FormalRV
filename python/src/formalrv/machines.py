@@ -1,4 +1,7 @@
-"""Machines to start from.  `dataclasses.replace(machines.EXAMPLE, qubits=20_000)` varies one."""
+"""Machines to start from.  `dataclasses.replace(machines.EXAMPLE, qubits=20_000)` varies one.
+
+`EXAMPLE` is for blocks of nine qubits, the surface code at distance 3; `example(25)` is the same machine
+for blocks of 25."""
 
 from __future__ import annotations
 
@@ -30,6 +33,22 @@ EXAMPLE = Machine(
         qubit_routing_bandwidth=2,
     ),
 )
+
+
+
+def example(block: int) -> Machine:
+    """`EXAMPLE` for a code with `block` data qubits: 25 for the surface code at distance 5."""
+
+    def scaled(qubits: int) -> int:
+        return -(-qubits * block // 9)
+
+    factory = replace(
+        EXAMPLE.factory,
+        output_qubits=block,
+        workspace_qubits=scaled(EXAMPLE.factory.workspace_qubits),
+    )
+    return replace(EXAMPLE, qubits=scaled(EXAMPLE.qubits), factory=factory)
+
 
 NARROW_LINK = replace(EXAMPLE, classical_data_bandwidth=64)
 

@@ -452,6 +452,7 @@ How to read the tables:
 | `independent-trips` | Does the same for a loop of calls that cannot be packed, when their footprints are disjoint at every distance. | |
 | `spacelike-trips` | Keeps the footprint of a spacelike trip fine up to 4,096 entries, so that the next trip starts when the carry is handed over. | With `call-windows`, `case-windows` and `pipeline-carry` of `prepare_qec`. Test `spacelike_trips`. |
 | `frame-layers` | Overlaps the trips of a loop that holds only frame updates, because frames commute. | |
+| `split-parities` | A parity that reads more records at once than the classical link carries becomes one parity per record and a tree of parities of two. | Adds `2n - 1` records. Test `system/split_parities`. |
 | `parity-hulls` | Reads a family of a parity by its affine hull. | Test `parity_hulls`. |
 | `recursion-share` | A unit with `k` self calls per level schedules against `1/k` of every service. | Slower. It serves only a VM rule that adds the peaks of self calls at a symbolic rank. |
 | `memory-tails` | Charges a trip in flight only for what it still holds ([VM_PEAK_STAIRCASE.md](VM_PEAK_STAIRCASE.md)). | Not with `adaptive-pitch`. The listing is valid only for the VM mode `--memory-tails`. Test `memory_tails`. |
@@ -461,6 +462,7 @@ How to read the tables:
 | Option | Effect | Conditions, refusals, cost |
 |---|---|---|
 | `trip-clocks` | A loop whose trip span depends on its index declares `step S(v)` ([DECLARED_TRIP_CLOCKS.md](DECLARED_TRIP_CLOCKS.md)). | |
+| `table-numbers` | Writes a clock that reads only the listing's tables, such as the length of a rotation word, as its number, and decides a trip's span at each index of a loop of at most 64 trips. | Test `system/table_numbers`. |
 | `dyadic-clocks` | Gives a telescoping step to a loop whose span reads `A / 2^E`. | Lean: `ProverFacts.telescope_down`, `telescope_shift`, `Spans.clock_prefix`. |
 | `exact-clocks` | Keeps a constant that is subtracted from such a span in the step, so no idle tail remains. | With `dyadic-clocks`. |
 | `level-clocks` | Gives a telescoping step to a span `L * 2^E` whose factor `L` falls by a constant per trip. | With `dyadic-clocks`. Test `level_clocks`. |
@@ -512,13 +514,13 @@ listing, except where the table says so.
 |---|---|---|
 | `frame-order` | Runs C4c: the `.qec` records and the invented records of a call never meet. | Anything unproved is refused. Test `frame_order`. |
 | `cover-overlap` | Refuses two transversal covers that may face one qubit at the same time (below). | Test `cover_overlap`. |
-| `point-checks` | Lets C5, the C6 spans and L2 decide at the point what they cannot prove for all parameters. The report counts such answers. | Refused without `--point`. Holds at the point only. Tests `c5_at_point`, `c6_at_point`, `l2_at_point`. |
+| `point-checks` | Lets C5, the C6 spans and L2 decide at the point what they cannot prove for all parameters; a C6 span also by its value at every call. The report counts such answers. | Refused without `--point`. Holds at the point only. Tests `c5_at_point`, `c6_at_point`, `l2_at_point`. |
 | `point-ends` | C6 compares ends that are closed at the point by value. | Holds at the point only. |
 | `exact-quotients` | Exact quotients in the linear prover. | Test `exact_quotients`. |
 | `reuse-instances` | Derives an instance of a quantified `requires` clause once, in the outermost scope where it holds. | Sound; can prove less. |
 | `fact-contexts` | Keeps a fact context and its answers between questions. | |
 | `normal-keys`, `opaque-keys` | Compare expressions by a normal form, and opaque atoms by structure. | Can change a schedule. Test `keep_monus`. |
-| `presence-cap`, `empty-ranges`, `atom-bounds` | Leave large presences unexpanded; read a loop of at most one trip as its body; use the literal interval of an atom as a fact. | Test `sysc_lin_fact_atoms`. |
+| `presence-cap`, `empty-ranges`, `atom-bounds` | Leave large presences unexpanded; drop a loop without a trip on any trip around it, and write a loop of one trip as its body when it starts at an expression (the index of a loop that counts down) or an inner bound reads its index; use the literal interval of an atom as a fact. | Test `sysc_lin_fact_atoms`. |
 | `census-forms` | L2 compares census and demand after one normal form. | |
 | `monus-keys` | K6 compares magic requests after rewriting nested truncated subtractions. | Test `k6_widths`. |
 | `div-blocks`, `site-blocks` | L2b also accepts block arguments written as `(x / m) * n`, and formals to which every call passes one literal. | With `local-rounds`. |

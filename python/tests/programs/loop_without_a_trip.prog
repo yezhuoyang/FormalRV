@@ -1,0 +1,11 @@
+code surface d=3
+params n
+witness n=1
+
+
+program main[q: n + 3, c: (n + 3) // 2 + (if n < 1 then 1 else n) + n]:
+  for min(n, 3) > d28 ≥ 0:
+    for 0 ≤ i30 < min(d28, 3):
+      CX(n, max(n, 3))
+  for (if n < 1 then 1 else n) > r31 ≥ 0:
+    measure r31 + 1 ↦ c[(n + 3) // 2 + r31]

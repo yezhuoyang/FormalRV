@@ -219,7 +219,31 @@ let apply (f : prog_file) : prog_file =
         if name <> copy.gadget then Queue.add (copy, name) waiting;
         name
   in
-  let read_parameters c = List.filter (fun v -> Circ_subst.reads v c) f.fparams in
+  (* the parameters that a circuit reads, itself or in a gadget that it calls: a loop variable of the same
+     name is another variable there *)
+  let read_parameters c =
+    let seen = Hashtbl.create 8 in
+    let rec reads v c =
+      Circ_subst.reads v c
+      || List.exists (fun (name, _) ->
+             let g = gadget (callee_of name) in
+             (not (List.mem v g.dparams || Hashtbl.mem seen (v, g.dname)))
+             && (Hashtbl.replace seen (v, g.dname) (); reads v g.dbody))
+           (Prog_check.call_arg_sites c)
+    in
+    List.filter (fun v -> reads v c) f.fparams
+  in
+  let names_are_apart (g : gadget_decl) =
+    List.iter
+      (fun (name, _) ->
+        match List.find_opt (fun v -> List.mem v g.dparams) (read_parameters (CCall (name, [], map_id))) with
+        | Some v ->
+            err "`%s` has a formal `%s` and calls `%s`, which reads the parameter `%s`: give the formal another name"
+              g.dname v (callee_of name) v
+        | None -> ())
+      (Prog_check.call_arg_sites g.dbody)
+  in
+  List.iter names_are_apart f.fgadgets;
   let rec circuit (cx : context) (c : circ) : circ =
     let q x = if cx.place = identity then x else fold_e (wire cx.place x) in
     let go = circuit cx in

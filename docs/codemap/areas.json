@@ -991,7 +991,7 @@
   },
   {
     "name": "Shared core: index language, codes, machine/spec inputs, artifact IO",
-    "paths": "compiler/lib/expr/{gexpr,canon_service,index_equivalence,nat_inequality,loop_reservation}.ml, compiler/lib/export/canon_emit.ml, compiler/lib/syntax/{code,code_lp,machine_decl,resource_expr}.ml, compiler/lib/qec_admission/code_layout.ml, compiler/lib/inputs/{decoder_latency,factory_decl,factory_yield,factory_batch,premise_decl,table_delivery,distance_budget,contract_fields,system_contracts}.ml, compiler/lib/syntax/{artifact_io,program_source,compile_profile}.ml, compiler/lib/parallel/{work_pool.ml,work_pool_domains.in,work_pool_serial.in,dune}",
+    "paths": "compiler/lib/expr/{gexpr,index_range,canon_service,index_equivalence,nat_inequality,loop_reservation}.ml, compiler/lib/export/canon_emit.ml, compiler/lib/syntax/{code,code_lp,machine_decl,resource_expr}.ml, compiler/lib/qec_admission/code_layout.ml, compiler/lib/inputs/{decoder_latency,factory_decl,factory_yield,factory_batch,premise_decl,table_delivery,distance_budget,contract_fields,system_contracts}.ml, compiler/lib/syntax/{artifact_io,program_source,compile_profile}.ml, compiler/lib/parallel/{work_pool.ml,work_pool_domains.in,work_pool_serial.in,dune}",
     "status": "core",
     "purpose": "Gexpr is the parameter index language of every layer; Nat_inequality and Index_equivalence decide side conditions on it; Canon_service talks to the Lean normaliser nexpr_canon. Code holds stabilizer codes and Code_lp the generated lifted-product tables. Machine_decl, Factory_decl and System_contracts read machine, factory and spec inputs; Artifact_io and Program_source read program stages; Work_pool runs independent work in parallel.",
     "add_here": "",
@@ -1063,9 +1063,9 @@
   },
   {
     "name": ".qec->.sysprog staged compiler (P1-P6, new chain)",
-    "paths": "compiler/lib/qec_to_sys/sysc*.ml, compiler/lib/syntax/sysc_ir.ml, compiler/lib/algebra/{sysc_lin,sysc_prove,sysc_box,sysc_stab,sysc_transversal}.ml",
+    "paths": "compiler/lib/qec_to_sys/{sysc*,record_parities,split_parities,table_numbers,point_instances}.ml, compiler/lib/syntax/sysc_ir.ml, compiler/lib/algebra/{sysc_lin,sysc_prove,sysc_box,sysc_stab,sysc_transversal}.ml",
     "status": "active",
-    "purpose": "docs/design/QEC_TO_SYS_PASSES.md: admission (Sysc_admit, P1), expansion to templates over virtual qubits (Sysc_expand, P2) with stabilizer translation validation (Sysc_templates, Sysc_stab, C2), system calls (Sysc_syscall, P4), allocation (Sysc_alloc, P5), scheduling (Sysc_schedule, P6), the stage checkers (Sysc_check, Sysc_keep), rendering (Sysc_listing) and the Lean export (Sysc_lean).",
+    "purpose": "docs/design/QEC_TO_SYS_PASSES.md: admission (Sysc_admit, P1), expansion to templates over virtual qubits (Sysc_expand, P2) with stabilizer translation validation (Sysc_templates, Sysc_stab, C2), system calls (Sysc_syscall, P4), allocation (Sysc_alloc, P5), scheduling (Sysc_schedule, P6; clocks that are numbers, Table_numbers), parities that a listing can state (Record_parities on the .qec, Split_parities after P2), the stage checkers (Sysc_check, Sysc_keep), rendering (Sysc_listing) and the Lean export (Sysc_lean).",
     "add_here": "Lattice surgery for canonical merges (`--opt lattice-surgery`): Sysc_expand's lattice section, constructions in compiler/lib/qec_admission/seam_surgery.ml. A unit in the operations of a bias-preserving qubit (`--opt cat-gates`, after C2): Sysc_cat_gates, test compiler/test/cat_gates.ml; the gates a listing's text names: compiler/lib/qec_to_sys/gate_alphabet.ml, tool compiler/bin/gate_alphabet.ml.",
     "entry_points": "Sysc (driver, listing_report), Sysc_ir, Sysc_lin, Sysc_check, Sysc_listing, Sysc_keep, Sysc_prove, Sysc_cat_gates (apply), Sysc_cover_overlap (roles, check)",
     "level": "component"
@@ -1110,7 +1110,7 @@
     "name": "test/",
     "paths": "compiler/test/",
     "status": "active",
-    "purpose": "189 one-file programs (151 `test`, 38 `executable`, 33 runtest rules) all linked against the whole library, flat; 3 Python CLI tests that hard-code private _build_* dirs; fixtures/translation (77 .qppm, 14 .qec) read by Lean under FormalRV/Examples/CompilerExport and others.",
+    "purpose": "189 one-file programs (151 `test`, 38 `executable`, 33 runtest rules) all linked against the whole library, flat; folders by stage for the newer ones: frontend (corner cases of .prog), qec (source passes of prepare_qec), system (the last compiler), meaning (what a program does, before and after compilation), fuzz (random .prog programs: `fuzz.exe --seed N --count N [--show]`; python/tests/test_programs.py takes them through every stage); 3 Python CLI tests that hard-code private _build_* dirs; fixtures/translation (77 .qppm, 14 .qec) read by Lean under FormalRV/Examples/CompilerExport and others.",
     "add_here": "",
     "entry_points": "test/qec_corpus.exe, test/r1_corpus_oracle.exe, test/pass_pipeline.exe",
     "level": "component"

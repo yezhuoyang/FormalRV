@@ -906,7 +906,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                    (match footprint_of g with
                     | Some fps when List.for_all (fun (_, f, _, _) -> List.mem_assoc f (List.combine g.S.gformals args)) fps ->
                         let bind = List.combine g.S.gformals args in
-                        let span = fold (subst_idx bind g.S.gspan) in
+                        let span = Table_numbers.settle (fold (subst_idx bind g.S.gspan)) in
                         let e = fold (Add (at, span)) in
                         let accs = List.filter_map (fun (sp, f, lo, hi) ->
                           let base = fold (Add (List.assoc f bind, Lit lo)) in
@@ -1222,7 +1222,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
     | S.Call (n, args, at) ->
         let span = match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) !c6_gadgets with
           | Some g when List.length g.S.gformals = List.length args ->
-              Some (fold (subst_idx (List.combine g.S.gformals args) g.S.gspan))
+              Some (Table_numbers.settle (fold (subst_idx (List.combine g.S.gformals args) g.S.gspan)))
           | _ -> None in
         (match span with
          | Some sp -> ([ (fold at, []) ], [ (fold (Add (at, sp)), []) ])
@@ -1452,7 +1452,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
             (match footprint_of g with
              | Some fps ->
                  let bind = List.combine g.S.gformals args in
-                 let span = fold (subst_idx bind g.S.gspan) in
+                 let span = Table_numbers.settle (fold (subst_idx bind g.S.gspan)) in
                  [ ("call " ^ n, fold at, fold (Add (at, span)),
                     List.filter_map (fun (sp, f, l, h) -> match List.assoc_opt f bind with
                       | Some base -> Some { (lin inner sp (fold (Add (base, Lit l))) (h - l) true) with t_exact = false }
@@ -1856,7 +1856,14 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
     | S.ForRange (v, lo, hi, _, body) ->
         (match !controls with
          | For (v', lo', hi', b) :: rest when v = v' && same lo lo' && same hi hi' ->
-             controls := rest; k6_scope ~recursive where b body
+             controls := rest;
+             (* a body that runs at most once runs where the count of its trips is 1: the scheduler can have
+                read the count so, and a scope that differs is read again with it *)
+             (try k6_scope ~recursive where b body
+              with Changed _ when fold lo = Lit 0 && expr_vars hi <> [] && at_most_one lo hi ->
+                let once = Gexpr.replace ~part:(fold hi) ~by:(Lit 1) in
+                k6_scope ~recursive where (Sysc_opt.map_idx_prog (fun e -> once (fold e)) b)
+                  (S.map_indices (fun e -> once (fold e)) body))
          | _ when batch it <> None -> batches := Option.get (batch it) :: !batches
          (* an empty presence has no operation to keep in order, and `case-windows` and `frame-layers` place it
             without closing the segment before it *)
@@ -2849,6 +2856,13 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
           with Gexpr.Refused _ -> false in
         if r then incr c6_point_proved;
         r in
+  (* the end by its value at every call, where the arms around it are taken *)
+  let within_at_every_call (e : idx) (span : idx) : bool =
+    let arms = !arms_in and at = Table_numbers.value in
+    let r = Point_instances.every name ~reads:(e :: span :: List.map fst arms) (fun values ->
+      List.exists (fun (sel, n) -> at values sel <> n) arms || at values e <= at values span) in
+    if r then incr c6_point_proved;
+    r in
   let with_arm (sel : idx) (n : int) (k : unit -> 'a) : 'a =
     let saved = !ctx and saved_arms = !arms_in and saved_src = !src in
     src := [ (sel, Lit n); (Lit n, sel) ]
@@ -3016,6 +3030,9 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                      if span_tracing name && not !surveying then
                        Printf.eprintf "[span] %s: an end not bounded over %s: %s\n%!" name v (pp e);
                      None in
+             let bounded e = match Table_numbers.longest_trip v lo hi e with
+               | Some longest -> Some longest
+               | None -> Option.map Table_numbers.settle (bounded e) in
              let l = List.map bounded l in
              if List.exists (fun x -> x = None) l then None
              else Some (List.map (fun e -> fold (Mul (some, Add (Option.get e, tail)))) l)
@@ -3045,6 +3062,10 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
   let largest : ((idx * int) list * (string * int) list, int * idx) Hashtbl.t = Hashtbl.create 64 in
   let within : ((idx * int) list * (string * int) list, bool) Hashtbl.t = Hashtbl.create 64 in
   let read e = if !shifted = [] then e else fold (Gexpr.subst_idx !shifted e) in
+  (* back from `x + 1` to x, for a comparison at the values that the formals have *)
+  let unread e = match List.filter_map (function (x, Add _) -> Some (x, Sub (Var x, Lit 1)) | _ -> None) !shifted with
+    | [] -> e
+    | back -> fold (Gexpr.subst_idx back e) in
   let form e = let terms, c = exact_of e in (List.sort compare terms, c) in
   let rec survey (binders : string list) (p : S.prog) =
     match p with
@@ -3164,7 +3185,9 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                              holds (fun () -> Sysc_prove.geq ~ctx:c (sub per) (sub e))
                              || (match remainders_at_most (sub e) with
                                  | Some top -> holds (fun () -> Sysc_prove.geq ~ctx:c (sub per) top)
-                                 | None -> false)) in
+                                 | None -> false))
+                        || Table_numbers.at_every_trip v lo hi (fun at ->
+                             holds (fun () -> Sysc_prove.geq ~ctx:!ctx (at per) (at e))) in
                       if span_tracing name then
                         Printf.eprintf "[span] %s: trip of %s: %s <= step %s: %b\n%!" name v (pp (fold e)) (pp (fold per)) ok;
                       (* a goal not proved: a sampled valuation where the end exceeds the step, if any *)
@@ -3225,7 +3248,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                every other within it: the unit's largest of the form (`largest`), else the
                scope's; an end of a group whose largest is not proved is compared on its own, as
                before *)
-            let ends = List.map read l in
+            let ends = List.map (fun e -> Table_numbers.settle (read e)) l in
             k6_where := Printf.sprintf "spans %s: %d ends against the span" name (List.length ends);
             let groups = Hashtbl.create 16 and order = ref [] in
             List.iter (fun e ->
@@ -3249,11 +3272,13 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                 List.iter (fun e ->
                   if check_end e
                      || with_point [] (fun sub c ->
+                          let sub e = sub (unread e) in
                           holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) (sub e))
                           || (match remainders_at_most (sub e) with
                               | Some top -> holds (fun () -> Sysc_prove.geq ~ctx:c (sub span) top)
                               | None -> false)
                           || (!point_ends && closed_at_point (sub e) (sub span)))
+                     || within_at_every_call (unread e) (unread span)
                   then rep.span_proved <- rep.span_proved + 1
                   else rep.span_open <- Printf.sprintf "%s: an operation ending at %s is not proved within the declared span %s"
                       name (pp (fold e)) (pp (fold span)) :: rep.span_open) members) (List.rev !order)
@@ -3316,7 +3341,7 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
       if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C6 spans %-22s %8.2f s\n%!" gname dt) @@ fun () ->
     let span_of n args = match Hashtbl.find_opt by_name n with
       | Some c when List.length c.S.gformals = List.length args ->
-          Some (fold (Gexpr.subst_idx (List.combine c.S.gformals args) c.S.gspan))
+          Some (Table_numbers.settle (fold (Gexpr.subst_idx (List.combine c.S.gformals args) c.S.gspan)))
       | _ -> None in
     let at_call n args ctx =
       match Hashtbl.find_opt closed n with
@@ -3356,6 +3381,7 @@ let reset () =
   presence_cap := false;
   empty_ranges := false;
   point_env := (fun _ -> None);
+  Point_instances.reset ();
   c5_point_proved := 0;
   c6_point_proved := 0;
   ck_n := 0;

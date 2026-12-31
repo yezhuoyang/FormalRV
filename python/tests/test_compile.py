@@ -113,7 +113,7 @@ def test_every_pass_of_a_compile_is_kept(machine):
 def test_every_example_compiles_on_its_machine(name):
     done = getattr(examples, name).compile()
     if name == "narrow_link":
-        assert "above the machine's 64" in done.trace["diagnostics"][0]["message"]
+        assert "classical_data_bandwidth, which is 64" in done.trace["diagnostics"][0]["message"]
     else:
         assert done.verdict.valid
 

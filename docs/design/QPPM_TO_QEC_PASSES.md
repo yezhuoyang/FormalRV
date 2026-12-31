@@ -318,6 +318,7 @@ These run before selection. The module has the name of the option unless the row
 | `split-residues` | Turns a choice by `e mod k` into copies and unrolled loops | Refuses above the limits `FORMALRV_SPLIT_MAX_COPIES` and `FORMALRV_SPLIT_MAX_UNROLLED` | `split_residues` |
 | `literal-choices` | Takes the arm of a choice whose condition is a number (`split_residues.ml`) | With a pass that copies gadgets | `split_residues` |
 | `split-conditions` | Splits a loop at the threshold of a conditional index | Leaves other conditions | `split_conditions` |
+| `wires-in-range` | Writes a wire that leaves the register only on trips that do not run, as in `for i < 4: if i < 3: q[i+1]`, modulo its greatest value plus one; drops a loop or an arm that never runs | Needs numbers for the width and the loops, else leaves the file; leaves a wire that needs more than 200,000 trips | `qec/wires_in_range` |
 | `stream-z` | Runs work that reads a cold logical qubit only in Z on a hot scratch copy | Needs a layout with a `stream-to` line; leaves a run that touches the scratch range. Lean `stream_sound` (`StreamZ/OnePair`). | `stream_z` |
 | `toggle-fold` | Turns a CNOT right before an X readout of its target into a Z frame on its control | Leaves other CNOTs | `toggle_fold` |
 | `grid-layers` | Runs a diagonal grid of trips as layers of independent trips | Leaves a nest that does not match | `grid_layers` |

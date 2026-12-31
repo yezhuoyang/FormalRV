@@ -1,0 +1,15 @@
+code surface d=3
+params n
+witness n=3
+
+map id()(i) = i
+
+gadget last[q: n]():
+  X(n - 1)
+
+gadget twice[q: n]():
+  for 0 ≤ n < 2:
+    last() @ id()
+
+program main[q: n + 1]:
+  twice() @ id()

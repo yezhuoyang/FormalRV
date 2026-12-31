@@ -983,6 +983,23 @@ let rec cancel_equal_addends left right =
   | a,Add(b,c) when equal_shared a c -> cancel_equal_addends (Lit 0) b
   | _ -> left,right
 
+(** [e] with every occurrence of the subexpression [part] as [by], folded. *)
+let replace ~(part : idx) ~(by : idx) (e : idx) : idx =
+  let rec go e =
+    if equal_shared e part then by else
+    match e with
+    | Lit _ | Var _ | IfLt _ | RecBand _ -> e
+    | Add (a, b) -> Add (go a, go b)
+    | Sub (a, b) -> Sub (go a, go b)
+    | Mul (a, b) -> Mul (go a, go b)
+    | Pow (a, b) -> Pow (go a, go b)
+    | Div (a, b) -> Div (go a, go b)
+    | Mod (a, b) -> Mod (go a, go b)
+    | Arr (t, i) -> Arr (t, go i)
+    | TableMax (t, i) -> TableMax (t, go i)
+    | Sum _ -> e in
+  fold (go e)
+
 module SubstitutionSyntax = Hashtbl.Make(struct
   type t = idx
   let equal = equal_shared

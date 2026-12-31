@@ -1,0 +1,4 @@
+; The scheduler `.qec` to `.sysprog`.
+(tests
+ (names record_parities split_parities table_numbers)
+ (libraries formalrv_qec_to_sys))

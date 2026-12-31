@@ -1,0 +1,6 @@
+code surface d=3
+
+program main[q: 2]:
+  for 0 ≤ i < 1000:
+    X(0)
+    H(1)

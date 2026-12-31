@@ -74,6 +74,8 @@ let () = try
   let source_before=Artifact_io.read_file source in
   let target_before=Artifact_io.read_optional target in
   Printf.printf "Reading complete QPPM source %s\n%!" source;
+  if not (List.exists (fun line -> String.starts_with ~prefix:"program" line) (String.split_on_char '\n' source_before))
+  then failwith "the source has gadgets and no `program`: a gadget is lowered with the program that calls it";
   let working_source=if not !closed_program then source_before else begin
     let text,dropped=Data_footprint.closed_program source_before in
     Printf.eprintf "Closed program: retained the program call closure; removed %d unreachable gadget declarations and their matching specs. Removed gadgets are not exported: %s\n%!"
@@ -345,6 +347,10 @@ let () = try
   let input=if not (Split_conditions.enabled ()) then input else (
     let input,log=Split_conditions.apply input in
     List.iter (Printf.eprintf "Split conditions: %s\n%!") log;
+    input) in
+  let input=if not (Wires_in_range.enabled ()) then input else (
+    let input,n=Wires_in_range.apply input in
+    Printf.eprintf "wires-in-range: %d wires written modulo their greatest value plus one\n%!" n;
     input) in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in

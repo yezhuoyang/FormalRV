@@ -419,8 +419,17 @@ let opkind_pretty = function
   | PauliFrameUpdate -> "pauli_frame_update"
   | PauliFrameTable -> "pauli_frame_update  table"
   | ParityRecord (v, n, m, bd, bits) ->
+      (* The VM reads the number up to its first space.  A subtraction is therefore written without
+         one; a plain sum keeps the spaces of the listings of record. *)
+      let rec subtracts = function
+        | Sub _ -> true
+        | Add (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> subtracts a || subtracts b
+        | _ -> false in
+      let count = fold_pr bits in
+      let written = pp count in
       Printf.sprintf "parity  bits=%s  \xe2\x8a\x95 %s < %s . (%s \xe2\x88\xa7 %s)"
-        (pp (fold_pr bits)) v (pp (fold_pr n))
+        (if subtracts count then String.concat "" (String.split_on_char ' ' written) else written)
+        v (pp (fold_pr n))
         (String.concat " \xe2\x88\xa7 " (List.map (fun b -> band_pretty b) bd)) (pp (fold_pr m))
   | IdleExtract (p, r) ->
       Printf.sprintf "idle_extract  patches=%s  rounds=%s" (pp (fold_pr p)) (pp (fold_pr r))

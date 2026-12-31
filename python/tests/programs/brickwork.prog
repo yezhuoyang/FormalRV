@@ -1,0 +1,8 @@
+code surface d=3
+
+program main[q: 6, c: 2]:
+  for 0 ≤ layer < 4:
+    for 0 ≤ i < 6:
+      if (i + layer) % 2 = 0:
+        if i + 1 < 6:
+          CZ(i, i + 1)

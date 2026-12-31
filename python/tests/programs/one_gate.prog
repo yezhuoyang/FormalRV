@@ -1,0 +1,4 @@
+code surface d=3
+
+program main[q: 1]:
+  X(0)

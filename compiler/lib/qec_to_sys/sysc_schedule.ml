@@ -355,7 +355,7 @@ let emit (o : op) (f : facts) (at : idx) : S.prog =
     | Parity (v, n, _, bs, dst, _) ->
         (* The read hull of the family, for bounds; `bits` counts what is read. *)
         let hull (b : S.rec_band) =
-          if n = Lit 1 || not (List.mem v (expr_vars b.S.rbase @ expr_vars b.S.rlen)) then b
+          if not (List.mem v (expr_vars b.S.rbase @ expr_vars b.S.rlen)) then b
           else
             let lo = match Gexpr.extremes ~v ~lo:(Lit 0) ~hi:n b.S.rbase with
               | Some (l, _) -> l | None -> refuse "parity family band %s has no bound" (pp b.S.rbase) in
@@ -614,7 +614,8 @@ let fits (cap : int array) (d : int array) (t : int) (dur : int) : int option =
   Array.iteri (fun i need ->
     if need > 0 && !next = None then begin
       if need > cap.(i) then
-        refuse "one operation demands %d of %s, above the machine's %d" need M.service_names.(i) cap.(i);
+        refuse "one operation needs %d of the machine's %s, which is %d: a program with this operation needs a machine with more"
+          need M.service_names.(i) cap.(i);
       match List.find_opt (fun (_, l) -> l + need > cap.(i)) (window profile.(i) t (max dur 1)) with
       | None -> ()
       | Some (p, _) ->
@@ -1294,7 +1295,7 @@ let rec remainder_test (x : idx) : bool = match x with
   | Mul (Lit _, y) | Mul (y, Lit _) -> remainder_test y
   | _ -> false
 
-let span_bound (e : idx) : idx = prof "span_bound" @@ fun () ->
+let span_bound (e : idx) : idx = prof "span_bound" @@ fun () -> Table_numbers.settle @@
   clean (presence_rewrite (function
     | Sub (_, Sub (_, x)) ->
         not (remainder_test x)
@@ -4464,12 +4465,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     pipelined_inside := body_pipelined @ saved_pipelined;
     pipelined_plain := body_plain @ saved_plain;
     let span = relative_span finish at in
-    trip_span := Some (span_bound span);
-    let clocked = !trip_clocks && List.mem v (expr_vars (span_bound span))
-                  && clockable v (span_bound span)
+    let trip = Table_numbers.common_trip v lo hi (span_bound span) in
+    trip_span := Some trip;
+    let clocked = !trip_clocks && List.mem v (expr_vars trip)
+                  && clockable v trip
                   && not (List.mem v (expr_vars lo @ expr_vars hi))
                   && not (List.mem v body_pipelined) in
-    let period_l = lazy (prof "period bound" (fun () -> Sysc_alloc.bound_over ~v ~lo ~hi (span_bound span))) in
+    let period_l = lazy (prof "period bound" (fun () -> Sysc_alloc.bound_over ~v ~lo ~hi trip)) in
     let inner_presence = !last_presence in
     let single = Sysc_ir.at_most_one lo hi in
     frames_only_loop := !frame_layers && only_frames body;
@@ -4660,7 +4662,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         | Some (step, total) when S.declared_step v step ->
             ("dyadic-clocked loop " ^ v, S.ForRange (v, lo, hi, step, b), total, live_after)
         | _ ->
-        let period = Lazy.force period_l in
+        let period = match Table_numbers.longest_trip v lo hi trip with
+          | Some longest -> longest
+          | None -> Table_numbers.settle (Lazy.force period_l) in
         ("loop " ^ v, S.ForRange (v, lo, hi, period, b), fold (Mul (count_bound lo hi, period)), live_after) in
   (* F82: the loop's holds are its trips' (`loop_trips`: k at once), else its body's; a serial loop
      whose trips issue streamed decodes opens each trip's windows over the trip before *)

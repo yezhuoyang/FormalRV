@@ -1,0 +1,8 @@
+code surface d=3
+
+program main[q: 2, c: 2]:
+  H(0)
+  measure 0 ↦ c[0]
+  when ⊕ v < 0 . (c[v] ∧ v = 0):
+    X(1)
+  measure 1 ↦ c[1]

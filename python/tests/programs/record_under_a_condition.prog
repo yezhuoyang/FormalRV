@@ -1,0 +1,13 @@
+code surface d=3
+
+program main[q: 4, c: 4]:
+  for 0 ≤ i < 4:
+    if i < 3:
+      measure i ↦ c[i + 1]
+  for 0 ≤ i < 4:
+    if i % 2 = 0:
+      when c[i + 1]:
+        X(i)
+  for 0 ≤ i < 4:
+    if i % 2 = 0:
+      measure i ↦ c[i + 1]

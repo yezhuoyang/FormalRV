@@ -45,7 +45,7 @@ let check_request ~output_qubits ~hold_ns contract =
       let workspace=workspace_qubits contract in
       if output<=0 || output<>output_qubits then
           Error (Printf.sprintf
-            "request_magic needs %d output qubits but the factory contract declares %d"
+            "a magic state of this program's code is %d qubits and the machine's factory delivers %d (its `output_qubits`): the machine is for another code"
             output_qubits output)
       else if workspace<=0 then Error "request_magic requires positive factory workspace"
       else Ok ()

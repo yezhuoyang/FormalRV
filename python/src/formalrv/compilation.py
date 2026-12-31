@@ -25,9 +25,20 @@ if TYPE_CHECKING:
     from .lean import Lean
     from .noise import Noise
 
-SYSTEM_OPTIONS = "derive-contracts,region-qubits"
-CODE_LINE = re.compile(r"^code\s+(\w+)\s+d\s*=\s*(\d+)\s*$", re.M)
+SYSTEM_OPTIONS = ",".join(
+    (
+        "derive-contracts,region-qubits,point-checks",  # contracts at the program's sizes
+        "empty-ranges,presence-split,scaled-presences",  # loops cut where a condition changes
+        "table-numbers,trip-clocks,monus-keys",  # clocks of loops whose trips take different times
+        "split-parities",  # a parity in steps that the classical link carries
+    )
+)
+CODE_LINE = re.compile(r"^code\s+(\S+)(?:\s+d=(\d+))?\s*$", re.M)
+PARAMS = re.compile(r"^params\s+(.*)$", re.M)
+PROGRAM = re.compile(r"^program\b", re.M)
+WITNESS = re.compile(r"^witness\s+(.*)$", re.M)
 COMPLAINT = re.compile(r"refused|error|exception|not |cannot|unknown|duplicate|unbound", re.I)
+MISSING_VALUE = "the parameter `{0}` has no value: give one, such as `{0} = 4`, with the inputs"
 FINDINGS = (
     "gate_without_route",
     "read_before_decode",
@@ -178,9 +189,9 @@ LOCATED = re.compile(r"\.[\\/]program\.\w+:(\d+): (?:in `[^`]*`: )?(.+)")
 
 
 def _message(log: str) -> str:
-    """The line of a stage's output that says why it refused."""
+    """The line of a stage's output that says why it refused: its last complaint."""
     lines = [line.strip() for line in log.splitlines() if line.strip()]
-    line = next(filter(COMPLAINT.search, lines), lines[-1] if lines else "")
+    line = next(filter(COMPLAINT.search, reversed(lines)), lines[-1] if lines else "")
     return re.sub(r"^[\w ]+ refused: (?:error )?", "", line)
 
 
@@ -280,16 +291,13 @@ class _Run:
             "failedStage": stage["id"],
             "code": code,
         }
-        self.trace["diagnostics"].append(
-            {
-                "stage": stage["id"],
-                "severity": "error",
-                "code": code,
-                "message": message,
-                "layer": layer,
-                "line": line or _line_named(message, self.trace["layers"][layer]),
-            }
-        )
+        self.remark(stage["id"], message, layer=layer, line=line, code=code)
+
+    def remark(self, stage: str, message: str, *, layer: str, line=None, code=None) -> None:
+        """Add a message about a stage, with the line of the layer that it names."""
+        line = line or _line_named(message, self.trace["layers"][layer])
+        one = {"stage": stage, "severity": "error", "code": code, "message": message}
+        self.trace["diagnostics"].append(one | {"layer": layer, "line": line})
 
     def check(self, *arguments) -> None:
         """Replay the listing on its machine."""
@@ -315,6 +323,29 @@ class _Run:
             "findings": summary["findings"],
         }
 
+    def sizes(self, layer: str) -> dict[str, str]:
+        """The value of each parameter of a layer that has one, from the inputs or its `witness`."""
+        text = self.trace["layers"][layer]
+        names = ",".join(PARAMS.findall(text)).replace(" ", "").split(",")
+        stated = " ".join(WITNESS.findall(text)) + "\n" + self.trace["options"]["inputs"]
+        values = dict(re.findall(r"(\w+)\s*=\s*(\d+)", stated))
+        return {name: values[name] for name in names if name in values}
+
+    @staticmethod
+    def open_parameters(inputs: list[str], listing: str) -> list[str]:
+        """The parameters of a listing that neither its `witness` nor the inputs give a value."""
+        stated = re.findall(r"(\w+)=", " ".join(WITNESS.findall(listing)))
+        stated += [line.split("=")[0].strip() for line in inputs]
+        names = re.findall(r"\w+", " ".join(PARAMS.findall(listing)))
+        return [name for name in names if name not in stated]
+
+    @classmethod
+    def needed(cls, inputs: str, listing: str) -> list[str]:
+        """The lines of the inputs that a listing asks for: its tables, and its open parameters."""
+        asked = cls.open_parameters([], listing)
+        lines = [line for line in inputs.splitlines() if line.strip()]
+        return [line for line in lines if "[" in line or line.split("=")[0].strip() in asked]
+
     def all(self, code: str, distance: int) -> None:
         """Every stage from the source's layer on; stops at the first refusal."""
         layers, options = self.trace["layers"], self.trace["options"]
@@ -326,9 +357,19 @@ class _Run:
                 return
             self.passes(dump)
         if "qppm" in layers:
+            if not PROGRAM.search(layers["qppm"]):
+                message = "no `program`: a gadget goes below .qppm with the program that calls it"
+                self.remark("qppm-qec", message, layer="qppm")
+                self.trace["result"]["status"] = "NEEDS_PROGRAM"
+                return
             if named := CODE_LINE.search(layers["qppm"]):
-                code, distance = named[1], int(named[2])
+                code, distance = named[1], int(named[2] or 3)
             choice = ("--code", code, "--distance", distance, "-o", self.file("qec"))
+            choice += ("--closed-program",)  # the gadgets that the program calls
+            # small rotations as their Clifford+T words; wires that show they are in the register
+            choice += ("--opt", "synth-rotations", "--opt", "wires-in-range")
+            for name, value in self.sizes("qppm").items():
+                choice += ("--specialize", f"{name}={value}")
             if self.stage("qppm", "qec", "formalrv-qec", self.file("qppm"), *choice) is None:
                 return
         if "qec" in layers:
@@ -342,8 +383,13 @@ class _Run:
             if self.stage("qec", "sysprog", "formalrv-sys", *paths, *point, *choice) is None:
                 return
             self.passes(dump)
-        inputs = ("--inputs", self.file("inputs")) if options["inputs"].strip() else ()
-        self.check(self.file("sysprog"), "--json", "--validate-resources", *inputs)
+        given = self.needed(options["inputs"], layers["sysprog"])
+        if missing := self.open_parameters(given, layers["sysprog"]):
+            self.refuse("sysprog", MISSING_VALUE.format(missing[0]))
+            return
+        self.file("inputs").write_text("\n".join(given), encoding="utf-8", newline="\n")
+        inputs = ("--inputs", self.file("inputs")) if given else ()
+        self.check(self.file("sysprog"), "--json", "--validate-resources", "--exact-footprints", *inputs)
 
 
 def compile_text(

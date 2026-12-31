@@ -78,6 +78,11 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - A gadget called at a shifted place, `maj() @ shift(i)`, compiles down to a `.sysprog` under explicit maintenance, which
   the Python package uses. Before, its idle rounds left the register and the resource VM refused the listing. No
   listing that was accepted changes.
+- Many programs that the last compiler or the resource VM refused, found by random programs and by a list of common
+  patterns: a wire that a condition keeps in its register, loops that never run or count down, loops of rotations with
+  words of different lengths, a gadget called at a place that moves with a loop, wide parities, records read under a
+  condition. The Python package selects the passes for them; a listing compiled with other options does not change.
+- A refusal says which line it is about, and names what a program or a machine lacks.
 - A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.
 
 ### Removed

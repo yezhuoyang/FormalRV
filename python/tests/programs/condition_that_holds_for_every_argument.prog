@@ -1,0 +1,11 @@
+code surface d=3
+map id()(i) = i
+map back(b)(i) = b - i
+
+gadget alpha[q: 1](a):
+  for a > d1 ≥ 0:
+    if (2 * a >> 0) % 2 = 0:
+      H(0)
+
+program main[q: 3]:
+  alpha(1) @ back(2)

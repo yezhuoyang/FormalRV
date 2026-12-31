@@ -77,6 +77,16 @@ let word (e : int) (neg : bool) : int array =
 let t_items (e : int) (neg : bool) : int =
   Array.fold_left (fun n c -> if (c mod 8) / 2 = 3 then n + 1 else n) 0 (word e neg)
 
+(** The tables a `.qppm` reads for a synthesized rotation, as the certified words fill them, by
+    depth: its |T> states, its ancillas and its record bits.  An item holds 8 bits when it consumes
+    a |T> state, 3 when it is a quarter turn and none when it moves the frame. *)
+let tables () : (string * int array) list =
+  let by_depth g = Array.init (2 * max_depth + 1) g in
+  let bits code = match (code mod 8) / 2 with 3 -> 8 | 2 -> 3 | _ -> 0 in
+  [ "tSynth", by_depth (fun e -> t_items e false)
+  ; "synthAnc", by_depth (fun e -> if List.exists (fun c -> bits c > 0) (Array.to_list (word e false)) then 1 else 0)
+  ; "synthBits", by_depth (fun e -> Array.fold_left (fun n c -> n + bits c) 0 (word e false)) ]
+
 (** A point's declared `tSynth` against the words a listing walks (QEC_TO_SYS_PASSES.md F83): a
     rotation of depth [e] walks [word e] whatever `tSynth[e]` declares, so every entry must be its
     word's |T> states (both signs hold the same; past [max_depth] the word is empty).  [None], or

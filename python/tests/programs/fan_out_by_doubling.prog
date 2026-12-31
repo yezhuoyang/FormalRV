@@ -1,0 +1,10 @@
+code surface d=3
+
+program main[q: 7, c: 7]:
+  H(0)
+  for 0 ≤ i < 3:
+    for 0 ≤ j < 2 ^ i:
+      if j + 2 ^ i < 7:
+        CX(j, j + 2 ^ i)
+  for 0 ≤ i < 7:
+    measure i ↦ c[i]

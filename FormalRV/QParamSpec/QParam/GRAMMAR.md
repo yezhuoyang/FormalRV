@@ -372,9 +372,11 @@ The compiler refuses a program with
 
 - a name, an array or a map that is not declared;
 - a gate or a control with two equal wires, a wrong number of arguments, or a call of an unknown gadget;
-- a call without a placement, or a unit without statements;
+- a call without a placement, a unit or a block without statements, or a second `program`;
 - a loop variable in its own lower bound;
 - two gadgets of the same name, two formals of the same name, or a name reserved for the compiler;
+- a formal that hides a parameter which a gadget called there reads;
+- the code `surface` with a distance below 2;
 - a gadget with a record in a fixed slot, `c[0]`, with two record bases, or with records that are not all relative to
   its base;
 - a wire or a record slot that is outside the declared `q: W` or `c: K` at every size;

@@ -33,7 +33,34 @@ gadget turn[q: 3](a):
 |}
 
 let accepted =
-  [ ( "a call placed by a table, of a gadget that measures"
+  [ ( "blocks whose gates cancel"
+    , {|
+program[q: 3, c: 2]:
+  H(0)
+  measure 0 -> c[0]
+  for 0 <= i < n:
+    X(i)
+    X(i)
+  when c[0]:
+    Z(1)
+    Z(1)
+  when ⊕ v < 1 . (c[v] ∧ v % 2 = 0):
+    H(2)
+    H(2)
+  if n < 2:
+    CX(0, 1)
+    CX(0, 1)
+  else:
+    X(2)
+    X(2)
+  for n > i ≥ 0:
+    if i < 1:
+      X(2)
+      X(2)
+    else:
+      Rz(i, 3)
+|} )
+  ; ( "a call placed by a table, of a gadget that measures"
     , reader ^ "program[q: 4, c: 2]:\n  read(0) @ pair(3, 1)\n" )
   ; ( "calls placed backwards and with a stride"
     , turn ^ "program[q: 5]:\n  turn(0) @ back(4)\n  turn(1) @ stride(0, 2)\n" )

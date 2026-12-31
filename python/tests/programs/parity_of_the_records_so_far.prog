@@ -1,0 +1,8 @@
+code surface d=3
+
+program main[q: 3, c: 3]:
+  H(0)
+  for 0 ≤ i < 3:
+    measure i ↦ c[i]
+    when ⊕ v < i . (c[v] ∧ v ≠ 7):
+      X(2)

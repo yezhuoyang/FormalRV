@@ -1,0 +1,17 @@
+code surface d=3
+
+map at(s)(i) = s + i
+
+gadget bell[q: 2]():
+  H(0)
+  CX(0, 1)
+
+program main[q: 6, c: 6]:
+  for 0 ≤ i < 6:
+    if i % 2 = 0:
+      bell() @ at(i)
+  for 0 ≤ i < 6:
+    if i + 1 < 6:
+      bell() @ at(i)
+  for 0 ≤ i < 6:
+    measure i ↦ c[i]

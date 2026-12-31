@@ -208,8 +208,9 @@ let gate l name (args : gexpr list) : circ =
       fail l "`%s` is not a gate (%s), and the call of a gadget needs its placement: `%s(…) @ id()`" name gates name
 
 let rec block (maps : mapdef list) c ~(of_ : string) : circ =
+  let opening = here c in
   if peek c = Newline then skip c else expected c "the end of the line: the block goes on the next lines, indented";
-  if peek c <> Indent then fail (here c) "%s has no statements: indent them under it" of_;
+  if peek c <> Indent then fail opening "%s has no statements: indent them under it" of_;
   skip c;
   let body = statements maps c in
   if peek c <> Dedent then expected c "a statement";
@@ -435,6 +436,9 @@ let parse_lines (lines : line list) : prog_file =
             let g = gadget f.fmaps c in
             go next { f with fgadgets = f.fgadgets @ [ g ]; fsites = c.sites @ f.fsites }
         | "program" ->
+            (match f.fprograms with
+             | first :: _ -> fail l "a second program after `%s`: a file has one" first.pname
+             | [] -> ());
             let c, next = cursor_of lines i in
             let p = program f.fmaps c in
             go next { f with fprograms = f.fprograms @ [ p ]; fsites = c.sites @ f.fsites }

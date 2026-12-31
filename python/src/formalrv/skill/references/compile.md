@@ -67,7 +67,7 @@ Lean reads the `.prog`, the `.qppm` and the `.qec` of this compile, compares the
 
 ```python
 bigger = dataclasses.replace(
-    machines.EXAMPLE, qubits=20_000, decoders=10, classical_data_bandwidth=256
+    machines.EXAMPLE, qubits=20_000, decoders=10, qubit_routing_bandwidth=32
 )
 prog.compile(bigger).verdict
 ```

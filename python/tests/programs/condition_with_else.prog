@@ -1,0 +1,15 @@
+code surface d=3
+
+program main[q: 4, c: 8]:
+  for 0 ≤ r < 2:
+    for 0 ≤ i < 4:
+      if i ≠ 3:
+        CX(i, 3)
+    measure 3 ↦ c[r]
+    when c[r]:
+      X(3)
+  for 0 ≤ i < 3:
+    if i < 2:
+      CCX(i, i + 1, i + 2)
+    else:
+      CZ(0, i)

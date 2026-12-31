@@ -771,11 +771,12 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       , drops_zero )
   | L.Parity { label; binder = v; count = n'; src; src_site; mask; dst; slot; store = keep } ->
       let sel = selector st src in                                           (* A-Parity *)
+      let fixed = not (mentions v (of_gexpr src_site.cidx)) in   (* one record, read in every trip *)
       (match sel with
-       | SelBits (_, b, _) when mentions v b.lo -> ()
+       | SelBits (_, b, _) when fixed || mentions v b.lo -> ()
        (* A family no statement of this unit writes (the caller's records) is read from
           the kept source record register, one cell per trip, as R1 reads it. *)
-       | SelSrc (_, i) when mentions v i -> ()
+       | SelSrc (_, i) when fixed || mentions v i -> ()
        | _ -> raise (R.Refuse1 (Printf.sprintf
                 "record-parity family %s[%s] does not resolve to a per-trip band"
                 (Qppm_ast.creg_pretty src_site.creg) (pp (fold (of_gexpr src_site.cidx))))));

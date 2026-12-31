@@ -13,11 +13,14 @@ let describe = function
   | Different m -> "different: " ^ m
   | Crashed m -> "crashed: " ^ m
 
+(* the compiled form; the history of the rewriting must account for every line of it *)
 let compile text =
   let path = Filename.temp_file "program" ".prog" in
   Fun.protect ~finally:(fun () -> Sys.remove path) (fun () ->
     Out_channel.with_open_bin path (fun out -> output_string out text);
-    Progc.compile_path path)
+    let compiled = Progc.compile_path path in
+    ignore (Progc.history path);
+    compiled)
 
 (* A wire that is outside its register whenever its statement runs is, in a valid program, in a statement that never
    runs.  The compiler may refuse that. *)

@@ -1,0 +1,15 @@
+code surface d=3
+map id()(i) = i
+map two(a, b) = [a, b]
+
+gadget alpha[q: 2](a):
+  Rz((a + 2) % 2, (if a < 2 then 0 else a))
+
+
+gadget read[q: 3, c: 5](cb):
+  for 0 ≤ r1 < 1 headfirst:
+    for 0 ≤ r1 < max(r1, 3):
+      uncompute alpha(max(r1, 1)) @ two(1, max(r1, 2))
+
+program main[q: 4, c: 5 + 1 + 3 + 2 + 2]:
+  read(0) @ id()

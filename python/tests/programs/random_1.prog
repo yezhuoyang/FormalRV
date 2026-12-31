@@ -1,0 +1,64 @@
+code surface d=3
+params n
+witness n=1
+map id()(i) = i
+map shift(b)(i) = b + i
+map back(b)(i) = b - i
+map stride(b, s)(i) = b + s * i
+map gap(b, g)(i) = b + (if i < g then i else i + 1)
+map one(a) = [a]
+map two(a, b) = [a, b]
+map three(a, b, c) = [a, b, c]
+
+gadget beta[q: a + 1](a):
+  Rz((n + 2) % 3, a)
+
+gadget gamma[q: 3](a, b):
+  Rz(a, n + 2)
+  H((n + 1) % 3)
+
+gadget read[q: 3, c: 2](cb):
+  beta((n + 0) // 2) @ one((n + 2) // 2)
+  measure n ↦ c[cb]
+  when ⊕ v1 < 1 . (c[cb] ∧ 3 ≠ 0):
+    CX(0, n)
+  Z((n + 3) % 3)
+  H(n)
+  beta(3 - 1 - n) @ shift(max(n, 1))
+  measure 0 ↦ c[cb + 1]
+
+gadget check[q: 2, c: 4](a, cb):
+  measure 1 ↦ c[cb]
+  Z(2 - 1 - n)
+  beta((n + 2) // 2) @ id()
+  for 0 ≤ r3 < n:
+    measure 1 ↦ c[cb + 1 + 2 * r3]
+    H(2 - 1)
+    measure 2 - 2 ↦ c[cb + 1 + 2 * r3 + 1]
+    CZ(r3 + r3, 1)
+  measure n ↦ c[cb + 1 + 2 * n]
+
+program main[q: n + 3, c: 2]:
+  uncompute gamma(2, 2 - n) @ three((if n < 1 then 3 else n), 2 * n + 0, n + 2)
+  read(0) @ three(n, n + 2, n + 1)
+  if (1 >> 0) % 2 = 1:
+    for (n + 2) % 3 > d4 ≥ 0:
+      when ⊕ v5 < 2 . (c[v5] ∧ (d4 + 0) % 3 = 0):
+        CX(d4, n + 1)
+      for 0 ≤ i6 < 1 headfirst:
+        X(min(i6, 3))
+        Rz(min(n, 1), d4)
+    for max(n, 2) > d7 ≥ 0:
+      Rz(2 * n + 0, 1 - d7)
+      for (if n < 1 then 3 else d7) ≤ i8 < (n + 0) // 2:
+        H((if i8 < 2 then 1 else i8))
+        when ⊕ v9 < i8 + 2 . (c[v9] ∧ n = 0):
+          CX(n + 1, n + 3 - 1)
+  else:
+    H(0)
+  when c[(n + 1) % 2]:
+    for n > d10 ≥ 0:
+      when c[min(n, 0)]:
+        Rz(2 * n + 1, max(d10, 3))
+        Rz(2 * n + 1, d10 + (n + 3 - 1 - d10))
+      CX(max(d10, 1), n + 3 - 2)
