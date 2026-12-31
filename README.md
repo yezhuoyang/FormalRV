@@ -9,8 +9,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/formalrv/"><img src="https://img.shields.io/pypi/v/formalrv?label=PyPI&color=255ac0" alt="PyPI version"></a>
-  <a href="https://github.com/yezhuoyang/FormalRV/actions/workflows/lean_action_ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/yezhuoyang/FormalRV/lean_action_ci.yml?branch=main&label=Lean%20proofs" alt="Lean proofs"></a>
-  <a href="https://github.com/yezhuoyang/FormalRV/actions/workflows/ocaml_compiler_ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/yezhuoyang/FormalRV/ocaml_compiler_ci.yml?branch=main&label=compiler" alt="Compiler tests"></a>
+  <a href="https://github.com/yezhuoyang/FormalRV/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/yezhuoyang/FormalRV/ci.yml?branch=main&label=CI" alt="CI"></a>
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-4.37.1-255ac0" alt="Lean 4.37.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License: MIT"></a>
 </p>

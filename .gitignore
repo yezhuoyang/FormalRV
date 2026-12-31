@@ -2,6 +2,8 @@
 /.lake
 /build
 /lake-packages
+/compiler/normaliser/.lake
+/compiler/normaliser/lake-manifest.json
 
 # Editor / OS
 .DS_Store

@@ -35,6 +35,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
   statement. `prepare_qppm --canon` prints index expressions in the verified normal form.
 - The command `formalrv` and the opam packages `formalrv` (the compiler) and `formalrv-vm` (the resource VM).
 - `formalrv` 0.2.1 for Python: the compiler accepts the two kinds of programs listed under "Fixed".
+- Python: a call needs no `at` where the wires of the gadget stay in place. A mistake is told as one: a block without
+  `with`, a size without a value, a negative wire, an angle given to `rz`, `cnot` where the name is `cx`. A result notes a
+  record that is read before anything has written it.
 - A documentation site, <https://yezhuoyang.github.io/FormalRV/>: guides, examples that run in the build and are shown
   as interactive views, and the reference of the Python API, the languages and the headline theorems.
 - Notation for the Hoare logic in Lean: `{{ P }} C {{ Q }}`, commands in concrete syntax, one tactic for each
@@ -50,6 +53,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
   ([Architecture](docs/reference/ARCHITECTURE.md)).
 - A theorem that the two meanings of a `.qppm` program, one used by each compiler, agree
   ([Compile/Passes](FormalRV/Compile/Passes/README.md)).
+- Continuous integration as one gate: a pull request is merged when the style checks and the tests of every area that it
+  touches pass, on Linux, macOS and Windows, with random programs through the compiler and the pages of the Python
+  package in a real browser. `pre-commit` runs the same style checks on your machine.
 - Contributor guide, security policy, code of conduct, issue forms, citation data and a glossary.
 
 ### Changed

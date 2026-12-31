@@ -1,0 +1,49 @@
+# The checks of a commit, the same here and in CI (.github/workflows/style.yml):
+#   pip install pre-commit && pre-commit install
+# Vendored, generated and stored files keep the form in which their writer left them, and the two files of the VM
+# that are hashed into every stored verdict are never touched.
+exclude: |
+  (?x)^(
+    ftq_vm/ocaml/(resource_vm|symsum)\.ml
+    | python/src/formalrv/web/site/.*
+    | python/docs/recorded/.*
+    | docs/readme-figures/src/.*
+    | FormalRV/.*\.json
+  )$
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+      - id: end-of-file-fixer
+        types_or: [python, ocaml, shell, yaml, toml, markdown, javascript, css]
+      - id: trailing-whitespace
+        types_or: [python, ocaml, shell, yaml, toml, javascript, css]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        files: ^python/
+      - id: ruff-format
+        files: ^python/
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v2.6.12
+    hooks:
+      - id: biome-check
+        files: ^(python/src/formalrv/(web/page|notebook/lab)|docs/readme-figures)/.*\.(js|mjs|css|json)$
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        args: [--severity=warning]
+        files: \.sh$
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint

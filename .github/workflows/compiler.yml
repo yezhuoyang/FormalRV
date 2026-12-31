@@ -1,0 +1,73 @@
+# The compiler under compiler/: its tests by layer, random programs, and the installed command on three systems.
+name: Compiler
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every folder with tests is in one part; the guard `every test folder` of style.yml reads this list.
+        include:
+          - {part: foundations, folders: test/expr test/parallel test/algebra test/syntax test/inputs test/command}
+          - {part: prog to qppm, folders: test/prog_to_qppm}
+          - {part: qppm to qec, folders: test/qec_admission test/qppm_passes test/qppm_to_qec}
+          - {part: qec to sysprog, folders: test/qec_to_sys test/sys_to_stim}
+          - {part: export to Lean, folders: test/export}
+          - {part: paper studies, folders: analysis}
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/ocaml
+      - uses: ./.github/actions/normaliser
+      - run: |
+          set --
+          for folder in ${{ matrix.folders }}; do set -- "$@" "@$folder/runtest"; done
+          opam exec -- dune build --root compiler "$@"
+
+  random-programs:
+    uses: ./.github/workflows/random_programs.yml
+
+  # What a user installs: the two opam packages under one prefix, and one example from its source to its verdict.
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/ocaml
+      - uses: ./.github/actions/normaliser
+      - name: Install the two packages
+        run: |
+          prefix="$RUNNER_TEMP/formalrv"
+          # dune is a native Windows program and cannot read a Cygwin path.
+          if [ "$RUNNER_OS" = Windows ]; then prefix="$(cygpath -m "$prefix")"; fi
+          echo "PREFIX=$prefix" >> "$GITHUB_ENV"
+          for package in compiler ftq_vm/ocaml; do
+            opam exec -- dune build --root $package @install
+            opam exec -- dune install --root $package --prefix "$prefix"
+          done
+      - name: Compile and validate the example of compiler/README.md
+        run: |
+          out="$PREFIX/reset" example=FormalRV/Examples/MeasureReset formalrv="$PREFIX/bin/formalrv"
+          mkdir -p "$out"
+          "$formalrv" qppm --source $example/reset.prog -o "$out/reset.qppm"
+          "$formalrv" qec "$out/reset.qppm" --code surface --distance 3 -o "$out/reset.qec"
+          "$formalrv" sys "$out/reset.qec" --machine $example/reset.machine \
+            --opt derive-contracts,region-qubits --maintenance explicit \
+            --point $example/empty.inputs -o "$out/reset.sysprog"
+          "$formalrv" vm "$out/reset.sysprog" | tee "$out/verdict.txt"
+          grep -q "RESOURCE_VALIDATED: 18 qubits; 36875 ns" "$out/verdict.txt"

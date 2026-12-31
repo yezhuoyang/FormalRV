@@ -20,16 +20,15 @@ Open an issue before a large change, so that the design is agreed before the pro
 
 ## Set up
 
-Lean as pinned in [lean-toolchain](../lean-toolchain); OCaml 5.3 with Dune 3, Zarith and Yojson; Python 3.10 or
-later for the repository scripts. From the repository root:
+A change needs the tools of the areas it touches. From the repository root:
 
-```sh
-git lfs pull                 # the large audit listings
-lake exe cache get           # Mathlib build cache
-lake build                   # the core library
-lake build nexpr_canon       # the verified normaliser the compiler calls
-(cd compiler && dune build)  # the compiler
-```
+| Area | Tools | Set up |
+|---|---|---|
+| every change | Python 3.10 or later | `pip install pre-commit && pre-commit install`: formatters and linters run at each commit |
+| [compiler/](../compiler/README.md), [ftq_vm/](../ftq_vm/README.md) | OCaml 5.3 with Dune 3, Zarith and Yojson; [elan](https://github.com/leanprover/elan) | `sh compiler/normaliser/build.sh`, the verified normaliser that the compiler calls, without Mathlib; then `dune build --root compiler` |
+| [python/](../python/README.md) | the compiler above | `dune build --root ftq_vm/ocaml && bash python/bundle_programs.sh`, then `pip install -e "python[dev,notebook]"` |
+| [FormalRV/](../docs/reference/ARCHITECTURE.md) | Lean, as [lean-toolchain](../lean-toolchain) pins it | `lake exe cache get`, the build of Mathlib; then `lake build`, the core library |
+| the large listings of the paper audits | Git LFS | `git lfs pull` |
 
 ## Before you write
 
@@ -55,23 +54,29 @@ lake build nexpr_canon       # the verified normaliser the compiler calls
   stored verdict. An edit to either one, even to a comment, needs every machine point to be run again, so it
   is agreed in an issue first.
 
-## Checks to run
+## Tests
 
-| After a change to | Run |
-|---|---|
-| Lean | `lake build <module>`, or the target of the paper you touched: `lake build FormalRV.Targets.<Paper>` |
-| many Lean modules | `lake build FormalRV.Targets.All`, then `lake lint` (0 findings) |
-| a headline theorem | its statement in [FormalRVChallenge](../FormalRVChallenge/README.md), then `lake comparator --config <its file>` on Linux |
-| a Lean definition or lemma | `python3 scripts/check_duplication.py` (under a minute, no Lean build) |
-| imports across folders | `ocaml compiler/tools/import_rules.ml` |
-| the layout of an audit | `python3 scripts/check_audit_layout.py` |
-| the compiler | `dune build` and `dune test` in `compiler/` |
-| the VM | `dune runtest --root ftq_vm/ocaml` |
+A change comes with a test that fails without it. The tests of each area:
 
-CI runs all of these and builds `FormalRV.Targets.All`.
+| After a change to | Run | Where a new test goes |
+|---|---|---|
+| the compiler | `dune test --root compiler`, or one layer: `dune build --root compiler @test/qppm_to_qec/runtest` | `compiler/test/<folder>/` for `compiler/lib/<folder>/`; a program that was compiled wrongly also goes to `python/tests/programs/` |
+| the language, a pass or the scheduler | also random programs: `dune exec --root compiler test/fuzz/fuzz.exe -- --count 2000` | the smallest failing program, as above |
+| the VM | `dune runtest --root ftq_vm/ocaml` | `ftq_vm/ocaml/test/` |
+| the Python package | `pytest python/tests -n auto`; the pages in a browser: `pytest python/tests -m browser` | `python/tests/` |
+| the documentation site | `sphinx-build -W python/docs site` | an example is a cell that the build runs |
+| Lean | `lake build <module>`, or the paper you touched: `lake build FormalRV.Targets.<Paper>` | next to the definition, or `FormalRVTest/` for a check |
+| many Lean modules | `lake build FormalRV.Targets.All`, then `lake lint` (0 findings) | |
+| a headline theorem | its statement in [FormalRVChallenge](../FormalRVChallenge/README.md), then `lake comparator --config <its file>` on Linux | |
+| a Lean definition or lemma | `python3 scripts/check_duplication.py` (a minute, no Lean build) | |
+| imports across folders | `ocaml compiler/tools/import_rules.ml` | |
+| the layout of an audit | `python3 scripts/check_audit_layout.py` | |
 
 ## Pull requests
 
+- `main` changes through pull requests only. [CI](workflows/ci.yml) runs the style checks and the tests of every area
+  that the change touches, on Linux, macOS and Windows; the job `gate` is green when all of them are, and a pull request
+  is merged only then.
 - Branch from `main`. Stage files by path and read `git diff --cached --stat` before each commit: no scratch
   files, logs or build output.
 - The first line of a commit message names the area and the change (`Compile/Passes/Link: the two meanings of

@@ -1,0 +1,91 @@
+# The gate.  A change reaches `main` through a pull request on which the job `gate` is green, and `gate` is green
+# only when every area that the change touches has passed.  Each area is a workflow of its own; this file only
+# decides which of them run.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      compiler: ${{ steps.areas.outputs.compiler }}
+      vm: ${{ steps.areas.outputs.vm }}
+      python: ${{ steps.areas.outputs.python }}
+      docs: ${{ steps.areas.outputs.docs }}
+      lean: ${{ steps.areas.outputs.lean }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: areas
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: sh .github/changed_areas.sh "$BASE" | tee -a "$GITHUB_OUTPUT"
+
+  style:
+    uses: ./.github/workflows/style.yml
+
+  compiler:
+    needs: changes
+    if: needs.changes.outputs.compiler == 'true'
+    uses: ./.github/workflows/compiler.yml
+
+  vm:
+    needs: changes
+    if: needs.changes.outputs.vm == 'true'
+    uses: ./.github/workflows/vm.yml
+
+  python:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    uses: ./.github/workflows/python.yml
+
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    uses: ./.github/workflows/docs.yml
+
+  lean:
+    needs: changes
+    if: needs.changes.outputs.lean == 'true'
+    uses: ./.github/workflows/lean.yml
+
+  gate:
+    if: always()
+    needs: [changes, style, compiler, vm, python, docs, lean]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every area passed or was not touched
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in success | skipped) ;; *) exit 1 ;; esac
+          done
+
+  deploy-docs:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: docs
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
