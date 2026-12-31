@@ -19,7 +19,7 @@ rounds.
 
 | Step | Distance; windows; gSep; cm | Machine | Per run | Λ | Expected runs | Expected time | Evidence |
 |---|---|---|---:|---:|---:|---:|---|
-| GE2021 of record | 27; 5, 5; 1,024; 38 | title, 198 × 62, 19.25 M, 28 factories | 14.23 d | 12.09 | 1.8·10⁵ | 6,984 yr | VM; Lean (`GidneyEkera2021 ge_value`) |
+| GE2021 of record | 27; 5, 5; 1,024; 38 | title, 198 × 62, 19.25 M, 28 factories | 14.17 d | 12.03 | 1.7·10⁵ | 6,591 yr | VM; Lean (`GidneyEkera2021 ge_value`) |
 | 1. distance 31 | **31**; 5, 5; 1,024; 38 | title rule at `d = 31`, 198 × 62, 25.14 M, two decoders per tile | 16.57 d | 0.142 | 1.16 | 19.2 d | VM ([point](Sensitivity/ge2021_point_d31)); Λ by the rates below, not a Lean theorem |
 | 2. small windows, four pieces | 31; **3, 3; 512; 42** | as step 1 | 8.35 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 23777280 exceeds limit 23569920`) |
 | 3. + `reset-read-linear` | as step 2 | as step 1 | 6.58 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 23960940 exceeds limit 23569920`) |
@@ -43,11 +43,11 @@ the 10 µs decode; the scaling leaves step 4b's classical reservation unchanged.
 
 | Part | Time | Share | GE2021 of record |
 |---|---:|---:|---|
-| Modular exponentiation: 1,414,000 lookup-additions at 276.1 ms, and the window folds | 391,020 s | 92.8% | 506,616 at 2,376 ms (97.9%) |
-| — lookup, 64 entries | 119.6 ms | | 1,659.6 ms (1,024 entries) |
+| Modular exponentiation: 1,414,000 lookup-additions at 276.1 ms, and the window folds | 391,020 s | 92.8% | 506,616 at 2,365 ms (97.9%) |
+| — lookup, 64 entries | 119.6 ms | | 1,650.6 ms (1,024 entries) |
 | — addition, eight runway pieces of 300 bits in parallel | 125.3 ms | | 384.2 ms (two of 1,062) |
-| — unlookup | 29.4 ms | | 331.2 ms |
-| Inverse QFT, 3,029 exponent bits | 26,537 s (7.4 h) | 6.3% | 22,693 s (6.3 h) |
+| — unlookup | 29.4 ms | | 329.2 ms |
+| Inverse QFT, 3,029 exponent bits | 26,537 s (7.4 h) | 6.3% | 22,617 s (6.3 h) |
 | Coset and runway preparation, two calls | 3,727 s | 0.9% | 3,209 s |
 
 The windows trade lookup size against the number of lookup-additions: `2·⌈3029/wExp⌉·⌈vwWidth/wMul⌉`
@@ -75,7 +75,7 @@ the loop ran at a 51 µs pitch, limited by the live-qubit room. The new opt-in r
 records apart by a nonzero constant difference of their index polynomials (`Rules1.const_diff`), as
 R1's CX fusions and the verified chain's `Lower_fuse.separated` already do. It applies to one loop,
 `ge2021UnlookPhaseup`'s, and adds no unproved side condition (its guarded body is empty; the six
-reported by `prepare_qec` are GE2021's own). The unlookup drops from 132 to 28 ms. It is off by
+reported by `prepare_qec` are GE2021's own). The unlookup drops from 138 to 30 ms. It is off by
 default because it changes R1's output wherever it applies: GE2021, Gidney2025, Zhou2025 and
 Beverland2022 would gain the same readouts (their owners' decision). Test:
 `compiler/test/reset_read_linear.ml`.
@@ -109,7 +109,7 @@ runs; at most 4.876 × 1.0613 = **5.175 days**. The listing's own round is 1,075
 - **The rates are a model.** `0.1·(100p)^{(d+1)/2}` at `p = 10⁻³` and the two-level factory are
   GE2021's laws. The bound is conditional on independent stochastic faults at these rates, as in
   every audit.
-- **The compiler is not optimal.** The adder pitch and the lookup's 1.8 ms per entry are this
+- **The compiler is not optimal.** The adder pitch and the lookup's 1.9 ms per entry are this
   compiler's (GE2021's gaps T1–T20 still apply). A better schedule only shortens the run.
 - **Not covered by Lean:** the listing's timing (the VM's), the `.qec` lowering (R1, as for GE2021),
   and the location counts in the budget.

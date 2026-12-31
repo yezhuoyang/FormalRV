@@ -4,7 +4,7 @@ import FormalRV.Audit.GidneyEkera2021Fixed.Resource.Runtime.HierarchicalRuntime
 /-!
 # GidneyEkera2021Fixed: every machine prices its distance-dependent times at `d = 31`
 
-The study runs GE2021's program at `d = 31`. GE2021's machine of record is the title machine at
+The study runs GE2021's program at `d = 31`. GE2021's title machine has the paper's times at
 `d₀ = 27` (`GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine`). By the rule of
 `FormalRV.QParamSpecSys.DistanceScaling`, a decode takes `⌈10 µs·(31/27)³⌉ = 15.136 µs`, a tile's
 decoder input is `31² − 1 = 960` bits per µs, and every GE2021 factory, distilled in the data code

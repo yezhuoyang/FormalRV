@@ -9,7 +9,8 @@ parameter list at other windows, with every derived field computed from the prog
 
 ## `GE2021Fixed.machine`: GE2021's title machine, re-derived at `d = 31`
 
-GE2021's machine of record, `GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine`, is a
+GE2021's title machine, `GidneyEkera2021/Resource/Inputs/RuntimeGap/paper_title.machine` (the audit's
+machine of record is this one with a 9.45 µs decode), is a
 rule per surface-code tile (`GidneyEkera2021/Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md`,
 section 3): a board of `198 × 62` tiles of `2(d+1)²` physical qubits, one decoder per tile, every
 tile's syndrome round in flight (`d² − 1` gates), `2(d² − 1)` bits/µs of classical data and
