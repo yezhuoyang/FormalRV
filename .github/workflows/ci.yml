@@ -26,7 +26,7 @@ jobs:
       docs: ${{ steps.areas.outputs.docs }}
       lean: ${{ steps.areas.outputs.lean }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: areas
@@ -88,4 +88,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

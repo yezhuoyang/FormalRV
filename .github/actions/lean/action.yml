@@ -20,7 +20,7 @@ runs:
         use-mathlib-cache: true
         use-github-cache: false
     - id: kept
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: .lake/build
         key: lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.ref_name }}-

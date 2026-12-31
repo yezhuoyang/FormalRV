@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - id: lean
         uses: ./.github/actions/lean
       - id: missing
@@ -46,7 +46,7 @@ jobs:
       - name: Drop what need not be kept
         if: always()
         run: find .lake/build -name '*.setup.json' -delete
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: always() && steps.missing.outputs.modules == 'true' && (github.ref == 'refs/heads/main' || steps.library.outputs.minutes >= 30)
         with:
           path: .lake/build

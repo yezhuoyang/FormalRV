@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 350
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # The sandbox. Ubuntu 24.04 keeps unprivileged user namespaces from a program without an AppArmor
       # profile, and bubblewrap needs them; the setting lifts that on this runner.
       - name: bubblewrap

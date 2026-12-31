@@ -6,7 +6,7 @@ runs:
   using: composite
   steps:
     - id: kept
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: python/src/formalrv/bin
         key: programs-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/dune-project', 'compiler/bin/**', 'compiler/lib/**', 'compiler/test/fixtures/sys_stim/*.noise', 'ftq_vm/ocaml/*', 'lean-toolchain', 'compiler/normaliser/*', 'FormalRV/Tools/NExprCanon.lean', 'FormalRV/Core/Symbolic/NExpr.lean', 'FormalRV/Core/Symbolic/Poly.lean', 'python/bundle_programs.sh') }}
