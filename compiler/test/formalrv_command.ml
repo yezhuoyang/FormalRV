@@ -1,4 +1,4 @@
-(* The `formalrv` command: it lists the four stages, refuses an unknown one with status 2, hands the
+(* The `formalrv` command: it lists the stages, refuses an unknown one with status 2, hands the
    arguments to the stage's program and returns that program's status.
 
    usage: formalrv_command FORMALRV, where FORMALRV is the installed command with `formalrv-qppm` beside
@@ -44,7 +44,7 @@ let () =
   check "help exits with 0" (status = 0);
   List.iter
     (fun stage -> check ("help lists " ^ stage) (contains out ("\n  " ^ stage ^ " ")))
-    [ "qppm"; "qec"; "sys"; "vm" ];
+    [ "qppm"; "qec"; "sys"; "vm"; "noise" ];
   let status, out, err = run command [] in
   check "no stage: status 2, usage on standard error" (status = 2 && out = "" && contains err "usage:");
   let status, _, err = run command [ "translate" ] in

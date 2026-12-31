@@ -73,6 +73,7 @@ into `DIR`; `qec_sys_staged` takes the same option for its passes.
 | `formalrv qppm` | `prepare_qppm` |
 | `formalrv qec` | `prepare_qec` |
 | `formalrv sys` | `qec_sys_staged`. It takes `nexpr_canon` from the repository it runs in, else from the file that the variable `FORMALRV_NEXPR_CANON` names, else from its own folder. |
+| `formalrv noise` | `sys_stim`: where a `.qppm` can fail and what each fault does ([LOGICAL_NOISE_LOCATIONS.md](../docs/design/LOGICAL_NOISE_LOCATIONS.md)), and noisy Stim circuits of a `.sysprog` ([STIM_LER_EXPORT.md](../docs/design/STIM_LER_EXPORT.md)) |
 | `formalrv vm` | The resource VM, from the separate opam package `formalrv-vm` (`ftq_vm/ocaml`) |
 
 ## Options of the last stage

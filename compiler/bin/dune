@@ -1,5 +1,5 @@
 ; The installed commands: `formalrv` and one program per stage (`formalrv-qppm`, `formalrv-qec`,
-; `formalrv-sys`), which `formalrv STAGE` runs.  The other executables are tools of the repository.
+; `formalrv-sys`, `formalrv-noise`), which `formalrv STAGE` runs.  The other executables are tools of the repository.
 (executable
  (name formalrv)
  (public_name formalrv)
@@ -108,6 +108,7 @@
 
 (executable
  (name sys_stim)
+ (public_name formalrv-noise)
  (modules sys_stim)
  (libraries formalrv_compile))
 

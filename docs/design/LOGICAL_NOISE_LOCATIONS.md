@@ -91,6 +91,15 @@ model of the row is in [`LocatedNoise.lean`](../../FormalRV/Descent/Passes/Noise
 audit whose program row is proved, `artifact_meets_printed_spec` is the theorem and `StochasticSuccess.lean`
 holds the version for independent faults.
 
+## What a fault does
+
+`formalrv noise logical FILE.qppm --summary OUT.json` lists the locations of a `.qppm` and follows each Pauli
+fault, or wrong outcome, to the end of the run: which later records and corrections go wrong, and which Pauli
+operator is left on the qubits. It stops at a branch that the fault flips, and says so, since what follows is
+then no Pauli error. The rules are in
+[`fault_locations.ml`](../../compiler/lib/prog_to_qppm/fault_locations.ml), and its test compares every
+prediction with a simulation of the faulty run. The bounds do not use this report: they allow any fault.
+
 ## Counts from the schedule
 
 The resource VM counts locations on the compiled `.sysprog` during the walk that checks time and space. The

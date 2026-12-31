@@ -664,13 +664,19 @@ def _lower(
 
 def _operation(one: Operation, text: Sequence[str]) -> Layout:
     """An operation of a `.qppm`."""
-    if one.kind == "state":
-        return Marked("ket", Sign(f"|{one.mark}⟩"))
-    if one.kind == "call":
-        return Sign(text[one.first - 1].strip().split(" @")[0])
-    if one.kind == "measure":
-        return row(Script(Name("M"), low=_axis(_measured(text[one.first - 1].strip()))))
-    return row(_axis(text[one.last - 1]), " in the frame")
+    return statement(text[(one.last if one.kind == "update" else one.first) - 1])
+
+
+def statement(line: str) -> Layout:
+    """A statement of a `.qppm` as mathematics."""
+    text = line.strip()
+    if state := re.match(r"prepare \|(.*?)>", text):
+        return Marked("ket", Sign(f"|{state[1]}⟩"))
+    if text.startswith("measure "):
+        return row(Script(Name("M"), low=_axis(_measured(text))))
+    if text.startswith("frame "):
+        return row(_axis(text), " in the frame")
+    return Sign(text.split(" @")[0])
 
 
 def _start(line: str) -> int | None:

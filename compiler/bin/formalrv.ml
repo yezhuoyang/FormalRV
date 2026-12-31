@@ -9,7 +9,8 @@ let stages =
   [ "qppm", "formalrv-qppm", "compile a .prog program to .qppm (Pauli-product measurements)";
     "qec", "formalrv-qec", "compile a .qppm program to .qec (codes and lattice surgery)";
     "sys", "formalrv-sys", "compile a .qec program to .sysprog (timed system calls on a machine)";
-    "vm", "formalrv-vm", "replay a .sysprog listing on its machine and check its resources" ]
+    "vm", "formalrv-vm", "replay a .sysprog listing on its machine and check its resources";
+    "noise", "formalrv-noise", "list the fault locations of a .qppm, or inject noise into a .sysprog" ]
 
 let usage channel =
   output_string channel "usage: formalrv STAGE [ARGUMENT…]\n\nstages:\n";

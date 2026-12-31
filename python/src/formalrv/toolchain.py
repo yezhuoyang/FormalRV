@@ -21,6 +21,7 @@ STAGES = {
     "formalrv-qec": "compiler/_build/default/bin/prepare_qec",
     "formalrv-sys": "compiler/_build/default/bin/qec_sys_staged",
     "formalrv-vm": "ftq_vm/ocaml/_build/default/resource_vm",
+    "formalrv-noise": "compiler/_build/default/bin/sys_stim",
 }
 
 

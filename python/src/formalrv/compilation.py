@@ -12,11 +12,15 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .document import Document
 from .rewriting import Rewriting, read_rewriting
 from .toolchain import CompileError, run
 from .web import Shown, page
+
+if TYPE_CHECKING:
+    from .noise import Noise
 
 SYSTEM_OPTIONS = "derive-contracts,region-qubits"
 CODE_LINE = re.compile(r"^code\s+(\w+)\s+d\s*=\s*(\d+)\s*$", re.M)
@@ -104,6 +108,28 @@ class Compilation(Shown):
     def rewriting(self) -> Rewriting | None:
         """Every rule the compiler used, from the first gate to the timed system calls."""
         return read_rewriting(self.trace)
+
+    def noise(
+        self,
+        logical: float = 1e-6,
+        magic: float = 1e-6,
+        idle: float = 1e-6,
+        *,
+        success: float = 1,
+        hardware: str | Path = "si1000",
+        **constants: float,
+    ) -> Noise:
+        """Where this program can fail, what each fault does, and the success that is left.
+
+        `logical`, `magic` and `idle` are the probabilities that a logical measurement, a magic
+        state and one block in one round fail.  They are yours: the compiler does not know them.
+        `success` is the success probability of the program without noise.  `hardware` is a noise
+        profile for the physical circuit of one round (a name from `noise.HARDWARE`, or a `.noise`
+        file), and the constants of the profile can be set by name, as in `p=0.002`.
+        """
+        from .noise import Rates, noise_of
+
+        return noise_of(self, Rates(logical, magic, idle), success, hardware, constants)
 
     @property
     def prog(self) -> Document | None:

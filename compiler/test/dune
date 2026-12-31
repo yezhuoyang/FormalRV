@@ -1102,6 +1102,11 @@
  (libraries formalrv_compile qppm_statevector))
 
 (test
+ (name fault_locations)
+ (modules fault_locations)
+ (libraries formalrv_compile qppm_statevector))
+
+(test
  (name pass_pipeline)
  (modules pass_pipeline)
  (libraries formalrv_compile))

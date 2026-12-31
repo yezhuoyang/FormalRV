@@ -24,6 +24,8 @@ stages="$root/compiler/_build/default/bin"
 copy "$stages/prepare_qppm" formalrv-qppm
 copy "$stages/prepare_qec" formalrv-qec
 copy "$stages/qec_sys_staged" formalrv-sys
+copy "$stages/sys_stim" formalrv-noise
+cp "$root"/compiler/test/fixtures/sys_stim/*.noise .
 copy "$root/ftq_vm/ocaml/_build/default/resource_vm" formalrv-vm
 copy "$root/.lake/build/bin/nexpr_canon" nexpr_canon
 

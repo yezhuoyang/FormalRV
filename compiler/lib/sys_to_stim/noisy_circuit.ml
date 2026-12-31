@@ -50,6 +50,7 @@ type summary = {
   detector_space : int;             (* deterministic measurements: what a complete set has *)
   records : int;
   duration_ns : int;
+  moments_ns : int list;             (* the start of each moment; a `TICK` separates two of them *)
   observable_values : bool list;
   observable_reads : int list list;  (* per observable, the hidden logicals it reads *)
   uncovered : string list;           (* deterministic records no declared detector ends on (first few) *)
@@ -356,12 +357,13 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
       end) (List.rev !moment_ops);
     moment_ops := [];
     Hashtbl.reset busy_now in
-  let now = ref (-1) and last = ref 0 in
+  let now = ref (-1) and last = ref 0 and moments = ref [] in
   List.iter (fun (o : E.op) ->
     if o.start <> !now then begin
       close_moment ();
       if !now >= 0 then line "TICK";
-      now := o.start
+      now := o.start;
+      moments := o.start :: !moments
     end;
     last := max !last (o.start + o.dur);
     let qs = operands o.ev in
@@ -577,7 +579,7 @@ let build ?(drop = []) (bound : P.bound) (x : E.result) ~(observables : observab
   let summary = {
     qubits = x.slots; operations = List.length ops; detectors = !detectors; detector_space = tr.deterministic;
     records = tr.records;
-    duration_ns = !last; observable_values = values; observable_reads = List.map (fun (_, r, _) -> r) obs;
+    duration_ns = !last; moments_ns = List.rev !moments; observable_values = values; observable_reads = List.map (fun (_, r, _) -> r) obs;
     uncovered =
       (let l = List.sort compare (Hashtbl.fold (fun m () acc -> if Hashtbl.mem det_basis m then acc else m :: acc)
                                     tr.in_span_records []) in

@@ -27,6 +27,7 @@ compiler/_build/default/bin/sys_stim.exe memory FormalRV/Examples/QParamPPM/ZZme
 |---|---|
 | `memory` | one block prepared, a round gadget called `--rounds` times, every data qubit read. The gadget's formals are `dbase`, `abase` and `cbase` |
 | `program` | the program body, or one call of a gadget with `--call`, between the preparation and the readout of the listed blocks |
+| `logical` | no circuit: the fault locations of a `.qppm` and the effect of each fault ([Logical noise by location](LOGICAL_NOISE_LOCATIONS.md)) |
 | `census` | the intervals at which the listing repeats each round gadget on one block |
 | `distance` | the graph-like distance of a Stim error model |
 | `fit` | rates, confidence bounds and extrapolations from sinter's counts |
@@ -338,6 +339,7 @@ declares several code families, and, for a masked family, under explicit mainten
 
 | Test | Checks |
 |---|---|
+| `fault_locations` | the effect that `logical` predicts for a fault, against the simulated run with that fault |
 | `sys_stim_noise` | the rate formulas against closed forms, and the acceptances and refusals of the profile reader |
 | `sys_stim_memory` | a memory experiment: complete and constant detectors, the observable, tags, more idle noise at a slower cadence |
 | `sys_stim_program` | the logical action of a product measurement, and the refusal of an observable that is random |

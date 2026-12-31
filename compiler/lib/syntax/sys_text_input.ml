@@ -28,8 +28,8 @@ type t =
   { file : sys_file
   ; machine : (string * string) list   (* key -> value text: "gate2q_ns" -> "80 ns" *)
   ; tables : (string * int array) list
-    (* bare top-level words `Sys_ast.sys_file` has no field for (`maintenance background`,
-       printed by compilers other than this one), kept as written *)
+    (* top-level lines `Sys_ast.sys_file` has no field for, kept as written: the round call of the
+       listing (`maintenance explicit g(0, 0, 0)`) and bare words (`maintenance background`) *)
   ; directives : string list }
 
 let current_line = ref 0
@@ -686,7 +686,8 @@ let parse (text : string) : t =
             body := Some b;
             top tl
           end
-          else if String.for_all (fun c -> (c >= 'a' && c <= 'z') || c = '_' || c = ' ') t then begin
+          else if String.for_all (fun c -> (c >= 'a' && c <= 'z') || c = '_' || c = ' ') t
+                  || starts_with "maintenance explicit " t then begin
             directives := !directives @ [ t ];
             top tl
           end

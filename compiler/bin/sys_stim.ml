@@ -1,5 +1,5 @@
-(* sys_stim: a noisy Stim circuit from a `.sysprog` gadget under a `.noise` profile
-   (docs/design/STIM_LER_EXPORT.md).
+(* sys_stim (installed as `formalrv-noise`): a noisy Stim circuit from a `.sysprog` gadget under a `.noise`
+   profile (docs/design/STIM_LER_EXPORT.md), and the fault locations of a `.qppm`.
 
      sys_stim memory LISTING --gadget NAME --code CODE --distance D --rounds R --basis Z|X
                      --noise PROFILE [--period NS] [--bind NAME=VALUE]... [--drop TAG]...
@@ -7,6 +7,7 @@
      sys_stim program LISTING --block BASE:CODE:D:Z|X... [--logical K,K...]... [--outcome REG[I],REG[J]...]...
                      [--call 'GADGET(ARG,...)'] --noise PROFILE
                      [--bind NAME=VALUE]... [--drop TAG]... [-o OUT.stim] [--summary OUT.json]
+     sys_stim logical FILE.qppm [--bind NAME=VALUE]... [--summary OUT.json]
      sys_stim distance MODEL.dem
      sys_stim census LISTING [--units NAME,NAME...]
      sys_stim fit STATS.csv [--confidence C] [--target-distance D] [--circuit-distance DC] [--volume V]
@@ -29,6 +30,10 @@
    logicals (blocks numbered from 0 in the order given), and each --outcome (the record cells of one
    product measurement) is one; every observable must be constant up to the blocks' hidden bits, and
    the summary says which bits each reads (Program_harness). The same checks, refusals and summary as `memory`.
+
+   `logical` lists the statements of a `.qppm` that the logical noise model charges, how often each runs at
+   the sizes given, and what every Pauli fault at each of them does to the later outcomes and to the
+   final state (Fault_locations, docs/design/LOGICAL_NOISE_LOCATIONS.md).
 
    `distance` reads `stim analyze_errors --decompose_errors` output and prints its graph-like
    distance.
@@ -56,16 +61,7 @@ let usage () =
                  [-o OUT.stim] [--summary OUT.json]";
   exit 2
 
-let json_string s =
-  let b = Buffer.create (String.length s + 2) in
-  Buffer.add_char b '"';
-  String.iter (fun c -> match c with
-    | '"' -> Buffer.add_string b "\\\"" | '\\' -> Buffer.add_string b "\\\\"
-    | '\n' -> Buffer.add_string b "\\n"
-    | c when Char.code c < 0x20 -> Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
-    | c -> Buffer.add_char b c) s;
-  Buffer.add_char b '"';
-  Buffer.contents b
+let json_string = Json_text.quoted
 
 let () = Refusal.report_uncaught "sys_stim"
 
@@ -74,6 +70,22 @@ let () =
   let mode, listing, rest = match args with
     | _ :: mode :: listing :: rest -> (mode, listing, rest)
     | _ -> usage () in
+  if mode = "logical" then begin
+    let rec parse values out = function
+      | "--bind" :: v :: r -> (match String.split_on_char '=' v with
+          | [ k; x ] when int_of_string_opt (String.trim x) <> None ->
+              parse ((String.trim k, int_of_string (String.trim x)) :: values) out r
+          | _ -> usage ())
+      | "--summary" :: path :: r -> parse values (Some path) r
+      | [] -> (List.rev values, out)
+      | _ -> usage () in
+    let values, out = parse [] None rest in
+    let json = Fault_locations.json (Qppm_parse.parse_file (Artifact_io.read_file listing)) values in
+    (match out with
+     | Some path -> Out_channel.with_open_bin path (fun oc -> output_string oc json)
+     | None -> print_string json);
+    exit 0
+  end;
   if mode = "distance" then begin
     (* sys_stim distance MODEL.dem: the graph-like distance of `stim analyze_errors --decompose_errors` *)
     match Dem_distance.parse (Artifact_io.read_file listing) with
@@ -320,7 +332,7 @@ let () =
       ("detectors", string_of_int s.detectors); ("detector_space", string_of_int s.detector_space);
       ("records", string_of_int s.records);
       ("observables_read", "[" ^ String.concat ", " (List.map (fun ks -> "[" ^ String.concat ", " (List.map string_of_int ks) ^ "]") s.observable_reads) ^ "]");
-      ("duration_ns", string_of_int s.duration_ns); ("idle_fraction", Printf.sprintf "%.6f" s.idle_fraction);
+      ("duration_ns", string_of_int s.duration_ns); ("moments_ns", Json_text.(list number s.moments_ns)); ("idle_fraction", Printf.sprintf "%.6f" s.idle_fraction);
       ("dropped", "[" ^ String.concat ", " (List.map json_string (List.rev !drop)) ^ "]");
       ("noise_instructions", "{" ^ String.concat ", " (List.map (fun (t, n) -> json_string t ^ ": " ^ string_of_int n) s.channels) ^ "}");
       (* Stim qubit k: the listing qubits it stood for, in order (a released qubit's slot is reused) *)
