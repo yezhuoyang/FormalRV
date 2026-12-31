@@ -12,12 +12,15 @@ import os
 import re
 import subprocess
 import tempfile
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
+from .dirac import State
 from .document import Document
+from .proof import Proof
+from .proving import Claim, Statement, main_program
 from .toolchain import ToolchainError
 
 LIBRARY = Path(".lake/build/lib/lean")
@@ -41,13 +44,34 @@ run_meta do
       ("lines", toJson lines)]).compress
 """
 
-# States and proves what holds of one program.
-PROGRAM = """
+# Prints the proof of each name that is a triple of the Hoare logic, as data.
+DERIVATION = "FormalRV.QParamSpec.Hoare.Derivation"
+DERIVE = """
+open Lean Meta in
+run_meta do
+  for n in [{names}] do
+    let isTriple ← forallTelescope (← getConstInfo n).type fun _ body ↦
+      return body.isAppOf `FormalRV.QParamSpec.Hoare.Triple
+    if isTriple then
+      logInfo <| "{result}" ++ (← FormalRV.QParamSpec.Hoare.Derivation.read n).compress
+"""
+
+# The modules that a statement about a program needs.
+COST_IMPORTS = """
 import FormalRV.QParamSpec.Cost.RowAtPoint
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 
-open Lean FormalRV.QParam FormalRV.QParamSpec.Meaning FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.Meaning
+"""
+KET_IMPORTS = f"""
+import FormalRV.QParamSpec.Hoare.KetProgram
+import {DERIVATION}
+"""
+
+# States and proves what holds of one program.
+PROGRAM = """
+open Lean FormalRV.QParam FormalRV.QParam.GateLang
 
 prog_def program from {path}
 prog_env gadgets from {path}
@@ -95,12 +119,35 @@ theorem resource_row (dim : Nat) :
   · row_at_point specification functions
 """
 
+# Prints the names of the theorems that a file states itself.
+STATED = """
+open Lean in
+run_meta do
+  let env ← getEnv
+  let names := env.constants.map₂.foldl (init := #[]) fun names name info ↦
+    if info matches .thmInfo _ then names.push name else names
+  let mut placed := #[]
+  for name in names do
+    if let some range ← findDeclarationRanges? name then
+      placed := placed.push (range.range.pos.line, toString name)
+  let sorted := placed.qsort fun a b ↦ a.1 < b.1
+  logInfo <| "{result}" ++ (json% {"theorems": $(sorted.map (·.2))}).compress
+"""
+
 # How deeply loops and calls may be nested when a program is unrolled.
 DEPTH = 200
 
 
 class LeanError(Exception):
     """Lean refused the program or does not know the name; the text is Lean's own message."""
+
+
+class ClaimError(LeanError):
+    """A program does not do what was claimed; `theorem` proves what it does."""
+
+    def __init__(self, message: str, theorem: Theorem):
+        super().__init__(message)
+        self.theorem = theorem
 
 
 @dataclass(frozen=True)
@@ -113,6 +160,25 @@ class Theorem:
     axioms: tuple[str, ...]
     source: str
     kind: str = "theorem"
+    derivation: Mapping | None = field(default=None, repr=False)
+    qubits: int | None = None  # where the records of a program begin, for the proof
+
+    @property
+    def holds(self) -> str:
+        """What Lean's answer amounts to, in words."""
+        if "sorryAx" in self.axioms:
+            return "not proved: a step is missing"
+        others = sorted(set(self.axioms) - STANDARD_AXIOMS)
+        return "✓ checked by Lean" + (f", assuming {', '.join(others)}" if others else "")
+
+    @cached_property
+    def proof(self) -> Proof:
+        """The proof as mathematics, for a theorem that is a triple of the Hoare logic."""
+        if self.derivation is None:
+            raise LeanError(
+                f"{self.name} is not a triple of the Hoare logic; `source` holds its Lean proof"
+            )
+        return Proof(self.derivation, self.holds, qubits=self.qubits)
 
     @property
     def standard(self) -> bool:
@@ -131,7 +197,9 @@ class Theorem:
     __repr__ = __str__
 
     def _repr_html_(self) -> str:
-        """The statement, with the proof folded away."""
+        """The interactive proof; for other theorems the statement, with the proof folded away."""
+        if self.derivation is not None:
+            return self.proof._repr_html_()
         style = "white-space:pre-wrap;margin:.5em 0"
         axioms = html.escape(", ".join(self.axioms) or "none")
         return (
@@ -206,20 +274,12 @@ class Lean:
         gate count and of the `resource` line at these sizes.  `unit` is the program to look at,
         for a source that has several.
         """
-        if program.layer != "prog":
-            raise TypeError("Lean checks the source layer; pass a Prog")
-        sizes = {
-            str(getattr(size, "text", size)): int(value) for size, value in (point or {}).items()
-        }
-        source = program.source()
-        names = re.findall(r"(?m)^program (\w+)\[", source)
-        name = getattr(unit, "name", None) or (names[-1] if names else "program")
-        header = re.search(r"(?m)^params (.*)$", source)
-        missing = [p for p in re.findall(r"\w+", header[1] if header else "") if p not in sizes]
+        source, name, sizes = _read(program, point, unit)
+        missing = _missing(source, sizes)
         if missing and sizes:
             raise ValueError(f"point gives no value for {missing[0]}")
         specified = re.search(rf"(?m)^spec {name}:", source) is not None
-        templates = [PROGRAM]
+        templates = [COST_IMPORTS, PROGRAM]
         if specified:
             templates.append(SPECIFICATION)
         if not missing:
@@ -237,6 +297,67 @@ class Lean:
                 result=RESULT,
             )
             return self._check(text, name)
+
+    def prove(
+        self,
+        program: Document,
+        start: State,
+        end: Claim | None = None,
+        *,
+        steps: Sequence = (),
+        point: Mapping | None = None,
+        unit=None,
+    ) -> Theorem:
+        """Prove what a program does to a state, for a known number of wires.
+
+        `start` is the state of the qubits; the records hold 0.  `end` is the state at the end: one
+        state, or a mapping from the values of the records to a state each, whose squared norm is
+        the probability of these values.  Without `end`, Lean calculates it.  `steps` are the
+        states after the first, the second, … command, where `...` leaves one out.
+
+            lean.prove(bell, ket(0, 0), (ket(0, 0) + ket(1, 1)) / sqrt(2))
+
+        A wrong claim raises `ClaimError`, which names the first wrong step and the true state.
+        """
+        source, name, sizes = _read(program, point, unit)
+        missing = _missing(source, sizes)
+        if missing:
+            raise ValueError(f"point gives no value for {missing[0]}")
+        qubits, records = main_program(source, name, sizes)
+        statement = Statement(name, qubits, records, start, end, tuple(steps))
+        with tempfile.TemporaryDirectory(prefix="formalrv-") as folder:
+            path = json.dumps(program.write(Path(folder) / "main.prog").as_posix())
+            text = KET_IMPORTS + PROGRAM.format(path=path) + statement.source(sizes, DEPTH)
+            names = [f"Notebook.{n}" for n in re.findall(r"(?m)^theorem (\w+)", text)]
+            results, errors = self._run(text + _describe(names, derive=True))
+        facts = _theorems(results, text, qubits if records else None)
+        calculated = facts.get(f"Notebook.{name}_calculated")
+        claimed = facts.get(f"Notebook.{name}_correct")
+        if errors and calculated and calculated.derivation:
+            raise _refused(statement, errors[0]["data"], calculated)
+        _raise_first(errors)
+        found = claimed or calculated
+        assert found is not None
+        return found
+
+    def theorems(self, text: str) -> list[Theorem]:
+        """Check a piece of Lean, and return the theorems it proves.
+
+        A text without an `import` line has the Hoare logic at hand, with its notation.
+        """
+        if not re.search(r"(?m)^import ", text):
+            opened = "FormalRV.Core FormalRV.Core.BaseUCom FormalRV.QParamSpec.Hoare"
+            text = f"{KET_IMPORTS}\nopen {opened}\n\nnamespace Notebook\n\n{text}\n\nend Notebook\n"
+        elif DERIVATION not in text:
+            text = f"import {DERIVATION}\n{text}"
+        results, errors = self._run(text + STATED.replace("{result}", RESULT))
+        _raise_first(errors)
+        names = [name for result in results for name in result.get("theorems", [])]
+        if not names:
+            return []
+        results, errors = self._run(text + _describe(names, derive=True))
+        _raise_first(errors)
+        return list(_theorems(results, text).values())
 
     def _check(self, text: str, name: str) -> Reading:
         stated = re.findall(r"(?m)^(?:theorem|def) (\w+)", text)
@@ -263,9 +384,11 @@ class Lean:
     def _look_up(self, name: str) -> Theorem:
         module = self._module_of(name)
         source = (self.home / (module.replace(".", "/") + ".lean")).read_text(encoding="utf-8")
-        results, errors = self._run(f"import {module}\n" + _describe([name]))
+        derive = (self.home / LIBRARY / (DERIVATION.replace(".", "/") + ".olean")).exists()
+        imports = f"import {module}\n" + (f"import {DERIVATION}\n" if derive else "")
+        results, errors = self._run(imports + _describe([name], derive=derive))
         _raise_first(errors)
-        return _theorem(results[0], source)
+        return _theorems(results, source)[name]
 
     @cached_property
     def _indexes(self) -> list[Path]:
@@ -307,17 +430,70 @@ def _raise_first(errors: list) -> None:
         raise LeanError(errors[0]["data"].strip())
 
 
-def _describe(names: list[str]) -> str:
+def _read(program: Document, point: Mapping | None, unit) -> tuple[str, str, dict[str, int]]:
+    """The source of a program, the name of its main unit, and the sizes by name."""
+    if program.layer != "prog":
+        raise TypeError("Lean checks the source layer; pass a Prog")
+    sizes = {str(getattr(size, "text", size)): int(value) for size, value in (point or {}).items()}
+    source = program.source()
+    names = re.findall(r"(?m)^program (\w+)\[", source)
+    return source, getattr(unit, "name", None) or (names[-1] if names else "program"), sizes
+
+
+def _missing(source: str, sizes: Mapping[str, int]) -> list[str]:
+    """The parameters of a source that have no size."""
+    header = re.search(r"(?m)^params (.*)$", source)
+    return [p for p in re.findall(r"\w+", header[1] if header else "") if p not in sizes]
+
+
+def _refused(statement: Statement, message: str, calculated: Theorem) -> LeanError:
+    """The error for a wrong claim, in the words of the program."""
+    found = re.match(r"(?:after command (\d+)|at the end) the state is", message)
+    if found is None:
+        return LeanError(message.strip())
+    lines = calculated.proof.lines
+    commands = [n for n, line in enumerate(lines) if line.kind == "program" and not line.depth]
+    commands = [n for n in commands if lines[n].number]
+    if found[1]:
+        step = int(found[1])
+        claim, last = statement.steps[step - 1], len(lines)
+        if step < len(commands):
+            last = commands[step]
+        place = f"after command {step}, {str(lines[commands[step - 1]])},"
+    else:
+        claim, last, place = statement.end, len(lines), "at the end"
+    shown = [line for line in lines[:last] if line.kind == "assertion" and not line.depth][-1]
+    truth = str(shown.forms["dirac"])
+    return ClaimError(
+        f"{place} the state of {statement.name} is\n  {truth}\nand not\n  {statement.text(claim)}",
+        calculated,
+    )
+
+
+def _describe(names: list[str], *, derive: bool = False) -> str:
     quoted = ", ".join("`" + name for name in names)
     unknown = "the library has no {n}"
     return (
-        DESCRIBE.replace("{names}", quoted)
+        (DESCRIBE + DERIVE * derive)
+        .replace("{names}", quoted)
         .replace("{unknown}", unknown)
         .replace("{result}", RESULT)
     )
 
 
-def _theorem(found: dict, source: str) -> Theorem:
+def _theorems(results: list, source: str, qubits: int | None = None) -> dict[str, Theorem]:
+    """The theorems that were described, each with its derivation if it has one."""
+    proofs = {one["name"]: one for one in results if one and "proof" in one}
+    return {
+        one["name"]: _theorem(one, source, proofs.get(one["name"]), qubits)
+        for one in results
+        if one and "statement" in one
+    }
+
+
+def _theorem(
+    found: dict, source: str, derivation: Mapping | None = None, qubits: int | None = None
+) -> Theorem:
     first, last = found["lines"] or (1, 0)
     text = "\n".join(source.splitlines()[first - 1 : last])
     return Theorem(
@@ -327,4 +503,6 @@ def _theorem(found: dict, source: str) -> Theorem:
         axioms=tuple(found["axioms"]),
         source=text,
         kind=found["kind"],
+        derivation=derivation,
+        qubits=qubits,
     )

@@ -16,6 +16,7 @@ from importlib.resources import files
 SITE_ADDRESS = "https://formalrv.org/"
 EDITOR = "/assets/vendor/codemirror.js"
 STYLES = ("styles.css", "diagram/diagram.css", "explore/explore.css")
+OWN_STYLE = ("proof",)  # the pages of `web/page` with a style sheet of their own
 
 IMPORT = re.compile(r"^import\s*\{(.*?)\}\s*from\s*'(.*?)';?", re.M)
 EXPORT = re.compile(r"^export (?=(?:const|function\*?) (\w+))", re.M)
@@ -95,9 +96,10 @@ def _bundle(entry: str, editor: bool) -> str:
 
 
 @cache
-def _style() -> str:
-    sheets = [source("/" + name) for name in STYLES]
-    return "\n".join([*sheets, source("/page/page.css")])
+def _style(name: str) -> str:
+    sheets = [source("/" + sheet) for sheet in STYLES]
+    own = [f"/page/{name}.css"] if name in OWN_STYLE else []
+    return "\n".join([*sheets, *map(source, ["/page/page.css", *own])])
 
 
 def page(name: str, state: dict, *, editor: bool = False) -> str:
@@ -105,7 +107,7 @@ def page(name: str, state: dict, *, editor: bool = False) -> str:
     entry = f"/page/{name}.js"
     return PAGE.format(
         address=SITE_ADDRESS,
-        style=_style(),
+        style=_style(name),
         name=name,
         script=_bundle(entry, editor),
         entry=entry,
