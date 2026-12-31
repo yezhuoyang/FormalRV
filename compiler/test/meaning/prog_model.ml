@@ -166,6 +166,7 @@ let unroll ?(visit : stmt -> unit = ignore) (p : t) : guarded list =
     It does what [p] does. *)
 let reached (p : t) : t =
   let gadgets = ref [] in
+  (* every statement is a new one, so that `==` below tells two calls apart *)
   let rec apart body = List.map (function
     | For (v, lo, hi, h, b) -> For (v, lo, hi, h, apart b)
     | Down (v, hi, b) -> Down (v, hi, apart b)
@@ -179,7 +180,8 @@ let reached (p : t) : t =
         let name = Printf.sprintf "%s%d" g.name (List.length !gadgets) in
         gadgets := { g with name; body } :: !gadgets;
         Call { c with name }
-    | (Gate _ | Measure _) as s -> s) body in
+    | Gate (g, wires) -> Gate (g, wires)
+    | Measure (q, slot) -> Measure (q, slot)) body in
   let main = apart p.main in
   let p = { p with main; gadgets = List.rev !gadgets } in
   let seen = ref [] in

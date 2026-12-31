@@ -18,11 +18,13 @@ let attempt seed (p : Prog_model.t) : failure option =
   try failure ~seed ~params:p.params ~width:(p.wires.value p.params) ~steps:(Prog_model.unroll p) (Prog_model.to_string p)
   with Prog_model.Invalid _ as invalid -> raise invalid | error -> Some (Crashed (Printexc.to_string error))
 
-(** [None] if the program is compiled correctly.  The compiler may refuse a statement that is wrong at every size
-    although the program never reaches it, but not what is left without such statements. *)
-let check seed (p : Prog_model.t) : failure option =
-  match attempt seed p with
-  | Some (Refused _) -> (match Prog_model.reached p with { main = []; _ } -> None | p -> attempt seed p)
+(** [None] if the program is compiled correctly, and otherwise the failure with the program that shows it.  The
+    compiler may refuse a statement that is wrong at every size although the program never reaches it, but not what is
+    left without such statements. *)
+let check seed (p : Prog_model.t) : (failure * Prog_model.t) option =
+  let shown p = Option.map (fun failure -> (failure, p)) (attempt seed p) in
+  match shown p with
+  | Some (Refused _, _) -> (match Prog_model.reached p with { main = []; _ } -> None | p -> shown p)
   | other -> other
 
 (* Smaller programs: one statement gone, or replaced by its body. *)
@@ -61,7 +63,7 @@ let reduce seed p failure =
   let same q =
     non_empty q.Prog_model.main && List.for_all (fun g -> non_empty g.Prog_model.body) q.gadgets
     && match check seed q with
-       | Some f -> kind f = kind failure
+       | Some (f, _) -> kind f = kind failure
        | None -> false
        | exception Prog_model.Invalid _ -> false in
   let rec go p = match List.find_opt same (reductions p) with Some q -> go q | None -> p in
@@ -81,14 +83,14 @@ let () =
     else
       match check seed p with
       | None -> ()
-      | Some failure ->
+      | Some (failure, _) ->
           let k = kind failure in
           let seen = Option.value (Hashtbl.find_opt failures k) ~default:0 in
           Hashtbl.replace failures k (seen + 1);
           if seen = 0 then begin
             let small = reduce seed p failure in
-            let text = Option.fold ~none:"" ~some:describe (check seed small) in
-            Printf.printf "seed %d, %s\n%s\n%!" seed text (Prog_model.to_string small)
+            let failure, small = Option.get (check seed small) in
+            Printf.printf "seed %d, %s\n%s\n%!" seed (describe failure) (Prog_model.to_string small)
           end
       | exception Prog_model.Invalid m ->
           Printf.printf "seed %d: the generator wrote an invalid program (%s)\n%s\n%!" seed m (Prog_model.to_string p);
