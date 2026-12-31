@@ -29,7 +29,7 @@ The full form of a line is `FAMILY CODE d=D wires=[LO,HI) [per=N] [lane=L slot=S
 | `lane=L slot=S` | the family shares the blocks of `L`, its wires starting at logical qubit `S` of each block |
 | `stream-to=T` | the scratch family of the [streaming pass](YOKED_COLD_STORAGE_PROPOSAL.md#p4-streaming) |
 
-The file is given to `prepare_qec --layout FILE` or to `qppmc qec --layout FILE`. Later stages need no layout
+The file is given to `prepare_qec --layout FILE`. Later stages need no layout
 file: the `.qec` text declares each code and each family with its code. The code that `--code` selects is
 still the code of the encoded ancillas.
 

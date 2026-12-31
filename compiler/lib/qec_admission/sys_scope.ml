@@ -60,7 +60,7 @@ let mentions_name name body =
     | Case(sel,arms) :: rest -> index sel || walk(List.map snd arms @ rest)
     | Call(_,args,at) :: rest -> List.exists index (at :: args) || walk rest
     | Op op :: rest ->
-        index op.at || Option.fold ~none:false ~some:(fun s -> index s.swindow || index s.sbits) op.stream ||
+        index op.at ||
         kind op.kind || List.exists site (op.sites @ op.work @ op.consumes) ||
         List.exists band (op.reads @ op.writes) || walk rest in
   walk [body]
@@ -123,7 +123,7 @@ let validate (file : sys_file) =
         List.iter (expr (where ^ "/call " ^ name) scope) (at :: args)
     | Op op ->
         let index = expr where scope in
-        index op.at; Option.iter (fun s -> index s.swindow; index s.sbits) op.stream;
+        index op.at;
         List.iter (fun site -> index site.sidx; Option.iter index site.shi)
           (op.sites @ op.work @ op.consumes);
         List.iter (band where scope) (op.reads @ op.writes);

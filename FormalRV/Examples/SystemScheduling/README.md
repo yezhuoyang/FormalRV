@@ -2,8 +2,8 @@
 
 [Examples](../README.md) · [Resource VM](../../../ftq_vm/README.md) · [Compiler](../../../compiler/README.md)
 
-Given the instructions and a machine, when can each instruction start? These listings are schedules of the compiler
-for small bodies, often one body on two machines. Mark the interval of each operation, count the live qubits, add the
+Given the instructions and a machine, when can each instruction start? These listings are schedules
+of small bodies, often one body on two machines. Mark the interval of each operation, count the live qubits, add the
 demands that overlap, and then run the resource VM:
 
 ```sh
@@ -113,10 +113,7 @@ A validated listing shows that this schedule fits its machine and its budget. Th
 bound. A lower bound must hold for every schedule of the same instructions, as the two bounds in sections 1 and 4 do; it
 does not exclude another algorithm. [`BOUND_SEMANTICS.md`](../SystemAudit/BOUND_SEMANTICS.md) treats this in detail.
 
-The compiler's [scheduler](../../../compiler/lib/legacy_r2/resource_schedule.ml) tries several orders of priority and
-keeps the shortest schedule. This need not be the best one. A loop with symbolic bounds stays a loop. The scheduler is
-not proved correct; its output is checked. The checks concern resources, not the quantum state, and no Lean module
-checks the files of this folder.
+The checks concern resources, not the quantum state, and no Lean module checks the files of this folder.
 
 ## All listings
 
@@ -158,19 +155,8 @@ The last two listings have their `.qec` and `.machine` files beside them.
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-resource_schedule)
 dune runtest --root ftq_vm/ocaml
 ```
 
-`compiler/test/resource_schedule.ml` schedules the bodies and compares the results with the table.
 `ftq_vm/ocaml/test/cases/scheduling_audit.cases` runs all 26 listings and refuses changed copies: each capacity lowered
 below its use, a gate before the end of its preparation, a budget 1 ns too small.
-
-To write the listings again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/scheduling
-(cd compiler && dune exec test/resource_schedule.exe -- _scratch/scheduling)
-```
-
-One listing comes out differently: `bounded_loop` keeps its loop and takes 400 ns.

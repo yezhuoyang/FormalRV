@@ -38,7 +38,7 @@ The budget is what the 32 GB development machine needed; a machine with more mem
 
 ## How the lower stages were generated
 
-`CainXu2026.qppm` is the rule-based compilation of the source (`progc --write CainXu2026`; the Lean module
+`CainXu2026.qppm` is the rule-based compilation of the source (`prog_passes write CainXu2026`; the Lean module
 `Semantic/Compilation/ArtifactIsTheCompilation.lean` pins it to the pass chain). `CainXu2026.qec` is its lowering
 to LP24, run from the repository root:
 

@@ -20,30 +20,9 @@ let source =
       ([factor 0 Qppm_ast.X;factor 1 Qppm_ast.Y;factor 2 Qppm_ast.Z],
        {creg=Qppm_ast.C;cidx=Lit 0}))}
 
-let paper,export =
-  let rec options paper export = function
-    | [] -> paper,export
-    | "--paper"::path::rest -> options (Some path) export rest
-    | "--export"::path::rest -> options paper (Some path) rest
-    | _ -> failwith "usage: qec_canonical_text [--paper input.qec] [--export directory]" in
-  options None None (List.tl(Array.to_list Sys.argv))
-
-let machine latency =
-  let fields=["qubits",10000;"factories",1;"max_parallel_gates",1;"decoders",1;
-   "classical_data_bandwidth",1000;"qubit_routing_bandwidth",1000;"ancilla_bandwidth",1000;
-   "gate1q",50;"gate2q",100;"measure",1000;"request_ancilla",1000;
-   "transit",1000;"decode_syndrome",latency;"request_magic",5000;"pauli_frame_update",50] in
-  Machine_decl.required_of_text ("machine { " ^ String.concat ", "
-    (List.map (fun (key,value) -> Printf.sprintf "%s: %d %s"
-      (Machine_decl.output_name key) value (Machine_decl.unit_for key)) fields) ^ " }")
-
-let contracts code =
-  let round name = Printf.sprintf
-    "spec %s:\n  resource { qubits: %d total, runtime: 1000000 ns, gates: 1 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 1 qubits/us }"
-    name (code.Code.n+1) in
-  [round "surfaceRound";round "surfaceRoundLogicalAncilla";
-   Printf.sprintf "spec program:\n  resource { qubits_min: %d total, qubits: 10000 total, runtime_min: 1000 ns, runtime: 1000000000 ns }"
-     (3*code.n)]
+let paper = match Array.to_list Sys.argv with
+  | [_] -> None | [_;"--paper";path] -> Some path
+  | _ -> failwith "usage: qec_canonical_text [--paper input.qec]"
 
 let () =
   let seed=Random.State.make [|2715|] in
@@ -66,20 +45,8 @@ let () =
     check "base code and product templates" (parsed.codes=qec.codes &&
       parsed.merged_decls=qec.merged_decls);
     check "canonical text round trip" (Qec_print.render parsed=text);
-    List.iter (fun latency ->
-      let mkvs=machine latency and contracts=contracts code in
-      let m=Rules2.machine_of_kvs mkvs in
-      let original=Sys_ast.render(Rules2.compile ~m ~mkvs ~contracts code qec) in
-      let restored=Sys_ast.render(Rules2.compile ~m ~mkvs ~contracts code parsed) in
-      check "R2 output unchanged through text" (original=restored);
-      Option.iter (fun folder ->
-        let base=Filename.concat folder (Printf.sprintf "%s_%d" code.Code.name latency) in
-        let write suffix text = let channel=open_out_bin (base ^ suffix) in
-          output_string channel text;close_out channel in
-        write ".sysprog" restored; write ".qec" text;
-        write ".machine" (String.concat "\n" (Rules2.machine_block mkvs) ^ "\n");
-        write ".sysspec" (String.concat "\n" contracts ^ "\n")) export)
-      [700;1900])
+    let listing file=Sys_ast.render(Sys_statevector.compile file) in
+    check "the listing is unchanged through text" (listing qec=listing parsed))
     [Code.rotated_surface 3;Code.steane;Code.of_name "fivequbit" 3];
   let qec=(Rules1.compile (Code.rotated_surface 3) source).file in
   let text=Qec_print.render qec in
@@ -105,10 +72,10 @@ let () =
       Stmt(PpmRot{rneg=true;rexp=Add(Var "rv_i",Lit 2);raxis=[f];
         rmagic=Arr("synthT",Var "rv_i");rrounds=Lit 3;ranc=b;rbits=b;rcommuting=false})]} in
   (* Parsing preserves all fields. This deliberately overlapping allocation fixture
-     is not a claim of resource admission; admission remains R2/VM's responsibility. *)
+     is not a claim of resource admission. *)
   check "ancilla, species, signed rotation and table arguments survive"
     ((Qec_text_input.parse(Qec_print.render extra)).body=extra.body);
-  print_endline "Canonical text: 1000 index terms, 3 codes x 2 machines, state/rotation fields, 9 refusals passed";
+  print_endline "Canonical text: 1000 index terms, 3 codes, state/rotation fields, 9 refusals passed";
   Option.iter (fun path ->
     let input=Qec_text_input.parse(Artifact_io.read_file path) in
     let text=Qec_print.render input in

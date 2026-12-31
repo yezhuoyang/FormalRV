@@ -99,8 +99,6 @@ let () =
   let sweep = List.find (fun (g:T.gadget) -> g.gname="sweep") headers.file.gadgets in
   require "loop data capacity is parametric, not one syntactic patch"
     (sweep.gtotals.t_qubits=Var "n" && headers.file.ftotals.t_qubits=Var "n");
-  require "the former syntactic metric undercounts this loop header"
-    ((T.totals_of sweep.gbody).t_qubits=Lit 1);
   let text =
     "params n\ncode surface d=1\ngadget walk(d):\n  later()\n  if d != 0:\n    walk(d-1)\ngadget later():\n  prepare |T> -> ancilla[7]\nprogram[q: 1, c: 2]:\n  walk(n)\n" in
   let _,roots = compile text in

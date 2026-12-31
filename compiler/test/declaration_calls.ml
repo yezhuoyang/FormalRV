@@ -10,43 +10,8 @@ let attempt name action expected =
   try check name (action ()=expected) with _ -> failures:=name :: !failures
 let refused action = try ignore(action ());false with Gexpr.Refused _ -> true
 
-let export directory machine_path =
-  let write name text =
-    let channel=open_out_bin (Filename.concat directory name) in
-    Fun.protect ~finally:(fun () -> close_out channel) (fun () -> output_string channel text) in
-  let original=Machine_decl.required_of_text (Artifact_io.read_file machine_path) in
-  let code=Code.of_name "surface" 1 in
-  let source : Qec_ast.qec_file={params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
-    prog_formals=[];prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);body=Skip;
-    ftotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 0}} in
-  List.iter (fun (name,qubits,bandwidth,reset,runtime) ->
-    let overrides=["qubits",qubits;"ancilla_bandwidth",bandwidth;"request_ancilla",reset] in
-    let fields=List.map (fun (key,value) -> key,
-      Option.value (List.assoc_opt key overrides) ~default:value) original in
-    let machine=Rules2.machine_of_kvs fields in
-    let program_contract=System_contracts.of_text (Printf.sprintf
-      "spec program:\n  resource { qubits: %d total, runtime: %d ns }\n" qubits runtime) in
-    let prepare_contract=System_contracts.of_text (Printf.sprintf
-      "spec prepare:\n  resource { qubits: 4 total, runtime: %d ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: %d qubits/us }\n"
-      reset (4000/reset)) in
-    let template=Rules2.compile ~m:machine ~mkvs:fields ~contracts:program_contract code source in
-    let width=Var "width" in
-    let span=site_block RAnc (Lit 0) width in
-    let prepare={gname="prepare";gformals=["rv_pabase";"width";"unused"];
-      gspan=Lit reset;gtotals={zero with t_anc=width};
-      gbody=seq_all [Op(mk (RequestAncilla width) ~sites:[span]);
-        Op(mk (ReleaseAncilla width) ~at:(Lit reset) ~sites:[span])]} in
-    let body=seq_all [Call("prepare",[Lit 0;Lit 2;Lit 99],Lit 0);
-      Call("prepare",[Lit 10;Lit 4;Lit 77],Lit 0)] in
-    let contracts=program_contract @ prepare_contract in
-    let file={template with body;gadgets=[prepare];ftotals=totals_env [prepare] body;
-      sblock=contracts;mhdr=List.filter
-        (fun s -> not(String.starts_with ~prefix:"# resource scheduler:" s)) template.mhdr} in
-    let output=Resource_schedule.optimize ~hold:(Rules2.hold_of machine) ~mkvs:fields
-      ~factory:None ~envelopes:(System_contracts.envelopes contracts) file in
-    write (name ^ ".sysprog") (Sys_ast.render output))
-    ["parallel",8,8,1000,1000;"qubits_limited",4,8,1000,2000;
-     "bandwidth_limited",8,6,1000,2000;"slower",8,4,2000,2000];
+let export directory =
+  let write name text = Artifact_io.write_file (Filename.concat directory name) text in
   let example_calls=[
     gadget "ordinary" ["base";"width"] {zero with t_data=Add(Var "base",Var "width")},
       [Var "offset";Var "count"];
@@ -102,7 +67,7 @@ let () =
   | [] ->
     print_endline "declaration calls: nine argument and refusal controls passed";
     (match Array.to_list Sys.argv with
-     | [_;"--export";directory;machine] -> export directory machine
+     | [_;"--export";directory] -> export directory
      | [_] -> ()
-     | _ -> failwith "declaration_calls [--export directory machine-input]")
+     | _ -> failwith "declaration_calls [--export directory]")
   | bad -> failwith(String.concat "; " bad)

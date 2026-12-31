@@ -8,27 +8,19 @@ let source_text = "code steane d=3\nprogram[q: 3, c: 2]:\n  measure X data[0] Z 
 let layout_text = "Memory steane d=3 wires=[0,2)\nProcessor surface d=5 wires=[2,3)\n"
 let source=Qppm_parse.parse_file source_text
 let layout=Code_layout.parse ~declared:[] layout_text
-let machine_text = "machine { qubits: 2000 total, factories: 1 total, max_parallel_gates: 8 total, decoders: 4 total, classical_data_bandwidth: 10000 bits/us, qubit_routing_bandwidth: 10000 qubits/us, ancilla_bandwidth: 10000 qubits/us, gate1q_ns: 100 ns, gate2q_ns: 200 ns, measure_ns: 500 ns, reset_ns: 500 ns, route_latency_ns: 500 ns, decoder_latency_ns: 1000 ns, magic_state_latency_ns: 100000 ns, pauli_frame_update_ns: 100 ns }\n"
-let spec_for names = "spec program:\n  resource { qubits_min: 0 total, qubits: 2000 total, runtime_min: 0 ns, runtime: 1000000000 ns }\n" ^
-  String.concat "\n" (List.map (fun name ->
-  "spec " ^ name ^ ":\n  resource { qubits: 2000 total, runtime: 1000000000 ns, gates: 8 total, factories: 1 total, decoders: 4 total, classical_data_bandwidth: 10000 bits/us, qubit_routing_bandwidth: 10000 qubits/us, ancilla_bandwidth: 10000 qubits/us }")
-  names) ^ "\n"
-let spec_text=spec_for ["surfaceRound__Steane";"surfaceRound__Surface";"surfaceRoundLogicalAncilla__Steane"]
 let rec statements = function
   | Skip | Call _ -> [] | Stmt s -> [s]
   | Seq(a,b) -> statements a @ statements b
   | ForRange(_,_,_,b) | Guard(_,b) -> statements b
 let rejected name f =
   let refused=try f ();false with
-    | Code_layout.Invalid _ | Qec_families.Invalid _ | Rules1.Refuse1 _ | Rules2.Refuse2 _ -> true in
+    | Code_layout.Invalid _ | Qec_families.Invalid _ | Rules1.Refuse1 _ -> true in
   check name refused; incr rejection_count
 let rec map_statements f = function
   | Stmt s -> Stmt(f s) | Seq(a,b)->Seq(map_statements f a,map_statements f b)
   | ForRange(v,l,h,b)->ForRange(v,l,h,map_statements f b)
   | Guard(g,b)->Guard(g,map_statements f b) | p->p
-(* The .qec stage is printed as prepare_qec prints it; R2 and the .sysprog printer run under
-   the canonical spelling, as qec_sys enables it. *)
-let canon f = Canon_emit.enable (); Fun.protect ~finally:Canon_emit.disable f
+let data_width qec=(Sys_statevector.compile qec).Sys_ast.ftotals.t_data
 
 (* Inspect the real source's call-site facts through the same preparation,
    cloning and admission APIs as prepare_qec, without allocating a QEC program. *)
@@ -222,10 +214,10 @@ let () =
       if origin="pnLoop1" then begin
         let rec has_last_bit = function
           | Mod(Div(Var _,Lit 32768),Lit 2) -> true
-          | e -> List.exists has_last_bit (Sys_expression_sharing.children e) in
+          | e -> List.exists has_last_bit (children e) in
         let rec has_source_index = function
           | Sub(Add(Lit 7,p),Lit 2) when has_last_bit p -> true
-          | e -> List.exists has_source_index (Sys_expression_sharing.children e) in
+          | e -> List.exists has_source_index (children e) in
         let candidates=List.filter_map(function
           | Data_footprint.Access(w,binders) when has_source_index w &&
               List.exists(fun(_,lo,hi)->fold lo=Lit 1 && fold hi=Lit 128)binders ->
@@ -282,7 +274,7 @@ let () =
            pnB + (t-m)/3) at the gradient register `t = m + 3*i + 1`, i < gradBits: it is pnA + i. *)
         let rec has_mod3 = function
           | Mod (_, Lit 3) -> true
-          | e -> List.exists has_mod3 (Sys_expression_sharing.children e) in
+          | e -> List.exists has_mod3 (children e) in
         let candidates = List.filter_map (function
           | Data_footprint.Access (w, ([_, lo, hi] as binders))
             when has_mod3 w && mentions "pnA" w && fold lo = Lit 0 && fold hi = Var "gradBits" -> Some (w, binders)
@@ -331,7 +323,7 @@ let () =
            `pnTailPhase` copy: its range follows from the binder ranges and the contract. *)
         let rec has_binder_power = function
           | Pow (Lit 2, e) -> (match fold e with Lit _ -> false | _ -> true)
-          | e -> List.exists has_binder_power (Sys_expression_sharing.children e) in
+          | e -> List.exists has_binder_power (children e) in
         let candidates = List.filter_map (function
           | Data_footprint.Access (w, binders)
             when mentions "pnB" w && has_binder_power w && List.length binders = 2 -> Some (w, binders)
@@ -372,7 +364,7 @@ let () =
           (accumulation || origin = "pnPhase");
         let rec has_accumulator_quotient = function
           | Div(_,Var "f") -> true
-          | e -> List.exists has_accumulator_quotient (Sys_expression_sharing.children e) in
+          | e -> List.exists has_accumulator_quotient (children e) in
         let matches_scope = function
           | [_,lo,hi] when lower_accumulation -> fold lo=Lit 0 && fold hi=Var "f"
           | [_,lo,hi] when upper_mask -> fold lo=Lit 1 && fold hi=Pow(Lit 2,Var "w4")
@@ -497,7 +489,7 @@ let () =
               | Div(n,d) when (match fold d with Lit _ -> false | _ -> true) &&
                   not (List.mem (n,d) acc) -> (n,d)::acc
               | _ -> acc in
-            List.fold_left quotients acc (Sys_expression_sharing.children expression) in
+            List.fold_left quotients acc (children expression) in
           let divisions = List.rev (quotients [] w) in
           Printf.printf "Unique variable-denominator source quotients: %d\n%!" (List.length divisions);
           List.iter (fun (context,hyps) ->
@@ -731,12 +723,8 @@ let () =
   check "surgery uses maximum participating distance" (merged.mout.hi=Lit 10);
   check "weighted parent checks: (6+24)*5" (List.exists(function
     | Extract(Lit 5,Some s)->fold(Sub(s.edst.hi,s.edst.lo))=Lit 150 | _->false) (statements parsed.body));
-  let fields=Machine_decl.required_of_text machine_text in
-  let sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text spec_text) Code.steane parsed) in
+  let sys=Sys_statevector.compile parsed in
   check "system data bound retains both widths" (sys.Sys_ast.ftotals.t_data=Lit 39);
-  check "both extraction circuits are emitted" (List.for_all(fun name ->
-    List.exists(fun g->g.Sys_ast.gname=name) sys.gadgets) ["surfaceRound__Steane";"surfaceRound__Surface"]);
   List.iter(fun text->rejected "invalid layout rejected" (fun()->
     ignore(Code_layout.parse ~declared:[] text)))
     ["A steane d=3 wires=[0,2)\nB surface d=3 wires=[1,3)";
@@ -761,28 +749,18 @@ let () =
   let wrong_width={parsed with body=map_statements(function
     | Extract(r,Some st)->Extract(r,Some{st with edst={st.edst with hi=Add(st.edst.hi,Lit 1)}})
     | s->s) parsed.body} in
-  rejected "wrong weighted check workspace refused" (fun()->ignore(Rules2.compile
-    ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields ~contracts:(System_contracts.of_text spec_text)
-    Code.steane wrong_width));
+  rejected "wrong weighted check workspace refused" (fun()->
+    if Sys_statevector.refusal wrong_width<>None then raise(Code_layout.Invalid "refused"));
   let calls_text="code steane d=3\ngadget joint():\n  measure X data[0] Z data[2] -> c[0]\nprogram[q: 3, c: 1]:\n  for 0 <= i < 2:\n    joint()\n" in
   let calls_source=Qppm_parse.parse_file calls_text in
   let calls=Rules1.compile ~layout Code.steane calls_source in
   check "retained fixed-layout gadget compiles" (calls.refusals=[] && calls.unresolved=[]);
   let calls_qec=Qec_text_input.parse(Qec_print.render calls.file) in
-  let calls_spec=spec_text ^ "spec joint:\n  resource { qubits: 2000 total, runtime: 1000000000 ns, gates: 8 total, factories: 1 total, decoders: 4 total, classical_data_bandwidth: 10000 bits/us, qubit_routing_bandwidth: 10000 qubits/us, ancilla_bandwidth: 10000 qubits/us }\n" in
-  let calls_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text calls_spec) Code.steane calls_qec) in
-  check "retained calls keep the full physical width" (calls_sys.ftotals.t_data=Lit 39);
+  check "retained calls keep the full physical width" (data_width calls_qec=Lit 39);
   let y_text="code steane d=3\nprogram[q: 3, c: 1]:\n  prepare |Y+> -> anc[0]\n  measure Z data[2] Y anc[0] -> c[0]\n" in
   let y=Rules1.compile ~layout Code.steane (Qppm_parse.parse_file y_text) in
   let y_qec=Qec_text_input.parse(Qec_print.render y.file) in
-  let y_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text spec_text) Code.steane y_qec) in
-  rejected "generated helper names cannot be shadowed" (fun()->
-    let g={grequires=[]; gmagic_in = [];gname="surfaceRound__Steane";gformals=parsed.prog_formals;
-      gbody=Skip;gtotals=parsed.ftotals} in
-    ignore(Rules2.compile ~m:(Rules2.machine_of_kvs fields) Code.steane
-      {parsed with gadgets=[g]}));
+  check "an encoded Y state beside both families keeps their width" (data_width y_qec=Lit 39);
   let packed_text="code steane d=3\nprogram[q: 3, c: 1]:\n  measure Y data[0] Z data[1] X data[2] -> c[0]\n" in
   let packed_layout_text="Memory lp2 d=2 wires=[0,2)\nProcessor fivequbit d=3 wires=[2,3)\n" in
   let packed=Rules1.compile ~layout:(Code_layout.parse ~declared:[] packed_layout_text)
@@ -791,18 +769,10 @@ let () =
   check "packed parents are deduplicated with code-specific check widths"
     (List.exists(function Extract(Lit 3,Some s)->fold(Sub(s.edst.hi,s.edst.lo))=Lit 24
       | _->false) (statements packed_qec.body));
-  let packed_spec=spec_for
-    ["surfaceRound__LP2";"surfaceRound__FiveQubit";"surfaceRoundLogicalAncilla__Steane"] in
-  let packed_sys=canon(fun()->Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text packed_spec) Code.steane packed_qec) in
-  check "packed and non-CSS families keep their actual physical widths"
-    (packed_sys.ftotals.t_data=Lit 11);
+  check "packed and non-CSS families keep their actual physical widths" (data_width packed_qec=Lit 11);
   let same=Rules1.compile ~layout:(Code_layout.parse ~declared:[]
     "Memory steane d=3 wires=[0,2)\nProcessor steane d=3 wires=[2,3)\n") Code.steane source in
-  let same_sys=Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text (spec_for
-      ["surfaceRound__Steane";"surfaceRoundLogicalAncilla__Steane"])) Code.steane same.file in
-  check "same-code named families are also disjoint" (same_sys.ftotals.t_data=Lit 21);
+  check "same-code named families are also disjoint" (data_width same.file=Lit 21);
   (* `reset-read` under a layout: the read qubit's block is of its own family's code.
      ppmc's H on q[2] (three quarters), `measure Z q[2] -> c[0]` and `when c[0]: [frame Z q[0];
      frame X q[2]]` is one transversal X readout of Processor[0], its reset to |0> and the guarded
@@ -1353,22 +1323,6 @@ Processor steane d=3 wires=[2,3)
     [ ""; " @ id()"; " @ shift(0)"; " @ shift(0*n)" ];
   refused_with "an offset that folds to 0 but is not zeroB" "not a syntactic zero"
     (fun () -> ignore (Lower_passes.compile ~layout:lit_two surface (zero_src " @ shift(n - n)")));
-  if Array.length Sys.argv=2 then begin
-    let path suffix=Filename.concat Sys.argv.(1) ("mixed" ^ suffix) in
-    List.iter(fun(suffix,contents)->Artifact_io.write_file (path suffix) contents)
-      [".qppm",source_text;".layout",layout_text;".qec",text;
-       ".machine",machine_text;".sysspec",spec_text;".sysprog",canon(fun()->Sys_ast.render sys)];
-    List.iter(fun(name,qppm,qec,spec,sys)->
-      List.iter(fun(ext,contents)->Artifact_io.write_file
-        (Filename.concat Sys.argv.(1) (name ^ ext)) contents)
-        [".qppm",qppm;".qec",Qec_print.render qec;".layout",layout_text;
-         ".machine",machine_text;".sysspec",spec;".sysprog",canon(fun()->Sys_ast.render sys)])
-      ["calls",calls_text,calls_qec,calls_spec,calls_sys;"prepared",y_text,y_qec,spec_text,y_sys]
-    ; List.iter(fun(ext,contents)->Artifact_io.write_file
-        (Filename.concat Sys.argv.(1) ("packed" ^ ext)) contents)
-        [".qppm",packed_text;".qec",Qec_print.render packed_qec;".layout",packed_layout_text;
-         ".machine",machine_text;".sysspec",packed_spec;".sysprog",canon(fun()->Sys_ast.render packed_sys)]
-  end;
   Printf.printf "Multi-code layout: PPM -> typed QEC -> SysProg; mixed widths/checks/distances, packed/non-CSS and same-code families, loops, conditional frames, retained calls, encoded preparation, chain = R1 on literal layouts, symbolic ranges with placed calls and %d refusal controls passed\n" !rejection_count
 
 

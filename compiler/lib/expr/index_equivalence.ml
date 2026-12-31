@@ -82,13 +82,5 @@ let checker () =
     | _ -> intern (node a b) in
   fun left right -> go left = go right
 
-(* Equality is context-free total-natural arithmetic. A bounded caller may
-   reuse immutable canonical nodes across a complete schedule comparison. *)
-let active_checker = ref None
-let with_cache run =
-  let previous = !active_checker in
-  active_checker := Some(checker ());
-  Fun.protect ~finally:(fun () -> active_checker := previous) run
-let equal left right =
-  let compare=match !active_checker with Some compare->compare | None->checker () in
-  compare left right
+(* Equality is context-free total-natural arithmetic. *)
+let equal left right = checker () left right

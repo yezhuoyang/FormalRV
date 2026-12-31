@@ -15,16 +15,9 @@ let source argument : qec_file =
    ftotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 1};
    body=Call("touch",[Var argument])}
 
-let machine = "machine { qubits: 5 total, factories: 1 total, max_parallel_gates: 1 total, decoders: 1 total, classical_data_bandwidth: 3 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 8 qubits/us, gate1q_ns: 30 ns, gate2q_ns: 75 ns, measure_ns: 600 ns, reset_ns: 500 ns, route_latency_ns: 1100 ns, decoder_latency_ns: 13000 ns, magic_state_latency_ns: 125000 ns, pauli_frame_update_ns: 30 ns }"
-let spec = "spec touch:\n  resource { qubits: 5 total, runtime: 30 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }\nspec program:\n  resource { qubits: 5 total, runtime: 30 ns }\n"
-let compile ?(machine=machine) ?(spec=spec) source =
-  let fields=Machine_decl.required_of_text machine in
-  Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields
-    ~contracts:(System_contracts.of_text spec) Code.five_qubit source
-
 let () =
   let good=source "LogicData" in
-  ignore (compile good);
+  check "the valid call compiles" (Sys_statevector.refusal good=None);
   let cases = [
     "misspelled family", source "LogicDat";
     "swapped data/ancilla family", {(source "LogicalAncilla") with
@@ -38,9 +31,7 @@ let () =
        gbody=Call("touch",[Var "LogicalAncilla"])}]};
     "duplicate gadget declaration", {good with gadgets=[gadget;gadget]}] in
   List.iter (fun (label,input) ->
-    match compile input with
-    | _ -> check (label ^ " was silently accepted") false
-    | exception Rules2.Refuse2 _ -> ()) cases;
+    check (label ^ " was silently accepted") (Sys_statevector.refusal input<>None)) cases;
   check "full signature identity erasure"
     (Qec_call_arguments.project_identity
       [FIdx "n";family "LogicData";FIdx "m";family "LogicalAncilla"]
@@ -52,16 +43,4 @@ let () =
     (Qec_call_arguments.validate_families ~code:Code.five_qubit.Code.name
       {good with body=large} = Ok ());
   Printf.printf "QEC family scope: valid call, %d rejected controls, and 100000 structural call sites passed\n"
-    (List.length cases);
-  if Array.length Sys.argv=2 then
-    List.iter (fun latency ->
-      let change text = Str.global_replace (Str.regexp_string "30 ns")
-        (string_of_int latency ^ " ns") text in
-      let profile=Str.global_replace (Str.regexp_string "pauli_frame_update_ns: 30 ns")
-        ("pauli_frame_update_ns: " ^ string_of_int latency ^ " ns") machine in
-      let contract=change spec in
-      let output=compile ~machine:profile ~spec:contract good in
-      let base=Filename.concat Sys.argv.(1) ("frame" ^ string_of_int latency) in
-      List.iter (fun (ext,text) -> Artifact_io.write_file (base ^ ext) text)
-        [".qec",Qec_print.render good;".machine",profile;".sysspec",contract;
-         ".sysprog",Sys_ast.render output]) [30;90]
+    (List.length cases)

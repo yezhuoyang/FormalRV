@@ -496,11 +496,9 @@ strict system-spec checker. An empty program does not execute `ccAdder`, and
 neither its census nor its machine declaration certifies a running adder's
 physical resource usage.
 
-The existing [compiler regression](../../../compiler/test/program_completeness.ml)
-loads this library and machine, supplies an **in-memory** `ccAdder(2,0)` entry
-point on five logical data wires, and checks that the call, compiled adder body,
-and nonzero symbolic span survive. That checks retention through compilation;
-it does not turn these saved library artifacts into a complete VM certificate.
+The [compiler regression](../../../compiler/test/program_completeness.ml) checks on small
+programs that calls and gadget bodies survive the compilation. It does not turn these
+saved library artifacts into a complete VM certificate.
 
 ## Reproduce the checks
 
@@ -517,15 +515,6 @@ lake env lean FormalRV/Arithmetic/Corpus/CorpusArithResourceCuccaroChain.lean
 Dependencies must already be built. Both commands were freshly run successfully
 for this documentation update. The tables above can also be checked without
 compiling Lean by following the XOR rules.
-
-The existing compiler retention regression accepts this folder as its target.
-The Cuccaro compilation was not rerun to completion for this documentation update:
-
-```powershell
-Push-Location compiler
-dune exec test/program_completeness.exe -- ../FormalRV/Examples/Cuccaro
-Pop-Location
-```
 
 Audit the saved system contracts separately:
 

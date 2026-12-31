@@ -35,16 +35,15 @@ From the repository root:
 dune runtest --root ftq_vm/ocaml
 cd compiler
 mkdir -p _scratch/loops
-dune exec test/declaration_loops.exe -- --export _scratch/loops ../FormalRV/Examples/PhysicalRanges/fast.sysprog
+dune exec test/declaration_loops.exe -- --export _scratch/loops
 ```
 
 - [`declaration_loops.cases`](../../../ftq_vm/ocaml/test/cases/declaration_loops.cases) validates the table. It
   refuses the too small sizes 8 and 1 (`REGISTER_BOUNDS`), a time budget of 199 ns (`PROGRAM_BUDGET`), a machine
   with too few gate slots (`CAPACITY_NOT_ADMITTED`) and two gates on one qubit at once (`QUBIT_BUSY`).
 - [`declaration_loops.ml`](../../../compiler/test/declaration_loops.ml) compares the bounds with 3960 single
-  iterations over all four registers, and bounds a loop of 100 million trips. The current scheduler keeps the
-  loop, one gate after the other, so the listings it exports differ from the stored ones and exceed the stored
-  time budget on the fast machine.
+  iterations over all four registers, bounds a loop of 100 million trips, and writes `Bounds.lean` into the scratch
+  folder.
 - [DeclarationCeiling.lean](../../Compile/Lowering/Loops/DeclarationCeiling.lean) proves that an accepted bound
   covers every iteration (`sound`, `covers_local`). It is about the rule for one loop, not about the whole OCaml
   function. [`Bounds.lean`](Bounds.lean) holds five loop families and the compiler's bounds as Lean data.

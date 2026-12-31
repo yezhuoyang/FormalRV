@@ -2,22 +2,8 @@
 ; staged-listing replay and mutation controls.  `dune test` does not run them; each file's header gives
 ; its command line.  Build with `dune build ./tools/<name>.exe`.
 (executables
- (names
-  artifact_export_tests
-  direct_frames
-  paper_extraction
-  extraction_sequence
-  extraction_loops
-  ge2021_round
-  r1_corpus_oracle)
- (modules
-  artifact_export_tests
-  direct_frames
-  paper_extraction
-  extraction_sequence
-  extraction_loops
-  ge2021_round
-  r1_corpus_oracle)
+ (names artifact_export_tests r1_corpus_oracle)
+ (modules artifact_export_tests r1_corpus_oracle)
  (libraries formalrv_compile unix))
 
 ; The staged listing checks of a large listing recurse deeply: flexlink's 2 GiB stack reserve on Windows

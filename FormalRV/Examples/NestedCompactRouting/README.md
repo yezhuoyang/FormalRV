@@ -2,13 +2,9 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
-
-Both `.sysprog` files are actual outputs of the OCaml resource scheduler. They retain two
-rectangular symbolic loops, a gadget call and caller system instructions. The compiler
-schedules the leaf once and derives each enclosing period from its inner trip count.
-Changing the witness does not change the selected schedule or expand the loop body.
+Both `.sysprog` files keep two rectangular symbolic loops, a gadget call and caller system
+instructions. The schedule of the leaf is written once, and each enclosing period follows from
+its inner trip count. Changing the witness does not change the schedule.
 
 | File | Routing bandwidth | Written lower time | Concrete upper time | Peak qubits |
 | --- | --- | --- | --- | --- |
@@ -42,18 +38,6 @@ Validation includes:
 - 120,000 instructions and 40,000 gadget calls per machine at `n=m=200`, as the resource VM
   counts them without expanding the loops. Its run-time bounds are exactly 48,000,000 ns and
   80,000,000 ns, with peak 4 qubits. These two runs are cases of the same file.
-- OCaml tests for two and three loop levels, billion-trip witnesses, unsafe period bounds,
-  counter-dependent bodies, triangular loops and mismatched symbolic factors.
-- Existing scheduler, 100,000-instruction scaling, opaque routing, single compact loop and
-  scheduled syndrome-extraction regressions.
-
-The current compact optimization requires a rectangular loop spine and a closed data-only
-leaf. Arbitrary guards, ragged loops, counter-dependent work and repeated private SSA
-identities remain outside this optimization. Unsupported cases retain their original input
-schedule and still require admission. Three-level loops have compiler tests. This is not a universal proof of the OCaml
-QEC lowering implementation, nor a complete paper resource proof.
-
-The compiler test that emits these sources is `compiler/test/nested_compact_routing.ml`.
 
 ## Check this example
 

@@ -40,11 +40,11 @@ type band = { lo : idx; hi : idx }
 
     `SelSeam` exists because the `.qec` cannot name a merge's outcome, and must not pretend to.
       3,413 guards condition on a k>=2 merge, whose answer is the final round's pair of the seam —
-      bits R2 allocates while emitting the rounds and that appear in no `.qec` text.  R1 could
+      bits the system layer allocates while emitting the rounds and that appear in no `.qec` text.  R1 could
       declare a band for them only by inventing a third bit for an answer the check outcomes
       already carry: one operator cannot be measured twice, and
       inventing a third bit for the answer claims a measurement that never
-      happens.  So the `.qec` names the seam, and R2 — which owns those bits — resolves it. *)
+      happens.  So the `.qec` names the seam, and the system layer, which owns those bits, resolves it. *)
 type csel =
   (* The XOR-parity of a declared band, and the loop depth the writer was bound at.
 
@@ -59,7 +59,7 @@ type csel =
         the use would be shifted and the allocation not.
       Not printed.  It is how R1 decides what to move, not something the `.qec` text states. *)
   | SelBits of creg * band * int
-  (** The parity of the currently-open seam.  Resolved by R2 against its own `last_out`; a
+  (** The parity of the currently-open seam.  Resolved by the staged compiler; a
       `SelSeam` with no open merge is a source defect, not a band this layer can guess. *)
   | SelSeam
   (** A cell of the source record register, by its source index.  The `.qppm`'s own classical
@@ -99,11 +99,7 @@ type lfactor =
        and a value cannot tell the two apart (`Lit 0` is the first patch of the
        body and of the gadget alike).  Shor's `nparH` then allocates
        `LogicalAncilla[i*3, i*3 + 1)` and merges against `LogicalAncilla[0]` on
-       every trip; R2's `patch_base` lookup misses on every trip but the
-       first and falls back to the raw patch index as a physical address, and the
-       second port of the body is addressed as `ancilla[1], [4], [7]` — inside
-       the first port's nine qubits — while its own `request_ancilla` sits at
-       `ancilla[109]`.
+       every trip, a block that only the first trip allocated.
 
      The depth is what the value cannot say: a use is shifted by exactly the
        loops it was bound inside, which is exactly the loops that shifted its
@@ -253,7 +249,7 @@ let idx_equal a b =
     counts distinct addressed (family, block) pairs, including symbolic aliases.
     Logical indices do not distinguish blocks. *)
 (* Before R1 relocation, equal local indices from different logical allocation
-   scopes name disjoint blocks. R2 uses the default addressed-block interpretation. *)
+   scopes name disjoint blocks. After it, a block is its address (the default). *)
 let distinct_block_slots ?(separate_logical_scopes=false) (t : ltarget) :
     (lfactor * idx * idx) list * idx =
   let rec go seen count = function
@@ -284,10 +280,8 @@ type magic_kind = MTState | MCczState | MAutoCczState
       ancillas, and the merge that consumes the port measures against a block in
       no particular state.  Its preparation cost is unstated for the same reason.
 
-    The state has a code-dependent preparation contract. Rules2 uses the CSS
-    Clifford encoder in css_prep.ml, starting with fresh physical |0> qubits,
-    followed by the declared parent checks. A physical seed followed only by
-    syndrome projection is not a general encoded-Y preparation.
+    A fresh |Y+> is requested from the machine like a magic state; a physical seed
+    followed only by syndrome projection is not a general encoded-Y preparation.
 
     The general form: the +1 eigenstate of logical
     Z, X or Y ([PSZero], [PSPlus], [PSYPlus]), on a freshly allocated logical
@@ -717,13 +711,6 @@ let rec has_call : prog -> bool = function
   | ForRange (_, _, _, b) | Guard (_, b) -> has_call b
   | Call _ -> true
 
-(** The names a program calls, in order — what a file must declare for. *)
-let rec call_names : prog -> string list = function
-  | Skip | Stmt _ -> []
-  | Seq (a, b) -> call_names a @ call_names b
-  | ForRange (_, _, _, b) | Guard (_, b) -> call_names b
-  | Call (nm, _) -> [ nm ]
-
 (** The source record register cells a program reads, in order: the `source c[i]`
     selectors of its guards and of its selector-carrying statements. *)
 let source_cells (sels : csel list) : (Qppm_ast.creg * idx) list =
@@ -943,7 +930,7 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
        the measurement's band shifts per trip and the guard's does not, so
        `check_bits` reports `c[9396] READ UNWRITTEN` inside a loop whose writer is two lines up.
      Only its own register.  A `CRec` selector moves with the `c` base and a `CSyn` one with the
-       syndrome base; `SelSeam` names bits R2 owns and moves with neither. *)
+       syndrome base; `SelSeam` names bits the system layer owns and moves with neither. *)
   let selm (want : creg) (l : csel list) : csel list =
     List.map
       (function
@@ -1057,7 +1044,7 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
     | Alloc (ALogicalOf code, bd) -> Alloc (ALogicalOf code, b bd)
     (* It moves with its own alloc, or the pair comes apart.  A prepare that
        stays put while the alloc shifts names a block nothing has brought
-       online, and R2 refuses the whole unit by name - which is the right failure
+       online, and the whole unit is refused by name - which is the right failure
        and the wrong cause. *)
     | PrepState (sp, PFresh bd) -> PrepState (sp, PFresh (b bd))
     | PrepState (sp, PFreshOf (code, bd)) -> PrepState (sp, PFreshOf (code, b bd))
@@ -1202,7 +1189,7 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
        the measurement's band shifts per trip and the guard's does not, so
        `check_bits` reports `c[9396] READ UNWRITTEN` inside a loop whose writer is two lines up.
      Only its own register.  A `CRec` selector moves with the `c` base and a `CSyn` one with the
-       syndrome base; `SelSeam` names bits R2 owns and moves with neither. *)
+       syndrome base; `SelSeam` names bits the system layer owns and moves with neither. *)
   let selm (want : creg) (l : csel list) : csel list =
     List.map
       (function
@@ -1285,7 +1272,7 @@ let rec shift_src ~(has_source : string -> bool) (base : idx) (p : prog) : prog 
 
     It is also a bound over both registers at once.  `syndrome[]` and `c[]` are
       separate index spaces, so their union is an over-count — the safe
-      direction for a bound, and the direction R2 needs: it seeds its own bit
+      direction for a bound, and the direction the system layer needs: it seeds its own bit
       cursor above this number, and an under-count there puts an invented band
       on top of a declared one. *)
 let max_idx (a : idx) (b : idx) : idx =
@@ -1327,7 +1314,7 @@ let is_guard_binder (v : string) : bool =
      is the bound), ancilla as `trips * width(hi - 1)` (the per-trip width can
      grow with the binder only through a triangular inner loop, and it is monotone
      there too).  A callee's totals are instantiated at the call's arguments —
-     the same positional binding `Sys_ast.totals_env` and R2's `call_env` use.
+     the same positional binding `Sys_ast.totals_env` uses.
    A guard loop is one trip at most.  R1.6 lowers `if p then x else y` as two
      loops bounded by the Iverson bracket of `p`, and multiplying by `hi - lo`
      there multiplies by the bracket — an expression over the enclosing scope
@@ -1438,8 +1425,6 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
   in
   let bits, anc = go p in
   { t_bits = fold bits; t_anc = anc; t_qubits = Lit (Hashtbl.length pat) }
-
-let totals_of (p : prog) : totals = totals_env [] p
 
 (** A negated selector on Pauli frames is expanded, not lowered.
     Pauli frame updates compose by XOR, and (1 xor n) multiplied out over the

@@ -2,13 +2,13 @@
    (docs/design/QPPM_TO_QEC_PASSES.md §8.5).
 
    A nest `for a < A: for b < B: body` whose trips are diagonal on the data register runs its
-   trips one after another: R2 gives each trip its own period.  When every data-qubit index of the
+   trips one after another: the scheduler gives each trip its own period.  When every data-qubit index of the
    body names exactly one of the two binders (a "row" qubit or a "column" qubit), the trips of one
    diagonal of the grid touch pairwise different data qubits.  The pass enumerates the same pairs
    diagonal by diagonal: with R = rows <= S = columns, layer l < S pairs row r with column
    (r + l) mod S, written as a test on the binders (column r + l, or r + l - S past the last
    column), so no index carries a remainder and every trip count is a constant.  The layer loop is
-   serial; the row loop's binder ends in `__par`, which R2 schedules with period 0.  A grid of
+   serial; the row loop's binder ends in `__par`, the mark of trips that may run at once.  A grid of
    R x S trips then takes about S trip periods instead of R*S.
 
    Soundness (the rewrite changes the order of the trips, never the set):

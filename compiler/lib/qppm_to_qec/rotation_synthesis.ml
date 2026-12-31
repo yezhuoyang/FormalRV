@@ -14,7 +14,7 @@
    unrolled by depth; the word keeps its exact item order at the system layer.  So requests keep
    their symbolic depth, this pass adds one item gadget per (axis shape, item code) - the ppmc
    template of that one rotation from site 0 and record 0, as `blockBody` lays each item - and
-   R2 lowers a request of depth e to a call of the word walk for its sign and shape: a step loop
+   the staged compiler lowers a request of depth e to a call of the word walk for its sign and shape: a step loop
    over the word's positions whose body dispatches (`case`) on the item code, reading listing
    tables built from these words and the items' compiled spans. *)
 
@@ -111,7 +111,7 @@ let shape (kinds : pkind list) : string = String.concat "" (List.map kind_letter
 (** The item gadget of one code about an axis of this shape; its formals w0.. are the wires. *)
 let item_name (shape : string) (code : int) : string = Printf.sprintf "synthItem%s%d" shape code
 
-(** The system gadget (built by R2) that walks the word of this sign and shape in order. *)
+(** The system gadget (built by the staged compiler) that walks the word of this sign and shape in order. *)
 let rotation_name (neg : bool) (shape : string) : string =
   Printf.sprintf "synthRot%s%s" (if neg then "n" else "p") shape
 
@@ -135,8 +135,8 @@ let item_gadget (kinds : pkind list) (code : int) : gadget =
 (* §3.  The pass. *)
 
 (** Rotation synthesis is selected by `--opt synth-rotations` (Optional_passes). Requests keep
-    their symbolic depth; this pass adds the item gadgets their words use, and R2 lowers each
-    request to a call of the word walk for its sign and axis shape (DECLARED_TRIP_CLOCKS.md §3). *)
+    their symbolic depth; this pass adds the item gadgets their words use, and the staged
+    compiler lowers each request to a call of the word walk for its sign and axis shape (DECLARED_TRIP_CLOCKS.md §3). *)
 let enabled () = !(Optional_passes.synth_rotations.cell)
 
 type report = { mutable requests : int; mutable shapes : int; mutable items : int }

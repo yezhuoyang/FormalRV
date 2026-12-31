@@ -6,7 +6,7 @@
    - within each parallel (`__par`) loop, the trips touch pairwise different data qubits;
    - a trip guarded by a table bit (`if (T[tOff + a] >> b) % 2 = 1: CZ`, the shape of the
      masked phase-flip grids) is rewritten like any other, with the guard carried to its pair
-     (R2 closes the 0/1 guard loops of the rewritten nest: test/table_guard_release.ml);
+     (the staged compiler takes the rewritten nest: test/table_guard_release.ml);
    - a trip that is not diagonal on the data register, or reads another trip's record, is left
      unchanged and named. *)
 

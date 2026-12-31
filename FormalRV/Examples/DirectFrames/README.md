@@ -4,7 +4,7 @@
 
 A logical Pauli correction applies no gate. The machine records it in a table, the Pauli frame, and this takes
 the time `pauli_frame_update_ns`. Each program here corrects two code blocks at once. The QEC source says
-`frame X[LogicData[q][0]]`, and the compiler writes the code's own representative of the logical operator, for
+`frame X[LogicData[q][0]]`, and the listing names the code's own representative of the logical operator, for
 Steane `X[0]X[1]X[2]`:
 
 ```
@@ -32,14 +32,8 @@ No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-cd compiler
-mkdir -p _scratch/direct_frames
-dune exec tools/direct_frames.exe -- _scratch/direct_frames
 ```
 
-- [`direct_frames.cases`](../../../ftq_vm/ocaml/test/cases/direct_frames.cases) validates the table. It refuses
-  a frame update that is 1 ns longer than the call (`CALL_SPAN`), a machine with 13 qubits (`QUBIT_CAPACITY`)
-  and two calls on one block (`QUBIT_BUSY`).
-- [`direct_frames.ml`](../../../compiler/tools/direct_frames.ml) compiles the four programs into the scratch
-  folder. The listings are equal to the stored ones; the `.qec` files differ in the register size declared by
-  `flip`, one block here and two in a fresh export.
+[`direct_frames.cases`](../../../ftq_vm/ocaml/test/cases/direct_frames.cases) validates the table. It refuses
+a frame update that is 1 ns longer than the call (`CALL_SPAN`), a machine with 13 qubits (`QUBIT_CAPACITY`)
+and two calls on one block (`QUBIT_BUSY`).

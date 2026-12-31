@@ -3,65 +3,43 @@ open Gexpr
 open Sys_ast
 
 let check label yes = if not yes then failwith ("ancilla batching: " ^ label)
-let machine bandwidth reset qubits = Machine_decl.required_of_text (Printf.sprintf
-  "machine { qubits: %d total, factories: 28 total, max_parallel_gates: 96 total, decoders: 12 total, classical_data_bandwidth: 192 bits/us, qubit_routing_bandwidth: 12 qubits/us, ancilla_bandwidth: %d qubits/us, gate1q_ns: 40 ns, gate2q_ns: 80 ns, measure_ns: 700 ns, reset_ns: %d ns, route_latency_ns: 1500 ns, decoder_latency_ns: 12000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }"
-  qubits bandwidth reset)
-let source code count logical use : Qec_ast.qec_file =
-  let open Qec_ast in
-  let b:Qec_ast.band={lo=Lit 0;hi=count} in
-  let width=if logical then fold(Mul(count,Lit code.Code.n)) else count in
-  {params=["n"];witness=["n",17];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
-   prog_formals=[FFam(code.name,Lit 0,"LogicData");FFam(code.name,count,"LogicalAncilla")];
-   prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some width;
-   body=Qec_ast.seq_all ([Stmt(Alloc((if logical then ALogical else APhys),b))] @
-     if use then [Stmt(PrepPlus b)] else []);
-   ftotals={t_qubits=Lit 0;t_bits=Lit 0;t_anc=width}}
-let ops machine output n =
-  Resource_schedule.collect (Rules2.hold_of machine) None [] [] ["n",n] 0 output.body
-  |> List.filter_map (fun (node:Resource_schedule.node) ->
-      match node.body with Op op -> Some op | _ -> None)
-let keyset op = Resource_schedule.keys [] 1 op.sites
+let qubits env op = List.concat_map (fun s ->
+    let lo = idx_eval env s.sidx in
+    let hi = match s.shi with None -> lo | Some e -> idx_eval env e in
+    List.init (max 0 (hi - lo + 1)) (( + ) lo)) op.sites
 
 let () =
-  let code=Code.rotated_surface 1 in
-  let input=source code (Var "n") false true in
+  let reset = 400 in
   List.iter (fun bandwidth ->
-    let mkvs=machine bandwidth 400 1000 in
-    let m=Rules2.machine_of_kvs mkvs in
-    let limit=Result.get_ok(Ancilla_prepare.capacity ~qubits_per_us:bandwidth ~latency_ns:400) in
-    let output=Rules2.compile ~m ~mkvs code input in
-    for n=0 to 65 do
-      let actual=ops m output n in
-      let requests=List.filter (fun o -> match o.kind with RequestAncilla _ -> true | _ -> false) actual in
-      let releases=List.filter (fun o -> match o.kind with ReleaseAncilla _ -> true | _ -> false) actual in
-      let gates=List.filter (fun o -> match o.kind with Gate1q _ -> true | _ -> false) actual in
-      check "batch count" (List.length requests=Decode_batch.count n limit);
-      check "all exact identities once" (List.concat_map keyset requests=
-        List.init n (fun i -> "ancilla:" ^ string_of_int i));
-      check "no premature chunk release" (List.length releases=(if n=0 then 0 else 1));
-      List.iter (fun o -> check "whole frame returned" (List.length(keyset o)=n);
-        check "release after preparation and final use"
-          (Resource_schedule.value [] o.at=Decode_batch.count n limit*400+n*40)) releases;
-      List.iteri (fun i o -> check "fixed latency, capacity and consecutive batches"
-        (List.length(keyset o)<=limit && Resource_schedule.value [] o.at=i*400)) requests;
-      List.iter (fun o -> check "no gate before full readiness"
-        (Resource_schedule.value [] o.at>=Decode_batch.count n limit*400)) gates
-    done;
-    if Array.length Sys.argv=2 then begin
-      let contracts=System_contracts.of_text (Printf.sprintf
-        "spec program:\n  resource { qubits_min: n total, qubits: n total, runtime_min: (1000*n)/%d ns, runtime: ((n+%d)/%d)*400+n*40 ns }"
-        bandwidth (limit-1) limit) in
-      let output=Rules2.compile ~m ~mkvs ~contracts code input in
-      let base=Filename.concat Sys.argv.(1) ("bandwidth" ^ string_of_int bandwidth) in
-      Artifact_io.write_file (base ^ ".qec") (Qec_print.render input);
-      Artifact_io.write_file (base ^ ".machine") (String.concat "\n" (Rules2.machine_block mkvs) ^ "\n");
-      Artifact_io.write_file (base ^ ".sysspec") (String.concat "\n" contracts ^ "\n");
-      Artifact_io.write_file (base ^ ".sysprog") (Sys_ast.render output)
-    end) [5;20;40];
+      let limit = Result.get_ok (Ancilla_prepare.capacity ~qubits_per_us:bandwidth ~latency_ns:reset) in
+      let loop = Ancilla_prepare.make ~count:(Var "n") ~base:(Lit 0) ~at:(Lit 0) ~limit ~latency_ns:reset ~binder:"batch" in
+      for n = 0 to 65 do
+        let batches = match loop with
+          | ForRange (v, lo, hi, period, Op op) ->
+              let env name = if name = "n" then n else failwith name in
+              check "period" (idx_eval env period = reset && idx_eval env lo = 0);
+              List.init (idx_eval env hi) (fun i -> qubits (fun name -> if name = v then i else env name) op)
+          | _ -> failwith "ancilla batching: not one loop" in
+        check "batch count" (List.length batches = Decode_batch.count n limit);
+        check "every batch within the bandwidth" (List.for_all (fun b -> b <> [] && List.length b <= limit) batches);
+        check "every qubit once, in order" (List.concat batches = List.init n Fun.id)
+      done;
+      match Ancilla_prepare.allocation loop with
+      | Some (present, count, whole) -> for n = 0 to 65 do
+            let env _ = n in
+            check "the batches are one allocation" (idx_eval env present = min n 1 && idx_eval env count = n
+              && (n = 0 || qubits env { (mk Route) with sites = [ whole ] } = List.init n Fun.id))
+          done
+      | None -> failwith "ancilla batching: the loop is not recognized") [ 5; 20; 40 ];
   let prepare=Ancilla_prepare.make ~count:(Var "n") ~base:(Lit 4) ~at:(Lit 3)
     ~limit:8 ~latency_ns:400 ~binder:"batch" in
+  let relocate by = function
+    | ForRange(v,l,h,p,Op op) ->
+        let move s = {s with sidx=Add(by,s.sidx);shi=Option.map (fun e -> Add(by,e)) s.shi} in
+        ForRange(v,l,h,p,Op{op with sites=List.map move op.sites})
+    | _ -> assert false in
   check "recognized across nested relocations" (Option.is_some(Ancilla_prepare.allocation
-    (shift_pa (Var "outer") (shift_pa (Lit 12) prepare))));
+    (relocate (Var "outer") (relocate (Lit 12) prepare))));
   (match prepare with
    | ForRange(v,l,h,p,Op op) ->
        List.iter (fun bad -> check "mutated allocation is not grouped"
@@ -75,18 +53,4 @@ let () =
   let large=Ancilla_prepare.make ~count:(Lit 1000000000) ~base:(Lit 0) ~at:(Lit 0)
     ~limit:8 ~latency_ns:400 ~binder:"batch" in
   check "billion-qubit input remains one loop" (Option.is_some(Ancilla_prepare.allocation large));
-  if Array.length Sys.argv=2 then begin
-    let code=Code.rotated_surface 27 in
-    let input=source code (Lit 1) true false in
-    let mkvs=machine 20 400 20000000 in
-    let m=Rules2.machine_of_kvs mkvs in
-    let contracts=System_contracts.of_text
-      "spec program:\n  resource { qubits_min: 729 total, qubits: 729 total, runtime_min: 36450 ns, runtime: 36800 ns }" in
-    let output=Rules2.compile ~m ~mkvs ~contracts code input in
-    let base=Filename.concat Sys.argv.(1) "ge2021_block" in
-    Artifact_io.write_file (base ^ ".qec") (Qec_print.render input);
-    Artifact_io.write_file (base ^ ".machine") (String.concat "\n" (Rules2.machine_block mkvs) ^ "\n");
-    Artifact_io.write_file (base ^ ".sysspec") (String.concat "\n" contracts ^ "\n");
-    Artifact_io.write_file (base ^ ".sysprog") (Sys_ast.render output)
-  end;
-  print_endline "Ancilla batching: 198 parameter/machine cases, full readiness/release, shifted regions, mutation and overflow controls passed"
+  print_endline "ancilla batching: 198 loops, relocation, mutations and overflow passed"

@@ -1,6 +1,0 @@
-program[data: 0, ancilla: 25, c: 0, syndrome: 16]:
-  @0 ns  request_ancilla  count=9  ancilla[0:8]
-  @250 ns  call surfaceRoundLogicalAncilla(0, 9, 0)
-  @15950 ns  call surfaceRoundLogicalAncilla(0, 17, 8)
-  @31650 ns  syndrome[0:15] -> decode_syndrome  rounds=2
-  @41650 ns  release_ancilla  count=9  ancilla[0:8]

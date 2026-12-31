@@ -289,7 +289,7 @@ let slot_key (s : csite) : string =
 let bind_slot (c : ctx) (s : csite) (sel : Qec_ast.csel) : unit =
   c.c_slots <- (slot_key s, sel) :: c.c_slots;
   (* And the same binding in the form a cross-gadget reader can use.  Only a
-     `CRec` band is exportable: `SelSeam` names bits R2 owns and has no index a
+     `CRec` band is exportable: `SelSeam` names bits the system layer owns and has no index a
      caller could instantiate. *)
   match sel with
   | Qec_ast.SelBits (Qec_ast.CRec, bd, d) ->
@@ -1149,7 +1149,7 @@ let loop_entry (c : ctx) (_lg : lenv) ~v:_ lo hi body : ctx =
    with target Pauli P (X for CX, Z for CZ):
      |+>_x; M(Z_c Z_x) -> m1; M(X_x P_t) -> m2; destructive M(Z_x) -> m3;
      frames Z_c^m2 and P_t^(m1 xor m3),
-   checked equal to the gate on all 8 branches, and end to end through R1/R2
+   checked equal to the gate on all 8 branches, and end to end down to the listing
    by test/fused_cx.ml.  FORMALRV_FUSE_CX=1 fuses CX, FORMALRV_FUSE_CZ=1 fuses
    CZ.  Only the exact pattern with six distinct records is fused.  Operands
    that are literally equal are never fused (CX refuses exactly as its unfused
@@ -3469,8 +3469,9 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
     | Some _ -> { result with file = (Qec_families.carry_obligations result.file).Qec_families.file } in
   (match Qec_global_capacity.validate result.file with
    | Ok () -> () | Error message -> refuse "%s" message);
-  (* Close the emitted scalar interface before publishing R1 output. Reuse the
-     same admission as R2, including dormant branches and service quantities. *)
+  (* Close the emitted scalar interface before publishing the `.qec`, by the
+     admission the staged compiler applies, including dormant branches and service
+     quantities. *)
   (match Qec_scalar_scope.validate result.file with
    | Ok () -> () | Error message -> refuse "%s" message);
   result

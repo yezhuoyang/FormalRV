@@ -3,7 +3,7 @@
 [Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
 If a long idle period measures all its rounds first and decodes afterwards, the first syndrome waits longer with every
-additional round. The compiler therefore extracts and decodes a few rounds at a time. The example is the maintenance of
+additional round. These listings therefore extract and decode a few rounds at a time. The example is the maintenance of
 one `[[4,2,2]]` block with the checks `+XXXX` and `+ZZZZ`. The loops of `ordinary.sysprog`, which has three rounds in a
 batch:
 
@@ -32,8 +32,7 @@ bits/us can send during the decoder latency `L`; a round has 2 bits. For `n` rou
 The wait is the time from the end of a measurement to the end of its decoding. It does not depend on `n`. The peak is
 5 qubits: four data qubits and one ancilla.
 
-The names of the parameters test the compiler: in the first two listings the parameter has the name of a loop variable,
-and the compiler renames the variable.
+In the first two listings the parameter has the name of a loop variable, and the variable is renamed.
 
 The contracts also state a lower bound of `1700*n` ns, the time of the gates of `n` rounds on the only gate slot. The
 schedules above are not optimal: [IdleMaintenance](../IdleMaintenance/README.md) overlaps extraction and decoding and
@@ -44,12 +43,11 @@ needs 40,500 ns for the program of `rv_maint_decode`.
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-maintenance_scope)
 dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_streaming_maintenance
 ```
 
-The compiler test checks the batches and the limit on the wait for 0 to 23 rounds. The cases in
+The cases in
 `ftq_vm/ocaml/test/cases/streaming_maintenance.cases` run the three listings with 0 to 30 and with 6,000 rounds, and
 changed copies of `rv_maint_decode`:
 
@@ -65,10 +63,3 @@ The Python test also checks the waits in the table and shows that the listings i
 [MaintenanceScope](../MaintenanceScope/README.md), which decode after the last round, exceed the limit with the same
 completion. It simulates a state with an error and finds the same syndromes in both. The limit is a property of the
 schedule, not a logical error rate. No Lean module checks the files of this folder.
-
-To write the listings again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/maintenance
-(cd compiler && dune exec test/maintenance_scope.exe -- _scratch/maintenance)
-```

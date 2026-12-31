@@ -63,10 +63,9 @@ proves for every caller valuation that a shifted argument has the value of the a
 (`accepted_variable`), and that substituting the arguments into an expression preserves its value (`expression_eval`).
 These theorems are about the Lean definition, not about the OCaml code.
 
-To write the generated files again, use a scratch folder:
+To write `Arguments.lean` again, use a scratch folder:
 
 ```sh
 mkdir -p compiler/_scratch/public-calls
-(cd compiler && dune exec test/public_frames.exe -- --export-nested _scratch/public-calls ../FormalRV/Examples/PhysicalRanges/fast.sysprog)
 (cd compiler && dune exec test/public_calls.exe -- --export _scratch/public-calls)
 ```

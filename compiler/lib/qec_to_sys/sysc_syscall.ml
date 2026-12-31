@@ -178,11 +178,13 @@ let unit_ ?(one_route = false) ?local ~(limit : int) (u : unit_) : unit_ =
   { u with ubody = Sysc_ir.timed_hook ("P4 routes " ^ u.uname) (fun () -> routes ~one_route ?local ~limit b) }
 
 (* The machine's per-route capacity: a single route must fit the routing
-   bandwidth over one route latency. *)
+   bandwidth over one route latency, and a gate routes two qubits. *)
 let route_limit (m : Sysc_machine.t) : int =
-  match Routing_ladder.capacity ~qubits_per_us:m.Sysc_machine.routing_bw ~latency_ns:m.Sysc_machine.route_ns with
-  | Ok n -> n
-  | Error msg -> refuse "%s" msg
+  let qubits_per_us = m.Sysc_machine.routing_bw and latency_ns = m.Sysc_machine.route_ns in
+  match Decode_batch.rounds_per_job ~bits_per_us:qubits_per_us ~latency_ns ~checks:1 with
+  | Ok n when n >= 2 -> n
+  | _ -> refuse "routing: %d qubits/us over %d ns cannot route two qubits, or the bandwidth-time product overflows"
+      qubits_per_us latency_ns
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend

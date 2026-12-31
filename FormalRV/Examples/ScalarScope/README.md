@@ -72,9 +72,4 @@ guard or use a loop variable outside its loop, and 5 malformed files. It accepts
 | The call passes the undeclared name `missing` | `UNBOUND_PARAMETER` |
 | A longer frame update | `CALL_SPAN` |
 
-No Lean module checks the files of this folder. To write them again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/scalar-scope
-(cd compiler && dune exec test/qec_scalar_scope.exe -- _scratch/scalar-scope)
-```
+No Lean module checks the files of this folder.

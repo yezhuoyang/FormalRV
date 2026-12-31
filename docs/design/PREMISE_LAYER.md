@@ -139,4 +139,3 @@ base that used a premise, and a `--with` verdict that did not use its premise.
 - A premise says nothing about the error rate or the distance of the construction it stands for.
 - The compiler does not check that the source line supports the declared values. The line is there for a
   reader to compare.
-- The direct compiler `qec_sys` refuses a premise.

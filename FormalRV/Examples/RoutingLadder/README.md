@@ -2,19 +2,12 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A ladder of gates that share one qubit needs route requests that fit
+`floor(bandwidth * route_latency_ns / 1000)` qubits, the limit `route_limit` of
+[sysc_syscall.ml](../../../compiler/lib/qec_to_sys/sysc_syscall.ml). Each route precedes its own gates:
+a later route can invalidate an earlier one, so splitting a route without moving its gates is wrong.
 
-[routing_ladder.ml](../../../compiler/lib/qec_to_sys/routing_ladder.ml) groups an ordered physical gate ladder into route requests
-that fit `floor(bandwidth * route_latency_ns / 1000)` qubits. Each route precedes its own gates.
-A later route can invalidate an earlier capability, so splitting a route without moving its
-gates is rejected. Gate kinds, order, Pauli factors, loops and operands are preserved.
-Impossible two-qubit routes and arithmetic overflow are refused.
-
-The compiler uses this rule for extraction, surgery and encoded preparation. Fitting requests
-retain their old output. The GE2021 readout's oversized request is repaired on its fixed machine.
-
-Each of the four actual compiler outputs has 28 resident data qubits and 27 controlled gates of 80 ns, all sharing data qubit 0.
+Each of the four listings has 28 resident data qubits and 27 controlled gates of 80 ns, all sharing data qubit 0.
 
 | File | Routing bandwidth | Route latency | Admitted completion |
 | --- | ---: | ---: | ---: |

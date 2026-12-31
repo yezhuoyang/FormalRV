@@ -61,11 +61,5 @@ let () =
   check "the program's runtime of 5e19 ns is read and printed as written"
     (has ("runtime: " ^ big ^ " ns") p.System_contracts.text
      && List.assoc_opt "runtime" p.System_contracts.fields = Some max_int);
-  (* the field is below the authored limit: it is not handed out as a callee's time *)
-  (match System_contracts.constant_envelopes [ spec (big ^ " ns") ] with
-   | _ -> check "a runtime above the native range has no envelope" false
-   | exception Machine_decl.Bad _ -> ());
-  check "a runtime that fits has its envelope"
-    (System_contracts.constant_envelopes [ spec "1000 ns" ] = [ ("g", (12, 1000)) ]);
   print_endline
     "contract runtime: a limit of 5e19 ns is read, printed digit for digit and held as the largest native integer; 4e18 ns is 4e18; a qubit count, a service, a lower bound, another unit or an expression beyond the native range is refused"

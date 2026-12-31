@@ -21,16 +21,13 @@ let refused label fragment action =
         (String.sub message i n = fragment || find (i + 1)) in
       if not (find 0) then failwith (label ^ ": refused with `" ^ message ^ "`")
 
-let last = function [] -> failwith "empty block" | lines -> List.nth lines (List.length lines - 1)
-
 let () =
-  (* Undeclared: both printers reproduce the declaration, with nothing added. *)
+  (* Undeclared: the printer reproduces the declaration, with nothing added. *)
   let fields = Machine_decl.required_of_text plain in
   if List.mem_assoc "classical_memory" fields || List.mem_assoc "decoder_window_rounds" fields then
     failwith "an undeclared field was invented";
-  if last (Rules2.machine_block fields) <> plain then failwith "R2 block changed without the fields";
   let staged = Sysc_machine.of_text plain in
-  if Sysc.machine_block staged <> [ plain ] then failwith "staged block changed without the fields";
+  if Sysc.machine_block staged <> [ plain ] then failwith "the block changed without the fields";
   if staged.Sysc_machine.classical_memory <> None || staged.Sysc_machine.decoder_window_rounds <> None then
     failwith "staged machine invented a field";
   (* Declared, in either order in the source: printed last, memory before window. *)
@@ -38,9 +35,7 @@ let () =
     let text = "machine { " ^ block_fields ^ suffix ^ " }" in
     let fields = Machine_decl.required_of_text text in
     let printed = "machine { " ^ block_fields ^ expected ^ " }" in
-    if last (Rules2.machine_block fields) <> printed then failwith ("R2 block: " ^ suffix);
-    if Sysc.machine_block (Sysc_machine.of_text text) <> [ printed ] then failwith ("staged block: " ^ suffix);
-    ignore (Rules2.machine_of_kvs fields);
+    if Sysc.machine_block (Sysc_machine.of_text text) <> [ printed ] then failwith ("block: " ^ suffix);
     if List.sort compare (Machine_decl.parse_line printed) <> List.sort compare fields then
       failwith ("roundtrip: " ^ suffix))
     [ memory, memory; window, window; memory ^ window, memory ^ window; window ^ memory, memory ^ window ];
@@ -105,7 +100,7 @@ let () =
   (match System_contracts.parse (contract ", classical_memory: 2 * n + 1 bits") with
    | [ d ] ->
        if List.mem_assoc "classical_memory" d.System_contracts.fields then failwith "symbolic bound folded";
-       if System_contracts.evaluate [ "n", 5 ] d |> List.assoc "classical_memory" <> 11 then
+       if Resource_expr.eval (fun _ -> 5) (List.assoc "classical_memory" d.System_contracts.expressions) <> 11 then
          failwith "symbolic bound"
    | _ -> failwith "contract parse");
   List.iter (fun (extra, fragment) -> refused extra fragment (fun () -> System_contracts.parse (contract extra)))

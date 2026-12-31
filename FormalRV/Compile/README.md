@@ -11,12 +11,11 @@ against its source. There are two groups of proofs.
   pass by pass (twin of `compiler/lib/qppm_to_qec/lower_*.ml`), and [SysPasses/](SysPasses/), the soundness
   of the checkers of the staged `.qec` → `.sysprog` compiler (twin of `compiler/lib/qec_to_sys/sysc_*.ml`).
   New pass proofs go to one of these two folders.
-- The certificates of single files that the back ends R1 (`compiler/lib/qppm_to_qec/rules1.ml`) and R2
-  (`compiler/lib/legacy_r2/rules2.ml`) print. R1 is the fallback for the optional passes that the pass chain
-  does not implement (listed in the [compiler README](../../compiler/README.md)). R2 is kept for tests
-  and tools. The reader (`Artifact/`) and the native-plan checks (`NativePlan/`) are in use. The R2
-  certificates (`System/`) and the scope-aware mirror of the R1 walk (`Lowering/Scoped/`,
-  `Lowering/RecordCompiler/`) are not extended.
+- The certificates of single files. The back end R1 (`compiler/lib/qppm_to_qec/rules1.ml`) is the fallback for
+  the optional passes that the pass chain does not implement (listed in the
+  [compiler README](../../compiler/README.md)). The reader (`Artifact/`) and the native-plan checks
+  (`NativePlan/`) are in use. The certificates of single listings (`System/`) and the scope-aware mirror of the
+  R1 walk (`Lowering/Scoped/`, `Lowering/RecordCompiler/`) are not extended.
 
 All quantum results are ideal: projective measurements, no noise, no decoder accuracy, no claim of
 fault-tolerant distance. Whether a listing fits its machine is checked separately, by
@@ -76,7 +75,7 @@ disjoint. The links that rest on the OCaml (reading a listing unit as the model)
 | `SyntaxComparison/`, `FileCertificate/`, `Index/` | Structural comparison of a lowering result with emitted syntax, whole-file certificates, natural-number index normal forms. |
 | `Extraction/` | Syndrome extraction and maintenance checks: direct, scheduled, signed and contracted extraction, storage bands, decoder resources. |
 | [Lowering/](Lowering/README.md) | The Lean reference of the R1 lowering walk (`Walk/`, `Calls/`, `Loops/`), record and resource facts that `NativePlan/` also uses (`Records/`, `Resources/`), and the scope-aware mirror (`Scoped/`) with its record-compiler receipts (`RecordCompiler/`), which is not extended. New pass proofs go to `Passes/`. |
-| `System/` | Not extended: R2 protocol-block certificates (`Protocol/`) and physical execution certificates (`Physical/`); new system-layer proofs go to `SysPasses/`. |
+| `System/` | Not extended: certificates of the protocol blocks of one listing (`Protocol/`) and physical execution certificates (`Physical/`); new system-layer proofs go to `SysPasses/`. |
 
 `Code/`, `CodeBlock/`, `Preparation/`, `Register/` and `Execution/` serve both groups:
 `Passes/` imports from each of them.

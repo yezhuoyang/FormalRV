@@ -86,16 +86,5 @@ dune runtest --root ftq_vm/ocaml
   `protocol_findings`. The Python VM refuses it (`RECORD_NOT_READY`). Such rules are listed in
   [VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).
 
-To compile the programs, give a machine file and the base name of the output:
-
-```sh
-cd compiler
-mkdir -p _scratch/extraction
-dune exec tools/extraction_sequence.exe -- ../FormalRV/Examples/ExtractionSequence/traffic.machine _scratch/extraction/traffic
-dune exec tools/extraction_loops.exe -- ../FormalRV/Examples/ExtractionSequence/nested-steane-input.machine \
-  _scratch/extraction/nested-steane --steane
-```
-
-The current compiler keeps the rounds in loops and does not overlap them with the decodes. Its versions of
-`traffic`, `nested-wide` and `nested-steane` therefore take their whole time budget, longer than the stored
-listings. `three` and `nested` keep the times of the tables.
+The listings are stored files. The compiler keeps the rounds in loops and does not overlap them with the decodes, so
+its own schedule of `traffic`, `nested-wide` and `nested-steane` is longer than the stored one.

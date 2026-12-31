@@ -2,7 +2,7 @@
 
 [Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-The `.qec` statement `alloc ancilla[0,n)` becomes one request for `n` qubits; the compiler adds the release. For
+The `.qec` statement `alloc ancilla[0,n)` becomes one request for `n` qubits, with a release at the end. For
 `slow.qec`, `n=4`:
 
 ```
@@ -35,8 +35,7 @@ In `split_factory.sysprog` a magic factory uses two separate ranges, two and thr
 ```
 
 The output is prepared in 1,000 ns and the factory runs for 5,000 ns, so the program ends at 6,000 ns with a
-peak of 1 + 5 = 6 qubits, although ten names are declared. The compiler test starts from a system program
-without the releases and adds one per range. That the factory needs five qubits and 5,000 ns is an assumption,
+peak of 1 + 5 = 6 qubits, although ten names are declared. There is one release per range. That the factory needs five qubits and 5,000 ns is an assumption,
 its contract.
 
 ## Check this example
@@ -45,7 +44,6 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune build @test/runtest-physical_ranges)
 lake build FormalRV.Compile.System.Protocol.SystemSites
 ```
 
@@ -65,10 +63,3 @@ range names exactly its `count` different qubits (`encode_keys`, `encode_length`
 and release name the same ones (`allocated_keys`, `released_keys`), and that ranges one after the other are
 disjoint (`disjoint_spans`). It does not cover the lowering in OCaml, and no Lean module reads the listings of
 this folder.
-
-To write the files again, give the test program a scratch folder and a listing whose machine it starts from:
-
-```sh
-mkdir -p compiler/_scratch/physical-ranges
-(cd compiler && dune exec test/physical_ranges.exe -- --export _scratch/physical-ranges ../FormalRV/Examples/GuardedInstrument/branching.sysprog)
-```

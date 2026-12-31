@@ -11,9 +11,9 @@ let () =
   let moved = nonzero (distance (Add(base,a)) (Add(Add(base,b),i))) in
   let expected = Mul(Add(local,Lit 2),Lit 19656) in
   let actual = Mul(Add(Add(Lit 1,moved),Lit 1),Lit 19656) in
-  check "translated GE2021 parent count" (Rules2.allocation_count_equal expected actual);
+  check "translated GE2021 parent count" (Index_equivalence.equal expected actual);
   check "off-by-one count rejected"
-    (not (Rules2.allocation_count_equal expected (Add(actual,Lit 1))));
+    (not (Index_equivalence.equal expected (Add(actual,Lit 1))));
   check "different parent offset rejected"
     (not (Index_equivalence.equal (Sub(Add(base,a),Add(base,b))) (Sub(a,Add(b,Lit 1)))));
   check "monus cannot reassociate"
@@ -31,13 +31,6 @@ let () =
       | 0 -> Add(x,y) | 1 -> Sub(x,y) | 2 -> Mul(x,y)
       | 3 -> Div(x,Add(Lit 1,y)) | _ -> Mod(x,Add(Lit 1,y)) in
   let samples = List.init 100 (fun _ -> term 2) in
-  let uncached=List.map(fun x->List.map(Index_equivalence.equal x)samples)samples in
-  Index_equivalence.with_cache(fun ()->
-    List.iter2(fun x expected->List.iter2(fun y expected->
-      check "scoped canonical cache agrees with fresh checker"
-        (Index_equivalence.equal x y=expected))samples expected)samples uncached);
-  (try Index_equivalence.with_cache(fun ()->raise Exit) with Exit->());
-  check "cache owner restored after exception" (!Index_equivalence.active_checker=None);
   let environments = List.init 64 (fun k -> function
     | "a" -> k mod 4 | "b" -> k/4 mod 4 | "i" -> k/16
     | _ -> failwith "undeclared test variable") in
@@ -51,16 +44,4 @@ let () =
   let rec double n x = if n=0 then x else double (n-1) (Add(x,x)) in
   check "compressed repeated sum" (Index_equivalence.equal
     (Sub(Add(double 30 a,b),double 30 a)) b);
-  (* A zero-duration return at 9 ns in a 5-ns-period loop finishes at 19 ns,
-     not the pre-release clock's 15 ns. No iterations need to be expanded. *)
-  let open Sys_ast in
-  let m = Rules2.default_machine in
-  let release = Op (mk (ReleaseAncilla (Lit 1)) ~at:(Lit 9)
-    ~sites:[site_block RAnc (Lit 0) (Lit 1)]) in
-  let loop = ForRange("j",Lit 0,Lit 3,Lit 5,release) in
-  check "release horizon extends public call span"
-    (fold (Rules2.include_release_completion m (Lit 15) loop) = Lit 19);
-  check "empty loop does not extend public span"
-    (fold (Rules2.include_release_completion m (Lit 15)
-      (ForRange("j",Lit 0,Lit 0,Lit 5,release))) = Lit 15);
-  print_endline "Index equivalence: GE2021 relocation, refusals, 10000 pairs, shared DAG and release horizons passed"
+  print_endline "Index equivalence: GE2021 relocation, refusals, 10000 pairs, shared DAG passed"

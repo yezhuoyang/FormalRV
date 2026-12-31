@@ -525,7 +525,7 @@ let authored_graph_test () =
     (List.exists(function Stmt(StoreSrc(Qppm_ast.C,Gexpr.Lit 7,SelBits(CRec,b,2)))->b=bshift 30 one|_->false)items &&
      List.exists(function Stmt(CondFrame([SelSrc(Qppm_ast.C,Gexpr.Lit 7)],_))->true|_->false)items);
   check "native graph record census includes syndrome and split outcomes"
-    ((totals_of shifted).t_bits=Gexpr.Lit 35);
+    ((totals_env [] shifted).t_bits=Gexpr.Lit 35);
   let port depth={(List.hd target) with lfam="LogicalAncilla";patch=Gexpr.Lit 3;bound_depth=depth} in
   let port_body depth=seq_all(Surgery_windows_pass.gwindow_body ~shape ~wname:"PortRelocated"
     ~target:[port depth] ~blocks:["LogicalAncilla",Gexpr.Lit 3] ~rounds:(Gexpr.Lit 3)

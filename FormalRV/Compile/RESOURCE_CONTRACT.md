@@ -3,11 +3,8 @@
 A `.sysprog` listing states every physical action of a program: which qubits it uses, when it starts, how long
 it takes, and which decoder, factory or data link serves it. The resource model charges only what the listing
 states. This page describes what the lowering of a `.qec` file has to print so that the charge is complete,
-which Lean theorems speak about one finished listing, and what stays open. The rules are those of the lowering
-R2 (`compiler/lib/legacy_r2/rules2.ml`, executable `qec_sys`). The default compiler is the staged one,
-`qec_sys_staged`, whose rules and proofs are in
-[QEC_TO_SYS_PASSES.md](../../docs/design/QEC_TO_SYS_PASSES.md). R2 is kept for the tests and tools that call
-it, and no new rule is added to it.
+which Lean theorems speak about one finished listing, and what stays open. The lowering is the staged compiler
+`qec_sys_staged`; [QEC_TO_SYS_PASSES.md](../../docs/design/QEC_TO_SYS_PASSES.md) has all its rules and proofs.
 
 Related pages:
 
@@ -34,10 +31,10 @@ that name their qubits, records and services:
 | Idle block | Maintenance rounds and their decoder jobs, inserted by the lowering |
 | End of a lifetime | An explicit release after the last use |
 
-`qec_sys` needs a complete machine and has no default values:
+`qec_sys_staged` needs a complete machine and has no default values:
 
 ```
-qec_sys input.qec --machine file.machine --system-spec file.sysspec -o output.sysprog
+qec_sys_staged input.qec --machine file.machine --system-spec file.sysspec -o output.sysprog
 ```
 
 It refuses a program that it cannot lower with these rules: a magic state without a factory contract, a
@@ -48,9 +45,8 @@ inside, a split without an open merge, and a merge without a descriptor of its c
 
 **Decoder jobs.** The records of many rounds may be too large for one job, because the job has to receive them
 within the decoder latency. `Decode_batch.rounds_per_job` computes the largest whole number of rounds that
-fits, and the lowering splits the rounds into jobs of that size. If one round does not fit, the program is
-refused. A decode that the author wrote as one job is never split: `Decode_batch.atomic` refuses it when it is
-too large, because a later start does not reduce its size.
+fits, and the lowering splits the rounds it adds into jobs of that size, at least one round each. A decode that
+the author wrote as one job is never split; if its input is too large, the job gets an input interval of its own.
 [DecodeBatching.lean](../QParamSpecSys/Machine/DecodeBatching.lean) proves the arithmetic: a job fits the rate
 (`rate_fits`), the size is the largest that does (`maximal`), and each round belongs to exactly one job
 (`unique_batch`).
@@ -67,32 +63,18 @@ A block that is allocated inside a guard is not available after the guard.
 the trips of a loop own different qubits or records, the space for one trip is an upper bound over the range.
 If no such bound is found, the loop is refused.
 
-**Preparation of $`|Y_+\rangle`$.** The compiler searches for the encoding circuit of the code at hand.
-`Css_prep.y_plus` then propagates each stabilizer and the logical operator back through the circuit, with
-signs, and refuses the circuit if one of them does not reach the input state.
+**Preparation of $`|Y_+\rangle`$.** The state is a resource that the machine delivers encoded, as it does
+$`|T\rangle`$, under the contract `spec factory_y`.
 
 ## Service ports
 
 A service has a request size, an output width and a hold time, and these numbers appear in several places: the
-declaration, the allocation and the operation. The module `compiler/lib/inputs/service_ports.mli` gives them
-one representation, so that a width in bits cannot be used as a width in qubits.
+declaration, the allocation and the operation. They have to agree.
 
-| Part | Meaning |
-|---|---|
-| `bits`, `qubits`, `'unit t` | The unit is part of the type of a port |
-| `records`, `qubit_block` | A contiguous band, half open: `[lo, hi)` has `hi - lo` items |
-| `record_items`, `qubit_items` | An explicit list of items |
-| `width`, `append`, `exact` | Number of items, concatenation, and the test that a port has a required width |
-| `half_open_width` | The width of a band. A band with `hi < lo`, such as `[3,2)` or `[n+1,n)`, is an error. An empty band such as `[2,2)` is accepted |
-
-`half_open_width` compares the two ends before it subtracts, because in natural-number arithmetic a reversed
-band has width zero and would cost nothing. If the order of two symbolic ends cannot be decided, the width is
-returned and the order stays an obligation of the certificate.
-
-A factory is declared through `Factory_decl` in the same folder. Its type is abstract, so a contract exists
-only after its fields were checked, and `Factory_decl.admit_request ~ports ~hold_ns` compares each request with
-the contract: the ports and the hold time have to agree. `Contract_fields` holds the list of fields once, for
-reading and for printing. Every field is mandatory and unique. Both compilers use this module.
+A factory is declared through `Factory_decl` (`compiler/lib/inputs`). Its type is abstract, so a contract exists
+only after its fields were checked, and the lowering compares each request with the contract: the output width and
+the hold time have to agree. `Contract_fields` holds the list of fields once, for reading and for printing. Every
+field is mandatory and unique.
 
 In Lean, [CanonicalFactoryContract.lean](../QParamSpecSys/Certificate/CanonicalFactoryContract.lean) reads the
 printed fields (`read_fields`) and proves that they determine the contract (`fields_determine_contract`).
@@ -113,7 +95,7 @@ printed fields (`read_fields`) and proves that they determine the contract (`fie
 | `SSA/LifetimeRetirement` | A name that was released is not used again (`certificate_retired`, `released_private`) |
 
 **Meaning.** The modules of `Compile/System` and `Compile/Extraction` recognize a group of operations and prove
-which quantum operation it performs. They check one file. They do not say that R2 always emits such a group.
+which quantum operation it performs. They check one file. They do not say that the compiler always emits such a group.
 
 | Operations | Module | Main theorem |
 |---|---|---|
@@ -138,20 +120,16 @@ The OCaml tests run in `compiler/` with `dune build @test/runtest-NAME`:
 
 | Rule | Tests |
 |---|---|
-| Extraction and surgery circuits measure what they declare | `stabilizer_extraction`, `signed_extraction`, `surgery_semantics` |
-| Decoder jobs | `decode_batch`, `atomic_decode` |
-| Guards | `guard_read`, `guard_overlap`, `guard_reservation`, `guard_empty_scope` |
-| Allocation bounds and loops | `allocation_extents`, `logical_delivery_extents`, `loop_frames`, `extraction_scope` |
-| Idle maintenance | `maintenance_scope` |
-| Preparation of `Y+` | `css_prep_validation`, `y_encoder_routing` |
-| Machine and service inputs | `machine_input`, `service_ports`, `factory_output` |
-
-`service_ports` checks reversed, empty and symbolic bands, compares a width with the number of listed items,
-and checks that R2 refuses a decoder job without input.
+| Extraction and surgery circuits measure what they declare | `surgery_semantics`, `general_code` |
+| Decoder jobs | `decode_batch`, `decoder_latency`, `cell_decode` |
+| Guards | `guard_reservation`, `guard_after_read`, `table_guard_release` |
+| Refusals: bands, allocations, delivered states, factories, decoder jobs without records | `qec_refusals` |
+| Idle maintenance | `patch_maintenance`, `phased_maintenance`, `merge_maintenance` |
+| Machine and contract inputs | `machine_input`, `system_contract_input`, `factory_representation` |
 
 ## Limits
 
-- No theorem covers all outputs of R2. A listing is checked by itself, by a certificate or by the VM.
+- No theorem covers all listings of the compiler. A listing is checked by itself, by a certificate or by the VM.
 - The interior of a factory and of a decoder is described by its declared contract. Its operations are not in
   the listing.
 - The Lean contract does not count classical storage.
@@ -160,7 +138,6 @@ and checks that R2 refuses a decoder job without input.
 - `SystemSurgery` treats CSS codes with one parent block at a scalar address.
 - The sorting of `ScheduledResources` preserves dependencies on qubits and records. It is not a theorem about
   the quantum state.
-- The OCaml validation of the $`|Y_+\rangle`$ circuit has no Lean theorem.
 - The encoder modules in `System/Physical` (`EncoderZeroState`, `SignedEncoderTableau` and others) and
   `Extraction/ContractedExtraction` are outside every build target
   ([outside_targets.txt](../../docs/codemap/outside_targets.txt)).

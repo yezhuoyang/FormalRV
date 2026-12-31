@@ -134,7 +134,7 @@ let () = try
     List.iter (Printf.eprintf "compact-layout: %s\n%!") r.Compact_layout.notes;
     input) in
   (* Rotation synthesis (--opt synth-rotations): the item gadgets of the certified Clifford+T
-     words are added; R2 lowers every `ppmrot` to the word walk for its depth, so no opaque
+     words are added; the staged compiler lowers every `ppmrot` to the word walk for its depth, so no opaque
      `ppm_rotate` reaches the system layer. *)
   let input=if not (Gradient_readout.enabled ()) then input else (
     let input,n=Gradient_readout.apply input in

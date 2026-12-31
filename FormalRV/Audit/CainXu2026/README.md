@@ -77,7 +77,7 @@ Build the tools (OCaml 5.3 with zarith, and Lean's `lake`):
 
 ```bash
 lake build nexpr_canon
-dune build --root compiler bin/main.exe bin/prepare_qec.exe bin/qec_sys_staged.exe
+dune build --root compiler bin/prog_passes.exe bin/prepare_qec.exe bin/qec_sys_staged.exe
 dune build --root ftq_vm/ocaml ./resource_vm.exe
 ```
 
@@ -86,7 +86,7 @@ directory and a step; every step compares what it makes with the installed stage
 
 | Step | What it does | Cost on the 32 GB development machine |
 |---|---|---|
-| `stages` | `.prog` → `.qppm` (`progc`) → `.qec` (`prepare_qec`, LP24) | about a minute |
+| `stages` | `.prog` → `.qppm` (`prog_passes out`) → `.qec` (`prepare_qec`, LP24) | about a minute |
 | `listing` | `.qec` → `.sysprog` with `scripts/regenerate_paper_listings.py` (the staged compiler, the committed machine, contracts and paper point in [`Resource/System/Full/`](Resource/System/Full/README.md)) | 15 minutes, about 11 GB |
 | `vm` | the resource VM on the installed listing at the paper point, by the program's 18 pieces | about 2 hours in sequence, 4.5 GB a piece |
 

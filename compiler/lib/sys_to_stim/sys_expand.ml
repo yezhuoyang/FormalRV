@@ -82,10 +82,10 @@ let eval (ctx : ctx) (env : (string * int) list) (e : idx) : int =
         | None -> unsupported "unbound name `%s` (bind it with the witness or the harness)" v)) e
   with Failure m -> unsupported "index evaluation failed: %s" m
 
-let reg_name = function A.RPatch | A.RData -> "data" | A.RAnc | A.RAncPatch | A.RSurg -> "ancilla" | A.RSyn -> "syndrome"
+let reg_name = function A.RData -> "data" | A.RAnc | A.RAncPatch -> "ancilla" | A.RSyn -> "syndrome"
 
 let creg_name = function
-  | A.CSyn | A.CSeam -> "syndrome" | A.CRec | A.CScratch -> "c"
+  | A.CSyn -> "syndrome" | A.CRec -> "c"
   | A.CSrc r -> "source " ^ Qppm_ast.creg_pretty r
 
 let new_slot ctx name =

@@ -114,7 +114,7 @@ let () =
       exit 1
     end;
     (* background: the VM's maintenance service; explicit: rounds on idle blocks during each
-       extraction, for machines without that service (R2's rule); none: no maintenance *)
+       extraction, for machines without that service; none: no maintenance *)
     let maintain = match get "--maintenance" with
       | None | Some "background" -> true | Some "none" -> false
       | Some "explicit" -> Sysc_expand.explicit_maintenance := true; false

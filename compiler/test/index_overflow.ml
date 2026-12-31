@@ -15,8 +15,6 @@ let () =
   refused "literal power" (fun () -> fold huge);
   refused "normalizer literals" (fun () -> norm (Add (Lit max_int, Lit 1)));
   refused "normalizer coefficients" (fun () -> norm (Add (Mul (Var "n", Lit max_int), Var "n")));
-  refused "collector coefficients" (fun () -> collect_sum
-    (Add (Mul (Var "n", Lit max_int), Var "n")));
   refused "witness addition" (fun () -> idx_eval (fun _ -> 0) (Add (Lit max_int, Lit 1)));
   refused "witness multiplication" (fun () -> idx_eval (fun _ -> 0) (Mul (Lit max_int, Lit 2)));
   refused "witness power" (fun () -> idx_eval (fun _ -> 0) huge);

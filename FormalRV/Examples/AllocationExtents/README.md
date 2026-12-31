@@ -2,9 +2,8 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-A `.qec` program allocates physical ancillas in bands. This example shows that the compiler refuses a statement
-whose band leaves the allocation it starts in, and that the resource VM cannot find this error in the finished
-listing.
+A `.qec` program allocates physical ancillas in bands. The compiler refuses a statement whose band
+leaves the allocation it starts in. The resource VM cannot find this error in a finished listing, as this example shows.
 
 All inputs use the one-qubit Surface code `[[1,1,1]]` and two allocations of one ancilla each:
 
@@ -48,22 +47,18 @@ request waits for the first and overlaps the H. Every allocation is released aft
 | File | What it checks |
 |---|---|
 | [`AllocationExtent.lean`](../../Compile/System/Protocol/AllocationExtent.lean) | The counting, containment, disjointness and refusal rules (`permits_sound`, `excludes_other`, `spill_refused`) |
-| [`allocation_extents.ml`](../../../compiler/test/allocation_extents.ml) | 15 compiler controls: short and long surgery bands, a stale base, symbolic widths, a conditional allocation |
+| [`qec_refusals.ml`](../../../compiler/test/qec_refusals.ml) | The compiler's refusals: a preparation or a delivered state past its allocation, short and long surgery bands |
 | [`allocation_extents.cases`](../../../ftq_vm/ocaml/test/cases/allocation_extents.cases) | The VM on the four listings, and refusals under a smaller machine or a slower gate |
-| [`Source.lean`](Source.lean) | The two typed `.qec` inputs, exported by the compiler test |
+| [`Source.lean`](Source.lean) | The two typed `.qec` inputs, as Lean data |
 
 From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-cd compiler
-dune exec test/allocation_extents.exe
-mkdir -p _scratch/extents
-dune exec test/allocation_extents.exe -- --export _scratch/extents ../FormalRV/Examples/PhysicalRanges/fast.sysprog
+(cd compiler && dune exec test/qec_refusals.exe)
 ```
 
-The last command writes the `.qec` and `.sysprog` files of the three accepted examples into the scratch folder,
-on the machine of `fast.sysprog` with the values of the table.
+The listings are stored inputs of the resource VM's cases.
 
 The Lean rules are not proved to describe the whole OCaml compiler. The example says nothing about encoded
 `|Y+>` preparation or about resources of guarded programs.

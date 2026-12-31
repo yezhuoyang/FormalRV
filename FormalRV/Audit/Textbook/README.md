@@ -63,7 +63,7 @@ Textbook Shor:   for each of 4,096 exponent bits:
 From the repository root, with the compiler built ([compiler guide](../../../compiler/README.md)):
 
 ```
-main.exe progc FormalRV/Audit/Textbook/Textbook.prog --check
+prog_passes.exe check FormalRV/Audit/Textbook/Textbook.prog
 lake build FormalRV.Targets.Textbook
 ```
 

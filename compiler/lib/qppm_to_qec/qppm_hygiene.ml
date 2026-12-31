@@ -28,8 +28,8 @@ let rec names p =
 
 let normalize (f : qppm_file) : qppm_file =
   (* Register dimensions and whole-program resource ceilings live in the global
-     scope. A positional gadget argument must not overwrite that scope when R2
-     emits maintenance. Protect every ambient scalar, including implicit reads,
+     scope. A positional gadget argument must not overwrite that scope when the
+     staged compiler emits maintenance. Protect every ambient scalar, including implicit reads,
      before effects, recursion summaries, or allocation expressions are built. *)
   let ambient = List.sort_uniq String.compare (f.params @
     List.concat_map (Qppm_scope.expr [])

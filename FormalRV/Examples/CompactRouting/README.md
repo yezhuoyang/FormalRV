@@ -5,9 +5,8 @@
 Each iteration routes data qubits 0 and 1, calls a helper that routes qubits 2 and 3, and applies a CNOT to
 qubits 0 and 1. A route of two qubits takes 1000 ns and reserves 2 qubits/us; the CNOT takes 200 ns.
 
-[`fast.sysprog`](fast.sysprog) and [`slow.sysprog`](slow.sysprog) are outputs of the compiler test
-[`compact_routing.ml`](../../../compiler/test/compact_routing.ml). The scheduler plans one iteration and keeps
-the count `n` as a parameter:
+[`fast.sysprog`](fast.sysprog) and [`slow.sysprog`](slow.sysprog) schedule one iteration and keep the count `n` as a
+parameter:
 
 ```
 for 0 <= i < n every 1200 ns:
@@ -29,8 +28,7 @@ machine; on the fast one a gap remains.
 qubits, which needs 25 qubits/us of preparation for 1000 ns, releases them, and starts two fast iterations at
 2000 ns. The time is 2000 + 2 × 1200 = 4400 ns. The peak stays 4 + 25 = 29 after the release.
 
-This path of the scheduler covers one loop whose iterations do the same work on data qubits. Other loops keep
-their original schedule; loops with private ancillas are the subject of
+Every iteration does the same work on the same data qubits. Loops with private ancillas are the subject of
 [CompactGuardedFrames](../CompactGuardedFrames/README.md).
 
 ## Check

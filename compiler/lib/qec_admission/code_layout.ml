@@ -226,7 +226,7 @@ let prove_le ?(monus=false) ?(finite=false) ?(quotients=false) ~hyps a b =
               if quotients && quotient e && Lazy.force ranges <> [] then
                 (match (try interval (Lazy.force ranges) e with Refused _ -> None) with
                  | Some range -> add range | None -> ());
-              List.iter visit (Sys_expression_sharing.children e)
+              List.iter visit (children e)
     end in
     visit a; visit b; List.rev !bounds in
   (geometry <> hyps && Nat_inequality.le ~hyps:(bounded @ geometry) ~monus a b)

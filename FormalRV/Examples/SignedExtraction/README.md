@@ -2,7 +2,7 @@
 
 [Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-The example compiles syndrome extraction for codes whose stabilizers mix X and Z, contain Y or have a minus sign. Each
+The example is syndrome extraction for codes whose stabilizers mix X and Z, contain Y or have a minus sign. Each
 check uses one ancilla in `|+⟩`, controlled gates onto the data and an X measurement of the ancilla. A minus sign adds a
 `Z` on the ancilla. The round of `yy_negative`, for the stabilizer `-Y[0]Y[1]`:
 
@@ -70,10 +70,3 @@ python3 -m unittest ftq_vm.test_maintenance_quantum
 and removes the machine; the resource VM refuses all of them. It validates `five_negative` without its sign gate: the
 circuit is wrong, but its resources are not. The Python test runs the gates of the first four listings on code states
 and finds the wrong syndrome when the sign gate is missing. `five_transfer` is checked by Lean only.
-
-To write the files again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/signed
-(cd compiler && dune exec test/signed_extraction.exe -- _scratch/signed)
-```

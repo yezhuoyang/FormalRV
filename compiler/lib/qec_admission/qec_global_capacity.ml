@@ -2,8 +2,8 @@
    must survive scalar call binding, even when the source body never reads them.
    Family containment alone is insufficient: a captured, smaller extent can fit
    while silently omitting maintenance of live blocks. Check all syntactic calls,
-   including unreachable bodies, before R1 returns an artifact and before R2
-   inserts global-capacity-dependent maintenance. *)
+   including unreachable bodies, before R1 returns an artifact and before the
+   staged compiler inserts maintenance that depends on the global capacity. *)
 open Gexpr
 open Qec_ast
 

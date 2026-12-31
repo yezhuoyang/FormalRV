@@ -41,6 +41,7 @@ open Qppm_ast
 let rec flat (p : ast) : ast =
   let rec spine acc = function
     | App (a, b) -> spine (spine acc a) b
+    | Nop -> acc
     | x -> ( match flat x with Nop -> acc | x -> x :: acc)
   in
   let around b block = match flat b with Nop -> Nop | b -> block b in

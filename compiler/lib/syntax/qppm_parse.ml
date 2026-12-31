@@ -562,7 +562,7 @@ and parse_for (ln : int) (ind : int) (t : string) (rest : line list) : ast * lin
 
 (* `uncompute g(args)` reads back as the `!rev!g` call it was printed from.
    The reader and the printer must be inverse or the artifact is one nobody can
-   round-trip - and the write gate in `progc` refuses to ship a file its own
+   round-trip - and the write gate in `prog_passes write` refuses to ship a file its own
    reader rejects, so a missing arm here would surface as "NOT WRITTEN". *)
 and parse_call (ln : int) (s : string) (m : map_expr) : ast =
   let s = trim s in
@@ -784,8 +784,7 @@ let parse_file (src : string) : qppm_file =
            Validated here, consumed elsewhere, and never dropped.  This
              reader builds a `Qppm_ast.qppm_file`, and a machine is not a term of
              the PPM language - it is a parameter of the lowering, read straight
-             off the text by `Machine_decl.of_text` in the driver and handed to
-             `Rules2.compile`.  Adding a field to `Qppm_ast` for it would put a
+             off the text by `Machine_decl.of_text` in the driver.  Adding a field to `Qppm_ast` for it would put a
              hardware latency inside the program algebra, which is the one thing
              the four-language split exists to prevent.
 

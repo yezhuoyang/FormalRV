@@ -14,7 +14,7 @@ program[LogicData: 2, c: 0, ancilla: rounds*2] (FourTwoTwo[2] LogicData):
   decode rounds=rounds syndrome[0,rounds*2)
 ```
 
-The compiler adds the same rounds on block 1. The `family_*` listings prepare a batch of encoded blocks and
+The listings add the same rounds on block 1. The `family_*` listings prepare a batch of encoded blocks and
 maintain each of them once.
 
 | File | Peak qubits | Final time (ns) | Operations |
@@ -47,7 +47,6 @@ take 1,000 ns each.
 | File | What it checks |
 |---|---|
 | [`compiled_maintenance.cases`](../../../ftq_vm/ocaml/test/cases/compiled_maintenance.cases) | The resource VM on the table and on 2, 7 and 16 rounds, and on changed listings |
-| [`explicit_maintenance.ml`](../../../compiler/test/explicit_maintenance.ml) | Compiles the `rounds_*` source and builds the `family_*` listings |
 | [`test_compiled_maintenance.py`](../../../ftq_vm/test_compiled_maintenance.py) | The same listings in the Python VM |
 | [`test_maintenance_quantum.py`](../../../ftq_vm/test_maintenance_quantum.py) | A small state-vector simulation of the printed gates on a logical Bell pair, with each syndrome bit flipped in turn |
 | [`Source.lean`](Source.lean) | The typed `.qec` source for each count |
@@ -67,10 +66,7 @@ Python VM refuses that listing (`ROUTE_REQUIRED`), see
 
 ## Limits
 
-- The listings are stored files. The current compiler prints the `rounds_*` programs in another form with a
-  different time, so compare the VM with the stored listings, not with a new export.
-- Maintenance is inserted at extractions, preparations and re-encodings. That every block is protected at all
-  times is not proved.
-- The compiler refuses to maintain, inside a loop, an encoded block that was allocated outside it. A block
-  allocated under a guard is not available after the guard.
+- The listings are stored files. From the same source and machine, `qec_sys_staged --maintenance explicit` prints
+  another text of the `rounds_*` programs, with the peaks and times of the table.
+- That every block is protected at all times is not proved.
 - The schedules are upper bounds, not optimal ones.

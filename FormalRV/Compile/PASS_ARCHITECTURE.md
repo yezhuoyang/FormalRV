@@ -119,7 +119,7 @@ or support, a wrong magic species and a shortened output band.
 
 The OCaml tests of these stages run with `dune build @test/runtest-NAME` in `compiler/`. The names are
 `source_passes`, `code_selection`, `measurement_manifest`, `call_summary_pass`, `lowering_plan`,
-`compact_plan`, `global_capacity`, `embedded_scope` and `surgery_semantics`.
+`compact_plan`, `global_capacity`, `embedded_scope` and `qec_lowering_contracts`.
 
 ## Limits
 

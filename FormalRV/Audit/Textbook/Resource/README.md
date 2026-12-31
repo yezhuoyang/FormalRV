@@ -347,7 +347,7 @@ gadget; the statement about every instance and about the machine's capacity is t
 From the repository root, with the compiler built (`compiler/README.md`):
 
 ```
-main.exe progc FormalRV/Audit/Textbook/Textbook.prog --check
+prog_passes.exe check FormalRV/Audit/Textbook/Textbook.prog
 prepare_qec.exe FormalRV/Audit/Textbook/Textbook.qppm --code surface --distance 27 --requires --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-fanout --opt fuse-ccz --opt fuse-toffoli --opt dead-port-read --opt fuse-cx-pair --opt reset-read --opt fuse-hcxh --opt autoccz -o OUT.qec
 check_qec_requires.exe FormalRV/Audit/Textbook/Textbook.qec --inputs FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs
 qec_sys_staged.exe FormalRV/Audit/Textbook/Textbook.qec --machine FormalRV/Audit/Textbook/Resource/Inputs/register_tiles.machine -o OUT.sysprog --maintenance background --point FormalRV/Audit/Textbook/Resource/Inputs/rsa2048.inputs --report OUT.json --opt pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops
