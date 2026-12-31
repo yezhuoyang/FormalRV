@@ -20,7 +20,7 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - `formalrv` 0.1.0 for Python, on PyPI: the four languages as Python classes, compilation, the VM's verdict,
   drawings of every layer, and Lean theorems with the axioms they rest on ([python/](python/README.md)). The
   website's Explorer runs in a Jupyter notebook on your own programs.
-- In the Python package, next to come as 0.2.0:
+- `formalrv` 0.2.0 for Python, on PyPI:
   - `lean.prove`: claim in kets what a program does; Lean calculates the states and proves it. The Hoare proof is
     shown step by step, as in a textbook or in Dirac notation, linked with the circuit.
   - `done.rewriting`: the compile as a derivation, from the gates to the timed operations.

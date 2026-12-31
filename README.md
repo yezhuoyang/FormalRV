@@ -30,6 +30,7 @@
 
 ## News
 
+- **2026/12** [`formalrv` 0.2.0](python/README.md): Lean's proofs as mathematics in Jupyter, every compile step, the noise model, and your own AI agent beside you.
 - **2026/12** `formalrv` 0.1.0 is on [PyPI](https://pypi.org/project/formalrv/): write, compile and draw programs in Python and Jupyter.
 - **2026/12** FormalRV is open source.
 - **2026/12** Twelve [in-depth films](https://formalrv.org/videos/) cover the languages, their Hoare logic, the compilers and noise.
@@ -68,7 +69,7 @@ done.verdict      # RESOURCE_VALIDATED: 848 qubits, 0.0012485 s
 done.show()       # every layer and compiler pass, drawn
 ```
 
-- [Python guide](python/README.md) and [notebook tour](python/notebooks/tour.ipynb): all four languages, with the Explorer inside Jupyter
+- [Python guide](python/README.md) and [notebook tour](python/notebooks/tour.ipynb): all four languages, proofs step by step, and your own AI agent inside Jupyter
 - [15-minute tutorial](https://formalrv.org/start/): one small program through the whole stack, nothing to install
 
 To build the Lean proofs from source:
