@@ -209,9 +209,8 @@ type family = {
   last_rev : string option;
   interior_rev : string option;
   first_rev : string option;
-  cascade : string option;
+  cascade : string option (* none in `gidneyCompare`, whose reverse undoes V_i outright *);
 }
-(* none in `gidneyCompare`, whose reverse undoes V_i outright *)
 
 let gadget_of (f : qppm_file) name =
   match List.find_opt (fun g -> g.gname = name) f.gadgets with

@@ -29,9 +29,8 @@ type t = {
   families : Qec_families.t option (* a multi-code file: each block of family F is |F's code| qubits *);
   data_width : idx; (* the program's data register, in qubits *)
   background_measure : idx; (* the measure qubits of its maintained blocks *)
-  derived_room : int option;
+  derived_room : int option (* `derive-contracts`: the check ancillas a round holds at once *);
 }
-(* `derive-contracts`: the check ancillas a round holds at once *)
 
 let make ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs
     ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : t =

@@ -20,9 +20,8 @@ type model = {
   p_th : Q.t; (* P(d) = a·(p/p_th)^((d+1)/2) per tile and logical step *)
   budget : Q.t; (* the logical share of the run's error budget *)
   round_ns : int; (* one syndrome round of the compiled code; a step is d rounds *)
-  tile_per_d2 : int;
+  tile_per_d2 : int; (* qubits of a tile per d² (2 for a rotated surface-code tile) *)
 }
-(* qubits of a tile per d² (2 for a rotated surface-code tile) *)
 
 let rec qpow (x : Q.t) (n : int) : Q.t = if n <= 0 then Q.one else Q.mul x (qpow x (n - 1))
 let rate (m : model) (d : int) : Q.t = Q.mul m.a (qpow (Q.div m.p m.p_th) ((d + 1) / 2))
@@ -42,9 +41,8 @@ type pick = {
   fails_at : Q.t; (* the run as compiled, at its own distance *)
   needed : int;
   fails_needed : Q.t; (* the smallest odd distance within the budget, same run *)
-  fixed : bool;
+  fixed : bool; (* needed = at *)
 }
-(* needed = at *)
 
 (* The smallest odd d ≥ 3 whose failure on the run stays within the budget.  The run's steps and
    tiles are those compiled at `at`; a run compiled at another distance has other counts, which is

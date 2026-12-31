@@ -20,9 +20,8 @@ type family = {
   lo : idx;
   hi : idx;
   per : int; (* wires a block: the code's k unless `per=N` *)
-  lane : (string * int) option;
+  lane : (string * int) option (* `lane=L slot=S`: the blocks of L, from qubit S *);
 }
-(* `lane=L slot=S`: the blocks of L, from qubit S *)
 
 type t = family list
 

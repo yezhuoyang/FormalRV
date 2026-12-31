@@ -202,9 +202,8 @@ type branch = {
   node : idx;
   then_ : idx * (idx * idx) list;
   else_ : idx * (idx * idx) list;
-  positive : (idx * idx) option;
+  positive : (idx * idx) option (* [Some (b, a)]: the else case needs b <= a to fail *);
 }
-(* [Some (b, a)]: the else case needs b <= a to fail *)
 
 let is_bracket = function
   | Sub (Lit 1, Sub (Lit 1, d)) -> ( match d with Lit _ -> false | _ -> true)

@@ -9,9 +9,8 @@ type report = {
   mutable kept : int;
   mutable records : gexpr list (* the record count each rewritten read added *);
   mutable obligations : string list (* facts carried as requires, reversed *);
-  mutable log : string list;
+  mutable log : string list (* reversed while running *);
 }
-(* reversed while running *)
 
 let enabled () = !(Optional_passes.stream_z.cell)
 let fail fmt = Printf.ksprintf (fun m -> failwith ("stream-z: " ^ m)) fmt

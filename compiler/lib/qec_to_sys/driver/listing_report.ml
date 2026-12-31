@@ -11,9 +11,8 @@ type listing_inputs = {
   lextent : Gexpr.idx * Gexpr.idx (* the program's .qec record extents: syndrome, c *);
   lasc : unit_ list (* the allocated units, when kept (a dump, the mutation controls) *);
   lrecursive : string list (* units that take their span as a last argument *);
-  llocal_rounds : bool;
+  llocal_rounds : bool; (* `local-rounds`: L1 exempts patch-local round gates from routes *)
 }
-(* `local-rounds`: L1 exempts patch-local round gates from routes *)
 
 (* The listing checkers, on any listing: the report lines, or a refusal.
    L1: the helpers' gate content, read back from the listing as printed.

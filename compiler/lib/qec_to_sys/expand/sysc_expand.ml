@@ -39,9 +39,8 @@ let rec names_of_prog acc = function
 
 type expanded = {
   units : unit_ list (* helpers first, then gadgets in declaration order, then program *);
-  data_blocks : idx;
+  data_blocks : idx; (* the program's data register, in blocks *)
 }
-(* the program's data register, in blocks *)
 
 let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family : string)
     ~(data_blocks : idx) (f : Qec_ast.qec_file) : expanded =

@@ -15,9 +15,8 @@ type verdicts = {
   c5 : Allocation_overlap.c5_report;
   cadence_checked : int; (* C6 *)
   maintenance_checks : int; (* C2, of the round helpers compiled only for a contract *)
-  listing : string list;
+  listing : string list (* the listing checkers' own lines *);
 }
-(* the listing checkers' own lines *)
 
 let templates ({ code; families; f; _ } : t) (c2 : Merge_checks.report) : string list =
   [

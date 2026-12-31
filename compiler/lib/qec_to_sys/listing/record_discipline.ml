@@ -51,9 +51,8 @@ type records = {
   mutable undecoded : string list (* syndrome bits written and read by no decode *);
   mutable open_units : string list (* units whose leftover goes to their callers *);
   mutable masked_units : string list (* units matched with 0/1-trip writes taken as present *);
-  mutable unmatched_units : string list;
+  mutable unmatched_units : string list (* units whose own decodes and writes stay unmatched *);
 }
-(* units whose own decodes and writes stay unmatched *)
 
 (* When set, a write under a loop of at most one trip counts as written.  A family extraction
    skips the members its mask excludes, and its decode still reads the whole declared band:

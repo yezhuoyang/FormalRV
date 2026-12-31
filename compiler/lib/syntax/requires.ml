@@ -17,9 +17,8 @@ type atom = { rel : rel; lhs : idx; rhs : idx }
 type clause = {
   qvars : (string * idx) list (* ∀ v < bound, outermost first *);
   premise : atom list (* a conjunction; empty when the clause has no `→` *);
-  disj : atom list;
+  disj : atom list (* a disjunction *);
 }
-(* a disjunction *)
 
 type t = clause list
 

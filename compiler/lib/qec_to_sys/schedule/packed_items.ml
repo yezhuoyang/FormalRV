@@ -50,9 +50,8 @@ type lpacked = {
   lprinted : int array (* `derive-contracts`: its peaks with callees at their printed contracts *);
   lpatch : int option (* `derive-contracts`: the patch qubits it holds at most *);
   lpatch_tight : bool; (* `patch-loads`: its printed peaks hold them *)
-  llead : int;
+  llead : int; (* how long before its start it holds decoders (`fits_lead`) *)
 }
-(* how long before its start it holds decoders (`fits_lead`) *)
 
 type item = SOp of op * facts | SCall of packed | SLoop of lpacked
 

@@ -116,9 +116,8 @@ type env = {
   sigs : (string * int) list (* gadget name -> arity *);
   sizes : (string * int) list (* gadget name -> its wires, where that is a number *);
   arrays : string list;
-  globals : string list;
+  globals : string list (* file `params` *);
 }
-(* file `params` *)
 
 (** The `arrays` header is not kept by `Prog.parse_file`; read it off the text. *)
 let arrays_of_source (src : string) : string list =

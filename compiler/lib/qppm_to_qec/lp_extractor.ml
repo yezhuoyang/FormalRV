@@ -49,9 +49,8 @@ type check = {
   cline : int; (* the line it meets, an index of [lines] *)
   cterms : int array (* its qubits on the line as vertices, in the cycle's order *);
   cedges : int array (* edge j joins terms j and j + 1, the last one the last term and the first *);
-  cguards : int array;
+  cguards : int array (* the guard of edge j (an index of [guards]), -1: never connected *);
 }
-(* the guard of edge j (an index of [guards]), -1: never connected *)
 
 type t = {
   code : Code.block;
@@ -67,9 +66,8 @@ type t = {
   edges : (int * int) array;
   checks : check array;
   flux : int list array (* cycles, as edges *);
-  orbits : int;
+  orbits : int; (* the flux rows that are whole orbits of the shift, in orbits *)
 }
-(* the flux rows that are whole orbits of the shift, in orbits *)
 
 let vertices (x : t) = x.cols * x.lift
 
@@ -621,9 +619,8 @@ type figures = {
   fcheck_paper : int; (* half its qubits on the line: the paper's lighter matching *)
   fcheck_weight : int; (* the heaviest deformed check *)
   fflux_weight : int; (* the longest cycle *)
-  fguard_labels : int;
+  fguard_labels : int; (* the most labels a guard is the parity of *)
 }
-(* the most labels a guard is the parity of *)
 
 let figures (x : t) : figures =
   let base, vertex, flux = rows x in

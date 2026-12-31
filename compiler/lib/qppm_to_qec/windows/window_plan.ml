@@ -28,9 +28,9 @@ type moved = {
   ws : win list;
   depth : int;
   mutable segs : (int * int * idx * int) list;
+      (* segs: the trips [r1, r2] of one window, or of a run of windows written as one loop, with the record bit of
+     trip r: base + slope (r - r1) *)
 }
-(* segs: the trips [r1, r2] of one window, or of a run of windows written as one loop, with the record bit of
-   trip r: base + slope (r - r1) *)
 
 (* a whole-orbit window as a [win]: labels l0, l0 + a, .. of block B are the wires k B + l *)
 let win_of env ~a ~b (w : Surgery_windows.window) =

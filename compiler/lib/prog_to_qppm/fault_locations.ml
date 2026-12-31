@@ -142,9 +142,8 @@ type spread = {
   events : (step * event) list;
   records : record list (* that hold the wrong value at the end *);
   error : pauli; (* that is left at the end *)
-  lost : (step * string) option;
+  lost : (step * string) option (* where the fault stops being a Pauli operator *);
 }
-(* where the fault stops being a Pauli operator *)
 
 let times (a : pauli) (b : pauli) : pauli =
   let put error (site, kind) =

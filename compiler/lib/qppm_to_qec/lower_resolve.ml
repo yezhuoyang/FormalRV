@@ -32,9 +32,8 @@ type state = {
   mutable ports : L.port_export list (* R1 [anc_env], last writer first *);
   kept : Qppm_ast.creg list (* registers kept in the source record register *);
   effects : Qppm_effects.table;
-  labels : int ref;
+  labels : int ref (* leaf, loop, call and preparation labels *);
 }
-(* leaf, loop, call and preparation labels *)
 
 let label (st : state) =
   let l = !(st.labels) in

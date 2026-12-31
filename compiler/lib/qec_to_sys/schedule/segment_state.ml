@@ -18,9 +18,8 @@ type t = {
        entry, of no duration, where it gives them back *)
   infos : (item * int * int * int option * int array * int) list ref;
   held_at : (idx, int array) Hashtbl.t (* `patch-loads`: the load of each block it requested *);
-  carried : int ref;
+  carried : int ref (* `patch-loads`: the blocks held when it starts, as C6 counts them *);
 }
-(* `patch-loads`: the blocks held when it starts, as C6 counts them *)
 
 let create (scope : Body_scope.t) : t =
   reset_segment ();

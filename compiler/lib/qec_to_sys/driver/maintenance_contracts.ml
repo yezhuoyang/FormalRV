@@ -11,9 +11,8 @@ type t = {
      contract's and every phase's), and its data blocks *)
   loads : (string * int * int array * int * idx option) list;
   units : (unit_ * (Sys_ast.prog * idx)) list (* the round helpers compiled only for a contract *);
-  checks : int;
+  checks : int; (* C2's checks of them *)
 }
-(* C2's checks of them *)
 
 (* the round helpers compiled for the contracts so far *)
 type compiled = { mutable helpers : (unit_ * (Sys_ast.prog * idx)) list; mutable checked : int }

@@ -75,9 +75,8 @@ type round_block_counts = {
   rb_held : int; (* logical-ancilla calls on one encoded block the unit holds *)
   rb_routed : int; (* calls of planar round helpers that route every gate: not exempt, not read *)
   rb_unproved : (string * string) list (* (helper, the first call of it that is not proved) *);
-  rb_partial : bool;
+  rb_partial : bool; (* only the named units were read (a tool): never an acceptance *)
 }
-(* only the named units were read (a tool): never an acceptance *)
 
 (* Does round helper [g]'s listing body use the exemption?  L1's own walk of it with the
    exemption allowed: a gate it passes without a completed route.  A body the walk refuses

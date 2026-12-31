@@ -44,9 +44,8 @@ type ext_slot = {
   xs_labels : (int * band option) list (* its labels in the product: always, or under a source cell *);
   xs_block : int option (* a slot of members: its block *);
   xs_unit : string;
-  xs_guards : int;
+  xs_guards : int; (* a slot of members: its guards' cells start here *)
 }
-(* a slot of members: its guards' cells start here *)
 
 type ext_merge = {
   xm_ext : Lp_extractor.t;
@@ -59,9 +58,8 @@ type ext_merge = {
   xm_runs : (int * int * int) list;
       (* the slots of members in runs (first slot, length, step): consecutive blocks with one set of labels, each
          label's source cell moving by the step from a slot to the next; a slot alone is a run of one *)
-  mutable xm_syn : string option;
+  mutable xm_syn : string option (* the vertex and flux rows' outcomes, once extracted *);
 }
-(* the vertex and flux rows' outcomes, once extracted *)
 
 let extractor_merges : (string * string, ext_merge) Hashtbl.t = Hashtbl.create 4
 
@@ -72,9 +70,8 @@ type ext_cert = {
   xc_baked : int list option (* a slot of fixed factors: its labels *);
   xc_rows : (qubit * (qubit * Code.pauli) list * (qubit * int) list * band) array;
       (* a row: its check qubit, its sites, those under a guard, its outcome *)
-  xc_cell : int -> band;
+  xc_cell : int -> band (* a guard's cell in the unit *);
 }
-(* a guard's cell in the unit *)
 
 let extractor_certs : ext_cert list ref = ref []
 

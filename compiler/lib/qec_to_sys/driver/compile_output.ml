@@ -31,6 +31,5 @@ type output = {
   vsc : unit_ list;
   checked : listing_inputs;
   layout : Sys_ast.spec_layout option (* `derive-contracts`: where each spec is printed *);
-  contracts : contract_summary option;
+  contracts : contract_summary option (* `derive-contracts`: what was derived, for the report *);
 }
-(* `derive-contracts`: what was derived, for the report *)

@@ -7,9 +7,8 @@ open Compile_job
 
 type records = {
   extents : (string * (idx * idx)) list (* each unit's `.qec` record extents: syndrome, c *);
-  checked : Sysc_check.record_frames option;
+  checked : Sysc_check.record_frames option (* `frame-order` *);
 }
-(* `frame-order` *)
 
 (* the program's `.qec` record extents *)
 let program_extents (r : records) : idx * idx = List.assoc "program" r.extents

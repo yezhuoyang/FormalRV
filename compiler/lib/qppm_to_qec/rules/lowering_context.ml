@@ -31,9 +31,8 @@ let refused_callee (name : string) (why : string) : string =
 type band_map = {
   fam : string; (* the family name, e.g. "LogicData" *)
   base : idx; (* where this family's patches start *)
-  per_block : int;
+  per_block : int; (* logical qubits per block — k *)
 }
-(* logical qubits per block — k *)
 
 (** A5a/A5d: resolve a flat index into (block, logical). Both literal and symbolic indices support k>1 codes
     through the QEC index language's division/modulo forms. *)
@@ -191,9 +190,8 @@ and ctx = {
      their separate source-binding contexts keep the same depth and are never shifted. *)
   depth : int; (* A field of the printed report, always 0: unprepared ports are refused. *)
   mutable anc_unprepared : int;
-  mutable blk_next : int;
+  mutable blk_next : int; (* merged-block names: T0, T1, ...  *)
 }
-(* merged-block names: T0, T1, ...  *)
 
 (* A code block is `LogicData`.
 

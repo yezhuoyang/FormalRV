@@ -146,9 +146,9 @@ type sigstate = {
   mutable min_lo : int;
   mutable max_hi : int; (* extent of its literal accesses *)
   mutable unbounded : bool; (* an access of symbolic length *)
-  mutable long : (int * int * int * int) list;
+  mutable long :
+    (int * int * int * int) list (* literal accesses above 4096 cells: lo, hi, write end, read end *);
 }
-(* literal accesses above 4096 cells: lo, hi, write end, read end *)
 
 type spacestate = {
   sigs : (string, sigstate) Hashtbl.t;

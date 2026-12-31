@@ -9,9 +9,8 @@ type t = {
   units : (unit_ * (Sys_ast.prog * idx)) list (* each without its body, its schedule and its span *);
   placed : unit_ list (* the allocated units, when kept *);
   helper_port : (string, bool) Hashtbl.t (* a derived helper's block is an encoded ancilla's *);
-  helper_reads : (string, band list) Hashtbl.t;
+  helper_reads : (string, band list) Hashtbl.t (* the bands a derived helper reads *);
 }
-(* the bands a derived helper reads *)
 
 (* SYSC_P6_ONLY=unit (development): P6 of that unit and its callees only, then exit; a
    profile harness for one unit without the hours of the others *)

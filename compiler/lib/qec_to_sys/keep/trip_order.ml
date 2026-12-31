@@ -42,9 +42,9 @@ type trip_acc = {
   t_w : bool;
   t_exact : bool;
       (* exactly these cells on every trip (not a guarded, dispatched, nested or footprint over-approximation) *)
+      (* SYSC_TRIPS_UNCOMPARED=report: a loop whose trips may overlap but that the check cannot compare
+     is reported, not refused (development) *)
 }
-(* SYSC_TRIPS_UNCOMPARED=report: a loop whose trips may overlap but that the check cannot compare
-   is reported, not refused (development) *)
 
 (* [nondecreasing v e]: at every valuation of the other variables, `e` does not decrease when `v`
    grows.  Values are naturals: sums, products, the left of a truncated subtraction, a numerator,

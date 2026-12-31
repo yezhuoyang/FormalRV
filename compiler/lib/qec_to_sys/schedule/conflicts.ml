@@ -13,9 +13,8 @@ type placed = {
   p_dur : int;
   p_end : int; (* a route: the end of the last gate it licenses *)
   p_d : int array;
-  p_dl : int;
+  p_dl : int; (* services; live-ancilla change at its start *)
 }
-(* services; live-ancilla change at its start *)
 
 (* How long before a segment's start its items hold decoders *)
 let seg_lead (seg : placed list) : int =
@@ -440,9 +439,8 @@ type lsig = {
   s_cells : (int, int) Hashtbl.t (* short positive intervals: cell -> least start *);
   mutable s_long : (int * int * int) list (* long positive intervals: lo, hi, start *);
   s_spans : (int * int, int) Hashtbl.t (* distinct positive spans (lo, len) -> least start *);
-  mutable s_order : SpanSet.t;
+  mutable s_order : SpanSet.t; (* the same, as (start, lo, len) *)
 }
-(* the same, as (start, lo, len) *)
 
 type lstore = { mutable l_min_any : int; mutable l_min_sym : int; l_sigs : (string, lsig) Hashtbl.t }
 

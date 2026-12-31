@@ -366,9 +366,9 @@ type demand_report = {
   unproved : (string * string * string * string) list;
   unchecked : string list (* compiler-introduced units with no .qec demand *);
   at_point : int;
+      (* entries of `exact` and `more` proved at the
+                                             parameter point only (`point-checks`) *)
 }
-(* entries of `exact` and `more` proved at the
-                                           parameter point only (`point-checks`) *)
 
 (* `point-checks` (Pinnacle): an L2 entry the symbolic proof leaves open
    within [l2_split_fuel] case splits is decided at the parameter point.  [l2_point_envs] gives each

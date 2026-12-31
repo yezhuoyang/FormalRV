@@ -54,9 +54,8 @@ type result = {
   refusals : (string * string) list (* gadget name, reason *);
   pitched : string list (* loops laid out at a bound, not their width *);
   bounds : bound_obligation list;
-  unresolved : string list;
+  unresolved : string list (* guards whose producer is in another unit *);
 }
-(* guards whose producer is in another unit *)
 
 let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
     (analysis : Qppm_admission.analyzed) : result =

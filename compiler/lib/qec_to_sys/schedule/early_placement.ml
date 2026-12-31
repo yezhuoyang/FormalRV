@@ -191,9 +191,8 @@ type placement = {
   emit_at : (int -> S.prog) array (* an item's listing at its start *);
   start : int array;
   entry : int array (* the position of an item's last entry in `infos`, from the oldest *);
-  guard_of : int array;
+  guard_of : int array (* the guard that reads the selector an item computes, or -1 *);
 }
-(* the guard that reads the selector an item computes, or -1 *)
 
 let item_span = function
   | SOp (_, f) -> ( match lit f.dur with Some d -> d | None -> 0)

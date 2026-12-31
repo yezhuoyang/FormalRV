@@ -329,9 +329,8 @@ type life = {
   from_ : idx;
   fkey : string * int;
   ends : (idx * (string * int)) list;
-  bound : (string * idx) option;
+  bound : (string * idx) option (* what one of the later ends rests on ([raised]), and that end *);
 }
-(* what one of the later ends rests on ([raised]), and that end *)
 
 let keyed (e : idx) : idx * (string * int) =
   let e = fold e in

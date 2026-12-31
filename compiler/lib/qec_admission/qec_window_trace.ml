@@ -93,9 +93,8 @@ type op = {
   writes : string option (* the source cell it stores into *);
   outcome : int option (* the outcome it defines *);
   barrier : int; (* the calls before it *)
-  idle : bool;
+  idle : bool; (* a window's product on residual labels only *)
 }
-(* a window's product on residual labels only *)
 
 type run = {
   ops_ : op list;

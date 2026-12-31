@@ -38,9 +38,8 @@ type held = {
   peak : int;
   net : int;
   calls : (string * B.itv list) list (* the calls it makes, each callee box once *);
-  lends : (string * int) list;
+  lends : (string * int) list (* callee -> the most it holds when it calls it *);
 }
-(* callee -> the most it holds when it calls it *)
 
 (* a loop of a listing, by the node *)
 module Loop = Hashtbl.Make (struct
@@ -84,9 +83,8 @@ type ctx = {
       (* the qubits a premise operation holds live beside its sites while it lasts (`spec premise.NAME`'s
      `workspace_qubits`), as the VM's premise rule charges them *)
   premise_workspace : string -> int;
-  weights : (string, int) Hashtbl.t;
+  weights : (string, int) Hashtbl.t (* the statements of a gadget and of all it calls *);
 }
-(* the statements of a gadget and of all it calls *)
 
 let make ?(region = false) ?(premise_workspace = fun (_ : string) -> 0) ~(params : B.env)
     ~(patch : (int * int) option) ~(hold : S.op -> idx option) (gadgets : S.gadget list) : ctx =
@@ -765,17 +763,15 @@ type bound = {
   live : int option;
   data : int option;
   ancilla : int option (* its parts at the largest instance *);
-  lendable : int option;
+  lendable : int option (* the ancilla sites its callers can lend it *);
 }
-(* the ancilla sites its callers can lend it *)
 
 type derived = {
   bounds : (string * bound) list (* per gadget the walk reached *);
   program_live : (int, string) result;
   called : (string * string) list (* caller, callee: every call the walk met *);
-  from_program : string list;
+  from_program : string list (* the gadgets the program calls itself *);
 }
-(* the gadgets the program calls itself *)
 
 (* The bound of every gadget the listing calls and the program's live peak.  [roots]: gadgets
    called outside the program (a maintenance contract's round), at zero arguments;

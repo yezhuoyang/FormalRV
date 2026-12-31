@@ -41,9 +41,8 @@ type t = {
   factory_ccz : Factory_decl.t option;
   factory_autoccz : Factory_decl.t option;
   factory_y : Factory_decl.t option;
-  premises : Premise_decl.t list;
+  premises : Premise_decl.t list (* `spec premise.NAME` blocks (docs/design/PREMISE_LAYER.md) *);
 }
-(* `spec premise.NAME` blocks (docs/design/PREMISE_LAYER.md) *)
 
 let refuse = Sysc_ir.refuse
 

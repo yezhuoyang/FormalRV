@@ -35,9 +35,8 @@ type phase_result = {
   attempts : int;
   needed : int;
   mean_ok : bool; (* the phase's mean production covers what the buffer does not *)
-  stall_bound : float;
+  stall_bound : float; (* the bound over all the phase's repeats, capped at 1 *)
 }
-(* the bound over all the phase's repeats, capped at 1 *)
 
 type result = {
   per_state_ns : float; (* the expected time of one accepted state at one factory *)

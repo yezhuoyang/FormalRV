@@ -13,9 +13,8 @@ type measurement_protocol = {
   commuting : bool;
   merged_type : string;
   phase : string option;
-  codes : (string * Code.block) list;
+  codes : (string * Code.block) list (* the check phase the merge's extraction selects (`merge-phase`) *);
 }
-(* the check phase the merge's extraction selects (`merge-phase`) *)
 
 let measurement_protocol ~code ~commuting target =
   let k = List.length target in

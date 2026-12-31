@@ -393,9 +393,8 @@ type cat_row = {
   cgindex : int;
   cglogical : (Qppm_ast.pkind * int) list (* letter, logical qubit of the block *);
   cgnegative : bool;
-  cgphysical : (Qppm_ast.pkind * int) list;
+  cgphysical : (Qppm_ast.pkind * int) list (* letter, data qubit of the block *);
 }
-(* letter, data qubit of the block *)
 
 type cat_decl = { cname : string; ccode : string; cweight : int; cverify : int; crows : cat_row list }
 

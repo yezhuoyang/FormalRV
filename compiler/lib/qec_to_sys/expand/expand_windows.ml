@@ -100,9 +100,8 @@ type window_cert = {
   wc_unit : string;
   wc_name : string;
   wc_rows : (prog * qubit * (qubit * Code.pauli) list * bool) list (* circuit, check qubit, row, sign *);
-  wc_layered : bool;
+  wc_layered : bool; (* `layered-windows`: C2 reads the rows' circuits from the unit's body *)
 }
-(* `layered-windows`: C2 reads the rows' circuits from the unit's body *)
 
 let window_certs : window_cert list ref = ref []
 
@@ -141,12 +140,12 @@ type window_unit = {
                                                 every row at `cbase` *)
   mutable wu_facts : (string * string * idx) list;
   mutable wu_optional : (string * string * idx) list;
+      (* frame facts `a >= b + k` P6 and C6 read (Pipelining.frame_facts), each proved at every
+         call after P5 (Sysc.compile): the frame above the window band (and above a port block), the
+         part ancilla and the bridge sites inside the band; a port block and the band in the order
+         every call places them.  [wu_optional]: facts kept only where every call establishes them
+         (otherwise left out: slower, never unsound) *)
 }
-(* frame facts `a >= b + k` P6 and C6 read (Pipelining.frame_facts), each proved at every
-       call after P5 (Sysc.compile): the frame above the window band (and above a port block), the
-       part ancilla and the bridge sites inside the band; a port block and the band in the order
-       every call places them.  [wu_optional]: facts kept only where every call establishes them
-       (otherwise left out: slower, never unsound) *)
 
 let window_units : (string, window_unit) Hashtbl.t = Hashtbl.create 4
 

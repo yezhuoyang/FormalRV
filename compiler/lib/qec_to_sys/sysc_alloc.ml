@@ -97,9 +97,8 @@ let map f a = { w_anc = f a.w_anc; w_is = f a.w_is; w_ic = f a.w_ic }
 type table = {
   widths_of : (string, widths) Hashtbl.t (* per unit, in its own formals *);
   formals_of : (string, string list) Hashtbl.t;
-  framed : (string, bool) Hashtbl.t;
+  framed : (string, bool) Hashtbl.t (* takes the three frame arguments *);
 }
-(* takes the three frame arguments *)
 
 let callee_widths (t : table) (name : string) (args : idx list) : widths =
   if not (Hashtbl.find t.framed name) then zero
@@ -227,9 +226,8 @@ type place = {
   qsyn : idx;
   qrec : idx;
   local_helper : bool;
-  patch : string -> bool;
+  patch : string -> bool (* a group is a maintained patch (P3) *);
 }
-(* a group is a maintained patch (P3) *)
 
 let base_of (pl : place) (g : string) : idx =
   match Hashtbl.find_opt pl.bases g with Some (b, _) -> b | None -> refuse "group `%s` has no placement" g
@@ -402,9 +400,8 @@ let order (units : unit_ list) : unit_ list =
 
 type result = {
   aunits : unit_ list (* in dependency order, formals final *);
-  unit_widths : (string * widths) list;
+  unit_widths : (string * widths) list (* each unit's relative widths *);
 }
-(* each unit's relative widths *)
 
 let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ list) : result =
   Hashtbl.reset recursions;

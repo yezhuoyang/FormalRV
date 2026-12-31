@@ -118,9 +118,8 @@ end)
 
 type sums = {
   met : (idx list * (int * itv list, itv) Hashtbl.t) SumNode.t (* a sum: its inputs, its values *);
-  again : bool;
+  again : bool; (* SYSC_BOX_CHECK *)
 }
-(* SYSC_BOX_CHECK *)
 
 let sums : sums option ref = ref None
 
@@ -344,9 +343,8 @@ type t = {
   boxes : (string, itv array) Hashtbl.t (* unit -> an interval per formal (the hull) *);
   instances : (string, itv array list option) Hashtbl.t;
   formals : (string, string list) Hashtbl.t;
-  params : env;
+  params : env; (* the parameter point *)
 }
-(* the parameter point *)
 
 let reached (b : t) (name : string) : bool = Hashtbl.mem b.boxes name
 

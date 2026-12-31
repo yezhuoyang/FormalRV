@@ -186,9 +186,8 @@ type facts = {
   kind : S.opkind;
   dur : idx; (* the operation's hold *)
   demand : int array option (* None when symbolic *);
-  live : idx;
+  live : idx; (* change of live ancilla qubits at its start *)
 }
-(* change of live ancilla qubits at its start *)
 
 (* Optimization `stream-decodes` (off by default; with
    `decoder_latency_model`): a decode of a literal syndrome band over literal rounds is the VM's

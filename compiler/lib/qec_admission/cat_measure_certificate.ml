@@ -131,9 +131,8 @@ type table_report = {
   product_mismatches : int;
       (* rows whose label is a product of earlier labels and whose representative is not
                                      that product of representatives times checks, up to a phase *)
-  label_rank : int;
+  label_rank : int; (* rank of the labels over GF(2), at most 2k *)
 }
-(* rank of the labels over GF(2), at most 2k *)
 
 let ps_of_word nq (w : string) : A.ps =
   if String.length w <> nq then

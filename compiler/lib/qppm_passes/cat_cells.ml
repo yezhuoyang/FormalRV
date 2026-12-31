@@ -257,9 +257,8 @@ type report = {
   hadamards : int; (* Hadamards whose X quarter couples its ancilla in X *)
   pairs : int; (* pairs of CNOTs from one control selected one by one *)
   conjugated : int; (* Paulis between two equal CNOTs conjugated *)
-  canonical : bool;
+  canonical : bool; (* the indices were read through the verified normaliser *)
 }
-(* the indices were read through the verified normaliser *)
 
 let no_report =
   { bodies = 0; changed = []; toffolis = 0; hadamards = 0; pairs = 0; conjugated = 0; canonical = false }

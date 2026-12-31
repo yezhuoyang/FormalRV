@@ -220,10 +220,10 @@ type ltemplate = {
   tprod : int list;
   tbridges : int list;
   tbands : (string * int) list;
+      (* the bands its rows are written to, in row order: [cbase] alone, or a block's own checks at `cbase`
+         (declared) and its faces at `cbase2` (invented), or a pair's: A's own at `cbase`, B's at `cbaseB`,
+         both blocks' faces at `cbase2` *)
 }
-(* the bands its rows are written to, in row order: [cbase] alone, or a block's own checks at `cbase`
-       (declared) and its faces at `cbase2` (invented), or a pair's: A's own at `cbase`, B's at `cbaseB`,
-       both blocks' faces at `cbase2` *)
 
 (* where band [f] of [tp] starts among its rows, and how many rows it has (0: none) *)
 let band_at (tp : ltemplate) (f : string) : int * int =
@@ -263,9 +263,8 @@ type lattice = {
   mutable lsyn : (string * idx * Qec_ast.band) option (* invented band, rounds, the declared band *);
   mutable ldecodes : prog list;
   lfold : band list (* held frames' conditions that flip its product *);
-  mutable lraw : (string * idx) option;
+  mutable lraw : (string * idx) option (* with [lfold]: the band of the rounds' raw products *);
 }
-(* with [lfold]: the band of the rounds' raw products *)
 (* the merge's decodes, held from its extraction to its split, which emits them after its readout: a
        decode is classical, so the strip is read right after the last merged round, not a decoder latency
        later (a loop of decodes is a barrier of P6) *)
@@ -306,9 +305,8 @@ type env = {
   data_count : idx option (* the blocks of the unit's data register *);
   data_base : idx; (* the patch index of the register's first block *)
   families : Qec_families.t option (* a multi-code file: its typed families (P2-sys) *);
-  family_counts : (string * idx) list;
+  family_counts : (string * idx) list (* multi-code: each data family's blocks in this unit *);
 }
-(* multi-code: each data family's blocks in this unit *)
 
 let flush_pending (e : env) : prog =
   let p = seq_all e.pending in

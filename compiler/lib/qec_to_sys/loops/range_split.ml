@@ -83,9 +83,8 @@ type regime_atom = {
       (* the ranges of the other loops it stands in: it is read
                                              only where each of them runs a trip *)
   value : idx;
-  count : bool;
+  count : bool; (* a loop's trip count: read as none or some *)
 }
-(* a loop's trip count: read as none or some *)
 
 exception Regime_limit
 
