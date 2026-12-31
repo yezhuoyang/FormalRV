@@ -85,7 +85,7 @@ together with phases or with several codes.
 ### P4. Streaming
 
 A table lookup uses its address qubits only as controls in the Z basis. Such a read does not need the stored
-qubit itself. The option `--opt stream-z` (`compiler/lib/qppm_passes/stream_z.ml`) rewrites it into
+qubit itself. The option `--opt stream-z` (`compiler/lib/qppm_passes/stream/stream_z.ml`) rewrites it into
 
 ```text
 split_z c -> h ;  the read with Z_c replaced by Z_h ;  erase_z_branch c <- h

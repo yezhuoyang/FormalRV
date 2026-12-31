@@ -4,7 +4,7 @@
 
 This is the older Lean system layer. Two of its modules are still the definitions the current pipeline
 uses: [SysProg.lean](SysProg.lean), the syntax of a `.sysprog` listing that
-[QParamSys](../QParamSys/README.md) reads into and that `compiler/lib/syntax/sys_ast.ml` mirrors, and
+[QParamSys](../QParamSys/README.md) reads into and that `compiler/lib/syntax/sys/sys_ast.ml` mirrors, and
 [Machine.lean](Machine.lean), one machine record with presets. The other modules come from before the
 staged `.qec` → `.sysprog` compiler and the OCaml resource VM: an ownership model of the VM, and the
 arguments that a listing must declare its times. The checks of current listings are the OCaml VM (`ftq_vm/ocaml`), the

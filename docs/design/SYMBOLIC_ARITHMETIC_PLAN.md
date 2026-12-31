@@ -193,7 +193,7 @@ verified normalizer in one case: when it cannot match the indices of a gadget as
 
 In Lean, `NExpr` is the only carrier: `GExpr` and `IdxExpr` add names for the constructors and nothing else.
 
-OCaml has its own copy of the type, `Gexpr.expr` (`compiler/lib/expr/gexpr.ml`), with the constructors of
+OCaml has its own copy of the type, `Gexpr.expr` (`compiler/lib/expr/gexpr/gexpr.ml`), with the constructors of
 `NExpr` and `Sum`. The names `gexpr` and `idx` both stand for it. `Gexpr.of_gexpr` refuses a record band or
 a sum where an index is required. The parsers and printers of the two languages are separate programs, and
 the tests below compare them.

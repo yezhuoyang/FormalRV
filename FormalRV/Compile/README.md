@@ -11,7 +11,7 @@ against its source. There are two groups of proofs.
   pass by pass (twin of `compiler/lib/qppm_to_qec/lower_*.ml`), and [SysPasses/](SysPasses/), the soundness
   of the checkers of the staged `.qec` → `.sysprog` compiler (twin of `compiler/lib/qec_to_sys/sysc_*.ml`).
   New pass proofs go to one of these two folders.
-- The certificates of single files. The back end R1 (`compiler/lib/qppm_to_qec/rules1.ml`) is the fallback for
+- The certificates of single files. The back end R1 (`compiler/lib/qppm_to_qec/rules/rules1.ml`) is the fallback for
   the optional passes that the pass chain does not implement (listed in the
   [compiler README](../../compiler/README.md)). The reader (`Artifact/`) and the native-plan checks
   (`NativePlan/`) are in use. The certificates of single listings (`System/`) and the scope-aware mirror of the

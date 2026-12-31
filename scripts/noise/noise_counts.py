@@ -1,6 +1,6 @@
 """Evaluate the step counts N_L, N_T a paper artifact's `noise` block declares.
 
-The block (printed by compiler/lib/noise_count.ml, read by QParamSpecPPM/NoiseSurface.lean) is
+The block (printed by compiler/lib/prog_to_qppm/noise_count.ml, read by QParamSpecPPM/NoiseSurface.lean) is
 
     noise   measure, prepare |Y+>      : Phi~ = N.Phi, ||(N - id)(rho)||_1 <= 2 pL tr(rho)
             prepare |T>, prepare |CCZ> : Phi~ = N.Phi, ||(N - id)(rho)||_1 <= 2 pT tr(rho)

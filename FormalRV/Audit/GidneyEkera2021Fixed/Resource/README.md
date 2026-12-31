@@ -71,7 +71,7 @@ reset). The canonical `.qppm` writes the `H`'s quarter-rotation records `m[6·i]
 and R1 told two records apart only by a folded positive difference, so the rule never fired. Every
 bit then took three `|Y+>` quarter rotations, each a merge holding a `|Y+>` factory's workspace;
 the loop ran at a 51 µs pitch, limited by the live-qubit room. The new opt-in rule (`prepare_qec
---opt reset-read-linear`; `compiler/lib/qppm_to_qec/rules1.ml`, `match_reset_read`) tells two
+--opt reset-read-linear`; `compiler/lib/qppm_to_qec/rules/rules1.ml`, `match_reset_read`) tells two
 records apart by a nonzero constant difference of their index polynomials (`Measurement_lowering.const_diff`), as
 R1's CX fusions and the verified chain's `Lower_fuse.separated` already do. It applies to one loop,
 `ge2021UnlookPhaseup`'s, and adds no unproved side condition (its guarded body is empty; the six

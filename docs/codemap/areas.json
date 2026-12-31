@@ -426,7 +426,7 @@
     "name": "System (older Lean system layer: SysProg IR, machine, VM, listings)",
     "paths": "FormalRV/System/*.lean",
     "status": "active",
-    "purpose": "SysProg.lean and Machine.lean are referenced by scripts and compiler/lib/syntax/sys_ast.ml and machine_decl.ml. PPMBridge is used by the Textbook audit.",
+    "purpose": "SysProg.lean and Machine.lean are referenced by scripts and compiler/lib/syntax/sys/sys_ast.ml and machine_decl.ml. PPMBridge is used by the Textbook audit.",
     "add_here": "",
     "entry_points": "System/SysProg.lean (6 importers), System/Machine.lean, System/VM.lean, System/Schedule.lean",
     "level": "component"
@@ -1976,8 +1976,8 @@
     "status": "active",
     "level": "component",
     "purpose": "Sensitivity tools on exact programs: layer_walk and layer_program traverse the source contracts, source_events expands a unit into ordered events, shot_count evaluates the expected number of runs.",
-    "add_here": "Extend these OCaml models and their dune cases for finite-service sensitivity, gap attribution or new source event kinds (source_events.ml). Layer runtimes go in hierarchical_runtime/, never here. Unknown/bounded inputs are not replaced with witnesses; paper artifacts remain read-only. verification_scope.ml keeps only `digest`, which prepare_beverland_psspc names.",
-    "entry_points": "service_model.ml; gap_attribution.ml; layer_walk.ml; layer_program.ml; source_events.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.exe -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.exe -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.exe -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
+    "add_here": "Extend these OCaml models and their dune cases for finite-service sensitivity, gap attribution or new source event kinds (prog_events.ml, ppm_events.ml, qec_events.ml). Layer runtimes go in hierarchical_runtime/, never here. Unknown/bounded inputs are not replaced with witnesses; paper artifacts remain read-only. verification_scope.ml keeps only `digest`, which prepare_beverland_psspc names.",
+    "entry_points": "service_model.ml; gap_attribution.ml; layer_walk.ml; layer_program.ml; prog_events.ml; event_services.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.exe -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.exe -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.exe -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
   },
   {
     "name": "Opt-in source placement normalization",

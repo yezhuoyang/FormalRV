@@ -7,7 +7,7 @@ The code (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1):
 
 * Inner code: W*W rotated surface patches of odd distance D_IN.  Patch p (row-major,
   p = r*W + c) holds data qubits [p*D_IN^2, (p+1)*D_IN^2).  Its checks and logicals are
-  those of the compiler's `Code.rotated_surface` (compiler/lib/code.ml, a port of
+  those of the compiler's `Code.rotated_surface` (compiler/lib/syntax/code.ml, a port of
   FormalRV/QEC/Codes/Surface/RotatedSurface.lean), shifted by p*D_IN^2: patch 0 prints
   byte for byte as `Surface [[D_IN^2,1,D_IN]]`.
 * Outer code: the [[W^2, W^2-4W+2, 4]] 2D quantum parity check code of Gidney et al.,
@@ -57,7 +57,7 @@ from pathlib import Path
 
 
 def rotated_surface(d):
-    """`Code.rotated_surface d` (compiler/lib/code.ml): (x_checks, z_checks, log_x, log_z) as
+    """`Code.rotated_surface d` (compiler/lib/syntax/code.ml): (x_checks, z_checks, log_x, log_z) as
     lists of data-qubit supports, in the compiler's order."""
     ridx = lambda r, c: r * d + c
 
