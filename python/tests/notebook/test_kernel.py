@@ -175,3 +175,28 @@ def test_the_question_before_a_cell(kernels):
     # nobody can answer, for example in a run without a front end: then it is a no
     _, outputs = kernel.end(kernel.ask(["add_cell", {"code": "n = 3"}], ["answer", "{0}"]))
     assert "does not allow" in words(outputs) and kernel.run("print(n)") == "1\n"
+
+
+MISTAKE = """import formalrv as frv
+prog = frv.Prog()
+prog.code(frv.surface(d=3))
+@prog.program
+def main():
+    prog.wires(q=2)
+    prog.{statement}
+prog.compile()"""
+
+
+@pytest.mark.parametrize(
+    ("statement", "message"),
+    [
+        ("cx(0, 2)", "main (Cell In[2], line 7): wire `2` is outside the declared register of 2"),
+        ("cnot(0, 1)", "a .prog program has no `cnot`: write cx"),
+    ],
+)
+def test_a_mistake_in_a_cell(toolchain, kernels, statement, message):
+    kernel = kernels()
+    reply, outputs = kernel.end(kernel.send(MISTAKE.format(statement=statement)))
+    assert reply["evalue"] == message
+    shown = re.sub("\x1b\\[[0-9;]*m", "", "\n".join(outputs[-1]["traceback"]))
+    assert f"prog.{statement}" in shown and "_record" not in shown

@@ -19,6 +19,13 @@ def _entries(record) -> str:
     )
 
 
+def machine_source(machine) -> str:
+    """The text of a machine: a `Machine`, or a document with a paper's machine."""
+    if not hasattr(machine, "source"):
+        raise TypeError(f"{machine!r} is not a machine; start from frv.machines.EXAMPLE")
+    return machine.source()
+
+
 @dataclass(frozen=True, kw_only=True)
 class Factory:
     """What one magic-state factory delivers, needs and takes."""

@@ -80,7 +80,7 @@ adder
 `adder.param.n` declares a size, so this is one program for all `n`. A size gets its value when you compile or prove:
 `adder.compile(machine, point={n: 4})`.
 
-`at` says where the wires of the gadget are: `frv.IDENTITY` leaves them in place, `frv.shift(i)` moves them up by `i`.
+`at` says where the wires of the gadget are: `frv.shift(i)` moves them up by `i`. Without it they stay in place.
 
 :::{tip}
 A Python loop, `for i in range(3)`, writes the statements out. `prog.loop(0, 3)` keeps the loop in the program, and the

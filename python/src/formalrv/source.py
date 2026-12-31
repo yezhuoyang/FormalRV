@@ -11,11 +11,12 @@ from __future__ import annotations
 import contextlib
 import inspect
 import sys
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, field
+from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, ParamSpec, TypeVar
 
 from .document import Document
 from .expr import (
@@ -32,10 +33,12 @@ from .expr import (
     prop,
     variable_of,
 )
-from .names import Names, check_name
+from .names import Names, check_name, declared
 
 INDENT = "  "
 LOOP_NAMES = "ijkluvw"
+Parameters = ParamSpec("Parameters")
+Bound = TypeVar("Bound")
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,10 @@ class Code:
 
 def surface(d: int) -> Code:
     """The rotated surface code of distance `d`."""
+    if isinstance(d, bool) or not isinstance(d, int):
+        raise TypeError(f"a distance is a whole number, not {d!r}")
+    if d < 2:
+        raise ValueError(f"the surface code has a distance of at least 2, not {d}")
     return Code("surface", d)
 
 
@@ -65,6 +72,11 @@ class Unit:
     spec: list[str] = field(default_factory=list)
     extra: dict[str, Num] = field(default_factory=dict)
     origin: str = ""
+
+    def __call__(self, *args) -> None:
+        """A gadget runs where the program calls it."""
+        listed = ", ".join([self.name, *map(str, args)])
+        raise TypeError(f"{self.name} is a {self.kind} of the program: write prog.call({listed})")
 
 
 @dataclass(frozen=True)
@@ -84,7 +96,7 @@ IDENTITY = Placement("id()", "map id()(i) = i")
 
 def shift(offset) -> Placement:
     """The placement that moves every wire of a call up by `offset`."""
-    return Placement(f"shift({num(offset).text})", "map shift(base)(i) = base + i")
+    return Placement(f"shift({natural(offset).text})", "map shift(base)(i) = base + i")
 
 
 @dataclass(frozen=True)
@@ -101,10 +113,46 @@ class Map:
         return Placement(f"{self.name}({', '.join(num(a).text for a in args)})")
 
 
+class Block(AbstractContextManager):
+    """A block of the program, which `with` opens and closes."""
+
+    def __init__(self, source: Source, name: str, opened: AbstractContextManager):
+        self.source, self.name, self.opened = source, name, opened
+        source.unopened = name
+
+    def __enter__(self):
+        self.source.unopened = None
+        return self.opened.__enter__()
+
+    def __exit__(self, *error):
+        return self.opened.__exit__(*error)
+
+    def __iter__(self):
+        raise TypeError(
+            f"{self.name}() opens a block of the program: write `with prog.{self.name}(…) as i:`, "
+            "or `for i in range(…):` to write the statements out, one trip after the other"
+        )
+
+
+def opens_block(
+    method: Callable[Parameters, Iterator[Bound]],
+) -> Callable[Parameters, AbstractContextManager[Bound]]:
+    """Make a generator method of a source one that opens a block of the program."""
+    opened = contextmanager(method)
+
+    @wraps(method)
+    def write(self, *args, **choices):
+        self.every_block_is_open()
+        return Block(self, method.__name__, opened(self, *args, **choices))
+
+    return write
+
+
 class Source(Document):
     """One source file, built statement by statement."""
 
     resources: tuple[str, ...]
+    elsewhere: ClassVar[Mapping[str, str]] = {"for_": "loop", "repeat": "loop", "while_": "loop"}
     needs_requires = False
     at_most = "≤"
     at_least = "≥"
@@ -124,6 +172,7 @@ class Source(Document):
         self._depth = 0
         self._scope: list[str] = []
         self._branch: tuple[int, int] | None = None
+        self.unopened: str | None = None  # the block that was written without `with`
 
     # The header of the file.
 
@@ -173,8 +222,7 @@ class Source(Document):
         """
 
         def declare(step: Callable) -> Function:
-            name = check_name(step.__name__)
-            itself, first, *rest = inspect.signature(step).parameters
+            name, (_, first, *rest) = declared(step)
             function = Function(name, 1 + len(rest))
             names = [Num(v) for v in rest]
             at_zero = _value(base(*names))
@@ -192,17 +240,19 @@ class Source(Document):
 
     def gadget(self, function: Callable) -> Unit:
         """Record a gadget; the parameters of the function are its formals."""
+        __tracebackhide__ = True  # a notebook shows the user's lines of a traceback, not these
         return self._record("gadget", function)
 
     def program(self, function: Callable) -> Unit:
         """Record a program, which has no formals."""
+        __tracebackhide__ = True
         return self._record("program", function)
 
     def _record(self, kind: str, function: Callable) -> Unit:
+        __tracebackhide__ = True
         if self._unit is not None:
             raise SyntaxError(f"{function.__name__} is written inside {self._unit.name}")
-        name = check_name(function.__name__)
-        formals = tuple(check_name(v) for v in inspect.signature(function).parameters)
+        name, formals = declared(function)
         if kind == "program" and formals:
             raise TypeError(f"program {name} takes no formals; use prog.param for its sizes")
         code = function.__code__
@@ -211,8 +261,9 @@ class Source(Document):
         self._unit, self._block, self._depth, self._scope = unit, unit.lines, 1, list(formals)
         try:
             function(*(Num(v) for v in formals))
+            self.every_block_is_open()
         finally:
-            self._unit = self._block = self._branch = None
+            self._unit = self._block = self._branch = self.unopened = None
         if unit.wires is None and self._needs_wires(unit):
             raise SyntaxError(f"{name} does not declare its bands; begin it with wires(q=...)")
         if not unit.lines:
@@ -228,20 +279,23 @@ class Source(Document):
         unit = self._unit
         if unit is None:
             raise SyntaxError("wires() belongs inside a gadget or a program")
-        unit.wires = num(q)
-        unit.records = None if c is None else num(c)
+        if unit.wires is not None:
+            raise SyntaxError(f"{unit.name} has its wires already")
+        unit.wires = natural(q)
+        unit.records = None if c is None else natural(c)
 
     def _say(self, text: str) -> None:
         if self._block is None or self._unit is None:
             raise SyntaxError(f"`{text}` belongs inside a gadget or a program")
+        self.every_block_is_open()
         self._branch = None
         self._block.append(INDENT * self._depth + text)
         self._unit.places.append(self._caller())
 
     def _caller(self) -> str:
         """Where the user wrote the statement: the first frame that is not part of this class."""
-        frame = sys._getframe(1)
-        while frame.f_locals.get("self") is self or frame.f_code.co_filename == contextlib.__file__:
+        frame, ours = sys._getframe(1), (__file__, contextlib.__file__)
+        while frame.f_locals.get("self") is self or frame.f_code.co_filename in ours:
             frame = frame.f_back
         return place_in_python(frame.f_code.co_filename, frame.f_lineno)
 
@@ -257,11 +311,17 @@ class Source(Document):
 
     # Calls.
 
-    def call(self, gadget: Unit, *args, at: Placement) -> None:
+    def call(self, gadget: Unit, *args, at: Placement = IDENTITY) -> None:
         """Run a gadget, with its wires placed by the map `at`."""
         self._say(invocation(gadget, args, at))
 
     # Blocks.
+
+    def every_block_is_open(self) -> None:
+        """Refuse a block that was written without `with`: its statements would be lost."""
+        if name := self.unopened:
+            self.unopened = None
+            raise SyntaxError(f"{name}() opens a block: write `with prog.{name}(…):`")
 
     @contextmanager
     def _nested(self, head: str) -> Iterator[None]:
@@ -276,20 +336,20 @@ class Source(Document):
             raise SyntaxError(f"the block `{head}:` is empty")
         self._branch = None
 
-    @contextmanager
+    @opens_block
     def loop(self, low, high, *, headfirst: bool = False) -> Iterator[Num]:
         """Repeat the block for `low ≤ v < high`; the block receives `v`."""
         with self._variable() as v:
             tail = " headfirst" if headfirst else ""
-            first, end = num(low).within(TENSOR), num(high).within(TENSOR)
+            first, end = natural(low).within(TENSOR), natural(high).within(TENSOR)
             head = f"for {first} {self.at_most} {v.text} < {end}{tail}"
             with self._nested(head):
                 yield v
 
-    @contextmanager
+    @opens_block
     def loop_down(self, high) -> Iterator[Num]:
         """Repeat the block for `v = high - 1, …, 0`; the block receives `v`."""
-        end = num(high).within(TENSOR)
+        end = natural(high).within(TENSOR)
         with self._variable() as v:
             with self._nested(f"for {end} > {v.text} {self.at_least} 0"):
                 yield v
@@ -306,15 +366,20 @@ class Source(Document):
         finally:
             self._scope.pop()
 
-    def control(self, wire):
+    @opens_block
+    def control(self, wire) -> Iterator[None]:
         """Control every gate of the block on `wire`."""
-        return self._nested(f"ctrl {num(wire).text}")
+        with self._nested(f"ctrl {natural(wire).text}"):
+            yield
 
-    def when(self, record: Band):
+    @opens_block
+    def when(self, record: Band) -> Iterator[None]:
         """Run the block where the record slot holds 1."""
-        return self._nested(f"when {slot(record)}")
+        with self._nested(f"when {slot(record)}"):
+            yield
 
-    def when_parity(self, bound, term: Callable):
+    @opens_block
+    def when_parity(self, bound, term: Callable) -> Iterator[None]:
         """Run the block where an odd number of the selected record slots hold 1.
 
         `term` takes `v < bound` and returns a slot and the condition that selects it.
@@ -322,16 +387,17 @@ class Source(Document):
         v = variable_of(term)
         record, mask = term(Num(v))
         guard = f"⊕ {v} < {num(bound).within(TENSOR)} . ({slot(record)} ∧ {prop(mask).text})"
-        return self._nested(f"when {guard}")
+        with self._nested(f"when {guard}"):
+            yield
 
-    @contextmanager
+    @opens_block
     def if_(self, condition: Prop) -> Iterator[None]:
         """Keep the block where `condition`, known at compile time, holds."""
         with self._nested(f"if {prop(condition).text}"):
             yield
         self._branch = (id(self._block), self._depth)
 
-    @contextmanager
+    @opens_block
     def else_(self) -> Iterator[None]:
         """Keep the block where the condition of the preceding `if_` fails."""
         if self._branch != (id(self._block), self._depth):
@@ -347,7 +413,11 @@ class Source(Document):
         The parameters of the decorated function are formals of the unit, chosen by name.
         """
 
+        if not isinstance(unit, Unit):
+            raise TypeError(f"{unit!r} is not a gadget or a program; write the name of its `def`")
+
         def record(function: Callable) -> Unit:
+            __tracebackhide__ = True
             wanted = list(inspect.signature(function).parameters)
             unknown = [v for v in wanted if v not in unit.formals]
             if unknown:
@@ -462,20 +532,29 @@ def place_in_python(file: str, line: int) -> str:
     return f"{name}, line {line}"
 
 
-def _apply(function: Callable) -> tuple[str, list[str], Any]:
+def _apply(function: Callable) -> tuple[str, tuple[str, ...], Any]:
     """The name and parameters of a function, and its value at variables of those names."""
-    formals = [check_name(v) for v in inspect.signature(function).parameters]
-    return check_name(function.__name__), formals, function(*(Num(v) for v in formals))
+    name, formals = declared(function)
+    return name, formals, function(*(Num(v) for v in formals))
 
 
 def _value(value: Any) -> Num | Prop:
     return value if isinstance(value, Prop) else num(value)
 
 
+def natural(value: Any) -> Num:
+    """`value` as a wire, a size or another number that counts from 0."""
+    number = num(value)
+    if number.text.startswith("-"):
+        raise ValueError(f"{number.text} is negative; wires, records and sizes count from 0")
+    return number
+
+
 def slot(place: Any, registers: tuple[str, ...] = ("c",)) -> str:
     """The text of one record slot."""
     if not isinstance(place, Band) or place.sigil not in registers or place.index is None:
         raise TypeError(f"{place!r} is not a record slot; write {registers[-1]}[0]")
+    natural(place.index)
     return place.text
 
 
@@ -489,7 +568,7 @@ def invocation(gadget: Unit, args: tuple, at: Placement) -> str:
         raise TypeError(
             f"{gadget.name} takes ({', '.join(gadget.formals)}), got {len(args)} argument(s)"
         )
-    return f"{gadget.name}({', '.join(num(a).text for a in args)}) @ {at.text}"
+    return f"{gadget.name}({', '.join(natural(a).text for a in args)}) @ {at.text}"
 
 
 def _conjunction(parts: tuple) -> str:

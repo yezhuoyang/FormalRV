@@ -17,8 +17,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .document import Document
+from .expr import num
+from .machine import machine_source
 from .rewriting import Rewriting, read_rewriting
-from .source import Source
+from .source import Source, natural
 from .toolchain import CompileError, run
 from .web import Shown, page
 
@@ -42,15 +44,19 @@ PARAMS = re.compile(r"^params\s+(.*)$", re.M)
 PROGRAM = re.compile(r"^program\b", re.M)
 WITNESS = re.compile(r"^witness\s+(.*)$", re.M)
 COMPLAINT = re.compile(r"refused|error|exception|not |cannot|unknown|duplicate|unbound", re.I)
-MISSING_VALUE = "the parameter `{0}` has no value: give one, such as `{0} = 4`, with the inputs"
-FINDINGS = (
-    "gate_without_route",
-    "read_before_decode",
-    "read_unwritten",
-    "syndrome_never_decoded",
-    "record_overwrite",
-    "record_rewritten_before_read",
+MISSING_VALUE = (
+    "the size `{0}` has no value: give one, such as `{0} = 4`, with the inputs "
+    "(in Python, `point={{{0}: 4}}`)"
 )
+# What the VM reports besides its verdict, and what each means.
+FINDINGS = {
+    "gate_without_route": "a gate acts on qubits that no route brought together",
+    "read_before_decode": "a record is read before a decoder has written it",
+    "read_unwritten": "a record is read that no measurement has written: it counts as 0",
+    "syndrome_never_decoded": "a syndrome is never decoded",
+    "record_overwrite": "a record is written twice",
+    "record_rewritten_before_read": "a record is written again before anything reads it",
+}
 
 
 @dataclass(frozen=True)
@@ -114,6 +120,9 @@ class Compilation(Shown):
             )
             out.append(f"  at the peak: {', '.join(used)}")
         out += [f"  {one['stage']}: {one['message']}" for one in self.trace["diagnostics"]]
+        for name, found in self.trace["result"].get("findings", {}).items():
+            if found["count"]:
+                out.append(f"  note: {FINDINGS[name]} (.sysprog, line {found['line']})")
         return "\n".join(out)
 
     __repr__ = __str__
@@ -390,7 +399,9 @@ class _Run:
             return
         refused, self.trace = (self.trace, self.verdict), above
         if self.encoded(code, distance, "written-out"):
-            self.trace["stages"][-1]["log"] = WRITTEN_OUT.format(refused[0]["diagnostics"][0]["message"])
+            self.trace["stages"][-1]["log"] = WRITTEN_OUT.format(
+                refused[0]["diagnostics"][0]["message"]
+            )
             self.from_codes()
         if not self.trace["result"]["ok"]:
             self.trace, self.verdict = refused
@@ -418,6 +429,9 @@ class _Run:
             choice = ("--opt", SYSTEM_OPTIONS, "--maintenance", "explicit")
             paths = (self.file("qec"), "-o", self.file("sysprog"), "--dump", dump)
             if self.stage("qec", "sysprog", "formalrv-sys", *paths, *point, *choice) is None:
+                if missing := self.open_parameters(options["inputs"].splitlines(), layers["qec"]):
+                    self.trace["diagnostics"] = []
+                    self.refuse("qec", MISSING_VALUE.format(missing[0]))
                 return
             self.passes(dump)
         given = self.needed(options["inputs"], layers["sysprog"])
@@ -426,7 +440,9 @@ class _Run:
             return
         self.file("inputs").write_text("\n".join(given), encoding="utf-8", newline="\n")
         inputs = ("--inputs", self.file("inputs")) if given else ()
-        self.check(self.file("sysprog"), "--json", "--validate-resources", "--exact-footprints", *inputs)
+        self.check(
+            self.file("sysprog"), "--json", "--validate-resources", "--exact-footprints", *inputs
+        )
 
 
 def compile_text(
@@ -453,15 +469,17 @@ def compile_text(
 
 def inputs_of(point: Mapping | None) -> str:
     """The sizes `{n: 4, a: 5}` as the compiler and the VM read them."""
-    return "".join(f"{name.text}={value}\n" for name, value in dict(point or {}).items())
+    given = dict(point or {}).items()
+    return "".join(f"{num(name).text}={natural(value).text}\n" for name, value in given)
 
 
 def compile_document(document: Document, *, machine, code, point: Mapping | None) -> Compilation:
     """Compile what Python wrote; a refusal by the compiler is raised, with its place in Python."""
+    __tracebackhide__ = True
     done = compile_text(
         document.layer,
         document.source(),
-        machine=machine.source() if machine else "",
+        machine="" if machine is None else machine_source(machine),
         inputs=inputs_of(point),
         **({} if code is None else {"code": code.family, "distance": code.distance}),
     )
@@ -472,9 +490,9 @@ def compile_document(document: Document, *, machine, code, point: Mapping | None
 
 
 def _placed(diagnostic: Mapping, document: Document) -> str:
-    """The message of a refusal after the place in Python that wrote the refused line."""
+    """The message of a refusal after the refused line, or the place in Python that wrote it."""
     message, line = diagnostic["message"], diagnostic["line"]
-    if not (line and diagnostic["layer"] == document.layer and isinstance(document, Source)):
+    if not (line and diagnostic["layer"] == document.layer):
         return message
-    place = document.place_of(line)
+    place = document.place_of(line) if isinstance(document, Source) else f"line {line}"
     return f"{place}: {message}" if place else message

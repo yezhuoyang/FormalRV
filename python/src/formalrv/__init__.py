@@ -43,6 +43,7 @@ from .expr import (
 from .lean import ClaimError, Lean, LeanError, Theorem
 from .machine import Factory, Machine
 from .manual import guide
+from .names import absent as _absent
 from .papers import designs, papers
 from .pauli import X, Y, Z, angle, logic, logic_ancilla
 from .prog import Prog
@@ -130,6 +131,12 @@ __all__ = [
     "syndrome",
     "total",
 ]
+
+
+def __getattr__(name: str):
+    """Refuse a name that the package does not have, and say what was probably meant."""
+    of_a_program = {verb: f"prog.{verb}(...), of a program" for verb in ("compile", "source")}
+    raise AttributeError(_absent(name, "formalrv", __all__, of_a_program))
 
 
 def load_ipython_extension(shell) -> None:

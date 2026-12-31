@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
+from typing import ClassVar
 
+from .names import absent
 from .web import Shown, page
 
 LAYERS = ("prog", "qppm", "qec", "sysprog")
@@ -15,9 +17,12 @@ class Document(Shown):
     """The text of a program at one layer."""
 
     layer: str
+    elsewhere: ClassVar[Mapping[str, str]] = {}  # what stands here for a name that other tools use
     _height = 560
 
     def __init__(self, layer: str, text: str):
+        if layer not in LAYERS:
+            raise ValueError(f"{layer!r} is not a layer; choose from {', '.join(LAYERS)}")
         self.layer = layer
         self._text = text
 
@@ -27,7 +32,13 @@ class Document(Shown):
         path = Path(path)
         if path.suffix[1:] not in LAYERS:
             raise ValueError(f"{path.name} is not a .prog, .qppm, .qec or .sysprog file")
-        return Document(path.suffix[1:], path.read_text(encoding="utf-8"))
+        return Document(path.suffix[1:], path.read_text(encoding="utf-8-sig"))
+
+    def __getattr__(self, name: str):
+        """Refuse a name that a program does not have, and say what was probably meant."""
+        if name == "layer":  # a program that is being copied has no layer yet
+            raise AttributeError(name)
+        raise AttributeError(absent(name, f"a .{self.layer} program", dir(self), self.elsewhere))
 
     def source(self) -> str:
         """The program text."""
@@ -59,6 +70,7 @@ class Document(Shown):
         """
         from .compilation import compile_document
 
+        __tracebackhide__ = True
         return compile_document(self, machine=machine, code=code, point=point)
 
     def explore(self, machine=None, *, point: Mapping | None = None):

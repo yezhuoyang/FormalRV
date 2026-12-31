@@ -1,4 +1,4 @@
-"""Programs at the edges of the language: each goes through every stage, and a wrong one is told why."""
+"""Programs at the edges of the language: each reaches its verdict, and a wrong one is told why."""
 
 import os
 import re
@@ -11,7 +11,8 @@ import pytest
 from formalrv import machines
 from formalrv.compilation import compile_text
 
-PROGRAMS = sorted(Path(__file__).with_name("programs").glob("*.prog"))
+FOLDER = Path(__file__).with_name("programs")
+PROGRAMS = sorted(FOLDER.glob("*.prog"))
 FIRST = int(os.environ.get("FORMALRV_SEED", 1))
 COUNT = int(os.environ.get("FORMALRV_PROGRAMS", 12))
 
@@ -31,8 +32,7 @@ def test_a_program_reaches_its_verdict(toolchain, path):
 
 
 def test_loops_are_written_out_when_a_stage_refuses_them(toolchain):
-    text = Path(__file__).with_name("programs").joinpath("condition_on_a_bit.prog").read_text("utf-8")
-    trace = compiled(text)
+    trace = compiled((FOLDER / "condition_on_a_bit.prog").read_text("utf-8"))
     is_validated(trace)
     names = [stage["id"] for stage in trace["stages"]]
     assert names == ["prog-qppm", "qppm-qec", "qec-sysprog", "vm"]
@@ -123,4 +123,5 @@ def test_a_file_without_a_program_ends_at_qppm(toolchain):
 
 def test_windows_line_ends_are_line_ends(toolchain):
     text = BODY + "  H(0)\n  CX(0, 1)\n"
-    assert compiled(text.replace("\n", "\r\n"))["layers"]["qppm"] == compiled(text)["layers"]["qppm"]
+    on_windows = compiled(text.replace("\n", "\r\n"))
+    assert on_windows["layers"]["qppm"] == compiled(text)["layers"]["qppm"]

@@ -1,7 +1,7 @@
 """Every interactive page in a real browser, used without a plan: each button, arrow key and hover.
 
-It is skipped where Playwright is not installed: pip install playwright; playwright install chromium.
-`FORMALRV_PAGES` names a folder of further pages, for example the pages of a built documentation site.
+It is skipped where Playwright is not installed (pip install playwright; playwright install
+chromium).  `FORMALRV_PAGES` names a folder of further pages, for example a built site.
 """
 
 import os
@@ -95,8 +95,8 @@ class Visit:
         pressed = set()
         for _ in range(BUTTONS):
             names = self.page.evaluate(
-                """() => [...document.querySelectorAll('button')].map((b, at) => [at, b.outerHTML.slice(0, 200),
-                  b.checkVisibility() && !b.disabled])"""
+                """() => [...document.querySelectorAll('button')].map((b, at) =>
+                  [at, b.outerHTML.slice(0, 200), b.checkVisibility() && !b.disabled])"""
             )
             new = [(at, text) for at, text, shown in names if shown and _name(text) not in pressed]
             if not new:
