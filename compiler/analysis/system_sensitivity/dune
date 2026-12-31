@@ -107,12 +107,6 @@
  (modules export_pinnacle_pauli)
  (libraries finite_service_sensitivity formalrv_compile yojson))
 
-(test
- (name beverland_psspc_cases)
- (modules beverland_psspc_cases)
- (deps (universe))
- (libraries finite_service_sensitivity formalrv_compile))
-
 (executable
  (name prepare_beverland_psspc)
  (modules prepare_beverland_psspc)

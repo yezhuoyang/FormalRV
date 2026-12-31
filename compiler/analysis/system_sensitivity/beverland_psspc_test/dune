@@ -1,0 +1,14 @@
+(tests
+ (names ccz_delegation_cases ccz_transport_cases conjugation_cases corrected_x_cases external_ccz_cases
+  external_synthesis_cases external_t_cases frame_boundary_cases frame_contract_cases frame_loop_cases
+  frame_unroll_cases jones_synthesis_cases pauli_recovery_cases private_service_cases
+  scoped_word_cases wire_separation_cases)
+ (modules :standard \ authored_source_cases)
+ (libraries finite_service_sensitivity formalrv_compile))
+
+; the authored program imports files of the whole library
+(test
+ (name authored_source_cases)
+ (modules authored_source_cases)
+ (deps (universe))
+ (libraries finite_service_sensitivity formalrv_compile))
