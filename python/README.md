@@ -1,68 +1,102 @@
 # formalrv for Python
 
-Write fault-tolerant quantum programs in Python, compile them with the FormalRV compiler, check the
-result with its resource VM, and draw them as on [formalrv.org](https://formalrv.org).
+Write a fault-tolerant quantum program in Python, prove in Lean what it does, compile it to a timed schedule on a
+machine, and look at every step. Your own AI agent can do all of this with you in a notebook.
+
+```sh
+pip install "formalrv[notebook]"
+```
+
+The notebook [`tour.ipynb`](https://github.com/yezhuoyang/FormalRV/blob/main/python/notebooks/tour.ipynb) goes
+through this page with the pictures.
+
+## Write, prove, compile
 
 ```python
 import formalrv as frv
-from formalrv import c, dim, ket, pr, q
+from formalrv.dirac import ket, sqrt
 
 prog = frv.Prog()
 prog.code(frv.surface(d=3))
 
+
 @prog.program
-def reset():
-    prog.wires(q=1, c=1)
-    prog.measure(0, into=c[0])
-    with prog.when(c[0]):
-        prog.x(0)
+def bell():
+    prog.wires(q=2)
+    prog.h(0)
+    prog.cx(0, 1)
 
-@prog.spec(reset)
-def _():
-    b = prog.forall(b=2)
-    prog.requires(1 <= dim)
-    prog.assumes(ket(b, q[0]))
-    prog.ensures(ket(0, q[0]) & (c[0] == b))
-    prog.outcomes(pr(c[0] == b) == 1)
 
-print(prog)      # the .prog source
-prog.show()      # the drawing, in a browser
+prog  # the last line of a cell: the circuit and the text, linked
 ```
 
-`prog.compile(machine)` goes through all four layers and returns each one, with the VM's verdict:
+```python
+lean = frv.Lean()
+lean.prove(prog, ket(0, 0), (ket(0, 0) + ket(1, 1)) / sqrt(2))  # the Hoare proof, step by step
+```
 
 ```python
 done = prog.compile(frv.machines.EXAMPLE)
-done.verdict     # RESOURCE_VALIDATED: 18 qubits, 3.6875e-05 s
-done.qec.show()  # one layer, drawn
-done.show()      # every pass of the compiler, what it changed, and the verdict
+done.verdict  # qubits and time, from the resource VM
 ```
 
-## In a notebook
+A claim is written as on paper. Lean calculates the state after every gate and proves the claim, or names the first
+wrong place. The proof is shown in the style of a textbook on program logics or in Dirac notation. Point at a step:
+it says which rule was used, and the gate lights up in the circuit.
 
-Write an object as the last line of a cell and it is drawn there, as on the website. The notebook
-[`tour.ipynb`](https://github.com/yezhuoyang/FormalRV/blob/main/python/notebooks/tour.ipynb) shows each of these:
+## Follow the program down
+
+Write one of these as the last line of a cell:
 
 | In a cell | Shows |
 |---|---|
-| `prog`, `done.qppm`, `done.qec`, `done.sys` | the drawing and the text of a program at that layer, linked |
-| `done` | the compile, step by step |
-| `prog.explore()`, `done.qec.explore()` | the live Explorer on that program |
-| `frv.explore()` | the live Explorer on the website's examples |
-| `frv.examples.bell_pair` | one of those examples; `dir(frv.examples)` lists them |
+| `done` | every pass of the compiler, what it changed, and the verdict |
+| `done.rewriting` | the compile as a derivation: which rule rewrote which line, from gates to timed operations |
+| `done.check()` | Lean's proof that the compiled files mean the program: no measurement tells them apart |
+| `done.noise(logical=1e-6)` | every place that can fail, what a fault does there, and what is left of the success |
+| `done.qppm`, `done.qec`, `done.sys` | one layer, drawn |
+| `prog.explore()` | the live Explorer: edit the program or the machine on the screen, and compile |
+
+`done.check()` compares the files with Lean's own copy of the compiler's rules, for programs without rotations by
+small angles. It includes the `.qec` for `surface(d=3)`. Nothing is proved about the `.sysprog`: the resource VM
+replays it on the machine.
+
+## Long proofs
+
+| In a cell | Shows |
+|---|---|
+| `frv.proofs.shor` | Shor's algorithm finds the order: from the multiplier to the number of runs, each step a theorem of Lean |
+| `frv.proofs.shor_by_eigenvectors` | the same by the eigenvectors of the multiplication |
+| `frv.proofs.compiler` | one program and its specification through all four layers, with faults at the end |
 | `frv.papers.gidney_2025`, `frv.designs.ionq_fixed` | the website's map of an audited paper or of a design; needs the network |
 
-In the live Explorer you edit a program of any layer, choose or change the machine and the sizes, and compile it in
-your own Python session. `explorer.program` and `explorer.result` hold what is on the screen:
+Any theorem of the library can be shown, by its name:
+`lean.FormalRV.Examples.MeasureReset.reset_lands_in_zero()`.
+
+## Ask your own AI agent
 
 ```python
-explorer = prog.explore()
-explorer                     # edit and compile in the cell
-explorer.result.verdict      # in a later cell
+%load_ext formalrv
 ```
 
-The live Explorer needs the notebook extra: `pip install "formalrv[notebook]"`. Outside a notebook,
-`prog.explore().show()` opens it in a browser.
+```python
+%%ask
+Write a program that teleports a qubit, prove that it is right, and compile it.
+```
+
+The agent types the cells, runs them in your kernel, and answers below. Every page has a button **Ask** to explain
+the step you look at; its words stand beside the proof, marked as comments of an AI. Lean checks the proofs, never
+the agent.
+
+It is a program that you have already, with your own login: [Claude Code](https://claude.com/claude-code),
+[Codex](https://github.com/openai/codex), or any other command (`%ask --agent`). `%ask` alone lists the options.
+
+* **No sandbox.** A cell of the agent can do what you can do. You are asked before a cell that uses the network,
+  starts programs or changes files, and with `--confirm` before each one.
+* **Your data.** Your question, the cells and their outputs go to the company behind your agent, under your own
+  account. FormalRV sends nothing.
+
+`%%lean` at the top of a cell checks a piece of Lean and shows its theorems in the same way.
 
 ## One class for each language
 
@@ -87,39 +121,25 @@ gadget's formals.  Names, registers and codes are Python objects, so a program c
 
 The methods only record statements.  The compiler, not Python, decides whether the result is a program.
 
-## What Lean proves
+## What Lean needs
 
-With a FormalRV checkout whose Lean library is built (`lake build`), named by `FORMALRV_HOME`, Lean reads the same
-program and proves what it costs at the sizes you give:
+`lean.prove`, `lean.check`, `done.check()` and `%%lean` need a FormalRV checkout whose library is built
+(`lake build`), named by the environment variable `FORMALRV_HOME`. Everything else works without it: the long proofs
+come with Lean's record of their statements.
 
-```python
-lean = frv.Lean()
-found = lean.check(prog, point={n: 4, a: 5})
-found.resource_row     # theorem: the `resource` line states the gates and the depth, at these sizes
-found.gate_count       # theorem: the gates, counted
-found.specification    # the statement that the program meets its specification, at all sizes
-```
-
-A `resource` line that is wrong raises `LeanError`, with the counts Lean found. `found.specification` is a statement
-to prove in Lean; the package does not prove it.
-
-Any theorem of the library can be shown with its proof and the axioms it rests on. Its name is spelled with
-attributes:
+For a program with a specification, Lean also proves what it costs at the sizes you give:
 
 ```python
-lean.FormalRV.Examples.MeasureReset.reset_lands_in_zero()
+found = lean.check(prog, point={n: 4})
+found.resource_row  # theorem: the `resource` line states the gates and the depth, at these sizes
+found.gate_count  # theorem: the gates, counted
+found.specification  # that the program meets its specification at all sizes: a statement, no proof
 ```
 
 ## Install
 
-The package needs Python 3.10 or later and no other package; the live Explorer in a notebook also needs `anywidget`.
-
-```sh
-pip install formalrv                  # or, with the live Explorer for notebooks:
-pip install "formalrv[notebook]"
-```
-
-From a checkout, `pip install ./python`.
+The package needs Python 3.10 or later and no other package. The extra `notebook` adds what the live Explorer and
+the agent need; the agent needs Python 3.11 or later. From a checkout, `pip install ./python`.
 
 The programs of the compiler and the VM are looked for in the package's `bin/` directory, then in the FormalRV
 checkout named by `FORMALRV_HOME`, then on `PATH`.  A wheel for one platform carries them, so nothing else has

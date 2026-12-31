@@ -45,7 +45,7 @@ done = bell.compile(frv.machines.EXAMPLE)
 done
 ```
 
-`done.verdict` has `valid`, `qubits` and `seconds`; `done.qppm`, `done.qec` and `done.sys` are the lower layers, each drawn as the last line of a cell. The numbers are upper bounds for this program, compiled in this way, on this machine: topic `compile`.
+`done.verdict` has `valid`, `qubits` and `seconds`; `done.qppm`, `done.qec` and `done.sys` are the lower layers, each drawn as the last line of a cell. The numbers are upper bounds for this program, compiled in this way, on this machine: topic `compile`. Three more pages belong to a compile: `done.rewriting`, which rule rewrote which line; `done.check()`, Lean's proof that the compiled files mean the program; and `done.noise()`, where it can fail (topic `noise`).
 
 ## What the audits found
 

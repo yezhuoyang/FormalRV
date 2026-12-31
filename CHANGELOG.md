@@ -20,7 +20,19 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - `formalrv` 0.1.0 for Python, on PyPI: the four languages as Python classes, compilation, the VM's verdict,
   drawings of every layer, and Lean theorems with the axioms they rest on ([python/](python/README.md)). The
   website's Explorer runs in a Jupyter notebook on your own programs.
-- `prepare_qppm --dump DIR` writes the program after each of the passes P3 to P6.
+- In the Python package, next to come as 0.2.0:
+  - `lean.prove`: claim in kets what a program does; Lean calculates the states and proves it. The Hoare proof is
+    shown step by step, as in a textbook or in Dirac notation, linked with the circuit.
+  - `done.rewriting`: the compile as a derivation, from the gates to the timed operations.
+  - `done.check()`: Lean's proof that the `.qppm` and the `.qec` of your own compile mean your program.
+  - `done.noise()`: the places that can fail, what each fault does to the result, and the bounds on the success.
+  - `formalrv.proofs`: Shor's algorithm, and one program through all layers of a compile, as long proofs to read.
+  - `%%ask`: your own AI agent (Claude Code, Codex) works in your notebook; `%%lean` checks a cell of Lean.
+- `Compile/Passes/Link/Files.lean`: printed `.qppm` and `.qec` files mean the `.prog` they were compiled from, for
+  any program without rotations to synthesize; the theorems about `Examples/DJ` are instances.
+- `Shor/OrderFinding/Factor.lean`: an even order gives a factor.
+- `prepare_qppm --dump DIR` writes the program after each of the passes P3 to P6, and which rule rewrote each
+  statement. `prepare_qppm --canon` prints index expressions in the verified normal form.
 - The command `formalrv` and the opam packages `formalrv` (the compiler) and `formalrv-vm` (the resource VM).
 - Notation for the Hoare logic in Lean: `{{ P }} C {{ Q }}`, commands in concrete syntax, one tactic for each
   command form, and decorated programs ([QParamSpec/Hoare](FormalRV/QParamSpec/Hoare/README.md)).
