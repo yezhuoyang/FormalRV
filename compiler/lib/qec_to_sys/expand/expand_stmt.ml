@@ -357,8 +357,8 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | Qec_ast.CliffordFrame { cfaxis; _ } -> !expand_clifford_frame e cfaxis
   | Qec_ast.ParityRec (v, n, mask, sels, dst) ->
       let fv = fresh e "rv_parity" in
-      let bands = List.map (band_rename e v fv) (sel_bands e sels) in
-      let mask = rename_binder e v mask fv in
+      let bands = List.map (band_rename v fv) (sel_bands e sels) in
+      let mask = rename_binder v mask fv in
       let width b = match Gexpr.extremes ~v:fv ~lo:(Lit 0) ~hi:n (band_len b) with
         | Some (_, w) -> w | None -> band_len b in
       (* a literal count: the bits read, trip by trip (a bound over the binder can exceed the

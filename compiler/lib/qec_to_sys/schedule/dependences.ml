@@ -25,7 +25,7 @@ let baccess write = function
   | b -> refuse "unallocated band %s" (band_pretty b)
 
 (* The members of a record-parity family `⊕ v < n`, when n is a small literal. *)
-let family_members (v : string) (n : idx) : int list option =
+let family_members (n : idx) : int list option =
   match fold n with Lit k when k >= 1 && k <= 16 -> Some (List.init k Fun.id) | _ -> None
 (* `layered-windows`: the band a record-parity family `⊕ v < n` reads, when its base reads v only as
    one entry of a listing table, `c + t[v]` (a window's outcome over the rows of distant slots,
@@ -99,7 +99,7 @@ let accesses ctx (o : op) : access list =
       let mentions b = List.exists (fun x -> x = v) (match b with BA (_, e, n) -> expr_vars e @ expr_vars n | _ -> []) in
       List.concat_map (fun b ->
         if not (mentions b) then [ baccess false b ]
-        else match family_members v n with
+        else match family_members n with
           | Some ks -> List.map (fun k -> baccess false (band_at v k b)) ks
           | None ->
               (match (if !Expand_windows.layered_windows then table_hull v n b else None) with

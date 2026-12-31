@@ -263,7 +263,7 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
   | Frame (bs, sites) -> Some (List.map (b false) bs @ List.map (fun (x, _) -> q false x) sites)
   | Parity (v, n, _, bs, d, _) ->
       (* a small literal family: each member band exactly (as `accesses` reads them) *)
-      let reads = List.concat_map (fun x -> match family_members v n with
+      let reads = List.concat_map (fun x -> match family_members n with
         | Some ks -> List.map (fun k -> Some (b false (band_at v k x))) ks
         | None ->
             (match (if !Expand_windows.layered_windows then table_hull v n x else None) with

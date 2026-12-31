@@ -432,7 +432,6 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     List.filter (fun (x, p) ->
       let k = (ck x, ck p) in
       if Hashtbl.mem seen k then false else (Hashtbl.replace seen k (); true)) l in
-  let join (a : extent) (b : extent) = { starts = dedup (a.starts @ b.starts); ends = dedup (a.ends @ b.ends) } in
   (* Of the ends that differ by a literal at every valuation and have the same presence, only the
      largest bounds the others (both are present together, the others never later); of such
      starts only the smallest.  A trip comparison of every end with every next start then

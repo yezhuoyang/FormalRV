@@ -728,7 +728,6 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
     let anti = List.concat_map (fun (x1, d1) -> List.filter_map (fun (x2, d2) ->
         if x1 = x2 && d1 <> d2 && ge ctx d1 d2 && ge ctx d2 (Lit 1)
         then Some (pair (Div (x2, d2), Div (x1, d1))) else None) divs) divs in
-    let c0 = empty () in
     let ctx' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx (self @ anti) in
     let mono = List.concat_map (fun (x1, d1) -> List.filter_map (fun (x2, d2) ->
         if d1 = d2 && x1 <> x2 && ge ctx' (abs x2) (abs x1)

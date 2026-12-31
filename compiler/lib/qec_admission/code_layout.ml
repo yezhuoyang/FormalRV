@@ -173,7 +173,7 @@ let rec interval binders expression =
   | Sub(a,b) -> pair a b (fun a b c d -> max 0 (a-d),max 0 (b-c))
   | Mul(a,b) -> pair a b (fun a b c d -> checked_mul a c,checked_mul b d)
   | Div(a,Lit d) when d>0 -> Option.map (fun(a,b)->a/d,b/d) (interval binders a)
-  | Mod(a,Lit d) when d>0 -> Some(0,d-1)
+  | Mod(_,Lit d) when d>0 -> Some(0,d-1)
   | _ -> None
 
 (* A large source contract can exhaust the bounded natural-index search on

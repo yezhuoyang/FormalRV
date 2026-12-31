@@ -145,7 +145,7 @@ let merge2 template ~bits ~anc ~syn (f1 : lfactor) (f2 : lfactor) : prog list =
     | Stmt (Extract (r, Some si)) ->
         Stmt (Extract (r, Some { si with eblk = { si.eblk with fam = rename };
                                          eparents = Option.map (fun _ -> [ f1; f2 ]) si.eparents }))
-    | Stmt (Split (Some s)) -> Stmt (Split (Some { sblk = rename; yields = [ f1; f2 ] }))
+    | Stmt (Split (Some _)) -> Stmt (Split (Some { sblk = rename; yields = [ f1; f2 ] }))
     | s -> s) (flatten g)
 
 let read template ~bits (f : lfactor) : prog list =

@@ -32,7 +32,6 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
   let chk j = QG (gc, fold (Add (oc, Add (Mul (Var s, Lit 2), Lit j)))) in
   let out j = BQ (Rec, fold (Add (m.mout.lo, Add (Mul (Var s, Lit 2), Lit j))), Lit 1) in
   let c0 = chk 0 and c1 = chk 1 in
-  let nf = List.length tgt in
   (* the controlled ladder of representative j of factor f, inlined *)
   let inline ?(ctl = c0) f j =
     let row = factor_row (factor_code e f) f.Qec_ast.lkind j in
@@ -171,7 +170,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
       | None -> let g = fresh e "fanl" in lit_ws := Some (g, m); g in
     fan_tree ~ctl:c0 ~cw:(fun i -> QG (g, Lit i)) ~site:(block_qubit e f) row in
   let literal_ladder ((f, j, _) as r) = if fanned r then inline_fan f j else inline f j in
-  let ladders = List.mapi (fun fi ((f, j, sym) as r) ->
+  let ladders = List.map (fun ((f, _, sym) as r) ->
     match sym with None -> literal_ladder r | Some l -> dispatch f l) reps in
   (* the literal fan trees' workspace, defined before a loop of rounds *)
   let with_lit_ws (p : prog) = match !lit_ws with Some (g, w) -> seq (Def (g, Lit w, GPhys)) p | None -> p in

@@ -471,7 +471,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
     st.order_open <- a.order_open @ st.order_open in
   let summaries : (string, unit_records) Hashtbl.t = Hashtbl.create 64 in
   let active : (string, unit) Hashtbl.t = Hashtbl.create 8 in
-  let reg_of what (r : S.rec_band) : string option = match r.S.rreg with
+  let reg_of (r : S.rec_band) : string option = match r.S.rreg with
     | S.CSyn -> Some "syndrome"
     | S.CRec -> Some "c"
     | S.CSrc _ -> None in
@@ -596,7 +596,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
       | S.Skip -> ()
       | S.Seq (a, b) -> go a; go b
       | S.Op o ->
-          let band time origin (r : S.rec_band) = match reg_of name r with
+          let band time origin (r : S.rec_band) = match reg_of r with
             | Some reg -> Some (RB { reg; lo = r.S.rbase; len = r.S.rlen; time = Some time; origin })
             | None -> None in
           (match o.S.kind with

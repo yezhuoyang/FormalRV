@@ -263,7 +263,7 @@ let of_spine = function [] -> Lit 0 | x :: xs -> List.fold_left (fun a b -> Add 
 (* `band_endpoints` prints `lo = base + (1 - len)` and `hi = base + len - 1`, folded (the `1 - len`
    vanishes where the folder sees `len >= 1`).  Recover a `(base, len)` whose endpoints have the
    parsed values; the reprint is the printer's spelling of them. *)
-let invert_band rreg lo_s hi_s =
+let invert_band lo_s hi_s =
   let lo = expr lo_s and hi = expr hi_s in
   (* the endpoints `band_endpoints` prints, before folding: base + (1 - len), base + len - 1 *)
   let fits (base, len) =
@@ -311,7 +311,7 @@ let band s =
   match find_top ":" inner with
   | None -> { rreg; rbase = expr inner; rlen = Lit 1 }
   | Some i ->
-      let rbase, rlen = invert_band rreg (String.sub inner 0 i) (drop (i + 1) inner) in
+      let rbase, rlen = invert_band (String.sub inner 0 i) (drop (i + 1) inner) in
       { rreg; rbase; rlen }
 
 let bands s = if trim s = "" then [] else List.map band (split_top ", " s)

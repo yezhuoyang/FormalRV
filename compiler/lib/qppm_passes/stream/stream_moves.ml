@@ -33,7 +33,7 @@ open Stream_windows
    `move_span_consumed`. *)
 
 (* how an access relates to the cold wire [c]: provably the same wire, provably another, or unknown *)
-let rel_wire st loops (binders : (string * gexpr * gexpr) list) a c =
+let rel_wire loops (binders : (string * gexpr * gexpr) list) a c =
   let all = binders @ binders_of loops in
   let eq = Code_layout.by_trip_facts_rn ~binders:all (fun ~hyps ~rn ->
     let a' = rn a and c' = rn c in
@@ -62,7 +62,7 @@ type move_plan = { mfirst : int; mlast : int; mfam : string; mwire : gexpr }
    relocated into h's family.  [Stop] when something touching c cannot be rewritten. *)
 let rewrite_span st ~home loops ~(cold : gexpr) ~(scratch : scratch) (s : ast) : ast =
   let mentions_any_binder _ = false in
-  let same_wire binders w = rel_wire st loops binders w cold = `Same in
+  let same_wire binders w = rel_wire loops binders w cold = `Same in
   let slo = fold scratch.slo in
   let rec rw binders p = match p with
     | App (a, b) -> App (rw binders a, rw binders b)
@@ -81,7 +81,7 @@ let rewrite_span st ~home loops ~(cold : gexpr) ~(scratch : scratch) (s : ast) :
                { a with wire = fold (subst_g env a.wire)
                ; binders = List.map (fun (v, lo, hi) -> (v, fold (subst_g env lo), fold (subst_g env hi))) a.binders } in
              let rels = List.map (fun a ->
-               let ia = inst a in (a, ia, rel_wire st loops (binders @ ia.binders) ia.wire cold)) accs in
+               let ia = inst a in (a, ia, rel_wire loops (binders @ ia.binders) ia.wire cold)) accs in
              if List.exists (fun (_, _, r) -> r = `Unk) rels then
                stop "the call `%s` has a wire that may or may not be the moved cold wire" h;
              let touching = List.filter (fun (_, _, r) -> r = `Same) rels in
@@ -162,7 +162,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
         match cold_of a with
         | `Cold name when a.kind <> Z && not (List.exists (fun (v, _, _) -> mentions v a.wire) a.binders) ->
             let k = (name, fold a.wire) in
-            if not (List.exists (fun (n', w') -> n' = name && rel_wire st loops [] w' (snd k) = `Same) !keys)
+            if not (List.exists (fun (n', w') -> n' = name && rel_wire loops [] w' (snd k) = `Same) !keys)
             then keys := !keys @ [ k ]
         | _ -> ()) l) accs;
   let result = ref stmts in
@@ -180,7 +180,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
           match cold_of a with
           | `Hot -> ()
           | `Cold _ | `Unknown ->
-              (match rel_wire st loops a.binders (fold a.wire) cold with
+              (match rel_wire loops a.binders (fold a.wire) cold with
                | `Same -> touching.(i) <- true
                | `Diff -> ()
                | `Unk -> unclear := Some (Printf.sprintf "a wire (%s) may or may not be %s" (pp a.wire) (pp cold)))) l) accs;
@@ -214,17 +214,17 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                      (* consumed? *)
                      let ends_with_measure =
                        let final = last_stmt stmts.(!last) in
-                       let z_of_cold binders (x : pfactor) = x.reg = Q && x.kind = Z && rel_wire st loops binders x.qubit cold = `Same in
+                       let z_of_cold binders (x : pfactor) = x.reg = Q && x.kind = Z && rel_wire loops binders x.qubit cold = `Same in
                        match final with
                        | MeasP ([ f ], _) -> z_of_cold [] f
-                       | Meas (q, _) -> rel_wire st loops [] q cold = `Same
+                       | Meas (q, _) -> rel_wire loops [] q cold = `Same
                        | Call (h, args, MapId) ->
                            (match Hashtbl.find_opt st.sm.table h with
                             | Some g when List.length g.gparams = List.length args ->
                                 let env = List.combine g.gparams args in
                                 (match last_stmt g.gbody with
                                  | MeasP ([ f ], _) -> z_of_cold [] { f with qubit = fold (subst_g env f.qubit) }
-                                 | Meas (q, _) -> rel_wire st loops [] (fold (subst_g env q)) cold = `Same
+                                 | Meas (q, _) -> rel_wire loops [] (fold (subst_g env q)) cold = `Same
                                  | _ -> false)
                             | _ -> false)
                        | _ -> false in
@@ -235,7 +235,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                          | Some l -> List.iter (fun (a : access) ->
                              match cold_of a with
                              | `Hot -> ()
-                             | _ -> if rel_wire st loops a.binders (fold a.wire) cold <> `Diff then ok := false) l
+                             | _ -> if rel_wire loops a.binders (fold a.wire) cold <> `Diff then ok := false) l
                          | None -> ok := false
                        done; !ok in
                      let monotone = List.for_all (fun l -> monotone_in l cold) loops in

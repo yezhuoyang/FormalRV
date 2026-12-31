@@ -110,14 +110,14 @@ let expand_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp ~magic ~rounds
     when_present e present (Op (Rotate (negative, exp, magic, rounds, bits, sites)))) combos)
   end
 
-let rename_binder (e : env) (v : string) (x : idx) (fresh_v : string) : idx =
+let rename_binder (v : string) (x : idx) (fresh_v : string) : idx =
   fold (subst_idx [ v, Var fresh_v ] x)
 
-let band_rename (e : env) v fv = function
-  | BQ (k, lo, len) -> BQ (k, rename_binder e v lo fv, rename_binder e v len fv)
-  | BI (g, lo, len) -> BI (g, rename_binder e v lo fv, rename_binder e v len fv)
-  | BA (k, lo, len) -> BA (k, rename_binder e v lo fv, rename_binder e v len fv)
-  | BS (r, i) -> BS (r, rename_binder e v i fv)
+let band_rename v fv = function
+  | BQ (k, lo, len) -> BQ (k, rename_binder v lo fv, rename_binder v len fv)
+  | BI (g, lo, len) -> BI (g, rename_binder v lo fv, rename_binder v len fv)
+  | BA (k, lo, len) -> BA (k, rename_binder v lo fv, rename_binder v len fv)
+  | BS (r, i) -> BS (r, rename_binder v i fv)
 
 let band_len = function
   | BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> len

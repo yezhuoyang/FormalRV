@@ -5,7 +5,6 @@ open Sysc_ir
 module S = Sys_ast
 module M = Sysc_machine
 open Service_demand
-open Dependences
 open Service_load
 open Derived_contract
 open Schedule_profile

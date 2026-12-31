@@ -161,7 +161,7 @@ and loop_check clauses_of entry_avail v lo hi body =
                      && not (List.exists touches_prog rest)
                   then ()
                   else after_call seen rest
-              | p :: rest when seen && touches_prog p ->
+              | p :: _ when seen && touches_prog p ->
                   refuse "loop over `%s`: a statement touches LogicalAncilla between the call of `%s` and its next-trip magic" v nm
               | _ :: rest -> after_call seen rest in
             after_call false items;

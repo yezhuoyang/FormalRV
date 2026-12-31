@@ -275,7 +275,7 @@ let facts (ctx : ctx) (o : op) : facts =
   | Frame (bs, sites) ->
       with_classical (bits_of bs) (Lit m.M.frame_ns)
         (if !software_frames && sites <> [] then S.PauliFrameTable else S.PauliFrameUpdate)
-  | Parity (v, n, mask, bs, dst, bits) ->
+  | Parity (v, n, mask, bs, _, bits) ->
       with_classical (fold (Add (bits, Lit 1))) (Lit m.M.frame_ns)
         (S.ParityRecord (v, n, mask, List.map rband bs, bits))
   | Magic (k, _, work) when M.slot_ns m k <> None ->

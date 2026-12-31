@@ -12,7 +12,7 @@
 ; Warning 57 is off: a guarded or-pattern tests the first alternative that matches, and splitting such an arm
 ; in two could change which listing is emitted.
 (env
- (_ (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-57-67-69-70 -warn-error -a))))
+ (_ (flags (:standard -w +a-4-9-39-40-41-42-44-45-57-67-69-70 -warn-error -a+26+27+32+33+37))))
 
 (library
  (name formalrv_compile)
