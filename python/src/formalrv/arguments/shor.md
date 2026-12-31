@@ -3,7 +3,7 @@
 The program `Shor.prog` finds the order r of a number a modulo N. This is its correctness, in the order in which one would read the circuit: the arithmetic multiplies modulo N, the state is followed from one line of the program to the next, some outcomes are likely, and from such an outcome a classical computer finds r. Every formula stands for a theorem of Lean, whose exact statement opens below it.
 
 program: FormalRV/Examples/Shor/Shor.prog
-given: `1 < N,  0 < a < N,  a·ā mod N = 1`
+given: `1 < N,  0 < a < N,  a·a^{-1} mod N = 1`
 given: `r  is the least number above 0 with  a^{r} mod N = 1`
 given: `N^{2} < 2^{m} ≤ 2N^{2}  and  2N ≤ 2^{n}   \text{(m wires for the exponent, n = bits for a number)}`
 claim: `Pr[ \text{the outcome gives } r ] ≥ \frac{4}{π^{2} K(N)}   \text{with K(N) the largest k with } k! ≤ N`
@@ -31,7 +31,7 @@ Bit w of x controls the addition of $a·2^{w}$ mod N. The proof is an induction 
 theorem: FormalRV.Arithmetic.modmult_inplace_state_eq
 shows: `|x⟩|0⟩ ↦ |a·x mod N⟩|0⟩   \text{for } x < N`
 at: prog modMulInPlace
-First |x⟩|0⟩ becomes |x⟩|a·x⟩. After a swap, the multiplier for −ā, the negative of the inverse, turns the old x into $x − ā·a·x = 0$. This is where a needs an inverse modulo N.
+First |x⟩|0⟩ becomes |x⟩|a·x⟩. After a swap, the multiplier for $−a^{-1}$, the negative of the inverse, turns the old x into $x − a^{-1}·a·x = 0$. This is where a needs an inverse modulo N.
 
 ### The multiplier on the wires of the program
 theorem: FormalRV.Arithmetic.modmult_MCP_gate_apply_encode

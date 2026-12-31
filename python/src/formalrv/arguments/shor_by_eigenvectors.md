@@ -3,7 +3,7 @@
 The textbook proof of the same algorithm, for circuits that are built in Lean: multiplication by a is a unitary map with r eigenvectors, whose eigenvalues are the powers of $e^{2πi/r}$. Phase estimation reads such an eigenvalue, and the start state 1 is the equal sum of all eigenvectors.
 
 program: FormalRV/Examples/Shor/Shor.prog
-given: `1 < N,  0 < a < N,  a·ā mod N = 1`
+given: `1 < N,  0 < a < N,  a·a^{-1} mod N = 1`
 given: `r  is the least number above 0 with  a^{r} mod N = 1`
 given: `N^{2} < 2^{m} ≤ 2N^{2}  \text{and n = } ⌊log₂ 2N⌋ + 1 \text{ qubits for a number}`
 claim: `Pr[ \text{the outcome gives } r ] ≥ \frac{κ}{⌊log₂ N⌋^{4}}   \text{with } κ = \frac{4e^{−2}}{π^{2}}`

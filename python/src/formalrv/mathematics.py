@@ -104,7 +104,7 @@ class Name(Layout):
         """One identifier, with a bar above it if the letter has one."""
         letter = unicodedata.normalize("NFD", self.text)
         if letter.endswith(_BAR):
-            return f'<mover accent="true"><mi>{letter[:-1]}</mi><mo stretchy="false">¯</mo></mover>'
+            return f'<mover><mi>{letter[:-1]}</mi><mo stretchy="false">¯</mo></mover>'
         if found := re.fullmatch(r"(\w)([₀-₉]*)(['′]*)", self.text):
             stem, low, primes = found.groups()
             parts = [f"<mi>{stem}</mi>"]
