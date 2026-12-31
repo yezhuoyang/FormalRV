@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every folder with tests is in one part; the guard `every test folder` of style.yml reads this list.
+        # Every folder with tests is in one part, with the folders below it; compiler/tools/source_layout.ml reads
+        # this list.
         include:
           - {part: foundations, folders: test/expr test/parallel test/algebra test/syntax test/inputs test/command}
           - {part: prog to qppm, folders: test/prog_to_qppm}

@@ -47,10 +47,13 @@ edit one, bring the part you touch in line.
 
 ## OCaml
 
-- Files are `snake_case.ml`; a stage's modules share a prefix (`sysc_*.ml` for the staged `.qec` → `.sysprog`
-  compiler). Each file starts with one `(* ... *)` header: what the module does and its entry points.
+- Files are `snake_case.ml`, named after what they hold. Each file starts with one `(* ... *)` header: what the
+  module does and its entry points.
+- A file holds one subject. It has at most 1,000 lines (Lean: 1,500); a stage that needs more is a folder with one
+  file per step, as `compiler/lib/qec_to_sys/schedule/`. `ocaml compiler/tools/source_layout.ml` checks this in CI and
+  names the files that are still longer.
 - `compiler/lib/<stage>/` holds the library, `compiler/bin/` the executables, `compiler/test/` the tests that
-  `dune test` runs, and `compiler/tools/` hand-run generators, oracles and replays.
+  `dune test` runs, and `compiler/tools/` the guards of the sources, generators and replays.
 - `ftq_vm/ocaml/resource_vm.ml` and `ftq_vm/ocaml/symsum.ml` are pinned by hash in every stored VM verdict
   (`ftq_vm/ocaml/points`): editing either one, even a comment, invalidates every machine point until the VM runs
   again on all of them.
