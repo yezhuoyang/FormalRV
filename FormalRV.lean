@@ -245,6 +245,9 @@ import FormalRV.Shor.Program.AuditManifest
 import FormalRV.Shor.Program.Gidney2025Residue
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComCPTP
 
+-- From the order that a run of order finding gives to a factor.
+import FormalRV.Shor.OrderFinding.Factor
+
 -- Scalable witnesses for the number-theoretic and table clauses of a Shor `requires` block.
 import FormalRV.Shor.Witness.Certificates
 import FormalRV.Shor.Witness.Tables

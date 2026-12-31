@@ -38,7 +38,7 @@ supplies that oracle with the verified multiplier; what remains is the setting a
 | Path | Holds |
 |---|---|
 | [MainAlgorithm/](MainAlgorithm/README.md) | the SQIR-ported order-finding chain: QPE primitives, continued fractions, recovery of `r`, `ModMulImpl`, success probability |
-| [OrderFinding/](OrderFinding/) | eigenstates and the orbit decomposition, totient lower bounds (`phi_n_over_n_lowerbound_proved`, `totient_div_ge_inv_invFact`), runs needed for one or several successes (`expected_shots_le`) |
+| [OrderFinding/](OrderFinding/) | eigenstates and the orbit decomposition, totient lower bounds (`phi_n_over_n_lowerbound_proved`, `totient_div_ge_inv_invFact`), runs needed for one or several successes (`expected_shots_le`), a factor of `N` from an even order (`factor_of_order`) |
 | [PostQFT/](PostQFT/), [PostQFT.lean](PostQFT.lean) | QPE on the modular-multiplier eigenstates; `QPE_MMI_correct` and `Shor_correct_var` |
 | [VerifiedShor/](VerifiedShor/README.md), [VerifiedShor.lean](VerifiedShor.lean) | the verified SQIR-faithful multiplier family plugged into the chain, and windowed state equalities |
 | [WindowedShorConnection/](WindowedShorConnection/), `Windowed*.lean` | the windowed multiplier family in the Shor bound (`windowed_shor_correct`); `WindowedComposed*` build Gidney–Ekerå's exponentiation as one `EGate` and relate its Toffoli count to the paper's total; `WindowedEndToEnd` states both |
