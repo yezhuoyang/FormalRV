@@ -289,7 +289,7 @@ class Proof(Explained):
 
         `summary` says what the proof shows, in a sentence or two.  `steps` gives words for steps by
         their numbers.  `parts` is a shorter version: titles with the first and the last step of
-        each part.  The states between the parts are those of the proof.
+        each part.  The states between the parts are those of the proof.  For example:
 
             proof.annotate(
                 "Measuring two qubits moves the state to the third.",

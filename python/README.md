@@ -7,7 +7,8 @@ machine, and look at every step. Your own AI agent can do all of this with you i
 pip install "formalrv[notebook]"
 ```
 
-The notebook [`tour.ipynb`](https://github.com/yezhuoyang/FormalRV/blob/main/python/notebooks/tour.ipynb) goes
+**[Documentation](https://yezhuoyang.github.io/FormalRV/)**: guides, examples with live interactive views, and the API
+reference. The notebook [`tour.ipynb`](https://github.com/yezhuoyang/FormalRV/blob/main/python/notebooks/tour.ipynb) goes
 through this page with the pictures.
 
 ## Write, prove, compile

@@ -398,7 +398,7 @@ class Lean:
         `uses` then says which of them each one rests on, as Lean's proof terms have it.
         """
         modules = {name: self._module_of(name) for name in names}
-        derive = (self.home / LIBRARY / (DERIVATION.replace(".", "/") + ".olean")).exists()
+        derive = self._is_built(DERIVATION)
         imports = sorted({*modules.values(), *[DERIVATION] * derive})
         text = "".join(f"import {module}\n" for module in imports)
         text += _describe(list(names), derive=derive, uses=len(names) > 1)
@@ -469,6 +469,9 @@ class Lean:
             if entry in index.read_bytes() and (self.home / f"{module}.lean").is_file():
                 return ".".join(module.parts)
         raise LeanError(f"the library has no {name}")
+
+    def _is_built(self, module: str) -> bool:
+        return (self.home / LIBRARY / (module.replace(".", "/") + ".olean")).exists()
 
     def _run(self, text: str) -> tuple[list, list]:
         """Elaborate a file in the checkout: the results it prints and the errors."""

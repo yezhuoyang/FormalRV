@@ -100,6 +100,7 @@ def test_the_rounds_of_blocks_are_bounded_from_above(noise):
 def test_the_round_on_each_hardware(hardware):
     done = teleport().compile(machines.EXAMPLE)
     one = done.noise(hardware=hardware).round
+    assert one.summary["listing"] == "round.sysprog"  # without the folder on this computer
     assert one.summary["profile"] == hardware
     assert one.moments[-1]["time"] <= one.summary["duration_ns"]
     names = {item["name"] for moment in one.moments for item in moment["items"]}

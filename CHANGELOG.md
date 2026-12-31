@@ -34,6 +34,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - `prepare_qppm --dump DIR` writes the program after each of the passes P3 to P6, and which rule rewrote each
   statement. `prepare_qppm --canon` prints index expressions in the verified normal form.
 - The command `formalrv` and the opam packages `formalrv` (the compiler) and `formalrv-vm` (the resource VM).
+- `formalrv` 0.2.1 for Python: the compiler accepts the two kinds of programs listed under "Fixed".
+- A documentation site, <https://yezhuoyang.github.io/FormalRV/>: guides, examples that run in the build and are shown
+  as interactive views, and the reference of the Python API, the languages and the headline theorems.
 - Notation for the Hoare logic in Lean: `{{ P }} C {{ Q }}`, commands in concrete syntax, one tactic for each
   command form, and decorated programs ([QParamSpec/Hoare](FormalRV/QParamSpec/Hoare/README.md)).
 - `FormalRVChallenge`: 46 headline theorems restated in short files for `lake comparator`, which compares the
@@ -68,6 +71,14 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - A program that the compiler refuses gets a message that names the statement and the reason.
 - The compiler refuses a wire or a record slot that is outside the declared register at every size, and a record
   slot that is written twice. Before, only the resource VM refused the first, and nothing refused the second.
+
+### Fixed
+
+- The compiler accepts a program whose number of qubits is a sum with a size, such as `2*n + 1`.
+- A gadget called at a shifted place, `maj() @ shift(i)`, compiles down to a `.sysprog` under explicit maintenance, which
+  the Python package uses. Before, its idle rounds left the register and the resource VM refused the listing. No
+  listing that was accepted changes.
+- A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.
 
 ### Removed
 

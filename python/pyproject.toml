@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "formalrv"
-version = "0.2.0"
+version = "0.2.1"
 description = "Write, compile, check and draw fault-tolerant quantum programs"
 readme = "README.md"
 license = "MIT"
@@ -28,9 +28,11 @@ dependencies = []
 [project.optional-dependencies]
 notebook = ["anywidget", "ipykernel", "mcp>=2,<3; python_version >= '3.11'"]
 dev = ["pytest", "pytest-xdist", "nbclient", "matplotlib", "ruff"]
+docs = ["sphinx>=9,<10", "pydata-sphinx-theme>=0.16,<1", "myst-parser>=5,<6", "sphinx-design>=0.7,<1", "sphinx-copybutton>=0.5,<1"]
 
 [project.urls]
 Homepage = "https://formalrv.org"
+Documentation = "https://yezhuoyang.github.io/FormalRV/"
 Repository = "https://github.com/yezhuoyang/FormalRV"
 Changelog = "https://github.com/yezhuoyang/FormalRV/blob/main/CHANGELOG.md"
 

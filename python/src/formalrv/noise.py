@@ -486,4 +486,5 @@ def _round(done: Compilation, hardware: str | Path, constants: Mapping) -> Round
         results = ("-o", paths["stim"], "--summary", paths["json"])
         _asked("memory", paths["sysprog"], *experiment, *length, *results)
         summary = json.loads(paths["json"].read_text(encoding="utf-8"))
+        summary["listing"] = paths["sysprog"].name  # not the folder, which holds the user's name
         return Round(paths["stim"].read_text(encoding="utf-8"), summary, profile)

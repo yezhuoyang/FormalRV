@@ -2,6 +2,9 @@
 
 [FormalRV](../README.md) · [Paper audits](../FormalRV/Audit/README.md) · [Scripts](../scripts/README.md)
 
+The documentation for users is the site <https://yezhuoyang.github.io/FormalRV/>, built from
+[`python/docs`](../python/docs). This folder is for people who work on FormalRV.
+
 Design documents state the rules of the languages, the compiler passes and the resource VM, and how each rule
 is checked. The reports under each paper's `Resource/Reports` record what was run. Start with a small example,
 then follow the stage that answers your question.

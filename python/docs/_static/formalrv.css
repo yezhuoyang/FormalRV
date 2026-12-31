@@ -1,0 +1,139 @@
+html[data-theme="light"] {
+  --pst-color-primary: #255ac0;
+  --pst-color-primary-text: #ffffff;
+  --pst-color-link: #255ac0;
+  --pst-color-link-higher-contrast: #1d4a9e;
+  --pst-color-link-hover: #17408f;
+  --pst-color-secondary: #17408f;
+  --pst-color-inline-code: #1d3f86;
+  --pst-color-target: #fff3c4;
+}
+
+html[data-theme="dark"] {
+  --pst-color-primary: #8fb4ff;
+  --pst-color-link: #8fb4ff;
+  --pst-color-link-higher-contrast: #a6c3ff;
+  --pst-color-link-hover: #bcd2ff;
+  --pst-color-secondary: #bcd2ff;
+  --pst-color-inline-code: #bcd2ff;
+}
+
+html {
+  --pst-font-size-base: 16px;
+}
+
+/* Room for the interactive views */
+.bd-main .bd-content .bd-article-container {
+  max-width: 68rem;
+}
+
+.bd-page-width {
+  max-width: 100rem;
+}
+
+.bd-sidebar-primary {
+  flex: 0 0 17rem;
+}
+
+.navbar-brand .logo__image {
+  height: 30px;
+}
+
+.bd-article .lead,
+.bd-article .lead p {
+  font-size: 1.2rem;
+  color: var(--pst-color-text-muted);
+}
+
+.sd-card-title {
+  color: var(--pst-color-primary);
+}
+
+/* The code of a live cell, and what it prints */
+.live-code {
+  margin-bottom: 0.4rem;
+}
+
+.live-text .highlight pre,
+.live-text pre {
+  background: transparent;
+  border-left: 3px solid var(--pst-color-primary);
+  border-radius: 0;
+}
+
+.live-table {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+}
+
+.live-table table {
+  width: 100%;
+}
+
+.live-table th,
+.live-table td {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--pst-color-border);
+  white-space: nowrap;
+}
+
+/* An interactive page of the package */
+figure.live-view {
+  margin: 0.8rem 0 1.8rem;
+  padding: 0;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+figure.live-view figcaption {
+  display: flex;
+  margin: 0;
+  text-align: left;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--pst-color-text-muted);
+  background: var(--pst-color-surface);
+  border-bottom: 1px solid var(--pst-color-border);
+}
+
+.live-view figcaption a {
+  white-space: nowrap;
+}
+
+.live-view iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+table.table {
+  width: 100%;
+}
+
+/* Names in the list of a page, and the entries of the Python API */
+.bd-sidebar-secondary code,
+.bd-sidebar-primary code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+dl.py:not(.class) > dd {
+  margin-bottom: 0.4rem;
+}
+
+dl.py.method,
+dl.py.property,
+dl.py.attribute,
+dl.py.function {
+  margin-bottom: 0.6rem;
+}
