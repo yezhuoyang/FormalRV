@@ -163,7 +163,7 @@ theorem qec_means_source : ∃ Cs : BaseCom wires, GAt gadgets [] wires sizes 0 
         (qenv { env := sizes, aenv := [], base := 0 }) Γ' S T ∧
       ∀ O : Square wires, DObs data O →
         Matrix.trace (O * c_eval Cs ρ) = Matrix.trace (O * placed layout S) :=
-  BranchesMean.blocks certificate (by decide) (cd := $qubits) (ca := $blocks) (D := data)
+  LaidOutFrom.blocks certificate (by decide) (cd := $qubits) (ca := $blocks) (D := data)
     (b := used.1) (r := used.2) (by decide) branches_mean_source laid_out
 """
 QEC_IMPORTS = """\

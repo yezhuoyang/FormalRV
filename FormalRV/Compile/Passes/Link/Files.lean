@@ -15,8 +15,8 @@ evaluation, and the theorems below say what a successful comparison proves.
   observable on the data, on every input that is clean on the resource sites and records
   (`ChannelMeans`).
 * `ChannelMeans.branches`: then so does the list of branches that the second compiler reads
-  (`BranchesMean`).
-* `BranchesMean.blocks`: then so does the printed `.qec` program that the layout rules give for the
+  (`BranchesSumTo`).
+* `LaidOutFrom.blocks`: then so does the printed `.qec` program that the layout rules give for the
   `.qppm` (`LaidOutFrom`), on the encoding of the input in a certified code block.
 
 They cover the programs without a rotation to synthesize, for which the agreement is exact.
@@ -90,18 +90,16 @@ source (its qubits and records), and the sites and records of `PrintedFrom`. -/
 abbrev filesLayout (lw dc D b r : Nat) : Link.Layout :=
   ⟨D + b + r + 1, lw, dc, D, D, D + b, D + b + r⟩
 
-/-- On clean inputs the program `p` runs without error as an instrument on `lw` logical qubits, and
-the sum of its branches agrees with the source `c` on every observable on the data. -/
-def BranchesMean (gs : GadgetEnv) (c : Circ) (lib : PPMGadgetEnv) (p : QParamPPMAST) (ae : ArrEnv)
-    (env : VarEnv) (lw dc D b r f : Nat) : Prop :=
-  ∃ Cs : BaseCom (D + b + r + 1), GAt gs ae (D + b + r + 1) env 0 c Cs ∧
-    ∀ ρ : DensityMat (D + b + r + 1), ρ.PosSemidef → CleanStart (filesLayout lw dc D b r) ρ →
-      ∀ fuel, f ≤ fuel →
-        ∃ S, eval (CanonicalPreparation.sourceLeaf dc lw) lib fuel { env := env, aenv := ae } p
-            (input (filesLayout lw dc D b r) ρ) = .ok S ∧
-          ∀ O : Square (D + b + r + 1), DObs D O →
-            Matrix.trace (O * c_eval Cs ρ) =
-              Matrix.trace (O * placed (filesLayout lw dc D b r) S)
+/-- The branches of the program `p` on the input `ρ` sum to `σ` on the data: `p` runs without error
+as an instrument on `lw` logical qubits, and no observable on the data tells the sum of its branches
+from `σ`. -/
+def BranchesSumTo (lib : PPMGadgetEnv) (p : QParamPPMAST) (ae : ArrEnv) (env : VarEnv)
+    (lw dc D b r f : Nat) (ρ σ : DensityMat (D + b + r + 1)) : Prop :=
+  ∀ fuel, f ≤ fuel →
+    ∃ S, eval (CanonicalPreparation.sourceLeaf dc lw) lib fuel { env := env, aenv := ae } p
+        (input (filesLayout lw dc D b r) ρ) = .ok S ∧
+      ∀ O : Square (D + b + r + 1), DObs D O →
+        Matrix.trace (O * σ) = Matrix.trace (O * placed (filesLayout lw dc D b r) S)
 
 /-- **The branches of a `.qppm` program mean the source when its channel does**, for a program that
 the walk `link` accepts. -/
@@ -110,7 +108,9 @@ theorem ChannelMeans.branches {lw dc : Nat} (h : ChannelMeans gs c lib p ae env 
     (hshift : (shiftClean p && lib.all fun g ↦ shiftClean g.body) = true)
     (hwalk : ((inst lib ae f env p).bind fun G ↦
       link (filesLayout lw dc D b r) {} 0 (QParamPPMAST.seqAll G)).isSome = true) :
-    BranchesMean gs c lib p ae env lw dc D b r f := by
+    ∃ Cs : BaseCom (D + b + r + 1), GAt gs ae (D + b + r + 1) env 0 c Cs ∧
+      ∀ ρ : DensityMat (D + b + r + 1), ρ.PosSemidef → CleanStart (filesLayout lw dc D b r) ρ →
+        BranchesSumTo lib p ae env lw dc D b r f ρ (c_eval Cs ρ) := by
   obtain ⟨actual, Cs, hC, hsrc, hcap⟩ := h
   obtain ⟨st', hw⟩ := Option.isSome_iff_exists.mp hwalk
   obtain ⟨G, hG, hlink⟩ := Option.bind_eq_some_iff.mp hw
@@ -156,10 +156,13 @@ noncomputable abbrev blocksModel {code : CodeBlock} (cert : CertifiedCodeBlock.C
 /-- **The printed `.qec` program means the source when the branches of the `.qppm` do**: run on the
 encoding of a clean input it ends without error, in branches that simulate logical branches whose
 sum agrees with the source on every observable on the data. -/
-theorem BranchesMean.blocks {code : CodeBlock} (cert : CertifiedCodeBlock.Certificate code)
+theorem LaidOutFrom.blocks {code : CodeBlock} (cert : CertifiedCodeBlock.Certificate code)
     (hk : 0 < code.k) {cd ca : Nat} {fam : String} (hfam : fam ≠ "LogicalAncilla") {π : Protocol}
     {qgs : List Gadget} {q : Prog}
-    (h : BranchesMean gs c lib p ae env (code.k * (cd + ca)) (code.k * cd) D b r f)
+    (h : ∃ Cs : BaseCom (D + b + r + 1), GAt gs ae (D + b + r + 1) env 0 c Cs ∧
+      ∀ ρ : DensityMat (D + b + r + 1), ρ.PosSemidef →
+        CleanStart (filesLayout (code.k * (cd + ca)) (code.k * cd) D b r) ρ →
+        BranchesSumTo lib p ae env (code.k * (cd + ca)) (code.k * cd) D b r f ρ (c_eval Cs ρ))
     (hq : LaidOutFrom code cd ca fam π lib p qgs q ae env f) :
     ∃ Cs : BaseCom (D + b + r + 1), GAt gs ae (D + b + r + 1) env 0 c Cs ∧
       ∀ ρ : DensityMat (D + b + r + 1), ρ.PosSemidef →
@@ -190,6 +193,6 @@ theorem BranchesMean.blocks {code : CodeBlock} (cert : CertifiedCodeBlock.Certif
 
 #verify_clean PrintedFrom.channel
 #verify_clean ChannelMeans.branches
-#verify_clean BranchesMean.blocks
+#verify_clean LaidOutFrom.blocks
 
 end FormalRV.Compile.Passes.Link

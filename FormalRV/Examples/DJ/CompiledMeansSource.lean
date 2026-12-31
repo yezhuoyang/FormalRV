@@ -84,7 +84,7 @@ theorem dj_qec_means_source :
           ∀ O : Square 78, DObs 5 O →
             Matrix.trace (O * c_eval Cs ρ) =
             Matrix.trace (O * (Link.placed layout S : DensityMat 78)) :=
-  Link.BranchesMean.blocks receipt (by decide) (cd := 3) (ca := 21) (D := 5) (b := 18) (r := 54)
+  Link.LaidOutFrom.blocks receipt (by decide) (cd := 3) (ca := 21) (D := 5) (b := 18) (r := 54)
     (by decide) dj_branches_mean_source ⟨by decide, valid, fuel_enough, operands, obligations⟩
 
 #verify_clean dj_qec_means_source
