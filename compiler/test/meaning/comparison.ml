@@ -22,6 +22,23 @@ let compile text =
     ignore (Progc.history path);
     compiled)
 
+(* the ways in which the next stage rewrites the loops of a program with numbers for its parameters *)
+let loop_forms =
+  [ ("loops-from-zero", fun file -> Some (fst (Loops_from_zero.apply file)))
+  ; ("wires-in-range", fun file -> Some (fst (Wires_in_range.apply (fst (Loops_from_zero.apply file)))))
+  ; ("written-out", Written_out.apply) ]
+
+(* the first form in which the program does something else *)
+let other_statements params (file : Qppm_ast.qppm_file) : failure option =
+  let bindings = List.filter (fun (name, _) -> List.mem name file.params) params in
+  let file, _ = Qppm_specialize.apply ~bindings file in
+  let statements = Statements.run file in
+  List.find_map (fun (name, form) -> match form file with
+    | None -> None
+    | Some written when Statements.run written = statements -> None
+    | Some _ -> Some (Different ("the statements after " ^ name))
+    | exception error -> Some (Crashed (name ^ ": " ^ Printexc.to_string error))) loop_forms
+
 (* A wire that is outside its register whenever its statement runs is, in a valid program, in a statement that never
    runs.  The compiler may refuse that. *)
 let in_dead_code m =
@@ -57,7 +74,7 @@ let failure ~seed ~params ~width ~steps text : failure option =
               if Dense_state.overlap final reduced < 1. -. 1e-6 then Some (Different "the final state")
               else if Float.abs (state.forced -. source.probability) > 1e-6 *. source.probability then
                 Some (Different "the probability of the outcomes")
-              else None
+              else other_statements params file
 
 (** The same for the text of a program, read by the compiler's own reader. *)
 let failure_of_text ~seed ~params text : failure option =

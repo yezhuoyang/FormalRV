@@ -3,6 +3,7 @@
 import os
 import re
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,25 @@ def is_validated(trace):
 @pytest.mark.parametrize("path", PROGRAMS, ids=lambda path: path.stem)
 def test_a_program_reaches_its_verdict(toolchain, path):
     is_validated(compiled(path.read_text(encoding="utf-8")))
+
+
+def test_loops_are_written_out_when_a_stage_refuses_them(toolchain):
+    text = Path(__file__).with_name("programs").joinpath("condition_on_a_bit.prog").read_text("utf-8")
+    trace = compiled(text)
+    is_validated(trace)
+    names = [stage["id"] for stage in trace["stages"]]
+    assert names == ["prog-qppm", "qppm-qec", "qec-sysprog", "vm"]
+    assert "written out" in trace["stages"][1]["log"]
+    assert "for " in trace["layers"]["qppm"]
+    assert "for " not in trace["layers"]["qec"]
+
+
+def test_the_message_is_the_one_for_the_program_with_its_loops(toolchain):
+    small = replace(machines.EXAMPLE, qubits=10).source()
+    text = "code surface d=3\n\nprogram main[q: 3]:\n  for 0 ≤ i < 3:\n    X(i)\n"
+    trace = compile_text("prog", text, machine=small).trace
+    assert trace["result"]["status"] != "RESOURCE_VALIDATED"
+    assert all("written out" not in stage["log"] for stage in trace["stages"])
 
 
 @pytest.fixture(scope="session")

@@ -1,0 +1,10 @@
+code surface d=3
+map shift(b)(i) = b + i
+
+gadget beta[q: 1]():
+  H(0)
+
+program main[q: 3]:
+  for 0 ≤ r < 3:
+    for r > d ≥ 0:
+      beta() @ shift(d)

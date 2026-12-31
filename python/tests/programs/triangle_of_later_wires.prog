@@ -1,0 +1,6 @@
+code surface d=3
+
+program main[q: 3]:
+  for 0 ≤ i < 2:
+    for i ≤ j < 2:
+      CX(0, 1)

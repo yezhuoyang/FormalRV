@@ -1,4 +1,4 @@
 ; The lowering `.qppm` to `.qec`.
 (tests
- (names wires_in_range)
- (libraries formalrv_qppm_passes))
+ (names loops_and_wires)
+ (libraries formalrv_compile meaning))

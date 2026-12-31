@@ -1,0 +1,6 @@
+code surface d=3
+
+program main[q: 5]:
+  for 0 ≤ r < 3:
+    for min(r, 1) ≤ i < r headfirst:
+      CCX(2, (i + 1) // 2, i // 2)

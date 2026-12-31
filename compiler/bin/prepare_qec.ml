@@ -348,9 +348,17 @@ let () = try
     let input,log=Split_conditions.apply input in
     List.iter (Printf.eprintf "Split conditions: %s\n%!") log;
     input) in
+  let input=if not (Written_out.enabled ()) then input else (
+    match Written_out.apply input with
+    | Some written -> Printf.eprintf "written-out: %d gadgets\n%!" (List.length written.gadgets); written
+    | None -> Printf.eprintf "written-out: the program keeps its loops\n%!"; input) in
+  let input=if not (Loops_from_zero.enabled ()) then input else (
+    let input,n=Loops_from_zero.apply input in
+    Printf.eprintf "loops-from-zero: %d loops written so\n%!" n;
+    input) in
   let input=if not (Wires_in_range.enabled ()) then input else (
     let input,n=Wires_in_range.apply input in
-    Printf.eprintf "wires-in-range: %d wires written modulo their greatest value plus one\n%!" n;
+    Printf.eprintf "wires-in-range: %d indices rewritten or blocks dropped\n%!" n;
     input) in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in

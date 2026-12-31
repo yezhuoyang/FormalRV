@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import tempfile
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
@@ -33,6 +35,8 @@ SYSTEM_OPTIONS = ",".join(
         "split-parities",  # a parity in steps that the classical link carries
     )
 )
+LOOPS = ("loops-from-zero", "wires-in-range")  # loops and wires in a form that the listing keeps
+WRITTEN_OUT = "The loops are written out, trip after trip: with them the compile stopped at\n{0}"
 CODE_LINE = re.compile(r"^code\s+(\S+)(?:\s+d=(\d+))?\s*$", re.M)
 PARAMS = re.compile(r"^params\s+(.*)$", re.M)
 PROGRAM = re.compile(r"^program\b", re.M)
@@ -348,35 +352,68 @@ class _Run:
 
     def all(self, code: str, distance: int) -> None:
         """Every stage from the source's layer on; stops at the first refusal."""
+        if "prog" in self.trace["layers"] and not self.rewritten():
+            return
+        if "qppm" in self.trace["layers"]:
+            self.from_measurements(code, distance)
+        else:
+            self.from_codes()
+
+    def rewritten(self) -> bool:
+        """`.prog` to `.qppm`, with the passes."""
+        dump = self.folder / "prog-passes"
+        paths = ("--source", self.file("prog"), "-o", self.file("qppm"), "--dump", dump)
+        paths += ("--canon",)  # the spelling of Lean's own compilation
+        if self.stage("prog", "qppm", "formalrv-qppm", *paths) is None:
+            return False
+        self.passes(dump)
+        return True
+
+    def from_measurements(self, code: str, distance: int) -> None:
+        """The stages below `.qppm`.
+
+        A program that one of them refuses is compiled again with its loops written out, trip after
+        trip.  When that is refused too, the record is that of the program with its loops.
+        """
+        text = self.trace["layers"]["qppm"]
+        if not PROGRAM.search(text):
+            message = "no `program`: a gadget goes below .qppm with the program that calls it"
+            self.remark("qppm-qec", message, layer="qppm")
+            self.trace["result"]["status"] = "NEEDS_PROGRAM"
+            return
+        if named := CODE_LINE.search(text):
+            code, distance = named[1], int(named[2] or 3)
+        above = deepcopy(self.trace)
+        if self.encoded(code, distance, *LOOPS):
+            self.from_codes()
+        if not self.trace["result"]["failedStage"]:
+            return
+        refused, self.trace = (self.trace, self.verdict), above
+        if self.encoded(code, distance, "written-out"):
+            self.trace["stages"][-1]["log"] = WRITTEN_OUT.format(refused[0]["diagnostics"][0]["message"])
+            self.from_codes()
+        if not self.trace["result"]["ok"]:
+            self.trace, self.verdict = refused
+
+    def encoded(self, code: str, distance: int, *loops: str) -> bool:
+        """`.qppm` to `.qec`; `loops` are the passes that rewrite its loops."""
+        choice = ("--code", code, "--distance", distance, "-o", self.file("qec"))
+        choice += ("--closed-program",)  # the gadgets that the program calls
+        for name in ("synth-rotations", *loops):  # small rotations as their Clifford+T words
+            choice += ("--opt", name)
+        for name, value in self.sizes("qppm").items():
+            choice += ("--specialize", f"{name}={value}")
+        return self.stage("qppm", "qec", "formalrv-qec", self.file("qppm"), *choice) is not None
+
+    def from_codes(self) -> None:
+        """The stages below `.qec`: the listing, and its replay on the machine."""
         layers, options = self.trace["layers"], self.trace["options"]
-        if "prog" in layers:
-            dump = self.folder / "prog-passes"
-            paths = ("--source", self.file("prog"), "-o", self.file("qppm"), "--dump", dump)
-            paths += ("--canon",)  # the spelling of Lean's own compilation
-            if self.stage("prog", "qppm", "formalrv-qppm", *paths) is None:
-                return
-            self.passes(dump)
-        if "qppm" in layers:
-            if not PROGRAM.search(layers["qppm"]):
-                message = "no `program`: a gadget goes below .qppm with the program that calls it"
-                self.remark("qppm-qec", message, layer="qppm")
-                self.trace["result"]["status"] = "NEEDS_PROGRAM"
-                return
-            if named := CODE_LINE.search(layers["qppm"]):
-                code, distance = named[1], int(named[2] or 3)
-            choice = ("--code", code, "--distance", distance, "-o", self.file("qec"))
-            choice += ("--closed-program",)  # the gadgets that the program calls
-            # small rotations as their Clifford+T words; wires that show they are in the register
-            choice += ("--opt", "synth-rotations", "--opt", "wires-in-range")
-            for name, value in self.sizes("qppm").items():
-                choice += ("--specialize", f"{name}={value}")
-            if self.stage("qppm", "qec", "formalrv-qec", self.file("qppm"), *choice) is None:
-                return
         if "qec" in layers:
             if not options["machine"].strip():
                 self.trace["result"]["status"] = "NEEDS_MACHINE"
                 return
             dump = self.folder / "system-passes"
+            shutil.rmtree(dump, ignore_errors=True)
             point = ("--machine", self.file("machine"), "--point", self.file("inputs"))
             choice = ("--opt", SYSTEM_OPTIONS, "--maintenance", "explicit")
             paths = (self.file("qec"), "-o", self.file("sysprog"), "--dump", dump)

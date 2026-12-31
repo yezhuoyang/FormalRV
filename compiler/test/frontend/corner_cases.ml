@@ -33,7 +33,14 @@ gadget turn[q: 3](a):
 |}
 
 let accepted =
-  [ ( "blocks whose gates cancel"
+  [ ( "a wire that only the first trip reaches, where the inner loop runs"
+    , {|
+program[q: 4]:
+  for 0 <= i < n:
+    for i <= j < 1:
+      H(2 * i + 1)
+|} )
+  ; ( "blocks whose gates cancel"
     , {|
 program[q: 3, c: 2]:
   H(0)

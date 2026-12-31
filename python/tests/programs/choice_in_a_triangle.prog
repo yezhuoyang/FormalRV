@@ -1,0 +1,6 @@
+code surface d=3
+
+program main[q: 4]:
+  for 0 ≤ i < 3:
+    for min(i, 1) ≤ j < 3:
+      CX(3, (if j < 2 then 2 else 1))

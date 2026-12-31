@@ -1,0 +1,6 @@
+code surface d=3
+
+program main[q: 3]:
+  for 0 ≤ i < 3:
+    for i > j ≥ 0:
+      H(j)
