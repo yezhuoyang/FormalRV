@@ -51,7 +51,7 @@ open Lean in
 run_meta do
   let env ← getEnv
   let all : NameSet := .ofList [{names}]
-  let ours (n : Name) : Bool := (env.getModuleIdxFor? n).any fun i ↦
+  let ours (n : Name) : Bool := (env.getModuleIdxFor? n).all fun i ↦
     (`FormalRV).isPrefixOf env.header.moduleNames[i.toNat]!
   for n in all do
     let mut seen : NameSet := {}
@@ -404,7 +404,7 @@ class Lean:
         text += _describe(list(names), derive=derive, uses=len(names) > 1)
         results, errors = self._run(text)
         _raise_first(errors)
-        used = {one["name"]: tuple(sorted(one["uses"])) for one in results if "uses" in one}
+        used = _uses(results)
         lines = {one["name"]: one["lines"] for one in results if "statement" in one}
         found = []
         for name, module in modules.items():
@@ -415,6 +415,22 @@ class Lean:
             one = _theorems(results, source)[name]
             found.append(replace(one, uses=used.get(name, ()), place=place))
         return found
+
+    def accepted(self, text: str, *names: str) -> tuple[dict[str, Theorem], list, list]:
+        """Check a file that states these theorems, where Lean may refuse some of them.
+
+        The answer has the theorems that Lean accepts, everything else that the file printed, and
+        the errors.  The theorems after one whose statement makes no sense are not looked at.
+        """
+        results, errors = self._run(text + _describe(list(names), uses=True))
+        used = _uses(results)
+        found = _theorems(results, text)
+        held = {
+            name: replace(one, uses=used.get(name, ()))
+            for name, one in found.items()
+            if "sorryAx" not in one.axioms
+        }
+        return held, results, errors
 
     def _check(self, text: str, name: str) -> Reading:
         stated = re.findall(r"(?m)^(?:theorem|def) (\w+)", text)
@@ -473,6 +489,11 @@ class Lean:
             raise LeanError((done.stderr or done.stdout).strip())
         found = [m["data"] for m in messages if m["data"].startswith(RESULT)]
         return [json.loads(data[len(RESULT) :]) for data in found], errors
+
+
+def _uses(results: list) -> dict[str, tuple[str, ...]]:
+    """Which of the names that were asked about each one rests on."""
+    return {one["name"]: tuple(sorted(one["uses"])) for one in results if one and "uses" in one}
 
 
 def _raise_first(errors: list) -> None:

@@ -47,6 +47,20 @@ done.rewriting.annotate(
 
 The steps of a gadget are named with it: `steps={"adder:2": "…"}`. Check a claim in the steps before you write it.
 
+## Is the compiled program still the same program?
+
+```python
+proof = done.check()
+proof
+```
+
+Lean reads the `.prog`, the `.qppm` and the `.qec` of this compile, compares them with its own copy of the compiler's rules, and proves that no measurement of the program's qubits and records tells the compiled files from the source. The page has the theorems in order, beside the files; `print(proof)` is the same as text. It takes about ten seconds for a few gates and a minute for an adder of four bits.
+
+* It is about these files at these sizes, not about what the program does. For that there is `lean.prove` (topic `proofs`). Together they say what the compiled program does.
+* The `.qec` is included for `surface(d=3)`; with another code the proof ends at the `.qppm`. Nothing is proved about the `.sysprog`: the resource VM replays it.
+* `LeanError` says why there is no proof. A rotation by a small angle, for example, is not covered. "Lean's copy of the rules gives another .qppm" would be an error of the compiler: say so, and show the program.
+* `proof.annotate("…", steps={3: "…"})` puts comments beside the theorems, as for the long proofs (topic `library`).
+
 ## Other machines
 
 `machines.EXAMPLE` is a small machine: 9,739 qubits, one factory for magic states, five decoders. Another one:

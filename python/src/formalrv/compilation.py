@@ -20,6 +20,8 @@ from .toolchain import CompileError, run
 from .web import Shown, page
 
 if TYPE_CHECKING:
+    from .argument import Argument
+    from .lean import Lean
     from .noise import Noise
 
 SYSTEM_OPTIONS = "derive-contracts,region-qubits"
@@ -108,6 +110,19 @@ class Compilation(Shown):
     def rewriting(self) -> Rewriting | None:
         """Every rule the compiler used, from the first gate to the timed system calls."""
         return read_rewriting(self.trace)
+
+    def check(self, lean: Lean | None = None) -> Argument:
+        """Prove in Lean that the compiled files mean the program: no measurement tells them apart.
+
+        Lean reads the `.prog`, the `.qppm` and the `.qec`, compares them with its own copy of the
+        compiler's rules, and applies the theorems about these rules, at the sizes of the compile.
+        The `.qec` is part of it for `surface(d=3)`.  A small program takes some ten seconds, an
+        adder of a few bits about a minute.
+        """
+        from .certificate import certificate_of
+        from .lean import Lean
+
+        return certificate_of(self, lean or Lean())
 
     def noise(
         self,
@@ -298,6 +313,7 @@ class _Run:
         if "prog" in layers:
             dump = self.folder / "prog-passes"
             paths = ("--source", self.file("prog"), "-o", self.file("qppm"), "--dump", dump)
+            paths += ("--canon",)  # the spelling of Lean's own compilation
             if self.stage("prog", "qppm", "formalrv-qppm", *paths) is None:
                 return
             self.passes(dump)

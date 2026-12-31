@@ -1,5 +1,5 @@
 {
- "revision": "937175035c83691bb66c702c4bb1f4a98f806b72",
+ "revision": "5df891636d077ab01dca9fbbba831b7f2ac44d92",
  "units": {
   "prog": {
    "djOracle": "gadget djOracle[q: n+1](n, a):\n  for 0 ≤ i < n:\n    if (a >> i) % 2 = 1:\n      CX(i, n)",
@@ -114,7 +114,7 @@
     "propext"
    ],
    "uses": [],
-   "place": "FormalRV/Examples/DJ/GroundEndpoint.lean#L46-L47"
+   "place": "FormalRV/Examples/DJ/GroundEndpoint.lean#L44-L45"
   },
   "FormalRV.Examples.DJ.GroundEndpoint.dj_artifact_means_source": {
    "statement": "FormalRV.Examples.DJ.GroundEndpoint.dj_artifact_means_source :\n  ∃ actual Cs,\n    FormalRV.Descent.Passes.groundDenote FormalRV.QParamPPM.Synthesis.truncate\n          FormalRV.Examples.DJ.GroundEndpoint.djArtifact.gadgets 50 50\n          FormalRV.Examples.DJ.GroundEndpoint.ae 78 5 23 77\n          FormalRV.Examples.DJ.GroundEndpoint.env\n          FormalRV.Examples.DJ.GroundEndpoint.djArtifact.prog =\n        some actual ∧\n      FormalRV.Descent.Passes.GAt FormalRV.Examples.DJ.GroundEndpoint.djGadgets\n          FormalRV.Examples.DJ.GroundEndpoint.ae 78 FormalRV.Examples.DJ.GroundEndpoint.env 0\n          FormalRV.Examples.DJ.GroundEndpoint.djSource Cs ∧\n        FormalRV.Descent.Passes.OCapsule 78 5 77 23 (23 + 54) actual Cs.c_eval 0",
@@ -127,7 +127,7 @@
     "FormalRV.Descent.Passes.ground_endpoint_truncate",
     "FormalRV.Examples.DJ.GroundEndpoint.program_is_the_compilation"
    ],
-   "place": "FormalRV/Examples/DJ/GroundEndpoint.lean#L78-L107"
+   "place": "FormalRV/Examples/DJ/GroundEndpoint.lean#L82-L89"
   },
   "FormalRV.Examples.DJ.LinkedMeanings.dj_branches_mean_source": {
    "statement": "FormalRV.Examples.DJ.LinkedMeanings.dj_branches_mean_source :\n  ∃ Cs,\n    FormalRV.Descent.Passes.GAt FormalRV.Examples.DJ.GroundEndpoint.djGadgets\n        FormalRV.Examples.DJ.GroundEndpoint.ae 78 FormalRV.Examples.DJ.GroundEndpoint.env 0\n        FormalRV.Examples.DJ.GroundEndpoint.djSource Cs ∧\n      ∀ (ρ : FormalRV.Core.DensityMat 78),\n        Matrix.PosSemidef ρ →\n          FormalRV.Compile.Passes.Link.CleanStart FormalRV.Examples.DJ.LinkedMeanings.layout ρ →\n            ∀ (fuel : ℕ),\n              50 ≤ fuel →\n                ∃ S,\n                  FormalRV.QParamPPM.Instrument.eval\n                        (FormalRV.Compile.CanonicalPreparation.sourceLeaf 3 24)\n                        FormalRV.Examples.DJ.GroundEndpoint.djArtifact.gadgets fuel\n                        { env := FormalRV.Examples.DJ.GroundEndpoint.env,\n                          aenv := FormalRV.Examples.DJ.GroundEndpoint.ae }\n                        FormalRV.Examples.DJ.GroundEndpoint.djArtifact.prog\n                        (FormalRV.Compile.Passes.Link.input\n                          FormalRV.Examples.DJ.LinkedMeanings.layout ρ) =\n                      Except.ok S ∧\n                    ∀ (O : FormalRV.Core.Square 78),\n                      FormalRV.Descent.Passes.DObs 5 O →\n                        (O * Cs.c_eval ρ).trace =\n                          (O *\n                              FormalRV.Compile.Passes.Link.placed\n                                FormalRV.Examples.DJ.LinkedMeanings.layout S).trace",
@@ -139,7 +139,7 @@
    "uses": [
     "FormalRV.Examples.DJ.GroundEndpoint.dj_artifact_means_source"
    ],
-   "place": "FormalRV/Examples/DJ/LinkedMeanings.lean#L44-L69"
+   "place": "FormalRV/Examples/DJ/LinkedMeanings.lean#L42-L52"
   },
   "FormalRV.Compile.Passes.QecSemantics.codeModel_laws": {
    "statement": "FormalRV.Compile.Passes.QecSemantics.codeModel_laws (code : FormalRV.QParamQEC.Syntax.CodeBlock)\n  (width : ℕ) (place : FormalRV.Compile.AddressedPauliMatrix.Placement)\n  (deliver :\n    FormalRV.Compile.Passes.QecSemantics.Delivery →\n      String × ℕ × ℕ →\n        Option\n          (Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ →\n            Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ)) :\n  (FormalRV.Compile.Passes.QecSemantics.codeModel code width place deliver).Laws",
@@ -218,7 +218,7 @@
     "propext"
    ],
    "uses": [],
-   "place": "FormalRV/Examples/DJ/CompiledMeansSource.lean#L51-L54"
+   "place": "FormalRV/Examples/DJ/CompiledMeansSource.lean#L49-L52"
   },
   "FormalRV.Examples.DJ.CompiledMeansSource.dj_qec_means_source": {
    "statement": "FormalRV.Examples.DJ.CompiledMeansSource.dj_qec_means_source :\n  ∃ Cs,\n    FormalRV.Descent.Passes.GAt FormalRV.Examples.DJ.djGadgets\n        FormalRV.Examples.DJ.GroundEndpoint.ae 78 FormalRV.Examples.DJ.GroundEndpoint.env 0\n        FormalRV.Examples.DJ.GroundEndpoint.djSource Cs ∧\n      ∀ (ρ : FormalRV.Core.DensityMat 78),\n        Matrix.PosSemidef ρ →\n          FormalRV.Compile.Passes.Link.CleanStart FormalRV.Examples.DJ.LinkedMeanings.layout ρ →\n            ∀ (r y : ℕ → Bool),\n              ∃ Γ' S T,\n                FormalRV.Compile.Passes.QecSemantics.run\n                      FormalRV.Examples.DJ.CompiledMeansSource.M\n                      FormalRV.Examples.DJ.CompiledMeansSource.target.gadgets 50\n                      (FormalRV.Compile.Passes.Layout.qenv\n                        { env := FormalRV.Examples.DJ.GroundEndpoint.env,\n                          aenv := FormalRV.Examples.DJ.GroundEndpoint.ae })\n                      FormalRV.Examples.DJ.CompiledMeansSource.target.body\n                      {\n                        quantum :=\n                          FormalRV.Compile.Passes.Layout.encoded\n                            FormalRV.Examples.DJ.CompiledMeansSource.E\n                            (FormalRV.Compile.Passes.Link.input\n                                FormalRV.Examples.DJ.LinkedMeanings.layout ρ).quantum,\n                        records := r, syndrome := y,\n                        seam := FormalRV.Compile.Passes.QecSemantics.Seam.idle,\n                        source := fun x x_1 => false } =\n                    Except.ok T ∧\n                  FormalRV.Compile.Passes.Layout.Sim FormalRV.Examples.DJ.CompiledMeansSource.E\n                      (FormalRV.Compile.Passes.Layout.qenv\n                        { env := FormalRV.Examples.DJ.GroundEndpoint.env,\n                          aenv := FormalRV.Examples.DJ.GroundEndpoint.ae })\n                      Γ' S T ∧\n                    ∀ (O : FormalRV.Core.Square 78),\n                      FormalRV.Descent.Passes.DObs 5 O →\n                        (O * Cs.c_eval ρ).trace =\n                          (O *\n                              FormalRV.Compile.Passes.Link.placed\n                                FormalRV.Examples.DJ.LinkedMeanings.layout S).trace",
@@ -232,7 +232,7 @@
     "FormalRV.Examples.DJ.CompiledMeansSource.valid",
     "FormalRV.Examples.DJ.LinkedMeanings.dj_branches_mean_source"
    ],
-   "place": "FormalRV/Examples/DJ/CompiledMeansSource.lean#L79-L100"
+   "place": "FormalRV/Examples/DJ/CompiledMeansSource.lean#L76-L88"
   },
   "FormalRV.Examples.DJ.CompiledMeansSource.dj_qec_records_mask": {
    "statement": "FormalRV.Examples.DJ.CompiledMeansSource.dj_qec_records_mask (r y : ℕ → Bool) :\n  ∃ Γ' S T,\n    FormalRV.Compile.Passes.QecSemantics.run FormalRV.Examples.DJ.CompiledMeansSource.M\n          FormalRV.Examples.DJ.CompiledMeansSource.target.gadgets 50\n          (FormalRV.Compile.Passes.Layout.qenv\n            { env := FormalRV.Examples.DJ.GroundEndpoint.env,\n              aenv := FormalRV.Examples.DJ.GroundEndpoint.ae })\n          FormalRV.Examples.DJ.CompiledMeansSource.target.body\n          {\n            quantum :=\n              FormalRV.Compile.Passes.Layout.encoded FormalRV.Examples.DJ.CompiledMeansSource.E\n                (FormalRV.Compile.Passes.Link.input FormalRV.Examples.DJ.LinkedMeanings.layout\n                    (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf 78 fun x =>\n                      false)).quantum,\n            records := r, syndrome := y, seam := FormalRV.Compile.Passes.QecSemantics.Seam.idle,\n            source := fun x x_1 => false } =\n        Except.ok T ∧\n      FormalRV.Compile.Passes.Layout.Sim FormalRV.Examples.DJ.CompiledMeansSource.E\n          (FormalRV.Compile.Passes.Layout.qenv\n            { env := FormalRV.Examples.DJ.GroundEndpoint.env,\n              aenv := FormalRV.Examples.DJ.GroundEndpoint.ae })\n          Γ' S T ∧\n        FormalRV.QParamSpec.Meaning.bandReadsProb 78 [3, 4] 1\n            (FormalRV.Compile.Passes.Link.placed FormalRV.Examples.DJ.LinkedMeanings.layout S) =\n          1",
@@ -245,7 +245,7 @@
     "FormalRV.Examples.DJ.CompiledMeansSource.dj_qec_means_source",
     "FormalRV.Examples.DJ.djC_channel"
    ],
-   "place": "FormalRV/Examples/DJ/CompiledMeansSource.lean#L135-L163"
+   "place": "FormalRV/Examples/DJ/CompiledMeansSource.lean#L123-L151"
   },
   "FormalRV.Compile.SysPasses.SyscallOrder.time_order_runs": {
    "statement": "FormalRV.Compile.SysPasses.SyscallOrder.time_order_runs\n  (ev : ℕ → FormalRV.Compile.SysPasses.Syscall.Op) (start : ℕ → ℕ) (l : List ℕ)\n  (hl : List.Pairwise (fun x1 x2 => x1 < x2) l)\n  (hsched :\n    ∀ i ∈ l,\n      ∀ j ∈ l,\n        i < j →\n          FormalRV.Compile.SysPasses.SyscallOrder.Interferes (ev i) (ev j) ∨\n              FormalRV.Compile.SysPasses.SyscallOrder.Interferes (ev j) (ev i) →\n            start i ≤ start j)\n  (s : FormalRV.Compile.SysPasses.Syscall.St) :\n  FormalRV.Compile.SysPasses.Syscall.run s (List.map ev l) =\n    FormalRV.Compile.SysPasses.Syscall.run s\n      (List.map ev (FormalRV.Compile.SysPasses.Reorder.timeOrder start l))",

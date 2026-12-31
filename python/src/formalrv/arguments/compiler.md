@@ -11,7 +11,7 @@ given: `n = 2  \text{input qubits, and the mask } a = 1`
 given: `\text{every logical qubit is a block of the surface code } [[9, 1, 3]]`
 given: `\text{the qubits begin as the code words of } |0…0⟩`
 claim: `Pr[ \text{DJ.qec records } a ] = 1`
-open: The theorems about the files `DJ.qppm` and `DJ.qec` are for n = 2 and a = 1, because Lean computes with the files there. The rules that they use, and the theorems about `DJ.prog`, hold for all sizes.
+open: The theorems about the files `DJ.qppm` and `DJ.qec` are for n = 2 and a = 1, because Lean computes with the files there; `done.check()` asks for the same about a compile of your own. The rules that they use, and the theorems about `DJ.prog`, hold for all sizes.
 open: The meaning of a `.qec` is ideal: no operation fails, and the decoder is given checks that agree. What faults do is on the page of `done.noise()`.
 open: There is no theorem that a `.sysprog` does to the qubits what its `.qec` says. The theorems of that layer are about time and resources, and the resource VM checks every listing.
 open: That the last theorem's hypotheses hold for a listing is checked by the compiler, which is written in OCaml, not in Lean.

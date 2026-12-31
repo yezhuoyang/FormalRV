@@ -81,7 +81,7 @@ export function renderArgument(page,{title,words,given,claim,parts,facts,open,un
 ${one.comment?`<div class="pf-comment">${AI}<p>${escape(one.comment)}</p></div>`:''}
 <p class="pf-by">${one.after.length?`Rests on ${one.after.map(number).join(' ')}. `:'Rests on no other line here. '}${used.length?`Used for ${used.map(number).join(' ')}.`:''}</p>
 <details class="pf-lean"><summary>What Lean checked: <code>${escape(one.theorem.split('.').at(-1))}</code></summary><pre>${escape(statement)}</pre><p class="pf-by">Axioms: ${axioms.map(escape).join(', ')||'none'}</p></details>
-<p class="pf-by"><a href="${escape(one.link)}" target="_blank" rel="noopener">The proof in Lean</a></p>${asking('Ask your AI agent about this step')}`;
+${one.link?`<p class="pf-by"><a href="${escape(one.link)}" target="_blank" rel="noopener">The proof in Lean</a></p>`:''}${asking('Ask your AI agent about this step')}`;
  };
  const choose=(n,{scroll=true}={})=>{
   state.at=n;

@@ -134,7 +134,8 @@ class Statement:
 
 def main_program(source: str, name: str, sizes: Mapping[str, int]) -> tuple[int, int]:
     """How many qubits and records the program `name` of a source has at these sizes."""
-    head = re.search(rf"(?m)^program {re.escape(name)}\[(.*)\]:", source)
+    named = "" if name == "program" else f" {re.escape(name)}"
+    head = re.search(rf"(?m)^program{named}\[(.*)\]:", source)
     if head is None:
         raise ValueError(f"the source has no program {name}")
     fields = dict(re.findall(r"(\w+): (.*?)(?=, \w+: |$)", head[1]))

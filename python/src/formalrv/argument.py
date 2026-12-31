@@ -15,7 +15,7 @@ import html
 import json
 import re
 import textwrap
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache
 from importlib.resources import files
@@ -86,6 +86,8 @@ class Argument(Explained):
     revision: str = ""  # of FormalRV, when Lean was asked
     summary: str = ""
     comments: Mapping[int, str] = field(default_factory=dict)
+    # How to ask Lean again, for theorems that are not in the library.
+    again: Callable[[Lean], list[Theorem]] | None = field(default=None, repr=False)
 
     def __getitem__(self, number: int) -> _Shown:
         if not 1 <= number <= len(self.facts):
@@ -99,7 +101,7 @@ class Argument(Explained):
         """
         lean = lean or Lean()
         for fact, found in zip(self.facts, self._asked(lean), strict=True):
-            now, then = _record(found), dict(fact.record)
+            now, then = recorded(found), dict(fact.record)
             for key in ("statement", "axioms", "uses"):
                 if now[key] != then[key]:
                     raise LeanError(
@@ -109,6 +111,8 @@ class Argument(Explained):
         return replace(self, revision="")
 
     def _asked(self, lean: Lean) -> list[Theorem]:
+        if self.again:
+            return self.again(lean)
         return lean.look_up(*(fact.theorem for fact in self.facts))
 
     def annotate(self, summary: str = "", steps: Mapping[int, str] | None = None) -> Argument:
@@ -172,7 +176,8 @@ class Argument(Explained):
                     "shows": _math(fact.shows),
                     "place": fact.place and vars(fact.place),
                     "comment": self.comments.get(fact.number, ""),
-                    "link": f"{SOURCES}{self.revision or 'main'}/{fact.record['place']}",
+                    "link": (place := fact.record["place"])
+                    and f"{SOURCES}{self.revision or 'main'}/{place}",
                 }
                 for fact in self.facts
             ],
@@ -202,7 +207,8 @@ class _Shown:
             "",
             f"theorem {found['statement']}",
         ]
-        out += ["", f"axioms: {', '.join(found['axioms']) or 'none'}", found["place"], *used]
+        out += ["", f"axioms: {', '.join(found['axioms']) or 'none'}"]
+        out += [found["place"]] * bool(found["place"]) + used
         if comment := self.argument.comments.get(fact.number):
             out += ["", f"AI comment: {comment}"]
         return "\n".join(out)
@@ -215,7 +221,8 @@ class _Shown:
                 yield f"({other.number}) {_plain(other.title)}"
 
 
-def _record(found: Theorem) -> dict:
+def recorded(found: Theorem) -> dict:
+    """What Lean says about a theorem, as an argument keeps it."""
     return {
         "statement": found.statement,
         "axioms": sorted(found.axioms),
@@ -278,7 +285,7 @@ def _place(text: str, units: Mapping[str, Mapping[str, str]]) -> Place:
     return Place(layer, unit, tuple(numbers))
 
 
-def _written(text: str) -> tuple[dict, list[tuple[str, str]], list[dict]]:
+def _sections(text: str) -> tuple[dict, list[tuple[str, str]], list[dict]]:
     """The head of an argument, its parts, and its facts, as written."""
     head, *sections = re.split(r"(?m)^## ", text)
     title, _, rest = head.partition("\n")
@@ -304,15 +311,17 @@ def _written(text: str) -> tuple[dict, list[tuple[str, str]], list[dict]]:
     return fields | {"title": title.removeprefix("# ").strip(), "words": words}, parts, facts
 
 
-def _source(name: str) -> str:
+def written(name: str) -> str:
+    """A file of `arguments/`."""
     return files(__package__).joinpath(FOLDER, name).read_text(encoding="utf-8")
 
 
-def _assembled(name: str, text: str, record: Mapping) -> Argument:
-    head, parts, written = _written(text)
-    numbers = {one["theorem"]: number for number, one in enumerate(written, 1)}
+def assembled(name: str, text: str, record: Mapping) -> Argument:
+    """An argument, from its Markdown and Lean's record of the theorems in it."""
+    head, parts, sections = _sections(text)
+    numbers = {one["theorem"]: number for number, one in enumerate(sections, 1)}
     facts = []
-    for number, one in enumerate(written, 1):
+    for number, one in enumerate(sections, 1):
         found = record["theorems"][one["theorem"]]
         facts.append(
             Fact(
@@ -343,19 +352,28 @@ def _assembled(name: str, text: str, record: Mapping) -> Argument:
 
 def record(name: str, lean: Lean, revision: str) -> dict:
     """What the JSON file of an argument holds, asked of Lean and of the checkout anew."""
-    head, _, facts = _written(_source(f"{name}.md"))
+    head, _, facts = _sections(written(f"{name}.md"))
     units: dict[str, dict[str, str]] = {}
     for one in facts:
         if one["at"]:
             layer, unit = one["at"].split(" | ")[0].split()
             units.setdefault(layer, {})[unit] = _unit(lean.home, head["program"], layer, unit)
     found = lean.look_up(*(one["theorem"] for one in facts))
-    theorems = {one["theorem"]: _record(x) for one, x in zip(facts, found, strict=True)}
+    theorems = {one["theorem"]: recorded(x) for one, x in zip(facts, found, strict=True)}
     return {"revision": revision, "units": units, "theorems": theorems}
 
 
+def unit_text(text: str, unit: str) -> str:
+    """The lines of a unit of a program; `program` is also the name of one without a name."""
+    lines = text.split("\n")
+    for (kind, name), line in units_of(text).items():
+        if unit in (name, kind):
+            return "\n".join(lines[line.first - 1 : end_of(line)])
+    return ""
+
+
 def _unit(home: Path, programs: Sequence[str], layer: str, unit: str) -> str:
-    """The text of a unit of the programs; `program` is also the name of one without a name."""
+    """The same for a unit of one of several programs of a checkout."""
     for one in programs:
         if not one.endswith(f".{layer}"):
             continue
@@ -364,10 +382,8 @@ def _unit(home: Path, programs: Sequence[str], layer: str, unit: str) -> str:
         if file.is_dir():
             pieces = [file / name for name in (file / "sources").read_text("utf-8").split()]
         text = "".join(piece.read_text(encoding="utf-8") for piece in pieces)
-        lines = text.split("\n")
-        for (kind, name), line in units_of(text).items():
-            if (name or kind) == unit:
-                return "\n".join(lines[line.first - 1 : end_of(line)])
+        if found := unit_text(text, unit):
+            return found
     raise ValueError(f"no .{layer} of this argument has a unit {unit}")
 
 
@@ -395,7 +411,7 @@ class Arguments:
 
 @cache
 def _read(name: str) -> Argument:
-    return _assembled(name, _source(f"{name}.md"), json.loads(_source(f"{name}.json")))
+    return assembled(name, written(f"{name}.md"), json.loads(written(f"{name}.json")))
 
 
 proofs = Arguments("shor", "shor_by_eigenvectors", "compiler")

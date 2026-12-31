@@ -42,4 +42,6 @@ shor.annotate(
 
 The words stand beside the theorems, marked as comments of an AI. One or two sentences each: the idea, or why the step is needed. A person who wants to see such a step on a small case is best served by a program of a few wires and `lean.prove` (topic `proofs`).
 
+The same page for a program of the person's own is `done.check()` (topic `compile`): Lean's proof that the compiled files mean the program.
+
 For any other theorem, `lean.look_up("FormalRV.….name")` gives its statement, its axioms, its place and its source.

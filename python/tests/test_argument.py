@@ -27,8 +27,8 @@ def test_they_are_found_by_name():
 
 
 def test_every_theorem_is_recorded(proof):
-    written = argument._source(f"{proof.name}.md")
-    record = json.loads(argument._source(f"{proof.name}.json"))
+    written = argument.written(f"{proof.name}.md")
+    record = json.loads(argument.written(f"{proof.name}.json"))
     theorems = re.findall(r"(?m)^theorem: (.*)$", written)
     assert sorted(record["theorems"]) == sorted(theorems)
     assert [fact.theorem for fact in proof.facts] == theorems
