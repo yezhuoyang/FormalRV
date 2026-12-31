@@ -29,13 +29,14 @@ let kept : (string * (string * string) list) list =
      [ ("extractor_merge", "a hook wired at start-up")
      ; ("extractor_extract", "a hook wired at start-up")
      ; ("extractor_split", "a hook wired at start-up") ])
-  ; ("sysc_lin.ml",
-     [ ("split_ref", "a hook wired at start-up")
-     ; ("lemmas_ref", "a hook wired at start-up")
-     ; ("monus_forms", "a hook wired at start-up")
-     ; ("facts_gen", "stamps memo entries: it never repeats (main's rule moves it on, `fact-contexts` names a context by it)")
-     ; ("gen_count", "the last generation given out: one given out after a reset is new")
-     ; ("cert_seen", "the certificate export writes each certificate once per process") ])
+  ; ("farkas_certificates.ml", [ ("cert_seen", "the certificate export writes each certificate once per process") ])
+  ; ("linear_bounds.ml",
+     [ ("monus_forms", "a hook wired at start-up")
+     ; ("gen_count", "the last generation given out: one given out after a reset is new") ])
+  ; ("linear_facts.ml",
+     [ ("facts_gen", "stamps memo entries: it never repeats (main's rule moves it on, `fact-contexts` names a context by it)")
+     ; ("lemmas_ref", "a hook wired at start-up") ])
+  ; ("linear_terms.ml", [ ("split_ref", "a hook wired at start-up") ])
   ; ("sysc_prove.ml",
      [ ("aux_ge", "a hook wired at start-up")
      ; ("sum_bodies_equal", "a hook wired at start-up") ])

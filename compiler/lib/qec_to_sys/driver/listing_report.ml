@@ -23,11 +23,11 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
      for a file without a data family), equal at every valuation: identical normal forms, else
      the prover in the empty context (no `requires`, no parameter value).  The VM bounds every
      data operand by the printed width.  Silent when it holds. *)
-  (match Round_blocks.header_data_width_is_layout i.lqec file with
+  (match Data_register.header_prints_width i.lqec file with
    | true -> ()
    | false ->
        refuse "L1 (listing header) refused: the program header prints the data width %s, which is not proved equal to the data register %s that the .qec families declare"
-         (Gexpr.pp (Gexpr.fold file.Sys_ast.ftotals.Sys_ast.t_data)) (Gexpr.pp (Round_blocks.data_layout_total i.lqec))
+         (Gexpr.pp (Gexpr.fold file.Sys_ast.ftotals.Sys_ast.t_data)) (Gexpr.pp (Data_register.width i.lqec))
    | exception Listing_walk.Refusal m -> refuse "L1 (listing header) refused: %s" m);
   (* the operations' durations: C6's dependence check runs inside K6 *)
   let dur = Scope_order.durations_of i.lmachine in
