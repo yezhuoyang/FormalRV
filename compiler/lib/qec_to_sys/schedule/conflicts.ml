@@ -62,7 +62,7 @@ let window_accesses ctx (it : item) : access list =
   match it with
   | SOp (o, _) ->
       (match op_footprint o with
-       | Some fps -> List.map (fun f -> { space = f.fspace; sp = Linear_terms.span_of f.fbase f.flen; write = f.fwrite }) fps
+       | Some fps -> List.map access_of fps
        | None -> item_accesses ctx it)
   | SCall _ | SLoop _ -> item_accesses ctx it
 

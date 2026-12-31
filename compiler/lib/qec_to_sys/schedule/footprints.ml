@@ -51,6 +51,10 @@ let yield_decodes = ref false
    for any of them to happen; filled only under `independent-trips` (empty otherwise), and read
    only by its independence proof *)
 type fp = { fspace : string; fbase : idx; flen : idx; fwrite : bool; fopen : bool; fguard : (idx * idx) list }
+
+(* a footprint entry as the dependences read it *)
+let access_of (f : fp) : access =
+  { space = f.fspace; sp = Linear_terms.span_of f.fbase f.flen; write = f.fwrite }
 let fp_guards = ref false
 
 let footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
