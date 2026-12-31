@@ -8,10 +8,10 @@
 
 (library
  (name machine_point)
- (modules machine_point artifact_io program_source)
+ (modules :standard \ point_folder)
  (wrapped false)
  (libraries unix sha1 verdict_json)
- (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-67-69-70 -warn-error -a)))
+ (flags (:standard -w +a-4-9-32-39-40-41-42-44-45-67-69-70 -warn-error -a+26+27+33+37)))
 
 (executable
  (name point_folder)

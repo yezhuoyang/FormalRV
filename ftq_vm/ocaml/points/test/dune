@@ -1,20 +1,14 @@
-; machine_point_tests POINT_FOLDER VM RESOURCE_VM.ML SYMSUM.ML REPLAYING_PROGRAM: the point-folder
-; tool on point folders it builds in a temporary repository, with verdicts of the built VM.
+; TEST POINT_FOLDER VM RESOURCE_VM.ML SYMSUM.ML REPLAYING_PROGRAM: the point-folder tool on point
+; folders it builds in a temporary repository, with verdicts of the built VM (point_fixtures.ml).
 (executable
  (name replaying_program)
  (modules replaying_program)
  (libraries unix))
 
-(test
- (name machine_point_tests)
- (modules machine_point_tests)
+(tests
+ (names text_cases level_cases install_cases rerun_cases tool_cases)
+ (modules :standard \ replaying_program)
  (libraries machine_point verdict_json sha1 unix)
- (deps
-  ../point_folder.exe
-  ../../resource_vm.exe
-  ../../resource_vm.ml
-  ../../symsum.ml
-  replaying_program.exe)
  (action
   (run
    %{test}
