@@ -1,6 +1,7 @@
 // A proof of Lean: the program with its assertions or the derivation, in the notation of Hoare or of Dirac,
 // with every step linked to the circuit, to the program text and to an explanation.
 import {diagramHTML,wireDiagram} from '/diagram/view.js';
+import {AI,ask,asking} from './ask.js';
 
 const escape=value=>String(value??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SHAPES='.dg-op,.dg-block';
@@ -9,7 +10,6 @@ const KEYWORDS=/\b(program|params|for|when|measure|if|else|ctrl)\b/g;
 export function main(root,{proofs,holds,summary='',overview=[],lean='',view=overview.length?'overview':'outline',style='hoare'}){
  const page=document.createElement('main');page.className='pf';root.append(page);
  const state={at:0,trail:[],view,style,chosen:null,pinned:null,open:new Set()};
- const AI='<span class="pf-ai">AI comment, not checked by Lean</span>';
 
  const number=n=>n?`<span class="pf-number">${escape(n)}</span>`:'';
  const reasonHTML=reason=>{
@@ -72,20 +72,9 @@ ${note.comment?`<div class="pf-comment">${AI}<p>${escape(note.comment)}</p></div
 ${note.theorems.length?`<h4>${line.reason.kind==='lean'||line.reason.kind==='cases'?'Lean uses':'The theorem'}</h4>${note.theorems.map(t=>`<details class="pf-theorem"${note.theorems.length===1?' open':''}><summary>${escape(t.name)}</summary>${t.doc?`<p>${escape(t.doc)}</p>`:''}${t.given?`<div>${t.given}</div>`:''}<div>${t.statement}</div></details>`).join('')}`:''}
 ${note.lean?`<details class="pf-lean"><summary>In Lean</summary><pre>${escape(note.lean)}</pre></details>`:''}${asking('Ask your AI agent about this step')}`;
  };
- // In a notebook, the question goes to the bar below it. Where there is none, it is a line for a cell.
- const asking=text=>window.parent===window?'':`<div class="pf-ask"><button type="button" data-ask>${text}</button></div>`;
- const ask=()=>{
+ const question=()=>{
   const proof=proofs[state.at],n=state.chosen;
-  const wish=n?`Explain step${/–/.test(n)?'s':''} ${n} of the proof of ${proof.name}.`:`Explain the proof of ${proof.name}.`;
-  let heard=false;
-  const answer=event=>{if(event.data?.formalrv==='asked')heard=true;};
-  window.addEventListener('message',answer);
-  window.parent.postMessage({formalrv:'ask',wish},'*');
-  setTimeout(()=>{
-   window.removeEventListener('message',answer);
-   const box=page.querySelector('.pf-ask');
-   if(!heard&&box)box.innerHTML=`<p>Write this in a cell of the notebook, after <code>%load_ext formalrv</code>:</p><pre>%ask ${escape(wish)}</pre>`;
-  },400);
+  ask(()=>page.querySelector('.pf-ask'),n?`Explain step${/–/.test(n)?'s':''} ${n} of the proof of ${proof.name}.`:`Explain the proof of ${proof.name}.`);
  };
 
  let steps=[];
@@ -152,7 +141,7 @@ ${lean&&!state.trail.length?`<details class="pf-notation"><summary>The theorem i
   const button=event.target.closest('button');
   if(button?.dataset.open!=null){state.trail.push(state.at);state.at=+button.dataset.open;state.pinned=null;paint();return;}
   if(button?.dataset.back!=null){const i=+button.dataset.back;state.at=state.trail[i];state.trail=state.trail.slice(0,i);state.pinned=null;paint();return;}
-  if(button&&'ask' in button.dataset){ask();return;}
+  if(button&&'ask' in button.dataset){question();return;}
   if(button?.dataset.part!=null){const at=+button.dataset.part;state.open.has(at)?state.open.delete(at):state.open.add(at);paint();return;}
   if(button?.dataset.view){state.view=button.dataset.view;state.pinned=null;paint();return;}
   if(button?.dataset.style){state.style=button.dataset.style;paint();return;}

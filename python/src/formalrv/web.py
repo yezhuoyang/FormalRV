@@ -12,11 +12,17 @@ import posixpath
 import re
 from functools import cache
 from importlib.resources import files
+from pathlib import Path
 
 SITE_ADDRESS = "https://formalrv.org/"
 EDITOR = "/assets/vendor/codemirror.js"
 STYLES = ("styles.css", "diagram/diagram.css", "explore/explore.css")
-OWN_STYLE = ("proof",)  # the pages of `web/page` with a style sheet of their own
+# The style sheets of `web/page` that a page needs.
+OWN_STYLES = {
+    "proof": ("proof",),
+    "rewriting": ("proof", "rewriting"),
+    "trace": ("proof", "rewriting"),
+}
 
 IMPORT = re.compile(r"^import\s*\{(.*?)\}\s*from\s*'(.*?)';?", re.M)
 EXPORT = re.compile(r"^export (?=(?:const|function\*?) (\w+))", re.M)
@@ -98,7 +104,7 @@ def _bundle(entry: str, editor: bool) -> str:
 @cache
 def _style(name: str) -> str:
     sheets = [source("/" + sheet) for sheet in STYLES]
-    own = [f"/page/{name}.css"] if name in OWN_STYLE else []
+    own = [f"/page/{sheet}.css" for sheet in OWN_STYLES.get(name, ())]
     return "\n".join([*sheets, *map(source, ["/page/page.css", *own])])
 
 
@@ -122,13 +128,44 @@ def frame(height: int, **source: str) -> str:
     return f'<iframe {name}="{html.escape(value)}" style="{look};height:{height}px"></iframe>'
 
 
-def open_in_browser(content: str, name: str):
+def open_in_browser(content: str, name: str) -> Path:
     """Write `content` to a temporary file and open it; returns the file."""
     import tempfile
     import webbrowser
-    from pathlib import Path
 
     target = Path(tempfile.mkdtemp(prefix="formalrv-")) / f"{name}.html"
     target.write_text(content, encoding="utf-8", newline="\n")
     webbrowser.open(target.as_uri())
     return target
+
+
+class Shown:
+    """What has an interactive page: in a cell of a notebook, in a browser, or as a file."""
+
+    _height = 760
+
+    def page(self) -> str:
+        """The interactive page, as a web page that needs no other file."""
+        raise NotImplementedError
+
+    def show(self) -> Path:
+        """Open the interactive page in a browser."""
+        return open_in_browser(self.page(), self._title.replace(" ", "-"))
+
+    @property
+    def _title(self) -> str:
+        return type(self).__name__.lower()
+
+    def _repr_html_(self) -> str:
+        """The interactive page inside a notebook."""
+        return frame(self._height, srcdoc=self.page())
+
+
+class Explained(Shown):
+    """What an AI agent can explain, by words of its own that the page marks as comments."""
+
+    def explain(self, wish: str = "") -> None:
+        """Ask your own AI agent about it; it works in the notebook, below the cell."""
+        from .notebook import explain
+
+        explain(self, self._title, wish)

@@ -130,12 +130,15 @@ import FormalRV.Examples.Shor.R
 import FormalRV.Examples.Shor.Slots
 import FormalRV.Examples.Shor.Structure
 
+-- Teleportation
+import FormalRV.Examples.Teleportation.Proof
+
 /-!
 # Aggregator of the worked examples
 
 This module imports every worked example under `FormalRV/Examples/`, each of which owns a folder
 with its `.prog`, `.qppm`, `.qec` and `.sysprog` stages and its proofs (DJ, Grover, Lookup,
-MeasAdder, MeasureReset, the Pauli examples, Primer, QECLanguage and Shor). It must list every
+MeasAdder, MeasureReset, the Pauli examples, Primer, QECLanguage, Shor and Teleportation). It must list every
 example module, because the library is rooted at `FormalRV.lean` with no glob and a module that no
 root reaches is not compiled.
 -/

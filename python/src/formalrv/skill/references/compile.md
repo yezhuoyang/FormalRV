@@ -28,6 +28,27 @@ As the last line of a cell this shows every pass, what it changed, and the verdi
 * `prog.compile(machine, point={n: 4})` for a program with sizes. Without a machine the compile stops at `.qec`.
 * `prog.code(frv.surface(d=5))` sets the code and its distance. The compiler does not choose the distance for an error rate, and the verdict says nothing about the logical error rate.
 
+## Step by step
+
+```python
+done.rewriting
+```
+
+This is the compile as a derivation: every gate becomes Pauli rotations, rotations meet and cancel, each one that is left becomes measurements, these become lattice surgery and then timed system calls. Each step names its rule and the lines of the source that it goes back to, and on the page it lights what it takes and what it makes in the drawing. The steps are the compiler's own report. `print(done.rewriting)` has their numbers.
+
+A question about a compile is answered there, as for a proof: words beside the steps, which the page marks as comments.
+
+```python
+done.rewriting.annotate(
+    "Two gates cost four measurement gadgets, because two of the six rotations cancel.",
+    steps={3: "The last Z rotation of H is the inverse of the Z rotation in CX."},
+)
+```
+
+The steps of a gadget are named with it: `steps={"adder:2": "…"}`. Check a claim in the steps before you write it.
+
+## Other machines
+
 `machines.EXAMPLE` is a small machine: 9,739 qubits, one factory for magic states, five decoders. Another one:
 
 ```python

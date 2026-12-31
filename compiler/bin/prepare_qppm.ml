@@ -1,7 +1,8 @@
 open Formalrv_compile
 
 (* Generate a review candidate without replacing the canonical proof input.  `--dump DIR` writes the
-   program after each of the passes P3 to P6 for inspection. *)
+   program after each of the passes P3 to P6 for inspection, and `rewriting.json`: which rule
+   rewrote each statement (`Rewriting`). *)
 let () =
   try
     let source, target, dump = match List.tl (Array.to_list Sys.argv) with
@@ -22,7 +23,8 @@ let () =
       ~target_path:target ~target_before ~contents ();
     Option.iter (fun directory ->
       Artifact_io.write_dumps directory
-        (List.map (fun (pass, text) -> (pass, lazy text)) (Progc.dumps source))) dump;
+        (List.map (fun (pass, text) -> (pass, lazy text)) (Progc.dumps source));
+      Progc.write_file (Filename.concat directory "rewriting.json") (Progc.history source)) dump;
     Printf.printf "Compiled %s -> %s. Generation is not semantic or resource certification.\n"
       source target
   with error ->

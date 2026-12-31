@@ -934,6 +934,10 @@ let dumps (path : string) : (string * string) list =
   | [] -> []
   | (_, passes) :: _ -> List.map (fun (pass, _) -> (pass, text pass)) passes
 
+(** Which rule rewrote each statement of the program at [path], as JSON (`Rewriting`). *)
+let history (path : string) : string =
+  Rewriting.json (bodies (elaborate (parse_file (load_prog path))))
+
 (** The optional passes of each unit.  A canonical artifact is compiled with exactly the
     options listed here, so its Lean pin states the same option set.  `S-CCZ`
     (`Pass_select.ccz_enabled`) is on for no unit yet. *)

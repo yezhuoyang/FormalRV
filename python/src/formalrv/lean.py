@@ -243,7 +243,8 @@ class Name:
 
     def __call__(self) -> Theorem:
         """Look the name up."""
-        return self._lean._look_up(self._name)
+        [theorem] = self._lean.look_up(self._name)
+        return theorem
 
     def __repr__(self) -> str:
         return self._name
@@ -363,6 +364,20 @@ class Lean:
         _raise_first(errors)
         return list(_theorems(results, text).values())
 
+    def look_up(self, *names: str) -> list[Theorem]:
+        """Theorems and definitions of the library by their full names, all in one run of Lean."""
+        modules = {name: self._module_of(name) for name in names}
+        derive = (self.home / LIBRARY / (DERIVATION.replace(".", "/") + ".olean")).exists()
+        imports = sorted({*modules.values(), *[DERIVATION] * derive})
+        text = "".join(f"import {module}\n" for module in imports)
+        results, errors = self._run(text + _describe(list(names), derive=derive))
+        _raise_first(errors)
+        found = {}
+        for name, module in modules.items():
+            path = self.home / (module.replace(".", "/") + ".lean")
+            found[name] = _theorems(results, path.read_text(encoding="utf-8"))[name]
+        return [*found.values()]
+
     def _check(self, text: str, name: str) -> Reading:
         stated = re.findall(r"(?m)^(?:theorem|def) (\w+)", text)
         results, errors = self._run(text + _describe(stated))
@@ -384,15 +399,6 @@ class Lean:
             resource_row=facts.get("resource_row"),
             cost=costs[0] if costs else None,
         )
-
-    def _look_up(self, name: str) -> Theorem:
-        module = self._module_of(name)
-        source = (self.home / (module.replace(".", "/") + ".lean")).read_text(encoding="utf-8")
-        derive = (self.home / LIBRARY / (DERIVATION.replace(".", "/") + ".olean")).exists()
-        imports = f"import {module}\n" + (f"import {DERIVATION}\n" if derive else "")
-        results, errors = self._run(imports + _describe([name], derive=derive))
-        _raise_first(errors)
-        return _theorems(results, source)[name]
 
     @cached_property
     def _indexes(self) -> list[Path]:

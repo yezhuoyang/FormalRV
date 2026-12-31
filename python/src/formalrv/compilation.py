@@ -10,10 +10,13 @@ import re
 import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 from .document import Document
+from .rewriting import Rewriting, read_rewriting
 from .toolchain import CompileError, run
+from .web import Shown, page
 
 SYSTEM_OPTIONS = "derive-contracts,region-qubits"
 CODE_LINE = re.compile(r"^code\s+(\w+)\s+d\s*=\s*(\d+)\s*$", re.M)
@@ -62,7 +65,7 @@ class Verdict:
 
 
 @dataclass(frozen=True, repr=False)
-class Compilation:
+class Compilation(Shown):
     """One compile, from the source down to the last stage that ran.
 
     In a notebook it shows as the website's Explorer: every pass, what it changed, and the verdict.
@@ -97,6 +100,11 @@ class Compilation:
         text = self.trace["layers"].get(name)
         return None if text is None else Document(name, text)
 
+    @cached_property
+    def rewriting(self) -> Rewriting | None:
+        """Every rule the compiler used, from the first gate to the timed system calls."""
+        return read_rewriting(self.trace)
+
     @property
     def prog(self) -> Document | None:
         """The algorithm."""
@@ -119,20 +127,8 @@ class Compilation:
 
     def page(self) -> str:
         """The steps as a web page that needs no other file."""
-        from .web import page
-
-        return page("trace", {"trace": self.trace})
-
-    def show(self) -> Path:
-        """Open the steps in a browser."""
-        from .web import open_in_browser
-
-        return open_in_browser(self.page(), "compilation")
-
-    def _repr_html_(self) -> str:
-        from .web import frame
-
-        return frame(760, srcdoc=self.page())
+        told = self.rewriting and self.rewriting.page_state()
+        return page("trace", {"trace": self.trace, "rewriting": told})
 
 
 def _message(log: str) -> str:
@@ -223,6 +219,8 @@ class _Run:
             name = re.sub(r"__(.*?)_$", r" (\1)", name).replace("_", " ")
             text = path.read_text(encoding="utf-8")
             self.trace["stages"][-1]["passes"].append({"id": number, "name": name, "text": text})
+        if (report := folder / "rewriting.json").exists():
+            self.trace["stages"][-1]["rewriting"] = json.loads(report.read_text(encoding="utf-8"))
 
     def refuse(self, layer: str, message: str, *, line: int | None = None, code=None) -> None:
         """Record that the last stage refused the program of `layer`."""

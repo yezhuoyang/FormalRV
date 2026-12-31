@@ -68,6 +68,10 @@ import FormalRV.QParamSpec.Hoare
 import FormalRV.QParamSpec.Hoare.Tactics
 import FormalRV.QParamSpec.Hoare.Within
 import FormalRV.QParamSpec.Hoare.PreparedComposition
+-- States as sums of kets, the tactic that steps through a program of known size, and a proof as
+--   data for a reader (the Python package).
+import FormalRV.QParamSpec.Hoare.KetProgram
+import FormalRV.QParamSpec.Hoare.Derivation
 -- The writer rail for strided bands `q[lo, hi : s)`; `Rail` §9b is contiguous-only, and
 --   `Gidney2025.prog` lays out read/target/carry per bit, so a value lives on `3k+1`.
 import FormalRV.QParamSpec.Basis.StridedBand

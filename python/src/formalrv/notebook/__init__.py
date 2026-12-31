@@ -28,7 +28,7 @@ from threading import Thread
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ..proof import Proof
+    from ..web import Explained
     from .agents import Agent
     from .front import Pages
     from .link import Link
@@ -359,19 +359,19 @@ def ask(wish: str, **options: Any) -> None:
     here.ask(wish)
 
 
-def explain(proof: Proof, wish: str = "") -> None:
-    """Asks the agent about a proof, which it finds under the name that it has in the notebook."""
+def explain(thing: Explained, title: str, wish: str = "") -> None:
+    """Asks the agent about a thing, which it finds under its name in the notebook."""
     here = session()
     names = here.shell.user_ns
-    place = next((name for name, value in names.items() if value is proof), "")
+    place = next((name for name, value in names.items() if value is thing), "")
     for name, value in names.items():
-        # a Theorem keeps its proof
-        if not place and getattr(value, "__dict__", {}).get("proof") is proof:
-            place = f"{name}.proof"
+        # a Theorem keeps its proof, a Compilation its rewriting
+        for part, held in getattr(value, "__dict__", {}).items():
+            if not place and held is thing:
+                place = f"{name}.{part}"
     if not place:
-        place, names["_proof"] = "_proof", proof
-    title = proof.name.rpartition(".")[2]
-    here.ask(f"Explain the proof of {title}, which is `{place}`. {wish}".strip())
+        place, names["_thing"] = "_thing", thing
+    here.ask(f"Explain the {title}, which is `{place}`. {wish}".strip())
 
 
 def lean(line: str, cell: str) -> None:

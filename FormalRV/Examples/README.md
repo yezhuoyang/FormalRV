@@ -14,6 +14,7 @@ layout, a worked input, the general proof, the resource counts and the commands 
 | Guide | What it works through | Layers and evidence |
 |---|---|---|
 | [Measure and reset](MeasureReset/README.md) | One logical qubit measured and reset: measure, then X when the record is 1. The shortest complete path through every layer | `.prog` → `.qppm` → `.qec` (Surface `[[9,1,3]]`) → `.sysprog`, validated by the VM at 18 qubits and 36,875 ns; the Lean proofs are the Primer's `mz` gadget proofs |
+| [Teleportation](Teleportation/README.md) | The state after every gate and every measurement, as a Hoare proof on kets for an unknown qubit | The density semantics of the circuit in Lean; the proof as an interactive page in Python |
 | [Quantum primer](Primer/README.md) | Four short gadgets: move a qubit with two CX gates; measure, record and reset; compose rotations with an error budget; fuse H–CX–H | `.prog` specifications and Hoare composition, `.qppm` feedback, approximation error, a semantic compiler optimization |
 | [Deutsch–Jozsa with a parity oracle](DJ/README.md) | Phase kickback, interference, exact outcome probabilities, measurement and reset, proved for every mask | Loops, oracle calls and classical records; the compiled `.qppm` and its proof boundary |
 | [Cuccaro ripple-carry adder](Cuccaro/README.md) | Gate identities, carry invariants, reverse cleanup and addition modulo 2^n, proved for every width | Composable gadgets, coherent arithmetic, costs derived from the same circuit |

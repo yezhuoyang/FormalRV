@@ -1009,11 +1009,11 @@
   },
   {
     "name": ".prog->.qppm pass chain (P0-P6, intended replacement)",
-    "paths": "compiler/lib/prog_to_qppm/{passes,pass_ir,pass_dict,pass_merge,pass_select,pass_alloc,prog_check,ppm_ssa}.ml",
+    "paths": "compiler/lib/prog_to_qppm/{passes,pass_ir,pass_dict,pass_merge,pass_select,pass_alloc,prog_check,ppm_ssa,rewriting}.ml, compiler/test/rewriting.ml",
     "status": "active",
-    "purpose": "The same front end as single-responsibility passes (docs/design/PROG_TO_QPPM_PASSES.md): P1 Prog_check, P3 Pass_dict (gate dictionary), P4 Pass_merge, P5 Pass_select, P6 Pass_alloc, Ppm_ssa allocation contract check. Reused by source audit adapters and production assembly; depends on Progc/Ppmc. Passes.trace uses existing opt-in Compile_profile markers for P3/P4/P5/P6. P6 preserves both conditional branches while reusing the other arm's cursor when one input arm is exactly empty; other joins remain unchanged. Existing pipeline/allocation tests cover the rule, while full expanded Beverland still exceeds a bounded memory cap. New .prog->.qppm work should go here.",
+    "purpose": "The same front end as single-responsibility passes (docs/design/PROG_TO_QPPM_PASSES.md): P1 Prog_check, P3 Pass_dict (gate dictionary), P4 Pass_merge, P5 Pass_select, P6 Pass_alloc, Ppm_ssa allocation contract check. Rewriting reports, for a reader, which rotations each gate became, which of them met and which lines each template wrote (prepare_qppm --dump writes it as rewriting.json; the Python package shows it). Reused by source audit adapters and production assembly; depends on Progc/Ppmc. Passes.trace uses existing opt-in Compile_profile markers for P3/P4/P5/P6. P6 preserves both conditional branches while reusing the other arm's cursor when one input arm is exactly empty; other joins remain unchanged. Existing pipeline/allocation tests cover the rule, while full expanded Beverland still exceeds a bounded memory cap. New .prog->.qppm work should go here.",
     "add_here": "",
-    "entry_points": "Passes.to_ppm, Passes.elaborate, Passes.trace",
+    "entry_points": "Passes.to_ppm, Passes.elaborate, Passes.trace, Progc.history",
     "level": "component"
   },
   {
@@ -2169,12 +2169,21 @@
     "entry_points": "FormalRV/Examples/MeasureReset/README.md, FormalRV/Examples/MeasureReset/Proof.lean"
   },
   {
+    "name": "Teleportation example",
+    "paths": "FormalRV/Examples/Teleportation/",
+    "status": "active",
+    "level": "component",
+    "purpose": "Teleportation as a Hoare proof on kets: the worked example of the tactic `kets` (FormalRV/QParamSpec/Hoare/KetTactic.lean) and of the proof pages of the Python package.",
+    "add_here": "",
+    "entry_points": "FormalRV/Examples/Teleportation/README.md, FormalRV/Examples/Teleportation/Proof.lean"
+  },
+  {
     "name": "Python package",
     "paths": "python/",
     "status": "active",
     "level": "component",
-    "purpose": "The `formalrv` package for Python: one class for each language (Prog, Qppm, Qec, Sys) with one method per statement, which record source text; Document.compile (compilation.py) runs the OCaml compiler and the resource VM as programs and returns every stage, every pass and the VM's verdict; web.py shows a program, a compile or the live Explorer (explorer.py) with the website's own modules (python/src/formalrv/web/site, copied by python/update_web.sh). Python decides nothing about a program: the compiler and the VM do.",
-    "add_here": "A statement of a language goes into that language's class (prog.py, qppm.py, qec.py, system.py); what several languages share goes into source.py, arithmetic and states into expr.py. A new page is an entry module in web/page; web/site is changed on the website, then copied. No checker and no code definition is written in Python.",
+    "purpose": "The `formalrv` package for Python: one class for each language (Prog, Qppm, Qec, Sys) with one method per statement, which record source text; Document.compile (compilation.py) runs the OCaml compiler and the resource VM as programs and returns every stage, every pass and the VM's verdict; web.py shows a program, a compile or the live Explorer (explorer.py) with the website's own modules (python/src/formalrv/web/site, copied by python/update_web.sh). lean.py asks a FormalRV checkout: it looks theorems up, and lean.prove proves a claim in kets about a program; proof.py lays the proof that the kernel checked out as mathematics (mathematics.py, notation.py, listing.py), linked to the circuit. rewriting.py and correspondence.py show a compile rule by rule. notebook/ lets the user's own AI agent work in a Jupyter notebook, with the manual in skill/. Python decides nothing about a program: Lean, the compiler and the VM do, and what an agent adds is marked as a comment.",
+    "add_here": "A statement of a language goes into that language's class (prog.py, qppm.py, qec.py, system.py); what several languages share goes into source.py, arithmetic and states into expr.py. A new page is an entry module in web/page, shown by a class with the base Shown of web.py; web/site is changed on the website, then copied. No checker and no code definition is written in Python.",
     "entry_points": "python/README.md, python/notebooks/tour.ipynb, python/src/formalrv/__init__.py, python/tests"
   }
 ]

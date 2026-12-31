@@ -120,6 +120,29 @@ theorem Triple.range_within (cell : Nat → BaseCom dim) (I : Nat → Predicate 
 
 The tactics `hoare_within_seq M, ε₁, ε₂` and `hoare_within_loop I, ε` apply these two rules.
 
+## Kets
+
+For a circuit on a known number of wires, the proof can be written as a physicist writes it: the ket after
+every gate. `Ensemble Ψ` ([Kets.lean](Kets.lean)) holds of the state `∑ |ψ⟩⟨ψ|` over a list `Ψ` of kets, one
+for every sequence of measurement outcomes, and the squared norm of a ket is the probability of its
+outcomes. The tactic `kets` ([KetTactic.lean](KetTactic.lean)) finds the kets after every command and proves
+each step; the coefficients are integer combinations of 1, `e^(iπ/4)`, `i` and `e^(3iπ/4)`, times the symbols
+of the start, over a power of `√2`.
+
+```lean
+theorem bell_pair :
+    {{ Ensemble [kets 2 0 [(1, bits!"00")]] }}
+      H 0 ;; CNOT 0 1
+    {{ Ensemble [kets 2 1 [(1, bits!"00"), (1, bits!"11")]] }} := by
+  kets
+```
+
+`ket_program` ([KetProgram.lean](KetProgram.lean)) reads an unrolled `.prog` program into such a command
+([KetCommands.lean](KetCommands.lean)) and proves that it means the same as the language's own lowering. A
+worked example is [Examples/Teleportation](../../Examples/Teleportation/README.md). `Derivation.read`
+([Derivation.lean](Derivation.lean)) returns a finished proof as data, which the
+[Python package](../../../python/README.md) prints as mathematics.
+
 The notation is sugar: every form unfolds to `Triple`, `Entails` and the rules of
 [Hoare.lean](../Hoare.lean).
 

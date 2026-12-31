@@ -13,7 +13,6 @@ from collections.abc import Callable, Iterator, Mapping
 from copy import copy
 from dataclasses import dataclass, field, replace
 from functools import cached_property
-from pathlib import Path
 from string import ascii_lowercase
 
 from .listing import Listing
@@ -33,6 +32,7 @@ from .notation import (
     with_records,
     write,
 )
+from .web import Explained, page
 
 STYLES = (HOARE, DIRAC)
 _TRIPLE = "FormalRV.QParamSpec.Hoare.Triple"
@@ -199,7 +199,7 @@ def _forms(make: Callable[[], Layout]) -> dict[str, Layout]:
     return {style: styled(style, make) for style in STYLES}
 
 
-class Proof:
+class Proof(Explained):
     """The proof of one theorem of Lean, laid out for a reader.
 
     A notebook shows the interactive page; `print(proof)` gives text, `proof.latex` the outline for
@@ -219,7 +219,7 @@ class Proof:
         qubits: int | None = None,
         lean: str = "",
     ):
-        """`qubits` tells where the records of a program begin; `lean` is the text of the theorem."""
+        """`qubits`: where the records of a program begin; `lean`: the text of the theorem."""
         self._data = data if qubits is None else with_records(data, qubits)
         self.name: str = data["name"]
         self.holds = holds
@@ -339,12 +339,6 @@ class Proof:
         if at < len(numbers):
             raise ValueError(f"the steps from {numbers[at]} on are in no part")
 
-    def explain(self, wish: str = "") -> None:
-        """Ask your own AI agent about this proof; it works in the notebook, below the cell."""
-        from .notebook import explain
-
-        explain(self, wish)
-
     def theorem(self, name: str) -> tuple[Layout | None, Layout, str] | None:
         """A rule or a theorem that a line names: its hypotheses, its statement and its comment."""
         data = self._data["rules"].get(name) or self._data["lemmas"].get(name)
@@ -420,24 +414,15 @@ class Proof:
             rows.append(rf"{number} & {body} & \text{{{reason}}} \\")
         return "\n".join([r"\begin{array}{rll}", *rows, r"\end{array}"])
 
+    @property
+    def _title(self) -> str:
+        return f"proof of {short(self.name)}"
+
     def page(self) -> str:
         """The interactive page, as a web page that needs no other file."""
         from .proof_page import page_state
-        from .web import page
 
         return page("proof", page_state(self))
-
-    def show(self) -> Path:
-        """Open the interactive page in a browser."""
-        from .web import open_in_browser
-
-        return open_in_browser(self.page(), f"proof-{short(self.name)}")
-
-    def _repr_html_(self) -> str:
-        """The interactive page inside a notebook."""
-        from .web import frame
-
-        return frame(760, srcdoc=self.page())
 
 
 class _Outline:

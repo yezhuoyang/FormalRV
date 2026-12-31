@@ -1096,6 +1096,12 @@
  (libraries formalrv_compile))
 
 (test
+ (name rewriting)
+ (modules rewriting)
+ (deps (universe))
+ (libraries formalrv_compile qppm_statevector))
+
+(test
  (name pass_pipeline)
  (modules pass_pipeline)
  (libraries formalrv_compile))

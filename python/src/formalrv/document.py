@@ -5,14 +5,17 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
+from .web import Shown, page
+
 LAYERS = ("prog", "qppm", "qec", "sysprog")
 SHORT = 60  # lines of a program that are shown with its name
 
 
-class Document:
+class Document(Shown):
     """The text of a program at one layer."""
 
     layer: str
+    _height = 560
 
     def __init__(self, layer: str, text: str):
         self.layer = layer
@@ -67,20 +70,10 @@ class Document:
 
         return Explorer(self, machine, point)
 
+    @property
+    def _title(self) -> str:
+        return f"program {self.layer}"
+
     def page(self) -> str:
         """The drawing and the text, linked, as a web page that needs no other file."""
-        from .web import page
-
         return page("program", {"text": self.source(), "layer": self.layer})
-
-    def show(self) -> Path:
-        """Open the drawing in a browser."""
-        from .web import open_in_browser
-
-        return open_in_browser(self.page(), f"program-{self.layer}")
-
-    def _repr_html_(self) -> str:
-        """The drawing inside a notebook."""
-        from .web import frame
-
-        return frame(560, srcdoc=self.page())

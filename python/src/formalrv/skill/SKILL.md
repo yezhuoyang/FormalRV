@@ -22,7 +22,7 @@ Three programs judge, and nothing else does: **Lean** says what is proved, the *
 | `programs` | everything `Prog` can write, with specifications and sizes |
 | `proofs` | `lean.prove`: a claim in kets, checked by Lean; what to do if it is refused |
 | `explain` | comments and an overview inside a proof |
-| `compile` | machines, verdicts, refusals |
+| `compile` | machines, verdicts, the compile step by step, refusals |
 | `results` | the audited papers and the designs, as numbers |
 | `layers` | writing `.qppm`, `.qec` and `.sysprog` directly |
 | `lean` | the Hoare logic in Lean itself: `%%lean` |
