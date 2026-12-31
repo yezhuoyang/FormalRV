@@ -16,7 +16,7 @@ import warnings
 import pytest
 
 pytest.importorskip("jupyterlab", reason="needs JupyterLab")
-playwright = pytest.importorskip("playwright.sync_api", reason="needs Playwright")
+pytest.importorskip("playwright.sync_api", reason="needs Playwright")
 
 from formalrv.notebook import work  # noqa: E402
 from formalrv.notebook.front import install  # noqa: E402
@@ -25,20 +25,6 @@ from .conftest import program  # noqa: E402
 
 pytestmark = pytest.mark.browser
 TOKEN = "for-this-test"
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with playwright.sync_playwright() as play:
-        for options in ({}, {"channel": "chrome"}):
-            try:
-                found = play.chromium.launch(**options)
-            except playwright.Error:
-                continue
-            yield found
-            found.close()
-            return
-        pytest.skip("no browser: playwright install chromium")
 
 
 @pytest.fixture(scope="module")

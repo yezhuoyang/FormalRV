@@ -26,7 +26,7 @@ OWN_STYLES = {
     "trace": ("proof", "rewriting"),
 }
 
-IMPORT = re.compile(r"^import\s*\{(.*?)\}\s*from\s*'(.*?)';?", re.M)
+IMPORT = re.compile(r"""^import\s*\{([^{}]*)\}\s*from\s*['"](.*?)['"];?""", re.M)
 EXPORT = re.compile(r"^export (?=(?:const|function\*?) (\w+))", re.M)
 EXPORT_LIST = re.compile(r"\bexport\s*\{([^{}]*)\};?\s*$", re.M)
 

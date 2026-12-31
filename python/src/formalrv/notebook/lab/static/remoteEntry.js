@@ -3,10 +3,10 @@
 // Written by hand, without a build: the last lines are the container that JupyterLab expects from
 // Module Federation. It sends nothing anywhere but to the kernel of its notebook.
 (() => {
-  "use strict";
   const TARGET = "formalrv:notebook";
   const LOAD = "get_ipython().run_line_magic('load_ext', 'formalrv')";
-  const MISSING = 'This kernel has no formalrv with its extra for notebooks: %pip install "formalrv[notebook]"';
+  const MISSING =
+    'This kernel has no formalrv with its extra for notebooks: %pip install "formalrv[notebook]"';
   const LETTERS = 60000; // of one output, for the agent
   const PACE = 14; // milliseconds for a letter that the agent types ...
   const LONGEST = 3500; // ... and at most for a cell
@@ -33,7 +33,7 @@
     .frv-bar label { display: flex; gap: 4px; align-items: center; color: var(--jp-ui-font-color2); white-space: nowrap; }
     .frv-now { box-shadow: inset 3px 0 var(--jp-brand-color1); }`;
 
-  const sleep = time => new Promise(done => setTimeout(done, time));
+  const sleep = (time) => new Promise((done) => setTimeout(done, time));
 
   const make = (name, { className = "", ...rest } = {}, ...inside) => {
     const made = Object.assign(document.createElement(name), rest);
@@ -42,18 +42,22 @@
     return made;
   };
 
-  const whole = text => (Array.isArray(text) ? text.join("") : String(text ?? ""));
-  const short = text => {
-    const all = whole(text), half = LETTERS / 2;
-    return all.length <= LETTERS ? all : `${all.slice(0, half)}\n... [left out] ...\n${all.slice(-half)}`;
+  const whole = (text) => (Array.isArray(text) ? text.join("") : String(text ?? ""));
+  const short = (text) => {
+    const all = whole(text),
+      half = LETTERS / 2;
+    return all.length <= LETTERS
+      ? all
+      : `${all.slice(0, half)}\n... [left out] ...\n${all.slice(-half)}`;
   };
 
   // An output for the agent: texts, and only the names of what is large.
-  const slim = output => {
+  const slim = (output) => {
     if (output.output_type === "stream") return { ...output, text: short(output.text) };
     if (output.output_type === "error") return output;
     const data = {};
-    for (const kind of ["text/plain", "text/markdown"]) if (output.data[kind]) data[kind] = short(output.data[kind]);
+    for (const kind of ["text/plain", "text/markdown"])
+      if (output.data[kind]) data[kind] = short(output.data[kind]);
     for (const kind of ["text/html", "image/png"]) if (output.data[kind]) data[kind] = "";
     return { output_type: output.output_type, data };
   };
@@ -61,7 +65,20 @@
   // The bar of one notebook, and what the agent does on this page.
   class Bar {
     constructor(panel, { NotebookActions, Widget }) {
-      Object.assign(this, { panel, NotebookActions, comm: null, working: false, running: false, stopped: false, question: "", last: "", home: "", place: 0, cell: null, confirmed: null });
+      Object.assign(this, {
+        panel,
+        NotebookActions,
+        comm: null,
+        working: false,
+        running: false,
+        stopped: false,
+        question: "",
+        last: "",
+        home: "",
+        place: 0,
+        cell: null,
+        confirmed: null,
+      });
       this.widget = new Widget({ node: this.build() });
       this.widget.addClass("frv-bar");
       this.widget.hide();
@@ -79,16 +96,27 @@
       void panel.sessionContext.ready.then(connect);
     }
 
-    get book() { return this.panel.content; }
-    get kernel() { return this.panel.sessionContext.session?.kernel; }
-    get me() { return this.kernel?.clientId; }
+    get book() {
+      return this.panel.content;
+    }
+    get kernel() {
+      return this.panel.sessionContext.session?.kernel;
+    }
+    get me() {
+      return this.kernel?.clientId;
+    }
 
     // What one sees
 
     build() {
-      const button = (text, className, onclick, rest) => make("button", { type: "button", textContent: text, className, onclick, ...rest });
-      this.wish = make("textarea", { rows: 1, placeholder: "Describe a program or a proof that you want, or ask about one", ariaLabel: "Your question to the agent" });
-      this.wish.addEventListener("keydown", event => {
+      const button = (text, className, onclick, rest) =>
+        make("button", { type: "button", textContent: text, className, onclick, ...rest });
+      this.wish = make("textarea", {
+        rows: 1,
+        placeholder: "Describe a program or a proof that you want, or ask about one",
+        ariaLabel: "Your question to the agent",
+      });
+      this.wish.addEventListener("keydown", (event) => {
         event.stopPropagation(); // these are no shortcuts of the notebook
         if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
           event.preventDefault();
@@ -104,13 +132,38 @@
       this.yes = button("Run it", "frv-first", () => this.confirmed?.(true), { hidden: true });
       this.no = button("Do not run it", "", () => this.confirmed?.(false), { hidden: true });
       this.wishes = make("div", { className: "frv-row frv-wishes", hidden: true });
-      const close = button("×", "", () => this.widget.hide(), { title: "Hide this bar", ariaLabel: "Hide this bar" });
+      const close = button("×", "", () => this.widget.hide(), {
+        title: "Hide this bar",
+        ariaLabel: "Hide this bar",
+      });
       const fresh = button("New", "", () => this.restart(), { title: "Begin a new conversation" });
-      const asks = make("label", { title: "The agent waits for you before each of its cells" }, this.confirm, "ask before each cell");
-      return make("div", {}, make("div", {},
-        this.wishes,
-        make("div", { className: "frv-row" }, this.wish, this.go, this.halt),
-        make("div", { className: "frv-row" }, this.says, this.yes, this.no, asks, this.agents, fresh, close)));
+      const asks = make(
+        "label",
+        { title: "The agent waits for you before each of its cells" },
+        this.confirm,
+        "ask before each cell",
+      );
+      return make(
+        "div",
+        {},
+        make(
+          "div",
+          {},
+          this.wishes,
+          make("div", { className: "frv-row" }, this.wish, this.go, this.halt),
+          make(
+            "div",
+            { className: "frv-row" },
+            this.says,
+            this.yes,
+            this.no,
+            asks,
+            this.agents,
+            fresh,
+            close,
+          ),
+        ),
+      );
     }
 
     grow() {
@@ -148,7 +201,7 @@
     async connect() {
       const kernel = this.kernel;
       if (!kernel) return;
-      kernel.registerCommTarget(TARGET, comm => this.attach(comm));
+      kernel.registerCommTarget(TARGET, (comm) => this.attach(comm));
       // the kernel may have the extension from before this page was loaded
       const found = await kernel.requestCommInfo({ target_name: TARGET }).catch(() => null);
       const [id] = Object.keys(found?.content.comms ?? {});
@@ -159,7 +212,7 @@
       this.comm = comm;
       // It must not return a promise: the connection waits for it before the next message, and so
       // the cell of the agent would never end.
-      comm.onMsg = message => {
+      comm.onMsg = (message) => {
         const data = message.content.data;
         if (data.page === this.me) void this.answer(data);
       };
@@ -168,12 +221,19 @@
       this.widget.show();
     }
 
-    tell(data) { this.comm?.send({ page: this.me, ...data }); }
+    tell(data) {
+      this.comm?.send({ page: this.me, ...data });
+    }
 
     async load() {
       if (this.comm && !this.comm.isDisposed) return true;
       await this.panel.sessionContext.ready;
-      const reply = await this.kernel?.requestExecute({ code: LOAD, silent: true, store_history: false, stop_on_error: false }).done;
+      const reply = await this.kernel?.requestExecute({
+        code: LOAD,
+        silent: true,
+        store_history: false,
+        stop_on_error: false,
+      }).done;
       for (let i = 0; reply?.content.status === "ok" && i < 50 && !this.comm; i++) await sleep(100);
       return !!this.comm;
     }
@@ -200,14 +260,19 @@
     async ask(wish) {
       if (this.working || !wish.trim()) return;
       this.busy(true);
-      this.say(this.kernel?.status === "busy" ? "The kernel is busy. Your question waits." : "Starting ...");
+      this.say(
+        this.kernel?.status === "busy"
+          ? "The kernel is busy. Your question waits."
+          : "Starting ...",
+      );
       if (!(await this.load())) {
         this.busy(false);
         this.say(MISSING, true);
         return;
       }
       const options = { confirm: this.confirm.checked, new: !!this.fresh };
-      if (this.agents.value && this.agents.value !== this.agent) options.agent = this.agent = this.agents.value;
+      if (this.agents.value && this.agents.value !== this.agent)
+        options.agent = this.agent = this.agents.value;
       this.fresh = this.stopped = false;
       this.wish.value = "";
       this.grow();
@@ -249,17 +314,21 @@
     // What the kernel wants
 
     find(id) {
-      const place = this.book.widgets.findIndex(cell => cell.model.id === id);
+      const place = this.book.widgets.findIndex((cell) => cell.model.id === id);
       if (place < 0) throw new Error("this cell was deleted");
       return place;
     }
 
     insert(kind, source) {
       const model = this.book.model.sharedModel;
-      const before = this.book.widgets.findIndex(cell => cell.model.id === this.last);
+      const before = this.book.widgets.findIndex((cell) => cell.model.id === this.last);
       const place = before < 0 ? model.cells.length : before + 1;
       const follow = this.follows(this.book.widgets[before]);
-      model.insertCell(place, { cell_type: kind, source, metadata: { formalrv: { question: this.question } } });
+      model.insertCell(place, {
+        cell_type: kind,
+        source,
+        metadata: { formalrv: { question: this.question } },
+      });
       const cell = this.book.widgets[place];
       if (kind === "markdown") cell.rendered = true;
       this.last = cell.model.id;
@@ -268,25 +337,34 @@
     }
 
     // The part of the page in which the cells move.
-    get view() { return this.book.node.querySelector(".jp-WindowedPanel-outer") ?? this.book.node; }
+    get view() {
+      return this.book.node.querySelector(".jp-WindowedPanel-outer") ?? this.book.node;
+    }
 
     sees(cell) {
-      const view = this.view.getBoundingClientRect(), box = cell?.node.getBoundingClientRect();
+      const view = this.view.getBoundingClientRect(),
+        box = cell?.node.getBoundingClientRect();
       return box?.height > 0 && box.bottom > view.top && box.top < view.bottom;
     }
 
     // Whether the user follows the agent: this cell can be seen, or nobody has scrolled since the agent did.
     // Otherwise the user is elsewhere in the notebook, and stays there.
-    follows(cell) { return this.sees(cell) || Math.abs(this.view.scrollTop - this.place) < 5; }
+    follows(cell) {
+      return this.sees(cell) || Math.abs(this.view.scrollTop - this.place) < 5;
+    }
 
     // Moves all of a cell or of its output into view, or its beginning if it is too long.
     async show(cell, part = cell.node) {
-      if (!this.sees(cell)) await this.book.scrollToItem(this.book.widgets.indexOf(cell), "auto").catch(() => {});
+      if (!this.sees(cell))
+        await this.book.scrollToItem(this.book.widgets.indexOf(cell), "auto").catch(() => {});
       this.place = this.view.scrollTop;
-      for (const time of [50, 400]) { // it is drawn in the meantime
+      for (const time of [50, 400]) {
+        // it is drawn in the meantime
         await sleep(time);
         if (!this.follows(cell)) return;
-        part.scrollIntoView({ block: part.offsetHeight > this.view.offsetHeight ? "start" : "nearest" });
+        part.scrollIntoView({
+          block: part.offsetHeight > this.view.offsetHeight ? "start" : "nearest",
+        });
         this.place = this.view.scrollTop;
       }
     }
@@ -294,18 +372,35 @@
     do_welcome({ agents, examples, confirm }) {
       this.confirm.checked = confirm;
       const names = Object.keys(agents);
-      this.agents.replaceChildren(...names.map(value => make("option", { value, textContent: agents[value] })));
+      this.agents.replaceChildren(
+        ...names.map((value) => make("option", { value, textContent: agents[value] })),
+      );
       this.agents.hidden = names.length < 2;
       if (names.includes(this.agent)) this.agents.value = this.agent;
       else this.agent = names[0];
-      this.wishes.replaceChildren("For example:", ...examples.map(wish => make("button", {
-        type: "button", className: "frv-wish", textContent: wish,
-        onclick: () => { this.wish.value = wish; this.grow(); this.wish.focus(); }
-      })));
+      this.wishes.replaceChildren(
+        "For example:",
+        ...examples.map((wish) =>
+          make("button", {
+            type: "button",
+            className: "frv-wish",
+            textContent: wish,
+            onclick: () => {
+              this.wish.value = wish;
+              this.grow();
+              this.wish.focus();
+            },
+          }),
+        ),
+      );
       if (!this.working) {
-        this.wishes.hidden = this.book.widgets.some(cell => cell.model.getMetadata("formalrv"));
-        this.say(names.length ? "Your own agent types cells here and runs them with your rights: this is no sandbox. Lean checks its proofs."
-          : "No agent is installed: Claude Code or Codex. %ask says more.", !names.length);
+        this.wishes.hidden = this.book.widgets.some((cell) => cell.model.getMetadata("formalrv"));
+        this.say(
+          names.length
+            ? "Your own agent types cells here and runs them with your rights: this is no sandbox. Lean checks its proofs."
+            : "No agent is installed: Claude Code or Codex. %ask says more.",
+          !names.length,
+        );
       }
     }
 
@@ -335,13 +430,13 @@
     }
 
     do_read() {
-      const cells = this.book.widgets.map(cell => ({
+      const cells = this.book.widgets.map((cell) => ({
         cell: cell.model.id,
         kind: cell.model.type,
         source: cell.model.sharedModel.getSource(),
         own: cell.model.id !== this.question && !!cell.model.getMetadata("formalrv"),
         count: cell.model.executionCount ?? 0,
-        outputs: cell.model.outputs?.toJSON().map(slim) ?? []
+        outputs: cell.model.outputs?.toJSON().map(slim) ?? [],
       }));
       return { cells };
     }
@@ -362,18 +457,26 @@
     // Writes the source as a person types: only what differs, letter by letter, and all at once after a stop or on
     // a page that nobody sees.
     async type(cell, source) {
-      const text = cell.model.sharedModel, old = text.getSource(), end = Math.min(old.length, source.length);
-      let head = 0, tail = 0;
+      const text = cell.model.sharedModel,
+        old = text.getSource(),
+        end = Math.min(old.length, source.length);
+      let head = 0,
+        tail = 0;
       while (head < end && old[head] === source[head]) head++;
-      while (tail < end - head && old[old.length - 1 - tail] === source[source.length - 1 - tail]) tail++;
+      while (tail < end - head && old[old.length - 1 - tail] === source[source.length - 1 - tail])
+        tail++;
       const fresh = source.slice(head, source.length - tail);
       text.updateSource(head, old.length - tail, "");
       this.mark(cell);
-      const begin = performance.now(), all = Math.min(LONGEST, PACE * fresh.length);
-      for (let done = 0; done < fresh.length;) {
+      const begin = performance.now(),
+        all = Math.min(LONGEST, PACE * fresh.length);
+      for (let done = 0; done < fresh.length; ) {
         const share = all ? (performance.now() - begin) / all : 1;
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const next = this.stopped || document.hidden || calm ? fresh.length : Math.min(fresh.length, Math.max(done + 1, Math.floor(share * fresh.length)));
+        const next =
+          this.stopped || document.hidden || calm
+            ? fresh.length
+            : Math.min(fresh.length, Math.max(done + 1, Math.floor(share * fresh.length)));
         text.updateSource(head + done, head + done, fresh.slice(done, next));
         done = next;
         if (this.follows(cell)) {
@@ -394,7 +497,9 @@
       this.says.classList.add("frv-asks");
       this.yes.hidden = this.no.hidden = false;
       this.widget.show();
-      const yes = await new Promise(done => { this.confirmed = done; });
+      const yes = await new Promise((done) => {
+        this.confirmed = done;
+      });
       this.confirmed = null;
       this.question_open = false;
       this.says.classList.remove("frv-asks");
@@ -402,7 +507,9 @@
       return { yes };
     }
 
-    do_give_up() { this.confirmed?.(false); }
+    do_give_up() {
+      this.confirmed?.(false);
+    }
 
     async do_run({ cell }) {
       const widget = this.book.widgets[this.find(cell)];
@@ -415,14 +522,22 @@
       this.book.scrollToItem = async () => {};
       const done = this.NotebookActions.runCells(this.book, [widget], this.panel.sessionContext);
       delete this.book.scrollToItem;
-      const ok = await done.finally(() => { this.running = false; });
+      const ok = await done.finally(() => {
+        this.running = false;
+      });
       if (this.follows(widget)) void this.show(widget, widget.outputArea.node);
       return { ok, outputs: widget.model.outputs.toJSON().map(slim) };
     }
 
     do_pictures({ cell }) {
       const outputs = this.book.widgets[this.find(cell)].model.outputs?.toJSON() ?? [];
-      return { pictures: outputs.map(x => x.data?.["image/png"]).filter(Boolean).map(whole).slice(0, 4) };
+      return {
+        pictures: outputs
+          .map((x) => x.data?.["image/png"])
+          .filter(Boolean)
+          .map(whole)
+          .slice(0, 4),
+      };
     }
 
     do_status({ text }) {
@@ -432,7 +547,7 @@
     do_close({ answer, error, status }) {
       this.confirmed?.(false);
       if (answer) this.insert("markdown", answer);
-      const place = this.book.widgets.findIndex(cell => cell.model.id === this.last);
+      const place = this.book.widgets.findIndex((cell) => cell.model.id === this.last);
       if (this.follows(this.book.widgets[place])) {
         this.book.activeCellIndex = place;
         this.home = this.last;
@@ -456,42 +571,53 @@
         const bar = bars.get(tracker.currentWidget);
         if (id === "notebook:interrupt-kernel" && bar?.working && !bar.running) void bar.stop();
       });
-      window.addEventListener("message", event => {
+      window.addEventListener("message", (event) => {
         const wish = event.data?.formalrv === "ask" && event.data.wish;
         if (typeof wish !== "string" || wish.length > 500) return;
         // only from a page inside a notebook that is open here
-        const page = [...document.querySelectorAll(".jp-Notebook iframe")].find(one => one.contentWindow === event.source);
-        const panel = page && tracker.find(one => one.node.contains(page));
+        const page = [...document.querySelectorAll(".jp-Notebook iframe")].find(
+          (one) => one.contentWindow === event.source,
+        );
+        const panel = page && tracker.find((one) => one.node.contains(page));
         if (!panel) return;
         bars.get(panel)?.propose(wish);
         event.source.postMessage({ formalrv: "asked" }, "*");
       });
-      const add = panel => {
+      const add = (panel) => {
         const bar = new Bar(panel, { NotebookActions, Widget });
         bars.set(panel, bar);
-        panel.toolbar.insertItem(10, "formalrv-ask", new ToolbarButton({
-          label: "Ask FormalRV",
-          tooltip: "Ask your own AI agent: it works in this notebook",
-          onClick: () => (bar.widget.isVisible ? bar.widget.hide() : void bar.open())
-        }));
+        panel.toolbar.insertItem(
+          10,
+          "formalrv-ask",
+          new ToolbarButton({
+            label: "Ask FormalRV",
+            tooltip: "Ask your own AI agent: it works in this notebook",
+            onClick: () => (bar.widget.isVisible ? bar.widget.hide() : void bar.open()),
+          }),
+        );
       };
       tracker.forEach(add);
       tracker.widgetAdded.connect((_, panel) => add(panel));
-    }
+    },
   });
 
   let shared;
   // A module of JupyterLab itself: the version that is loaded already, else the last one.
-  const jupyter = async name => {
+  const jupyter = async (name) => {
     const versions = Object.values(shared[name]);
-    return (await (versions.find(version => version.loaded) ?? versions.at(-1)).get())();
+    return (await (versions.find((version) => version.loaded) ?? versions.at(-1)).get())();
   };
 
-  (window._JUPYTERLAB ??= {})["@formalrv/notebook"] = {
-    init: scope => { shared = scope; },
+  window._JUPYTERLAB ??= {};
+  window._JUPYTERLAB["@formalrv/notebook"] = {
+    init: (scope) => {
+      shared = scope;
+    },
     get: async () => {
-      const modules = await Promise.all(["@jupyterlab/notebook", "@jupyterlab/apputils", "@lumino/widgets"].map(jupyter));
+      const modules = await Promise.all(
+        ["@jupyterlab/notebook", "@jupyterlab/apputils", "@lumino/widgets"].map(jupyter),
+      );
       return () => ({ __esModule: true, default: plugin(...modules) });
-    }
+    },
   };
 })();

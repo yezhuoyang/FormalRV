@@ -1,11 +1,14 @@
 {
   "name": "@formalrv/notebook",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Your own AI agent writes programs and proofs of FormalRV in your notebook",
   "license": "MIT",
   "homepage": "https://github.com/yezhuoyang/FormalRV/tree/main/python",
   "jupyterlab": {
     "extension": true,
-    "_build": { "load": "static/remoteEntry.js", "extension": "./extension" }
+    "_build": {
+      "load": "static/remoteEntry.js",
+      "extension": "./extension"
+    }
   }
 }

@@ -1,20 +1,74 @@
 /* The website's pages, adapted to a notebook cell or a window of their own. */
-body{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:#fff}
-.program-page .step-bar,.program-page .diff-count,.trace-page .step-status{display:none}
-.program-page main,.trace-page main{display:flex;flex-direction:column;width:auto;max-width:none;margin:0;padding:0}
-.program-page main{height:100vh}
-.program-page .step-meta{padding:8px 15px}
-.program-page .step-body{flex:1 1 auto}
-.program-page .step-body.is-both .diagram-view{flex:1 1 auto;max-height:none}
-.program-page .step-body:not(.is-both)>*{flex:1 1 auto;height:auto}
-.program-page main.is-natural{height:auto}
-.program-page main.is-natural .step-body>*{flex:none;height:auto;max-height:none}
-.trace-page .result{margin:0;padding:14px 15px 18px;border-top:1px solid var(--line)}
-.explorer-page main.xp{height:100vh}
-@media(max-width:920px){
- .explorer-page main.xp{height:auto}
- .explorer-page .editor{height:210px}
- .explorer-page .dock{position:sticky;bottom:0;z-index:2;flex-direction:row}
- .explorer-page .dock.is-open .result{max-height:46vh;overflow:auto}
- .explorer-page .dock:not(.is-open) .tile-status.is-good .tile-sub{display:none}
+body {
+  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+.program-page .step-bar,
+.program-page .diff-count,
+.trace-page .step-status {
+  display: none;
+}
+.program-page main,
+.trace-page main {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.program-page main {
+  height: 100vh;
+}
+.program-page .step-meta {
+  padding: 8px 15px;
+}
+.program-page .step-body {
+  flex: 1 1 auto;
+}
+.program-page .step-body.is-both .diagram-view {
+  flex: 1 1 auto;
+  max-height: none;
+}
+.program-page .step-body:not(.is-both) > * {
+  flex: 1 1 auto;
+  height: auto;
+}
+.program-page main.is-natural {
+  height: auto;
+}
+.program-page main.is-natural .step-body > * {
+  flex: none;
+  height: auto;
+  max-height: none;
+}
+.trace-page .result {
+  margin: 0;
+  padding: 14px 15px 18px;
+  border-top: 1px solid var(--line);
+}
+.explorer-page main.xp {
+  height: 100vh;
+}
+@media (max-width: 920px) {
+  .explorer-page main.xp {
+    height: auto;
+  }
+  .explorer-page .editor {
+    height: 210px;
+  }
+  .explorer-page .dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-direction: row;
+  }
+  .explorer-page .dock.is-open .result {
+    max-height: 46vh;
+    overflow: auto;
+  }
+  .explorer-page .dock:not(.is-open) .tile-status.is-good .tile-sub {
+    display: none;
+  }
 }
