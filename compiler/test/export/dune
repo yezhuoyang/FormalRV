@@ -5,6 +5,7 @@
   selector_bands sys_text_input_tests)
  (modules :standard \
   bound_walk_export call_return cat_cells_tests compact_plan embedded_scope guard_composition
+  lean_export_audits lean_export_checks lean_export_mutations lean_export_refusals lean_export_sources
   lean_export_tests local_sequence lowering_plan port_overwrite program_relocation qec_corpus
   qec_corpus_controls shared_parent source_effects)
  (libraries formalrv_compile sys_statevector test_support unix))
@@ -22,7 +23,8 @@
 
 (executable
  (name lean_export_tests)
- (modules lean_export_tests)
+ (modules lean_export_audits lean_export_checks lean_export_mutations lean_export_refusals lean_export_sources
+  lean_export_tests)
  (libraries formalrv_compile))
 
 (executable
