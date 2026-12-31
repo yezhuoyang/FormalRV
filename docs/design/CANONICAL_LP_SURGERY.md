@@ -19,8 +19,8 @@ both: [`CainXuFixedSmallerCode`](../../FormalRV/Audit/CainXuFixedSmallerCode/REA
 | A window on one block, and over several blocks | `Lp_merged_codes.build`, `build_star`, `build_ports` (`compiler/lib/qppm_to_qec`) | `lp_surgery.exe window`, `star` | `lp_surgery.ml` |
 | The fault-distance obligations of a window | `Lp_surgery.certify` | `lp_surgery.exe certify FILE.qec --systems` | `lp_surgery.ml` |
 | The extractor of a block | `Lp_extractor` | `lp_surgery.exe extractor` | `lp_extractor.ml` |
-| The windows of a program | `Surgery_windows_pass` | `prepare_qec.exe --opt surgery-windows --opt lp-windows` | `lp_windows.ml` |
-| The comparison of a stage with windows and its serial stage | `Qec_window_trace` | `window_trace.exe SERIAL.qec WINDOWED.qec` | `lp_windows.ml` |
+| The windows of a program | `Surgery_windows_pass` | `prepare_qec.exe --opt surgery-windows --opt lp-windows` | `lp_windows.ml`, `lp_window_orders.ml`, `lp_window_unions.ml` |
+| The comparison of a stage with windows and its serial stage | `Qec_window_trace` | `window_trace.exe SERIAL.qec WINDOWED.qec` | `window_trace_cases.ml`, and each test of the row above |
 | A product of high weight through the extractor | `Sysc_expand`, `Sysc_templates` | `qec_sys_staged.exe --opt extractors --opt layered-windows` | `extractor_merge.ml` |
 
 Nothing of this acts on a program unless an option names it.

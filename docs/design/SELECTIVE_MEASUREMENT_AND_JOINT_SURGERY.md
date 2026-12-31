@@ -126,7 +126,7 @@ qubit in one round are ordered by the scheduler.
 |---|---|
 | `merge_batches.ml` | which runs become a batch, which stay in series, the printed form read back, and a shorter schedule |
 | `boundary_contacts.ml` | two products on different boundaries of one patch start together |
-| `lp_windows.ml` | windows with selected products, and altered selectors that must be refused |
+| `lp_window_unions.ml` | windows with selected products, and altered selectors that must be refused |
 | `record_fanout.ml` | a row of guarded gates against the same fan-out written with selected factors, on state vectors |
 
 The resource VM has no rule of its own for either form. It checks the physical operations, their guards, and

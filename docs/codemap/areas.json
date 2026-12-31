@@ -10,12 +10,12 @@
   },
   {
     "name": "Pinnacle audit implementation",
-    "paths": "FormalRV/Audit/Pinnacle/**, FormalRV/Targets/Pinnacle.lean, FormalRV/Examples/Pinnacle/**, compiler/analysis/system_sensitivity/{pinnacle,pinnacle_cases,pinnacle_reduction_cases,pinnacle_code,pinnacle_code_cases,export_pinnacle,export_pinnacle_codes,pinnacle_pauli,pinnacle_pauli_cases,export_pinnacle_pauli}.ml",
+    "paths": "FormalRV/Audit/Pinnacle/**, FormalRV/Targets/Pinnacle.lean, FormalRV/Examples/Pinnacle/**, compiler/analysis/system_sensitivity/{pinnacle,pinnacle_cases,pinnacle_reduction_cases,pinnacle_code,pinnacle_code_cases,export_pinnacle,export_pinnacle_codes,pinnacle_pauli,pinnacle_seeds,pinnacle_placement,pinnacle_jones,pinnacle_symbolic,pinnacle_pauli_cases,export_pinnacle_pauli}.ml",
     "status": "active",
     "level": "component",
     "purpose": "Pinnacle v2 (generalized-bicycle codes): the authored .prog, its .qppm and .qec on the PinnacleGB254 [[254,14,16]] code, the System listing on the standard machine (Resource/Inputs/Standard) with its VM verdict, and the runtime and success rows (Resource/Runtime/README.md). The source reuses the library's adders, measured lookup and Jones helper; Pinnacle_pauli and the export tools check the published codes and their seed graphs.",
     "add_here": "Extend the OCaml models and the QEC branch with Code, Surgery_algebra and Sysc_expand; keep distance, extraction order, decoder and factory assumptions explicit. New syntax needs the maintainers' approval.",
-    "entry_points": "FormalRV/Audit/Pinnacle/README.md; FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/README.md; FormalRV/Examples/Pinnacle/README.md; compiler/analysis/system_sensitivity/dune; pinnacle_pauli_cases.exe --full; pinnacle_pauli_cases.exe --two-slot-providers QPPM; Pinnacle_pauli.declared_seed_pair_provider; export_pinnacle_pauli.exe; FormalRV/Audit/Pinnacle/Resource/QEC/LogicalPaulis.json; FormalRV/Audit/Pinnacle/Semantic/Lookup/README.md; pinnacle_code_cases.exe --providers; export_pinnacle_codes.exe --sparse-providers 16 CATALOG.codes; test/qec_admission/surgery_certificate.exe --qec FILE"
+    "entry_points": "FormalRV/Audit/Pinnacle/README.md; FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/README.md; FormalRV/Examples/Pinnacle/README.md; compiler/analysis/system_sensitivity/dune; pinnacle_pauli_cases.exe --full; pinnacle_pauli_cases.exe --two-slot-providers QPPM; Pinnacle_seeds.declared_seed_pair_provider; export_pinnacle_pauli.exe; FormalRV/Audit/Pinnacle/Resource/QEC/LogicalPaulis.json; FormalRV/Audit/Pinnacle/Semantic/Lookup/README.md; pinnacle_code_cases.exe --providers; export_pinnacle_codes.exe --sparse-providers 16 CATALOG.codes; test/qec_admission/surgery_certificate.exe --qec FILE"
   },
   {
     "name": "Build targets",
@@ -1054,7 +1054,7 @@
   },
   {
     "name": ".qec->.sysprog staged compiler (P1-P6, new chain)",
-    "paths": "compiler/lib/qec_to_sys/**, compiler/lib/syntax/sysc_ir.ml, compiler/lib/algebra/linear/**, compiler/lib/algebra/prover/**, compiler/lib/algebra/{sysc_box,sysc_stab,sysc_transversal}.ml",
+    "paths": "compiler/lib/qec_to_sys/**, compiler/tools/{sysc_listing_mutants,sysc_listing_replay}.ml, compiler/tools/listing_mutants/**, compiler/lib/syntax/sysc_ir.ml, compiler/lib/algebra/linear/**, compiler/lib/algebra/prover/**, compiler/lib/algebra/{sysc_box,sysc_stab,sysc_transversal}.ml",
     "status": "active",
     "purpose": "docs/design/QEC_TO_SYS_PASSES.md: admission (Sysc_admit, P1), expansion to templates over virtual qubits (Sysc_expand, P2) with stabilizer translation validation (Sysc_templates, Sysc_stab, C2), system calls (Sysc_syscall, P4), allocation (Sysc_alloc, P5), scheduling (Sysc_schedule, P6; clocks that are numbers, Table_numbers), parities that a listing can state (Record_parities on the .qec, Split_parities after P2), the stage checkers (Sysc_check, Sysc_keep), rendering (Sysc_listing) and the Lean export (Sysc_lean). One folder per phase in compiler/lib/qec_to_sys: driver (the order of the stages and their options), expand (P2), templates (C2), loops (loops split or unrolled before scheduling), schedule (P6), keep (which kept checks a listing states), listing (the checks on the rendered listing; listing/round_blocks for the fresh blocks of rounds). compiler/lib/algebra/linear is the prover of linear inequalities.",
     "add_here": "Lattice surgery for canonical merges (`--opt lattice-surgery`): Expand_lattice, constructions in compiler/lib/qec_admission/seam_surgery.ml. A unit in the operations of a bias-preserving qubit (`--opt cat-gates`, after C2): Sysc_cat_gates, test compiler/test/qec_to_sys/cat_gates.ml; the gates a listing's text names: compiler/lib/qec_to_sys/gate_alphabet.ml, tool compiler/bin/gate_alphabet.ml.",
@@ -1090,9 +1090,9 @@
   },
   {
     "name": "bin/ executables",
-    "paths": "compiler/bin/*.ml",
+    "paths": "compiler/bin/*.ml, compiler/lib/prepare_qec/**, compiler/lib/inputs/point_file.ml",
     "status": "active",
-    "purpose": "prepare_qppm (.prog -> .qppm); prog_passes (compile, check or write the .prog units of the corpus); prepare_qec (.qppm -> .qec); qec_sys_staged (.qec -> .sysprog); qec_data_probe (memory precheck); export_lean, export_plan and export_recursion (Lean data).",
+    "purpose": "prepare_qppm (.prog -> .qppm); prog_passes (compile, check or write the .prog units of the corpus); prepare_qec (.qppm -> .qec; the library prepare_qec holds its options and steps, Prepare.compile runs them; Point_file reads the `--point` of every program); qec_sys_staged (.qec -> .sysprog); qec_data_probe (memory precheck); export_lean, export_plan and export_recursion (Lean data).",
     "add_here": "",
     "entry_points": "prepare_qppm, prepare_qec, qec_sys_staged; installed by the opam package formalrv (compiler/dune-project) as formalrv-qppm, formalrv-qec, formalrv-sys, with the command formalrv (bin/formalrv.ml) that runs the program of a stage, and formalrv-vm of the package formalrv-vm (ftq_vm/ocaml)",
     "level": "component"
@@ -1975,7 +1975,7 @@
     "paths": "compiler/analysis/system_sensitivity/**",
     "status": "active",
     "level": "component",
-    "purpose": "Sensitivity tools on exact programs: layer_walk and layer_program traverse the source contracts, source_events expands a unit into ordered events, shot_count evaluates the expected number of runs.",
+    "purpose": "Sensitivity tools on exact programs: layer_walk (with walk_costs and contract_nodes) and layer_program traverse the source contracts, source_events expands a unit into ordered events, shot_count evaluates the expected number of runs.",
     "add_here": "Extend these OCaml models and their dune cases for finite-service sensitivity, gap attribution or new source event kinds (prog_events.ml, ppm_events.ml, qec_events.ml). Layer runtimes go in hierarchical_runtime/, never here. Unknown/bounded inputs are not replaced with witnesses; paper artifacts remain read-only. verification_scope.ml keeps only `digest`, which prepare_beverland_psspc names.",
     "entry_points": "service_model.ml; gap_attribution.ml; layer_walk.ml; layer_program.ml; prog_events.ml; event_services.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.exe -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.exe -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.exe -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
   },
@@ -1990,7 +1990,7 @@
   },
   {
     "name": "Beverland2022 audit implementation",
-    "paths": "FormalRV/Audit/Beverland2022/**, FormalRV/Targets/Beverland2022.lean, compiler/analysis/system_sensitivity/{beverland_psspc,prepare_beverland_psspc}.ml, compiler/analysis/system_sensitivity/beverland_psspc_test/**",
+    "paths": "FormalRV/Audit/Beverland2022/**, FormalRV/Targets/Beverland2022.lean, compiler/analysis/system_sensitivity/{beverland_psspc,psspc_magic_states,psspc_synthesis,prepare_beverland_psspc}.ml, compiler/analysis/system_sensitivity/beverland_psspc_test/**",
     "status": "active",
     "level": "component",
     "purpose": "Beverland et al. 2022, RSA-2048 on a gate-based surface-code machine, from the paper's public evidence: Beverland2022.prog (the recycled-window driver on GE2021's gadgets), the PSSPC .qppm, its .qec on [[169,1,13]] surface blocks, and the System listing at the assumed point (Resource/Inputs/Standard), with the runtime and success rows in Resource/Runtime/README.md. The authors' own Appendix F program is not public; this is an independent implementation.",
@@ -2107,7 +2107,7 @@
   },
   {
     "name": "Canonical lifted-product codes and thickened hypergraph surgery (OCaml)",
-    "paths": "compiler/lib/inputs/lp_canonical.ml, compiler/bin/lp_canonical.ml, compiler/test/qec_admission/lp_canonical_tests.ml, compiler/lib/qppm_to_qec/surgery/lp_surgery.ml, compiler/bin/lp_surgery.ml, compiler/test/qppm_to_qec/lp_surgery_tests.ml, compiler/test/qec_to_sys/lp_windows.ml, compiler/test/qec_to_sys/family_range.ml, compiler/test/qec_to_sys/cat_labels.ml, compiler/test/qec_to_sys/frame_widths.ml, compiler/lib/qppm_to_qec/surgery/lp_extractor.ml, compiler/test/qppm_to_qec/lp_extractor_tests.ml, compiler/test/qec_to_sys/extractor_merge.ml, compiler/lib/qec_admission/qec_window_trace.ml, compiler/bin/window_trace.ml, docs/design/CANONICAL_LP_SURGERY.md",
+    "paths": "compiler/lib/inputs/lp_canonical.ml, compiler/bin/lp_canonical.ml, compiler/test/qec_admission/lp_canonical_tests.ml, compiler/lib/qppm_to_qec/surgery/lp_surgery.ml, compiler/bin/lp_surgery.ml, compiler/test/qppm_to_qec/lp_surgery_tests.ml, compiler/test/qec_to_sys/{lp_windows,lp_window_orders,lp_window_unions,lp_window_sources,lp_window_stages,window_group_cases,window_trace_cases}.ml, compiler/test/qec_to_sys/family_range.ml, compiler/test/qec_to_sys/cat_labels.ml, compiler/test/qec_to_sys/frame_widths.ml, compiler/lib/qppm_to_qec/surgery/lp_extractor.ml, compiler/test/qppm_to_qec/lp_extractor_tests.ml, compiler/test/qec_to_sys/extractor_merge.ml, compiler/lib/qec_admission/qec_window_trace.ml, compiler/bin/window_trace.ml, docs/design/CANONICAL_LP_SURGERY.md",
     "status": "active",
     "purpose": "The constructions of Zheng, Zheng, Jiang and Xu (arXiv:2607.28605v2) as compiler inputs and windows. Lp_canonical: the code LP_l(A, A†) of a seed, the canonical-basis criterion (rank B(A[:, P]) = rank B(A)), the canonical pairs, the residual pairs of a seed whose pivot block is not invertible, the declared Code.block with its shift symmetry, gamma_A, and the relation to another declared basis of the same code; seeds: Cain-Xu's LP24/LP20/LP16/LPproc (from FormalRV/QEC/Instances.lean, conjugated to this layout) and the paper's [[468,36,20]], [[952,112,17]], [[320,64,10]], [[680,80,13]] and toy [[100,26,4]].",
     "add_here": "A new seed goes in Lp_canonical.named with its parameters asserted in compiler/test/qec_admission/lp_canonical_tests.ml.",
