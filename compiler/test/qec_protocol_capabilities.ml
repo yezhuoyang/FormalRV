@@ -25,12 +25,12 @@ let parse_refused label diagnostic text =
   | exception Qec_text_input.Error message ->
       check (label ^ ": " ^ message) (contains message diagnostic)
 
-let compile code file = Rules2.compile ~m:Rules2.default_machine code file
+let compiles label file = check label (Sys_statevector.refusal file = None)
 
-let lower_refused label diagnostic code file =
-  match compile code file with
-  | _ -> failwith (label ^ " unexpectedly lowered; review the capability report")
-  | exception Rules2.Refuse2 message ->
+let lower_refused label diagnostic file =
+  match Sys_statevector.refusal file with
+  | None -> failwith (label ^ " unexpectedly compiled; review the capability report")
+  | Some message ->
       check (label ^ ": " ^ message) (contains message diagnostic)
 
 let empty code =
@@ -73,19 +73,18 @@ let () =
   check "multiple code declarations and typed families survive text roundtrip"
     (parsed.codes=hetero.codes && parsed.prog_formals=hetero.prog_formals);
   lower_refused "heterogeneous file must declare the combined capacity"
-    "sum of typed family extents" surface parsed;
+    "sum of typed family extents" parsed;
   let same_code={input with prog_formals=
     [FFam(surface.name,Lit 1,"LogicData");FFam(surface.name,Lit 1,"Store")]} in
   lower_refused "two data families need the combined capacity"
-    "sum of typed family extents" surface (roundtrip same_code);
+    "sum of typed family extents" (roundtrip same_code);
   let syndrome={lo=Lit 0;hi=Lit(Code.check_count surface)} in
   let storage={input with prog_anc=Some syndrome.hi;
     ftotals={input.ftotals with t_anc=syndrome.hi;t_bits=syndrome.hi};
     body=seq_all [Stmt(Extract(Lit 1,Some {eblk={fam="LogicData";blk=Lit 0;log=Lit 0};
       edst=syndrome;eblocks=1;eanc=Some syndrome;eparents=None; ephase = None; erange = None}));
       Stmt(Decode(Lit 1,Some(CSyn,syndrome)))]} in
-  ignore(compile surface (roundtrip storage));
-  check "ordinary one-round storage extraction lowers" true;
+  compiles "one round of extraction of a stored block" (roundtrip storage);
   let storage_text=Qec_print.render storage in
   parse_refused "source cannot select a subset of stabilizer checks"
     "trailing text after QEC address"
@@ -101,8 +100,7 @@ let () =
     "unsupported QEC instruction" (replace "  skip" "  prepare |-> -> LogicalAncilla[0,1)"
       (Qec_print.render input));
   let homogeneous=parity surface [Qppm_ast.X;Qppm_ast.Z] in
-  ignore(compile surface homogeneous);
-  check "same-code canonical surgery lowers from generated text" true;
+  compiles "canonical surgery in one code, from its text" homogeneous;
   let text=Qec_print.render homogeneous in
   let target,merged=List.find_map (function MergeOp(t,Some m)->Some(t,m)|_->None)
     (statements homogeneous.body) |> Option.get in
@@ -126,7 +124,7 @@ let () =
     | Extract(_,Some s) when s.eblk.fam=merged.mname -> Extract(Lit 1,Some s)
     | s -> s) homogeneous.body} |> roundtrip in
   lower_refused "surgery cannot choose its own round count independently of code.d"
-    "canonical surgery requires parent extraction" surface changed_rounds;
+    "canonical surgery requires parent extraction" changed_rounds;
   let packed : Code.block = {name="FourTwoTwo";n=4;k=2;d=2;
     stabs=List.map Code.oper_of_word ["XXXX";"ZZZZ"];
     log_x=List.map Code.oper_of_word ["XXII";"XIXI"];
@@ -137,8 +135,7 @@ let () =
     (statements packed_parity.body) |> Option.get in
   check "two logical factors may address the same packed block"
     (List.map (fun f -> f.patch,f.logical) packed_target=[Lit 0,Lit 0;Lit 0,Lit 1]);
-  ignore(compile packed packed_parity);
-  check "same-block canonical parity lowers" true;
+  compiles "canonical parity of two qubits of one block" packed_parity;
   if Array.length Sys.argv=2 then
     Artifact_io.write_file (Filename.concat Sys.argv.(1) "heterogeneous.qec")
       (Qec_print.render hetero);

@@ -1,6 +1,6 @@
-"""Audit fresh compiler-owned batches using the independent physical VM.
+"""Audit decoder batches using the independent physical VM.
 
-The age check is a compiler scheduling contract, not a claim about logical error rates.
+The age check is a scheduling contract, not a claim about logical error rates.
 Legacy listings intentionally remain regression inputs for the old delayed schedule.
 """
 from pathlib import Path

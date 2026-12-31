@@ -15,14 +15,8 @@ let rec project formals actuals =
 let scalar_names formals =
   List.filter_map (function FIdx name -> Some name | FFam _ -> None) formals
 
-let scalar_position formals name =
-  let rec find i = function
-    | [] -> None
-    | current :: rest -> if current = name then Some i else find (i+1) rest in
-  find 0 (scalar_names formals)
-
-(* R2 has no family-address argument in its system ABI. Until a family relocation
-   is explicitly represented, erasure is valid only for identity family bindings. *)
+(* A system-level call has no family-address argument, so erasing the family
+   arguments is valid only for identity family bindings. *)
 let rec project_identity formals actuals =
   match formals, actuals with
   | [], [] -> Ok []
@@ -32,7 +26,7 @@ let rec project_identity formals actuals =
       project_identity fs args
   | FFam (_, _, name) :: _, Gexpr.Var actual :: _ ->
       Error (Printf.sprintf
-        "family `%s` is bound to `%s`; R2 requires identity family bindings because its system ABI has no family relocation" name actual)
+        "family `%s` is bound to `%s`; a system-level call has no family relocation, so the binding must be the identity" name actual)
   | _ -> project formals actuals
 
 (* Inspect syntax, not a witness execution. A zero-trip loop or a runtime guard
@@ -55,7 +49,7 @@ let validate_families ?code_for_family ?(on_unproved_extent = fun message -> Err
         | FFam (declared,count,name) ->
             let code=match code_for_family with None -> code | Some resolve -> resolve name in
             if declared <> code then reject where (Printf.sprintf
-              "family `%s` declares code `%s`, but R2 lowers the declared code `%s`"
+              "family `%s` declares code `%s`, but its block is of the declared code `%s`"
               name declared code);
             Some (name,count)) formals in
     let inspect where formals body =

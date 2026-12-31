@@ -1,5 +1,5 @@
 (* Signed mixed-Pauli code rows through the executable declaration, the source
-   `codes:` block, the symplectic well-formedness gate, R1/R2 lowering, and the
+   `codes:` block, the symplectic well-formedness gate, both lowerings, and the
    named refusals of the CSS-only consumers.  The five-qubit code is the
    built-in non-CSS control; the six-boundary surface construction is checked
    separately below. *)
@@ -106,11 +106,11 @@ let () =
    | _ -> fail "a mis-numbered logical representative was accepted"
    | exception Qppm_parse.Parse_error _ -> incr checked);
 
-  (* R1 prints the declared rows as written; R2 emits the general ladder. *)
+  (* R1 prints the declared rows as written; the listing extracts them with the general ladder. *)
   let target = (Rules1.compile five src).Rules1.file in
   let qec = Qec_print.render target in
   check "the .qec repeats the mixed rows" (contains qec "stab    X[0]Z[1]Z[2]X[3]" && contains qec "FiveQubit [[5,1,3]]:");
-  let sys = Rules2.compile ~m:Rules2.default_machine five target in
+  let sys = Sys_statevector.compile target in
   let listing = Sys_ast.render sys in
   check "the listing extracts a mixed row with CNOT and CZ" (contains listing "CZ" && contains listing "CNOT");
   check "the listing has no CY for an X/Z-only code" (not (contains listing "CY"));
@@ -127,19 +127,15 @@ let () =
        ("codes:\n" ^ String.concat "\n" (List.filter (fun l -> contains l "[[" || contains l "stab" || contains l "log")
           (String.split_on_char '\n' qec2)) ^ "\n\nprogram[q: 1, c: 1]:\n  measure Z q[0] -> c[0]\n")))) in
   check "the printed codes section re-reads to the same declaration" (round.Qppm_ast.codes_decl = [ signed ]);
-  let sys2 = Rules2.compile ~m:Rules2.default_machine signed target2 in
+  let sys2 = Sys_statevector.compile target2 in
   let listing2 = Sys_ast.render sys2 in
   check "a Y check extracts with CY" (contains listing2 "CY");
 
-  (* The CSS-only consumers refuse by name. *)
-  (match Css_prep.y_plus five with
-   | _ -> fail "the CSS encoder accepted a non-CSS code"
-   | exception Invalid_argument m -> check "CSS encoder refusal names the shape" (contains m "uniform"));
-  let ctx = Rules2.ctx2_of yy_code in
   let factor : Qec_ast.lfactor = { lfam = "LogicData"; patch = Lit 0; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = 0; lsel = None } in
-  (match Rules2.lower ctx (Qec_ast.Stmt (Qec_ast.MeasLogical (factor, { Qec_ast.lo = Lit 0; hi = Lit 1 }))) with
-   | _ -> fail "a transversal readout of a mixed representative was accepted"
-   | exception Rules2.Refuse2 m -> check "readout refusal names the representative" (contains m "X[0]Z[1]"));
+  let read = Qec_ast.Stmt (Qec_ast.MeasLogical (factor, { Qec_ast.lo = Lit 0; hi = Lit 1 })) in
+  (match Sys_statevector.refusal { target2 with codes = [ yy_code ]; prog_formals = [ Qec_ast.FFam (yy_code.name, Lit 1, "LogicData") ]; merged_decls = []; body = read } with
+   | None -> fail "a transversal readout of a mixed representative was accepted"
+   | Some m -> check "the refusal of the readout names the code" (contains m "uniform X or Z representative (code `YY`)"));
   Printf.printf "general code: %d checks (five-qubit, YY, signed rows, declared codes, named refusals)\n" !checked
 
 (* This is the published six-boundary geometry, not the LP2 regression code

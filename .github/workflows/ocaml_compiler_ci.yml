@@ -44,8 +44,8 @@ jobs:
         working-directory: compiler
         run: opam exec -- dune build
 
-      # qec_sys and qec_sys_staged call the verified normaliser `nexpr_canon`, a Lean executable
-      # (FormalRV/Tools/NExprCanon.lean; it imports no Mathlib module) that they find at
+      # qec_sys_staged calls the verified normaliser `nexpr_canon`, a Lean executable
+      # (FormalRV/Tools/NExprCanon.lean; it imports no Mathlib module) that it finds at
       # .lake/build/bin/nexpr_canon. Lake still clones the declared dependencies, hence the cache.
       - uses: actions/cache@v4
         with:

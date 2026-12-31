@@ -226,7 +226,6 @@ let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string lis
         note o.S.at;
         Option.iter note (c.hold o);
         kind o.S.kind;
-        Option.iter (fun (st : S.stream_input) -> note st.S.swindow; note st.S.sbits) o.S.stream;
         List.iter site o.S.sites; List.iter site o.S.consumes; List.iter site o.S.work;
         List.iter band o.S.writes; List.iter band o.S.reads;
         go rest

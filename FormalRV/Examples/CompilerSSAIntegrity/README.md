@@ -23,18 +23,11 @@ From the repository root:
 ```sh
 python3 -m unittest ftq_vm.test_ssa_integrity -v
 dune runtest --root ftq_vm/ocaml
-cd compiler
-dune exec test/ssa_integrity.exe
 ```
 
 The first command runs all four files in the Python VM. The second includes `distinct` in the resource VM
 ([case](../../../ftq_vm/ocaml/test/cases/ssa_integrity.cases)); run `resource_vm.exe` on the other files by
 hand.
-
-The third tests the compiler's own check of record writes. When its walk cannot finish, it reports
-`INCONCLUSIVE` with the line `WALK ABORTED` and the reason: an unknown gadget, a wrong number of arguments, a
-missing size, a negative value or an address that overflows. It checks a program at given parameter values. It
-is tested, not proved.
 
 [ProtocolSSA.lean](../../QParamSpecSys/SSA/ProtocolSSA.lean) proves for the Lean protocol checker that every
 record of an accepted program is written once, calls and loops included (`materialized_ssa`). It needs a

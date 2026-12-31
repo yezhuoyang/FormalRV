@@ -1,6 +1,6 @@
 (* Authored system contracts are compiler inputs, not estimates inferred from output.
-   Expressions retain their lexical parameters and explicit units. The fields member is only
-   the constant projection, for legacy constant-profile users; evaluate resolves a full scope. *)
+   Expressions retain their lexical parameters and explicit units. The fields member holds
+   the quantities that are constant. *)
 type declaration = { name : string; fields : (string * int) list;
   expressions : (string * Gexpr.idx) list; text : string; interface : string option }
 
@@ -38,7 +38,7 @@ let resource_quantity dimension value =
    runtime; what they compare with it is held as a native integer, so it is below the authored
    limit and at most the field, and each comparison has the outcome it would have with the
    authored number.  The field is below the authored limit: it must never be read as a
-   callee's time (`constant_envelopes` refuses it).  The listing carries the authored digits:
+   callee's time.  The listing carries the authored digits:
    a contract's text is printed as it was written, and the VM reads a contract's runtime as a
    natural of any size.  Only `runtime`, and only a plain number of ns: qubits, services and
    lower bounds stay native and an overflow there stays an error. *)
@@ -48,17 +48,6 @@ let beyond_native value =
       digits <> "" && String.for_all (fun c -> c >= '0' && c <= '9') digits
       && int_of_string_opt digits = None
   | _ -> false
-
-let evaluate env declaration =
-  let fields = List.map (fun (key, expression) ->
-  key, Resource_expr.eval (fun name -> match List.assoc_opt name env with
-    | Some n -> n | None -> bad "%s: unbound resource parameter %s" declaration.name name)
-    expression) declaration.expressions in
-  List.iter (fun (lower, upper) -> match List.assoc_opt lower fields with
-    | Some value when value > List.assoc upper fields ->
-        bad "%s: %s exceeds %s at this parameter point" declaration.name lower upper
-    | _ -> ()) ["qubits_min","qubits";"runtime_min","runtime"];
-  fields
 
 let parse_block name lines =
   let body = String.concat " " (List.map clean lines) |> String.trim in
@@ -170,50 +159,3 @@ let parse text =
           | _ -> declaration, rest in
         go (declaration :: result) rest in
   go [] (String.split_on_char '\n' text)
-
-let of_text text = List.map (fun d -> d.text) (parse text)
-
-let constant_envelopes contracts =
-  parse (String.concat "\n" contracts) |> List.filter_map (fun d ->
-    match List.assoc_opt "qubits" d.fields, List.assoc_opt "runtime" d.fields with
-    | Some qubits, Some runtime ->
-        if runtime = max_int then
-          bad "%s: a runtime above the native integer range has no envelope" d.name;
-        Some (d.name, (qubits, runtime))
-    | _ -> None)
-
-let envelopes contracts =
-  let selected = parse (String.concat "\n" contracts) in
-  let constants = constant_envelopes contracts in
-  if List.length selected <> List.length constants then
-    bad "symbolic envelopes require scope-aware scheduling; use the complete declarations";
-  constants
-
-let validate_names (file : Sys_ast.sys_file) contracts =
-  List.iter (fun d ->
-    if d.name <> "program" && not (List.exists
-      (fun g -> g.Sys_ast.gname = d.name) file.Sys_ast.gadgets)
-      then bad "contract names missing gadget %s" d.name;
-    let scope = file.Sys_ast.params @ (match List.find_opt
-      (fun g -> g.Sys_ast.gname = d.name) file.Sys_ast.gadgets with
-      | None -> [] | Some gadget -> gadget.Sys_ast.gformals) in
-    List.iter (fun (_, expression) -> List.iter (fun name ->
-      if not (List.mem name scope) then bad "%s: undeclared resource parameter %s" d.name name)
-      (variables expression)) (d.expressions @
-        (match d.interface with None -> [] | Some line ->
-          List.map (fun expression -> "interface", expression) (interface_expressions d.name line))))
-    (parse (String.concat "\n" contracts))
-
-(* A previously carried contract must agree with the selected input, never duplicate it. *)
-let carry fresh block =
-  let selected = parse (String.concat "\n" fresh) in
-  match parse block with
-  | [old] -> (match List.find_opt (fun d -> d.name = old.name) selected with
-      | None -> true
-      | Some current ->
-          if List.sort compare old.expressions <> List.sort compare current.expressions then
-            bad "carried contract %s disagrees with selected compiler input" old.name;
-          if old.interface <> current.interface then
-            bad "carried interface %s disagrees with selected compiler input" old.name;
-          false)
-  | _ -> bad "expected one carried contract"

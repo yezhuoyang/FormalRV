@@ -2,10 +2,10 @@
 # Reproduce the Cain-Xu program's lower stages, its compiled listing and the resource VM's verdict at the
 # paper point from a clone.  Run from the repository root after building (OCaml 5.3 with zarith, Lean's lake):
 #   lake build nexpr_canon
-#   dune build --root compiler bin/main.exe bin/prepare_qec.exe bin/qec_sys_staged.exe
+#   dune build --root compiler bin/prog_passes.exe bin/prepare_qec.exe bin/qec_sys_staged.exe
 #   dune build --root ftq_vm/ocaml ./resource_vm.exe
 # usage: FormalRV/Audit/CainXu2026/Resource/Tools/Reproduce/reproduce.sh OUT_DIR [stages|listing|vm|all]
-#   stages   .prog -> .qppm (progc) -> .qec (prepare_qec, LP24), compared with the installed stages
+#   stages   .prog -> .qppm (prog_passes) -> .qec (prepare_qec, LP24), compared with the installed stages
 #   listing  .qec -> .sysprog (the staged compiler, scripts/regenerate_paper_listings.py), compared with the
 #            installed CainXu2026.sysprog/ (Git LFS: run `git lfs pull` first); about 15 min and 11 GB
 #   vm       the resource VM on the installed listing at the paper point, by the program's pieces
@@ -31,7 +31,7 @@ run() { [ "$STEP" = "$1" ] || [ "$STEP" = all ]; }
 if run stages; then
   echo "== stages"
   S=$OUT/stages; mkdir -p "$S"
-  $B/main.exe progc --out "$S" CainXu2026 || exit 1
+  $B/prog_passes.exe out "$S" CainXu2026 || exit 1
   $B/prepare_qec.exe "$S/CainXu2026.qppm" --code LP24 --distance 24 \
     --codes-from FormalRV/Audit/Resource/PaperInputs/components/CainXu2026Codes/LP24/extraction.qec --requires \
     --opt synth-rotations --opt grid-layers --opt fuse-cx --opt fuse-cz --opt fuse-ccz --opt fuse-toffoli \

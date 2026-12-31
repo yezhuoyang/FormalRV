@@ -27,10 +27,9 @@ let () =
     Machine_decl.require_complete (("react", 1) :: List.remove_assoc "react" fields));
   refused "zero duration" (fun () ->
     Machine_decl.require_complete (("gate1q", 0) :: List.remove_assoc "gate1q" fields));
-  let m = Rules2.machine_of_kvs fields in
-  if m.gate1q_ns <> 25 then
-    failwith "authored machine did not reach lowering parameters";
-  let block = String.concat "\n" (Rules2.machine_block fields) in
+  let m = Sysc_machine.of_text complete in
+  if m.gate1q_ns <> 25 then failwith "the authored machine did not reach the compiler";
+  let block = String.concat "\n" (Sysc.machine_block m) in
   let has fragment =
     let n = String.length fragment in
     let rec go i = i + n <= String.length block &&
@@ -44,7 +43,7 @@ let () =
       (complete ^ " " ^ key ^ "=1000 ns"))) ["cycle"; "cycle_ns"; "factory_tiles"];
   if has "cycle_ns" || has "factory_tiles" then failwith "removed machine field emitted";
   let canonical = List.find (fun s -> String.starts_with ~prefix:"machine {" s)
-      (Rules2.machine_block fields) in
+      (Sysc.machine_block m) in
   let back = Machine_decl.required_of_text canonical in
   if List.sort compare back <> List.sort compare fields then failwith "canonical machine roundtrip";
   let reject_message source fragment =
@@ -71,14 +70,6 @@ let () =
     "classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 2 qubits/us }" in
   let factory = Option.get (Factory_decl.of_text factory_text) in
   if Factory_decl.workspace_qubits factory <> 17 then failwith "factory physical workspace was rescaled";
-  let code = Code.rotated_surface 3 in
-  let context = Rules2.ctx2_of ~m ~factory code in
-  let destination : Qec_ast.band = {lo=Gexpr.Lit 0;hi=Gexpr.Lit 1} in
-  ignore (Rules2.lower_stmt context (Qec_ast.Alloc (Qec_ast.ALogical,destination)));
-  ignore (Rules2.lower_stmt context (Qec_ast.Magic
-    (Qec_ast.MTState,Gexpr.Lit 1,Some destination)));
-  if context.pa_next <> Gexpr.Lit 26 then
-    failwith "17 physical workspace qubits plus 9 output qubits must reserve exactly 26";
   refused "duplicate factory" (fun () -> Factory_decl.of_text (factory_text ^ "\n" ^ factory_text));
   refused "incomplete factory" (fun () -> Factory_decl.of_text
     "spec factory:\n  resource { workspace_qubits: 17 total }");

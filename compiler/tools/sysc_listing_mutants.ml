@@ -190,7 +190,7 @@ let record_faults (node : S.prog) : (string * S.prog) list =
       [ ("decode band moved one bit further", S.Op { o with S.reads = List.map further o.S.reads })
       ; ("decode starts at time 0", S.Op { o with S.at = Lit 0 }) ]
   | S.Op ({ S.kind = S.Measure _; _ } as o)
-    when List.exists (fun (w : S.rec_band) -> w.S.rreg = S.CSyn || w.S.rreg = S.CSeam) o.S.writes ->
+    when List.exists (fun (w : S.rec_band) -> w.S.rreg = S.CSyn) o.S.writes ->
       [ ("syndrome measurement dropped", S.Skip)
       ; ("syndrome outcome written one bit further", S.Op { o with S.writes = List.map further o.S.writes }) ]
   | S.Call (n, args, at) when Sysc_expand.is_round_helper n ->
@@ -552,7 +552,7 @@ let () =
       | Some m -> Printf.printf "refused   %s: %s\n%!" what (if String.length m > 150 then String.sub m 0 150 else m)
       | None -> incr accepted; Printf.printf "ACCEPTED  %s\n%!" what in
     let cell (st : S.site) = match st.S.sreg with
-      | S.RAnc | S.RAncPatch | S.RSurg -> Sysc_listing.lit_diff st.S.sidx (Var "cw") | _ -> None in
+      | S.RAnc | S.RAncPatch -> Sysc_listing.lit_diff st.S.sidx (Var "cw") | _ -> None in
     let is_cw st = cell st <> None in
     let ops_of b = List.filter_map (function S.Op o -> Some o | _ -> None) (nodes_of b) in
     let index_of b pred = (* the node index of the first operation satisfying pred *)

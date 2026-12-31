@@ -12,7 +12,7 @@ measurement and the readout. Nothing is pruned or reduced.
 | Stage | Gadgets | md5 of the joined text (LF) | Made by |
 |---|---|---|---|
 | `CainXu2026.prog/` | 63 | `775fc8d0642ff23aca6e11cddb955074` | authored |
-| `CainXu2026.qppm/` | 63 | `fe4056ef881c3e63d5d2e3d7c235ca2d` | `main.exe progc` |
+| `CainXu2026.qppm/` | 63 | `fe4056ef881c3e63d5d2e3d7c235ca2d` | `prog_passes.exe write` |
 | `CainXu2026.qec/` | 73 | `e98613270e3ccba258ae2e9b57f0d62b` (17.8 MB) | `prepare_qec`, LP24 |
 | `CainXu2026.sysprog/` | 87 and `program` | `a9731c027573a4318c53add9d0e317c4` (722,082,106 bytes, 7,007,274 lines) | the staged compiler, on the machine of the seven-audit standard |
 

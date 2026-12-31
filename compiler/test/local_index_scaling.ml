@@ -7,13 +7,6 @@ let () = with_fold_cache (fun () ->
   let allocated = Gc.allocated_bytes () in
   let normalized = fold expression in
   let words = (Gc.allocated_bytes () -. allocated) /. 8. in
-  let independent_folder=memoized_fold () in
-  let old_cache = !active_fold_memo and old_enabled = !fold_cache_enabled in
-  assert (equal_shared (independent_folder expression) normalized);
-  (match independent_folder (Add(Lit max_int,Lit 1)) with
-   | _ -> failwith "private clock cache hid overflow"
-   | exception Refused _ -> ());
-  assert (!active_fold_memo == old_cache && !fold_cache_enabled=old_enabled);
   assert (words < 100000.);
   assert (fold expression == normalized);
   (* Sharing must survive normalization: otherwise a subsequent caller expands the tree. *)

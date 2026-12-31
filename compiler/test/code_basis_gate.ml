@@ -7,16 +7,28 @@ let target = (Rules1.compile (Code.of_name "surface" 1) empty).Rules1.file
 let refused label code source =
   require (label ^ ": code gate accepted") (not (Code.check_wf code).Code.wf_ok);
   (match Rules1.compile code source with
-   | _ -> failwith (label ^ ": R1 accepted") | exception Rules1.Refuse1 _ -> ());
-  match Rules2.compile ~m:Rules2.default_machine code target with
-  | _ -> failwith (label ^ ": R2 accepted") | exception Rules2.Refuse2 _ -> ()
+   | _ -> failwith (label ^ ": lowered") | exception Rules1.Refuse1 _ -> ());
+  match Sysc_admit.admit { target with codes = [ code ] } with
+  | _ -> failwith (label ^ ": admitted") | exception Sysc_ir.Refused _ -> ()
+
+(* The product of two rows without their signs, and the power of i it carries with them. *)
+let row_product (a : Code.oper) (b : Code.oper) =
+  let phase = ref (2 * (Bool.to_int a.negative + Bool.to_int b.negative)) in
+  let times p q = match p, q with
+    | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PX -> Some Code.PY, 1
+    | Code.PY, Code.PX -> Some Code.PZ, 3 | Code.PZ, Code.PY -> Some Code.PX, 3 | Code.PX, Code.PZ -> Some Code.PY, 3
+    | _ -> None, 0 in
+  let both = List.filter_map (fun (q, p) -> match Code.letter_at b q with
+    | None -> Some (q, p)
+    | Some p' -> let letter, i = times p p' in phase := !phase + i; Option.map (fun l -> q, l) letter) a.sites in
+  { Code.negative = false; sites = both @ List.filter (fun (q, _) -> Code.letter_at a q = None) b.sites }, !phase land 3
 
 (* Independent finite group enumeration uses the existing site-by-site Pauli
    product, not the new bitset elimination. It checks rank and signed dependencies. *)
 let reference rows =
   let products = List.fold_left (fun products row ->
     products @ List.map (fun (old,phase) ->
-      let next,extra = Rules2.row_product old row in next,(phase+extra) land 3) products)
+      let next,extra = row_product old row in next,(phase+extra) land 3) products)
     [({Code.negative=false;sites=[]},0)] rows in
   let unsigned = products |> List.map (fun (row,_) -> List.sort compare row.Code.sites)
     |> List.sort_uniq compare in
@@ -69,7 +81,7 @@ let () =
   let random = Random.State.make [|2026;916;317|] in
   let product rows =
     let row,phase = List.fold_left (fun (old,phase) row ->
-      let next,extra = Rules2.row_product old row in next,(phase+extra) land 3)
+      let next,extra = row_product old row in next,(phase+extra) land 3)
       ({Code.negative=false;sites=[]},0) rows in
     require "commuting product has a real phase" (phase=0 || phase=2);
     {row with negative=phase=2} in
@@ -93,5 +105,5 @@ let () =
     List.iter (fun group -> require "larger signed elimination differs from group enumeration"
       (Code.symplectic_analysis 4 group = reference group)) [good;bad]
   done;
-  Printf.printf "code basis gate: both public compilers reject malformed codes; %d signed groups checked twice, plus 256 rank-three/four dependency cases\n"
+  Printf.printf "code basis gate: both lowerings reject malformed codes; %d signed groups checked twice, plus 256 rank-three/four dependency cases\n"
     !checked

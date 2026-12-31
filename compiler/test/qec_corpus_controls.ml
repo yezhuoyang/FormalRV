@@ -51,13 +51,13 @@ let () =
     Fun.protect ~finally:(fun () -> Unix.rmdir target) (fun () ->
       let code, _ = run executable directory "--write" in
       check "control filename waived an artifact IO failure" (code <> 0)));
-  let header = "source\texpected\tstage\tformat\tdiagnostic\n" in
+  let header = "source\texpected\tformat\tdiagnostic\n" in
   List.iter (fun option -> with_directory (fun directory ->
     let source = Filename.concat directory "Frozen.qppm" in
     let target = Filename.concat directory "Frozen.qec" in
     let manifest = Filename.concat directory "manifest.tsv" in
     let expect kind diagnostic = Artifact_io.write_file manifest
-      (header ^ "Frozen.qppm\t" ^ kind ^ "\tqec\tcensus\t" ^ diagnostic ^ "\n") in
+      (header ^ "Frozen.qppm\t" ^ kind ^ "\tcensus\t" ^ diagnostic ^ "\n") in
     Artifact_io.write_file source invalid;
     Artifact_io.write_file target "frozen wrong output\n";
     expect "refuse" "QEC program: unbound source scalar `missing`";
@@ -93,7 +93,7 @@ let () =
     let manifest = Filename.concat directory "manifest.tsv" in
     Artifact_io.write_file source invalid;
     Artifact_io.write_file manifest
-      (header ^ "PositiveBad.qppm\tcompile\tqec\traw\t\n");
+      (header ^ "PositiveBad.qppm\tcompile\traw\t\n");
     check "manifest positive inherited the Bad-name waiver"
       (fst (run ~manifest executable directory "--write") = 1);
     Artifact_io.write_file source valid;
@@ -104,45 +104,11 @@ let () =
     let text = Artifact_io.read_file (Filename.concat directory "PositiveBad.qec") in
     check "raw format grew a census footer" (not (contains text "resource {"));
     Artifact_io.write_file manifest
-      (header ^ "PositiveBad.qppm\tcompile\tqec\traw\t\n" ^
-        "PositiveBad.qppm\tcompile\tqec\traw\t\n");
+      (header ^ "PositiveBad.qppm\tcompile\traw\t\n" ^
+        "PositiveBad.qppm\tcompile\traw\t\n");
     check "duplicate registration accepted"
       (fst (run ~manifest executable directory "--write") <> 0));
-  with_directory (fun directory ->
-    let sources = List.map (fun name ->
-      let path = Filename.concat directory name in Artifact_io.write_file path valid; path)
-      ["Qec.qppm"; "System.qppm"; "Fixture.qppm"] in
-    let manifest = Filename.concat directory "manifest.tsv" in
-    Artifact_io.write_file manifest (header ^
-      "Qec.qppm\tcompile\tqec\tcensus\t\n" ^
-      "System.qppm\tcompile\tsystem\tcensus\t\n" ^
-      "Fixture.qppm\tcompile\tfixture\tcensus\t\n");
-    let admitted = Corpus_manifest.load ~root:directory ~sources manifest in
-    check "system lowering selected QEC-only or specialized fixtures"
-      (List.map Filename.basename (Corpus_manifest.system_sources admitted sources) = ["System.qppm"]);
-    Artifact_io.write_file manifest (header ^
-      "Qec.qppm\tcompile\tqec\tcensus\t\n" ^
-      "System.qppm\tcompile\tsystem\traw\t\n" ^
-      "Fixture.qppm\tcompile\tfixture\tcensus\t\n");
-    check "ordinary system stage admitted incompatible QEC formatting"
-      (match Corpus_manifest.load ~root:directory ~sources manifest with
-       | _ -> false | exception Failure _ -> true));
-  let driver = Sys.argv.(2) in
-  with_directory (fun directory ->
-    let source = Filename.concat directory "PositiveBad.qppm" in
-    let manifest = Filename.concat directory "manifest.tsv" in
-    Artifact_io.write_file source invalid;
-    let expect stage = Artifact_io.write_file manifest
-      (header ^ "PositiveBad.qppm\tcompile\t" ^ stage ^ "\tcensus\t\n") in
-    let lower () = invoke driver directory ["lower";directory;"--manifest";manifest;"--check"] in
-    List.iter (fun stage ->
-      expect stage;
-      check "system driver consumed an explicitly separate stage"
-        (fst (lower ()) = 0)) ["qec";"fixture"];
-    expect "system";
-    check "system driver waived a registered positive because of its name"
-      (fst (lower ()) = 1));
-  let bounds = Sys.argv.(3) in
+  let bounds = Sys.argv.(2) in
   with_directory (fun directory ->
     let positive = Filename.concat directory "PositiveBad.qppm" in
     let refusal = Filename.concat directory "Frozen.qppm" in
@@ -153,9 +119,9 @@ let () =
     Artifact_io.write_file refusal invalid;
     Artifact_io.write_file control valid;
     Artifact_io.write_file manifest (header ^
-      "PositiveBad.qppm\tcompile\tqec\tcensus\t\n" ^
-      "Frozen.qppm\trefuse\tqec\tcensus\tQEC program: unbound source scalar `missing`\n" ^
-      "Control.qppm\tcontrol\tqec\tcensus\t\n");
+      "PositiveBad.qppm\tcompile\tcensus\t\n" ^
+      "Frozen.qppm\trefuse\tcensus\tQEC program: unbound source scalar `missing`\n" ^
+      "Control.qppm\tcontrol\tcensus\t\n");
     let selected = Corpus_manifest.load ~root:directory
       ~sources:[positive;refusal;control] manifest in
     check "bound selection lost positive or included historical control"
@@ -174,4 +140,4 @@ let () =
     Artifact_io.write_file positive valid;
     Artifact_io.write_file (Filename.concat directory "Unregistered.qppm") valid;
     check "bound exporter omitted unregistered source" (fst (export ()) <> 0));
-  print_endline "corpus controls: explicit outcomes, refusal reasons, exact inventory, formats, stage selection, bound export and artifact preservation passed"
+  print_endline "corpus controls: explicit outcomes, refusal reasons, exact inventory, formats, bound export and artifact preservation passed"

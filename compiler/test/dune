@@ -1,12 +1,4 @@
-(test
- (name presence_scope)
- (modules presence_scope)
- (libraries formalrv_compile))
 
-(test
- (name borrowed_maintenance)
- (modules borrowed_maintenance)
- (libraries formalrv_compile))
 
 (test
  (name normalization_sharing)
@@ -24,43 +16,13 @@
  (libraries formalrv_compile))
 
 (test
- (name maintenance_scope)
- (modules maintenance_scope)
- (libraries formalrv_compile))
-
-(test
- (name prep_plus_scope)
- (modules prep_plus_scope)
- (libraries formalrv_compile))
-
-(test
- (name atomic_decode)
- (modules atomic_decode)
- (libraries formalrv_compile))
-
-(test
- (name guard_read)
- (modules guard_read)
- (libraries formalrv_compile))
-
-(test
  (name decode_batch)
  (modules decode_batch)
  (libraries formalrv_compile))
 
 (test
- (name maintenance_window)
- (modules maintenance_window)
- (libraries formalrv_compile))
-
-(test
  (name selector_bands)
  (modules selector_bands)
- (libraries formalrv_compile))
-
-(test
- (name physical_ranges)
- (modules physical_ranges)
  (libraries formalrv_compile))
 
 (test
@@ -83,9 +45,29 @@
  (modules public_calls)
  (libraries formalrv_compile))
 
+(library
+ (name sys_statevector)
+ (modules sys_statevector)
+ (libraries formalrv_compile))
+
 (test
  (name surgery_semantics)
  (modules surgery_semantics)
+ (libraries formalrv_compile sys_statevector))
+
+(test
+ (name fused_cx)
+ (modules fused_cx)
+ (libraries formalrv_compile sys_statevector))
+
+(test
+ (name qec_refusals)
+ (modules qec_refusals)
+ (libraries formalrv_compile sys_statevector))
+
+(test
+ (name qec_lowering_contracts)
+ (modules qec_lowering_contracts)
  (libraries formalrv_compile))
 
 (test
@@ -96,72 +78,32 @@
 (test
  (name qec_call_projection)
  (modules qec_call_projection)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name qec_family_scope)
  (modules qec_family_scope)
- (libraries formalrv_compile str))
+ (libraries formalrv_compile str sys_statevector))
 
 (test
  (name qec_family_extent)
  (modules qec_family_extent)
- (libraries formalrv_compile str))
+ (libraries formalrv_compile str sys_statevector))
 
 (test
  (name qec_scalar_scope)
  (modules qec_scalar_scope)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name qec_operand_families)
  (modules qec_operand_families)
- (libraries formalrv_compile str))
+ (libraries formalrv_compile str sys_statevector))
 
 (test
  (name extraction_targets)
  (modules extraction_targets)
- (libraries formalrv_compile))
-
-(test
- (name split_binding)
- (modules split_binding)
- (libraries formalrv_compile))
-
-(test
- (name resource_lifetimes)
- (modules resource_lifetimes)
- (libraries formalrv_compile))
-
-(test
- (name stabilizer_extraction)
- (modules stabilizer_extraction)
- (libraries formalrv_compile))
-
-(test
- (name system_surgery)
- (modules system_surgery)
- (libraries formalrv_compile))
-
-(test
- (name system_surgery_consumer)
- (modules system_surgery_consumer)
- (libraries formalrv_compile))
-
-(test
- (name system_injection)
- (modules system_injection)
- (libraries formalrv_compile))
-
-(test
- (name r2_record_reservation)
- (modules r2_record_reservation)
- (libraries formalrv_compile))
-
-(test
- (name y_encoder_routing)
- (modules y_encoder_routing)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name artifact_io_tests)
@@ -177,8 +119,7 @@
  (name qec_corpus_controls)
  (modules qec_corpus_controls)
  (libraries formalrv_compile unix test_support)
- (action (run %{test} %{exe:qec_corpus.exe} %{exe:../bin/main.exe}
-   %{exe:bound_walk_export.exe})))
+ (action (run %{test} %{exe:qec_corpus.exe} %{exe:bound_walk_export.exe})))
 
 (executable
  (name lean_export_tests)
@@ -223,7 +164,7 @@
 (test
  (name general_code)
  (modules general_code)
- (libraries formalrv_compile test_support))
+ (libraries formalrv_compile test_support sys_statevector))
 
 (test
  (name machine_input)
@@ -233,12 +174,7 @@
 (test
  (name program_completeness)
  (modules program_completeness)
- (libraries formalrv_compile))
-
-(test
- (name resource_schedule)
- (modules resource_schedule)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name rotation_resources)
@@ -251,11 +187,6 @@
  (libraries formalrv_compile))
 
 (test
- (name rotation_timing)
- (modules rotation_timing)
- (libraries formalrv_compile))
-
-(test
  (name target_loop_bounds)
  (modules target_loop_bounds)
  (libraries formalrv_compile))
@@ -263,11 +194,6 @@
 (test
  (name system_scope)
  (modules system_scope)
- (libraries formalrv_compile))
-
-(test
- (name explicit_maintenance)
- (modules explicit_maintenance)
  (libraries formalrv_compile))
 
 (test
@@ -346,11 +272,6 @@
    shared_parent_regression.lean)))
 
 (test
- (name ssa_integrity)
- (modules ssa_integrity)
- (libraries formalrv_compile))
-
-(test
  (name call_scope_integrity)
  (modules call_scope_integrity)
  (libraries formalrv_compile))
@@ -363,21 +284,11 @@
 (test
  (name compiled_renaming)
  (modules compiled_renaming)
- (libraries formalrv_compile))
-
-(test
- (name local_gadget_scaling)
- (modules local_gadget_scaling)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
 (name local_index_scaling)
  (modules local_index_scaling)
- (libraries formalrv_compile))
-
-(test
-(name local_clock_scaling)
- (modules local_clock_scaling)
  (libraries formalrv_compile))
 
 (test
@@ -402,24 +313,6 @@
  (name embedded_scope)
  (modules embedded_scope)
  (libraries formalrv_compile))
-
-(executable
- (name scheduled_extraction)
- (modules scheduled_extraction)
- (libraries formalrv_compile))
-
-(executable
- (name signed_extraction)
- (modules signed_extraction)
- (libraries formalrv_compile))
-
-(rule
- (alias runtest)
- (action (run %{exe:signed_extraction.exe} .)))
-
-(rule
- (alias runtest)
- (action (run %{exe:scheduled_extraction.exe} .)))
 
 (rule
  (alias runtest)
@@ -514,11 +407,6 @@
    mixed_loop_records_regression.lean surface FormalRV.CompilerExportTests.MixedLoopRecordsFixture)))
 
 (test
- (name recursive_frames)
- (modules recursive_frames)
- (libraries formalrv_compile))
-
-(test
  (name scoped_parents)
  (modules scoped_parents)
  (libraries formalrv_compile))
@@ -562,26 +450,6 @@
    scoped_loop_parents_regression.lean steane FormalRV.CompilerExportTests.ScopedLoopParentsFixture)))
 
 (test
- (name allocation_extents)
- (modules allocation_extents)
- (libraries formalrv_compile))
-
-(test
- (name logical_delivery_extents)
- (modules logical_delivery_extents)
- (libraries formalrv_compile))
-
-(test
- (name extraction_extents)
- (modules extraction_extents)
- (libraries formalrv_compile))
-
-(test
- (name css_prep_validation)
- (modules css_prep_validation)
- (libraries formalrv_compile))
-
-(test
  (name heap_budget)
  (modules heap_budget)
  (libraries formalrv_compile unix))
@@ -600,10 +468,6 @@
                      %{dep:../examples/checked_choice_record_context.qppm}
                      %{dep:../examples/checked_recursive_loop_body.qppm}
                      %{dep:../examples/checked_recursive_loop_return.qppm})))
-(test
- (name magic_scope)
- (modules magic_scope)
- (libraries formalrv_compile))
 
 (test
  (name recursive_dispatch)
@@ -612,23 +476,10 @@
  (deps ../examples/checked_recursive_dispatch.qppm ../examples/checked_recursive_joins.qppm)
  (action (run %{test} %{dep:../examples/checked_recursive_dispatch.qppm}
                      %{dep:../examples/checked_recursive_joins.qppm})))
-(test
- (name resource_schedule_scaling)
- (modules resource_schedule_scaling)
- (libraries formalrv_compile))
 
 (test
  (name qec_text_input_tests)
  (modules qec_text_input_tests)
- (libraries formalrv_compile))
-
-(test
- (name idle_scope)
- (modules idle_scope)
- (libraries formalrv_compile))
-(test
- (name extraction_scope)
- (modules extraction_scope)
  (libraries formalrv_compile))
 
 (test
@@ -637,30 +488,6 @@
  (libraries formalrv_compile)
  (deps ../examples/checked_descending_resources.qppm)
  (action (run %{test} %{dep:../examples/checked_descending_resources.qppm})))
-(test
- (name guard_empty_scope)
- (modules guard_empty_scope)
- (libraries formalrv_compile))
-
-(test
- (name guard_overlap)
- (modules guard_overlap)
- (libraries formalrv_compile))
-
-(test
- (name loop_frames)
- (modules loop_frames)
- (libraries formalrv_compile))
-
-(test
- (name frame_execution)
- (modules frame_execution)
- (libraries formalrv_compile))
-
-(test
- (name frame_materialization)
- (modules frame_materialization)
- (libraries formalrv_compile))
 
 (test
  (name descending_return)
@@ -675,41 +502,6 @@
  (libraries formalrv_compile))
 
 (test
- (name opaque_routing)
- (modules opaque_routing)
- (libraries formalrv_compile))
-
-(test
- (name compact_routing)
- (modules compact_routing)
- (libraries formalrv_compile))
-
-(test
- (name nested_compact_routing)
- (modules nested_compact_routing)
- (libraries formalrv_compile))
-
-(test
- (name guarded_resource_schedule)
- (modules guarded_resource_schedule)
- (libraries formalrv_compile))
-
-(test
- (name compact_frames)
- (modules compact_frames)
- (libraries formalrv_compile))
-
-(test
- (name decode_response)
- (modules decode_response)
- (libraries formalrv_compile))
-
-(test
- (name decoder_ports)
- (modules decoder_ports)
- (libraries formalrv_compile))
-
-(test
  (name lowering_ledger)
  (modules lowering_ledger)
  (libraries formalrv_compile))
@@ -717,7 +509,7 @@
 (test
  (name qec_canonical_text)
  (modules qec_canonical_text)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name ancilla_prepare)
@@ -725,8 +517,8 @@
  (libraries formalrv_compile))
 
 (test
- (name resource_schedule_frontier)
- (modules resource_schedule_frontier)
+ (name sys_print)
+ (modules sys_print)
  (libraries formalrv_compile))
 
 (executable
@@ -862,11 +654,6 @@
        fixtures/translation/InconsistentSignedCode.qppm)
  (libraries formalrv_compile))
 
-(test
- (name resource_protocol_audit)
- (modules resource_protocol_audit)
- (libraries formalrv_compile))
-
 (rule
  (alias runtest)
  (deps fixtures/translation/DuplicateGadget.qppm)
@@ -878,54 +665,8 @@
  (action (run %{exe:call_export_capture.exe} fixtures/translation/CallBinderCapture.qppm)))
 
 (test
- (name factory_latency)
- (modules factory_latency)
- (libraries formalrv_compile))
-
-(test
- (name factory_output)
- (modules factory_output)
- (deps fixtures/translation/NestedPortBounds.qppm)
- (libraries formalrv_compile))
-
-(test
- (name service_ports)
- (modules service_ports)
- (libraries formalrv_compile))
-
-(test
  (name factory_representation)
  (modules factory_representation)
- (libraries formalrv_compile))
-
-(test
- (name surgery_preparation)
- (modules surgery_preparation)
- (libraries formalrv_compile))
-
-(test
- (name shared_preparation)
- (modules shared_preparation)
- (libraries formalrv_compile))
-
-(test
- (name contracted_extraction)
- (modules contracted_extraction)
- (libraries formalrv_compile))
-
-(test
- (name contracted_maintenance)
- (modules contracted_maintenance)
- (libraries formalrv_compile))
-
-(test
- (name contracted_addressed)
- (modules contracted_addressed)
- (libraries formalrv_compile))
-
-(test
- (name surgery_completion)
- (modules surgery_completion)
  (libraries formalrv_compile))
 
 (test
@@ -956,12 +697,12 @@
 (test
  (name guard_reservation)
  (modules guard_reservation)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name global_capacity)
  (modules global_capacity)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name compact_plan)
@@ -975,14 +716,9 @@
  (libraries formalrv_compile))
 
 (test
- (name preparation_outline)
- (modules preparation_outline)
- (libraries formalrv_compile))
-
-(test
  (name qec_protocol_capabilities)
  (modules qec_protocol_capabilities)
- (libraries formalrv_compile test_support))
+ (libraries formalrv_compile test_support sys_statevector))
 
 (test
  (name multicode_layout)
@@ -991,38 +727,18 @@
        ../examples/multicode/measurement.qppm ../examples/multicode/measurement.layout
        ../examples/multicode/transfer.qppm ../examples/multicode/transfer.layout
        ../examples/multicode/streaming.qppm)
- (libraries formalrv_compile))
+ (libraries formalrv_compile sys_statevector))
 
 (test
  (name transfer_protocol)
  (modules transfer_protocol)
  (deps ../examples/multicode/transfer.qppm ../examples/multicode/streaming.qppm)
- (libraries formalrv_compile)
+ (libraries formalrv_compile sys_statevector)
  (action (run %{test} %{dep:../examples/multicode/transfer.qppm})))
-
-(test
- (name maintenance_input)
- (modules maintenance_input)
- (libraries formalrv_compile))
-
-(test
- (name scheduler_expansion)
- (modules scheduler_expansion)
- (libraries formalrv_compile))
 
 (test
  (name nat_inequality)
  (modules nat_inequality)
- (libraries formalrv_compile))
-
-(test
- (name release_scope_scaling)
- (modules release_scope_scaling)
- (libraries formalrv_compile))
-
-(test
- (name sys_expression_sharing)
- (modules sys_expression_sharing)
  (libraries formalrv_compile))
 
 (test
@@ -1111,11 +827,6 @@
  (modules pass_pipeline)
  (libraries formalrv_compile))
 
-(executable
- (name fused_cx)
- (modules fused_cx)
- (libraries unix formalrv_compile))
-
 (test
  (name rotation_synthesis)
  (modules rotation_synthesis)
@@ -1132,14 +843,9 @@
  (libraries formalrv_compile))
 
 (test
- (name stream_decode_input)
- (modules stream_decode_input)
- (libraries formalrv_compile unix test_support))
-
-(test
  (name table_guard_release)
  (modules table_guard_release)
- (libraries formalrv_compile unix test_support))
+ (libraries formalrv_compile unix test_support sys_statevector))
 
 (test
  (name classical_memory_fields)
@@ -1414,14 +1120,6 @@
  (action (run %{test} %{exe:../bin/prepare_qec.exe})))
 
 (test
- (name qec_sys_preflight)
- (modules qec_sys_preflight)
- (deps fixtures/translation/LoopBorrowedMaintenance.qppm)
- (libraries formalrv_compile test_support)
- (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys.exe}
-   fixtures/translation/LoopBorrowedMaintenance.qppm)))
-
-(test
  (name frame_order)
  (modules frame_order)
  (libraries formalrv_compile))
@@ -1561,28 +1259,7 @@
 (test
  (name system_contract_input)
  (modules system_contract_input)
- (libraries formalrv_compile))
-
-(test
- (name sized_decode)
- (modules sized_decode)
- (libraries formalrv_compile))
-
-(test
- (name routing_ladder)
- (modules routing_ladder)
- (libraries formalrv_compile))
-
-(test
- (name shared_maintenance)
- (modules shared_maintenance)
- (libraries formalrv_compile))
-
-; The fused CX/CZ channel test (Choi states against the Lueders instrument) takes about 4.5 min:
-; `dune build @test/slow`, not part of `dune test`.
-(rule
- (alias slow)
- (action (run %{exe:fused_cx.exe})))
+ (libraries formalrv_compile test_support sys_statevector))
 
 (test
  (name toggle_fold)

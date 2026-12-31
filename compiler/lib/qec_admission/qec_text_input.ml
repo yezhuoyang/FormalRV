@@ -1,7 +1,7 @@
 (** Strict text entry for declared-code extraction and canonical product surgery.
     This reader never invokes R1 or selects a replacement code. Unsupported
     constructs are errors, including constructs whose hidden binding metadata
-    cannot yet be reconstructed. R2 remains the sole lowering implementation. *)
+    cannot yet be reconstructed. *)
 open Qec_ast
 open Gexpr
 module P = Qppm_parse
@@ -314,8 +314,8 @@ let commuting = function
 (* The code blocks of the file being read, for the `phase=` check of an extraction. *)
 let declared_codes : Code.block list ref = ref []
 
-(* A surgery binding is local to this straight-line lexical block. R2 also has
-   one active merge; crossing a loop/guard/call boundary needs a separate protocol. *)
+(* A surgery binding is local to this straight-line lexical block, with one
+   active merge; crossing a loop/guard/call boundary needs a separate protocol. *)
 let leaf families templates active t =
   if t="skip" then Skip
   else if prefix "alloc " t then

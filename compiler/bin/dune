@@ -7,11 +7,6 @@
  (libraries unix))
 
 (executable
- (name qec_sys)
- (modules qec_sys)
- (libraries formalrv_compile))
-
-(executable
  (name qec_data_probe)
  (modules qec_data_probe)
  (libraries formalrv_compile))
@@ -26,12 +21,6 @@
  (name prepare_qppm)
  (public_name formalrv-qppm)
  (modules prepare_qppm)
- (libraries formalrv_compile))
-
-(executable
- (name main)
- (modules main)
- (flags (:standard -w -a))
  (libraries formalrv_compile))
 
 (executable

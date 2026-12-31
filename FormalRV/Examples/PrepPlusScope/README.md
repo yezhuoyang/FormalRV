@@ -2,7 +2,7 @@
 
 [Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-The source allocates `n` ancillas, then two more, and prepares only the last two in `|+⟩`. The compiler writes the
+The source allocates `n` ancillas, then two more, and prepares only the last two in `|+⟩`. The listing writes the
 preparation as a loop, and its loop variable is normally called `rv_plus`. In `rv_plus.qec` the parameter itself has
 that name:
 
@@ -12,7 +12,7 @@ alloc ancilla[rv_plus,rv_plus + 2)
 prepare |+> -> ancilla[rv_plus,rv_plus + 2)
 ```
 
-The compiler then takes a fresh name, `rv_plus_1`, and the gates address the right qubits (`T` is the start of the
+The loop then takes a fresh name, `rv_plus_1`, and the gates address the right qubits (`T` is the start of the
 loop):
 
 ```
@@ -39,7 +39,6 @@ ancillas are released at the end.
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-prep_plus_scope)
 dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_prep_plus_scope
 ```
@@ -48,12 +47,5 @@ python3 -m unittest ftq_vm.test_prep_plus_scope
 little bandwidth, no gate slot or 4 qubits (`CAPACITY_NOT_ADMITTED`), a longer gate (`QUBIT_BUSY`) and missing
 releases (`LOOP`). The Python test simulates the state with an additional untouched qubit and compares it before the
 release: after the release a wrong address would no longer be visible.
-
-To write the files again, give the test program a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/prep-plus
-(cd compiler && dune exec test/prep_plus_scope.exe -- _scratch/prep-plus)
-```
 
 No Lean module checks the files of this folder.

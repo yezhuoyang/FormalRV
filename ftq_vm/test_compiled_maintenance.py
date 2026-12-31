@@ -1,4 +1,4 @@
-"""Independent audits of fresh R2 output with explicit maintenance and symbolic frames."""
+"""Independent audits of stored listings with explicit maintenance and symbolic frames."""
 from pathlib import Path
 import re
 import tempfile

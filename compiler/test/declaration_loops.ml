@@ -9,37 +9,11 @@ let loop v lo hi body = ForRange(v,lo,hi,Lit 100,body)
 let eval env = idx_eval (fun key -> match List.assoc_opt key env with
   | Some n -> n | None -> failwith ("unbound declaration variable " ^ key))
 let check_bound name env expected body =
-  let actual=eval env (totals_of body).t_data in
+  let actual=eval env (totals_env [] body).t_data in
   check name (expected <= actual)
 
-let export directory machine_path =
-  let write name text =
-    let channel=open_out_bin (Filename.concat directory name) in
-    Fun.protect ~finally:(fun () -> close_out channel) (fun () -> output_string channel text) in
-  let original=Machine_decl.required_of_text (Artifact_io.read_file machine_path) in
-  let code=Code.of_name "surface" 1 in
-  let source : Qec_ast.qec_file={params=[];witness=[];codes=[code];fsurgery = []; merged_decls=[];gadgets=[];
-    prog_formals=[];prog_q=Some(Lit 0);prog_c=Some(Lit 0);prog_anc=Some(Lit 0);body=Skip;
-    ftotals={t_bits=Lit 0;t_anc=Lit 0;t_qubits=Lit 0}} in
-  List.iter (fun (name,gate,parallel,expression,width,runtime) ->
-    let overrides=["qubits",width;"gate1q",gate;"max_parallel_gates",parallel] in
-    let fields=List.map (fun (key,value) -> key,
-      Option.value (List.assoc_opt key overrides) ~default:value) original in
-    let machine=Rules2.machine_of_kvs fields in
-    let contracts=System_contracts.of_text (Printf.sprintf
-      "spec program:\n  resource { qubits: %d total, runtime: %d ns }\n" width runtime) in
-    let template=Rules2.compile ~m:machine ~mkvs:fields ~contracts code source in
-    let body=ForRange("i",Lit 0,Lit 4,Lit gate,site expression) in
-    let file={template with body;ftotals=totals_of body;
-      mhdr=List.filter (fun s -> not(String.starts_with ~prefix:"# resource scheduler:" s))
-        template.mhdr} in
-    let output=Resource_schedule.optimize ~hold:(Rules2.hold_of machine) ~mkvs:fields
-      ~factory:None ~envelopes:(System_contracts.envelopes contracts) file in
-    write (name ^ ".sysprog") (Sys_ast.render output))
-    ["decreasing_fast",100,2,Sub(Lit 10,Var "i"),11,200;
-     "decreasing_slow",250,1,Sub(Lit 10,Var "i"),11,1000;
-     "remainder_fast",100,2,Mod(Var "i",Lit 3),3,200;
-     "remainder_slow",250,1,Mod(Var "i",Lit 3),3,1000];
+let export directory =
+  let write name text = Artifact_io.write_file (Filename.concat directory name) text in
   let i=Var "i" in
   let cases=[Lit 0,Var "n",Add(Sub(Lit 10,i),Lit 1);
     Lit 0,Var "n",Add(Div(Lit 24,Add(i,Lit 1)),Lit 1);
@@ -75,12 +49,12 @@ let () =
     (loop "i" (Lit 0) (Lit 4)
       (loop "i" (Lit 0) (Add(i,Lit 1)) (site(Sub(Lit 10,i)))));
   check "literal empty loops contribute no declaration"
-    ((totals_of (loop "i" (Lit 4) (Lit 2) (site (Lit 999)))).t_data=Lit 0);
+    ((totals_env [] (loop "i" (Lit 4) (Lit 2) (site (Lit 999)))).t_data=Lit 0);
   check_bound "fresh temporary cannot capture an existing parameter"
     ["rv_declaration_bound0",100] 104
     (loop "i" (Lit 0) (Lit 4) (site(Add(Var "rv_declaration_bound0",i))));
   check "unsupported nonlinear exponent bounds are explicit refusals"
-    (try ignore(totals_of (loop "i" (Lit 0) (Var "n") (site(Pow(i,i)))));false
+    (try ignore(totals_env [] (loop "i" (Lit 0) (Var "n") (site(Pow(i,i)))));false
      with Gexpr.Refused _ -> true);
   let expressions=[i;Sub(Lit 10,i);Div(Lit 24,Add(i,Lit 1));Mod(i,Lit 3);
     Mod(Lit 24,Add(i,Lit 1));Mul(i,Sub(Lit 10,i));Pow(Lit 2,Mod(i,Lit 4));
@@ -91,7 +65,7 @@ let () =
       ~work:[site_at RAnc expression]
       ~reads:[{rreg=CRec;rbase=expression;rlen=Lit 1}]
       ~writes:[{rreg=CSyn;rbase=expression;rlen=Lit 1}]) in
-    let inferred=totals_of (loop "i" (Var "lo") (Var "hi") body) in
+    let inferred=totals_env [] (loop "i" (Var "lo") (Var "hi") body) in
     for lo=0 to 4 do for hi=0 to 8 do for offset=0 to 3 do
       let env=["lo",lo;"hi",hi;"offset",offset;"addresses[0]",8;
         "addresses[1]",1;"addresses[2]",9;"addresses[3]",0] in
@@ -104,13 +78,13 @@ let () =
       done
     done done done) expressions;
   check "large loop bounds are inferred without enumerating iterations"
-    ((totals_of (loop "i" (Lit 0) (Lit 100000000) (site(Mod(i,Lit 3))))).t_data=Lit 3);
+    ((totals_env [] (loop "i" (Lit 0) (Lit 100000000) (site(Mod(i,Lit 3))))).t_data=Lit 3);
   match List.rev !failures with
   | [] ->
     Printf.printf "declaration loops: ten controls and %d four-register iteration checks passed\n"
       !probes;
     (match Array.to_list Sys.argv with
-     | [_;"--export";directory;machine] -> export directory machine
+     | [_;"--export";directory] -> export directory
      | [_] -> ()
-     | _ -> failwith "declaration_loops [--export directory machine-input]")
+     | _ -> failwith "declaration_loops [--export directory]")
   | bad -> failwith (String.concat "; " bad)

@@ -52,9 +52,9 @@ The resource VM validates `actual.sysprog` with 1 qubit and 100 ns and counts th
 in `protocol_findings`. No VM case reads the listing. The Python VM has no guards (`UNSUPPORTED_CONTROL`); the test uses
 an interpreter of its own.
 
-To write the three files again, use a scratch folder:
+To write `actual.qec` and `Source.lean` again, use a scratch folder:
 
 ```sh
 mkdir -p compiler/_scratch/selectors
-(cd compiler && dune exec test/selector_bands.exe -- --export _scratch/selectors ../FormalRV/Examples/GuardedInstrument/branching.sysprog)
+(cd compiler && dune exec test/selector_bands.exe -- --export _scratch/selectors)
 ```

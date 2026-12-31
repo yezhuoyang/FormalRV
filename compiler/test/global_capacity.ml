@@ -5,30 +5,13 @@ open Sys_ast
 let source formal = Qppm_parse.parse_file (Printf.sprintf
   "params n\nwitness n=3\ncode steane\ngadget touch(%s):\n  measure Z data[0] -> c[0]\nprogram[q: n, c: 1]:\n  touch(0)\n" formal)
 
-let compile_source source =
-  let qec=(Rules1.compile Code.steane source).file in
-  qec, Rules2.compile ~m:Rules2.default_machine Code.steane qec
+let lower source = (Rules1.compile Code.steane source).file
 
-(* Evaluate only the emitted control tree, keeping the actual operation bodies.
-   In particular, callee arguments are evaluated before installing their bindings. *)
-let measurements (file : sys_file) =
-  let value env e = idx_eval (fun v -> List.assoc v env) e in
-  let rec walk env = function
-    | Case(sel,arms) -> (match List.assoc_opt (value env sel) arms with Some b -> walk env b | None -> 0)
-    | Skip -> 0
-    | Op {kind=Measure _;_} -> 1
-    | Op _ -> 0
-    | Seq(a,b) -> walk env a + walk env b
-    | Guard(_,b) | GuardNot(_,b) -> walk env b
-    | ForRange(v,lo,hi,_,b) ->
-        let lo=value env lo and hi=value env hi in
-        List.init (max 0 (hi-lo)) (fun j -> walk ((v,lo+j)::env) b)
-        |> List.fold_left (+) 0
-    | Call(name,args,_) ->
-        let g=List.find (fun g -> g.gname=name) file.gadgets in
-        let values=List.map (value env) args in
-        walk (List.combine g.gformals values @ env) (gadget_body_for_export ~gadgets:file.gadgets g)
-  in walk ["n",3] file.body
+(* The physical data qubits of the staged compiler's listing at n = 3. *)
+let data_qubits qec =
+  idx_eval (fun _ -> 3) (Sys_statevector.compile ~point:[ "n", 3 ] qec).ftotals.t_data
+
+let compile_source source = let qec = lower source in qec, data_qubits qec
 
 let require name ok = if not ok then failwith ("global capacity: " ^ name)
 let refused source = match Rules1.compile Code.steane source with
@@ -59,8 +42,8 @@ let export_scope input output namespace =
 
 let () =
   let normalized,repaired=compile_source (source "n") in
-  require "source formal shadowing is normalized before maintenance"
-    (measurements repaired=61 && Qec_global_capacity.validate normalized=Ok ());
+  require "source formal shadowing is normalized before allocation"
+    (repaired=21 && Qec_global_capacity.validate normalized=Ok ());
   let input=source "n" in
   let scoped=Qppm_hygiene.normalize input in
   require "normalization is idempotent" (Qppm_hygiene.normalize scoped=scoped);
@@ -71,7 +54,7 @@ let () =
   let loop_identity=Qppm_parse.parse_file
     "params n\ncode steane\ngadget touch(n):\n  measure Z data[0] -> c[0]\nprogram[q: n, c: 1]:\n  for 0 <= n < 1:\n    touch(n)\n" in
   require "identity-looking actual inside a shadowing loop is separated"
-    (measurements (snd (compile_source loop_identity))=61);
+    (snd (compile_source loop_identity)=21);
   let collision=Qppm_parse.parse_file
     "params n, qecParam0\ncode steane\ngadget touch(n):\n  measure Z data[n] -> c[0]\nprogram[q: n, c: 1]:\n  touch(0)\n" in
   let fresh=Qppm_hygiene.normalize collision in
@@ -86,23 +69,17 @@ let () =
          (outer="qecParam0" && same=outer && inner=v && v<>outer && v<>"n")
    | _ -> failwith "global capacity: nested binder normalization changed structure");
   let safe,good=compile_source (source "d") in
-  require "all three data blocks maintained" (measurements good=61);
-  let missing_header={safe with Qec_ast.prog_q=None} in
-  let recovered=Rules2.compile ~m:Rules2.default_machine Code.steane missing_header in
-  require "typed width supplies a missing duplicate header" (measurements recovered=61);
-  require "recovery preserves the entire correctly sized system program" (recovered=good);
-  let redundant={safe with Qec_ast.prog_q=Some(Add(Var "n",Lit 0))} in
+  require "all three data blocks allocated" (good=21);
+  require "typed width supplies a missing duplicate header"
+    (data_qubits {safe with Qec_ast.prog_q=None}=21);
   require "equivalent redundant header uses the same admitted capacity"
-    (Rules2.compile ~m:Rules2.default_machine Code.steane redundant=good);
-  require "physical totals use the same typed width"
-    (idx_eval (fun _ -> 3) recovered.ftotals.t_data=21);
+    (data_qubits {safe with Qec_ast.prog_q=Some(Add(Var "n",Lit 0))}=21);
   List.iter (fun width ->
     let input={safe with Qec_ast.prog_q=Some width} in
     require "mismatched header is not an admitted data register"
       (Result.is_error (Qec_data_capacity.admit input));
-    match Rules2.compile ~m:Rules2.default_machine Code.steane input with
-    | _ -> failwith "global capacity: contradictory header accepted"
-    | exception Rules2.Refuse2 _ -> ()) [Lit 0;Lit 1;Add(Var "n",Lit 1)];
+    require "the staged compiler refuses a contradictory header"
+      (Sys_statevector.refusal ~point:[ "n", 3 ] input<>None)) [Lit 0;Lit 1;Add(Var "n",Lit 1)];
   let odd header={safe with
       Qec_ast.prog_formals=[Qec_ast.FFam(Code.steane.Code.name,Add(Mul(Lit 2,Var "n"),Lit 1),"LogicData")];
       prog_q=Some header} in
@@ -118,10 +95,10 @@ let () =
   let identity={(source "n") with Qppm_ast.prog_body=
       Some(Qppm_ast.Call("touch",[Var "n"],Qppm_ast.MapId))} in
   let _,same=compile_source identity in
-  require "unchanged global parameter is accepted" (measurements same=61);
+  require "unchanged global parameter is accepted" (same=21);
   let constant={(source "n") with Qppm_ast.prog_qubits=Some(Lit 3)} in
   let _,unrelated=compile_source constant in
-  require "unrelated local shadowing remains accepted" (measurements unrelated=61);
+  require "unrelated local shadowing remains accepted" (unrelated=21);
   let capture={safe with Qec_ast.gadgets=List.map (fun (g:Qec_ast.gadget) ->
       {g with gformals=List.map (function Qec_ast.FIdx "d" -> Qec_ast.FIdx "n" | f -> f)
         g.gformals}) safe.gadgets} in
@@ -129,9 +106,8 @@ let () =
     (Qec_call_arguments.validate_families ~code:Code.steane.Code.name capture=Ok ());
   require "new pass refuses independently authored QEC"
     (Result.is_error (Qec_global_capacity.validate capture));
-  (match Rules2.compile ~m:Rules2.default_machine Code.steane capture with
-   | _ -> failwith "global capacity: R2 bypass accepted"
-   | exception Rules2.Refuse2 _ -> ());
+  require "the staged compiler refuses it as well"
+    (Sys_statevector.refusal ~point:[ "n", 3 ] capture<>None);
   let hidden={capture with body=Qec_ast.ForRange("i",Lit 0,Lit 0,capture.body)} in
   require "zero-trip witness cannot hide capture"
     (Result.is_error (Qec_global_capacity.validate hidden));
@@ -148,11 +124,11 @@ let () =
   let nested=Qppm_parse.parse_file
     "params n\ncode steane\ngadget inner(d):\n  measure Z data[0] -> c[0]\ngadget outer(n):\n  inner(0)\nprogram[q: n, c: 1]:\n  outer(0)\n" in
   require "nested source shadowing preserves every data block"
-    (measurements (snd (compile_source nested))=61);
+    (snd (compile_source nested)=21);
   let ancestor=Qppm_parse.parse_file
     "params n\ncode steane\ngadget inner(n):\n  measure Z data[0] -> c[0]\ngadget outer(n):\n  inner(0)\nprogram[q: n, c: 1]:\n  outer(n)\n" in
   require "ancestor source shadowing preserves every data block"
-    (measurements (snd (compile_source ancestor))=61);
+    (snd (compile_source ancestor)=21);
   (match Array.to_list Sys.argv with
    | [_] -> ()
    | [_; "--refuse-source"; path] -> refused (Qppm_parse.parse_file (Artifact_io.read_file path))
@@ -164,18 +140,15 @@ let () =
        require "complete actual-source lowering" (output.refusals=[] && output.unresolved=[]);
        require "actual-source global capacities" (Qec_global_capacity.validate output.file=Ok ())
    | [_; "--export-scope"; input; output; namespace] -> export_scope input output namespace
-   | [_; "--export-header"; dir] ->
-       Artifact_io.write_file (Filename.concat dir "Recovered.sysprog") (Sys_ast.render recovered)
    | [_; "--export"; dir] ->
-       Artifact_io.write_file (Filename.concat dir "Renamed.sysprog") (Sys_ast.render good);
        Artifact_io.write_file (Filename.concat dir "Before.lean")
          ("import FormalRV.Compile.Admission.QecGlobalCapacity\n\nnamespace FormalRV.Examples.GlobalCapacity.Before\n\n" ^
           "-- The actual R1 bug changes only the unused scalar formal; all other fields coincide.\n" ^
           "def captured : FormalRV.QParamQEC.Syntax.File :=\n  " ^
           Lean_export.serialize_target capture ^
           "\n\nend FormalRV.Examples.GlobalCapacity.Before\n")
-   | _ -> invalid_arg "global_capacity [--export DIRECTORY | --export-header DIRECTORY | --refuse-source SOURCE | --accept-source SOURCE]");
-  print_endline "global capacity: 61 measurements and 21 data qubits retained; normalized source shadowing, conflicting/missing headers, R2 capture, nested calls, dead loops and table bounds checked"
+   | _ -> invalid_arg "global_capacity [--export DIRECTORY | --refuse-source SOURCE | --accept-source SOURCE]");
+  print_endline "global capacity: 21 data qubits retained; normalized source shadowing, conflicting and missing headers, captured capacities, nested calls, dead loops and table bounds checked"
 
 
 

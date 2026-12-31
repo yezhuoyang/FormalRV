@@ -1,4 +1,4 @@
-"""Audit real R2 selector text against its exported half-open QEC source bands."""
+"""Audit the selector text of a listing against its half-open QEC source bands."""
 from pathlib import Path
 import unittest
 

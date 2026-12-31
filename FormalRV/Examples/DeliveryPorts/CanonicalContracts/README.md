@@ -22,9 +22,4 @@ To produce fresh comparison files, run from `compiler/`:
 ```powershell
 New-Item -ItemType Directory -Force _scratch/factory-review | Out-Null
 dune exec test/factory_representation.exe -- --export _scratch/factory-review
-dune exec test/system_injection.exe -- --write-fixture _scratch/factory-review/full_injection.sysprog _scratch/factory-review/InjectionSource.lean
 ```
-
-The second command follows the public rotation → QPPM → QEC → SysProg path,
-including correction control. Its generated source describes that output and
-requires a separate proof consumer.

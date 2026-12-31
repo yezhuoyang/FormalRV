@@ -7,26 +7,25 @@ targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 `parallel_frames.qppm` calls a Steane X-frame gadget on two distinct logical blocks.
 The machine charges 50 ns per frame update. Each call has a 7-qubit, 50-ns contract;
-the program target is 14 qubits and 50 ns. Both calls begin at zero. Initial data
+the program target is 14 qubits and 50 ns. In the stored listing both calls begin at zero. Initial data
 occupies 14 physical qubits; virtual Pauli-frame updates use no gate, decoder,
 factory, preparation, routing, or classical-transfer service in this model.
 
-The driver selects `<source>.machine` and `<source>.sysspec`, or explicit
-`--machine FILE --system-spec FILE` arguments. Contracts enter R2 **before** scheduling.
-For example, from `compiler`, using the configured OCaml environment:
+The machine and the contracts are the arguments `--machine FILE` and `--system-spec FILE` of the
+compiler from `.qec` to `.sysprog`:
 
 ```text
-dune exec --build-dir _build_system_contracts bin/main.exe -- sys ../FormalRV/Examples/ContractInputs/parallel_frames.qppm -o ../FormalRV/Examples/ContractInputs/parallel_frames.qec
+qec_sys_staged parallel_frames.qec --machine parallel_frames.machine --system-spec parallel_frames.sysspec --maintenance none -o OUT.sysprog
 ```
 
-The first `.sysspec` format accepts constant named resource envelopes with explicit units.
-Gadgets require qubits, runtime, and all six service reservations. A program contract
-requires qubits and runtime. Unknown gadgets, missing units, malformed/incomplete
-profiles, duplicates, and conflicting carried contracts are rejected. During bounded
-concrete scheduling, each called gadget's implementation is checked against its
-authored qubit/time envelope and service profile; the selected program schedule is
-checked against its envelope. Symbolic or otherwise unsupported scheduling still
-requires the separate Lean/VM admission path; compilation is not a resource proof.
+The compiler places the two calls one after the other, so it refuses this target by name: ``the schedule of
+`program` spans 100 ns, above its authored runtime 50 ns``. It compiles the program with a target of 100 ns.
 
-`compiler/test/system_contract_input.ml` tests the R1/R2 API and contract parser. No Lean module
+A `.sysspec` file states named resource envelopes with explicit units. Gadgets require qubits, runtime,
+and all six service reservations. A program contract requires qubits and runtime. Unknown gadgets, missing
+units, malformed or incomplete profiles and duplicates are refused. The compiler requires a contract for every
+gadget and prints it in the listing; the resource VM then checks each body against its contract. Compilation
+is not a resource proof.
+
+`compiler/test/system_contract_input.ml` tests the parser and the required contracts. No Lean module
 checks the files of this folder.

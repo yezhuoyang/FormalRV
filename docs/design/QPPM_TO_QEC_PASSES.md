@@ -377,7 +377,7 @@ and then `dead-port-read`. A pattern that does not match is left.
 | `batch` | Runs the three twisted readouts of a CCZ as one `mergebatch` | R1 only; with `ccz-twist` | — |
 | `parallel-toffoli` | Marks independent fused Toffolis as parallel | R1 only | `optional_passes` |
 | `uniform-fixups` | Runs the data measurements of a CZ fix-up whether or not it is needed | R1 only; with `fuse-ccz` or `fuse-toffoli` | `surgery_windows` |
-| `pipeline-carry` | Turns a loop that carries one block into teleported trips (`lib/legacy_r2/spacelike_pass.ml`) | R1 only | `spacelike_trips` |
+| `pipeline-carry` | Turns a loop that carries one block into teleported trips (`lib/qppm_to_qec/spacelike_pass.ml`) | R1 only | `spacelike_trips` |
 | `site-bounds` | Proves more facts about the wires at a call site (`site_facts.ml`) | With a layout | `multicode_layout` |
 | `family-extents` | Prints the upper end of a placed gadget's footprint as a `requires` clause | With a layout | `family_extents` |
 | `merge-phase` | A merge extracts only the check phase of period one of a block that declares phases | With a layout | `merge_phase` |

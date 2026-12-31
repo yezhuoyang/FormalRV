@@ -188,14 +188,6 @@ let census_file (f : qppm_file) : census =
   let a = List.fold_left (fun a g -> census a g.gbody) census_zero f.gadgets in
   match f.prog_body with None -> a | Some b -> census a b
 
-let census_pretty (c : census) : string =
-  Printf.sprintf
-    "nop=%d app=%d for=%d forH=%d forDown=%d ite=%d cond=%d embed=%d call=%d \
-     measP=%d meas=%d prep=%d ppmRot=%d frameP=%d frameC=%d gate=%d rot=%d"
-    c.c_nop c.c_app c.c_for c.c_forh c.c_fordown c.c_ite c.c_cond c.c_embed
-    c.c_call c.c_measp c.c_meas c.c_prep c.c_ppmrot c.c_framep c.c_framec
-    c.c_gate c.c_rot
-
 (** Rewrite every expression of a body with [f] — the simplification pass the emitter runs
     before it prints anything (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md).
     Loop binders, register names and predicates keep their structure; only the expressions

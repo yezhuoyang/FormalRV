@@ -13,7 +13,7 @@ open Gexpr
 
 (* The printer's fold, and only the printer's.  `Gexpr.norm` collapses an
    `Add` spine's literals; it is not in `Gexpr.fold` because `Ppmc` prints
-   through that one and `progc --check` is 20/22 byte-identical against the
+   through that one and `prog_passes check` is 20/22 byte-identical against the
    Lean emitter.  Value-preserving, so a number this changes is still the
    same number - only its spelling, hundreds of terms long, gets shorter. *)
 let render_normalizer = ref None
@@ -75,8 +75,8 @@ let basis_pretty = function BX -> "X" | BZ -> "Z"
     layer it is as explicit: a `pauli_frame_update` states the exact string of Paulis it updates.
 
     The `.qec` carries the axis per factor —
-      `frame on c[0] Z[LogicData[0][0]] X[LogicData[1][0]]` — and `rules2.ml`'s `patch_sites`
-      returns the patch's qubits without `lkind`.  Without the axis on the site a frame update
+      `frame on c[0] Z[LogicData[0][0]] X[LogicData[1][0]]` — and a site
+      names a qubit of the patch.  Without the axis on the site a frame update
       says which qubits and never which operator, and `Z ⊗ X` and `X ⊗ Z` print identically.
       Products that mix two axes occur in the corpus (474 of 7,293 `frame` statements at one
       count).
@@ -109,35 +109,16 @@ let magic_state_pretty = function
      grow this table, and printing the wrong state name is worse than printing an odd one. *)
   | k -> Printf.sprintf "|?%d>" k
 
-type reg = RPatch | RData | RAnc | RAncPatch | RSurg | RSyn
+type reg = RData | RAnc | RAncPatch | RSyn
 
 let reg_pretty = function
   (* One name per register, spelled out, with no abbreviations: `ancilla` and
      `data` are what they are. *)
-  (* One spelling, and therefore one index space.  Two names for one register is
-     exactly what the naming rule forbids - but printing `RAnc` and `RAncPatch` the
-     same from separate cursors would be worse than an abbreviation:
-     `ancilla[7]` would mean a physical qubit in one line and a whole logical
-     patch in another, and one index could be allocated as both.
-     So there is one cursor (`rules2.ml`, the `Alloc` rule): a patch is a
-       range of the one `ancilla` register - `request_ancilla count=5 ancilla[b]`
-       means qubits `b .. b+4` - and nothing else can be handed those indices.  The
-       tag survives only so a checker can still say which allocation was a patch. *)
-  (* `RPatch` has no construction site.  A logical patch is emitted as the
-     range of `data` qubits it is (`patch_sites`, rules2.ml), so the constructor
-     appears only in this match; it prints as `data` so that a later
-     use of it cannot put a fifth register name into an artifact. *)
-  | RPatch | RData -> "data" | RAnc | RAncPatch -> "ancilla"
-  (* The surgery ancilla is a **data** qubit the merge adds, not a syndrome
-     ancilla.  It lives for the whole seam and is measured out at the split,
-     whereas an `a[..]` is consumed every round.
-     Under the syndrome ancillas' tag it would give a self-CNOT: the round
-       loop's `shift_pa` would shift the surgery ancilla along with the syndrome
-       ancillas, so `CNOT [a[i], a[i]]` — a gate that clears the wire — would be
-       emitted into every round of every merge. *)
-  (* The surgery ancilla is requested with `request_ancilla`, so it is an
-     ancilla by the convention above; its index space is the same one. *)
-  | RSurg -> "ancilla" | RSyn -> "syndrome"
+  (* One spelling, and therefore one index space: a patch is a range of the one
+     `ancilla` register - `request_ancilla count=5 ancilla[b]` means qubits
+     `b .. b+4` - and nothing else can be handed those indices.  The tag
+     `RAncPatch` only says which allocation was a patch. *)
+  | RData -> "data" | RAnc | RAncPatch -> "ancilla" | RSyn -> "syndrome"
 
 (** A site may be a whole block, and three opcodes name one.
 
@@ -182,7 +163,7 @@ let local_index base expression =
 let suffixed_index base local = "(" ^ pp (fold_pr local) ^ ") + " ^ base
 
 let relative_quantum relative = function
-  | RAnc | RAncPatch | RSurg -> Option.map fst relative
+  | RAnc | RAncPatch -> Option.map fst relative
   | _ -> None
 
 let index_pretty relative expression = match relative with
@@ -225,31 +206,13 @@ let site_block (r : reg) (base : idx) (n : idx) : site =
       syndrome bit and an answer bit would share an index space and only the SSA
       cursor would keep them apart.  `c` also follows the upper layer: the `.qppm`
       writes `-> c[0]`. *)
-(** Three tags, two registers.  `CSeam` prints as `syndrome` and is one:
-    what separates it from `CSyn` is not where the bits live but who allocated
-    them — R1 declares a `CSyn` band in the `.qec` text and shifts it per loop
-    trip and per call site with its own cursors; R2 invents a `CSeam` band (a
-    seam's own syndrome, an idle pass's) that appears in no `.qec` text and that
-    R2 must therefore shift itself.
-
-    The tag exists because the shifts must not compose.  Applying R2's per-trip
-      shift to a band R1 had already shifted moves it twice; applying none to an
-      invented band leaves every trip of a loop writing the same bits.  With one
-      tag for both there is no rule that is right for both: a call
-      inside a loop would have every trip's seam land on the first trip's.
-
-    A checker must key on the printed name, not the tag: `CSeam` and `CSyn`
-      are the same register in the artifact, and a checker that treats them as
-      two cannot see a collision between them. *)
-(* CScratch is R2-owned classical storage: it prints as c like authored CRec,
-   but follows the invented-bit cursor and its loop/call relocation.
-   CSrc is the source record register: one mutable cell per source record index,
+(* CSrc is the source record register: one mutable cell per source record index,
    in source coordinates, so no loop or call relocates it and a store may
    overwrite a cell. It is classical memory, not a declared record register. *)
-type creg = CSyn | CSeam | CRec | CScratch | CSrc of Qppm_ast.creg
+type creg = CSyn | CRec | CSrc of Qppm_ast.creg
 
 let creg_pretty = function
-  | CSyn | CSeam -> "syndrome" | CRec | CScratch -> "c"
+  | CSyn -> "syndrome" | CRec -> "c"
   | CSrc r -> "source " ^ Qppm_ast.creg_pretty r
 
 (** A run of classical measurement records, `base ..< base + len`.
@@ -290,7 +253,7 @@ let band_endpoints (b : rec_band) : idx * idx =
 
 let band_pretty ?relative (b : rec_band) : string =
   let base = match relative,b.rreg with
-    | Some(_,base),(CSyn | CSeam) -> Some base
+    | Some(_,base),CSyn -> Some base
     | _ -> None in
   let local = match base with
     | None -> b
@@ -317,9 +280,7 @@ type opkind =
 
       It is printed `state=…`, not `factory=%d`: that label would be false.  A field named
         `factory` reads as a count or an index of factories.  The
-        integer is not a factory: `rules2.ml`'s Magic arm computes it as
-        `match k with MTState -> 0 | MCczState -> 1` and it is the only trace of which
-        state the syscall delivers.  Everything downstream binds it as `_`.
+        integer is not a factory: it says which state the syscall delivers.
 
       Named, not numbered — the same rule as `basis=X`
         three constructors up.  `state=|T>` is checkable by a reader; `factory=0` is not.
@@ -400,11 +361,6 @@ type opkind =
      `spec premise.NAME`, holding its sites, writing its records; never a figure of record alone *)
   | Premise of string
 
-(* Under FORMALRV_STREAM_DECODE=1: decoder jobs are streamed, see rules2. *)
-let streamed_decodes () = Sys.getenv_opt "FORMALRV_STREAM_DECODE" = Some "1"
-(* Under FORMALRV_BACKGROUND=1: maintained blocks are a background service. *)
-let background_maintenance () = Sys.getenv_opt "FORMALRV_BACKGROUND" = Some "1"
-
 let opkind_pretty = function
   | Gate1q g -> g
   | Gate2q g -> g
@@ -438,11 +394,6 @@ let map_parity_band f = function
   | ParityRecord (v, n, m, bd, bits) -> ParityRecord (v, n, m, List.map f bd, bits)
   | k -> k
 
-(* Under FORMALRV_STREAM_DECODE=1, docs/design/STREAMED_DECODE.md: the input of a streamed
-   decode, derived by R2.  [swindow] ns: the span of the rounds that wrote the records it decodes,
-   ending when it starts.  [sbits]: the syndrome volume of the decoded region. *)
-type stream_input = { swindow : idx; sbits : idx }
-
 type op =
   { kind : opkind
   ; at : idx                  (* start time, ns — the user's schedule *)
@@ -457,22 +408,14 @@ type op =
      Separate from `sites`, not folded into it: the two have different lifetimes.  The
      result outlives the instruction and the workspace does not, so a single list would make
      `peakLive` unable to tell a 9-qubit output from an 819-qubit distillery. *)
-  ; work : site list
-  (* Under FORMALRV_STREAM_DECODE=1: a `DecodeSyndrome`'s streamed input, printed
-     `bits=N  streamed  window_ns=W ns`.  A decode without one is printed non-streamed: a one-shot
-     readout has nothing to stream, and an input R2 did not derive is never guessed. *)
-  ; stream : stream_input option }
+  ; work : site list }
 
 let mk ?(at = Lit 0) ?(sites = []) ?(writes = []) ?(reads = []) ?(consumes = [])
-       ?(work = []) ?stream kind =
-  { kind; at; sites; writes; reads; consumes; work; stream }
+       ?(work = []) kind =
+  { kind; at; sites; writes; reads; consumes; work }
 
 (* The qubits an operation holds: a table update names targets and holds none. *)
 let held_sites (o : op) = match o.kind with PauliFrameTable -> [] | _ -> o.sites
-
-(* Whether this decode is printed (and charged) as streamed: the flag and a derived input. *)
-let streamed_op (o : op) = streamed_decodes () && o.stream <> None
-let map_stream e (s : stream_input) = { swindow = e s.swindow; sbits = e s.sbits }
 
 (* §3.  The program.  Five arms, as at the .qec layer. *)
 
@@ -501,7 +444,7 @@ type prog =
   (** **A runtime-guarded block — `when <record band>: <body>`.**
 
       The image of `QECProg.guard`, and it exists for the same reason: without it
-      R2 has to emit a guarded correction unconditionally, which is a different
+      a guarded correction would have to be emitted unconditionally, which is a different
       program on exactly the outcomes where the guard does not fire.  `CondFrame`
       shows the listing can carry a runtime condition — it names the bits
       it consumes in `reads` — but a single instruction's `reads` cannot scope a
@@ -546,58 +489,17 @@ let certificates : string list ref = ref []
 let register_certificate (line : string) =
   if not (List.mem line !certificates) then certificates := !certificates @ [ line ]
 
-(** FORMALRV_DECLARED_STEPS=1: a loop whose trip period varies is declared by its exact step
-    (`step S ns`) and the clock after it is the sum of the steps, instead of the widest trip's
-    pitch. *)
-let declared_steps () = Sys.getenv_opt "FORMALRV_DECLARED_STEPS" = Some "1"
-
-(* Does the period read a table or hold a sum?  Memoised: clocks are shared DAGs. *)
-let clock_reads_table (per : idx) =
-  let memo = Gexpr.IndexNodes.create 32 in
-  let rec go e = match Gexpr.IndexNodes.find_opt memo e with
-    | Some answer -> answer
-    | None ->
-        let answer = match e with
-          | Arr _ | TableMax _ | Sum _ -> true
-          | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> go a || go b
-          | _ -> false in
-        Gexpr.IndexNodes.add memo e answer; answer in
-  go per
-
 let rec clock_has_sum (per : idx) = match per with
   | Sum _ -> true
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> clock_has_sum a || clock_has_sum b
   | _ -> false
 
 (** `step` or `every`: a period that mentions the loop's own binder or sums a clock is a
-    declared step; with declared steps on, so is one that reads a table. *)
-let declared_step (v : string) (per : idx) =
-  mentions v per || clock_has_sum per || (declared_steps () && clock_reads_table per)
+    declared step. *)
+let declared_step (v : string) (per : idx) = mentions v per || clock_has_sum per
 
 let mk_seq a b = match (a, b) with Skip, x -> x | x, Skip -> x | x, y -> Seq (x, y)
 let seq_all ps = List.fold_left mk_seq Skip ps
-
-(* Compiler-owned timing evidence for an emitted loop's original body. This is
-   transient metadata, never source syntax or a VM certificate. Keep it through
-   address/time renaming so lifetime placement can reuse the lowering clock.
-   Hand-built or parsed schedules have no entry and use completion analysis. *)
-module LoopEnds = Ephemeron.K1.Make(struct
-  type t = prog
-  let equal a b = a == b
-  let hash = function ForRange(v,lo,hi,per,_)->Hashtbl.hash(v,lo,hi,per) | _->0
-end)
-let loop_ends = LoopEnds.create 64
-let known_loop_end p = match p with ForRange _->LoopEnds.find_opt loop_ends p | _->None
-let note_loop_end p finish = LoopEnds.replace loop_ends p finish;p
-(* A declared-step loop's start: its completion is the start plus the sum of its steps. *)
-let loop_starts = LoopEnds.create 16
-let known_loop_start p = match p with ForRange _->LoopEnds.find_opt loop_starts p | _->None
-let note_loop_start p start = LoopEnds.replace loop_starts p start;p
-let preserve_loop_end ?(map=Fun.id) source result =
-  (match known_loop_start source with None->() | Some start->ignore (note_loop_start result (map start)));
-  match known_loop_end source with None->result | Some finish->note_loop_end result (map finish)
-let preserve_loop_start ?(map=Fun.id) source result =
-  match known_loop_start source with None->result | Some start->note_loop_start result (map start)
 
 (* Map numeric fields without changing names, registers, ownership or control.
    Callers introducing private variables must establish capture freedom first. *)
@@ -617,51 +519,26 @@ let map_indices e body =
     | k -> k in
   let rec walk = function
     | Skip -> Skip
-    | Op o -> Op {kind=kind o.kind;at=e o.at;stream=Option.map (map_stream e) o.stream;
+    | Op o -> Op {kind=kind o.kind;at=e o.at;
         sites=List.map site o.sites;work=List.map site o.work;
         consumes=List.map site o.consumes;
         reads=List.map band o.reads;writes=List.map band o.writes}
     | Seq(a,b) -> Seq(walk a,walk b)
-    | ForRange(v,lo,hi,period,b) as original ->
-        preserve_loop_end ~map:e original (ForRange(v,e lo,e hi,e period,walk b))
+    | ForRange(v,lo,hi,period,b) -> ForRange(v,e lo,e hi,e period,walk b)
     | Guard(bs,b) -> Guard(List.map band bs,walk b)
     | GuardNot(bs,b) -> GuardNot(List.map band bs,walk b)
     | Case(sel,arms) -> Case(e sel,List.map (fun (k,b) -> k,walk b) arms)
     | Call(name,args,at) -> Call(name,List.map e args,e at) in
   walk body
 
-(* R2-owned syndrome call frames have a distinct temporary identity while loop
-   relocation runs. Erase that identity before scheduling/export: both call the
-   very same extraction implementation and use its one local resource contract. *)
 let has_prefix prefix s = String.length s>=String.length prefix &&
   String.sub s 0 (String.length prefix)=prefix
 
-let canonical_extraction_call = function
-  | "rv_maintenance_data" -> "surfaceRound"
-  | "rv_maintenance_ancilla" -> "surfaceRoundLogicalAncilla"
-  | name when has_prefix "rv_maintenance_data__" name ->
-      "surfaceRound__" ^ String.sub name 21 (String.length name-21)
-  | name when has_prefix "rv_maintenance_ancilla__" name ->
-      "surfaceRoundLogicalAncilla__" ^ String.sub name 24 (String.length name-24)
-  | name -> name
-
+(** The register an extraction gadget works on, by its name. *)
 let extraction_role name =
-  let name=canonical_extraction_call name in
   if name="surfaceRound" || has_prefix "surfaceRound__" name then Some RData
   else if name="surfaceRoundLogicalAncilla" || has_prefix "surfaceRoundLogicalAncilla__" name then Some RAncPatch
-  (* Under FORMALRV_SHARED_ENCODER helper: same convention, block in `ancilla` at `dbase`. *)
-  else if name="prepareYPlusEncoder" then Some RAncPatch
   else None
-
-let rec erase_maintenance_calls = function
-  | Call(name,args,time) -> Call(canonical_extraction_call name,args,time)
-  | Seq(a,b) -> Seq(erase_maintenance_calls a,erase_maintenance_calls b)
-  | ForRange(v,lo,hi,period,body) ->
-      ForRange(v,lo,hi,period,erase_maintenance_calls body)
-  | Guard(records,body) -> Guard(records,erase_maintenance_calls body)
-  | GuardNot(records,body) -> GuardNot(records,erase_maintenance_calls body)
-  | Case(sel,arms) -> Case(sel,List.map (fun (k,b) -> k,erase_maintenance_calls b) arms)
-  | p -> p
 
 (** What a declaration must state.
     The totals a reviewer needs to check SSA bounds and resource claims without
@@ -713,9 +590,8 @@ type sys_file =
        and `QParamSpecSys` cannot state a factory-supply or backlog invariant without them.
        Every `#guard` in `Examples/SystemDemos/Proof.lean` that reads `.header.d`, `.react`,
        `.factories` or `.holds` fails against a listing without them.
-       Carried as text, not as a record, because the machine model lives in `Rules2` and
-         this module is below it.  `Rules2.compile` derives the lines from the code and the
-         machine it was given, so nothing here is a transcription. *)
+       Carried as text, not as a record, because the machine model lives above this module;
+         the compiler derives the lines from the code and the machine it was given. *)
     mhdr : string list
     (* The authored machine block, `machine { … }`.  The compiler does not invent it:
        it is carried from the source's own `machine` declaration, the same
@@ -840,14 +716,8 @@ let op_line ?relative (o : op) : string =
   if o.work <> [] && o.sites <> [] then
     Buffer.add_string b (" " ^ site_list_pretty ?relative o.sites);
   Buffer.add_string b (Printf.sprintf " %s" (opkind_pretty o.kind));
-  (match o.kind, o.stream with
-   | DecodeSyndrome _, Some s when streamed_decodes () ->
-       Buffer.add_string b (Printf.sprintf "  bits=%s  streamed  window_ns=%s ns"
-         (pp (fold_pr s.sbits)) (pp (fold_pr s.swindow)))
-   | _ -> ());
-  (* Under FORMALRV_BACKGROUND=1: a logical block is maintained while allocated.
-     R2 tags its allocation site with an axis (a site of a request carries none
-     otherwise) and the release copies that site; the listing says `patch`. *)
+  (* The flag `patch` of a request or a release of a logical block, which is maintained while allocated:
+     its site carries an axis (a site of a request carries none otherwise). *)
   let o = match o.kind, o.sites with
     | (RequestAncilla _ | ReleaseAncilla _), [ ({ spauli = Some _; _ } as s) ] ->
         Buffer.add_string b "  patch";
@@ -1073,8 +943,8 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
   let maxb (b : rec_band) =
     let hi = fold (Add (b.rbase, b.rlen)) in
     match b.rreg with
-    | CRec | CScratch -> cc := max_idx !cc hi
-    | CSyn | CSeam -> syn := max_idx !syn hi
+    | CRec -> cc := max_idx !cc hi
+    | CSyn -> syn := max_idx !syn hi
     | CSrc _ -> ()
   in
   (* Inclusive runs reach their stated endpoint. Bare counted allocations use the
@@ -1085,8 +955,8 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
       | None -> Add(st.sidx,fallback) in
     let hi = fold endpoint in
     match st.sreg with
-    | RData | RPatch -> dat := max_idx !dat hi
-    | RAnc | RSurg | RAncPatch -> anc := max_idx !anc hi
+    | RData -> dat := max_idx !dat hi
+    | RAnc | RAncPatch -> anc := max_idx !anc hi
     | RSyn -> syn := max_idx !syn hi
   in
   let rec go (mult : idx) (q : prog) : unit =
@@ -1137,8 +1007,6 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
   in
   go (Lit 1) p;
   { t_data = !dat; t_anc = !anc; t_c = !cc; t_syn = !syn }
-
-let totals_of (p : prog) : totals = totals_env [] p
 
 let count_file (f : sys_file) : counts =
   List.fold_left (fun a (g : gadget) -> count a g.gbody) (count counts_zero f.body) f.gadgets
@@ -1191,11 +1059,11 @@ let gadget_body_for_export ?(gadgets = []) (g : gadget) : prog =
   and recs = base Qec_ast.rec_base_formal in
   let add b value = fold (Add (b,value)) in
   let site (s : site) = match s.sreg with
-    | RAnc | RSurg | RAncPatch -> {s with sidx=add pa s.sidx;
+    | RAnc | RAncPatch -> {s with sidx=add pa s.sidx;
         shi=Option.map (add pa) s.shi}
     | _ -> s in
   let band (r : rec_band) = match r.rreg with
-    | CScratch | CSeam | CSyn -> {r with rbase=add syn r.rbase}
+    | CSyn -> {r with rbase=add syn r.rbase}
     | CRec -> {r with rbase=add recs r.rbase}
     | CSrc _ -> r in
   let call name args =
@@ -1344,7 +1212,6 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
     in
     let gop bound (o : op) =
       gk bound o.kind; ge bound o.at;
-      Option.iter (fun s -> ge bound s.swindow; ge bound s.sbits) o.stream;
       List.iter (fun (x : site) ->
         ge bound x.sidx; Option.iter (ge bound) x.shi)
         (o.sites @ o.work @ o.consumes);
@@ -1389,11 +1256,10 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
   let extra = List.filter (fun v -> not (Hashtbl.mem binders v)) extra in
   (* **A `rv_`-prefixed name is a compiler sentinel, not a parameter, and putting
      it on the `params` line would invite exactly the claim it exists to refuse.**
-     `ambient_data_width = Var (reserved_prefix ^ "datawidth")` is emitted by
-     `bounds_of` to mean "the ambient data width, which this file does not state" —
+     `rv_datawidth` means "the ambient data width, which this file does not state":
      a library declares no `program[q: ...]`, so the width its gadgets run on is not
-     in the file, and `rules2.ml` uses a reserved symbol precisely so the bound
-     check can skip it rather than pretend to verify it.  An artifact that did
+     in the file, and a reserved symbol lets the bound check skip it rather than
+     pretend to verify it.  An artifact that did
      witness it would ground the compiler's sentinel at its own number and turn
      "unstated" into a claim.  Listing it as a parameter is how a `witness` would
      come to do that.
@@ -1493,153 +1359,4 @@ let render ?entrypoint ?(relative_gadgets=[]) ?layout f =
      Deriving one base from the other is exactly the kind of plausible arithmetic
      that produces a program that parses and aliases. *)
 
-let pa_base_formal : string = "rv_pabase"
-
 (* Add [base] to every physical-ancilla index in the program. *)
-(** Shift physical-ancilla indices by [base].
-
-    [regs] says which registers move.  The distinction is load-bearing:
-
-      · at gadget / call / outer-loop level both `a` (syndrome ancillas) and
-        `sg` (the surgery ancilla) must shift, or two merges in different
-        gadgets name the same `sg[0]`;
-      · inside a merge's own round loop only `a` shifts — the surgery ancilla
-        lives for the whole seam, across all rounds.  Shifting it there makes it
-        collide with that round's syndrome ancilla and emits `CNOT [a i, a i]`,
-        a self-gate that clears the wire. *)
-let rec shift_pa_regs ?(fixed = fun _ -> false) (regs : reg list) (base : idx) (p : prog) : prog =
-  let shift_pa = shift_pa_regs ~fixed regs in
-  let moved e = if fixed e then e else Add (base, e) in
-  let site (st : site) =
-    (* The endpoint moves with the base.  Shifting only `sidx` would slide a block's start and
-       leave its end where it was — the block would grow by the shift instead of moving. *)
-    if List.mem st.sreg regs then
-      { st with sidx = moved st.sidx
-              ; shi = Option.map moved st.shi }
-    else st
-  in
-  let result = match p with
-  | Skip -> Skip
-  (* **`work` is rebased too.**
-
-     Otherwise the factory's workspace stays put while its output port moves.  With
-       `sites` and `consumes` rebased and `work` skipped,
-       the Cain-Xu listing has `qclaInitG` request a magic state into
-       `ancilla[k*8685 + 218 : k*8685 + 226]` — correctly per-trip — with the
-       workspace pinned at the fixed `ancilla[227:1045]`, and its release naming
-       that same fixed band.  At `n = 2` both trips consume the same 819 factory
-       ancilla identities.  Sequential timing does not make that legal:
-       everything but data is VM-provided and SSA, and two
-       trips holding one identity is exactly what SSA forbids.
-     Every resource-bearing field of an `op` takes every renaming, which is
-       the invariant to keep rather than a list to remember: a field added later
-       and left out here fails the same way, silently. *)
-  | Op o ->
-      Op { o with sites = List.map site o.sites
-                ; consumes = List.map site o.consumes
-                ; work = List.map site o.work }
-  | Seq (a, b) -> Seq (shift_pa base a, shift_pa base b)
-  | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, shift_pa base b)
-  | Guard (bs, b) -> Guard (bs, shift_pa base b)
-  | GuardNot (bs, b) -> GuardNot (bs, shift_pa base b)
-  | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, shift_pa base b) arms)
-  (* A call's physical base is its last argument — the same positional
-     convention the `.qec` base formals use one layer up.  `surfaceRound`'s is its second
-     argument (`abase`), because that gadget predates the convention and is
-     called directly rather than through it.
-
-     `surfaceRoundLogicalAncilla` has an arm of its own: the generic arm would shift
-       the wrong register.  Its argument list is the same `(dbase, abase, cbase)` as
-       `surfaceRound`'s — no physical base appended — so "the last argument" is
-       `cbase`, a syndrome index, and `abase` would never be shifted at all.
-       In Shor's `nparH` loop body, the two extractions of one trip would be:
-
-           call surfaceRound((base + i)*9, i*327 + (61 + rv_r*8), i*144 + rv_r*8)
-           call surfaceRoundLogicalAncilla(0, 85 + rv_r*8, i*327 + (i*144 + 24 + rv_r*8))
-
-       Every trip would run the ancilla-block extraction on `ancilla[85..]` — the
-       grounded walk reports `ancilla[85] ALLOCATED TWICE` at `i=0` and `i=1`
-       — and write its syndrome `i*327` bits past the band R1
-       declares, on top of a later trip's `surfaceRound` band.
-
-     And its first argument is physical ancilla space too.  For `surfaceRound`,
-       `dbase` names `data` and stays put; for the LogicalAncilla variant it is
-       the block being maintained, which lives in `ancilla` at a base R2 draws
-       from the same cursor as every other ancilla (`Alloc` → `fresh_pa`), so it
-       is a gadget-local offset exactly like `abase` and moves with it.  It
-       follows `RAncPatch` — the register the block's own `request_ancilla`
-       carries — so `shift_pa_anc` (a merge's round loop, `RAnc` only) would not
-       move a block a corridor round happens to mention.
-     The name is a literal here because `Sys_ast` cannot see `Rules2`, which
-       owns `lanc_extraction_gadget_name`; the three checkers carry the same
-       literal for the same reason. *)
-  | Call (nm, args, t) ->
-      (* argument 3 of a contact round is the base of its cat qubits, physical ancillas *)
-      if extraction_role nm = Some RData then
-        Call (nm, List.mapi (fun i e -> if i = 1 || (i = 3 && List.mem RAnc regs) then moved e else e) args, t)
-      else if extraction_role nm = Some RAncPatch then
-        Call
-          ( nm
-          , List.mapi
-              (fun i e ->
-                if (i = 0 && List.mem RAncPatch regs) || ((i = 1 || i = 3) && List.mem RAnc regs)
-                then moved e
-                else e)
-              args
-          , t )
-      else
-        Call
-          ( nm
-          , (match List.rev args with
-             | [] -> []
-             | h :: r -> List.rev (moved h :: r))
-          , t ) in
-  preserve_loop_end p result
-
-(** Both registers — gadget, call and outer-loop level. *)
-let shift_pa (base : idx) (p : prog) : prog =
-  (* RAncPatch shifts with the rest.  It has to: it draws from the same cursor,
-     so a gadget's patch indices are gadget-local offsets exactly like its physical
-     ancillas, and leaving it unshifted would put every call site's patch at the
-     same place. *)
-  shift_pa_regs [ RAnc; RSurg; RAncPatch ] base p
-
-(** The classical twin of `shift_pa`.
-
-    R2 invents classical bands (`CSeam`) that no `.qec` text declares, so no
-    cursor upstream shifts them.  Inside a loop that means every trip writes the
-    same bits, and across two call sites of one gadget it means the second site's
-    seam lands on the first's — the exact defect the per-trip `shift_pa` exists
-    to prevent for qubits, one register over.
-
-    It also shifts the call's classical base argument, and it must: a call
-      inside a loop is the case where the two halves are indistinguishable in the
-      text.  The argument is found by name (`nameOfSynFormal`, supplied by the
-      caller), never by position — `surfaceRound` predates the convention and
-      takes its base third.
-
-    It must not touch `CSyn`.  Those are R1's bands, already shifted by R1's
-      own `shift_syn` at exactly this loop; shifting them again moves them twice
-      and the second trip lands past the end of the band the gadget declared. *)
-let rec shift_seam_at (argpos : string -> int option) (base : idx) (p : prog) : prog =
-  let go = shift_seam_at argpos base in
-  let band (b : rec_band) =
-    match b.rreg with CSeam | CScratch -> { b with rbase = Add (base, b.rbase) } | _ -> b
-  in
-  let result = match p with
-  | Skip -> Skip
-  | Op o ->
-      Op { o with writes = List.map band o.writes; reads = List.map band o.reads;
-        kind = map_parity_band band o.kind }
-  | Seq (a, b) -> Seq (go a, go b)
-  | ForRange (v, lo, hi, per, b) -> ForRange (v, lo, hi, per, go b)
-  (* The guard's own bands move too — a guard that reads the trip's seam bits
-     must move with them, exactly as `CondFrame`'s selector does one layer up. *)
-  | Guard (bs, b) -> Guard (List.map band bs, go b)
-  | GuardNot (bs, b) -> GuardNot (List.map band bs, go b)
-  | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, go b) arms)
-  | Call (nm, args, t) -> (
-      match argpos nm with
-      | None -> Call (nm, args, t)
-      | Some i -> Call (nm, List.mapi (fun j a -> if j = i then Add (base, a) else a) args, t)) in
-  preserve_loop_end p result

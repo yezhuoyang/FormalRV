@@ -1,4 +1,4 @@
-"""Production R2 physical plus preparation: scope, resource admission, and quantum addresses."""
+"""Physical plus preparation: scope, resource admission, and quantum addresses."""
 from pathlib import Path
 import tempfile
 import unittest

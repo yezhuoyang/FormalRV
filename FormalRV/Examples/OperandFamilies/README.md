@@ -50,11 +50,4 @@ and runs the check on 100,000 statements. The cases of `ftq_vm/ocaml/test/cases/
 both listings and refuse `frame70` on a machine with 4 qubits (`QUBIT_CAPACITY`) and with a longer frame update
 (`PROGRAM_BUDGET`).
 
-To write the files again, give the test program a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/operand-families
-(cd compiler && dune exec test/qec_operand_families.exe -- _scratch/operand-families)
-```
-
 No Lean module checks the files of this folder.

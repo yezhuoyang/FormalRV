@@ -109,9 +109,6 @@ because the VM has closed forms for these. `dyadic-clocks`, `exact-clocks` and `
 with powers of two, by steps whose sum telescopes. `set-bits` reads the bits of a table word through a
 derived table, so that a `case` on a bit has a summable span.
 
-The earlier lowering `compiler/lib/legacy_r2` prints the same constructs with the environment variable
-`FORMALRV_DECLARED_STEPS=1`.
-
 ## 4. Tests
 
 | Test | What it covers |

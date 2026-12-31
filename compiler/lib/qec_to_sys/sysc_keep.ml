@@ -421,12 +421,12 @@ let asc_key (o : op) : string option =
 
 let site_key (s : S.site) : string =
   (match s.S.sreg with
-   | S.RData -> "data:" | S.RAnc | S.RAncPatch | S.RSurg -> "ancilla:"
-   | S.RPatch | S.RSyn -> changed "a listing operand in a register that holds no qubit") ^ ck s.S.sidx
+   | S.RData -> "data:" | S.RAnc | S.RAncPatch -> "ancilla:"
+   | S.RSyn -> changed "a listing operand in a register that holds no qubit") ^ ck s.S.sidx
 
 let band_key (b : S.rec_band) : string =
   (match b.S.rreg with
-   | S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
+   | S.CSyn -> "syndrome" | S.CRec -> "c"
    | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r) ^ "[" ^ ck b.S.rbase ^ "+" ^ ck b.S.rlen ^ "]"
 
 (* The width of a range whose ends differ by a literal that their linear forms do not show: a rotation word's
@@ -536,14 +536,14 @@ let listing_key (o : S.op) : string option =
   | S.RequestMagic k, (q :: _ as out) ->
       let first = if !monus_keys then
           (match q.S.sreg with
-           | S.RData -> "data:" | S.RAnc | S.RAncPatch | S.RSurg -> "ancilla:"
-           | S.RPatch | S.RSyn -> changed "a listing operand in a register that holds no qubit") ^ magic_qkey q.S.sidx
+           | S.RData -> "data:" | S.RAnc | S.RAncPatch -> "ancilla:"
+           | S.RSyn -> changed "a listing operand in a register that holds no qubit") ^ magic_qkey q.S.sidx
         else site_key q in
       Some (Printf.sprintf "magic:%d:%s:%d:%d" k first (sites_count out) (sites_count o.S.work))
   | S.Premise n, (q :: _ as ss) ->
       let reg = match q.S.sreg with
-        | S.RData -> "data" | S.RAnc | S.RAncPatch | S.RSurg -> "ancilla"
-        | S.RPatch | S.RSyn -> changed "a listing premise operand in a register that holds no qubit" in
+        | S.RData -> "data" | S.RAnc | S.RAncPatch -> "ancilla"
+        | S.RSyn -> changed "a listing premise operand in a register that holds no qubit" in
       Some (Printf.sprintf "premise:%s:%s:%d->%s" n reg (sites_count ss) (String.concat "," (List.map band_key o.S.writes)))
   | S.Premise n, [] -> changed "a listing premise `%s` names no qubit" n
   | k, _ -> changed "a listing operation with an unexpected shape: %s" (S.opkind_pretty k)
@@ -699,7 +699,7 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
                 | None -> Some 1 in
               note (match st.S.sreg with S.RData -> "data" | _ -> "ancilla") st.S.sidx n) (S.held_sites o @ o.S.work);
             List.iter (fun (b : S.rec_band) ->
-              let sp = match b.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
+              let sp = match b.S.rreg with S.CSyn -> "syndrome" | S.CRec -> "c"
                                        | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
               note sp b.S.rbase (match fold b.S.rlen with Lit n -> Some n | _ -> None)) (o.S.writes @ o.S.reads) in
       let t1 = Unix.gettimeofday () in
@@ -793,7 +793,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
               | None -> 1 in
             (k, c, c + n, true) in
           let band write (b : S.rec_band) =
-            let sp = match b.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
+            let sp = match b.S.rreg with S.CSyn -> "syndrome" | S.CRec -> "c"
                                      | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
             let k, c = key sp (form b.S.rbase) in
             match fold b.S.rlen with
@@ -1431,7 +1431,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
             | None -> 1 in
           lin inner sp st.S.sidx n true in
         let band write (bd : S.rec_band) =
-          let sp = match bd.S.rreg with S.CSyn | S.CSeam -> "syndrome" | S.CRec | S.CScratch -> "c"
+          let sp = match bd.S.rreg with S.CSyn -> "syndrome" | S.CRec -> "c"
                                        | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r in
           (* a length written hi + 1 - lo: its literal difference *)
           let lit_len = function

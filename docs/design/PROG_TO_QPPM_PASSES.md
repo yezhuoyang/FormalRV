@@ -15,9 +15,9 @@ proved. This document gives the chain, the rules of each pass, the options, and 
 | Command | What it compiles |
 |---|---|
 | `prepare_qppm --source input.prog -o output.qppm` | One source with the default rules. No specification of logical errors is printed. |
-| `qppmc progc [--check\|--write\|--out DIR] [--ccz] [--ccx] [--accx] [UNIT…]` (`bin/main.ml`) | Units of the corpus, each with the Toffoli form of the table in §4. `--check` compares with the stored artifact line by line. |
 | `prepare_mapped_qppm SOURCE.prog [option] -o OUTPUT.qppm` (`analysis/system_sensitivity`) | One source whose calls may have non-affine placements, with a Toffoli form chosen on the command line. |
-| `prog_passes check\|wf\|recsort\|dump` | The checks of the chain, the diagnostics of P1, and every intermediate program as text. |
+| `prog_passes check\|write\|out DIR [--ccz] [--ccx] [--accx] [UNIT…]` | Units of the corpus, each with the Toffoli form of the table in §4. `check` runs the checks of the chain and compares with the stored artifact line by line; `write` replaces the stored artifact; `out` writes into `DIR`. |
+| `prog_passes wf\|recsort\|ssa\|dump` | The diagnostics of P1, the allocation contract, and every intermediate program as text. |
 
 A command writes a file only if the whole program compiles and the result parses again. A compile certifies
 neither meaning nor resources.
@@ -212,10 +212,10 @@ change the source before P3. The rules `S-…` are in [CCZ_SELECTION_PASS.md](CC
 
 | Option | Command | What it does | Refuses, or does not check |
 |---|---|---|---|
-| `--ccz` | `qppmc progc` | `S-CCZ`: the seven rotations of `ccz` through one `\|CCZ>` | Leaves a window whose wires are not known to be distinct |
-| `--ccx` | `qppmc progc`, `prepare_mapped_qppm` | `S-CCX`: a whole Toffoli through one `\|CCZ>` | Leaves a Toffoli whose window P4 has opened |
+| `--ccz` | `prog_passes` | `S-CCZ`: the seven rotations of `ccz` through one `\|CCZ>` | Leaves a window whose wires are not known to be distinct |
+| `--ccx` | `prog_passes`, `prepare_mapped_qppm` | `S-CCX`: a whole Toffoli through one `\|CCZ>` | Leaves a Toffoli whose window P4 has opened |
 | `--ccx-open` | `prepare_mapped_qppm` | Also the open window (`S-CCX-OPEN`) | |
-| `--accx` | `qppmc progc` | `S-ACCX`: a whole Toffoli through one `\|AutoCCZ>` | Wins over `--ccx`; leaves an open window |
+| `--accx` | `prog_passes` | `S-ACCX`: a whole Toffoli through one `\|AutoCCZ>` | Wins over `--ccx`; leaves an open window |
 | `--accx-open` | `prepare_mapped_qppm` | Also the open window (`S-ACCX-OPEN`) | |
 | `--and-open` | `prepare_mapped_qppm` | `S-AND`: a Toffoli as an AND into a clean target, with products of Z letters only | Does not check that the target is `\|0>` |
 | `--jones` | `prepare_mapped_qppm` | Jones's four-T Toffoli (`jones_toffoli.ml`) | Exclusive with the forms above; refuses a source gadget with the helper's name |
@@ -291,7 +291,7 @@ mutated circuits that the simulation must reject.
 
 ### Logical errors on every row
 
-`qppmc progc` and `prepare_mapped_qppm` print a `noise` block and a logical-error term in every specification
+`prog_passes` and `prepare_mapped_qppm` print a `noise` block and a logical-error term in every specification
 row:
 
 ```
@@ -342,12 +342,11 @@ outcomes  Pr[ P ] ≥ q - E_g - (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)
 ```sh
 cd compiler && dune test                              # pass_pipeline, call_compilation, loop_allocation,
                                                       # quantum_emission, trace_norm_emission, noise_emission
-compiler/_build/default/bin/main.exe progc --check    # every corpus unit against its stored artifact
-compiler/_build/default/bin/prog_passes.exe check     # runs are maximal, artifacts are line-identical
+compiler/_build/default/bin/prog_passes.exe check     # runs are maximal, every corpus unit equals its stored artifact
 lake build FormalRV.Descent.Passes.Ground.GroundSpec  # the endpoint and its specification form
 lake build FormalRV.Targets.All                       # the pins and the audits' theorems
 ```
 
-`progc`, `prog_passes` and `prepare_mapped_qppm` print every index in a verified normal form and need the
+`prog_passes` and `prepare_mapped_qppm` print every index in a verified normal form and need the
 normalizer `nexpr_canon` (`lake build nexpr_canon`). `prepare_qppm` does not use it, so its output can hold an
 index such as `c[1+0]`.

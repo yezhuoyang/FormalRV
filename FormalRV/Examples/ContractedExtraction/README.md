@@ -3,7 +3,7 @@
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
 The stabilizers of a code say what to measure. They do not say how many workspace qubits, flag records or
-services a fault-tolerant measurement needs. Here an *extraction contract* states these costs, and the compiler
+services a fault-tolerant measurement needs. Here an *extraction contract* states these costs, and the listing
 charges them.
 
 [`Direct.qec`](Direct.qec) measures the syndrome of one Steane block, `r` rounds:
@@ -43,21 +43,10 @@ final decode needs one more decoder. The workspace stays reserved until its rele
 [`AddressedLimited.sysprog`](AddressedLimited.sysprog) adds the time to send records: 21 bits at 500 bits/us
 take 42 ns (`input_ns=42 ns`), and the decode follows for 40 ns.
 
-## Check
+## Status
 
-From the repository root:
-
-```sh
-cd compiler
-mkdir -p _scratch/extraction
-dune exec test/contracted_extraction.exe -- --export _scratch/extraction
-```
-
-[`contracted_extraction.ml`](../../../compiler/test/contracted_extraction.ml) refuses, among others, fewer than
-two rounds, a missing decode, a smaller workspace and a round time below the contract. With `--export` it writes
-`Direct.qec` and `Direct.sysprog`, equal to the stored files, and the source as Lean data.
-
-The two listings do not state a complete machine, so the resource VM refuses them (`MACHINE`). The table above
+The files are stored examples of the instruction `idle_extract`. The compiler writes every extraction as gates
+instead. The two listings do not state a complete machine, so the resource VM refuses them (`MACHINE`). The table above
 is a hand calculation, not a verdict. [AddressedSource.lean](AddressedSource.lean) and
-[MaintenanceSource.lean](MaintenanceSource.lean) are compiler data in Lean, not proofs. They say nothing about
+[MaintenanceSource.lean](MaintenanceSource.lean) are `.qec` programs as Lean data, not proofs. They say nothing about
 the syndrome under noise.

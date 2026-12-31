@@ -181,8 +181,8 @@ decides:
 | Program in `compiler/bin` | Writes | Verified normal form |
 |---|---|---|
 | `prepare_qppm`, `prepare_qec` | `.qppm`, `.qec` | no: the printers use `Gexpr.fold` and `Gexpr.norm` |
-| `qec_sys_staged`, `qec_sys` | `.sysprog` | yes |
-| `main`, `prog_passes` | `.qec` of the R1 driver; the front-end checks against stored `.qppm` files | yes, in the commands that print artifacts |
+| `qec_sys_staged` | `.sysprog` | yes |
+| `prog_passes` | `.qppm` of the corpus, and its checks against the stored files | yes, in the commands that print artifacts |
 
 `Gexpr.fold` and `Gexpr.norm` fold constants and collect the terms of a sum. They are OCaml code without a
 proof, and they do less: the `.qppm` stage prints an index such as `c[1+0]` as it was generated. The text of

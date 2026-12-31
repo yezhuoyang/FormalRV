@@ -60,10 +60,8 @@ let () =
   let manifest = Option.map (Corpus_manifest.load ~root:dir ~sources:source_files) manifest_path in
   if !inventory_only then begin
     if commit || check || preview <> None then failwith "--inventory-only cannot change or check artifacts";
-    let manifest = match manifest with Some manifest -> manifest
-      | None -> failwith "--inventory-only requires --manifest" in
-    Printf.printf "Corpus inventory: %d registered sources, %d ordinary system inputs\n%!"
-      (List.length source_files) (List.length (Corpus_manifest.system_sources manifest source_files));
+    if manifest = None then failwith "--inventory-only requires --manifest";
+    Printf.printf "Corpus inventory: %d registered sources\n%!" (List.length source_files);
     exit 0
   end;
   let preview_root = Option.map (fun path ->

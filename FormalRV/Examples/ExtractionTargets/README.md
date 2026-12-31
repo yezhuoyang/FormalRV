@@ -62,9 +62,8 @@ dune exec test/extraction_targets.exe -- _scratch/targets
   verdicts with the resource VM: `CAPACITY_NOT_ADMITTED`, `QUBIT_BUSY` and `PROGRAM_BUDGET` for the machine,
   `REGISTER_BOUNDS` for a call on the data register. A listing with `CNOT` in place of `CY` measures the wrong
   operator and still passes: a resource check says nothing about the quantum operation.
-- [`extraction_targets.ml`](../../../compiler/test/extraction_targets.ml) tests the choice of blocks and
-  compiles both programs into the scratch folder. The current compiler writes the round as a loop of one step,
-  with the same times and peak.
+- [`extraction_targets.ml`](../../../compiler/test/extraction_targets.ml) tests the choice of blocks,
+  compiles the program, and writes `Source.lean` into the scratch folder.
 
 [Source.lean](Source.lean) holds the compiler's input as Lean data, including a field that `.qec` text does not
 show (`eparents = none`). It states no theorem.

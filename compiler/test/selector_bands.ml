@@ -16,8 +16,7 @@ let source_body = function
       String.concat ",\n" framed ^ "\n  ])))"
   | _ -> failwith "unexpected selector fixture source structure"
 
-let export directory machine_path =
-  let fields=Machine_decl.required_of_text (Artifact_io.read_file machine_path) in
+let export directory =
   let code=Code.of_name "surface" 1 in
   let selectors=[Qec_ast.SelBits(Qec_ast.CRec,{lo=Lit 0;hi=Var "n"},0);
     Qec_ast.SelBits(Qec_ast.CRec,{lo=Var "base";hi=Add(Var "base",Var "count")},0)] in
@@ -29,18 +28,13 @@ let export directory machine_path =
     prog_q=Some(Lit 1);prog_c=Some(Add(Var "n",Add(Var "base",Var "count")));
     prog_anc=Some(Lit 0);body=Guard(selectors,Stmt(Frame [factor]));
     ftotals={t_bits=Add(Var "n",Add(Var "base",Var "count"));t_anc=Lit 0;t_qubits=Lit 1}} in
-  let m=Rules2.machine_of_kvs fields in
-  let contracts=System_contracts.of_text (Printf.sprintf
-    "spec program:\n  resource { qubits: 1 total, runtime: %d ns }\n" (Rules2.frame_hold_ns m)) in
-  let output=Rules2.compile ~m ~mkvs:fields ~contracts code source in
   let write name text =
     let channel=open_out_bin (Filename.concat directory name) in
     Fun.protect ~finally:(fun () -> close_out channel) (fun () -> output_string channel text) in
-  write "actual.sysprog" (Sys_ast.render output);
   write "actual.qec" (Qec_print.render source);
   write "Source.lean" ("import FormalRV.QParamQEC.Syntax\n\n" ^
     "namespace FormalRV.Examples.SelectorTransport\n\n" ^
-    "-- Exact QEC body passed to Rules2.compile by compiler/test/selector_bands.ml.\n" ^
+    "-- The body of `actual.qec`, by compiler/test/selector_bands.ml.\n" ^
     "def source : FormalRV.QParamQEC.Syntax.Prog :=\n  " ^
     source_body source.body ^
     "\n\nend FormalRV.Examples.SelectorTransport\n")
@@ -67,6 +61,6 @@ let () =
     done done done) shapes;
   Printf.printf "selector bands: text boundaries and %d symbolic endpoint cases passed\n" !cases;
   match Array.to_list Sys.argv with
-  | [_;"--export";directory;machine_path] -> export directory machine_path
+  | [_;"--export";directory] -> export directory
   | [_] -> ()
-  | _ -> failwith "selector_bands [--export directory machine-input]"
+  | _ -> failwith "selector_bands [--export directory]"

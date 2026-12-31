@@ -1,6 +1,5 @@
-(* Structural regression evidence, not a compiler-correctness or admission proof.
-   Run without arguments for controls; pass the Examples directory to audit every
-   machine-backed source and exercise a real Cuccaro entry point in memory. *)
+(* The listing keeps the program's gadgets, calls, loops and guards, and the closed program its entry point reaches.
+   `--closed-program-source INPUT.qppm` prints what the closed program of a source keeps and removes. *)
 open Formalrv_compile
 open Gexpr
 
@@ -78,18 +77,18 @@ let check_file (q : Qec_ast.qec_file) (s : Sys_ast.sys_file) =
     let h = List.find (fun (h : Sys_ast.gadget) -> h.gname = g.gname) s.gadgets in
     check_body names g.gname g.gbody h.gbody) q.gadgets
 
-let compile ?factory m fields source =
+let compile source =
   let name, d = Option.value source.Qppm_ast.code_decl ~default:("surface", 3) in
   let code = Code.resolve ~declared:source.codes_decl name d in
   let r = Rules1.compile code source in
   check "R1 reported a refused component" (r.refusals = []);
-  let s = Rules2.compile ~m ?factory ~mkvs:fields code r.file in
+  let s = Sys_statevector.compile r.file in
   check_file r.file s;
   r.file, s
 
 let rejects name action =
   let refused = try action (); false with
-    | Failure _ | Qppm_parse.Parse_error _ | Qppm_admission.Refused _ | Rules2.Refuse2 _ -> true in
+    | Failure _ | Qppm_parse.Parse_error _ | Qppm_admission.Refused _ -> true in
   check ("accepted " ^ name) refused
 
 let closed_program_controls () =
@@ -108,8 +107,8 @@ let closed_program_controls () =
     (dropped = ["exported"] && projected = String.concat ""
       [header;leaf;live_spec;live;global_spec;entry;entry_spec]);
   let original = Qppm_parse.parse_file text and selected = Qppm_parse.parse_file projected in
-  let full_q,full_s = compile Rules2.default_machine [] original in
-  let selected_q,selected_s = compile Rules2.default_machine [] selected in
+  let full_q,full_s = compile original in
+  let selected_q,selected_s = compile selected in
   check "default whole-program output keeps exported declarations"
     (List.exists (fun (g : Qec_ast.gadget) -> g.gname = "exported") full_q.gadgets);
   check "closed compilation preserves actual entry and transitive callee bodies"
@@ -155,7 +154,7 @@ let controls () =
      "  for 0 <= i < n:"; "    frame Z data[i]";
      "program[q: 2, c: 1]:"; "  leaf(2) @ id()"; "  measure Z data[0] -> c[0]";
      "  when c[0]:"; "    leaf(1) @ id()"; ""]) in
-  let q, s = compile Rules2.default_machine [] source in
+  let q, s = compile source in
   check "entry point is present" (Option.is_some source.prog_body);
   check "two calls survive" (List.filter (( = ) "leaf") (scalls s.body) = ["leaf"; "leaf"]);
   rejects "erased program mutation" (fun () -> check_file q {s with body = Sys_ast.Skip});
@@ -175,61 +174,13 @@ let controls () =
   rejects "misspelled entry point" (fun () -> ignore (Qppm_parse.parse_file
     "progam[q: 1, c: 0]:\n  frame X data[0]\n"));
   let library = {source with prog_body = None; prog_qubits = None; prog_bits = None} in
-  let qlib, slib = compile Rules2.default_machine [] library in
+  let qlib, slib = compile library in
   check "library keeps gadgets and empty program"
     (qlib.body = Qec_ast.Skip && slib.body = Sys_ast.Skip && slib.gadgets <> []);
   let explicit = {source with prog_body = Some Qppm_ast.Nop} in
-  let _, empty = compile Rules2.default_machine [] explicit in
+  let _, empty = compile explicit in
   check "explicit skip remains an entry point" (empty.body = Sys_ast.Skip);
-  let c = Rules2.ctx2_of Code.steane in
-  c.last_out <- Some {Sys_ast.rreg = Sys_ast.CScratch; rbase = Lit 0; rlen = Lit 1};
-  rejects "split without its surgery ancilla" (fun () ->
-    ignore (Rules2.lower c (Qec_ast.Stmt (Qec_ast.Split None))));
   print_endline "Program completeness controls passed (including erasure mutations)."
-
-let rec sources dir =
-  Sys.readdir dir |> Array.to_list |> List.sort compare |> List.concat_map (fun name ->
-    let path = Filename.concat dir name in
-    if Sys.is_directory path && not (Filename.check_suffix path ".qppm") then sources path
-    else if Filename.check_suffix path ".qppm" &&
-      Sys.file_exists (Filename.remove_extension path ^ ".machine") then [path] else [])
-
-let corpus root =
-  let paths = sources root in
-  check "empty corpus" (paths <> []);
-  let programs = ref 0 and libraries = ref 0 and failed = ref 0 in
-  List.iter (fun path ->
-    try
-      let original = Artifact_io.read_file path in
-      let source = Qppm_parse.parse_file original in
-      let fields = Machine_decl.required_of_text
-        (Artifact_io.read_file (Filename.remove_extension path ^ ".machine")) in
-      let m = Rules2.machine_of_kvs fields in
-      let factory = Factory_decl.of_text
-        (Artifact_io.read_file (Filename.remove_extension path ^ ".machine")) in
-      let _, s = compile ?factory m fields source in
-      let kind = if Option.is_none source.prog_body then (incr libraries; "LIBRARY")
-        else (incr programs; if swork s.body then "PROGRAM" else "EXPLICIT EMPTY PROGRAM") in
-      Printf.printf "%s %s: %d system gadgets, body=%s\n%!" kind path
-        (List.length s.gadgets) (if swork s.body then "nonempty" else "skip");
-      if Filename.basename path = "cuccaro.qppm" then begin
-        let harness = {source with prog_qubits = Some (Lit 5); prog_bits = Some (Lit 0);
-          prog_body = Some (Qppm_ast.Call ("ccAdder", [Lit 2; Lit 0], Qppm_ast.MapId))} in
-        let _, run = compile ?factory m fields harness in
-        check "Cuccaro entry point lost" (scalls run.body = ["ccAdder"]);
-        (match run.body with
-         | Sys_ast.Call ("ccAdder", _, _) -> ()
-         | _ -> failwith "Cuccaro harness should retain its adder call");
-        let adder = List.find (fun (g : Sys_ast.gadget) -> g.gname = "ccAdder") run.gadgets in
-        check "Cuccaro has zero span" (fold adder.gspan <> Lit 0);
-        check "Cuccaro adder body is empty" (swork adder.gbody);
-        Printf.printf "  Cuccaro harness: ccAdder(2,0), five logical data wires; call and body retained.\n%!"
-      end;
-      check "source changed during audit; rerun" (Artifact_io.read_file path = original)
-    with exn -> incr failed; Printf.printf "FAIL %s: %s\n%!" path (Printexc.to_string exn)) paths;
-  Printf.printf "System corpus: %d programs, %d libraries, %d failures. No artifacts written.\n%!"
-    !programs !libraries !failed;
-  check "corpus failures" (!failed = 0)
 
 let () =
   controls ();
@@ -248,5 +199,4 @@ let () =
         (String.concat ", " dropped);
       check "source changed during closed-program census" (Artifact_io.read_file path = before);
       print_endline "Read-only projection census; no artifact written and no placement or resource admission claimed."
-  | [_; root] -> corpus root
-  | _ -> failwith "usage: program_completeness [Examples-directory | --closed-program-source INPUT.qppm]"
+  | _ -> failwith "usage: program_completeness [--closed-program-source INPUT.qppm]"

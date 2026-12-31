@@ -40,12 +40,11 @@ let starts_with p s =
 (* The key set is the `.sysprog` header's key set, and that is not a
     coincidence: `cycle`/`react`/`factories` are the two `# cycle` / `# schedule`
     lines, the remaining eight are the `# holds` line, in its own order.
-    `d` is deliberately absent — it comes from the `code` line and already does
-    (`rules2.ml` reads `code.Code.d`); declaring it twice is the drift
+    `d` is deliberately absent — it comes from the `code` line; declaring it twice is the drift
     `FormalRV/System/Machine.lean` (`ge2021_distance_matches_code`) exists to
     forbid. *)
 (** The supply half of the machine -- what the hardware has, as opposed to how long
-    its operations take.  These reach the `machine { … }` block and nothing else: the R2
+    its operations take.  These reach the `machine { … }` block and nothing else: the
     clock never reads them, so they are carried verbatim and not folded into [machine]. *)
 let supply_keys : string list =
   [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates"

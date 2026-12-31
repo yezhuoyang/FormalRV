@@ -250,8 +250,8 @@ let check_families () =
 let () =
   let env _ = 0 in
   let distinct_scopes = [factor 0 (Lit 0);factor 1 (Lit 0)] in
-  check_count "R1 fresh scope" 2 (count ~scoped:true env distinct_scopes);
-  check_count "R2 addressed alias ignores scope metadata" 1 (count env distinct_scopes);
+  check_count "fresh scope" 2 (count ~scoped:true env distinct_scopes);
+  check_count "an addressed alias ignores scope metadata" 1 (count env distinct_scopes);
   check_count "same-scope alias" 1
     (count ~scoped:true env [factor 1 (Lit 0);factor 1 (Lit 0)]);
   check_count "data depth is irrelevant" 1

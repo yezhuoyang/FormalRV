@@ -2,18 +2,12 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The listings maintain one block of the [[4,2,2]] code with checks +XXXX and +ZZZZ. They are
+maintenance fragments without a `.qec` source.
 
-`compiler/test/maintenance_scope.ml` exports the actual `Rules2.maintain_block` result and
-its retirement pass for the [[4,2,2]] code with checks +XXXX and +ZZZZ. These are generated
-maintenance fragments, not a claim of universal QEC-file compilation correctness.
-
-The former fixed decoder binder `rv_maint_decode` captured a rounds parameter of the same name.
-Its first batch then had zero rounds instead of two. Both the round binder and decoder binder
-now avoid source scope and all inherited expressions used in their bodies. Direct compiler
-regressions include a nonzero data base and inherited clock, where round-binder capture would
-also change physical gates and times.
+A decoder binder `rv_maint_decode` that captured a rounds parameter of the same name would give the
+first batch zero rounds instead of two. Both the round binder and the decoder binder therefore avoid
+the names of the source and of all expressions used in their bodies.
 
 The source count is five in each printed witness; the full extraction time is 5 * 7700 ns.
 Every check owns one ancilla until its measurement completes, then explicitly releases it.
@@ -33,10 +27,7 @@ Independent VM tests exercise zero rounds, partial tails, three latency/batch re
 used service capacities and premature decoder completion. They also compare the complete
 ideal syndrome instrument across the three machines on an input with a nontrivial syndrome.
 An unused shadow in a zero-origin round body happens to preserve execution; the tests record
-that distinction rather than confusing VM admission with the compiler's stricter scope rule.
-
-Regenerate with `maintenance_scope.exe OUTPUT_DIRECTORY`. Validate with
-`python3 -m unittest ftq_vm.test_maintenance_scope`.
+that distinction rather than confusing VM admission with the stricter scope rule.
 
 ## Check this example
 

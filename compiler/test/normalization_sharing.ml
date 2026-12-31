@@ -36,7 +36,7 @@ let () =
     assert(!(Sys_ast.render_normalizer)==normalizer);
     assert(!(Sys_ast.render_printer)==printer);
     assert(Sys_ast.pp(Sys_ast.fold_pr expression)=expected));
-  with_fold_cache(fun()->with_normalization_cache(fun()->
+  with_fold_cache(fun()->
     for _=1 to 400 do
       let expression=term 5 in
       let reference=norm_tree expression in
@@ -48,5 +48,5 @@ let () =
     let expression=ref(Add(Sub(Var "x",Var "y"),Lit 3)) in
     for _=1 to 18 do expression:=Add(!expression,!expression) done;
     assert(equal_shared(norm !expression)
-      (Add(Mul(Sub(Var "x",Var "y"),Lit 262144),Lit 786432)))));
+      (Add(Mul(Sub(Var "x",Var "y"),Lit 262144),Lit 786432))));
   print_endline "normalization sharing: 800 tree-form comparisons, a depth-18 shared DAG, 800 exact printer comparisons, 500 cache-turnover and nested renderer restoration controls passed"

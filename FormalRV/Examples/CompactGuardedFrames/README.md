@@ -2,8 +2,7 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-The six listings are outputs of the compiler test
-[`compact_frames.ml`](../../../compiler/test/compact_frames.ml) for six machines. Each keeps one loop over a
+The six listings schedule one program for six machines. Each keeps one loop over a
 parameter `n` with two calls per iteration, and its body is the same for `n = 0` and for one billion. From
 [`fast.sysprog`](fast.sysprog):
 
@@ -46,12 +45,11 @@ calls in sequence:
 For `n = 0` the time is zero and the two data qubits remain. Routing and factories are not used. The files also
 state the lower bounds 2 qubits and `700*n` ns (one decode per iteration), which the resource VM does not check.
 
-## What the scheduler accepts
+## When one iteration stands for all
 
-It schedules one iteration and repeats it. For this, the private names must advance by the same amount in every
-iteration, stay inside the frame of their iteration and the declared registers, and be returned. Operation
-counts, widths, times and budgets may not depend on the loop variable. Otherwise the compiler keeps the original
-schedule and prints the reason. The scheduler tries three priorities and does not claim an optimal result.
+The listings schedule one iteration and repeat it. This is sound when the private names advance by the same amount in
+every iteration, stay inside the frame of their iteration and the declared registers, and are returned, and when the
+operation counts, widths, times and budgets do not depend on the loop variable.
 
 ## Check
 
@@ -82,4 +80,4 @@ ends (`GUARD_NOT_READY`), overlapping calls that measure one data qubit at diffe
 and a gadget without a contract (`MISSING_SPEC`). The rules are listed in
 [VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).
 
-No Lean module checks the files of this folder. The test compares schedules, not quantum meaning.
+No Lean module checks the files of this folder. The cases check schedules, not quantum meaning.
