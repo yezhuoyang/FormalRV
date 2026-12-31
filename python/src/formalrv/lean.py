@@ -13,7 +13,7 @@ import re
 import subprocess
 import tempfile
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
 
@@ -42,6 +42,32 @@ run_meta do
       ("doc", toJson (← findDocString? env n)),
       ("axioms", toJson ((← collectAxioms n).map toString)),
       ("lines", toJson lines)]).compress
+"""
+
+# Prints which of the names the statement or the proof of each one rests on, directly or through
+# others of the library.
+USES = """
+open Lean in
+run_meta do
+  let env ← getEnv
+  let all : NameSet := .ofList [{names}]
+  let ours (n : Name) : Bool := (env.getModuleIdxFor? n).any fun i ↦
+    (`FormalRV).isPrefixOf env.header.moduleNames[i.toNat]!
+  for n in all do
+    let mut seen : NameSet := {}
+    let mut uses : Array Name := #[]
+    let mut todo := [n]
+    while !todo.isEmpty do
+      let info? := env.find? todo.head!
+      todo := todo.tail!
+      let some info := info? | continue
+      let value := (info.value? (allowOpaque := true)).elim #[] (·.getUsedConstants)
+      for used in info.type.getUsedConstants ++ value do
+        if used != n && !seen.contains used && ours used then
+          seen := seen.insert used
+          if all.contains used then uses := uses.push used else todo := used :: todo
+    logInfo <| "{result}" ++ (Json.mkObj [
+      ("name", toJson (toString n)), ("uses", toJson (uses.map toString))]).compress
 """
 
 # Prints the proof of each name that is a triple of the Hoare logic, as data.
@@ -162,6 +188,8 @@ class Theorem:
     kind: str = "theorem"
     derivation: Mapping | None = field(default=None, repr=False)
     qubits: int | None = None  # where the records of a program begin, for the proof
+    uses: tuple[str, ...] = ()  # those looked up with it that it rests on
+    place: str = ""  # its file and lines in the repository
 
     @property
     def holds(self) -> str:
@@ -365,18 +393,28 @@ class Lean:
         return list(_theorems(results, text).values())
 
     def look_up(self, *names: str) -> list[Theorem]:
-        """Theorems and definitions of the library by their full names, all in one run of Lean."""
+        """Theorems and definitions of the library by their full names, all in one run of Lean.
+
+        `uses` then says which of them each one rests on, as Lean's proof terms have it.
+        """
         modules = {name: self._module_of(name) for name in names}
         derive = (self.home / LIBRARY / (DERIVATION.replace(".", "/") + ".olean")).exists()
         imports = sorted({*modules.values(), *[DERIVATION] * derive})
         text = "".join(f"import {module}\n" for module in imports)
-        results, errors = self._run(text + _describe(list(names), derive=derive))
+        text += _describe(list(names), derive=derive, uses=len(names) > 1)
+        results, errors = self._run(text)
         _raise_first(errors)
-        found = {}
+        used = {one["name"]: tuple(sorted(one["uses"])) for one in results if "uses" in one}
+        lines = {one["name"]: one["lines"] for one in results if "statement" in one}
+        found = []
         for name, module in modules.items():
-            path = self.home / (module.replace(".", "/") + ".lean")
-            found[name] = _theorems(results, path.read_text(encoding="utf-8"))[name]
-        return [*found.values()]
+            place = module.replace(".", "/") + ".lean"
+            source = (self.home / place).read_text(encoding="utf-8")
+            if lines[name]:
+                place += "#L{}-L{}".format(*lines[name])
+            one = _theorems(results, source)[name]
+            found.append(replace(one, uses=used.get(name, ()), place=place))
+        return found
 
     def _check(self, text: str, name: str) -> Reading:
         stated = re.findall(r"(?m)^(?:theorem|def) (\w+)", text)
@@ -410,8 +448,10 @@ class Lean:
         words = set(name.split("."))
         entry = json.dumps(name, ensure_ascii=False).encode() + b":["
         for index in sorted(self._indexes, key=lambda path: -len(words.intersection(path.parts))):
-            if entry in index.read_bytes():
-                return ".".join(index.relative_to(self.home / LIBRARY).with_suffix("").parts)
+            module = index.relative_to(self.home / LIBRARY).with_suffix("")
+            # The files of a module that was renamed or deleted stay in the build folder.
+            if entry in index.read_bytes() and (self.home / f"{module}.lean").is_file():
+                return ".".join(module.parts)
         raise LeanError(f"the library has no {name}")
 
     def _run(self, text: str) -> tuple[list, list]:
@@ -480,11 +520,11 @@ def _refused(statement: Statement, message: str, calculated: Theorem) -> LeanErr
     )
 
 
-def _describe(names: list[str], *, derive: bool = False) -> str:
+def _describe(names: list[str], *, derive: bool = False, uses: bool = False) -> str:
     quoted = ", ".join("`" + name for name in names)
     unknown = "the library has no {n}"
     return (
-        (DESCRIBE + DERIVE * derive)
+        (DESCRIBE + DERIVE * derive + USES * uses)
         .replace("{names}", quoted)
         .replace("{unknown}", unknown)
         .replace("{result}", RESULT)

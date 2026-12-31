@@ -22,6 +22,7 @@ Three programs judge, and nothing else does: **Lean** says what is proved, the *
 | `programs` | everything `Prog` can write, with specifications and sizes |
 | `proofs` | `lean.prove`: a claim in kets, checked by Lean; what to do if it is refused |
 | `explain` | comments and an overview inside a proof |
+| `library` | the long proofs: Shor's algorithm, and a program through all layers of a compile |
 | `compile` | machines, verdicts, the compile step by step, refusals |
 | `noise` | where a compiled program can fail, what a fault does, the bounds |
 | `results` | the audited papers and the designs, as numbers |

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -90,6 +91,9 @@ class Name(Layout):
 
     def latex(self) -> str:
         """Letters stay letters, and a word is set as one name."""
+        letter = unicodedata.normalize("NFD", self.text)
+        if letter.endswith(_BAR):
+            return rf"\bar{{{letter[:-1]}}}"
         stem, low, primes = re.fullmatch(r"(.*?)([₀-₉]*)(['′]*)", self.text, re.DOTALL).groups()
         known = _LATEX.get(stem)
         base = known or (stem if len(stem) == 1 else rf"\mathit{{{_escaped(stem)}}}")
@@ -97,7 +101,17 @@ class Name(Layout):
         return base + below + "'" * len(primes)
 
     def mathml(self) -> str:
-        """One identifier."""
+        """One identifier, with a bar above it if the letter has one."""
+        letter = unicodedata.normalize("NFD", self.text)
+        if letter.endswith(_BAR):
+            return f'<mover accent="true"><mi>{letter[:-1]}</mi><mo stretchy="false">¯</mo></mover>'
+        if found := re.fullmatch(r"(\w)([₀-₉]*)(['′]*)", self.text):
+            stem, low, primes = found.groups()
+            parts = [f"<mi>{stem}</mi>"]
+            parts += [f"<mn>{low.translate(_SMALL)}</mn>"] if low else []
+            parts += [f"<mo>{'′' * len(primes)}</mo>"] if primes else []
+            kind = "msubsup" if low and primes else "msub" if low else "msup"
+            return parts[0] if len(parts) == 1 else f"<{kind}>{''.join(parts)}</{kind}>"
         return f"<mi>{html.escape(self.text)}</mi>"
 
 
@@ -136,7 +150,7 @@ class Sign(Layout):
         """One operator, with the space that the text shows."""
         sign = html.escape(self.text.strip())
         if not sign:
-            return '<mspace width="0.17em"></mspace>'
+            return f'<mspace width="{0.17 * len(self.text):.2f}em"></mspace>'
         before = "0.3em" if self.text.startswith(" ") else "0"
         after = "0.3em" if self.text.endswith(" ") else "0"
         return f'<mo stretchy="false" lspace="{before}" rspace="{after}">{sign}</mo>'
@@ -160,7 +174,7 @@ class Word(Layout):
     def mathml(self) -> str:
         """A text whose spaces are kept."""
         text = html.escape(self.text).replace(" ", "\u00a0")
-        return f'<mtext class="word">{text}</mtext>'
+        return f'<mi class="word" mathvariant="normal">{text}</mi>'
 
 
 @dataclass(frozen=True)
@@ -222,7 +236,8 @@ class Fraction(Layout):
 
     def __str__(self) -> str:
         sides = [str(side) for side in (self.top, self.bottom)]
-        return "/".join(s if re.fullmatch(r"√?[\w.]+", s) else f"({s})" for s in sides)
+        simple = r"√?[\w.]+|\w\(\w+\)"
+        return "/".join(s if re.fullmatch(simple, s) else f"({s})" for s in sides)
 
     def latex(self) -> str:
         """`frac`."""
@@ -308,7 +323,8 @@ def joined(parts: list[Layout], sign: str = ", ") -> Layout:
 def broken(layout: Layout) -> list[Layout]:
     """The pieces of a long line, to be set on several lines where the page is narrow.
 
-    A line may break before a relation, after a semicolon and at a thin space, outside brackets.
+    Outside brackets, a line may break before a relation, after a semicolon, and at a thin space or
+    a gap of three spaces.
     """
     pieces: list[list[Layout]] = [[]]
     depth = 0
@@ -322,11 +338,12 @@ def broken(layout: Layout) -> list[Layout]:
                 piece = Marked(role, piece)
             pieces[-1].append(piece)
         depth += sum(map(text.count, "([{")) - sum(map(text.count, ")]}"))
-        if depth == 0 and text in (" ; ", "\u2009"):
+        if depth == 0 and text in (" ; ", "\u2009", "   "):
             pieces.append([])
     return [Row(tuple(piece)) for piece in pieces if piece]
 
 
+_BAR = "\u0304"  # over the letter before it
 _RELATIONS = (" = ", " ≤ ", " < ", " ⇒ ", " ↦ ")
 
 
@@ -339,3 +356,62 @@ def _leaves(layout: Layout, roles: tuple[str, ...]) -> Iterator[tuple[Layout, tu
         yield from _leaves(layout.inner, (*roles, layout.role))
     else:
         yield layout, roles
+
+
+_PIECE = re.compile(
+    r"\\(\w+)|([A-Za-zÀ-ž]+\u0304?[₀-₉]*′*|[α-ωΑ-Ω][₀-₉]*′*)|(\d+)|([_^{}])|( ?[^\s\w{}\\] ?|\s+)"
+)
+
+
+def read(text: str) -> Layout:
+    r"""A formula from a short notation: `x^{2}`, `a_k`, `\frac{1}{2}`, `\sqrt{r}`, `\text{for}`.
+
+    A single letter is a variable, a longer word is upright, and every other sign stands for itself.
+    """
+    layout, rest = _several(text)
+    if rest:
+        raise ValueError(f"the formula {text!r} has no use for {rest!r}")
+    return layout
+
+
+def _several(text: str) -> tuple[Layout, str]:
+    parts: list[Layout] = []
+    while text and text[0] != "}":
+        if text[0] in "_^":
+            small, rest = _one(text[1:].lstrip())
+            base = parts.pop() if parts else Sign("")
+            low, high = (small, None) if text[0] == "_" else (None, small)
+            if isinstance(base, Script) and (base.low is None or base.high is None):
+                base, low, high = base.base, base.low or low, base.high or high
+            parts.append(Script(base, low, high))
+        else:
+            part, rest = _one(text)
+            parts.append(part)
+        text = rest
+    return Row(tuple(parts)), text
+
+
+def _one(text: str) -> tuple[Layout, str]:
+    if text.startswith("{"):
+        inner, rest = _several(text[1:])
+        return inner, rest[1:]
+    if text.startswith(r"\text{"):
+        words, _, rest = text[6:].partition("}")
+        return Word(words), rest
+    found = _PIECE.match(text)
+    if not found:
+        raise ValueError(f"no formula begins with {text!r}")
+    command, name, digits, _, sign = found.groups()
+    rest = text[found.end() :]
+    if command == "frac":
+        top, rest = _one(rest)
+        bottom, rest = _one(rest)
+        return Fraction(top, bottom), rest
+    if command == "sqrt":
+        of, rest = _one(rest)
+        return Root(of), rest
+    if command:
+        raise ValueError(f"unknown command \\{command}")
+    if name:
+        return (Name(name) if len(name.rstrip("₀₁₂₃₄₅₆₇₈₉′" + _BAR)) == 1 else Word(name)), rest
+    return (Number(digits) if digits else Sign(sign)), rest

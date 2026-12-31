@@ -38,7 +38,7 @@ Changelog = "https://github.com/yezhuoyang/FormalRV/blob/main/CHANGELOG.md"
 where = ["src"]
 
 [tool.setuptools.package-data]
-formalrv = ["py.typed", "bin/*", "web/**/*", "skill/**/*.md", "notebook/lab/**/*"]
+formalrv = ["py.typed", "bin/*", "web/**/*", "skill/**/*.md", "arguments/*", "notebook/lab/**/*"]
 
 # The bar for the AI agent in JupyterLab and Notebook 7, which look for extensions there.
 [tool.setuptools.data-files]

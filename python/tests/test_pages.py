@@ -33,7 +33,9 @@ def test_the_text_of_a_program_cannot_end_the_script():
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
-@pytest.mark.parametrize("name", ["program", "trace", "explorer"])
+@pytest.mark.parametrize(
+    "name", ["program", "trace", "explorer", "proof", "rewriting", "noise", "argument"]
+)
 def test_the_joined_script_is_javascript(name, tmp_path):
     path = tmp_path / "page.mjs"
     path.write_text(script(web.page(name, {}, editor=name == "explorer")), encoding="utf-8")

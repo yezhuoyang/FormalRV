@@ -19,6 +19,7 @@ EDITOR = "/assets/vendor/codemirror.js"
 STYLES = ("styles.css", "diagram/diagram.css", "explore/explore.css")
 # The style sheets of `web/page` that a page needs.
 OWN_STYLES = {
+    "argument": ("proof", "rewriting", "argument"),
     "noise": ("proof", "rewriting", "noise"),
     "proof": ("proof",),
     "rewriting": ("proof", "rewriting"),

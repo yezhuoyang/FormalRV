@@ -1,0 +1,253 @@
+{
+ "revision": "937175035c83691bb66c702c4bb1f4a98f806b72",
+ "units": {
+  "prog": {
+   "cAddModN": "gadget cAddModN[q: 4*bits + 3](bits, base, N, cst, ctrl, flag):\n  if not cst = 0:\n    condAdd(bits, base, cst, ctrl) @ id()\n    compareConst(bits, base, N, flag) @ id()\n    condSub(bits, base, N, flag) @ id()\n    ctrlCompare(bits, base, cst, ctrl, flag) @ id()\n    CX(ctrl, flag)",
+   "modMulConst": "gadget modMulConst[q: 4*bits + 3](bits, N, a):\n  for 0 ≤ w < bits:\n    cAddModN(bits, 2, N, (a*2^(w)) % N, 2+(2*bits+1)+w, 1) @ id()",
+   "modMulInPlace": "gadget modMulInPlace[q: 4*bits + 3](bits, N, a, ainv):\n  modMulConst(bits, N, a) @ id()\n  swapAccMult(bits) @ id()\n  modMulConst(bits, N, (N-ainv) % N) @ id()",
+   "modMulMCP": "gadget modMulMCP[q: 4*bits + 3](bits, N, a, ainv):\n  encodeAdapter(bits) @ id()\n  modMulInPlace(bits, N, a, ainv) @ shift(bits)\n  encodeAdapter(bits) @ id()",
+   "shor": "program shor[q: rec + m, c: m]:\n  nparH(m, 0) @ id()\n  for 0 ≤ j < m:\n    ctrl j:\n      modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N) @ shift(m)\n  qftInv(m, 0) @ id()\n  measurePhase(m, 0, rec, 0) @ id()"
+  }
+ },
+ "theorems": {
+  "FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate_clean": {
+   "statement": "FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate_clean (bits N c x controlIdx : ℕ)\n  (control : Bool) (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2 ^ bits)\n  (hN2 : 2 * N ≤ 2 ^ bits) (hc : c < N) (hx : x < N)\n  (hcontrol_out : controlIdx < 2 ∨ 2 + 2 * bits + 1 ≤ controlIdx)\n  (hcontrol_ne_flag : controlIdx ≠ 1)\n  (h_control_workspace_lt : controlIdx < FormalRV.Arithmetic.sqir_modmult_rev_anc bits) :\n  FormalRV.Arithmetic.Gate.WellTyped (FormalRV.Arithmetic.sqir_modmult_rev_anc bits)\n      (FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate bits 2 N c controlIdx 1) ∧\n    (FormalRV.Arithmetic.cuccaro_target_val bits 2\n          (FormalRV.Arithmetic.Gate.applyNat\n            (FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate bits 2 N c controlIdx 1)\n            (FormalRV.Core.update (FormalRV.Arithmetic.cuccaro_input_F 2 false 0 x) controlIdx\n              control)) =\n        if control = true then (x + c) % N else x) ∧\n      FormalRV.Arithmetic.cuccaro_read_val bits 2\n            (FormalRV.Arithmetic.Gate.applyNat\n              (FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate bits 2 N c controlIdx\n                1)\n              (FormalRV.Core.update (FormalRV.Arithmetic.cuccaro_input_F 2 false 0 x) controlIdx\n                control)) =\n          0 ∧\n        FormalRV.Arithmetic.Gate.applyNat\n              (FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate bits 2 N c controlIdx\n                1)\n              (FormalRV.Core.update (FormalRV.Arithmetic.cuccaro_input_F 2 false 0 x) controlIdx\n                control)\n              (2 + 2 * bits) =\n            false ∧\n          FormalRV.Arithmetic.Gate.applyNat\n                (FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate bits 2 N c controlIdx\n                  1)\n                (FormalRV.Core.update (FormalRV.Arithmetic.cuccaro_input_F 2 false 0 x)\n                  controlIdx control)\n                1 =\n              false ∧\n            FormalRV.Arithmetic.Gate.applyNat\n                (FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate bits 2 N c controlIdx\n                  1)\n                (FormalRV.Core.update (FormalRV.Arithmetic.cuccaro_input_F 2 false 0 x)\n                  controlIdx control)\n                controlIdx =\n              control",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean#L1145-L1185"
+  },
+  "FormalRV.Arithmetic.modmult_const_gate_state_eq_from": {
+   "statement": "FormalRV.Arithmetic.modmult_const_gate_state_eq_from (bits N a m acc : ℕ) (hbits : 1 ≤ bits)\n  (hN_pos : 0 < N) (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (hacc : acc < N)\n  (hm : m < 2 ^ bits) :\n  FormalRV.Arithmetic.Gate.applyNat (FormalRV.Arithmetic.modmult_const_gate bits N a)\n      (FormalRV.Arithmetic.modmult_input_F bits m acc) =\n    FormalRV.Arithmetic.modmult_input_F bits m ((acc + a * m) % N)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.sqir_style_controlledModAddConst_gate_clean"
+   ],
+   "place": "FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/CleanBundle.lean#L338-L348"
+  },
+  "FormalRV.Arithmetic.modmult_inplace_state_eq": {
+   "statement": "FormalRV.Arithmetic.modmult_inplace_state_eq (bits N a ainv x : ℕ) (hbits : 1 ≤ bits)\n  (hN_pos : 0 < N) (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (h_ainv_le : ainv ≤ N)\n  (hx : x < N) (h_inv : a * ainv % N = 1) :\n  FormalRV.Arithmetic.Gate.applyNat (FormalRV.Arithmetic.modmult_inplace bits N a ainv)\n      (FormalRV.Arithmetic.modmult_input_F bits x 0) =\n    FormalRV.Arithmetic.modmult_input_F bits (a * x % N) 0",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.modmult_const_gate_state_eq_from"
+   ],
+   "place": "FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean#L97-L126"
+  },
+  "FormalRV.Arithmetic.modmult_MCP_gate_apply_encode": {
+   "statement": "FormalRV.Arithmetic.modmult_MCP_gate_apply_encode (bits N a ainv x : ℕ) (hbits : 1 ≤ bits)\n  (hN_pos : 0 < N) (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (h_ainv_le : ainv ≤ N)\n  (hx : x < N) (h_inv : a * ainv % N = 1) :\n  FormalRV.Arithmetic.Gate.applyNat (FormalRV.Arithmetic.modmult_MCP_gate bits N a ainv)\n      (FormalRV.Arithmetic.encodeDataZeroAnc bits\n        (FormalRV.Arithmetic.sqir_modmult_rev_anc bits) x) =\n    FormalRV.Arithmetic.encodeDataZeroAnc bits (FormalRV.Arithmetic.sqir_modmult_rev_anc bits)\n      (a * x % N)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.modmult_inplace_state_eq"
+   ],
+   "place": "FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/CleanBundleAndAdapter.lean#L450-L468"
+  },
+  "FormalRV.QParam.Ex1.hBandCom_makes_uniform_over": {
+   "statement": "FormalRV.QParam.Ex1.hBandCom_makes_uniform_over (dim base : ℕ) (bg : ℕ → Bool) (n : ℕ)\n  (hfit : base + n ≤ dim) (hbg : ∀ i < n, bg (base + i) = false) :\n  (FormalRV.QParam.Ex1.hBandCom dim base n).c_eval\n      (FormalRV.Core.f_to_vec dim bg * (FormalRV.Core.f_to_vec dim bg).conjTranspose) =\n    ((↑√2 / 2) ^ n •\n        ∑ x ∈ Finset.range (2 ^ n),\n          FormalRV.Core.f_to_vec dim\n            (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n x)) *\n      ((↑√2 / 2) ^ n •\n          ∑ y ∈ Finset.range (2 ^ n),\n            FormalRV.Core.f_to_vec dim\n              (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n y)).conjTranspose",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/QParam/Ex1ParallelH.lean#L462-L474"
+  },
+  "FormalRV.Audit.Textbook.Modexp.modexpLoop_mcpState": {
+   "statement": "FormalRV.Audit.Textbook.Modexp.modexpLoop_mcpState (m bits N a ainv x : ℕ) (hbits : 1 ≤ bits)\n  (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : a * ainv % N = 1) (k : ℕ) :\n  k ≤ m →\n    FormalRV.Audit.Textbook.Modexp.modexpLoop m bits N a ainv k\n        (FormalRV.Audit.Textbook.Modexp.mcpState m bits x 1) =\n      FormalRV.Audit.Textbook.Modexp.mcpState m bits x\n        (FormalRV.Audit.Textbook.Modexp.modexpAcc m N a k x)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.modmult_MCP_gate_apply_encode"
+   ],
+   "place": "FormalRV/Audit/Textbook/Semantic/Composition/ModexpInduction.lean#L217-L247"
+  },
+  "FormalRV.Audit.Textbook.OutcomesOrbit.modexpAcc_eq_pow_revN": {
+   "statement": "FormalRV.Audit.Textbook.OutcomesOrbit.modexpAcc_eq_pow_revN (m N a : ℕ) (hN : 1 < N) (x : ℕ) :\n  FormalRV.Audit.Textbook.Modexp.modexpAcc m N a m x = a ^ FormalRV.QParamSpec.revN m x % N",
+   "axioms": [
+    "Classical.choice",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean#L90-L93"
+  },
+  "FormalRV.Audit.Textbook.WireA.nparH_then_loop": {
+   "statement": "FormalRV.Audit.Textbook.WireA.nparH_then_loop (dim m bits N aa ainv R : ℕ)\n  (hR : R = FormalRV.QParamSpec.revN bits 1) (hfit : 0 + m ≤ dim) (hb1 : 1 ≤ bits)\n  (hdim : m + (4 * bits + 3) ≤ dim) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits)\n  (hinv : aa * ainv % N = 1) :\n  FormalRV.Core.BaseCom.c_eval\n      (FormalRV.Core.Com.useq (FormalRV.QParam.Ex1.hBandCom dim 0 m)\n        (FormalRV.Audit.Textbook.Modexp.loopCom\n          (FormalRV.Audit.Textbook.WireA.shCell dim m bits N aa ainv) m))\n      (FormalRV.Core.f_to_vec dim (FormalRV.QParam.Ex1.bandAssign m bits R) *\n        (FormalRV.Core.f_to_vec dim (FormalRV.QParam.Ex1.bandAssign m bits R)).conjTranspose) =\n    (∑ x ∈ Finset.range (2 ^ m),\n        (↑√2 / 2) ^ m •\n          FormalRV.Core.f_to_vec dim\n            (FormalRV.Audit.Textbook.Modexp.mcpState m bits x\n              (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))) *\n      (∑ y ∈ Finset.range (2 ^ m),\n          (↑√2 / 2) ^ m •\n            FormalRV.Core.f_to_vec dim\n              (FormalRV.Audit.Textbook.Modexp.mcpState m bits y\n                (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m y))).conjTranspose",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Audit.Textbook.Modexp.modexpLoop_mcpState",
+    "FormalRV.QParam.Ex1.hBandCom_makes_uniform_over"
+   ],
+   "place": "FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean#L468-L506"
+  },
+  "FormalRV.Audit.Textbook.WireA.qftInv_on_the_loop_output": {
+   "statement": "FormalRV.Audit.Textbook.WireA.qftInv_on_the_loop_output (dim m bits N aa : ℕ) (α : ℂ)\n  (hfit : 0 + m ≤ dim) :\n  (FormalRV.QParamSpec.QftInv.qftInvCom dim 0 m).c_eval\n      ((∑ x ∈ Finset.range (2 ^ m),\n          α •\n            FormalRV.Core.f_to_vec dim\n              (FormalRV.Audit.Textbook.Modexp.mcpState m bits x\n                (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))) *\n        (∑ x ∈ Finset.range (2 ^ m),\n            α •\n              FormalRV.Core.f_to_vec dim\n                (FormalRV.Audit.Textbook.Modexp.mcpState m bits x\n                  (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))).conjTranspose) =\n    (∑ x ∈ Finset.range (2 ^ m),\n        α •\n          ∑ y ∈ Finset.range (2 ^ m),\n            ((↑√2 / 2) ^ m *\n                FormalRV.QParamSpec.QftInv.ph (y * FormalRV.QParamSpec.revN m x) m) •\n              FormalRV.Core.f_to_vec dim\n                (FormalRV.Audit.Textbook.Modexp.mcpState m bits (FormalRV.QParamSpec.revN m y)\n                  (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))) *\n      (∑ x ∈ Finset.range (2 ^ m),\n          α •\n            ∑ y ∈ Finset.range (2 ^ m),\n              ((↑√2 / 2) ^ m *\n                  FormalRV.QParamSpec.QftInv.ph (y * FormalRV.QParamSpec.revN m x) m) •\n                FormalRV.Core.f_to_vec dim\n                  (FormalRV.Audit.Textbook.Modexp.mcpState m bits (FormalRV.QParamSpec.revN m y)\n                    (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))).conjTranspose",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean#L554-L584"
+  },
+  "FormalRV.Audit.Textbook.ChainOutcomes.shor_final_state_of_loop": {
+   "statement": "FormalRV.Audit.Textbook.ChainOutcomes.shor_final_state_of_loop (dim m bits N aa ainv rec F : ℕ)\n  (C : FormalRV.Core.BaseCom dim) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)\n  (hloop :\n    FormalRV.Audit.Textbook.ChainOutcomes.LoopOnPrepared dim m bits N aa\n      (FormalRV.Core.Com.useq (FormalRV.QParam.Ex1.hBandCom dim 0 m)\n        (FormalRV.Audit.Textbook.Modexp.loopCom\n          (FormalRV.Audit.Textbook.WireA.shCell dim m bits N aa ainv) m)))\n  (hC :\n    FormalRV.QParam.GateLang.Circ.toBaseCom [] dim\n        (FormalRV.QParam.elabAt FormalRV.Audit.Textbook.shGadgets [] (F + 20 + 12)\n          (FormalRV.Audit.Textbook.shorEnv m bits N aa ainv rec)\n          FormalRV.Audit.Textbook.shProgC)\n        (FormalRV.Audit.Textbook.shorEnv m bits N aa ainv rec) 0 =\n      some C) :\n  C.c_eval\n      (FormalRV.Core.f_to_vec dim\n          (FormalRV.QParam.Ex1.bandAssign m bits (FormalRV.QParamSpec.revN bits 1)) *\n        (FormalRV.Core.f_to_vec dim\n            (FormalRV.QParam.Ex1.bandAssign m bits\n              (FormalRV.QParamSpec.revN bits 1))).conjTranspose) =\n    (FormalRV.Examples.Grover.Spec.Read.recLoop dim (rec + m) m).c_eval\n      ((∑ x ∈ Finset.range (2 ^ m),\n          (↑√2 / 2) ^ m •\n            ∑ y ∈ Finset.range (2 ^ m),\n              ((↑√2 / 2) ^ m *\n                  FormalRV.QParamSpec.QftInv.ph (y * FormalRV.QParamSpec.revN m x) m) •\n                FormalRV.Core.f_to_vec dim\n                  (FormalRV.Audit.Textbook.Modexp.mcpState m bits (FormalRV.QParamSpec.revN m y)\n                    (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))) *\n        (∑ x ∈ Finset.range (2 ^ m),\n            (↑√2 / 2) ^ m •\n              ∑ y ∈ Finset.range (2 ^ m),\n                ((↑√2 / 2) ^ m *\n                    FormalRV.QParamSpec.QftInv.ph (y * FormalRV.QParamSpec.revN m x) m) •\n                  FormalRV.Core.f_to_vec dim\n                    (FormalRV.Audit.Textbook.Modexp.mcpState m bits\n                      (FormalRV.QParamSpec.revN m y)\n                      (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))).conjTranspose)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Audit.Textbook.WireA.qftInv_on_the_loop_output"
+   ],
+   "place": "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesRow.lean#L305-L329"
+  },
+  "FormalRV.Audit.Textbook.OutcomesOrbit.shorBandRead_eq_avg_qpe_prob": {
+   "statement": "FormalRV.Audit.Textbook.OutcomesOrbit.shorBandRead_eq_avg_qpe_prob (dim rec m bits N aa r v : ℕ)\n  (hord : FormalRV.SQIRPort.Order aa r N) (hN : 1 < N) (hNb : N ≤ 2 ^ bits) (hbr : bits ≤ rec)\n  (hdim : rec + m + m ≤ dim) (hv : v < 2 ^ m) :\n  FormalRV.QParamSpec.Meaning.bandReadsProb dim\n      (FormalRV.QParamSpec.Bridge.recWires (rec + m) m) v\n      ((FormalRV.Examples.Grover.Spec.Read.recLoop dim (rec + m) m).c_eval\n        ((∑ x ∈ Finset.range (2 ^ m),\n            (↑√2 / 2) ^ m •\n              ∑ y ∈ Finset.range (2 ^ m),\n                ((↑√2 / 2) ^ m *\n                    FormalRV.QParamSpec.QftInv.ph (y * FormalRV.QParamSpec.revN m x) m) •\n                  FormalRV.Core.f_to_vec dim\n                    (FormalRV.Audit.Textbook.Modexp.mcpState m bits\n                      (FormalRV.QParamSpec.revN m y)\n                      (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m x))) *\n          (∑ x ∈ Finset.range (2 ^ m),\n              (↑√2 / 2) ^ m •\n                ∑ y ∈ Finset.range (2 ^ m),\n                  ((↑√2 / 2) ^ m *\n                      FormalRV.QParamSpec.QftInv.ph (y * FormalRV.QParamSpec.revN m x) m) •\n                    FormalRV.Core.f_to_vec dim\n                      (FormalRV.Audit.Textbook.Modexp.mcpState m bits\n                        (FormalRV.QParamSpec.revN m y)\n                        (FormalRV.Audit.Textbook.Modexp.modexpAcc m N aa m\n                          x))).conjTranspose)) =\n    ↑(1 / ↑r * ∑ s, FormalRV.QPE.qpe_prob m (FormalRV.QParamSpec.revN m v) (↑↑s / ↑r))",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Audit.Textbook.OutcomesOrbit.modexpAcc_eq_pow_revN"
+   ],
+   "place": "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean#L991-L1012"
+  },
+  "FormalRV.QPE.qpe_prob_peak_bound": {
+   "statement": "FormalRV.QPE.qpe_prob_peak_bound (m y : ℕ) (θ : ℝ)\n  (hφ : |FormalRV.QPE.qpe_phase_discrepancy m y θ| ≤ 1 / 2) :\n  FormalRV.QPE.qpe_prob m y θ ≥ 4 / Real.pi ^ 2",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/QPE/QPEAmplitude.lean#L272-L425"
+  },
+  "FormalRV.SQIRPort.qpe_prob_at_s_closest_ge": {
+   "statement": "FormalRV.SQIRPort.qpe_prob_at_s_closest_ge (m k r : ℕ) (h_r_pos : 0 < r) :\n  FormalRV.QPE.qpe_prob m (FormalRV.SQIRPort.s_closest m k r) (↑k / ↑r) ≥ 4 / Real.pi ^ 2",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.QPE.qpe_prob_peak_bound"
+   ],
+   "place": "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QPEPeakBound.lean#L65-L75"
+  },
+  "FormalRV.Audit.Textbook.OutcomesOrbit.qpeAvg_peak": {
+   "statement": "FormalRV.Audit.Textbook.OutcomesOrbit.qpeAvg_peak (m r i : ℕ) (hr : 0 < r) (hi : i < r) :\n  FormalRV.Audit.Textbook.OutcomesOrbit.qpeAvg m r (FormalRV.SQIRPort.s_closest m i r) ≥\n    4 / (Real.pi ^ 2 * ↑r)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.qpe_prob_at_s_closest_ge"
+   ],
+   "place": "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesOrbit.lean#L1028-L1049"
+  },
+  "FormalRV.SQIRPort.k_over_r_is_convergent": {
+   "statement": "FormalRV.SQIRPort.k_over_r_is_convergent (a r N m n k : ℕ)\n  (h_basic : FormalRV.SQIRPort.BasicSetting a r N m n) (h_k_lt : k < r)\n  (h_coprime : k.gcd r = 1) :\n  ∃ N_step,\n    (GenContFract.of (↑(FormalRV.SQIRPort.s_closest m k r) / 2 ^ m)).convs N_step = ↑(↑k / ↑r)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/KhinchinConvergentRecovery.lean#L113-L139"
+  },
+  "FormalRV.SQIRPort.r_found_1": {
+   "statement": "FormalRV.SQIRPort.r_found_1 (a r N m n k : ℕ)\n  (h_basic : FormalRV.SQIRPort.BasicSetting a r N m n) (h_k_lt : k < r)\n  (h_coprime : k.gcd r = 1) :\n  FormalRV.SQIRPort.r_found (FormalRV.SQIRPort.s_closest m k r) m r a N = 1",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.k_over_r_is_convergent"
+   ],
+   "place": "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/RFoundGenericAndAssembly.lean#L199-L215"
+  },
+  "FormalRV.SQIRPort.totient_div_ge_inv_invFact": {
+   "statement": "FormalRV.SQIRPort.totient_div_ge_inv_invFact (r N : ℕ) (hr : 0 < r) (hrN : r ≤ N) :\n  1 / ↑(FormalRV.SQIRPort.invFact N) ≤ ↑r.totient / ↑r",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/OrderFinding/TotientFactorialBound.lean#L112-L123"
+  },
+  "FormalRV.Arithmetic.shor_bound_of_peak_invFact": {
+   "statement": "FormalRV.Arithmetic.shor_bound_of_peak_invFact (a r N m n : ℕ) (P : ℕ → ℝ)\n  (h_basic_r : FormalRV.Arithmetic.BasicSettingRelaxed a r N m n)\n  (hP_nonneg : ∀ (x : ℕ), 0 ≤ P x)\n  (hP_peak : ∀ i < r, P (FormalRV.SQIRPort.s_closest m i r) ≥ 4 / (Real.pi ^ 2 * ↑r)) :\n  ∑ x ∈ Finset.range (2 ^ m), FormalRV.SQIRPort.r_found x m r a N * P x ≥\n    4 / (Real.pi ^ 2 * ↑(FormalRV.SQIRPort.invFact N))",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.r_found_1",
+    "FormalRV.SQIRPort.totient_div_ge_inv_invFact"
+   ],
+   "place": "FormalRV/Shor/VerifiedShor/RelaxedQPEInvFact.lean#L104-L135"
+  },
+  "FormalRV.Audit.Textbook.ChainOutcomes.vanillaShor_outcomes_at_blockCtx": {
+   "statement": "FormalRV.Audit.Textbook.ChainOutcomes.vanillaShor_outcomes_at_blockCtx\n  (Fs dim m bits N aa ainv rec : ℕ) (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)\n  (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim) (hN : 1 < N)\n  (h2N : 2 * N ≤ 2 ^ bits) (hinv : aa * ainv % N = 1) (F : ℕ) (C : FormalRV.Core.BaseCom dim)\n  (hC :\n    FormalRV.QParam.GateLang.Circ.toBaseCom [] dim\n        (FormalRV.QParam.elabAt FormalRV.Audit.Textbook.shGadgets [] (F + 20 + 12)\n          (FormalRV.Audit.Textbook.shorEnv m bits N aa ainv rec)\n          FormalRV.Audit.Textbook.shProgC)\n        (FormalRV.Audit.Textbook.shorEnv m bits N aa ainv rec) 0 =\n      some C) :\n  FormalRV.QParamSpec.Meaning.specOutcomesOf FormalRV.Audit.Textbook.shShorReq\n    FormalRV.Audit.Textbook.shDefs Fs\n    (FormalRV.QParamSpec.Meaning.blockCtx FormalRV.Audit.Textbook.shShorReq\n      FormalRV.Audit.Textbook.shDefs Fs dim\n      (FormalRV.Audit.Textbook.shorEnv m bits N aa ainv rec))\n    dim C",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.shor_bound_of_peak_invFact",
+    "FormalRV.Audit.Textbook.ChainOutcomes.shor_final_state_of_loop",
+    "FormalRV.Audit.Textbook.OutcomesOrbit.qpeAvg_peak",
+    "FormalRV.Audit.Textbook.OutcomesOrbit.shorBandRead_eq_avg_qpe_prob",
+    "FormalRV.Audit.Textbook.WireA.nparH_then_loop"
+   ],
+   "place": "FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesRow.lean#L451-L465"
+  },
+  "FormalRV.Shor.RepeatedRuns.expected_shots_le": {
+   "statement": "FormalRV.Shor.RepeatedRuns.expected_shots_le {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) (f : ℕ → ℝ)\n  (hf0 : ∀ (i : ℕ), 0 ≤ f i) (hf : ∀ (i : ℕ), f i ≤ 1 - p) :\n  (Summable fun k => ∏ i ∈ Finset.range k, f i) ∧ ∑' (k : ℕ), ∏ i ∈ Finset.range k, f i ≤ 1 / p",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/OrderFinding/RepeatedRuns.lean#L40-L58"
+  },
+  "FormalRV.Shor.OrderFinding.factor_of_order": {
+   "statement": "FormalRV.Shor.OrderFinding.factor_of_order {a r N : ℕ} (hN : 1 < N)\n  (hr : FormalRV.SQIRPort.Order a r N) (heven : 2 ∣ r) (hne : ¬N ∣ a ^ (r / 2) + 1) :\n  1 < (a ^ (r / 2) - 1).gcd N ∧ (a ^ (r / 2) - 1).gcd N < N ∧ (a ^ (r / 2) - 1).gcd N ∣ N",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/OrderFinding/Factor.lean#L16-L44"
+  }
+ }
+}

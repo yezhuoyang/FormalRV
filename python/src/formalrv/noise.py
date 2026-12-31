@@ -24,7 +24,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .correspondence import units_of, walk
+from .correspondence import end_of, units_of, walk
 from .mathematics import Layout
 from .rewriting import statement
 from .toolchain import CompileError, ToolchainError, run
@@ -352,13 +352,12 @@ def noise_of(
         lines = [one for one in walk(head.inside) if not one.text.endswith(":")]
         if len(lines) != len(unit["statements"]):
             lines = [None] * len(unit["statements"])
-        last = max([head.last, *(one.last for one in walk(head.inside))])
         found = [line.first if line else None for line in lines]
         units.append(
             {
                 "kind": unit["kind"],
                 "name": unit["name"],
-                "place": (head.first, last),
+                "place": (head.first, end_of(head)),
                 "lines": found,
             }
         )

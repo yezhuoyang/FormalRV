@@ -2,7 +2,7 @@
 .proof-page{background:#fff}
 .pf{max-width:none;margin:0;padding:18px 20px 24px;display:flex;flex-direction:column;gap:14px;font-size:.9375rem;outline:none}
 .pf math{font-size:1.06em}.pf mtd{text-align:left}
-.pf .keyword{color:var(--frv-blue);font-weight:600}.pf .keyword mtext{font-family:'DM Sans',system-ui,sans-serif;font-size:.9em}
+.pf .keyword{color:var(--frv-blue);font-weight:600}.pf .keyword .word{font-family:'DM Sans',system-ui,sans-serif;font-size:.9em}
 .pf .gate{color:var(--frv-teal)}.pf .wire{color:var(--frv-orange)}.pf .assertion{color:var(--frv-green)}
 .pf-title{font-family:Manrope,'DM Sans',sans-serif;font-size:1.05rem}.pf-title button{border:0;background:none;padding:0;color:var(--blue)}
 .pf-kind{color:var(--muted);font-weight:600}

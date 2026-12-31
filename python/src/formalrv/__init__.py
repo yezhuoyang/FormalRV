@@ -1,6 +1,7 @@
 """FormalRV: write, compile, check and draw fault-tolerant quantum programs."""
 
 from . import dirac, examples, machines
+from .argument import Argument, proofs
 from .compilation import Compilation, Verdict
 from .document import Document
 from .explorer import Explorer, explore
@@ -64,6 +65,7 @@ __all__ = [
     "Y_STATE",
     "Z",
     "ZERO",
+    "Argument",
     "ClaimError",
     "Compilation",
     "CompileError",
@@ -118,6 +120,7 @@ __all__ = [
     "plus",
     "pr",
     "product",
+    "proofs",
     "q",
     "shift",
     "sin",

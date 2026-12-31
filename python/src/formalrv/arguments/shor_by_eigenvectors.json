@@ -1,0 +1,230 @@
+{
+ "revision": "937175035c83691bb66c702c4bb1f4a98f806b72",
+ "units": {
+  "prog": {
+   "modMulMCP": "gadget modMulMCP[q: 4*bits + 3](bits, N, a, ainv):\n  encodeAdapter(bits) @ id()\n  modMulInPlace(bits, N, a, ainv) @ shift(bits)\n  encodeAdapter(bits) @ id()",
+   "shor": "program shor[q: rec + m, c: m]:\n  nparH(m, 0) @ id()\n  for 0 ≤ j < m:\n    ctrl j:\n      modMulMCP(bits, N, a^(2^(m-1-j)) % N, ainv^(2^(m-1-j)) % N) @ shift(m)\n  qftInv(m, 0) @ id()\n  measurePhase(m, 0, rec, 0) @ id()",
+   "qftInv": "gadget qftInv[q: base + n](n, base):\n  for 0 ≤ i < n:\n    for 0 ≤ s < i:\n      ctrl base+s:\n        Rz(base+i, i-s)\n    H(base+i)\n  for 0 ≤ i < n // 2:\n    swapW(base+i, base+n-1-i) @ id()"
+  }
+ },
+ "theorems": {
+  "FormalRV.Arithmetic.modmult_correct": {
+   "statement": "FormalRV.Arithmetic.modmult_correct (bits N a ainv : ℕ) (hbits : 1 ≤ bits) (hN_pos : 0 < N)\n  (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (h_ainv_le : ainv ≤ N)\n  (h_inv : a * ainv % N = 1) :\n  FormalRV.SQIRPort.MultiplyCircuitProperty a N bits\n    (FormalRV.Arithmetic.sqir_modmult_rev_anc bits)\n    (FormalRV.Arithmetic.Gate.toUCom (FormalRV.Arithmetic.modmult_total_dim bits)\n      (FormalRV.Arithmetic.modmult_MCP_gate bits N a ainv))",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Arithmetic/ModMult/ModMultCorrectness.lean#L19-L36"
+  },
+  "FormalRV.Arithmetic.f_modmult_circuit_verified_bits_MMI": {
+   "statement": "FormalRV.Arithmetic.f_modmult_circuit_verified_bits_MMI (a ainv N bits : ℕ) (hbits : 1 ≤ bits)\n  (hN_ge_2 : 2 ≤ N) (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (h_inv : a * ainv % N = 1) :\n  FormalRV.SQIRPort.ModMulImpl a N bits (FormalRV.Arithmetic.sqir_modmult_rev_anc bits)\n    (FormalRV.Arithmetic.f_modmult_circuit_verified_bits a ainv N bits)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.modmult_correct"
+   ],
+   "place": "FormalRV/Shor/VerifiedShor/ModMul/CircuitImpl.lean#L162-L179"
+  },
+  "FormalRV.SQIRPort.modmult_eigenstate_combined_eigen_lsb": {
+   "statement": "FormalRV.SQIRPort.modmult_eigenstate_combined_eigen_lsb (a r N n anc i : ℕ) (k : Fin r)\n  (f : ℕ → FormalRV.Core.BaseUCom (n + anc))\n  (h_modmul : FormalRV.SQIRPort.ModMulImpl a N n anc f) (h_r_pos : 0 < r)\n  (h_arN : a ^ r % N = 1) (h_N_pos : 0 < N) :\n  FormalRV.Core.uc_eval (f i) * FormalRV.SQIRPort.modmult_eigenstate_combined a r N n anc k =\n    Complex.exp (↑(2 * Real.pi * ↑(2 ^ i) * ↑↑k / ↑r) * Complex.I) •\n      FormalRV.SQIRPort.modmult_eigenstate_combined a r N n anc k",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/PostQFT/QPEModmultEigenstate.lean#L105-L156"
+  },
+  "FormalRV.SQIRPort.modmult_eigenstate_combined_orthonormal": {
+   "statement": "FormalRV.SQIRPort.modmult_eigenstate_combined_orthonormal (a r N n anc : ℕ) (h_r_pos : 0 < r)\n  (h_arN : a ^ r % N = 1) (h_min : ∀ (s : ℕ), 0 < s → s < r → a ^ s % N ≠ 1) (h_N : 1 < N)\n  (h_N_lt : N ≤ 2 ^ n) (k k' : Fin r) :\n  ∑ i,\n      (starRingEnd ℂ) (FormalRV.SQIRPort.modmult_eigenstate_combined a r N n anc k' i 0) *\n        FormalRV.SQIRPort.modmult_eigenstate_combined a r N n anc k i 0 =\n    if k = k' then 1 else 0",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/OrderFinding/Eigenstate.lean#L769-L793"
+  },
+  "FormalRV.SQIRPort.orbit_decomposition_combined_matrix": {
+   "statement": "FormalRV.SQIRPort.orbit_decomposition_combined_matrix (a r N n anc : ℕ) (h_r_pos : 0 < r)\n  (h_arN : a ^ r % N = 1) (h_min : ∀ (s : ℕ), 0 < s → s < r → a ^ s % N ≠ 1) (h_N : 1 < N)\n  (h_N_lt : N ≤ 2 ^ n) :\n  FormalRV.Core.kron_vec (FormalRV.Core.basis_vector (2 ^ n) 1) (FormalRV.Core.kron_zeros anc) =\n    (1 / ↑√↑r) • ∑ k, FormalRV.SQIRPort.modmult_eigenstate_combined a r N n anc k",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/PostQFT/QPEModmultEigenstate.lean#L198-L213"
+  },
+  "FormalRV.SQIRPort.npar_H_kron_zeros_eq_uniform_sum": {
+   "statement": "FormalRV.SQIRPort.npar_H_kron_zeros_eq_uniform_sum {m anc : ℕ} (hm : 0 < m)\n  (ψ : Matrix (Fin (2 ^ anc)) (Fin 1) ℂ) :\n  FormalRV.Core.uc_eval (FormalRV.Core.BaseUCom.npar_H m) *\n      FormalRV.Core.kron_vec (FormalRV.Core.kron_zeros m) ψ =\n    (1 / ↑√(2 ^ m)) • ∑ x, FormalRV.Core.kron_vec (FormalRV.Core.basis_vector (2 ^ m) ↑x) ψ",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/QPE/PhaseKickback/UniformSuperpositionEigenstate.lean#L174-L189"
+  },
+  "FormalRV.SQIRPort.QPE_pre_QFT_on_eigenstate_fourier_form": {
+   "statement": "FormalRV.SQIRPort.QPE_pre_QFT_on_eigenstate_fourier_form {m anc : ℕ} (hmanc : 0 < m + anc)\n  (hm : 0 < m) (f : ℕ → FormalRV.Core.BaseUCom anc) (ψ : Matrix (Fin (2 ^ anc)) (Fin 1) ℂ)\n  (θ : ℝ) (h_wt_all : ∀ i < m, FormalRV.Core.UCom.WellTyped anc (f i))\n  (h_eig_data :\n    ∀ i < m, FormalRV.Core.uc_eval (f i) * ψ = FormalRV.SQIRPort.qpeEigenvalue m i θ • ψ) :\n  FormalRV.Core.uc_eval\n        (FormalRV.Core.BaseUCom.controlled_powers\n          (fun i => FormalRV.SQIRPort.map_qubits (fun q => m + q) (f i)) m) *\n      (FormalRV.Core.uc_eval (FormalRV.Core.BaseUCom.npar_H m) *\n        FormalRV.Core.kron_vec (FormalRV.Core.kron_zeros m) ψ) =\n    (1 / ↑√(2 ^ m)) •\n      ∑ x,\n        Complex.exp (2 * ↑Real.pi * Complex.I * ↑↑x * ↑θ) •\n          FormalRV.Core.kron_vec (FormalRV.Core.basis_vector (2 ^ m) ↑x) ψ",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.npar_H_kron_zeros_eq_uniform_sum"
+   ],
+   "place": "FormalRV/QPE/PhaseKickback/FourierFormQPE.lean#L368-L404"
+  },
+  "FormalRV.SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix": {
+   "statement": "FormalRV.SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix (n : ℕ) (hn : 0 < n) :\n  FormalRV.Core.uc_eval (FormalRV.SQIRPort.real_QFTinv_layer n) =\n    FormalRV.SQIRPort.IQFT_matrix n",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/QFT/IQFTRecursiveArbitrary.lean#L627-L637"
+  },
+  "FormalRV.SQIRPort.QPE_var_lsb_on_modmult_eigenstate": {
+   "statement": "FormalRV.SQIRPort.QPE_var_lsb_on_modmult_eigenstate {m n anc : ℕ} (a r N : ℕ) (k : Fin r)\n  (hmanc : 0 < m + (n + anc)) (hm : 0 < m) (h_r_pos : 0 < r) (h_arN : a ^ r % N = 1)\n  (h_N_pos : 0 < N) (f : ℕ → FormalRV.Core.BaseUCom (n + anc))\n  (h_modmul : FormalRV.SQIRPort.ModMulImpl a N n anc f)\n  (h_wt_all : ∀ i < m, FormalRV.Core.UCom.WellTyped (n + anc) (f i)) :\n  FormalRV.Core.uc_eval (FormalRV.SQIRPort.QPE_var_lsb m (n + anc) f) *\n      FormalRV.Core.kron_vec (FormalRV.Core.kron_zeros m)\n        (FormalRV.SQIRPort.modmult_eigenstate_combined a r N n anc k) =\n    FormalRV.Core.kron_vec (FormalRV.QPE.qpe_phase_state m (↑↑k / ↑r))\n      (FormalRV.SQIRPort.modmult_eigenstate_combined a r N n anc k)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.QPE_pre_QFT_on_eigenstate_fourier_form",
+    "FormalRV.SQIRPort.modmult_eigenstate_combined_eigen_lsb",
+    "FormalRV.SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix"
+   ],
+   "place": "FormalRV/Shor/PostQFT/QPEModmultEigenstate.lean#L158-L186"
+  },
+  "FormalRV.SQIRPort.Shor_final_state_lsb_eq_shor_orbit_state": {
+   "statement": "FormalRV.SQIRPort.Shor_final_state_lsb_eq_shor_orbit_state (a r N m n anc : ℕ)\n  (hmanc : 0 < m + (n + anc)) (hm : 0 < m) (h_r_pos : 0 < r) (h_arN : a ^ r % N = 1)\n  (h_min : ∀ (s : ℕ), 0 < s → s < r → a ^ s % N ≠ 1) (h_N : 1 < N) (h_N_lt : N ≤ 2 ^ n)\n  (h_N_pos : 0 < N) (f : ℕ → FormalRV.Core.BaseUCom (n + anc))\n  (h_modmul : FormalRV.SQIRPort.ModMulImpl a N n anc f)\n  (h_wt_all : ∀ i < m, FormalRV.Core.UCom.WellTyped (n + anc) (f i)) :\n  FormalRV.SQIRPort.Shor_final_state_lsb m n anc f =\n    FormalRV.SQIRPort.QState.cast ⋯ (FormalRV.SQIRPort.shor_orbit_state a r N m n anc)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.QPE_var_lsb_on_modmult_eigenstate",
+    "FormalRV.SQIRPort.orbit_decomposition_combined_matrix"
+   ],
+   "place": "FormalRV/Shor/PostQFT/PostQFTCompletion.lean#L126-L158"
+  },
+  "FormalRV.QPE.qpe_prob_peak_bound": {
+   "statement": "FormalRV.QPE.qpe_prob_peak_bound (m y : ℕ) (θ : ℝ)\n  (hφ : |FormalRV.QPE.qpe_phase_discrepancy m y θ| ≤ 1 / 2) :\n  FormalRV.QPE.qpe_prob m y θ ≥ 4 / Real.pi ^ 2",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/QPE/QPEAmplitude.lean#L272-L425"
+  },
+  "FormalRV.SQIRPort.qpe_prob_at_s_closest_ge": {
+   "statement": "FormalRV.SQIRPort.qpe_prob_at_s_closest_ge (m k r : ℕ) (h_r_pos : 0 < r) :\n  FormalRV.QPE.qpe_prob m (FormalRV.SQIRPort.s_closest m k r) (↑k / ↑r) ≥ 4 / Real.pi ^ 2",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.QPE.qpe_prob_peak_bound"
+   ],
+   "place": "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QPEPeakBound.lean#L65-L75"
+  },
+  "FormalRV.Arithmetic.QPE_MMI_correct_relaxed": {
+   "statement": "FormalRV.Arithmetic.QPE_MMI_correct_relaxed (a r N m n anc k : ℕ)\n  (f : ℕ → FormalRV.SQIRPort.BaseUCom (n + anc))\n  (h_basic_r : FormalRV.Arithmetic.BasicSettingRelaxed a r N m n)\n  (h_mmi : FormalRV.SQIRPort.ModMulImpl a N n anc f)\n  (h_wt : ∀ i < m, FormalRV.SQIRPort.uc_well_typed (f i)) (h_k_lt : k < r) :\n  FormalRV.SQIRPort.prob_partial_meas\n      (FormalRV.Core.basis_vector (2 ^ m) (FormalRV.SQIRPort.s_closest m k r))\n      (FormalRV.SQIRPort.Shor_final_state m n anc f) ≥\n    4 / (Real.pi ^ 2 * ↑r)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.Shor_final_state_lsb_eq_shor_orbit_state",
+    "FormalRV.SQIRPort.modmult_eigenstate_combined_orthonormal",
+    "FormalRV.SQIRPort.qpe_prob_at_s_closest_ge"
+   ],
+   "place": "FormalRV/Shor/VerifiedShor/RelaxedQPEModMulImpl.lean#L208-L222"
+  },
+  "FormalRV.SQIRPort.k_over_r_is_convergent": {
+   "statement": "FormalRV.SQIRPort.k_over_r_is_convergent (a r N m n k : ℕ)\n  (h_basic : FormalRV.SQIRPort.BasicSetting a r N m n) (h_k_lt : k < r)\n  (h_coprime : k.gcd r = 1) :\n  ∃ N_step,\n    (GenContFract.of (↑(FormalRV.SQIRPort.s_closest m k r) / 2 ^ m)).convs N_step = ↑(↑k / ↑r)",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/KhinchinConvergentRecovery.lean#L113-L139"
+  },
+  "FormalRV.SQIRPort.r_found_1": {
+   "statement": "FormalRV.SQIRPort.r_found_1 (a r N m n k : ℕ)\n  (h_basic : FormalRV.SQIRPort.BasicSetting a r N m n) (h_k_lt : k < r)\n  (h_coprime : k.gcd r = 1) :\n  FormalRV.SQIRPort.r_found (FormalRV.SQIRPort.s_closest m k r) m r a N = 1",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.k_over_r_is_convergent"
+   ],
+   "place": "FormalRV/Shor/MainAlgorithm/PostProcessingAndMeasurement/RFoundGenericAndAssembly.lean#L199-L215"
+  },
+  "FormalRV.SQIRPort.phi_n_over_n_lowerbound_proved": {
+   "statement": "FormalRV.SQIRPort.phi_n_over_n_lowerbound_proved (r N : ℕ) (h_r_pos : 0 < r) (h_le : r ≤ N) :\n  ↑r.totient / ↑r ≥ Real.exp (-2) / ↑N.log2 ^ 4",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [],
+   "place": "FormalRV/Shor/OrderFinding/TotientLowerBound.lean#L266-L319"
+  },
+  "FormalRV.Arithmetic.shor_bound_of_peak": {
+   "statement": "FormalRV.Arithmetic.shor_bound_of_peak (a r N m n : ℕ) (P : ℕ → ℝ)\n  (h_basic_r : FormalRV.Arithmetic.BasicSettingRelaxed a r N m n)\n  (hP_nonneg : ∀ (x : ℕ), 0 ≤ P x)\n  (hP_peak : ∀ i < r, P (FormalRV.SQIRPort.s_closest m i r) ≥ 4 / (Real.pi ^ 2 * ↑r)) :\n  ∑ x ∈ Finset.range (2 ^ m), FormalRV.SQIRPort.r_found x m r a N * P x ≥\n    FormalRV.SQIRPort.κ / ↑N.log2 ^ 4",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.SQIRPort.phi_n_over_n_lowerbound_proved",
+    "FormalRV.SQIRPort.r_found_1"
+   ],
+   "place": "FormalRV/Shor/VerifiedShor/RelaxedQPEModMulImpl.lean#L237-L335"
+  },
+  "FormalRV.Arithmetic.Shor_correct_var_relaxed": {
+   "statement": "FormalRV.Arithmetic.Shor_correct_var_relaxed (a r N m n anc : ℕ)\n  (u : ℕ → FormalRV.SQIRPort.BaseUCom (n + anc))\n  (h_basic_r : FormalRV.Arithmetic.BasicSettingRelaxed a r N m n)\n  (h_modmul : FormalRV.SQIRPort.ModMulImpl a N n anc u)\n  (h_wt : ∀ i < m, FormalRV.SQIRPort.uc_well_typed (u i)) :\n  FormalRV.SQIRPort.probability_of_success a r N m n anc u ≥ FormalRV.SQIRPort.κ / ↑N.log2 ^ 4",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.QPE_MMI_correct_relaxed",
+    "FormalRV.Arithmetic.shor_bound_of_peak"
+   ],
+   "place": "FormalRV/Shor/VerifiedShor/RelaxedQPEModMulImpl.lean#L337-L352"
+  },
+  "FormalRV.Arithmetic.Shor_correct_verified": {
+   "statement": "FormalRV.Arithmetic.Shor_correct_verified (a r N m ainv : ℕ)\n  (h_basic_r : FormalRV.Arithmetic.BasicSettingRelaxed a r N m ((2 * N).log2 + 1))\n  (h_inv : a * ainv % N = 1) :\n  FormalRV.SQIRPort.probability_of_success a r N m ((2 * N).log2 + 1)\n      (FormalRV.Arithmetic.sqir_modmult_rev_anc ((2 * N).log2 + 1))\n      (FormalRV.Arithmetic.f_modmult_circuit_verified_bits a ainv N ((2 * N).log2 + 1)) ≥\n    FormalRV.SQIRPort.κ / ↑N.log2 ^ 4",
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "uses": [
+    "FormalRV.Arithmetic.Shor_correct_var_relaxed",
+    "FormalRV.Arithmetic.f_modmult_circuit_verified_bits_MMI"
+   ],
+   "place": "FormalRV/Shor/VerifiedShor/VerifiedShorTheorem.lean#L87-L98"
+  }
+ }
+}
