@@ -35,7 +35,7 @@ jobs:
         run: |
           for dune in $(git ls-files 'compiler/test/*/dune' ':!compiler/test/fuzz' ':!compiler/test/meaning' ':!compiler/test/support'); do
             folder=$(dirname "${dune#compiler/}")
-            grep -qE "folders:.*$folder[ }]" .github/workflows/compiler.yml || { echo "::error::$folder is in no part"; bad=1; }
+            grep -qE "folders:.*${folder}[ }]" .github/workflows/compiler.yml || { echo "::error::$folder is in no part"; bad=1; }
           done
           for name in $(git ls-files 'compiler/lib/*/*.ml' 'compiler/test/*/*.ml' | sed 's#.*/##' | sort | uniq -d); do
             echo "::error::the tests of $name are ${name%.ml}_tests.ml: a neighbour would take $name for the module"; bad=1
