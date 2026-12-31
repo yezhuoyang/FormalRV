@@ -22,7 +22,7 @@
      restated specification is this pass's claim, resting on the footprints (the program never touches the rest of
      the zone), not on the stored Lean proofs, which are of the specification as written.
 
-   Test: compiler/test/zone_to_use.ml. *)
+   Test: compiler/test/qppm_passes/zone_to_use_tests.ml. *)
 open Gexpr
 open Qppm_ast
 

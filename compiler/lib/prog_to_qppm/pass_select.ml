@@ -135,7 +135,7 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
    and S-AND-OPEN; `Ppmc.and_tel`): the AND of a and b written to t.  It is the window's CCX only
    where t is |0>, which the rule does not check: the option is for a source whose every Toffoli
    computes an AND into a clean qubit and uncomputes it by measurement, and a test of the source
-   on a state vector is what shows it (compiler/test/and_form.ml).
+   on a state vector is what shows it (compiler/test/prog_to_qppm/and_form.ml).
 
    Under `TofAndOpen` a Hadamard outside a Toffoli window has its X quarter through
    `Ppmc.quarter_rot_x` (rule S-HX), so that no product has an X letter beside a Z letter.  The

@@ -1045,7 +1045,7 @@ let cat_labels = ref false
 let labelled_sim_cells () = match Option.bind (Sys.getenv_opt "FORMALRV_LABELLED_SIM_CELLS") int_of_string_opt with
   | Some n when n >= 1 -> n | _ -> 1600
 (* SYSC_LABELLED_PLANT: a planted fault in a labelled family's own emission, for the controls of
-   test/cat_labels.ml: 1 drops one contact of its last run, 2 puts its last run on the blocks after its own *)
+   test/qec_to_sys/cat_labels.ml: 1 drops one contact of its last run, 2 puts its last run on the blocks after its own *)
 let labelled_plant () = match Sys.getenv_opt "SYSC_LABELLED_PLANT" with Some "1" -> 1 | Some "2" -> 2 | _ -> 0
 (* the members as (index, block, label), in index order: each a literal and no (block, label) twice; else None *)
 let labelled_members (fn : Qec_ast.fan) : (int * int * int) list option =

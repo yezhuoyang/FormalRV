@@ -15,7 +15,7 @@
    - a wire dead after its register's last statement is measured in Z and flipped back to |0> before the next
      register's first statement, the outcome read by nothing else.  By no-signalling that leaves the state of
      everything still in use as it was, however the wire was entangled, and the new register finds |0>.
-   Test: compiler/test/compact_layout.ml.  A `prepare` ancilla is not a data wire.  A hot register that a loop holds
+   Test: compiler/test/qec_to_sys/compact_layout_tests.ml.  A `prepare` ancilla is not a data wire.  A hot register that a loop holds
    stays held: a loop body is one statement here, so G25 F29's per-subroutine temporaries are not reached. *)
 open Gexpr
 open Qppm_ast

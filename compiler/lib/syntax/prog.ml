@@ -16,6 +16,8 @@ let parse_lines (lines : line list) : prog_file =
   { (Prog_parser.parse_lines lines) with fpreamble = header_preamble texts; famps; fdefines }
 
 let lines_of ?(file = "") (text : string) : line list =
+  (* an editor on Windows may begin a file with the mark of UTF-8 *)
+  let text = if starts_with "\xEF\xBB\xBF" text then drp 3 text else text in
   List.mapi (fun i text -> { file; number = i + 1; text = replace "\r" "" text }) (split_on "\n" text)
 
 let parse_file (text : string) : prog_file = parse_lines (lines_of text)

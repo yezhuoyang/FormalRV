@@ -17,11 +17,14 @@ type loop = { binder : string; first : gexpr; stop : gexpr; every_trip : bool; o
 let loop (binder : string) (first : gexpr) (stop : gexpr) : loop =
   { binder; first; stop; every_trip = true; on_a_trip = false }
 
-(** The loops around an arm of a branch whose condition reads [read]. *)
+(** The [loops], the innermost first, around an arm of a branch whose condition reads [read].  Where the limits of
+    a loop that the branch chooses trips of read the variable of an outer loop, a trip of that one may have none of
+    the chosen trips, so that it is not certain either. *)
 let under_branch (read : gexpr list) (loops : loop list) : loop list =
-  List.map
-    (fun l -> if List.exists (mentions_e l.binder) read then { l with every_trip = false } else l)
-    loops
+  let mark read l =
+    if List.exists (mentions_e l.binder) read then (l.first :: l.stop :: read, { l with every_trip = false })
+    else (read, l) in
+  snd (List.fold_left_map mark read loops)
 
 let folded (e : gexpr) : gexpr = try fold_e e with Refused _ -> e
 

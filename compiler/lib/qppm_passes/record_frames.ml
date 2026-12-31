@@ -19,7 +19,7 @@
    The cross-call export of a frame is not this pass (the `frame-contracts` option).  CainXu2026 F10 ("in
    serial use its CZ corrections fold into four PPMs"): this is the rule that folds them into the next products;
    inside one Cain–Xu gadget the next products are few, so most of the gain waits on the export.  Test:
-   compiler/test/record_frames.ml (state vector on `cuccaroMAJ`, `cuccaroUMA` and a fixture whose later
+   compiler/test/qppm_passes/record_frames_tests.ml (state vector on `cuccaroMAJ`, `cuccaroUMA` and a fixture whose later
    measurement absorbs a fix-up).  Not proved in Lean. *)
 open Qppm_ast
 
@@ -177,7 +177,7 @@ let apply ~(source : string) (file : qppm_file) : result =
       let distinct = Pbc_frame.distinct_from_requires clauses and bounds = Code_layout.facts_of_requires clauses in
       (* A body that measures or frames a data qubit in Y is left alone.  With one, the state vector disagrees
          with a conjugated read followed later by a Y read of the same qubit, and with `Pbc_frame`'s stage 1 on a
-         Y read (compiler/test/record_frames.ml); the cause is not known. *)
+         Y read (compiler/test/qppm_passes/record_frames_tests.ml); the cause is not known. *)
       match rewrite ~distinct ~bounds g.gbody with
       | b -> { g with gbody = b }
       | exception (Pbc_frame.Refused why | Failure why) -> refused := (g.gname, why) :: !refused; g) file.gadgets in

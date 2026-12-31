@@ -16,7 +16,7 @@
    pi·o/2^e, o odd, with their certificates; and pricing the case at its longest arm needs the listing to read
    complementary guards as a case.  Until both, the rewrite keeps the row's meaning up to the truncation and its
    cost: the dropped rotations are what it saves.  `keep` is m (8).  Reusable for any readout row of this shape;
-   `Gradient_readout.site` is the match.  Test: compiler/test/case_rotations.ml, on the state vector. *)
+   `Gradient_readout.site` is the match.  Test: compiler/test/qppm_passes/case_rotations_tests.ml, on the state vector. *)
 open Gexpr
 open Qppm_ast
 

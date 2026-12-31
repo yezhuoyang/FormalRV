@@ -9,7 +9,7 @@
    measured products and readouts, not seven merges and seven |T> (B22 F10, F11, and any PSSPC source).
 
    The helper's rotation is read off its shape: `when m[2]` or `when !m[2]` around the |Y+> correction gives its
-   direction.  A helper of any other shape stops the window.  Test: compiler/test/pauli_autoccz.ml, on a state
+   direction.  A helper of any other shape stops the window.  Test: compiler/test/qppm_passes/pauli_autoccz_tests.ml, on a state
    vector, window by window. *)
 open Qppm_ast
 open Gexpr

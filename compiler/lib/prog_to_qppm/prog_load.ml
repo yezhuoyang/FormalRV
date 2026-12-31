@@ -91,10 +91,24 @@ let opening (lines : line list) (name : string) : line option =
   in
   List.find_opt opens lines
 
+(** The unit [name] in the words of its author, who has not seen the copies: `!at0!read` is `read` where a call
+    places it. *)
+let in_words (name : string) : string =
+  let marks = String.split_on_char '!' name in
+  let source = List.nth marks (List.length marks - 1) in
+  let placed = List.exists (starts_with "at") (List.filter (( <> ) source) marks) and controlled = List.mem "ctl" marks in
+  Printf.sprintf "`%s`%s" source
+    (match placed, controlled with
+     | true, true -> ", where a call under a control places it"
+     | true, false -> ", where a call places it"
+     | false, true -> ", under a control"
+     | false, false -> "")
+
 (** A message "in `unit`: …" after the file and the line of the unit. *)
 let located (lines : line list) (message : string) : string =
   match String.split_on_char '`' message with
-  | "in " :: name :: _ -> (
+  | "in " :: name :: rest -> (
+      let message = "in " ^ in_words name ^ String.concat "`" rest in
       match opening lines name with
       | Some l -> Printf.sprintf "%s: %s" (Prog_lexer.place l) message
       | None -> message)

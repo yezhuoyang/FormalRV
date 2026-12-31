@@ -15,7 +15,7 @@
    So the faulty run with its outcomes is the ideal run with the outcomes that differ in the listed
    records, with E applied at the end.  Where a wrong record or E changes which other steps run, or
    E turns a rotation, the fault is no longer a Pauli operator, and it is followed no further.
-   compiler/test/fault_locations.ml compares both runs on a state-vector simulator. *)
+   compiler/test/prog_to_qppm/fault_locations_tests.ml compares both runs on a state-vector simulator. *)
 
 open Gexpr
 open Qppm_ast

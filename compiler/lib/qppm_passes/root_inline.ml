@@ -17,7 +17,7 @@
      capture it);
    - its body names an ancilla (`anc`) or a scratch record (`m`) directly: those are the frame's own, and two inlined
      bodies would share them.
-   Test: compiler/test/root_inline.ml. *)
+   Test: compiler/test/qppm_passes/root_inline_tests.ml. *)
 open Gexpr
 open Qppm_ast
 

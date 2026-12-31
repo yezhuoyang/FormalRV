@@ -820,10 +820,7 @@ let lpproc : block Lazy.t =
 type builder = { bname : string; bmake : int -> block; bparam : bool }
 
 let registry : builder list =
-  [ { bname = "surface"; bparam = true
-    ; bmake = (fun d ->
-        if d < 2 then failwith (Printf.sprintf "the code `surface` has a distance of at least 2, not %d" d);
-        rotated_surface d) }
+  [ { bname = "surface"; bmake = rotated_surface; bparam = true }
   ; { bname = "steane"; bmake = (fun _ -> steane); bparam = false }
   ; { bname = "lp2"; bmake = (fun _ -> two_logical); bparam = false }
     (* The paper's own two codes, not a toy standing in for them.  `lp2` above is
@@ -935,4 +932,3 @@ let logical_direction (code : block) ~(w : int) (p : pauli) : [ `Row | `Col ] op
   | [ `Row ] -> Some `Row
   | [ `Col ] -> Some `Col
   | _ -> None
-

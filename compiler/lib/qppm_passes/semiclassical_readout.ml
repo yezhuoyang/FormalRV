@@ -34,7 +34,7 @@
 
    Read copies (`drop-read-copies`).  A readout that also copies its outcome onto wires of its own (CX26's
    record wires) holds one such wire per bit for the whole run.  When nothing else in the program names those
-   wires the copy is dead: the guard keeps only its frames on the wire read.  Test: compiler/test/semiclassical_readout.ml. *)
+   wires the copy is dead: the guard keeps only its frames on the wire read.  Test: compiler/test/qppm_to_qec/semiclassical_readout_tests.ml. *)
 open Gexpr
 open Qppm_ast
 

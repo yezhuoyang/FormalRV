@@ -44,7 +44,9 @@ let () = try
         (match String.split_on_char '=' value with
          | [name;natural] when name<>"" && natural<>"" &&
              String.for_all(fun c->c>='0' && c<='9') natural ->
-             bindings:=(name,int_of_string natural)::!bindings
+             (match int_of_string_opt natural with
+              | Some value -> bindings:=(name,value)::!bindings
+              | None -> failwith (Printf.sprintf "the value of `%s` is above the largest number, %d" name max_int))
          | _ -> failwith "--specialize expects NAME=DECIMAL_NATURAL");options rest
     | "--zero-on-skip"::_ -> retired "--zero-on-skip"
     | "--r1"::rest -> Qec_lowering.force_r1 := true; options rest
@@ -401,6 +403,8 @@ let () = try
   let code=if !(Optional_passes.transversal_gates.cell) then Code.with_builtin_tgates code else code in
   if code.Code.d <> distance then
     failwith "declared code distance differs from the explicitly requested distance";
+  if code_name = "surface" && distance < 2 then
+    failwith (Printf.sprintf "the code `surface` has a distance of at least 2, not %d" distance);
   Printf.printf "Preparing QEC using %s [[%d,%d,%d]], %d source gadgets\n%!"
     code.name code.n code.k code.d (List.length input.gadgets);
   (* Carry pipelining (--opt pipeline-carry): R1 reserves the records the

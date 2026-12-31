@@ -39,7 +39,7 @@
    by its own Pauli, which prints as the negative one, and in the canonical spelling the source's spelling
    of a wire (S-HX compares the Hadamard's wire with the measured one as written).  Where the two differ
    the body is another selection of the same rotation product.  On the AliceBob program every body is the
-   direct compile's (compiler/test/cat_cells.ml).
+   direct compile's (compiler/test/export/cat_cells_tests.ml).
 
    Indices are read as they are printed.  A `.qppm` prints them as the allocator wrote them or through the
    verified normaliser (`Canon_emit`); the pass tries the first, then the second, and writes its bodies in
@@ -47,7 +47,7 @@
 
    Premise, not checked: the AND cell is the window's Toffoli only on a target that is |0>
    (`Ppmc.and_tel`).  The pass has no Lean pass: `status` is printed with every output made with it.
-   Tests: compiler/test/cat_cells.ml. *)
+   Tests: compiler/test/export/cat_cells_tests.ml. *)
 open Gexpr
 open Qppm_ast
 open Pass_select

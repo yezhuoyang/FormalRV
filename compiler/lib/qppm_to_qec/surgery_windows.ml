@@ -50,7 +50,7 @@ let windows ?(complete = false) (o : orbits) ~c ~a ~lo ~hi : window list =
 (** Orbit completion (`--opt window-completion`): in each block the progression c + a*r (lo <= r < hi) touches, its
     trips on orbit labels [r1, r2] (labels below nfree * ell; the fixed labels come after them in the block and stay
     serial), and the labels that complete the orbits those trips touch. A window measures the orbits whole: each
-    completing label with a dummy port, the identity up to a Pauli frame (test/uniform_fixups.ml). The labels of one
+    completing label with a dummy port, the identity up to a Pauli frame (test/qppm_to_qec/uniform_fixups.ml). The labels of one
     block are listed (at most k of them); no trip outside a block's window is visited. The window lists its
     products in label order over its orbits, so that its system depends on its orbits only; trip r's product is at
     position pos0 + slope (r - r1) (a block whose positions are not affine in the trip is left serial). *)

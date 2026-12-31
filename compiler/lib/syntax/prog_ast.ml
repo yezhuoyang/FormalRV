@@ -211,15 +211,12 @@ let rec fold_e (e : gexpr) : gexpr =
 
 (* §2b.  Bounding a `GExpr` over its loop binder.
 
-   The mirror of `Gexpr.extremes`/`Gexpr.bound_over`, one index language up.  R2
-   has this for `IdxExpr`.  Without it in the `.qppm` producer, a loop rule
-   prices a body footprint with `eval0` — grounding the
-   binder at zero and collapsing a parameter-dependent nested loop's footprint to
-   nothing, so two trips of an outer loop prepare the same ancilla.
+   The mirror of `Gexpr.extremes`/`Gexpr.bound_over` for the index expressions of `.prog`.  A loop rule needs
+   the largest footprint of its body over the trips: the footprint at trip zero can be nothing where the inner
+   loop's limits depend on the outer loop, and then two trips would prepare the same ancilla.
 
-   The answer is a bound, never a guess.  A width this cannot dominate comes
-     back `None` and the caller refuses by name — a footprint laid out at a pitch
-     nobody proved is how trips come to overlap in silence. *)
+   The answer is a bound, never a guess: a width that it cannot dominate comes back `None`, and the caller
+   refuses it by name. *)
 
 (** Does [v] occur free in [e]? *)
 let rec mentions_e (v : string) (e : gexpr) : bool =
@@ -387,7 +384,7 @@ type prog_file =
   { fpreamble : string list
     (* The declarations that lead the artifact.  A `.qppm` that opens with
        `code surface d=3` when no `.prog` declares it cannot be the compilation of
-       its source.  The rule (`main.ml`) is that the source's own declaration
+       its source.  The rule is that the source's own declaration
        wins: `code surface d=3` in the `.qppm` is a property of the program,
        declared by the source, not by the invocation.  The source is where
        it is declared, and this field carries it through verbatim -- comment lines

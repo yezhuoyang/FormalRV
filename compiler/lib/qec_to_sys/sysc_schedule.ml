@@ -313,7 +313,7 @@ let facts (ctx : ctx) (o : op) : facts =
       (* An unlowered rotation has no circuit: its decoding and feed-forward cannot be derived
          from the machine, and a fixed "magic + decoder latency" would be a uniform reaction
          time.  The VM refuses the opcode too (IMPLEMENTATION_REQUIRED). *)
-      refuse "an unlowered ppm_rotate has no derivable duration; lower rotations with `prepare_qec --opt synth-rotations`" 
+      refuse "an unlowered ppm_rotate has no derivable duration; lower rotations with `prepare_qec --opt synth-rotations`"
   | Premise (name, _, bs) ->
       (* priced by the machine file's `spec premise.NAME`, exactly as the VM charges it: the declared services, and
          the classical traffic of the records it writes over its latency, as for any operation *)

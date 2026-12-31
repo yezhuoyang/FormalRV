@@ -23,7 +23,7 @@
 
    The X-factor check is an interval check at --point (the VM's inputs format).  It may read only the formals
    every caller passes through under their own name.  An unproved index is no rewrite.
-   Test: compiler/test/phase_tables.ml. *)
+   Test: compiler/test/qppm_to_qec/phase_tables.ml. *)
 open Gexpr
 open Qppm_ast
 

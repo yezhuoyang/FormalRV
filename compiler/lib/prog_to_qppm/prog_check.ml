@@ -406,18 +406,23 @@ let rec reader_norm_e (e : gexpr) : gexpr =
    A branch may exclude a trip: a loop does not count as repeating a write in the arms of an `if`
    that reads its variable, nor under a run-time guard. *)
 
-(** The slots a statement writes on every run, as far as it shows without unfolding a loop.
+(** The slots a statement writes on every run, as far as it shows without unfolding a loop, each with
+    the statement that writes it.
     [opens g] is the position of `g`'s record base if `g` writes its base on every run. *)
-let rec sure_writes (opens : string -> int option) : circ -> gexpr list = function
-  | CMeasure (_, k) -> [ reader_norm_e (strip_rec_base k) ]
-  | CSeq (a, b) -> sure_writes opens a @ sure_writes opens b
-  | CEmbed (_, b) -> sure_writes opens b
+let rec sure_writers (opens : string -> int option) (c : circ) : (circ * gexpr) list =
+  match c with
+  | CMeasure (_, k) -> [ c, reader_norm_e (strip_rec_base k) ]
+  | CSeq (a, b) -> sure_writers opens a @ sure_writers opens b
+  | CEmbed (_, b) -> sure_writers opens b
   | CIte (_, a, b) ->
       let other = sure_writes opens b in
-      List.filter (fun e -> List.mem e other) (sure_writes opens a)
+      List.filter (fun (_, e) -> List.mem e other) (sure_writers opens a)
   | CCall (g, args, _) ->
-      List.map reader_norm_e (Option.to_list (Option.bind (opens (callee_of g)) (List.nth_opt args)))
+      List.map (fun e -> c, reader_norm_e e)
+        (Option.to_list (Option.bind (opens (callee_of g)) (List.nth_opt args)))
   | _ -> []
+
+and sure_writes opens c = List.map snd (sure_writers opens c)
 
 (** The gadgets that write their record base on every run, each with the position of that formal. *)
 let openers (gs : gadget_decl list) (sorts : (string * int) list) : (string * int) list =
@@ -468,13 +473,16 @@ let register_diags (opens : string -> int option) (unit_ : string) (width : gexp
   in
   let rec twice = function
     | [] -> ()
-    | e :: rest ->
-        if List.mem e rest then add Error "record slot `%s` is written twice" (pretty e);
-        twice (List.filter (fun x -> x <> e) rest)
+    | (_, e) :: rest ->
+        let again, others = List.partition (fun (_, x) -> x = e) rest in
+        (match again with
+         | [] -> ()
+         | (second, _) :: _ -> at := Some second; add Error "record slot `%s` is written twice" (pretty e));
+        twice others
   in
   (* [loops]: the enclosing loops, the innermost first; [repeats]: those of them that repeat the
      statement for certain; [shift]: the placement of the wires. *)
-  let rec block loops repeats shift c = twice (sure_writes opens c); go loops repeats shift c
+  let rec block loops repeats shift c = twice (sure_writers opens c); go loops repeats shift c
   and go loops repeats shift c =
     at := Some c;
     let wire q = judge loops "wire" width (Add (shift, q)) in
