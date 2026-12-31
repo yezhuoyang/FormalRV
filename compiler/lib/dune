@@ -3,7 +3,7 @@
 ; `libraries` field names, so the folders form layers:
 ;
 ;   parallel, expr, syntax, algebra, inputs, qec_admission, prog_to_qppm, qppm_to_qec, qppm_passes,
-;   qec_to_sys, export, sys_to_stim
+;   prepare_qec, qec_to_sys, export, sys_to_stim
 ;
 ; A new module goes in the folder of its subject and nothing else is written for it: `formalrv_compile.ml`
 ; is generated from the folders' contents, as aliases only (`-no-alias-deps`), so a program that opens
@@ -18,7 +18,8 @@
  (name formalrv_compile)
  (modules formalrv_compile)
  (libraries formalrv_parallel formalrv_expr formalrv_syntax formalrv_algebra formalrv_inputs
-  formalrv_qec_admission formalrv_prog_to_qppm formalrv_qppm_to_qec formalrv_qppm_passes formalrv_qec_to_sys
+  formalrv_qec_admission formalrv_prog_to_qppm formalrv_qppm_to_qec formalrv_qppm_passes
+  formalrv_prepare_qec formalrv_qec_to_sys
   formalrv_export formalrv_sys_to_stim)
  (flags (:standard -no-alias-deps -w -49)))
 
@@ -34,6 +35,7 @@
   (glob_files prog_to_qppm/*.ml)
   (glob_files_rec qppm_to_qec/*.ml)
   (glob_files_rec qppm_passes/*.ml)
+  (glob_files prepare_qec/*.ml)
   (glob_files_rec qec_to_sys/*.ml)
   (glob_files export/*.ml)
   (glob_files sys_to_stim/*.ml))
