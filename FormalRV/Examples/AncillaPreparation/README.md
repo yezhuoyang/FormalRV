@@ -45,7 +45,7 @@ lower claim: `qubits_min: 730` on the paper-sized block, and a floor of two for 
 two when independent qubits can be released separately. The resource VM validates both and
 counts nothing for them in `protocol_findings`: it does not read authored lower bounds, one
 of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
-The compiler test `compiler/test/ancilla_prepare.ml` checks the batches for every width up
+The compiler test `compiler/test/qec_to_sys/ancilla_prepare_tests.ml` checks the batches for every width up
 to 65 at bandwidths 5, 20 and 40.
 
 This closes the former GE2021 physical-allocation bandwidth blocker. Full encoded-state

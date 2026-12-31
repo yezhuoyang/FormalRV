@@ -84,7 +84,7 @@ python3 scripts/checks/check_semantics_rails.py --list   # print every hit, list
 
 The script tests its own rules on fixed samples before each run and exits with 2 when a sample gives the wrong
 answer. `scripts/check_duplication.py` runs it together with the other duplication guards, in the job
-`duplication-guards` of `.github/workflows/lean_action_ci.yml`. It needs no Lean build.
+`guards` of `.github/workflows/style.yml`. It needs no Lean build.
 
 ## Limits
 

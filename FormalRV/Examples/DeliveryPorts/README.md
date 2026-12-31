@@ -52,7 +52,7 @@ From the repository root:
 ```sh
 lake build FormalRV.Examples.DeliveryPorts.Resources
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune exec test/qec_refusals.exe)
+(cd compiler && dune exec test/qppm_to_qec/qec_refusals.exe)
 ```
 
 - [Resources.lean](Resources.lean) proves the times and peaks of the table (`exact_resources`), that the `.qec`
@@ -66,7 +66,7 @@ dune runtest --root ftq_vm/ocaml
 - [`delivery_ports.cases`](../../../ftq_vm/ocaml/test/cases/delivery_ports.cases) validates the table. It
   refuses missing factories, workspace, bandwidth and other services (`CAPACITY_NOT_ADMITTED`), a contract with
   a longer latency than the schedule (`QUBIT_BUSY`), and a workspace that is not released (`ANCILLA_LEAK`).
-- [`qec_refusals.ml`](../../../compiler/test/qec_refusals.ml) tests that the compiler refuses a destination, a syndrome
+- [`qec_refusals.ml`](../../../compiler/test/qppm_to_qec/qec_refusals.ml) tests that the compiler refuses a destination, a syndrome
   band or a factory of the wrong width, and a machine that holds a state for less than its factory's latency.
 
 These checks concern addresses, time and capacity. That the factory produces the right quantum state is an

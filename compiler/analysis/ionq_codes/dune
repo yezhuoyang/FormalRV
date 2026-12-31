@@ -2,18 +2,15 @@
  (name ionq_codes)
  (wrapped false)
  (modules ionq_code ionq_representatives)
- (modes byte native)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name ionq_code_cases)
  (modules ionq_code_cases)
- (modes byte exe)
  (libraries ionq_codes formalrv_compile)
  (deps (universe)))
 
 (executable
  (name export_ionq_codes)
  (modules export_ionq_codes)
- (modes exe)
  (libraries ionq_codes finite_service_sensitivity formalrv_compile))

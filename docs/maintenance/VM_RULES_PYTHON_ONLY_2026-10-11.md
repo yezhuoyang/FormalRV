@@ -74,7 +74,7 @@ The resource VM reads the selector of a guard at the start of the body: every se
 decoded by then. The Python analysis `ftq_vm/guard_dependencies.py` also asks for the printed classical read,
 `SEL -> pauli_frame_update` before `when SEL:`, and starts the body after the end of that read. That
 read costs one `pauli_frame_update_ns` per guard. The compiler places the body after the read;
-`compiler/test/guard_after_read.ml` checks it on compiled listings.
+`compiler/test/qec_to_sys/guard_after_read.ml` checks it on compiled listings.
 
 A cell that is written only inside a guard counts as written for a reader outside it. The Python VM follows
 the path on which the guard is skipped and refuses such a read. The resource VM validates it and counts

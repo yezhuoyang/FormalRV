@@ -44,14 +44,14 @@ From the repository root:
 ```sh
 dune runtest --root ftq_vm/ocaml
 cd compiler
-dune exec test/qec_call_projection.exe
+dune exec test/qec_admission/qec_call_projection.exe
 ```
 
 - [`call_projection.cases`](../../../ftq_vm/ocaml/test/cases/call_projection.cases) validates the three
   listings. It refuses a machine of 7 qubits/us (`CAPACITY_NOT_ADMITTED`), a call with `n = 3`
   (`REGISTER_BOUNDS`), two live calls with one frame (`DOUBLE_ALLOCATION`) and a slower preparation
   (`QUBIT_BUSY`).
-- [`qec_call_projection.ml`](../../../compiler/test/qec_call_projection.ml) compiles the first program with
+- [`qec_call_projection.ml`](../../../compiler/test/qec_admission/qec_call_projection.ml) compiles the first program with
   the block and the number in either order and checks the arguments of the compiled calls. The compiler prints the
   frame of a call as three addresses (ancilla, syndrome, records) where the stored listings have the ancilla address only.
 - [QecCallProjection.lean](../../Compile/Admission/QecCallProjection.lean) proves that an accepted projection

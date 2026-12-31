@@ -6,7 +6,7 @@ import FormalRV.Compile.Code.CodeSelection
 This module pins the code registry: `registry_0_checked` to `registry_5_checked` prove in the kernel
 that the compiler's `CodeSelection.registry` returns, for one code name and distance each (Surface
 at distances 1, 3 and 5, Steane, LP2 and FiveQubit), the `CodeBlock` the OCaml compiler prints for
-them (`Code.of_name`). The file is exported by `compiler/test/code_selection.ml`.
+them (`Code.of_name`). The file is exported by `compiler/test/export/code_selection.ml`.
 -/
 
 namespace FormalRV.CodeRegistryAudit

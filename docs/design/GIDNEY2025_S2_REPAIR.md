@@ -259,4 +259,3 @@ T7, T8 and T9 are proved. The top theorems' hypotheses beyond the parsed `requir
 - **Not done.** `TopChain3.chain_inv`, `TopChain2.mz_off_*` and the body of `TopDist.branch_trace` are instances of
   `fam_chain_inv`, `mzOut_high`/`mzOut_low` and `fam_branch_trace`; restating them as corollaries removes about 200 duplicated
   proof lines and rebuilds the 16 modules above `TopChain3` (about 11 minutes in the last full build).
-

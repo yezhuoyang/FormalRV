@@ -122,10 +122,11 @@ let distinct xs = List.length (List.sort_uniq compare xs) = List.length xs
 exception Invalid of string
 (** The program breaks a rule of the language at its witness: a mistake of the generator or of a reduction. *)
 
-let unroll (p : t) : guarded list =
+(** [visit] is told of each statement that is reached. *)
+let unroll ?(visit : stmt -> unit = ignore) (p : t) : guarded list =
   let within width i = if i >= 0 && i < width then i else raise (Invalid "a wire outside its register") in
   let rec body env wire guards controls stmts = List.concat_map (one env wire guards controls) stmts
-  and one env wire guards controls = function
+  and one env wire guards controls s = visit s; match s with
     | Gate (gate, qs) ->
         let wires = List.map (fun q -> wire (q.value env)) qs in
         if not (distinct (controls @ wires)) then raise (Invalid "two equal wires");
@@ -160,3 +161,46 @@ let unroll (p : t) : guarded list =
           | Read _ -> raise (Invalid "the inverse of a measurement")
           | Unitary u -> { s with step = Unitary { u with dagger = not u.dagger } }) steps in
   body p.params (within (p.wires.value p.params)) [] [] p.main
+
+(** The program with a gadget of its own for each call, in which no statement is left that the witness never reaches.
+    It does what [p] does. *)
+let reached (p : t) : t =
+  let gadgets = ref [] in
+  let rec apart body = List.map (function
+    | For (v, lo, hi, h, b) -> For (v, lo, hi, h, apart b)
+    | Down (v, hi, b) -> Down (v, hi, apart b)
+    | If (c, yes, no) -> If (c, apart yes, apart no)
+    | Ctrl (q, b) -> Ctrl (q, apart b)
+    | When (slot, b) -> When (slot, apart b)
+    | When_parity (v, n, slot, c, b) -> When_parity (v, n, slot, c, List.hd (apart [ b ]))
+    | Call c ->
+        let g = List.find (fun g -> g.name = c.name) p.gadgets in
+        let body = apart g.body in
+        let name = Printf.sprintf "%s%d" g.name (List.length !gadgets) in
+        gadgets := { g with name; body } :: !gadgets;
+        Call { c with name }
+    | (Gate _ | Measure _) as s -> s) body in
+  let main = apart p.main in
+  let p = { p with main; gadgets = List.rev !gadgets } in
+  let seen = ref [] in
+  ignore (unroll ~visit:(fun s -> if not (List.memq s !seen) then seen := s :: !seen) p);
+  let empty = ref [] in
+  let rec live body = List.concat_map (fun s ->
+    let block b close = match live b with [] -> [] | b -> [ close b ] in
+    if not (List.memq s !seen) then [] else match s with
+      | For (v, lo, hi, h, b) -> block b (fun b -> For (v, lo, hi, h, b))
+      | Down (v, hi, b) -> block b (fun b -> Down (v, hi, b))
+      | If (c, yes, no) ->
+          (match live yes, live no with
+           | [], other -> other
+           | yes, no -> [ If (c, yes, no) ])
+      | Ctrl (q, b) -> block b (fun b -> Ctrl (q, b))
+      | When (slot, b) -> block b (fun b -> When (slot, b))
+      | When_parity (_, _, _, _, b) -> block [ b ] (fun _ -> s)
+      | Call c -> if List.mem c.name !empty then [] else [ s ]
+      | Gate _ | Measure _ -> [ s ]) body in
+  let gadgets = List.filter_map (fun g ->
+    match live g.body with
+    | [] -> empty := g.name :: !empty; None
+    | body -> Some { g with body }) p.gadgets in
+  { p with main = live p.main; gadgets }

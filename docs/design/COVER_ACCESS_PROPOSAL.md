@@ -56,7 +56,7 @@ use one covering code.
 **Rounds.** The statement holds none. The lowering writes them after it, on the cover and on the block, with
 the number of rounds of the covered block.
 
-**Example.** From `compiler/test/cover_gates.ml`, a toy block `[[11, 6, 2]]` with `logX[0] = X[0]X[7]X[9]`.
+**Example.** From `compiler/test/qec_admission/cover_gates.ml`, a toy block `[[11, 6, 2]]` with `logX[0] = X[0]X[7]X[9]`.
 With a cover of three qubits, `transversal CX LogicalAncilla[0] X[Data[0][0]]` is the layer
 `CNOT cover[0], data[0]`, `CNOT cover[1], data[7]`, `CNOT cover[2], data[9]`. For the product of rows 0 and 4,
 `X[0]X[2]X[9]X[10]`, data qubit 7 is in both rows and in no pair.
@@ -161,7 +161,7 @@ other can overlap by the readout of the first. `late-items` places each request 
 | | `min-arms` | the bound `min(a, b)` of a loop is not charged at its larger arm |
 | | `late-items`, `cover-overlap` | the overlap rule of E |
 
-`compiler/test/cover_overlap.ml` holds a complete list of staged options in this style. The recipe and the
+`compiler/test/qec_to_sys/cover_overlap.ml` holds a complete list of staged options in this style. The recipe and the
 results of the audit's program are in its [resource folder](../../FormalRV/Audit/AliceBob/Resource/README.md).
 
 ## Relation to the cat-state measurement
@@ -173,15 +173,15 @@ be a factor of a merge. This suits cat qubits, on which one kind of flip is supp
 
 ## How it is checked
 
-- `compiler/test/cover_gates.ml`: the certificates accept rows and products of the toy block, of a surface
+- `compiler/test/qec_admission/cover_gates.ml`: the certificates accept rows and products of the toy block, of a surface
   code and of `[[5045, 1434, 16]]`, and refuse wrong covers (a chain shorter than the support, a chain with
   links of the wrong letter, a cover with two logical qubits, a row that is named twice or not declared). The
   protocol runs on a stabilizer simulator with every logical qubit in a Bell pair with a reference qubit and
   symbolic outcomes, so that one run covers every branch. For D, every selection of the six rows of the toy
   block is run.
-- `compiler/test/cover_lowering.ml`: small sources through `prepare_qec` and `qec_sys_staged`. Each encoded
+- `compiler/test/qec_to_sys/cover_lowering.ml`: small sources through `prepare_qec` and `qec_sys_staged`. Each encoded
   stage acts as the gates of its source, and does not when the frame updates of the lowering are removed.
-- `compiler/test/cover_overlap.ml`: covers on disjoint rows alive together are accepted. Covers on rows that
+- `compiler/test/qec_to_sys/cover_overlap.ml`: covers on disjoint rows alive together are accepted. Covers on rows that
   share a qubit are accepted one after the other and refused together.
 
 ## Limits

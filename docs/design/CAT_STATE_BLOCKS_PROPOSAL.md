@@ -14,7 +14,7 @@ memory code `[[102, 22, 9]]` holds 22 logical qubits a block.
 
 A `cat` declaration stands beside the code in `codes:`. It lists logical products of one block, each with a
 physical representative. `weight` is the largest number of qubits of a cat state and `verify` the number of
-its verification rounds. From `compiler/test/cat_measure.ml`, on the code `[[6, 2, 2]]`:
+its verification rounds. From `compiler/test/qec_to_sys/cat_measure.ml`, on the code `[[6, 2, 2]]`:
 
 ```text
 cat Six on SixTwoTwo weight=4 verify=2:
@@ -156,11 +156,11 @@ premise.
 
 The certificate, the pass and the expansion are OCaml code checked by tests. No Lean theorem covers them.
 
-- `compiler/test/cat_measure.ml`: the reader and the printer, each refusal of admission, the staged compile,
+- `compiler/test/qec_to_sys/cat_measure.ml`: the reader and the printer, each refusal of admission, the staged compile,
   and a state-vector simulation of the physical cycle on one block and on two. The parity of the value bits is
   an eigenvalue of the representative, the data are left in its eigenspace, and the flip of a stitch is the
   one stated.
-- `compiler/test/cat_measure_pass.ml`: the lowering, lanes, relays and block frames. On `[[6, 4, 2]]` blocks
+- `compiler/test/qec_to_sys/cat_measure_pass_tests.ml`: the lowering, lanes, relays and block frames. On `[[6, 4, 2]]` blocks
   the lowered statements, taken as ideal measurements, act as the source on random states and on every path of
   outcomes that is drawn. A version without the copy's frame update, or with the sign of a Clifford frame
   reversed, fails.

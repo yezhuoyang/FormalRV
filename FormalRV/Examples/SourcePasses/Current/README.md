@@ -27,11 +27,11 @@ so its entry in [`Effects.lean`](Effects.lean) is
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-source_passes)
+(cd compiler && dune build @test/qppm_to_qec/runtest-source_passes)
 lake build FormalRV.Examples.SourcePasses.Current.Effects
 ```
 
-[`source_passes.ml`](../../../../compiler/test/source_passes.ml) requires that the compiler refuses duplicate and
+[`source_passes.ml`](../../../../compiler/test/qppm_to_qec/source_passes.ml) requires that the compiler refuses duplicate and
 reserved parameter names, that it renames a loop variable `n` inside a program with a parameter `n`, and that the
 effects belong to the program at hand: `touch` with a measurement has `c = true`, `touch` with an empty body has not.
 
@@ -39,5 +39,5 @@ To write the table and the `.qec` of both programs again, use a scratch folder:
 
 ```sh
 mkdir -p compiler/_scratch/source-passes
-(cd compiler && dune exec test/source_passes.exe -- --examples ../FormalRV/Examples _scratch/source-passes)
+(cd compiler && dune exec test/qppm_to_qec/source_passes.exe -- --examples ../FormalRV/Examples _scratch/source-passes)
 ```

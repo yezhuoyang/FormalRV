@@ -1,0 +1,23 @@
+(library
+ (name sys_statevector)
+ (modules sys_statevector)
+ (libraries formalrv_compile))
+
+(library
+ (name qppm_sim)
+ (modules qppm_sim)
+ (libraries formalrv_compile))
+
+(library
+ (name test_support)
+ (modules test_support)
+ (libraries unix))
+
+(library
+ (name stage_reduce)
+ (modules stage_reduce))
+
+(library
+ (name qppm_statevector)
+ (modules qppm_statevector)
+ (libraries formalrv_compile))

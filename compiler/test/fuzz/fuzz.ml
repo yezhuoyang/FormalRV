@@ -14,9 +14,16 @@ let kind failure =
   | Different m -> "different: " ^ m
   | Crashed m -> "crashed: " ^ letters m
 
-(** [None] if the program is compiled correctly. *)
+let attempt seed (p : Prog_model.t) : failure option =
+  try failure ~seed ~params:p.params ~width:(p.wires.value p.params) ~steps:(Prog_model.unroll p) (Prog_model.to_string p)
+  with Prog_model.Invalid _ as invalid -> raise invalid | error -> Some (Crashed (Printexc.to_string error))
+
+(** [None] if the program is compiled correctly.  The compiler may refuse a statement that is wrong at every size
+    although the program never reaches it, but not what is left without such statements. *)
 let check seed (p : Prog_model.t) : failure option =
-  failure ~seed ~params:p.params ~width:(p.wires.value p.params) ~steps:(Prog_model.unroll p) (Prog_model.to_string p)
+  match attempt seed p with
+  | Some (Refused _) -> (match Prog_model.reached p with { main = []; _ } -> None | p -> attempt seed p)
+  | other -> other
 
 (* Smaller programs: one statement gone, or replaced by its body. *)
 let rec smaller (body : Prog_model.stmt list) : Prog_model.stmt list list =

@@ -87,7 +87,7 @@ construction of this study, which neither paper gives; it is built unthickened.
   operator on the ancilla, `m >= gamma_A = 4`, `m t = 20 >= d`); that theorem and the phenomenological fault
   distance of `d` rounds are cited, not proved. On the paper's `[[100, 26, 4]]` toy code an exhaustive search
   finds no logical operator of weight below 4 in a thickened window's merged code and finds one without the
-  thickening (`compiler/test/lp_surgery.ml`). Not established: the code's distance, a circuit-level fault distance,
+  thickening (`compiler/test/qppm_to_qec/lp_surgery_tests.ml`). Not established: the code's distance, a circuit-level fault distance,
   a decoder, a threshold, atom loss, a simulated logical error rate, or a useful success bound.
 - **The resources.** Every number marked VM is a `RESOURCE_VALIDATED` verdict on a listing the staged compiler
   produced, with the windows' ancilla, check and bridge qubits, factory outputs and workspace, decoders and the
@@ -139,7 +139,7 @@ LP_LAYERS=1 LP_COPIES=1 $S OUT_DIR step           # one lookup with its addition
 LP_LAYERS=1 LP_COPIES=1 $S OUT_DIR full-windows   # the whole program: lowered, certified, compared (5 min, 9 GB)
 LP_LAYERS=1 LP_COPIES=1 $S OUT_DIR full-compile   # its listing (about 3 h, a heap of 10.5 GB); STAGE=reference for the serial stage's
 LP_LAYERS=1 LP_COPIES=1 $S OUT_DIR full-vm        # the VM on that listing, by pieces; STAGE=reference likewise
-dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows @test/runtest-family_range @test/runtest-split_residues @test/runtest-cat_labels
+dune build --root compiler @test/qec_admission/runtest-lp_canonical_tests @test/qppm_to_qec/runtest-lp_surgery_tests @test/qec_to_sys/runtest-lp_windows @test/qec_to_sys/runtest-family_range @test/qppm_to_qec/runtest-split_residues_tests @test/qec_to_sys/runtest-cat_labels
 lake build FormalRV.Targets.CainXuFixedSmallerCode
 ```
 

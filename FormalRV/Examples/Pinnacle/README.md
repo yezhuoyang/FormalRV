@@ -38,7 +38,7 @@ last line the sum is still right but lane 2 is not, and the comparison must fail
 
 ```sh
 cd compiler
-dune exec analysis/system_sensitivity/pinnacle_reduction_cases.bc -- ../FormalRV/Examples/Pinnacle/AccumulatorReduction.prog
+dune exec analysis/system_sensitivity/pinnacle_reduction_cases.exe -- ../FormalRV/Examples/Pinnacle/AccumulatorReduction.prog
 ```
 
 To compile the stage again and compare it with the stored one:

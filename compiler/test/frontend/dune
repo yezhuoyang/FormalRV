@@ -1,4 +1,0 @@
-; The compiler's front end: `.prog` to `.qppm`.
-(test
- (name corner_cases)
- (libraries meaning))

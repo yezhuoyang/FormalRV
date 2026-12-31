@@ -44,8 +44,8 @@ From the repository root:
 ```sh
 dune runtest --root ftq_vm/ocaml
 cd compiler
-dune exec test/call_scope_integrity.exe
-dune exec test/call_scope_integrity.exe -- --audit-source FILE.qppm
+dune exec test/qppm_to_qec/call_scope_integrity.exe
+dune exec test/qppm_to_qec/call_scope_integrity.exe -- --audit-source FILE.qppm
 ```
 
 The first command validates the listing at 2 qubits and 200 ns

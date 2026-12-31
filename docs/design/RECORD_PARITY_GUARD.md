@@ -141,9 +141,9 @@ The CZ grid of the example costs `3 · 2^kL · 2^kH` Clifford gates, one CZ per 
 
 | Test | What it checks |
 |---|---|
-| `compiler/test/record_parity_text.ml` | The guard compiles to the `.qppm` step and parses back; the `.qec` statement round-trips; three malformed guards are refused |
-| `compiler/test/surgery_semantics.ml` | On the state vector of the compiled circuit, the guarded qubit flips exactly when the masked parity is 1, for all eight masks of three bits; a circuit without the mask is detected |
-| `compiler/test/guarded_parity.ml` | The template simulator of the system compiler runs a guarded operation when its parity record is 1 |
+| `compiler/test/qec_admission/record_parity_text.ml` | The guard compiles to the `.qppm` step and parses back; the `.qec` statement round-trips; three malformed guards are refused |
+| `compiler/test/qppm_to_qec/surgery_semantics.ml` | On the state vector of the compiled circuit, the guarded qubit flips exactly when the masked parity is 1, for all eight masks of three bits; a circuit without the mask is detected |
+| `compiler/test/qec_to_sys/guarded_parity.ml` | The template simulator of the system compiler runs a guarded operation when its parity record is 1 |
 | `ftq_vm/test_ocaml_record_parity.py` | Time, traffic, record bandwidth and the refusals of the VM |
 
 `cd compiler && dune test` runs the OCaml tests, `python3 -m unittest ftq_vm.test_ocaml_record_parity` the last.

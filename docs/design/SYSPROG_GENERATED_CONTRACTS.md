@@ -167,8 +167,8 @@ in the compiler. Copying the VM's measurement into the listing would hide the di
 
 ## Checks
 
-- `compiler/test/derive_checks.ml` compiles two programs and repeats every shared step of the derivation
-  (`SYSC_QUBITS_CHECK=1`, `SYSC_BOX_CHECK=1`): `dune build @test/runtest-derive_checks` in `compiler/`.
+- `compiler/test/qec_to_sys/derive_checks.ml` compiles two programs and repeats every shared step of the derivation
+  (`SYSC_QUBITS_CHECK=1`, `SYSC_BOX_CHECK=1`): `dune build @test/qec_to_sys/runtest-derive_checks` in `compiler/`.
 - `ftq_vm/ocaml/test` has cases of accepted and refused contracts: `dune test` in `ftq_vm/ocaml`.
 - `python3 scripts/check_audit_layout.py` checks the stored machine points, among others that a gadget
   without a contract is one that the compiler and the VM both list as unreached.

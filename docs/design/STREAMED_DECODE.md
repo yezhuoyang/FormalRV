@@ -89,9 +89,9 @@ they exist. The compiler's choice is a lower bound, under the condition stated u
 
 ## How it is checked
 
-- `compiler/test/decoder_latency.ml` compares the compiler's duration and number of decoders with
+- `compiler/test/qec_to_sys/decoder_latency_tests.ml` compares the compiler's duration and number of decoders with
   hand-computed values.
-- `compiler/test/cell_decode.ml` checks the window of each job, block by block.
+- `compiler/test/qec_to_sys/cell_decode.ml` checks the window of each job, block by block.
 - `ftq_vm/ocaml/test/cases/decoder_latency_model.cases` holds the VM cases.
 
 ## Limits

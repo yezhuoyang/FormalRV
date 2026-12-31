@@ -61,7 +61,7 @@ These are source-level consistency findings, not claims that the physical headli
 From `compiler/`, use the OCaml 5 environment described by the compiler guide:
 
 ```text
-dune exec analysis/system_sensitivity/pinnacle_cases.bc
+dune exec analysis/system_sensitivity/pinnacle_cases.exe
 dune exec analysis/system_sensitivity/export_pinnacle.exe -- ../FormalRV/Audit/Pinnacle/Resource/Reports/AuthorModel.json
 ```
 

@@ -261,7 +261,7 @@ What stays outside the targets, 111 modules, none checked by `lake build`:
 The documents followed: the Markdown of the example folders and of `Compile`, `QParamSpecSys` and `ftq_vm` no longer names
 a deleted module or claims a Lean proof for a folder that has no Lean file, and the root README's resource example names
 the resource VM only. Seven Lean scripts under `scripts/` whose imports no longer resolved went too (four emitters, two
-probes, and `validate_ppm_numeric.py` with the emitter it needed); `compiler/test/generate_parsed_artifacts.lean` imports
+probes, and `validate_ppm_numeric.py` with the emitter it needed); `compiler/test/export/parsed_artifacts.lean` imports
 `FormalRV.Compile.ArtifactRead`, which does not exist, and is left to the compiler lane.
 
 ## S6. Figures and their inputs

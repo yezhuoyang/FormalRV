@@ -180,11 +180,14 @@ the design documents say which. The results for papers are in the [paper audits]
 
 ## Tests
 
-From `compiler/`:
+`test/X` tests `lib/X`, and the tests of one module are called `<module>_tests.ml`. Three folders serve all of them: `support` (what tests share), `meaning` (what a program does
+to a quantum state, before and after compilation) and `fuzz` (random programs). From `compiler/`:
 
 ```sh
-dune test                                    # the suite that CI runs
-dune build @test/runtest-surgery_semantics   # one test by name
+dune test                                                 # the suite that CI runs
+dune build @test/qppm_to_qec/runtest                      # one folder
+dune build @test/qppm_to_qec/runtest-surgery_semantics    # one test by name
+dune exec test/fuzz/fuzz.exe -- --count 2000              # random programs
 ```
 
 The circuit tests compare small generated channels with independent ideal calculations and check deliberate

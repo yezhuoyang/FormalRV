@@ -11,7 +11,7 @@ These listings contain factories that do not cover the state they deliver. For S
 | `t_zero_workspace` | 7 | 7 | 0 |
 
 A factory must cover the whole delivered encoded state and provide its declared
-workspace. [The refusal test](../../../../compiler/test/qec_refusals.ml)
+workspace. [The refusal test](../../../../compiler/test/qppm_to_qec/qec_refusals.ml)
 checks that the compiler refuses these invalid contracts. Positive examples live in
 [DeliveryPorts](../README.md).
 

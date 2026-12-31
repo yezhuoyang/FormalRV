@@ -47,7 +47,7 @@ request waits for the first and overlaps the H. Every allocation is released aft
 | File | What it checks |
 |---|---|
 | [`AllocationExtent.lean`](../../Compile/System/Protocol/AllocationExtent.lean) | The counting, containment, disjointness and refusal rules (`permits_sound`, `excludes_other`, `spill_refused`) |
-| [`qec_refusals.ml`](../../../compiler/test/qec_refusals.ml) | The compiler's refusals: a preparation or a delivered state past its allocation, short and long surgery bands |
+| [`qec_refusals.ml`](../../../compiler/test/qppm_to_qec/qec_refusals.ml) | The compiler's refusals: a preparation or a delivered state past its allocation, short and long surgery bands |
 | [`allocation_extents.cases`](../../../ftq_vm/ocaml/test/cases/allocation_extents.cases) | The VM on the four listings, and refusals under a smaller machine or a slower gate |
 | [`Source.lean`](Source.lean) | The two typed `.qec` inputs, as Lean data |
 
@@ -55,7 +55,7 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune exec test/qec_refusals.exe)
+(cd compiler && dune exec test/qppm_to_qec/qec_refusals.exe)
 ```
 
 The listings are stored inputs of the resource VM's cases.

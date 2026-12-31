@@ -15,7 +15,7 @@
     "level": "component",
     "purpose": "Pinnacle v2 (generalized-bicycle codes): the authored .prog, its .qppm and .qec on the PinnacleGB254 [[254,14,16]] code, the System listing on the standard machine (Resource/Inputs/Standard) with its VM verdict, and the runtime and success rows (Resource/Runtime/README.md). The source reuses the library's adders, measured lookup and Jones helper; Pinnacle_pauli and the export tools check the published codes and their seed graphs.",
     "add_here": "Extend the OCaml models and the QEC branch with Code, Surgery_algebra and Sysc_expand; keep distance, extraction order, decoder and factory assumptions explicit. New syntax needs the maintainers' approval.",
-    "entry_points": "FormalRV/Audit/Pinnacle/README.md; FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/README.md; FormalRV/Examples/Pinnacle/README.md; compiler/analysis/system_sensitivity/dune; pinnacle_pauli_cases.exe --full; pinnacle_pauli_cases.exe --two-slot-providers QPPM; Pinnacle_pauli.declared_seed_pair_provider; export_pinnacle_pauli.exe; FormalRV/Audit/Pinnacle/Resource/QEC/LogicalPaulis.json; FormalRV/Audit/Pinnacle/Semantic/Lookup/README.md; pinnacle_code_cases.exe --providers; export_pinnacle_codes.exe --sparse-providers 16 CATALOG.codes; test/surgery_certificate.exe --qec FILE"
+    "entry_points": "FormalRV/Audit/Pinnacle/README.md; FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/README.md; FormalRV/Examples/Pinnacle/README.md; compiler/analysis/system_sensitivity/dune; pinnacle_pauli_cases.exe --full; pinnacle_pauli_cases.exe --two-slot-providers QPPM; Pinnacle_pauli.declared_seed_pair_provider; export_pinnacle_pauli.exe; FormalRV/Audit/Pinnacle/Resource/QEC/LogicalPaulis.json; FormalRV/Audit/Pinnacle/Semantic/Lookup/README.md; pinnacle_code_cases.exe --providers; export_pinnacle_codes.exe --sparse-providers 16 CATALOG.codes; test/qec_admission/surgery_certificate.exe --qec FILE"
   },
   {
     "name": "Build targets",
@@ -732,7 +732,7 @@
     "name": "QEC-language fixtures without Lean",
     "paths": "FormalRV/Examples/{FiveQubitCall,FiveQubitCallEffects,FiveQubitExports,FiveQubitHygiene,FiveQubitPortCall,FiveQubitPrep,FiveQubitRecursion,FiveQubitRotation,FiveQubitSourceRegister,PortEffects,ContractInputs,SystemSymbolic}/",
     "status": "example",
-    "purpose": "Tiny .qppm/.qec/.sysprog fixtures for the verified .qppm -> .qec pass chain (docs/design/QPPM_TO_QEC_PASSES.md names the FiveQubit* ones), contract-input tests (compiler/test/system_contract_input.ml) and the cases of the OCaml VM's dune test (ftq_vm/ocaml/test/cases).",
+    "purpose": "Tiny .qppm/.qec/.sysprog fixtures for the verified .qppm -> .qec pass chain (docs/design/QPPM_TO_QEC_PASSES.md names the FiveQubit* ones), contract-input tests (compiler/test/qec_to_sys/system_contract_input.ml) and the cases of the OCaml VM's dune test (ftq_vm/ocaml/test/cases).",
     "add_here": "",
     "entry_points": "",
     "level": "component"
@@ -795,7 +795,7 @@
     "name": "Top-level index files",
     "paths": "FormalRV/Examples/{README.md,SYSTEM_SPECIFICATIONS.md,CORPUS_MANIFEST.tsv,PauliLadder.lean} and FormalRV/Examples.lean",
     "status": "core",
-    "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/qec_corpus.ml). FormalRV/Examples.lean aggregates only the algorithm examples; FormalRV/Targets/Examples.lean builds all of them.",
+    "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/export/qec_corpus.ml). FormalRV/Examples.lean aggregates only the algorithm examples; FormalRV/Targets/Examples.lean builds all of them.",
     "add_here": "",
     "entry_points": "",
     "level": "component"
@@ -954,15 +954,6 @@
     "level": "component"
   },
   {
-    "name": "CI workflows",
-    "paths": ".github/workflows/{lean_action_ci,ftq_vm_ci,ocaml_compiler_ci,docs}.yml",
-    "status": "core",
-    "purpose": "Lean build and Lean check scripts, the VM test suite, the OCaml compiler build and tests, the comparator run, and the documentation build.",
-    "add_here": "",
-    "entry_points": "docs.yml builds python/docs and deploys it to GitHub Pages; scripts/build/api_docs.sh OUT writes the reference of the Lean library, by doc-gen4",
-    "level": "component"
-  },
-  {
     "name": "Community files (.github/)",
     "paths": ".github/{CONTRIBUTING.md,CODE_OF_CONDUCT.md,SECURITY.md,CODEOWNERS,PULL_REQUEST_TEMPLATE.md}, .github/ISSUE_TEMPLATE/*.yml, CHANGELOG.md",
     "status": "core",
@@ -1003,13 +994,13 @@
     "paths": "compiler/lib/syntax/{prog,prog_ast,prog_lexer,prog_parser,prog_blocks}.ml, compiler/lib/prog_to_qppm/{prog_load,progc,ppmc,circ_subst,gadget_copy,reversal,ctrl_elim,noise_count,fault_locations}.ml",
     "status": "active",
     "purpose": "Prog = the .prog syntax tree and reader (lexer, recursive descent, text blocks); Prog_load = a file with those it uses; Progc = the driver and the printed file; Gadget_copy = copies of a gadget for controls and placements; Ctrl_elim = the reserved slots of the Shor examples, port of Descent/CtrlGadget.lean; Reversal = inverses; Circ_subst = substitution without capture; Ppmc = Pauli rotations, resource count, printer; Noise_count = logical-error counts; Fault_locations = what a fault at each counted location does to the rest of the run (sys_stim logical). Driven by prog_passes and prepare_qppm.",
-    "add_here": "A new rule on programs goes to Prog_check with a case in compiler/test/frontend/corner_cases.ml.",
+    "add_here": "A new rule on programs goes to Prog_check with a case in compiler/test/prog_to_qppm/corner_cases.ml.",
     "entry_points": "Prog_load.lines, Progc.compile_path, Progc.compile_unit, Prog.parse_file, Ppmc.render_body",
     "level": "component"
   },
   {
     "name": ".prog->.qppm pass chain (P1-P6)",
-    "paths": "compiler/lib/prog_to_qppm/{passes,pass_ir,pass_dict,pass_merge,pass_select,pass_alloc,prog_check,ppm_ssa,rewriting}.ml, compiler/test/rewriting.ml",
+    "paths": "compiler/lib/prog_to_qppm/{passes,pass_ir,pass_dict,pass_merge,pass_select,pass_alloc,prog_check,ppm_ssa,rewriting}.ml, compiler/test/prog_to_qppm/rewriting_tests.ml",
     "status": "active",
     "purpose": "The same front end as single-responsibility passes (docs/design/PROG_TO_QPPM_PASSES.md): P1 Prog_check, P3 Pass_dict (gate dictionary), P4 Pass_merge, P5 Pass_select, P6 Pass_alloc, Ppm_ssa allocation contract check. Rewriting reports, for a reader, which rotations each gate became, which of them met and which lines each template wrote (prepare_qppm --dump writes it as rewriting.json; the Python package shows it). Reused by source audit adapters and production assembly; depends on Progc/Ppmc. Passes.trace uses existing opt-in Compile_profile markers for P3/P4/P5/P6. P6 preserves both conditional branches while reusing the other arm's cursor when one input arm is exactly empty; other joins remain unchanged. Existing pipeline/allocation tests cover the rule, while full expanded Beverland still exceeds a bounded memory cap. New .prog->.qppm work should go here.",
     "add_here": "",
@@ -1018,7 +1009,7 @@
   },
   {
     "name": ".qppm AST, reader and source analyses",
-    "paths": "compiler/lib/syntax/{qppm_ast,qppm_parse}.ml, compiler/lib/qppm_passes/{root_inline,qppm_specialize,grid_layers,toggle_fold,carry_fold,cnot_conj,read_frames,pauli_autoccz,rank_copies,shape_copies,phase_grid,merge_grids,pending_release,half_lookup,parallel_copies,semiclassical_readout,gradient_readout,case_rotations,ancilla_rotations,zone_to_use,compact_layout,carry_ahead,defer_fixups,interleave_carry,clifford_frames,record_frames,ppm_transfer,pbc_frame,cat_cells,split_conditions}.ml, compiler/lib/qppm_to_qec/{qppm_admission,qppm_effects,qppm_hygiene}.ml, compiler/lib/syntax/{qppm_scope,qppm_call_scope}.ml, compiler/test/cat_cells.ml, compiler/test/split_conditions.ml",
+    "paths": "compiler/lib/syntax/{qppm_ast,qppm_parse}.ml, compiler/lib/qppm_passes/{root_inline,qppm_specialize,grid_layers,toggle_fold,carry_fold,cnot_conj,read_frames,pauli_autoccz,rank_copies,shape_copies,phase_grid,merge_grids,pending_release,half_lookup,parallel_copies,semiclassical_readout,gradient_readout,case_rotations,ancilla_rotations,zone_to_use,compact_layout,carry_ahead,defer_fixups,interleave_carry,clifford_frames,record_frames,ppm_transfer,pbc_frame,cat_cells,split_conditions}.ml, compiler/lib/qppm_to_qec/{qppm_admission,qppm_effects,qppm_hygiene}.ml, compiler/lib/syntax/{qppm_scope,qppm_call_scope}.ml, compiler/test/export/cat_cells_tests.ml, compiler/test/qppm_to_qec/split_conditions_tests.ml",
     "status": "core",
     "purpose": "Qppm_ast and Qppm_parse mirror QParamPPM/Ast and Parser. Admission, scope, effects and hygiene are the S1 checks, shared by both lowering chains. Qppm_specialize, Grid_layers, Split_conditions, Toggle_fold, Cat_cells and the frame passes are optional .qppm -> .qppm rewrites, each registered in Optional_passes.",
     "add_here": "",
@@ -1049,7 +1040,7 @@
     "status": "core",
     "purpose": "Qec_ast mirrors QParamQEC/Syntax.lean; Qec_print = artifact text; Qec_text_input = strict .qec reader used by qec_sys_staged. The small qec_* modules are per-invariant admission checks shared by R1 and Sysc_admit. Qec_blocks is used by Spacelike_pass. Qec_text_input.parse_catalog reads strict declaration-only catalogs with codes and surgery entries. Surgery_algebra owns grouped deformations, graph recovery, centralizer frames and Pauli conversion; Pinnacle reuses these rather than defining copies. Qec_surgery_certificate.graph_of_part and select_graph_protocol validate the one-slot positive connected graph slice and its cycles/recovery. Exact baseline extraction width preserves legacy behavior; exact baseline-plus-cycle width selects the graph protocol. Qec_ast.map_factor_sels traverses selected factors in fan merges, extraction parents, logical preparations, rotations and ordinary/family surgery products, keeping record relocation shared.",
     "add_here": "",
-    "entry_points": "Qec_text_input, Qec_print, Qec_ast; test/surgery_certificate.exe --qec FILE (shared surgery admission on an artifact)",
+    "entry_points": "Qec_text_input, Qec_print, Qec_ast; test/qec_admission/surgery_certificate.exe --qec FILE (shared surgery admission on an artifact)",
     "level": "component"
   },
   {
@@ -1058,7 +1049,7 @@
     "status": "active",
     "purpose": "The pass option pipeline-carry of prepare_qec: independent trips of a carry chain overlap in time through extra ancilla blocks. Recorded recipes of three paper audits use it.",
     "add_here": "",
-    "entry_points": "Spacelike_pass.apply; test/spacelike_trips.exe",
+    "entry_points": "Spacelike_pass.apply; test/qec_to_sys/spacelike_trips.exe",
     "level": "component"
   },
   {
@@ -1066,7 +1057,7 @@
     "paths": "compiler/lib/qec_to_sys/{sysc*,record_parities,split_parities,table_numbers,point_instances}.ml, compiler/lib/syntax/sysc_ir.ml, compiler/lib/algebra/{sysc_lin,sysc_prove,sysc_box,sysc_stab,sysc_transversal}.ml",
     "status": "active",
     "purpose": "docs/design/QEC_TO_SYS_PASSES.md: admission (Sysc_admit, P1), expansion to templates over virtual qubits (Sysc_expand, P2) with stabilizer translation validation (Sysc_templates, Sysc_stab, C2), system calls (Sysc_syscall, P4), allocation (Sysc_alloc, P5), scheduling (Sysc_schedule, P6; clocks that are numbers, Table_numbers), parities that a listing can state (Record_parities on the .qec, Split_parities after P2), the stage checkers (Sysc_check, Sysc_keep), rendering (Sysc_listing) and the Lean export (Sysc_lean).",
-    "add_here": "Lattice surgery for canonical merges (`--opt lattice-surgery`): Sysc_expand's lattice section, constructions in compiler/lib/qec_admission/seam_surgery.ml. A unit in the operations of a bias-preserving qubit (`--opt cat-gates`, after C2): Sysc_cat_gates, test compiler/test/cat_gates.ml; the gates a listing's text names: compiler/lib/qec_to_sys/gate_alphabet.ml, tool compiler/bin/gate_alphabet.ml.",
+    "add_here": "Lattice surgery for canonical merges (`--opt lattice-surgery`): Sysc_expand's lattice section, constructions in compiler/lib/qec_admission/seam_surgery.ml. A unit in the operations of a bias-preserving qubit (`--opt cat-gates`, after C2): Sysc_cat_gates, test compiler/test/qec_to_sys/cat_gates.ml; the gates a listing's text names: compiler/lib/qec_to_sys/gate_alphabet.ml, tool compiler/bin/gate_alphabet.ml.",
     "entry_points": "Sysc (driver, listing_report), Sysc_ir, Sysc_lin, Sysc_check, Sysc_listing, Sysc_keep, Sysc_prove, Sysc_cat_gates (apply), Sysc_cover_overlap (roles, check)",
     "level": "component"
   },
@@ -1085,14 +1076,14 @@
     "status": "active",
     "purpose": "Unrolls a .sysprog gadget into timed Clifford operations, applies a schedule-derived noise model (.noise profile: time-dependent Pauli-Lindblad rates for idle and busy activities, discrete channels, hardware state, spectator relations, one route rule that always carries noise, origin tags), declares detectors from roles (check offsets, listing sites, repeated outcomes, record parities) and verifies them and their completeness (rank against the detector space) with Sysc_stab, checks that each observable is constant up to the hidden logical bits (frame updates applied), and writes Stim text: the memory experiment of a round gadget, or a program body or gadget call between block preparation and readout (merges, product measurements). Also: the census of round contexts of a listing (the worst interval per gadget), Stim detector error models for the graph-like distance, and rates from sinter counts with Clopper-Pearson bounds, distance fits, a pinned-exponent bound and V*eps. Sampling runs in the external sinter/PyMatching CLIs; nothing here samples. Design: docs/design/STIM_LER_EXPORT.md; literature: docs/design/SCHEDULE_NOISE_JUSTIFICATION.md.",
     "add_here": "New harnesses (transversal gates, preparations, magic-state stand-ins) beside memory_harness.ml and program_harness.ml; new noise primitives in pauli_lindblad.ml and noise_profile.ml; a paper's noise premise in its Audit Resource/Inputs, platform presets in compiler/test/fixtures/sys_stim. Leakage is phase 2.",
-    "entry_points": "bin/sys_stim (logical, memory, program, census, fit, distance; installed as formalrv-noise), Noise_profile.parse/bind, Memory_harness.build, Program_harness.build, Noisy_circuit.build, Context_census.census, Ler_fit, Dem_distance; lattice surgery construction Seam_surgery.build (strip: one or two blocks), Seam_surgery.bus (three or more blocks, families), Seam_surgery.certify (compiler/lib/qec_admission/seam_surgery.ml); its lowering Sysc_expand.expand_lattice_merge/extract/split under `--opt lattice-surgery` (compiler/test/lattice_merge.exe)",
+    "entry_points": "bin/sys_stim (logical, memory, program, census, fit, distance; installed as formalrv-noise), Noise_profile.parse/bind, Memory_harness.build, Program_harness.build, Noisy_circuit.build, Context_census.census, Ler_fit, Dem_distance; lattice surgery construction Seam_surgery.build (strip: one or two blocks), Seam_surgery.bus (three or more blocks, families), Seam_surgery.certify (compiler/lib/qec_admission/seam_surgery.ml); its lowering Sysc_expand.expand_lattice_merge/extract/split under `--opt lattice-surgery` (compiler/test/sys_to_stim/lattice_merge.exe)",
     "level": "component"
   },
   {
     "name": "Lean export / translation-validation data",
     "paths": "compiler/lib/export/{lean_export,lowering_plan_export,corpus_manifest}.ml",
     "status": "active",
-    "purpose": "Serialize OCaml ASTs and R1 lowering evidence as Lean data (bin/export_lean, export_plan, export_recursion). Tied to the R1 chain; Corpus_manifest reads FormalRV/Examples/CORPUS_MANIFEST.tsv for test/qec_corpus.ml.",
+    "purpose": "Serialize OCaml ASTs and R1 lowering evidence as Lean data (bin/export_lean, export_plan, export_recursion). Tied to the R1 chain; Corpus_manifest reads FormalRV/Examples/CORPUS_MANIFEST.tsv for test/export/qec_corpus.ml.",
     "add_here": "",
     "entry_points": "Lean_export.record",
     "level": "component"
@@ -1110,9 +1101,9 @@
     "name": "test/",
     "paths": "compiler/test/",
     "status": "active",
-    "purpose": "The tests by stage: frontend (corner cases of .prog), qec (the passes on loops and wires), system (the last compiler), meaning (what a program does, before and after compilation), fuzz (random .prog programs: `fuzz.exe --seed N --count N [--show]`; python/tests/test_programs.py takes them through every stage). The older tests are flat, one program each. sys_statevector.ml is a library: it compiles a small .qec with the staged compiler and simulates the listing. fixtures/translation (.qppm and .qec) are also read by Lean under FormalRV/Examples/CompilerExport and others.",
-    "add_here": "",
-    "entry_points": "test/qec_corpus.exe, tools/r1_corpus_oracle.exe, test/pass_pipeline.exe",
+    "purpose": "test/X tests lib/X. support/ holds what tests share: the files of the repository, running a program, state-vector simulators of .qppm and of a listing, one gadget cut from a stored stage. meaning/ says what a program does, before and after compilation. fuzz/ makes random .prog programs (`fuzz.exe --seed N --count N [--show]`); python/tests/test_programs.py takes them through every stage. fixtures/translation (.qppm and .qec) are also read by Lean under FormalRV/Examples/CompilerExport and others.",
+    "add_here": "the folder of the library folder under test, as a name in the first stanza of its dune file; a new folder also goes into a part of .github/workflows/compiler.yml",
+    "entry_points": "test/export/qec_corpus.exe, tools/r1_corpus_oracle.exe, test/prog_to_qppm/pass_pipeline.exe",
     "level": "component"
   },
   {
@@ -1252,11 +1243,11 @@
   },
   {
     "name": "CI workflows",
-    "paths": ".github/workflows/{lean_action_ci,ftq_vm_ci,ocaml_compiler_ci,docs}.yml",
+    "paths": ".github/workflows/, .github/actions/, .github/changed_areas.sh, .pre-commit-config.yaml",
     "status": "active",
-    "purpose": "lean_action_ci: the duplication guards and the Lean build with its check steps. ocaml_compiler_ci: dune build and test in compiler/. ftq_vm_ci: the VM's tests. comparator: `lake comparator` on Linux. docs: the API documentation.",
-    "add_here": "",
-    "entry_points": "",
+    "purpose": "ci.yml is the gate of main: it runs style.yml, and compiler.yml, vm.yml, python.yml, docs.yml and lean.yml for the areas that a change touches (changed_areas.sh); the job `gate` is green when all of them are. On main lean.yml keeps its build, and the next run starts from it. python_wheels.yml builds and publishes the package. comparator.yml runs `lake comparator`. .github/actions holds the steps that several workflows share.",
+    "add_here": "A check of one area goes into the workflow of the area; a formatter or linter goes into .pre-commit-config.yaml, which style.yml runs.",
+    "entry_points": "docs.yml builds python/docs, and ci.yml deploys it to GitHub Pages; scripts/build/api_docs.sh OUT writes the reference of the Lean library, by doc-gen4",
     "level": "component"
   },
   {
@@ -1310,7 +1301,7 @@
     "status": "active",
     "purpose": "ARCHITECTURE (layers and import rules), CONVENTIONS (layout, naming, comments) and GLOSSARY (naming vocabulary).",
     "add_here": "",
-    "entry_points": "ARCHITECTURE.md; compiler/tools/import_rules.ml checks its import rules (lean_action_ci.yml).",
+    "entry_points": "ARCHITECTURE.md; compiler/tools/import_rules.ml checks its import rules (style.yml).",
     "level": "component"
   },
   {
@@ -1634,7 +1625,7 @@
     "status": "active",
     "level": "component",
     "purpose": "Layer 3: machine contract and rates, decoder/streaming/preparation batching, routing groups. DistanceScaling: the machine times that grow with the code distance, as a rule from a paper's machine of record at d0 to a construction's machine at d (decode latency ceil(t0*(d/d0)^3), decoder input d^2 - 1 bits/us, distilled factories t0*d/d0, cultivated factories unchanged), and `machine_times NAME from \"<.machine>\"`, which reads a machine file's distance-dependent times at elaboration.",
-    "add_here": "New code: machine declarations, rate arithmetic, batch timing. A construction at a distance other than its paper's proves DistanceLaw.Holds of every machine it compiles on in its own Resource/Runtime/DistanceLaw.lean (by decide), and that module joins the cache-proof `lake env lean` step of .github/workflows/lean_action_ci.yml.",
+    "add_here": "New code: machine declarations, rate arithmetic, batch timing. A construction at a distance other than its paper's proves DistanceLaw.Holds of every machine it compiles on in its own Resource/Runtime/DistanceLaw.lean (by decide), and that module joins the cache-proof `lake env lean` step of .github/workflows/lean.yml.",
     "entry_points": "DistanceScaling (DistanceLaw.Holds, DistanceLaw.check, cubeScaled, MachineTimes.parse, machine_times)"
   },
   {
@@ -1986,7 +1977,7 @@
     "level": "component",
     "purpose": "Sensitivity tools on exact programs: layer_walk and layer_program traverse the source contracts, source_events expands a unit into ordered events, shot_count evaluates the expected number of runs.",
     "add_here": "Extend these OCaml models and their dune cases for finite-service sensitivity, gap attribution or new source event kinds (source_events.ml). Layer runtimes go in hierarchical_runtime/, never here. Unknown/bounded inputs are not replaced with witnesses; paper artifacts remain read-only. verification_scope.ml keeps only `digest`, which prepare_beverland_psspc names.",
-    "entry_points": "service_model.ml; gap_attribution.ml; layer_walk.ml; layer_program.ml; source_events.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.bc -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.bc -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.bc -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
+    "entry_points": "service_model.ml; gap_attribution.ml; layer_walk.ml; layer_program.ml; source_events.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.exe -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.exe -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.exe -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
   },
   {
     "name": "Opt-in source placement normalization",
@@ -2004,7 +1995,7 @@
     "level": "component",
     "purpose": "Beverland et al. 2022, RSA-2048 on a gate-based surface-code machine, from the paper's public evidence: Beverland2022.prog (the recycled-window driver on GE2021's gadgets), the PSSPC .qppm, its .qec on [[169,1,13]] surface blocks, and the System listing at the assumed point (Resource/Inputs/Standard), with the runtime and success rows in Resource/Runtime/README.md. The authors' own Appendix F program is not public; this is an independent implementation.",
     "add_here": "Values the paper does not fix are chosen by the audit and kept only in Resource/Inputs/Assumed/, each with its reason.",
-    "entry_points": "FormalRV/Audit/Beverland2022/README.md; FormalRV.Targets.Beverland2022; FormalRV/Audit/Beverland2022/Semantic/Readout/README.md; prepare_beverland_psspc.exe; beverland_psspc_cases.exe; Code.two_qubit_surface; test/general_code.exe --export-two-qubit-surface 13 CATALOG.codes; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.layout; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/README.md; FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/README.md"
+    "entry_points": "FormalRV/Audit/Beverland2022/README.md; FormalRV.Targets.Beverland2022; FormalRV/Audit/Beverland2022/Semantic/Readout/README.md; prepare_beverland_psspc.exe; beverland_psspc_cases.exe; Code.two_qubit_surface; test/qppm_to_qec/general_code.exe --export-two-qubit-surface 13 CATALOG.codes; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.codes; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/TwoQubitSurface13.layout; FormalRV/Audit/Beverland2022/Resource/Inputs/PSSPC/README.md; FormalRV/Audit/Beverland2022/Resource/Inputs/Assumed/README.md"
   },
   {
     "name": "Zhou2025 audit implementation",
@@ -2062,12 +2053,12 @@
   },
   {
     "name": "Transversal logical gates (.qec primitive)",
-    "paths": "docs/design/TRANSVERSAL_GATES.md, compiler/lib/algebra/sysc_transversal.ml, compiler/lib/syntax/{qec_ast,qec_print}.ml, compiler/lib/qec_admission/qec_text_input.ml (the `transversal` statement), compiler/lib/qec_to_sys/sysc_expand.ml (expand_transversal), compiler/lib/qppm_to_qec/rules1.ml (transversal_two), compiler/lib/syntax/code.ml (Code.tgate, with_builtin_tgates), compiler/lib/syntax/qppm_parse.ml (the `gate` row of a code), compiler/test/transversal_gates.ml, FormalRV/QParamQEC/Syntax.lean (Stmt.transversal, CodeGate), FormalRV/Compile/Artifact/{ArtifactRead,ArtifactSurface}.lean",
+    "paths": "docs/design/TRANSVERSAL_GATES.md, compiler/lib/algebra/sysc_transversal.ml, compiler/lib/syntax/{qec_ast,qec_print}.ml, compiler/lib/qec_admission/qec_text_input.ml (the `transversal` statement), compiler/lib/qec_to_sys/sysc_expand.ml (expand_transversal), compiler/lib/qppm_to_qec/rules1.ml (transversal_two), compiler/lib/syntax/code.ml (Code.tgate, with_builtin_tgates), compiler/lib/syntax/qppm_parse.ml (the `gate` row of a code), compiler/test/qppm_to_qec/transversal_gates.ml, FormalRV/QParamQEC/Syntax.lean (Stmt.transversal, CodeGate), FormalRV/Compile/Artifact/{ArtifactRead,ArtifactSurface}.lean",
     "status": "active",
     "level": "component",
     "purpose": "A transversal logical gate between code blocks as a .qec statement (`transversal CX F[a] F[b]`). Sysc_transversal certifies that the code admits it: the physical layer conjugates every signed check into the check group and every logical row onto the claimed action. Expansion writes one routed CNOT per qubit pair; the option `transversal-gates` lowers fused CX and CZ, CCZ states and port couplings to it.",
     "add_here": "A new transversal gate: its certificate in Sysc_transversal, its expansion in Sysc_expand.expand_transversal, its lowering beside rules1.transversal_two; a code's declared gate goes in its `codes:` block as a `gate` row (Code.tgate). Do not add a second gate-on-blocks statement.",
-    "entry_points": "prepare_qec --opt fuse-cx --opt transversal-gates; Sysc_transversal.admits; compiler/test/transversal_gates.exe"
+    "entry_points": "prepare_qec --opt fuse-cx --opt transversal-gates; Sysc_transversal.admits; compiler/test/qppm_to_qec/transversal_gates.exe"
   },
   {
     "name": "Covering blocks: a block laid over logical rows of another code (.qec primitive and lowering)",
@@ -2075,8 +2066,8 @@
     "status": "active",
     "level": "component",
     "purpose": "A block of one code laid over logical rows of another as a .qec statement (`transversal CX F[e] X[G[b][j]] ..`): one CNOT per pair, certified by Sysc_transversal.realise_cover as a two-block gate is. The option `cover-gates` lowers measurements and couplings through a cover, `cover-fanout` a fan-out, and `cover-overlap` lets their schedules overlap (Sysc_cover_overlap). First user: the LDPC-cat architecture of FormalRV/Audit/AliceBob.",
-    "add_here": "The certificate in sysc_transversal.ml; a new layout through a cover in lower_alloc.ml beside cover_measure and cover_fused; tests in compiler/test/cover_gates.ml (certificate and physical protocol) and cover_lowering.ml (the commands on small sources). A rule on covers in the schedule: Sysc_cover_overlap, test compiler/test/cover_overlap.ml.",
-    "entry_points": "Sysc_transversal.realise_cover; Sysc_transversal.realise_cover_union; Qec_ast.transversal_form; Qec_ast.fan_rows; Lower_alloc.coverable; Lower_alloc.fan_cover; Sysc_expand.expand_cover; Sysc_expand.expand_cover_fan; prepare_qec --opt cover-gates [--opt cover-fanout]; qec_sys_staged --opt cover-overlap; Sysc_cover_overlap.roles; Sysc_cover_overlap.check; compiler/test/cover_gates.exe; compiler/test/cover_lowering.exe; compiler/test/cover_overlap.exe"
+    "add_here": "The certificate in sysc_transversal.ml; a new layout through a cover in lower_alloc.ml beside cover_measure and cover_fused; tests in compiler/test/qec_admission/cover_gates.ml (certificate and physical protocol) and cover_lowering.ml (the commands on small sources). A rule on covers in the schedule: Sysc_cover_overlap, test compiler/test/qec_to_sys/cover_overlap.ml.",
+    "entry_points": "Sysc_transversal.realise_cover; Sysc_transversal.realise_cover_union; Qec_ast.transversal_form; Qec_ast.fan_rows; Lower_alloc.coverable; Lower_alloc.fan_cover; Sysc_expand.expand_cover; Sysc_expand.expand_cover_fan; prepare_qec --opt cover-gates [--opt cover-fanout]; qec_sys_staged --opt cover-overlap; Sysc_cover_overlap.roles; Sysc_cover_overlap.check; compiler/test/qec_admission/cover_gates.exe; compiler/test/qec_to_sys/cover_lowering.exe; compiler/test/qec_to_sys/cover_overlap.exe"
   },
   {
     "name": "Hierarchical layer runtime (longest paths)",
@@ -2116,11 +2107,11 @@
   },
   {
     "name": "Canonical lifted-product codes and thickened hypergraph surgery (OCaml)",
-    "paths": "compiler/lib/inputs/lp_canonical.ml, compiler/bin/lp_canonical.ml, compiler/test/lp_canonical.ml, compiler/lib/qppm_to_qec/lp_surgery.ml, compiler/bin/lp_surgery.ml, compiler/test/lp_surgery.ml, compiler/test/lp_windows.ml, compiler/test/family_range.ml, compiler/test/cat_labels.ml, compiler/test/frame_widths.ml, compiler/lib/qppm_to_qec/lp_extractor.ml, compiler/test/lp_extractor.ml, compiler/test/extractor_merge.ml, compiler/lib/qec_admission/qec_window_trace.ml, compiler/bin/window_trace.ml, docs/design/CANONICAL_LP_SURGERY.md",
+    "paths": "compiler/lib/inputs/lp_canonical.ml, compiler/bin/lp_canonical.ml, compiler/test/qec_admission/lp_canonical_tests.ml, compiler/lib/qppm_to_qec/lp_surgery.ml, compiler/bin/lp_surgery.ml, compiler/test/qppm_to_qec/lp_surgery_tests.ml, compiler/test/qec_to_sys/lp_windows.ml, compiler/test/qec_to_sys/family_range.ml, compiler/test/qec_to_sys/cat_labels.ml, compiler/test/qec_to_sys/frame_widths.ml, compiler/lib/qppm_to_qec/lp_extractor.ml, compiler/test/qppm_to_qec/lp_extractor_tests.ml, compiler/test/qec_to_sys/extractor_merge.ml, compiler/lib/qec_admission/qec_window_trace.ml, compiler/bin/window_trace.ml, docs/design/CANONICAL_LP_SURGERY.md",
     "status": "active",
     "purpose": "The constructions of Zheng, Zheng, Jiang and Xu (arXiv:2607.28605v2) as compiler inputs and windows. Lp_canonical: the code LP_l(A, A†) of a seed, the canonical-basis criterion (rank B(A[:, P]) = rank B(A)), the canonical pairs, the residual pairs of a seed whose pivot block is not invertible, the declared Code.block with its shift symmetry, gamma_A, and the relation to another declared basis of the same code; seeds: Cain-Xu's LP24/LP20/LP16/LPproc (from FormalRV/QEC/Instances.lean, conjugated to this layout) and the paper's [[468,36,20]], [[952,112,17]], [[320,64,10]], [[680,80,13]] and toy [[100,26,4]].",
-    "add_here": "A new seed goes in Lp_canonical.named with its parameters asserted in compiler/test/lp_canonical.ml.",
-    "entry_points": "lp_canonical report|emit|relate SEED ..; lp_surgery window|star|extractor|certify SEED ..; window_trace SERIAL.qec WINDOWED.qec [--json]; prepare_qec --opt surgery-windows --opt lp-windows [--opt window-runs] [--opt unroll-levels] [--opt literal-families] [--opt commuting-groups] [--opt source-stores] [--opt port-lanes] [--opt trip-bodies] [--opt data-first] [--opt literal-base] [--opt magic-chunks, FORMALRV_MAGIC_CHUNK_SIZE=the machine's factories] [--opt interleave-carry --opt pair-levels --opt joint-windows] [--opt masked-fixups (without uniform-fixups)] [--opt shared-ports] [--opt trip-outcomes] [--wires-per-block N]; qec_sys_staged --opt ..,cat-labels,call-windows,frame-widths,extractors,bit-slots; dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows @test/runtest-family_range @test/runtest-cat_labels @test/runtest-frame_widths @test/runtest-lp_extractor @test/runtest-extractor_merge @test/runtest-bit_slots @test/runtest-interleave_carry",
+    "add_here": "A new seed goes in Lp_canonical.named with its parameters asserted in compiler/test/qec_admission/lp_canonical_tests.ml.",
+    "entry_points": "lp_canonical report|emit|relate SEED ..; lp_surgery window|star|extractor|certify SEED ..; window_trace SERIAL.qec WINDOWED.qec [--json]; prepare_qec --opt surgery-windows --opt lp-windows [--opt window-runs] [--opt unroll-levels] [--opt literal-families] [--opt commuting-groups] [--opt source-stores] [--opt port-lanes] [--opt trip-bodies] [--opt data-first] [--opt literal-base] [--opt magic-chunks, FORMALRV_MAGIC_CHUNK_SIZE=the machine's factories] [--opt interleave-carry --opt pair-levels --opt joint-windows] [--opt masked-fixups (without uniform-fixups)] [--opt shared-ports] [--opt trip-outcomes] [--wires-per-block N]; qec_sys_staged --opt ..,cat-labels,call-windows,frame-widths,extractors,bit-slots; dune build --root compiler @test/qec_admission/runtest-lp_canonical_tests @test/qppm_to_qec/runtest-lp_surgery_tests @test/qec_to_sys/runtest-lp_windows @test/qec_to_sys/runtest-family_range @test/qec_to_sys/runtest-cat_labels @test/qec_to_sys/runtest-frame_widths @test/qppm_to_qec/runtest-lp_extractor_tests @test/qec_to_sys/runtest-extractor_merge @test/qec_to_sys/runtest-bit_slots @test/qppm_to_qec/runtest-interleave_carry_tests",
     "level": "component"
   },
   {

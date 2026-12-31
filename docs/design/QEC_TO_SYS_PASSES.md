@@ -795,7 +795,7 @@ features.
 ## Tests
 
 The tests of the staged compiler are part of `dune test` in `compiler/` (`compiler/test/`); one test runs by
-name, for example `dune build @test/runtest-cover_overlap`. The tables above name the test of an option where
+name, for example `dune build @test/qec_to_sys/runtest-cover_overlap`. The tables above name the test of an option where
 there is one. These cover the chain itself:
 
 | Test | Subject |

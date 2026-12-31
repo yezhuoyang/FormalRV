@@ -260,7 +260,7 @@ reader directly, for example `lake env lean FormalRV/Examples/Primer/Proof/Basis
 The existing compiler regression includes the H-CX-H pattern. From `compiler/`:
 
 ```sh
-dune exec test/fused_cx.exe
+dune exec test/qppm_to_qec/fused_cx.exe
 ```
 
 Continue with the [compiler pipeline](../../../compiler/README.md) and the

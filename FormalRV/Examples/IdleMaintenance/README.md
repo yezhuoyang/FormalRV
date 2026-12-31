@@ -95,7 +95,7 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune build @test/runtest-decode_batch)
+(cd compiler && dune build @test/qec_to_sys/runtest-decode_batch_tests)
 lake build FormalRV.QParamSpecSys.Machine.DecodeBatching
 ```
 

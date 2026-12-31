@@ -27,18 +27,18 @@ files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), 
 
 | Script | Workflow job | Check |
 |---|---|---|
-| `check_duplication.py` | `duplication-guards` | Every duplication ratchet, about 20 s, no Lean build: `checks/check_one_syntax_per_layer.py`, `checks/check_one_grammar.py`, `checks/check_semantics_rails.py`, `checks/check_one_semantics.py`, `checks/check_spec_one_home.py`, `check_duplicate_theorems.py --check` and `codemap/codemap.py outside`. A guard fails on a new copy and on a baseline entry that is gone; `checks/ratchet.py` is their shared code, the baselines sit beside them |
-| `checks/check_system_ledger.py` | `text-guards` | Every module under `FormalRV/System/` is in the audited closure or on `checks/system_ledger.tsv` |
-| `checks/check_prog_sole_source.py` | `text-guards` | The parametric programs are defined only by their `.prog` files, never by a Lean term |
-| `checks/ProbeG25OnePrimeAdmissible.py --top` | `text-guards` | The anti-vacuity witness of `spec gidney2025` satisfies every conjunct of its block |
-| `build/build_hoare.py` | `build` | Clears the build traces of the `.prog` binding modules, which `lake` does not track, so they are elaborated again; uses `build/affected_build.py` for the import closure |
-| `lean_checks/Lint.lean` (`lake lint`) | `build` | The environment linters of Batteries and Mathlib that the library passes, on every declaration |
-| `lean_checks/CheckAxioms.lean` | `build` | Every theorem of the library rests on the three standard axioms only |
-| `lean_checks/CheckExampleSysSpecs.lean` | `build` | The Lean readers accept the machine capacities and the resource specifications of every `.sysprog` under `FormalRV/Examples` with a machine and a numeric budget; the others are listed by name |
+| `check_duplication.py` | `guards` in `style.yml` | Every duplication ratchet, about 20 s, no Lean build: `checks/check_one_syntax_per_layer.py`, `checks/check_one_grammar.py`, `checks/check_semantics_rails.py`, `checks/check_one_semantics.py`, `checks/check_spec_one_home.py`, `check_duplicate_theorems.py --check` and `codemap/codemap.py outside`. A guard fails on a new copy and on a baseline entry that is gone; `checks/ratchet.py` is their shared code, the baselines sit beside them |
+| `checks/check_system_ledger.py` | `guards` in `style.yml` | Every module under `FormalRV/System/` is in the audited closure or on `checks/system_ledger.tsv` |
+| `checks/check_prog_sole_source.py` | `guards` in `style.yml` | The parametric programs are defined only by their `.prog` files, never by a Lean term |
+| `checks/ProbeG25OnePrimeAdmissible.py --top` | `guards` in `style.yml` | The anti-vacuity witness of `spec gidney2025` satisfies every conjunct of its block |
+| `build/build_hoare.py` | `lean.yml` | Clears the build traces of the `.prog` binding modules, which `lake` does not track, so they are elaborated again; uses `build/affected_build.py` for the import closure |
+| `lean_checks/Lint.lean` (`lake lint`) | `lean.yml` | The environment linters of Batteries and Mathlib that the library passes, on every declaration |
+| `lean_checks/CheckAxioms.lean` | `lean.yml` | Every theorem of the library rests on the three standard axioms only |
+| `lean_checks/CheckExampleSysSpecs.lean` | `lean.yml` | The Lean readers accept the machine capacities and the resource specifications of every `.sysprog` under `FormalRV/Examples` with a machine and a numeric budget; the others are listed by name |
 | `build/api_docs.sh OUT` | `docs.yml` | The API documentation of the core library, by doc-gen4 from the compiled library |
 
-The workflows are in `.github/workflows/`. The duplication and text guards run on every push and pull
-request; the `build` job runs on pull requests and when started by hand.
+The workflows are in `.github/workflows/`. `ci.yml` starts the others: the style checks and the guards on every
+pull request, and the tests of each area that the change touches (`.github/changed_areas.sh`).
 
 ## Run by hand
 

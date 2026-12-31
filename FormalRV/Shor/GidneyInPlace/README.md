@@ -14,4 +14,3 @@ These links point to the current source files; theorem hypotheses and proof
 status are stated there.
 
 - [Gate/Def/GateReversible.lean](Gate/Def/GateReversible.lean)
-

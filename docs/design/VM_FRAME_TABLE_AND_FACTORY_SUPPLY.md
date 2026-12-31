@@ -266,5 +266,5 @@ the same program written out.
 | `idle_cadence.cases` | 39 | Rule 3: counts, refusals, calls, loops, guards, supply and routes |
 | `idle_trips.cases` | 8 | Rule 3b |
 
-`compiler/test/software_frames.ml`, `compiler/test/factory_supply.ml` and `compiler/test/root_inline.ml` test
+`compiler/test/qec_to_sys/software_frames.ml`, `compiler/test/qec_to_sys/factory_supply.ml` and `compiler/test/qppm_passes/root_inline_tests.ml` test
 the compiler options.

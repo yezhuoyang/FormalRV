@@ -1,0 +1,4 @@
+(tests
+ (names
+  lattice_merge seam_surgery_tests sys_stim_memory sys_stim_noise sys_stim_program sys_stim_scale)
+ (libraries formalrv_compile test_support))

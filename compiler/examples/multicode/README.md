@@ -80,9 +80,9 @@ include geometric patch splitting, yoke checks or paper-specific noise analysis.
 From `compiler/`:
 
 ```powershell
-dune exec test/multicode_layout.exe
-dune exec test/transfer_protocol.exe -- examples/multicode/transfer.qppm
-dune exec test/surgery_semantics.exe
+dune exec test/qppm_to_qec/multicode_layout.exe
+dune exec test/qppm_to_qec/transfer_protocol.exe -- examples/multicode/transfer.qppm
+dune exec test/qppm_to_qec/surgery_semantics.exe
 ```
 
 The first two run the examples through the compiler's stages, with invalid

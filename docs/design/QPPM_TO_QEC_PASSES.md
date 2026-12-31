@@ -221,7 +221,7 @@ lake build FormalRV.Compile.Passes.EndToEnd.EndToEnd FormalRV.Compile.Passes.Cer
 ```
 
 The surgery circuits are also executed on small codes and compared with the ideal instrument
-(`compiler/test/fused_cx.ml`, `compiler/test/surgery_semantics.ml`).
+(`compiler/test/qppm_to_qec/fused_cx.ml`, `compiler/test/qppm_to_qec/surgery_semantics.ml`).
 
 ## 8. Details of layout, and the optional passes
 
@@ -433,7 +433,7 @@ On inputs that both accept, the two lowerings print the same bytes, by default a
   a fused Toffoli leaves.
 
 A quarter-rotation triple fuses to a CX in the order `Z_c X_t`, `Z_c`, `X_t`. With `fuse-cx-pair` the order
-`Z_c`, `Z_c X_t`, `X_t` fuses as well, to the same output (`compiler/test/fuse_cx_order.ml`).
+`Z_c`, `Z_c X_t`, `X_t` fuses as well, to the same output (`compiler/test/qppm_to_qec/fuse_cx_order.ml`).
 
 ### 8.8 Reads whose last writer is not known
 

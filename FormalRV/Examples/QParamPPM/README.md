@@ -55,7 +55,7 @@ program or the gadgets.
 From the repository root, with the OCaml environment of the [compiler guide](../../../compiler/README.md):
 
 ```sh
-(cd compiler && dune exec test/qec_corpus.exe -- ../FormalRV/Examples \
+(cd compiler && dune exec test/export/qec_corpus.exe -- ../FormalRV/Examples \
     --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv --check)
 lake build FormalRV.QParamSpecPPM.Pins.Pins
 ```

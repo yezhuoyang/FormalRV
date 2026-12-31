@@ -1,0 +1,13 @@
+(tests
+ (names
+  artifact_io_tests box_sums declared_steps heap_budget local_index_scaling normalization_sharing
+  packed_code_checks public_frames requires_defines spec_slicing sys_print)
+ (modules :standard \
+  external_codes_cli)
+ (libraries formalrv_compile unix))
+
+(test
+ (name external_codes_cli)
+ (modules external_codes_cli)
+ (libraries formalrv_compile test_support)
+ (action (run %{test} %{exe:../../bin/prepare_qec.exe})))

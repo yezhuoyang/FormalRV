@@ -29,7 +29,7 @@ value of its arguments, so the 2¹⁸ calls of `layer0` in one tree cost one ana
 
 Three Lean files hold inputs and outputs of small functions on expressions and schedules. Each file proves
 that the outputs agree with a rule that is proved in Lean for all inputs. The compiler has the first function
-(`compiler/test/index_cancellation.ml`); the outputs of the other two are stored data.
+(`compiler/test/export/index_cancellation.ml`); the outputs of the other two are stored data.
 
 | File | Outputs | Rule |
 |---|---:|---|
@@ -46,7 +46,7 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune build @test/runtest-index_cancellation)
+(cd compiler && dune build @test/export/runtest-index_cancellation)
 lake build FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs
 ```
 

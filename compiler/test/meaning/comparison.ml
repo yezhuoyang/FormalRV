@@ -31,7 +31,9 @@ let loop_forms =
 (* the first form in which the program does something else *)
 let other_statements params (file : Qppm_ast.qppm_file) : failure option =
   let bindings = List.filter (fun (name, _) -> List.mem name file.params) params in
-  let file, _ = Qppm_specialize.apply ~bindings file in
+  match Qppm_specialize.apply ~bindings file with
+  | exception Qppm_specialize.Refused m -> Some (Refused m)
+  | file, _ ->
   let statements = Statements.run file in
   List.find_map (fun (name, form) -> match form file with
     | None -> None
@@ -39,18 +41,13 @@ let other_statements params (file : Qppm_ast.qppm_file) : failure option =
     | Some _ -> Some (Different ("the statements after " ^ name))
     | exception error -> Some (Crashed (name ^ ": " ^ Printexc.to_string error))) loop_forms
 
-(* A wire that is outside its register whenever its statement runs is, in a valid program, in a statement that never
-   runs.  The compiler may refuse that. *)
-let in_dead_code m =
-  List.for_all (Prog.contains_sub "is outside the declared register") (String.split_on_char '\n' m)
-
 (** How the compiled form of [text] differs from the run of [steps] on [width] wires, if it does.  [params] gives the
     parameters their values, and [seed] chooses the outcomes. *)
 let failure ~seed ~params ~width ~steps text : failure option =
   let rng = Random.State.make [| seed |] in
   let source = Dense_state.run rng width steps in
   match compile text with
-  | exception Prog.Perr m -> if in_dead_code m then None else Some (Refused m)
+  | exception Prog.Perr m -> Some (Refused m)
   | exception error -> Some (Crashed (Printexc.to_string error))
   | text ->
       match Qppm_parse.parse_file text with

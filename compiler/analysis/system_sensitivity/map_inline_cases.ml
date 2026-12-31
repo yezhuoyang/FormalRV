@@ -409,7 +409,11 @@ let () =
      all-taken, so these rows also retain every correction's record read. *)
   let pinnacle_path="FormalRV/Audit/Pinnacle/Pinnacle.prog" in
   let pinnacle=Progc.load_prog pinnacle_path |> Prog.parse_file |> Progc.elaborate in
-  let leaves=List.filter(fun g->List.mem g.dname
+  (* `!at0!powerProduct` is `powerProduct` as `pnPhase` places it. *)
+  let authored name=match String.rindex_opt name '!' with
+    | None->name
+    | Some i->String.sub name(i+1)(String.length name-i-1) in
+  let leaves=List.filter(fun g->List.mem(authored g.dname)
     ["pnPhase";"powerProduct";"powerProductRelease"])pinnacle.fgadgets in
   let phase_file={pinnacle with fgadgets=leaves;fprograms=[]} in
   let rows file name arguments =

@@ -1,0 +1,19 @@
+(tests
+ (names
+  ancilla_rotations_tests carry_ahead_tests case_rotations_tests clifford_frames_tests grid_layers_tests loops_and_wires
+  qppm_specialize_tests record_frames_tests root_inline_tests zone_to_use_tests)
+ (modules :standard \
+  compose_interactions pauli_autoccz_tests)
+ (libraries formalrv_compile meaning qppm_sim qppm_statevector stage_reduce str test_support unix))
+
+(test
+ (name pauli_autoccz_tests)
+ (modules pauli_autoccz_tests)
+ (deps ../fixtures/psspc_toffoli.qppm)
+ (libraries formalrv_compile qppm_sim str))
+
+(test
+ (name compose_interactions)
+ (modules compose_interactions)
+ (deps ../../bin/prepare_qec.exe ../../bin/qec_sys_staged.exe ../fixtures/compose_adder.qppm ../fixtures/compose_g25.machine)
+ (libraries formalrv_compile stage_reduce test_support))

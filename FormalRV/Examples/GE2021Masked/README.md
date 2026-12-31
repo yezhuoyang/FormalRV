@@ -110,5 +110,5 @@ rules. The contract of `cPrepMasked` itself has no `resource_interface`.
 [`program.qec`](../../Audit/Resource/PaperInputs/GE2021/program.qec) with a small program around it. The
 workspace of an extraction has the size of its targets, also when their addresses are shifted by a parameter.
 [`index_equivalence.ml`](../../../compiler/lib/expr/index_equivalence.ml) compares such expressions without
-inserting values, and [its test](../../../compiler/test/index_equivalence.ml) includes the expression of this
+inserting values, and [its test](../../../compiler/test/expr/index_equivalence_tests.ml) includes the expression of this
 program.

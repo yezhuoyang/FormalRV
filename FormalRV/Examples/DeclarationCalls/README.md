@@ -43,13 +43,13 @@ From the repository root:
 dune runtest --root ftq_vm/ocaml
 cd compiler
 mkdir -p _scratch/calls
-dune exec test/declaration_calls.exe -- --export _scratch/calls
+dune exec test/export/declaration_calls.exe -- --export _scratch/calls
 ```
 
 - [`declaration_calls.cases`](../../../ftq_vm/ocaml/test/cases/declaration_calls.cases) validates the table. It
   refuses a missing argument (`ARITY`), a header with 13 addresses (`REGISTER_BOUNDS`) and two calls with
   overlapping addresses (`DOUBLE_ALLOCATION`).
-- [`declaration_calls.ml`](../../../compiler/test/declaration_calls.ml) tests the substitution and its errors,
+- [`declaration_calls.ml`](../../../compiler/test/export/declaration_calls.ml) tests the substitution and its errors,
   and writes `Bindings.lean` into the scratch folder.
 - [DeclarationCall.lean](../../Compile/Lowering/Calls/DeclarationCall.lean) proves that the substituted
   declaration has the same value for the caller as the declaration of the gadget with its parameters bound

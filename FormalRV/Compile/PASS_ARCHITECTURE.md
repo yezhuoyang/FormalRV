@@ -117,7 +117,7 @@ or support, a wrong magic species and a shortened output band.
 [Examples/CompilerExport](../Examples/CompilerExport/README.md) holds the controls of the single checks
 (`NativePlanCoverageControls`, `NativePlanOperandControls`, `NativePlanMeasurementControls`).
 
-The OCaml tests of these stages run with `dune build @test/runtest-NAME` in `compiler/`. The names are
+The OCaml tests of these stages run with `dune build @test/FOLDER/runtest-NAME` in `compiler/` for `test/FOLDER/NAME.ml`. The names are
 `source_passes`, `code_selection`, `measurement_manifest`, `call_summary_pass`, `lowering_plan`,
 `compact_plan`, `global_capacity`, `embedded_scope` and `qec_lowering_contracts`.
 

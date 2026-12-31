@@ -50,7 +50,7 @@ lake build FormalRV.Targets.Zhou2025
 and, from `compiler/`:
 
 ```text
-dune exec analysis/system_sensitivity/zhou_cases.bc
+dune exec analysis/system_sensitivity/zhou_cases.exe
 dune exec analysis/system_sensitivity/export_zhou.exe -- ../FormalRV/Audit/Zhou2025/Resource/Reports/AuthorModel.json
 ```
 

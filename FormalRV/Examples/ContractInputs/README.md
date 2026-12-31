@@ -27,5 +27,5 @@ units, malformed or incomplete profiles and duplicates are refused. The compiler
 gadget and prints it in the listing; the resource VM then checks each body against its contract. Compilation
 is not a resource proof.
 
-`compiler/test/system_contract_input.ml` tests the parser and the required contracts. No Lean module
+`compiler/test/qec_to_sys/system_contract_input.ml` tests the parser and the required contracts. No Lean module
 checks the files of this folder.

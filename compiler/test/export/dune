@@ -1,0 +1,228 @@
+(tests
+ (names
+  code_selection compiled_renaming declaration_calls declaration_loops extraction_targets
+  global_capacity index_cancellation loop_record_order public_calls qec_lowering_contracts
+  selector_bands sys_text_input_tests)
+ (modules :standard \
+  bound_walk_export call_return cat_cells_tests compact_plan embedded_scope guard_composition
+  lean_export_tests local_sequence lowering_plan port_overwrite program_relocation qec_corpus
+  qec_corpus_controls shared_parent source_effects)
+ (libraries formalrv_compile sys_statevector test_support unix))
+
+(executable
+ (name qec_corpus)
+ (modules qec_corpus)
+ (libraries formalrv_compile unix))
+
+(test
+ (name qec_corpus_controls)
+ (modules qec_corpus_controls)
+ (libraries formalrv_compile unix test_support)
+ (action (run %{test} %{exe:qec_corpus.exe} %{exe:bound_walk_export.exe})))
+
+(executable
+ (name lean_export_tests)
+ (modules lean_export_tests)
+ (libraries formalrv_compile))
+
+(executable
+ (name bound_walk_export)
+ (modules bound_walk_export)
+ (libraries formalrv_compile))
+
+(executable
+ (name guard_composition)
+ (modules guard_composition)
+ (libraries formalrv_compile))
+
+(executable
+ (name shared_parent)
+ (modules shared_parent)
+ (libraries formalrv_compile))
+
+(executable
+ (name port_overwrite)
+ (modules port_overwrite)
+ (libraries formalrv_compile))
+
+(executable
+ (name call_return)
+ (modules call_return)
+ (libraries formalrv_compile))
+
+(test
+ (name source_effects)
+ (modules source_effects)
+ (deps ../fixtures/translation/EffectLoop.qppm ../fixtures/translation/RecursiveEffect.qppm
+       ../fixtures/translation/RecursiveReturnEffect.qppm
+       ../fixtures/translation/RecursivePortPreservation.qppm)
+ (libraries formalrv_compile))
+
+(executable
+ (name local_sequence)
+ (modules local_sequence)
+ (libraries formalrv_compile))
+
+(executable
+ (name embedded_scope)
+ (modules embedded_scope)
+ (libraries formalrv_compile))
+
+(executable
+ (name program_relocation)
+ (modules program_relocation)
+ (libraries formalrv_compile))
+
+(test
+ (name lowering_plan)
+ (modules lowering_plan)
+ (deps ../fixtures/translation/RecursiveLoop.qppm
+       ../fixtures/translation/RecursivePortPreservation.qppm
+       ../fixtures/translation/RecursivePortRewrite.qppm
+       ../fixtures/translation/CallResources.qppm
+       ../fixtures/translation/UncalledRecursive.qppm
+       ../fixtures/translation/HeaderLoop.qppm
+       ../fixtures/translation/RecordSelection.qppm
+       ../fixtures/translation/AllocationBounds.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name compact_plan)
+ (modules compact_plan)
+ (deps (glob_files ../fixtures/translation/*.qppm))
+ (libraries formalrv_compile))
+
+(test
+ (name cat_cells_tests)
+ (modules cat_cells_tests)
+ (libraries formalrv_compile test_support)
+ (deps (universe))
+ (action (run %{test} %{exe:../../bin/prepare_qec.exe})))
+
+(rule
+ (alias runtest)
+ (deps ../../examples/memory.qppm ../../examples/checked_measurement.qppm ../../examples/checked_loop.qppm)
+ (action (run %{exe:lean_export_tests.exe} --check-exporter)))
+
+(rule
+ (alias runtest)
+ (deps ../../examples/checked_nested_guard.qppm ../../examples/checked_guarded_loop.qppm
+       ../../examples/checked_empty_guard.qppm)
+ (action (run %{exe:guard_composition.exe} ../../examples guard_composition_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/CallReturn.qppm)
+ (action (run %{exe:call_return.exe} ../fixtures/translation/CallReturn.qppm
+   call_return_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/PortOverwrite.qppm)
+ (action (run %{exe:port_overwrite.exe} ../fixtures/translation/PortOverwrite.qppm
+   port_overwrite_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/SharedParent.qppm)
+ (action (run %{exe:shared_parent.exe} ../fixtures/translation/SharedParent.qppm
+   shared_parent_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/EmbeddedScope.qppm ../../examples/checked_embedded_record_context.qppm)
+ (action (run %{exe:embedded_scope.exe} ../fixtures/translation/EmbeddedScope.qppm
+   embedded_scope_regression.lean ../../examples/checked_embedded_record_context.qppm)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/ParameterGap.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/ParameterGap.qppm
+   parameter_gap_regression.lean surface FormalRV.CompilerExportTests.ParameterGapFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/LoopGap.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/LoopGap.qppm
+   loop_gap_regression.lean surface FormalRV.CompilerExportTests.LoopGapFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/RotationContext.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/RotationContext.qppm
+   rotation_context_regression.lean surface FormalRV.CompilerExportTests.RotationContextFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/ChoiceRecords.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/ChoiceRecords.qppm
+   choice_records_regression.lean surface FormalRV.CompilerExportTests.ChoiceRecordsFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/NestedChoice.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/NestedChoice.qppm
+   nested_choice_regression.lean surface FormalRV.CompilerExportTests.NestedChoiceFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/NestedEmbedding.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/NestedEmbedding.qppm
+   nested_embedding_regression.lean surface FormalRV.CompilerExportTests.NestedEmbeddingFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/GuardNestedChoice.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/GuardNestedChoice.qppm
+   guard_nested_choice_regression.lean surface FormalRV.CompilerExportTests.GuardNestedChoiceFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/LocalSequence.qppm)
+ (action (run %{exe:local_sequence.exe} ../fixtures/translation/LocalSequence.qppm
+   local_sequence_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps ../../examples/checked_nested_records.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../../examples/checked_nested_records.qppm
+   nested_record_summary_regression.lean surface
+   FormalRV.CompilerExportTests.NestedRecordSummaryFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../../examples/checked_nested_indexed_records.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../../examples/checked_nested_indexed_records.qppm
+   nested_indexed_record_regression.lean surface
+   FormalRV.CompilerExportTests.NestedIndexedRecordFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/MultipleWriterRecords.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/MultipleWriterRecords.qppm
+   multiple_writer_records_regression.lean surface
+   FormalRV.CompilerExportTests.MultipleWriterRecordsFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/AffineLoopRecords.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/AffineLoopRecords.qppm
+   affine_loop_records_regression.lean surface FormalRV.CompilerExportTests.AffineLoopRecordsFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/MixedLoopRecords.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/MixedLoopRecords.qppm
+   mixed_loop_records_regression.lean surface FormalRV.CompilerExportTests.MixedLoopRecordsFixture)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/ScopedLoopParents.qppm ../fixtures/translation/GuardNestedChoice.qppm
+       ../fixtures/translation/CallReturn.qppm)
+ (action (run %{exe:program_relocation.exe} ../fixtures/translation program_relocation_regression.lean)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/ScopedLoopParents.qppm)
+ (action (run %{exe:../../bin/export_lean.exe} ../fixtures/translation/ScopedLoopParents.qppm
+   scoped_loop_parents_regression.lean steane FormalRV.CompilerExportTests.ScopedLoopParentsFixture)))

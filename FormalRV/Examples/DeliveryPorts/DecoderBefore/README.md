@@ -11,5 +11,5 @@ its intended input:
 | `symbolic_reversed` | `[n+1,n)` | A zero-trip loop for every natural $`n`$ |
 | `missing` | No input band | A decoder with no reads |
 
-[The refusal test](../../../../compiler/test/qec_refusals.ml) checks that the compiler refuses a
+[The refusal test](../../../../compiler/test/qppm_to_qec/qec_refusals.ml) checks that the compiler refuses a
 decoder without records. The listings are stored wrong files on purpose. **Do not regenerate them.**

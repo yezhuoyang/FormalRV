@@ -39,11 +39,11 @@ decoder they therefore run one after the other, although their bodies could over
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-public_frames)
+(cd compiler && dune build @test/syntax/runtest-public_frames)
 dune runtest --root ftq_vm/ocaml
 ```
 
-`compiler/test/public_frames.ml` checks the shifted addresses of all operand and record kinds. `ftq_vm/ocaml/test/cases/public_frames.cases` runs the
+`compiler/test/syntax/public_frames.ml` checks the shifted addresses of all operand and record kinds. `ftq_vm/ocaml/test/cases/public_frames.cases` runs the
 listings and changed copies of `parallel`:
 
 | Change | Verdict |

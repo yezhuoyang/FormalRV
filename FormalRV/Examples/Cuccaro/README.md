@@ -496,7 +496,7 @@ strict system-spec checker. An empty program does not execute `ccAdder`, and
 neither its census nor its machine declaration certifies a running adder's
 physical resource usage.
 
-The [compiler regression](../../../compiler/test/program_completeness.ml) checks on small
+The [compiler regression](../../../compiler/test/qppm_to_qec/program_completeness.ml) checks on small
 programs that calls and gadget bodies survive the compilation. It does not turn these
 saved library artifacts into a complete VM certificate.
 

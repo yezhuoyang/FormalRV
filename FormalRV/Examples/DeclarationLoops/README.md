@@ -35,13 +35,13 @@ From the repository root:
 dune runtest --root ftq_vm/ocaml
 cd compiler
 mkdir -p _scratch/loops
-dune exec test/declaration_loops.exe -- --export _scratch/loops
+dune exec test/export/declaration_loops.exe -- --export _scratch/loops
 ```
 
 - [`declaration_loops.cases`](../../../ftq_vm/ocaml/test/cases/declaration_loops.cases) validates the table. It
   refuses the too small sizes 8 and 1 (`REGISTER_BOUNDS`), a time budget of 199 ns (`PROGRAM_BUDGET`), a machine
   with too few gate slots (`CAPACITY_NOT_ADMITTED`) and two gates on one qubit at once (`QUBIT_BUSY`).
-- [`declaration_loops.ml`](../../../compiler/test/declaration_loops.ml) compares the bounds with 3960 single
+- [`declaration_loops.ml`](../../../compiler/test/export/declaration_loops.ml) compares the bounds with 3960 single
   iterations over all four registers, bounds a loop of 100 million trips, and writes `Bounds.lean` into the scratch
   folder.
 - [DeclarationCeiling.lean](../../Compile/Lowering/Loops/DeclarationCeiling.lean) proves that an accepted bound

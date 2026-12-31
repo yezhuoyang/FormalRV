@@ -21,5 +21,5 @@ To produce fresh comparison files, run from `compiler/`:
 
 ```powershell
 New-Item -ItemType Directory -Force _scratch/factory-review | Out-Null
-dune exec test/factory_representation.exe -- --export _scratch/factory-review
+dune exec test/inputs/factory_representation.exe -- --export _scratch/factory-review
 ```

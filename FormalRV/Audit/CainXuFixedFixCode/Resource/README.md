@@ -7,7 +7,7 @@
 
 | Milestone | State | Evidence |
 |---|---|---|
-| The criterion on the exact seed, the canonical representatives, the residual sector | done | [`Code/LP24c.report.json`](Code/LP24c.report.json), [Inputs](Inputs/README.md); `compiler/test/lp_canonical.ml` |
+| The criterion on the exact seed, the canonical representatives, the residual sector | done | [`Code/LP24c.report.json`](Code/LP24c.report.json), [Inputs](Inputs/README.md); `compiler/test/qec_admission/lp_canonical_tests.ml` |
 | The relation to the baseline's labels | done | [`Code/relation.json`](Code/relation.json): same checks, a symplectic change of basis, not a relabelling |
 | One parallel measurement gadget | done for a whole column; a two-block window is certified and compiled, without a VM verdict | 364 `Z` measurements in one window: 13,905,000 ns on 62,790 qubits (VM) ([Surgery](Surgery/README.md#single-windows)) |
 | A parallel Toffoli layer of the program's arithmetic | done, with unthickened windows | 9 windows, statements and systems admitted, every emitted row simulated: 1,310,247,000 ns on 1,213,180 qubits against 14,206,020,000 ns on 45,152 serially (VM) ([Surgery](Surgery/README.md#the-toffoli-layer)) |

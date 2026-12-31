@@ -344,7 +344,7 @@ outcomes  Pr[ P ] ≥ q - E_g - (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)
 ## 8. Checks
 
 ```sh
-cd compiler && dune test                              # among others test/frontend and test/fuzz: corner cases and
+cd compiler && dune test                              # among others test/prog_to_qppm and test/fuzz: corner cases and
                                                       # random programs, run before and after compilation
 compiler/_build/default/bin/prog_passes.exe check     # runs are maximal, every corpus unit equals its stored artifact
 lake build FormalRV.Descent.Passes.Ground.GroundSpec  # the endpoint and its specification form

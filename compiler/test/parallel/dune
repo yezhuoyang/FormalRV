@@ -1,0 +1,4 @@
+(tests
+ (names
+  work_pool_tests)
+ (libraries formalrv_compile))

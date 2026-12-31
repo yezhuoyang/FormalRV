@@ -35,12 +35,12 @@ The parity of no records is 0, so at `n = 0` the correction never runs.
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-selector_bands)
+(cd compiler && dune build @test/export/runtest-selector_bands)
 python3 -m unittest ftq_vm.test_selector_transport
 lake build FormalRV.Examples.SelectorTransport.Source
 ```
 
-- `compiler/test/selector_bands.ml` compares the printed range with the original on 2,048 combinations of start and
+- `compiler/test/export/selector_bands.ml` compares the printed range with the original on 2,048 combinations of start and
   length.
 - The Python test runs the compiled guard on 1,500 choices of `n`, `base`, `count` and record values, on a data qubit
   entangled with a second qubit, and compares the state with the source's meaning. With `c[0:n - 1]` the wrong X is
@@ -56,5 +56,5 @@ To write `actual.qec` and `Source.lean` again, use a scratch folder:
 
 ```sh
 mkdir -p compiler/_scratch/selectors
-(cd compiler && dune exec test/selector_bands.exe -- --export _scratch/selectors)
+(cd compiler && dune exec test/export/selector_bands.exe -- --export _scratch/selectors)
 ```

@@ -8,7 +8,7 @@ import FormalRV.Examples.EmittedExtraction.Nested
 # Compact native-plan exports and chunked artifact text
 
 This module checks the compact export format of native lowering plans, as exported by
-`compiler/test/compact_plan.ml`. For text lengths around the chunk boundaries (0, 255, 256, 257, 511,
+`compiler/test/export/compact_plan.ml`. For text lengths around the chunk boundaries (0, 255, 256, 257, 511,
 512, 513 and 768 characters) it proves that a chunked string literal, its reflected form and the proof
 text agree (`same_text`, `same_reflection`, `same_proof_text`). For the plans of `ReservationLoop`,
 `RecursiveLoop` and `NestedPortBounds` it proves that the shared and metadata-shared encodings equal the

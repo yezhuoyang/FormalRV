@@ -41,7 +41,7 @@ do.
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-qec_operand_families)
+(cd compiler && dune build @test/qec_admission/runtest-qec_operand_families_tests)
 dune runtest --root ftq_vm/ocaml
 ```
 

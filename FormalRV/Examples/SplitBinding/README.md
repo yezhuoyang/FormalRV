@@ -51,7 +51,7 @@ Each listing has the `.qec`, `.machine` and `.sysspec` it was compiled with besi
 From the repository root:
 
 ```sh
-(cd compiler && dune exec test/qec_refusals.exe)
+(cd compiler && dune exec test/qppm_to_qec/qec_refusals.exe)
 dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_split_binding ftq_vm.test_channel_schedule
 ```

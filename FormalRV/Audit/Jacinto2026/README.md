@@ -50,7 +50,7 @@ and, from `compiler/`:
 
 ```text
 dune exec analysis/system_sensitivity/jacinto_source_cases.exe
-dune exec analysis/system_sensitivity/jacinto_cases.bc
+dune exec analysis/system_sensitivity/jacinto_cases.exe
 dune exec analysis/system_sensitivity/export_jacinto.exe -- ../FormalRV/Audit/Jacinto2026/Resource/Reports/AuthorModel.json
 ```
 

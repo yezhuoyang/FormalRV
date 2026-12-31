@@ -46,7 +46,7 @@ of preparation. No magic factory is used. The schedule is not claimed to be the 
 | [`nested.qppm`](nested.qppm), [`nested.machine`](nested.machine) | The source and its test machine |
 | [`nested.qec`](nested.qec), [`nested.sysprog`](nested.sysprog) | Compiled stages. The listing has no `spec` blocks |
 | [`Source.lean`](Source.lean) | The source before and after renaming, as Lean data |
-| [`compiled_renaming.ml`](../../../compiler/test/compiled_renaming.ml) | The test that compiles the source |
+| [`compiled_renaming.ml`](../../../compiler/test/export/compiled_renaming.ml) | The test that compiles the source |
 
 The VM refuses the stored listing (`MISSING_SPEC`), because it states no budgets. The test writes `nested.qppm`,
 `nested.qec` and `Source.lean` into a scratch folder:
@@ -54,7 +54,7 @@ The VM refuses the stored listing (`MISSING_SPEC`), because it states no budgets
 ```sh
 cd compiler
 mkdir -p _scratch/renaming
-dune exec test/compiled_renaming.exe -- --export _scratch/renaming
+dune exec test/export/compiled_renaming.exe -- --export _scratch/renaming
 ```
 
 [LoopRenaming.lean](../../Compile/Source/LoopRenaming.lean) proves that a fresh renaming preserves every index

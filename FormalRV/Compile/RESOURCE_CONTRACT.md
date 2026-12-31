@@ -116,12 +116,12 @@ checks, a YY check, and changed copies that are refused), `DeliveryPorts`, `Publ
 `DeclarationCalls`. The module of the last one is outside the build targets.
 [FTQVM](../Examples/FTQVM/README.md) describes the listings that the resource VM runs.
 
-The OCaml tests run in `compiler/` with `dune build @test/runtest-NAME`:
+The OCaml tests run in `compiler/` with `dune build @test/FOLDER/runtest-NAME`:
 
 | Rule | Tests |
 |---|---|
 | Extraction and surgery circuits measure what they declare | `surgery_semantics`, `general_code` |
-| Decoder jobs | `decode_batch`, `decoder_latency`, `cell_decode` |
+| Decoder jobs | `decode_batch_tests`, `decoder_latency_tests`, `cell_decode` |
 | Guards | `guard_reservation`, `guard_after_read`, `table_guard_release` |
 | Refusals: bands, allocations, delivered states, factories, decoder jobs without records | `qec_refusals` |
 | Idle maintenance | `patch_maintenance`, `phased_maintenance`, `merge_maintenance` |

@@ -1,0 +1,14 @@
+(tests
+ (names
+  guard_reservation lp_canonical_tests magic_in_admission qec_call_projection qec_family_extent
+  qec_family_scope qec_operand_families_tests qec_scalar_scope_tests qec_text_input_tests record_parity_text
+  surgery_certificate surgery_syntax sys_scope_cache sys_scope_collision system_scope)
+ (modules :standard \
+  cover_gates)
+ (libraries formalrv_compile str sys_statevector))
+
+(test
+ (name cover_gates)
+ (modules cover_gates)
+ (deps (universe))
+ (libraries formalrv_compile test_support))

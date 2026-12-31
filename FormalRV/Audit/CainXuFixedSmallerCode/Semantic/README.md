@@ -16,7 +16,7 @@ baseline's bound under stochastic faults at the budget of this study's run. Buil
 
 | Step | Evidence in its place |
 |---|---|
-| The code: `LP36.qec` is the lifted-product code of its seed, with a canonical basis | OCaml: `Lp_canonical` builds it from the seed and `Code.check_wf` checks the declaration (commutation, rank, symplectic pairing); `compiler/test/lp_canonical.ml` |
+| The code: `LP36.qec` is the lifted-product code of its seed, with a canonical basis | OCaml: `Lp_canonical` builds it from the seed and `Code.check_wf` checks the declaration (commutation, rank, symplectic pairing); `compiler/test/qec_admission/lp_canonical_tests.ml` |
 | The lowering of the logical stage to code blocks (`.qppm` to `.qec`), serial or with windows | the lowering's own admission checks; for a window, the surgery certificate on its declared rows |
 | A window measures its products and nothing else, with complete frame corrections | OCaml: `Qec_surgery_certificate` (A-S1 to A-S6), on the ideal circuit |
 | The windowed stage of a gadget does the logical operations of its serial stage | OCaml: `Qec_window_trace` (`bin/window_trace.exe`): the same measurements, preparations, frame updates and record reads on every logical qubit, outcome and source cell, in the same order where two share one; run on every windowed stage of this study ([what it compares](../../../../docs/design/CANONICAL_LP_SURGERY.md#the-windowed-stage-against-the-serial-stage)). Not a Lean theorem |

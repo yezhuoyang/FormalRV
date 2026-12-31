@@ -1,0 +1,4 @@
+(tests
+ (names
+  order_facts pow_products simplex_points)
+ (libraries formalrv_compile zarith))

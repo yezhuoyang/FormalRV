@@ -55,7 +55,7 @@ The check covers names only: not whether a table exists, an index is in range or
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-qec_scalar_scope)
+(cd compiler && dune build @test/qec_admission/runtest-qec_scalar_scope_tests)
 dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Compile.Admission.QecScalarScope
 ```

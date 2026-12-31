@@ -73,7 +73,7 @@ which is no conflict because only one of them runs.
 
 The option `record-cases` (`Sysc_record_cases`) turns a guard and the negated guard on the same band into one
 case with the arms 1 and 0. The scheduler places both arms from one start, and the listing prints
-`case record <band>:`. Each arm keeps its own guard. The test is `compiler/test/record_cases.ml`.
+`case record <band>:`. Each arm keeps its own guard. The test is `compiler/test/qec_to_sys/record_cases.ml`.
 
 ## How it is checked
 

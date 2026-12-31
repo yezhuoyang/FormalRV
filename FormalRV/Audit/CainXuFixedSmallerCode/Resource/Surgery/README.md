@@ -37,7 +37,7 @@ unrolls a descending loop too now. The adder has 51 windows where it had 42, and
 
 `reproduce.sh OUT windows`; receipts in [`Windows/`](Windows). The first three rows are the three rows of the
 paper's resource table for this code (Table high-rate-two-body-addressable), which the generated windows match
-exactly; `compiler/test/lp_surgery.ml` asserts the match.
+exactly; `compiler/test/qppm_to_qec/lp_surgery_tests.ml` asserts the match.
 
 | Window | Products | Vertex checks | Ancilla qubits | Flux checks | Rows a round | Logical qubits kept | VM: runtime (ns) | VM: peak qubits |
 |---|---|---:|---:|---:|---:|---:|---:|---:|

@@ -114,6 +114,6 @@ FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR windows   
 FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR layer         # the Toffoli layer, serial and windowed, to VM verdicts (about 10 min, 6 GB)
 FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR adder         # the 8-bit adder, the same way
 FormalRV/Audit/CainXuFixedFixCode/Resource/Tools/reproduce.sh OUT_DIR full-windows  # the whole program lowered with windows (8 min)
-dune build --root compiler @test/runtest-lp_canonical @test/runtest-lp_surgery @test/runtest-lp_windows @test/runtest-family_range
+dune build --root compiler @test/qec_admission/runtest-lp_canonical_tests @test/qppm_to_qec/runtest-lp_surgery_tests @test/qec_to_sys/runtest-lp_windows @test/qec_to_sys/runtest-family_range
 lake build FormalRV.Targets.CainXuFixedFixCode
 ```
