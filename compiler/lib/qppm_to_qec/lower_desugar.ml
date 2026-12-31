@@ -13,12 +13,15 @@ open Qppm_ast
 
 let rec desugar (p : ast) : ast =
   match p with
-  | Meas (q, c) ->                                                        (* D-Meas *)
+  | Meas (q, c) ->
+      (* D-Meas *)
       MeasP ([ { reg = Q; kind = Z; qubit = q; sel = None } ], { creg = C; cidx = c })
-  | ForRangeH (v, lo, hi, b) -> ForRange (v, lo, hi, desugar b)           (* D-ForH *)
-  | Call (g, args, MapShift e) -> Embed (e, Call (g, args, MapId))        (* D-Place *)
-  | Nop | Call (_, _, MapId) | MeasP _ | ParityC _ | PrepMagic _ | PpmRot _
-  | FrameP _ | FrameC _ | Gate _ | Rot _ -> p
+  | ForRangeH (v, lo, hi, b) -> ForRange (v, lo, hi, desugar b) (* D-ForH *)
+  | Call (g, args, MapShift e) -> Embed (e, Call (g, args, MapId)) (* D-Place *)
+  | Nop
+  | Call (_, _, MapId)
+  | MeasP _ | ParityC _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _ ->
+      p
   | App (a, b) -> App (desugar a, desugar b)
   | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, desugar b)
   | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, desugar b)

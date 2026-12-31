@@ -6,16 +6,19 @@ open Gexpr
 type linear = Z.t * (idx * Z.t) list
 
 let add_term atom coefficient terms =
-  let old=Option.value ~default:Z.zero (List.assoc_opt atom terms) in
-  let coefficient=Z.add old coefficient in
-  let rest=List.remove_assoc atom terms in
-  if Z.equal coefficient Z.zero then rest else (atom,coefficient)::rest
+  let old = Option.value ~default:Z.zero (List.assoc_opt atom terms) in
+  let coefficient = Z.add old coefficient in
+  let rest = List.remove_assoc atom terms in
+  if Z.equal coefficient Z.zero then rest else (atom, coefficient) :: rest
 
-let plus (a,terms) (b,more) =
-  Z.add a b,List.fold_left(fun terms (atom,k)->add_term atom k terms) terms more
-let scale k (constant,terms) =
-  Z.mul k constant,List.filter(fun(_,v)->not(Z.equal v Z.zero))
-    (List.map(fun(atom,v)->atom,Z.mul k v) terms)
+let plus (a, terms) (b, more) =
+  (Z.add a b, List.fold_left (fun terms (atom, k) -> add_term atom k terms) terms more)
+
+let scale k (constant, terms) =
+  ( Z.mul k constant,
+    List.filter (fun (_, v) -> not (Z.equal v Z.zero)) (List.map (fun (atom, v) -> (atom, Z.mul k v)) terms)
+  )
+
 let minus a b = plus a (scale Z.minus_one b)
 
 (* [hyps] are facts [a <= b] the caller states (a program's `requires`).  A hypothesis is a
@@ -29,70 +32,87 @@ let minus a b = plus a (scale Z.minus_one b)
    `b <= c`.  Applied to a fixed point (nested monus) in a few rounds. *)
 let derived (hyps : (idx * idx) list) : (idx * idx) list =
   let fold e = try fold e with Refused _ -> e in
-  let step hs = List.filter_map (fun (l, r) ->
-    match fold l, fold r with
-    | Lit k, Sub (b, c) when k >= 1 -> Some (fold (Add (Lit k, c)), b)
-    | (Add (_, Lit k) as l), Sub (b, c) when k >= 1 -> Some (fold (Add (l, c)), b)
-    | Sub (b, c), Lit 0 -> Some (b, c)
-    | _ -> None) hs in
+  let step hs =
+    List.filter_map
+      (fun (l, r) ->
+        match (fold l, fold r) with
+        | Lit k, Sub (b, c) when k >= 1 -> Some (fold (Add (Lit k, c)), b)
+        | (Add (_, Lit k) as l), Sub (b, c) when k >= 1 -> Some (fold (Add (l, c)), b)
+        | Sub (b, c), Lit 0 -> Some (b, c)
+        | _ -> None)
+      hs
+  in
   let rec go n frontier acc =
-    if n = 0 || frontier = [] then acc else
-    let next = step frontier in go (n - 1) next (acc @ next) in
+    if n = 0 || frontier = [] then acc
+    else
+      let next = step frontier in
+      go (n - 1) next (acc @ next)
+  in
   go 3 hyps hyps
 
-let le_core ?(hyps=[]) ?(wide=false) left right =
+let le_core ?(hyps = []) ?(wide = false) left right =
   let hyps = derived hyps in
-  let budget=ref (if hyps=[] then 512 else 20000) in
-  let tick () = decr budget;if !budget<0 then raise Exit in
+  let budget = ref (if hyps = [] then 512 else 20000) in
+  let tick () =
+    decr budget;
+    if !budget < 0 then raise Exit
+  in
   let rec linear expression =
     tick ();
     match fold expression with
-    | Lit n when n>=0 -> Z.of_int n,[]
+    | Lit n when n >= 0 -> (Z.of_int n, [])
     | Lit _ -> raise Exit
-    | Add(a,b) -> plus (linear a) (linear b)
-    | Mul(Lit k,a) | Mul(a,Lit k) when k>=0 -> scale (Z.of_int k) (linear a)
-    | Sub(a,b) as whole ->
-        let difference=minus (linear a) (linear b) in
-        if nonnegative difference then difference else Z.zero,[whole,Z.one]
-    | atom -> Z.zero,[atom,Z.one]
-  and nonnegative ((constant,terms) as value) =
+    | Add (a, b) -> plus (linear a) (linear b)
+    | (Mul (Lit k, a) | Mul (a, Lit k)) when k >= 0 -> scale (Z.of_int k) (linear a)
+    | Sub (a, b) as whole ->
+        let difference = minus (linear a) (linear b) in
+        if nonnegative difference then difference else (Z.zero, [ (whole, Z.one) ])
+    | atom -> (Z.zero, [ (atom, Z.one) ])
+  and nonnegative ((constant, terms) as value) =
     tick ();
-    if Z.sign constant>=0 && List.for_all(fun(_,k)->Z.sign k>=0) terms then true else
-    (* For every natural n, 2^n >= n+1. Replacing a positive power term
+    if Z.sign constant >= 0 && List.for_all (fun (_, k) -> Z.sign k >= 0) terms then true
+    else
+      (* For every natural n, 2^n >= n+1. Replacing a positive power term
        by this lower bound can discharge a negative coefficient of n.
        Negative power coefficients cannot use this direction of the bound. *)
-    List.exists(function
-      | (Sub(a,_) as atom),k when Z.sign k<0 ->
-          (* a-b <= a, so a negative coefficient gives a lower bound
+      List.exists
+        (function
+          | (Sub (a, _) as atom), k when Z.sign k < 0 ->
+              (* a-b <= a, so a negative coefficient gives a lower bound
              after replacing the monus by a. This covers empty-loop endpoints. *)
-          let without=plus value (Z.zero,[atom,Z.neg k]) in
-          nonnegative(plus without (scale k (linear a)))
-      | (Pow(Lit 2,n) as atom),k when Z.sign k>0 ->
-          let without=plus value (Z.zero,[atom,Z.neg k]) in
-          nonnegative(plus without (scale k (plus (Z.one,[]) (linear n))))
-      | (Mul(a,b) as atom),k when Z.sign k>0 ->
-          let without=plus value (Z.zero,[atom,Z.neg k]) in
-          let using factor other =
-            nonnegative(minus (linear other) (Z.one,[])) &&
-            nonnegative(plus without (scale k (linear factor))) in
-          using a b || using b a
-      | (Div (a, Lit d) as atom),k when d>0 && Z.sign k<0 ->
-          (* a floor quotient with a negative coefficient is bounded above by the numerator *)
-          nonnegative(div_lowered value atom k a d)
-      | _ -> false) terms
+              let without = plus value (Z.zero, [ (atom, Z.neg k) ]) in
+              nonnegative (plus without (scale k (linear a)))
+          | (Pow (Lit 2, n) as atom), k when Z.sign k > 0 ->
+              let without = plus value (Z.zero, [ (atom, Z.neg k) ]) in
+              nonnegative (plus without (scale k (plus (Z.one, []) (linear n))))
+          | (Mul (a, b) as atom), k when Z.sign k > 0 ->
+              let without = plus value (Z.zero, [ (atom, Z.neg k) ]) in
+              let using factor other =
+                nonnegative (minus (linear other) (Z.one, []))
+                && nonnegative (plus without (scale k (linear factor)))
+              in
+              using a b || using b a
+          | (Div (a, Lit d) as atom), k when d > 0 && Z.sign k < 0 ->
+              (* a floor quotient with a negative coefficient is bounded above by the numerator *)
+              nonnegative (div_lowered value atom k a d)
+          | _ -> false)
+        terms
   (* The value with a floor quotient atom (coefficient k < 0) replaced by a stronger form.  With
      coefficient -1 (value = W - a/d): a/d <= W iff a <= d*W + d - 1, so d*W + (d-1) - a >= 0
      suffices; otherwise the real value a/d bounds the quotient above: d*W + k*a >= 0. *)
   and div_lowered value atom k a d =
-    let without=plus value (Z.zero,[atom,Z.neg k]) in
-    if Z.equal k Z.minus_one then
-      minus (plus (scale (Z.of_int d) without) (Z.of_int (d-1),[])) (linear a)
+    let without = plus value (Z.zero, [ (atom, Z.neg k) ]) in
+    if Z.equal k Z.minus_one then minus (plus (scale (Z.of_int d) without) (Z.of_int (d - 1), [])) (linear a)
     else plus (scale (Z.of_int d) without) (scale k (linear a))
   in
-  let forms = lazy (List.filter_map (fun (a,b) ->
-    try Some (minus (linear b) (linear a)) with Exit | Refused _ -> None) hyps) in
+  let forms =
+    lazy
+      (List.filter_map
+         (fun (a, b) -> try Some (minus (linear b) (linear a)) with Exit | Refused _ -> None)
+         hyps)
+  in
   let seen = Hashtbl.create 64 in
-  let canon (c,terms) = c, List.sort compare terms in
+  let canon (c, terms) = (c, List.sort compare terms) in
   (* Some hypothesis of any solution has a negative coefficient on each negative atom x of the
      goal (the goal's -x can only be cancelled by one), so the search branches only on the
      hypotheses that do, for the negative atom with the fewest of them.  Iterative deepening
@@ -100,51 +120,75 @@ let le_core ?(hyps=[]) ?(wide=false) left right =
   (* a floor quotient with a negative coefficient is replaced by its real value (see
      `nonnegative`) before hypotheses are subtracted, so they can bound the numerator *)
   let rec lower_div ((_, terms) as value) =
-    match List.find_opt (function (Div (_, Lit d), k) -> d>0 && Z.sign k<0 | _ -> false) terms with
-    | Some ((Div (a, Lit d) as atom), k) ->
-        lower_div (div_lowered value atom k a d)
-    | _ -> value in
+    match List.find_opt (function Div (_, Lit d), k -> d > 0 && Z.sign k < 0 | _ -> false) terms with
+    | Some ((Div (a, Lit d) as atom), k) -> lower_div (div_lowered value atom k a d)
+    | _ -> value
+  in
   let rec with_hyps value depth =
     let value = lower_div value in
-    nonnegative value ||
-    (depth>0 && (let key = canon value in
+    nonnegative value
+    || depth > 0
+       &&
+       let key = canon value in
        match Hashtbl.find_opt seen key with
-       | Some d when d>=depth -> false
-       | _ ->
-         Hashtbl.replace seen key depth;
-         tick ();
-         let candidates atom = List.filter (fun (_,hterms) ->
-           match List.assoc_opt atom hterms with Some k -> Z.sign k<0 | None -> false)
-           (Lazy.force forms) in
-         let options = List.filter_map (fun (atom,k) ->
-           if Z.sign k<0 then (match candidates atom with [] -> None | cs -> Some (atom,k,cs)) else None)
-           (snd value) in
-         match List.sort (fun (_,_,a) (_,_,b) -> compare (List.length a) (List.length b)) options with
-         | [] ->
-             (* [wide]: nothing to cancel (only a negative constant, or atoms a hypothesis bounds from
+       | Some d when d >= depth -> false
+       | _ -> (
+           Hashtbl.replace seen key depth;
+           tick ();
+           let candidates atom =
+             List.filter
+               (fun (_, hterms) ->
+                 match List.assoc_opt atom hterms with Some k -> Z.sign k < 0 | None -> false)
+               (Lazy.force forms)
+           in
+           let options =
+             List.filter_map
+               (fun (atom, k) ->
+                 if Z.sign k < 0 then match candidates atom with [] -> None | cs -> Some (atom, k, cs)
+                 else None)
+               (snd value)
+           in
+           match List.sort (fun (_, _, a) (_, _, b) -> compare (List.length a) (List.length b)) options with
+           | [] ->
+               (* [wide]: nothing to cancel (only a negative constant, or atoms a hypothesis bounds from
                 below): subtract a hypothesis that removes a positive atom of the goal, as in
                 `q >= 96` from `a <= q + b`, whose rest the next steps bound *)
-             wide &&
-             List.exists (fun (atom,k) ->
-               Z.sign k>0 &&
-               List.exists (fun (h:linear) ->
-                 (match List.assoc_opt atom (snd h) with Some hk -> Z.sign hk>0 | None -> false)
-                 && with_hyps (minus value h) (depth-1)) (Lazy.force forms)) (snd value)
-         | (atom,k,cs) :: _ ->
-             (* a hypothesis cancelling the atom d times over is used as many times as its
+               wide
+               && List.exists
+                    (fun (atom, k) ->
+                      Z.sign k > 0
+                      && List.exists
+                           (fun (h : linear) ->
+                             (match List.assoc_opt atom (snd h) with
+                             | Some hk -> Z.sign hk > 0
+                             | None -> false)
+                             && with_hyps (minus value h) (depth - 1))
+                           (Lazy.force forms))
+                    (snd value)
+           | (atom, k, cs) :: _ ->
+               (* a hypothesis cancelling the atom d times over is used as many times as its
                 negative coefficient k needs at once (ceil (-k / d)), else once: a chain as
                 long as the coefficient would exceed the search depth *)
-             List.exists (fun h ->
-               let d = Z.neg (List.assoc atom (snd h)) in
-               let m = Z.cdiv (Z.neg k) d in
-               (Z.gt m Z.one && with_hyps (minus value (scale m h)) (depth-1))
-               || with_hyps (minus value h) (depth-1)) cs)) in
+               List.exists
+                 (fun h ->
+                   let d = Z.neg (List.assoc atom (snd h)) in
+                   let m = Z.cdiv (Z.neg k) d in
+                   (Z.gt m Z.one && with_hyps (minus value (scale m h)) (depth - 1))
+                   || with_hyps (minus value h) (depth - 1))
+                 cs)
+  in
   let search goal =
-    let rec deepen d = d<=10 && (Hashtbl.reset seen; with_hyps goal d || deepen (d+1)) in
-    deepen 0 in
+    let rec deepen d =
+      d <= 10
+      &&
+      (Hashtbl.reset seen;
+       with_hyps goal d || deepen (d + 1))
+    in
+    deepen 0
+  in
   try
     let goal = minus (linear right) (linear left) in
-    if hyps=[] then nonnegative goal else search goal
+    if hyps = [] then nonnegative goal else search goal
   with Exit | Refused _ -> false
 
 (* Path-sensitive conditionals.
@@ -154,67 +198,86 @@ let le_core ?(hyps=[]) ?(wide=false) left right =
    branch's value everywhere (goal and hypotheses).  Both branches must prove the goal, so a
    fact holds exactly where it holds on every path.  Nothing is assumed beyond the stated
    hypotheses; the number of nested splits is bounded and a deeper goal is not proved. *)
-type branch = { node : idx; then_ : idx * (idx * idx) list; else_ : idx * (idx * idx) list
-              ; positive : (idx * idx) option }   (* [Some (b, a)]: the else case needs b <= a to fail *)
+type branch = {
+  node : idx;
+  then_ : idx * (idx * idx) list;
+  else_ : idx * (idx * idx) list;
+  positive : (idx * idx) option;
+}
+(* [Some (b, a)]: the else case needs b <= a to fail *)
 
 let is_bracket = function
-  | Sub (Lit 1, Sub (Lit 1, d)) -> (match d with Lit _ -> false | _ -> true)
+  | Sub (Lit 1, Sub (Lit 1, d)) -> ( match d with Lit _ -> false | _ -> true)
   | _ -> false
 
 (* A conditional node: `IfLt`, or the Iverson bracket `1 - (1 - d)` (1 iff d >= 1, else 0) that the
    index language writes for a comparison (`Gexpr.lt_i`). *)
-let branch_of (e : idx) : branch option = match e with
-  | IfLt (a, b, x, y) -> Some { node = e; then_ = (x, [ Add (a, Lit 1), b ]); else_ = (y, [ b, a ]); positive = None }
+let branch_of (e : idx) : branch option =
+  match e with
+  | IfLt (a, b, x, y) ->
+      Some { node = e; then_ = (x, [ (Add (a, Lit 1), b) ]); else_ = (y, [ (b, a) ]); positive = None }
   | _ when is_bracket e ->
-      let d = (match e with Sub (_, Sub (_, d)) -> d | _ -> assert false) in
-      Some { node = e; then_ = (Lit 1, [ Lit 1, d ]); else_ = (Lit 0, [ d, Lit 0 ]); positive = None }
+      let d = match e with Sub (_, Sub (_, d)) -> d | _ -> assert false in
+      Some { node = e; then_ = (Lit 1, [ (Lit 1, d) ]); else_ = (Lit 0, [ (d, Lit 0) ]); positive = None }
   | _ -> None
 
 let rec find_branch (e : idx) : branch option =
   match branch_of e with
   | Some b -> Some b
-  | None -> match e with
-    | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
-    | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-        (match find_branch a with Some r -> Some r | None -> find_branch b)
-    | Arr (_, x) | TableMax (_, x) -> find_branch x
+  | None -> (
+      match e with
+      | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
+      | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> (
+          match find_branch a with Some r -> Some r | None -> find_branch b)
+      | Arr (_, x) | TableMax (_, x) -> find_branch x)
 
 (* A monus `Sub (a, b)` is a - b when b <= a and 0 otherwise.  Its first (innermost, leftmost)
    occurrence is cased: b <= a, where the monus is a fresh variable q with q + b = a, or a < b,
    where it is 0. *)
 let monus_counter = ref 0
+
 let rec find_monus (e : idx) : branch option =
-  let inner = match e with
+  let inner =
+    match e with
     | Lit _ | Var _ | RecBand _ | Sum _ | IfLt _ -> None
-    | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-        (match find_monus a with Some r -> Some r | None -> find_monus b)
-    | Arr (_, x) | TableMax (_, x) -> find_monus x in
-  match inner, e with
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> (
+        match find_monus a with Some r -> Some r | None -> find_monus b)
+    | Arr (_, x) | TableMax (_, x) -> find_monus x
+  in
+  match (inner, e) with
   | Some r, _ -> Some r
-  | None, Sub (a, b) when not (is_bracket e) && (match a, b with Lit _, Lit _ -> false | _ -> true) ->
+  | None, Sub (a, b) when (not (is_bracket e)) && match (a, b) with Lit _, Lit _ -> false | _ -> true ->
       incr monus_counter;
       let q = Var (Printf.sprintf "rv_mq%d" !monus_counter) in
-      Some { node = e
-           ; then_ = (q, [ a, Add (q, b); Add (q, b), a ])
-           ; else_ = (Lit 0, [ Add (a, Lit 1), b ]); positive = Some (b, a) }
+      Some
+        {
+          node = e;
+          then_ = (q, [ (a, Add (q, b)); (Add (q, b), a) ]);
+          else_ = (Lit 0, [ (Add (a, Lit 1), b) ]);
+          positive = Some (b, a);
+        }
   | None, _ -> None
 
 let rec replace_node (target : idx) (by : idx) (e : idx) : idx =
-  if e == target then by else
-  match e with
-  | IfLt _ | Sub _ when e = target -> by
-  | Lit _ | Var _ | RecBand _ | Sum _ -> e
-  | Add (a, b) -> Add (replace_node target by a, replace_node target by b)
-  | Sub (a, b) -> Sub (replace_node target by a, replace_node target by b)
-  | Mul (a, b) -> Mul (replace_node target by a, replace_node target by b)
-  | Pow (a, b) -> Pow (replace_node target by a, replace_node target by b)
-  | Div (a, b) -> Div (replace_node target by a, replace_node target by b)
-  | Mod (a, b) -> Mod (replace_node target by a, replace_node target by b)
-  | Arr (n, x) -> Arr (n, replace_node target by x)
-  | TableMax (n, x) -> TableMax (n, replace_node target by x)
-  | IfLt (a, b, x, y) ->
-      IfLt (replace_node target by a, replace_node target by b,
-            replace_node target by x, replace_node target by y)
+  if e == target then by
+  else
+    match e with
+    | (IfLt _ | Sub _) when e = target -> by
+    | Lit _ | Var _ | RecBand _ | Sum _ -> e
+    | Add (a, b) -> Add (replace_node target by a, replace_node target by b)
+    | Sub (a, b) -> Sub (replace_node target by a, replace_node target by b)
+    | Mul (a, b) -> Mul (replace_node target by a, replace_node target by b)
+    | Pow (a, b) -> Pow (replace_node target by a, replace_node target by b)
+    | Div (a, b) -> Div (replace_node target by a, replace_node target by b)
+    | Mod (a, b) -> Mod (replace_node target by a, replace_node target by b)
+    | Arr (n, x) -> Arr (n, replace_node target by x)
+    | TableMax (n, x) -> TableMax (n, replace_node target by x)
+    | IfLt (a, b, x, y) ->
+        IfLt
+          ( replace_node target by a,
+            replace_node target by b,
+            replace_node target by x,
+            replace_node target by y )
 
 let split_limit = 8
 
@@ -222,33 +285,48 @@ let split_limit = 8
    at most [split_limit] deep and [case_budget] cases in all. *)
 let case_budget = 128
 
-(** [monus]: also case every monus of the goal (b <= a, or a < b), for callers that decide a
-    bound under facts (family membership). *)
-let le ?(hyps=[]) ?(monus=false) left right =
-  if (try le_core ~hyps ~wide:monus left right with Refused _ -> false) then true else
-  let cases = ref case_budget in
-  let rec go depth hyps left right =
-    let found = match find_branch left with
-      | Some n -> Some n
-      | None -> match find_branch right with
+(** [monus]: also case every monus of the goal (b <= a, or a < b), for callers that decide a bound under facts
+    (family membership). *)
+let le ?(hyps = []) ?(monus = false) left right =
+  if try le_core ~hyps ~wide:monus left right with Refused _ -> false then true
+  else
+    let cases = ref case_budget in
+    let rec go depth hyps left right =
+      let found =
+        match find_branch left with
         | Some n -> Some n
-        | None -> match List.find_map (fun (a, b) ->
-            match find_branch a with Some n -> Some n | None -> find_branch b) hyps with
-          | Some n -> Some n
-          | None when monus ->
-              (match find_monus left with Some n -> Some n | None -> find_monus right)
-          | None -> None in
-    match found with
-    | None -> decr cases; !cases >= 0 && (try le_core ~hyps ~wide:monus left right with Refused _ -> false)
-    | Some br ->
-        depth < split_limit &&
-        (let case (value, facts) =
-           let sub = replace_node br.node value in
-           go (depth + 1) (facts @ List.map (fun (p, q) -> sub p, sub q) hyps) (sub left) (sub right) in
-         (* a monus whose subtrahend is provably at most its minuend is the difference: the other
+        | None -> (
+            match find_branch right with
+            | Some n -> Some n
+            | None -> (
+                match
+                  List.find_map
+                    (fun (a, b) -> match find_branch a with Some n -> Some n | None -> find_branch b)
+                    hyps
+                with
+                | Some n -> Some n
+                | None when monus -> (
+                    match find_monus left with Some n -> Some n | None -> find_monus right)
+                | None -> None))
+      in
+      match found with
+      | None -> (
+          decr cases;
+          !cases >= 0 && try le_core ~hyps ~wide:monus left right with Refused _ -> false)
+      | Some br ->
+          depth < split_limit
+          &&
+          let case (value, facts) =
+            let sub = replace_node br.node value in
+            go (depth + 1) (facts @ List.map (fun (p, q) -> (sub p, sub q)) hyps) (sub left) (sub right)
+          in
+          (* a monus whose subtrahend is provably at most its minuend is the difference: the other
             case (the monus 0, a < b) is infeasible and needs no proof *)
-         let always = match br.positive with
-           | Some (b, a) -> (try le_core ~hyps ~wide:monus b a with Refused _ -> false)
-           | None -> false in
-         case br.then_ && (always || case br.else_)) in
-  go 0 hyps left right
+          let always =
+            match br.positive with
+            | Some (b, a) -> ( try le_core ~hyps ~wide:monus b a with Refused _ -> false)
+            | None -> false
+          in
+          case br.then_ && (always || case br.else_)
+    in
+    go 0 hyps left right

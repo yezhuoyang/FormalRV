@@ -18,30 +18,31 @@
 open Qppm_ast
 
 let enabled () = !(Optional_passes.read_frames.cell)
-
-let rec list_of = function
-  | App (a, b) -> list_of a @ list_of b
-  | Nop -> []
-  | x -> [ x ]
-
+let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 let same_site a b = a.creg = b.creg && Cnot_conj.same a.cidx b.cidx
-
 let count = ref 0
 
 (* The 16 items at the head of [items], when they are H q; M(Z_q) -> r and no guard on r comes next. *)
 let window (items : ast list) =
   match Toggle_fold.split_at 16 items with
-  | Some (read, rest) ->
-      (match Measurement_lowering.match_reset_read (read @ [ (match List.nth read 15 with
-         | MeasP ([ z ], r) -> Cond (r, FrameP [ { z with kind = X } ])
-         | Meas (q, dst) -> Cond ({ creg = C; cidx = dst }, FrameP [ { qubit = q; kind = X; reg = Q; sel = None } ])
-         | _ -> Nop) ]) with
-       | Some (q, r, _, _) ->
-           let guarded = match rest with
-             | Cond (s, _) :: _ | CondNot (s, _) :: _ -> same_site s r
-             | _ -> false in
-           if guarded then None else Some (read, { q with kind = X; sel = None }, r, rest)
-       | None -> None)
+  | Some (read, rest) -> (
+      match
+        Measurement_lowering.match_reset_read
+          (read
+          @ [
+              (match List.nth read 15 with
+              | MeasP ([ z ], r) -> Cond (r, FrameP [ { z with kind = X } ])
+              | Meas (q, dst) ->
+                  Cond ({ creg = C; cidx = dst }, FrameP [ { qubit = q; kind = X; reg = Q; sel = None } ])
+              | _ -> Nop);
+            ])
+      with
+      | Some (q, r, _, _) ->
+          let guarded =
+            match rest with Cond (s, _) :: _ | CondNot (s, _) :: _ -> same_site s r | _ -> false
+          in
+          if guarded then None else Some (read, { q with kind = X; sel = None }, r, rest)
+      | None -> None)
   | None -> None
 
 let rec rewrite (p : ast) : ast = seq_all (block (list_of p))
@@ -51,10 +52,7 @@ and block (items : ast list) : ast list =
   | Some (read, x, r, rest) ->
       incr count;
       read @ [ Cond (r, FrameP [ x ]); Cond (r, FrameP [ x ]) ] @ block rest
-  | None ->
-      match items with
-      | [] -> []
-      | x :: rest -> inner x :: block rest
+  | None -> ( match items with [] -> [] | x :: rest -> inner x :: block rest)
 
 and inner = function
   | ForRange (v, a, b, p) -> ForRange (v, a, b, rewrite p)

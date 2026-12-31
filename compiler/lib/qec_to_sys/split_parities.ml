@@ -12,8 +12,7 @@ open Sysc_ir
 let count = ref 0
 
 (** The records that one operation reads beside the one that it writes. *)
-let reads (m : Sysc_machine.t) : int =
-  Sysc_machine.(m.classical_bw * m.frame_ns / 1000) - 1
+let reads (m : Sysc_machine.t) : int = Sysc_machine.(m.classical_bw * m.frame_ns / 1000) - 1
 
 let width = function BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> fold len | BS _ -> Lit 1
 
@@ -26,25 +25,34 @@ let steps (v, n, mask, bands, written) ~term : prog =
     | BQ (k, lo, len) -> BQ (k, put lo, put len)
     | BI (g, lo, len) -> BI (g, put lo, put len)
     | BA (k, lo, len) -> BA (k, put lo, put len)
-    | BS (r, i) -> BS (r, put i) in
+    | BS (r, i) -> BS (r, put i)
+  in
   let one_term mask bands written bits = Op (Parity (v, Lit 1, mask, bands, written, bits)) in
   seq_all
-    [ IDef (group, fold (Sub (twice n, Lit 1)), Rec)
-    ; For (j, Lit 0, n, one_term (put mask) (List.map band bands) (at (Var j)) (Lit term))
-    ; For (j, Lit 0, before_last,
-           Op (Parity (v, Lit 2, Lit 1, [ at (Add (twice (Var j), Var v)) ], at (Add (n, Var j)), Lit 2)))
-    ; one_term (Lit 1) [ at (twice before_last) ] written (Lit 1) ]
+    [
+      IDef (group, fold (Sub (twice n, Lit 1)), Rec);
+      For (j, Lit 0, n, one_term (put mask) (List.map band bands) (at (Var j)) (Lit term));
+      For
+        ( j,
+          Lit 0,
+          before_last,
+          Op (Parity (v, Lit 2, Lit 1, [ at (Add (twice (Var j), Var v)) ], at (Add (n, Var j)), Lit 2)) );
+      one_term (Lit 1) [ at (twice before_last) ] written (Lit 1);
+    ]
 
 let rec apply ~reads (p : prog) : prog =
   let go = apply ~reads in
   match p with
-  | Op (Parity (v, n, mask, bands, written, bits)) ->
+  | Op (Parity (v, n, mask, bands, written, bits)) -> (
       let fits = match fold bits with Lit bits -> bits <= reads | _ -> false in
-      let term = List.fold_left (fun sum b -> match sum, width b with
-        | Some sum, Lit w -> Some (sum + w) | _ -> None) (Some 0) bands in
-      (match term with
-       | Some term when (not fits) && term <= reads && reads >= 2 -> steps (v, n, mask, bands, written) ~term
-       | _ -> p)
+      let term =
+        List.fold_left
+          (fun sum b -> match (sum, width b) with Some sum, Lit w -> Some (sum + w) | _ -> None)
+          (Some 0) bands
+      in
+      match term with
+      | Some term when (not fits) && term <= reads && reads >= 2 -> steps (v, n, mask, bands, written) ~term
+      | _ -> p)
   | Seq _ -> seq_all (List.map go (items p))
   | For (v, lo, hi, b) -> For (v, lo, hi, go b)
   | Guard (bands, b) -> Guard (bands, go b)

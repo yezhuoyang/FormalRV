@@ -21,17 +21,23 @@ let () =
   let n = Var "n" in
   let start c = Add (Mul (Lit 40, n), Lit c) and finish c = Add (Mul (Lit 30, n), Lit c) in
   let proved = Hashtbl.create 8 and asked = ref 0 in
-  let prove a b = incr asked; Sysc_prove.geq a b in
+  let prove a b =
+    incr asked;
+    Sysc_prove.geq a b
+  in
   let after a b = Scope_order.after_by_forms proved prove a b in
   check "40n + 100 is no earlier than 30n + 50, by the prover" (after (start 100) (finish 50) && !asked = 1);
   check "a pair of those forms further apart is not asked"
-    (after (start 200) (finish 50) && after (start 100) (finish 40) && after (start 100) (finish 50) && !asked = 1);
+    (after (start 200) (finish 50)
+    && after (start 100) (finish 40)
+    && after (start 100) (finish 50)
+    && !asked = 1);
   check "a closer pair is asked" (after (start 60) (finish 50) && !asked = 2);
   check "and stands for the pairs between" (after (start 70) (finish 55) && !asked = 2);
-  check "a pair out of order is asked and not proved" (not (after (start 10) (finish 50)) && !asked = 3);
-  check "and is not kept" (not (after (start 10) (finish 50)) && !asked = 4);
+  check "a pair out of order is asked and not proved" ((not (after (start 10) (finish 50))) && !asked = 3);
+  check "and is not kept" ((not (after (start 10) (finish 50))) && !asked = 4);
   check "nor does it undo what was proved" (after (start 60) (finish 50) && !asked = 4);
-  check "the forms swapped are another pair" (not (after (finish 100) (start 0)) && !asked = 5);
+  check "the forms swapped are another pair" ((not (after (finish 100) (start 0))) && !asked = 5);
   check "other forms are another pair" (after (Mul (Lit 50, n)) (finish 0) && !asked = 6);
   (* the span check *)
   let zero = { S.t_data = Lit 0; t_anc = Lit 0; t_c = Lit 0; t_syn = Lit 0 } in
@@ -39,8 +45,11 @@ let () =
   let spans (g : S.gadget) =
     let r = { K.span_proved = 0; span_not_compared = 0; span_open = [] } in
     K.c6_spans ~dur:(fun _ -> Lit 10) r [ g ];
-    (r.K.span_proved, r.K.span_not_compared, List.length r.K.span_open) in
-  let unit_ span body = { S.gname = "g"; gformals = [ "n"; "d" ]; gspan = span; gbody = S.seq_all body; gtotals = zero } in
+    (r.K.span_proved, r.K.span_not_compared, List.length r.K.span_open)
+  in
+  let unit_ span body =
+    { S.gname = "g"; gformals = [ "n"; "d" ]; gspan = span; gbody = S.seq_all body; gtotals = zero }
+  in
   let span = Add (Mul (Lit 100, n), Lit 1000) in
   let at c = op (Add (Mul (Lit 40, n), Lit c)) in
   check "three ends of one form within the span: all proved"
@@ -54,4 +63,5 @@ let () =
   let arms = S.Case (presence, [ (1, S.seq_all [ op (Lit 10); op (Lit 50) ]); (0, op (Lit 20)) ]) in
   check "an arm's proof does not stand for another arm's ends"
     (spans (unit_ (Mul (Lit 100, Var "d")) [ arms ]) = (2, 0, 1));
-  print_endline "ok   c6 forms: the order check's pairs of forms; the span check's largest end of a form; controls"
+  print_endline
+    "ok   c6 forms: the order check's pairs of forms; the span check's largest end of a form; controls"

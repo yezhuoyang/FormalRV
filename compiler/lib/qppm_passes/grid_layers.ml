@@ -87,7 +87,7 @@ let rec subst_ast v r p =
   | CondNot (c, b) -> CondNot (subst_site v r c, sa b)
   | Embed (e, b) -> Embed (s e, sa b)
   | Call (n, args, m) ->
-      Call (n, List.map s args, (match m with MapId -> MapId | MapShift e -> MapShift (s e)))
+      Call (n, List.map s args, match m with MapId -> MapId | MapShift e -> MapShift (s e))
   | MeasP (fs, c) -> MeasP (List.map (subst_factor v r) fs, subst_site v r c)
   | ParityC (x, n, src, mask, dst) ->
       if String.equal x v then ParityC (x, s n, src, mask, subst_site v r dst)
@@ -95,8 +95,17 @@ let rec subst_ast v r p =
   | Meas (q, d) -> Meas (s q, s d)
   | PrepMagic (sp, e) -> PrepMagic (sp, s e)
   | PpmRot x ->
-      PpmRot { x with paxis = List.map (subst_factor v r) x.paxis; pexp = s x.pexp; pmagic = s x.pmagic;
-               anc_lo = s x.anc_lo; anc_hi = s x.anc_hi; c_lo = s x.c_lo; c_hi = s x.c_hi }
+      PpmRot
+        {
+          x with
+          paxis = List.map (subst_factor v r) x.paxis;
+          pexp = s x.pexp;
+          pmagic = s x.pmagic;
+          anc_lo = s x.anc_lo;
+          anc_hi = s x.anc_hi;
+          c_lo = s x.c_lo;
+          c_hi = s x.c_hi;
+        }
   | FrameP fs -> FrameP (List.map (subst_factor v r) fs)
   | FrameC fs -> FrameC (List.map (subst_factor v r) fs)
   | Gate _ | Rot _ -> raise (Unsupported "a circuit leaf inside a grid")
@@ -112,53 +121,76 @@ let check_trip a b body =
   let t = { written = []; anc = []; foreign = [] } in
   let both e = mentions a e && mentions b e in
   let data e =
-    match mentions a e, mentions b e with
+    match (mentions a e, mentions b e) with
     | true, false | false, true -> ()
-    | _ -> fail "a data index names both or neither of the grid's binders" in
+    | _ -> fail "a data index names both or neither of the grid's binders"
+  in
   (* A read of a record the trip wrote before it, or of a register the nest never writes
      (checked once the whole trip is known). *)
   let own_read (c : csite) =
     if not (List.exists (fun (r, i) -> r = c.creg && i = c.cidx) t.written) then
-      t.foreign <- c.creg :: t.foreign in
+      t.foreign <- c.creg :: t.foreign
+  in
   let write (c : csite) =
     if not (both c.cidx) then fail "a trip writes a record not indexed by both binders";
-    t.written <- (c.creg, c.cidx) :: t.written in
+    t.written <- (c.creg, c.cidx) :: t.written
+  in
   let factor ~frame (f : pfactor) =
     Option.iter own_read f.sel;
     match f.reg with
-    | Q -> if f.kind <> Z then fail "a %s on the data register is not diagonal"
-             (if frame then "frame factor" else "measured factor");
-           data f.qubit
-    | Anc -> if not (both f.qubit) then fail "an ancilla not indexed by both binders" in
+    | Q ->
+        if f.kind <> Z then
+          fail "a %s on the data register is not diagonal"
+            (if frame then "frame factor" else "measured factor");
+        data f.qubit
+    | Anc -> if not (both f.qubit) then fail "an ancilla not indexed by both binders"
+  in
   let rec go = function
     | Nop -> ()
-    | App (x, y) -> go x; go y
-    | Ite (_, x, y) -> go x; go y
-    | Cond (c, x) -> own_read c; go x
-    | CondNot (c, x) -> own_read c; go x
-    | MeasP (fs, dst) -> List.iter (factor ~frame:false) fs; write dst
-    | Meas (q, d) -> data q; write { creg = C; cidx = d }
+    | App (x, y) ->
+        go x;
+        go y
+    | Ite (_, x, y) ->
+        go x;
+        go y
+    | Cond (c, x) ->
+        own_read c;
+        go x
+    | CondNot (c, x) ->
+        own_read c;
+        go x
+    | MeasP (fs, dst) ->
+        List.iter (factor ~frame:false) fs;
+        write dst
+    | Meas (q, d) ->
+        data q;
+        write { creg = C; cidx = d }
     | ParityC (_, _, _, _, dst) -> write dst
-    | PrepMagic (YPlus, e) -> if not (both e) then fail "an ancilla not indexed by both binders";
-                             t.anc <- e :: t.anc
+    | PrepMagic (YPlus, e) ->
+        if not (both e) then fail "an ancilla not indexed by both binders";
+        t.anc <- e :: t.anc
     | PrepMagic _ -> fail "a magic state inside a grid"
     | FrameP fs | FrameC fs -> List.iter (factor ~frame:true) fs
     | ForRange _ | ForRangeH _ | ForRangeDown _ -> fail "a loop inside a grid trip"
     | Embed _ -> fail "an embedding inside a grid trip"
     | Call _ -> fail "a call inside a grid trip"
     | PpmRot _ -> fail "a rotation inside a grid trip"
-    | Gate _ | Rot _ -> fail "a circuit leaf inside a grid trip" in
+    | Gate _ | Rot _ -> fail "a circuit leaf inside a grid trip"
+  in
   go body;
   if List.exists (fun r -> List.exists (fun (w, _) -> w = r) t.written) t.foreign then
     fail "a trip reads a record of a register the grid writes, not its own";
   (* A parity step's family is read from a register the nest must not write. *)
   let rec families = function
-    | App (x, y) | Ite (_, x, y) -> families x; families y
+    | App (x, y) | Ite (_, x, y) ->
+        families x;
+        families y
     | Cond (_, x) -> families x
     | ParityC (_, _, src, _, _) ->
         if List.exists (fun (r, _) -> r = src.creg) t.written then
           fail "a record parity reads a register the grid writes"
-    | _ -> () in
+    | _ -> ()
+  in
   families body
 
 (* The rewrite. *)
@@ -172,13 +204,12 @@ let counter = ref 0
 let layers ~row ~col ~rows ~cols body =
   incr counter;
   let n = !counter in
-  let l = Printf.sprintf "gridpass_layer%d" n
-  and r = Printf.sprintf "gridpass_row%d__par" n in
+  let l = Printf.sprintf "gridpass_layer%d" n and r = Printf.sprintf "gridpass_row%d__par" n in
   let inst cv = subst_ast col cv (subst_ast row (Var r) body) in
   let sum = Add (Var r, Var l) in
-  let fits = PIsZero (Sub (sum, Sub (cols, Lit 1))) in             (* r + l <= S - 1 *)
-  ForRange (l, Lit 0, cols,
-    ForRange (r, Lit 0, rows, Ite (fits, inst sum, inst (Sub (sum, cols)))))
+  let fits = PIsZero (Sub (sum, Sub (cols, Lit 1))) in
+  (* r + l <= S - 1 *)
+  ForRange (l, Lit 0, cols, ForRange (r, Lit 0, rows, Ite (fits, inst sum, inst (Sub (sum, cols)))))
 
 let rewrite_nest a lo_a hi_a b lo_b hi_b body =
   if lo_a <> Lit 0 || lo_b <> Lit 0 then fail "a grid whose loops do not start at 0";
@@ -186,7 +217,7 @@ let rewrite_nest a lo_a hi_a b lo_b hi_b body =
   check_trip a b body;
   let ab = layers ~row:a ~col:b ~rows:hi_a ~cols:hi_b body
   and ba = layers ~row:b ~col:a ~rows:hi_b ~cols:hi_a body in
-  match hi_a, hi_b with
+  match (hi_a, hi_b) with
   | Lit x, Lit y -> if x <= y then ab else ba
   | _ -> Ite (PIsZero (Sub (hi_a, hi_b)), ab, ba)
 
@@ -197,7 +228,9 @@ let rec walk rep gname p =
   match p with
   | ForRange (a, lo_a, hi_a, ForRange (b, lo_b, hi_b, body)) -> (
       match rewrite_nest a lo_a hi_a b lo_b hi_b body with
-      | q -> rep.grids <- rep.grids + 1; q
+      | q ->
+          rep.grids <- rep.grids + 1;
+          q
       | exception Unsupported why ->
           rep.skipped <- (gname, why) :: rep.skipped;
           ForRange (a, lo_a, hi_a, ForRange (b, lo_b, hi_b, w body)))

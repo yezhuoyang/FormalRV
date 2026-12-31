@@ -21,15 +21,22 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.case_rotations.cell)
-
 let keep = ref 8
 
 (* the certified word of ppmrot(-pi/2^(d+1)) Z q[x], as the source writes it *)
 let word x d =
   let k = Lit (d + 1) in
-  PpmRot { pneg = true; paxis = [ { reg = Q; kind = Z; qubit = x; sel = None } ]; pexp = k
-         ; pmagic = Arr ("tSynth", k); anc_lo = Lit 0; anc_hi = Arr ("synthAnc", k)
-         ; c_lo = Lit 0; c_hi = Arr ("synthBits", k) }
+  PpmRot
+    {
+      pneg = true;
+      paxis = [ { reg = Q; kind = Z; qubit = x; sel = None } ];
+      pexp = k;
+      pmagic = Arr ("tSynth", k);
+      anc_lo = Lit 0;
+      anc_hi = Arr ("synthAnc", k);
+      c_lo = Lit 0;
+      c_hi = Arr ("synthBits", k);
+    }
 
 (* the case over c[E - j], j = 1..m: level j exists when j < D; the arm of a value is its set records' words *)
 let case_tree ~m x hi e =
@@ -37,23 +44,30 @@ let case_tree ~m x hi e =
     if j > m then seq_all (List.rev_map (word x) set)
     else
       let s = { creg = C; cidx = Sub (e, Lit j) } in
-      Ite (PNonzero (Sub (hi, Lit j)),
-           App (Cond (s, node (j + 1) (j :: set)), CondNot (s, node (j + 1) set)),
-           seq_all (List.rev_map (word x) set)) in
+      Ite
+        ( PNonzero (Sub (hi, Lit j)),
+          App (Cond (s, node (j + 1) (j :: set)), CondNot (s, node (j + 1) set)),
+          seq_all (List.rev_map (word x) set) )
+  in
   node 1 []
 
 (* the operator-norm error a dropped row of depth bound D can add, at most: sum over m < d < D of pi/2^(d+1) *)
 let bound ~m (d_hi : int) : float =
   let total = ref 0. in
-  for d = m + 1 to d_hi - 1 do total := !total +. (Float.pi /. (2. ** float_of_int (d + 1))) done;
+  for d = m + 1 to d_hi - 1 do
+    total := !total +. (Float.pi /. (2. ** float_of_int (d + 1)))
+  done;
   !total
 
 let apply (f : qppm_file) : qppm_file * int =
   let m = !keep in
   let count = ref 0 in
-  let rec go p = match Gradient_readout.site p with
-    | Some (x, hi, e) -> incr count; case_tree ~m x hi e
-    | None ->
+  let rec go p =
+    match Gradient_readout.site p with
+    | Some (x, hi, e) ->
+        incr count;
+        case_tree ~m x hi e
+    | None -> (
         match p with
         | App (a, b) -> App (go a, go b)
         | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
@@ -63,7 +77,8 @@ let apply (f : qppm_file) : qppm_file * int =
         | Cond (s, b) -> Cond (s, go b)
         | CondNot (s, b) -> CondNot (s, go b)
         | Embed (e, b) -> Embed (e, go b)
-        | x -> x in
+        | x -> x)
+  in
   let gadgets = List.map (fun (x : gadget) -> { x with gbody = go x.gbody }) f.gadgets in
   let body = Option.map go f.prog_body in
   if !count = 0 then (f, 0) else ({ f with gadgets; prog_body = body }, !count)

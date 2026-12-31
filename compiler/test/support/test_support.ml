@@ -3,13 +3,14 @@
 (* The repository that holds the running test. *)
 let repository =
   let start = Sys.getcwd () in
-  lazy (
-    let rec above directory =
-      if Sys.file_exists (Filename.concat directory "FormalRV.lean") then directory
-      else
-        let parent = Filename.dirname directory in
-        if parent = directory then failwith ("no repository above " ^ start) else above parent in
-    above start)
+  lazy
+    (let rec above directory =
+       if Sys.file_exists (Filename.concat directory "FormalRV.lean") then directory
+       else
+         let parent = Filename.dirname directory in
+         if parent = directory then failwith ("no repository above " ^ start) else above parent
+     in
+     above start)
 
 (* A file of the repository: a stage of a paper, an example. *)
 let repo path = Filename.concat (Lazy.force repository) path
@@ -29,17 +30,25 @@ let environment settings =
 (* A file's text with `\n` line ends; a program on Windows writes `\r\n` to its standard output. *)
 let read_log path =
   let text = In_channel.with_open_bin path In_channel.input_all in
-  String.concat "\n" (List.map (fun line ->
-    if String.ends_with ~suffix:"\r" line then String.sub line 0 (String.length line - 1) else line)
-    (String.split_on_char '\n' text))
+  String.concat "\n"
+    (List.map
+       (fun line ->
+         if String.ends_with ~suffix:"\r" line then String.sub line 0 (String.length line - 1) else line)
+       (String.split_on_char '\n' text))
 
 (* `run_program ~env ~log program arguments`: the exit code (-1 when a signal ended the program) and everything the
    program printed on both outputs, which is also left in the file `log`. No shell is used, so the same call
    works on Linux, macOS and Windows. *)
 let run_program ?(env = []) ~log program arguments =
   let out = Unix.openfile log [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-  let child = Fun.protect ~finally:(fun () -> Unix.close out) (fun () ->
-    Unix.create_process_env program (Array.of_list (program :: arguments)) (environment env) Unix.stdin out out) in
+  let child =
+    Fun.protect
+      ~finally:(fun () -> Unix.close out)
+      (fun () ->
+        Unix.create_process_env program
+          (Array.of_list (program :: arguments))
+          (environment env) Unix.stdin out out)
+  in
   let code = match snd (Unix.waitpid [] child) with Unix.WEXITED code -> code | _ -> -1 in
   (code, read_log log)
 
@@ -49,9 +58,11 @@ let words text = List.filter (( <> ) "") (String.split_on_char ' ' text)
 (* `run` applied to the path of a new private directory, which is removed afterwards with the files in it. *)
 let with_directory run =
   let directory = Filename.temp_dir ~perms:0o700 "formalrv-test-" "" in
-  Fun.protect ~finally:(fun () ->
-    Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
-    Unix.rmdir directory) (fun () -> run directory)
+  Fun.protect
+    ~finally:(fun () ->
+      Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
+      Unix.rmdir directory)
+    (fun () -> run directory)
 
 (* `part` occurs in `text`. *)
 let contains text part =

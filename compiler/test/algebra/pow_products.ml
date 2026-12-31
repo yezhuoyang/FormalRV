@@ -14,7 +14,10 @@
 open Formalrv_compile
 open Gexpr
 
-let check label ok = if not ok then (Printf.printf "FAIL pow products: %s\n" label; exit 1)
+let check label ok =
+  if not ok then (
+    Printf.printf "FAIL pow products: %s\n" label;
+    exit 1)
 
 let v x = Var x
 let ( +: ) a b = Add (a, b)
@@ -27,16 +30,28 @@ let pow2 e = Pow (Lit 2, e)
 let ctx_of (facts : (idx * idx) list) : Sysc_prove.ctx =
   let c0 = Sysc_prove.empty () in
   let seen = Hashtbl.create 16 in
-  let under base c = List.fold_left (fun c (a, b) ->
-    let p = Sysc_prove.psub (Sysc_prove.poly base a) (Sysc_prove.poly base b) in
-    let k = Sysc_prove.pkey p in
-    if Sysc_prove.nonneg p || Hashtbl.mem seen k then c else (Hashtbl.replace seen k (); Sysc_prove.extend c p)) c facts in
+  let under base c =
+    List.fold_left
+      (fun c (a, b) ->
+        let p = Sysc_prove.psub (Sysc_prove.poly base a) (Sysc_prove.poly base b) in
+        let k = Sysc_prove.pkey p in
+        if Sysc_prove.nonneg p || Hashtbl.mem seen k then c
+        else (
+          Hashtbl.replace seen k ();
+          Sysc_prove.extend c p))
+      c facts
+  in
   let c1 = under c0 c0 in
   under c1 c1
 
-let flag r f = r := true; Fun.protect ~finally:(fun () -> r := false) f
+let flag r f =
+  r := true;
+  Fun.protect ~finally:(fun () -> r := false) f
+
 let strong ctx a b = flag Sysc_prove.strong (fun () -> Sysc_prove.geq ~ctx a b)
-let with_products ctx a b = flag Sysc_prove.strong (fun () -> flag Sysc_prove.pow_products (fun () -> Sysc_prove.geq ~ctx a b))
+
+let with_products ctx a b =
+  flag Sysc_prove.strong (fun () -> flag Sysc_prove.pow_products (fun () -> Sysc_prove.geq ~ctx a b))
 
 let () =
   let k = v "k" and j = v "j" and s = v "s" and m = v "m" and r = v "r" and r' = v "r2" and anc = v "anc" in
@@ -47,19 +62,38 @@ let () =
   let after = (l 254432 *: (k *: p)) +: (l 95203 *: m) +: anc in
   let after_work = after +: (l 624 *: r') +: l 625 in
   let loop x lo hi = [ (v x, lo); (hi, v x +: l 1) ] in
-  let ctx = ctx_of (loop "j" (l 0) k @ loop "s" (l 1) (pow2 (k -: (j +: l 1))) @ loop "r" (l 0) (l 25)
-                    @ loop "m" (l 0) k @ loop "r2" (l 0) (l 25)) in
-  List.iter (fun off ->
+  let ctx =
+    ctx_of
+      (loop "j" (l 0) k
+      @ loop "s" (l 1) (pow2 (k -: (j +: l 1)))
+      @ loop "r" (l 0) (l 25)
+      @ loop "m" (l 0) k
+      @ loop "r2" (l 0) (l 25))
+  in
+  List.iter
+    (fun off ->
       let goals =
-        [ (Printf.sprintf "a block after the rows starts above the row block at offset %d" off, after, block off +: l 625)
-        ; (Printf.sprintf "and so do its round call's measure qubits (%d)" off, after_work, block off +: l 625)
-        ; (Printf.sprintf "the measure qubits of a row block's round call end below it (%d)" off, after, block_work off +: l 624) ] in
-      List.iter (fun (label, a, b) ->
+        [
+          ( Printf.sprintf "a block after the rows starts above the row block at offset %d" off,
+            after,
+            block off +: l 625 );
+          (Printf.sprintf "and so do its round call's measure qubits (%d)" off, after_work, block off +: l 625);
+          ( Printf.sprintf "the measure qubits of a row block's round call end below it (%d)" off,
+            after,
+            block_work off +: l 624 );
+        ]
+      in
+      List.iter
+        (fun (label, a, b) ->
           check (label ^ ": proved with the products") (with_products ctx a b);
-          check (label ^ ": not proved without them (the control: the flag is what proves it)") (not (strong ctx a b))) goals)
+          check
+            (label ^ ": not proved without them (the control: the flag is what proves it)")
+            (not (strong ctx a b)))
+        goals)
     [ 0; 47801; 95602; 159229 ];
   (* goals that are false must stay unproved *)
-  check "k*P >= (j + 2)*P is not proved (false at j = k - 1, k >= 2)" (not (with_products ctx (k *: p) ((j +: l 2) *: p)));
+  check "k*P >= (j + 2)*P is not proved (false at j = k - 1, k >= 2)"
+    (not (with_products ctx (k *: p) ((j +: l 2) *: p)));
   check "P >= s + 1 is not proved (false at k = 2, j = 0, s = 1)" (not (with_products ctx p (s +: l 1)));
   check "a block one row and one slot on is not proved below the end (false at k = 2, j = 0, s = 1, m = 0)"
     (not (with_products ctx after ((l 254432 *: ((j +: l 1) *: p)) +: anc +: (l 254432 *: s) +: l 625)));
@@ -68,5 +102,5 @@ let () =
   Sysc_prove.reset ();
   check "`reset` clears the flag" (not !Sysc_prove.pow_products);
   print_endline
-    "pow products: the blocks of k rows of 2^(k-1) - 1 slots are proved below the blocks after the rows with a \
-     fact times 2^e - 1, and not without; three false goals stay unproved"
+    "pow products: the blocks of k rows of 2^(k-1) - 1 slots are proved below the blocks after the rows with \
+     a fact times 2^e - 1, and not without; three false goals stay unproved"

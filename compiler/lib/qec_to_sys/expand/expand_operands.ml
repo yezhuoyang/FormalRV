@@ -9,10 +9,10 @@ open Expand_env
 let anc_group (e : env) (b : Qec_ast.band) : string * idx =
   match List.assoc_opt (key "ancilla" b.Qec_ast.lo) e.anc with
   | Some (g, off, cap) ->
-      (match fold (width_of b), fold cap with
-       | Lit u, Lit c when u > c ->
-           refuse "ancilla band [%s,%s) exceeds its allocation (%d > %d)" (pp b.lo) (pp b.hi) u c
-       | _ -> ());
+      (match (fold (width_of b), fold cap) with
+      | Lit u, Lit c when u > c ->
+          refuse "ancilla band [%s,%s) exceeds its allocation (%d > %d)" (pp b.lo) (pp b.hi) u c
+      | _ -> ());
       (g, off)
   | None -> refuse "ancilla band [%s,%s) has no allocation in unit `%s`" (pp b.lo) (pp b.hi) e.unit_name
 
@@ -27,83 +27,99 @@ let port_of ?last (e : env) (patch : idx) : string * idx =
   let n_of e g = match Hashtbl.find_opt port_group_n g with Some n -> n | None -> n_of e in
   match List.assoc_opt (key "LogicalAncilla" patch) e.port with
   | Some x -> x
-  | None ->
+  | None -> (
       (* a block inside an allocation of symbolic width (`transversal-ghz`'s copies): the latest such
          allocation that provably starts at or before it; the VM checks the group's bounds *)
       let in_symbolic () =
-        List.find_map (fun (lo, w, g) ->
+        List.find_map
+          (fun (lo, w, g) ->
             let at_or_after =
               let sl, cl = Linear_terms.split lo and sp, cp = Linear_terms.split patch in
               let tl = Linear_terms.sig_terms sl and tp = Linear_terms.sig_terms sp in
-              cp >= cl && List.for_all (fun (_, k) -> k >= 0) tp
-              && List.for_all (fun (v, k) -> Option.value ~default:0 (List.assoc_opt v tp) >= k) tl in
-            if w < 0 && at_or_after
-            then Some (g, fold (Mul (Sub (patch, lo), Lit (n_of e g)))) else None) e.port_bands in
-      let no () = match in_symbolic () with
+              cp >= cl
+              && List.for_all (fun (_, k) -> k >= 0) tp
+              && List.for_all (fun (v, k) -> Option.value ~default:0 (List.assoc_opt v tp) >= k) tl
+            in
+            if w < 0 && at_or_after then Some (g, fold (Mul (Sub (patch, lo), Lit (n_of e g)))) else None)
+          e.port_bands
+      in
+      let no () =
+        match in_symbolic () with
         | Some _ -> raise Exit
-        | None -> refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name in
+        | None -> refuse "LogicalAncilla[%s] has no allocation in unit `%s`" (pp patch) e.unit_name
+      in
       try
-      let ib = List.map (fun (v, lo, hi) -> (v, (lo, hi))) e.loops in
-      let range x = Code_layout.interval ib (fold x) in
-      let last = match last with Some l -> l | None -> patch in
-      match range patch, range last with
-      | Some (a, _), Some (_, b) when a <= b ->
-          let rec find = function
-            | [] -> None
-            | (lo, w, _) :: rest when w < 0 ->
-                (* an allocation of symbolic width: passed over only when it provably starts after the blocks *)
-                (match range lo with Some (l0, _) when l0 > b -> find rest | _ -> None)
-            | (lo, w, g) :: rest ->
-                (match range lo, range (Add (lo, Lit (w - 1))) with
-                 | Some (l0, _), Some (_, l1) when l1 < a || l0 > b -> find rest
-                 | _ ->
-                     (match fold lo with
-                      | Lit l when l <= a && b < l + w -> Some (lo, g)
-                      | _ -> None)) in
-          (match find e.port_bands with
-           | None -> no ()
-           | Some (lo, g) ->
-               let literal_key k = match String.index_opt k '|' with
-                 | Some i -> int_of_string_opt (String.sub k (i + 1) (String.length k - i - 1))
-                 | None -> None in
-               if List.exists (fun (k, (g', _)) -> g' <> g && (match literal_key k with Some n -> a <= n && n <= b | None -> false)) e.port
-               then no ()
-               else (g, fold (Mul (Sub (patch, lo), Lit (n_of e g)))))
-      | _ -> no ()
-      with Exit -> Option.get (in_symbolic ())
+        let ib = List.map (fun (v, lo, hi) -> (v, (lo, hi))) e.loops in
+        let range x = Code_layout.interval ib (fold x) in
+        let last = match last with Some l -> l | None -> patch in
+        match (range patch, range last) with
+        | Some (a, _), Some (_, b) when a <= b -> (
+            let rec find = function
+              | [] -> None
+              | (lo, w, _) :: rest when w < 0 -> (
+                  (* an allocation of symbolic width: passed over only when it provably starts after the blocks *)
+                  match range lo with
+                  | Some (l0, _) when l0 > b -> find rest
+                  | _ -> None)
+              | (lo, w, g) :: rest -> (
+                  match (range lo, range (Add (lo, Lit (w - 1)))) with
+                  | Some (l0, _), Some (_, l1) when l1 < a || l0 > b -> find rest
+                  | _ -> ( match fold lo with Lit l when l <= a && b < l + w -> Some (lo, g) | _ -> None))
+            in
+            match find e.port_bands with
+            | None -> no ()
+            | Some (lo, g) ->
+                let literal_key k =
+                  match String.index_opt k '|' with
+                  | Some i -> int_of_string_opt (String.sub k (i + 1) (String.length k - i - 1))
+                  | None -> None
+                in
+                if
+                  List.exists
+                    (fun (k, (g', _)) ->
+                      g' <> g && match literal_key k with Some n -> a <= n && n <= b | None -> false)
+                    e.port
+                then no ()
+                else (g, fold (Mul (Sub (patch, lo), Lit (n_of e g)))))
+        | _ -> no ()
+      with Exit -> Option.get (in_symbolic ()))
 
 let is_port (f : Qec_ast.lfactor) = Qec_ast.is_lanc f.Qec_ast.lfam
 
 let check_family (e : env) (f : Qec_ast.lfactor) =
   (match e.families with
-   | None ->
-       if not (is_port f) && f.Qec_ast.lfam <> e.data_family then
-         refuse "factor family `%s` is neither the data family `%s` nor LogicalAncilla" f.lfam e.data_family
-   | Some fs ->
-       if not (List.exists (fun (x : Qec_families.family) -> x.Qec_families.name = f.Qec_ast.lfam) fs) then
-         refuse "factor family `%s` is not a declared family of `%s`" f.Qec_ast.lfam e.unit_name);
-  if f.Qec_ast.lsel <> None then
-    refuse "a record-selected factor is not lowered to the system level"
+  | None ->
+      if (not (is_port f)) && f.Qec_ast.lfam <> e.data_family then
+        refuse "factor family `%s` is neither the data family `%s` nor LogicalAncilla" f.lfam e.data_family
+  | Some fs ->
+      if not (List.exists (fun (x : Qec_families.family) -> x.Qec_families.name = f.Qec_ast.lfam) fs) then
+        refuse "factor family `%s` is not a declared family of `%s`" f.Qec_ast.lfam e.unit_name);
+  if f.Qec_ast.lsel <> None then refuse "a record-selected factor is not lowered to the system level"
 
 (* Multi-code: the data address of a data factor's block, its family's base plus the patch times
    its code's block size (Qec_families.base). *)
 let family_address (e : env) (f : Qec_ast.lfactor) : idx =
   match e.families with
-  | Some fs -> (try Qec_families.base fs f with Qec_families.Invalid m -> refuse "%s" m)
+  | Some fs -> ( try Qec_families.base fs f with Qec_families.Invalid m -> refuse "%s" m)
   | None -> fold (Mul (f.Qec_ast.patch, Lit (n_of e)))
 
 (* The physical qubit i of the block a factor names; i may be symbolic (a loop over the block). *)
 let block_qubit_at (e : env) (f : Qec_ast.lfactor) (i : idx) : qubit =
   check_family e f;
-  if is_port f then let g, off = port_of e f.Qec_ast.patch in QG (g, fold (Add (off, i)))
+  if is_port f then
+    let g, off = port_of e f.Qec_ast.patch in
+    QG (g, fold (Add (off, i)))
   else if e.families <> None then QD (fold (Add (family_address e f, i)))
   else QD (fold (Add (Mul (f.Qec_ast.patch, Lit (n_of e)), i)))
+
 let block_qubit (e : env) (f : Qec_ast.lfactor) (i : int) : qubit = block_qubit_at e f (Lit i)
 
 (* The base address of a factor's block, as a helper-call argument. *)
 let block_base (e : env) (f : Qec_ast.lfactor) : idx =
   check_family e f;
-  if is_port f then let g, off = port_of e f.Qec_ast.patch in fold (Add (Var (base_var g), off))
+  if is_port f then
+    let g, off = port_of e f.Qec_ast.patch in
+    fold (Add (Var (base_var g), off))
   else if e.families <> None then family_address e f
   else fold (Mul (f.Qec_ast.patch, Lit (n_of e)))
 
@@ -115,30 +131,44 @@ let ctrl_gate = function Code.PX -> "CNOT" | Code.PY -> "CY" | Code.PZ -> "CZ"
 let factor_row_of (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper =
   if j < 0 || j >= code.Code.k then
     refuse "logical index %d is outside code `%s` (k=%d)" j code.Code.name code.Code.k;
-  let row k = match Code.logical_row code k j with
+  let row k =
+    match Code.logical_row code k j with
     | Some r -> r
-    | None -> refuse "code `%s` declares no %s representative for logical %d"
-                code.Code.name (Code.pauli_pretty k) j in
+    | None ->
+        refuse "code `%s` declares no %s representative for logical %d" code.Code.name (Code.pauli_pretty k) j
+  in
   match kind with
   | Qppm_ast.X -> row Code.PX
   | Qppm_ast.Z -> row Code.PZ
-  | Qppm_ast.Y ->
+  | Qppm_ast.Y -> (
       let a = row Code.PX and b = row Code.PZ in
       let phase = ref ((if a.Code.negative then 2 else 0) + (if b.Code.negative then 2 else 0) + 1) in
-      let mul p q = match p, q with
-        | Code.PX, Code.PZ -> Some Code.PY, 3 | Code.PZ, Code.PX -> Some Code.PY, 1
-        | Code.PX, Code.PY -> Some Code.PZ, 1 | Code.PY, Code.PX -> Some Code.PZ, 3
-        | Code.PY, Code.PZ -> Some Code.PX, 1 | Code.PZ, Code.PY -> Some Code.PX, 3
-        | _ -> None, 0 in
-      let first = List.filter_map (fun (q, p) -> match Code.letter_at b q with
-        | None -> Some (q, p)
-        | Some p' -> let r, k = mul p p' in phase := !phase + k; Option.map (fun r -> (q, r)) r)
-        a.Code.sites in
+      let mul p q =
+        match (p, q) with
+        | Code.PX, Code.PZ -> (Some Code.PY, 3)
+        | Code.PZ, Code.PX -> (Some Code.PY, 1)
+        | Code.PX, Code.PY -> (Some Code.PZ, 1)
+        | Code.PY, Code.PX -> (Some Code.PZ, 3)
+        | Code.PY, Code.PZ -> (Some Code.PX, 1)
+        | Code.PZ, Code.PY -> (Some Code.PX, 3)
+        | _ -> (None, 0)
+      in
+      let first =
+        List.filter_map
+          (fun (q, p) ->
+            match Code.letter_at b q with
+            | None -> Some (q, p)
+            | Some p' ->
+                let r, k = mul p p' in
+                phase := !phase + k;
+                Option.map (fun r -> (q, r)) r)
+          a.Code.sites
+      in
       let rest = List.filter (fun (q, _) -> Code.letter_at a q = None) b.Code.sites in
-      (match !phase mod 4 with
-       | 0 -> { Code.negative = false; sites = first @ rest }
-       | 2 -> { Code.negative = true; sites = first @ rest }
-       | _ -> refuse "logical Y of code `%s` at index %d is not Hermitian" code.Code.name j)
+      match !phase mod 4 with
+      | 0 -> { Code.negative = false; sites = first @ rest }
+      | 2 -> { Code.negative = true; sites = first @ rest }
+      | _ -> refuse "logical Y of code `%s` at index %d is not Hermitian" code.Code.name j)
 
 (* `factor_row_of`, kept by code (the block itself, not its name), kind and index.  A row is a
    function of those three only, and it is asked for every logical index of the code by each
@@ -147,9 +177,13 @@ let factor_row_of (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.o
    site of X up in Z.  On a code of k logical qubits and row weight w that is k*(k + w^2) steps a
    pass over the indices (CainXu2026's LP24: unkept, three of its rotation gadgets spend two thirds
    of their expansion there).  A refusal is not kept.  `kept_widths`: `fan_width` by kind and cap. *)
-type code_rows = { kept_rows : (Qppm_ast.pkind * int, Code.oper) Hashtbl.t
-                 ; kept_widths : (Qppm_ast.pkind * int, int) Hashtbl.t }
+type code_rows = {
+  kept_rows : (Qppm_ast.pkind * int, Code.oper) Hashtbl.t;
+  kept_widths : (Qppm_ast.pkind * int, int) Hashtbl.t;
+}
+
 let code_rows : (Code.block * code_rows) list ref = ref []
+
 (* (at most 64 blocks are kept: a caller that built a new block at every call would otherwise
    grow the list; beyond them a row is computed anew) *)
 let rows_of (code : Code.block) : code_rows option =
@@ -159,15 +193,20 @@ let rows_of (code : Code.block) : code_rows option =
       if List.length !code_rows >= 64 then None
       else begin
         let t = { kept_rows = Hashtbl.create 64; kept_widths = Hashtbl.create 4 } in
-        code_rows := (code, t) :: !code_rows; Some t
+        code_rows := (code, t) :: !code_rows;
+        Some t
       end
+
 let factor_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.oper =
   match rows_of code with
   | None -> factor_row_of code kind j
-  | Some t ->
+  | Some t -> (
       match Hashtbl.find_opt t.kept_rows (kind, j) with
       | Some r -> r
-      | None -> let r = factor_row_of code kind j in Hashtbl.replace t.kept_rows (kind, j) r; r
+      | None ->
+          let r = factor_row_of code kind j in
+          Hashtbl.replace t.kept_rows (kind, j) r;
+          r)
 
 (* The literal cases of a factor's logical index, each with its 0/1 presence.
 
@@ -183,13 +222,19 @@ let factor_cases (e : env) (f : Qec_ast.lfactor) : (idx * int) list =
   match fold f.Qec_ast.logical with
   | Lit j -> [ (Lit 1, j) ]
   | l ->
-      let sites = List.fold_left (fun acc j ->
-        acc + List.length (factor_row code f.Qec_ast.lkind j).Code.sites) 0 (List.init code.Code.k Fun.id) in
+      let sites =
+        List.fold_left
+          (fun acc j -> acc + List.length (factor_row code f.Qec_ast.lkind j).Code.sites)
+          0 (List.init code.Code.k Fun.id)
+      in
       if sites > dispatch_limit then
-        refuse "`%s`: the symbolic logical index `%s` of a %s factor ranges over the %d representatives of \
-                code `%s`; dispatching it inline would spell out %d sites in one statement (limit %d).  \
-                The .sysprog has no form that names a representative by its index"
-          e.unit_name (pp l) (Qppm_ast.pkind_pretty f.Qec_ast.lkind) code.Code.k code.Code.name sites dispatch_limit;
+        refuse
+          "`%s`: the symbolic logical index `%s` of a %s factor ranges over the %d representatives of code \
+           `%s`; dispatching it inline would spell out %d sites in one statement (limit %d).  The .sysprog \
+           has no form that names a representative by its index"
+          e.unit_name (pp l)
+          (Qppm_ast.pkind_pretty f.Qec_ast.lkind)
+          code.Code.k code.Code.name sites dispatch_limit;
       List.init code.Code.k (fun j -> (fold (Qec_ast.idx_equal l (Lit j)), j))
 
 (* Run `body` only when the 0/1 presence is 1: a zero-or-one-trip loop. *)
@@ -212,13 +257,13 @@ let member_present (e : env) (fn : Qec_ast.fan) (at : idx) (body : prog) : prog 
       if body = Skip then Skip
       else Guard ([ BQ (Rec, fold (Add (base, Sub (at, fn.Qec_ast.flo))), Lit 1) ], body)
   | None ->
-  if fn.Qec_ast.finput then
-    match fn.Qec_ast.fsrc with
-    | None -> refuse "%s: a `mask=input` family names no source cell" e.unit_name
-    | Some base ->
-        if body = Skip then Skip
-        else Guard ([ BS (Qppm_ast.C, fold (Add (base, Sub (at, fn.Qec_ast.flo)))) ], body)
-  else when_present e (fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] fn.Qec_ast.fmask)) body
+      if fn.Qec_ast.finput then
+        match fn.Qec_ast.fsrc with
+        | None -> refuse "%s: a `mask=input` family names no source cell" e.unit_name
+        | Some base ->
+            if body = Skip then Skip
+            else Guard ([ BS (Qppm_ast.C, fold (Add (base, Sub (at, fn.Qec_ast.flo)))) ], body)
+      else when_present e (fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] fn.Qec_ast.fmask)) body
 
 (* A member's own rounds in a family merge's extraction.  A `mask=record` member keeps them whichever way its bit
    reads: only its contact with the merge is selected, and a block not selected is a block like any other. *)
@@ -232,5 +277,4 @@ let member_weight (fn : Qec_ast.fan) : idx = if fn.Qec_ast.finput then Lit 1 els
 let factor_sites (e : env) (f : Qec_ast.lfactor) (j : int) : (qubit * Code.pauli) list =
   List.map (fun (q, p) -> (block_qubit e f q, p)) (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.sites
 
-let reset () =
-  code_rows := []
+let reset () = code_rows := []

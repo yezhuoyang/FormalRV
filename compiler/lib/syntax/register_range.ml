@@ -9,27 +9,28 @@
 open Gexpr
 open Prog
 
-(** A loop around a statement: [first <= binder < stop].  [every_trip] is false when a branch
-    inside the loop reads its variable, so that some trip may not reach the statement.  [on_a_trip] is
-    true when the limits are those on one trip of a loop further out: on that trip the loop may not run. *)
+(** A loop around a statement: [first <= binder < stop]. [every_trip] is false when a branch inside the loop
+    reads its variable, so that some trip may not reach the statement. [on_a_trip] is true when the limits are
+    those on one trip of a loop further out: on that trip the loop may not run. *)
 type loop = { binder : string; first : gexpr; stop : gexpr; every_trip : bool; on_a_trip : bool }
 
 let loop (binder : string) (first : gexpr) (stop : gexpr) : loop =
   { binder; first; stop; every_trip = true; on_a_trip = false }
 
-(** The [loops], the innermost first, around an arm of a branch whose condition reads [read].  Where the limits of
-    a loop that the branch chooses trips of read the variable of an outer loop, a trip of that one may have none of
-    the chosen trips, so that it is not certain either. *)
+(** The [loops], the innermost first, around an arm of a branch whose condition reads [read]. Where the limits
+    of a loop that the branch chooses trips of read the variable of an outer loop, a trip of that one may have
+    none of the chosen trips, so that it is not certain either. *)
 let under_branch (read : gexpr list) (loops : loop list) : loop list =
   let mark read l =
     if List.exists (mentions_e l.binder) read then (l.first :: l.stop :: read, { l with every_trip = false })
-    else (read, l) in
+    else (read, l)
+  in
   snd (List.fold_left_map mark read loops)
 
 let folded (e : gexpr) : gexpr = try fold_e e with Refused _ -> e
 
-(** Give every loop variable a name that no source has: a variable may have the name of a formal,
-    or of a loop further out. *)
+(** Give every loop variable a name that no source has: a variable may have the name of a formal, or of a loop
+    further out. *)
 let rename (loops : loop list) (index : gexpr) : loop list * gexpr =
   let rec go depth names = function
     | [] -> ([], subst_e names index)
@@ -52,7 +53,8 @@ let rec outside_renamed (loops : loop list) (width : gexpr) (index : gexpr) : bo
         let put e = subst_e [ (l.binder, trip) ] (subst_e formals e) in
         let on_the_trip i =
           let read = mentions_e l.binder i.first || mentions_e l.binder i.stop in
-          { i with first = put i.first; stop = put i.stop; on_a_trip = i.on_a_trip || read } in
+          { i with first = put i.first; stop = put i.stop; on_a_trip = i.on_a_trip || read }
+        in
         outside_renamed (List.map on_the_trip inner) (put width) (put index)
       in
       let runs = Nat_inequality.le (Add (folded l.first, Lit 1)) (folded l.stop) in
@@ -73,8 +75,8 @@ let rec outside_renamed (loops : loop list) (width : gexpr) (index : gexpr) : bo
           at [] last || at [] first
       | _ -> outside_renamed inner width index)
 
-(** Does some trip of [loops], the outermost first, put [index] at or above [width] at every size
-    at which the loops run? *)
+(** Does some trip of [loops], the outermost first, put [index] at or above [width] at every size at which the
+    loops run? *)
 let outside (loops : loop list) (width : gexpr) (index : gexpr) : bool =
   let loops, index = rename loops index in
   outside_renamed loops width index

@@ -30,20 +30,24 @@ let conjugate_cx (rs : Qppm_ast.rot_sym list) : Qppm_ast.rot_sym list =
   let rec go (rs : rot_sym list) : rot_sym list =
     match rs with
     | r1 :: r2 :: r3 :: p :: r4 :: r5 :: r6 :: rest -> (
-        match r1.raxis, p.raxis with
+        match (r1.raxis, p.raxis) with
         | [ fc; ft ], [ f ]
           when fc.kind = Z && ft.kind = X && fc.reg = Q && ft.reg = Q && fc.sel = None && ft.sel = None
-               && [ r1; r2; r3 ] = Ppmc.cx_rots_sym fc.qubit ft.qubit && [ r4; r5; r6 ] = [ r1; r2; r3 ]
-               && Pass_select.is_depth 1 p && f.reg = Q && f.sel = None && (f.kind = Z || f.kind = X)
+               && [ r1; r2; r3 ] = Ppmc.cx_rots_sym fc.qubit ft.qubit
+               && [ r4; r5; r6 ] = [ r1; r2; r3 ]
+               && Pass_select.is_depth 1 p && f.reg = Q && f.sel = None
+               && (f.kind = Z || f.kind = X)
                && (f.qubit = fc.qubit || f.qubit = ft.qubit) ->
             let axis =
               if f.kind = Z && f.qubit = ft.qubit then [ Ppmc.zq fc.qubit; f ]
               else if f.kind = X && f.qubit = fc.qubit then [ f; Ppmc.xq ft.qubit ]
-              else [ f ] in
+              else [ f ]
+            in
             { p with raxis = axis } :: go rest
         | _ -> r1 :: go (r2 :: r3 :: p :: r4 :: r5 :: r6 :: rest))
     | r :: rest -> r :: go rest
-    | [] -> [] in
+    | [] -> []
+  in
   go rs
 
 let merge_run (r : run) : run =

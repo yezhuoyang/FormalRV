@@ -20,12 +20,13 @@ open Gexpr
 open Prog
 open Qppm_ast
 
-type report =
-  { anc : int list            (* prepared sites, in execution order *)
-  ; writes : int list         (* m records written, in execution order *)
-  ; dup_anc : int list
-  ; dup_writes : int list
-  ; unwritten_reads : int list }
+type report = {
+  anc : int list (* prepared sites, in execution order *);
+  writes : int list (* m records written, in execution order *);
+  dup_anc : int list;
+  dup_writes : int list;
+  unwritten_reads : int list;
+}
 
 let ok (r : report) = r.dup_anc = [] && r.dup_writes = [] && r.unwritten_reads = []
 
@@ -41,7 +42,10 @@ exception Out_of_fuel
 (** [fuel] bounds the number of visited nodes; exhausting it raises [Out_of_fuel]. *)
 let check ?(fuel = 5_000_000) (env : (string * int) list) (p : ast) : report =
   let steps = ref 0 in
-  let tick () = incr steps; if !steps > fuel then raise Out_of_fuel in
+  let tick () =
+    incr steps;
+    if !steps > fuel then raise Out_of_fuel
+  in
   let seen_anc = Hashtbl.create 64 and seen_m = Hashtbl.create 64 in
   let anc = ref [] and writes = ref [] and dup_anc = ref [] and dup_w = ref [] and bad_r = ref [] in
   let prep k =
@@ -53,22 +57,32 @@ let check ?(fuel = 5_000_000) (env : (string * int) list) (p : ast) : report =
     writes := k :: !writes
   in
   let read k = if not (Hashtbl.mem seen_m k) then bad_r := k :: !bad_r in
-  let rec walk env p = tick (); match p with
+  let rec walk env p =
+    tick ();
+    match p with
     | Nop | Gate _ | Rot _ | FrameP _ | FrameC _ | Meas _ | Call _ | PpmRot _ -> ()
-    | App (a, b) -> walk env a; walk env b
+    | App (a, b) ->
+        walk env a;
+        walk env b
     | PrepMagic (CczState, d) ->
         (* one `|CCZ⟩` occupies three consecutive sites *)
         let k = eval_e env d in
-        prep k; prep (k + 1); prep (k + 2)
+        prep k;
+        prep (k + 1);
+        prep (k + 2)
     | PrepMagic (AutoCczState, d) ->
         (* one `|AutoCCZ>` occupies nine consecutive sites *)
         let k = eval_e env d in
-        for i = 0 to 8 do prep (k + i) done
+        for i = 0 to 8 do
+          prep (k + i)
+        done
     | PrepMagic (_, d) -> prep (eval_e env d)
     | MeasP (_, dst) -> if dst.creg = M then write (eval_e env dst.cidx)
     | ParityC (v, n, src, _, dst) ->
         if src.creg = M then
-          for i = 0 to eval_e env n - 1 do read (eval_e ((v, i) :: env) src.cidx) done;
+          for i = 0 to eval_e env n - 1 do
+            read (eval_e ((v, i) :: env) src.cidx)
+          done;
         if dst.creg = M then write (eval_e env dst.cidx)
     | Cond (c, b) ->
         if c.creg = M then read (eval_e env c.cidx);
@@ -79,16 +93,22 @@ let check ?(fuel = 5_000_000) (env : (string * int) list) (p : ast) : report =
     | Embed (_, b) -> walk env b
     | Ite (p, x, y) -> if pred_holds env p then walk env x else walk env y
     | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) ->
-        for i = eval_e env lo to eval_e env hi - 1 do walk ((v, i) :: env) b done
+        for i = eval_e env lo to eval_e env hi - 1 do
+          walk ((v, i) :: env) b
+        done
     | ForRangeDown (v, hi, b) ->
-        for i = eval_e env hi - 1 downto 0 do walk ((v, i) :: env) b done
+        for i = eval_e env hi - 1 downto 0 do
+          walk ((v, i) :: env) b
+        done
   in
   walk env p;
-  { anc = List.rev !anc
-  ; writes = List.rev !writes
-  ; dup_anc = List.rev !dup_anc
-  ; dup_writes = List.rev !dup_w
-  ; unwritten_reads = List.rev !bad_r }
+  {
+    anc = List.rev !anc;
+    writes = List.rev !writes;
+    dup_anc = List.rev !dup_anc;
+    dup_writes = List.rev !dup_w;
+    unwritten_reads = List.rev !bad_r;
+  }
 
 let describe (r : report) : string =
   let l xs = String.concat "," (List.map string_of_int xs) in

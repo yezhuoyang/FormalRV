@@ -23,6 +23,7 @@ open Service_load
      `first_block`, the start of its first statement that is not a single operation: the
      declared service window. *)
 let derive_contracts = ref false
+
 (* The units whose `case` is printed at every arm (`Sysc.compile` names them: a ladder that
    `cat-rotations-outside` keeps as written).  A printed contract bounds the instances the program
    calls, so an arm no instance selects is charged nothing (`printed_unless`).  The VM bounds a
@@ -33,29 +34,41 @@ let printed_services : (string, int array) Hashtbl.t = Hashtbl.create 16
 let unit_printed : int array = Array.make M.n_services 0
 let unit_fallback : (int * string) list ref = ref []
 let printed_fallbacks : (string, (int * string) list) Hashtbl.t = Hashtbl.create 16
+
 (* the unit's instance box and the parameter point (set by the driver before each unit) *)
 let box_env : Sysc_box.env ref = ref []
 let busy_flag = ref false
 let busy_log : (idx * idx) list ref = ref []
 let first_block : int option ref = ref None
+
 (* per unit: lo (a literal) and the ends of its busy items, for the driver to bound *)
 let printed_windows : (string, int * idx list) Hashtbl.t = Hashtbl.create 16
+
 let has_service (d : int array) : bool =
   let r = ref false in
-  for i = 0 to 5 do if d.(i) > 0 then r := true done; !r
+  for i = 0 to 5 do
+    if d.(i) > 0 then r := true
+  done;
+  !r
+
 (* the largest printed decoders raised since the last segment was placed (F82, `holds`) *)
 let stmt_decoders = ref 0
+
 let raise_printed (d : int array) =
   if !derive_contracts then begin
     stmt_decoders := max !stmt_decoders d.(2);
     Array.iteri (fun i x -> unit_printed.(i) <- max unit_printed.(i) x) d;
     if has_service d then busy_flag := true
   end
+
 let printed_mark (services : int list) (what : string) =
   if !derive_contracts then begin
-    List.iter (fun i -> if not (List.mem (i, what) !unit_fallback) then unit_fallback := (i, what) :: !unit_fallback) services;
+    List.iter
+      (fun i -> if not (List.mem (i, what) !unit_fallback) then unit_fallback := (i, what) :: !unit_fallback)
+      services;
     busy_flag := true
   end
+
 (* a callee's printed peaks; the reserved profile when it has none *)
 let printed_of (name : string) (reserved : int array) : int array =
   match Hashtbl.find_opt printed_services name with Some d -> d | None -> reserved
@@ -80,8 +93,8 @@ let c6_checked = ref 0
 let compare_ints ((a, b) : int * int) ((c, d) : int * int) : int =
   if a <> c then Int.compare a c else Int.compare b d
 
-let c6_segment (cap : int array) ~(budget : (int * int) option)
-    (ops : (int * int * int array * int) list) : unit =
+let c6_segment (cap : int array) ~(budget : (int * int) option) (ops : (int * int * int array * int) list) :
+    unit =
   let sorted_prefix xs =
     let a = Array.of_list (List.sort compare_ints xs) in
     let n = Array.length a in
@@ -94,34 +107,50 @@ let c6_segment (cap : int array) ~(budget : (int * int) option)
         let mid = (!lo + !hi) / 2 in
         if fst a.(mid) <= tau then lo := mid + 1 else hi := mid
       done;
-      pre.(!lo) in
+      pre.(!lo)
+  in
   for i = 0 to M.n_services - 1 do
     let act = List.filter (fun (_, dur, d, _) -> dur > 0 && d.(i) > 0) ops in
     if act <> [] then begin
       let started = sorted_prefix (List.rev_map (fun (t, _, d, _) -> (t, d.(i))) act) in
       let ended = sorted_prefix (List.rev_map (fun (t, dur, d, _) -> (t + dur, d.(i))) act) in
-      List.iter (fun (t, _, _, _) ->
-        let load = started t - ended t in
-        if load > cap.(i) then begin
-          let msg = Printf.sprintf "C6: %s load %d at t=%d exceeds the machine's %d" M.service_names.(i) load t cap.(i) in
-          last_over := Some (i, load - cap.(i), msg);
-          refuse "%s" msg
-        end)
+      List.iter
+        (fun (t, _, _, _) ->
+          let load = started t - ended t in
+          if load > cap.(i) then begin
+            let msg =
+              Printf.sprintf "C6: %s load %d at t=%d exceeds the machine's %d" M.service_names.(i) load t
+                cap.(i)
+            in
+            last_over := Some (i, load - cap.(i), msg);
+            refuse "%s" msg
+          end)
         act
     end
   done;
   (match budget with
-   | None -> ()
-   | Some (b, l0) ->
-       let deltas = List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None) ops in
-       let live = sorted_prefix deltas in
-       List.iter (fun (t, dl) ->
-         if dl > 0 && l0 + live t > b then
-           refuse "C6: %d live ancillas at t=%d exceed the budget %d" (l0 + live t) t b) deltas);
+  | None -> ()
+  | Some (b, l0) ->
+      let deltas = List.filter_map (fun (t, _, _, dl) -> if dl <> 0 then Some (t, dl) else None) ops in
+      let live = sorted_prefix deltas in
+      List.iter
+        (fun (t, dl) ->
+          if dl > 0 && l0 + live t > b then
+            refuse "C6: %d live ancillas at t=%d exceed the budget %d" (l0 + live t) t b)
+        deltas);
   incr c6_checked
 
 let reset () =
-  every_arm := []; derive_contracts := false; Hashtbl.reset printed_services;
-  Array.fill unit_printed 0 (Array.length unit_printed) 0; unit_fallback := []; stmt_decoders := 0;
-  Hashtbl.reset printed_fallbacks; box_env := []; busy_flag := false; busy_log := []; first_block := None;
-  Hashtbl.reset printed_windows; c6_checked := 0
+  every_arm := [];
+  derive_contracts := false;
+  Hashtbl.reset printed_services;
+  Array.fill unit_printed 0 (Array.length unit_printed) 0;
+  unit_fallback := [];
+  stmt_decoders := 0;
+  Hashtbl.reset printed_fallbacks;
+  box_env := [];
+  busy_flag := false;
+  busy_log := [];
+  first_block := None;
+  Hashtbl.reset printed_windows;
+  c6_checked := 0

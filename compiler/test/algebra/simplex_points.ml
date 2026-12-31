@@ -21,18 +21,23 @@ let () =
   (* 1 <= x <= 5 *)
   let facts = [ x 1 (-1); x (-1) 5 ] in
   check "x >= 6 has no certificate" (not (farkas facts (x 1 (-6))));
-  check "the run left a point" (!simplex_runs = 1 && !points_kept = 1 && !points_rejected = 0 && List.length !points = 1);
-  check "x >= 7 is answered by the point, without a run" (not (farkas facts (x 1 (-7))) && !simplex_runs = 1 && !point_answers = 1);
+  check "the run left a point"
+    (!simplex_runs = 1 && !points_kept = 1 && !points_rejected = 0 && List.length !points = 1);
+  check "x >= 7 is answered by the point, without a run"
+    ((not (farkas facts (x 1 (-7)))) && !simplex_runs = 1 && !point_answers = 1);
   check "x >= 1 is certified, by a run" (farkas facts (x 1 (-1)) && !simplex_runs = 2 && !point_answers = 1);
   (* a fact the kept point does not satisfy: x >= 6 with 1 <= x <= 5 is a contradiction, which
      certifies anything; the point (x <= 5) must not answer *)
   let runs = !simplex_runs in
-  check "a point answers only under facts it satisfies" (farkas (x 1 (-6) :: facts) (x 1 (-7)) && !simplex_runs = runs + 1);
+  check "a point answers only under facts it satisfies"
+    (farkas (x 1 (-6) :: facts) (x 1 (-7)) && !simplex_runs = runs + 1);
   (* admission *)
   let pt y0 v = { at0 = Q.of_int y0; at = Atoms.singleton "x" (Q.of_int v) } in
   let kept = !points_kept in
-  check "a point that refutes its problem is admitted" (admit_point (pt 1 2) facts (x 1 (-3)) && !points_kept = kept + 1);
-  check "a point with a negative value is not" (not (admit_point (pt 1 (-1)) [] (x 1 0)) && !points_kept = kept + 1);
+  check "a point that refutes its problem is admitted"
+    (admit_point (pt 1 2) facts (x 1 (-3)) && !points_kept = kept + 1);
+  check "a point with a negative value is not"
+    ((not (admit_point (pt 1 (-1)) [] (x 1 0))) && !points_kept = kept + 1);
   check "nor one that breaks a fact of its problem" (not (admit_point (pt 1 9) facts (x (-1) 8)));
   check "nor one at which the form is not negative" (not (admit_point (pt 1 2) facts (x 1 (-2))));
   check "and they are counted" (!points_rejected = 3);
@@ -41,7 +46,9 @@ let () =
   let rng = Random.State.make [| 20261011 |] in
   let int lo hi = lo + Random.State.int rng (hi - lo + 1) in
   let form () : form =
-    (List.filter (fun (_, k) -> k <> 0) [ ("x", int (-3) 3); ("y", int (-3) 3); ("z", int (-2) 2) ], int (-6) 6) in
+    ( List.filter (fun (_, k) -> k <> 0) [ ("x", int (-3) 3); ("y", int (-3) 3); ("z", int (-2) 2) ],
+      int (-6) 6 )
+  in
   let yes = ref 0 and no = ref 0 in
   for _ = 1 to 400 do
     (* one fact context, ten questions: as the prover asks *)
@@ -54,10 +61,13 @@ let () =
     done
   done;
   check "both answers occur" (!yes >= 200 && !no >= 200);
-  check "the points answered many, and every one was admitted" (!point_answers >= !no / 2 && !points_rejected = 0);
+  check "the points answered many, and every one was admitted"
+    (!point_answers >= !no / 2 && !points_rejected = 0);
   check "a point answers only a no" (!point_answers + !points_kept <= !no);
   let answered = !point_answers in
   reset ();
   check "the points do not outlive a pass" (!points = [] && !point_answers = 0 && !simplex_runs = 0);
-  Printf.printf "ok   simplex points: %d questions (%d yes, %d no), %d answered by a kept point; admission and the fact control\n"
+  Printf.printf
+    "ok   simplex points: %d questions (%d yes, %d no), %d answered by a kept point; admission and the fact \
+     control\n"
     (!yes + !no) !yes !no answered

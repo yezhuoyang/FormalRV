@@ -10,10 +10,10 @@ let has_prefix p s = String.starts_with ~prefix:p s
 
 (* What the rules read of the repository. *)
 type tree = {
-  lines : (string * int) list;   (* each tracked file whose length is limited, with its lines *)
-  paths : string list;           (* every tracked file *)
-  parts : string list;           (* the test folders that a part of .github/workflows/compiler.yml runs *)
-  python_budget : int;           (* docs/design/python_budget.txt *)
+  lines : (string * int) list; (* each tracked file whose length is limited, with its lines *)
+  paths : string list; (* every tracked file *)
+  parts : string list; (* the test folders that a part of .github/workflows/compiler.yml runs *)
+  python_budget : int; (* docs/design/python_budget.txt *)
 }
 
 (* ---- The length of a file ---- *)
@@ -21,23 +21,27 @@ type tree = {
 let limit path =
   match Filename.extension path with
   | ".ml" | ".py" | ".js" | ".mjs" | ".ts" | ".css" | ".sh" -> Some 1000
-  | ".lean" -> Some 1500   (* the limit of Mathlib *)
+  | ".lean" -> Some 1500 (* the limit of Mathlib *)
   | _ -> None
 
 (* The files that are longer, each with its reason. The list only gets shorter. *)
 let longer =
-  let generated = "a program writes it" and pinned = "every stored verdict holds its hash"
-  and python = "Python that moves to OCaml" and to_split = "still to be split" in
-  [ "FormalRV/Examples/CallSummaries/Compact.lean", to_split;
-    "FormalRV/Examples/CompilerExport/AllFixtures.lean", generated;
-    "FormalRV/Examples/GlobalCapacity/LookupNativeData.lean", generated;
-    "FormalRV/QEC/Codes/LiftedProduct/LP16BasisImport.lean", generated;
-    "FormalRV/QEC/Codes/LiftedProduct/LP20BasisImport.lean", generated;
-    "FormalRV/QEC/Codes/LiftedProduct/LP24BasisImport.lean", generated;
-    "ftq_vm/ocaml/resource_vm.ml", pinned;
-    "ftq_vm/sysprog.py", python;
-    "scripts/lean_checks/ProbeSpecPreflight.lean", to_split;
-    "scripts/machine_admission/admission.py", python ]
+  let generated = "a program writes it"
+  and pinned = "every stored verdict holds its hash"
+  and python = "Python that moves to OCaml"
+  and to_split = "still to be split" in
+  [
+    ("FormalRV/Examples/CallSummaries/Compact.lean", to_split);
+    ("FormalRV/Examples/CompilerExport/AllFixtures.lean", generated);
+    ("FormalRV/Examples/GlobalCapacity/LookupNativeData.lean", generated);
+    ("FormalRV/QEC/Codes/LiftedProduct/LP16BasisImport.lean", generated);
+    ("FormalRV/QEC/Codes/LiftedProduct/LP20BasisImport.lean", generated);
+    ("FormalRV/QEC/Codes/LiftedProduct/LP24BasisImport.lean", generated);
+    ("ftq_vm/ocaml/resource_vm.ml", pinned);
+    ("ftq_vm/sysprog.py", python);
+    ("scripts/lean_checks/ProbeSpecPreflight.lean", to_split);
+    ("scripts/machine_admission/admission.py", python);
+  ]
 
 (* The website's modules, which the package holds unchanged. *)
 let copied path = has_prefix "python/src/formalrv/web/site/" path
@@ -77,14 +81,18 @@ let not_run tree =
 let same_name tree =
   let modules =
     List.filter
-      (fun p -> Filename.extension p = ".ml" && (has_prefix "compiler/lib/" p || has_prefix "compiler/test/" p))
-      tree.paths in
+      (fun p ->
+        Filename.extension p = ".ml" && (has_prefix "compiler/lib/" p || has_prefix "compiler/test/" p))
+      tree.paths
+  in
   let first = Hashtbl.create 1024 in
   List.filter_map
     (fun path ->
       let name = Filename.basename path in
       match Hashtbl.find_opt first name with
-      | None -> Hashtbl.add first name path; None
+      | None ->
+          Hashtbl.add first name path;
+          None
       | Some other -> Some (Printf.sprintf "%s: the name of %s; call a test NAME_tests.ml" path other))
     modules
 
@@ -92,11 +100,17 @@ let same_name tree =
 
 let too_much_python tree =
   let n =
-    List.length (List.filter (fun p -> Filename.extension p = ".py" && not (has_prefix "python/" p)) tree.paths) in
+    List.length
+      (List.filter (fun p -> Filename.extension p = ".py" && not (has_prefix "python/" p)) tree.paths)
+  in
   if n <= tree.python_budget then []
   else
-    [ Printf.sprintf "%d Python files outside python/, at most %d: write a checker in OCaml \
-                      (docs/design/PYTHON_TO_OCAML_MIGRATION.md)" n tree.python_budget ]
+    [
+      Printf.sprintf
+        "%d Python files outside python/, at most %d: write a checker in OCaml \
+         (docs/design/PYTHON_TO_OCAML_MIGRATION.md)"
+        n tree.python_budget;
+    ]
 
 let problems ~longer tree = too_long ~longer tree @ not_run tree @ same_name tree @ too_much_python tree
 
@@ -104,22 +118,44 @@ let problems ~longer tree = too_long ~longer tree @ not_run tree @ same_name tre
 
 let self_test () =
   let good =
-    { lines = [ "a.ml", 1000; "A.lean", 1500; "old.ml", 1001; "README.md", 9000;
-                "python/src/formalrv/web/site/a.js", 9000 ];
-      paths = [ "compiler/lib/a/b.ml"; "compiler/test/a/dune"; "compiler/test/a/b_tests.ml";
-                "compiler/test/a/more/dune"; "compiler/test/support/dune"; "python/x.py"; "y.py" ];
-      parts = [ "test/a" ]; python_budget = 1 } in
+    {
+      lines =
+        [
+          ("a.ml", 1000);
+          ("A.lean", 1500);
+          ("old.ml", 1001);
+          ("README.md", 9000);
+          ("python/src/formalrv/web/site/a.js", 9000);
+        ];
+      paths =
+        [
+          "compiler/lib/a/b.ml";
+          "compiler/test/a/dune";
+          "compiler/test/a/b_tests.ml";
+          "compiler/test/a/more/dune";
+          "compiler/test/support/dune";
+          "python/x.py";
+          "y.py";
+        ];
+      parts = [ "test/a" ];
+      python_budget = 1;
+    }
+  in
   let cases =
-    [ "a good tree", good, 0;
-      "a long OCaml file", { good with lines = ("b.ml", 1001) :: good.lines }, 1;
-      "a long Lean file", { good with lines = ("B.lean", 1501) :: good.lines }, 1;
-      "a listed file that became short", { good with lines = [ "old.ml", 1000 ] }, 1;
-      "a listed file that is gone", { good with lines = [] }, 1;
-      "a folder of tests in no part", { good with paths = "compiler/test/c/dune" :: good.paths }, 1;
-      "a test with the name of a module", { good with paths = "compiler/test/a/b.ml" :: good.paths }, 1;
-      "one Python file more", { good with paths = "z.py" :: good.paths }, 1 ] in
+    [
+      ("a good tree", good, 0);
+      ("a long OCaml file", { good with lines = ("b.ml", 1001) :: good.lines }, 1);
+      ("a long Lean file", { good with lines = ("B.lean", 1501) :: good.lines }, 1);
+      ("a listed file that became short", { good with lines = [ ("old.ml", 1000) ] }, 1);
+      ("a listed file that is gone", { good with lines = [] }, 1);
+      ("a folder of tests in no part", { good with paths = "compiler/test/c/dune" :: good.paths }, 1);
+      ("a test with the name of a module", { good with paths = "compiler/test/a/b.ml" :: good.paths }, 1);
+      ("one Python file more", { good with paths = "z.py" :: good.paths }, 1);
+    ]
+  in
   let wrong =
-    List.filter (fun (_, tree, n) -> List.length (problems ~longer:[ "old.ml", "" ] tree) <> n) cases in
+    List.filter (fun (_, tree, n) -> List.length (problems ~longer:[ ("old.ml", "") ] tree) <> n) cases
+  in
   List.iter (fun (name, _, _) -> Printf.printf "self-test FAILED: %s\n" name) wrong;
   Printf.printf "self-test: %d of %d\n" (List.length cases - List.length wrong) (List.length cases);
   wrong = []
@@ -143,7 +179,8 @@ let parts workflow =
   String.split_on_char '\n' (read workflow)
   |> List.concat_map (fun line ->
          String.map (function '{' | '}' | ',' -> ' ' | c -> c) line
-         |> String.split_on_char ' ' |> List.filter (has_prefix "test/"))
+         |> String.split_on_char ' '
+         |> List.filter (has_prefix "test/"))
 
 let () =
   let root = if Array.length Sys.argv > 1 then Sys.argv.(1) else "." in
@@ -152,10 +189,13 @@ let () =
   let paths = tracked root in
   let measured p = Option.is_some (limit p) && Sys.file_exists (at p) in
   let tree =
-    { lines = List.filter_map (fun p -> if measured p then Some (p, line_count (at p)) else None) paths;
+    {
+      lines = List.filter_map (fun p -> if measured p then Some (p, line_count (at p)) else None) paths;
       paths;
       parts = parts (at ".github/workflows/compiler.yml");
-      python_budget = int_of_string (String.trim (read (at "docs/design/python_budget.txt"))) } in
+      python_budget = int_of_string (String.trim (read (at "docs/design/python_budget.txt")));
+    }
+  in
   let found = problems ~longer tree in
   List.iter print_endline found;
   Printf.printf "%d files measured; source layout: %s\n" (List.length tree.lines)

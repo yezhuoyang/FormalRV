@@ -7,18 +7,17 @@ open Gexpr
 open Prog_ast
 open Prog_lexer
 
-type cursor =
-  { tokens : (token * line) array
-  ; mutable at : int
-  ; mutable sites : (circ * line) list  (** the statements that were read, the last one first *) }
+type cursor = {
+  tokens : (token * line) array;
+  mutable at : int;
+  mutable sites : (circ * line) list;  (** the statements that were read, the last one first *)
+}
 
 let cursor tokens = { tokens; at = 0; sites = [] }
-
 let peek c = fst c.tokens.(c.at)
 let here c = snd c.tokens.(c.at)
 let after c = if c.at + 1 < Array.length c.tokens then fst c.tokens.(c.at + 1) else End
 let skip c = c.at <- c.at + 1
-
 let expected c what = fail (here c) "expected %s, found %s" what (describe (peek c))
 
 let accept c symbol =
@@ -35,10 +34,13 @@ let accept_name c name =
 
 let name c what =
   match peek c with
-  | Name n -> skip c; n
+  | Name n ->
+      skip c;
+      n
   | _ -> expected c what
 
-(** `item, item, …` up to the bracket [close], which is read too.  The list may be empty and may end with a comma. *)
+(** `item, item, …` up to the bracket [close], which is read too. The list may be empty and may end with a
+    comma. *)
 let list_until c close item =
   let rec go found =
     if accept c close then List.rev found
@@ -54,12 +56,14 @@ let list_until c close item =
 
 (* 1. Numbers *)
 
-(** Words with a meaning of their own, which name nothing.  (`ctrl` is a wire of several shipped programs.) *)
+(** Words with a meaning of their own, which name nothing. (`ctrl` is a wire of several shipped programs.) *)
 let keywords = [ "if"; "then"; "else"; "mod"; "not"; "for"; "when"; "measure"; "uncompute"; "headfirst" ]
 
 let rec number c : gexpr =
   let rec more left =
-    if accept c "+" then more (Add (left, product c)) else if accept c "-" then more (Sub (left, product c)) else left
+    if accept c "+" then more (Add (left, product c))
+    else if accept c "-" then more (Sub (left, product c))
+    else left
   in
   more (product c)
 
@@ -78,7 +82,9 @@ and power c =
 
 and atom c =
   match peek c with
-  | Number n -> skip c; Lit n
+  | Number n ->
+      skip c;
+      Lit n
   | Symbol "(" ->
       skip c;
       let e = number c in
@@ -95,7 +101,8 @@ and atom c =
       IfLt (x, y, yes, number c)
   | Name (("max" | "min") as f) when after c = Symbol "(" -> (
       let l = here c in
-      skip c; skip c;
+      skip c;
+      skip c;
       match list_until c ")" number with
       | [ a; b ] -> if f = "max" then IfLt (a, b, b, a) else IfLt (a, b, a, b)
       | args -> fail l "`%s` takes two numbers, not %d" f (List.length args))
@@ -109,20 +116,22 @@ and atom c =
           let i = number c in
           require c "]";
           Arr (n, i)
-      | Symbol "(" -> fail l "`%s(…)`: a `define` belongs to the specifications and has no value in a program" n
+      | Symbol "(" ->
+          fail l "`%s(…)`: a `define` belongs to the specifications and has no value in a program" n
       | _ -> Var n)
   | _ -> expected c "a number"
 
 let slot c : gexpr =
   if not (peek c = Name "c" && after c = Symbol "[") then expected c "a record slot `c[k]`";
-  skip c; skip c;
+  skip c;
+  skip c;
   let k = number c in
   require c "]";
   Add (Var rec_base_var, k)
 
 (* 2. Conditions *)
 
-(** `(e >> k) % 2`, if it stands here.  The parser goes back if something else does. *)
+(** `(e >> k) % 2`, if it stands here. The parser goes back if something else does. *)
 let bit c : (gexpr * gexpr) option =
   let start = c.at in
   let read () =
@@ -135,11 +144,16 @@ let bit c : (gexpr * gexpr) option =
     (e, k)
   in
   match read () with
-  | bit when peek c = Number 2 -> skip c; Some bit
+  | bit when peek c = Number 2 ->
+      skip c;
+      Some bit
   | _ -> fail (here c) "a bit is read as `(e >> k) %% 2`"
-  | exception Perr _ -> c.at <- start; None
+  | exception Perr _ ->
+      c.at <- start;
+      None
 
-(** A condition of an `if`, and whether it is negated.  Subtraction stops at zero, so `a < b` is `b - a ≠ 0`. *)
+(** A condition of an `if`, and whether it is negated. Subtraction stops at zero, so `a < b` is `b - a ≠ 0`.
+*)
 let rec condition c : gpred * bool =
   if accept_name c "not" then
     let p, negated = condition c in
@@ -147,9 +161,13 @@ let rec condition c : gpred * bool =
   else
     match bit c with
     | Some (e, k) -> (
-        let equal = if accept c "=" then true else if accept c "!=" then false else expected c "`= 1` or `= 0`" in
+        let equal =
+          if accept c "=" then true else if accept c "!=" then false else expected c "`= 1` or `= 0`"
+        in
         match peek c with
-        | Number ((0 | 1) as v) -> skip c; (PTestBit (e, k), equal = (v = 0))
+        | Number ((0 | 1) as v) ->
+            skip c;
+            (PTestBit (e, k), equal = (v = 0))
         | _ -> expected c "`0` or `1`")
     | None -> (
         let a = number c in
@@ -169,7 +187,9 @@ let rec condition c : gpred * bool =
 
 (* 3. Placements *)
 
-let numbers c = require c "("; list_until c ")" number
+let numbers c =
+  require c "(";
+  list_until c ")" number
 
 let placement (maps : mapdef list) c : mapx =
   let l = here c in
@@ -178,13 +198,13 @@ let placement (maps : mapdef list) c : mapx =
   match List.find_opt (fun m -> m.mname = f) maps with
   | None when f = "id" && args = [] -> fail l "the placement `id()` needs its declaration `map id()(i) = i`"
   | None -> fail l "`%s` is not a map: declare it with `map %s(…)(i) = …` before the first gadget" f f
-  | Some m ->
+  | Some m -> (
       if List.length m.mparams <> List.length args then
         fail l "map `%s` takes %d numbers, not %d" f (List.length m.mparams) (List.length args);
       let given = List.combine m.mparams args in
-      (match m.mbody with
-       | MGen e -> MGen (subst_e given e)
-       | MTable es -> MTable (List.map (subst_e given) es))
+      match m.mbody with
+      | MGen e -> MGen (subst_e given e)
+      | MTable es -> MTable (List.map (subst_e given) es))
 
 (* 4. Statements *)
 
@@ -192,7 +212,7 @@ let gates = "the gates are X, Z, H, CX, CZ, CCX and Rz"
 
 let gate l name (args : gexpr list) : circ =
   let wrong n = fail l "`%s` takes %s, not %d" name n (List.length args) in
-  match name, args with
+  match (name, args) with
   | "X", [ q ] -> CX_ q
   | "H", [ q ] -> CH q
   | "Z", [ q ] -> CRz (q, Lit 0)
@@ -205,11 +225,13 @@ let gate l name (args : gexpr list) : circ =
   | "Rz", _ -> wrong "a wire and an index"
   | "CCX", _ -> wrong "three wires"
   | _ ->
-      fail l "`%s` is not a gate (%s), and the call of a gadget needs its placement: `%s(…) @ id()`" name gates name
+      fail l "`%s` is not a gate (%s), and the call of a gadget needs its placement: `%s(…) @ id()`" name
+        gates name
 
 let rec block (maps : mapdef list) c ~(of_ : string) : circ =
   let opening = here c in
-  if peek c = Newline then skip c else expected c "the end of the line: the block goes on the next lines, indented";
+  if peek c = Newline then skip c
+  else expected c "the end of the line: the block goes on the next lines, indented";
   if peek c <> Indent then fail opening "%s has no statements: indent them under it" of_;
   skip c;
   let body = statements maps c in
@@ -235,27 +257,35 @@ and statement_at l maps c : circ =
     if peek c = Newline then skip c else expected c "the end of the line";
     x
   in
-  let body of_ = require c ":"; block maps c ~of_ in
+  let body of_ =
+    require c ":";
+    block maps c ~of_
+  in
   match peek c with
   | Name "measure" ->
       skip c;
       let wire = number c in
       if not (accept c "->") then expected c "`↦ c[k]`, the slot that takes the outcome";
       finish (CMeasure (wire, slot c))
-  | Name "for" -> skip c; loop maps c l
+  | Name "for" ->
+      skip c;
+      loop maps c l
   | Name "when" ->
       skip c;
-      if accept c "⊕" then parity maps c else let k = slot c in CCif (k, body "the `when`")
+      if accept c "⊕" then parity maps c
+      else
+        let k = slot c in
+        CCif (k, body "the `when`")
   | Name "ctrl" ->
       skip c;
       let wire = number c in
       CCtrl (wire, body "the `ctrl`")
-  | Name "if" -> (
+  | Name "if" ->
       skip c;
       let p, negated = condition c in
       let yes = body "the `if`" in
       let no = if accept_name c "else" then body "the `else`" else CSkip in
-      if negated then CIte (p, no, yes) else CIte (p, yes, no))
+      if negated then CIte (p, no, yes) else CIte (p, yes, no)
   | Name "else" -> fail l "this `else` belongs to no `if`"
   | Name "elif" -> fail l "there is no `elif`: put an `if` under an `else:`"
   | Name "uncompute" ->
@@ -273,7 +303,10 @@ and statement_at l maps c : circ =
 
 and loop maps c l =
   let first = number c in
-  let body () = require c ":"; block maps c ~of_:"the `for`" in
+  let body () =
+    require c ":";
+    block maps c ~of_:"the `for`"
+  in
   let variable () = name c "the loop variable" in
   match peek c with
   | Symbol ">" ->
@@ -288,7 +321,8 @@ and loop maps c l =
       if not (accept c "<") then expected c "`<`: a loop is `for lo ≤ v < hi:`";
       let stop = number c in
       let first = if from = "<" then Add (first, Lit 1) else first in
-      if accept_name c "headfirst" then CForRangeH (v, first, stop, body ()) else CForRange (v, first, stop, body ())
+      if accept_name c "headfirst" then CForRangeH (v, first, stop, body ())
+      else CForRange (v, first, stop, body ())
   | _ -> fail l "a loop is `for lo ≤ v < hi:` or `for hi > v ≥ 0:`"
 
 (** `⊕ v < n . (c[e] ∧ P):`, after its `⊕`. *)
@@ -313,20 +347,20 @@ let cursor_of (lines : line array) first =
   let tokens, next = unit_ lines first in
   (cursor tokens, next)
 
-(** `[q: W, c: K]`.  The slots of a unit stand above its base (`rec_base_var`). *)
+(** `[q: W, c: K]`. The slots of a unit stand above its base (`rec_base_var`). *)
 let registers c : gexpr * gexpr =
   let wires = ref (Lit 0) and slots = ref (Lit 0) in
   if accept c "[" then
     List.iter ignore
       (list_until c "]" (fun c ->
-         let l = here c in
-         let register = name c "`q: …` or `c: …`" in
-         require c ":";
-         let size = number c in
-         match register with
-         | "q" -> wires := size
-         | "c" -> slots := Add (Var rec_base_var, size)
-         | r -> fail l "a unit declares its wires `q: …` and its record slots `c: …`, not `%s`" r));
+           let l = here c in
+           let register = name c "`q: …` or `c: …`" in
+           require c ":";
+           let size = number c in
+           match register with
+           | "q" -> wires := size
+           | "c" -> slots := Add (Var rec_base_var, size)
+           | r -> fail l "a unit declares its wires `q: …` and its record slots `c: …`, not `%s`" r));
   (!wires, !slots)
 
 let formal c = name c "a formal"
@@ -342,7 +376,13 @@ let gadget maps c : gadget_decl =
 
 let program maps c : prog_decl =
   skip c;
-  let pname = match peek c with Name n -> skip c; n | _ -> "program" in
+  let pname =
+    match peek c with
+    | Name n ->
+        skip c;
+        n
+    | _ -> "program"
+  in
   if peek c <> Symbol "[" then expected c "the registers of the program, `[q: …]`";
   let pqubits, precords = registers c in
   require c ":";
@@ -363,7 +403,15 @@ let parse_expr (text : string) : gexpr =
 let parse_statement (maps : mapdef list) (text : string) : circ =
   let c = declaration [ { file = ""; number = 1; text } ] in
   let newline = (Newline, snd c.tokens.(0)) in
-  let c = { c with tokens = Array.append (Array.sub c.tokens 0 (Array.length c.tokens - 1)) [| newline; c.tokens.(Array.length c.tokens - 1) |] } in
+  let c =
+    {
+      c with
+      tokens =
+        Array.append
+          (Array.sub c.tokens 0 (Array.length c.tokens - 1))
+          [| newline; c.tokens.(Array.length c.tokens - 1) |];
+    }
+  in
   finished c (statement maps c)
 
 let map_ c : mapdef =
@@ -419,14 +467,25 @@ let parse_lines (lines : line list) : prog_file =
             if depth <= 0 then j + 1 else closing depth (j + 1)
         in
         let next = end_of_block (if word l = "machine" then closing 0 i else i + 1) in
-        let block () = declaration (List.filter (fun l -> not (is_blank l)) (Array.to_list (Array.sub lines i (next - i)))) in
+        let block () =
+          declaration (List.filter (fun l -> not (is_blank l)) (Array.to_list (Array.sub lines i (next - i))))
+        in
         match word l with
         | "params" ->
             header ();
             let c = block () in
             skip c;
-            let names = list_until { c with tokens = Array.append (Array.sub c.tokens 0 (Array.length c.tokens - 1))
-                                       [| (Symbol ")", l); (End, l) |] } ")" formal in
+            let names =
+              list_until
+                {
+                  c with
+                  tokens =
+                    Array.append
+                      (Array.sub c.tokens 0 (Array.length c.tokens - 1))
+                      [| (Symbol ")", l); (End, l) |];
+                }
+                ")" formal
+            in
             go next { f with fparams = f.fparams @ List.filter (fun n -> not (List.mem n f.fparams)) names }
         | "map" ->
             header ();
@@ -437,8 +496,8 @@ let parse_lines (lines : line list) : prog_file =
             go next { f with fgadgets = f.fgadgets @ [ g ]; fsites = c.sites @ f.fsites }
         | "program" ->
             (match f.fprograms with
-             | first :: _ -> fail l "a second program after `%s`: a file has one" first.pname
-             | [] -> ());
+            | first :: _ -> fail l "a second program after `%s`: a file has one" first.pname
+            | [] -> ());
             let c, next = cursor_of lines i in
             let p = program f.fmaps c in
             go next { f with fprograms = f.fprograms @ [ p ]; fsites = c.sites @ f.fsites }
@@ -446,7 +505,9 @@ let parse_lines (lines : line list) : prog_file =
             if not (ends_with ":" (trim l.text)) then
               fail l "a specification starts with `spec <unit>:` on a line of its own";
             go next f
-        | w when List.mem w textual -> header (); go next f
+        | w when List.mem w textual ->
+            header ();
+            go next f
         | "use" -> fail l "`use` stands before every declaration, one file on each line"
         | _ -> fail l "`%s` begins neither a declaration nor a unit" (trim l.text)
   in

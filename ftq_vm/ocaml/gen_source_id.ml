@@ -2,7 +2,7 @@
    given on the command line (the bytes the binary is built from), one `let <name> = "<hex>"` each.
    Run by the dune rule with the OCaml toplevel, from the directory that holds sha1.ml; standard
    library only. *)
-#mod_use "sha1.ml";;
+#mod_use "sha1.ml"
 
 let () =
   for i = 1 to Array.length Sys.argv - 1 do

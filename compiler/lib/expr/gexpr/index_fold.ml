@@ -7,40 +7,53 @@ open Index_memo
 let fold_memo = FoldMemo.create 4096
 let active_fold_memo = ref fold_memo
 let fold_cache_enabled = ref false
+
 (* A bounded owner retains immutable expression results and equality answers.
    Strong keys and pair comparisons are released on exit. No rewrite rule or
    arithmetic identity depends on these caches. *)
 let physical_fold_memo = ref None
+
 (* Occurrence answers depend only on immutable syntax and the variable name.
    Nested owners may share them; the outer owner drops every strong reference. *)
 let active_mentions : (string, bool IndexNodes.t) Hashtbl.t option ref = ref None
+
 let with_physical_fold_cache run =
-  let previous = !physical_fold_memo and equality = !active_equality_memo
+  let previous = !physical_fold_memo
+  and equality = !active_equality_memo
   and occurrences = !active_mentions in
   physical_fold_memo := Some (BoundedIndexMemo.create 4096);
   active_equality_memo := Some (IndexPairs.create 256);
   if Option.is_none occurrences then active_mentions := Some (Hashtbl.create 8);
-  Fun.protect ~finally:(fun () -> physical_fold_memo := previous;
-    active_equality_memo := equality; active_mentions := occurrences) run
+  Fun.protect
+    ~finally:(fun () ->
+      physical_fold_memo := previous;
+      active_equality_memo := equality;
+      active_mentions := occurrences)
+    run
+
 let with_fold_cache run =
   let previous = !fold_cache_enabled in
   if not previous then FoldMemo.clear fold_memo;
   fold_cache_enabled := true;
-  Fun.protect ~finally:(fun () ->
-    fold_cache_enabled := previous;
-    if not previous then FoldMemo.clear fold_memo) run
+  Fun.protect
+    ~finally:(fun () ->
+      fold_cache_enabled := previous;
+      if not previous then FoldMemo.clear fold_memo)
+    run
 
 (* Join operands that have already been folded. Keeping this one copy of the Add
    rules lets schedule translation normalize a shared origin once, not per gate. *)
-let add_normalized a b = match a,b with
+let add_normalized a b =
+  match (a, b) with
   | Lit x, Lit y -> Lit (checked_add x y)
   | Lit 0, y | y, Lit 0 -> y
   | Add (x, Lit m), Lit n -> Add (x, Lit (checked_add m n))
   | Lit n, Add (x, Lit m) -> Add (x, Lit (checked_add m n))
-  | a, b -> Add (a,b)
+  | a, b -> Add (a, b)
 
 (* A natural that is at least 1 for every assignment, read off its syntax. *)
-let rec never_zero (e : idx) : bool = match e with
+let rec never_zero (e : idx) : bool =
+  match e with
   | Lit n -> n > 0
   | Pow (a, _) -> never_zero a
   | Mul (a, b) -> never_zero a && never_zero b
@@ -130,8 +143,7 @@ let fold_node (f : idx -> idx) (e : idx) : idx =
   | Pow (a, b) -> (
       match (f a, f b) with
       | Lit x, Lit y when !keep_wide_powers && x >= 2 && y >= 62 -> Pow (Lit x, Lit y)
-      | Lit x, Lit y ->
-          Lit (checked_pow x y)
+      | Lit x, Lit y -> Lit (checked_pow x y)
       | a', Lit 1 -> a'
       | _, Lit 0 -> Lit 1
       | a', b' -> Pow (a', b'))
@@ -143,7 +155,7 @@ let fold_node (f : idx -> idx) (e : idx) : idx =
          case trees alive (Beverland2022).  `0 / n` stays: n may be 0, which the evaluator refuses. *)
       | Lit 0, b' when never_zero b' -> Lit 0
       | a', Lit 1 -> a'
-      | Lit x, (Add _ as b') when x >= 0 && x < max_int ->
+      | Lit x, (Add _ as b') when x >= 0 && x < max_int -> (
           (* A literal below an additive natural lower bound has quotient zero.
              Check every accepted term, including beneath monus: negative literals
              and unsupported constructors must not disappear behind the bound.
@@ -153,23 +165,19 @@ let fold_node (f : idx -> idx) (e : idx) : idx =
           let fuel = ref 128 in
           let rec lower = function
             | _ when !fuel = 0 -> None
-            | term ->
+            | term -> (
                 decr fuel;
                 match term with
                 | Lit n when n >= 0 -> Some n
                 | Var _ -> Some 0
-                | Add (a, b) -> (match lower a, lower b with
-                    | Some m, Some n ->
-                        Some (if m > max_int - n then max_int else m + n)
+                | Add (a, b) -> (
+                    match (lower a, lower b) with
+                    | Some m, Some n -> Some (if m > max_int - n then max_int else m + n)
                     | _ -> None)
-                | Sub (a, b) -> (match lower a, lower b with
-                    | Some _, Some _ -> Some 0
-                    | _ -> None)
-                | _ -> None
+                | Sub (a, b) -> ( match (lower a, lower b) with Some _, Some _ -> Some 0 | _ -> None)
+                | _ -> None)
           in
-          (match lower b' with
-           | Some bound when x < bound -> Lit 0
-           | _ -> Div (Lit x, b'))
+          match lower b' with Some bound when x < bound -> Lit 0 | _ -> Div (Lit x, b'))
       | a', b' -> Div (a', b'))
   | Mod (a, b) -> (
       match (f a, f b) with
@@ -178,34 +186,39 @@ let fold_node (f : idx -> idx) (e : idx) : idx =
       | _, Lit 1 -> Lit 0
       | a', b' -> Mod (a', b'))
   | Arr (nm, e) -> Arr (nm, f e)
-  | TableMax (nm, e) -> (match f e with Lit 0 -> Lit 0 | b -> TableMax (nm, b))
-  | Sum (w, n, b) -> (match f n with Lit 0 -> Lit 0 | n' -> Sum (w, n', f b))
+  | TableMax (nm, e) -> ( match f e with Lit 0 -> Lit 0 | b -> TableMax (nm, b))
+  | Sum (w, n, b) -> ( match f n with Lit 0 -> Lit 0 | n' -> Sum (w, n', f b))
   | IfLt _ | RecBand _ -> no_index_image e
 
 let rec fold (e : idx) : idx =
   match !physical_fold_memo with
-  | Some memo -> (match e with
-    | Lit _ | Var _ -> e
-    | _ -> match BoundedIndexMemo.find_opt memo e with
-      | Some result -> result
-      | None ->
-          let result = fold_uncached e in
-          BoundedIndexMemo.add memo e result;
-          BoundedIndexMemo.add memo result result;
-          result)
-  | None -> if not !fold_cache_enabled then fold_uncached e else
-  match e with
-  | Lit _ | Var _ -> e
-  | _ -> match FoldMemo.find_opt !active_fold_memo e with
-    | Some result -> result
-    | None ->
-        let result = fold_uncached e in
-        (* Bound collision chains for independently allocated but syntactically identical
+  | Some memo -> (
+      match e with
+      | Lit _ | Var _ -> e
+      | _ -> (
+          match BoundedIndexMemo.find_opt memo e with
+          | Some result -> result
+          | None ->
+              let result = fold_uncached e in
+              BoundedIndexMemo.add memo e result;
+              BoundedIndexMemo.add memo result result;
+              result))
+  | None -> (
+      if not !fold_cache_enabled then fold_uncached e
+      else
+        match e with
+        | Lit _ | Var _ -> e
+        | _ -> (
+            match FoldMemo.find_opt !active_fold_memo e with
+            | Some result -> result
+            | None ->
+                let result = fold_uncached e in
+                (* Bound collision chains for independently allocated but syntactically identical
            source terms. Normalized outputs are themselves fixed points of these rules. *)
-        if FoldMemo.length !active_fold_memo > 8192 then FoldMemo.clear !active_fold_memo;
-        FoldMemo.replace !active_fold_memo e result;
-        FoldMemo.replace !active_fold_memo result result;
-        result
+                if FoldMemo.length !active_fold_memo > 8192 then FoldMemo.clear !active_fold_memo;
+                FoldMemo.replace !active_fold_memo e result;
+                FoldMemo.replace !active_fold_memo result result;
+                result))
 
 and fold_uncached (e : idx) : idx = fold_node fold e
 
@@ -215,21 +228,31 @@ and fold_uncached (e : idx) : idx = fold_node fold e
    shared with every other address that reads it (IonQ's P5: each placed address otherwise holds its
    own copy of a cursor of up to 128 terms).  A bounded memo of the nodes that fold to themselves, by
    identity, filled under one `wide-powers` setting and used by the main domain only. *)
-let same_node (r : idx) (e : idx) : bool = match r, e with
-  | Add (x, y), Add (a, b) | Sub (x, y), Sub (a, b) | Mul (x, y), Mul (a, b)
-  | Pow (x, y), Pow (a, b) | Div (x, y), Div (a, b) | Mod (x, y), Mod (a, b) -> x == a && y == b
+let same_node (r : idx) (e : idx) : bool =
+  match (r, e) with
+  | Add (x, y), Add (a, b)
+  | Sub (x, y), Sub (a, b)
+  | Mul (x, y), Mul (a, b)
+  | Pow (x, y), Pow (a, b)
+  | Div (x, y), Div (a, b)
+  | Mod (x, y), Mod (a, b) ->
+      x == a && y == b
   | Arr (n, x), Arr (m, a) | TableMax (n, x), TableMax (m, a) -> String.equal n m && x == a
   | Sum (w, n, b), Sum (w', n', b') -> String.equal w w' && n == n' && b == b'
   | _ -> false
+
 let shared_fold_memo : idx BoundedIndexMemo.t = BoundedIndexMemo.create 4096
 let shared_fold_wide = ref false
+
 let fold_shared (e : idx) : idx =
   match e with
   | Lit _ | Var _ -> e
   | _ ->
       let main = Domain.is_main_domain () in
       if main && !shared_fold_wide <> !keep_wide_powers then begin
-        BoundedIndexMemo.clear shared_fold_memo; shared_fold_wide := !keep_wide_powers end;
+        BoundedIndexMemo.clear shared_fold_memo;
+        shared_fold_wide := !keep_wide_powers
+      end;
       (* The results of this call that the memo above does not hold, by identity: a node that folds
          to another node, and in a worker domain every node.  They are dropped when the call returns.
          Without them an operand shared by two parents is folded once per parent: a chain of n
@@ -238,23 +261,35 @@ let fold_shared (e : idx) : idx =
       let in_call : idx IndexNodes.t option ref = ref None in
       let found e = match !in_call with None -> None | Some t -> IndexNodes.find_opt t e in
       let remember e r =
-        let t = match !in_call with
+        let t =
+          match !in_call with
           | Some t -> t
-          | None -> let t = IndexNodes.create 16 in in_call := Some t; t in
-        IndexNodes.replace t e r in
+          | None ->
+              let t = IndexNodes.create 16 in
+              in_call := Some t;
+              t
+        in
+        IndexNodes.replace t e r
+      in
       let rec go e =
         match e with
         | Lit _ | Var _ -> e
-        | _ ->
-            match (if main then BoundedIndexMemo.find_opt shared_fold_memo e else None) with
+        | _ -> (
+            match if main then BoundedIndexMemo.find_opt shared_fold_memo e else None with
             | Some r -> r
-            | None ->
+            | None -> (
                 match found e with
                 | Some r -> r
                 | None ->
                     let r = fold_node go e in
-                    if not (same_node r e) then begin remember e r; r end
-                    else if not main then begin remember e e; e end
+                    if not (same_node r e) then begin
+                      remember e r;
+                      r
+                    end
+                    else if not main then begin
+                      remember e e;
+                      e
+                    end
                     else begin
                       (* only a node that folds to itself is kept: it is part of the expressions in
                          use, and a temporary node that folds to another is not held by the memo *)
@@ -262,33 +297,30 @@ let fold_shared (e : idx) : idx =
                         BoundedIndexMemo.clear shared_fold_memo;
                       BoundedIndexMemo.add shared_fold_memo e e;
                       e
-                    end in
+                    end))
+      in
       go e
 
 (** {b the add-spine normaliser} - flatten, sum the literals, rebuild.
 
-    Without it the artifacts are unreadable and the reader cannot load them.  A
-      declared width prints as `48 + (3 + (96 + (6 + (144 + ...` for hundreds of
-      terms; the longest single line in the corpus is then 565,635 characters, and the
-      whole `.qec` + `.sysprog` set is 152 MB.  `QParamQEC/IdxRead.lean`'s `lexAux`
-      recurses once per token, so reading one crashes Lean with a native stack
-      overflow (exit 0xC0000409, a build failure with no file and no line).
+    Without it the artifacts are unreadable and the reader cannot load them. A declared width prints as `48 +
+    (3 + (96 + (6 + (144 + ...` for hundreds of terms; the longest single line in the corpus is then 565,635
+    characters, and the whole `.qec` + `.sysprog` set is 152 MB. `QParamQEC/IdxRead.lean`'s `lexAux` recurses
+    once per token, so reading one crashes Lean with a native stack overflow (exit 0xC0000409, a build failure
+    with no file and no line).
 
-    `fold` cannot do this and must not learn to.  Its `Add` arm re-associates
-      only a trailing literal (`(x + 7) + 1`), so a right-nested chain whose
-      literals are interleaved with symbolic terms never collapses.  But `Ppmc`
-      prints through `fold`, and `prog_passes check` is 20 of 22 byte-identical against
-      the Lean emitter - a smarter shared `fold` changes all 20.  So this lives
-      apart and is used by the `.qec` and `.sysprog` printers only, where there is
-      no byte-identity obligation and the artifacts are read by people.
+    `fold` cannot do this and must not learn to. Its `Add` arm re-associates only a trailing literal (`(x + 7)
+    \+ 1`), so a right-nested chain whose literals are interleaved with symbolic terms never collapses. But
+    `Ppmc` prints through `fold`, and `prog_passes check` is 20 of 22 byte-identical against the Lean emitter
+    \- a smarter shared `fold` changes all 20. So this lives apart and is used by the `.qec` and `.sysprog`
+    printers only, where there is no byte-identity obligation and the artifacts are read by people.
 
-    Only across `Add`.  `Sub` here is truncated (`Lit (max 0 (x - y))`), so
-      re-associating one is not sound: `(a - b) + c` and `a - (b - c)` differ
-      whenever `b > a`.  Every other constructor is walked, never reassociated.
+    Only across `Add`. `Sub` here is truncated (`Lit (max 0 (x - y))`), so re-associating one is not sound:
+    `(a - b) + c` and `a - (b - c)` differ whenever `b > a`. Every other constructor is walked, never
+    reassociated.
 
-    The symbolic terms are left-nested, which is also why the parentheses go:
-      `pp_prec` prints an `Add`'s left argument at precedence 0, so `x + y + z`
-      needs none while the right-nested `x + (y + z)` does. *)
+    The symbolic terms are left-nested, which is also why the parentheses go: `pp_prec` prints an `Add`'s left
+    argument at precedence 0, so `x + y + z` needs none while the right-nested `x + (y + z)` does. *)
 let shared_normalizer () =
   (* Each Add node has a summary, rather than an expanded list of leaf occurrences.
      Summaries preserve first occurrence order and keep zero coefficients until the
@@ -297,68 +329,98 @@ let shared_normalizer () =
   (* Canonical children make exact factor equality constant-time. Comparing
      shared clock factors recursively for every addend makes a modest DAG take
      minutes to normalize. This interns syntax only; no new identity is used. *)
-  let module Canonical = Hashtbl.Make(struct
+  let module Canonical = Hashtbl.Make (struct
     type t = idx
+
     let hash = Hashtbl.hash
-    let equal a b = a == b || match a,b with
-      | Lit x,Lit y -> x=y | Var x,Var y -> x=y
-      | Add(a,b),Add(c,d) | Sub(a,b),Sub(c,d) | Mul(a,b),Mul(c,d)
-      | Pow(a,b),Pow(c,d) | Div(a,b),Div(c,d) | Mod(a,b),Mod(c,d) -> a==c && b==d
-      | Arr(n,a),Arr(m,b) | TableMax(n,a),TableMax(m,b) -> n=m && a==b
-      | Sum(w,a,b),Sum(u,c,d) -> w=u && a==c && b==d
+
+    let equal a b =
+      a == b
+      ||
+      match (a, b) with
+      | Lit x, Lit y -> x = y
+      | Var x, Var y -> x = y
+      | Add (a, b), Add (c, d)
+      | Sub (a, b), Sub (c, d)
+      | Mul (a, b), Mul (c, d)
+      | Pow (a, b), Pow (c, d)
+      | Div (a, b), Div (c, d)
+      | Mod (a, b), Mod (c, d) ->
+          a == c && b == d
+      | Arr (n, a), Arr (m, b) | TableMax (n, a), TableMax (m, b) -> n = m && a == b
+      | Sum (w, a, b), Sum (u, c, d) -> w = u && a == c && b == d
       | _ -> false
   end) in
-  let canonical=Canonical.create 64 in
-  let intern e=match Canonical.find_opt canonical e with Some e->e | None->
-    Canonical.add canonical e e;e in
-  let add a b=intern(Add(a,b)) in
+  let canonical = Canonical.create 64 in
+  let intern e =
+    match Canonical.find_opt canonical e with
+    | Some e -> e
+    | None ->
+        Canonical.add canonical e e;
+        e
+  in
+  let add a b = intern (Add (a, b)) in
   let add_term terms (factor, coefficient) =
     let rec add = function
-      | [] -> [factor,coefficient]
-      | (other,k)::rest when factor == other ->
-          (other,checked_add k coefficient)::rest
-      | item::rest -> item::add rest in
-    add terms in
-  let rec go term = match IndexNodes.find_opt normalized term with
+      | [] -> [ (factor, coefficient) ]
+      | (other, k) :: rest when factor == other -> (other, checked_add k coefficient) :: rest
+      | item :: rest -> item :: add rest
+    in
+    add terms
+  in
+  let rec go term =
+    match IndexNodes.find_opt normalized term with
     | Some result -> result
     | None ->
-      let result = match term with
-      | Lit _ | Var _ -> term
-      | Add _ ->
-        let literal, terms = summary term in
-        let symbolic = List.filter_map (fun (factor,k) ->
-          if k=0 then None else if k=1 then Some factor
-          else Some (intern(Mul(factor,intern(Lit k))))) terms in
-        (match symbolic,literal with
-        | [],k -> Lit k
-        | first::rest,0 -> List.fold_left add first rest
-        | first::rest,k -> add (List.fold_left add first rest) (intern(Lit k)))
-      | Sub(a,b) -> Sub(go a,go b)
-      | Mul(a,b) -> Mul(go a,go b)
-      | Pow(a,b) -> Pow(go a,go b)
-      | Div(a,b) -> Div(go a,go b)
-      | Mod(a,b) -> Mod(go a,go b)
-      | Arr(n,a) -> Arr(n,go a)
-      | TableMax(n,a) -> TableMax(n,go a)
-      | Sum(w,a,b) -> Sum(w,go a,go b)
-      | IfLt _ | RecBand _ -> no_index_image term in
-      let result=intern result in
-      IndexNodes.add normalized term result;
-      result
-  and summary term = match IndexNodes.find_opt summaries term with
+        let result =
+          match term with
+          | Lit _ | Var _ -> term
+          | Add _ -> (
+              let literal, terms = summary term in
+              let symbolic =
+                List.filter_map
+                  (fun (factor, k) ->
+                    if k = 0 then None
+                    else if k = 1 then Some factor
+                    else Some (intern (Mul (factor, intern (Lit k)))))
+                  terms
+              in
+              match (symbolic, literal) with
+              | [], k -> Lit k
+              | first :: rest, 0 -> List.fold_left add first rest
+              | first :: rest, k -> add (List.fold_left add first rest) (intern (Lit k)))
+          | Sub (a, b) -> Sub (go a, go b)
+          | Mul (a, b) -> Mul (go a, go b)
+          | Pow (a, b) -> Pow (go a, go b)
+          | Div (a, b) -> Div (go a, go b)
+          | Mod (a, b) -> Mod (go a, go b)
+          | Arr (n, a) -> Arr (n, go a)
+          | TableMax (n, a) -> TableMax (n, go a)
+          | Sum (w, a, b) -> Sum (w, go a, go b)
+          | IfLt _ | RecBand _ -> no_index_image term
+        in
+        let result = intern result in
+        IndexNodes.add normalized term result;
+        result
+  and summary term =
+    match IndexNodes.find_opt summaries term with
     | Some result -> result
     | None ->
-      let result = match term with
-      | Add(a,b) ->
-        let left_literal,left_terms = summary a in
-        let right_literal,right_terms = summary b in
-        checked_add left_literal right_literal, List.fold_left add_term left_terms right_terms
-      | _ -> (match go term with
-        | Lit k -> k,[]
-        | Mul(a,Lit k) | Mul(Lit k,a) -> 0,[a,k]
-        | factor -> 0,[factor,1]) in
-      IndexNodes.add summaries term result;
-      result in
+        let result =
+          match term with
+          | Add (a, b) ->
+              let left_literal, left_terms = summary a in
+              let right_literal, right_terms = summary b in
+              (checked_add left_literal right_literal, List.fold_left add_term left_terms right_terms)
+          | _ -> (
+              match go term with
+              | Lit k -> (k, [])
+              | Mul (a, Lit k) | Mul (Lit k, a) -> (0, [ (a, k) ])
+              | factor -> (0, [ (factor, 1) ]))
+        in
+        IndexNodes.add summaries term result;
+        result
+  in
   go
 
 let norm_shared e = (shared_normalizer ()) e
@@ -366,7 +428,7 @@ let norm_shared e = (shared_normalizer ()) e
 let rec norm_tree (e : idx) : idx =
   match e with
   | Lit _ | Var _ -> e
-  | Add _ ->
+  | Add _ -> (
       let rec spine (x : idx) (acc : idx list) : idx list =
         match x with Add (a, b) -> spine a (spine b acc) | _ -> norm_tree x :: acc
       in
@@ -402,16 +464,14 @@ let rec norm_tree (e : idx) : idx =
         ts;
       let sym =
         List.filter_map
-          (fun (a, r) ->
-            if !r = 0 then None else if !r = 1 then Some a else Some (Mul (a, Lit !r)))
+          (fun (a, r) -> if !r = 0 then None else if !r = 1 then Some a else Some (Mul (a, Lit !r)))
           (List.rev !keys)
       in
       let k = !lit in
-      (match (sym, k) with
-       | [], _ -> Lit k
-       | t :: rest, 0 -> List.fold_left (fun a x -> Add (a, x)) t rest
-       | t :: rest, _ ->
-           Add (List.fold_left (fun a x -> Add (a, x)) t rest, Lit k))
+      match (sym, k) with
+      | [], _ -> Lit k
+      | t :: rest, 0 -> List.fold_left (fun a x -> Add (a, x)) t rest
+      | t :: rest, _ -> Add (List.fold_left (fun a x -> Add (a, x)) t rest, Lit k))
   | Sub (a, b) -> Sub (norm_tree a, norm_tree b)
   | Mul (a, b) -> Mul (norm_tree a, norm_tree b)
   | Pow (a, b) -> Pow (norm_tree a, norm_tree b)
@@ -430,31 +490,34 @@ let norm e = if !fold_cache_enabled then norm_shared e else norm_tree e
    addends, never subtrahends or multiplication factors (which may be zero).
    Callers fold the original operands first so this does not hide constant overflow. *)
 let rec cancel_equal_addends left right =
-  if equal_shared left right then Lit 0,Lit 0 else
-  match left,right with
-  | Add(a,b),Add(c,d) when equal_shared a c -> cancel_equal_addends b d
-  | Add(a,b),Add(c,d) when equal_shared a d -> cancel_equal_addends b c
-  | Add(a,b),Add(c,d) when equal_shared b c -> cancel_equal_addends a d
-  | Add(a,b),Add(c,d) when equal_shared b d -> cancel_equal_addends a c
-  | Add(a,b),c when equal_shared a c -> cancel_equal_addends b (Lit 0)
-  | Add(a,b),c when equal_shared b c -> cancel_equal_addends a (Lit 0)
-  | a,Add(b,c) when equal_shared a b -> cancel_equal_addends (Lit 0) c
-  | a,Add(b,c) when equal_shared a c -> cancel_equal_addends (Lit 0) b
-  | _ -> left,right
+  if equal_shared left right then (Lit 0, Lit 0)
+  else
+    match (left, right) with
+    | Add (a, b), Add (c, d) when equal_shared a c -> cancel_equal_addends b d
+    | Add (a, b), Add (c, d) when equal_shared a d -> cancel_equal_addends b c
+    | Add (a, b), Add (c, d) when equal_shared b c -> cancel_equal_addends a d
+    | Add (a, b), Add (c, d) when equal_shared b d -> cancel_equal_addends a c
+    | Add (a, b), c when equal_shared a c -> cancel_equal_addends b (Lit 0)
+    | Add (a, b), c when equal_shared b c -> cancel_equal_addends a (Lit 0)
+    | a, Add (b, c) when equal_shared a b -> cancel_equal_addends (Lit 0) c
+    | a, Add (b, c) when equal_shared a c -> cancel_equal_addends (Lit 0) b
+    | _ -> (left, right)
 
 (** [e] with every occurrence of the subexpression [part] as [by], folded. *)
 let replace ~(part : idx) ~(by : idx) (e : idx) : idx =
   let rec go e =
-    if equal_shared e part then by else
-    match e with
-    | Lit _ | Var _ | IfLt _ | RecBand _ -> e
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Pow (a, b) -> Pow (go a, go b)
-    | Div (a, b) -> Div (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | Arr (t, i) -> Arr (t, go i)
-    | TableMax (t, i) -> TableMax (t, go i)
-    | Sum _ -> e in
+    if equal_shared e part then by
+    else
+      match e with
+      | Lit _ | Var _ | IfLt _ | RecBand _ -> e
+      | Add (a, b) -> Add (go a, go b)
+      | Sub (a, b) -> Sub (go a, go b)
+      | Mul (a, b) -> Mul (go a, go b)
+      | Pow (a, b) -> Pow (go a, go b)
+      | Div (a, b) -> Div (go a, go b)
+      | Mod (a, b) -> Mod (go a, go b)
+      | Arr (t, i) -> Arr (t, go i)
+      | TableMax (t, i) -> TableMax (t, go i)
+      | Sum _ -> e
+  in
   fold (go e)

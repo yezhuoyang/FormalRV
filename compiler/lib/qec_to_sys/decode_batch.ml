@@ -6,11 +6,8 @@ let rounds_per_job ~bits_per_us ~latency_ns ~checks =
   else if bits_per_us > max_int / latency_ns then
     Error "decoder bandwidth-time product exceeds the compiler integer bound"
   else
-    let rounds = (bits_per_us * latency_ns / 1000) / checks in
-    if rounds = 0 then Error "one syndrome round exceeds decoder classical bandwidth"
-    else Ok rounds
+    let rounds = bits_per_us * latency_ns / 1000 / checks in
+    if rounds = 0 then Error "one syndrome round exceeds decoder classical bandwidth" else Ok rounds
 
-let count rounds limit =
-  if rounds = 0 then 0 else 1 + (rounds - 1) / limit
-
-let size rounds limit index = min limit (max 0 (rounds - index * limit))
+let count rounds limit = if rounds = 0 then 0 else 1 + ((rounds - 1) / limit)
+let size rounds limit index = min limit (max 0 (rounds - (index * limit)))

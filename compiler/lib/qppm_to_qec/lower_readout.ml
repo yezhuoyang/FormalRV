@@ -17,35 +17,36 @@
 
 open Lower_ir
 
-let enabled ~(layout : 'a option) = ignore layout; !(Optional_passes.dead_port_read.cell)
+let enabled ~(layout : 'a option) =
+  ignore layout;
+  !(Optional_passes.dead_port_read.cell)
 
 (** The readout band's width for a port of [kind], when the code reads that kind out. *)
 let width (code : Code.block) (kind : Qppm_ast.pkind) : int option =
-  let pauli = match kind with
-    | Qppm_ast.X -> Some Code.PX
-    | Qppm_ast.Z -> Some Code.PZ
-    | _ -> None in
+  let pauli = match kind with Qppm_ast.X -> Some Code.PX | Qppm_ast.Z -> Some Code.PZ | _ -> None in
   match pauli with
   | None -> None
-  | Some pauli ->
+  | Some pauli -> (
       match Code.logical_row code pauli 0 with
-      | Some row when (code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell))
-                      && Code.uniform_kind row = Some pauli && not row.Code.negative ->
+      | Some row
+        when (code.Code.k = 1 || !(Optional_passes.port_read_any_k.cell))
+             && Code.uniform_kind row = Some pauli
+             && not row.Code.negative ->
           Some (List.length (Code.support row))
-      | _ -> None
+      | _ -> None)
 
 (** The source slots a preparation binds (`Local_plan.preparation`'s ports). *)
 let prepared (species : Qppm_ast.magic_species) (slot : Gexpr.idx) : Gexpr.idx list =
   let width = match species with Qppm_ast.CczState -> 3 | AutoCczState -> 9 | TState | YPlus -> 1 in
   List.init width (fun i -> Gexpr.norm (Gexpr.fold (if i = 0 then slot else Gexpr.Add (slot, Gexpr.Lit i))))
 
-(** The pass on one body, from the slots prepared earlier in the current loop trip ([local]);
-    returns the rewritten body and the slots prepared once it has run.  A loop body starts from
-    none.  A port a branch arm or a guard prepares is counted too: a later use of it is refused
-    either way.  A callee's body is rewritten with its gadget. *)
+(** The pass on one body, from the slots prepared earlier in the current loop trip ([local]); returns the
+    rewritten body and the slots prepared once it has run. A loop body starts from none. A port a branch arm
+    or a guard prepares is counted too: a later use of it is refused either way. A callee's body is rewritten
+    with its gadget. *)
 let rec apply_in ~(code : Code.block) (local : Gexpr.idx list) (p : prog) : prog * Gexpr.idx list =
   match p with
-  | Leaf (Measure { operands = [ Port (e, kind, _) as op ]; dst; _ })
+  | Leaf (Measure { operands = [ (Port (e, kind, _) as op) ]; dst; _ })
     when List.mem (Gexpr.norm (Gexpr.fold e)) local -> (
       match width code kind with
       | Some w -> (Leaf (Readout { operand = op; dst; width = w; reset = false }), local)

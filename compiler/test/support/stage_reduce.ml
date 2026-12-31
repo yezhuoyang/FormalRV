@@ -15,13 +15,15 @@ let reduced (stage : string) (gadget : string) (call : string) : string =
   let rec header acc = function
     | l :: _ when is_unit l -> List.rev acc
     | l :: rest -> header (l :: acc) rest
-    | [] -> List.rev acc in
+    | [] -> List.rev acc
+  in
   let rec body acc inside = function
     | [] -> List.rev acc
     | l :: rest when is_unit l ->
         if inside then List.rev acc
         else if starts ("gadget " ^ gadget ^ "[") l then body (l :: acc) true rest
         else body acc false rest
-    | l :: rest -> body (if inside then l :: acc else acc) inside rest in
+    | l :: rest -> body (if inside then l :: acc else acc) inside rest
+  in
   let program = List.find (starts "program[") lines in
   String.concat "\n" (header [] lines @ body [] false lines @ [ program; "  " ^ call; "" ])

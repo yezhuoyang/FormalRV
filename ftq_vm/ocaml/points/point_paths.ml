@@ -17,7 +17,10 @@ let parent (path : string) : string = Filename.dirname path
 let read = Verdict_json.read
 let write = Verdict_json.write
 let is_dir (path : string) : bool = try Sys.is_directory path with Sys_error _ -> false
-let is_file (path : string) : bool = try (Unix.stat path).Unix.st_kind = Unix.S_REG with Unix.Unix_error _ -> false
+
+let is_file (path : string) : bool =
+  try (Unix.stat path).Unix.st_kind = Unix.S_REG with Unix.Unix_error _ -> false
+
 let ends_with (suffix : string) (text : string) : bool = String.ends_with ~suffix text
 
 (* How much of a path is its anchor: `/`, `D:/`, `D:` (a path from the working folder of drive D),
@@ -37,8 +40,10 @@ let anchor_length (path : string) : int =
   else 0
 
 let pieces_of (rest : string) : string list =
-  List.filter (fun piece -> piece <> "" && piece <> ".")
-    (String.split_on_char '/' (if Sys.win32 then String.map (fun c -> if c = '\\' then '/' else c) rest else rest))
+  List.filter
+    (fun piece -> piece <> "" && piece <> ".")
+    (String.split_on_char '/'
+       (if Sys.win32 then String.map (fun c -> if c = '\\' then '/' else c) rest else rest))
 
 (* A path as written, without its `.` steps, its doubled separators and its closing separator. *)
 let plain (path : string) : string =
@@ -48,9 +53,14 @@ let plain (path : string) : string =
   Buffer.add_string kept (String.sub path 0 anchor);
   while !i < n do
     let separator = ref '/' in
-    while !i < n && is_sep path.[!i] do separator := path.[!i]; incr i done;
+    while !i < n && is_sep path.[!i] do
+      separator := path.[!i];
+      incr i
+    done;
     let start = !i in
-    while !i < n && not (is_sep path.[!i]) do incr i done;
+    while !i < n && not (is_sep path.[!i]) do
+      incr i
+    done;
     let step = String.sub path start (!i - start) in
     if step <> "" && step <> "." then begin
       if not !first then Buffer.add_char kept !separator;
@@ -75,13 +85,16 @@ let rec steps (path : string) : string * string list =
     let anchor = anchor_length path in
     let kept =
       List.fold_left
-        (fun kept piece -> if piece = ".." then (match kept with _ :: above -> above | [] -> []) else piece :: kept)
-        [] (pieces_of (String.sub path anchor (String.length path - anchor))) in
+        (fun kept piece ->
+          if piece = ".." then match kept with _ :: above -> above | [] -> [] else piece :: kept)
+        []
+        (pieces_of (String.sub path anchor (String.length path - anchor)))
+    in
     (String.sub path 0 anchor, List.rev kept)
   end
 
 let unsteps ((anchor, pieces) : string * string list) : string =
-  if pieces = [] then (if anchor = "" then "." else anchor) else anchor // String.concat "/" pieces
+  if pieces = [] then if anchor = "" then "." else anchor else anchor // String.concat "/" pieces
 
 let same_step (a : string) (b : string) : bool =
   if Sys.win32 then String.lowercase_ascii a = String.lowercase_ascii b else a = b
@@ -92,15 +105,19 @@ let same_anchor (a : string) (b : string) : bool =
 
 let same_path (a : string) (b : string) : bool =
   let anchor_a, steps_a = steps a and anchor_b, steps_b = steps b in
-  same_anchor anchor_a anchor_b && List.length steps_a = List.length steps_b && List.for_all2 same_step steps_a steps_b
+  same_anchor anchor_a anchor_b
+  && List.length steps_a = List.length steps_b
+  && List.for_all2 same_step steps_a steps_b
 
 (* The steps of `path` below `above`, when it is strictly below. *)
 let below (path : string) ~(above : string) : string list option =
   let anchor_p, steps_p = steps path and anchor_a, steps_a = steps above in
-  let rec go p a = match p, a with
+  let rec go p a =
+    match (p, a) with
     | rest, [] -> if rest = [] then None else Some rest
     | x :: p, y :: a when same_step x y -> go p a
-    | _ -> None in
+    | _ -> None
+  in
   if same_anchor anchor_p anchor_a then go steps_p steps_a else None
 
 (* The path with its links followed: the system's own answer for a path that exists; else as far as
@@ -109,12 +126,13 @@ let resolve (path : string) : string =
   match Unix.realpath path with
   | real -> real
   | exception Unix.Unix_error _ ->
-    let anchor, pieces = steps path in
-    let rec go kept rest =
-      match (try Some (Unix.realpath (unsteps (anchor, List.rev kept))) with Unix.Unix_error _ -> None) with
-      | Some real -> List.fold_left ( // ) real rest
-      | None -> (match kept with last :: above -> go above (last :: rest) | [] -> unsteps (anchor, rest)) in
-    go (List.rev pieces) []
+      let anchor, pieces = steps path in
+      let rec go kept rest =
+        match try Some (Unix.realpath (unsteps (anchor, List.rev kept))) with Unix.Unix_error _ -> None with
+        | Some real -> List.fold_left ( // ) real rest
+        | None -> ( match kept with last :: above -> go above (last :: rest) | [] -> unsteps (anchor, rest))
+      in
+      go (List.rev pieces) []
 
 (* On Windows a junction is a directory to lstat, and is known by where the system says the path
    leads: its last step leads into another folder, or to an entry of another name while the folder
@@ -124,17 +142,20 @@ let leads_elsewhere (path : string) : bool =
   let step = name path in
   if step = ".." || step = "." || step = "" || anchor_length path = String.length path then false
   else
-    match Unix.realpath path, Unix.realpath (parent path) with
+    match (Unix.realpath path, Unix.realpath (parent path)) with
     | exception Unix.Unix_error _ -> true
-    | real, folder ->
-      (not (same_path (parent real) folder))
-      || (name real <> step
-          && (match Sys.readdir folder with
-              | exception Sys_error _ -> true
-              | entries ->
-                Array.exists
-                  (fun entry -> entry <> name real && (try same_path (Unix.realpath (folder // entry)) real with Unix.Unix_error _ -> false))
-                  entries))
+    | real, folder -> (
+        (not (same_path (parent real) folder))
+        || name real <> step
+           &&
+           match Sys.readdir folder with
+           | exception Sys_error _ -> true
+           | entries ->
+               Array.exists
+                 (fun entry ->
+                   entry <> name real
+                   && try same_path (Unix.realpath (folder // entry)) real with Unix.Unix_error _ -> false)
+                 entries)
 
 (* A symbolic link, or (Windows) a junction. *)
 let is_link (path : string) : bool =
@@ -147,8 +168,11 @@ let is_link (path : string) : bool =
    exactly where it says. *)
 let own_folder (path : string) : bool =
   match Unix.lstat path with
-  | { Unix.st_kind = Unix.S_DIR; _ } ->
-    (not Sys.win32) || (try same_path (Unix.realpath path) (Unix.realpath (parent path) // name path) with Unix.Unix_error _ -> false)
+  | { Unix.st_kind = Unix.S_DIR; _ } -> (
+      (not Sys.win32)
+      ||
+      try same_path (Unix.realpath path) (Unix.realpath (parent path) // name path)
+      with Unix.Unix_error _ -> false)
   | _ | (exception Unix.Unix_error _) -> false
 
 (* `.sysprog` of `X.sysprog`; nothing for a name that is only an extension. *)
@@ -163,7 +187,8 @@ let paper_folder (path : string) : string option =
   let anchor, pieces = steps path in
   let rec last_resource at found = function
     | [] -> found
-    | piece :: rest -> last_resource (at + 1) (if same_step piece "Resource" then Some at else found) rest in
+    | piece :: rest -> last_resource (at + 1) (if same_step piece "Resource" then Some at else found) rest
+  in
   Option.map (fun at -> unsteps (anchor, take at pieces)) (last_resource 0 None pieces)
 
 (* No link or junction among `paths`, and each resolves below `home` (the paper's folder). *)
@@ -171,10 +196,11 @@ let containment_errors (paths : string list) (home : string option) : string lis
   let real_home = Option.map resolve home in
   List.filter_map
     (fun p ->
-       if is_link p then Some (name p ^ ": is a link or junction; a point holds its own files")
-       else
-         match home, real_home with
-         | Some home, Some real_home when below (resolve p) ~above:real_home = None ->
-           Some (Printf.sprintf "%s: resolves outside the paper folder %s (%s)" (name p) (name home) (resolve p))
-         | _ -> None)
+      if is_link p then Some (name p ^ ": is a link or junction; a point holds its own files")
+      else
+        match (home, real_home) with
+        | Some home, Some real_home when below (resolve p) ~above:real_home = None ->
+            Some
+              (Printf.sprintf "%s: resolves outside the paper folder %s (%s)" (name p) (name home) (resolve p))
+        | _ -> None)
     paths

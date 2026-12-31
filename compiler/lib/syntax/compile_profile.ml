@@ -1,11 +1,13 @@
 (* Opt-in local diagnostics; never written into a compiled artifact. *)
 let stage name run =
-  if Sys.getenv_opt "FORMALRV_PROFILE" <> Some "1" then run () else begin
+  if Sys.getenv_opt "FORMALRV_PROFILE" <> Some "1" then run ()
+  else begin
     let start = Sys.time () and allocated = Gc.allocated_bytes () in
     Printf.eprintf "START %s\n%!" name;
     let result = run () in
     Printf.eprintf "DONE %s cpu=%.6fs allocated=%.0f words\n%!" name
-      (Sys.time () -. start) ((Gc.allocated_bytes () -. allocated) /. 8.);
+      (Sys.time () -. start)
+      ((Gc.allocated_bytes () -. allocated) /. 8.);
     result
   end
 
@@ -20,8 +22,7 @@ let snapshot variable value =
     | None -> ()
     | Some path ->
         let out = open_out_bin path in
-        Fun.protect ~finally:(fun () -> close_out out)
-          (fun () -> Marshal.to_channel out value [])
+        Fun.protect ~finally:(fun () -> close_out out) (fun () -> Marshal.to_channel out value [])
 
 (* Collector setting for paper-scale compiles: a 64 MiB minor heap (8M words, against the runtime's
    default 256K) nearly halves the staged compile of the paper programs, whose values mostly die
@@ -63,13 +64,20 @@ let heap_collections = ref 0
 let heap_seconds = ref 0.0
 let words_per_mb = 1048576 / (Sys.word_size / 8)
 let heap_mb () = (Gc.quick_stat ()).Gc.heap_words / words_per_mb
+
 let heap_budget_value (value : string option) : (int option, string) result =
   match value with
   | None | Some "" -> Ok None
-  | Some v ->
+  | Some v -> (
       match int_of_string_opt (String.trim v) with
       | Some n when n > 0 -> Ok (Some n)
-      | _ -> Error (Printf.sprintf "FORMALRV_HEAP_BUDGET_MB=%s is not a positive whole number of megabytes (for 8.5 GB write 8500)" v)
+      | _ ->
+          Error
+            (Printf.sprintf
+               "FORMALRV_HEAP_BUDGET_MB=%s is not a positive whole number of megabytes (for 8.5 GB write \
+                8500)"
+               v))
+
 let heap_budget () : (unit, string) result =
   match heap_budget_value (Sys.getenv_opt "FORMALRV_HEAP_BUDGET_MB") with
   | Error m -> Error m
@@ -96,20 +104,32 @@ let heap_budget () : (unit, string) result =
             if (Gc.quick_stat ()).Gc.heap_words / words_per_mb > budget then Gc.compact ();
             let s = Gc.quick_stat () in
             let left = s.Gc.heap_words / words_per_mb in
-            cycles := s.Gc.major_collections; base_heap := left; base_words := s.Gc.major_words;
+            cycles := s.Gc.major_collections;
+            base_heap := left;
+            base_words := s.Gc.major_words;
             incr heap_collections;
             heap_seconds := !heap_seconds +. (Unix.gettimeofday () -. t0);
-            next := max budget (left + left / 5);
+            next := max budget (left + (left / 5));
             if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
-              Printf.eprintf "[sysc] heap budget %d MB: collection %d at no more than %d MB left %d MB (%.1f s, %.0f s in all); next at %d MB\n%!"
-                budget !heap_collections at_most left (Unix.gettimeofday () -. t0) !heap_seconds !next
+              Printf.eprintf
+                "[sysc] heap budget %d MB: collection %d at no more than %d MB left %d MB (%.1f s, %.0f s in \
+                 all); next at %d MB\n\
+                 %!"
+                budget !heap_collections at_most left
+                (Unix.gettimeofday () -. t0)
+                !heap_seconds !next
           end
         end;
-        None in
-      if Sys.getenv_opt "SYSC_MEMPROF" <> None then begin budget_sample := Some (fun a -> ignore (sample a)); Ok () end
+        None
+      in
+      if Sys.getenv_opt "SYSC_MEMPROF" <> None then begin
+        budget_sample := Some (fun a -> ignore (sample a));
+        Ok ()
+      end
       else begin
-        ignore (Gc.Memprof.start ~sampling_rate:1e-6 ~callstack_size:0
-                  { Gc.Memprof.null_tracker with Gc.Memprof.alloc_minor = sample; alloc_major = sample });
+        ignore
+          (Gc.Memprof.start ~sampling_rate:1e-6 ~callstack_size:0
+             { Gc.Memprof.null_tracker with Gc.Memprof.alloc_minor = sample; alloc_major = sample });
         Ok ()
       end
 
@@ -123,51 +143,95 @@ let memprof_live () : unit =
   match Sys.getenv_opt "SYSC_MEMPROF" with
   | None -> ()
   | Some spec ->
-      let path, rate = match String.rindex_opt spec ':' with
-        | Some i when i > 1 && Option.is_some (float_of_string_opt (String.sub spec (i + 1) (String.length spec - i - 1))) ->
-            String.sub spec 0 i, float_of_string (String.sub spec (i + 1) (String.length spec - i - 1))
-        | _ -> spec, 1e-5 in
+      let path, rate =
+        match String.rindex_opt spec ':' with
+        | Some i
+          when i > 1
+               && Option.is_some (float_of_string_opt (String.sub spec (i + 1) (String.length spec - i - 1)))
+          ->
+            (String.sub spec 0 i, float_of_string (String.sub spec (i + 1) (String.length spec - i - 1)))
+        | _ -> (spec, 1e-5)
+      in
       let live : (string, int ref) Hashtbl.t = Hashtbl.create 4096 in
       let last = ref (Unix.gettimeofday ()) in
       (* SYSC_MEMPROF_EVERY: seconds between pictures (default 600) *)
-      let every = match Option.bind (Sys.getenv_opt "SYSC_MEMPROF_EVERY") float_of_string_opt with
-        | Some v -> v | None -> 600. in
+      let every =
+        match Option.bind (Sys.getenv_opt "SYSC_MEMPROF_EVERY") float_of_string_opt with
+        | Some v -> v
+        | None -> 600.
+      in
       let dump () =
         let total = Hashtbl.fold (fun _ r n -> n + max 0 !r) live 0 in
         let incl = Hashtbl.create 1024 in
-        Hashtbl.iter (fun key r -> if !r > 0 then
-          List.iter (fun f -> Hashtbl.replace incl f (!r + Option.value ~default:0 (Hashtbl.find_opt incl f)))
-            (List.sort_uniq compare (String.split_on_char ';' key))) live;
-        let top t n = Hashtbl.fold (fun k v acc -> (v, k) :: acc) t [] |> List.sort compare |> List.rev
-          |> List.filteri (fun i _ -> i < n) in
+        Hashtbl.iter
+          (fun key r ->
+            if !r > 0 then
+              List.iter
+                (fun f -> Hashtbl.replace incl f (!r + Option.value ~default:0 (Hashtbl.find_opt incl f)))
+                (List.sort_uniq compare (String.split_on_char ';' key)))
+          live;
+        let top t n =
+          Hashtbl.fold (fun k v acc -> (v, k) :: acc) t []
+          |> List.sort compare |> List.rev
+          |> List.filteri (fun i _ -> i < n)
+        in
         let mb n = float n *. 8. /. rate /. 1048576. in
-        (try
-           let o = open_out_bin (path ^ ".tmp") in
-           Printf.fprintf o "live samples %d, estimated %.0f MB, heap %d MB, at %.0f s\n" total (mb total) (heap_mb ())
-             (Unix.gettimeofday ());
-           List.iter (fun (v, k) -> Printf.fprintf o "liveincl %.0f MB %s\n" (mb v) k) (top incl 60);
-           List.iter (fun (v, k) -> Printf.fprintf o "livestack %.0f MB %s\n" (mb !v) k)
-             (top (let t = Hashtbl.create 64 in Hashtbl.iter (fun k r -> if !r > 0 then Hashtbl.replace t k r) live; t) 60
-              |> List.map (fun (r, k) -> (r, k)));
-           close_out o; Sys.rename (path ^ ".tmp") path
-         with _ -> ()) in
+        try
+          let o = open_out_bin (path ^ ".tmp") in
+          Printf.fprintf o "live samples %d, estimated %.0f MB, heap %d MB, at %.0f s\n" total (mb total)
+            (heap_mb ()) (Unix.gettimeofday ());
+          List.iter (fun (v, k) -> Printf.fprintf o "liveincl %.0f MB %s\n" (mb v) k) (top incl 60);
+          List.iter
+            (fun (v, k) -> Printf.fprintf o "livestack %.0f MB %s\n" (mb !v) k)
+            (top
+               (let t = Hashtbl.create 64 in
+                Hashtbl.iter (fun k r -> if !r > 0 then Hashtbl.replace t k r) live;
+                t)
+               60
+            |> List.map (fun (r, k) -> (r, k)));
+          close_out o;
+          Sys.rename (path ^ ".tmp") path
+        with _ -> ()
+      in
       let record (a : Gc.Memprof.allocation) =
         (match !budget_sample with Some f -> f a | None -> ());
-        if not (Domain.is_main_domain ()) then None else begin
-          let names = match Printexc.backtrace_slots a.Gc.Memprof.callstack with
-            | None -> [] | Some s -> List.filter_map Printexc.Slot.name (Array.to_list s) in
+        if not (Domain.is_main_domain ()) then None
+        else begin
+          let names =
+            match Printexc.backtrace_slots a.Gc.Memprof.callstack with
+            | None -> []
+            | Some s -> List.filter_map Printexc.Slot.name (Array.to_list s)
+          in
           (* the innermost frames, innermost last *)
           let names = List.filteri (fun i _ -> i < 14) names in
           let key = String.concat ";" (List.rev names) in
-          let cell = match Hashtbl.find_opt live key with
-            | Some r -> r | None -> let r = ref 0 in Hashtbl.add live key r; r in
+          let cell =
+            match Hashtbl.find_opt live key with
+            | Some r -> r
+            | None ->
+                let r = ref 0 in
+                Hashtbl.add live key r;
+                r
+          in
           cell := !cell + a.Gc.Memprof.n_samples;
           let now = Unix.gettimeofday () in
-          if now -. !last > every then begin last := now; dump () end;
+          if now -. !last > every then begin
+            last := now;
+            dump ()
+          end;
           Some (cell, a.Gc.Memprof.n_samples)
-        end in
+        end
+      in
       let freed (cell, n) = cell := !cell - n in
-      ignore (Gc.Memprof.start ~sampling_rate:rate ~callstack_size:32
-                { Gc.Memprof.alloc_minor = record; alloc_major = record; promote = (fun t -> Some t);
-                  dealloc_minor = freed; dealloc_major = freed });
-      at_exit (fun () -> Gc.full_major (); dump ())
+      ignore
+        (Gc.Memprof.start ~sampling_rate:rate ~callstack_size:32
+           {
+             Gc.Memprof.alloc_minor = record;
+             alloc_major = record;
+             promote = (fun t -> Some t);
+             dealloc_minor = freed;
+             dealloc_major = freed;
+           });
+      at_exit (fun () ->
+          Gc.full_major ();
+          dump ())

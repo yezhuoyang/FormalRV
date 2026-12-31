@@ -7,14 +7,14 @@ let check name ok = if not ok then failwith ("program completeness: " ^ name)
 
 let rec qcalls = function
   | Qec_ast.Skip | Stmt _ -> []
-  | Call (name, _) -> [name]
+  | Call (name, _) -> [ name ]
   | Seq (a, b) -> qcalls a @ qcalls b
   | ForRange (_, _, _, b) | Guard (_, b) -> qcalls b
 
 let rec scalls = function
   | Sys_ast.Case (_, arms) -> List.concat_map (fun (_, b) -> scalls b) arms
   | Sys_ast.Skip | Op _ -> []
-  | Call (name, _, _) -> [name]
+  | Call (name, _, _) -> [ name ]
   | Seq (a, b) -> scalls a @ scalls b
   | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> scalls b
 
@@ -58,13 +58,15 @@ let rec sguards = function
   | Guard (_, b) | GuardNot (_, b) -> 1 + sguards b
 
 let check_body names scope q s =
-  check (scope ^ ": nonempty QEC body became empty") (not (qwork q) || swork s);
-  check (scope ^ ": source calls were lost, duplicated or reordered")
+  check (scope ^ ": nonempty QEC body became empty") ((not (qwork q)) || swork s);
+  check
+    (scope ^ ": source calls were lost, duplicated or reordered")
     (qcalls q = List.filter (fun n -> List.mem n names) (scalls s));
   check (scope ^ ": source guards were dropped") (qguards q <= sguards s);
   let loops = qloops q in
   let binders = List.map (fun (v, _, _) -> v) loops in
-  check (scope ^ ": source loops or bounds changed")
+  check
+    (scope ^ ": source loops or bounds changed")
     (loops = List.filter (fun (v, _, _) -> List.mem v binders) (sloops s))
 
 let check_file (q : Qec_ast.qec_file) (s : Sys_ast.sys_file) =
@@ -73,9 +75,11 @@ let check_file (q : Qec_ast.qec_file) (s : Sys_ast.sys_file) =
   check "declared gadgets were lost, duplicated or reordered"
     (names = List.filter (fun n -> List.mem n names) emitted);
   check_body names "program" q.body s.body;
-  List.iter (fun (g : Qec_ast.gadget) ->
-    let h = List.find (fun (h : Sys_ast.gadget) -> h.gname = g.gname) s.gadgets in
-    check_body names g.gname g.gbody h.gbody) q.gadgets
+  List.iter
+    (fun (g : Qec_ast.gadget) ->
+      let h = List.find (fun (h : Sys_ast.gadget) -> h.gname = g.gname) s.gadgets in
+      check_body names g.gname g.gbody h.gbody)
+    q.gadgets
 
 let compile source =
   let name, d = Option.value source.Qppm_ast.code_decl ~default:("surface", 3) in
@@ -84,11 +88,15 @@ let compile source =
   check "R1 reported a refused component" (r.refusals = []);
   let s = Sys_statevector.compile r.file in
   check_file r.file s;
-  r.file, s
+  (r.file, s)
 
 let rejects name action =
-  let refused = try action (); false with
-    | Failure _ | Qppm_parse.Parse_error _ | Qppm_admission.Refused _ -> true in
+  let refused =
+    try
+      action ();
+      false
+    with Failure _ | Qppm_parse.Parse_error _ | Qppm_admission.Refused _ -> true
+  in
   check ("accepted " ^ name) refused
 
 let closed_program_controls () =
@@ -101,83 +109,129 @@ let closed_program_controls () =
   let global_spec = "spec other:\n  preserve this unrelated specification\n" in
   let entry = "program[q: 1, c: 0]:\n  live()\n" in
   let entry_spec = "spec program:\n  preserve this program contract\n" in
-  let text = String.concat "" [header;unused;dead_spec;leaf;live_spec;live;global_spec;entry;entry_spec] in
-  let projected,dropped = Data_footprint.closed_program text in
+  let text =
+    String.concat "" [ header; unused; dead_spec; leaf; live_spec; live; global_spec; entry; entry_spec ]
+  in
+  let projected, dropped = Data_footprint.closed_program text in
   check "closed projection removes only dead gadget and matching spec blocks"
-    (dropped = ["exported"] && projected = String.concat ""
-      [header;leaf;live_spec;live;global_spec;entry;entry_spec]);
+    (dropped = [ "exported" ]
+    && projected = String.concat "" [ header; leaf; live_spec; live; global_spec; entry; entry_spec ]);
   let original = Qppm_parse.parse_file text and selected = Qppm_parse.parse_file projected in
-  let full_q,full_s = compile original in
-  let selected_q,selected_s = compile selected in
+  let full_q, full_s = compile original in
+  let selected_q, selected_s = compile selected in
   check "default whole-program output keeps exported declarations"
     (List.exists (fun (g : Qec_ast.gadget) -> g.gname = "exported") full_q.gadgets);
   check "closed compilation preserves actual entry and transitive callee bodies"
-    (selected_q.body = full_q.body && selected_s.body = full_s.body &&
-     selected_q.gadgets = List.filter (fun (g : Qec_ast.gadget) -> g.gname <> "exported") full_q.gadgets &&
-     selected_s.gadgets = List.filter (fun (g : Sys_ast.gadget) -> g.gname <> "exported") full_s.gadgets);
-  let graph = header ^ "params flag\n" ^ leaf ^
-    "gadget left():\n  right()\ngadget right():\n  left()\n" ^
-    "gadget guarded():\n  leaf()\ngadget emptyLoop():\n  leaf()\n" ^ unused ^
-    "program[q: 1, c: 1]:\n  if 0 = 0:\n    left()\n  else:\n    leaf()\n  for 0 <= i < 0:\n    emptyLoop()\n  for 0 <= j < 0 headfirst:\n    emptyLoop()\n  for 0 > k >= 0:\n    emptyLoop()\n  when c[0]:\n    guarded()\n  when !c[0]:\n    guarded()\n  @ shift(flag):\n    leaf()\n" in
-  let retained,dropped = Data_footprint.closed_program graph in
+    (selected_q.body = full_q.body && selected_s.body = full_s.body
+    && selected_q.gadgets = List.filter (fun (g : Qec_ast.gadget) -> g.gname <> "exported") full_q.gadgets
+    && selected_s.gadgets = List.filter (fun (g : Sys_ast.gadget) -> g.gname <> "exported") full_s.gadgets);
+  let graph =
+    header ^ "params flag\n" ^ leaf ^ "gadget left():\n  right()\ngadget right():\n  left()\n"
+    ^ "gadget guarded():\n  leaf()\ngadget emptyLoop():\n  leaf()\n" ^ unused
+    ^ "program[q: 1, c: 1]:\n\
+      \  if 0 = 0:\n\
+      \    left()\n\
+      \  else:\n\
+      \    leaf()\n\
+      \  for 0 <= i < 0:\n\
+      \    emptyLoop()\n\
+      \  for 0 <= j < 0 headfirst:\n\
+      \    emptyLoop()\n\
+      \  for 0 > k >= 0:\n\
+      \    emptyLoop()\n\
+      \  when c[0]:\n\
+      \    guarded()\n\
+      \  when !c[0]:\n\
+      \    guarded()\n\
+      \  @ shift(flag):\n\
+      \    leaf()\n"
+  in
+  let retained, dropped = Data_footprint.closed_program graph in
   check "closed closure retains recursion, both arms, guards, embeds and zero-trip calls"
-    (dropped = ["exported"] && List.map (fun (g : Qppm_ast.gadget) -> g.gname)
-      (Qppm_parse.parse_file retained).gadgets = ["leaf";"left";"right";"guarded";"emptyLoop"]);
+    (dropped = [ "exported" ]
+    && List.map (fun (g : Qppm_ast.gadget) -> g.gname) (Qppm_parse.parse_file retained).gadgets
+       = [ "leaf"; "left"; "right"; "guarded"; "emptyLoop" ]);
   let tb = Data_footprint.table original.gadgets in
-  let contexts = [None,[Data_footprint.Site("live",[],Lit 0,[])];
-    Some "live",[Data_footprint.Site("leaf",[],Lit 0,[])];Some "leaf",[];
-    Some "exported",[Data_footprint.Site("absent",[],Lit 0,[])]] in
+  let contexts =
+    [
+      (None, [ Data_footprint.Site ("live", [], Lit 0, []) ]);
+      (Some "live", [ Data_footprint.Site ("leaf", [], Lit 0, []) ]);
+      (Some "leaf", []);
+      (Some "exported", [ Data_footprint.Site ("absent", [], Lit 0, []) ]);
+    ]
+  in
   check "placement closure retains its original event and library policy"
-    (Data_footprint.reachable_contexts tb original.prog_body contexts = List.filter
-       (fun (name,_) -> name <> Some "exported") contexts &&
-     Data_footprint.reachable_contexts tb None contexts = contexts);
+    (Data_footprint.reachable_contexts tb original.prog_body contexts
+     = List.filter (fun (name, _) -> name <> Some "exported") contexts
+    && Data_footprint.reachable_contexts tb None contexts = contexts);
   let empty = header ^ unused ^ dead_spec ^ "program[q: 1, c: 0]:\n" ^ entry_spec in
-  let empty',removed = Data_footprint.closed_program empty in
+  let empty', removed = Data_footprint.closed_program empty in
   check "explicit empty program keeps its contract and removes all uncalled exports"
-    (removed = ["exported"] && empty' = header ^ "program[q: 1, c: 0]:\n" ^ entry_spec);
-  List.iter (fun (label,bad) ->
-    if label <> "closed duplicate declaration" then ignore (Qppm_parse.parse_file bad);
-    rejects label (fun () -> ignore (Data_footprint.closed_program bad)))
-    [ "closed library", header ^ leaf;
-      "closed missing transitive callee", header ^ live ^ entry;
-      "closed missing callee in literal dead branch", header ^ "program[q: 1, c: 0]:\n  if 0 = 0:\n    frame Z data[0]\n  else:\n    absent()\n";
-      "closed duplicate declaration", header ^ leaf ^ leaf ^ entry;
-      "closed duplicate formals in dead declaration", header ^ "gadget dead(n,n):\nprogram[q: 1, c: 0]:\n";
-      "closed reserved identifier in dead declaration", header ^ "gadget rv_dead():\nprogram[q: 1, c: 0]:\n";
-      "closed captured scalar in dead declaration", header ^ "params n\ngadget leaf():\n  frame Z data[n]\ngadget outer(n):\n  leaf()\nprogram[q: 1, c: 0]:\n";
-      "closed program specification collision", header ^ "gadget program():\nprogram[q: 1, c: 0]:\n" ^ entry_spec ];
-  print_endline "Closed-program controls passed: conservative closure, exact block/spec retention, defaults, library and invalid-input refusals."
+    (removed = [ "exported" ] && empty' = header ^ "program[q: 1, c: 0]:\n" ^ entry_spec);
+  List.iter
+    (fun (label, bad) ->
+      if label <> "closed duplicate declaration" then ignore (Qppm_parse.parse_file bad);
+      rejects label (fun () -> ignore (Data_footprint.closed_program bad)))
+    [
+      ("closed library", header ^ leaf);
+      ("closed missing transitive callee", header ^ live ^ entry);
+      ( "closed missing callee in literal dead branch",
+        header ^ "program[q: 1, c: 0]:\n  if 0 = 0:\n    frame Z data[0]\n  else:\n    absent()\n" );
+      ("closed duplicate declaration", header ^ leaf ^ leaf ^ entry);
+      ("closed duplicate formals in dead declaration", header ^ "gadget dead(n,n):\nprogram[q: 1, c: 0]:\n");
+      ("closed reserved identifier in dead declaration", header ^ "gadget rv_dead():\nprogram[q: 1, c: 0]:\n");
+      ( "closed captured scalar in dead declaration",
+        header
+        ^ "params n\ngadget leaf():\n  frame Z data[n]\ngadget outer(n):\n  leaf()\nprogram[q: 1, c: 0]:\n" );
+      ( "closed program specification collision",
+        header ^ "gadget program():\nprogram[q: 1, c: 0]:\n" ^ entry_spec );
+    ];
+  print_endline
+    "Closed-program controls passed: conservative closure, exact block/spec retention, defaults, library and \
+     invalid-input refusals."
 
 let controls () =
-  let source = Qppm_parse.parse_file (String.concat "\n"
-    ["code surface d=3"; "gadget leaf(n):";
-     "  for 0 <= i < n:"; "    frame Z data[i]";
-     "program[q: 2, c: 1]:"; "  leaf(2) @ id()"; "  measure Z data[0] -> c[0]";
-     "  when c[0]:"; "    leaf(1) @ id()"; ""]) in
+  let source =
+    Qppm_parse.parse_file
+      (String.concat "\n"
+         [
+           "code surface d=3";
+           "gadget leaf(n):";
+           "  for 0 <= i < n:";
+           "    frame Z data[i]";
+           "program[q: 2, c: 1]:";
+           "  leaf(2) @ id()";
+           "  measure Z data[0] -> c[0]";
+           "  when c[0]:";
+           "    leaf(1) @ id()";
+           "";
+         ])
+  in
   let q, s = compile source in
   check "entry point is present" (Option.is_some source.prog_body);
-  check "two calls survive" (List.filter (( = ) "leaf") (scalls s.body) = ["leaf"; "leaf"]);
-  rejects "erased program mutation" (fun () -> check_file q {s with body = Sys_ast.Skip});
+  check "two calls survive" (List.filter (( = ) "leaf") (scalls s.body) = [ "leaf"; "leaf" ]);
+  rejects "erased program mutation" (fun () -> check_file q { s with body = Sys_ast.Skip });
   rejects "duplicated program mutation" (fun () ->
-    check_file q {s with body = Sys_ast.Seq (s.body, s.body)});
+      check_file q { s with body = Sys_ast.Seq (s.body, s.body) });
   let rec unguard = function
     | Sys_ast.Guard (_, b) -> unguard b
     | Seq (a, b) -> Sys_ast.Seq (unguard a, unguard b)
     | ForRange (v, lo, hi, period, b) -> Sys_ast.ForRange (v, lo, hi, period, unguard b)
-    | b -> b in
-  rejects "erased guard mutation" (fun () -> check_file q {s with body = unguard s.body});
-  rejects "missing gadget mutation" (fun () -> check_file q {s with gadgets = []});
-  let altered = List.map (fun (g : Sys_ast.gadget) -> {g with gbody = Sys_ast.Skip}) s.gadgets in
-  rejects "erased gadget mutation" (fun () -> check_file q {s with gadgets = altered});
-  rejects "duplicate program overwrite" (fun () -> ignore (Qppm_parse.parse_file
-    "program[q: 1, c: 0]:\n  frame X data[0]\nprogram[q: 1, c: 0]:\n  skip\n"));
-  rejects "misspelled entry point" (fun () -> ignore (Qppm_parse.parse_file
-    "progam[q: 1, c: 0]:\n  frame X data[0]\n"));
-  let library = {source with prog_body = None; prog_qubits = None; prog_bits = None} in
+    | b -> b
+  in
+  rejects "erased guard mutation" (fun () -> check_file q { s with body = unguard s.body });
+  rejects "missing gadget mutation" (fun () -> check_file q { s with gadgets = [] });
+  let altered = List.map (fun (g : Sys_ast.gadget) -> { g with gbody = Sys_ast.Skip }) s.gadgets in
+  rejects "erased gadget mutation" (fun () -> check_file q { s with gadgets = altered });
+  rejects "duplicate program overwrite" (fun () ->
+      ignore (Qppm_parse.parse_file "program[q: 1, c: 0]:\n  frame X data[0]\nprogram[q: 1, c: 0]:\n  skip\n"));
+  rejects "misspelled entry point" (fun () ->
+      ignore (Qppm_parse.parse_file "progam[q: 1, c: 0]:\n  frame X data[0]\n"));
+  let library = { source with prog_body = None; prog_qubits = None; prog_bits = None } in
   let qlib, slib = compile library in
   check "library keeps gadgets and empty program"
     (qlib.body = Qec_ast.Skip && slib.body = Sys_ast.Skip && slib.gadgets <> []);
-  let explicit = {source with prog_body = Some Qppm_ast.Nop} in
+  let explicit = { source with prog_body = Some Qppm_ast.Nop } in
   let _, empty = compile explicit in
   check "explicit skip remains an entry point" (empty.body = Sys_ast.Skip);
   print_endline "Program completeness controls passed (including erasure mutations)."
@@ -186,17 +240,22 @@ let () =
   controls ();
   closed_program_controls ();
   match Array.to_list Sys.argv with
-  | [_] -> ()
-  | [_; "--closed-program-source"; path] ->
+  | [ _ ] -> ()
+  | [ _; "--closed-program-source"; path ] ->
       let before = Artifact_io.read_file path in
       let original = Qppm_parse.parse_file before in
-      let projected,dropped = Data_footprint.closed_program before in
+      let projected, dropped = Data_footprint.closed_program before in
       let selected = Qppm_parse.parse_file projected in
-      Printf.printf "Closed program census: %d declarations, %d retained, %d removed; %d source bytes, %d projected bytes.\nRetained: %s\nRemoved: %s\n%!"
+      Printf.printf
+        "Closed program census: %d declarations, %d retained, %d removed; %d source bytes, %d projected bytes.\n\
+         Retained: %s\n\
+         Removed: %s\n\
+         %!"
         (List.length original.gadgets) (List.length selected.gadgets) (List.length dropped)
         (String.length before) (String.length projected)
         (String.concat ", " (List.map (fun (g : Qppm_ast.gadget) -> g.gname) selected.gadgets))
         (String.concat ", " dropped);
       check "source changed during closed-program census" (Artifact_io.read_file path = before);
-      print_endline "Read-only projection census; no artifact written and no placement or resource admission claimed."
+      print_endline
+        "Read-only projection census; no artifact written and no placement or resource admission claimed."
   | _ -> failwith "usage: program_completeness [--closed-program-source INPUT.qppm]"

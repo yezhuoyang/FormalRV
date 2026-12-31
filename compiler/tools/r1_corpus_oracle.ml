@@ -16,9 +16,7 @@
 open Formalrv_compile
 
 let read_file = Artifact_io.read_file
-
-let crlf s =
-  String.concat "\n" (String.split_on_char '\r' s |> String.concat "" |> String.split_on_char '\n')
+let crlf s = String.concat "\n" (String.split_on_char '\r' s |> String.concat "" |> String.split_on_char '\n')
 
 let rec gather dir =
   Sys.readdir dir |> Array.to_list |> List.sort compare
@@ -34,19 +32,23 @@ let first_difference a b =
     | x :: xs, y :: ys -> if x = y then go (i + 1) (xs, ys) else Some (i, x, y)
     | [], [] -> None
     | x :: _, [] -> Some (i, x, "<eof>")
-    | [], y :: _ -> Some (i, "<eof>", y) in
+    | [], y :: _ -> Some (i, "<eof>", y)
+  in
   go 1 (la, lb)
 
 let use_chain = Array.exists (( = ) "--chain") Sys.argv
 
 let () =
   let rec select = function
-    | "--opt" :: name :: rest ->
-        (match Optional_passes.select name with
-         | Ok () -> select rest
-         | Error message -> prerr_endline message; exit 2)
+    | "--opt" :: name :: rest -> (
+        match Optional_passes.select name with
+        | Ok () -> select rest
+        | Error message ->
+            prerr_endline message;
+            exit 2)
     | _ :: rest -> select rest
-    | [] -> () in
+    | [] -> ()
+  in
   select (Array.to_list Sys.argv)
 
 let render ?(chain = use_chain) path =
@@ -57,7 +59,8 @@ let render ?(chain = use_chain) path =
   let layout =
     if Sys.file_exists layout_path then
       Some (Code_layout.parse ~declared:f.Qppm_ast.codes_decl (read_file layout_path))
-    else None in
+    else None
+  in
   let r = if chain then Lower_passes.compile ?layout code f else Rules1.compile ?layout code f in
   let txt = Qec_print.render r.Rules1.file in
   let cnt = Qec_print.count_file r.Rules1.file in
@@ -72,10 +75,9 @@ let rec blocker (p : Lower_ir.prog) : string option =
   let module V = Lower_ir in
   match p with
   | V.Skip | V.Dead -> None
-  | V.Seq (a, b) | V.If (_, a, b) -> (match blocker a with None -> blocker b | r -> r)
+  | V.Seq (a, b) | V.If (_, a, b) -> ( match blocker a with None -> blocker b | r -> r)
   | V.For (_, _, _, b, _) | V.ForDown (_, _, b, _) | V.When (_, b) -> blocker b
-  | V.Leaf (V.Measure _) | V.Leaf (V.Frame _) | V.Leaf (V.CondFrame _)
-  | V.Leaf (V.Readout _) -> None
+  | V.Leaf (V.Measure _) | V.Leaf (V.Frame _) | V.Leaf (V.CondFrame _) | V.Leaf (V.Readout _) -> None
   | V.Call _ -> Some "call"
   (* `when !r` and `|AutoCCZ>`: L4 selects them; the L5 rules do not cover them yet *)
   | V.WhenNot _ | V.Leaf (V.CondFrameNot _) -> Some "negated guard"
@@ -100,12 +102,12 @@ type entry = Bound of Qppm_ast.csite | Barrier of Qppm_ast.csite
 let slot_of = function Bound s | Barrier s -> s
 
 let distinct (a : Qppm_ast.csite) (b : Qppm_ast.csite) =
-  a.creg <> b.creg || (match a.cidx, b.cidx with Gexpr.Lit x, Gexpr.Lit y -> x <> y | _ -> false)
+  a.creg <> b.creg || match (a.cidx, b.cidx) with Gexpr.Lit x, Gexpr.Lit y -> x <> y | _ -> false
 
 let rec lookup (s : Qppm_ast.csite) = function
   | [] -> false
   | e :: rest ->
-      if slot_of e = s then (match e with Bound _ -> true | Barrier _ -> false)
+      if slot_of e = s then match e with Bound _ -> true | Barrier _ -> false
       else distinct (slot_of e) s && lookup s rest
 
 let rec written (p : Lower_ir.prog) : Qppm_ast.csite list =
@@ -134,8 +136,7 @@ let rec resolves (recs : entry list) (p : Lower_ir.prog) : (entry list, string) 
   | V.If (Gexpr.Lit 1, a, _) -> resolves recs a
   | V.If (Gexpr.Lit 0, _, b) -> resolves recs b
   | V.If (_, a, b) ->
-      Result.bind (resolves recs a) (fun _ ->
-        Result.map (fun _ -> barriers p recs) (resolves recs b))
+      Result.bind (resolves recs a) (fun _ -> Result.map (fun _ -> barriers p recs) (resolves recs b))
 
 let census_of path =
   let f = Qppm_parse.parse_path path in
@@ -143,33 +144,33 @@ let census_of path =
   let code = Code.resolve ~declared:f.Qppm_ast.codes_decl name d in
   if Sys.file_exists (Filename.remove_extension path ^ ".layout") then "layout"
   else
-  let gs = Lower_passes.gadgets_vqec code f in
-  (* A call is inside the fragment when its callee's body is, transitively (acyclic). *)
-  let rec deep seen (p : Lower_ir.prog) : string option =
-    let module V = Lower_ir in
-    match p with
-    | V.Call (nm, _, _) ->
-        if List.mem nm seen then Some "recursive-call" else
-        (match List.find_opt (fun (g : V.gadget) -> g.name = nm) gs with
-         | None -> Some "call-undeclared"
-         | Some g -> Option.map (fun r -> "callee:" ^ r) (deep (nm :: seen) g.body))
-    | V.Seq (a, b) | V.If (_, a, b) -> (match deep seen a with None -> deep seen b | r -> r)
-    | V.For (_, _, _, b, _) | V.ForDown (_, _, b, _) | V.When (_, b) -> deep seen b
-    | V.WhenNot _ -> blocker p
-    | _ -> blocker p in
-  let calls_ok = Array.exists (( = ) "--calls") Sys.argv in
-  match Lower_passes.body_vqec code f with
+    let gs = Lower_passes.gadgets_vqec code f in
+    (* A call is inside the fragment when its callee's body is, transitively (acyclic). *)
+    let rec deep seen (p : Lower_ir.prog) : string option =
+      let module V = Lower_ir in
+      match p with
+      | V.Call (nm, _, _) -> (
+          if List.mem nm seen then Some "recursive-call"
+          else
+            match List.find_opt (fun (g : V.gadget) -> g.name = nm) gs with
+            | None -> Some "call-undeclared"
+            | Some g -> Option.map (fun r -> "callee:" ^ r) (deep (nm :: seen) g.body))
+      | V.Seq (a, b) | V.If (_, a, b) -> ( match deep seen a with None -> deep seen b | r -> r)
+      | V.For (_, _, _, b, _) | V.ForDown (_, _, b, _) | V.When (_, b) -> deep seen b
+      | V.WhenNot _ -> blocker p
+      | _ -> blocker p
+    in
+    let calls_ok = Array.exists (( = ) "--calls") Sys.argv in
+    match Lower_passes.body_vqec code f with
     | None -> "no-body"
-    | Some b when calls_ok -> (match deep [] b with
+    | Some b when calls_ok -> ( match deep [] b with Some r -> r | None -> "IN")
+    | Some b -> (
+        match blocker b with
         | Some r -> r
-        | None -> "IN")
-    | Some b -> (match blocker b with
-        | Some r -> r
-        | None -> (match resolves [] b with Ok _ -> "IN" | Error _ -> "IN-syntax"))
+        | None -> ( match resolves [] b with Ok _ -> "IN" | Error _ -> "IN-syntax"))
 
 let key path =
-  String.map (fun c -> if c = '/' || c = '\\' || c = ':' then '_' else c)
-    (Filename.remove_extension path)
+  String.map (fun c -> if c = '/' || c = '\\' || c = ':' then '_' else c) (Filename.remove_extension path)
 
 let clip n s = if String.length s > n then String.sub s 0 n ^ "..." else s
 
@@ -178,76 +179,87 @@ let () =
   let rec opt name = function
     | x :: v :: _ when x = name -> Some v
     | _ :: rest -> opt name rest
-    | [] -> None in
+    | [] -> None
+  in
   let args = Array.to_list Sys.argv in
   let out = opt "--out" args and against = opt "--against" args in
   Canon_emit.enable ();
   if Array.exists (( = ) "--census") Sys.argv then begin
     let tally = Hashtbl.create 8 in
-    List.iter (fun path ->
-        let cls = match render ~chain:false path with
+    List.iter
+      (fun path ->
+        let cls =
+          match render ~chain:false path with
           | exception _ -> "R1-refuses"
-          | _ -> (try census_of path with e -> "error: " ^ clip 60 (msg_of e)) in
+          | _ -> ( try census_of path with e -> "error: " ^ clip 60 (msg_of e))
+        in
         Hashtbl.replace tally cls (1 + Option.value (Hashtbl.find_opt tally cls) ~default:0);
-        Printf.printf "%-12s %s
-" cls path)
+        Printf.printf "%-12s %s\n" cls path)
       (gather dir);
     Hashtbl.fold (fun k v acc -> (k, v) :: acc) tally []
     |> List.sort compare
-    |> List.iter (fun (k, v) -> Printf.printf "%5d  %s
-" v k);
+    |> List.iter (fun (k, v) -> Printf.printf "%5d  %s\n" v k);
     exit 0
   end;
   let same = ref 0 and differ = ref 0 and refused = ref 0 and nosib = ref 0 in
   let agree = ref 0 and disagree = ref 0 in
-  List.iter (fun path ->
-      let sibling = match against with
+  List.iter
+    (fun path ->
+      let sibling =
+        match against with
         | Some d -> Filename.concat d (key path ^ ".qec")
-        | None -> Filename.remove_extension path ^ ".qec" in
+        | None -> Filename.remove_extension path ^ ".qec"
+      in
       match render path with
-      | exception e ->
+      | exception e -> (
           incr refused;
           Printf.printf "REFUSED  %s\n    %s\n" path (clip 160 (msg_of e));
-          if use_chain then (
+          if use_chain then
             match render ~chain:false path with
-            | _ -> incr disagree; Printf.printf "    CHAIN REFUSES BUT R1 ACCEPTS\n"
+            | _ ->
+                incr disagree;
+                Printf.printf "    CHAIN REFUSES BUT R1 ACCEPTS\n"
             | exception e' ->
                 if msg_of e = msg_of e' then incr agree
-                else (incr disagree;
-                      Printf.printf "    REFUSAL DIFFERS; R1: %s\n" (clip 400 (msg_of e'));
-                      Printf.printf "                  chain: %s\n" (clip 400 (msg_of e))))
+                else (
+                  incr disagree;
+                  Printf.printf "    REFUSAL DIFFERS; R1: %s\n" (clip 400 (msg_of e'));
+                  Printf.printf "                  chain: %s\n" (clip 400 (msg_of e))))
       | txt ->
           (match out with
-           | None -> ()
-           | Some o -> Artifact_io.write_file (Filename.concat o (key path ^ ".qec")) txt);
-          if use_chain then (
-            match render ~chain:false path with
-            | exception e ->
-                incr disagree;
-                Printf.printf "CHAIN ACCEPTS BUT R1 REFUSES %s\n    %s\n" path (clip 300 (msg_of e))
-            | r1 ->
-                if r1 = txt then incr agree
-                else (incr disagree;
-                      match first_difference r1 txt with
-                      | None -> Printf.printf "CHAIN/R1 DIFFER %s (trailing)\n" path
-                      | Some (i, w, g) ->
-                          Printf.printf "CHAIN/R1 DIFFER %s line %d\n    R1:    %s\n    chain: %s\n"
-                            path i (clip 140 w) (clip 140 g)));
-          if not (Sys.file_exists sibling) then (incr nosib; Printf.printf "NO-QEC   %s\n" path)
+          | None -> ()
+          | Some o -> Artifact_io.write_file (Filename.concat o (key path ^ ".qec")) txt);
+          (if use_chain then
+             match render ~chain:false path with
+             | exception e ->
+                 incr disagree;
+                 Printf.printf "CHAIN ACCEPTS BUT R1 REFUSES %s\n    %s\n" path (clip 300 (msg_of e))
+             | r1 ->
+                 if r1 = txt then incr agree
+                 else (
+                   incr disagree;
+                   match first_difference r1 txt with
+                   | None -> Printf.printf "CHAIN/R1 DIFFER %s (trailing)\n" path
+                   | Some (i, w, g) ->
+                       Printf.printf "CHAIN/R1 DIFFER %s line %d\n    R1:    %s\n    chain: %s\n" path i
+                         (clip 140 w) (clip 140 g)));
+          if not (Sys.file_exists sibling) then (
+            incr nosib;
+            Printf.printf "NO-QEC   %s\n" path)
           else
             let want = crlf (read_file sibling) and got = crlf txt in
-            if want = got then (incr same; Printf.printf "SAME     %s\n" path)
+            if want = got then (
+              incr same;
+              Printf.printf "SAME     %s\n" path)
             else begin
               incr differ;
               match first_difference want got with
               | None -> Printf.printf "DIFFERS  %s (trailing)\n" path
               | Some (i, w, g) ->
-                  Printf.printf "DIFFERS  %s line %d\n    artifact: %s\n    compiled: %s\n"
-                    path i (clip 140 w) (clip 140 g)
+                  Printf.printf "DIFFERS  %s line %d\n    artifact: %s\n    compiled: %s\n" path i
+                    (clip 140 w) (clip 140 g)
             end)
     (gather dir);
-  Printf.printf "\n%d same, %d differ, %d refused, %d without sibling .qec\n"
-    !same !differ !refused !nosib;
+  Printf.printf "\n%d same, %d differ, %d refused, %d without sibling .qec\n" !same !differ !refused !nosib;
   if use_chain then
-    Printf.printf "chain vs R1 (outputs and refusal messages): %d agree, %d differ\n"
-      !agree !disagree
+    Printf.printf "chain vs R1 (outputs and refusal messages): %d agree, %d differ\n" !agree !disagree

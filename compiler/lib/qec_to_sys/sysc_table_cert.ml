@@ -32,23 +32,34 @@ let reset () =
 (* The certificates a point gives: for each scalar `TcertBase`, the tables `Tpop`, `Tpos` and the scalar
    `TcertWidth`, registered as the listing tables `rvPop_T` and `rvPos_T_W` and named by the listing's
    `certificate` line. *)
-let configure ~(scalars : (string * int) list) ~(tables : (string * int array) list) ~(texts : (string * string) list) : string list =
-  List.filter_map (fun (k, base) ->
-      if not (String.ends_with ~suffix:"certBase" k) then None else
-      let t = String.sub k 0 (String.length k - String.length "certBase") in
-      match List.assoc_opt (t ^ "pop") tables, List.assoc_opt (t ^ "pos") tables, List.assoc_opt (t ^ "certWidth") scalars with
-      | Some pop, Some pos, Some width ->
-          if width <= 0 || Array.length pos <> width * Array.length pop then
-            refuse "table-cert: %spos holds %d entries, %d words of width %d need %d" t (Array.length pos)
-              (Array.length pop) width (width * Array.length pop);
-          let popn = "rvPop_" ^ t and posn = Printf.sprintf "rvPos_%s_%d" t width in
-          Sys_ast.register_table popn pop;
-          Sys_ast.register_table posn pos;
-          let md5 = match List.assoc_opt (t ^ "certMd5") texts with Some h -> " md5=" ^ String.trim h | None -> "" in
-          Sys_ast.register_certificate (Printf.sprintf "certificate %s pop=%s pos=%s base=%d width=%d%s" t popn posn base width md5);
-          Hashtbl.replace certs t { table = t; base; width; pop = popn; pos = posn };
-          Some t
-      | _ -> refuse "table-cert: %scertBase needs %spop, %spos and %scertWidth" t t t t)
+let configure ~(scalars : (string * int) list) ~(tables : (string * int array) list)
+    ~(texts : (string * string) list) : string list =
+  List.filter_map
+    (fun (k, base) ->
+      if not (String.ends_with ~suffix:"certBase" k) then None
+      else
+        let t = String.sub k 0 (String.length k - String.length "certBase") in
+        match
+          ( List.assoc_opt (t ^ "pop") tables,
+            List.assoc_opt (t ^ "pos") tables,
+            List.assoc_opt (t ^ "certWidth") scalars )
+        with
+        | Some pop, Some pos, Some width ->
+            if width <= 0 || Array.length pos <> width * Array.length pop then
+              refuse "table-cert: %spos holds %d entries, %d words of width %d need %d" t (Array.length pos)
+                (Array.length pop) width
+                (width * Array.length pop);
+            let popn = "rvPop_" ^ t and posn = Printf.sprintf "rvPos_%s_%d" t width in
+            Sys_ast.register_table popn pop;
+            Sys_ast.register_table posn pos;
+            let md5 =
+              match List.assoc_opt (t ^ "certMd5") texts with Some h -> " md5=" ^ String.trim h | None -> ""
+            in
+            Sys_ast.register_certificate
+              (Printf.sprintf "certificate %s pop=%s pos=%s base=%d width=%d%s" t popn posn base width md5);
+            Hashtbl.replace certs t { table = t; base; width; pop = popn; pos = posn };
+            Some t
+        | _ -> refuse "table-cert: %scertBase needs %spop, %spos and %scertWidth" t t t t)
     scalars
 
 (* T[e]/2^x % 2, T certified, with the wrappers R1's presences carry *)
@@ -63,45 +74,55 @@ let free v e = not (List.mem v (expr_vars e))
 
 (* One nest `for k < W: <presence on bit W - 1 - k of T[e]> [<its complement, skip>]`, rewritten. *)
 let nest ~(value : idx -> int option) (k : string) (lo : idx) (hi : idx) (body : prog) : prog option =
-  if fold lo <> Lit 0 then None else
-  let parts = List.filter (fun p -> p <> Skip) (items body) in
-  let is_skip = function For (_, _, _, Skip) -> true | _ -> false in
-  let is_bit = function For (_, _, b, _) -> bit_of b <> None | _ -> false in
-  let presence, rest = match parts with
-    | [ p ] when is_bit p -> Some p, []
-    | [ p; q ] when is_bit p && is_skip q -> Some p, [ q ]
-    | [ q; p ] when is_bit p && is_skip q -> Some p, [ q ]
-    | _ -> None, [] in
-  let presence = match presence with Some (For (r, l, b, inner)) -> Some (r, l, b, inner) | _ -> None in
-  match presence with
-  | None -> None
-  | Some (r, l, b, inner) ->
-      match bit_of b with
-      | None -> None
-      | Some (c, e, x) ->
-          let complement_ok = List.for_all (function
-              | For (_, l', b', Skip) -> fold l' = Lit 0 && fold b' = fold (Sub (Lit 1, b))
-              | _ -> false) rest in
-          let shape = fold l = Lit 0 && free k e && free r e in
-          let reads_r = Unit_rewrites.subst_prog [ (r, Lit 0) ] inner <> inner in
-          let top = fold (Sub (Sub (hi, Lit 1), Var k)) in
-          if not (complement_ok && shape) || reads_r || fold x <> top then (incr left; None)
-          else match value hi with
-            | Some w when w = c.width ->
-                incr fresh; incr rewritten;
-                let t = Printf.sprintf "rv_tc%d" !fresh in
-                let row = fold (Sub (e, Lit c.base)) in
-                let kv = fold (Sub (Sub (hi, Lit 1), Arr (c.pos, Add (Mul (row, Lit c.width), Var t)))) in
-                Some (For (t, Lit 0, Arr (c.pop, row), Unit_rewrites.subst_prog [ (k, kv) ] inner))
-            | _ -> incr left; None
+  if fold lo <> Lit 0 then None
+  else
+    let parts = List.filter (fun p -> p <> Skip) (items body) in
+    let is_skip = function For (_, _, _, Skip) -> true | _ -> false in
+    let is_bit = function For (_, _, b, _) -> bit_of b <> None | _ -> false in
+    let presence, rest =
+      match parts with
+      | [ p ] when is_bit p -> (Some p, [])
+      | [ p; q ] when is_bit p && is_skip q -> (Some p, [ q ])
+      | [ q; p ] when is_bit p && is_skip q -> (Some p, [ q ])
+      | _ -> (None, [])
+    in
+    let presence = match presence with Some (For (r, l, b, inner)) -> Some (r, l, b, inner) | _ -> None in
+    match presence with
+    | None -> None
+    | Some (r, l, b, inner) -> (
+        match bit_of b with
+        | None -> None
+        | Some (c, e, x) -> (
+            let complement_ok =
+              List.for_all
+                (function
+                  | For (_, l', b', Skip) -> fold l' = Lit 0 && fold b' = fold (Sub (Lit 1, b)) | _ -> false)
+                rest
+            in
+            let shape = fold l = Lit 0 && free k e && free r e in
+            let reads_r = Unit_rewrites.subst_prog [ (r, Lit 0) ] inner <> inner in
+            let top = fold (Sub (Sub (hi, Lit 1), Var k)) in
+            if (not (complement_ok && shape)) || reads_r || fold x <> top then (
+              incr left;
+              None)
+            else
+              match value hi with
+              | Some w when w = c.width ->
+                  incr fresh;
+                  incr rewritten;
+                  let t = Printf.sprintf "rv_tc%d" !fresh in
+                  let row = fold (Sub (e, Lit c.base)) in
+                  let kv = fold (Sub (Sub (hi, Lit 1), Arr (c.pos, Add (Mul (row, Lit c.width), Var t)))) in
+                  Some (For (t, Lit 0, Arr (c.pop, row), Unit_rewrites.subst_prog [ (k, kv) ] inner))
+              | _ ->
+                  incr left;
+                  None))
 
 let rec apply ~value (p : prog) : prog =
   match p with
   | Seq _ -> seq_all (List.rev (List.rev_map (apply ~value) (items p)))
-  | For (k, lo, hi, body) ->
-      (match nest ~value k lo hi body with
-       | Some q -> q
-       | None -> For (k, lo, hi, apply ~value body))
+  | For (k, lo, hi, body) -> (
+      match nest ~value k lo hi body with Some q -> q | None -> For (k, lo, hi, apply ~value body))
   | Guard (bs, body) -> Guard (bs, apply ~value body)
   | GuardNot (bs, body) -> GuardNot (bs, apply ~value body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, apply ~value a)) arms)

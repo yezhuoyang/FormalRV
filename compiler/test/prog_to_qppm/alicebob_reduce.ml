@@ -19,14 +19,21 @@ open Qppm_ast
 module SV = Qppm_statevector
 
 let fails = ref 0
-let check what ok = if ok then Printf.printf "ok   %s\n" what else (incr fails; Printf.printf "FAIL %s\n" what)
+
+let check what ok =
+  if ok then Printf.printf "ok   %s\n" what
+  else (
+    incr fails;
+    Printf.printf "FAIL %s\n" what)
 
 let () =
   let lit k = Gexpr.Lit k in
   let compile path =
     Pass_select.tof_form := Pass_select.TofAutoOpen;
-    Fun.protect ~finally:(fun () -> Pass_select.tof_form := Pass_select.TofOff) (fun () ->
-      Test_support.in_repository (fun () -> Qppm_parse.parse_file (Progc.compile_path path))) in
+    Fun.protect
+      ~finally:(fun () -> Pass_select.tof_form := Pass_select.TofOff)
+      (fun () -> Test_support.in_repository (fun () -> Qppm_parse.parse_file (Progc.compile_path path)))
+  in
   let gidney = compile "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   and alicebob = compile "FormalRV/Audit/AliceBob/AliceBob.prog" in
   let cl = 2 in
@@ -37,26 +44,37 @@ let () =
     let st = SV.create seed in
     SV.seed_inputs st register;
     SV.run st file [] (Call (gadget, List.map lit args, MapId));
-    SV.reduced st wires in
+    SV.reduced st wires
+  in
   let same what a b = check what (List.for_all (fun s -> SV.close (a s) (b s)) (List.init 4 Fun.id)) in
   (* the step on the window *)
   let n = 3 in
-  List.iter (fun step ->
-      List.iter (fun modulus ->
-          same (Printf.sprintf "%s at n = cl = %d, %d qubits up, is %s at n = %d, modulus %d, on 4 runs"
-                  step cl (n - cl) step n modulus)
+  List.iter
+    (fun step ->
+      List.iter
+        (fun modulus ->
+          same
+            (Printf.sprintf "%s at n = cl = %d, %d qubits up, is %s at n = %d, modulus %d, on 4 runs" step cl
+               (n - cl) step n modulus)
             (run (n + 2) gidney step [ cl; cl; modulus; 3 * (n - cl); 3 * (n + 2) ])
             (run (n + 2) gidney step [ n; cl; modulus; 0; 3 * (n + 2) ]))
         [ 2; 3 ])
     [ "gLoop2Step"; "gUnloop2Step" ];
   (* the loops *)
   let d = 4 in
-  List.iter (fun (theirs, ours) ->
-      List.iter (fun modulus ->
-          same (Printf.sprintf "%s is %s at D = %d, cl = %d, modulus %d, on 4 runs" ours theirs d cl modulus)
+  List.iter
+    (fun (theirs, ours) ->
+      List.iter
+        (fun modulus ->
+          same
+            (Printf.sprintf "%s is %s at D = %d, cl = %d, modulus %d, on 4 runs" ours theirs d cl modulus)
             (run (d + 2) alicebob ours [ d; cl; modulus; 0; 3 * (d + 2) ])
             (run (d + 2) gidney theirs [ d; cl; modulus; 0; 3 * (d + 2) ]))
         [ 2; 3 ])
     [ ("gLoop2", "abReduce"); ("gUnloop2", "abUnreduce") ];
-  if !fails > 0 then (Printf.printf "%d checks failed\n" !fails; exit 1)
-  else print_endline "alicebob reduce: the step on the window and the two loops leave the states of Gidney2025.prog's"
+  if !fails > 0 then (
+    Printf.printf "%d checks failed\n" !fails;
+    exit 1)
+  else
+    print_endline
+      "alicebob reduce: the step on the window and the two loops leave the states of Gidney2025.prog's"

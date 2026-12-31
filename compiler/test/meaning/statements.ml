@@ -3,21 +3,28 @@ open Formalrv_compile
 open Gexpr
 open Qppm_ast
 
-type statement =
-  { under : (csite * bool) list  (** the records that decide whether it runs, and their value *)
-  ; what : ast  (** the statement, its wires those of the program *)
-  ; parity : int list  (** the records that a parity reads *) }
+type statement = {
+  under : (csite * bool) list;  (** the records that decide whether it runs, and their value *)
+  what : ast;  (** the statement, its wires those of the program *)
+  parity : int list;  (** the records that a parity reads *)
+}
 
 (* some number for each entry of a table: the same entry is the same number *)
-let tables = Index_range.
-  { entry = (fun name i -> Hashtbl.hash (name, i) mod 1000); largest_before = (fun name i -> Hashtbl.hash (name, -i) mod 1000) }
+let tables =
+  Index_range.
+    {
+      entry = (fun name i -> Hashtbl.hash (name, i) mod 1000);
+      largest_before = (fun name i -> Hashtbl.hash (name, -i) mod 1000);
+    }
 
-let on_wires shift axis = List.map (fun f -> if f.reg = Q then { f with qubit = Add (Lit shift, f.qubit) } else f) axis
+let on_wires shift axis =
+  List.map (fun f -> if f.reg = Q then { f with qubit = Add (Lit shift, f.qubit) } else f) axis
 
 (* a statement below a placement, and its indices as numbers *)
 let placed shift value p =
   let numbers = map_exprs (fun e -> Lit (value e)) in
-  numbers (match p with
+  numbers
+    (match p with
     | MeasP (axis, c) -> MeasP (on_wires shift axis, c)
     | Meas (q, c) -> Meas (Add (Lit shift, q), c)
     | FrameP axis -> FrameP (on_wires shift axis)
@@ -35,11 +42,15 @@ let run ?(every_arm = false) ?(params = []) (file : qppm_file) : statement list 
     let record (c : csite) = { c with cidx = Lit (value c.cidx) } in
     match p with
     | Nop -> ()
-    | App (a, b) -> go under env shift a; go under env shift b
+    | App (a, b) ->
+        go under env shift a;
+        go under env shift b
     | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) ->
         let lo = value lo in
         trips v (List.init (max 0 (value hi - lo)) (fun k -> lo + k)) b
-    | ForRangeDown (v, hi, b) -> let n = value hi in trips v (List.init n (fun k -> n - 1 - k)) b
+    | ForRangeDown (v, hi, b) ->
+        let n = value hi in
+        trips v (List.init n (fun k -> n - 1 - k)) b
     | Ite (c, a, b) ->
         let holds = Wires_in_range.holds env c in
         if holds || every_arm then go under env shift a;
@@ -49,16 +60,20 @@ let run ?(every_arm = false) ?(params = []) (file : qppm_file) : statement list 
     | Embed (e, b) -> go under env (shift + value e) b
     | Call (name, args, at) ->
         let g = Option.get (find_gadget file name) in
-        let shift = shift + (match at with MapId -> 0 | MapShift e -> value e) in
+        let shift = shift + match at with MapId -> 0 | MapShift e -> value e in
         go under (List.map2 (fun v e -> (v, value e)) g.gparams args @ params) shift g.gbody
     | ParityC (v, n, read, mask, written) ->
-        let parity = List.filter_map (fun k ->
-          let env = (v, k) :: env in
-          if Wires_in_range.holds env mask then Some (Index_range.value env read.cidx) else None)
-            (List.init (value n) Fun.id) in
+        let parity =
+          List.filter_map
+            (fun k ->
+              let env = (v, k) :: env in
+              if Wires_in_range.holds env mask then Some (Index_range.value env read.cidx) else None)
+            (List.init (value n) Fun.id)
+        in
         seen := { under; what = MeasP ([], record written); parity } :: !seen
     | MeasP _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _ ->
-        seen := { under; what = placed shift value p; parity = [] } :: !seen in
+        seen := { under; what = placed shift value p; parity = [] } :: !seen
+  in
   go [] params 0 (Option.get file.prog_body);
   List.rev !seen
 

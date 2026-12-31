@@ -11,15 +11,19 @@
 
 open Test_support
 
-let check label condition = if not condition then (Printf.printf "FAIL staged refusal report: %s\n" label; exit 1)
+let check label condition =
+  if not condition then (
+    Printf.printf "FAIL staged refusal report: %s\n" label;
+    exit 1)
 
 let machine decoders =
   Printf.sprintf
-    "machine { qubits: 1000000 total, decoders: %d total, factories: 1 total, classical_data_bandwidth: 65536 bits/us, \
-     qubit_routing_bandwidth: 4096 qubits/us, ancilla_bandwidth: 4096 qubits/us, max_parallel_gates: 4096 total, \
-     gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, \
-     decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns, \
-     decoder_window_rounds: 10 total }\n" decoders
+    "machine { qubits: 1000000 total, decoders: %d total, factories: 1 total, classical_data_bandwidth: \
+     65536 bits/us, qubit_routing_bandwidth: 4096 qubits/us, ancilla_bandwidth: 4096 qubits/us, \
+     max_parallel_gates: 4096 total, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 \
+     ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, \
+     pauli_frame_update_ns: 25 ns, decoder_window_rounds: 10 total }\n"
+    decoders
 
 let read path = In_channel.with_open_bin path In_channel.input_all
 let write path text = Out_channel.with_open_bin path (fun oc -> output_string oc text)
@@ -29,51 +33,85 @@ let invoke directory executable arguments =
   run_program ~log:(Filename.concat directory "command.log") executable arguments
 
 let () =
-  let staged, qec = match Sys.argv with
+  let staged, qec =
+    match Sys.argv with
     | [| _; s; q |] -> (s, q)
-    | _ -> prerr_endline "usage: staged_refusal_report QEC_SYS_STAGED PROGRAM.qec"; exit 2 in
+    | _ ->
+        prerr_endline "usage: staged_refusal_report QEC_SYS_STAGED PROGRAM.qec";
+        exit 2
+  in
   with_directory (fun directory ->
-    let file name = Filename.concat directory name in
-    write (file "point.inputs") "";
-    let compile decoders =
-      write (file "input.machine") (machine decoders);
-      List.iter (fun f -> if Sys.file_exists (file f) then Sys.remove (file f)) [ "out.sysprog"; "report.json" ];
-      invoke directory staged
-        [ qec; "--machine"; file "input.machine"; "-o"; file "out.sysprog"; "--maintenance"; "background";
-          "--point"; file "point.inputs"; "--report"; file "report.json"; "--opt"; "derive-contracts,reserve-maintenance" ] in
-    (* below the floor: refused, a REFUSED record, no listing *)
-    let code, err = compile 1 in
-    check "one decoder: refused" (code <> 0);
-    check "one decoder: the refusal is the maintenance floor" (contains err "background maintenance of the data blocks needs");
-    check "one decoder: a report is written" (Sys.file_exists (file "report.json"));
-    check "one decoder: no listing" (not (Sys.file_exists (file "out.sysprog")));
-    let report = read (file "report.json") in
-    let prefix = "staged compilation refused: " in
-    let message = List.fold_left (fun found line ->
-        let line = String.trim line in   (* a line printed on Windows ends in a carriage return *)
-        if String.length line >= String.length prefix && String.sub line 0 (String.length prefix) = prefix
-        then String.sub line (String.length prefix) (String.length line - String.length prefix) else found)
-        "" (String.split_on_char (Char.chr 10) err) in
-    check "one decoder: the refusal line is printed" (message <> "");
-    check "the record's status is REFUSED" (contains report "\"status\": \"REFUSED\"");
-    check "the record's message is the refusal" (contains report ("\"message\": \"" ^ message ^ "\""));
-    check "the record names the machine by its md5" (contains report ("\"machine_md5\": \"" ^ md5 (file "input.machine") ^ "\""));
-    check "the record names the point by its md5" (contains report ("\"point_md5\": \"" ^ md5 (file "point.inputs") ^ "\""));
-    (* a point whose tSynth is not the certified words' (F83): refused; the words' own: compiled *)
-    let words = String.concat "," (List.init 34 (fun e ->
-        string_of_int (Formalrv_compile.Rotation_synthesis.t_items e false))) in
-    write (file "point.inputs") "tSynth=[0,0,0,1,94]\n";
-    let code, err = compile 64 in
-    check "flat tSynth: refused" (code <> 0);
-    check "flat tSynth: the refusal names the depth and the word's count"
-      (contains err "the point declares tSynth[4] = 94, but a rotation of depth 4 walks its certified word, which requests 92");
-    check "flat tSynth: a REFUSED record" (contains (read (file "report.json")) "\"status\": \"REFUSED\"");
-    write (file "point.inputs") ("tSynth=[" ^ words ^ "]\n");
-    (* with room: compiled, the usual report, no status *)
-    let code, _ = compile 64 in
-    check "64 decoders: compiled" (code = 0);
-    check "64 decoders: a listing" (Sys.file_exists (file "out.sysprog"));
-    let report = read (file "report.json") in
-    check "64 decoders: the report of a compile has no status" (not (contains report "\"status\""));
-    check "64 decoders: the report names the listing" (contains report ("\"listing_md5\": \"" ^ md5 (file "out.sysprog") ^ "\"")));
+      let file name = Filename.concat directory name in
+      write (file "point.inputs") "";
+      let compile decoders =
+        write (file "input.machine") (machine decoders);
+        List.iter
+          (fun f -> if Sys.file_exists (file f) then Sys.remove (file f))
+          [ "out.sysprog"; "report.json" ];
+        invoke directory staged
+          [
+            qec;
+            "--machine";
+            file "input.machine";
+            "-o";
+            file "out.sysprog";
+            "--maintenance";
+            "background";
+            "--point";
+            file "point.inputs";
+            "--report";
+            file "report.json";
+            "--opt";
+            "derive-contracts,reserve-maintenance";
+          ]
+      in
+      (* below the floor: refused, a REFUSED record, no listing *)
+      let code, err = compile 1 in
+      check "one decoder: refused" (code <> 0);
+      check "one decoder: the refusal is the maintenance floor"
+        (contains err "background maintenance of the data blocks needs");
+      check "one decoder: a report is written" (Sys.file_exists (file "report.json"));
+      check "one decoder: no listing" (not (Sys.file_exists (file "out.sysprog")));
+      let report = read (file "report.json") in
+      let prefix = "staged compilation refused: " in
+      let message =
+        List.fold_left
+          (fun found line ->
+            let line = String.trim line in
+            (* a line printed on Windows ends in a carriage return *)
+            if String.length line >= String.length prefix && String.sub line 0 (String.length prefix) = prefix
+            then String.sub line (String.length prefix) (String.length line - String.length prefix)
+            else found)
+          ""
+          (String.split_on_char (Char.chr 10) err)
+      in
+      check "one decoder: the refusal line is printed" (message <> "");
+      check "the record's status is REFUSED" (contains report "\"status\": \"REFUSED\"");
+      check "the record's message is the refusal" (contains report ("\"message\": \"" ^ message ^ "\""));
+      check "the record names the machine by its md5"
+        (contains report ("\"machine_md5\": \"" ^ md5 (file "input.machine") ^ "\""));
+      check "the record names the point by its md5"
+        (contains report ("\"point_md5\": \"" ^ md5 (file "point.inputs") ^ "\""));
+      (* a point whose tSynth is not the certified words' (F83): refused; the words' own: compiled *)
+      let words =
+        String.concat ","
+          (List.init 34 (fun e -> string_of_int (Formalrv_compile.Rotation_synthesis.t_items e false)))
+      in
+      write (file "point.inputs") "tSynth=[0,0,0,1,94]\n";
+      let code, err = compile 64 in
+      check "flat tSynth: refused" (code <> 0);
+      check "flat tSynth: the refusal names the depth and the word's count"
+        (contains err
+           "the point declares tSynth[4] = 94, but a rotation of depth 4 walks its certified word, which \
+            requests 92");
+      check "flat tSynth: a REFUSED record" (contains (read (file "report.json")) "\"status\": \"REFUSED\"");
+      write (file "point.inputs") ("tSynth=[" ^ words ^ "]\n");
+      (* with room: compiled, the usual report, no status *)
+      let code, _ = compile 64 in
+      check "64 decoders: compiled" (code = 0);
+      check "64 decoders: a listing" (Sys.file_exists (file "out.sysprog"));
+      let report = read (file "report.json") in
+      check "64 decoders: the report of a compile has no status" (not (contains report "\"status\""));
+      check "64 decoders: the report names the listing"
+        (contains report ("\"listing_md5\": \"" ^ md5 (file "out.sysprog") ^ "\"")));
   print_endline "staged refusal report: 16 checks"

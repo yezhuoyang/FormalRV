@@ -14,7 +14,7 @@ let read (path : string) : line list =
   (* a member that does not end with a newline goes on in the next one *)
   List.fold_left
     (fun lines file ->
-      match List.rev lines, lines_of ~file (Program_source.read_member file) with
+      match (List.rev lines, lines_of ~file (Program_source.read_member file)) with
       | last :: before, first :: rest when last.text <> "" ->
           List.rev_append before ({ last with text = last.text ^ first.text } :: rest)
       | _ :: before, own -> List.rev_append before own
@@ -33,7 +33,7 @@ let starts_unit (l : line) : bool =
 let direct (path : string) : string =
   let parts = String.split_on_char '/' (String.map (fun c -> if c = '\\' then '/' else c) path) in
   let step found part =
-    match part, found with
+    match (part, found) with
     | "..", before :: rest when before <> ".." && before <> "" && before <> "." -> rest
     | ".", _ :: _ -> found
     | _ -> part :: found
@@ -44,7 +44,8 @@ let lines (path : string) : line list =
   let read_already = ref [] in
   (* the declarations of the files so far, and their units, the last file first *)
   let rec add chain path (declarations, units) =
-    if List.mem path chain then err "`%s` uses itself: %s" path (String.concat ", " (List.rev (path :: chain)));
+    if List.mem path chain then
+      err "`%s` uses itself: %s" path (String.concat ", " (List.rev (path :: chain)));
     if List.mem path !read_already then (declarations, units)
     else begin
       let own = read path in
@@ -57,7 +58,8 @@ let lines (path : string) : line list =
                 let beside = direct (Filename.concat (Filename.dirname path) target) in
                 let file = if Sys.file_exists beside then beside else target in
                 if not (Sys.file_exists file) then
-                  Prog_lexer.fail l "there is no file `%s` to use, beside this one or in the current directory" target;
+                  Prog_lexer.fail l
+                    "there is no file `%s` to use, beside this one or in the current directory" target;
                 add (path :: chain) file found)
           (declarations, units) own
       in
@@ -91,18 +93,19 @@ let opening (lines : line list) (name : string) : line option =
   in
   List.find_opt opens lines
 
-(** The unit [name] in the words of its author, who has not seen the copies: `!at0!read` is `read` where a call
-    places it. *)
+(** The unit [name] in the words of its author, who has not seen the copies: `!at0!read` is `read` where a
+    call places it. *)
 let in_words (name : string) : string =
   let marks = String.split_on_char '!' name in
   let source = List.nth marks (List.length marks - 1) in
-  let placed = List.exists (starts_with "at") (List.filter (( <> ) source) marks) and controlled = List.mem "ctl" marks in
+  let placed = List.exists (starts_with "at") (List.filter (( <> ) source) marks)
+  and controlled = List.mem "ctl" marks in
   Printf.sprintf "`%s`%s" source
-    (match placed, controlled with
-     | true, true -> ", where a call under a control places it"
-     | true, false -> ", where a call places it"
-     | false, true -> ", under a control"
-     | false, false -> "")
+    (match (placed, controlled) with
+    | true, true -> ", where a call under a control places it"
+    | true, false -> ", where a call places it"
+    | false, true -> ", under a control"
+    | false, false -> "")
 
 (** A message "in `unit`: …" after the file and the line of the unit. *)
 let located (lines : line list) (message : string) : string =

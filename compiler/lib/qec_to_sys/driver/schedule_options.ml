@@ -12,7 +12,8 @@ let set ({ opts; machine; maintain; derive; _ } : t) =
   Loop_clocks.trip_clocks := List.mem "trip-clocks" opts;
   Loop_clocks.set_bits := List.mem "set-bits" opts;
   Footprints.merge_maintenance := List.mem "merge-maintenance" opts;
-  if !Loop_clocks.set_bits then List.iter (fun (t, a) -> Hashtbl.replace Loop_clocks.point_tables t a) !Parameter_point.point_tables;
+  if !Loop_clocks.set_bits then
+    List.iter (fun (t, a) -> Hashtbl.replace Loop_clocks.point_tables t a) !Parameter_point.point_tables;
   Loop_clocks.dyadic_clocks := List.mem "dyadic-clocks" opts;
   Span_bounds.min_arms := List.mem "min-arms" opts;
   Pipelining.reuse_instances := List.mem "reuse-instances" opts;
@@ -54,11 +55,17 @@ let set ({ opts; machine; maintain; derive; _ } : t) =
   Footprints.split_hulls := List.mem "split-hulls" opts;
   Footprints.printed_reservations := List.mem "printed-reservations" opts && derive;
   Footprints.bounded_peaks := List.mem "bounded-peaks" opts;
-  Footprints.fp_limit_ref := List.fold_left (fun acc o -> match cap_of "footprint-limit" o with
-    | Some k -> max acc k | None -> acc) 4096 opts;
-  Service_load.unit_share := List.fold_left (fun acc o ->
-    match String.split_on_char '=' o with
-    | [ "unit-share"; k ] -> (try max acc (int_of_string k) with _ -> acc) | _ -> acc) 1 opts;
+  Footprints.fp_limit_ref :=
+    List.fold_left
+      (fun acc o -> match cap_of "footprint-limit" o with Some k -> max acc k | None -> acc)
+      4096 opts;
+  Service_load.unit_share :=
+    List.fold_left
+      (fun acc o ->
+        match String.split_on_char '=' o with
+        | [ "unit-share"; k ] -> ( try max acc (int_of_string k) with _ -> acc)
+        | _ -> acc)
+      1 opts;
   Loop_windows.trip_conditions := [];
   Footprints.fp_guards := !Loop_windows.independent_trips;
   Derived_contract.derive_contracts := derive;
@@ -70,10 +77,14 @@ let set ({ opts; machine; maintain; derive; _ } : t) =
    (MAINTENANCE_DECODE).  Refused here, before any pass runs, instead of compiling a listing
    that cannot be validated. *)
 let check_decoder_window ({ opts; machine; maintain; derive; _ } : t) =
-  if maintain && (derive || List.mem "derive-decoders" opts)
-     && machine.Sysc_machine.decoder_window_rounds = None then
-    refuse "%s needs the machine field `decoder_window_rounds` (the rounds of syndrome a decoder may \
-            buffer): it prints `decode_batch_rounds` in the maintenance contracts, which only that field \
-            bounds, and the VM refuses such a listing on a machine without it (MAINTENANCE_DECODE)"
+  if
+    maintain
+    && (derive || List.mem "derive-decoders" opts)
+    && machine.Sysc_machine.decoder_window_rounds = None
+  then
+    refuse
+      "%s needs the machine field `decoder_window_rounds` (the rounds of syndrome a decoder may buffer): it \
+       prints `decode_batch_rounds` in the maintenance contracts, which only that field bounds, and the VM \
+       refuses such a listing on a machine without it (MAINTENANCE_DECODE)"
       (if List.mem "derive-decoders" opts then "`derive-decoders`"
        else "`derive-contracts` under background maintenance")

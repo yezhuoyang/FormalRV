@@ -6,7 +6,10 @@ open Listing_facts
 let fresh_folder (prefix : string) : string =
   let rec pick k =
     let path = Filename.get_temp_dir_name () // Printf.sprintf "%s%d_%d" prefix (Unix.getpid ()) k in
-    match Unix.mkdir path 0o700 with () -> path | exception Unix.Unix_error (Unix.EEXIST, _, _) -> pick (k + 1) in
+    match Unix.mkdir path 0o700 with
+    | () -> path
+    | exception Unix.Unix_error (Unix.EEXIST, _, _) -> pick (k + 1)
+  in
   pick 0
 
 (* Remove a folder, read-only files included.  Only a folder of its own is gone into; a link or a
@@ -16,12 +19,13 @@ let rec remove_entry (path : string) : unit =
     try operation path
     with Unix.Unix_error _ ->
       (try Unix.chmod path 0o700 with Unix.Unix_error _ -> ());
-      Artifact_io.retry (fun () -> operation path) in
+      Artifact_io.retry (fun () -> operation path)
+  in
   if own_folder path then begin
     Array.iter (fun n -> remove_entry (path // n)) (Sys.readdir path);
     writable Unix.rmdir
   end
-  else if is_dir path then (try Unix.rmdir path with Unix.Unix_error _ -> Unix.unlink path)
+  else if is_dir path then try Unix.rmdir path with Unix.Unix_error _ -> Unix.unlink path
   else writable Unix.unlink
 
 (* Remove a folder; the error text when something of it remains. *)
@@ -32,7 +36,7 @@ let remove_folder (path : string) : string option =
   else
     match remove_entry path with
     | () -> None
-    | exception e -> (match unreadable e with Some m -> Some (path ^ ": " ^ m) | None -> raise e)
+    | exception e -> ( match unreadable e with Some m -> Some (path ^ ": " ^ m) | None -> raise e)
 
 let move (src : string) (dst : string) : unit = Artifact_io.retry (fun () -> Unix.rename src dst)
 

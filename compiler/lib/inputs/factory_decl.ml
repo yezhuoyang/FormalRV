@@ -3,22 +3,41 @@
    resource contract against requests, allocation/release and service reservations. *)
 type t = Contract_fields.t
 
-let base_fields = Contract_fields.(["output_qubits",Count;"workspace_qubits",Count;
-  "latency",Time;"gates",Count;"decoders",Count;"classical_data_bandwidth",Bits_per_us;
-  "qubit_routing_bandwidth",Qubits_per_us])
+let base_fields =
+  Contract_fields.
+    [
+      ("output_qubits", Count);
+      ("workspace_qubits", Count);
+      ("latency", Time);
+      ("gates", Count);
+      ("decoders", Count);
+      ("classical_data_bandwidth", Bits_per_us);
+      ("qubit_routing_bandwidth", Qubits_per_us);
+    ]
+
 let schema = Contract_fields.schema base_fields
+
 (* Two optional fields, after the base fields in this order when declared: an upper bound on the
    contract's own classical memory, and its preset error rate, the probability that a delivered
    state is faulty (parts per 10^15; the resource VM sums it over the requests it runs). *)
-let optional_fields = Contract_fields.(["classical_memory",Bits; "error_rate",Ppq;
-  (* the supply of `factory-supply` (docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md, rule 2) *)
-  "output_period",Time; "delivery",Time])
+let optional_fields =
+  Contract_fields.
+    [
+      ("classical_memory", Bits);
+      ("error_rate", Ppq);
+      (* the supply of `factory-supply` (docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md, rule 2) *)
+      ("output_period", Time);
+      ("delivery", Time);
+    ]
+
 let declares key contents =
-  List.exists (fun entry -> match String.split_on_char ':' entry with
-    | k :: _ -> String.trim k = key | [] -> false)
+  List.exists
+    (fun entry -> match String.split_on_char ':' entry with k :: _ -> String.trim k = key | [] -> false)
     (String.split_on_char ',' contents)
+
 let schema_of contents =
   Contract_fields.schema (base_fields @ List.filter (fun (k, _) -> declares k contents) optional_fields)
+
 let of_fields = Contract_fields.of_bindings schema
 let fields = Contract_fields.bindings
 let workspace_qubits contract = Contract_fields.get contract "workspace_qubits"
@@ -30,10 +49,14 @@ let declaration_named name contract = "spec " ^ name ^ ":\n  " ^ Contract_fields
    request. The machine hold is not permission to shorten an implementation's
    authored minimum latency. Field completeness/uniqueness is enforced at construction. *)
 let check_latency ~hold_ns contract =
-  let minimum=Contract_fields.get contract "latency" in
-  if minimum > 0 && minimum <= hold_ns then Ok () else Error (Printf.sprintf
-      "request_magic hold %d ns cannot satisfy factory latency %d ns (required positive and no greater than the hold)"
-      hold_ns minimum)
+  let minimum = Contract_fields.get contract "latency" in
+  if minimum > 0 && minimum <= hold_ns then Ok ()
+  else
+    Error
+      (Printf.sprintf
+         "request_magic hold %d ns cannot satisfy factory latency %d ns (required positive and no greater \
+          than the hold)"
+         hold_ns minimum)
 
 (* Output width is the whole encoded state: one code block for T, three for CCZ.
    A contract for another width cannot justify this request's resource footprint. *)
@@ -41,13 +64,15 @@ let check_request ~output_qubits ~hold_ns contract =
   match check_latency ~hold_ns contract with
   | Error _ as error -> error
   | Ok () ->
-      let output=Contract_fields.get contract "output_qubits" in
-      let workspace=workspace_qubits contract in
-      if output<=0 || output<>output_qubits then
-          Error (Printf.sprintf
-            "a magic state of this program's code is %d qubits and the machine's factory delivers %d (its `output_qubits`): the machine is for another code"
-            output_qubits output)
-      else if workspace<=0 then Error "request_magic requires positive factory workspace"
+      let output = Contract_fields.get contract "output_qubits" in
+      let workspace = workspace_qubits contract in
+      if output <= 0 || output <> output_qubits then
+        Error
+          (Printf.sprintf
+             "a magic state of this program's code is %d qubits and the machine's factory delivers %d (its \
+              `output_qubits`): the machine is for another code"
+             output_qubits output)
+      else if workspace <= 0 then Error "request_magic requires positive factory workspace"
       else Ok ()
 
 let of_text_named name text =
@@ -61,15 +86,16 @@ let of_text_named name text =
           | [] -> Machine_decl.bad "unclosed factory resource specification"
           | line :: rest ->
               let acc = acc ^ " " ^ line in
-              if String.contains line '}' then acc, rest else body acc rest in
+              if String.contains line '}' then (acc, rest) else body acc rest
+        in
         let body, rest = body "" rest in
         let body = String.trim body in
-        if not (String.starts_with ~prefix:"resource {" body) ||
-            not (String.ends_with ~suffix:"}" body) then
-          Machine_decl.bad "factory: expected resource { field: value unit, ... }";
+        if (not (String.starts_with ~prefix:"resource {" body)) || not (String.ends_with ~suffix:"}" body)
+        then Machine_decl.bad "factory: expected resource { field: value unit, ... }";
         let contents = String.sub body 10 (String.length body - 11) in
         find (Some (Contract_fields.parse (schema_of contents) contents)) rest
-    | _ :: rest -> find found rest in
+    | _ :: rest -> find found rest
+  in
   find None lines
 
 let of_text text = of_text_named "factory" text

@@ -35,21 +35,15 @@ type tmpl =
   | AndTel of gexpr * gexpr * gexpr
 
 type block = tmpl list
-
 type tmpl_ir = block Pass_ir.prog
 
 let select (r : rot_sym) : tmpl =
   if closed_e r.rexp then
-    match eval0 r.rexp with
-    | 0 -> Phase
-    | 1 -> Frame r.raxis
-    | 2 -> Quarter r
-    | 3 -> Inject r
-    | _ -> Synth r
+    match eval0 r.rexp with 0 -> Phase | 1 -> Frame r.raxis | 2 -> Quarter r | 3 -> Inject r | _ -> Synth r
   else Synth r
 
-(** Ancilla sites one instance consumes.  An injection needs three: the |T⟩, and
-    one |Y+⟩ for each S-correction it may run. *)
+(** Ancilla sites one instance consumes. An injection needs three: the |T⟩, and one |Y+⟩ for each S-correction
+    it may run. *)
 let anc_demand : tmpl -> int = function
   | Quarter _ | QuarterX _ -> 1
   | Inject _ -> 3
@@ -59,8 +53,8 @@ let anc_demand : tmpl -> int = function
   | AndTel _ -> 12
   | _ -> 0
 
-(** Outcome records one instance writes.  A π/4 writes two; a π/8 writes two plus
-    two per S-correction it may run (the negative one runs two). *)
+(** Outcome records one instance writes. A π/4 writes two; a π/8 writes two plus two per S-correction it may
+    run (the negative one runs two). *)
 let rec_demand : tmpl -> int = function
   | Quarter _ | QuarterX _ -> 2
   | Inject r -> if r.rneg then 6 else 4
@@ -88,16 +82,17 @@ let plain_z (f : pfactor) : gexpr option =
   if f.kind = Z && f.reg = Q && f.sel = None then Some f.qubit else None
 
 (** The window: seven rotations that are `ccz(a,b,c)`, on wires the run declares distinct. *)
-let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
-    ((gexpr * gexpr * gexpr) * rot_sym list) option =
+let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) : ((gexpr * gexpr * gexpr) * rot_sym list) option =
   match rs with
-  | ({ raxis = [ fa ]; _ } as r1) :: ({ raxis = [ fb ]; _ } as r2) :: ({ raxis = [ fc ]; _ } as r3)
+  | ({ raxis = [ fa ]; _ } as r1)
+    :: ({ raxis = [ fb ]; _ } as r2)
+    :: ({ raxis = [ fc ]; _ } as r3)
     :: r4 :: r5 :: r6 :: r7 :: rest -> (
       match (plain_z fa, plain_z fb, plain_z fc) with
       | Some a, Some b, Some c
         when [ r1; r2; r3; r4; r5; r6; r7 ] = Ppmc.ccz_rots_sym a b c
-             && Ppmc.known_distinct dist a b && Ppmc.known_distinct dist a c
-             && Ppmc.known_distinct dist b c ->
+             && Ppmc.known_distinct dist a b && Ppmc.known_distinct dist a c && Ppmc.known_distinct dist b c
+        ->
           Some ((a, b, c), rest)
       | _ -> None)
   | _ -> None
@@ -151,20 +146,17 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
 type tof_form = TofOff | TofPlain | TofAuto | TofAutoOpen | TofPlainOpen | TofAndOpen
 
 let tof_form : tof_form ref = ref TofOff
-
 let is_depth (k : int) (r : rot_sym) = closed_e r.rexp && eval0 r.rexp = k
 
 let one_on (kind : pkind) (t : gexpr) (r : rot_sym) =
-  is_depth 2 r && not r.rneg
-  && (match r.raxis with
-      | [ f ] -> f.kind = kind && f.reg = Q && f.sel = None && f.qubit = t
-      | _ -> false)
+  is_depth 2 r && (not r.rneg)
+  && match r.raxis with [ f ] -> f.kind = kind && f.reg = Q && f.sel = None && f.qubit = t | _ -> false
 
 (** Q(-Z_t), the inverse of the window's closing quarter (Lean `unQuarterZ`). *)
 let un_quarter_z (t : gexpr) : rot_sym = { rneg = true; rexp = Lit 2; raxis = [ Ppmc.zq t ] }
 
-(** The window's close after Q(X_t) (Lean `closeCcx`): its Q(Z_t); or, when [opn], none, and
-    the rest starts with Q(-Z_t). *)
+(** The window's close after Q(X_t) (Lean `closeCcx`): its Q(Z_t); or, when [opn], none, and the rest starts
+    with Q(-Z_t). *)
 let close_ccx (opn : bool) (abt : gexpr * gexpr * gexpr) (t : gexpr) (rs : rot_sym list) :
     ((gexpr * gexpr * gexpr) * rot_sym list) option =
   match rs with
@@ -179,12 +171,12 @@ let match_ccx ?(opn = false) (dist : Ppmc.dwires) (rs : rot_sym list) :
       match qz1.raxis with
       | [ ({ kind = Z; reg = Q; sel = None; qubit = t } : pfactor) ]
         when one_on Z t qz1 && one_on X t qx1 && is_depth 1 fz
-             && (match fz.raxis with
-                 | [ f ] -> f.kind = Z && f.reg = Q && f.sel = None && f.qubit = t
-                 | _ -> false) -> (
+             &&
+             match fz.raxis with
+             | [ f ] -> f.kind = Z && f.reg = Q && f.sel = None && f.qubit = t
+             | _ -> false -> (
           match match_ccz dist rest with
-          | Some ((a, b, c), qx2 :: rest') when c = t && one_on X t qx2 ->
-              close_ccx opn (a, b, t) t rest'
+          | Some ((a, b, c), qx2 :: rest') when c = t && one_on X t qx2 -> close_ccx opn (a, b, t) t rest'
           | _ -> None)
       | _ -> None)
   | _ -> None
@@ -194,23 +186,29 @@ let match_h (rs : rot_sym list) : (gexpr * rot_sym * rot_sym * rot_sym list) opt
   match rs with
   | qz :: qx :: rest -> (
       match qz.raxis with
-      | [ ({ kind = Z; reg = Q; sel = None; qubit = t } : pfactor) ]
-        when one_on Z t qz && one_on X t qx -> Some (t, qz, qx, rest)
+      | [ ({ kind = Z; reg = Q; sel = None; qubit = t } : pfactor) ] when one_on Z t qz && one_on X t qx ->
+          Some (t, qz, qx, rest)
       | _ -> None)
   | _ -> None
 
-(** Two CNOTs from one control, CX(c,t) CX(c,u), as P4 leaves them: their two Q(-Z_c) merged
-    into the Pauli Z_c.  Under `TofAndOpen` the six quarters are selected again (rule S-CXCX: the
-    merge is an equality), so that the encoded stage reads each CNOT by itself. *)
+(** Two CNOTs from one control, CX(c,t) CX(c,u), as P4 leaves them: their two Q(-Z_c) merged into the Pauli
+    Z_c. Under `TofAndOpen` the six quarters are selected again (rule S-CXCX: the merge is an equality), so
+    that the encoded stage reads each CNOT by itself. *)
 let match_cx_pair (rs : rot_sym list) : (rot_sym list * rot_sym list) option =
   match rs with
   | r1 :: z :: r3 :: r4 :: r5 :: rest -> (
-      match r1.raxis, r4.raxis with
-      | [ ({ kind = Z; reg = Q; sel = None; qubit = c } : pfactor); ({ kind = X; reg = Q; sel = None; qubit = t } : pfactor) ],
-        [ ({ kind = Z; reg = Q; sel = None; qubit = c' } : pfactor); ({ kind = X; reg = Q; sel = None; qubit = u } : pfactor) ]
+      match (r1.raxis, r4.raxis) with
+      | ( [
+            ({ kind = Z; reg = Q; sel = None; qubit = c } : pfactor);
+            ({ kind = X; reg = Q; sel = None; qubit = t } : pfactor);
+          ],
+          [
+            ({ kind = Z; reg = Q; sel = None; qubit = c' } : pfactor);
+            ({ kind = X; reg = Q; sel = None; qubit = u } : pfactor);
+          ] )
         when c = c' && t <> u -> (
-          match Ppmc.cx_rots_sym c t, Ppmc.cx_rots_sym c u with
-          | [ a1; _; a3 ] as first, ([ b1; _; b3 ] as second)
+          match (Ppmc.cx_rots_sym c t, Ppmc.cx_rots_sym c u) with
+          | ([ a1; _; a3 ] as first), ([ b1; _; b3 ] as second)
             when r1 = a1 && r3 = a3 && r4 = b1 && r5 = b3 && is_depth 1 z && z.raxis = [ Ppmc.zq c ] ->
               Some (first @ second, rest)
           | _ -> None)
@@ -224,7 +222,9 @@ let rec select_run ?(read : gexpr option) (dist : Ppmc.dwires) (rs : rot_sym lis
   | r :: rest -> (
       match
         if !tof_form <> TofOff then
-          match_ccx ~opn:(!tof_form = TofAutoOpen || !tof_form = TofPlainOpen || !tof_form = TofAndOpen) dist rs
+          match_ccx
+            ~opn:(!tof_form = TofAutoOpen || !tof_form = TofPlainOpen || !tof_form = TofAndOpen)
+            dist rs
         else None
       with
       | Some ((a, b, t), rest') ->
@@ -232,18 +232,18 @@ let rec select_run ?(read : gexpr option) (dist : Ppmc.dwires) (rs : rot_sym lis
            else if !tof_form = TofAndOpen then AndTel (a, b, t)
            else CcxTel (a, b, t))
           :: select_run ?read dist rest'
-      | None ->
-      match if !ccz_enabled then match_ccz dist rs else None with
-      | Some ((a, b, c), rest') -> CczTel (a, b, c) :: select_run ?read dist rest'
-      | None ->
-      match if !tof_form = TofAndOpen then match_h rs else None with
-      | Some (t, qz, qx, rest')
-        when not (read = Some t && (match rest' with [ close ] -> one_on Z t close | _ -> false)) ->
-          Quarter qz :: QuarterX qx :: select_run ?read dist rest'
-      | _ ->
-      match if !tof_form = TofAndOpen then match_cx_pair rs else None with
-      | Some (six, rest') -> List.map select six @ select_run ?read dist rest'
-      | None -> select r :: select_run ?read dist rest)
+      | None -> (
+          match if !ccz_enabled then match_ccz dist rs else None with
+          | Some ((a, b, c), rest') -> CczTel (a, b, c) :: select_run ?read dist rest'
+          | None -> (
+              match if !tof_form = TofAndOpen then match_h rs else None with
+              | Some (t, qz, qx, rest')
+                when not (read = Some t && match rest' with [ close ] -> one_on Z t close | _ -> false) ->
+                  Quarter qz :: QuarterX qx :: select_run ?read dist rest'
+              | _ -> (
+                  match if !tof_form = TofAndOpen then match_cx_pair rs else None with
+                  | Some (six, rest') -> List.map select six @ select_run ?read dist rest'
+                  | None -> select r :: select_run ?read dist rest))))
 
 let rec run (p : Pass_dict.rot_ir) : tmpl_ir =
   match p with
@@ -266,17 +266,13 @@ let tmpl_pretty : tmpl -> string = function
   | Frame ax -> "frame " ^ Ppmc.axis_of ax
   | Quarter r -> "quarter " ^ Ppmc.rot_of r ^ "   [anc 1, rec 2]"
   | QuarterX r -> "quarter-x " ^ Ppmc.rot_of r ^ "   [anc 1, rec 2]"
-  | Inject r ->
-      "inject " ^ Ppmc.rot_of r ^ "   [anc 3, rec " ^ string_of_int (rec_demand (Inject r)) ^ "]"
+  | Inject r -> "inject " ^ Ppmc.rot_of r ^ "   [anc 3, rec " ^ string_of_int (rec_demand (Inject r)) ^ "]"
   | Synth r -> "synth " ^ Ppmc.rot_of r ^ "   [scoped band]"
-  | CczTel (a, b, c) ->
-      "ccz-teleport " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty c ^ "   [anc 12, rec 24]"
-  | CcxTel (a, b, t) ->
-      "ccz-toffoli " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 12, rec 24]"
+  | CczTel (a, b, c) -> "ccz-teleport " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty c ^ "   [anc 12, rec 24]"
+  | CcxTel (a, b, t) -> "ccz-toffoli " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 12, rec 24]"
   | AutoCcx (a, b, t) ->
       "autoccz-toffoli " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 9, rec 18]"
-  | AndTel (a, b, t) ->
-      "ccz-and " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 12, rec 24]"
+  | AndTel (a, b, t) -> "ccz-and " ^ pretty a ^ ", " ^ pretty b ^ ", " ^ pretty t ^ "   [anc 12, rec 24]"
 
 let render (p : tmpl_ir) : string list =
   Pass_ir.render (fun i b -> List.map (fun t -> Pass_ir.ind i ^ tmpl_pretty t) b) 2 p

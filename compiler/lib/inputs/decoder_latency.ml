@@ -17,9 +17,10 @@
 open Gexpr
 
 exception Bad of string
+
 let bad fmt = Printf.ksprintf (fun s -> raise (Bad s)) fmt
 
-type t = { text : string; expr : idx }   (* text: canonical, `log2[x]` *)
+type t = { text : string; expr : idx } (* text: canonical, `log2[x]` *)
 
 (* `log2(x)` -> `log2[x]`, the grammar's table form, at every depth *)
 let normalize (s : string) : string =
@@ -28,17 +29,24 @@ let normalize (s : string) : string =
   let i = ref 0 and depth = ref 0 in
   while !i < n do
     if !i + 5 <= n && String.sub s !i 5 = "log2(" then begin
-      Buffer.add_string b "log2["; incr depth; Stack.push !depth closers; i := !i + 5
-    end else begin
+      Buffer.add_string b "log2[";
+      incr depth;
+      Stack.push !depth closers;
+      i := !i + 5
+    end
+    else begin
       let c = s.[!i] in
       (match c with
-       | '(' -> incr depth; Buffer.add_char b c
-       | ')' ->
-           if not (Stack.is_empty closers) && Stack.top closers = !depth then
-             (ignore (Stack.pop closers); Buffer.add_char b ']')
-           else Buffer.add_char b c;
-           decr depth
-       | _ -> Buffer.add_char b c);
+      | '(' ->
+          incr depth;
+          Buffer.add_char b c
+      | ')' ->
+          if (not (Stack.is_empty closers)) && Stack.top closers = !depth then (
+            ignore (Stack.pop closers);
+            Buffer.add_char b ']')
+          else Buffer.add_char b c;
+          decr depth
+      | _ -> Buffer.add_char b c);
       incr i
     end
   done;
@@ -48,7 +56,8 @@ let normalize (s : string) : string =
 let rec mentions_n = function
   | Var "n" -> true
   | Lit _ | Var _ -> false
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> mentions_n a || mentions_n b
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) ->
+      mentions_n a || mentions_n b
   | Arr (_, e) | TableMax (_, e) -> mentions_n e
   | _ -> true
 
@@ -56,12 +65,18 @@ let rec check = function
   | Lit _ -> ()
   | Var "n" -> ()
   | Var v -> bad "decoder_latency_model: unknown name `%s` (only `n`)" v
-  | Add (a, b) | Mul (a, b) -> check a; check b
-  | Div (a, b) ->
-      check a; check b;
-      (match b with Lit d when d > 0 -> () | _ -> bad "decoder_latency_model: a divisor must be a positive constant")
+  | Add (a, b) | Mul (a, b) ->
+      check a;
+      check b
+  | Div (a, b) -> (
+      check a;
+      check b;
+      match b with
+      | Lit d when d > 0 -> ()
+      | _ -> bad "decoder_latency_model: a divisor must be a positive constant")
   | Pow (a, b) ->
-      check a; check b;
+      check a;
+      check b;
       if mentions_n b then bad "decoder_latency_model: an exponent must not read `n`"
   | Arr ("log2", e) -> check e
   | Sub _ -> bad "decoder_latency_model: `-` is refused (the latency must not decrease as the input grows)"
@@ -71,14 +86,18 @@ let rec check = function
 let parse (text : string) : t =
   let text = normalize (String.trim text) in
   if text = "" then bad "decoder_latency_model: empty expression";
-  let expr = try Resource_expr.parse ~tables:true text
-    with Machine_decl.Bad _ -> bad "decoder_latency_model: cannot read `%s`" text in
+  let expr =
+    try Resource_expr.parse ~tables:true text
+    with Machine_decl.Bad _ -> bad "decoder_latency_model: cannot read `%s`" text
+  in
   check expr;
   { text; expr }
 
 let ceil_log2 (x : int) : int =
-  if x <= 1 then 0 else
-  let rec go k p = if p >= x then k else go (k + 1) (2 * p) in go 0 1
+  if x <= 1 then 0
+  else
+    let rec go k p = if p >= x then k else go (k + 1) (2 * p) in
+    go 0 1
 
 (* F(n), in ns; refused past the integer range *)
 let eval (m : t) (n : int) : int =
@@ -91,5 +110,6 @@ let eval (m : t) (n : int) : int =
     | Div (a, b) -> ev a / ev b
     | Pow (a, b) -> checked_pow (ev a) (ev b)
     | Arr (_, e) -> ceil_log2 (ev e)
-    | _ -> bad "decoder_latency_model: unsupported term" in
+    | _ -> bad "decoder_latency_model: unsupported term"
+  in
   try ev m.expr with Refused _ -> bad "decoder_latency_model: F(%d) exceeds the integer range" n

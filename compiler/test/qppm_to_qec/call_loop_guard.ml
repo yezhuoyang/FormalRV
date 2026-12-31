@@ -1,9 +1,11 @@
 open Formalrv_compile
 
 let () =
-  let path = match Array.to_list Sys.argv with
-    | [_; path] -> path
-    | _ -> failwith "usage: call_loop_guard <source.qppm>" in
+  let path =
+    match Array.to_list Sys.argv with
+    | [ _; path ] -> path
+    | _ -> failwith "usage: call_loop_guard <source.qppm>"
+  in
   let source = Qppm_parse.parse_file (Artifact_io.read_file path) in
   let result = Rules1.compile (Code.of_name "surface" 1) source in
   if result.refusals <> [] then failwith "the guarded loop was refused";

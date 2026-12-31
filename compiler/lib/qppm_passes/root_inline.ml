@@ -26,7 +26,7 @@ let enabled () = !(Optional_passes.root_inline.cell)
 (* levels, from FORMALRV_ROOT_INLINE_DEPTH (default 1) *)
 let depth () =
   match Sys.getenv_opt "FORMALRV_ROOT_INLINE_DEPTH" with
-  | Some s -> (match int_of_string_opt (String.trim s) with Some n when n >= 1 -> n | _ -> 1)
+  | Some s -> ( match int_of_string_opt (String.trim s) with Some n when n >= 1 -> n | _ -> 1)
   | None -> 1
 
 type report = { inlined : string list; kept : (string * string) list }
@@ -53,32 +53,44 @@ let rec own_frame = function
 let rec calls_self name = function
   | Call (n, _, _) -> n = name
   | App (a, b) | Ite (_, a, b) -> calls_self name a || calls_self name b
-  | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Embed (_, b)
-  | Cond (_, b) | CondNot (_, b) -> calls_self name b
+  | ForRange (_, _, _, b)
+  | ForRangeH (_, _, _, b)
+  | ForRangeDown (_, _, b)
+  | Embed (_, b)
+  | Cond (_, b)
+  | CondNot (_, b) ->
+      calls_self name b
   | _ -> false
 
-let apply_once (f : qppm_file) (inl : string list ref) (kept : (string * string) list ref) (body : ast) : ast =
+let apply_once (f : qppm_file) (inl : string list ref) (kept : (string * string) list ref) (body : ast) : ast
+    =
   let inline name args map =
     match find_gadget f name with
     | None -> Error "no definition"
     | Some g when calls_self name g.gbody -> Error "it calls itself"
     | Some g when List.length g.gparams <> List.length args -> Error "its arguments do not match its formals"
     | Some g when own_frame g.gbody -> Error "its body names the frame's ancillas or scratch records"
-    | Some g ->
+    | Some g -> (
         let bs = binders [] g.gbody in
-        (match List.find_opt (fun v -> List.mem v g.gparams || List.exists (mentions v) args) bs with
-         | Some v -> Error (Printf.sprintf "its binder %s would capture an argument" v)
-         | None ->
-             let env = List.combine g.gparams args in
-             let b = map_exprs (fun e -> fold (subst_env env e)) g.gbody in
-             Ok (match map with MapId -> b | MapShift sh -> Embed (sh, b))) in
+        match List.find_opt (fun v -> List.mem v g.gparams || List.exists (mentions v) args) bs with
+        | Some v -> Error (Printf.sprintf "its binder %s would capture an argument" v)
+        | None ->
+            let env = List.combine g.gparams args in
+            let b = map_exprs (fun e -> fold (subst_env env e)) g.gbody in
+            Ok (match map with MapId -> b | MapShift sh -> Embed (sh, b)))
+  in
   let rec go = function
     | App (a, b) -> App (go a, go b)
-    | Call (name, args, map) as c ->
-        (match inline name args map with
-         | Ok b -> inl := name :: !inl; b
-         | Error why -> kept := (name, why) :: !kept; c)
-    | p -> p in
+    | Call (name, args, map) as c -> (
+        match inline name args map with
+        | Ok b ->
+            inl := name :: !inl;
+            b
+        | Error why ->
+            kept := (name, why) :: !kept;
+            c)
+    | p -> p
+  in
   go body
 
 let apply (f : qppm_file) : qppm_file * report =

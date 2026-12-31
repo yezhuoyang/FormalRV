@@ -12,33 +12,36 @@
 open Qppm_ast
 
 let enabled () = !(Optional_passes.merge_grids.cell)
-
 let count = ref 0
 
 let merged (g1 : Phase_grid.t) (g2 : Phase_grid.t) =
   let open Phase_grid in
   let rename e = Stream_accesses.subst_g [ (g2.row, Gexpr.Var g1.row); (g2.col, Gexpr.Var g1.col) ] e in
   let same_wire (x : pfactor) (y : pfactor) = same_expr x.qubit (rename y.qubit) in
-  if same_expr g1.row_lo g2.row_lo && same_expr g1.row_hi g2.row_hi
-     && same_expr g1.col_lo g2.col_lo && same_expr g1.col_hi g2.col_hi
-     && same_wire g1.a g2.a && same_wire g1.b g2.b
+  if
+    same_expr g1.row_lo g2.row_lo && same_expr g1.row_hi g2.row_hi && same_expr g1.col_lo g2.col_lo
+    && same_expr g1.col_hi g2.col_hi && same_wire g1.a g2.a && same_wire g1.b g2.b
   then
     let source = { g2.source with cidx = rename g2.source.cidx } in
-    let mask = match g2.mask with
+    let mask =
+      match g2.mask with
       | Gexpr.PNonzero e -> Gexpr.PNonzero (rename e)
       | Gexpr.PIsZero e -> Gexpr.PIsZero (rename e)
-      | Gexpr.PTestBit (e, k) -> Gexpr.PTestBit (rename e, rename k) in
+      | Gexpr.PTestBit (e, k) -> Gexpr.PTestBit (rename e, rename k)
+    in
     widen g1 ~binder:g2.binder ~count:(rename g2.count) ~source ~mask
   else None
 
 let rec block = function
-  | x :: y :: rest as items ->
-      (match Phase_grid.of_ast x, Phase_grid.of_ast y with
-       | Some g1, Some g2 ->
-           (match merged g1 g2 with
-            | Some g -> incr count; block (Phase_grid.to_ast g :: rest)
-            | None -> inner x :: block (List.tl items))
-       | _ -> inner x :: block (y :: rest))
+  | x :: y :: rest as items -> (
+      match (Phase_grid.of_ast x, Phase_grid.of_ast y) with
+      | Some g1, Some g2 -> (
+          match merged g1 g2 with
+          | Some g ->
+              incr count;
+              block (Phase_grid.to_ast g :: rest)
+          | None -> inner x :: block (List.tl items))
+      | _ -> inner x :: block (y :: rest))
   | l -> List.map inner l
 
 and rewrite p = seq_all (block (Phase_grid.list_of p))

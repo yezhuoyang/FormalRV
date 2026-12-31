@@ -44,16 +44,14 @@ let check (names : string list) : bool =
       | exception (Prog.Perr e | Ppmc.Refuse e | Ctrl_elim.Refuse e | Failure e) ->
           all_ok := false;
           Printf.printf "  %-14s SOURCE REFUSED  %s\n" nm e
-      | f ->
+      | f -> (
           let refused = ref 0 and bad = ref [] in
           List.iter
             (fun (bn, c) ->
               incr tot_bodies;
               if not (Pass_ir.run_maximal (Pass_dict.run c)) then
                 bad := (bn ^ ": rotation IR is not run-maximal") :: !bad;
-              match Passes.to_ppm c with
-              | _ -> ()
-              | exception Ppmc.Refuse _ -> incr refused)
+              match Passes.to_ppm c with _ -> () | exception Ppmc.Refuse _ -> incr refused)
             (Progc.bodies f);
           tot_refused := !tot_refused + !refused;
           let artifact =
@@ -70,15 +68,15 @@ let check (names : string list) : bool =
                       Error (Printf.sprintf "line %d\n      passes: %s\n      stored: %s" (i + 1) x y))
           in
           let n = List.length (Progc.bodies f) in
-          (match (!bad, artifact) with
-           | [], Ok l ->
-               Printf.printf "  %-14s OK  %3d bodies (%d refused)  artifact %d lines identical\n"
-                 nm n !refused l
-           | _ ->
-               all_ok := false;
-               Printf.printf "  %-14s FAIL  %d bodies\n" nm n;
-               List.iter (fun s -> Printf.printf "      %s\n" s) (List.rev !bad);
-               (match artifact with Ok _ -> () | Error e -> Printf.printf "      artifact: %s\n" e)))
+          match (!bad, artifact) with
+          | [], Ok l ->
+              Printf.printf "  %-14s OK  %3d bodies (%d refused)  artifact %d lines identical\n" nm n !refused
+                l
+          | _ -> (
+              all_ok := false;
+              Printf.printf "  %-14s FAIL  %d bodies\n" nm n;
+              List.iter (fun s -> Printf.printf "      %s\n" s) (List.rev !bad);
+              match artifact with Ok _ -> () | Error e -> Printf.printf "      artifact: %s\n" e)))
     names;
   Printf.printf "\n  %d bodies, %d refused\n" !tot_bodies !tot_refused;
   !all_ok
@@ -103,23 +101,35 @@ let write ~(force : bool) (names : string list) : bool =
     | _ ->
         let before = if Sys.file_exists dst then Some (Progc.read_file dst) else None in
         if before = Some text then Ok "unchanged"
-        else if before <> None && not force then
-          Error ("differs from " ^ dst ^ "; pass --force to overwrite")
-        else (Progc.write_file dst text; Ok ("-> " ^ dst)) in
-  List.fold_left (fun all_ok nm ->
-    match Result.bind (compiled nm) (written nm) with
-    | Ok what -> Printf.printf "  %-14s OK  %s\n" nm what; all_ok
-    | Error e -> Printf.printf "  %-14s NOT WRITTEN  %s\n" nm e; false) true names
+        else if before <> None && not force then Error ("differs from " ^ dst ^ "; pass --force to overwrite")
+        else (
+          Progc.write_file dst text;
+          Ok ("-> " ^ dst))
+  in
+  List.fold_left
+    (fun all_ok nm ->
+      match Result.bind (compiled nm) (written nm) with
+      | Ok what ->
+          Printf.printf "  %-14s OK  %s\n" nm what;
+          all_ok
+      | Error e ->
+          Printf.printf "  %-14s NOT WRITTEN  %s\n" nm e;
+          false)
+    true names
 
 let out (dir : string) (names : string list) : bool =
-  List.fold_left (fun all_ok nm ->
-    match compiled nm with
-    | Ok text ->
-        let dst = Filename.concat dir (Filename.basename (Progc.dst_of nm)) in
-        Out_channel.with_open_bin dst (fun oc -> output_string oc text);
-        Printf.printf "  %-14s -> %s (%d lines)\n" nm dst (line_count text);
-        all_ok
-    | Error e -> Printf.printf "  %-14s REFUSED  %s\n" nm e; false) true names
+  List.fold_left
+    (fun all_ok nm ->
+      match compiled nm with
+      | Ok text ->
+          let dst = Filename.concat dir (Filename.basename (Progc.dst_of nm)) in
+          Out_channel.with_open_bin dst (fun oc -> output_string oc text);
+          Printf.printf "  %-14s -> %s (%d lines)\n" nm dst (line_count text);
+          all_ok
+      | Error e ->
+          Printf.printf "  %-14s REFUSED  %s\n" nm e;
+          false)
+    true names
 
 let wf (names : string list) : bool =
   let tot_err = ref 0 and tot_warn = ref 0 and tot_obl = ref 0 in
@@ -134,14 +144,15 @@ let wf (names : string list) : bool =
               let reserved_slots = Progc.reserves_slots nm in
               let ds =
                 Prog_check.check_file ~source:src ~reserved_slots f
-                @ (match Progc.elaborate ~reserved_slots f with
-                   | exception (Prog.Perr _ | Ppmc.Refuse _ | Ctrl_elim.Refuse _ | Failure _) -> []
-                   | g when g == f || g.Prog.fgadgets = f.Prog.fgadgets -> []
-                   | g ->
-                       (* only what elaboration added: the twins' diagnostics *)
-                       List.filter
-                         (fun (d : Prog_check.diag) -> Ctrl_elim.is_ctl d.unit_)
-                         (Prog_check.check_elaborated ~source:src g))
+                @
+                match Progc.elaborate ~reserved_slots f with
+                | exception (Prog.Perr _ | Ppmc.Refuse _ | Ctrl_elim.Refuse _ | Failure _) -> []
+                | g when g == f || g.Prog.fgadgets = f.Prog.fgadgets -> []
+                | g ->
+                    (* only what elaboration added: the twins' diagnostics *)
+                    List.filter
+                      (fun (d : Prog_check.diag) -> Ctrl_elim.is_ctl d.unit_)
+                      (Prog_check.check_elaborated ~source:src g)
               in
               let e = Prog_check.errors ds in
               let w = List.filter (fun d -> d.Prog_check.sev = Prog_check.Warning) ds in
@@ -156,9 +167,8 @@ let wf (names : string list) : bool =
   Printf.printf "\n  total: %d errors, %d warnings, %d obligations\n" !tot_err !tot_warn !tot_obl;
   !tot_err = 0
 
-(** The allocation contract on every compiled body of the corpus, grounding every
-    free scalar at the same small value [v] (arrays read as 0).  A sample of the
-    universally quantified theorem, not a proof of it. *)
+(** The allocation contract on every compiled body of the corpus, grounding every free scalar at the same
+    small value [v] (arrays read as 0). A sample of the universally quantified theorem, not a proof of it. *)
 let ssa (names : string list) : bool =
   let ok = ref true and checked = ref 0 and skipped = ref 0 in
   List.iter
@@ -175,17 +185,33 @@ let ssa (names : string list) : bool =
                 let e x = Prog_check.fv [] x vars arrs in
                 let pf (x : Qppm_ast.pfactor) = e x.qubit in
                 match p with
-                | Qppm_ast.App (a, b) -> scalars a; scalars b
+                | Qppm_ast.App (a, b) ->
+                    scalars a;
+                    scalars b
                 | Qppm_ast.ForRange (_, lo, hi, b) | Qppm_ast.ForRangeH (_, lo, hi, b) ->
-                    e lo; e hi; scalars b
-                | Qppm_ast.ForRangeDown (_, hi, b) -> e hi; scalars b
+                    e lo;
+                    e hi;
+                    scalars b
+                | Qppm_ast.ForRangeDown (_, hi, b) ->
+                    e hi;
+                    scalars b
                 | Qppm_ast.Ite (p, x, y) ->
-                    List.iter e (Prog_check.pred_exprs p); scalars x; scalars y
-                | Qppm_ast.Cond (c, b) -> e c.cidx; scalars b
-                | Qppm_ast.Embed (o, b) -> e o; scalars b
+                    List.iter e (Prog_check.pred_exprs p);
+                    scalars x;
+                    scalars y
+                | Qppm_ast.Cond (c, b) ->
+                    e c.cidx;
+                    scalars b
+                | Qppm_ast.Embed (o, b) ->
+                    e o;
+                    scalars b
                 | Qppm_ast.PrepMagic (_, d) -> e d
-                | Qppm_ast.MeasP (ax, d) -> List.iter pf ax; e d.cidx
-                | Qppm_ast.ParityC (_, n, _, _, d) -> e n; e d.cidx
+                | Qppm_ast.MeasP (ax, d) ->
+                    List.iter pf ax;
+                    e d.cidx
+                | Qppm_ast.ParityC (_, n, _, _, d) ->
+                    e n;
+                    e d.cidx
                 | _ -> ()
               in
               scalars t;
@@ -213,7 +239,7 @@ let ssa (names : string list) : bool =
 let dump (nm : string) (dir : string) : unit =
   let f = elaborated nm in
   (try Unix.mkdir dir 0o755 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
-  let section title ls = ("== " ^ title) :: ls @ [ "" ] in
+  let section title ls = (("== " ^ title) :: ls) @ [ "" ] in
   let text =
     List.concat_map
       (fun (bn, c) ->
@@ -231,10 +257,17 @@ let () = Refusal.report_uncaught "prog_passes"
 
 let () =
   let rule = function
-    | "--ccz" -> Progc.force_ccz := true; false
-    | "--ccx" -> Progc.force_ccx := true; false
-    | "--accx" -> Progc.force_accx := true; false
-    | _ -> true in
+    | "--ccz" ->
+        Progc.force_ccz := true;
+        false
+    | "--ccx" ->
+        Progc.force_ccx := true;
+        false
+    | "--accx" ->
+        Progc.force_accx := true;
+        false
+    | _ -> true
+  in
   let args = List.filter rule (List.tl (Array.to_list Sys.argv)) in
   let units l = if l = [] then Progc.corpus_units else l in
   match args with

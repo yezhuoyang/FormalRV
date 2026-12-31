@@ -44,14 +44,12 @@ let max_idx (a : idx) (b : idx) : idx =
      an upper bound on their max.  Loose, never wrong, and never silently 0. *)
   | a', b' -> fold (Add (a', b'))
 
-(** Recognize the names generated for R1.6 guards. An independently supplied QEC
-    file can use these names too, so this is only a hint. [Loop_reservation]
-    checks the actual trip bound before admitting the one-slot optimization. *)
+(** Recognize the names generated for R1.6 guards. An independently supplied QEC file can use these names too,
+    so this is only a hint. [Loop_reservation] checks the actual trip bound before admitting the one-slot
+    optimization. *)
 let is_guard_binder (v : string) : bool =
   let pl = String.length reserved_prefix in
-  String.length v > pl
-  && String.sub v 0 pl = reserved_prefix
-  && (v.[pl] = 'g' || v.[pl] = 'e')
+  String.length v > pl && String.sub v 0 pl = reserved_prefix && (v.[pl] = 'g' || v.[pl] = 'e')
 
 (* The totals must not leak a loop binder or a callee formal.
 
@@ -85,9 +83,7 @@ let is_guard_binder (v : string) : bool =
      trip bound and `hi - 1` closes nothing. *)
 let rec totals_env (gs : gadget list) (p : prog) : totals =
   let pat : (string, unit) Hashtbl.t = Hashtbl.create 32 in
-  let seepatch (t : ltarget) =
-    List.iter (fun f -> Hashtbl.replace pat (f.lfam ^ pp (fold f.patch)) ()) t
-  in
+  let seepatch (t : ltarget) = List.iter (fun f -> Hashtbl.replace pat (f.lfam ^ pp (fold f.patch)) ()) t in
   (* `go q` is the pair (bits bound, ancilla total) of `q`, both closed over
      every binder `q` introduces. *)
   let rec go (q : prog) : idx * idx =
@@ -141,18 +137,16 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
            the fallback with a shrinking total. *)
         let last = fold (Sub (hi, Lit 1)) in
         let close (x : idx) : idx =
-          match Gexpr.bound_over ~v ~lo ~hi x with
-          | Some b -> b
-          | None -> fold (subst_idx [ (v, last) ] x)
+          match Gexpr.bound_over ~v ~lo ~hi x with Some b -> b | None -> fold (subst_idx [ (v, last) ] x)
         in
-        let trips = Loop_reservation.reserved
-          (Loop_reservation.admit ~guard_candidate:(is_guard_binder v) ~lo ~hi) in
+        let trips =
+          Loop_reservation.reserved (Loop_reservation.admit ~guard_candidate:(is_guard_binder v) ~lo ~hi)
+        in
         (close bb, fold (Mul (trips, close ab)))
     | Stmt s -> (
         match s with
         | Extract (_, Some si) ->
-            (si.edst.hi, (match si.eanc with None -> Lit 0
-               | Some b -> fold (Sub (b.hi, b.lo))))
+            (si.edst.hi, match si.eanc with None -> Lit 0 | Some b -> fold (Sub (b.hi, b.lo)))
         | Surgery s ->
             List.iter seepatch (surgery_products ~products:s.products ~pfam:s.pfam);
             (s.sout.hi, Lit 0)
@@ -175,26 +169,33 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
            declared by its typed register in the header, like `LogicData`. *)
         | Alloc (APhys, b) -> (Lit 0, fold (Sub (b.hi, b.lo)))
         | Alloc ((ALogical | ALogicalOf _), _) -> (Lit 0, Lit 0)
-        | MergeOp (t, m) -> seepatch t;
+        | MergeOp (t, m) ->
+            seepatch t;
             ((match m with Some m -> m.mout.hi | None -> Lit 0), Lit 0)
-        | CondMerge (_, a, b) -> seepatch a; seepatch b; (Lit 0, Lit 0)
-        | Split (Some st) -> seepatch st.yields; (Lit 0, Lit 0)
-        | Frame t | CondFrame (_, t) | CliffordFrame { cfaxis = t; _ } -> seepatch t; (Lit 0, Lit 0)
-        | PpmRot r -> seepatch r.raxis;
+        | CondMerge (_, a, b) ->
+            seepatch a;
+            seepatch b;
+            (Lit 0, Lit 0)
+        | Split (Some st) ->
+            seepatch st.yields;
+            (Lit 0, Lit 0)
+        | Frame t | CondFrame (_, t) | CliffordFrame { cfaxis = t; _ } ->
+            seepatch t;
+            (Lit 0, Lit 0)
+        | PpmRot r ->
+            seepatch r.raxis;
             (r.rbits.hi, fold (Sub (r.ranc.hi, r.ranc.lo)))
         | _ -> (Lit 0, Lit 0))
   in
   let bits, anc = go p in
   { t_bits = fold bits; t_anc = anc; t_qubits = Lit (Hashtbl.length pat) }
 
-(** A negated selector on Pauli frames is expanded, not lowered.
-    Pauli frame updates compose by XOR, and (1 xor n) multiplied out over the
-    negated conjuncts is the XOR of the positive conjunctions over every subset
-    of them: a frame conditioned on `[p; ¬n]` is the frame on `[p]` together
-    with the frame on `[p; n]`.  A conditional frame, or a guard whose body is
-    only frames, is rewritten that way, so no negated selector reaches a frame.
-    Nothing else is rewritten: a negated guard around a measurement or a merge
-    stays for its consumer to lower or refuse. *)
+(** A negated selector on Pauli frames is expanded, not lowered. Pauli frame updates compose by XOR, and (1
+    xor n) multiplied out over the negated conjuncts is the XOR of the positive conjunctions over every subset
+    of them: a frame conditioned on `[p; ¬n]` is the frame on `[p]` together with the frame on `[p; n]`. A
+    conditional frame, or a guard whose body is only frames, is rewritten that way, so no negated selector
+    reaches a frame. Nothing else is rewritten: a negated guard around a measurement or a merge stays for its
+    consumer to lower or refuse. *)
 let is_negated = function SelNot _ -> true | _ -> false
 
 let expand_negated_frames (p : prog) : prog =
@@ -202,26 +203,39 @@ let expand_negated_frames (p : prog) : prog =
     | Skip | Stmt (Frame _ | CondFrame _) -> true
     | Seq (a, b) -> frames_only a && frames_only b
     | Guard (_, b) -> frames_only b
-    | _ -> false in
+    | _ -> false
+  in
   let subsets l = List.fold_right (fun x acc -> acc @ List.map (fun s -> x :: s) acc) l [ [] ] in
   let expand sels make =
     let pos, negs = List.partition (fun s -> not (is_negated s)) sels in
     let negs = List.map (function SelNot s -> s | s -> s) negs in
-    seq_all (List.map (fun s -> make (pos @ s)) (subsets negs)) in
+    seq_all (List.map (fun s -> make (pos @ s)) (subsets negs))
+  in
   (* Unchanged subtrees are returned as they are (physically), so a program with
      no negated frame comes back as the same value. *)
-  let rec go p = match p with
+  let rec go p =
+    match p with
     | Stmt (CondFrame (sels, t)) when List.exists is_negated sels ->
         expand sels (fun l -> if l = [] then Stmt (Frame t) else Stmt (CondFrame (l, t)))
     | Guard (sels, body) when List.exists is_negated sels && frames_only body ->
         let body = go body in
         expand sels (fun l -> if l = [] then body else Guard (l, body))
-    | Guard (sels, body) -> let b = go body in if b == body then p else Guard (sels, b)
-    | Seq (a, b) -> let a' = go a and b' = go b in if a' == a && b' == b then p else Seq (a', b')
-    | ForRange (v, lo, hi, b) -> let b' = go b in if b' == b then p else ForRange (v, lo, hi, b')
-    | Skip | Stmt _ | Call _ -> p in
+    | Guard (sels, body) ->
+        let b = go body in
+        if b == body then p else Guard (sels, b)
+    | Seq (a, b) ->
+        let a' = go a and b' = go b in
+        if a' == a && b' == b then p else Seq (a', b')
+    | ForRange (v, lo, hi, b) ->
+        let b' = go b in
+        if b' == b then p else ForRange (v, lo, hi, b')
+    | Skip | Stmt _ | Call _ -> p
+  in
   go p
 
 let expand_negated_frames_file (f : qec_file) : qec_file =
-  { f with body = expand_negated_frames f.body;
-           gadgets = List.map (fun g -> { g with gbody = expand_negated_frames g.gbody }) f.gadgets }
+  {
+    f with
+    body = expand_negated_frames f.body;
+    gadgets = List.map (fun g -> { g with gbody = expand_negated_frames g.gbody }) f.gadgets;
+  }

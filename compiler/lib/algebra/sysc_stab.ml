@@ -7,20 +7,26 @@
 
 (* Affine forms: constant bit xor a set of variables *)
 
-type aff = { c : bool; vs : int list }   (* vs sorted, distinct *)
+type aff = { c : bool; vs : int list } (* vs sorted, distinct *)
 
 let aconst b = { c = b; vs = [] }
 let avar v = { c = false; vs = [ v ] }
-let rec xor_vs a b = match a, b with
+
+let rec xor_vs a b =
+  match (a, b) with
   | [], x | x, [] -> x
   | x :: xs, y :: ys -> if x = y then xor_vs xs ys else if x < y then x :: xor_vs xs b else y :: xor_vs a ys
+
 let axor a b = { c = a.c <> b.c; vs = xor_vs a.vs b.vs }
 let aflip a = { a with c = not a.c }
+
 let aff_pretty a =
   let t = List.map (fun v -> "m" ^ string_of_int v) a.vs in
-  match a.c, t with
-  | false, [] -> "0" | true, [] -> "1"
-  | false, _ -> String.concat "+" t | true, _ -> "1+" ^ String.concat "+" t
+  match (a.c, t) with
+  | false, [] -> "0"
+  | true, [] -> "1"
+  | false, _ -> String.concat "+" t
+  | true, _ -> "1+" ^ String.concat "+" t
 
 (* Bit rows *)
 
@@ -29,24 +35,27 @@ type row = { x : Bytes.t; z : Bytes.t; mutable s : aff }
 let words n = (n + 63) / 64
 let mk_bits n = Bytes.make (8 * words n) '\000'
 let get b i = Char.code (Bytes.get b (i lsr 3)) land (1 lsl (i land 7)) <> 0
+
 let set b i v =
   let k = i lsr 3 and m = 1 lsl (i land 7) in
   let c = Char.code (Bytes.get b k) in
-  Bytes.set b k (Char.chr (if v then c lor m else c land (lnot m) land 255))
+  Bytes.set b k (Char.chr (if v then c lor m else c land lnot m land 255))
+
 let xor_into dst src =
-  for w = 0 to Bytes.length dst / 8 - 1 do
-    Bytes.set_int64_le dst (8 * w) (Int64.logxor (Bytes.get_int64_le dst (8 * w)) (Bytes.get_int64_le src (8 * w)))
+  for w = 0 to (Bytes.length dst / 8) - 1 do
+    Bytes.set_int64_le dst (8 * w)
+      (Int64.logxor (Bytes.get_int64_le dst (8 * w)) (Bytes.get_int64_le src (8 * w)))
   done
 
 let copy_row r = { x = Bytes.copy r.x; z = Bytes.copy r.z; s = r.s }
 
 (* The phase exponent (mod 4) contributed when multiplying P1 * P2 on one qubit. *)
 let g x1 z1 x2 z2 =
-  match x1, z1 with
+  match (x1, z1) with
   | false, false -> 0
-  | true, true -> (if z2 then 1 else 0) - (if x2 then 1 else 0)
-  | true, false -> (if z2 then 1 else 0) * (if x2 then 1 else -1)
-  | false, true -> (if x2 then 1 else 0) * (if z2 then -1 else 1)
+  | true, true -> (if z2 then 1 else 0) - if x2 then 1 else 0
+  | true, false -> (if z2 then 1 else 0) * if x2 then 1 else -1
+  | false, true -> (if x2 then 1 else 0) * if z2 then -1 else 1
 
 (* Set bits of a 64-bit word (SWAR). *)
 let popcount64 (x : int64) : int =
@@ -62,15 +71,21 @@ let popcount64 (x : int64) : int =
 let phase_sum (i : row) (h : row) : int =
   let open Int64 in
   let e = ref 0 in
-  for w = 0 to Bytes.length i.x / 8 - 1 do
+  for w = 0 to (Bytes.length i.x / 8) - 1 do
     let x1 = Bytes.get_int64_le i.x (8 * w) and z1 = Bytes.get_int64_le i.z (8 * w) in
     if x1 <> 0L || z1 <> 0L then begin
       let x2 = Bytes.get_int64_le h.x (8 * w) and z2 = Bytes.get_int64_le h.z (8 * w) in
       let y = logand x1 z1 and xo = logand x1 (lognot z1) and zo = logand (lognot x1) z1 in
-      let plus = logor (logand y (logand z2 (lognot x2)))
-                   (logor (logand xo (logand z2 x2)) (logand zo (logand x2 (lognot z2)))) in
-      let minus = logor (logand y (logand x2 (lognot z2)))
-                    (logor (logand xo (logand z2 (lognot x2))) (logand zo (logand x2 z2))) in
+      let plus =
+        logor
+          (logand y (logand z2 (lognot x2)))
+          (logor (logand xo (logand z2 x2)) (logand zo (logand x2 (lognot z2))))
+      in
+      let minus =
+        logor
+          (logand y (logand x2 (lognot z2)))
+          (logor (logand xo (logand z2 (lognot x2))) (logand zo (logand x2 z2)))
+      in
       e := !e + popcount64 plus - popcount64 minus
     end
   done;
@@ -83,7 +98,8 @@ let rowmul (_n : int) (h : row) (i : row) =
   if e <> 0 && e <> 2 then invalid_arg "stabilizer rowsum with imaginary phase";
   let s = axor h.s i.s in
   h.s <- (if e = 2 then aflip s else s);
-  xor_into h.x i.x; xor_into h.z i.z
+  xor_into h.x i.x;
+  xor_into h.z i.z
 
 (* The tableau: rows 0..n-1 destabilizers, n..2n-1 stabilizers *)
 
@@ -91,13 +107,18 @@ type t = { n : int; rows : row array; mutable next_var : int }
 
 let create (n : int) : t =
   (* |0..0>: destabilizer i = X_i, stabilizer i = Z_i. *)
-  let rows = Array.init (2 * n) (fun r ->
-    let row = { x = mk_bits n; z = mk_bits n; s = aconst false } in
-    if r < n then set row.x r true else set row.z (r - n) true;
-    row) in
+  let rows =
+    Array.init (2 * n) (fun r ->
+        let row = { x = mk_bits n; z = mk_bits n; s = aconst false } in
+        if r < n then set row.x r true else set row.z (r - n) true;
+        row)
+  in
   { n; rows; next_var = 0 }
 
-let fresh_var t = let v = t.next_var in t.next_var <- v + 1; v
+let fresh_var t =
+  let v = t.next_var in
+  t.next_var <- v + 1;
+  v
 
 (* A gate acts on every row by itself (conjugation is row-local), so a run of gates is one pass over the rows,
    each row taking every gate of the run in order (the template checker runs tens of thousands of gates on
@@ -106,15 +127,23 @@ let byte_of b k = Char.code (Bytes.unsafe_get b k)
 let toggle b k m = Bytes.unsafe_set b k (Char.unsafe_chr (byte_of b k lxor m))
 
 (* a gate on rows: H, S, X, Z on (byte, mask); CNOT on (control byte, mask, target byte, mask) *)
-type rgate = RH of int * int | RS of int * int | RX of int * int | RZ of int * int | RCX of int * int * int * int
+type rgate =
+  | RH of int * int
+  | RS of int * int
+  | RX of int * int
+  | RZ of int * int
+  | RCX of int * int * int * int
 
 let at a = (a lsr 3, 1 lsl (a land 7))
 
-let apply_row (g : rgate) (r : row) = match g with
+let apply_row (g : rgate) (r : row) =
+  match g with
   | RH (k, m) ->
       let xa = byte_of r.x k land m <> 0 and za = byte_of r.z k land m <> 0 in
       if xa && za then r.s <- aflip r.s;
-      if xa <> za then (toggle r.x k m; toggle r.z k m)
+      if xa <> za then (
+        toggle r.x k m;
+        toggle r.z k m)
   | RS (k, m) ->
       if byte_of r.x k land m <> 0 then begin
         if byte_of r.z k land m <> 0 then r.s <- aflip r.s;
@@ -126,7 +155,7 @@ let apply_row (g : rgate) (r : row) = match g with
       let xa = byte_of r.x ka land ma <> 0 and zb = byte_of r.z kb land mb <> 0 in
       if xa || zb then begin
         let xb = byte_of r.x kb land mb <> 0 and za = byte_of r.z ka land ma <> 0 in
-        if xa && zb && (xb = za) then r.s <- aflip r.s;
+        if xa && zb && xb = za then r.s <- aflip r.s;
         if xa then toggle r.x kb mb;
         if zb then toggle r.z ka ma
       end
@@ -135,27 +164,40 @@ let apply_row (g : rgate) (r : row) = match g with
 let apply_gates t (gs : rgate array) =
   match Array.length gs with
   | 0 -> ()
-  | 1 -> let g = gs.(0) in Array.iter (fun r -> apply_row g r) t.rows
+  | 1 ->
+      let g = gs.(0) in
+      Array.iter (fun r -> apply_row g r) t.rows
   | _ -> Array.iter (fun r -> Array.iter (fun g -> apply_row g r) gs) t.rows
 
 (* the named gates as row gates *)
 let rgates1 (name : string) (a : int) : rgate list =
   let k, m = at a in
   match name with
-  | "H" -> [ RH (k, m) ] | "S" -> [ RS (k, m) ] | "Sdg" -> [ RS (k, m); RS (k, m); RS (k, m) ]
-  | "X" -> [ RX (k, m) ] | "Z" -> [ RZ (k, m) ] | "Y" -> [ RX (k, m); RZ (k, m) ]
+  | "H" -> [ RH (k, m) ]
+  | "S" -> [ RS (k, m) ]
+  | "Sdg" -> [ RS (k, m); RS (k, m); RS (k, m) ]
+  | "X" -> [ RX (k, m) ]
+  | "Z" -> [ RZ (k, m) ]
+  | "Y" -> [ RX (k, m); RZ (k, m) ]
   | g -> invalid_arg ("stabilizer simulator: unknown gate " ^ g)
+
 let rgates2 (name : string) (a : int) (b : int) : rgate list =
   let ka, ma = at a and kb, mb = at b in
   let cx = RCX (ka, ma, kb, mb) and hb = RH (kb, mb) and sb = RS (kb, mb) in
   match name with
-  | "CNOT" -> [ cx ] | "CZ" -> [ hb; cx; hb ] | "CY" -> [ sb; sb; sb; cx; sb ]
+  | "CNOT" -> [ cx ]
+  | "CZ" -> [ hb; cx; hb ]
+  | "CY" -> [ sb; sb; sb; cx; sb ]
   | g -> invalid_arg ("stabilizer simulator: unknown gate " ^ g)
 
 let h t a = apply_gates t (Array.of_list (rgates1 "H" a))
 let s t a = apply_gates t (Array.of_list (rgates1 "S" a))
 let cnot t a b = apply_gates t (Array.of_list (rgates2 "CNOT" a b))
-let cz t a b = h t b; cnot t a b; h t b
+
+let cz t a b =
+  h t b;
+  cnot t a b;
+  h t b
 
 let gate1 t name a = apply_gates t (Array.of_list (rgates1 name a))
 let gate2 t name a b = apply_gates t (Array.of_list (rgates2 name a b))
@@ -168,10 +210,10 @@ let row_sites (r : row) (n : int) : (int * Code.pauli) list =
     let x = Char.code (Bytes.unsafe_get r.x k) and z = Char.code (Bytes.unsafe_get r.z k) in
     if x lor z <> 0 then
       for b = 7 downto 0 do
-        let q = 8 * k + b in
+        let q = (8 * k) + b in
         if q < n then begin
           let xb = x land (1 lsl b) <> 0 and zb = z land (1 lsl b) <> 0 in
-          if xb || zb then acc := (q, (if xb && zb then Code.PY else if xb then Code.PX else Code.PZ)) :: !acc
+          if xb || zb then acc := (q, if xb && zb then Code.PY else if xb then Code.PX else Code.PZ) :: !acc
         end
       done
   done;
@@ -180,18 +222,27 @@ let row_sites (r : row) (n : int) : (int * Code.pauli) list =
 (* A Pauli operator as a row (sign +). *)
 let pauli_row n (sites : (int * Code.pauli) list) : row =
   let r = { x = mk_bits n; z = mk_bits n; s = aconst false } in
-  List.iter (fun (q, p) -> match p with
-    | Code.PX -> set r.x q true | Code.PZ -> set r.z q true
-    | Code.PY -> set r.x q true; set r.z q true) sites;
+  List.iter
+    (fun (q, p) ->
+      match p with
+      | Code.PX -> set r.x q true
+      | Code.PZ -> set r.z q true
+      | Code.PY ->
+          set r.x q true;
+          set r.z q true)
+    sites;
   r
 
 let anticommutes _n (a : row) (b : row) =
   (* the symplectic product, a word at a time *)
   let open Int64 in
   let c = ref 0 in
-  for w = 0 to Bytes.length a.x / 8 - 1 do
-    let t = logxor (logand (Bytes.get_int64_le a.x (8 * w)) (Bytes.get_int64_le b.z (8 * w)))
-                   (logand (Bytes.get_int64_le a.z (8 * w)) (Bytes.get_int64_le b.x (8 * w))) in
+  for w = 0 to (Bytes.length a.x / 8) - 1 do
+    let t =
+      logxor
+        (logand (Bytes.get_int64_le a.x (8 * w)) (Bytes.get_int64_le b.z (8 * w)))
+        (logand (Bytes.get_int64_le a.z (8 * w)) (Bytes.get_int64_le b.x (8 * w)))
+    in
     c := !c + popcount64 t
   done;
   !c land 1 = 1
@@ -199,14 +250,19 @@ let anticommutes _n (a : row) (b : row) =
 (* Anticommutation with a Pauli given by few distinct sites: a bit test per site, not the full-width product
    (the template checker measures one qubit at a time on tableaux of thousands of qubits). *)
 let sparse_limit = 64
+
 let anti_sites (r : row) (sites : (int * Code.pauli) list) : bool =
-  List.fold_left (fun acc (q, p) ->
+  List.fold_left
+    (fun acc (q, p) ->
       let x = get r.x q and z = get r.z q in
-      acc <> (match p with Code.PX -> z | Code.PZ -> x | Code.PY -> x <> z)) false sites
+      acc <> match p with Code.PX -> z | Code.PZ -> x | Code.PY -> x <> z)
+    false sites
+
 let distinct_sites (sites : (int * Code.pauli) list) =
   let qs = List.sort compare (List.map fst sites) in
   let rec ok = function a :: (b :: _ as r) -> a <> b && ok r | _ -> true in
   ok qs
+
 (* the anticommutation test of rows against the Pauli of [sites] (row [p]) *)
 let anti_test (n : int) (sites : (int * Code.pauli) list) (p : row) : row -> bool =
   if List.length sites <= sparse_limit && distinct_sites sites then fun r -> anti_sites r sites
@@ -230,15 +286,24 @@ let measure (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff 
       (* No outcome reads a destabilizer's sign (a deterministic outcome is a product of stabilizers, and a
          destabilizer only ever takes a stabilizer's copy), so destabilizers multiply by their bits alone: on a
          code of thousands of qubits the signs are long affine forms and the destabilizers most of the rows. *)
-      for r = 0 to 2 * n - 1 do
+      for r = 0 to (2 * n) - 1 do
         if r <> pr && r <> pr - n && anti_p t.rows.(r) then
-          if r < n then (xor_into t.rows.(r).x t.rows.(pr).x; xor_into t.rows.(r).z t.rows.(pr).z)
+          if r < n then (
+            xor_into t.rows.(r).x t.rows.(pr).x;
+            xor_into t.rows.(r).z t.rows.(pr).z)
           else rowmul n t.rows.(r) t.rows.(pr)
       done;
       t.rows.(pr - n) <- copy_row t.rows.(pr);
       let v = fresh_var t in
       (* The new stabilizer is (-1)^v * signed observable. *)
-      let row = { p with s = (let a = avar v in if base_flip then aflip a else a) } in
+      let row =
+        {
+          p with
+          s =
+            (let a = avar v in
+             if base_flip then aflip a else a);
+        }
+      in
       t.rows.(pr) <- row;
       avar v
   | [] ->
@@ -283,19 +348,21 @@ let columns (t : t) ~(upto : int) : cols =
   let upto = max 0 (min upto t.n) in
   let m = 2 * t.n in
   let cx = Array.init upto (fun _ -> mk_bits m) and cz = Array.init upto (fun _ -> mk_bits m) in
-  Array.iteri (fun r (row : row) ->
-    let k = r lsr 3 and bit = 1 lsl (r land 7) in
-    for b = 0 to (upto - 1) / 8 do
-      let xb = byte_of row.x b and zb = byte_of row.z b in
-      if xb lor zb <> 0 then
-        for j = 0 to 7 do
-          let q = 8 * b + j in
-          if q < upto then begin
-            if xb land (1 lsl j) <> 0 then toggle cx.(q) k bit;
-            if zb land (1 lsl j) <> 0 then toggle cz.(q) k bit
-          end
-        done
-    done) t.rows;
+  Array.iteri
+    (fun r (row : row) ->
+      let k = r lsr 3 and bit = 1 lsl (r land 7) in
+      for b = 0 to (upto - 1) / 8 do
+        let xb = byte_of row.x b and zb = byte_of row.z b in
+        if xb lor zb <> 0 then
+          for j = 0 to 7 do
+            let q = (8 * b) + j in
+            if q < upto then begin
+              if xb land (1 lsl j) <> 0 then toggle cx.(q) k bit;
+              if zb land (1 lsl j) <> 0 then toggle cz.(q) k bit
+            end
+          done
+      done)
+    t.rows;
   { upto; cx; cz }
 
 (* [sign_of], read through [columns] taken of this tableau: the same rows multiplied in the same
@@ -307,15 +374,21 @@ let sign_of_cols (t : t) (c : cols) ?(negative = false) (sites : (int * Code.pau
     let p = pauli_row n sites in
     let mask = mk_bits (2 * n) in
     let fold_in col =
-      for w = 0 to Bytes.length mask / 8 - 1 do
-        Bytes.set_int64_le mask (8 * w) (Int64.logxor (Bytes.get_int64_le mask (8 * w)) (Bytes.get_int64_le col (8 * w)))
-      done in
-    List.iter (fun q ->
-      if get p.z q then fold_in c.cx.(q);
-      if get p.x q then fold_in c.cz.(q)) (List.sort_uniq compare (List.map fst sites));
+      for w = 0 to (Bytes.length mask / 8) - 1 do
+        Bytes.set_int64_le mask (8 * w)
+          (Int64.logxor (Bytes.get_int64_le mask (8 * w)) (Bytes.get_int64_le col (8 * w)))
+      done
+    in
+    List.iter
+      (fun q ->
+        if get p.z q then fold_in c.cx.(q);
+        if get p.x q then fold_in c.cz.(q))
+      (List.sort_uniq compare (List.map fst sites));
     let anti r = get mask r in
     let stab_anti = ref false in
-    for r = n to 2 * n - 1 do if anti r then stab_anti := true done;
+    for r = n to (2 * n) - 1 do
+      if anti r then stab_anti := true
+    done;
     if !stab_anti then None
     else begin
       let scratch = { x = mk_bits n; z = mk_bits n; s = aconst false } in
@@ -336,8 +409,13 @@ let sign_of_cols (t : t) (c : cols) ?(negative = false) (sites : (int * Code.pau
 
 let apply_pauli_if (t : t) (q : int) (letter : Code.pauli) (a : aff) : unit =
   if a.c || a.vs <> [] then begin
-    let anti (r : row) = let x = get r.x q and z = get r.z q in
-      match letter with Code.PX -> z | Code.PZ -> x | Code.PY -> x <> z in
+    let anti (r : row) =
+      let x = get r.x q and z = get r.z q in
+      match letter with Code.PX -> z | Code.PZ -> x | Code.PY -> x <> z
+    in
     (* the stabilizers' signs: no outcome reads a destabilizer's *)
-    for i = t.n to 2 * t.n - 1 do let r = t.rows.(i) in if anti r then r.s <- axor r.s a done
+    for i = t.n to (2 * t.n) - 1 do
+      let r = t.rows.(i) in
+      if anti r then r.s <- axor r.s a
+    done
   end

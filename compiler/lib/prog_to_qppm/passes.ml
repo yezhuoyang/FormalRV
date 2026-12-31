@@ -16,11 +16,12 @@
 open Prog
 
 (** Every intermediate result, kept for dumping and for validators. *)
-type trace =
-  { rot : Pass_dict.rot_ir
-  ; merged : Pass_dict.rot_ir
-  ; tmpl : Pass_select.tmpl_ir
-  ; ppm : Qppm_ast.ast }
+type trace = {
+  rot : Pass_dict.rot_ir;
+  merged : Pass_dict.rot_ir;
+  tmpl : Pass_select.tmpl_ir;
+  ppm : Qppm_ast.ast;
+}
 
 let trace (c : circ) : trace =
   let rot = Compile_profile.stage "P3.dictionary" (fun () -> Pass_dict.run c) in
@@ -36,8 +37,8 @@ let to_ppm (c : circ) : Qppm_ast.ast = (trace c).ppm
 
 open Qppm_ast
 
-(** Flatten every `App` spine into a right-nested sequence and drop `Nop`s and the blocks
-    around nothing, at every depth.  Two ASTs with equal `flat` render to the same text. *)
+(** Flatten every `App` spine into a right-nested sequence and drop `Nop`s and the blocks around nothing, at
+    every depth. Two ASTs with equal `flat` render to the same text. *)
 let rec flat (p : ast) : ast =
   let rec spine acc = function
     | App (a, b) -> spine (spine acc a) b
@@ -55,7 +56,7 @@ let rec flat (p : ast) : ast =
   | ForRange (v, lo, hi, b) -> around b (fun b -> ForRange (v, lo, hi, b))
   | ForRangeH (v, lo, hi, b) -> around b (fun b -> ForRangeH (v, lo, hi, b))
   | ForRangeDown (v, hi, b) -> around b (fun b -> ForRangeDown (v, hi, b))
-  | Ite (p, x, y) -> ( match flat x, flat y with Nop, Nop -> Nop | x, y -> Ite (p, x, y))
+  | Ite (p, x, y) -> ( match (flat x, flat y) with Nop, Nop -> Nop | x, y -> Ite (p, x, y))
   | x -> x
 
 let same_modulo_association (a : ast) (b : ast) : bool = flat a = flat b

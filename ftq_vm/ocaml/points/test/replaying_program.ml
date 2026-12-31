@@ -4,16 +4,16 @@
    names. *)
 let () =
   (match Sys.getenv_opt "POINT_TEST_LOG" with
-   | Some path when path <> "" ->
-     let c = open_out_bin path in
-     Array.iter (fun a -> output_string c ("arg " ^ a ^ "\n")) Sys.argv;
-     Array.iter (fun e -> output_string c ("env " ^ e ^ "\n")) (Unix.environment ());
-     output_string c ("cwd " ^ Sys.getcwd () ^ "\n");
-     close_out c
-   | _ -> ());
+  | Some path when path <> "" ->
+      let c = open_out_bin path in
+      Array.iter (fun a -> output_string c ("arg " ^ a ^ "\n")) Sys.argv;
+      Array.iter (fun e -> output_string c ("env " ^ e ^ "\n")) (Unix.environment ());
+      output_string c ("cwd " ^ Sys.getcwd () ^ "\n");
+      close_out c
+  | _ -> ());
   match Sys.getenv_opt "POINT_TEST_REPLAY" with
   | Some path when path <> "" ->
-    let c = open_in_bin path in
-    print_string (really_input_string c (in_channel_length c));
-    close_in c
+      let c = open_in_bin path in
+      print_string (really_input_string c (in_channel_length c));
+      close_in c
   | _ -> ()

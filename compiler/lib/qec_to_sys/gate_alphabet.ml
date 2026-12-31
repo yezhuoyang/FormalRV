@@ -12,14 +12,14 @@
    `cat-gates` leaves no other.  Entry points: [census], [outside]; tool
    `compiler/bin/gate_alphabet.ml`. *)
 
-type census =
-  { gates : (string * int) list   (* gate name, instruction lines *)
-  ; readouts_x : int
-  ; readouts_z : int
-  ; hadamards_on_data : int }
+type census = {
+  gates : (string * int) list (* gate name, instruction lines *);
+  readouts_x : int;
+  readouts_z : int;
+  hadamards_on_data : int;
+}
 
 let gate_names = [ "H"; "S"; "Sdg"; "X"; "Z"; "CNOT"; "CZ"; "CY" ]
-
 let cat = [ "CNOT"; "X"; "Z"; "H" ]
 
 let has text needle =
@@ -30,38 +30,41 @@ let has text needle =
 let census (listing : string) : census =
   let counts = Hashtbl.create 8 in
   let rx = ref 0 and rz = ref 0 and hd = ref 0 in
-  List.iter (fun line ->
+  List.iter
+    (fun line ->
       (* the words after the start: the first `ns` ends it *)
       let rec after_start = function
         | "ns" :: op :: rest -> Some (op, rest)
         | _ :: rest -> after_start rest
-        | [] -> None in
+        | [] -> None
+      in
       match String.split_on_char ' ' (String.trim line) |> List.filter (fun w -> w <> "") with
       | at :: words when String.length at > 1 && at.[0] = '@' -> (
           match after_start words with
           | None -> ()
-          | Some (op, rest) ->
-          if List.mem op gate_names then begin
-            Hashtbl.replace counts op (1 + Option.value ~default:0 (Hashtbl.find_opt counts op));
-            if op = "H" && List.exists (fun w -> has w "data[") rest then incr hd
-          end
-          else if op = "measure" then
-            (match rest with
-             | "basis=X" :: _ -> incr rx
-             | "basis=Z" :: _ -> incr rz
-             | _ -> ()))
+          | Some (op, rest) -> (
+              if List.mem op gate_names then begin
+                Hashtbl.replace counts op (1 + Option.value ~default:0 (Hashtbl.find_opt counts op));
+                if op = "H" && List.exists (fun w -> has w "data[") rest then incr hd
+              end
+              else if op = "measure" then
+                match rest with "basis=X" :: _ -> incr rx | "basis=Z" :: _ -> incr rz | _ -> ()))
       | _ -> ())
     (String.split_on_char '\n' listing);
-  { gates = List.filter_map (fun g -> Option.map (fun n -> (g, n)) (Hashtbl.find_opt counts g)) gate_names
-  ; readouts_x = !rx; readouts_z = !rz; hadamards_on_data = !hd }
+  {
+    gates = List.filter_map (fun g -> Option.map (fun n -> (g, n)) (Hashtbl.find_opt counts g)) gate_names;
+    readouts_x = !rx;
+    readouts_z = !rz;
+    hadamards_on_data = !hd;
+  }
 
-(** The gates of [c] that [alphabet] does not hold, and a Hadamard on a data qubit as
-    `H on data`. *)
+(** The gates of [c] that [alphabet] does not hold, and a Hadamard on a data qubit as `H on data`. *)
 let outside ~(alphabet : string list) (c : census) : (string * int) list =
   List.filter (fun (g, _) -> not (List.mem g alphabet)) c.gates
-  @ (if c.hadamards_on_data > 0 then [ ("H on data", c.hadamards_on_data) ] else [])
+  @ if c.hadamards_on_data > 0 then [ ("H on data", c.hadamards_on_data) ] else []
 
 let json (c : census) (out : (string * int) list) : string =
   let pairs l = String.concat ", " (List.map (fun (k, v) -> Printf.sprintf "\"%s\": %d" k v) l) in
-  Printf.sprintf "{\"gates\": {%s}, \"readouts\": {\"X\": %d, \"Z\": %d}, \"hadamards_on_data\": %d, \"outside\": {%s}}"
+  Printf.sprintf
+    "{\"gates\": {%s}, \"readouts\": {\"X\": %d, \"Z\": %d}, \"hadamards_on_data\": %d, \"outside\": {%s}}"
     (pairs c.gates) c.readouts_x c.readouts_z c.hadamards_on_data (pairs out)

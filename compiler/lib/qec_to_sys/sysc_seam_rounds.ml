@@ -34,60 +34,85 @@ let without (prep : prog) (trip : prog) : prog option =
   let rec drop = function
     | x :: rest, y :: more when x = y -> drop (rest, more)
     | rest, [] -> Some rest
-    | _ -> None in
+    | _ -> None
+  in
   Option.map seq_all (drop (its, ps))
 
 (* [contacts] (`contact-rounds`, Round_helpers.contact_trip): the trip's check without the preparation and its
    rounds, as (statements before the rounds, the rounds, statements after them) *)
-let fuse ?cat ?(contacts : rest:prog -> rounds:prog -> (prog * prog * prog) option = fun ~rest:_ ~rounds:_ -> None)
+let fuse ?cat
+    ?(contacts : rest:prog -> rounds:prog -> (prog * prog * prog) option = fun ~rest:_ ~rounds:_ -> None)
     ~(seam : prog) ~(extraction : prog) () : prog option =
   match List.rev (items seam) with
-  | For (s, lo, hi, check) :: before when fold lo = Lit 0 && List.for_all is_def before ->
-      (match fold hi with
-       | Lit r ->
-           let defs, units = List.partition is_def (items extraction) in
-           let trips = List.map (round_trip ~s ~r) units in
-           if units = [] || List.mem None trips then None else
-           let rounds = seq_all (List.map Option.get trips) in
-           let head = List.rev before @ defs in
-           let staggered = match cat with
-             | Some (s', prep) when s' = s && r >= 2 ->
-                 (* the last trip prepares one cat that nothing reads: it meets no data, and a presence
+  | For (s, lo, hi, check) :: before when fold lo = Lit 0 && List.for_all is_def before -> (
+      match fold hi with
+      | Lit r -> (
+          let defs, units = List.partition is_def (items extraction) in
+          let trips = List.map (round_trip ~s ~r) units in
+          if units = [] || List.mem None trips then None
+          else
+            let rounds = seq_all (List.map Option.get trips) in
+            let head = List.rev before @ defs in
+            let staggered =
+              match cat with
+              | Some (s', prep) when s' = s && r >= 2 ->
+                  (* the last trip prepares one cat that nothing reads: it meets no data, and a presence
                     loop around it would be a barrier in the trip *)
-                 Option.map (fun rest ->
-                   let next = subst s (Add (Var s, Lit 1)) prep in
-                   match contacts ~rest ~rounds with
-                   | Some (pre, rounds', post) ->
-                       (* `contact-rounds`: the contacts sit in the rounds, the cat's read-out after them *)
-                       seq_all (head @ [ subst s (Lit 0) prep
-                                       ; For (s, Lit 0, Lit r, seq_all [ pre; rounds'; post; next ]) ])
-                   | None ->
-                       seq_all (head @ [ subst s (Lit 0) prep
-                                       ; For (s, Lit 0, Lit r, seq_all [ rest; rounds; next ]) ]))
-                   (without prep check)
-             | _ -> None in
-           (match staggered with
+                  Option.map
+                    (fun rest ->
+                      let next = subst s (Add (Var s, Lit 1)) prep in
+                      match contacts ~rest ~rounds with
+                      | Some (pre, rounds', post) ->
+                          (* `contact-rounds`: the contacts sit in the rounds, the cat's read-out after them *)
+                          seq_all
+                            (head
+                            @ [
+                                subst s (Lit 0) prep;
+                                For (s, Lit 0, Lit r, seq_all [ pre; rounds'; post; next ]);
+                              ])
+                      | None ->
+                          seq_all
+                            (head
+                            @ [ subst s (Lit 0) prep; For (s, Lit 0, Lit r, seq_all [ rest; rounds; next ]) ]
+                            ))
+                    (without prep check)
+              | _ -> None
+            in
+            match staggered with
             | Some _ -> staggered
             | None -> Some (seq_all (head @ [ For (s, Lit 0, Lit r, seq check rounds) ])))
-       | _ -> None)
+      | _ -> None)
   | _ -> None
 
 (* `merge-batches`: a `mergebatch`, one loop: trip s measures every product once and then every parent's round s.
    Each product's checks keep their order, and the rounds commute with every product, as above; the products commute
    with each other (`Merge_batches.commute`).  The scheduler orders what they share. *)
 let fuse_batch ~(seams : prog list) ~(extraction : prog) : prog option =
-  let loops = List.map (fun seam -> match List.rev (items seam) with
-      | For (s, lo, hi, check) :: before when fold lo = Lit 0 && List.for_all is_def before ->
-          (match fold hi with Lit r -> Some (s, r, check, List.rev before) | _ -> None)
-      | _ -> None) seams in
-  if loops = [] || List.mem None loops then None else
-  let loops = List.map Option.get loops in
-  let s, r, _, _ = List.hd loops in
-  if List.exists (fun (_, r', _, _) -> r' <> r) loops then None else
-  let defs, units = List.partition is_def (items extraction) in
-  let trips = List.map (round_trip ~s ~r) units in
-  if units = [] || List.mem None trips then None else
-  let checks = List.map (fun (s', _, check, _) -> if s' = s then check else subst s' (Var s) check) loops in
-  let rounds = List.map Option.get trips in
-  Some (seq_all (List.concat_map (fun (_, _, _, before) -> before) loops @ defs
-                 @ [ For (s, Lit 0, Lit r, seq_all (checks @ rounds)) ]))
+  let loops =
+    List.map
+      (fun seam ->
+        match List.rev (items seam) with
+        | For (s, lo, hi, check) :: before when fold lo = Lit 0 && List.for_all is_def before -> (
+            match fold hi with Lit r -> Some (s, r, check, List.rev before) | _ -> None)
+        | _ -> None)
+      seams
+  in
+  if loops = [] || List.mem None loops then None
+  else
+    let loops = List.map Option.get loops in
+    let s, r, _, _ = List.hd loops in
+    if List.exists (fun (_, r', _, _) -> r' <> r) loops then None
+    else
+      let defs, units = List.partition is_def (items extraction) in
+      let trips = List.map (round_trip ~s ~r) units in
+      if units = [] || List.mem None trips then None
+      else
+        let checks =
+          List.map (fun (s', _, check, _) -> if s' = s then check else subst s' (Var s) check) loops
+        in
+        let rounds = List.map Option.get trips in
+        Some
+          (seq_all
+             (List.concat_map (fun (_, _, _, before) -> before) loops
+             @ defs
+             @ [ For (s, Lit 0, Lit r, seq_all (checks @ rounds)) ]))

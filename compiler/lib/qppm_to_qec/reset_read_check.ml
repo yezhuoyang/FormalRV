@@ -37,15 +37,21 @@ let at_least (pairs : (idx * idx) list) (a : idx) (b : idx) : bool =
   let form e = Exact_forms.exact (fold e) in
   Linear_bounds.provable_ge (Linear_facts.fsub (form a) (form b))
   || (try Sysc_prove.geq a b with _ -> false)
-  || (pairs <> []
-      && (try
-            let c0 = Sysc_prove.empty () in
-            let ctx = List.fold_left (fun cx (x, y) ->
-              Sysc_prove.extend cx (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 pairs in
-            Sysc_prove.geq ~ctx a b
-          with _ -> false))
+  || pairs <> []
+     &&
+     try
+       let c0 = Sysc_prove.empty () in
+       let ctx =
+         List.fold_left
+           (fun cx (x, y) ->
+             Sysc_prove.extend cx (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
+           c0 pairs
+       in
+       Sysc_prove.geq ~ctx a b
+     with _ -> false
 
-let rec powers (e : idx) : idx list = match e with
+let rec powers (e : idx) : idx list =
+  match e with
   | Pow (Lit k, x) when k >= 1 -> e :: powers x
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> powers a @ powers b
   | _ -> []
@@ -54,8 +60,10 @@ let rec powers (e : idx) : idx list = match e with
    values the specializer fixed and the ranges of the enclosing loops. *)
 let in_context ~(requires : Requires.t) ~(fixed : (string * int) list) ~(loops : (string * idx * idx) list)
     (k : (idx -> idx -> bool) -> 'a) : 'a =
-  let ranges = List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops
-               @ List.concat_map (fun (n, k) -> [ (Var n, Lit k); (Lit k, Var n) ]) fixed in
+  let ranges =
+    List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops
+    @ List.concat_map (fun (n, k) -> [ (Var n, Lit k); (Lit k, Var n) ]) fixed
+  in
   let ge0, ne0 = Linear_bounds.facts_of_requires requires in
   let form e = Exact_forms.exact (fold e) in
   let facts pairs = List.map (fun (x, y) -> Linear_facts.fsub (form x) (form y)) pairs in
@@ -69,30 +77,38 @@ let in_context ~(requires : Requires.t) ~(fixed : (string * int) list) ~(loops :
   let qg, qn = Conditional_facts.instances terms in
   Linear_bounds.with_facts ~ge:qg ~ne:qn @@ fun () ->
   k (fun (a : idx) (b : idx) ->
-    let ones = List.map (fun p -> (p, Lit 1)) (List.sort_uniq compare (powers (fold a) @ powers (fold b))) in
-    let pairs = Linear_bounds.ge_pairs requires @ ranges @ ones in
-    Linear_bounds.with_facts ~ge:(facts ones) @@ fun () ->
-    Conditional_facts.known_distinct a b
-    || at_least pairs a (fold (Add (b, Lit 1))) || at_least pairs b (fold (Add (a, Lit 1))))
+      let ones =
+        List.map (fun p -> (p, Lit 1)) (List.sort_uniq compare (powers (fold a) @ powers (fold b)))
+      in
+      let pairs = Linear_bounds.ge_pairs requires @ ranges @ ones in
+      Linear_bounds.with_facts ~ge:(facts ones) @@ fun () ->
+      Conditional_facts.known_distinct a b
+      || at_least pairs a (fold (Add (b, Lit 1)))
+      || at_least pairs b (fold (Add (a, Lit 1))))
 
 (* The wire of an operand a layout placed on a family of k logical qubits a block: the layout's map is
    w ↦ (w / k, w mod k) (`Code_layout.place`), which sends two wires to one qubit only if they are equal. *)
 let placed_wire (f : Qec_ast.lfactor) : (idx * int) option =
-  match fold f.Qec_ast.patch, fold f.Qec_ast.logical with
+  match (fold f.Qec_ast.patch, fold f.Qec_ast.logical) with
   | Div (w, Lit k), Mod (w', Lit k') when k = k' && k >= 1 && w = w' -> Some (w, k)
   | _ -> None
 
 (* One application: the qubits of [body] proved apart from [q], and those not proved. *)
-let application ~(requires : Requires.t) ~(fixed : (string * int) list) ((unit_name, q, body, loops) :
-    string * Qec_ast.lfactor * Qec_ast.lfactor list * (string * idx * idx) list) : verdict =
+let application ~(requires : Requires.t) ~(fixed : (string * int) list)
+    ((unit_name, q, body, loops) :
+      string * Qec_ast.lfactor * Qec_ast.lfactor list * (string * idx * idx) list) : verdict =
   in_context ~requires ~fixed ~loops @@ fun differ ->
   let apart (x : Qec_ast.lfactor) : bool =
-    not (String.equal x.Qec_ast.lfam q.Qec_ast.lfam)
-    || differ x.Qec_ast.patch q.Qec_ast.patch || differ x.Qec_ast.logical q.Qec_ast.logical
-    || (match placed_wire x, placed_wire q with
-        | Some (a, k), Some (b, k') -> k = k' && differ a b
-        | _ -> false) in
-  let body = List.sort_uniq compare (List.map (fun (x : Qec_ast.lfactor) -> { x with Qec_ast.lkind = Qppm_ast.Z }) body) in
+    (not (String.equal x.Qec_ast.lfam q.Qec_ast.lfam))
+    || differ x.Qec_ast.patch q.Qec_ast.patch
+    || differ x.Qec_ast.logical q.Qec_ast.logical
+    ||
+    match (placed_wire x, placed_wire q) with Some (a, k), Some (b, k') -> k = k' && differ a b | _ -> false
+  in
+  let body =
+    List.sort_uniq compare
+      (List.map (fun (x : Qec_ast.lfactor) -> { x with Qec_ast.lkind = Qppm_ast.Z }) body)
+  in
   let ok, bad = List.partition apart body in
   { unit_name; read = factor_text q; proved = List.length ok; not_proved = List.map factor_text bad }
 
@@ -100,17 +116,27 @@ let application ~(requires : Requires.t) ~(fixed : (string * int) list) ((unit_n
    more than once: an application recorded again counts once).  [requires]: each unit's carried
    preconditions by its name; [fixed]: the values the specializer fixed for a unit, the program's
    parameters and that unit's own formals. *)
-let check ~(requires : (string * Requires.t) list) ~(fixed : string -> (string * int) list) () : verdict list =
-  List.map (fun ((u, _, _, _) as a) ->
-    application ~requires:(Option.value ~default:[] (List.assoc_opt u requires)) ~fixed:(fixed u) a)
+let check ~(requires : (string * Requires.t) list) ~(fixed : string -> (string * int) list) () : verdict list
+    =
+  List.map
+    (fun ((u, _, _, _) as a) ->
+      application ~requires:(Option.value ~default:[] (List.assoc_opt u requires)) ~fixed:(fixed u) a)
     (List.sort_uniq compare !Lower_fuse.reset_reads)
 
 (* The report lines, and whether every application is proved. *)
 let report (vs : verdict list) : string list * bool =
   let bad = List.filter (fun v -> v.not_proved <> []) vs in
-  (Printf.sprintf "reset-read: %d application%s; the read qubit is proved apart from every data qubit its guarded body names in %d"
-     (List.length vs) (if List.length vs = 1 then "" else "s") (List.length vs - List.length bad)
-   :: List.map (fun v ->
-        Printf.sprintf "reset-read NOT PROVED in `%s`: the body names %s, not proved to be another qubit than the read %s"
-          v.unit_name (String.concat ", " v.not_proved) v.read) bad,
-   bad = [])
+  ( Printf.sprintf
+      "reset-read: %d application%s; the read qubit is proved apart from every data qubit its guarded body \
+       names in %d"
+      (List.length vs)
+      (if List.length vs = 1 then "" else "s")
+      (List.length vs - List.length bad)
+    :: List.map
+         (fun v ->
+           Printf.sprintf
+             "reset-read NOT PROVED in `%s`: the body names %s, not proved to be another qubit than the read \
+              %s"
+             v.unit_name (String.concat ", " v.not_proved) v.read)
+         bad,
+    bad = [] )

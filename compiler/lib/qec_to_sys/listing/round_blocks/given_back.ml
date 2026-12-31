@@ -17,23 +17,34 @@ let tagged (o : S.op) = match o.S.sites with [ { S.spauli = Some _; _ } ] -> tru
 (* the ancilla ranges [lo, lo + len) an operation gives back: a release's site and count,
    and the sites of a `consumes` list *)
 let gives_back (o : S.op) : range list =
-  let width (s : S.site) = match s.S.shi with None -> Lit 1 | Some h -> fold (Add (Sub (h, s.S.sidx), Lit 1)) in
+  let width (s : S.site) =
+    match s.S.shi with None -> Lit 1 | Some h -> fold (Add (Sub (h, s.S.sidx), Lit 1))
+  in
   (match o.S.kind with
-   | S.ReleaseAncilla count ->
-       List.concat_map (fun (s : S.site) -> if not (anc s) then [] else
-         (s.S.sidx, count) :: (match s.S.shi with
-           | Some h when lit_diff (Add (h, Lit 1)) (Add (s.S.sidx, count)) <> Some 0 -> [ (s.S.sidx, width s) ]
-           | _ -> [])) o.S.sites
-   | _ -> [])
-  @ List.filter_map (fun (s : S.site) -> if anc s then Some (s.S.sidx, width s) else None) (o.S.consumes @ o.S.work)
+  | S.ReleaseAncilla count ->
+      List.concat_map
+        (fun (s : S.site) ->
+          if not (anc s) then []
+          else
+            (s.S.sidx, count)
+            ::
+            (match s.S.shi with
+            | Some h when lit_diff (Add (h, Lit 1)) (Add (s.S.sidx, count)) <> Some 0 ->
+                [ (s.S.sidx, width s) ]
+            | _ -> []))
+        o.S.sites
+  | _ -> [])
+  @ List.filter_map
+      (fun (s : S.site) -> if anc s then Some (s.S.sidx, width s) else None)
+      (o.S.consumes @ o.S.work)
 
 (* a release that prints no ancilla site: which ancillas it gives back is not read *)
-let gives_anything (o : S.op) : bool = match o.S.kind with
-  | S.ReleaseAncilla _ -> not (List.exists anc o.S.sites)
-  | _ -> false
+let gives_anything (o : S.op) : bool =
+  match o.S.kind with S.ReleaseAncilla _ -> not (List.exists anc o.S.sites) | _ -> false
 
 (* the printed site [sidx : shi] is exactly [count] qubits wide (N3) *)
-let site_is (s : S.site) (count : idx) : bool = match s.S.shi with
+let site_is (s : S.site) (count : idx) : bool =
+  match s.S.shi with
   | Some h -> Block_goals.same (Add (h, Lit 1)) (Add (s.S.sidx, count))
   | None -> Block_goals.same count (Lit 1)
 
@@ -60,18 +71,23 @@ let rec summary ?(stack = []) (env : t) (name : string) : range list option =
   | None ->
       let result = summarize env stack name in
       if env.trace then Printf.eprintf "[l2b] what `%s` may give back: %s\n%!" name (summary_text result);
-      Hashtbl.replace env.summaries name result; result
+      Hashtbl.replace env.summaries name result;
+      result
 
 and summarize env stack name =
   let g = gadget env name in
   let formals = g.S.gformals in
-  let frame = if List.mem Sysc_alloc.frame_anc formals
-    then Some (Var Sysc_alloc.frame_anc, g.S.gtotals.S.t_anc) else None in
+  let frame =
+    if List.mem Sysc_alloc.frame_anc formals then Some (Var Sysc_alloc.frame_anc, g.S.gtotals.S.t_anc)
+    else None
+  in
   let unknown = ref false and self = ref false in
   let need : ((idx * idx) list * idx * idx) list ref = ref [] in
   let rec walk scope facts = function
     | S.Skip -> ()
-    | S.Seq (a, b) -> walk scope facts a; walk scope facts b
+    | S.Seq (a, b) ->
+        walk scope facts a;
+        walk scope facts b
     | S.Op o ->
         if gives_anything o then unknown := true;
         List.iter (fun (lo, len) -> need := (facts, lo, fold (Add (lo, len))) :: !need) (gives_back o)
@@ -80,42 +96,61 @@ and summarize env stack name =
         walk (v :: scope) (loop_facts v lo hi @ facts) b
     | S.Guard (_, b) | S.GuardNot (_, b) -> walk scope facts b
     | S.Case (sel, arms) -> List.iter (fun (k, b) -> walk scope (arm_facts sel k @ facts) b) arms
-    | S.Call (h, args, _) when h = name ->
+    | S.Call (h, args, _) when h = name -> (
         self := true;
-        (match frame with
-         | Some (lo, hi) -> let at = bind g args in need := (facts, subst_idx at lo, subst_idx at hi) :: !need
-         | None -> unknown := true)
-    | S.Call (h, args, _) ->
-        (match summary ~stack:(name :: stack) env h with
-         | None -> unknown := true
-         | Some hs -> let at = bind (gadget env h) args in
-             List.iter (fun (lo, hi) -> need := (facts, subst_idx at lo, subst_idx at hi) :: !need) hs) in
+        match frame with
+        | Some (lo, hi) ->
+            let at = bind g args in
+            need := (facts, subst_idx at lo, subst_idx at hi) :: !need
+        | None -> unknown := true)
+    | S.Call (h, args, _) -> (
+        match summary ~stack:(name :: stack) env h with
+        | None -> unknown := true
+        | Some hs ->
+            let at = bind (gadget env h) args in
+            List.iter (fun (lo, hi) -> need := (facts, subst_idx at lo, subst_idx at hi) :: !need) hs)
+  in
   walk (formals @ env.f.S.params) [] (body_of env g);
-  if !unknown then None else begin
+  if !unknown then None
+  else begin
     let per : (string, int * int) Hashtbl.t = Hashtbl.create 4 in
     let direct (_, lo, hi) =
-      if !self then false else
-      match List.find_map (fun fm -> match lit_diff lo (Var fm), lit_diff hi (Var fm) with
-          | Some a, Some z -> Some (fm, a, z) | _ -> None) formals with
-      | Some (fm, a, z) ->
-          let a0, z0 = Option.value ~default:(a, z) (Hashtbl.find_opt per fm) in
-          Hashtbl.replace per fm (min a a0, max z z0); true
-      | None -> false in
+      if !self then false
+      else
+        match
+          List.find_map
+            (fun fm ->
+              match (lit_diff lo (Var fm), lit_diff hi (Var fm)) with
+              | Some a, Some z -> Some (fm, a, z)
+              | _ -> None)
+            formals
+        with
+        | Some (fm, a, z) ->
+            let a0, z0 = Option.value ~default:(a, z) (Hashtbl.find_opt per fm) in
+            Hashtbl.replace per fm (min a a0, max z z0);
+            true
+        | None -> false
+    in
     let rest = List.filter (fun x -> not (direct x)) !need in
     let hulls = hull per in
-    if rest = [] then Some hulls else
-    match frame with
-    | None -> None
-    | Some (flo, fhi) ->
-        let requires = requires_of env name in
-        let contexts : (facts * Sysc_prove.ctx) list ref = ref [] in
-        let context_of facts = match List.find_opt (fun (k, _) -> k == facts) !contexts with
-          | Some (_, c) -> c
-          | None ->
-              let c = Block_goals.context env.goals (facts @ requires) in
-              contexts := (facts, c) :: !contexts; c in
-        let inside (facts, lo, hi) =
-          let c = context_of facts in
-          Block_goals.geq env.goals c lo flo && Block_goals.geq env.goals c fhi hi in
-        if List.for_all inside rest then Some ((flo, fhi) :: hulls) else None
+    if rest = [] then Some hulls
+    else
+      match frame with
+      | None -> None
+      | Some (flo, fhi) ->
+          let requires = requires_of env name in
+          let contexts : (facts * Sysc_prove.ctx) list ref = ref [] in
+          let context_of facts =
+            match List.find_opt (fun (k, _) -> k == facts) !contexts with
+            | Some (_, c) -> c
+            | None ->
+                let c = Block_goals.context env.goals (facts @ requires) in
+                contexts := (facts, c) :: !contexts;
+                c
+          in
+          let inside (facts, lo, hi) =
+            let c = context_of facts in
+            Block_goals.geq env.goals c lo flo && Block_goals.geq env.goals c fhi hi
+          in
+          if List.for_all inside rest then Some ((flo, fhi) :: hulls) else None
   end

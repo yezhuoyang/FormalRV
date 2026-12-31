@@ -51,7 +51,10 @@ let enter (s : (string * gexpr) list) (v : string) (body : circ) : string * (str
 
 let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
   let e = subst_e s in
-  let bound v body = let v, s = enter s v body in (v, subst_circ s body) in
+  let bound v body =
+    let v, s = enter s v body in
+    (v, subst_circ s body)
+  in
   match c with
   | CSkip -> CSkip
   | CX_ q -> CX_ (e q)
@@ -69,9 +72,15 @@ let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
       let v, inner = enter s v scope in
       CCifPar (v, e n, subst_e inner k, predicate (subst_e inner) p, subst_circ inner b)
   | CEmbed (o, b) -> CEmbed (e o, subst_circ s b)
-  | CForRange (v, lo, hi, b) -> let v, b = bound v b in CForRange (v, e lo, e hi, b)
-  | CForRangeH (v, lo, hi, b) -> let v, b = bound v b in CForRangeH (v, e lo, e hi, b)
-  | CForRangeDown (v, hi, b) -> let v, b = bound v b in CForRangeDown (v, e hi, b)
+  | CForRange (v, lo, hi, b) ->
+      let v, b = bound v b in
+      CForRange (v, e lo, e hi, b)
+  | CForRangeH (v, lo, hi, b) ->
+      let v, b = bound v b in
+      CForRangeH (v, e lo, e hi, b)
+  | CForRangeDown (v, hi, b) ->
+      let v, b = bound v b in
+      CForRangeDown (v, e hi, b)
   | CIte (p, a, b) -> CIte (predicate e p, subst_circ s a, subst_circ s b)
   | CCall (name, args, m) ->
       let within = subst_e (List.filter (fun (v, _) -> v <> idx_var) s) in

@@ -26,16 +26,16 @@
 open Gexpr
 
 type loop_kind =
-  | Asc   (* for lo <= v < hi *)
-  | Head  (* for lo <= v < hi headfirst *)
-  | Desc  (* for hi > v >= 0 ; lo is always Lit 0 *)
+  | Asc (* for lo <= v < hi *)
+  | Head (* for lo <= v < hi headfirst *)
+  | Desc (* for hi > v >= 0 ; lo is always Lit 0 *)
 
 type 'l item =
   | Leaf of 'l
-  | Meas of gexpr * gexpr                               (* measure Z q[q] -> c[c] *)
-  | Cond of Qppm_ast.csite * 'l prog                    (* when c[k]: body *)
+  | Meas of gexpr * gexpr (* measure Z q[q] -> c[c] *)
+  | Cond of Qppm_ast.csite * 'l prog (* when c[k]: body *)
   | CondPar of string * gexpr * Qppm_ast.csite * gpred * 'l prog
-      (* record-parity guard: binder, count, family site, mask; the destination
+    (* record-parity guard: binder, count, family site, mask; the destination
          record is chosen by the allocator (P6), not here *)
   | Embed of gexpr * 'l prog
   | Loop of loop_kind * string * gexpr * gexpr * 'l prog
@@ -60,16 +60,11 @@ and map_item (f : 'a -> 'b) (i : 'a item) : 'b item =
 
 (** No two adjacent leaves, at any depth. *)
 let rec run_maximal (p : 'a prog) : bool =
-  let rec adjacent = function
-    | Leaf _ :: Leaf _ :: _ -> true
-    | _ :: rest -> adjacent rest
-    | [] -> false
-  in
+  let rec adjacent = function Leaf _ :: Leaf _ :: _ -> true | _ :: rest -> adjacent rest | [] -> false in
   (not (adjacent p))
   && List.for_all
        (function
-         | Cond (_, b) | CondPar (_, _, _, _, b) | Embed (_, b) | Loop (_, _, _, _, b) ->
-             run_maximal b
+         | Cond (_, b) | CondPar (_, _, _, _, b) | Embed (_, b) | Loop (_, _, _, _, b) -> run_maximal b
          | Ite (_, x, y) -> run_maximal x && run_maximal y
          | Leaf _ | Meas _ | Call _ -> true)
        p
@@ -77,7 +72,6 @@ let rec run_maximal (p : 'a prog) : bool =
 (* Printing, for `prog_passes dump`.  Human-readable; not a proof input. *)
 
 let ind n = String.make n ' '
-
 let pretty_pred = Prog.pred_of
 
 let loop_head (k : loop_kind) (v : string) (lo : gexpr) (hi : gexpr) : string =
@@ -95,13 +89,12 @@ and render_item (leaf : int -> 'l -> string list) (i : int) (it : 'l item) : str
   | Meas (q, c) -> [ ind i ^ "measure Z q[" ^ Prog.pretty q ^ "] -> c[" ^ Prog.pretty c ^ "]" ]
   | Cond (c, b) -> (ind i ^ "when " ^ Ppmc.csite_pretty c ^ ":") :: render leaf (i + 2) b
   | CondPar (v, n, c, p, b) ->
-      (ind i ^ "when parity " ^ v ^ " < " ^ Prog.pretty n ^ " . (" ^ Ppmc.csite_pretty c
-       ^ " and " ^ pretty_pred p ^ "):")
+      (ind i ^ "when parity " ^ v ^ " < " ^ Prog.pretty n ^ " . (" ^ Ppmc.csite_pretty c ^ " and "
+     ^ pretty_pred p ^ "):")
       :: render leaf (i + 2) b
   | Embed (o, b) -> (ind i ^ "embed " ^ Prog.pretty o ^ ":") :: render leaf (i + 2) b
   | Loop (k, v, lo, hi, b) -> (ind i ^ loop_head k v lo hi) :: render leaf (i + 2) b
   | Ite (p, x, y) ->
       ((ind i ^ "if " ^ pretty_pred p ^ ":") :: render leaf (i + 2) x)
       @ ((ind i ^ "else:") :: render leaf (i + 2) y)
-  | Call (n, a, m) ->
-      [ ind i ^ n ^ "(" ^ String.concat ", " (List.map Prog.pretty a) ^ ") " ^ Ppmc.map_of m ]
+  | Call (n, a, m) -> [ ind i ^ n ^ "(" ^ String.concat ", " (List.map Prog.pretty a) ^ ") " ^ Ppmc.map_of m ]

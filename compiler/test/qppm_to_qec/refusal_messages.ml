@@ -38,7 +38,7 @@ let () =
   let printed = String.trim (Artifact_io.read_file out) in
   Sys.remove out;
   check "an exception that nothing handles: exit code" "2" (string_of_int code);
-  check "an exception that nothing handles: one line"
-    "refusal_messages: the rule \"S-CCZ\" does not apply" printed;
+  check "an exception that nothing handles: one line" "refusal_messages: the rule \"S-CCZ\" does not apply"
+    printed;
   if !failed > 0 then exit 1;
   print_endline "refusal messages: OK"

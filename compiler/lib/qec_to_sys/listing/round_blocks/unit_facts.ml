@@ -4,16 +4,17 @@
 open Gexpr
 open Block_env
 
-type facts = (idx * idx) list              (* each a >= b *)
+type facts = (idx * idx) list (* each a >= b *)
 
 let loop_facts v lo hi : facts = [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]
 
 let arm_facts sel k : facts =
   [ (sel, Lit k); (Lit k, sel) ]
-  @ (match fold sel, k with
-     | Sub (Lit 1, Sub (Lit 1, x)), 1 -> [ (x, Lit 1) ]
-     | Sub (Lit 1, Sub (Lit 1, x)), 0 -> [ (Lit 0, x) ]
-     | _ -> [])
+  @
+  match (fold sel, k) with
+  | Sub (Lit 1, Sub (Lit 1, x)), 1 -> [ (x, Lit 1) ]
+  | Sub (Lit 1, Sub (Lit 1, x)), 0 -> [ (Lit 0, x) ]
+  | _ -> []
 
 let expressions (facts : facts) : idx list = List.concat_map (fun (a, b) -> [ a; b ]) facts
 
@@ -35,12 +36,14 @@ let site_blocks = ref false
 
 (* a unit's carried precondition: its unconditional comparisons *)
 let requires_of (env : t) (name : string) : facts =
-  (if not !site_blocks then [] else
-   List.concat_map (fun (x, v) -> [ (Var x, v); (v, Var x) ])
-     (Option.value ~default:[] (Hashtbl.find_opt (Lazy.force env.site_literals) name)))
-  @ List.concat_map (function
-      | { Requires.qvars = []; premise = []; disj = [ a ] } -> comparison a
-      | _ -> []) (conjuncts env name)
+  (if not !site_blocks then []
+   else
+     List.concat_map
+       (fun (x, v) -> [ (Var x, v); (v, Var x) ])
+       (Option.value ~default:[] (Hashtbl.find_opt (Lazy.force env.site_literals) name)))
+  @ List.concat_map
+      (function { Requires.qvars = []; premise = []; disj = [ a ] } -> comparison a | _ -> [])
+      (conjuncts env name)
 
 (* A unit's quantified conjuncts with no premise and one comparison, `∀ v_1 < h_1 . ... . x REL y`, which
    `Loop_instances` reads at the loops around a call.  Only sums, products, differences, quotients, remainders and powers
@@ -50,13 +53,13 @@ let quantified_of (env : t) (name : string) : Requires.clause list =
   let rec plain = function
     | Lit _ | Var _ -> true
     | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> plain a && plain b
-    | _ -> false in
-  List.filter (fun (cl : Requires.clause) ->
-    cl.Requires.qvars <> [] && cl.Requires.premise = []
-    && (match cl.Requires.disj with
-        | [ a ] -> plain a.Requires.lhs && plain a.Requires.rhs
-        | _ -> false)
-    && List.for_all (fun (_, bound) -> plain bound) cl.Requires.qvars) (conjuncts env name)
+    | _ -> false
+  in
+  List.filter
+    (fun (cl : Requires.clause) ->
+      cl.Requires.qvars <> [] && cl.Requires.premise = []
+      && (match cl.Requires.disj with [ a ] -> plain a.Requires.lhs && plain a.Requires.rhs | _ -> false)
+      && List.for_all (fun (_, bound) -> plain bound) cl.Requires.qvars)
+    (conjuncts env name)
 
-let reset () =
-  site_blocks := false
+let reset () = site_blocks := false

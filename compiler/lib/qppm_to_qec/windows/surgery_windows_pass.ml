@@ -69,22 +69,32 @@ open Merge_group_windows
 (* every call passes rv_database through (the callee's own formal) or 0, and the program passes 0 *)
 let db_zero (file : qec_file) : bool =
   let pos = Hashtbl.create 64 in
-  List.iter (fun (g : gadget) ->
+  List.iter
+    (fun (g : gadget) ->
       let names = List.filter_map (function FIdx x -> Some x | _ -> None) g.gformals in
-      let rec find i = function [] -> None | x :: r -> if x = "rv_database" then Some i else find (i + 1) r in
-      Option.iter (fun i -> Hashtbl.replace pos g.gname i) (find 0 names)) file.gadgets;
+      let rec find i = function
+        | [] -> None
+        | x :: r -> if x = "rv_database" then Some i else find (i + 1) r
+      in
+      Option.iter (fun i -> Hashtbl.replace pos g.gname i) (find 0 names))
+    file.gadgets;
   let ok = ref true in
-  let rec walk inside (p : prog) = match p with
-    | Call (n, args) ->
-        (match Hashtbl.find_opt pos n with
-         | Some i -> (match List.nth_opt args i with
-             | Some (Lit 0) -> ()
-             | Some (Var "rv_database") when inside -> ()
-             | _ -> ok := false)
-         | None -> ())
-    | Seq (a, b) -> walk inside a; walk inside b
+  let rec walk inside (p : prog) =
+    match p with
+    | Call (n, args) -> (
+        match Hashtbl.find_opt pos n with
+        | Some i -> (
+            match List.nth_opt args i with
+            | Some (Lit 0) -> ()
+            | Some (Var "rv_database") when inside -> ()
+            | _ -> ok := false)
+        | None -> ())
+    | Seq (a, b) ->
+        walk inside a;
+        walk inside b
     | ForRange (_, _, _, b) | Guard (_, b) -> walk inside b
-    | _ -> () in
+    | _ -> ()
+  in
   walk false file.body;
   List.iter (fun (g : gadget) -> walk (Hashtbl.mem pos g.gname) g.gbody) file.gadgets;
   !ok
@@ -96,24 +106,49 @@ let db_zero (file : qec_file) : bool =
    prepare_qec runs it on a lowering without them too, so a windowed stage and its serial stage name the same
    members. *)
 let literal_families (file : qec_file) : qec_file * string list =
-  if not (!(Optional_passes.literal_families.cell) && db_zero file) then (file, []) else
-  let n = ref 0 in
-  let z e = fold_ (subst_idx [ ("rv_database", Lit 0) ] e) in
-  let stmt (s : stmt) : stmt = match s with
-    | MergeOp (t, Some ({ mfan = Some fn; _ } as m)) ->
-        incr n;
-        MergeOp (t, Some { m with mfan = Some { fn with ffactor = { fn.ffactor with patch = z fn.ffactor.patch; logical = z fn.ffactor.logical } } })
-    | Extract (r, Some ({ erange = Some (fam, b); _ } as e)) ->
-        Extract (r, Some { e with erange = Some (fam, { lo = z b.lo; hi = z b.hi }) })
-    | s -> s in
-  let rec walk (p : prog) : prog = match p with
-    | Stmt s -> Stmt (stmt s)
-    | Seq (a, b) -> Seq (walk a, walk b)
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, walk b)
-    | Guard (ss, b) -> Guard (ss, walk b)
-    | p -> p in
-  let file = { file with body = walk file.body; gadgets = List.map (fun (g : gadget) -> { g with gbody = walk g.gbody }) file.gadgets } in
-  (file, if !n = 0 then [] else [ Printf.sprintf "literal-families: %d family merges written without rv_database" !n ])
+  if not (!(Optional_passes.literal_families.cell) && db_zero file) then (file, [])
+  else
+    let n = ref 0 in
+    let z e = fold_ (subst_idx [ ("rv_database", Lit 0) ] e) in
+    let stmt (s : stmt) : stmt =
+      match s with
+      | MergeOp (t, Some ({ mfan = Some fn; _ } as m)) ->
+          incr n;
+          MergeOp
+            ( t,
+              Some
+                {
+                  m with
+                  mfan =
+                    Some
+                      {
+                        fn with
+                        ffactor =
+                          { fn.ffactor with patch = z fn.ffactor.patch; logical = z fn.ffactor.logical };
+                      };
+                } )
+      | Extract (r, Some ({ erange = Some (fam, b); _ } as e)) ->
+          Extract (r, Some { e with erange = Some (fam, { lo = z b.lo; hi = z b.hi }) })
+      | s -> s
+    in
+    let rec walk (p : prog) : prog =
+      match p with
+      | Stmt s -> Stmt (stmt s)
+      | Seq (a, b) -> Seq (walk a, walk b)
+      | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, walk b)
+      | Guard (ss, b) -> Guard (ss, walk b)
+      | p -> p
+    in
+    let file =
+      {
+        file with
+        body = walk file.body;
+        gadgets = List.map (fun (g : gadget) -> { g with gbody = walk g.gbody }) file.gadgets;
+      }
+    in
+    ( file,
+      if !n = 0 then []
+      else [ Printf.sprintf "literal-families: %d family merges written without rv_database" !n ] )
 
 (* `literal-base`: where rv_database is 0 (`db_zero`), every statement of a gadget is written without it, and every
    call passes 0.  A frame update on wire w of a gadget names `LogicData[(rv_database + w)/k][(rv_database + w)%k]`:
@@ -123,50 +158,112 @@ let literal_families (file : qec_file) : qec_file * string list =
    `literal-families` writes) is left as it is.  Like `literal-families` it does not need the windows: prepare_qec
    runs it on a lowering without them too, so a windowed stage and its serial stage name the same wires. *)
 let literal_base (file : qec_file) : qec_file * string list =
-  if not (!(Optional_passes.literal_base.cell) && db_zero file) then (file, []) else
-  let env = [ ("rv_database", Lit 0) ] in
-  let n = ref 0 in
-  let rec walk (p : prog) : prog = match p with
-    | Stmt s -> (try Stmt (sstmt env s) with Unsupported -> p)
-    | Seq (a, b) -> Seq (walk a, walk b)
-    | ForRange (v, lo, hi, b) -> ForRange (v, si env lo, si env hi, walk b)
-    | Guard (ss, b) -> Guard (List.map (ssel env) ss, walk b)
-    | Call (c, args) -> Call (c, List.map (si env) args)
-    | p -> p in
-  let gadgets = List.map (fun (g : gadget) ->
-      if not (List.mem (FIdx "rv_database") g.gformals) then g else
-      let b = walk g.gbody in
-      if b <> g.gbody then incr n;
-      { g with gbody = b }) file.gadgets in
-  ({ file with gadgets }, if !n = 0 then [] else [ Printf.sprintf "literal-base: %d gadgets written without rv_database" !n ])
+  if not (!(Optional_passes.literal_base.cell) && db_zero file) then (file, [])
+  else
+    let env = [ ("rv_database", Lit 0) ] in
+    let n = ref 0 in
+    let rec walk (p : prog) : prog =
+      match p with
+      | Stmt s -> ( try Stmt (sstmt env s) with Unsupported -> p)
+      | Seq (a, b) -> Seq (walk a, walk b)
+      | ForRange (v, lo, hi, b) -> ForRange (v, si env lo, si env hi, walk b)
+      | Guard (ss, b) -> Guard (List.map (ssel env) ss, walk b)
+      | Call (c, args) -> Call (c, List.map (si env) args)
+      | p -> p
+    in
+    let gadgets =
+      List.map
+        (fun (g : gadget) ->
+          if not (List.mem (FIdx "rv_database") g.gformals) then g
+          else
+            let b = walk g.gbody in
+            if b <> g.gbody then incr n;
+            { g with gbody = b })
+        file.gadgets
+    in
+    ( { file with gadgets },
+      if !n = 0 then [] else [ Printf.sprintf "literal-base: %d gadgets written without rv_database" !n ] )
 
 let make_env (file : qec_file) : (env, string) result =
-  let data_code = List.find_map (function FFam (c, _, name) when name <> "LogicalAncilla" -> Some (c, name) | _ -> None) file.prog_formals in
-  let sym = Option.bind data_code (fun (c, _) ->
-      List.find_map (function SSym y when String.lowercase_ascii y.ycode = String.lowercase_ascii c -> Some y | _ -> None) file.fsurgery) in
-  let find c = List.find_opt (fun (b : Code.block) -> String.lowercase_ascii b.name = String.lowercase_ascii c) file.codes in
-  match data_code, sym with
-  | Some (cname, data), Some y ->
-      (match find cname with
-       | None -> Error ("surgery-windows: no code " ^ cname)
-       | Some code ->
-           let k = code.k and m = y.yorder and stride = y.ystride in
-           let shift = { Surgery_generator.perm = Array.init code.n (fun q -> sym_cyc m q 1); order = m
-                       ; label = Array.init (2 * k) (fun j -> if j < k then sym_label stride m j 1 else k + sym_label stride m (j - k) 1)
-                       ; sym_name = y.yname; stride } in
-           let port_code = Option.bind (List.find_map (function FFam (c, _, "LogicalAncilla") -> Some c | _ -> None) file.prog_formals) find in
-           let wires = Lowering_context.data_per_block code in
-           let idle = residual_idle file ~kc:(stride * m)
-               ~families:(data :: (match port_code with Some pc when pc.name = code.name -> [ "LogicalAncilla" ] | _ -> [])) in
-           let providers = genv file in
-           if has_authored_graph providers code.name ||
-               (match port_code with Some c -> has_authored_graph providers c.name | None -> false) then
-             Error "surgery-windows: an authored graph provider requires exact merge-window selection; orbit generation is disabled for its code"
-           else if wires <> k && not !(Optional_passes.lp_windows.cell) then
-             Error "surgery-windows: a layout of fewer wires a block than the code's labels (--wires-per-block) needs lp-windows"
-           else
-           Ok { code; port_code; orbits = { Surgery_windows.k = wires; ell = m; nfree = stride }; shift; data; wires; idle; db_zero = db_zero file
-              ; cap = cap (); order = []; used = []; count = 0; windows = 0; log = []; unit_name = "program" })
+  let data_code =
+    List.find_map
+      (function FFam (c, _, name) when name <> "LogicalAncilla" -> Some (c, name) | _ -> None)
+      file.prog_formals
+  in
+  let sym =
+    Option.bind data_code (fun (c, _) ->
+        List.find_map
+          (function
+            | SSym y when String.lowercase_ascii y.ycode = String.lowercase_ascii c -> Some y | _ -> None)
+          file.fsurgery)
+  in
+  let find c =
+    List.find_opt
+      (fun (b : Code.block) -> String.lowercase_ascii b.name = String.lowercase_ascii c)
+      file.codes
+  in
+  match (data_code, sym) with
+  | Some (cname, data), Some y -> (
+      match find cname with
+      | None -> Error ("surgery-windows: no code " ^ cname)
+      | Some code ->
+          let k = code.k and m = y.yorder and stride = y.ystride in
+          let shift =
+            {
+              Surgery_generator.perm = Array.init code.n (fun q -> sym_cyc m q 1);
+              order = m;
+              label =
+                Array.init (2 * k) (fun j ->
+                    if j < k then sym_label stride m j 1 else k + sym_label stride m (j - k) 1);
+              sym_name = y.yname;
+              stride;
+            }
+          in
+          let port_code =
+            Option.bind
+              (List.find_map
+                 (function FFam (c, _, "LogicalAncilla") -> Some c | _ -> None)
+                 file.prog_formals)
+              find
+          in
+          let wires = Lowering_context.data_per_block code in
+          let idle =
+            residual_idle file ~kc:(stride * m)
+              ~families:
+                (data
+                :: (match port_code with Some pc when pc.name = code.name -> [ "LogicalAncilla" ] | _ -> []))
+          in
+          let providers = genv file in
+          if
+            has_authored_graph providers code.name
+            || match port_code with Some c -> has_authored_graph providers c.name | None -> false
+          then
+            Error
+              "surgery-windows: an authored graph provider requires exact merge-window selection; orbit \
+               generation is disabled for its code"
+          else if wires <> k && not !(Optional_passes.lp_windows.cell) then
+            Error
+              "surgery-windows: a layout of fewer wires a block than the code's labels (--wires-per-block) \
+               needs lp-windows"
+          else
+            Ok
+              {
+                code;
+                port_code;
+                orbits = { Surgery_windows.k = wires; ell = m; nfree = stride };
+                shift;
+                data;
+                wires;
+                idle;
+                db_zero = db_zero file;
+                cap = cap ();
+                order = [];
+                used = [];
+                count = 0;
+                windows = 0;
+                log = [];
+                unit_name = "program";
+              })
   | _ -> Error "surgery-windows: the data family's code declares no symmetry; nothing changed"
 
 (* the tail widths a unit's windows take, in R1's coordinates *)
@@ -176,11 +273,20 @@ let widths (c : cursor) : Recursive_contract.resources =
 (* merge-group mode over a file: the tails ([gplan]) and the windows in them ([gapply]) *)
 let gplan (file : qec_file) : (string * Recursive_contract.resources) list * string list =
   let env = genv file in
-  let needs = List.filter_map (fun (g : gadget) ->
-      env.gunit <- g.gname;
-      match gunit_rewrite env (family_codes file (g.gformals @ file.prog_formals)) { phys = 0; syn = 0; recs = 0; logi = 0 } g.gbody with
-      | Some (_, used) -> Some (g.gname, widths used)
-      | None -> None) file.gadgets in
+  let needs =
+    List.filter_map
+      (fun (g : gadget) ->
+        env.gunit <- g.gname;
+        match
+          gunit_rewrite env
+            (family_codes file (g.gformals @ file.prog_formals))
+            { phys = 0; syn = 0; recs = 0; logi = 0 }
+            g.gbody
+        with
+        | Some (_, used) -> Some (g.gname, widths used)
+        | None -> None)
+      file.gadgets
+  in
   (needs, List.rev env.glog)
 
 (** The frame tail each gadget's windows need (gadgets with no window are absent). The program body is not
@@ -190,145 +296,297 @@ let plan (file : qec_file) : (string * Recursive_contract.resources) list * stri
   match make_env file with
   | Error m -> if !(Optional_passes.merge_windows.cell) then gplan file else ([], [ m ])
   | Ok env ->
-      let needs = List.filter_map (fun (g : gadget) ->
-          env.unit_name <- g.gname;
-          match unit_rewrite env { phys = 0; syn = 0; recs = 0; logi = 0 } g.gbody with
-          | Some (_, used) -> Some (g.gname, widths used)
-          | None -> None) file.gadgets in
+      let needs =
+        List.filter_map
+          (fun (g : gadget) ->
+            env.unit_name <- g.gname;
+            match unit_rewrite env { phys = 0; syn = 0; recs = 0; logi = 0 } g.gbody with
+            | Some (_, used) -> Some (g.gname, widths used)
+            | None -> None)
+          file.gadgets
+      in
       (needs, List.rev env.log)
 
 (* the end of every band a body names, per register: where a program body's windows may start *)
 let band_ends (body : prog) : cursor option =
   let c = { phys = 0; syn = 0; recs = 0; logi = 0 } and ok = ref true in
-  let note r (b : band) = match lit b.hi with
-    | Some h -> (match r with RAnc -> c.phys <- max c.phys h | RSyn -> c.syn <- max c.syn h | RC -> c.recs <- max c.recs h | RLanc -> c.logi <- max c.logi h)
-    | None -> ok := false in
-  let rec walk binders (p : prog) = match p with
-    | Stmt s -> (match stmt_info ~wire:(fun _ -> Some (Lit 0)) s with
-        | Some (bands, _) -> List.iter (fun (r, (b : band)) ->
-            let ib = List.map (fun (u, l, h) -> (u, (l, h))) binders in
-            match Code_layout.interval ib (fold_ (Sub (b.hi, Lit 1))) with
-            | Some (_, y) -> note r { b with hi = Lit (y + 1) }
-            | None -> ok := false) bands
+  let note r (b : band) =
+    match lit b.hi with
+    | Some h -> (
+        match r with
+        | RAnc -> c.phys <- max c.phys h
+        | RSyn -> c.syn <- max c.syn h
+        | RC -> c.recs <- max c.recs h
+        | RLanc -> c.logi <- max c.logi h)
+    | None -> ok := false
+  in
+  let rec walk binders (p : prog) =
+    match p with
+    | Stmt s -> (
+        match stmt_info ~wire:(fun _ -> Some (Lit 0)) s with
+        | Some (bands, _) ->
+            List.iter
+              (fun (r, (b : band)) ->
+                let ib = List.map (fun (u, l, h) -> (u, (l, h))) binders in
+                match Code_layout.interval ib (fold_ (Sub (b.hi, Lit 1))) with
+                | Some (_, y) -> note r { b with hi = Lit (y + 1) }
+                | None -> ok := false)
+              bands
         | None -> ok := false)
-    | Seq (a, b) -> walk binders a; walk binders b
+    | Seq (a, b) ->
+        walk binders a;
+        walk binders b
     | ForRange (u, l, h, b) -> walk ((u, l, h) :: binders) b
     | Guard (_, b) -> walk binders b
     | Call _ -> ok := false
-    | Skip -> () in
+    | Skip -> ()
+  in
   walk [] body;
   if !ok then Some c else None
 
 (** The pass over a file: windows in every gadget whose tail R1 reserved ([tails]: its start and the reserved
-    widths, which must be exactly what [plan] asked for), and in the program body after its own bands. The code
-    of the data family and its declared `symmetry` decide the orbits; without a symmetry nothing changes. *)
-let rec apply ?(tails : string -> (Recursive_contract.resources * Recursive_contract.resources) option = fun _ -> None)
+    widths, which must be exactly what [plan] asked for), and in the program body after its own bands. The
+    code of the data family and its declared `symmetry` decide the orbits; without a symmetry nothing changes.
+*)
+let rec apply
+    ?(tails : string -> (Recursive_contract.resources * Recursive_contract.resources) option = fun _ -> None)
     (file : qec_file) : qec_file * string list =
   match make_env file with
   | Error m -> if !(Optional_passes.merge_windows.cell) then gapply ~tails file else (file, [ m ])
   | Ok env ->
       let as_int e = match lit e with Some n -> n | None -> -1 in
-      let gadgets = List.map (fun (g : gadget) ->
-          match tails g.gname with
-          | None -> g
-          | Some (start, reserved) ->
-              let cur = { phys = as_int start.physical; syn = as_int start.syndrome; recs = as_int start.records; logi = as_int start.logical } in
-              if cur.phys < 0 || cur.syn < 0 || cur.recs < 0 || cur.logi < 0 then begin
-                env.log <- Printf.sprintf "gadget %s: its tail starts at a symbolic offset; no window" g.gname :: env.log; g
-              end else
-                (env.unit_name <- g.gname;
-                 match unit_rewrite env cur g.gbody with
-                 | None -> g
-                 | Some (b, used) ->
-                     if widths used <> { reserved with source = Lit 0 } then
-                       failwith (Printf.sprintf "surgery-windows: gadget %s: its windows take %s, R1 reserved %s" g.gname
-                                   (String.concat ", " (List.map Gexpr.pp [ (widths used).physical; (widths used).syndrome; (widths used).records; (widths used).logical ]))
-                                   (String.concat ", " (List.map Gexpr.pp [ reserved.physical; reserved.syndrome; reserved.records; reserved.logical ])));
-                     { g with gbody = b })) file.gadgets in
+      let gadgets =
+        List.map
+          (fun (g : gadget) ->
+            match tails g.gname with
+            | None -> g
+            | Some (start, reserved) ->
+                let cur =
+                  {
+                    phys = as_int start.physical;
+                    syn = as_int start.syndrome;
+                    recs = as_int start.records;
+                    logi = as_int start.logical;
+                  }
+                in
+                if cur.phys < 0 || cur.syn < 0 || cur.recs < 0 || cur.logi < 0 then begin
+                  env.log <-
+                    Printf.sprintf "gadget %s: its tail starts at a symbolic offset; no window" g.gname
+                    :: env.log;
+                  g
+                end
+                else (
+                  env.unit_name <- g.gname;
+                  match unit_rewrite env cur g.gbody with
+                  | None -> g
+                  | Some (b, used) ->
+                      if widths used <> { reserved with source = Lit 0 } then
+                        failwith
+                          (Printf.sprintf "surgery-windows: gadget %s: its windows take %s, R1 reserved %s"
+                             g.gname
+                             (String.concat ", "
+                                (List.map Gexpr.pp
+                                   [
+                                     (widths used).physical;
+                                     (widths used).syndrome;
+                                     (widths used).records;
+                                     (widths used).logical;
+                                   ]))
+                             (String.concat ", "
+                                (List.map Gexpr.pp
+                                   [
+                                     reserved.physical; reserved.syndrome; reserved.records; reserved.logical;
+                                   ])));
+                      { g with gbody = b }))
+          file.gadgets
+      in
       let file = { file with gadgets } in
-      let file = match band_ends (unloop file.body) with
+      let file =
+        match band_ends (unloop file.body) with
         | None -> file
-        | Some ends ->
+        | Some ends -> (
             let cur = { phys = ends.phys; syn = ends.syn; recs = ends.recs; logi = ends.logi } in
             env.unit_name <- "program";
-            (match unit_rewrite env cur file.body with
-             | None -> file
-             | Some (b, _) ->
-                 let grow old n = match old with Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n))) | None -> Some (Lit n) in
-                 let prog_formals = List.map (function
-                     | FFam (c, n, "LogicalAncilla") -> FFam (c, fold_ (Qec_totals.max_idx n (Lit cur.logi)), "LogicalAncilla")
-                     | f -> f) file.prog_formals in
-                 { file with body = b; prog_formals; prog_c = grow file.prog_c (max cur.syn cur.recs); prog_anc = grow file.prog_anc cur.phys }) in
-      let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
-                                    if List.mem s.sys env.used then s.decls else []) env.order in
-      ({ file with fsurgery = append_declarations file.fsurgery decls },
-       List.rev env.log @ [ Printf.sprintf "surgery-windows: %d windows of %d shapes%s" env.windows (List.length env.used)
-                              (if env.count = env.windows then "" else Printf.sprintf ", written as %d statements" env.count) ])
+            match unit_rewrite env cur file.body with
+            | None -> file
+            | Some (b, _) ->
+                let grow old n =
+                  match old with
+                  | Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n)))
+                  | None -> Some (Lit n)
+                in
+                let prog_formals =
+                  List.map
+                    (function
+                      | FFam (c, n, "LogicalAncilla") ->
+                          FFam (c, fold_ (Qec_totals.max_idx n (Lit cur.logi)), "LogicalAncilla")
+                      | f -> f)
+                    file.prog_formals
+                in
+                {
+                  file with
+                  body = b;
+                  prog_formals;
+                  prog_c = grow file.prog_c (max cur.syn cur.recs);
+                  prog_anc = grow file.prog_anc cur.phys;
+                })
+      in
+      let decls =
+        List.concat_map
+          (fun key ->
+            let s = Hashtbl.find shape_cache key in
+            if List.mem s.sys env.used then s.decls else [])
+          env.order
+      in
+      ( { file with fsurgery = append_declarations file.fsurgery decls },
+        List.rev env.log
+        @ [
+            Printf.sprintf "surgery-windows: %d windows of %d shapes%s" env.windows (List.length env.used)
+              (if env.count = env.windows then "" else Printf.sprintf ", written as %d statements" env.count);
+          ] )
 
 (* merge-group mode: windows in every gadget whose tail R1 reserved, and in the program body after its own bands *)
 and gapply ~tails (file : qec_file) : qec_file * string list =
   let env = genv file in
   let as_int e = match lit e with Some n -> n | None -> -1 in
-  let gadgets = List.map (fun (g : gadget) ->
-      env.gunit <- g.gname;
-      match tails g.gname with
-      | None -> g
-      | Some (start, reserved) ->
-          let cur = { phys = as_int start.physical; syn = as_int start.syndrome; recs = as_int start.records; logi = as_int start.logical } in
-          if cur.phys < 0 || cur.syn < 0 || cur.recs < 0 || cur.logi < 0 then begin
-            env.glog <- Printf.sprintf "gadget %s: its tail starts at a symbolic offset; no window" g.gname :: env.glog; g
-          end else
-            (match gunit_rewrite env (family_codes file (g.gformals @ file.prog_formals)) cur g.gbody with
-             | None -> g
-             | Some (b, used) ->
-                 if widths used <> { reserved with source = Lit 0 } then
-                   failwith (Printf.sprintf "merge-windows: gadget %s: its windows take %s, R1 reserved %s" g.gname
-                               (String.concat ", " (List.map Gexpr.pp [ (widths used).physical; (widths used).syndrome; (widths used).records; (widths used).logical ]))
-                               (String.concat ", " (List.map Gexpr.pp [ reserved.physical; reserved.syndrome; reserved.records; reserved.logical ])));
-                 { g with gbody = b })) file.gadgets in
+  let gadgets =
+    List.map
+      (fun (g : gadget) ->
+        env.gunit <- g.gname;
+        match tails g.gname with
+        | None -> g
+        | Some (start, reserved) -> (
+            let cur =
+              {
+                phys = as_int start.physical;
+                syn = as_int start.syndrome;
+                recs = as_int start.records;
+                logi = as_int start.logical;
+              }
+            in
+            if cur.phys < 0 || cur.syn < 0 || cur.recs < 0 || cur.logi < 0 then begin
+              env.glog <-
+                Printf.sprintf "gadget %s: its tail starts at a symbolic offset; no window" g.gname
+                :: env.glog;
+              g
+            end
+            else
+              match gunit_rewrite env (family_codes file (g.gformals @ file.prog_formals)) cur g.gbody with
+              | None -> g
+              | Some (b, used) ->
+                  if widths used <> { reserved with source = Lit 0 } then
+                    failwith
+                      (Printf.sprintf "merge-windows: gadget %s: its windows take %s, R1 reserved %s" g.gname
+                         (String.concat ", "
+                            (List.map Gexpr.pp
+                               [
+                                 (widths used).physical;
+                                 (widths used).syndrome;
+                                 (widths used).records;
+                                 (widths used).logical;
+                               ]))
+                         (String.concat ", "
+                            (List.map Gexpr.pp
+                               [ reserved.physical; reserved.syndrome; reserved.records; reserved.logical ])));
+                  { g with gbody = b }))
+      file.gadgets
+  in
   let file = { file with gadgets } in
   env.gunit <- "program";
-  let file = match band_ends file.body with
+  let file =
+    match band_ends file.body with
     | None -> file
-    | Some ends ->
+    | Some ends -> (
         let cur = { phys = ends.phys; syn = ends.syn; recs = ends.recs; logi = ends.logi } in
-        (match gunit_rewrite env (family_codes file file.prog_formals) cur file.body with
-         | None -> file
-         | Some (b, _) ->
-             let grow old n = match old with Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n))) | None -> Some (Lit n) in
-             { file with body = b; prog_c = grow file.prog_c (max cur.syn cur.recs); prog_anc = grow file.prog_anc cur.phys }) in
-  let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
-                                if List.mem s.sys env.gused then s.decls else []) env.gorder in
-  ({ file with fsurgery = append_declarations file.fsurgery decls },
-   List.rev env.glog @ [ Printf.sprintf "merge-windows: %d windows of %d shapes" env.gcount (List.length env.gused);
-     Printf.sprintf "merge-windows coverage: %d exact authored graph sites; %d serial merge sites remain (static bodies, calls not expanded; nested/guarded or unsupported sites remain serial)"
-       env.gauthored (Qec_print.count_file file).merges ])
+        match gunit_rewrite env (family_codes file file.prog_formals) cur file.body with
+        | None -> file
+        | Some (b, _) ->
+            let grow old n =
+              match old with Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n))) | None -> Some (Lit n)
+            in
+            {
+              file with
+              body = b;
+              prog_c = grow file.prog_c (max cur.syn cur.recs);
+              prog_anc = grow file.prog_anc cur.phys;
+            })
+  in
+  let decls =
+    List.concat_map
+      (fun key ->
+        let s = Hashtbl.find shape_cache key in
+        if List.mem s.sys env.gused then s.decls else [])
+      env.gorder
+  in
+  ( { file with fsurgery = append_declarations file.fsurgery decls },
+    List.rev env.glog
+    @ [
+        Printf.sprintf "merge-windows: %d windows of %d shapes" env.gcount (List.length env.gused);
+        Printf.sprintf
+          "merge-windows coverage: %d exact authored graph sites; %d serial merge sites remain (static \
+           bodies, calls not expanded; nested/guarded or unsupported sites remain serial)"
+          env.gauthored (Qec_print.count_file file).merges;
+      ] )
 
 (** The pass as prepare_qec runs it: [lower ~quiet] lowers the whole source, and [syms] carries additional
-    authored surgery declarations (the original symmetry-only callers remain supported). The first lowering is planned; when a gadget's windows need a tail the
-    source is lowered again with the tails reserved (Gadget_lowering.tail_reserve, emptied again afterwards) and the
-    windows are placed there. A lowering that does not record tails gets no gadget window. *)
-let lower_with_windows ~(lower : quiet:bool -> Rules1.result) ~(syms : surgery_decl list) : Rules1.result * string list =
-  let with_syms (l : Rules1.result) = { l.Rules1.file with fsurgery = append_declarations l.Rules1.file.fsurgery syms } in
+    authored surgery declarations (the original symmetry-only callers remain supported). The first lowering is
+    planned; when a gadget's windows need a tail the source is lowered again with the tails reserved
+    (Gadget_lowering.tail_reserve, emptied again afterwards) and the windows are placed there. A lowering that
+    does not record tails gets no gadget window. *)
+let lower_with_windows ~(lower : quiet:bool -> Rules1.result) ~(syms : surgery_decl list) :
+    Rules1.result * string list =
+  let with_syms (l : Rules1.result) =
+    { l.Rules1.file with fsurgery = append_declarations l.Rules1.file.fsurgery syms }
+  in
   Hashtbl.reset Gadget_lowering.tail_reserve;
   Hashtbl.reset Gadget_lowering.tail_start;
   let first = lower ~quiet:false in
   let needs, plan_log = plan (with_syms first) in
   List.iter (fun (g, r) -> Hashtbl.replace Gadget_lowering.tail_reserve g r) needs;
-  let reserved = List.map (fun (g, (r : Recursive_contract.resources)) ->
-      Printf.sprintf "surgery-windows: gadget %s reserves a tail of %s ancilla qubits, %s syndrome bits, %s record bits and %s LogicalAncilla blocks"
-        g (Gexpr.pp r.physical) (Gexpr.pp r.syndrome) (Gexpr.pp r.records) (Gexpr.pp r.logical)) needs in
+  let reserved =
+    List.map
+      (fun (g, (r : Recursive_contract.resources)) ->
+        Printf.sprintf
+          "surgery-windows: gadget %s reserves a tail of %s ancilla qubits, %s syndrome bits, %s record bits \
+           and %s LogicalAncilla blocks"
+          g (Gexpr.pp r.physical) (Gexpr.pp r.syndrome) (Gexpr.pp r.records) (Gexpr.pp r.logical))
+      needs
+  in
   let lowered = if needs = [] then first else lower ~quiet:true in
-  let tails g = match Hashtbl.find_opt Gadget_lowering.tail_reserve g, Hashtbl.find_opt Gadget_lowering.tail_start g with
-    | Some r, Some s -> Some (s, r) | _ -> None in
-  let missing = List.filter_map (fun (g, _) -> if tails g = None then Some ("surgery-windows: gadget " ^ g ^ ": its lowering recorded no tail; no window") else None) needs in
-  let file, log = Fun.protect ~finally:(fun () -> Hashtbl.reset Gadget_lowering.tail_reserve) (fun () -> apply ~tails (with_syms lowered)) in
-  let plan_notes = List.filter (fun l -> not (String.length l > 7 && String.sub l 0 7 = "window ")) plan_log in
-  ({ lowered with Rules1.file = file }, List.map (fun l -> "surgery-windows plan: " ^ l) plan_notes @ reserved @ missing @ log)
+  let tails g =
+    match
+      (Hashtbl.find_opt Gadget_lowering.tail_reserve g, Hashtbl.find_opt Gadget_lowering.tail_start g)
+    with
+    | Some r, Some s -> Some (s, r)
+    | _ -> None
+  in
+  let missing =
+    List.filter_map
+      (fun (g, _) ->
+        if tails g = None then
+          Some ("surgery-windows: gadget " ^ g ^ ": its lowering recorded no tail; no window")
+        else None)
+      needs
+  in
+  let file, log =
+    Fun.protect
+      ~finally:(fun () -> Hashtbl.reset Gadget_lowering.tail_reserve)
+      (fun () -> apply ~tails (with_syms lowered))
+  in
+  let plan_notes =
+    List.filter (fun l -> not (String.length l > 7 && String.sub l 0 7 = "window ")) plan_log
+  in
+  ( { lowered with Rules1.file },
+    List.map (fun l -> "surgery-windows plan: " ^ l) plan_notes @ reserved @ missing @ log )
 
 let lower_with_native_windows ~catalog ~lower ~syms =
-  if not !(Optional_passes.merge_windows.cell) then lower_with_windows ~lower ~syms else
-  let native=native_graph_lowerer ~catalog lower and notes=ref [] in
-  let lower ~quiet = let result,log=native ~quiet in notes:=log;result in
-  let result,log=lower_with_windows ~lower ~syms in
-  result,!notes @ log
+  if not !(Optional_passes.merge_windows.cell) then lower_with_windows ~lower ~syms
+  else
+    let native = native_graph_lowerer ~catalog lower and notes = ref [] in
+    let lower ~quiet =
+      let result, log = native ~quiet in
+      notes := log;
+      result
+    in
+    let result, log = lower_with_windows ~lower ~syms in
+    (result, !notes @ log)

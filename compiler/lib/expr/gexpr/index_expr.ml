@@ -18,36 +18,38 @@ type expr =
   | Lit of int
   | Var of string
   | Add of expr * expr
-  | Sub of expr * expr                (* Truncated (monus) *)
+  | Sub of expr * expr (* Truncated (monus) *)
   | Mul of expr * expr
   | Pow of expr * expr
-  | Div of expr * expr                (* Floor division *)
-  | Mod of expr * expr                (* remainder, `a - b*(a/b)` *)
-  | Arr of string * expr              (* array-valued parameter read `name[i]` *)
+  | Div of expr * expr (* Floor division *)
+  | Mod of expr * expr (* remainder, `a - b*(a/b)` *)
+  | Arr of string * expr (* array-valued parameter read `name[i]` *)
   | TableMax of string * expr
   | IfLt of expr * expr * expr * expr
-  | RecBand of expr * expr * expr     (* lo, hi, stride — no index image *)
-  | Sum of string * expr * expr       (* binder, bound, body — no index image *)
+  | RecBand of expr * expr * expr (* lo, hi, stride — no index image *)
+  | Sum of string * expr * expr (* binder, bound, body — no index image *)
 
 type gexpr = expr
 type idx = expr
 
 type gpred =
-  | PIsZero  of gexpr
+  | PIsZero of gexpr
   | PNonzero of gexpr
-  | PTestBit of gexpr * gexpr       (* (e / 2^k) mod 2 = 1; translated to a bracket *)
+  | PTestBit of gexpr * gexpr (* (e / 2^k) mod 2 = 1; translated to a bracket *)
 
 exception Refused of string
 
-(** The three constructors with no index image, refused by name wherever an index-language
-    function meets one.  `of_gexpr` is the admission that keeps them out; a function that
-    reaches this arm was handed an unadmitted expression, which is the defect to report. *)
+(** The three constructors with no index image, refused by name wherever an index-language function meets one.
+    `of_gexpr` is the admission that keeps them out; a function that reaches this arm was handed an unadmitted
+    expression, which is the defect to report. *)
 let no_index_image (e : expr) : 'a =
-  let what = match e with
+  let what =
+    match e with
     | IfLt _ -> "a conditional (IfLt)"
     | RecBand _ -> "a record band read (RecBand)"
     | Sum _ -> "a bounded sum (Sum)"
-    | _ -> "an expression" in
+    | _ -> "an expression"
+  in
   raise (Refused (what ^ " has no index image and must not reach the index language"))
 
 (** The direct subexpressions of an index expression; none under a binder or a record band. *)
@@ -74,26 +76,30 @@ let keep_wide_powers = ref false
 
 let checked_pow base exponent =
   if base < 0 || exponent < 0 then raise (Refused "negative natural index power");
-  if exponent = 0 then 1 else if base = 0 then 0 else if base = 1 then 1 else
-  let rec go acc k = if k = 0 then acc else go (checked_mul acc base) (k - 1) in
-  go 1 exponent
+  if exponent = 0 then 1
+  else if base = 0 then 0
+  else if base = 1 then 1
+  else
+    let rec go acc k = if k = 0 then acc else go (checked_mul acc base) (k - 1) in
+    go 1 exponent
 
 (* Evaluation — for the witness points and for testing only. *)
 
 (* One expression traversal, with the arithmetic selected by the consumer.
    Compiler witnesses keep the original checked machine-integer operations;
    concrete requirement checking can retain large input values exactly. *)
-type 'a idx_arithmetic =
-  { literal : int -> 'a
-  ; add : 'a -> 'a -> 'a
-  ; sub : 'a -> 'a -> 'a
-  ; mul : 'a -> 'a -> 'a
-  ; pow : 'a -> 'a -> 'a
-  ; div : 'a -> 'a -> 'a
-  ; rem : 'a -> 'a -> 'a
-  ; maximum : 'a -> 'a -> 'a
-  ; index_text : 'a -> string
-  ; enumeration_bound : 'a -> int }
+type 'a idx_arithmetic = {
+  literal : int -> 'a;
+  add : 'a -> 'a -> 'a;
+  sub : 'a -> 'a -> 'a;
+  mul : 'a -> 'a -> 'a;
+  pow : 'a -> 'a -> 'a;
+  div : 'a -> 'a -> 'a;
+  rem : 'a -> 'a -> 'a;
+  maximum : 'a -> 'a -> 'a;
+  index_text : 'a -> string;
+  enumeration_bound : 'a -> int;
+}
 
 let rec idx_eval_with arithmetic env : idx -> 'a = function
   | Lit n -> arithmetic.literal n
@@ -110,28 +116,35 @@ let rec idx_eval_with arithmetic env : idx -> 'a = function
   | Arr (nm, e) -> env (nm ^ "[" ^ arithmetic.index_text (idx_eval_with arithmetic env e) ^ "]")
   | TableMax (nm, bound) ->
       let upper = arithmetic.enumeration_bound (idx_eval_with arithmetic env bound) in
-      let rec go i acc = if i >= upper then acc else
-        go (i+1) (arithmetic.maximum acc (env (Printf.sprintf "%s[%d]" nm i))) in
+      let rec go i acc =
+        if i >= upper then acc else go (i + 1) (arithmetic.maximum acc (env (Printf.sprintf "%s[%d]" nm i)))
+      in
       go 0 (arithmetic.literal 0)
   | Sum (w, n, b) ->
       let upper = arithmetic.enumeration_bound (idx_eval_with arithmetic env n) in
-      let rec go i acc = if i >= upper then acc else
-        go (i+1) (arithmetic.add acc (idx_eval_with arithmetic
-          (fun x -> if x = w then arithmetic.literal i else env x) b)) in
+      let rec go i acc =
+        if i >= upper then acc
+        else
+          go (i + 1)
+            (arithmetic.add acc
+               (idx_eval_with arithmetic (fun x -> if x = w then arithmetic.literal i else env x) b))
+      in
       go 0 (arithmetic.literal 0)
   | IfLt _ | RecBand _ -> failwith "index evaluation: no index image"
 
 let native_idx_arithmetic =
-  { literal = Fun.id
-  ; add = checked_add
-  ; sub = (fun x y -> max 0 (x - y))
-  ; mul = checked_mul
-  ; pow = checked_pow
-  ; div = (fun x y -> if y = 0 then failwith "index division by zero" else x / y)
-  ; rem = (fun x y -> if y = 0 then failwith "index remainder by zero" else x mod y)
-  ; maximum = max
-  ; index_text = string_of_int
-  ; enumeration_bound = Fun.id }
+  {
+    literal = Fun.id;
+    add = checked_add;
+    sub = (fun x y -> max 0 (x - y));
+    mul = checked_mul;
+    pow = checked_pow;
+    div = (fun x y -> if y = 0 then failwith "index division by zero" else x / y);
+    rem = (fun x y -> if y = 0 then failwith "index remainder by zero" else x mod y);
+    maximum = max;
+    index_text = string_of_int;
+    enumeration_bound = Fun.id;
+  }
 
 let idx_eval env e = idx_eval_with native_idx_arithmetic env e
 
@@ -144,35 +157,44 @@ let idx_eval_z ?(max_bits = 1_000_000) ?(limit = 1_000_000) env e =
     if Z.sign z < 0 then raise (Refused "negative natural index value");
     if Z.numbits z > max_bits then
       raise (Refused (Printf.sprintf "natural index exceeds the %d-bit evaluator limit" max_bits));
-    z in
+    z
+  in
   let binary op x y = checked (op x y) in
   let power x y =
-    if Z.equal y Z.zero then Z.one else
-    if Z.equal x Z.zero || Z.equal x Z.one then x else begin
+    if Z.equal y Z.zero then Z.one
+    else if Z.equal x Z.zero || Z.equal x Z.one then x
+    else begin
       let lower_bits = Z.mul (Z.of_int (Z.numbits x - 1)) y in
       if Z.geq lower_bits (Z.of_int max_bits) then
         raise (Refused (Printf.sprintf "natural index power exceeds the %d-bit evaluator limit" max_bits));
       checked (Z.pow x (Z.to_int y))
-    end in
+    end
+  in
   let enumeration_bound z =
     if Z.gt z (Z.of_int limit) then
       raise (Refused (Printf.sprintf "index enumeration bound %s exceeds the limit %d" (Z.to_string z) limit));
-    Z.to_int z in
+    Z.to_int z
+  in
   let arithmetic =
-    { literal = (fun n -> checked (Z.of_int n))
-    ; add = binary Z.add
-    ; sub = (fun x y -> Z.max Z.zero (Z.sub x y))
-    ; mul = (fun x y ->
-        if not (Z.equal x Z.zero || Z.equal y Z.zero)
-           && Z.numbits x > max_bits - Z.numbits y + 1 then
-          raise (Refused (Printf.sprintf "natural index multiplication exceeds the %d-bit evaluator limit" max_bits));
-        binary Z.mul x y)
-    ; pow = power
-    ; div = (fun x y -> if Z.equal y Z.zero then failwith "index division by zero" else Z.div x y)
-    ; rem = (fun x y -> if Z.equal y Z.zero then failwith "index remainder by zero" else Z.rem x y)
-    ; maximum = Z.max
-    ; index_text = Z.to_string
-    ; enumeration_bound } in
+    {
+      literal = (fun n -> checked (Z.of_int n));
+      add = binary Z.add;
+      sub = (fun x y -> Z.max Z.zero (Z.sub x y));
+      mul =
+        (fun x y ->
+          if (not (Z.equal x Z.zero || Z.equal y Z.zero)) && Z.numbits x > max_bits - Z.numbits y + 1 then
+            raise
+              (Refused
+                 (Printf.sprintf "natural index multiplication exceeds the %d-bit evaluator limit" max_bits));
+          binary Z.mul x y);
+      pow = power;
+      div = (fun x y -> if Z.equal y Z.zero then failwith "index division by zero" else Z.div x y);
+      rem = (fun x y -> if Z.equal y Z.zero then failwith "index remainder by zero" else Z.rem x y);
+      maximum = Z.max;
+      index_text = Z.to_string;
+      enumeration_bound;
+    }
+  in
   idx_eval_with arithmetic (fun name -> checked (env name)) e
 
 (* Iverson brackets, built from lit/add/sub/mul alone.
@@ -192,11 +214,10 @@ let lt_i (x : idx) (y : idx) : idx = Sub (one, Sub (one, Sub (y, x)))
 (** `1` iff the bracket `b` is `0`. *)
 let not_i (b : idx) : idx = Sub (one, b)
 
-(** `1` iff `x = y`.  Two-sided: neither is below the other. *)
+(** `1` iff `x = y`. Two-sided: neither is below the other. *)
 let eq_i (x : idx) (y : idx) : idx = Mul (not_i (lt_i x y), not_i (lt_i y x))
 
 (* Translation: direct arithmetic/table images and derived conditional brackets. *)
-
 
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
 
@@ -214,7 +235,6 @@ let rec of_gexpr (e : gexpr) : idx =
       let x' = of_gexpr x and y' = of_gexpr y in
       let g = lt_i x' y' in
       Add (Mul (g, of_gexpr a), Mul (not_i (lt_i x' y'), of_gexpr b))
-
   (* Division, remainder, and table reads preserve the expression structure. *)
   | Div (a, b) -> Div (of_gexpr a, of_gexpr b)
   | Mod (a, b) -> Mod (of_gexpr a, of_gexpr b)
@@ -224,10 +244,15 @@ let rec of_gexpr (e : gexpr) : idx =
      Neither may be replaced by zero or by an unjustified trip-count product. *)
   | RecBand (_, _, _) ->
       refuse
-        "RecBand REFUSED — a record band read (c[lo,hi : s)) decodes a RUN-TIME REGISTER, and idx is an algebra over PARAMETERS with no register in it.  A Lit 0 here would be the silent wrong index this module exists to prevent"
+        "RecBand REFUSED — a record band read (c[lo,hi : s)) decodes a RUN-TIME REGISTER, and idx is an \
+         algebra over PARAMETERS with no register in it.  A Lit 0 here would be the silent wrong index this \
+         module exists to prevent"
   | Sum (v, _, _) ->
       refuse
-        "Sum REFUSED - a bounded sum `\xce\xa3 %s < ...` is a RESOURCE COLUMN, not a wire index.  A bounded sum has no image in `IdxExpr` (lit|var|add|sub|mul|pow|div|mod|arr), and collapsing one to its body or to `trips * body` is exactly the capture defect the arm exists to retire" v
+        "Sum REFUSED - a bounded sum `\xce\xa3 %s < ...` is a RESOURCE COLUMN, not a wire index.  A bounded \
+         sum has no image in `IdxExpr` (lit|var|add|sub|mul|pow|div|mod|arr), and collapsing one to its body \
+         or to `trips * body` is exactly the capture defect the arm exists to retire"
+        v
 
 and of_gpred (p : gpred) : idx =
   match p with
@@ -237,8 +262,7 @@ and of_gpred (p : gpred) : idx =
   | PNonzero e -> lt_i (Lit 0) (of_gexpr e)
   (* testBit e k means (e / 2^k) mod 2 = 1. Comparing with one produces
      the 0/1 bracket required when the result is used as a loop bound. *)
-  | PTestBit (e, k) ->
-      Mod (Div (of_gexpr e, Pow (Lit 2, of_gexpr k)), Lit 2)
+  | PTestBit (e, k) -> Mod (Div (of_gexpr e, Pow (Lit 2, of_gexpr k)), Lit 2)
 
 (* Printing — the target syntax, as the .qec grammar writes it. *)
 

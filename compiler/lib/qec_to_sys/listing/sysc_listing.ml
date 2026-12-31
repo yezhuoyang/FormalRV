@@ -22,5 +22,9 @@
    from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
-  Fan_helper_check.reset (); Listing_walk.reset (); Record_discipline.reset (); Round_blocks.reset ();
-  Work_census.reset (); Work_demand.reset ()
+  Fan_helper_check.reset ();
+  Listing_walk.reset ();
+  Record_discipline.reset ();
+  Round_blocks.reset ();
+  Work_census.reset ();
+  Work_demand.reset ()
