@@ -166,7 +166,7 @@ let contacts_of name =
 (* the qubits a compiler helper uses, its block and its own: None for a word walk and for an authored gadget *)
 let helper_qubits (job : t) name : int option =
   if Expand_env.is_walk name then None
-  else if Expand_windows.is_window_unit name then Expand_windows.window_unit_qubits name
+  else if Window_slots.is_window_unit name then Window_slots.window_unit_qubits name
   else if Expand_env.is_round_helper name then
     Some (helper_n job name + helper_per job name + contacts_of name)
   else if Expand_env.is_derived_helper name then

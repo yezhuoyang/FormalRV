@@ -55,8 +55,7 @@ let qubits_replay ?(region = false) ~(params : (string * int) list) (i : listing
   let helper name =
     if Expand_env.is_walk name then None
     else if
-      Expand_env.is_round_helper name || Expand_env.is_derived_helper name
-      || Expand_windows.is_window_unit name
+      Expand_env.is_round_helper name || Expand_env.is_derived_helper name || Window_slots.is_window_unit name
     then Option.bind (spec name) (fun t -> field t "qubits")
     else None
   in

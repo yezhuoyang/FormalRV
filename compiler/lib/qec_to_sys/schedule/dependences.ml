@@ -31,7 +31,7 @@ let family_members (n : idx) : int list option =
 
 (* `layered-windows`: the band a record-parity family `⊕ v < n` reads, when its base reads v only as
    one entry of a listing table, `c + t[v]` (a window's outcome over the rows of distant slots,
-   Expand_windows.parity_of_bits): every member lies in [c + min t[0, n), c + max t[0, n) + len).  A
+   Window_parities.parity_of_bits): every member lies in [c + min t[0, n), c + max t[0, n) + len).  A
    superset of the bits read, of literal length, so the family is not read as its whole signature. *)
 let table_hull (v : string) (n : idx) (b : band) : band option =
   let free e = not (List.mem v (expr_vars e)) in
@@ -120,7 +120,7 @@ let accesses ctx (o : op) : access list =
             match family_members n with
             | Some ks -> List.map (fun k -> baccess false (band_at v k b)) ks
             | None -> (
-                match if !Expand_windows.layered_windows then table_hull v n b else None with
+                match if !Window_slots.layered_windows then table_hull v n b else None with
                 | Some h -> [ baccess false h ]
                 | None -> (
                     match if !parity_hulls then affine_hull v n b else None with

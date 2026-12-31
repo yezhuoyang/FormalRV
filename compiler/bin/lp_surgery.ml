@@ -75,9 +75,9 @@ let () =
         let sym = Lp_canonical.symmetry ~name:"sigma" ~code:name can in
         let admit pt =
           try
-            ignore (Qec_surgery_certificate.check_part ~syms:[ sym ] [ code ] pt);
+            ignore (Surgery_parts.check_part ~syms:[ sym ] [ code ] pt);
             "admitted"
-          with Qec_surgery_certificate.Invalid m -> "refused: " ^ m
+          with Surgery_parts.Invalid m -> "refused: " ^ m
         in
         match cmd with
         | "extractor" ->
@@ -164,11 +164,11 @@ let () =
             in
             let wname = Option.value ~default:"LPW" (get "--part") in
             let b =
-              Lp_surgery.build ~kc ~name:wname ~layers:(int "--layers" 1) ~copies:(int "--copies" 1) code
+              Lp_merged_codes.build ~kc ~name:wname ~layers:(int "--layers" 1) ~copies:(int "--copies" 1) code
                 products
             in
-            let admitted = admit b.Lp_surgery.part in
-            let r = Lp_surgery.certify ~d can code b.Lp_surgery.part in
+            let admitted = admit b.Lp_merged_codes.part in
+            let r = Lp_surgery.certify ~d can code b.Lp_merged_codes.part in
             let stabs = List.length code.Code.stabs in
             let rows = stabs + r.Lp_surgery.vertex_checks + r.Lp_surgery.flux_checks in
             json_report ~name:wname ~code ~admitted r
@@ -176,13 +176,14 @@ let () =
                  "\n\
                  \  \"products\": %d, \"also_measured\": %d, \"skeleton\": {\"vertices\": %d, \
                   \"core_edges\": %d, \"augmentation_edges\": %d}, \"rows_per_round\": %d,"
-                 (List.length products) (List.length b.Lp_surgery.extra) b.Lp_surgery.vertices
-                 b.Lp_surgery.core b.Lp_surgery.aug rows);
+                 (List.length products)
+                 (List.length b.Lp_merged_codes.extra)
+                 b.Lp_merged_codes.vertices b.Lp_merged_codes.core b.Lp_merged_codes.aug rows);
             (match get "-o" with
             | None -> ()
             | Some out ->
-                let a = b.Lp_surgery.part.Qec_ast.pancilla in
-                let t = b.Lp_surgery.system.Qec_ast.smeasures in
+                let a = b.Lp_merged_codes.part.Qec_ast.pancilla in
+                let t = b.Lp_merged_codes.system.Qec_ast.smeasures in
                 let rounds = int "--rounds" d in
                 let target ops =
                   String.concat " "
@@ -190,7 +191,7 @@ let () =
                        (fun (l, i) -> Printf.sprintf "%s[LogicData[0][%d]]" (Qppm_ast.pkind_pretty l) i)
                        ops)
                 in
-                let prods = String.concat " & " (List.map target (products @ b.Lp_surgery.extra)) in
+                let prods = String.concat " & " (List.map target (products @ b.Lp_merged_codes.extra)) in
                 let frame = Printf.sprintf "[LogicData: 1, c: %d, ancilla: %d]" (t + a) (a + rows) in
                 let buf = Buffer.create (1 lsl 20) in
                 let add l =
@@ -200,8 +201,8 @@ let () =
                 add "codes:";
                 List.iter add (Qec_print.code_lines code);
                 List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SSym sym));
-                List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SPart b.Lp_surgery.part));
-                List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SSystem b.Lp_surgery.system));
+                List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SPart b.Lp_merged_codes.part));
+                List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SSystem b.Lp_merged_codes.system));
                 add "";
                 add
                   (Printf.sprintf
@@ -213,7 +214,7 @@ let () =
                   (Printf.sprintf
                      "  %s W = surgery %s on LogicData[0] with ancilla[0,%d) -> c[0,%d) commuting=proved \
                       distinct=proved"
-                     b.Lp_surgery.system.Qec_ast.sname prods a t);
+                     b.Lp_merged_codes.system.Qec_ast.sname prods a t);
                 add
                   (Printf.sprintf "  extract surgery W rounds=%d using ancilla[%d,%d) -> syndrome[0,%d)"
                      rounds a (a + rows) (rounds * rows));
@@ -249,7 +250,7 @@ let () =
             in
             let wname = Option.value ~default:"LPS" (get "--part") in
             let st =
-              Lp_surgery.build_star ~kc ~port_kc:kc ~name:wname ~layers:(int "--layers" 1)
+              Lp_merged_codes.build_star ~kc ~port_kc:kc ~name:wname ~layers:(int "--layers" 1)
                 ~copies:(int "--copies" 1) code code products
             in
             let np = List.length products in
@@ -259,12 +260,12 @@ let () =
                 let views =
                   List.map
                     (fun (p : Qec_ast.surgery_part) ->
-                      (p.Qec_ast.pname, Qec_surgery_certificate.check_part ~syms:[ sym ] [ code ] p))
-                    st.Lp_surgery.parts
+                      (p.Qec_ast.pname, Surgery_parts.check_part ~syms:[ sym ] [ code ] p))
+                    st.Lp_merged_codes.parts
                 in
-                ignore (Qec_surgery_certificate.check_system views st.Lp_surgery.ssystem);
+                ignore (Surgery_system.check_system views st.Lp_merged_codes.ssystem);
                 "admitted"
-              with Qec_surgery_certificate.Invalid m -> "refused: " ^ m
+              with Surgery_parts.Invalid m -> "refused: " ^ m
             in
             let jcode, jpart = Lp_surgery.joint codes st in
             let r = Lp_surgery.certify ~blocks:(np + 1) ~d can jcode jpart in
@@ -272,10 +273,10 @@ let () =
             let part_of_slot =
               List.concat_map
                 (function Qec_ast.SrSlot (lo, hi, pn) -> List.init (hi - lo) (fun _ -> pn) | _ -> [])
-                st.Lp_surgery.ssystem.Qec_ast.srows
+                st.Lp_merged_codes.ssystem.Qec_ast.srows
             in
             let find pn =
-              List.find (fun (p : Qec_ast.surgery_part) -> p.Qec_ast.pname = pn) st.Lp_surgery.parts
+              List.find (fun (p : Qec_ast.surgery_part) -> p.Qec_ast.pname = pn) st.Lp_merged_codes.parts
             in
             let rows =
               List.fold_left
@@ -289,10 +290,10 @@ let () =
               + List.length
                   (List.filter
                      (function Qec_ast.SrFlux _ -> true | _ -> false)
-                     st.Lp_surgery.ssystem.Qec_ast.srows)
+                     st.Lp_merged_codes.ssystem.Qec_ast.srows)
             in
             let a =
-              st.Lp_surgery.bridges
+              st.Lp_merged_codes.bridges
               + List.fold_left (fun acc pn -> acc + (find pn).Qec_ast.pancilla) 0 part_of_slot
             in
             json_report ~name:wname ~code ~admitted r
@@ -300,7 +301,9 @@ let () =
                  "\n\
                  \  \"products\": %d, \"also_measured\": %d, \"slots\": %d, \"bridge_qubits\": %d, \
                   \"window_ancilla\": %d, \"rows_per_round\": %d,"
-                 np (List.length st.Lp_surgery.sextra) (np + 1) st.Lp_surgery.bridges a rows);
+                 np
+                 (List.length st.Lp_merged_codes.sextra)
+                 (np + 1) st.Lp_merged_codes.bridges a rows);
             (match get "-o" with
             | None -> ()
             | Some out ->
@@ -314,9 +317,9 @@ let () =
                   Printf.sprintf "%s[LogicData[%d][%d]]" (Qppm_ast.pkind_pretty lt) sl sx
                 in
                 let prods =
-                  String.concat " & " (List.mapi target products @ List.map also st.Lp_surgery.sextra)
+                  String.concat " & " (List.mapi target products @ List.map also st.Lp_merged_codes.sextra)
                 in
-                let t = st.Lp_surgery.ssystem.Qec_ast.smeasures in
+                let t = st.Lp_merged_codes.ssystem.Qec_ast.smeasures in
                 let frame =
                   Printf.sprintf "[LogicData: %d, c: %d, ancilla: %d]" (np + 1) (t + a) (a + rows)
                 in
@@ -330,8 +333,8 @@ let () =
                 List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SSym sym));
                 List.iter
                   (fun p -> List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SPart p)))
-                  st.Lp_surgery.parts;
-                List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SSystem st.Lp_surgery.ssystem));
+                  st.Lp_merged_codes.parts;
+                List.iter add (Qec_print.surgery_decl_lines (Qec_ast.SSystem st.Lp_merged_codes.ssystem));
                 add "";
                 add
                   (Printf.sprintf
@@ -343,7 +346,7 @@ let () =
                   (Printf.sprintf
                      "  %s W = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved \
                       distinct=proved"
-                     st.Lp_surgery.ssystem.Qec_ast.sname prods
+                     st.Lp_merged_codes.ssystem.Qec_ast.sname prods
                      (String.concat ", " (List.init (np + 1) (fun i -> Printf.sprintf "LogicData[%d]" i)))
                      a t);
                 add
@@ -386,7 +389,7 @@ let () =
                 lazy
                   (List.map
                      (fun (p : Qec_ast.surgery_part) ->
-                       (p.Qec_ast.pname, Qec_surgery_certificate.check_part ~syms:[ sym ] [ code ] p))
+                       (p.Qec_ast.pname, Surgery_parts.check_part ~syms:[ sym ] [ code ] p))
                      parts)
               in
               let ok = ref true in
@@ -412,9 +415,9 @@ let () =
                   in
                   let admitted =
                     try
-                      ignore (Qec_surgery_certificate.check_system (Lazy.force views) y);
+                      ignore (Surgery_system.check_system (Lazy.force views) y);
                       "admitted"
-                    with Qec_surgery_certificate.Invalid m -> "refused: " ^ m
+                    with Surgery_parts.Invalid m -> "refused: " ^ m
                   in
                   if i > 0 then print_string ",\n";
                   if List.mem "--certificate-only" args then begin
@@ -427,7 +430,7 @@ let () =
                   else begin
                     let jcode, jpart =
                       Lp_surgery.joint (Array.make slots code)
-                        { Lp_surgery.parts; ssystem = y; bridges = y.Qec_ast.sbridges; sextra = [] }
+                        { Lp_merged_codes.parts; ssystem = y; bridges = y.Qec_ast.sbridges; sextra = [] }
                     in
                     let r = Lp_surgery.certify ~blocks:slots ~d can jcode jpart in
                     json_report ~name:y.Qec_ast.sname ~code ~admitted r
@@ -460,7 +463,7 @@ let () =
               if admitted <> "admitted" || not (Lp_surgery.all_hold r) then exit 1
             end
         | _ -> usage ()
-      with Lp_canonical.Refused m | Lp_surgery.Refused m | Failure m ->
+      with Lp_canonical.Refused m | Lp_merged_codes.Refused m | Failure m ->
         prerr_endline ("lp_surgery: " ^ m);
         exit 1)
   | _ -> usage ()

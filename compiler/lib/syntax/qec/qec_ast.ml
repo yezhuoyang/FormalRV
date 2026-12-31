@@ -74,8 +74,6 @@ type csel =
 (** The negation of a selector, without double negation. *)
 let negate = function SelNot s -> s | s -> SelNot s
 
-(** One factor of a logical Pauli product. `logical` is always written, as `Lit 0` in the surface case, never
-    omitted: the logical index selects a different cost inside one block. *)
 type lfactor = {
   lfam : string;
       (* Which family.  Without this an `anc` factor prints
@@ -106,6 +104,8 @@ type lfactor = {
      logical, present factors combine by XOR of their letters (X + Z = Y), sign +.  [None] is the
      unconditional factor. *)
   lsel : csel option;
+      (** One factor of a logical Pauli product. `logical` is always written, as `Lit 0` in the surface case,
+          never omitted: the logical index selects a different cost inside one block. *)
 }
 
 type ltarget = lfactor list
@@ -194,7 +194,7 @@ type fan = {
               address (source cells are never relocated below the .qec), single-assignment over the
               program by R1's source frame (`rv_srcbase`); printed `mask=input source c[FSRC]` *)
   fsrc : idx option;
-      (* `mask=record c[FREC]` (`record-fanout`, by R1 and by the chain, `Lower_alloc.fan_block ~select`): member v's
+      (* `mask=record c[FREC]` (`record-fanout`, by R1 and by the chain, `Alloc_blocks.fan_block ~select`): member v's
               selection bit is the record `frec + (v - flo)`, decoded before the merge, one record per member in
               the unit's `c` frame.  The member runs under a guard on it; a guard is charged as taken. *)
   frec : idx option;
@@ -229,9 +229,6 @@ type merged_blk = {
     a property no reader can even state unless this carries its operands. *)
 type split_site = { sblk : string; yields : ltarget }
 
-(** Parent-check extraction. eparents identifies the addressed blocks and deduplication is by (family, block),
-    not logical index. eblocks bounds the workspace capacity; eanc and edst name the exact fresh-check/record
-    bands. *)
 type extract_site = {
   eblk : saddr;
   edst : band;
@@ -251,6 +248,9 @@ type extract_site = {
        the authoritative check that every member's block is in the range is the staged compiler's
        P2 refusal.  `None` is the per-member band. *)
   erange : (string * band) option;
+      (** Parent-check extraction. eparents identifies the addressed blocks and deduplication is by (family,
+          block), not logical index. eblocks bounds the workspace capacity; eanc and edst name the exact
+          fresh-check/record bands. *)
 }
 
 (** Exact 0/1 equality over natural-number indices, using truncated subtraction. *)

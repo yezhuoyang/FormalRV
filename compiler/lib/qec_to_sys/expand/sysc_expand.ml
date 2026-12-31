@@ -23,7 +23,8 @@ open Expand_checks
 open Round_helpers
 open Expand_maintenance
 open Expand_rotations
-open Expand_windows
+open Window_slots
+open Window_parities
 open Expand_extractor
 open Expand_stmt
 open Expand_prog
@@ -455,7 +456,7 @@ let reset () =
   Expand_env.reset ();
   Expand_extractor.reset ();
   Expand_ladders.reset ();
-  Expand_lattice.reset ();
+  Lattice_templates.reset ();
   Expand_maintenance.reset ();
   Expand_operands.reset ();
   Expand_premise.reset ();
@@ -463,4 +464,5 @@ let reset () =
   Expand_rotations.reset ();
   Expand_states.reset ();
   Expand_stmt.reset ();
-  Expand_windows.reset ()
+  Window_slots.reset ();
+  Window_parities.reset ()

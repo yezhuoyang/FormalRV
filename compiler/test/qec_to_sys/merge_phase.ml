@@ -125,7 +125,7 @@ let () =
   (* the reader *)
   check "print-parse-print is the identity" (Qec_print.render (Qec_text_input.parse phased) = phased);
   let refused needle t =
-    match Qec_text_input.parse t with _ -> false | exception Qec_text_input.Error m -> has m needle
+    match Qec_text_input.parse t with _ -> false | exception Qec_text_operands.Error m -> has m needle
   in
   check "a phase the yoked parent does not declare is refused"
     (refused "declares no check phase `seam`" (replace phased "phase=inner" "phase=seam"));

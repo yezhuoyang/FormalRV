@@ -16,7 +16,7 @@ both: [`CainXuFixedSmallerCode`](../../FormalRV/Audit/CainXuFixedSmallerCode/REA
 | Part | Module | Tool | Tests in `compiler/test` |
 |---|---|---|---|
 | The code of a seed, its canonical and residual logical pairs, its declaration | `Lp_canonical` (`compiler/lib/inputs`) | `lp_canonical.exe report`, `emit`, `relate` | `lp_canonical.ml` |
-| A window on one block, and over several blocks | `Lp_surgery.build`, `build_star`, `build_ports` (`compiler/lib/qppm_to_qec`) | `lp_surgery.exe window`, `star` | `lp_surgery.ml` |
+| A window on one block, and over several blocks | `Lp_merged_codes.build`, `build_star`, `build_ports` (`compiler/lib/qppm_to_qec`) | `lp_surgery.exe window`, `star` | `lp_surgery.ml` |
 | The fault-distance obligations of a window | `Lp_surgery.certify` | `lp_surgery.exe certify FILE.qec --systems` | `lp_surgery.ml` |
 | The extractor of a block | `Lp_extractor` | `lp_surgery.exe extractor` | `lp_extractor.ml` |
 | The windows of a program | `Surgery_windows_pass` | `prepare_qec.exe --opt surgery-windows --opt lp-windows` | `lp_windows.ml` |
@@ -57,7 +57,7 @@ distance field of the declaration is an input. This module establishes no distan
 
 ## A window on one block
 
-`Lp_surgery.build` reads the declared code only. A product is a list of X or Z logicals on distinct labels,
+`Lp_merged_codes.build` reads the declared code only. A product is a list of X or Z logicals on distinct labels,
 and no label is in two products.
 
 - **Vertices.** All qubits of the columns (for Z) or rows (for X) that carry a measured logical row, except
@@ -85,7 +85,7 @@ four layers and five parallel copies:
 
 ## A window over several blocks
 
-`Lp_surgery.build_star` measures, for each `j`, a factor on a data block times a factor on port block `j`.
+`Lp_merged_codes.build_star` measures, for each `j`, a factor on a data block times a factor on port block `j`.
 Each block is a slot with a thickened part for its factor alone. The two information vertices of a product are
 joined in every layer by `copies` parallel bridge qubits. The vertical qubits of those two vertices are bridge
 qubits too, so that every check of a round stays in one slot. The faces and cycles that hold a bridge qubit

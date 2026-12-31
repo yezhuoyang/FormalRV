@@ -1,4 +1,6 @@
 ; The checks a .qec program passes before it is lowered, and the layout of codes on logical wires.
+(include_subdirs unqualified)
+
 (library
  (name formalrv_qec_admission)
  (libraries formalrv_expr formalrv_syntax formalrv_algebra formalrv_inputs)

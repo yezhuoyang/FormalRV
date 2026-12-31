@@ -57,7 +57,7 @@ let refused name t =
   | _ ->
       Printf.printf "FAIL %s: accepted\n" name;
       exit 1
-  | exception Qec_text_input.Error m -> Printf.printf "refused %s: %s\n" name m
+  | exception Qec_text_operands.Error m -> Printf.printf "refused %s: %s\n" name m
 
 let replace old next t =
   let n = String.length old in

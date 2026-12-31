@@ -50,6 +50,6 @@ let contract (job : t) scheduled name =
   | Some d -> d.System_contracts.text
   | None
     when Expand_env.is_derived_helper name || Expand_env.is_walk name || Expand_env.is_round_helper name
-         || Expand_windows.is_window_unit name ->
+         || Window_slots.is_window_unit name ->
       derived job scheduled name
   | None -> refuse "missing system resource contract for `%s`" name

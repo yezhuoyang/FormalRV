@@ -1,7 +1,7 @@
 (* `derive-contracts` on two corpus programs with its equivalence switches on.
 
    The contract derivation shares work on the strength of what its walk reads of a statement
-   (Sysc_qubits.unread: instances that differ only in addresses, trips that differ only in
+   (Qubit_scopes.unread: instances that differ only in addresses, trips that differ only in
    addresses) and of what a sum reads of its environment (Sysc_box.inputs).  SYSC_QUBITS_CHECK=1
    and SYSC_BOX_CHECK=1 redo every shared walk, trip and sum and stop on a difference, so a change
    of the walk that the rule does not follow fails here and not in a paper compile.  Checked:
@@ -115,7 +115,7 @@ let switches v =
 let shared (out : Compile_output.output) machine_text point : int * int =
   let f = out.Compile_output.file in
   let c =
-    Q.make
+    Qubit_scopes.make
       ~params:(List.map (fun (k, v) -> (k, Sysc_box.point v)) point)
       ~patch:None
       ~hold:(Gadget_qubits.op_hold (Sysc_machine.of_text machine_text))
@@ -129,13 +129,13 @@ let shared (out : Compile_output.output) machine_text point : int * int =
   let instances =
     Hashtbl.fold
       (fun (name, box) _ n ->
-        match Hashtbl.find_opt c.Q.gadgets name with
-        | Some g when Q.shared_key c g box <> None -> n + 1
+        match Hashtbl.find_opt c.Qubit_scopes.gadgets name with
+        | Some g when Qubit_scopes.shared_key c g box <> None -> n + 1
         | _ -> n)
-      c.Q.memo 0
+      c.Qubit_scopes.memo 0
   in
-  ( instances - Hashtbl.length c.Q.shared,
-    Q.Loop.fold (fun _ alike n -> if alike then n + 1 else n) c.Q.alike 0 )
+  ( instances - Hashtbl.length c.Qubit_scopes.shared,
+    Qubit_scopes.Loop.fold (fun _ alike n -> if alike then n + 1 else n) c.Qubit_scopes.alike 0 )
 
 let () =
   let total =

@@ -35,7 +35,7 @@ let file ?(gadgets = [ leaf () ]) lines = header ^ "\n" ^ String.concat "\n" gad
 
 let verdict text =
   match Qec_text_input.parse text with
-  | exception Qec_text_input.Error m -> `Unreadable m
+  | exception Qec_text_operands.Error m -> `Unreadable m
   | f -> ( match Qec_magic_in.validate f with Ok () -> `Ok | Error m -> `Refused m)
 
 let accepted = ref 0

@@ -897,7 +897,7 @@ let check_seed_measurement ~rounds g (u : Sysc_ir.unit_) =
   in
   let measured_rows =
     Window_templates.check_window
-      { Expand_windows.wc_unit = u.uname; wc_name = "PinnacleSeed"; wc_rows = rows; wc_layered = false }
+      { Window_slots.wc_unit = u.uname; wc_name = "PinnacleSeed"; wc_rows = rows; wc_layered = false }
   in
   let frame = split_frame g in
   check_split_frame g { frame with corrections = Array.to_list actual_corrections };

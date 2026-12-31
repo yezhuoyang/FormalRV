@@ -38,8 +38,8 @@ let units (job : t) (units : unit_ list) : unit_ list =
   let one_route (u : unit_) =
     !Expand_checks.route_rounds
     && (Expand_env.is_round_helper u.uname
-       || (!Expand_windows.layered_windows && Expand_windows.is_window_unit u.uname)
-       || Expand_lattice.is_lattice_unit u.uname)
+       || (!Window_slots.layered_windows && Window_slots.is_window_unit u.uname)
+       || Lattice_templates.is_lattice_unit u.uname)
   in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun u -> lower job ~one_route:(one_route u) u) units) in
   timed "C4 syscalls" (fun () -> List.iter (check job) vsc);

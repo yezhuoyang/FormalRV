@@ -321,12 +321,7 @@ let crossing () =
   let xx = { Code.negative = false; sites = [ (0, Code.PX); (1, Code.PX) ] }
   and zz = { Code.negative = false; sites = [ (0, Code.PZ); (1, Code.PZ) ] } in
   let c =
-    {
-      Expand_windows.wc_unit = "crossing";
-      wc_name = "W";
-      wc_rows = [ row 0 xx; row 1 zz ];
-      wc_layered = true;
-    }
+    { Window_slots.wc_unit = "crossing"; wc_name = "W"; wc_rows = [ row 0 xx; row 1 zz ]; wc_layered = true }
   in
   let body gates =
     seq_all
@@ -373,11 +368,11 @@ let graph_window () =
     }
   in
   let g =
-    match Qec_surgery_certificate.graph_of_part codes w.part with
+    match Surgery_parts.graph_of_part codes w.part with
     | Some g -> g
     | None -> failwith "the generated Steane support is a connected graph"
   in
-  let cycles = Array.length g.Qec_surgery_certificate.gd_cycles in
+  let cycles = Array.length g.Surgery_parts.gd_cycles in
   let baseline = Array.length g.gd_base + Array.length g.gd_new in
   let rows = baseline + cycles in
   check "graph fixture has a nonzero cycle space" (cycles > 0);

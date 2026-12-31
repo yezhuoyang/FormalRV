@@ -81,7 +81,7 @@ let () =
     (has printed "extract LogicData[0][0] phase=zs rounds=1 using ancilla[0,3) -> syndrome[0,3)");
   check "print-parse-print is the identity" (Qec_print.render (Qec_text_input.parse printed) = printed);
   let refused needle t =
-    match Qec_text_input.parse t with _ -> false | exception Qec_text_input.Error m -> has m needle
+    match Qec_text_input.parse t with _ -> false | exception Qec_text_operands.Error m -> has m needle
   in
   let replace a b s =
     let la = String.length a in

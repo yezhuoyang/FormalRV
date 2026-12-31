@@ -24,7 +24,7 @@
 let reset () =
   Fan_helper_check.reset ();
   Listing_walk.reset ();
-  Record_discipline.reset ();
+  Record_items.reset ();
   Round_blocks.reset ();
   Work_census.reset ();
   Work_demand.reset ()

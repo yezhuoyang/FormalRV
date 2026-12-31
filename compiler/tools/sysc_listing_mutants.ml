@@ -1430,7 +1430,7 @@ let () =
     let dur = Option.get !Scope_order.c6_durations in
     (* the open obligations, and the scopes not compared (a fault there escapes the check) *)
     let spans_run gs names =
-      let r = { Declared_spans.span_proved = 0; span_not_compared = 0; span_open = [] } in
+      let r = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
       Declared_spans.c6_spans ~dur ~only:names ~program:file.S.body r gs;
       r
     in
@@ -1442,12 +1442,12 @@ let () =
         match Hashtbl.find_opt base_nc key with
         | Some n -> n
         | None ->
-            let n = (spans_run file.S.gadgets names).Declared_spans.span_not_compared in
+            let n = (spans_run file.S.gadgets names).Presence_bounds.span_not_compared in
             Hashtbl.replace base_nc key n;
             n
       in
-      if r.Declared_spans.span_not_compared > nc then "a scope not compared" :: r.Declared_spans.span_open
-      else r.Declared_spans.span_open
+      if r.Presence_bounds.span_not_compared > nc then "a scope not compared" :: r.Presence_bounds.span_open
+      else r.Presence_bounds.span_open
     in
     let names = List.filter wanted (List.map (fun (g : S.gadget) -> g.S.gname) file.S.gadgets) in
     (match spans_open file.S.gadgets names with

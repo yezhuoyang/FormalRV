@@ -1,4 +1,4 @@
-(* `fuse-fanout` in the pass chain (Lower_fuse.match_fan, Lower_alloc.fan_block;
+(* `fuse-fanout` in the pass chain (Lower_fuse.match_fan, Alloc_blocks.fan_block;
    docs/design/QPPM_TO_QEC_PASSES.md §8.5).
 
    A table-masked row `for j < 3: if (T[0] >> j) % 2 = 1: <ppmc's CX(q[0], q[1 + j])>`:

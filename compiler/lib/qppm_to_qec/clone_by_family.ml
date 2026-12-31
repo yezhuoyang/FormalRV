@@ -93,7 +93,7 @@ let rewrite_body pick (body : ast) : ast =
      synthItemS<c>(w0..)  ==>  synthItemS<c>__F(w0..)   for each family F of an axis of shape S
 
    The copy has its source's parameters and body (a renaming of the library: ClonePass.eval_rename),
-   and is lowered family-locally (`family_local`, read by `Lower_passes.select_gadget`): its wire w
+   and is lowered family-locally (`family_local`, read by `Lower_gadget.select_gadget`): its wire w
    is block w / k, logical w mod k, of F, with no data base.  The staged compiler calls the copy of
    the axis' family with each factor's family-local flat wire (`Expand_rotations.expand_synth_rotation`).
    The source items are never called and are dropped.  A rotation whose axis lies in two families

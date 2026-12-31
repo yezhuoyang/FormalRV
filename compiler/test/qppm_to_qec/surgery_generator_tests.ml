@@ -140,11 +140,11 @@ let () =
       | Error m ->
           Printf.printf "FAIL case %d: gadget form refused: %s" i m;
           exit 1
-      | exception Qec_text_input.Error m ->
+      | exception Qec_text_operands.Error m ->
           Printf.printf "FAIL case %d: gadget form unreadable: %s" i m;
           exit 1);
       match Qec_text_input.parse text with
-      | exception Qec_text_input.Error m ->
+      | exception Qec_text_operands.Error m ->
           Printf.printf "FAIL case %d: unreadable: %s\n%s\n" i m text;
           exit 1
       | f -> (
@@ -215,7 +215,7 @@ let () =
   in
   let verdict_of text =
     match admit (Qec_text_input.parse text) with
-    | exception Qec_text_input.Error m -> `Unreadable m
+    | exception Qec_text_operands.Error m -> `Unreadable m
     | Ok () -> `Ok
     | Error m -> `Refused m
   in
@@ -567,7 +567,7 @@ let () =
         Printf.printf "FAIL families: accepted %s\n" label;
         exit 1
     | Error m -> Printf.printf "families: refused %s: %s\n" label m
-    | exception Qec_text_input.Error m -> Printf.printf "families: refused %s (unreadable): %s\n" label m
+    | exception Qec_text_operands.Error m -> Printf.printf "families: refused %s (unreadable): %s\n" label m
   in
   let replace old next t =
     let n = String.length old in
@@ -826,7 +826,7 @@ let () =
                 match Qec_surgery_certificate.validate (Qec_text_input.parse text) with
                 | Ok () -> "certified"
                 | Error m -> "REFUSED: " ^ m
-                | exception Qec_text_input.Error m -> "UNREADABLE: " ^ m
+                | exception Qec_text_operands.Error m -> "UNREADABLE: " ^ m
               in
               let t2 = Sys.time () in
               Printf.printf
@@ -955,7 +955,7 @@ let () =
                   match Qec_surgery_certificate.validate (Qec_text_input.parse wtxt) with
                   | Ok () -> "certified"
                   | Error m -> "REFUSED: " ^ m
-                  | exception Qec_text_input.Error m -> "UNREADABLE: " ^ m
+                  | exception Qec_text_operands.Error m -> "UNREADABLE: " ^ m
                 in
                 let t2 = Sys.time () in
                 let maxw = Array.fold_left (fun m (_, _, l) -> max m (1 + List.length l)) 0 news in
@@ -1092,7 +1092,7 @@ let () =
                 in
                 let verdict =
                   match stage "parse" (fun () -> Qec_text_input.parse file) with
-                  | exception Qec_text_input.Error m -> "UNREADABLE: " ^ m
+                  | exception Qec_text_operands.Error m -> "UNREADABLE: " ^ m
                   | f -> (
                       match stage "operand families" (fun () -> Qec_operand_families.validate f) with
                       | Error m -> "REFUSED (operand families): " ^ m
@@ -1235,7 +1235,7 @@ let () =
                   match admit (Qec_text_input.parse file) with
                   | Ok () -> "certified"
                   | Error m -> "REFUSED: " ^ m
-                  | exception Qec_text_input.Error m -> "UNREADABLE: " ^ m
+                  | exception Qec_text_operands.Error m -> "UNREADABLE: " ^ m
                 in
                 let t2 = Sys.time () in
                 let hub = List.hd w.parts in

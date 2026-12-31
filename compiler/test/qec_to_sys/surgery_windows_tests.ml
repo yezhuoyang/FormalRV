@@ -620,7 +620,7 @@ let authored_graph_test () =
   let refuse_catalog label suffix =
     match Qec_text_input.parse_catalog (text ^ suffix) with
     | _ -> check label false
-    | exception Qec_text_input.Error _ -> ()
+    | exception Qec_text_operands.Error _ -> ()
   in
   refuse_catalog "catalog rejects extraneous top-level content" "params hidden\n";
   refuse_catalog "catalog does not drop canonical templates"
@@ -664,7 +664,7 @@ let authored_graph_test () =
         (function Error why -> Printf.printf "authored graph admission: %s\n" why | Ok () -> ())
         [ a; b; c ];
       check "full authored graph QEC is admitted" false);
-  let graph = Option.get (Qec_surgery_certificate.graph_of_part codes w.part) in
+  let graph = Option.get (Surgery_parts.graph_of_part codes w.part) in
   let shape = Merge_group_windows.gshape (Merge_group_windows.genv f) [ (code, [ (Qppm_ast.X, 0) ]) ] in
   check "provider reserves cycle rows in addition to base and vertex rows"
     (Array.length graph.gd_cycles = 1
@@ -695,7 +695,7 @@ let authored_graph_test () =
   in
   let paired_w = Surgery_generator.generate ~name:"AuthoredPairs" paired [ [ (Qppm_ast.X, 0) ] ] in
   let sym = { yname = "exchange"; ycode = paired.name; yorder = 2; ystride = 1 } in
-  Qec_surgery_certificate.check_symmetry [ paired ] sym;
+  Surgery_parts.check_symmetry [ paired ] sym;
   let paired_result, paired_log =
     run ~in_gadget:false paired [ SSym sym; SPart paired_w.part; SSystem paired_w.system ] "X"
   in

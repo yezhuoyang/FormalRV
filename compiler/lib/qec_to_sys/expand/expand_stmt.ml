@@ -12,7 +12,14 @@ open Expand_merge
 open Expand_extract
 open Expand_states
 open Expand_rotations
+open Window_slots
+open Open_windows
+open Extract_windows
+open Window_parities
 open Expand_windows
+open Lattice_templates
+open Lattice_merges
+open Lattice_extraction
 open Expand_lattice
 
 (* A cat-state measurement (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, A)

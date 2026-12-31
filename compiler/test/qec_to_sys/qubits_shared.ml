@@ -18,7 +18,6 @@
 open Formalrv_compile
 open Gexpr
 module S = Sys_ast
-module Q = Sysc_qubits
 
 let check label ok = if not ok then failwith ("qubits shared: " ^ label)
 let zero = { S.t_data = Lit 0; t_anc = Lit 0; t_c = Lit 0; t_syn = Lit 0 }
@@ -47,11 +46,11 @@ let round ?(time = Lit 0) ?(count = Lit 1) ?(a = v "abase" +: Lit 3) ?(d = v "db
   ]
 
 let formals = [ "dbase"; "abase"; "cbase"; "n" ]
-let ctx gadgets = Q.make ~params:[] ~patch:None ~hold:(fun _ -> Some (Lit 10)) gadgets
+let ctx gadgets = Qubit_scopes.make ~params:[] ~patch:None ~hold:(fun _ -> Some (Lit 10)) gadgets
 
 let flags ?span body =
   let g = gadget ?span "h" formals body in
-  Q.address_formals (ctx [ g ]) g
+  Qubit_scopes.address_formals (ctx [ g ]) g
 
 let address ?span body name = List.assoc name (List.combine formals (flags ?span body))
 
@@ -100,23 +99,23 @@ let () =
   let box a n = [ Sysc_box.point a; Sysc_box.point n ] in
   let walk_all () =
     let c = ctx [ h; caller ] in
-    let r = List.map (fun (a, n) -> Q.held_at c h (box a n)) [ (0, 2); (7, 2); (7, 3); (40, 3) ] in
+    let r = List.map (fun (a, n) -> Qubit_events.held_at c h (box a n)) [ (0, 2); (7, 2); (7, 3); (40, 3) ] in
     (c, r)
   in
   let c, r = walk_all () in
   (match r with
   | [ p; q; s; t ] ->
       check "two boxes alike but for an address hold the same" (p = q && s = t);
-      check "a box that differs in a count holds its own" (p.Q.peak = 2 && s.Q.peak = 3);
-      check "one walk per box of the read formals" (Hashtbl.length c.Q.shared = 2);
-      check "every box is recorded as an instance" (Hashtbl.length c.Q.memo = 4)
+      check "a box that differs in a count holds its own" (p.Qubit_scopes.peak = 2 && s.Qubit_scopes.peak = 3);
+      check "one walk per box of the read formals" (Hashtbl.length c.Qubit_scopes.shared = 2);
+      check "every box is recorded as an instance" (Hashtbl.length c.Qubit_scopes.memo = 4)
   | _ -> assert false);
-  check "a gadget that calls is not shared" (Q.shared_key c caller (box 0 2) = None);
-  ignore (Q.held_at c caller (box 0 2));
-  ignore (Q.held_at c caller (box 9 2));
+  check "a gadget that calls is not shared" (Qubit_scopes.shared_key c caller (box 0 2) = None);
+  ignore (Qubit_events.held_at c caller (box 0 2));
+  ignore (Qubit_events.held_at c caller (box 9 2));
   check "each box of a caller is walked: its calls carry the addresses"
-    (match Hashtbl.find_opt c.Q.memo ("caller", box 9 2) with
-    | Some (Ok k) -> k.Q.calls = [ ("h", box 9 2) ]
+    (match Hashtbl.find_opt c.Qubit_scopes.memo ("caller", box 9 2) with
+    | Some (Ok k) -> k.Qubit_scopes.calls = [ ("h", box 9 2) ]
     | _ -> false);
   (* trips alike *)
   let strided =
@@ -130,7 +129,7 @@ let () =
   let growing = S.seq_all (round ~count:(v "i" +: Lit 1) ()) in
   let loop ?(per = Lit 40) body = S.ForRange ("i", Lit 0, Lit 3, per, body) in
   let c0 = ctx [] in
-  let alike ?(per = Lit 40) body = Q.trips_alike c0 (loop ~per body) "i" per body in
+  let alike ?(per = Lit 40) body = Qubit_scopes.trips_alike c0 (loop ~per body) "i" per body in
   check "trips at a stride of addresses are alike" (alike strided);
   check "a count that reads the binder" (not (alike growing));
   check "a time that reads the binder" (not (alike (S.seq_all (round ~time:(v "i") ()))));
@@ -145,30 +144,34 @@ let () =
   let zeros = [ Sysc_box.point 0; Sysc_box.point 0; Sysc_box.point 0 ] in
   let trips () =
     let c = ctx [ ga; gg ] in
-    (c, Q.held_at c ga zeros, Q.held_at c gg zeros)
+    (c, Qubit_events.held_at c ga zeros, Qubit_events.held_at c gg zeros)
   in
   let ct, a1, g1 = trips () in
-  check "three trips alike, one after another, hold what one holds" (a1.Q.peak = 1 && a1.Q.net = 0);
-  check "trips that grow hold what the largest holds" (g1.Q.peak = 3 && g1.Q.net = 0);
+  check "three trips alike, one after another, hold what one holds"
+    (a1.Qubit_scopes.peak = 1 && a1.Qubit_scopes.net = 0);
+  check "trips that grow hold what the largest holds" (g1.Qubit_scopes.peak = 3 && g1.Qubit_scopes.net = 0);
   check "the two loops are told apart"
-    (Q.Loop.find_opt ct.Q.alike same_loop = Some true && Q.Loop.find_opt ct.Q.alike grow_loop = Some false);
+    (Qubit_scopes.Loop.find_opt ct.Qubit_scopes.alike same_loop = Some true
+    && Qubit_scopes.Loop.find_opt ct.Qubit_scopes.alike grow_loop = Some false);
   (* the equivalence switch *)
   Unix.putenv "SYSC_QUBITS_CHECK" "1";
   let _, a2, g2 = trips () in
   check "with the check every trip is walked and holds the same" (a2 = a1 && g2 = g1);
   let wrong = ctx [ ga; gg ] in
-  Q.Loop.replace wrong.Q.alike grow_loop true;
+  Qubit_scopes.Loop.replace wrong.Qubit_scopes.alike grow_loop true;
   check "the check stops on a trip that is not the first"
-    (match Q.held_at wrong gg zeros with _ -> false | exception Failure _ -> true);
+    (match Qubit_events.held_at wrong gg zeros with _ -> false | exception Failure _ -> true);
   let cc, rc = walk_all () in
-  check "with the check every instance is walked and holds the same" (rc = r && Hashtbl.length cc.Q.shared = 2);
+  check "with the check every instance is walked and holds the same"
+    (rc = r && Hashtbl.length cc.Qubit_scopes.shared = 2);
   let bad = ctx [ h; caller ] in
-  let p = Q.held_at bad h (box 0 2) in
-  (match Q.shared_key bad h (box 5 2) with
-  | Some key -> Hashtbl.replace bad.Q.shared key { p with Q.peak = p.Q.peak + 1 }
+  let p = Qubit_events.held_at bad h (box 0 2) in
+  (match Qubit_scopes.shared_key bad h (box 5 2) with
+  | Some key ->
+      Hashtbl.replace bad.Qubit_scopes.shared key { p with Qubit_scopes.peak = p.Qubit_scopes.peak + 1 }
   | None -> failwith "qubits shared: `h` is not shared");
   check "the check stops on a shared value that is not the walk's"
-    (match Q.held_at bad h (box 5 2) with _ -> false | exception Failure _ -> true);
+    (match Qubit_events.held_at bad h (box 5 2) with _ -> false | exception Failure _ -> true);
   Unix.putenv "SYSC_QUBITS_CHECK" "0";
   print_endline
     "ok   qubits shared: address formals and their controls; one walk per box of the read formals; trips \

@@ -275,7 +275,6 @@ let () =
    (Gidney2025's `prepMaskedP__s5`: 15,198 printed, 17,694 measured, once `premise=bridged_measure` removed the
    merge that had hidden it). *)
 let () =
-  let module Q = Sysc_qubits in
   let mk ?(at = Gexpr.Lit 0) ?(sites = []) kind = Op (Sys_ast.mk ~at ~sites kind) in
   let a = Sys_ast.site_at Sys_ast.RAnc (Gexpr.Mul (Gexpr.Lit 3, Gexpr.Var "k")) in
   let trip =
@@ -298,11 +297,11 @@ let () =
     }
   in
   let held p =
-    (Q.held_at
-       (Q.make ~params:[] ~patch:None ~hold:(fun _ -> Some (Gexpr.Lit 10)) [ g ])
+    (Qubit_events.held_at
+       (Qubit_scopes.make ~params:[] ~patch:None ~hold:(fun _ -> Some (Gexpr.Lit 10)) [ g ])
        g
        [ Sysc_box.point p ])
-      .Q.peak
+      .Qubit_scopes.peak
   in
   check "#35: one bit set (p = 16): every overlapping trip of the presence loop is charged, 5 x 3"
     (held 16 = 15);

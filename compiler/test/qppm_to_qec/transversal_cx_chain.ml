@@ -1,4 +1,4 @@
-(* `transversal-cx` (Lower_alloc.transversal_cx): the pass chain's CX between two data blocks of one
+(* `transversal-cx` (Alloc_covers.transversal_cx): the pass chain's CX between two data blocks of one
    code with one logical qubit, R1's rule of `transversal-gates` for a CX.
 
    On a source of one code the chain with `transversal-cx` prints the file R1 prints with

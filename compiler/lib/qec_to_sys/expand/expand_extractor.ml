@@ -8,8 +8,9 @@ open Expand_ladders
 open Expand_checks
 open Round_helpers
 open Expand_merge
-open Expand_windows
-open Expand_lattice
+open Window_slots
+open Window_parities
+open Lattice_templates
 
 (* The canonical extractor (`extractors`, with `layered-windows`; off unless named)
 

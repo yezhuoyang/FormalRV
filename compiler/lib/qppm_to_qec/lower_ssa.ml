@@ -4,7 +4,7 @@
    A record read names the definition that reaches it, never a source slot and never a band.
    A port operand names the logical-ancilla block its reaching preparation defines.  Nothing
    here names a cursor: allocation interprets every definition by replaying, on bands, exactly
-   the operations the resolution applied to it (`Lower_alloc.band_of`).
+   the operations the resolution applied to it (`Alloc_state.band_of`).
 
    Refusals are data, as in VQEC.  Resolution never raises: a refused read, operand, leaf or
    node carries the exception R1's walk would raise there, and allocation raises it when its
@@ -117,8 +117,6 @@ and prog =
   | Call of { label : int; name : string; args : idx list; data_base : idx }
   | Stop of exn (* a refused node: raised when reached *)
 
-(** What resolution knows of a lowered gadget: the outcomes and ports it exports, in its own names and
-    definitions (R1's [lcmap], [lamap]). *)
 type export = {
   esrc : idx;
   esrc_reg : Qppm_ast.creg;
@@ -128,6 +126,8 @@ type export = {
   ebnd : (string * idx * idx) option;
   edef : def;
   eouter : (string * idx * idx) list;
+      (** What resolution knows of a lowered gadget: the outcomes and ports it exports, in its own names and
+          definitions (R1's [lcmap], [lamap]). *)
       (* the loops the export left after [ebnd]'s, outermost first: the ranges its slot is read over
        when an alias is decided (`Lower_resolve.may_alias`) *)
 }

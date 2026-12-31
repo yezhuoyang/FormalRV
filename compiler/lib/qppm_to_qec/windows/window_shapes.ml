@@ -104,7 +104,7 @@ let residual_rows env sys (extras : (int * (Qppm_ast.pkind * int)) list) =
     | Ok () -> ()
     | Error m ->
         raise
-          (Lp_surgery.Refused
+          (Lp_merged_codes.Refused
              (Printf.sprintf
                 "%s: the window also measures %d declared residual rows, and %s; lay the program out on the \
                  canonical labels (--wires-per-block %d)"
@@ -138,30 +138,30 @@ let port_name (pc : Code.block) (factors : (Qppm_ast.pkind * int) list) : string
   Printf.sprintf "LpPort%s%s_%dx%d" tag pc.Code.name (lp_layers ()) (lp_copies ())
 
 (* [kinds]: the factors of each port part after the data part, in the builder's order: one factor a part for a
-   star (`Lp_surgery.build_star`), the factors of a port block for `Lp_surgery.build_ports` *)
-let star_shape code_of (pc : Code.block) (kinds : (Qppm_ast.pkind * int) list list) (st : Lp_surgery.star) :
-    shape =
+   star (`Lp_merged_codes.build_star`), the factors of a port block for `Lp_merged_codes.build_ports` *)
+let star_shape code_of (pc : Code.block) (kinds : (Qppm_ast.pkind * int) list list)
+    (st : Lp_merged_codes.star) : shape =
   let parts, system =
-    match st.Lp_surgery.parts with
+    match st.Lp_merged_codes.parts with
     | d :: ps when List.length ps = List.length kinds ->
         let shared = List.map2 (fun (p : surgery_part) fl -> (p.pname, port_name pc fl)) ps kinds in
         ( d :: List.map (fun (p : surgery_part) -> { p with pname = List.assoc p.pname shared }) ps,
           {
-            st.Lp_surgery.ssystem with
+            st.Lp_merged_codes.ssystem with
             srows =
               List.map
                 (function
                   | SrSlot (lo, hi, n) when List.mem_assoc n shared -> SrSlot (lo, hi, List.assoc n shared)
                   | r -> r)
-                st.Lp_surgery.ssystem.srows;
+                st.Lp_merged_codes.ssystem.srows;
           } )
-    | ps -> (ps, st.Lp_surgery.ssystem)
+    | ps -> (ps, st.Lp_merged_codes.ssystem)
   in
   let slots =
     List.concat_map (function SrSlot (lo, hi, p) -> List.init (hi - lo) (fun _ -> p) | _ -> []) system.srows
   in
   let anc =
-    st.Lp_surgery.bridges
+    st.Lp_merged_codes.bridges
     + List.fold_left
         (fun acc pn -> acc + (List.find (fun (p : surgery_part) -> p.pname = pn) parts).pancilla)
         0 slots
@@ -205,22 +205,23 @@ let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
         | None when !(Optional_passes.lp_windows.cell) ->
             let kc = env.orbits.nfree * env.orbits.ell in
             let b =
-              Lp_surgery.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code
+              Lp_merged_codes.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code
                 (List.map (fun l -> [ (letter, l) ]) labels)
             in
-            residual_rows env b.Lp_surgery.system.sname
+            residual_rows env b.Lp_merged_codes.system.sname
               (List.map
                  (function
                    | [ f ] -> (0, f)
                    | _ ->
                        raise
-                         (Lp_surgery.Refused (name ^ ": the window also measures a product of declared rows")))
-                 b.Lp_surgery.extra);
+                         (Lp_merged_codes.Refused
+                            (name ^ ": the window also measures a product of declared rows")))
+                 b.Lp_merged_codes.extra);
             {
-              decls = [ SPart b.Lp_surgery.part; SSystem b.Lp_surgery.system ];
-              sys = b.Lp_surgery.system.sname;
-              anc = b.Lp_surgery.part.pancilla;
-              rows = rows_of code_of [ b.Lp_surgery.part ] [ b.Lp_surgery.part.pname ];
+              decls = [ SPart b.Lp_merged_codes.part; SSystem b.Lp_merged_codes.system ];
+              sys = b.Lp_merged_codes.system.sname;
+              anc = b.Lp_merged_codes.part.pancilla;
+              rows = rows_of code_of [ b.Lp_merged_codes.part ] [ b.Lp_merged_codes.part.pname ];
             }
         | Some (pl, pi) when !(Optional_passes.lp_windows.cell) ->
             let pc =
@@ -228,12 +229,12 @@ let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
             in
             let kc = env.orbits.nfree * env.orbits.ell in
             let st =
-              Lp_surgery.build_star ~kc
+              Lp_merged_codes.build_star ~kc
                 ~port_kc:(if pc.name = env.code.name then kc else pc.k)
                 ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code pc
                 (List.map (fun l -> ((letter, l), (pl, pi))) labels)
             in
-            residual_rows env st.Lp_surgery.ssystem.sname st.Lp_surgery.sextra;
+            residual_rows env st.Lp_merged_codes.ssystem.sname st.Lp_merged_codes.sextra;
             star_shape code_of pc [ [ (pl, pi) ] ] st
         | None ->
             let b, _ =
@@ -316,12 +317,12 @@ let joint_shape env (items : (Qppm_ast.pkind * int * (Qppm_ast.pkind * int) opti
                 match env.port_code with Some c -> c | None -> failwith "surgery-windows: no port code"
               in
               let st =
-                Lp_surgery.build_star ~kc
+                Lp_merged_codes.build_star ~kc
                   ~port_kc:(if pc.name = env.code.name then kc else pc.k)
                   ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code pc
                   (List.map (fun (l, s, p) -> ((l, s), Option.get p)) items)
               in
-              if st.Lp_surgery.sextra <> [] then None
+              if st.Lp_merged_codes.sextra <> [] then None
               else
                 Some
                   (star_shape code_of pc
@@ -333,20 +334,20 @@ let joint_shape env (items : (Qppm_ast.pkind * int * (Qppm_ast.pkind * int) opti
             else if List.exists (fun (_, _, p) -> p <> None) items then None
             else begin
               let b =
-                Lp_surgery.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code
+                Lp_merged_codes.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code
                   (List.map (fun (l, s, _) -> [ (l, s) ]) items)
               in
-              if b.Lp_surgery.extra <> [] then None
+              if b.Lp_merged_codes.extra <> [] then None
               else
                 Some
                   {
-                    decls = [ SPart b.Lp_surgery.part; SSystem b.Lp_surgery.system ];
-                    sys = b.Lp_surgery.system.sname;
-                    anc = b.Lp_surgery.part.pancilla;
-                    rows = rows_of code_of [ b.Lp_surgery.part ] [ b.Lp_surgery.part.pname ];
+                    decls = [ SPart b.Lp_merged_codes.part; SSystem b.Lp_merged_codes.system ];
+                    sys = b.Lp_merged_codes.system.sname;
+                    anc = b.Lp_merged_codes.part.pancilla;
+                    rows = rows_of code_of [ b.Lp_merged_codes.part ] [ b.Lp_merged_codes.part.pname ];
                   }
             end
-          with Lp_surgery.Refused _ -> None
+          with Lp_merged_codes.Refused _ -> None
         in
         Option.iter (Hashtbl.replace shape_cache key) built;
         built
@@ -378,12 +379,12 @@ let ports_shape env (items : (Qppm_ast.pkind * int * (int * (Qppm_ast.pkind * in
       in
       let kc = env.orbits.nfree * env.orbits.ell in
       let st =
-        Lp_surgery.build_ports ~kc
+        Lp_merged_codes.build_ports ~kc
           ~port_kc:(if pc.name = env.code.name then kc else pc.k)
           ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) env.code pc
           (List.map (fun (l, s, p) -> ((l, s), p)) items)
       in
-      residual_rows env st.Lp_surgery.ssystem.sname st.Lp_surgery.sextra;
+      residual_rows env st.Lp_merged_codes.ssystem.sname st.Lp_merged_codes.sextra;
       (* the builder's port parts: the distinct factor lists of the port blocks, sorted *)
       let nslots = 1 + List.fold_left (fun acc (_, _, (sl, _)) -> max acc sl) (-1) items in
       let facs =
@@ -405,18 +406,19 @@ let readout_shape env (letter : Qppm_ast.pkind) (n : int) : shape =
       let name = Printf.sprintf "WR%s%d" (Qppm_ast.pkind_pretty letter) (Hashtbl.length shape_cache) in
       let kc = if pc.name = env.code.name then env.orbits.nfree * env.orbits.ell else pc.k in
       let b =
-        Lp_surgery.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) pc
+        Lp_merged_codes.build ~kc ~name ~layers:(lp_layers ()) ~copies:(lp_copies ()) pc
           (List.init n (fun j -> [ (letter, j) ]))
       in
-      if b.Lp_surgery.extra <> [] then
+      if b.Lp_merged_codes.extra <> [] then
         raise
-          (Lp_surgery.Refused (name ^ ": the readout of a port block also measures a declared residual row"));
+          (Lp_merged_codes.Refused
+             (name ^ ": the readout of a port block also measures a declared residual row"));
       let s =
         {
-          decls = [ SPart b.Lp_surgery.part; SSystem b.Lp_surgery.system ];
-          sys = b.Lp_surgery.system.sname;
-          anc = b.Lp_surgery.part.pancilla;
-          rows = rows_of (fun _ -> pc) [ b.Lp_surgery.part ] [ b.Lp_surgery.part.pname ];
+          decls = [ SPart b.Lp_merged_codes.part; SSystem b.Lp_merged_codes.system ];
+          sys = b.Lp_merged_codes.system.sname;
+          anc = b.Lp_merged_codes.part.pancilla;
+          rows = rows_of (fun _ -> pc) [ b.Lp_merged_codes.part ] [ b.Lp_merged_codes.part.pname ];
         }
       in
       Hashtbl.replace shape_cache key s;

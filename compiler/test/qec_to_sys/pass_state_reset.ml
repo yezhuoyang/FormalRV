@@ -50,8 +50,8 @@ let kept : (string * (string * string) list) list =
         ("lemmas_ref", "a hook wired at start-up");
       ] );
     ("linear_terms.ml", [ ("split_ref", "a hook wired at start-up") ]);
-    ( "sysc_prove.ml",
-      [ ("aux_ge", "a hook wired at start-up"); ("sum_bodies_equal", "a hook wired at start-up") ] );
+    ("prover_facts.ml", [ ("aux_ge", "a hook wired at start-up") ]);
+    ("prover_polynomials.ml", [ ("sum_bodies_equal", "a hook wired at start-up") ]);
     ( "sysc_machine.ml",
       [
         ("factory_holds", "an option flag the driver assigns every pass");

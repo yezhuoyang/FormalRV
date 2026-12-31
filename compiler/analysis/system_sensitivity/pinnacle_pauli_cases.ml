@@ -245,7 +245,7 @@ let () =
           (try
              f ();
              false
-           with Qec_surgery_certificate.Invalid _ -> true)
+           with Surgery_parts.Invalid _ -> true)
       in
       List.iteri
         (fun index ((site : P.measurement_site), la, ra) ->
@@ -278,11 +278,11 @@ let () =
           let codes, reread = Qec_text_input.parse_catalog catalog in
           require "two-slot catalog roundtrip retains original code, slots, products and masks"
             (codes = [ code ] && reread = declarations);
-          let views = List.map (fun p -> (p.pname, Qec_surgery_certificate.check_part codes p)) parts in
-          ignore (Qec_surgery_certificate.check_system views system);
+          let views = List.map (fun p -> (p.pname, Surgery_parts.check_part codes p)) parts in
+          ignore (Surgery_system.check_system views system);
           refused "without bridges the joint provider incorrectly measures both halves" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    {
                      system with
                      sbridges = 0;
@@ -290,7 +290,7 @@ let () =
                    }));
           refused "duplicate bridge endpoint is rejected" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    {
                      system with
                      srows =
@@ -322,18 +322,18 @@ let () =
           in
           refused "corrupted cross-slot bridge readout mask is rejected" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    {
                      system with
                      srows = List.map (fun row -> if row = frame_row then damaged else row) system.srows;
                    }));
           refused "cross-slot logical frame coverage is required" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    { system with srows = List.filter (function SrBy _ -> false | _ -> true) system.srows }));
           refused "catalog construction does not enable the unsupported two-slot cycle protocol" (fun () ->
               ignore
-                (Qec_surgery_certificate.select_graph_protocol ~codes ~parts ~system
+                (Surgery_parts.select_graph_protocol ~codes ~parts ~system
                    ~check_rows:
                      (List.length g.parent_checks + List.length g.vertex_checks + List.length g.gauge_checks)
                    ()));

@@ -902,7 +902,7 @@ let () =
                      Printf.sprintf "%s %d" fam
                        (List.length (List.filter (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam = fam) layers)))
                    families))
-             (match Lower_alloc.cover_codes () with
+             (match Alloc_state.cover_codes () with
              | [] -> ""
              | cs -> "; declared " ^ String.concat ", " (List.map (fun (c : Code.block) -> c.Code.name) cs)));
         (* `reset-read`: the side condition of every application, proved from the unit's own

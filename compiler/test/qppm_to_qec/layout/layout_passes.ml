@@ -100,7 +100,7 @@ let () =
   (* L4's unit-local memo must never reuse membership across changed contexts.
      Use the real operand selector and membership prover, including refusals. *)
   let make_env () =
-    Lower_passes.selection_env
+    Lower_gadget.selection_env
       { (Lowering_context.ctx_of_code Code.steane) with Lowering_context.layout = Some layout }
       ~gadget:false
   in

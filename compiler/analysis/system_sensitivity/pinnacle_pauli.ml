@@ -463,7 +463,7 @@ let declared_seed_provider ~name family ~axis ~logical =
       srows = [ SrSlot (0, 1, name); SrProduct (0, [ (0, 0) ]) ];
     }
   in
-  ignore (Qec_surgery_certificate.check_part [ code ] part);
+  ignore (Surgery_parts.check_part [ code ] part);
   ({ Surgery_generator.part; system }, g)
 
 let declared_seed_catalog ?blocks family =
@@ -566,8 +566,8 @@ let declared_seed_pair_provider ~name family ~left:(la, li) ~right:(ra, ri) =
         @ bys;
     }
   in
-  let views = List.map (fun p -> (p.pname, Qec_surgery_certificate.check_part [ code ] p)) parts in
-  ignore (Qec_surgery_certificate.check_system views bsystem);
+  let views = List.map (fun p -> (p.pname, Surgery_parts.check_part [ code ] p)) parts in
+  ignore (Surgery_system.check_system views bsystem);
   (* Reuse the ordinary serializer and declarations reader; never publish the
      packed algebra code as a replacement for the two participating slots. *)
   ignore (C.checked_catalog ~surgery:(List.map (fun p -> SPart p) parts @ [ SSystem bsystem ]) [ code ]);
@@ -1009,7 +1009,7 @@ let lower_symbolic_data ~name ~rounds ~families ~requires body =
                 layout = Some layout;
               }
             in
-            let env = Lower_passes.selection_env context ~gadget:false in
+            let env = Lower_gadget.selection_env context ~gadget:false in
             (Lower_select.select env (Lower_desugar.desugar body), !Code_layout.obligations)))
   in
   let helpers = ref [] and rows = ref 0 and templates = ref 0 in

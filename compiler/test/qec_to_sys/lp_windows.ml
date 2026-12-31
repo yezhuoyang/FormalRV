@@ -446,7 +446,7 @@ let lower_with ?(source = program) (code : Code.block) sym ~trips options =
         try
           let r, log = Surgery_windows_pass.lower_with_windows ~lower ~syms in
           Ok (Qec_print.render r.Rules1.file, log)
-        with Lp_surgery.Refused m -> Error m)
+        with Lp_merged_codes.Refused m -> Error m)
   in
   (serial, result)
 
@@ -1107,13 +1107,13 @@ let () =
    check
      "port-lanes: side by side a trip's two blocks are neighbours; in lanes the first blocks of all trips \
       come before the second"
-     (at Window_rewrite.relocate (blk 10) = Some "2*v + 100"
-     && at Window_rewrite.relocate (blk 11) = Some "2*v + 101"
-     && at Window_rewrite.relocate_lanes (blk 10) = Some "v + 100"
-     && at Window_rewrite.relocate_lanes (blk 11) = Some "v + 108"
-     && at Window_rewrite.relocate_lanes (blk 12) = None);
+     (at Window_ports.relocate (blk 10) = Some "2*v + 100"
+     && at Window_ports.relocate (blk 11) = Some "2*v + 101"
+     && at Window_ports.relocate_lanes (blk 10) = Some "v + 100"
+     && at Window_ports.relocate_lanes (blk 11) = Some "v + 108"
+     && at Window_ports.relocate_lanes (blk 12) = None);
    let band j w = { lo = blk j; hi = blk (j + w) } in
-   let named p = Window_rewrite.blockwise "v" 0 8 ~pitch:2 ~l:10 ~h:12 p in
+   let named p = Window_ports.blockwise "v" 0 8 ~pitch:2 ~l:10 ~h:12 p in
    check
      "port-lanes: blocks prepared one at a time may go in lanes; a magic state on both, or a band the trip \
       does not index, may not"

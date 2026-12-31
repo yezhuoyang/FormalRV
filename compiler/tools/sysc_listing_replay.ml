@@ -200,7 +200,7 @@ let () =
           "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets
         else String.split_on_char ',' l
       in
-      let sr = { Declared_spans.span_proved = 0; span_not_compared = 0; span_open = [] } in
+      let sr = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
       let t0 = Unix.gettimeofday () in
       Declared_spans.c6_spans
         ~dur:(Scope_order.durations_of checked.Listing_report.lmachine)
@@ -208,14 +208,14 @@ let () =
         ?program:(if List.mem "program" only then Some file.Sys_ast.body else None)
         sr file.Sys_ast.gadgets;
       Printf.printf "C6 spans (%s): %d proved, %d not compared, %d not proved, %.1f s\n" l
-        sr.Declared_spans.span_proved sr.Declared_spans.span_not_compared
-        (List.length sr.Declared_spans.span_open)
+        sr.Presence_bounds.span_proved sr.Presence_bounds.span_not_compared
+        (List.length sr.Presence_bounds.span_open)
         (Unix.gettimeofday () -. t0);
       if !Allocation_overlap.c6_point_proved > 0 then
         Printf.printf "C6 spans at the parameter point: %d of those\n" !Allocation_overlap.c6_point_proved;
       List.iteri
         (fun i m -> if i < 400 then print_endline ("C6 SPAN DETAIL: " ^ m))
-        (List.rev sr.Declared_spans.span_open);
+        (List.rev sr.Presence_bounds.span_open);
       exit 3
   | None -> ());
   (* SYSC_REPLAY_K6=a,b: only K6 with the C6 dependences on these units (`program` for the
@@ -344,7 +344,7 @@ let () =
         in
         let chosen n = match only with None -> true | Some l -> List.mem n l in
         let dur = Scope_order.durations_of checked.Listing_report.lmachine in
-        (let sr = { Declared_spans.span_proved = 0; span_not_compared = 0; span_open = [] } in
+        (let sr = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
          let t0 = Unix.gettimeofday () in
          (match only with
          | None -> Declared_spans.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets
@@ -353,8 +353,8 @@ let () =
                ?program:(if List.mem "program" l then Some file.Sys_ast.body else None)
                sr file.Sys_ast.gadgets);
          Printf.printf "C6 spans (before trips): %d proved, %d not compared, %d not proved, %.1f s\n%!"
-           sr.Declared_spans.span_proved sr.Declared_spans.span_not_compared
-           (List.length sr.Declared_spans.span_open)
+           sr.Presence_bounds.span_proved sr.Presence_bounds.span_not_compared
+           (List.length sr.Presence_bounds.span_open)
            (Unix.gettimeofday () -. t0);
          if !Allocation_overlap.c6_point_proved > 0 then
            Printf.printf "C6 spans at the parameter point: %d of those\n%!"
@@ -576,18 +576,18 @@ let () =
               Printf.eprintf "[l3 open] %d chars: %s%s%!" (String.length m)
                 (if String.length m > 600 then String.sub m 0 600 ^ " ..." else m)
                 (String.make 1 (Char.chr 10)))
-            r.Record_discipline.open_units;
+            r.Record_items.open_units;
           (Printf.sprintf
              "%d decode bands tiled; order: %d proved, %d open; %d not tiled, %d not decoded, %d open units"
-             r.Record_discipline.tiled r.Record_discipline.order_proved
-             (List.length r.Record_discipline.order_open)
-             (List.length r.Record_discipline.untiled)
-             (List.length r.Record_discipline.undecoded)
-             (List.length r.Record_discipline.open_units)
-          ^ Printf.sprintf ", %d unmatched units" (List.length r.Record_discipline.unmatched_units))
-          :: List.map (fun x -> "order open: " ^ x) r.Record_discipline.order_open
-          @ List.map (fun x -> "NOT TILED: " ^ x) r.Record_discipline.untiled
-          @ List.map (fun x -> "NOT DECODED: " ^ x) r.Record_discipline.undecoded)
+             r.Record_items.tiled r.Record_items.order_proved
+             (List.length r.Record_items.order_open)
+             (List.length r.Record_items.untiled)
+             (List.length r.Record_items.undecoded)
+             (List.length r.Record_items.open_units)
+          ^ Printf.sprintf ", %d unmatched units" (List.length r.Record_items.unmatched_units))
+          :: List.map (fun x -> "order open: " ^ x) r.Record_items.order_open
+          @ List.map (fun x -> "NOT TILED: " ^ x) r.Record_items.untiled
+          @ List.map (fun x -> "NOT DECODED: " ^ x) r.Record_items.undecoded)
   | None -> ());
   if !partial then exit 3;
   let t0 = Unix.gettimeofday () in
@@ -596,11 +596,11 @@ let () =
       List.iter print_endline lines;
       (* the spans' open obligations in full (the report shows the first 12) *)
       if Sys.getenv_opt "SYSC_SPAN_DETAIL" = Some "1" then begin
-        let sr = { Declared_spans.span_proved = 0; span_not_compared = 0; span_open = [] } in
+        let sr = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
         Declared_spans.c6_spans
           ~dur:(Scope_order.durations_of checked.Listing_report.lmachine)
           ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
-        List.iter (fun m -> print_endline ("C6 SPAN DETAIL: " ^ m)) (List.rev sr.Declared_spans.span_open)
+        List.iter (fun m -> print_endline ("C6 SPAN DETAIL: " ^ m)) (List.rev sr.Presence_bounds.span_open)
       end;
       let r = Kept_schedule.c6_report in
       List.iteri
