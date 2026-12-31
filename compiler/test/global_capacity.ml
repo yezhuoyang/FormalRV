@@ -103,6 +103,13 @@ let () =
     match Rules2.compile ~m:Rules2.default_machine Code.steane input with
     | _ -> failwith "global capacity: contradictory header accepted"
     | exception Rules2.Refuse2 _ -> ()) [Lit 0;Lit 1;Add(Var "n",Lit 1)];
+  let odd header={safe with
+      Qec_ast.prog_formals=[Qec_ast.FFam(Code.steane.Code.name,Add(Mul(Lit 2,Var "n"),Lit 1),"LogicData")];
+      prog_q=Some header} in
+  require "a header in normal form is the width as written"
+    (Result.is_ok (Qec_data_capacity.admit (odd (Add(Mul(Var "n",Lit 2),Lit 1)))));
+  require "one block more is another width"
+    (Result.is_error (Qec_data_capacity.admit (odd (Add(Mul(Var "n",Lit 2),Lit 2)))));
   let legacy={safe with prog_formals=[];prog_q=None} in
   require "unknown legacy width is distinct from explicitly zero"
     (Result.map Qec_data_capacity.blocks (Qec_data_capacity.admit legacy)=Ok None &&

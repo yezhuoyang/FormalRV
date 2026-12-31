@@ -1176,6 +1176,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name shifted_maintenance)
+ (modules shifted_maintenance)
+ (libraries formalrv_compile))
+
+(test
  (name local_round_tiles)
  (modules local_round_tiles)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec)
