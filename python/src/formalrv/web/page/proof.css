@@ -36,6 +36,13 @@
 .pf-theorem,.pf-lean{margin:5px 0;overflow-x:auto}.pf-theorem summary{font:600 .78rem ui-monospace,Consolas,monospace;color:var(--blue);cursor:pointer}.pf-theorem p{color:var(--muted);margin:4px 0;font-size:.8rem}
 .pf-lean summary,.pf-notation summary{color:var(--muted);cursor:pointer;font-size:.8125rem}.pf-lean pre{white-space:pre-wrap;overflow-wrap:anywhere;font:.75rem/1.6 ui-monospace,Consolas,monospace;margin:6px 0 0}
 .pf-comment{margin:12px 0;padding:10px 12px;border-left:3px solid #e8a317;background:#fffaf0}.pf-ai{font-size:.72rem;font-weight:600;color:#8c5d13}
+.pf-summary{margin:11px 0 0}.pf-comment p{margin:3px 0 0}
+.pf-words{grid-column:2/-1;padding-left:calc(var(--depth)*26px);color:#8c5d13;font-size:.85rem;line-height:1.5;margin:-3px 0 5px}
+.pf-title-part{font-weight:600;color:#8c5d13}.pf-line.is-part{background:#fffaf0;margin:3px 0}.pf-line.is-part.is-chosen{background:#ffeec2}
+.pf-inside{margin:2px 0 6px 34px;border-left:2px solid #f0d9a6;padding-left:4px}
+.pf-ask{margin-top:14px}.pf-ask button{border:1px solid #98b9ff;color:var(--blue);background:#f4f8ff;border-radius:6px;padding:6px 11px;font-weight:600;font-size:.82rem}
+.pf-ask pre{white-space:pre-wrap;background:#f9fbfe;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:.78rem/1.6 ui-monospace,Consolas,monospace;margin:6px 0 0}.pf-ask p{margin:0}
+.pf-notation pre{white-space:pre-wrap;font:.78rem/1.65 ui-monospace,Consolas,monospace;margin:8px 0 0}
 .pf-notation{margin:16px 0 0 42px}
 .pf-where{display:grid;gap:6px;margin:6px 0 0 42px}.pf-notation .pf-where{margin-left:0}.pf-where-row{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:16px;align-items:center;overflow-x:auto}
 /* Derivations: premises over a bar over the conclusion, the rule at the right end of the bar. */

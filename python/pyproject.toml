@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "formalrv"
-version = "0.1.0"
+version = "0.2.0"
 description = "Write, compile, check and draw fault-tolerant quantum programs"
 readme = "README.md"
 license = "MIT"
@@ -26,8 +26,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-notebook = ["anywidget"]
-dev = ["pytest", "ruff"]
+notebook = ["anywidget", "ipykernel", "mcp>=2,<3; python_version >= '3.11'"]
+dev = ["pytest", "pytest-xdist", "nbclient", "ruff"]
 
 [project.urls]
 Homepage = "https://formalrv.org"
@@ -38,11 +38,20 @@ Changelog = "https://github.com/yezhuoyang/FormalRV/blob/main/CHANGELOG.md"
 where = ["src"]
 
 [tool.setuptools.package-data]
-formalrv = ["py.typed", "bin/*", "web/**/*"]
+formalrv = ["py.typed", "bin/*", "web/**/*", "skill/**/*.md", "notebook/lab/**/*"]
+
+# The bar for the AI agent in JupyterLab and Notebook 7, which look for extensions there.
+[tool.setuptools.data-files]
+"share/jupyter/labextensions/@formalrv/notebook" = [
+    "src/formalrv/notebook/lab/install.json",
+    "src/formalrv/notebook/lab/package.json",
+]
+"share/jupyter/labextensions/@formalrv/notebook/static" = ["src/formalrv/notebook/lab/static/remoteEntry.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["browser: needs JupyterLab, Playwright and a browser"]
 
 [tool.ruff]
 line-length = 100
@@ -52,4 +61,5 @@ select = ["E", "F", "I", "B", "UP", "D1"]
 ignore = ["D105", "D107"]
 
 [tool.ruff.lint.per-file-ignores]
-"{tests,notebooks}/*" = ["B018", "D1"]
+"{tests,notebooks}/**" = ["B018", "D1"]
+"{src/formalrv,tests}/notebook/*" = ["E501"]  # texts for a person and for an agent

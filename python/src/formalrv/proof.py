@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterator, Mapping
+from copy import copy
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
@@ -172,6 +173,28 @@ class Line:
         return str(self.forms[HOARE])
 
 
+@dataclass(frozen=True)
+class Part:
+    """Several steps seen as one, with the states before the first and after the last of them."""
+
+    title: str
+    before: Line
+    after: Line
+    steps: tuple[Line, ...]
+
+    @property
+    def number(self) -> str:
+        """`1–3`, or `4` for a part of one step."""
+        first, last = self.steps[0].number, self.steps[-1].number
+        return first if first == last else f"{first}–{last}"
+
+    @property
+    def source(self) -> tuple[int, int] | None:
+        """The lines of the listing."""
+        places = [line.source for line in self.steps if line.source]
+        return (min(a for a, _ in places), max(b for _, b in places)) if places else None
+
+
 def _forms(make: Callable[[], Layout]) -> dict[str, Layout]:
     return {style: styled(style, make) for style in STYLES}
 
@@ -181,7 +204,11 @@ class Proof:
 
     A notebook shows the interactive page; `print(proof)` gives text, `proof.latex` the outline for
     a paper, and `proof.show()` opens the page in a browser.  `proof.lemmas` holds the proofs of
-    the triples that it uses, and `proof.explain()` asks your own AI agent for comments.
+    the triples that it uses.
+
+    `proof.explain()` asks your own AI agent about it, in a notebook.  The agent answers with
+    `proof.annotate`: words of its own beside the steps, and an overview in which several steps are
+    one.  The formulas always come from Lean.
     """
 
     def __init__(
@@ -190,12 +217,16 @@ class Proof:
         holds: str = "",
         comments: Mapping | None = None,
         qubits: int | None = None,
+        lean: str = "",
     ):
-        """`qubits` tells where the records of a program begin, if it has any."""
+        """`qubits` tells where the records of a program begin; `lean` is the text of the theorem."""
         self._data = data if qubits is None else with_records(data, qubits)
         self.name: str = data["name"]
         self.holds = holds
+        self.lean = lean
         self.comments = dict(comments or {})
+        self.summary = ""
+        self.parts: tuple[Part, ...] = ()
 
     @property
     def doc(self) -> str:
@@ -246,6 +277,74 @@ class Proof:
         shared = {key: self._data[key] for key in ("rules", "lemmas", "definitions")}
         return Proof({**shared, **data, "name": name}, self.holds, self.comments)
 
+    # Words beside the proof
+
+    def annotate(
+        self,
+        summary: str = "",
+        steps: Mapping[int | str, str] | None = None,
+        parts: Mapping[str, int | tuple[int, int]] | None = None,
+    ) -> Proof:
+        """The same proof with comments, which are marked as comments that Lean does not check.
+
+        `summary` says what the proof shows, in a sentence or two.  `steps` gives words for steps by
+        their numbers.  `parts` is a shorter version: titles with the first and the last step of
+        each part.  The states between the parts are those of the proof.
+
+            proof.annotate(
+                "Measuring two qubits moves the state to the third.",
+                steps={1: "H splits qubit 1 into two equal branches."},
+                parts={"Share a Bell pair": (1, 2), "Measure": (3, 6), "Correct": (7, 8)},
+            )
+        """
+        new = copy(self)
+        new.__dict__.pop("lemmas", None)  # they carry the comments, too
+        new.summary = summary or self.summary
+        new.comments = {**self.comments}
+        known = {proof.key(line) for proof in (self, *self.lemmas) for line in proof.lines}
+        for number, words in (steps or {}).items():
+            key = str(number) if ":" in str(number) else f"{short(self.name)}:{number}"
+            if key not in known:
+                numbers = ", ".join(line.number for line in self.lines if line.number)
+                raise ValueError(f"the proof has no step {number}; its steps are {numbers}")
+            new.comments[key] = words
+        if parts:
+            new.parts = tuple(self._grouped(parts))
+        return new
+
+    def _grouped(self, parts: Mapping[str, int | tuple[int, int]]) -> Iterator[Part]:
+        lines = self.lines
+        end = next((n for n, line in enumerate(lines) if line.kind == "fact"), len(lines))
+        top = [n for n in range(end) if lines[n].number and not lines[n].depth]
+        numbers = [lines[n].number for n in top]
+        if not top:
+            raise ValueError("this proof has no steps to group")
+
+        def state(start: int, stop: int) -> Line:
+            return [x for x in lines[start:stop] if x.kind == "assertion" and not x.depth][-1]
+
+        at = 0
+        for title, steps in parts.items():
+            first, last = steps if isinstance(steps, tuple) else (steps, steps)
+            wanted = numbers[at] if at < len(numbers) else "none"
+            if str(first) != wanted or str(last) not in numbers[at:]:
+                raise ValueError(
+                    f"the parts cover the steps {', '.join(numbers)} in this order: "
+                    f"{title!r} begins at {wanted} and ends at one of them"
+                )
+            start, at = top[at], numbers.index(str(last)) + 1
+            stop = top[at] if at < len(top) else end
+            inside = tuple(line for line in lines[start:stop] if line.number)
+            yield Part(title, state(0, start), state(start, stop), inside)
+        if at < len(numbers):
+            raise ValueError(f"the steps from {numbers[at]} on are in no part")
+
+    def explain(self, wish: str = "") -> None:
+        """Ask your own AI agent about this proof; it works in the notebook, below the cell."""
+        from .notebook import explain
+
+        explain(self, wish)
+
     def theorem(self, name: str) -> tuple[Layout | None, Layout, str] | None:
         """A rule or a theorem that a line names: its hypotheses, its statement and its comment."""
         data = self._data["rules"].get(name) or self._data["lemmas"].get(name)
@@ -271,7 +370,20 @@ class Proof:
         if self.given:
             given = str(self.given)
             out.append(f"  {given[0].upper()}{given[1:]}:")
-        out += [f"    {self.statement}", "", f"Proof.  {self.holds}".rstrip(), *self._text()]
+        out.append(f"    {self.statement}")
+        if self.summary:
+            out += ["", f"In short (AI comment): {self.summary}"]
+        if self.parts:
+            wide = max(len(part.number) for part in self.parts) + 2
+            out += [
+                "",
+                f"Overview.  {self.holds}".rstrip(),
+                f"  {'':{wide}}  {self.parts[0].before}",
+            ]
+            for part in self.parts:
+                number = f"({part.number})"
+                out += [f"  {number:>{wide}}  {part.title}", f"  {'':{wide}}  {part.after}"]
+        out += ["", f"Proof.  {self.holds}".rstrip(), *self._text()]
         for lemma in self.lemmas:
             out += ["", f"Lemma {short(lemma.name)}. {lemma.doc}".rstrip(), *lemma._text()]
         signs = {str(sign): what for part in (self, *self.lemmas) for sign, what in part.notation}
@@ -295,7 +407,7 @@ class Proof:
 
     def key(self, line: Line) -> str:
         """The name of a numbered line, for comments on it."""
-        return f"{short(self.name)}:{line.number}" if line.number else ""
+        return f"{short(self.name)}:{line.number}"
 
     @cached_property
     def latex(self) -> str:
@@ -537,4 +649,4 @@ def _constants(data) -> Iterator[str]:
             yield from _constants(one)
 
 
-__all__ = ["Line", "Proof", "Reason", "given", "rule_text", "short"]
+__all__ = ["Line", "Part", "Proof", "Reason", "given", "rule_text", "short"]

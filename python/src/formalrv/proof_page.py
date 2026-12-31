@@ -11,6 +11,7 @@ from .proof import (
     _RULES,
     STYLES,
     Line,
+    Part,
     Proof,
     _forms,
     _is_triple,
@@ -27,7 +28,25 @@ def page_state(proof: Proof) -> dict:
     """The proof and the lemmas that it uses, as the page reads them."""
     parts = [proof, *proof.lemmas]
     places = {part.name: at for at, part in enumerate(parts)}
-    return {"holds": proof.holds, "proofs": [_part(part, places) for part in parts]}
+    return {
+        "holds": proof.holds,
+        "summary": proof.summary,
+        "overview": [_group(part) for part in proof.parts],
+        "lean": proof.lean,
+        "proofs": [_part(part, places) for part in parts],
+    }
+
+
+def _group(part: Part) -> dict:
+    """A part of the overview: its title, and the states before and after it."""
+    return {
+        "number": part.number,
+        "title": part.title,
+        "source": part.source,
+        "steps": [line.number for line in part.steps],
+        "before": _both(part.before.forms),
+        "after": _both(part.after.forms),
+    }
 
 
 def _part(proof: Proof, places: Mapping[str, int]) -> dict:

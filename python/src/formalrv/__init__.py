@@ -1,6 +1,6 @@
 """FormalRV: write, compile, check and draw fault-tolerant quantum programs."""
 
-from . import examples, machines
+from . import dirac, examples, machines
 from .compilation import Compilation, Verdict
 from .document import Document
 from .explorer import Explorer, explore
@@ -39,11 +39,13 @@ from .expr import (
     syndrome,
     total,
 )
-from .lean import Lean, LeanError
+from .lean import ClaimError, Lean, LeanError, Theorem
 from .machine import Factory, Machine
+from .manual import guide
 from .papers import designs, papers
 from .pauli import X, Y, Z, angle, logic, logic_ancilla
 from .prog import Prog
+from .proof import Proof
 from .qec import PLUS, Y_PLUS, ZERO, Qec
 from .qppm import AUTO_CCZ_STATE, CCZ_STATE, T_STATE, Y_STATE, Qppm
 from .source import IDENTITY, shift, surface
@@ -62,6 +64,7 @@ __all__ = [
     "Y_STATE",
     "Z",
     "ZERO",
+    "ClaimError",
     "Compilation",
     "CompileError",
     "Document",
@@ -71,9 +74,11 @@ __all__ = [
     "LeanError",
     "Machine",
     "Prog",
+    "Proof",
     "Qec",
     "Qppm",
     "Sys",
+    "Theorem",
     "ToolchainError",
     "Verdict",
     "anc",
@@ -84,11 +89,13 @@ __all__ = [
     "data",
     "designs",
     "dim",
+    "dirac",
     "every",
     "examples",
     "exp",
     "explore",
     "floor",
+    "guide",
     "iff",
     "ilog2",
     "implies",
@@ -120,3 +127,17 @@ __all__ = [
     "syndrome",
     "total",
 ]
+
+
+def load_ipython_extension(shell) -> None:
+    """``%load_ext formalrv``: ``%%ask`` for your own AI agent, and ``%%lean``."""
+    from .notebook import load_ipython_extension as load
+
+    load(shell)
+
+
+def unload_ipython_extension(shell) -> None:
+    """``%unload_ext formalrv``."""
+    from .notebook import unload_ipython_extension as unload
+
+    unload(shell)

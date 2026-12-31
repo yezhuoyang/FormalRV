@@ -1,0 +1,54 @@
+# Compiling, and what the machine needs
+
+```python
+import dataclasses
+
+import formalrv as frv
+from formalrv import machines
+
+prog = frv.Prog()
+prog.code(frv.surface(d=3))
+
+
+@prog.program
+def pair():
+    prog.wires(q=2)
+    prog.h(0)
+    prog.cx(0, 1)
+
+
+done = prog.compile(machines.EXAMPLE)
+done
+```
+
+As the last line of a cell this shows every pass, what it changed, and the verdict. Its text gives the verdict, the length of each layer, and the peak use of each resource against the machine.
+
+* `done.verdict.valid`, `.qubits` (peak of physical qubits), `.seconds` (time of one run), `.report` (everything).
+* `done.prog`, `done.qppm`, `done.qec`, `done.sys` are programs, drawn as the last line of a cell.
+* `prog.compile(machine, point={n: 4})` for a program with sizes. Without a machine the compile stops at `.qec`.
+* `prog.code(frv.surface(d=5))` sets the code and its distance. The compiler does not choose the distance for an error rate, and the verdict says nothing about the logical error rate.
+
+`machines.EXAMPLE` is a small machine: 9,739 qubits, one factory for magic states, five decoders. Another one:
+
+```python
+bigger = dataclasses.replace(
+    machines.EXAMPLE, qubits=20_000, decoders=10, classical_data_bandwidth=256
+)
+prog.compile(bigger).verdict
+```
+
+`print(machines.EXAMPLE)` lists the fields: `qubits`, `decoders`, `factories`, `classical_data_bandwidth` (bits/µs), `qubit_routing_bandwidth` and `ancilla_bandwidth` (qubits/µs), `max_parallel_gates`, and the times of the operations in ns. To see what limits a program, change one of them and compile again. `machines.EXAMPLE` allows one gate at a time (`max_parallel_gates=1`): the time falls when it is raised only if the schedule can use it, so measure it.
+
+## How to say it
+
+"857 qubits and 3.2 ms on the example machine, d = 3" is a verdict of the VM about one schedule: an upper bound. It is no statement that the algorithm needs this much, and none about errors. Do not multiply a small program up to a large one, and do not compare it with a paper on other terms.
+
+## If it is refused
+
+`CompileError` has the message of the stage. Read it as a fact about the program, not as an obstacle:
+
+* *"… exceeds the live-qubit budget"*, *"capacity"*: the machine is too small. Say which resource, and by how much.
+* *"… refused: not proved … at every valuation"*: the compiler could not follow the sizes. Write the program for one size, with a Python loop.
+* A gadget name with a file and a line: the statement there is wrong.
+
+`error.compilation` holds the stages up to the refusal and can be shown.

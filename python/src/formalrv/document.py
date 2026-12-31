@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 LAYERS = ("prog", "qppm", "qec", "sysprog")
+SHORT = 60  # lines of a program that are shown with its name
 
 
 class Document:
@@ -33,8 +34,11 @@ class Document:
         return self.source()
 
     def __repr__(self) -> str:
-        lines = len(self.source().splitlines())
-        return f"<{type(self).__name__}: a .{self.layer} program of {lines} lines>"
+        """What it is, and the text if it is short."""
+        text = self.source().rstrip()
+        lines = len(text.splitlines())
+        title = f"<{type(self).__name__}: a .{self.layer} program of {lines} lines>"
+        return title if lines > SHORT else f"{title}\n{text}"
 
     def write(self, path: Path | str) -> Path:
         """Write the text to a file and return its path."""

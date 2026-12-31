@@ -236,6 +236,9 @@ class Ket(Term):
             raise TypeError("write the coefficient of a state on its left: 2 * ket(...)")
         return Ket(f"{self.within(TENSOR)} ⊗ {other.within(TIMES)}", TENSOR)
 
+    def __truediv__(self, scale):
+        return (1 / num(scale)) * self
+
     def __rmul__(self, other):
         return Ket(f"{num(other).within(TIMES)} * {self.within(NEGATE)}", TIMES)
 

@@ -178,7 +178,9 @@ class Theorem:
             raise LeanError(
                 f"{self.name} is not a triple of the Hoare logic; `source` holds its Lean proof"
             )
-        return Proof(self.derivation, self.holds, qubits=self.qubits)
+        axioms = ", ".join(self.axioms) or "none"
+        text = f"{self.source}\n\n-- axioms: {axioms}"
+        return Proof(self.derivation, self.holds, qubits=self.qubits, lean=text)
 
     @property
     def standard(self) -> bool:
@@ -187,6 +189,8 @@ class Theorem:
 
     def __str__(self) -> str:
         axioms = ", ".join(self.axioms) or "none"
+        if self.derivation is not None:
+            return f"{self.proof}\n\nAxioms: {axioms}"
         parts = [
             self.doc and self.doc.strip(),
             f"{self.kind} {self.statement}",

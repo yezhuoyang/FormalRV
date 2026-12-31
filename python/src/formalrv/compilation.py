@@ -61,7 +61,7 @@ class Verdict:
         return f"{self.status}: {self.report.get('message') or self.report.get('code') or ''}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, repr=False)
 class Compilation:
     """One compile, from the source down to the last stage that ran.
 
@@ -70,6 +70,28 @@ class Compilation:
 
     trace: Mapping = field(repr=False)
     verdict: Verdict | None = None
+
+    def __str__(self) -> str:
+        """The verdict, what each layer came to, and what the schedule needs of the machine."""
+        verdict = str(self.verdict or self.trace["result"]["status"])
+        lengths = (
+            f".{name} {len(text.splitlines())} lines" for name, text in self.trace["layers"].items()
+        )
+        out = [verdict, f"  {' → '.join(lengths)}"]
+        if self.verdict and self.verdict.valid:
+            has = self.verdict.report["machine"]
+            needs = self.verdict.report["service_reservations"]
+            peaks = {"qubits": self.verdict.qubits, **needs}
+            used = (
+                f"{name} {peak:,} of {has[name]['value']:,}"
+                for name, peak in peaks.items()
+                if name in has
+            )
+            out.append(f"  at the peak: {', '.join(used)}")
+        out += [f"  {one['stage']}: {one['message']}" for one in self.trace["diagnostics"]]
+        return "\n".join(out)
+
+    __repr__ = __str__
 
     def _layer(self, name: str) -> Document | None:
         text = self.trace["layers"].get(name)

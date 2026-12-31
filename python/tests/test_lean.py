@@ -1,21 +1,9 @@
 """What Lean says about a program; needs a checkout with a built library."""
 
-import os
-
 import pytest
 from programs import deutsch_jozsa
 
-from formalrv import Lean, LeanError, Prog, Qppm, dim
-
-HOME = os.environ.get("FORMALRV_HOME")
-
-
-@pytest.fixture(scope="module")
-def lean():
-    try:
-        return Lean()
-    except Exception as missing:
-        pytest.skip(str(missing))
+from formalrv import LeanError, Prog, Qppm, dim
 
 
 def test_a_program_with_sizes(lean):

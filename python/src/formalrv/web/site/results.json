@@ -1,0 +1,424 @@
+{
+ "revision": "2ec6c6145930c3895ff21adfa679e398ad7a71fa",
+ "date": "2026-12-06",
+ "papers": {
+  "gidney-ekera-2021": {
+   "name": "Gidney–Ekerå 2021",
+   "variant": null,
+   "problem": "RSA-2048",
+   "hardware": "Superconducting",
+   "expected": {
+    "mantissa": 6591,
+    "exponent": 0,
+    "unit": "years",
+    "target": "Expected recovery",
+    "provenance": "audit-index"
+   },
+   "code": "Distance 27; first-level factories at distance 15",
+   "paper": {
+    "title": "How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits",
+    "url": "https://arxiv.org/abs/1905.09749v3",
+    "qubits": 20000000,
+    "time": "8 hours",
+    "basis": "Expected factoring time"
+   },
+   "qubits": 17737805,
+   "stages": {
+    "paper": 18166.16736,
+    "prog": 17936.2229755,
+    "qppm": 57601240.479443,
+    "qec": 94178.989472,
+    "system": 1224263.449561664
+   },
+   "runs": "About 1.7 × 10⁵ expected runs",
+   "summary": "Lookup hallways, layout moves, unlookup, and reaction time enlarge the compiled run. The success bound increases its expected repetition count.",
+   "caveat": "A conditional upper bound for this implementation. Distance 27 and the physical fault model are premises."
+  },
+  "gidney-2025": {
+   "name": "Gidney 2025",
+   "variant": null,
+   "problem": "RSA-2048",
+   "hardware": "Superconducting",
+   "expected": {
+    "mantissa": 185.7,
+    "exponent": 0,
+    "unit": "days",
+    "target": "9 useful samples",
+    "provenance": "audit-index"
+   },
+   "code": "Distance-25 hot patches; yoked cold storage",
+   "paper": {
+    "title": "How to factor 2048 bit RSA integers with less than a million noisy qubits",
+    "url": "https://arxiv.org/abs/2505.15917v1",
+    "qubits": 897864,
+    "time": "4.96 days",
+    "basis": "Nine useful samples"
+   },
+   "qubits": 1053667,
+   "stages": {
+    "paper": 43452,
+    "prog": 14359.5495,
+    "qppm": 146579.474063,
+    "qec": 168614.597037,
+    "system": 583201.379307414
+   },
+   "runs": "At most 3.06 runs per useful sample; nine samples",
+   "summary": "Arithmetic shares the machine with the recurring maintenance of yoked cold storage.",
+   "caveat": "The success theorem uses named premises and stated fault-location counts; schedule-aligned logical and idle counts are not instantiated."
+  },
+  "jacinto-2026": {
+   "name": "Jacinto et al. 2026",
+   "variant": null,
+   "problem": "RSA-2048",
+   "hardware": "Superconducting",
+   "expected": {
+    "mantissa": 102.8,
+    "exponent": 0,
+    "unit": "days",
+    "target": "Expected recovery",
+    "provenance": "audit-index"
+   },
+   "code": "Distance 35",
+   "paper": {
+    "title": "Network Requirements for Distributed Quantum Computation",
+    "url": "https://arxiv.org/abs/2504.08891v2",
+    "qubits": 32000000,
+    "time": "20 days 9 hours",
+    "basis": "Paper estimate"
+   },
+   "qubits": 22786922,
+   "stages": {
+    "paper": 1759680.5973664,
+    "prog": 1745982.6758,
+    "qppm": 149859779.258926,
+    "qec": 590480.5862932,
+    "system": 3895886.506273748
+   },
+   "runs": "At most 2.28 expected runs",
+   "summary": "The program is compiled on a single-machine reference built from the paper’s inputs.",
+   "caveat": "The proposed network layer is not represented. This row does not establish a distributed implementation."
+  },
+  "alice-bob-ldpc": {
+   "name": "Alice & Bob 2026",
+   "variant": "LDPC-cat",
+   "problem": "RSA-2048",
+   "hardware": "Cat qubits",
+   "expected": {
+    "mantissa": 12.6,
+    "exponent": 0,
+    "unit": "years",
+    "target": "9-sample comparison",
+    "provenance": "audit-index"
+   },
+   "code": "[[5045,1434,16]] block and distance-13 repetition blocks",
+   "paper": {
+    "title": "Shor’s algorithm compiled on cat qubits: 22 593 qubits for RSA-2048 in 3.14 days",
+    "url": "https://arxiv.org/abs/2610.37839v1",
+    "qubits": 22593,
+    "time": "3.14 days",
+    "basis": "Nine useful samples"
+   },
+   "qubits": 23619,
+   "stages": {
+    "paper": 28227.082456,
+    "prog": 18753.241878,
+    "qppm": 103478.972103,
+    "qec": 113394.521225,
+    "system": 999704.798731295
+   },
+   "runs": "At most 44.06 runs per useful sample; nine samples",
+   "summary": "Heavy logical operators are accessed through covering chains and 16 rounds of the whole LDPC block.",
+   "caveat": "The reconstructed layout, physical error fits, factory contracts, and stated fault counts remain part of the result’s premises."
+  },
+  "alice-bob-repetition": {
+   "name": "Alice & Bob 2026",
+   "variant": "Repetition-cat",
+   "problem": "RSA-2048",
+   "hardware": "Cat qubits",
+   "expected": {
+    "mantissa": 5.6,
+    "exponent": 0,
+    "unit": "years",
+    "target": "9-sample comparison",
+    "provenance": "audit-index"
+   },
+   "code": "Distance 15",
+   "paper": {
+    "title": "Shor’s algorithm compiled on cat qubits: 22 593 qubits for RSA-2048 in 3.14 days",
+    "url": "https://arxiv.org/abs/2610.37839v1",
+    "qubits": 49649,
+    "time": "2.67 days",
+    "basis": "Nine useful samples"
+   },
+   "qubits": 50971,
+   "stages": {
+    "paper": 24926.790112,
+    "prog": 18753.241878,
+    "qppm": 98920.823407,
+    "qec": 50216.930236,
+    "system": 2025009.74006249
+   },
+   "runs": "At most 9.64 runs per useful sample; nine samples",
+   "summary": "The same arithmetic is compiled onto the paper’s repetition-cat chip, keeping the measurement and cleanup work.",
+   "caveat": "This chip is a separate machine point. Three factory requests share a pool; factory internals and physical error fits are premises."
+  },
+  "pinnacle-2026": {
+   "name": "Pinnacle 2026",
+   "variant": null,
+   "problem": "RSA-2048",
+   "hardware": "Cross-platform",
+   "expected": {
+    "mantissa": 4.3,
+    "exponent": 0,
+    "unit": "years",
+    "target": "One frequency sample",
+    "provenance": "audit-index"
+   },
+   "code": "Generalized bicycle code; distance 16",
+   "paper": {
+    "title": "The Pinnacle Architecture: Reducing the cost of breaking RSA-2048 to 100 000 physical qubits using quantum LDPC codes",
+    "url": "https://arxiv.org/abs/2602.11457v2",
+    "qubits": 86031,
+    "time": "54.08 hours",
+    "basis": "Per run"
+   },
+   "qubits": 83596,
+   "stages": {
+    "paper": 194685.3466089796,
+    "prog": 169930.00887942855,
+    "qppm": 2431697.34563,
+    "qec": 2530939.017844,
+    "system": 116377453.28140424
+   },
+   "runs": "At most 1.17 expected runs per sample",
+   "summary": "The schedule retains Clifford work absorbed by the estimator. A compiled check round takes 5.0 µs.",
+   "caveat": "The paper names no hardware platform. The audit uses shared superconducting timing inputs; its expected bound is per frequency sample."
+  },
+  "beverland-2022": {
+   "name": "Beverland et al. 2022",
+   "variant": null,
+   "problem": "RSA-2048",
+   "hardware": "SC / spin model",
+   "expected": {
+    "mantissa": 2.8,
+    "exponent": 7,
+    "unit": "years",
+    "target": "Expected recovery",
+    "provenance": "audit-index"
+   },
+   "code": "Distance 13; nanosecond model",
+   "paper": {
+    "title": "Assessing requirements to scale to practical quantum advantage",
+    "url": "https://arxiv.org/abs/2211.07629v1",
+    "qubits": 8720000,
+    "time": "17 hours 43 minutes",
+    "basis": "Per run"
+   },
+   "qubits": 3124970,
+   "stages": {
+    "paper": 63780,
+    "prog": 42142.0425348,
+    "qppm": 11423221.888624,
+    "qec": 220026.2667104,
+    "system": 34865563.73537222
+   },
+   "runs": "At most 2.5 × 10⁷ expected runs",
+   "summary": "Clifford operations removed by the estimator remain in the compiled implementation and its resource accounting.",
+   "caveat": "The longer execution also changes the success bound. This is not a lower bound on an optimized realization of the paper."
+  },
+  "zhou-2025": {
+   "name": "Zhou et al. 2025",
+   "variant": null,
+   "problem": "RSA-2048",
+   "hardware": "Neutral atoms",
+   "expected": {
+    "mantissa": 95457,
+    "exponent": 0,
+    "unit": "years",
+    "target": "Expected recovery",
+    "provenance": "audit-index"
+   },
+   "code": "Distance 27",
+   "paper": {
+    "title": "Resource Analysis of Low-Overhead Transversal Architectures for Reconfigurable Atom Arrays",
+    "url": "https://arxiv.org/abs/2505.15907v1",
+    "qubits": 19000000,
+    "time": "5.6 days",
+    "basis": "Per run"
+   },
+   "qubits": 19031802,
+   "stages": {
+    "paper": 481500,
+    "prog": 470445.788,
+    "qppm": 580605470.433,
+    "qec": 35590912.855,
+    "system": 779219265.4703825
+   },
+   "runs": "At most 3,866 expected runs",
+   "summary": "Table fan-outs and AutoCCZ couplings are implemented through lattice surgery in the compiled reconstruction.",
+   "caveat": "The paper proposes GHZ-state protocols at those interfaces. The implementation choice is material to the result."
+  },
+  "cain-xu-2026": {
+   "name": "Cain–Xu 2026",
+   "variant": "Oratomic",
+   "problem": "RSA-2048",
+   "hardware": "Neutral atoms",
+   "expected": {
+    "mantissa": 1.5,
+    "exponent": 25160,
+    "unit": "years",
+    "target": "Expected recovery",
+    "provenance": "audit-index"
+   },
+   "code": "Serial LP24 reconstruction; reported distance upper bounds are not proved protection distances",
+   "paper": {
+    "title": "Shor’s algorithm is possible with as few as 10,000 reconfigurable atomic qubits",
+    "url": "https://arxiv.org/abs/2603.28627v1",
+    "qubits": 102000,
+    "time": "97 days",
+    "basis": "Paper projection; approximate qubit count"
+   },
+   "qubits": 400371,
+   "stages": {
+    "paper": null,
+    "prog": 1884588.68,
+    "qppm": 48217729.91,
+    "qec": 3795181144.287,
+    "system": 141188702400
+   },
+   "runs": "About 3.4 × 10²⁵¹⁵⁶ expected runs",
+   "summary": "Logical qubits within a shared high-rate block are addressed serially in this reconstruction.",
+   "caveat": "The audit index reports a piecewise checked serial result. The older hierarchical System report targets a different full-program claim and remains NOT_ESTABLISHED. Do not conflate the two."
+  },
+  "ionq-2026": {
+   "name": "IonQ 2026",
+   "variant": null,
+   "problem": "ECDLP-256",
+   "hardware": "Trapped ions",
+   "expected": null,
+   "code": "Memory [[102,22,9]], factory Q66, and C6",
+   "paper": {
+    "title": "Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits",
+    "url": "https://arxiv.org/abs/2609.05625v1",
+    "qubits": 19397,
+    "time": "25.7 days",
+    "basis": "Per run"
+   },
+   "qubits": null,
+   "stages": {
+    "paper": null,
+    "prog": null,
+    "qppm": null,
+    "qec": null,
+    "system": null
+   },
+   "runs": "At most 2.46 runs at the logical layer, under named premises",
+   "summary": "The encoded program exists. No whole-program System listing, runtime, or resource VM verdict is recorded.",
+   "caveat": "The guide of 3 December records a System compile stopped in scheduling, after 50 of its 335 units. Provisional first-run capacity placeholders are excluded from this dataset. Arithmetic and fault-budget premises remain explicit."
+  }
+ },
+ "designs": {
+  "ge2021-fixed": {
+   "name": "Gidney–Ekerå 2021",
+   "variant": "Fixed",
+   "problem": "RSA-2048",
+   "hardware": "Superconducting",
+   "expected": {
+    "mantissa": 5.175,
+    "exponent": 0,
+    "unit": "days",
+    "target": "Expected recovery",
+    "provenance": "expected-attempts"
+   },
+   "baseline": "gidney-ekera-2021",
+   "qubits": 29301611,
+   "stages": {
+    "baseline": 1224263.449561664,
+    "prog": 14531.60102704,
+    "qppm": 11504525.410698712,
+    "qec": 21174.78960692,
+    "system": 421284.068022944
+   },
+   "summary": "Raise the code distance from 27 to 31 so that one run almost always succeeds, then win the time back with smaller lookup windows, a transversal readout in the unlookup, and eight carry-runway pieces.",
+   "caveat": "1.64 times the qubits and 2.5 times the decoders of the paper’s machine."
+  },
+  "gidney-2025-fixed": {
+   "name": "Gidney 2025",
+   "variant": "Fixed",
+   "problem": "RSA-2048",
+   "hardware": "Superconducting",
+   "expected": {
+    "mantissa": 41.96,
+    "exponent": 0,
+    "unit": "days",
+    "target": "9 useful samples",
+    "provenance": "expected-attempts"
+   },
+   "baseline": "gidney-2025",
+   "qubits": 2287136,
+   "stages": {
+    "baseline": 583201.379307414,
+    "prog": 63952.387947,
+    "qppm": 656370.563526246,
+    "qec": 761003.615162258,
+    "system": 2826285.906761919
+   },
+   "summary": "Run the Ekerå–Håstad tradeoff at s = 1, so that one run recovers the logarithm instead of nine useful samples, and raise the code distances so that the longer run still succeeds.",
+   "caveat": "A run takes 4.8 times as long, on a machine of 3.6 M qubits (2.29 M in use at the peak) instead of 1.05 M."
+  },
+  "cain-xu-fix-code": {
+   "name": "Cain–Xu 2026",
+   "variant": "Canonical basis",
+   "problem": "RSA-2048",
+   "hardware": "Neutral atoms",
+   "expected": null,
+   "baseline": "cain-xu-2026",
+   "qubits": 403776,
+   "stages": {
+    "baseline": 141188702400,
+    "prog": null,
+    "qppm": null,
+    "qec": null,
+    "system": null
+   },
+   "summary": "Keep the paper’s LP24 code and change only its logical basis to the canonical one, whose operators have 120 to 126 sites instead of up to 1,672, so every lattice surgery is shorter.",
+   "caveat": "3,405 more qubits at the peak. Parallel windows pass every stage for a Toffoli layer and an 8-bit adder; the whole program with windows has no System result."
+  },
+  "cain-xu-smaller-code": {
+   "name": "Cain–Xu 2026",
+   "variant": "Smaller code, parallel surgery",
+   "problem": "RSA-2048",
+   "hardware": "Neutral atoms",
+   "expected": null,
+   "baseline": "cain-xu-2026",
+   "qubits": null,
+   "stages": {
+    "baseline": 141188702400,
+    "prog": 1884588.68,
+    "qppm": 48217729.91,
+    "qec": null,
+    "system": null
+   },
+   "summary": "Replace the code by one that has a construction for parallel surgery, the [[468, 36, 20]] canonical lifted-product code, and measure many Pauli products in one certified window.",
+   "caveat": "9.3 M qubits. No VM verdict on the whole exponentiation, and no success guarantee at the stated rates."
+  },
+  "ionq-fixed": {
+   "name": "IonQ 2026",
+   "variant": "Exact GCD",
+   "problem": "ECDLP-256",
+   "hardware": "Trapped ions",
+   "expected": null,
+   "baseline": "ionq-2026",
+   "qubits": null,
+   "stages": {
+    "baseline": null,
+    "prog": null,
+    "qppm": null,
+    "qec": null,
+    "system": null
+   },
+   "summary": "Move to a parameter point where the binary GCD compares whole registers and keeps them at their worst-case width, so its record is exact on every input and the failure rate is proved with nothing assumed.",
+   "caveat": "73 % more Toffolis in a point addition and 21 % more logical qubits. No listing at either point, so no time."
+  }
+ }
+}
