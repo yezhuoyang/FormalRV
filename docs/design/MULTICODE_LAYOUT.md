@@ -139,7 +139,7 @@ the stage's report. The transfer and streaming sequences in `Ppm_transfer` are c
 
 | Test in `compiler/test` | What it checks |
 |---|---|
-| `multicode_layout.ml` | the layout reader and its refusals, compiled stages of the examples, symbolic ranges, copies per family |
+| `layout/` | the layout reader and its refusals, compiled stages of the examples, symbolic ranges, copies per family |
 | `transfer_protocol.ml` | the transfer and streaming sequences through all stages, and invalid interfaces |
 | `surgery_semantics.ml` | the compiled physical circuit of a small merge, transfer or split as a quantum channel, with every operand entangled with a reference qubit; a circuit with a correction left out must fail |
 | `qec_protocol_capabilities.ml` | what the `.qec` language accepts and refuses for merges, splits and extractions |

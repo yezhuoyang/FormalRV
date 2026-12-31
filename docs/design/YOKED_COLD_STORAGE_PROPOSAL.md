@@ -189,7 +189,7 @@ distance under this schedule is not proved.
 | `code_phases.ml` | phases on a declaration, `phase=` on an extraction, and the refusals |
 | `phased_maintenance.ml` | the contract of each phase against its compiled round |
 | `merge_phase.ml` | merges that extract one phase, and the refusals |
-| `multicode_layout.ml`, `multicode_sys.ml` | symbolic layouts, and files with several codes down to `.sysprog` |
+| `layout/`, `multicode_sys.ml` | symbolic layouts, and files with several codes down to `.sysprog` |
 | `stream_z.ml` | windows, calls and moves that are rewritten, and reads that are kept with their reason |
 
 `FormalRV/Examples/CodePhases/ReaderPrinter.lean` checks the Lean reader and printer on codes with and without

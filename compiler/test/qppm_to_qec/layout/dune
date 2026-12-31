@@ -1,0 +1,6 @@
+(tests
+ (names family_clones layout_facts layout_families layout_passes
+  multicode_examples site_facts_tests symbolic_layouts)
+ (deps ../../fixtures/yoked/YokedSurface2D_d3_w4.qec
+       (glob_files ../../../examples/multicode/*.{qppm,layout}))
+ (libraries formalrv_compile sys_statevector))
