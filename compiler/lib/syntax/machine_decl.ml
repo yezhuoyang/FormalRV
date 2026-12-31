@@ -25,7 +25,7 @@
    An unknown key is a refusal, not a skip.  `mesure=550` silently ignored
      would ship a listing at the default 550 while its source says something
      else, and the source is the thing a reviewer reads.  Same reasoning as the
-     `.qppm` reader's strict top-level arm (`qppm_parse.ml:696`): a declaration
+     `.qppm` reader's strict top-level arm: a declaration
      that is dropped in silence is worse than one that is refused. *)
 
 exception Bad of string

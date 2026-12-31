@@ -49,6 +49,8 @@ edit one, bring the part you touch in line.
 
 - Files are `snake_case.ml`, named after what they hold. Each file starts with one `(* ... *)` header: what the
   module does and its entry points.
+- The layout of the text is ocamlformat's: `dune fmt --root compiler`, `dune fmt --root ftq_vm/ocaml`. CI refuses a file
+  that `dune fmt` would change.
 - A file holds one subject. It has at most 1,000 lines (Lean: 1,500); a stage that needs more is a folder with one
   file per step, as `compiler/lib/qec_to_sys/schedule/`. `ocaml compiler/tools/source_layout.ml` checks this in CI and
   names the files that are still longer.

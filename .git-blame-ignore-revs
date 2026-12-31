@@ -1,0 +1,6 @@
+# Commits that change only the layout of the text: `git blame` looks past them.
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub reads this file by itself.
+
+# OCaml: format every source (dune fmt)
+f399295e70889d683c83973e2e8c90c99be1b953
