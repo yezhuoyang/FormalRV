@@ -11,10 +11,10 @@
 
      pass_state_reset PATH...   (a folder of sources, or one source)
 
-   A source-text rule: a state item is a binding of a line that starts with `let ` (and its `and`
-   bindings on that line) to `ref`, `Hashtbl.create`, `M.create`, `Array.make`, `Queue.create`,
-   `Stack.create` or `Buffer.create`; `reset` is the `let reset () =` of the file with its indented
-   lines.  State made another way (a record of refs, a lazy table) is not seen. *)
+   A source-text rule on the module-level definitions, each a line that starts with `let` or `and` with the
+   indented lines below it: a state item binds a name to `ref`, `Hashtbl.create`, `M.create`, `Array.make`,
+   `Queue.create`, `Stack.create` or `Buffer.create`; `reset` is `let reset () =`.  State made another way
+   (a record of refs, a lazy table) is not seen. *)
 
 (* module-level state a pass keeps, and why *)
 let kept : (string * (string * string) list) list =
@@ -34,6 +34,7 @@ let kept : (string * (string * string) list) list =
         ("extractor_extract", "a hook wired at start-up");
         ("extractor_split", "a hook wired at start-up");
       ] );
+    ("expand_stmt.ml", [ ("expand_clifford_frame", "a hook wired at start-up") ]);
     ( "farkas_certificates.ml",
       [ ("cert_seen", "the certificate export writes each certificate once per process") ] );
     ( "linear_bounds.ml",
@@ -66,39 +67,36 @@ let kept : (string * (string * string) list) list =
       ] );
   ]
 
+let starts_with p s = String.starts_with ~prefix:p s
+
+(* the module-level definitions of a source text, each on one line *)
+let definitions (src : string) : string list =
+  let close open_ = String.concat " " (List.rev open_) in
+  let rec go acc open_ = function
+    | [] -> List.rev (close open_ :: acc)
+    | line :: rest when starts_with " " line -> go acc (String.trim line :: open_) rest
+    | line :: rest -> go (close open_ :: acc) [ line ] rest
+  in
+  List.filter
+    (fun d -> starts_with "let " d || starts_with "and " d)
+    (go [] [] (String.split_on_char '\n' src))
+
 let state =
   Str.regexp
-    "\\(^let\\|\\band\\)[ \t]+\\([a-zA-Z_0-9']+\\)\\([ \t]*:[^=]*\\)?[ \t]*=[ \
-     \t]*\\(ref\\b\\|Hashtbl\\.create\\|[A-Z][A-Za-z_.]*\\.create\\b\\|Array\\.make\\|Queue\\.create\\|Stack\\.create\\|Buffer\\.create\\)"
-
-let starts_with p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
+    ("\\(let\\|and\\)[ ]+\\([a-zA-Z_0-9']+\\)\\([ ]*:[^=]*\\)?[ ]*=[ ]*"
+   ^ "\\(ref\\b\\|[A-Z][A-Za-z_.]*\\.create\\b\\|Array\\.make\\b\\)")
 
 (* the state items of a source text, in order *)
 let items (src : string) : string list =
-  List.concat_map
-    (fun line ->
-      if not (starts_with "let " line) then []
-      else
-        let rec go pos acc =
-          match Str.search_forward state line pos with
-          | exception Not_found -> List.rev acc
-          | _ ->
-              let name = Str.matched_group 2 line in
-              go (Str.match_end ()) (name :: acc)
-        in
-        go 0 [])
-    (String.split_on_char '\n' src)
+  List.filter_map
+    (fun d -> if Str.string_match state d 0 then Some (Str.matched_group 2 d) else None)
+    (definitions src)
 
-(* the indented lines after the first `let reset () =` that has one *)
 let reset_body (src : string) : string =
-  let rec find = function
-    | "let reset () =" :: (next :: _ as rest) when starts_with "  " next ->
-        let rec take = function l :: r when starts_with "  " l -> l :: take r | _ -> [] in
-        String.concat "\n" (take rest)
-    | _ :: rest -> find rest
-    | [] -> ""
-  in
-  find (String.split_on_char '\n' src)
+  let opening = "let reset () =" in
+  match List.find_opt (starts_with opening) (definitions src) with
+  | Some d -> String.sub d (String.length opening) (String.length d - String.length opening)
+  | None -> ""
 
 let word c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || c = '\''
 
@@ -143,7 +141,9 @@ let () =
       [
         "let a = ref 0";
         "let b : (string, int) Hashtbl.t = Hashtbl.create 8";
-        "let c = ref [] and d = Queue.create ()";
+        "let c = ref []";
+        "and d =";
+        "  Queue.create ()";
         "let e = Array.make 4 0";
         "let f x = ref x";
         "  let g = ref 0 in";
@@ -180,6 +180,8 @@ let () =
       ("an item left out of `reset` is reported, and `M.seen` is not `seen`: " ^ String.concat " | " missing);
   if stale <> [ "control.ml: `zz` is listed as kept but is not module-level state of the file" ] then
     fail "a kept name that is no item is reported";
+  if judge ~kept:[] "short.ml" "let a = ref 0\nlet reset () = a := 0\n" <> (1, [], []) then
+    fail "a `reset` on one line restores its item";
   (* the compiler's modules *)
   let paths =
     match Array.to_list Sys.argv with
