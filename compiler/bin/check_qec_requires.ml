@@ -73,39 +73,26 @@ let natural (what : string) (s : string) : Z.t =
 
 let read_inputs (path : string) : (string, input) Hashtbl.t =
   let t = Hashtbl.create 64 in
-  List.iteri
-    (fun i line ->
-      let line = String.trim (List.hd (String.split_on_char '#' line)) in
-      if line <> "" then begin
-        let at = Printf.sprintf "%s:%d" path (i + 1) in
-        let name, value =
-          match String.index_opt line '=' with
-          | Some k ->
-              ( String.trim (String.sub line 0 k),
-                String.trim (String.sub line (k + 1) (String.length line - k - 1)) )
-          | None -> fail_input "%s: expected NAME=VALUE" at
-        in
-        if name = "" then fail_input "%s: a binding needs a name" at;
-        if Hashtbl.mem t name then fail_input "%s: duplicate input `%s`" at name;
-        let inner prefix =
-          let n = String.length value and p = String.length prefix in
-          if n < p + 1 || value.[n - 1] <> ']' then fail_input "%s: missing `]`" at;
-          List.map String.trim (String.split_on_char ',' (String.sub value p (n - p - 1)))
-        in
-        let starts p = String.length value >= String.length p && String.sub value 0 (String.length p) = p in
-        Hashtbl.replace t name
-          (if starts "bound[" then
-             match inner "bound[" with
-             | [ extent; lower; upper ] ->
-                 if Z.gt (natural at lower) (natural at upper) then
-                   fail_input "%s: bounded table lower endpoint exceeds its upper endpoint" at;
-                 Bounded (natural at extent, lower, upper)
-             | _ -> fail_input "%s: a bounded table is bound[extent,lower,upper]" at
-           else if starts "[" then
-             Table (Array.of_list (List.map (natural at) (match inner "[" with [ "" ] -> [] | l -> l)))
-           else Scalar (natural at value))
-      end)
-    (String.split_on_char '\n' (Artifact_io.read_file path));
+  List.iter
+    (fun ({ name; value; at } : Point_file.entry) ->
+      let inner prefix =
+        let n = String.length value and p = String.length prefix in
+        if n < p + 1 || value.[n - 1] <> ']' then fail_input "%s: missing `]`" at;
+        List.map String.trim (String.split_on_char ',' (String.sub value p (n - p - 1)))
+      in
+      let starts p = String.length value >= String.length p && String.sub value 0 (String.length p) = p in
+      Hashtbl.replace t name
+        (if starts "bound[" then
+           match inner "bound[" with
+           | [ extent; lower; upper ] ->
+               if Z.gt (natural at lower) (natural at upper) then
+                 fail_input "%s: bounded table lower endpoint exceeds its upper endpoint" at;
+               Bounded (natural at extent, lower, upper)
+           | _ -> fail_input "%s: a bounded table is bound[extent,lower,upper]" at
+         else if starts "[" then
+           Table (Array.of_list (List.map (natural at) (match inner "[" with [ "" ] -> [] | l -> l)))
+         else Scalar (natural at value)))
+    (try Point_file.read path with Point_file.Invalid message -> fail_input "%s" message);
   t
 
 (* The `requires` text of each unit, as written: `Qec_text_input` keeps only the conjuncts in

@@ -791,15 +791,3 @@ let render (r : report) : string =
     r.states r.runtime_ns r.average_utilization r.peak_utilization r.peak_where r.buffer_states r.unresolved
     (if r.coarse > 0 then Printf.sprintf " coarse %d;" r.coarse else "")
     r.verdict
-
-(* the `name = value` lines of a parameter point *)
-let read_point (path : string) : (string * int) list =
-  List.filter_map
-    (fun line ->
-      let line =
-        String.trim (match String.index_opt line '#' with Some i -> String.sub line 0 i | None -> line)
-      in
-      match String.split_on_char '=' line with
-      | [ name; v ] -> Option.map (fun n -> (String.trim name, n)) (int_of_string_opt (String.trim v))
-      | _ -> None)
-    (String.split_on_char '\n' (Artifact_io.read_file path))

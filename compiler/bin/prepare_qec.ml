@@ -197,7 +197,7 @@ let () =
            report.specialized
            @
            match !point_path with
-           | Some path -> Factory_rate.read_point path
+           | Some path -> Point_file.read_numbers path
            | None -> failwith "--opt zone-to-use needs --point FILE");
         let text, input, r = Zone_to_use.apply ~source:contract_source input in
         Printf.eprintf
@@ -218,7 +218,7 @@ let () =
            report.specialized
            @
            match !point_path with
-           | Some path -> Factory_rate.read_point path
+           | Some path -> Point_file.read_numbers path
            | None -> failwith "--opt compact-layout needs --point FILE");
         let input, r = Compact_layout.apply input in
         Printf.eprintf "compact-layout: %d wires to %d, %d wires reset\n%!" r.Compact_layout.before
@@ -364,7 +364,7 @@ let () =
     let input =
       if not (Pending_release.enabled ()) then input
       else
-        let from_file = match !point_path with None -> [] | Some path -> Factory_rate.read_point path in
+        let from_file = match !point_path with None -> [] | Some path -> Point_file.read_numbers path in
         let point = report.specialized @ from_file in
         let input =
           if not (Half_lookup.enabled ()) then input
@@ -388,7 +388,7 @@ let () =
     let input =
       if not (Defer_fixups.enabled ()) then input
       else
-        let from_file = match !point_path with None -> [] | Some path -> Factory_rate.read_point path in
+        let from_file = match !point_path with None -> [] | Some path -> Point_file.read_numbers path in
         let input, r = Defer_fixups.apply ~point:(report.specialized @ from_file) input in
         Printf.eprintf "defer-fixups: %d fix-ups joined a later phaseup, %d kept in place\n%!"
           r.Defer_fixups.deferred (List.length r.Defer_fixups.kept);

@@ -2,7 +2,7 @@
  (name residue_instance)
  (wrapped false)
  (modules residue_instance)
- (libraries zarith))
+ (libraries formalrv_compile zarith))
 
 (executable
  (name gen_residue_instance)
