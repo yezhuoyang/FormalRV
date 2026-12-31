@@ -26,11 +26,11 @@ neither meaning nor resources.
 
 | Pass | Job | OCaml (`compiler/lib/prog_to_qppm/`) | Lean (`FormalRV/Descent/Passes/`) |
 |---|---|---|---|
-| P0 load | Expands `use` and parses | `progc.ml` (`load_prog`), `lib/syntax/prog.ml` | The `.prog` reader of `QParamSpec` |
+| P0 load | Reads the file with those it uses, and parses | `prog_load.ml`, `lib/syntax/prog_{lexer,parser,blocks}.ml` | The `.prog` reader of `QParamSpec` |
 | P1 check | Refuses an ill-formed source | `prog_check.ml` | None; admission is proved instead (§5) |
+| P2b control | Copies a gadget for each control over it and each placement that is not a shift | `gadget_copy.ml`, `ctrl_elim.ml` | `P2b/`, `P2bContract/`: `ctrlElim_sound`, for `ctrl_elim.ml` |
 | P2a bases | Gives each gadget its own record base | `progc.ml` (`resolve_bases`, `resolve_rec_args`) | The `.prog` reader |
-| P2b control | Removes `ctrl` over a body | `ctrl_elim.ml` | `P2b/`, `P2bContract/`: `ctrlElim_sound` |
-| P2c reversal | Writes out reversed calls | `progc.ml` (`materialize_reverses`) | The `.prog` reader |
+| P2c reversal | Writes out reversed calls | `reversal.ml` | The `.prog` reader |
 | P3 dictionary | Gates to Pauli rotations, grouped in runs | `pass_dict.ml` | `Rules`: `dict_iff`, `dict_gate` |
 | P4 merge | Merges Clifford rotations inside a run | `pass_merge.ml` | `QParamPPM/RotMergeSoundness`: `mergeCliffords_denoteSeq` |
 | P5 select | One template per rotation | `pass_select.ml` | `Rules`: `select_iff`; the capsules of `Observable/` |
@@ -58,34 +58,38 @@ every error named. An obligation is a condition for the specification or the pro
 | `W-Expr` | An unbound variable, an undeclared array |
 | `W-Gate` | A gate with two equal operands. Two symbolic operands give the obligation `a != b`. |
 | `W-Loop` | A loop binder in its own lower bound. Shadowing is a warning. |
-| `W-Call` | An undefined gadget, a wrong number of arguments |
+| `W-Call` | An undefined gadget, a wrong number of arguments, a table that has not one entry for each wire of the gadget |
 | `W-Ctrl` | A control over a measurement or a guarded body; a control that is an operand of its body |
 | `W-Unit` | A gadget or formal declared twice, a reserved name (`!…`, `#…`, `rv_…`, `__…`) |
 | `W-Band` | A wire or a record slot outside the declared `q: W` or `c: K` at every size (`Register_range.outside`) |
 | `W-Once` | A record slot written twice: two writes in sequence, or a slot that does not depend on the variable of a loop of at least two trips |
-| `R-Use`, `R-One`, `R-All` | A gadget with two record-base formals, or a record index that is not relative to its base |
-| `R-First` | A unit whose first record in time is not its base; the Lean reader has the same rule |
-| `C-Slot`, `C-Outer`, `C-Gate` | A control slot of P2b that names one wire twice, lies outside the register, or meets a body wire |
+| `R-Use`, `R-None`, `R-One`, `R-All` | A gadget with a record in a fixed slot, with two record-base formals, or with a record index that is not relative to its base |
+| `C-Slot`, `C-Outer`, `C-Gate` | For the units with reserved slots (P2b): a control slot that names one wire twice, lies outside the register, or meets a body wire |
 
-P1 runs again on the output of P2 (`check_elaborated`).
+P1 runs again on the output of P2 (`check_elaborated`). A message begins with the file and the line of the statement,
+or of the unit that it is about.
 
 ### 3.2 P2: elaboration
 
-- **P2a.** `c[r + k]` in a gadget is relative to the formal `r` that P1 finds to be the record base. The program
-  passes the base of its own record register there.
-- **P2b.** `ctrl q: body` becomes a call-preserving rewrite. `X` becomes `CX`, `CX` becomes `CCX`, `CCX` becomes
-  three Toffolis through a scratch wire, `H` becomes two conjugations around a controlled phase, and a call to
-  `g` becomes a call to a controlled twin `!ctl!g` with two more formals, the control copy and the scratch wire.
-  A controlled `Rz` stays, because P3 has a rule for it.
-- **P2c.** A reversed call `uncompute g` becomes a call to `!rev!g`, whose body is the reversed body of `g`.
+- **P2b: controls and placements** (`gadget_copy.ml`), first. A gadget that is called under a control, or at a placement
+  that is not a shift, is copied: the copy has the wires of the caller in its body and takes what it needs as formals,
+  the control wire, the numbers of the placement and the first scratch wire. Under a control, `X` becomes `CX`, `CX`
+  becomes `CCX`, `CCX` becomes three Toffolis through a scratch wire, `H` becomes two conjugations around a controlled
+  phase, and a control inside becomes the conjunction of the two on a scratch wire. A controlled `Rz` stays, because P3
+  has a rule for it. The scratch wires are added to the register of the program, above its own, and end in `|0⟩`.
+- **P2a: records.** `c[r + k]` in a gadget is relative to the formal `r` that P1 finds to be the record base. The
+  program passes the base of its own record register there.
+- **P2c: inverses** (`reversal.ml`). `uncompute g` becomes a call to `!rev!g`, whose body is the inverse of the body of
+  `g`, exact up to a global phase: the inverse of `Rz` is the same `Rz` between two `X`.
 
-`ctrlElim_sound` (`P2bContract/ProgramMain`) proves for P2b that the eliminated program and the program as
-written have equal channels on every state in which the added wires are clean. Its hypotheses about slots and
-wires are decidable at a parameter point. `shor_artifact_means_source` (`Examples/Shor/SourceContract.lean`) is
-the instance for the Shor example.
+The Shor example has scratch wires in its own registers, at places that its proof fixes, and is compiled with these
+(`ctrl_elim.ml`; `Progc.reserves_slots`). `ctrlElim_sound` (`P2bContract/ProgramMain`) proves for them that the
+eliminated program and the program as written have equal channels on every state in which the added wires are clean. Its
+hypotheses about slots and wires are decidable at a parameter point. `shor_artifact_means_source`
+(`Examples/Shor/SourceContract.lean`) is the instance.
 
-P2b refuses a body with a measurement, a guard, a nested control or a placement that is not a shift, and a
-gadget that calls itself under a control.
+P2 refuses the inverse of a gadget that measures, and a gadget that calls itself under a control or at a placement that
+is not a shift. The random programs of `compiler/test/fuzz` run through every rule here, before and after compilation.
 
 ### 3.3 P3: the gate dictionary
 
@@ -333,15 +337,15 @@ outcomes  Pr[ P ] ≥ q - E_g - (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)
 3. `ppm_ssa.ml` checks the allocation theorem on ground programs. It is a test of the OCaml, not a proof.
 4. The rows `resource { … }` of P7 are proved for the examples that say so, not by the chain.
 5. The certified words end at depth 32. A symbolic depth is a request, whatever its value.
-6. P2b takes the control-copy and scratch wires of each gadget from a fixed table (`Ctrl_elim.slots`) that is
-   written for the Shor examples. P1 checks a table entry; it does not choose one. A guard by a record parity
-   and a primitive stage under a control are refused.
+6. The copies of P2b (`gadget_copy.ml`) and the inverse of a rotation in P2c have no Lean theorem. Random programs
+   test them (`compiler/test/fuzz`). The theorem is about the reserved slots of the Shor examples, which come from a
+   fixed table (`Ctrl_elim.slots`); P1 checks a table entry and does not choose one.
 
 ## 8. Checks
 
 ```sh
-cd compiler && dune test                              # pass_pipeline, call_compilation, loop_allocation,
-                                                      # quantum_emission, trace_norm_emission, noise_emission
+cd compiler && dune test                              # among others test/frontend and test/fuzz: corner cases and
+                                                      # random programs, run before and after compilation
 compiler/_build/default/bin/main.exe progc --check    # every corpus unit against its stored artifact
 compiler/_build/default/bin/prog_passes.exe check     # runs are maximal, artifacts are line-identical
 lake build FormalRV.Descent.Passes.Ground.GroundSpec  # the endpoint and its specification form

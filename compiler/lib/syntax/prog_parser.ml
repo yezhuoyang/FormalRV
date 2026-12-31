@@ -7,7 +7,12 @@ open Gexpr
 open Prog_ast
 open Prog_lexer
 
-type cursor = { tokens : (token * line) array; mutable at : int }
+type cursor =
+  { tokens : (token * line) array
+  ; mutable at : int
+  ; mutable sites : (circ * line) list  (** the statements that were read, the last one first *) }
+
+let cursor tokens = { tokens; at = 0; sites = [] }
 
 let peek c = fst c.tokens.(c.at)
 let here c = snd c.tokens.(c.at)
@@ -220,6 +225,11 @@ and statements maps c : circ =
 
 and statement maps c : circ =
   let l = here c in
+  let read = statement_at l maps c in
+  c.sites <- (read, l) :: c.sites;
+  read
+
+and statement_at l maps c : circ =
   let finish x =
     if peek c = Newline then skip c else expected c "the end of the line";
     x
@@ -300,7 +310,7 @@ and parity maps c =
 
 let cursor_of (lines : line array) first =
   let tokens, next = unit_ lines first in
-  ({ tokens; at = 0 }, next)
+  (cursor tokens, next)
 
 (** `[q: W, c: K]`.  The slots of a unit stand above its base (`rec_base_var`). *)
 let registers c : gexpr * gexpr =
@@ -341,7 +351,7 @@ let program maps c : prog_decl =
 let declaration (lines : line list) : cursor =
   let last = List.nth lines (List.length lines - 1) in
   let tokens = List.concat_map (fun l -> List.map (fun t -> (t, l)) (tokens_of_line l)) lines in
-  { tokens = Array.of_list (tokens @ [ (End, last) ]); at = 0 }
+  cursor (Array.of_list (tokens @ [ (End, last) ]))
 
 let finished c x = if peek c = End then x else expected c "the end of the declaration"
 
@@ -422,10 +432,12 @@ let parse_lines (lines : line list) : prog_file =
             go next { f with fmaps = f.fmaps @ [ map_ (block ()) ] }
         | "gadget" ->
             let c, next = cursor_of lines i in
-            go next { f with fgadgets = f.fgadgets @ [ gadget f.fmaps c ] }
+            let g = gadget f.fmaps c in
+            go next { f with fgadgets = f.fgadgets @ [ g ]; fsites = c.sites @ f.fsites }
         | "program" ->
             let c, next = cursor_of lines i in
-            go next { f with fprograms = f.fprograms @ [ program f.fmaps c ] }
+            let p = program f.fmaps c in
+            go next { f with fprograms = f.fprograms @ [ p ]; fsites = c.sites @ f.fsites }
         | "spec" ->
             if not (ends_with ":" (trim l.text)) then
               fail l "a specification starts with `spec <unit>:` on a line of its own";

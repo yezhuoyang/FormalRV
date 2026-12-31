@@ -34,7 +34,11 @@ open Prog
 
 type severity = Error | Warning | Obligation
 
-type diag = { sev : severity; unit_ : string; msg : string }
+type diag =
+  { sev : severity
+  ; unit_ : string
+  ; msg : string
+  ; at : circ option  (** the statement of the unit that it is about, if it is one *) }
 
 let sev_string = function Error -> "error" | Warning -> "warning" | Obligation -> "obligation"
 
@@ -117,8 +121,8 @@ let arrays_of_source (src : string) : string list =
 
 let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : string list)
     (widths : gexpr list) (body : circ) : diag list =
-  let out = ref [] in
-  let add sev fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev; unit_; msg } ]) fmt in
+  let out = ref [] and at = ref None in
+  let add sev fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev; unit_; msg; at = !at } ]) fmt in
   (* After P2 the compiler's own names (`!ctl!g`, `__cw`, …) are present by construction. *)
   let reserved s = (not elaborated) && reserved s in
   (* [W-Unit] *)
@@ -158,6 +162,7 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
   in
   let rec go (scope : string list) (c : circ) =
     let e = expr scope in
+    at := Some c;
     match c with
     | CSkip -> ()
     | CX_ q -> e "`X`" q
@@ -304,7 +309,7 @@ let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
   let tbl = rec_positions gs in
   let pos nm = match List.assoc_opt nm tbl with Some l -> l | None -> [] in
   let out = ref [] in
-  let add unit_ fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg } ]) fmt in
+  let add unit_ fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg; at = None } ]) fmt in
   let sorts =
     List.filter_map
       (fun (d : gadget_decl) ->
@@ -433,8 +438,8 @@ let openers (gs : gadget_decl list) (sorts : (string * int) list) : (string * in
 
 let register_diags (opens : string -> int option) (unit_ : string) (width : gexpr)
     (slots : gexpr) (body : circ) : diag list =
-  let out = ref [] in
-  let add sev fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev; unit_; msg } ]) fmt in
+  let out = ref [] and at = ref None in
+  let add sev fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev; unit_; msg; at = !at } ]) fmt in
   let judge loops what width index =
     let width = Register_range.folded width and index = Register_range.folded index in
     if Register_range.outside (List.rev loops) width index then
@@ -471,6 +476,7 @@ let register_diags (opens : string -> int option) (unit_ : string) (width : gexp
      statement for certain; [shift]: the placement of the wires. *)
   let rec block loops repeats shift c = twice (sure_writes opens c); go loops repeats shift c
   and go loops repeats shift c =
+    at := Some c;
     let wire q = judge loops "wire" width (Add (shift, q)) in
     let record k = judge loops "record slot" slots (strip_rec_base k) in
     (* a unit that writes no records declares none, and may read those of its caller *)
@@ -537,7 +543,7 @@ let rec circ_mentions (v : string) (c : circ) : bool =
 (** [C-Slot] and [C-Outer], on the source file. *)
 let slot_diags (f : prog_file) : diag list =
   let out = ref [] in
-  let add unit_ fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg } ]) fmt in
+  let add unit_ fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg; at = None } ]) fmt in
   List.iter
     (fun (d : prog_decl) ->
       if Ctrl_elim.has_ctrl d.pbody then begin
@@ -588,7 +594,7 @@ let check_file ?(source = "") ?(elaborated = false) ?(reserved_slots = false) (f
       | [] -> acc
       | (g : gadget_decl) :: rest ->
           if List.mem g.dname seen then
-            go seen (acc @ [ { sev = Error; unit_ = g.dname; msg = "gadget declared twice" } ]) rest
+            go seen (acc @ [ { sev = Error; unit_ = g.dname; msg = "gadget declared twice"; at = None } ]) rest
           else go (g.dname :: seen) acc rest
     in
     go [] [] f.fgadgets
@@ -597,7 +603,7 @@ let check_file ?(source = "") ?(elaborated = false) ?(reserved_slots = false) (f
     List.filter_map
       (fun (g : gadget_decl) ->
         if (not elaborated) && reserved g.dname then
-          Some { sev = Error; unit_ = g.dname; msg = "gadget name uses a reserved spelling" }
+          Some { sev = Error; unit_ = g.dname; msg = "gadget name uses a reserved spelling"; at = None }
         else None)
       f.fgadgets
   in

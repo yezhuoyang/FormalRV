@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from .document import Document
 from .rewriting import Rewriting, read_rewriting
+from .source import Source
 from .toolchain import CompileError, run
 from .web import Shown, page
 
@@ -172,6 +173,10 @@ class Compilation(Shown):
         return page("trace", {"trace": self.trace, "rewriting": told})
 
 
+# How a stage names the line of its own input that it refuses.
+LOCATED = re.compile(r"\.[\\/]program\.\w+:(\d+): (?:in `[^`]*`: )?(.+)")
+
+
 def _message(log: str) -> str:
     """The line of a stage's output that says why it refused."""
     lines = [line.strip() for line in log.splitlines() if line.strip()]
@@ -248,7 +253,10 @@ class _Run:
         if target is None:
             return done.stdout
         if done.returncode:
-            self.refuse(source, _message(log) or f"{tool} exited with status {done.returncode}")
+            for line, message in LOCATED.findall(log):
+                self.refuse(source, message, line=int(line))
+            if not self.trace["diagnostics"]:
+                self.refuse(source, _message(log) or f"{tool} exited with status {done.returncode}")
             return None
         text = self.trace["layers"][target] = self.file(target).read_text(encoding="utf-8")
         return text
@@ -375,16 +383,15 @@ def compile_document(document: Document, *, machine, code, point: Mapping | None
         **({} if code is None else {"code": code.family, "distance": code.distance}),
     )
     if done.trace["result"]["failedStage"] and done.verdict is None:
-        message = done.trace["diagnostics"][-1]["message"]
-        raise CompileError(_placed(message, getattr(document, "units", {})), done)
+        refusals = [_placed(one, document) for one in done.trace["diagnostics"]]
+        raise CompileError("\n".join(refusals), done)
     return done
 
 
-def _placed(message: str, units: Mapping) -> str:
-    """A refusal that names a gadget as `[name]`, with the Python place of that gadget."""
-    named = re.match(r"\[(\w+)\]\s*", message)
-    if not named:
+def _placed(diagnostic: Mapping, document: Document) -> str:
+    """The message of a refusal after the place in Python that wrote the refused line."""
+    message, line = diagnostic["message"], diagnostic["line"]
+    if not (line and diagnostic["layer"] == document.layer and isinstance(document, Source)):
         return message
-    unit = units.get(named[1])
-    place = f"{named[1]} ({unit.origin})" if unit else named[1]
-    return f"{place}: {message[named.end() :]}"
+    place = document.place_of(line)
+    return f"{place}: {message}" if place else message

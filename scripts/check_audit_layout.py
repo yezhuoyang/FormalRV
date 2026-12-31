@@ -176,7 +176,7 @@ def check(vm_exe: str | None = None) -> list[str]:
         if '#' in text:
             errors.append(f'Comment in program artifact: {path.relative_to(ROOT)}')
         for source in re.findall(r'^\s*use\s+([^\s]+)', text, re.M):
-            # as Progc.expand_uses and SourceLoad.expandUses resolve it: beside the file, then from the root
+            # as Prog_load.lines and SourceLoad.expandUses resolve it: beside the file, then from the root
             if not ((path.parent / source).exists() or (ROOT / source).exists()):
                 errors.append(f'Missing program include: {path.relative_to(ROOT)} -> {source}')
     return errors

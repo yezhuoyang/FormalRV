@@ -274,7 +274,8 @@ program <name>[q: W, c: K]:           statements
 
 `q: W` declares the wires `0, …, W-1`, and `c: K` the record slots `0, …, K-1`; `c: K` is left out by a unit that
 writes no records. A gadget has formals; a program has none and is what the compiler compiles. Blocks are given by
-indentation. `spec <name>:` is the specification of the unit of that name.
+indentation with spaces, as in Python, and a `#` begins a comment. `spec <name>:` is the specification of the unit of
+that name.
 
 ### §9.2 Statements
 
@@ -293,10 +294,14 @@ when ⊕ v < n . (c[e] ∧ P):         one gate, where an odd number of the sele
 
 - The placement of a call is mandatory. The identity is written `@ id()`, with `map id()(i) = i` declared.
 - The condition `P` of an `if` depends on parameters, formals and loop variables, which are known once loops are
-  unrolled. It has the form `e ≠ 0`, `e = 0`, `(e >> k) % 2 = 1` or `(e >> k) % 2 = 0`, or `not` before one of these.
+  unrolled. It compares two numbers (`=`, `≠`, `<`, `≤`, `>`, `≥`) or reads a bit, `(e >> k) % 2 = 1` or
+  `(e >> k) % 2 = 0`, and may have `not` before it. Lean's reader takes the comparisons `e = 0` and `e ≠ 0` only.
 - Under `when ⊕ v < n . (c[e] ∧ P):` stands a single `X`, `Z`, `CX` or `CZ`. `P` selects the slots; it has the form
   of an `if` condition and reads no record.
-- A block under `ctrl` contains no measurement and no `when`, and does not use the control wire.
+- A block under `ctrl` contains no measurement and no `when`, and does not use the control wire. It may contain calls
+  and other `ctrl` blocks. The compiler takes scratch wires for them where it needs any, above the wires of the program,
+  and gives them back in `|0⟩`.
+- A loop variable may have the name of a formal, a parameter or an outer loop variable, which it hides in its block.
 - `for lo ≤ v < hi headfirst:` has the same meaning as the plain loop. It groups the rounds from the first one on,
   which some proofs and passes need.
 
@@ -343,11 +348,12 @@ record slots are passed through (§9.6).
 
 ### §9.6 Records and files
 
-- The slots of a unit start at `0` and are its own. `c[j]` of a program with `q: W` is kept at position `W + j`, just
-  above the wires, so a program needs `W + K ≤ dim`.
-- A gadget that is called several times takes the base of its records as a formal, `measure e ↦ c[cb + i]`, and the
-  caller passes it. This is also how one gadget reads what another has written.
-- A slot is written by one measurement, and the first slot that a unit writes is its slot `0`, or the base it is given.
+- The slots of a program start at `0`. Its `c[j]` with `q: W` is kept at position `W + j`, just above the wires, so a
+  program needs `W + K ≤ dim`.
+- A gadget that uses records takes their base as a formal, `measure e ↦ c[cb + i]`, and the caller passes it. This is
+  also how one gadget reads what another has written.
+- A slot is written by one measurement. The slots of a unit may be written in any order; Lean's reader asks for the
+  slot `0`, or the base, first.
 
 ```
 use <file>                      before every declaration; relative to this file, else to the repository
@@ -369,11 +375,15 @@ The compiler refuses a program with
 - a call without a placement, or a unit without statements;
 - a loop variable in its own lower bound;
 - two gadgets of the same name, two formals of the same name, or a name reserved for the compiler;
-- a gadget with two record bases, or with records that are not all relative to its base;
-- a unit whose first measurement does not write its first slot;
+- a gadget with a record in a fixed slot, `c[0]`, with two record bases, or with records that are not all relative to
+  its base;
 - a wire or a record slot that is outside the declared `q: W` or `c: K` at every size;
 - a record slot written twice, in sequence or by a loop whose variable it does not depend on;
-- a measurement or a `when` under `ctrl`, or `uncompute` of a gadget that measures.
+- a measurement or a `when` under `ctrl`, or `uncompute` of a gadget that measures;
+- a table that places a gadget and does not have one entry for each of its wires;
+- a gadget that calls itself under a `ctrl`, or at a placement that is not a shift.
+
+The message names the file and the line.
 
 Two wires that are equal only for some parameters are not refused. The compiler reports that they must differ, and
 `requires` has to imply it. The same holds for a wire that is outside its register only for some parameters, which the

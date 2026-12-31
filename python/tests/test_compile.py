@@ -1,5 +1,6 @@
 """The builders' programs through the compiler and the resource VM."""
 
+import inspect
 from dataclasses import replace
 
 import pytest
@@ -15,7 +16,7 @@ from programs import (
     two_t_states,
 )
 
-from formalrv import CompileError, Prog, examples
+from formalrv import IDENTITY, CompileError, Prog, examples
 from formalrv.examples import RECORDS
 
 pytestmark = pytest.mark.usefixtures("toolchain")
@@ -79,13 +80,26 @@ def test_without_a_machine_the_compilation_ends_at_codes():
 def test_the_compiler_is_the_checker():
     prog = Prog()
 
+    @prog.gadget
+    def swap(a):
+        prog.wires(q=2)
+        with prog.loop(0, 2) as i:
+            prog.cx(i, i)
+
     @prog.program
     def bad():
-        prog.wires(q=1)
-        prog.cx(0, 0)
+        prog.wires(q=2)
+        prog.x(0)
+        prog.call(swap, 0, at=IDENTITY)
+        prog.cx(1, 1)
 
-    with pytest.raises(CompileError, match=r"^bad \(test_compile.py, line \d+\): `CX` has two"):
+    start = inspect.currentframe().f_code.co_firstlineno
+    with pytest.raises(CompileError) as refused:
         prog.compile()
+    assert str(refused.value).split("\n") == [
+        f"swap (test_compile.py, line {start + 7}): `CX` has two identical operands `i`",
+        f"bad (test_compile.py, line {start + 14}): `CX` has two identical operands `1`",
+    ]
 
 
 def test_every_pass_of_a_compile_is_kept(machine):

@@ -380,6 +380,9 @@ type gadget_decl =
 type prog_decl =
   { pname : string; pqubits : gexpr; precords : gexpr; pbody : circ }
 
+(** A line of the source: its file, and its number there from 1 on. *)
+type line = { file : string; number : int; text : string }
+
 type prog_file =
   { fpreamble : string list
     (* The declarations that lead the artifact.  A `.qppm` that opens with
@@ -395,11 +398,12 @@ type prog_file =
   ; fdefines : string list       (* text, with continuations *)
   ; fmaps : mapdef list
   ; fgadgets : gadget_decl list
-  ; fprograms : prog_decl list }
+  ; fprograms : prog_decl list
+  ; fsites : (circ * line) list  (** each statement that was read, the same value and not a copy, with its line *) }
 
 let empty_prog_file =
   { fpreamble = []; fparams = []; famps = []; fdefines = []; fmaps = []; fgadgets = []
-  ; fprograms = [] }
+  ; fprograms = []; fsites = [] }
 
 (** The base of a unit's record slots: slot `k` is `rec_base_var + k` until `Progc` resolves it. *)
 let rec_base_var = "#recBase"

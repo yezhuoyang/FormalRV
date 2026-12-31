@@ -8,7 +8,9 @@ Python holds no second copy of a language's rules.
 
 from __future__ import annotations
 
+import contextlib
 import inspect
+import sys
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -59,6 +61,7 @@ class Unit:
     wires: Num | None = None
     records: Num | None = None
     lines: list[str] = field(default_factory=list)
+    places: list[str] = field(default_factory=list)  # where Python wrote each of the lines
     spec: list[str] = field(default_factory=list)
     extra: dict[str, Num] = field(default_factory=dict)
     origin: str = ""
@@ -203,7 +206,7 @@ class Source(Document):
         if kind == "program" and formals:
             raise TypeError(f"program {name} takes no formals; use prog.param for its sizes")
         code = function.__code__
-        origin = f"{Path(code.co_filename).name}, line {code.co_firstlineno}"
+        origin = place_in_python(code.co_filename, code.co_firstlineno)
         unit = Unit(kind, name, formals, origin=origin)
         self._unit, self._block, self._depth, self._scope = unit, unit.lines, 1, list(formals)
         try:
@@ -233,6 +236,24 @@ class Source(Document):
             raise SyntaxError(f"`{text}` belongs inside a gadget or a program")
         self._branch = None
         self._block.append(INDENT * self._depth + text)
+        self._unit.places.append(self._caller())
+
+    def _caller(self) -> str:
+        """Where the user wrote the statement: the first frame that is not part of this class."""
+        frame = sys._getframe(1)
+        while frame.f_locals.get("self") is self or frame.f_code.co_filename == contextlib.__file__:
+            frame = frame.f_back
+        return place_in_python(frame.f_code.co_filename, frame.f_lineno)
+
+    def place_of(self, line: int) -> str | None:
+        """The place in Python of a line of the source text, if a statement or a unit wrote it."""
+        heads = {self._head(unit) + ":": unit for unit in self.units.values()}
+        above = self.source().split("\n")[:line]
+        for back, text in enumerate(reversed(above)):
+            if unit := heads.get(text):
+                places = [unit.origin, *unit.places]
+                return f"{unit.name} ({places[back]})" if back < len(places) else None
+        return None
 
     # Calls.
 
@@ -430,6 +451,15 @@ class Source(Document):
             bands += f", c: {unit.records.text}"
         formals = f"({', '.join(unit.formals)})" if unit.kind == "gadget" else ""
         return f"{unit.kind} {unit.name}[{bands}]{formals}"
+
+
+def place_in_python(file: str, line: int) -> str:
+    """A line of a Python file or of a notebook cell, as an error message names it."""
+    name = Path(file).name
+    if "IPython" in sys.modules and (shell := sys.modules["IPython"].get_ipython()):
+        if cell := shell.compile.format_code_name(file):
+            name = " ".join(cell)
+    return f"{name}, line {line}"
 
 
 def _apply(function: Callable) -> tuple[str, list[str], Any]:

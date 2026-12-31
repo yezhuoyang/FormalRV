@@ -145,31 +145,38 @@ program[q: 4]:
     , "program[q: 2]: # the main program\n\n  # a gate\n  H(0)\n\n      # another\n  CX(0, 1)\n\n" )
   ; ("a loop that does not run", "program[q: 2]:\n  X(0)\n  for 2 <= i < m:\n    X(i)\n  H(1)\n") ]
 
-(* Each with a part of its message. *)
+(* Each with a part of its message, which names the line that ends with `#!`. *)
 let refused =
-  [ ("a tab", "program[q: 1]:\n\tX(0)\n", "tab")
-  ; ("a line between two indentations", "program[q: 1]:\n    X(0)\n  X(0)\n", "indent")
-  ; ("no colon", "program[q: 1]\n  X(0)\n", ":")
+  [ ("a tab", "program[q: 1]:\n\tX(0) #!\n", "tab")
+  ; ("a line between two indentations", "program[q: 1]:\n    X(0)\n  X(0) #!\n", "indent")
+  ; ("no colon", "program[q: 1] #!\n  X(0)\n", ":")
   ; ("an empty block", "program[q: 1]:\n  for 0 <= i < 1:\n  X(0)\n", "no statements")
   ; ("a program without statements", "program[q: 1]:\n", "no statements")
-  ; ("an open parenthesis", "program[q: 1]:\n  X((0)\n", "never closed")
-  ; ("an unknown character", "program[q: 1]:\n  X(0) $\n", "$")
-  ; ("an unknown gate", "program[q: 1]:\n  Y7(0)\n", "Y7")
-  ; ("an unknown gadget", "program[q: 1]:\n  nothing() @ id()\n", "nothing")
-  ; ("an unknown map", turn ^ "program[q: 3]:\n  turn(0) @ nowhere()\n", "nowhere")
-  ; ("an unknown name", "program[q: 1]:\n  X(z)\n", "z")
-  ; ("too few arguments", turn ^ "program[q: 3]:\n  turn() @ id()\n", "turn")
-  ; ("a table of another size", turn ^ "program[q: 3]:\n  turn(0) @ pair(0, 1)\n", "3 wires")
-  ; ("two equal wires", "program[q: 2]:\n  CX(1, 1)\n", "identical")
-  ; ("a control on its own wire", "program[q: 2]:\n  ctrl 0:\n    X(0)\n", "control")
-  ; ("a wire outside the register", "program[q: 2]:\n  X(2)\n", "outside the declared register")
+  ; ("an open parenthesis", "program[q: 1]:\n  X((0) #!\n", "never closed")
+  ; ("an unknown character", "program[q: 1]:\n  X(0) $ #!\n", "$")
+  ; ("an unknown gate", "program[q: 1]:\n  Y7(0) #!\n", "Y7")
+  ; ("an unknown gadget", "program[q: 1]:\n  nothing() @ id() #!\n", "nothing")
+  ; ("an unknown map", turn ^ "program[q: 3]:\n  turn(0) @ nowhere() #!\n", "nowhere")
+  ; ("an unknown name", "program[q: 1]:\n  X(z) #!\n", "z")
+  ; ("too few arguments", turn ^ "program[q: 3]:\n  turn() @ id() #!\n", "turn")
+  ; ("a table of another size", turn ^ "program[q: 3]:\n  turn(0) @ pair(0, 1) #!\n", "3 wires")
+  ; ("two equal wires", "program[q: 2]:\n  CX(1, 1) #!\n", "identical")
+  ; ("a control on its own wire", "program[q: 2]:\n  ctrl 0: #!\n    X(0)\n", "control")
+  ; ("a wire outside the register", "program[q: 2]:\n  X(2) #!\n", "outside the declared register")
   ; ( "a gadget that keeps a record in a fixed slot"
-    , "gadget keep[q: 1, c: 1]():\n  measure 0 -> c[0]\nprogram[q: 1, c: 1]:\n  keep() @ id()\n", "fixed one" )
+    , "gadget keep[q: 1, c: 1](): #!\n  measure 0 -> c[0]\nprogram[q: 1, c: 1]:\n  keep() @ id()\n", "fixed one" )
   ; ("a slot written twice", "program[q: 1, c: 1]:\n  measure 0 -> c[0]\n  measure 0 -> c[0]\n", "written twice")
-  ; ("a measurement under a control", "program[q: 2, c: 1]:\n  ctrl 0:\n    measure 1 -> c[0]\n", "control")
+  ; ("a measurement under a control", "program[q: 2, c: 1]:\n  ctrl 0: #!\n    measure 1 -> c[0]\n", "control")
   ; ("the inverse of a measurement", reader ^ "program[q: 2, c: 2]:\n  uncompute read(0) @ id()\n", "measure")
   ; ( "a gadget that calls itself under a control"
-    , "gadget self[q: 2](a):\n  ctrl 0:\n    H(1)\n    self(a) @ id()\nprogram[q: 2]:\n  self(0) @ id()\n", "itself" ) ]
+    , "gadget self[q: 2](a): #!\n  ctrl 0:\n    H(1)\n    self(a) @ id()\nprogram[q: 2]:\n  self(0) @ id()\n", "itself" ) ]
+
+let marked_line text =
+  let rec find n = function
+    | [] -> None
+    | line :: _ when String.ends_with ~suffix:"#!" line -> Some n
+    | _ :: rest -> find (n + 1) rest in
+  find 1 (String.split_on_char '\n' text)
 
 let () =
   let params = [ ("n", 3); ("m", 1) ] in
@@ -192,8 +199,11 @@ let () =
     | _ -> report name "accepted" text
     | exception Formalrv_compile.Prog.Perr m ->
         if not (Formalrv_compile.Prog.contains_sub part m) then report name ("the message is: " ^ m) text
-        else if not (Formalrv_compile.Prog.contains_sub ".prog:" m) then report name ("no line in: " ^ m) text
-        else if Array.length Sys.argv > 1 then Printf.printf "%-45s %s\n" name m
+        else begin
+          let place = match marked_line text with Some n -> Printf.sprintf ".prog:%d: " n | None -> ".prog:" in
+          if not (Formalrv_compile.Prog.contains_sub place m) then report name ("another line in: " ^ m) text
+        end;
+        if Array.length Sys.argv > 1 then Printf.printf "%-45s %s\n" name m
     | exception error -> report name ("not a refusal but " ^ Printexc.to_string error) text) refused;
   if !failures > 0 then exit 1;
   Printf.printf "corner cases: %d accepted, %d refused\n" (List.length accepted) (List.length refused)

@@ -735,8 +735,14 @@ let compile_path ?(reserved_slots = false) (path : string) : string =
   let f = parse_lines lines in
   (* `code`, `witness` and `machine` belong to the program and not to the files that it uses. *)
   let f = { f with fpreamble = header_preamble (List.map (fun l -> l.text) (Prog_load.read path)) } in
+  let sites = f.fsites in
   let refuse_errors diags =
-    let message (d : Prog_check.diag) = Prog_load.located lines (Printf.sprintf "in `%s`: %s" d.unit_ d.msg) in
+    let message (d : Prog_check.diag) =
+      let text = Printf.sprintf "in `%s`: %s" d.unit_ d.msg in
+      match Option.bind d.at (fun statement -> List.assq_opt statement sites) with
+      | Some l -> Printf.sprintf "%s: %s" (Prog_lexer.place l) text
+      | None -> Prog_load.located lines text
+    in
     match Prog_check.errors diags with
     | [] -> ()
     | errors -> err "%s" (String.concat "\n" (List.map message errors))

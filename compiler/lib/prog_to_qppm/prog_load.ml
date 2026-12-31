@@ -96,6 +96,6 @@ let located (lines : line list) (message : string) : string =
   match String.split_on_char '`' message with
   | "in " :: name :: _ -> (
       match opening lines name with
-      | Some l -> Printf.sprintf "%s:%d: %s" l.file l.number message
+      | Some l -> Printf.sprintf "%s: %s" (Prog_lexer.place l) message
       | None -> message)
   | _ -> message

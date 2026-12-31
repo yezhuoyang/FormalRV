@@ -6,7 +6,7 @@
 
 open Prog_ast
 
-type line = { file : string; number : int; text : string }
+type line = Prog_ast.line = { file : string; number : int; text : string }
 
 (** [line] as the beginning of a message. *)
 let place (l : line) : string =

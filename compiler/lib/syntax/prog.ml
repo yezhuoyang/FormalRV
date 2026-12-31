@@ -4,8 +4,6 @@
 include Prog_ast
 include Prog_blocks
 
-type line = Prog_lexer.line = { file : string; number : int; text : string }
-
 let parse_expr = Prog_parser.parse_expr
 
 (** One statement, for example a call, with the maps that it may use. *)

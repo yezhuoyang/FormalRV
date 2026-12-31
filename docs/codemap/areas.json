@@ -999,16 +999,16 @@
     "level": "component"
   },
   {
-    "name": ".prog front end, fused (production)",
-    "paths": "compiler/lib/syntax/prog.ml, compiler/lib/prog_to_qppm/{progc,ppmc,ctrl_elim,noise_count,fault_locations}.ml",
+    "name": ".prog front end",
+    "paths": "compiler/lib/syntax/{prog,prog_ast,prog_lexer,prog_parser,prog_blocks}.ml, compiler/lib/prog_to_qppm/{prog_load,progc,ppmc,circ_subst,gadget_copy,reversal,ctrl_elim,noise_count,fault_locations}.ml",
     "status": "active",
-    "purpose": "Prog = .prog surface AST + parser; Progc = `use` expansion, file assembly, driver; Ppmc = fused .prog->.qppm lowering, Clifford merge, resource count, printer; Ctrl_elim = control elimination port of Descent/CtrlGadget.lean; Noise_count = logical-error counts; Fault_locations = what a fault at each counted location does to the rest of the run (sys_stim logical). Driven by `main.exe progc` and prepare_qppm.",
-    "add_here": "",
-    "entry_points": "Progc.load_prog, Progc.src_of, Prog.parse_file, Ppmc.to_ppm",
+    "purpose": "Prog = the .prog syntax tree and reader (lexer, recursive descent, text blocks); Prog_load = a file with those it uses; Progc = the driver and the printed file; Gadget_copy = copies of a gadget for controls and placements; Ctrl_elim = the reserved slots of the Shor examples, port of Descent/CtrlGadget.lean; Reversal = inverses; Circ_subst = substitution without capture; Ppmc = Pauli rotations, resource count, printer; Noise_count = logical-error counts; Fault_locations = what a fault at each counted location does to the rest of the run (sys_stim logical).",
+    "add_here": "A new rule on programs goes to Prog_check with a case in compiler/test/frontend/corner_cases.ml.",
+    "entry_points": "Prog_load.lines, Progc.compile_path, Progc.compile_unit, Prog.parse_file, Ppmc.render_body",
     "level": "component"
   },
   {
-    "name": ".prog->.qppm pass chain (P0-P6, intended replacement)",
+    "name": ".prog->.qppm pass chain (P1-P6)",
     "paths": "compiler/lib/prog_to_qppm/{passes,pass_ir,pass_dict,pass_merge,pass_select,pass_alloc,prog_check,ppm_ssa,rewriting}.ml, compiler/test/rewriting.ml",
     "status": "active",
     "purpose": "The same front end as single-responsibility passes (docs/design/PROG_TO_QPPM_PASSES.md): P1 Prog_check, P3 Pass_dict (gate dictionary), P4 Pass_merge, P5 Pass_select, P6 Pass_alloc, Ppm_ssa allocation contract check. Rewriting reports, for a reader, which rotations each gate became, which of them met and which lines each template wrote (prepare_qppm --dump writes it as rewriting.json; the Python package shows it). Reused by source audit adapters and production assembly; depends on Progc/Ppmc. Passes.trace uses existing opt-in Compile_profile markers for P3/P4/P5/P6. P6 preserves both conditional branches while reusing the other arm's cursor when one input arm is exactly empty; other joins remain unchanged. Existing pipeline/allocation tests cover the rule, while full expanded Beverland still exceeds a bounded memory cap. New .prog->.qppm work should go here.",
