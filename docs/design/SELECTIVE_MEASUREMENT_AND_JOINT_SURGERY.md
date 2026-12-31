@@ -106,7 +106,7 @@ order does not matter.
 | `boundary-contacts` | with `merge-batches`: also products that touch one logical qubit in different letters, when they commute overall |
 | `batch` | with `ccz-twist`: the three twisted readouts become one batch |
 
-`Merge_batches` (`compiler/lib/qppm_to_qec/merge_batches.ml`) takes a run only if every two products commute
+`Merge_batches` (`compiler/lib/qppm_to_qec/qec_passes/merge_batches.ml`) takes a run only if every two products commute
 factor by factor: two factors have the same letter, or are proved to act on different logical qubits. With
 `boundary-contacts` the anticommuting pairs on the same logical qubit are counted, and their number must be
 even. A relation that is not decided ends the run. So do another statement between two surgeries, a selected

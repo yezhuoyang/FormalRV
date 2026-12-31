@@ -85,7 +85,7 @@ is the block of the certified policy `ctPolicy` (`FormalRV/Descent/Passes/Cliffo
 a template up to depth 3, a kernel-checked Clifford+T word for depths 4 to 32, and nothing for depth 0 or
 beyond 32, where the source accounts for the truncation error.
 
-1. `prepare_qec --opt synth-rotations` (`compiler/lib/qppm_to_qec/rotation_synthesis.ml`) adds one *item
+1. `prepare_qec --opt synth-rotations` (`compiler/lib/qppm_to_qec/rotations/rotation_synthesis.ml`) adds one *item
    gadget* `synthItem<shape><code>` for each axis shape and each kind of rotation that occurs in the words.
    An item is the ordinary template of one π/2, π/4 or π/8 rotation.
 2. The staged compiler (`walk_units` in `compiler/lib/qec_to_sys/expand/sysc_expand.ml`) turns a rotation into a
