@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://yezhuoyang.github.io/FormalRV/"><b>Documentation</b></a> |
   <a href="https://formalrv.org"><b>Website</b></a> |
   <a href="https://formalrv.org/start/"><b>Tutorial</b></a> |
   <a href="https://formalrv.org/explore/"><b>Compiler Explorer</b></a> |
@@ -30,6 +31,7 @@
 
 ## News
 
+- **2026/12** The [documentation](https://yezhuoyang.github.io/FormalRV/) is online: guides, live examples, and the reference of all four languages and the Python API.
 - **2026/12** [`formalrv` 0.2.0](python/README.md): Lean's proofs as mathematics in Jupyter, every compile step, the noise model, and your own AI agent beside you.
 - **2026/12** `formalrv` 0.1.0 is on [PyPI](https://pypi.org/project/formalrv/): write, compile and draw programs in Python and Jupyter.
 - **2026/12** FormalRV is open source.
@@ -69,8 +71,8 @@ done.verdict      # RESOURCE_VALIDATED: 848 qubits, 0.0012485 s
 done.show()       # every layer and compiler pass, drawn
 ```
 
-- [Python guide](python/README.md) and [notebook tour](python/notebooks/tour.ipynb): all four languages, proofs step by step, and your own AI agent inside Jupyter
-- [15-minute tutorial](https://formalrv.org/start/): one small program through the whole stack, nothing to install
+Next: the [quickstart](https://yezhuoyang.github.io/FormalRV/start/quickstart.html), the [notebook tour](python/notebooks/tour.ipynb), or the
+[15-minute tutorial](https://formalrv.org/start/) with nothing to install.
 
 To build the Lean proofs from source:
 
@@ -80,6 +82,42 @@ lake exe cache get                             # Mathlib
 lake build                                     # the core library
 lake build FormalRV.Targets.GidneyEkera2021    # one audited paper
 ```
+
+## Interactive in Jupyter
+
+Claim what a program does. Lean proves it, and the proof appears beside the circuit, in Hoare logic or in Dirac
+notation. Point at a step, and its gate and its line of code light up.
+
+<p align="center">
+  <a href="https://yezhuoyang.github.io/FormalRV/guide/proofs.html"><img src="docs/readme-figures/proof.gif" width="780" alt="The proof of teleportation, step by step: each step lights its gate in the circuit and its line in the program, in Hoare logic and in Dirac notation"></a>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/layers.html"><img src="docs/readme-figures/view-layers.png" alt="A program of the error-correction layer, drawn as merges, syndrome rounds and splits"></a><br>
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/layers.html"><b>Every layer, drawn</b></a>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/rewriting.html"><img src="docs/readme-figures/view-compile.png" alt="The compile of teleportation as 42 rewriting steps, at the step that turns a rotation into measurements"></a><br>
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/rewriting.html"><b>The compiler, step by step</b></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/noise.html"><img src="docs/readme-figures/view-noise.png" alt="The places where the hardware can fail, and what one fault does to the later outcomes"></a><br>
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/noise.html"><b>Where it can fail</b></a>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/agent.html"><img src="docs/readme-figures/view-agent.png" alt="An AI agent in JupyterLab marks where a program can fail and explains it"></a><br>
+      <a href="https://yezhuoyang.github.io/FormalRV/guide/agent.html"><b>Your own AI agent beside you</b></a>
+    </td>
+  </tr>
+</table>
+
+More to open and try: [all views on one page](https://yezhuoyang.github.io/FormalRV/start/views.html) ·
+[Lean's proof that a compile is right](https://yezhuoyang.github.io/FormalRV/guide/check.html) ·
+[the correctness proof of Shor's algorithm](https://yezhuoyang.github.io/FormalRV/examples/shor.html)
 
 ## Results
 
@@ -110,7 +148,7 @@ validated machine schedule (blue dot). The right column gives the slowdown of on
 
 A bound is a conditional upper bound for our compiled program, not a limit on what the authors could build.
 The [paper audits](FormalRV/Audit/README.md) explain each gap, list its premises, and include redesigns that
-bring Gidney–Ekerå to **5.17 days** on 31.5 M qubits and Gidney 2025 to **41.96 days** on 3.6 M.
+bring Gidney–Ekerå to **5.17 days** on a machine of 31.5 M qubits and Gidney 2025 to **41.96 days** on one of 3.6 M.
 
 ## How it works
 
@@ -146,12 +184,16 @@ draws the line exactly.
 
 ## Documentation
 
+**[yezhuoyang.github.io/FormalRV](https://yezhuoyang.github.io/FormalRV/)**
+
 | | |
 |---|---|
-| **Learn** | [Tutorial](https://formalrv.org/start/) · [Course](https://formalrv.org/learn/) · [Exercises](https://formalrv.org/exercises/) · [Worked examples](FormalRV/Examples/README.md) |
-| **Languages** | [QParam](FormalRV/QParam/README.md) · [QParamPPM](FormalRV/QParamPPM/README.md) · [QParamQEC](FormalRV/QParamQEC/README.md) · [QParamSys](FormalRV/QParamSys/README.md) · [Hoare logic](FormalRV/QParamSpec/Hoare/README.md) |
-| **Tools** | [Python package](python/README.md) · [Compiler](compiler/README.md) · [Resource VM](ftq_vm/README.md) · [Machine description](MachineSpectable.md) |
-| **Reference** | [Architecture and repository map](docs/reference/ARCHITECTURE.md) · [All documents](docs/README.md) · [Changelog](CHANGELOG.md) |
+| **[Get started](https://yezhuoyang.github.io/FormalRV/start/index.html)** | [Installation](https://yezhuoyang.github.io/FormalRV/start/install.html) · [Quickstart](https://yezhuoyang.github.io/FormalRV/start/quickstart.html) · [Interactive views](https://yezhuoyang.github.io/FormalRV/start/views.html) |
+| **[User guide](https://yezhuoyang.github.io/FormalRV/guide/index.html)** | [Programs](https://yezhuoyang.github.io/FormalRV/guide/programs.html) · [Proofs](https://yezhuoyang.github.io/FormalRV/guide/proofs.html) · [Compile](https://yezhuoyang.github.io/FormalRV/guide/compile.html) · [Noise](https://yezhuoyang.github.io/FormalRV/guide/noise.html) · [AI agent](https://yezhuoyang.github.io/FormalRV/guide/agent.html) |
+| **[Examples](https://yezhuoyang.github.io/FormalRV/examples/index.html)** | [Teleportation](https://yezhuoyang.github.io/FormalRV/examples/teleportation.html) · [An adder](https://yezhuoyang.github.io/FormalRV/examples/adder.html) · [Shor's algorithm](https://yezhuoyang.github.io/FormalRV/examples/shor.html) · [Audited papers](https://yezhuoyang.github.io/FormalRV/examples/papers.html) |
+| **[Reference](https://yezhuoyang.github.io/FormalRV/reference/index.html)** | [Python API](https://yezhuoyang.github.io/FormalRV/reference/python/index.html) · [Languages](https://yezhuoyang.github.io/FormalRV/reference/languages/index.html) · [Headline theorems](https://yezhuoyang.github.io/FormalRV/reference/theorems.html) · [Machine](https://yezhuoyang.github.io/FormalRV/reference/machine.html) · [Resource VM](https://yezhuoyang.github.io/FormalRV/reference/vm.html) |
+| **[Development](https://yezhuoyang.github.io/FormalRV/development/index.html)** | [Build from source](https://yezhuoyang.github.io/FormalRV/development/build.html) · [Architecture](https://yezhuoyang.github.io/FormalRV/development/architecture.html) · [Changelog](CHANGELOG.md) |
+| **Learn** | [Course](https://formalrv.org/learn/) · [Exercises](https://formalrv.org/exercises/) · [Worked examples in Lean](FormalRV/Examples/README.md) |
 
 ## Contributing
 
