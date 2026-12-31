@@ -3,6 +3,9 @@
 
 (generate_opam_files true)
 
+(formatting
+ (enabled_for ocaml))
+
 (license MIT)
 (authors "John Zhuoyang Ye" "Xiaodi Wu" "Jens Palsberg")
 (maintainers "The FormalRV authors")
