@@ -1,15 +1,14 @@
-# Gidney2025Fixed: Gidney 2025's program, verified at 42 days instead of 188 days
+# Gidney2025Fixed: Gidney 2025's program, verified at 42 days instead of 186 days
 
-**The audit of Gidney 2025 verifies 188 days for one factorization. The same program text, at the
+**The audit of Gidney 2025 verifies 186 days for one factorization. The same program text, at the
 Ekerå–Håstad tradeoff `s = 1` and larger code distances, is verified at ≤ 41.96 days.** The
 [Gidney2025 audit](../Gidney2025/README.md) bounds the expected time to collect the nine useful
-samples the paper's post-processing needs at 188 days, against the paper's 4.96 days. The gap is
-×37.8: ×1.06 because the audit proves a run a useful sample with probability `0.9252` (the paper's
-linear count gives 0.978 and does not follow from its deviation bound), ×13.49 because a verified
-run takes 6.79 days (the paper estimates 12.07 hours), and ×2.65 from the idle errors of that longer
-run (`Λ = 1.045`). These are at Gidney2025's instance of 2026-11-02 (20,980 primes); at its
-21,696-prime instance the figure was 201 days. Until 2 November 2026 the audit proved only one good pair a run at `1/8` (×7.83),
-and its figure was 4.08 years.
+samples the paper's post-processing needs at 185.7 days, against the paper's 4.96 days. The gap is
+×37.4: ×1.06 because the audit proves a run a useful sample with probability `0.9252` (the paper's
+linear count gives 0.978 and does not follow from its deviation bound), ×13.42 because a verified
+run takes 6.75 days (the paper estimates 12.07 hours), and ×2.64 from the idle errors of that longer
+run (`Λ ≤ 1.040`).
+
 Gidney2025Fixed runs the same program through the same compiler, VM and proofs, and changes only
 what Gidney 2025 leaves free: the tradeoff `s`, the code distances and the machine. The machine's
 times that grow with the distance grow with it: the CCZ factory's six lattice-surgery periods, `6d`,
@@ -26,13 +25,13 @@ and the decode, the paper's 10 µs at `d = 25` scaled with the syndrome volume o
 | Event a run is judged by (Lean) | one useful sample of the multi-run recovery, `≥ 0.9252` | **the recovery itself** (GidneyEkera2021's event), `≥ 0.887` before logical faults |
 | Residue system | 20,980 primes, `∏ p ≥ N^214` | 50,064 primes, `∏ p ≥ N^506`, `2^35·|∏ p bmod N| < N` (certified in Lean) |
 | Hot / cold code | surface `d = 25` / 2D-yoked, inner `d = 11` | surface `d = 27` / 2D-yoked, inner `d = 13` |
-| Machine | 1.05 M qubits, 1,550 decoders | 3.6 M qubits (the paper's per-tile rule on a larger board), peak 2.29 M used; 6,748 decoders (two per patch) |
-| Decode; CCZ factory | 10 µs; 150 µs | 12.598 µs = 10 µs·(27/25)³; 162 µs = 6d |
-| **Time per run** (VM, strict `--require-specs`) | 6.79 d | **32.71 d** (2,826,285,906,761,919 ns) |
-| Logical-fault budget `Λ` of a run | 1.045 | **≤ 0.129** |
-| **Success per run** (Lean) | ≥ 0.3253 for one useful sample | **≥ 0.7796 for a recovery** |
-| Expected runs | ≤ 27.67 for nine samples | **≤ 1.2828** |
-| **Expected time to factor** | 188 days | **≤ 41.96 days** |
+| Machine | 1.054 M qubits, 1,537 decoders | 3.6 M qubits (the paper's per-tile rule on a larger board), peak 2.29 M used; 6,748 decoders (two per patch) |
+| Decode; CCZ factory | 9.45 µs, the paper's 10 µs reaction time less a 0.55 µs readout; 150 µs | 12.598 µs = 10 µs·(27/25)³; 162 µs = 6d |
+| **Time per run** (VM, strict `--require-specs`) | 6.75 d (583,201,379,307,414 ns) | **32.71 d** (2,826,285,906,761,919 ns) |
+| Logical-fault budget `Λ` of a run | ≤ 1.0397 | **≤ 0.129** |
+| **Success per run** (Lean) | ≥ 0.3270 for one useful sample | **≥ 0.7796 for a recovery** |
+| Expected runs | ≤ 27.53 for nine samples | **≤ 1.2828** |
+| **Expected time to factor** | 185.7 days | **≤ 41.96 days** |
 
 The compiled stages above the System row, each a checked longest path at the point
 ([layer runtimes](Resource/Runtime/README.md)): the program 17.76 h, its PPM program 182.33 h, its QEC
@@ -45,26 +44,25 @@ extrapolated to the larger distances more conservatively than the paper's own fi
 ([`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean)). The cost is in qubits,
 decoders and time per run: the machine has 3.4 times the audited machine's qubits (2.29 M used at
 peak, 2.2 times its 1.054 M), twice its factories, 4.4 times its decoders and 3.6 times its classical
-bandwidth, and a run takes 4.7 times as long. The expected space-time volume (machine qubits ×
-expected time) falls from 4.3 to 0.41 megaqubit-years. Both stay above the paper's own figures: under
+bandwidth, and a run takes 4.8 times as long. The expected space-time volume (machine qubits ×
+expected time) falls from 0.54 to 0.41 megaqubit-years. Both stay above the paper's own figures: under
 a million qubits, 4.96 days. With the paper's 10 µs decode, 150 µs factories and one decoder per
 patch the same point ran 31.99 days per run, 40.92 days expected: the scaled times cost 2.3%.
 
 ## How the gap closes
 
 1. **Distance alone does not reach a week.** At the paper's `s = 8`, a run of the same program at
-   `d = 27` with inner yoked distance 13 takes 7.711 days (step 1, VM-validated). The idle error falls
-   tenfold, `Λ ≈ 0.03`, and a run yields a useful sample with probability about `0.90`
-   (Gidney2025's `PaperPointMultiRun`: `0.9249` before faults at that 21,696-prime instance, `0.9252` at the 20,980-prime one). Nine samples then take about 10
-   runs, roughly 77 days. (Until 2 November 2026 the audit proved one good pair a run at `1/8`, and
-   this step read 74 runs, roughly 1.6 years.)
+   `d = 27` with inner yoked distance 13 takes 7.711 days (step 1, VM-validated at the audit's
+   earlier instance of 21,696 primes). The idle error falls tenfold, `Λ ≈ 0.03`, and a run yields a useful sample with probability about `0.90`
+   (Gidney2025's `PaperPointMultiRun`: `0.9249` before faults at that instance, `0.9252` at the
+   audit's 20,980 primes). Nine samples then take about 10 runs, roughly 77 days.
 2. **`s = 1` replaces nine samples by one recovery.** The paper's Assumption 2 is per shot:
    "masking … multiplies the expected number of shots by `1/(1 − S)`". So Lean can judge a run by
    recovery itself: the Ekerå–Håstad tail bound gives `1 − ehTail ≥ 0.9965`
    ([`Shor/EkeraHastad/Normalization`](../../Shor/EkeraHastad/Normalization.lean)), and the
    masked program's mass is then `≥ 0.887`
    ([`PointSuccess`](Semantic/Validation/PointSuccess.lean)). The price is work: 506 windows
-   instead of 214, and 2.3 times as many primes.
+   instead of 214, and 2.4 times as many primes.
 3. **Distance and machine for the longer run.** A run is now 33 days, so the idle error must fall:
    `d = 27` hot and inner `d = 13` cold give `Λ ≤ 0.129` over the whole run, and a recovery
    probability of at least `0.7796` per run.
@@ -96,7 +94,7 @@ primes, each lane with its own registers, at the same instance. It is not part o
 | `Gidney2025Fixed.qppm` is the verified pass chain's compilation of `Gidney2025Fixed.prog` | Gidney2025's, transported (`artifact_is_the_compilation`) |
 | Gidney2025's parsed `requires` holds at the exact numbers the VM reads, with 50,064 certified primes | [`PointRequires`](Semantic/Validation/PointRequires.lean), the witness `FormalRV/Shor/Witness/RSA2048ResidueL16` |
 | Under the paper's Assumption 2 for the recoverable event, a run recovers with probability ≥ `exp(−Λ)·(0.887 − 2·10⁻⁹·32)`; with the System row's locations at the rates stated, `Λ ≤ 0.129` and the probability is ≥ 0.7796 | [`PointSuccess`](Semantic/Validation/PointSuccess.lean) (`point_success_fault`), [`StochasticSuccess`](Semantic/Compilation/StochasticSuccess.lean) (`success_at_point`) |
-| Every machine the study compiles on (step 1, the point of record, the lane program's) prices its distance-dependent times at `d = 27` from Gidney2025's machine of record at `d = 25` (decode `⌈10 µs·(27/25)³⌉`, decoder input `27² − 1` bits/µs, CCZ factories `150 µs·27/25`, the cultivated `|T>` unchanged), and the layer services charge them | [`Resource/Runtime/DistanceLaw`](Resource/Runtime/DistanceLaw.lean) (`every_machine_scaled`, `services_priced`; `paper_times_refused`), re-elaborated by CI |
+| Every machine the study compiles on (step 1, the point of record, the lane program's) prices its distance-dependent times at `d = 27` from the paper's times at `d = 25`, as [Gidney2025's strict-point machine](../Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine) states them (decode `⌈10 µs·(27/25)³⌉`, decoder input `27² − 1` bits/µs, CCZ factories `150 µs·27/25`, the cultivated `|T>` unchanged), and the layer services charge them | [`Resource/Runtime/DistanceLaw`](Resource/Runtime/DistanceLaw.lean) (`every_machine_scaled`, `services_priced`; `paper_times_refused`), re-elaborated by CI |
 | The listing meets every printed contract and the machine's capacities, in 32.71 days, on at most 2.29 M qubits | VM, default mode, `--require-specs` (2026-10-26, `RESOURCE_VALIDATED`; the same on the VM of record `0a2ebfcc`, 2026-11-10): [`Resource/Reports/PointOfRecord`](Resource/Reports/PointOfRecord) |
 
 **Stated inputs and assumptions.** As in the Gidney2025 audit, the paper's Assumption 2 is a

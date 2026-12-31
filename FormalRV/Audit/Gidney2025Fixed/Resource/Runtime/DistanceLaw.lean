@@ -4,8 +4,8 @@ import FormalRV.Audit.Gidney2025Fixed.Resource.Runtime.HierarchicalRuntime
 /-!
 # Gidney2025Fixed: every machine prices its distance-dependent times at `d = 27`
 
-The study runs Gidney 2025's program at hot distance `d = 27`. The Gidney2025 audit's machine of
-record is at the paper's `d₀ = 25`
+The study runs Gidney 2025's program at hot distance `d = 27`. The Gidney2025 audit's strict-point
+machine has the paper's times at `d₀ = 25`
 (`Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine`). By the rule of
 `FormalRV.QParamSpecSys.DistanceScaling`, a decode takes `⌈10 µs·(27/25)³⌉ = 12.598 µs`, its input
 is `27² − 1 = 728` bits per µs, and the CCZ and AutoCCZ factories, six lattice-surgery periods of

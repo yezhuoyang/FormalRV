@@ -21,7 +21,7 @@ Gidney2025's machine at `d = 25` ([Inputs](../Inputs/README.md#the-machine)).
 | `.prog` | 63,952,387,947,000 | 17.76 | [`Gidney2025Fixed.prog.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.prog.json) | 3.99 h |
 | `.qppm` | 656,370,563,526,246 | 182.33 | [`Gidney2025Fixed.qppm.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qppm.json) | 40.72 h |
 | `.qec` | 761,003,615,162,258 | 211.39 | [`Gidney2025Fixed.qec.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.qec.json) | 46.84 h |
-| System `D_sys` | 2,826,285,906,761,919 | 785.08 | [`Gidney2025Fixed.system.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.system.json) (VM, `--require-specs`) | 162.84 h |
+| System `D_sys` | 2,826,285,906,761,919 | 785.08 | [`Gidney2025Fixed.system.json`](../Reports/HierarchicalRuntime/Gidney2025Fixed.system.json) (VM, `--require-specs`) | 162.00 h |
 
 **Program, 17.76 h, ×4.45 Gidney2025's.** The same program at `s = 1`: 506 windows of the exponent
 instead of 214 and 50,064 primes instead of 20,980, each Toffoli 27 µs instead of 25. **PPM, ×10.26**

@@ -79,7 +79,7 @@ Gidney2025's paper machine is a rule per surface-code tile (`../../../Gidney2025
 | maintenance | 16 yoked blocks, outer period 241,460,700 ns (5,252 inner rounds of 45,975 ns); 424 hot blocks | the program's blocks |
 
 **The distance law is checked in Lean.** [`../Runtime/DistanceLaw.lean`](../Runtime/DistanceLaw.lean) reads
-this machine, step 1's, the lane machine and Gidney2025's machine of record
+this machine, step 1's, the lane machine and Gidney2025's strict-point machine, which has the paper's times
 (`Gidney2025/Resource/Inputs/Strict_q1054k_shares/local_q1054k.machine`, `d₀ = 25`), and proves of each
 machine of the study the rule of `FormalRV/QParamSpecSys/Machine/DistanceScaling.lean`
 (`every_machine_scaled`): the decode `⌈t₀·(d/d₀)³⌉`, the decoder input `d² − 1` bits/µs, the CCZ and
