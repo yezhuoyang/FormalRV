@@ -1,6 +1,7 @@
 open Formalrv_compile
 open Gexpr
-open Layer_walk
+open Walk_costs
+open Contract_nodes
 
 let require label condition = if not condition then failwith ("logical certificate: " ^ label)
 
@@ -123,7 +124,7 @@ let plan_capture_cases () =
     (fun capture_plan ->
       match run_plan ~capture_plan (Loop ("i", Lit 0, Var "missing", false, a)) with
       | _ -> failwith "unconstrained unavailable loop bound was accepted"
-      | exception Layer_walk.Refused _ -> ())
+      | exception Walk_costs.Refused _ -> ())
     [ false; true ];
   ignore
     (plan_case "known branch is not reported as unresolved"

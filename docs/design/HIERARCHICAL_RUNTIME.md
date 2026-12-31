@@ -111,7 +111,7 @@ A cut into units must not lose a dependency. Three rules see to this:
 - **A source record keeps its identity.** A record of the program is named by its index in the program's
   register, in whichever unit it occurs. In a loop whose records move with the trip by a fixed step, they are
   named relative to the trip, after a check over the whole plan that no two names stand for the same record
-  (`Layer_runtime.verify_cells`).
+  (`Source_cells.verify_cells`).
 - **Everything cut out from under a guard waits for the guard's records.** The guard becomes a unit of its
   own. A unit under the guard that writes a record the guard reads is refused (`Longest_path.guard_writes`).
 - **A gadget that calls itself.** Each call has its own frame of records. A record used on both sides of the

@@ -19,7 +19,7 @@ let () =
     && Beverland_psspc.remaining_quarters result = 0);
   let unresolved = Call ("psspcExternalT0", [ Lit 0 ], MapId) in
   let delegated =
-    Beverland_psspc.delegate_t
+    Psspc_synthesis.delegate_t
       {
         empty_file with
         prog_body = Some (seq_all [ ht; unresolved ]);
@@ -38,7 +38,7 @@ let () =
     && List.map (fun g -> g.gname) (delegated.helpers ()) = [ "psspcExternalT2" ]);
   List.iter
     (fun rneg ->
-      let recipe = Beverland_psspc.external_t { rneg; rexp = Lit 3; raxis = [ factor Z 0 ] } in
+      let recipe = Psspc_magic_states.external_t { rneg; rexp = Lit 3; raxis = [ factor Z 0 ] } in
       let costs = Ppmc.fold_counts (Ppmc.counts_with [] recipe) in
       check "external synthesis consumes exactly one T state" (costs.magic_t = Lit 1);
       check "external synthesis executes no data quarter" (Pbc_frame.data_quarters recipe = 0);

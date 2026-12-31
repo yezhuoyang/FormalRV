@@ -54824,7 +54824,7 @@
       "Every Anc use is dominated by source preparation",
       "Every supplied T reset is unconditional and the first use of its distinct source cell"
     ],
-    "physical_emitter": "Pinnacle_pauli.lower_jones_call",
+    "physical_emitter": "Pinnacle_jones.lower_jones_call",
     "required_entry_conditions": [
       "Explicit natural call arguments and source data-map shift, with distinct data operands",
       "Explicit injective Q/Anc-cell allocation to actual GB logical labels; every measurement has contiguous active blocks",
@@ -54849,7 +54849,7 @@
       "frames": 1,
       "record_guards": 1
     },
-    "physical_emitter": "Pinnacle_pauli.bind_symbolic_call / lower_symbolic_data",
+    "physical_emitter": "Pinnacle_symbolic.bind_symbolic_call / lower_symbolic_data",
     "lowering": [
       "Existing L3 desugaring and L4 Code_layout.resolve select a family, block quotient and logical residue under the explicit requires contract",
       "Every modulo-k residue selects its own C2-checked GB physical measurement template; frames reuse the declared-normalizer helper",

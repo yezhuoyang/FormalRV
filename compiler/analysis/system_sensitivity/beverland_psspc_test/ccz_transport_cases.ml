@@ -10,7 +10,7 @@ let rotations = Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 2)
 
 let () =
   let signed_axes = [ (true, [ factor X 0 ]); (false, [ factor Z 1 ]); (true, [ factor Z 2 ]) ] in
-  let signed_recipe = Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] signed_axes in
+  let signed_recipe = Psspc_magic_states.external_ccz_axes ~distinct:[] ~bounds:[] signed_axes in
   let signed_items = Measurement_lowering.flatten_items signed_recipe in
   check "negative CCZ axes invert only their corresponding synthesis-copy conditions"
     (List.for_all
@@ -25,7 +25,7 @@ let () =
   List.iter
     (fun axes ->
       check "CCZ transport refuses noncommutation, selectors and unresolved aliases"
-        (match Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] axes with
+        (match Psspc_magic_states.external_ccz_axes ~distinct:[] ~bounds:[] axes with
         | exception Frame_quarters.Refused _ -> true
         | _ -> false))
     [
@@ -73,7 +73,7 @@ let () =
         Qppm_ast.map_exprs (Prog.subst_e (List.combine emitted.gparams (snd call))) emitted.gbody
       in
       check "transported CCZ helper preserves each conjugated axis and private Jones body"
-        (actual = Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] axes);
+        (actual = Psspc_magic_states.external_ccz_axes ~distinct:[] ~bounds:[] axes);
       let costs = Ppmc.fold_counts (Ppmc.counts_with [] actual) in
       check "transported CCZ retains four T states without data quarters"
         (costs.magic_t = Lit 4 && Pbc_frame.data_quarters actual = 0);

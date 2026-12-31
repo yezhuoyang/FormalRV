@@ -2,6 +2,8 @@
    boundary. Structural traversal and arithmetic are shared with Layer_walk;
    this module does not assign a cost to an operation on its own. *)
 open Formalrv_compile
+open Walk_costs
+open Contract_nodes
 open Layer_walk
 
 let run ?trip_limit ?unknown_tables ?capture_plan ?(parallel_loops = [])

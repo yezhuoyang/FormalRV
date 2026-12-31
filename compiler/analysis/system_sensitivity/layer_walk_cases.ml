@@ -1,4 +1,6 @@
 open Formalrv_compile
+open Walk_costs
+open Contract_nodes
 open Layer_walk
 open Gexpr
 open Qppm_ast
@@ -14,11 +16,11 @@ let profile =
       | PrepMagic (_, _) -> charge (Lit 1)
       | PpmRot r -> charge r.pmagic
       | Cond _ | CondNot _ | FrameP _ | FrameC _ -> []
-      | _ -> raise (Layer_walk.Refused "test profile unsupported leaf"));
+      | _ -> raise (Walk_costs.Refused "test profile unsupported leaf"));
     qec_leaf =
       (fun _ _ -> function
         | Qec_ast.Extract (n, _) -> charge n
-        | _ -> raise (Layer_walk.Refused "test profile unsupported QEC leaf"));
+        | _ -> raise (Walk_costs.Refused "test profile unsupported QEC leaf"));
   }
 
 let prep = PrepMagic (TState, Lit 0)
@@ -34,7 +36,7 @@ let check label span work r =
     failwith (label ^ ": incorrect span/work")
 
 let rejects label f =
-  match f () with _ -> failwith (label ^ ": did not refuse") | exception Layer_walk.Refused _ -> ()
+  match f () with _ -> failwith (label ^ ": did not refuse") | exception Walk_costs.Refused _ -> ()
 
 let gadget n ps b = { gname = n; gparams = ps; gbody = b }
 let call n args = Call (n, args, MapId)

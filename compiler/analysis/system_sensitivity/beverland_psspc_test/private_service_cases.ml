@@ -27,7 +27,7 @@ let () =
       empty_file with
       prog_qubits = Some (Lit 1);
       prog_bits = Some (Lit 0);
-      prog_body = Some (Beverland_psspc.external_synthesis zero_request);
+      prog_body = Some (Psspc_synthesis.external_synthesis zero_request);
     }
   in
   List.iter

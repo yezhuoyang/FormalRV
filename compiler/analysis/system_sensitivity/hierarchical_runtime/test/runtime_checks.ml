@@ -25,11 +25,11 @@ let unit lp ?(is_local = fun _ -> false) ?record_id events durations =
   Unit_forms.register ?record_id lp ~label:"u" ~durations:(Array.of_list durations) ~is_local
     (Array.of_list events)
 
-let charge iid = Layer_walk.Plan_charges [ (Unit_keys.id_tag, Z.of_int iid) ]
+let charge iid = Walk_costs.Plan_charges [ (Unit_keys.id_tag, Z.of_int iid) ]
 
 let seq = function
-  | [] -> Layer_walk.Plan_empty
-  | p :: ps -> List.fold_left (fun a b -> Layer_walk.Plan_seq (a, b)) p ps
+  | [] -> Walk_costs.Plan_empty
+  | p :: ps -> List.fold_left (fun a b -> Walk_costs.Plan_seq (a, b)) p ps
 
 let path lp plan = fst (Longest_path.run lp plan)
 

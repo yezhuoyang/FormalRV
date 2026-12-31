@@ -34,8 +34,8 @@ let () =
     let lp = Unit_forms.create `Generate in
     let u = unit lp [ ev ~writes:[| 1 |] "m" [| 0 |]; ev ~reads:[| 1 |] "guard" [| 1 |] ] [ 4; 1 ] in
     let v = unit lp [ ev "g" [| 0 |]; ev "h" [| 1 |] ] [ 3; 2 ] in
-    let shared = Layer_walk.Plan_shared (7, seq [ charge u; charge v ]) in
-    (lp, seq [ charge u; Layer_walk.Plan_repeat (Z.of_int 1000, charge v); shared; shared ])
+    let shared = Walk_costs.Plan_shared (7, seq [ charge u; charge v ]) in
+    (lp, seq [ charge u; Walk_costs.Plan_repeat (Z.of_int 1000, charge v); shared; shared ])
   in
   let plain, plan = build () in
   let expected = path plain plan in

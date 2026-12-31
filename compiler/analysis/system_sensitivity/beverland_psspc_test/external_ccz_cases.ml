@@ -53,7 +53,7 @@ let () =
       done)
     [ 0; 1; 18; 127 ];
   let zaxes = List.init 3 (fun i -> [ factor Z i ]) in
-  let recipe = Beverland_psspc.external_ccz zaxes in
+  let recipe = Psspc_magic_states.external_ccz zaxes in
   let counts = Ppmc.fold_counts (Ppmc.counts_with [] recipe) in
   check "external CCZ consumes exactly four T states" (counts.magic_t = Lit 4);
   check "external CCZ performs all non-Pauli synthesis off the data" (Pbc_frame.data_quarters recipe = 0);
@@ -126,7 +126,7 @@ let () =
   List.iter
     (fun axes ->
       check "external CCZ rejects unsupported or aliased axes"
-        (match Beverland_psspc.external_ccz axes with exception Invalid_argument _ -> true | _ -> false))
+        (match Psspc_magic_states.external_ccz axes with exception Invalid_argument _ -> true | _ -> false))
     [
       [ []; [ factor Z 1 ]; [ factor Z 2 ] ];
       [ [ factor X 0 ]; [ factor Z 1 ]; [ factor Z 2 ] ];

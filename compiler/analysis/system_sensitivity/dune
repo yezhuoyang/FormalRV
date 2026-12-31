@@ -1,12 +1,16 @@
 (library
  (name finite_service_sensitivity)
  (wrapped false)
- (modules service_model gap_attribution layer_walk layer_program event_index prog_events event_services ppm_events qec_events source_branch verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model alicebob_model alicebob_code)
+ (modules
+  alicebob_code alicebob_model beverland_psspc contract_nodes event_index event_services gap_attribution
+  jacinto_model layer_program layer_walk pinnacle pinnacle_code pinnacle_jones pinnacle_pauli
+  pinnacle_placement pinnacle_seeds pinnacle_symbolic ppm_events prog_events psspc_magic_states
+  psspc_synthesis qec_events service_model shot_count source_branch verification_scope walk_costs zhou_model)
  (libraries zarith yojson formalrv_compile))
 
 (executable
  (name export_hierarchy)
- (modules export_hierarchy)
+ (modules attempt_budgets export_hierarchy hierarchy_inputs runtime_certificates)
  (libraries finite_service_sensitivity formalrv_compile hierarchical_runtime))
 
 (executable

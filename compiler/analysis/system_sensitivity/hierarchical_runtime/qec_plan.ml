@@ -7,6 +7,8 @@
    point (an unavailable table or parameter, or a formal that receives one) is
    passed to a unit as withheld. *)
 open Formalrv_compile
+open Walk_costs
+open Contract_nodes
 open Layer_walk
 open Unit_keys
 
@@ -298,7 +300,7 @@ type unit_key = Unit_gadget of string | Unit_segment of int
 (* A run with [Some (key,low)] is the run of any earlier call with the same key
    on blocks moved by the difference of their lowest data blocks [low]. *)
 type relocation_key = int list * Event_index.slot list
-type plan = { plan : execution_plan; unit_gadgets : string list; interpreted : Layer_walk.result }
+type plan = { plan : execution_plan; unit_gadgets : string list; interpreted : Walk_costs.result }
 
 (* [register key values] is called for each evaluated unit and returns the
    charges of that unit: its identifier and its Toffoli requests.
@@ -325,8 +327,8 @@ let plan ?(decompose = []) ?(loop_runs = false) ?(shared_calls = false) ?(fixed_
        Event_index.slot list ->
        (string * (string * Event_index.slot) list * Qec_ast.prog) option ->
        (relocation_key * int) option ->
-       Layer_walk.placement ->
-       Layer_walk.charge list) =
+       Contract_nodes.placement ->
+       Walk_costs.charge list) =
   let open Qec_ast in
   let gadgets = Hashtbl.create 64 in
   List.iter (fun (g : gadget) -> Hashtbl.replace gadgets g.gname g) qec.gadgets;
@@ -506,7 +508,7 @@ let plan ?(decompose = []) ?(loop_runs = false) ?(shared_calls = false) ?(fixed_
     | None -> fail ("an input of " ^ name ^ " is unavailable or beyond the machine integers")
   in
   let as_guard cs =
-    List.map (fun (c : Layer_walk.charge) -> if c.tag = id_tag then { c with tag = guard_tag } else c) cs
+    List.map (fun (c : Walk_costs.charge) -> if c.tag = id_tag then { c with tag = guard_tag } else c) cs
   in
   let segments = Hashtbl.create 64 and unit_names = ref SS.empty in
   let rec convert ~owner ~scope p =

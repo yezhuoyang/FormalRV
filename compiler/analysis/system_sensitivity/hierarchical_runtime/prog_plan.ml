@@ -12,6 +12,8 @@
    integers (a 2,048-bit constant) is withheld: its unit reserves both
    alternatives of every bit it decides. *)
 open Formalrv_compile
+open Walk_costs
+open Contract_nodes
 open Layer_walk
 
 let fail s = invalid_arg ("prog plan: " ^ s)
@@ -142,7 +144,7 @@ type plan = {
   plan : execution_plan;
   unit_gadgets : string list;
   segments : Prog.gadget_decl list;
-  interpreted : Layer_walk.result;
+  interpreted : Walk_costs.result;
 }
 
 (* Records and guards are planned as in Qec_plan.plan: a variable that only
@@ -153,7 +155,7 @@ type plan = {
    guard's own unit, charged as [Unit_keys.guard_tag]. *)
 let plan ?(decompose = []) ?(split = []) ?(on_segments = fun _ -> ()) ?(fixed_cells = []) ?(no_relocate = [])
     ~point ~arrays ~unknown_tables ~(timed : string list) (file : Prog.prog_file)
-    ~(register : unit_call -> Layer_walk.placement -> Layer_walk.charge list) =
+    ~(register : unit_call -> Contract_nodes.placement -> Walk_costs.charge list) =
   let gadgets = Hashtbl.create 64 in
   List.iter (fun (g : Prog.gadget_decl) -> Hashtbl.replace gadgets g.dname g) file.fgadgets;
   let contains = Hashtbl.create 64 in
@@ -317,7 +319,7 @@ let plan ?(decompose = []) ?(split = []) ?(on_segments = fun _ -> ()) ?(fixed_ce
   done;
   let as_guard cs =
     List.map
-      (fun (c : Layer_walk.charge) ->
+      (fun (c : Walk_costs.charge) ->
         if c.tag = Unit_keys.id_tag then { c with tag = Unit_keys.guard_tag } else c)
       cs
   in
