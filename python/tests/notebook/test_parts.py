@@ -30,6 +30,8 @@ WINDOWS = os.name == "nt"
 def test_the_extension_has_the_version_of_the_package():
     package = json.loads((Path(notebook.__file__).parent / "lab/package.json").read_text("utf-8"))
     project = Path(__file__).parents[2] / "pyproject.toml"
+    if not project.exists():
+        pytest.skip("these tests are outside the repository")
     assert f'version = "{package["version"]}"' in project.read_text("utf-8")
 
 

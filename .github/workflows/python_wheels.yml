@@ -94,10 +94,10 @@ jobs:
           # Python is a native Windows program and cannot read a Cygwin path.
           if [ "$RUNNER_OS" = Windows ]; then work="$(cygpath -m "$work")" scripts=Scripts; fi
           mkdir -p "$work"
-          cp -r python/tests "$work/"
+          cp -r python/tests python/notebooks "$work/"
           python -m venv "$work/venv"
           py="$work/venv/$scripts/python"
-          "$py" -m pip install pytest anywidget dist/*.whl
+          "$py" -m pip install pytest nbclient matplotlib "$(ls dist/*.whl)[notebook]"
           cd "$work"
           "$py" -m pytest -q tests
 

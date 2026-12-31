@@ -83,6 +83,7 @@ def kernels(agent):
 
 def test_a_notebook_from_the_question_to_the_answer(agent):
     """A program with its interactive page, and the variables for the next cell of the person."""
+    pytest.importorskip("matplotlib")
     code = (
         "import formalrv as frv\n"
         "bell = frv.Prog()\n"

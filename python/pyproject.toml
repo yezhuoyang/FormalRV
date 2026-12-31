@@ -27,7 +27,7 @@ dependencies = []
 
 [project.optional-dependencies]
 notebook = ["anywidget", "ipykernel", "mcp>=2,<3; python_version >= '3.11'"]
-dev = ["pytest", "pytest-xdist", "nbclient", "ruff"]
+dev = ["pytest", "pytest-xdist", "nbclient", "matplotlib", "ruff"]
 
 [project.urls]
 Homepage = "https://formalrv.org"

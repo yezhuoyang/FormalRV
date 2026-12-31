@@ -85,6 +85,7 @@ def test_it_repairs_its_own_cells_only(person, agent):
 
 
 def test_what_the_agent_sees_of_the_outputs(person, agent):
+    pytest.importorskip("matplotlib")
     code = """
         import sys, matplotlib.pyplot as plt
         from IPython.display import display, HTML
