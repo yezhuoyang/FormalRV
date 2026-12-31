@@ -1,6 +1,7 @@
 (* The printer of a `.sysprog` body: a long sequence, and nested loops, guards and calls. *)
 open Formalrv_compile
 open Sys_ast
+open Sys_lines
 open Gexpr
 
 let () =

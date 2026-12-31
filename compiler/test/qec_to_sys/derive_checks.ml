@@ -64,7 +64,7 @@ let compile qec machine_text point =
     (machine_text = Sysc.canonical_machine ~inputs:(Sysc.machine_inputs machine_text) machine);
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "derive-contracts" ]
       ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine ~spec_text:"" (Qec_text_input.parse qec) in
-  (out, Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file, out.Sysc.report)
+  (out, Sys_render.render ?layout:out.Sysc.layout out.Sysc.file, out.Sysc.report)
 
 let switches v = Unix.putenv "SYSC_QUBITS_CHECK" v; Unix.putenv "SYSC_BOX_CHECK" v
 

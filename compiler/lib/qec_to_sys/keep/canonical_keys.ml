@@ -9,7 +9,7 @@ let changed fmt = Printf.ksprintf (fun s -> raise (Changed s)) fmt
 let ck_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
 let ck_n = ref 0 and ck_t = ref 0.0 and ck_len = ref 0 and ck_max = ref 0 and ck_last = ref 0.0
 (* The checkers' canonical keys, memoised by the folded expression's structure: a lookup's
-   dispatch keys the same operands in every arm, and a key costs a normal form (`Sysc_lin.poly`).
+   dispatch keys the same operands in every arm, and a key costs a normal form (`Polynomial_forms.poly`).
    Two structurally equal expressions are equal values, so they may share a key (an expression
    too large for a normal form is otherwise keyed by its physical identity). *)
 let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
@@ -55,7 +55,7 @@ let rebuild_subs ?(div = fun _ _ -> None) (merge : idx -> idx -> idx option) (e 
 (* `(c*x)/d` is `(c/d)*x` when d divides c (floor division of a multiple is exact): one value, two
    spellings (P6 folds Pinnacle's `2^(2*w3 - 2*w3/2)` to `2^w3`, the ASC keeps `2*w3/2`, and K6
    would count a |Y+> request of `pnVentApply` as dropped), so they get one key *)
-let exact_div (a : idx) (b : idx) : idx option = if not !Sysc_lin.normal_keys then None else match a, b with
+let exact_div (a : idx) (b : idx) : idx option = if not !Linear_facts.normal_keys then None else match a, b with
   | (Mul (Lit c, x) | Mul (x, Lit c)), Lit d when d > 0 && c >= 0 && c mod d = 0 ->
       Some (if c / d = 1 then x else Mul (Lit (c / d), x))
   | _ -> None
@@ -69,7 +69,7 @@ let merge_monus : idx -> idx =
 (* The same identity for any subexpressions: `(x - c) - b` is `x - (c + b)` at every valuation,
    since every index denotes a natural (`NExpr.eval` is into `Nat`, where it is `Nat.sub_sub`; the
    parsers, `checked_add` and the normaliser service admit no negative literal, and
-   `Sysc_lin.poly` already reads a difference with nonnegative coefficients as never truncating).
+   `Polynomial_forms.poly` already reads a difference with nonnegative coefficients as never truncating).
    GE2021's inverse QFT read cut by `distance-loops`: the ASC holds a workspace at
    `(q - (q - z)) - 1`, the listing at `q - (1 + (q - z))`.  Used only by `ck_nest`, K6's second
    reading of a scope whose plain keys disagree: every node it rebuilds is new to `Sysc_lin`'s
@@ -93,7 +93,7 @@ let ck_plain (e : idx) : string =
     | None ->
         (* without a nest of subtractions the input is returned as it is: no second fold *)
         let m = merge_monus f in
-        let k = if m == f then Sysc_lin.canon_key f else Sysc_lin.canon_key (fold m) in
+        let k = if m == f then Polynomial_forms.canon_key f else Polynomial_forms.canon_key (fold m) in
         if Hashtbl.length ck_memo > 200_000 then Hashtbl.reset ck_memo;
         Hashtbl.replace ck_memo f k; k in
   if ck_stats then begin
@@ -118,13 +118,13 @@ let ck_nest (e : idx) : string =
   | None ->
       let m = merge_monus f in
       let g = if m == f then f else fold m in
-      let k = Sysc_lin.canon_key (merge_monus_nest g) in
+      let k = Polynomial_forms.canon_key (merge_monus_nest g) in
       if Hashtbl.length ck_nest_memo > 200_000 then Hashtbl.reset ck_nest_memo;
       Hashtbl.replace ck_nest_memo f k; k
 let ck (e : idx) : string = if !nest_keys then ck_nest e else ck_plain e
 (* `f` with every key read under the nest identity; the plain keys again after it, also when it raises *)
 let with_nest_keys f = nest_keys := true; Fun.protect ~finally:(fun () -> nest_keys := false) f
-(* `Sysc_lin.exact` of a folded expression, memoised by structure like `ck` (C6 reads the cells
+(* `Exact_forms.exact` of a folded expression, memoised by structure like `ck` (C6 reads the cells
    of every operation of a lookup's dispatch arms, the same operands arm after arm) *)
 let exact_memo : (idx, (string * int) list * int) Hashtbl.t = Hashtbl.create 4096
 let exact_fact_memo : (int * idx, (string * int) list * int) Hashtbl.t = Hashtbl.create 4096
@@ -133,20 +133,20 @@ let exact_of (e : idx) : (string * int) list * int =
   (* under a unit's facts a subtraction can be exact: Sysc_lin keeps those forms per fact
      context, so they never reach this context-free memo *)
   (* under Sysc_lin's product rules (`with_fact_atoms`) products multiply out: never memoized *)
-  if !Sysc_lin.fact_atoms then Sysc_lin.exact f else
-  if Sysc_lin.has_facts () then begin
-    let k = (!Sysc_lin.facts_gen, f) in
+  if !Linear_bounds.fact_atoms then Exact_forms.exact f else
+  if Linear_bounds.has_facts () then begin
+    let k = (!Linear_facts.facts_gen, f) in
     match Hashtbl.find_opt exact_fact_memo k with
     | Some r -> r
     | None ->
-        let r = Sysc_lin.exact f in
+        let r = Exact_forms.exact f in
         if Hashtbl.length exact_fact_memo > 200_000 then Hashtbl.reset exact_fact_memo;
         Hashtbl.replace exact_fact_memo k r; r
   end else
   match Hashtbl.find_opt exact_memo f with
   | Some r -> r
   | None ->
-      let r = Sysc_lin.exact f in
+      let r = Exact_forms.exact f in
       if Hashtbl.length exact_memo > 200_000 then Hashtbl.reset exact_memo;
       Hashtbl.replace exact_memo f r; r
 (* where K6 and C6 are (a tool's heartbeat thread prints it) *)

@@ -98,7 +98,7 @@ let count = ref 0
 
 let renamed v body =
   let v' = prefix ^ v in
-  (v', map_exprs (Stream_z.subst_g [ (v, Var v') ]) body)
+  (v', map_exprs (Stream_accesses.subst_g [ (v, Var v') ]) body)
 
 (* A nest's innermost loops, from the last level the trips of which are disjoint. *)
 let rewrite_nest (g : gadget) (p : ast) : ast =
@@ -120,7 +120,7 @@ let rewrite_nest (g : gadget) (p : ast) : ast =
         let body', names =
           List.fold_left (fun (b, acc) (v, _, _) ->
               let v', b' = renamed v b in (b', (v, v') :: acc)) (body, []) inner in
-        let rename e = Stream_z.subst_g (List.map (fun (v, v') -> (v, Var v')) names) e in
+        let rename e = Stream_accesses.subst_g (List.map (fun (v, v') -> (v, Var v')) names) e in
         let loop = List.fold_right (fun (v, lo, hi) b ->
             ForRange (List.assoc v names, rename lo, rename hi, b)) inner body' in
         List.fold_right (fun (v, lo, hi) b -> ForRange (v, lo, hi, b)) keep loop

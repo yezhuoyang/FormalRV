@@ -1,6 +1,7 @@
 open Formalrv_compile
 open Gexpr
 open Qec_ast
+open Qec_shift
 
 let check name yes = if not yes then failwith("multi-code layout: " ^ name)
 let rejection_count=ref 0
@@ -1261,7 +1262,7 @@ Processor steane d=3 wires=[2,3)
   check "a program-body block index is carried, quantified over its loop binder"
     (has_clause (List.hd body_qec.gadgets) quantified);
   check "the staged compiler's fact reader keeps the quantified conjunct"
-    (List.length (Sysc_lin.quantified_of (List.hd body_qec.gadgets).grequires) = 1);
+    (List.length (Conditional_facts.quantified_of (List.hd body_qec.gadgets).grequires) = 1);
   let lone = Lower_passes.compile ~layout:sym_layout surface
       { (Qppm_parse.parse_file "params expBase, top\ncode surface d=3\nprogram[q: top, c: 1]:\n  for expBase <= w < top:\n    measure Z data[w] -> c[0]\n")
         with Qppm_ast.codes_decl = yoked } in

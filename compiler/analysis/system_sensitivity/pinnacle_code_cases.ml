@@ -196,7 +196,7 @@ let () =
         | Some at ->
             if at+1 >= Array.length Sys.argv then invalid_arg "--emit-readout-sys needs a scratch output path";
             let path=Sys.argv.(at+1) in
-            let listing=Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file in
+            let listing=Sys_render.render ?layout:out.Sysc.layout out.Sysc.file in
             Artifact_io.write_file path listing;
             Printf.printf "Fixture readout System listing: %s, %d bytes, MD5 %s.\n%!"
               path (String.length listing) (Digest.to_hex(Digest.string listing)));

@@ -17,6 +17,8 @@
    cell's start, 297 and 399 us, 150 us of which the cell waits for its magic state.) *)
 open Formalrv_compile
 open Sys_ast
+open Sys_lines
+open Sys_render
 
 let test = "late prep"
 let check label ok = if not ok then Pipeline_fixture.fail test label

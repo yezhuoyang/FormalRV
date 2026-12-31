@@ -69,8 +69,8 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
             ; anc = []; port = []; port_bands = []; loops = []; seam = None; helpers = []; qec_gadgets; pending = []; held = []
             ; data_count = List.find_map (function
                 | Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals
-            ; data_base = (if unshifted && List.mem Qec_ast.data_base_formal (Qec_call_arguments.scalar_names formals)
-                           then Var Qec_ast.data_base_formal else Lit 0)
+            ; data_base = (if unshifted && List.mem Qec_shift.data_base_formal (Qec_call_arguments.scalar_names formals)
+                           then Var Qec_shift.data_base_formal else Lit 0)
             ; families
             ; family_counts = (if families = None then [] else List.filter_map (function
                 | Qec_ast.FFam (_, c, v) when v <> "LogicalAncilla" -> Some (v, c) | _ -> None) formals) } in
@@ -109,7 +109,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
    frame argument plus the callee's extent at its arguments.
 
    An extent is kept as the list of candidate ends no other candidate provably
-   dominates (Sysc_lin.geq); its value is their maximum, bounded above by their
+   dominates (Polynomial_forms.geq); its value is their maximum, bounded above by their
    sum when more than one remains.
 
    A self-recursive gadget of rank `r` (every self call passes `r - 1` and runs
@@ -120,8 +120,8 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
    M is first bounded by replacing each 0/1 presence under sums and products by 1. *)
 let add_end (ends : idx list) (e : idx) : idx list =
   let e = fold e in
-  if e = Lit 0 || List.exists (fun x -> Sysc_lin.geq x e) ends then ends
-  else e :: List.filter (fun x -> not (Sysc_lin.geq e x)) ends
+  if e = Lit 0 || List.exists (fun x -> Polynomial_forms.geq x e) ends then ends
+  else e :: List.filter (fun x -> not (Polynomial_forms.geq e x)) ends
 
 let ends_bound (ends : idx list) : idx =
   match ends with
@@ -207,7 +207,7 @@ let qec_extents (f : Qec_ast.qec_file) : (string * (idx * idx)) list =
                 refuse "gadget `%s`: mutual recursion has no record-extent bound" name;
               unit_extent g in
         let inst e = fold (subst_idx bindings e) in
-        [ fold (Add (frame Qec_ast.syn_base_formal, inst cs)) ], [ fold (Add (frame Qec_ast.rec_base_formal, inst cr)) ]
+        [ fold (Add (frame Qec_shift.syn_base_formal, inst cs)) ], [ fold (Add (frame Qec_shift.rec_base_formal, inst cr)) ]
   and unit_extent (g : Qec_ast.gadget) : idx * idx =
     match Hashtbl.find_opt tbl g.Qec_ast.gname with
     | Some x -> x
@@ -296,17 +296,17 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
     Sys_ast.register_table t_start (depth (fun d -> starts.(d)));
     Sys_ast.register_table t_len (depth (fun d -> Array.length words.(d)));
     let wires = List.mapi (fun k _ -> Printf.sprintf "w%d" k) kinds in
-    let db = Qec_ast.data_base_formal in
+    let db = Qec_shift.data_base_formal in
     List.iter (fun (_, (g : Qec_ast.gadget)) ->
       if g.Qec_ast.gmagic_in <> [] then
         refuse "synthesized rotation item `%s` declares `magic_in`: the word walk delivers no state"
           g.Qec_ast.gname) items;
     let args (g : Qec_ast.gadget) = List.map (fun fm ->
       if List.mem fm wires || fm = db then Var fm
-      else if fm = Qec_ast.anc_base_formal || fm = Qec_ast.lanc_base_formal then Lit 0
+      else if fm = Qec_shift.anc_base_formal || fm = Qec_shift.lanc_base_formal then Lit 0
       (* an item of no syndrome (or record) extent, as under cat measurements, has no group: base 0 *)
-      else if fm = Qec_ast.syn_base_formal then (if s > 0 then Var (base_var "wsyn") else Lit 0)
-      else if fm = Qec_ast.rec_base_formal then (if r > 0 then Var (base_var "wrec") else Lit 0)
+      else if fm = Qec_shift.syn_base_formal then (if s > 0 then Var (base_var "wsyn") else Lit 0)
+      else if fm = Qec_shift.rec_base_formal then (if r > 0 then Var (base_var "wrec") else Lit 0)
       else refuse "synthesized rotation item `%s`: unexpected formal `%s`" g.Qec_ast.gname fm)
       (Qec_call_arguments.scalar_names g.Qec_ast.gformals) in
     let pos = Add (Arr (t_start, Var "e"), Var "rv_word") in

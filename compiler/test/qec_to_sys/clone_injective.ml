@@ -109,6 +109,6 @@ let () =
   check "with it they overlap: a period far below the decoder latency"
     (p_on <> [] && List.for_all (function Lit n -> n * 100 < 10000 | _ -> false) p_on);
   check "without parallel-decode the option changes nothing"
-    (Sys_ast.render (listing [ "pack-calls" ]) = Sys_ast.render (listing [ "pack-calls"; "independent-decodes" ]));
+    (Sys_render.render (listing [ "pack-calls" ]) = Sys_render.render (listing [ "pack-calls"; "independent-decodes" ]));
   if !fails > 0 then exit 1;
   print_endline "clone injective: copies' members told apart by the source's clause; independent decodes"

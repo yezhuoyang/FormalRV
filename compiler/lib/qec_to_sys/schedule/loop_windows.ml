@@ -144,7 +144,7 @@ let windows : (string, (int * int) array) Hashtbl.t = Hashtbl.create 16
    a later trip rewrite the selector before that read. *)
 let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log : (access list * int * int) list)
     : (int * int) array =
-  let entries = Array.of_list (List.map (fun f -> (f, Sysc_lin.span_of f.fbase f.flen)) fps) in
+  let entries = Array.of_list (List.map (fun f -> (f, Linear_terms.span_of f.fbase f.flen)) fps) in
   let win = Array.make (Array.length entries) (span, 0) in
   let widen i a b = let lo, hi = win.(i) in win.(i) <- (min lo a, max hi b) in
   (* [meet x k]: k on every entry the access x may touch: those of its signature that overlap it,
@@ -152,9 +152,9 @@ let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log 
   let meet (x : access) (k : int -> unit) =
     let own = ref false in
     Array.iteri (fun i ((f : fp), sp) ->
-      if x.space = f.fspace && x.sp.Sysc_lin.sig_ = sp.Sysc_lin.sig_ && Sysc_lin.may_overlap x.sp sp then
+      if x.space = f.fspace && x.sp.Linear_terms.sig_ = sp.Linear_terms.sig_ && Address_separation.may_overlap x.sp sp then
         (own := true; k i)) entries;
-    if not !own || x.sp.Sysc_lin.len = None then
+    if not !own || x.sp.Linear_terms.len = None then
       Array.iteri (fun i ((f : fp), _) -> if x.space = f.fspace then k i) entries in
   List.iter (fun (acc, a, b) -> List.iter (fun x -> meet x (fun i -> widen i a b)) acc) log;
   let win = Array.map (fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) win in
@@ -325,7 +325,7 @@ let printed_symbolic ctx (o : op) =
 
    * independence: every footprint entry of every call of trip lo + w against every entry of
      trip lo + w + 1 + e (e a fresh natural), under the unit's facts, the frame facts and both
-     trips' existence, with `Sysc_lin.with_fact_atoms`: disjoint when one interval provably ends
+     trips' existence, with `Linear_bounds.with_fact_atoms`: disjoint when one interval provably ends
      at or below the other's start (symbolic lengths included).  Every qubit is a write;
    * k = the least of cap_i / d_i over the services (d the largest contract of the body's
      calls, each reserved by the VM over its call's whole window) and (budget - live) / private,

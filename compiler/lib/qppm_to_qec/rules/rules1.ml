@@ -42,7 +42,7 @@ open Fused_toffoli
 open Statement_lowering
 open Gadget_lowering
 
-(* §8.  The entry point.  Returns the ledger: A6's rule is that a drop
+(* The entry point.  Returns the ledger: A6's rule is that a drop
    which is not counted is the defect, and this is the only signature that
    returns the count. *)
 
@@ -195,7 +195,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
                 ; grequires = []; gmagic_in = []
                 ; gtotals =
                     { t_qubits = prog_blocks;
-                      t_bits = Qec_ast.max_idx (Call_summary.widths l.lsummary).syndrome
+                      t_bits = Qec_totals.max_idx (Call_summary.widths l.lsummary).syndrome
                         (Call_summary.widths l.lsummary).records;
                       t_anc = (Call_summary.widths l.lsummary).physical } })
       lg
@@ -243,7 +243,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
 
      The same applies to `anc`: the body allocates ancilla patches at every merge. *)
   let tot = { t_qubits = prog_blocks;
-    t_bits = Qec_ast.max_idx c.syn_next c.c_next; t_anc = c.anc_next } in
+    t_bits = Qec_totals.max_idx c.syn_next c.c_next; t_anc = c.anc_next } in
   let result = { file =
       { (* carried from the `.qppm`, not invented: the source declares its own parameters
            and its own legal point, and both must survive to the layer that prices them *)
@@ -268,7 +268,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
       ; prog_q = (match f.prog_qubits with Some _ -> Some prog_blocks | None -> None)
       ; prog_c =
           Some
-            (Qec_ast.max_idx
+            (Qec_totals.max_idx
                (match f.prog_bits with Some e -> of_gexpr e | None -> Lit 0)
                tot.Qec_ast.t_bits)
       ; prog_anc = Some tot.Qec_ast.t_anc
@@ -301,10 +301,10 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
       gadgets=List.map(fun g->{g with gformals=formals g.gformals;gbody=calls g.gbody}) result.file.gadgets} in
     (* Match the conservative bound recovered from the printed QEC. This keeps
        direct and separate-stage mapped compilation reproducible, including loops. *)
-    let inferred=Qec_ast.totals_env file.gadgets file.body in
+    let inferred=Qec_totals.totals_env file.gadgets file.body in
     let declared=Option.value file.prog_c ~default:file.ftotals.t_bits in
     {result with file={file with ftotals={file.ftotals with
-      t_bits=Qec_ast.max_idx declared inferred.t_bits}}} in
+      t_bits=Qec_totals.max_idx declared inferred.t_bits}}} in
   (match (match layout with None -> Result.map (fun _ -> ()) (Qec_data_capacity.admit result.file)
       | Some _ -> (try ignore(Qec_families.admit result.file); Ok ()
           with Qec_families.Invalid message -> Error message)) with

@@ -90,7 +90,7 @@ let window_file ?(decode = true) ?(drounds = 2) ?syn_rows ?(between = []) ?(wnam
 let compile ?(opts = []) text =
   match Sysc.compile ~maintain:true ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
           (Qec_text_input.parse text) with
-  | out -> Ok (Sys_ast.render out.Sysc.file, out.Sysc.report)
+  | out -> Ok (Sys_render.render out.Sysc.file, out.Sysc.report)
   | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)
 
 let rows_of (parts : Qec_ast.surgery_part list) =

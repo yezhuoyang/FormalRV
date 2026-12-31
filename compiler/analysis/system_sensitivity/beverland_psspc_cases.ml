@@ -7,7 +7,7 @@ let check label condition = incr count;if not condition then failwith label
 let factor kind q={kind;qubit=Lit q;reg=Q;sel=None}
 let quarter ?(negative=false) axis =
   let rotation={rneg=negative;rexp=Lit 2;raxis=axis} in
-  Pbc_frame.{rotation;original=Ppmc.quarter_rot (Lit 0) (Lit 0) rotation;ctx=Plain}
+  Frame_quarters.{rotation;original=Ppmc.quarter_rot (Lit 0) (Lit 0) rotation;ctx=Plain}
 let axis n word = List.filter_map (fun q -> match (word lsr (2*q)) land 3 with
   | 0 -> None | 1 -> Some (factor X q) | 2 -> Some (factor Y q) | _ -> Some (factor Z q))
   (List.init n Fun.id)
@@ -15,7 +15,7 @@ let axis n word = List.filter_map (fun q -> match (word lsr (2*q)) land 3 with
 (* Independent Clifford conjugation through the existing stabilizer simulator:
    map the generator to Z with H/S and CNOT, apply S or Sdag, then undo the map.
    This uses tableau gate rules rather than Surgery_algebra's Pauli product. *)
-let reference n (q : Pbc_frame.quarter) fs =
+let reference n (q : Frame_quarters.quarter) fs =
   let row=Sysc_stab.pauli_row n (List.map (fun f ->
     Prog.eval0 f.qubit,Surgery_algebra.code_pauli f.kind) fs) in
   let operations=List.concat_map (fun f -> let i=Prog.eval0 f.qubit in
@@ -40,7 +40,7 @@ let () =
       List.iter (fun negative ->
         let q=quarter ~negative (axis n a) and fs=axis n p in
         check "signed conjugation agrees with independent Clifford tableau"
-          (Pbc_frame.conjugate [q] fs=reference n q fs)) [false;true]
+          (Frame_quarters.conjugate [q] fs=reference n q fs)) [false;true]
     done done
   done;
   let h=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) (Ppmc.h_rots_sym (Lit 0)) |> fun (p,_,_) -> p in
@@ -127,9 +127,9 @@ let () =
     let q=quarter axis in
     let rotations=[z.rotation;q.rotation;q.rotation;z.rotation] in
     let body,_,_=Ppmc.rots_to_ppm_from (Lit 0) (Lit 0) rotations in
-    let pending=List.rev_map (fun rotation -> Pbc_frame.{rotation;original=Nop;ctx=Plain}) rotations in
+    let pending=List.rev_map (fun rotation -> Frame_quarters.{rotation;original=Nop;ctx=Plain}) rotations in
     check "signed generator images recover the full one- or two-wire Pauli"
-      (Pbc_frame.pauli_frame pending=Some axis);
+      (Frame_quarters.pauli_frame pending=Some axis);
     let output,report=Pbc_frame.apply_generated(seq_all[body;Call("opaque",[],MapId)]) in
     check "Pauli recovery retains an unknown call after the exact correction"
       (Passes.flat output=seq_all[FrameP axis;Call("opaque",[],MapId)] &&
@@ -138,10 +138,10 @@ let () =
   let unknown_a={(factor Z 0) with qubit=Var "unknown_a"}
   and unknown_b={(factor X 0) with qubit=Var "unknown_b"} in
   check "Pauli recovery refuses an unresolved alias instead of identifying names"
-    (Pbc_frame.pauli_frame [quarter [unknown_a];quarter [unknown_b];
+    (Frame_quarters.pauli_frame [quarter [unknown_a];quarter [unknown_b];
        quarter [unknown_b];quarter [unknown_a]]=None);
   check "a genuine Hadamard frame is not mistaken for a Pauli"
-    (Pbc_frame.pauli_frame(List.rev_map(fun rotation->Pbc_frame.{rotation;original=Nop;ctx=Plain})
+    (Frame_quarters.pauli_frame(List.rev_map(fun rotation->Frame_quarters.{rotation;original=Nop;ctx=Plain})
       (Ppmc.h_rots_sym(Lit 0)))=None);
   let retained=Beverland_psspc.transform(source h) in
   check "no-progress repetition retains the quantum-output frame and terminates"
@@ -196,9 +196,9 @@ let () =
   check "self-referential loop headers do not identify old and bound variables"
     (r.materialized=1 && List.mem_assoc "symbolic wire separation is unresolved" r.boundaries);
   check "a fact that names the binder inside a table maximum is removed at the loop"
-    (Pbc_frame.unshadowed [TableMax("T",Var "i"),Lit 0] "i"=[]);
+    (Frame_choices.unshadowed [TableMax("T",Var "i"),Lit 0] "i"=[]);
   check "a loop header with a table maximum gives the two facts of its binder"
-    (Pbc_frame.loop_bounds [] "i" (TableMax("T",Var "n")) (Lit 4)
+    (Frame_choices.loop_bounds [] "i" (TableMax("T",Var "n")) (Lit 4)
      =[TableMax("T",Var "n"),Var "i";Add(Var "i",Lit 1),Lit 4]);
   let _,r=Pbc_frame.apply_generated ~bounds:[Lit 1,TableMax("T",Var "i")]
     ~discard_final_quantum:true (seq_all[q.original;FrameP [ai]]) in
@@ -225,9 +225,9 @@ let () =
      (fun b->ForRangeH("i",Lit 1,Lit 2,b));
      (fun b->ForRangeDown("i",Lit 2,b))];
   check "declared unconditional inequality supplies separation"
-    (Pbc_frame.distinct_from_requires (Requires.parse "a != b")=[Var "a",Var "b"]);
+    (Frame_quarters.distinct_from_requires (Requires.parse "a != b")=[Var "a",Var "b"]);
   check "a disjunct does not become an unconditional separation"
-    (Pbc_frame.distinct_from_requires
+    (Frame_quarters.distinct_from_requires
       (Requires.parse ("a != b "^Requires.disj_s^" c != d"))=[]);
   check "disjunctive bounds are not silently assumed by frame transport"
     (Code_layout.facts_of_requires
@@ -247,7 +247,7 @@ let () =
     (Pbc_frame.data_quarters dropped=3 &&
      Passes.flat dropped=Passes.flat(seq_all[read;correction;reset_h]));
   let keeps label body = check label
-    (Pbc_frame.corrected_x_cx ~distinct:[] ~bounds:[] ~outside:[] body=None) in
+    (Frame_idioms.corrected_x_cx ~distinct:[] ~bounds:[] ~outside:[] body=None) in
   keeps "missing X-read correction retains the CX"
     (seq_all[read;Cond(outcome,FrameP[factor Z 0]);cx;reset_h]);
   keeps "an intervening target operation retains the CX"
@@ -255,14 +255,14 @@ let () =
   keeps "selected target correction retains the CX"
     (seq_all[read;Cond(outcome,FrameP[{(factor Z 1) with sel=Some outcome}]);cx;reset_h]);
   keeps "selected factors in a CX capsule retain the CX"
-    (seq_all[read;correction;Stream_z.map_stmt(fun f->{f with sel=Some outcome}) Fun.id cx;reset_h]);
+    (seq_all[read;correction;Stream_windows.map_stmt(fun f->{f with sel=Some outcome}) Fun.id cx;reset_h]);
   keeps "aliased private CX outcomes retain the CX"
     (seq_all[read;correction;Qppm_ast.map_exprs(function Lit 101->Lit 100 | e->e) cx;reset_h]);
   let observer=Cond({creg=M;cidx=Lit 100},FrameP[factor Z 2]) in
   keeps "an observed private CX outcome retains its producer"
     (seq_all[read;correction;cx;observer;reset_h]);
   check "an enclosing continuation cannot observe an eliminated CX record"
-    (Pbc_frame.corrected_x_cx ~distinct:[] ~bounds:[] ~outside:[observer] corrected=None);
+    (Frame_idioms.corrected_x_cx ~distinct:[] ~bounds:[] ~outside:[observer] corrected=None);
   let nested=seq_all[Ite(PNonzero(Var "active"),corrected,Nop);observer] in
   let nested,_=Pbc_frame.apply_generated nested in
   check "outer continuations reach the actual nested-region privacy guard"
@@ -725,13 +725,13 @@ let () =
       | _ -> false)[0;1;2]);
   List.iter(fun axes -> check "CCZ transport refuses noncommutation, selectors and unresolved aliases"
     (match Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] axes with
-     | exception Pbc_frame.Refused _ -> true | _ -> false))
+     | exception Frame_quarters.Refused _ -> true | _ -> false))
     [[false,[factor X 0];false,[factor Z 0];false,[factor Z 2]];
      [false,[{(factor Z 0)with sel=Some{creg=C;cidx=Lit 0}}];false,[factor Z 1];false,[factor Z 2]];
      [false,[{(factor X 0)with qubit=Var "a"}];false,[{(factor Z 1)with qubit=Var "b"}];false,[factor Z 2]]];
   let framed_cases=[
     Ppmc.h_rots_sym(Lit 0),[false,[factor X 0];false,[factor Z 1];false,[factor Z 2]];
-    (List.map(fun q->q.Pbc_frame.rotation)[quarter [factor X 0];quarter [factor X 0]]),
+    (List.map(fun q->q.Frame_quarters.rotation)[quarter [factor X 0];quarter [factor X 0]]),
       [true,[factor Z 0];false,[factor Z 1];false,[factor Z 2]];
     Ppmc.cx_rots_sym(Lit 0)(Lit 1),
       [false,[factor Z 0];false,[factor Z 0;factor Z 1];false,[factor Z 2]]] in
@@ -776,7 +776,7 @@ let () =
   check "mixed-quarter inventory counts data-touching capsules without enabling transport"
     (Pbc_frame.data_quarters mixed=0 &&
      Pbc_frame.data_quarters ~include_mixed:true mixed=1 &&
-     Pbc_frame.take_quarter mixed=None &&
+     Frame_quarters.take_quarter mixed=None &&
      Pbc_frame.data_quarters ~include_mixed:true private_only=0 &&
      Pbc_frame.data_quarters ~include_mixed:true (quarter [factor Z 0]).original=1);
   let jcall args mapping=Call(jones.gname,args,mapping) in
@@ -926,7 +926,7 @@ let () =
   let callee,_=Pbc_frame.apply_generated ~export:exported (hq (Lit 0)) in
   check "frame-contracts: a callee's trailing H quarters are exported, not materialized"
     (Passes.flat callee=Nop && List.length !exported=3);
-  let marked=List.map (fun (q : Pbc_frame.quarter) -> Pbc_frame.{q with original=import_marker "hCell"}) !exported in
+  let marked=List.map (fun (q : Frame_quarters.quarter) -> Frame_quarters.{q with original=import_marker "hCell"}) !exported in
   let import=function Call ("hCell",[],MapId) -> Some marked | _ -> None in
   let caller=seq_all [Call ("hCell",[],MapId);Meas (Lit 0,Lit 0)] in
   let out,_=Pbc_frame.apply_generated ~discard_final_quantum:true ~import caller in
@@ -936,14 +936,14 @@ let () =
      && Passes.flat inlined=MeasP([factor X 0],{creg=C;cidx=Lit 0}));
   check "frame-contracts: a caller that would materialize an imported quarter refuses with the callee"
     (match Pbc_frame.apply_generated ~import (Call ("hCell",[],MapId)) with
-     | exception Pbc_frame.Import_failed "hCell" -> true | _ -> false);
+     | exception Frame_quarters.Import_failed "hCell" -> true | _ -> false);
   (* a recursion that leaves its quarters after its own call widens its exported frame on every pass: no
      fixed point, which the generator caps *)
   let rec_body=seq_all [Call ("recCell",[],MapId);sq (Lit 0)] in
   let widths=ref [] and frame=ref [] in
   for _=1 to 3 do
     let import=function Call ("recCell",[],MapId) ->
-        Some (List.map (fun (q : Pbc_frame.quarter) -> Pbc_frame.{q with original=import_marker "recCell"}) !frame) | _ -> None in
+        Some (List.map (fun (q : Frame_quarters.quarter) -> Frame_quarters.{q with original=import_marker "recCell"}) !frame) | _ -> None in
     let next=ref [] in
     ignore (Pbc_frame.apply_generated ~import ~export:next rec_body);
     frame:= !next; widths:=List.length !next :: !widths
@@ -955,12 +955,12 @@ let () =
   let exportA=ref [] in
   ignore (Pbc_frame.apply_generated ~export:exportA (hq (Var "x")));
   let at v a e=Grid_layers.subst v a e in
-  let mark name (qs : Pbc_frame.quarter list) subst=List.map (fun (q : Pbc_frame.quarter) -> Pbc_frame.{
+  let mark name (qs : Frame_quarters.quarter list) subst=List.map (fun (q : Frame_quarters.quarter) -> Frame_quarters.{
       rotation={q.rotation with raxis=List.map (fun (f : pfactor) -> {f with qubit=subst f.qubit}) q.rotation.raxis};
       original=import_marker name;ctx=q.ctx}) qs in
   let import=function Call ("cellA",[a],MapId) -> Some (mark "cellA" !exportA (at "x" a)) | _ -> None in
   let copy=ref None in
-  let entry a (frame : Pbc_frame.quarter list)=match a with
+  let entry a (frame : Frame_quarters.quarter list)=match a with
     | Call ("cellB",[arg],MapId) ->
         let pulled=mark "entry:cellB" frame (fun e -> if fold (Sub (e,arg))=Lit 0 then Var "y" else e) in
         let exit=ref [] in
@@ -980,7 +980,7 @@ let () =
     (Passes.flat written=Passes.flat (seq_all [MeasP([factor Z 0],{creg=C;cidx=Lit 1});MeasP([factor X 0],{creg=C;cidx=Lit 0})]));
   check "frame-entries off: the imported frame would be materialized before the second cell, and refuses"
     (match Pbc_frame.apply_generated ~discard_final_quantum:true ~import two with
-     | exception Pbc_frame.Import_failed "cellA" -> true | _ -> false);
+     | exception Frame_quarters.Import_failed "cellA" -> true | _ -> false);
   (* frame-loops: a loop whose body leaves a Clifford C of order m carries C^k into trip k, as a choice on k mod m;
      each trip's read is the read of the written-out loop (frame-unroll, the exact reference) *)
   let reads p=List.filter_map (function MeasP(fs,c) -> Some (List.map (fun (f : pfactor) -> f.kind) fs,c) | _ -> None)

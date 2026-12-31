@@ -141,9 +141,9 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
     written.(j) <- true;
     let h = stabs.(j) in
     let key _ (q : Sysc_ir.qubit) = match q with
-      | Sysc_ir.QD e -> "d:data:" ^ Sysc_lin.canon_key (fold e)
-      | Sysc_ir.QA e -> if Sysc_lin.canon_key (fold e) = Sysc_lin.canon_key (fold anc.index) then "anc"
-          else "d:ancilla:" ^ Sysc_lin.canon_key (fold e)
+      | Sysc_ir.QD e -> "d:data:" ^ Polynomial_forms.canon_key (fold e)
+      | Sysc_ir.QA e -> if Polynomial_forms.canon_key (fold e) = Polynomial_forms.canon_key (fold anc.index) then "anc"
+          else "d:ancilla:" ^ Polynomial_forms.canon_key (fold e)
       | _ -> assert false in
     let is_data k = String.length k > 2 && String.sub k 0 2 = "d:" in
     let label = Printf.sprintf "%s check %d (%s) in the listing" what j (Code.oper_pretty h) in
@@ -154,7 +154,7 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
        if List.length sim.Fragment_simulation.data <> List.length h.Code.sites then
          refusal "%s: the circuit touches %d input qubits, the row has weight %d" label
            (List.length sim.Fragment_simulation.data) (List.length h.Code.sites);
-       let site i = "d:" ^ block_reg ^ ":" ^ Sysc_lin.canon_key (fold (Add (Var "dbase", Lit i))) in
+       let site i = "d:" ^ block_reg ^ ":" ^ Polynomial_forms.canon_key (fold (Add (Var "dbase", Lit i))) in
        Fragment_simulation.against ~what:label sim (List.map (fun (i, p) -> (site i, p)) h.Code.sites) h.Code.negative out
      with
      | Fragment_simulation.Mismatch msg -> refusal "%s" msg

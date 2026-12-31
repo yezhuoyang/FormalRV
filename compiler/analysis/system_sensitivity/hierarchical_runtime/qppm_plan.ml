@@ -130,7 +130,7 @@ let rec has_loop (p : Qppm_ast.ast) = match p with
   | _ -> false
 
 (* `walk one-record <root>`: every source cell named inside the call subtree
-   of the gadget [root] is one record (Source_events.ppm_one_record). The
+   of the gadget [root] is one record (Event_index.ppm_one_record). The
    subtree is the gadgets [root] reaches by its calls, named statically; a
    source-record site in their bodies names the one record, and their
    formals place no record. A merge of record identities adds dependencies
@@ -219,7 +219,7 @@ let span_eval ~arrays ~unknown env (e : Gexpr.expr) =
    results, frame and rotation selectors), whether or not a later extraction
    reads it. A cell index or loop bound the inputs do not give, a call depth
    past [depth], or more than [budget] steps is refused; so is an outside
-   cell at or past Source_events.ppm_one_record. A first pass finds the
+   cell at or past Event_index.ppm_one_record. A first pass finds the
    spans under the calls of [root]; a second compares every cell named
    outside with them. Returns the number of calls of [root] and of outside
    cell indices compared. *)
@@ -321,7 +321,7 @@ let one_record_check ?(trips=64) ?(depth=256) ?(budget=2_000_000_000) ~point ~ar
   let compared=ref 0 in
   run ~on_cell:(fun inside (lo,hi) -> if not inside then begin
       incr compared;
-      if hi >= Source_events.ppm_one_record then refuse "a source record index %d at or past the one record's" hi;
+      if hi >= Event_index.ppm_one_record then refuse "a source record index %d at or past the one record's" hi;
       if meets (lo,hi) then refuse "a source record named outside its calls (index %d to %d) is also named inside one" lo hi end)
     ~on_root:(fun _ -> ());
   !calls,!compared
@@ -340,8 +340,8 @@ type unit_key = Unit_gadget of string | Unit_segment of int
 (* A unit: the gadget extracted in place, then moved by [shift] qubits. A run
    with [relocation = Some (key,q)] is the run of any earlier call with the
    same key, moved by the difference of their lowest data qubits [q]. *)
-type relocation_key = int list * Source_events.slot list
-type unit_call = { label : string; gadget : string; arguments : Source_events.argument list; shift : int;
+type relocation_key = int list * Event_index.slot list
+type unit_call = { label : string; gadget : string; arguments : Event_index.argument list; shift : int;
   relocation : (relocation_key * int) option }
 
 exception Unit_too_large of string
@@ -351,9 +351,9 @@ type plan = { plan : execution_plan; unit_gadgets : string list; interpreted : L
 
 (* Source records and guards are planned as in Qec_plan.plan: a variable that
    only places source records is a placement of its unit (extracted once at
-   the record base, [Source_events.Placed], and given to [register] with its
+   the record base, [Event_index.Placed], and given to [register] with its
    value at the call), unless the unit is in [fixed_cells]; every other record
-   base is [Source_events.Rebased]; and a guard around a call or a walked loop
+   base is [Event_index.Rebased]; and a guard around a call or a walked loop
    is an envelope whose first part is the guard's own unit (an empty frame
    under the guard), charged as [Unit_keys.guard_tag]. [one_record]
    (`walk one-record`, the gadgets of [one_record_gadgets]): their source
@@ -498,7 +498,7 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]
       (* A run without binders is the same unit, moved, wherever its expressions
          agree up to one translation of its data qubits: its key is the value of
          every other expression and of the data qubits relative to the lowest
-         (Longest_path.translate; Lean: depsOK_shift). The textbook transform's
+         (Unit_forms.translate; Lean: depsOK_shift). The textbook transform's
          controlled rotations are then extracted once per distance, not once per
          pair of qubits. *)
       let qubits=qubit_exprs body in
@@ -506,24 +506,24 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]
       let movable=binders=[] && qubits<>[] && not (has_embed body) in
       Computed_placed (off :: List.map (fun v -> Gexpr.Var v) known,List.map (fun v -> Gexpr.Var v) placed,fun values placement ->
         let shift,values=offset_of name values in
-        let arguments=List.map (function Some n -> Source_events.Value n | None -> Source_events.Withheld_argument) values
-          @ List.map (fun _ -> Source_events.Withheld_argument) hidden
-          @ List.mapi (fun j _ -> Source_events.Placed (j,record_base)) placed
-          @ List.map (fun _ -> Source_events.Rebased record_base) rebased in
+        let arguments=List.map (function Some n -> Event_index.Value n | None -> Event_index.Withheld_argument) values
+          @ List.map (fun _ -> Event_index.Withheld_argument) hidden
+          @ List.mapi (fun j _ -> Event_index.Placed (j,record_base)) placed
+          @ List.map (fun _ -> Event_index.Rebased record_base) rebased in
         let relocation=if not movable then None else
           try
             let env=List.map2 (fun v n -> v,match n with
-                | Some n -> Source_events.Known (Source_events.const n) | None -> Source_events.Hidden) known values
-              @ List.map (fun v -> v,Source_events.Hidden) hidden
-              @ List.mapi (fun j v -> v,Source_events.Known (Source_events.placed j record_base)) placed
-              @ List.map (fun v -> v,Source_events.Known (Source_events.rebased record_base)) rebased in
-            let slot e = Source_events.known_or_hidden ~arrays ~unknown:unknown_tables env e in
+                | Some n -> Event_index.Known (Event_index.const n) | None -> Event_index.Hidden) known values
+              @ List.map (fun v -> v,Event_index.Hidden) hidden
+              @ List.mapi (fun j v -> v,Event_index.Known (Event_index.placed j record_base)) placed
+              @ List.map (fun v -> v,Event_index.Known (Event_index.rebased record_base)) rebased in
+            let slot e = Event_index.known_or_hidden ~arrays ~unknown:unknown_tables env e in
             let qs=List.map (fun e -> match slot e with
-              | Source_events.Known v when not v.origin -> v.base
+              | Event_index.Known v when not v.origin -> v.base
               | _ -> raise Exit) qubits in
             let low=List.fold_left min max_int qs in
             Some ((List.map (fun q -> q-low) qs,List.map slot others),low)
-          with Exit | Gexpr.Refused _ | Source_events.Withheld _ -> None in
+          with Exit | Gexpr.Refused _ | Event_index.Withheld _ -> None in
         let charges=register (Unit_segment id) {label=name;gadget=name;arguments;shift;relocation} placement in
         if guard then as_guard charges else charges) in
     let rec go acc run = function
@@ -557,23 +557,23 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]
             let offset,values=offset_of n values in
             let next=ref 0 in
             let env=List.map2 (fun v n -> v,match n with
-              | Some n -> Source_events.Known (Source_events.const n)
-              | None -> Source_events.Hidden) vars values in
-            let eval a = (Source_events.symbolic ~arrays ~unknown:unknown_tables env a).base in
+              | Some n -> Event_index.Known (Event_index.const n)
+              | None -> Event_index.Hidden) vars values in
+            let eval a = (Event_index.symbolic ~arrays ~unknown:unknown_tables env a).base in
             let arguments=List.map (fun (f,a) ->
               if keyed f && avail a then
                 (match eval a with
-                | v -> Source_events.Value v
-                | exception Source_events.Withheld _ -> Source_events.Withheld_argument
-                | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Withheld_argument)
-              else if keyed f then Source_events.Withheld_argument
-              else if places n f then (let j= !next in incr next; Source_events.Placed (j,record_base))
-              else Source_events.Rebased record_base) pairs in
+                | v -> Event_index.Value v
+                | exception Event_index.Withheld _ -> Event_index.Withheld_argument
+                | exception Gexpr.Refused m when Event_index.beyond_machine m -> Event_index.Withheld_argument)
+              else if keyed f then Event_index.Withheld_argument
+              else if places n f then (let j= !next in incr next; Event_index.Placed (j,record_base))
+              else Event_index.Rebased record_base) pairs in
             (* A shifted call is the callee in place, moved by the shift. *)
             match shift with
             | [] -> register (Unit_gadget n) {label=n;gadget=n;arguments;shift=offset;relocation=None} placed
             | [e] ->
-                let by=try eval e with Source_events.Withheld _ -> fail ("an unknown placement shift on "^n) in
+                let by=try eval e with Event_index.Withheld _ -> fail ("an unknown placement shift on "^n) in
                 register (Unit_gadget n) {label=n;gadget=n;arguments;shift=offset+by;relocation=None} placed
             | _ -> assert false)
       | _ -> fail "unexpected PPM structural node" in

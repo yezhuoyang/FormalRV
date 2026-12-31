@@ -27,7 +27,7 @@
    (Gidney2025's power product release: a guarded CZ of 138 us holds the address qubit that every
    trip of its level shares for its last 65 us; its trips ran every 138,214 ns.) *)
 open Formalrv_compile
-open Sys_ast
+open Sys_render
 
 let test = "guard windows"
 let check label ok = if not ok then Pipeline_fixture.fail test label
@@ -84,8 +84,8 @@ let () =
      and read at 100 to 110 ns by an access whose signature is no entry's and whose length is
      symbolic (a parity family's read with its binder) is in use until 110 ns, not 10 *)
   let entry = { Footprints.fspace = "c"; fbase = Gexpr.Lit 0; flen = Gexpr.Lit 20; fwrite = false; fopen = false; fguard = [] } in
-  let write = { Dependences.space = "c"; sp = Sysc_lin.span_of (Gexpr.Lit 3) (Gexpr.Lit 1); write = true } in
-  let family = { Dependences.space = "c"; sp = { (Sysc_lin.point (Gexpr.Var "v")) with Sysc_lin.len = None }; write = false } in
+  let write = { Dependences.space = "c"; sp = Linear_terms.span_of (Gexpr.Lit 3) (Gexpr.Lit 1); write = true } in
+  let family = { Dependences.space = "c"; sp = { (Linear_terms.point (Gexpr.Var "v")) with Linear_terms.len = None }; write = false } in
   let other = { family with Dependences.space = "syndrome" } in
   check "an access that matches no entry of its space widens the entries of its space"
     (Loop_windows.entry_windows [ entry ] 200 [ ([ write ], 0, 10); ([ family ], 100, 110) ] = [| (0, 110) |]);
@@ -94,7 +94,7 @@ let () =
   (* a guard's selector opens its entries with the guard and closes nothing: an entry only the
      selector meets is held for the whole guard (the VM reads the selector where the body's first
      statement starts, not at the guard's start), one the body reads again ends at that read *)
-  let selector = { Dependences.space = "c"; sp = Sysc_lin.span_of (Gexpr.Lit 3) (Gexpr.Lit 1); write = false } in
+  let selector = { Dependences.space = "c"; sp = Linear_terms.span_of (Gexpr.Lit 3) (Gexpr.Lit 1); write = false } in
   let reread = ([ selector ], 100, 110) in
   check "an entry only the selector meets keeps the whole span"
     (Loop_windows.entry_windows ~opens:[ selector ] [ entry ] 200 [] = [| (0, 200) |]);

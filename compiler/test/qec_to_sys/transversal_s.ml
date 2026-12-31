@@ -58,7 +58,7 @@ let listing file =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "derive-contracts"; "pack-calls"; "late-items" ]
       ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine ~spec_text:""
       (Qec_text_input.parse (strip (Qec_print.render file))) in
-  Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
+  Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
 
 let write path text = let oc = open_out_bin path in output_string oc text; close_out oc
 

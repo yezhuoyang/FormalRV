@@ -175,7 +175,7 @@ let () =
          Artifact_io.write_dumps dir
            (List.map (fun (d : Sysc.stage_dump) -> (d.Sysc.stage, d.Sysc.text)) out.Sysc.dumps)
      | None -> ());
-    let text = Sysc.timed "P7 render" (fun () -> Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file) in
+    let text = Sysc.timed "P7 render" (fun () -> Sys_render.render ?layout:out.Sysc.layout out.Sysc.file) in
     (* keeps the target's form: a stage folder is rewritten as a folder, a file stays a file *)
     Artifact_io.write_file target text;
     List.iter (fun l -> Printf.printf "%s

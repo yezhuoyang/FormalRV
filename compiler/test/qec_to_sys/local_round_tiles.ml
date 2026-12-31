@@ -46,7 +46,7 @@ let compile ?(maintain = true) opts text =
   let machine = Sysc_machine.of_text machine_text in
   let out = Sysc.compile ~maintain ~keep_ir:false ~opts ~machine_inputs:(Sysc.machine_inputs machine_text)
       ~machine ~spec_text:"" (Qec_text_input.parse text) in
-  Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
+  Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
 
 let () =
   let s3 = Code.rotated_surface 3 in
@@ -122,7 +122,7 @@ let () =
       let mout = Sysc.compile ~maintain:true ~keep_ir:false ~opts:(base @ [ "maintenance-routing=4" ])
           ~machine_inputs:(Sysc.machine_inputs wide_machine) ~machine:(Sysc_machine.of_text wide_machine)
           ~spec_text:"" (Qec_text_input.parse multi) in
-      let msys = Sys_ast.render ?layout:mout.Sysc.layout mout.Sysc.file in
+      let msys = Sys_render.render ?layout:mout.Sysc.layout mout.Sysc.file in
       let mo = contract msys "maintenance@YokedSurface2D_d3_w4.outer" in
       Printf.printf "  multi-code, maintenance-routing=4: spec maintenance@YokedSurface2D_d3_w4.outer: %s\n" mo;
       check "multi-code: the Cold outer contract routes at most the share"

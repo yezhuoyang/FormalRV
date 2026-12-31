@@ -51,7 +51,7 @@ let compile ~mode ~qubits text =
   Fun.protect ~finally:(fun () -> Expand_maintenance.explicit_maintenance := false) @@ fun () ->
   let out = Sysc.compile ~maintain:(mode = `Background) ~keep_ir:true ~opts:[]
       ~machine:(Sysc_machine.of_text (machine_text qubits)) ~spec_text:(spec_text qubits) f in
-  (f, out, Sys_ast.render out.Sysc.file)
+  (f, out, Sys_render.render out.Sysc.file)
 
 (* calls of [name] the program unit makes at its witness, loops multiplied out (P4 program) *)
 let calls (f : Qec_ast.qec_file) (out : Sysc.output) name =
@@ -165,7 +165,7 @@ let () =
   let f, out, _ = compile ~mode:`Explicit ~qubits:200 (three "xs" 7) in
   ignore f;
   let decodes = List.length (List.filter (fun l -> has l "decode") (String.split_on_char '\n'
-      (Sys_ast.render out.Sysc.file))) in
+      (Sys_render.render out.Sysc.file))) in
   check "explicit mode decodes its phase groups" (decodes >= 2);
   (* ---- the yoked fixture ---- *)
   (match Sys.argv with

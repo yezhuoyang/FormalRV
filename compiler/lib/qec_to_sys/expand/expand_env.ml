@@ -12,13 +12,13 @@ let group_of_base_var (v : string) =
   String.sub v (String.length base_prefix) (String.length v - String.length base_prefix)
 
 (* The .qec frame formals keep their meaning and change their name, so the
-   printer's implicit frame shifting (Sys_ast.gadget_body_for_export) never
+   printer's implicit frame shifting (Sys_census.gadget_body_for_export) never
    applies to a staged listing: every offset is explicit in the text. *)
 let qec_syn_frame = "rv_qsyn"
 let qec_rec_frame = "rv_qrec"
 let rename_formal = function
-  | f when f = Qec_ast.syn_base_formal -> qec_syn_frame
-  | f when f = Qec_ast.rec_base_formal -> qec_rec_frame
+  | f when f = Qec_shift.syn_base_formal -> qec_syn_frame
+  | f when f = Qec_shift.rec_base_formal -> qec_rec_frame
   | f -> f
 
 (* The names of the round helpers, which system specifications and the VM know. *)
@@ -336,15 +336,15 @@ let factor_code (e : env) (f : Qec_ast.lfactor) : Code.block = code_of_family e 
 let per_round (e : env) = Code.check_count e.code
 let rounds_of (e : env) = Code.rounds e.code
 let key reg (lo : idx) = reg ^ "|" ^ pp (fold lo)
-let width_of (b : Qec_ast.band) : idx = Sysc_lin.simplify (Sub (b.Qec_ast.hi, b.Qec_ast.lo))
+let width_of (b : Qec_ast.band) : idx = Polynomial_forms.simplify (Sub (b.Qec_ast.hi, b.Qec_ast.lo))
 
 (* The .qec frame of a register: zero in the program, the renamed frame formal in a gadget. *)
 let qframe (e : env) (k : ckind) : idx =
   let formal, renamed = match k with
-    | Syn -> Qec_ast.syn_base_formal, qec_syn_frame | Rec -> Qec_ast.rec_base_formal, qec_rec_frame in
+    | Syn -> Qec_shift.syn_base_formal, qec_syn_frame | Rec -> Qec_shift.rec_base_formal, qec_rec_frame in
   if e.program || not (List.mem formal e.formals) then Lit 0 else Var renamed
 
-let lit_eq (a : idx) (b : idx) : bool = Sysc_lin.equal a b
+let lit_eq (a : idx) (b : idx) : bool = Polynomial_forms.equal a b
 
 let require_width label (b : Qec_ast.band) (w : idx) =
   if not (lit_eq (width_of b) w) then

@@ -30,8 +30,8 @@ let shape_memo : (string, int * int list list list) Hashtbl.t = Hashtbl.create 6
    families never share a block. *)
 let block_key (c : Expand_env.merge_cert) (f : Qec_ast.lfactor) : string =
   match c.Expand_env.mc_multi with
-  | None -> Sysc_lin.canon_key f.Qec_ast.patch
-  | Some _ -> f.Qec_ast.lfam ^ "/" ^ Sysc_lin.canon_key f.Qec_ast.patch
+  | None -> Polynomial_forms.canon_key f.Qec_ast.patch
+  | Some _ -> f.Qec_ast.lfam ^ "/" ^ Polynomial_forms.canon_key f.Qec_ast.patch
 
 (* The distinct data blocks of a merge, in first-occurrence order: key, family and patch. *)
 let data_blocks (c : Expand_env.merge_cert) : (string * (string * idx)) list =
@@ -41,7 +41,7 @@ let data_blocks (c : Expand_env.merge_cert) : (string * (string * idx)) list =
     if List.mem_assoc k acc then acc else acc @ [ (k, (f.Qec_ast.lfam, f.Qec_ast.patch)) ]) [] c.Expand_env.mc_factors
 
 let may_equal (a : idx) (b : idx) =
-  let ta, ca = Sysc_lin.exact (fold a) and tb, cb = Sysc_lin.exact (fold b) in
+  let ta, ca = Exact_forms.exact (fold a) and tb, cb = Exact_forms.exact (fold b) in
   not (ta = tb && ca <> cb)
 let may_equal_blocks ((fa, a) : string * idx) ((fb, b) : string * idx) = fa = fb && may_equal a b
 
@@ -60,12 +60,12 @@ let merge_shape (c : Expand_env.merge_cert) : string =
      ports, not its address. *)
   let ports = List.fold_left (fun acc (_, f, _) ->
     if not (Expand_operands.is_port f) then acc else
-    let k = Sysc_lin.canon_key f.Qec_ast.patch in if List.mem k acc then acc else acc @ [ k ])
+    let k = Polynomial_forms.canon_key f.Qec_ast.patch in if List.mem k acc then acc else acc @ [ k ])
     [] c.Expand_env.mc_factors in
   let ppos k = let rec go i = function [] -> -1 | x :: r -> if x = k then i else go (i + 1) r in go 0 ports in
   let factors = String.concat ";" (List.map (fun (_, f, j) ->
     Printf.sprintf "%s%d%s" (Qppm_ast.pkind_pretty f.Qec_ast.lkind) j
-      (if Expand_operands.is_port f then "p" ^ string_of_int (ppos (Sysc_lin.canon_key f.Qec_ast.patch))
+      (if Expand_operands.is_port f then "p" ^ string_of_int (ppos (Polynomial_forms.canon_key f.Qec_ast.patch))
        else "@" ^ string_of_int (pos_of f))) c.Expand_env.mc_factors) in
   let eqs = String.concat "" (List.concat_map (fun (_, x) ->
     List.map (fun (_, y) -> if may_equal_blocks x y then "1" else "0") blocks) blocks) in
@@ -117,7 +117,7 @@ let prepare_merge (code : Code.block) (c : Expand_env.merge_cert) : (int list li
   List.iter2 (fun (_, f, _) ((fc : Code.block), base) ->
     if not (Expand_operands.is_port f) then
       for i = 0 to fc.Code.n - 1 do
-        Hashtbl.replace where ("d:" ^ Sysc_lin.canon_key (Add (base, Lit i)))
+        Hashtbl.replace where ("d:" ^ Polynomial_forms.canon_key (Add (base, Lit i)))
           (block_key c f, i)
       done) c.mc_factors codes;
   let port_keys = Hashtbl.create 64 in

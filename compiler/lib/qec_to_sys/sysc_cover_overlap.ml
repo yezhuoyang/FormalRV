@@ -38,9 +38,9 @@
    - the alternatives of a `case` exclude each other and are not compared; a guard's body is taken.
 
    Two supports share a qubit when two addresses of one register are equal: addresses with one
-   symbolic part (`Sysc_lin.split`) by their constants, others apart only where one provably lies
-   above the other (`Sysc_lin.geq_by`).  Two times are ordered by their constants when their symbolic
-   parts are one, else by `Sysc_lin.geq`.  An end that reads a count written as a minimum with an arm
+   symbolic part (`Linear_terms.split`) by their constants, others apart only where one provably lies
+   above the other (`Address_separation.geq_by`).  Two times are ordered by their constants when their symbolic
+   parts are one, else by `Polynomial_forms.geq`.  An end that reads a count written as a minimum with an arm
    that is a number (a callee's loop of `min(6, m - 6j)` trips, `[x >= 1]*a + [x = 0]*b` with
    `x = b - a`, the identity proved by `Declared_spans.min_arms`) has a second end with the minimum taken at
    that number, where the end grows with it ([raised]); a refusal that still stands names the bound.
@@ -239,7 +239,7 @@ type life =
   ; ends : (idx * (string * int)) list
   ; bound : (string * idx) option }      (* what one of the later ends rests on ([raised]), and that end *)
 
-let keyed (e : idx) : idx * (string * int) = let e = fold e in (e, Sysc_lin.split e)
+let keyed (e : idx) : idx * (string * int) = let e = fold e in (e, Linear_terms.split e)
 
 (* An end that reads a count written as a minimum.  `[x >= 1]*a + [x = 0]*b` with `x = b - a` is the
    lesser of a and b (Declared_spans.min_arms proves the identity, under the facts in force), so it is at most
@@ -293,15 +293,15 @@ let qubit_text (anc : bool) (e : idx) : string = S.site_pretty (S.site_at (if an
 (* a <= b at every valuation: Some true; a > b at every valuation: Some false *)
 let no_later ((sa, ca) : string * int) (a : idx) ((sb, cb) : string * int) (b : idx) : bool option =
   if sa = sb then Some (ca <= cb)
-  else if Sysc_lin.geq b a then Some true
-  else if Sysc_lin.geq a (fold (Add (b, Lit 1))) then Some false
+  else if Polynomial_forms.geq b a then Some true
+  else if Polynomial_forms.geq a (fold (Add (b, Lit 1))) then Some false
   else None
 
 type meet = Apart | Shared of string | Unknown of string
 
 let meet_chunks (a : chunk) (b : chunk) : meet =
   if a.anc <> b.anc || Array.length a.offs = 0 || Array.length b.offs = 0 then Apart else
-  let sa, ca = Sysc_lin.split a.base and sb, cb = Sysc_lin.split b.base in
+  let sa, ca = Linear_terms.split a.base and sb, cb = Linear_terms.split b.base in
   let na = Array.length a.offs and nb = Array.length b.offs in
   if sa = sb then begin
     (* the two sets of constants, both in order *)
@@ -314,7 +314,7 @@ let meet_chunks (a : chunk) (b : chunk) : meet =
   end else begin
     let alo = ca + a.offs.(0) and ahi = ca + a.offs.(na - 1) + 1
     and blo = cb + b.offs.(0) and bhi = cb + b.offs.(nb - 1) + 1 in
-    if Sysc_lin.geq_by sa ahi sb blo || Sysc_lin.geq_by sb bhi sa alo then Apart
+    if Address_separation.geq_by sa ahi sb blo || Address_separation.geq_by sb bhi sa alo then Apart
     else Unknown (Printf.sprintf "%s and %s are not told apart"
                     (qubit_text a.anc (Add (a.base, Lit a.offs.(0)))) (qubit_text b.anc (Add (b.base, Lit b.offs.(0)))))
   end
@@ -364,7 +364,7 @@ let chunks_of (addresses : (bool * idx) list) : chunk list =
   let order = ref [] in
   List.iter (fun (anc, e) ->
       let e = fold e in
-      let s, c = Sysc_lin.split e in
+      let s, c = Linear_terms.split e in
       match Hashtbl.find_opt table (anc, s) with
       | Some l -> Hashtbl.replace table (anc, s) ((c, e) :: l)
       | None -> order := (anc, s) :: !order; Hashtbl.replace table (anc, s) [ (c, e) ]) addresses;
@@ -442,7 +442,7 @@ let check ~(measure_ns : int) ?(decode_fit : int option)
       (* under the unit's carried precondition, as P6 scheduled it *)
       let facts k = match Hashtbl.find_opt Expand_env.unit_requires name with
         | None -> k ()
-        | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k in
+        | Some r -> let ge, ne = Linear_bounds.facts_of_requires r in Linear_bounds.with_facts ~ge ~ne k in
       facts @@ fun () ->
       let roles = Hashtbl.find_opt by_unit name in
       let states = match roles with
@@ -476,7 +476,7 @@ let check ~(measure_ns : int) ?(decode_fit : int option)
       (* an address of the group: qubit [k] of it when given, else any of its qubits, where the address has
          the request's symbolic part *)
       let of_cover (st : state) ?k (e : idx) : bool =
-        let sg, c = Sysc_lin.split e and s0, c0 = st.place in
+        let sg, c = Linear_terms.split e and s0, c0 = st.place in
         match k with
         | Some k -> sg = s0 && c = c0 + k
         | None -> sg <> s0 || (c >= c0 && (match st.width with Some w -> c < c0 + w | None -> true)) in
@@ -491,7 +491,7 @@ let check ~(measure_ns : int) ?(decode_fit : int option)
                  match role with
                  | Request id ->
                      let st = states.(id) in
-                     st.place <- Sysc_lin.split (one "request" st).S.sidx;
+                     st.place <- Linear_terms.split (one "request" st).S.sidx;
                      st.scope <- scope; st.depth <- List.length !loops; st.start <- Some o.S.at
                  | Release id ->
                      let st = states.(id) in
@@ -526,7 +526,7 @@ let check ~(measure_ns : int) ?(decode_fit : int option)
               let readout = match st.width with
                 | Some w when (not st.read_elsewhere) && w > 0
                               && List.sort_uniq compare (List.map fst st.read) = List.init w Fun.id ->
-                    let ends = List.map (fun (_, e) -> (Sysc_lin.split e, e)) st.read in
+                    let ends = List.map (fun (_, e) -> (Linear_terms.split e, e)) st.read in
                     let (s0, _), _ = List.hd ends in
                     if List.for_all (fun ((s, _), _) -> s = s0) ends then
                       Some (snd (List.fold_left (fun ((c0, _) as best) ((_, c), e) -> if c > c0 then (c, e) else best)
@@ -669,7 +669,7 @@ let check ~(measure_ns : int) ?(decode_fit : int option)
               let whole = match count, until l, fold per with
                 | Lit _, _, _ -> []
                 | _, Lit e, Lit p -> [ Add (Lit (max 0 (e - p)), Mul (count, per)) ]
-                | _, e, p when Sysc_lin.geq p e -> [ Mul (count, per) ]
+                | _, e, p when Polynomial_forms.geq p e -> [ Mul (count, per) ]
                 | _ -> if ended l (keyed (Add (l.from_, per))) then [ Add (l.from_, Mul (count, per)) ] else [] in
               let trip e = Add (e, Mul (Sub (count, Lit 1), per)) in
               life ~called:l.called ?bound:(Option.map (fun (what, e) -> (what, trip e)) l.bound)

@@ -375,15 +375,15 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
     let under k = match Hashtbl.find_opt Expand_env.unit_requires name with
       | None -> k None
       | Some r ->
-          let ge, ne = Sysc_lin.facts_of_requires r in
+          let ge, ne = Linear_bounds.facts_of_requires r in
           let c0 = Sysc_prove.empty () in
           let ctx = List.fold_left (fun c (x, y) ->
-            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Sysc_lin.ge_pairs r) in
+            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Linear_bounds.ge_pairs r) in
           (* the same preconditions for the second proof of a demand split (`Presence_split.split_sums`) *)
           let saved = !Presence_split.split_pre in
-          Presence_split.split_pre := Sysc_lin.ge_pairs r;
+          Presence_split.split_pre := Linear_bounds.ge_pairs r;
           Fun.protect ~finally:(fun () -> Presence_split.split_pre := saved)
-            (fun () -> Sysc_lin.with_facts ~ge ~ne (fun () -> k (Some ctx))) in
+            (fun () -> Linear_bounds.with_facts ~ge ~ne (fun () -> k (Some ctx))) in
     under @@ fun ctx ->
     List.iter (fun (k, h, w) ->
       (* the presences the preconditions decide (as P2 decides them in the unit's body) *)

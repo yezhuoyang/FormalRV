@@ -31,7 +31,7 @@ let call_accesses ctx (name : string) (args : idx list) : access list =
       let sub = List.combine (Hashtbl.find ctx.formals name) args in
       List.map (fun f ->
         { space = f.fspace; write = f.fwrite
-        ; sp = Sysc_lin.span_of (fold (subst_idx sub f.fbase)) (fold (subst_idx sub f.flen)) }) fps
+        ; sp = Linear_terms.span_of (fold (subst_idx sub f.fbase)) (fold (subst_idx sub f.flen)) }) fps
   | _ -> refuse "a packed call `%s` has no footprint" name
 
 let item_accesses ctx ?(shift = []) (it : item) : access list =
@@ -53,7 +53,7 @@ let item_accesses ctx ?(shift = []) (it : item) : access list =
         let memo = IndexNodes.create 64 in
         List.map (fun f ->
         { space = f.fspace; write = f.fwrite
-        ; sp = Sysc_lin.span_of (fold (subst_idx ~memo shift f.fbase)) (fold (subst_idx ~memo shift f.flen)) }) lp.lfps
+        ; sp = Linear_terms.span_of (fold (subst_idx ~memo shift f.fbase)) (fold (subst_idx ~memo shift f.flen)) }) lp.lfps
 
 (* An item's accesses for a window log (`entry_windows`): an operation's are read off its footprint,
    so that they carry the signatures of the footprint's entries.  `accesses` reads a parity family
@@ -62,7 +62,7 @@ let window_accesses ctx (it : item) : access list =
   match it with
   | SOp (o, _) ->
       (match op_footprint o with
-       | Some fps -> List.map (fun f -> { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps
+       | Some fps -> List.map (fun f -> { space = f.fspace; sp = Linear_terms.span_of f.fbase f.flen; write = f.fwrite }) fps
        | None -> item_accesses ctx it)
   | SCall _ | SLoop _ -> item_accesses ctx it
 
@@ -71,13 +71,13 @@ let conflict ?(member_a = fun _ -> false) ?(member_b = fun _ -> false) (a : acce
      two trips' member blocks are distinct *)
   let ai = List.mapi (fun i x -> (i, x)) a and bi = List.mapi (fun i x -> (i, x)) b in
   List.exists (fun (i, (x : access)) -> List.exists (fun (j, (y : access)) ->
-    x.space = y.space && (x.write || y.write) && Sysc_lin.may_overlap x.sp y.sp
+    x.space = y.space && (x.write || y.write) && Address_separation.may_overlap x.sp y.sp
     && not (member_a i && member_b j)) bi) ai
 
 (* Conflicts of many items at once
 
    `conflict_matrix` answers `conflict` for every pair of two item lists together, without
-   comparing every access of one with every access of the other.  `Sysc_lin.may_overlap` is
+   comparing every access of one with every access of the other.  `Address_separation.may_overlap` is
    decided by the two spans' lengths and signatures:
    * a length 0 never overlaps;
    * a symbolic length (`None`) overlaps every span of nonzero length;
@@ -92,7 +92,7 @@ let conflict ?(member_a = fun _ -> false) ?(member_b = fun _ -> false) (a : acce
    counts when one of the two writes and not both are member blocks (`conflict`'s rule), so
    the result is `conflict ~member_a:(member_a i) ~member_b:(member_b j) a.(i) b.(j)` for every
    pair, the same answer, with `may_overlap` asked only where that answer needs it. *)
-type centry = { c_item : int; c_w : bool; c_m : bool; c_sp : Sysc_lin.span }
+type centry = { c_item : int; c_w : bool; c_m : bool; c_sp : Linear_terms.span }
 
 (* A matrix of booleans, a bit an entry.  `bool array array` takes a word an entry, 8 n^2 bytes for
    a loop body of n items (IonQ's bodies of thousands of items: gigabytes for one loop). *)
@@ -124,7 +124,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
   let gather skip member (arr : access list array) pick =
     Array.iteri (fun i l -> if not (skip i) then
       List.iteri (fun p (x : access) ->
-        if x.sp.Sysc_lin.len <> Some 0 then begin
+        if x.sp.Linear_terms.len <> Some 0 then begin
           let r = pick (side x.space) in
           r := { c_item = i; c_w = x.write; c_m = member i p; c_sp = x.sp } :: !r
         end) l) arr in
@@ -137,15 +137,15 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
   Hashtbl.iter (fun _ (xs, ys) ->
     let xs = List.rev !xs and ys = List.rev !ys in
     if xs <> [] && ys <> [] then begin
-      let kind (e : centry) = match e.c_sp.Sysc_lin.len with
+      let kind (e : centry) = match e.c_sp.Linear_terms.len with
         | None -> `Sym | Some n when n > 0 -> `Pos | Some _ -> `Neg in
       (* a negative length (never seen in practice): every pair it takes part in, directly *)
       let negx = List.filter (fun e -> kind e = `Neg) xs and negy = List.filter (fun e -> kind e = `Neg) ys in
       List.iter (fun x -> List.iter (fun y ->
-        if not (Bitmat.get res x.c_item y.c_item) && eligible x y && Sysc_lin.may_overlap x.c_sp y.c_sp then
+        if not (Bitmat.get res x.c_item y.c_item) && eligible x y && Address_separation.may_overlap x.c_sp y.c_sp then
           Bitmat.set res x.c_item y.c_item) ys) negx;
       List.iter (fun y -> List.iter (fun x ->
-        if kind x <> `Neg && not (Bitmat.get res x.c_item y.c_item) && eligible x y && Sysc_lin.may_overlap x.c_sp y.c_sp then
+        if kind x <> `Neg && not (Bitmat.get res x.c_item y.c_item) && eligible x y && Address_separation.may_overlap x.c_sp y.c_sp then
           Bitmat.set res x.c_item y.c_item) xs) negy;
       let xs = List.filter (fun e -> kind e <> `Neg) xs and ys = List.filter (fun e -> kind e <> `Neg) ys in
       (* symbolic lengths: every eligible pair with a nonzero span *)
@@ -168,7 +168,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
       let by_sig l =
         let t = Hashtbl.create 8 in
         List.iter (fun e -> if kind e = `Pos then begin
-          let s = e.c_sp.Sysc_lin.sig_ in
+          let s = e.c_sp.Linear_terms.sig_ in
           Hashtbl.replace t s (e :: Option.value ~default:[] (Hashtbl.find_opt t s)) end) l;
         t in
       let sx = by_sig xs and sy = by_sig ys in
@@ -179,7 +179,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
         | Some yl ->
             let ev = ref [] in
             let add side (e : centry) =
-              let lo = e.c_sp.Sysc_lin.lo and n = Option.get e.c_sp.Sysc_lin.len in
+              let lo = e.c_sp.Linear_terms.lo and n = Option.get e.c_sp.Linear_terms.len in
               ev := (lo + n, 0, side, e) :: (lo, 1, side, e) :: !ev in
             List.iter (add 0) xl; List.iter (add 1) yl;
             let ev = List.sort (fun (c1, k1, _, _) (c2, k2, _, _) ->
@@ -208,7 +208,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
         Hashtbl.fold (fun s l acc ->
           let d = Hashtbl.create 16 in
           List.iter (fun (e : centry) ->
-            let key = (e.c_sp.Sysc_lin.lo, Option.get e.c_sp.Sysc_lin.len) in
+            let key = (e.c_sp.Linear_terms.lo, Option.get e.c_sp.Linear_terms.len) in
             Hashtbl.replace d key (e :: Option.value ~default:[] (Hashtbl.find_opt d key))) l;
           (s, Hashtbl.fold (fun k es acc -> (k, es) :: acc) d []) :: acc) t [] in
       let dx = distinct sx and dy = distinct sy in
@@ -230,10 +230,10 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
               let m = a + (b - a) / 2 in if prove m then go a m else go (m + 1) b in
             Some (go a b)
           end in
-        let above = if Sysc_lin.rising s s' then
-            least (fun c -> Sysc_lin.geq_by s 0 s' c) (mn los' - mx his) (mx los' - mn his) else None in
-        let below = if Sysc_lin.rising s' s then
-            least (fun c -> Sysc_lin.geq_by s' 0 s c) (mn los - mx his') (mx los - mn his') else None in
+        let above = if Address_separation.rising s s' then
+            least (fun c -> Address_separation.geq_by s 0 s' c) (mn los' - mx his) (mx los' - mn his) else None in
+        let below = if Address_separation.rising s' s then
+            least (fun c -> Address_separation.geq_by s' 0 s c) (mn los - mx his') (mx los - mn his') else None in
         let settled lo n lo' n' =
           (match above with Some c -> lo' - (lo + n) >= c | None -> false)
           || (match below with Some c -> lo - (lo' + n') >= c | None -> false) in
@@ -249,7 +249,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
                      if not (settled lo n lo' n') then begin
                        let open_pair = List.exists (fun x -> List.exists (fun y ->
                            not (Bitmat.get res x.c_item y.c_item) && eligible x y) yes) xes in
-                       if open_pair && Sysc_lin.may_overlap { Sysc_lin.sig_ = s; lo; len = Some n } { Sysc_lin.sig_ = s'; lo = lo'; len = Some n' } then
+                       if open_pair && Address_separation.may_overlap { Linear_terms.sig_ = s; lo; len = Some n } { Linear_terms.sig_ = s'; lo = lo'; len = Some n' } then
                          List.iter (fun x -> List.iter (fun y -> if eligible x y then Bitmat.set res x.c_item y.c_item) yes) xes
                      end;
                      walk rest) in
@@ -287,23 +287,23 @@ module Late_index = struct
   type t = (string, lstore * lstore) Hashtbl.t     (* per space: every access, the writes *)
   let create () : t = Hashtbl.create 8
   let store () = { l_min_any = max_int; l_min_sym = max_int; l_sigs = Hashtbl.create 8 }
-  let add_to (st : lstore) (sp : Sysc_lin.span) (start : int) =
-    match sp.Sysc_lin.len with
+  let add_to (st : lstore) (sp : Linear_terms.span) (start : int) =
+    match sp.Linear_terms.len with
     | Some 0 -> ()
     | len ->
         st.l_min_any <- min st.l_min_any start;
-        let s = match Hashtbl.find_opt st.l_sigs sp.Sysc_lin.sig_ with
+        let s = match Hashtbl.find_opt st.l_sigs sp.Linear_terms.sig_ with
           | Some s -> s
           | None ->
               let s = { s_min_nz = max_int; s_min_neg = max_int; s_cells = Hashtbl.create 64; s_long = []
                       ; s_spans = Hashtbl.create 16; s_order = SpanSet.empty } in
-              Hashtbl.replace st.l_sigs sp.Sysc_lin.sig_ s; s in
+              Hashtbl.replace st.l_sigs sp.Linear_terms.sig_ s; s in
         s.s_min_nz <- min s.s_min_nz start;
         (match len with
          | None -> st.l_min_sym <- min st.l_min_sym start
          | Some n when n < 0 -> s.s_min_neg <- min s.s_min_neg start
          | Some n ->
-             let lo = sp.Sysc_lin.lo in
+             let lo = sp.Linear_terms.lo in
              if n <= late_cells then
                for c = lo to lo + n - 1 do
                  match Hashtbl.find_opt s.s_cells c with
@@ -325,7 +325,7 @@ module Late_index = struct
       if a.write then add_to w a.sp start) acc
   (* the least start of an access passed that `may_overlap` x and meets it (max_int: none) *)
   let query_one (t : t) (x : access) : int =
-    match Hashtbl.find_opt t x.space, x.sp.Sysc_lin.len with
+    match Hashtbl.find_opt t x.space, x.sp.Linear_terms.len with
     | None, _ | _, Some 0 -> max_int
     | Some (all, w), len ->
         let st = if x.write then all else w in
@@ -333,11 +333,11 @@ module Late_index = struct
         (match len with
          | None -> best := min !best st.l_min_any
          | Some n when n < 0 ->
-             Hashtbl.iter (fun s' s -> if s' <> x.sp.Sysc_lin.sig_ then best := min !best s.s_min_nz) st.l_sigs
+             Hashtbl.iter (fun s' s -> if s' <> x.sp.Linear_terms.sig_ then best := min !best s.s_min_nz) st.l_sigs
          | Some n ->
-             let lo = x.sp.Sysc_lin.lo and hi = x.sp.Sysc_lin.lo + n in
+             let lo = x.sp.Linear_terms.lo and hi = x.sp.Linear_terms.lo + n in
              Hashtbl.iter (fun s' s ->
-               if s' = x.sp.Sysc_lin.sig_ then begin
+               if s' = x.sp.Linear_terms.sig_ then begin
                  if n <= late_cells then
                    for c = lo to hi - 1 do
                      match Hashtbl.find_opt s.s_cells c with Some v -> best := min !best v | None -> ()
@@ -350,7 +350,7 @@ module Late_index = struct
                    let exception Found in
                    (try SpanSet.iter (fun (v, l, n') ->
                        if v >= !best then raise Found;
-                       if Sysc_lin.may_overlap x.sp { Sysc_lin.sig_ = s'; lo = l; len = Some n' } then begin
+                       if Address_separation.may_overlap x.sp { Linear_terms.sig_ = s'; lo = l; len = Some n' } then begin
                          best := v; raise Found
                        end) s.s_order
                     with Found -> ())

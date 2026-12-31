@@ -62,7 +62,7 @@ let compile ~table text opts =
   Fun.protect ~finally:(fun () -> Sysc.point_tables := []) @@ fun () ->
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse text) in
-  Sys_ast.render out.Sysc.file
+  Sys_render.render out.Sysc.file
 
 let lines s = String.split_on_char '\n' s
 (* the loop over the word's bits, as printed *)

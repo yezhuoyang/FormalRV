@@ -365,7 +365,7 @@ let () =
               incr accepted;
               Printf.printf "ACCEPTED: %s, node %d (%s): %s\n" name k
                 (match nodes.(k) with
-                 | S.Op o -> S.op_line o
+                 | S.Op o -> Sys_lines.op_line o
                  | S.Call (n, _, _) -> "call " ^ n
                  | S.ForRange (v, _, hi, _, _) -> Printf.sprintf "for %s < %s" v (pp hi)
                  | _ -> "?") key;

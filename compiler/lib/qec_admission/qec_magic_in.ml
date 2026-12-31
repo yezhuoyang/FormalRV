@@ -20,6 +20,7 @@
    The callee itself must not allocate or write its clause blocks: every LogicalAncilla band it allocates or
    writes is provably disjoint from every clause band.  Fault tolerance is out of scope; this is the ideal circuit. *)
 open Qec_ast
+open Qec_shift
 open Gexpr
 
 exception Invalid of string

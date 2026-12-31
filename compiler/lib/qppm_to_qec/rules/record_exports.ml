@@ -5,7 +5,7 @@ open Qppm_ast
 open Qec_ast
 open Lowering_context
 
-(* §3.  Leaves. *)
+(* Leaves. *)
 
 (** The key a `.qppm` outcome slot is remembered under — its printed form, folded, so `m[0+0]`
     and `m[0]` are one slot. *)

@@ -243,7 +243,7 @@ type unit_key = Unit_gadget of string | Unit_segment of int
 
 (* A run with [Some (key,low)] is the run of any earlier call with the same key
    on blocks moved by the difference of their lowest data blocks [low]. *)
-type relocation_key = int list * Source_events.slot list
+type relocation_key = int list * Event_index.slot list
 
 type plan = {
   plan : execution_plan;
@@ -257,11 +257,11 @@ type plan = {
    Source cells. A variable that only places source cells (it occurs in the
    index of a cell and decides no event) is a placement of the unit: the unit
    is extracted once with each placement at the relocation base
-   (Source_events.placed), and [register] receives the value of each at the
+   (Event_index.placed), and [register] receives the value of each at the
    call, so that a cell stored in one unit and read in another is one record,
    the program's. A unit named in [fixed_cells] (a unit gadget, or the gadget
    that owns a run) takes the values in its key instead and is extracted for
-   each. Every other base is given as Source_events.rebased, which no cell
+   each. Every other base is given as Event_index.rebased, which no cell
    index may read.
 
    Guards. A guard around a call or a walked loop is, in the plan, an envelope
@@ -271,7 +271,7 @@ type plan = {
    events of one run under that guard do. *)
 let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ?(fixed_cells=[]) ?(no_relocate=[])
     ~point ~arrays ~unknown_tables ~(timed:string list) (qec:Qec_ast.qec_file)
-    ~(register:unit_key -> Source_events.slot list -> (string * (string * Source_events.slot) list * Qec_ast.prog) option
+    ~(register:unit_key -> Event_index.slot list -> (string * (string * Event_index.slot) list * Qec_ast.prog) option
       -> (relocation_key * int) option -> Layer_walk.placement -> Layer_walk.charge list) =
   let open Qec_ast in
   let gadgets=Hashtbl.create 64 in
@@ -386,8 +386,8 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ?(fixed_cells=
     Hashtbl.iter (fun name (g:gadget) -> if cell_flows name g.gbody then changed:=true) gadgets
   done;
   let relative x = String.starts_with ~prefix:"rv_" x && x<>"rv_database" in
-  let base=Source_events.Known (Source_events.rebased relative_base) in
-  let cell j=Source_events.Known (Source_events.placed j relative_base) in
+  let base=Event_index.Known (Event_index.rebased relative_base) in
+  let cell j=Event_index.Known (Event_index.placed j relative_base) in
   let natural name = function Some n -> n | None -> fail ("an input of "^name^" is unavailable or beyond the machine integers") in
   let as_guard cs = List.map (fun (c:Layer_walk.charge) -> if c.tag=id_tag then {c with tag=guard_tag} else c) cs in
   let segments=Hashtbl.create 64 and unit_names=ref SS.empty in
@@ -436,25 +436,25 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ?(fixed_cells=
       (* A run without binders is the same unit on other blocks wherever its
          expressions agree up to one move of its data blocks: its key is the
          value of every other expression and of the data blocks relative to the
-         lowest (Longest_path.relabel). The textbook transform's controlled
+         lowest (Unit_forms.relabel). The textbook transform's controlled
          rotations are then extracted once per distance, not once per pair. *)
       let stmts=prog_stmts body in
       let blocks=List.concat_map stmt_block_exprs stmts in
       let others=List.filter (fun e -> not (List.memq e blocks)) exprs in
       let movable=binders=[] && blocks<>[] && extracts_own_merges stmts in
       Computed_placed (List.map (fun v -> Gexpr.Var v) known,List.map (fun v -> Gexpr.Var v) placed,fun values placement ->
-        let bindings=List.map2 (fun v n -> v,Source_events.Known (Source_events.const (natural name n))) known values
-          @ List.map (fun v -> v,Source_events.Hidden) hidden @ List.mapi (fun j v -> v,cell j) placed
+        let bindings=List.map2 (fun v n -> v,Event_index.Known (Event_index.const (natural name n))) known values
+          @ List.map (fun v -> v,Event_index.Hidden) hidden @ List.mapi (fun j v -> v,cell j) placed
           @ List.map (fun v -> v,base) rebased in
         let relocation=if not movable then None else
           try
-            let slot e = Source_events.known_or_hidden ~arrays ~unknown:unknown_tables bindings e in
+            let slot e = Event_index.known_or_hidden ~arrays ~unknown:unknown_tables bindings e in
             let bs=List.map (fun e -> match slot e with
-              | Source_events.Known v when not v.origin -> v.base
+              | Event_index.Known v when not v.origin -> v.base
               | _ -> raise Exit) blocks in
             let low=List.fold_left min max_int bs in
             Some ((List.map (fun b -> b-low) bs,List.map slot others),low)
-          with Exit | Gexpr.Refused _ | Source_events.Withheld _ -> None in
+          with Exit | Gexpr.Refused _ | Event_index.Withheld _ -> None in
         let charges=register (Unit_segment id) (List.map snd bindings) (Some (name,bindings,body)) relocation placement in
         if guard then as_guard charges else charges) in
     let rec go acc run = function
@@ -490,15 +490,15 @@ let plan ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ?(fixed_cells=
             |> List.sort_uniq compare in
           let placements=List.filter_map (fun (f,a) -> if not (keyed f) && placed f then Some a else None) pairs in
           Computed_placed (List.map (fun v -> Gexpr.Var v) vars,placements,fun values placement ->
-            let env=List.map2 (fun v x -> v,Source_events.Known (Source_events.const (natural n x))) vars values in
+            let env=List.map2 (fun v x -> v,Event_index.Known (Event_index.const (natural n x))) vars values in
             let next=ref 0 in
             let slots=List.map (fun (f,a) -> match f with
-              | FFam _ -> Source_events.Hidden
+              | FFam _ -> Event_index.Hidden
               | FIdx _ when keyed f && avail a ->
-                  (match Source_events.symbolic ~arrays ~unknown:unknown_tables env a with
-                  | v -> Source_events.Known (Source_events.const v.base)
-                  | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Hidden)
-              | FIdx _ when keyed f -> Source_events.Hidden
+                  (match Event_index.symbolic ~arrays ~unknown:unknown_tables env a with
+                  | v -> Event_index.Known (Event_index.const v.base)
+                  | exception Gexpr.Refused m when Event_index.beyond_machine m -> Event_index.Hidden)
+              | FIdx _ when keyed f -> Event_index.Hidden
               | FIdx _ when placed f -> let j= !next in incr next; cell j
               | FIdx _ -> base) pairs in
             register (Unit_gadget n) slots None None placement)

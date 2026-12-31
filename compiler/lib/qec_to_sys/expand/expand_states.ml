@@ -251,7 +251,7 @@ let expand_transversal (e : env) (gate : string) (blocks : Qec_ast.ltarget) : pr
          a pairing a relabelling made non-affine then runs as one layer too.  This only tells the
          scheduler: the VM decides every overlap itself. *)
       if !transversal_layers && not (is_port fa) && not (is_port fb) then
-        Sysc_lin.declare_apart (block_base e fa) (block_base e fb) n;
+        Address_separation.declare_apart (block_base e fa) (block_base e fb) n;
       (* The certified op list (`Sysc_transversal.two_block_ops`; qubit q < n of A, else q - n of B),
          emitted in order.  A run of one 1q gate over every qubit of one block (any order: the
          gates commute) and a run of one 2q gate pairing qubit i of A with qubit i of B are loops;

@@ -116,14 +116,14 @@ let clocked_loops (body : S.prog) : (string * string, int) Hashtbl.t =
 let rec c6_trips ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
   (* the unit's carried preconditions as facts (every call establishes them), then its frame
      facts (P6: its invented frames lie above its `.qec` frames' extents) *)
-  let framed pre () = Sysc_lin.with_facts ~ge:(frame_forms name) (fun () -> c6_trips_in ~pre ~dur rep name body) in
-  let q0 = !Sysc_lin.quantified in
-  Fun.protect ~finally:(fun () -> Sysc_lin.quantified := q0) @@ fun () ->
+  let framed pre () = Linear_bounds.with_facts ~ge:(frame_forms name) (fun () -> c6_trips_in ~pre ~dur rep name body) in
+  let q0 = !Conditional_facts.quantified in
+  Fun.protect ~finally:(fun () -> Conditional_facts.quantified := q0) @@ fun () ->
   match Hashtbl.find_opt Expand_env.unit_requires name with
   | Some r ->
-      Sysc_lin.quantified := Sysc_lin.quantified_of r;
-      let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne (framed (Sysc_lin.ge_pairs r))
-  | None -> Sysc_lin.quantified := []; framed [] ()
+      Conditional_facts.quantified := Conditional_facts.quantified_of r;
+      let ge, ne = Linear_bounds.facts_of_requires r in Linear_bounds.with_facts ~ge ~ne (framed (Linear_bounds.ge_pairs r))
+  | None -> Conditional_facts.quantified := []; framed [] ()
 and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string) (body : S.prog) : unit =
   let clocked = lazy (clocked_loops body) in
   (* a >= b: a literal difference, the linear prover under the unit's facts, the polynomial
@@ -181,7 +181,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
     | Some k -> k >= 0
     | None ->
         (let ta, ka = exact_of a and tb, kb = exact_of b in
-         Sysc_lin.provable_ge (Sysc_lin.fsub (ta, ka) (tb, kb)))
+         Linear_bounds.provable_ge (Linear_facts.fsub (ta, ka) (tb, kb)))
         || (try Sysc_prove.geq a b with _ -> false)
         || ((pre_ <> [] || extra <> []) &&
             (try
@@ -193,7 +193,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
   (* lo <= u <= hi - 1, as facts (a truncated subtraction the bounds decide is exact) *)
   let range_facts u lo_ hi_ =
     let fv = ([ (u, 1) ], 0) in
-    [ Sysc_lin.fsub fv (exact_of lo_); Sysc_lin.fsub (exact_of hi_) (Sysc_lin.fadd fv ([], 1)) ] in
+    [ Linear_facts.fsub fv (exact_of lo_); Linear_facts.fsub (exact_of hi_) (Linear_facts.fadd fv ([], 1)) ] in
   let rec loops (p : S.prog) = match p with
     | S.Seq _ -> List.iter loops (s_items p)
     (* `empty-ranges`: a loop of one trip at most has no two trips to order; its loops are read at
@@ -204,7 +204,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         (* the loops of the body run within one trip of this loop: its range holds for them (an
            address `(k + a - (1 + v)) - 1280` of an inner loop is linear only once v <= k - 1 is
            known, and until then its block is not proved apart from any other) *)
-        Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () -> loops b)
+        Linear_bounds.with_facts ~ge:(range_facts v lo hi) (fun () -> loops b)
     | S.Guard (_, b) | S.GuardNot (_, b) -> loops b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> loops b) arms
     | _ -> ()
@@ -339,14 +339,14 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
       let rec reads vs (x : string) =
         List.mem x vs
         || List.exists (fun u -> name_mentions u x) vs
-        || (match Hashtbl.find_opt Sysc_lin.prod_atoms x with Some (a, b) -> reads vs a || reads vs b | None -> false)
-        || (match Hashtbl.find_opt Sysc_lin.div_atoms x with
+        || (match Hashtbl.find_opt Linear_facts.prod_atoms x with Some (a, b) -> reads vs a || reads vs b | None -> false)
+        || (match Hashtbl.find_opt Linear_facts.div_atoms x with
             | Some (a, b) -> List.exists (fun u -> Gexpr.mentions u a || Gexpr.mentions u b) vs | None -> false)
-        || (match Hashtbl.find_opt Sysc_lin.atom_expr x with
+        || (match Hashtbl.find_opt Polynomial_forms.atom_expr x with
             | Some e -> List.exists (fun u -> Gexpr.mentions u e) vs | None -> false) in
-      let rec atom_idx x = match Hashtbl.find_opt Sysc_lin.prod_atoms x with
+      let rec atom_idx x = match Hashtbl.find_opt Linear_facts.prod_atoms x with
         | Some (a, b) -> Mul (atom_idx a, atom_idx b)
-        | None -> (match Hashtbl.find_opt Sysc_lin.atom_expr x with Some e -> e | None -> Var x) in
+        | None -> (match Hashtbl.find_opt Polynomial_forms.atom_expr x with Some e -> e | None -> Var x) in
       let sum = function [] -> Lit 0 | x :: r -> List.fold_left (fun acc y -> Add (acc, y)) x r in
       let rec summands = function Add (x, y) -> summands x @ summands y | e -> [ e ] in
       (* u, an argument that is injective in v: v + c, or W - (v + c) where W >= v + c (the
@@ -400,13 +400,13 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         let vs = v :: inner in
         let rest = List.filter (fun (x, _) -> not (List.mem x vs)) terms in
         (* v times a factor free of every index: a symbolic part of v's coefficient *)
-        let sym, rest = List.partition (fun (x, _) -> match Hashtbl.find_opt Sysc_lin.prod_atoms x with
+        let sym, rest = List.partition (fun (x, _) -> match Hashtbl.find_opt Linear_facts.prod_atoms x with
           | Some (a, b) -> (a = v && not (reads vs b)) || (b = v && not (reads vs a))
           | None -> false) rest in
         let ks = match sym with
           | [] -> None
           | _ -> Some (fold (List.fold_left (fun acc (x, k) ->
-                   let a, b = Hashtbl.find Sysc_lin.prod_atoms x in
+                   let a, b = Hashtbl.find Linear_facts.prod_atoms x in
                    Add (acc, Mul (Lit k, atom_idx (if a = v then b else a)))) (Lit 0) sym)) in
         let rest = List.sort compare rest in
         let linear = { t_sp = sp; t_key = sp ^ ":" ^ String.concat "+" (List.map (fun (x, k) -> string_of_int k ^ "*" ^ x) rest);
@@ -442,7 +442,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
           match lit_len (fold bd.S.rlen) with
           | Some n -> lin inner sp bd.S.rbase n write
           | None -> let l = fold bd.S.rlen in fail (Printf.sprintf "a symbolic length `%s`" (pp l)); lin inner sp bd.S.rbase 0 write in
-        (S.op_line o, fold o.S.at, fold (Add (o.S.at, dur o)),
+        (Sys_lines.op_line o, fold o.S.at, fold (Add (o.S.at, dur o)),
          List.map site (S.held_sites o @ o.S.work) @ List.map (band true) o.S.writes
          @ List.map (band (match o.S.kind with S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ -> true | _ -> false)) o.S.reads) in
       (* a call: from its time over the span it charges, on its callee's footprint (every entry
@@ -477,7 +477,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         | S.ForRange (v2, lo2, hi2, per2, b2) ->
             if S.declared_step v2 per2 then (fail "a nested loop with a declared step"; [])
             else begin
-              let its = Sysc_lin.with_facts ~ge:(range_facts v2 lo2 hi2) (fun () -> walk (v2 :: inner) b2) in
+              let its = Linear_bounds.with_facts ~ge:(range_facts v2 lo2 hi2) (fun () -> walk (v2 :: inner) b2) in
               let at i e = fold (subst_idx [ (v2, i) ] e) in
               let first e = if nondecreasing v2 e then at lo2 e else (fail "a nested time that decreases in its index"; e)
               and last e =
@@ -498,8 +498,8 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                   else inexact (List.map (fun (l, t, e, acc) -> (l, first t, last e, acc)) its)
             end in
       (* the accesses are read with lo <= v <= hi - 1, and the frame facts re-derived there *)
-      Sysc_lin.with_facts ~ge:(range_facts v lo hi) @@ fun () ->
-      Sysc_lin.with_facts ~ge:(frame_forms name) @@ fun () ->
+      Linear_bounds.with_facts ~ge:(range_facts v lo hi) @@ fun () ->
+      Linear_bounds.with_facts ~ge:(frame_forms name) @@ fun () ->
       let parts = walk [] b in
       (* a body none of whose items could be read has no parts and is not compared either: the
          failure is asked first (otherwise a loop of one call to a callee without a footprint is
@@ -513,10 +513,10 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
            read on the whole range, so it holds at v + d too) *)
         (* a bound written `a - x` (truncated; min(a, b) is `a - (a - b)`) is at most a *)
         let below_minuend = match fold hi with
-          | Sub (a, _) -> [ Sysc_lin.fsub (exact_of a) (exact_of hi) ]
+          | Sub (a, _) -> [ Linear_facts.fsub (exact_of a) (exact_of hi) ]
           | _ -> [] in
-        Sysc_lin.with_facts ~ge:(Sysc_lin.fsub (exact_of hi) ([ (v, 1) ], 2) :: below_minuend) @@ fun () ->
-        Sysc_lin.with_facts ~ge:(frame_forms name) @@ fun () ->
+        Linear_bounds.with_facts ~ge:(Linear_facts.fsub (exact_of hi) ([ (v, 1) ], 2) :: below_minuend) @@ fun () ->
+        Linear_bounds.with_facts ~ge:(frame_forms name) @@ fun () ->
       begin
         let arr = Array.of_list parts in
         k6_where := Printf.sprintf "trips %s: loop over %s, %d items: comparing" name v (Array.length arr);
@@ -553,13 +553,13 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                 else let c = - dd in let w = max l (fdiv (- b) c + 1) in - c * w > a && below w in
         let memo = Hashtbl.create 64 in
         let hi_form = exact_of hi in
-        let proved_form f = match Hashtbl.find_opt memo (!Sysc_lin.facts_gen, f) with
+        let proved_form f = match Hashtbl.find_opt memo (!Linear_facts.facts_gen, f) with
           | Some r -> r
           | None ->
               (* past two facts: an exact Farkas certificate over the facts that share its atoms *)
-              let r = Sysc_lin.provable_ge f
-                      || (let fs = Sysc_lin.relevant !Sysc_lin.facts_ge f in fs <> [] && (try Sysc_lin.farkas fs f with _ -> false)) in
-              Hashtbl.replace memo (!Sysc_lin.facts_gen, f) r; r in
+              let r = Linear_bounds.provable_ge f
+                      || (let fs = Farkas_certificates.relevant !Linear_facts.facts_ge f in fs <> [] && (try Farkas_certificates.farkas fs f with _ -> false)) in
+              Hashtbl.replace memo (!Linear_facts.facts_gen, f) r; r in
         (* C d >= k for every d >= 1: C >= k and C >= 0.  A stride that is not proved nonnegative
            proves nothing here (`n*(K - 1 - v)` strides down by n: with k <= 0 it would be taken
            as apart) *)
@@ -597,17 +597,17 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
             fold (List.fold_left (fun acc (t, k) -> Add (acc, Mul (Lit (k / g), atom_idx t)))
                     (Add (Mul (Lit (a.t_kv / g), at), match a.t_ks with Some e -> Mul (div_by e, at) | None -> Lit 0)) a.t_rest) in
           let later = Add (Var v, Var dvar) in
-          let dfacts = [ ([ (dvar, 1) ], -1); Sysc_lin.fsub hi_form ([ (v, 1); (dvar, 1) ], 1) ]
+          let dfacts = [ ([ (dvar, 1) ], -1); Linear_facts.fsub hi_form ([ (v, 1); (dvar, 1) ], 1) ]
                        @ (match range with `Upto dmax -> [ ([ (dvar, -1) ], dmax) ] | `From1 -> []) in
-          Sysc_lin.with_facts ~ge:dfacts (fun () ->
-            let qg, qn = if !Sysc_lin.quantified = [] then ([], []) else Sysc_lin.instances [ Var v; later ] in
-            Sysc_lin.with_facts ~ge:qg ~ne:qn (fun () ->
+          Linear_bounds.with_facts ~ge:dfacts (fun () ->
+            let qg, qn = if !Conditional_facts.quantified = [] then ([], []) else Conditional_facts.instances [ Var v; later ] in
+            Linear_bounds.with_facts ~ge:qg ~ne:qn (fun () ->
               (* any shift at which both ranges fit a block and the indices are known distinct *)
               List.exists (fun s -> match block s x, block s y with
                 | Some qx, Some qy ->
                     let ix = fold (Add (index x (Var v), Lit (qx - min qx qy)))
                     and iy = fold (Add (index y later, Lit (qy - min qx qy))) in
-                    (try Sysc_lin.known_distinct ix iy with _ -> false)
+                    (try Conditional_facts.known_distinct ix iy with _ -> false)
                 | _ -> false)
                 (List.sort_uniq compare [ 0; residue x.t_lo; residue y.t_lo ]))) in
         (* the last resort, memoized on what it reads *)
@@ -624,7 +624,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
           x.t_sp = y.t_sp && (x.t_w || y.t_w)
           (* `frame-order` (C4c): a `.qec` record and an invented record of one run share no cell,
              in whatever trips *)
-          && not (x.t_patch = None && y.t_patch = None && Sysc_lin.frame_apart_terms x.t_rest y.t_rest)
+          && not (x.t_patch = None && y.t_patch = None && Address_separation.frame_apart_terms x.t_rest y.t_rest)
           && (match x.t_patch, y.t_patch with
               | Some (mx, gx), Some (my, gy) ->
                   (* the same injective block index on both: distinct trips, distinct blocks *)
@@ -661,10 +661,10 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                        ends of the distance range (each side is linear in d) *)
                     (* d as a form: a literal, or hi - 1 - v (the last trip) *)
                     let dv = ([ (v, y.t_kv - x.t_kv) ], 0) in
-                    let above (d : Sysc_lin.form) = Sysc_lin.fadd (Sysc_lin.fsub (y.t_rest, 0) (x.t_rest, 0))
-                                    (Sysc_lin.fadd dv (Sysc_lin.fadd (Sysc_lin.fscale y.t_kv d) ([], y.t_lo - x.t_hi))) in
-                    let below (d : Sysc_lin.form) = Sysc_lin.fadd (Sysc_lin.fsub (x.t_rest, 0) (y.t_rest, 0))
-                                    (Sysc_lin.fsub ([], x.t_lo - y.t_hi) (Sysc_lin.fadd dv (Sysc_lin.fscale y.t_kv d))) in
+                    let above (d : Linear_facts.form) = Linear_facts.fadd (Linear_facts.fsub (y.t_rest, 0) (x.t_rest, 0))
+                                    (Linear_facts.fadd dv (Linear_facts.fadd (Linear_facts.fscale y.t_kv d) ([], y.t_lo - x.t_hi))) in
+                    let below (d : Linear_facts.form) = Linear_facts.fadd (Linear_facts.fsub (x.t_rest, 0) (y.t_rest, 0))
+                                    (Linear_facts.fsub ([], x.t_lo - y.t_hi) (Linear_facts.fadd dv (Linear_facts.fscale y.t_kv d))) in
                     let lit d = ([], d) in
                     let hi_f = exact_of hi in
                     (* each side is linear in d: it holds on 1 .. min(dmax, hi - 1 - v) when it holds
@@ -673,16 +673,16 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                     let holds side = match range with
                       | `Upto dmax ->
                           proved_form (side (lit 1))
-                          && Sysc_lin.with_facts ~ge:[ Sysc_lin.fsub hi_f ([ (v, 1) ], 1 + dmax) ] (fun () -> proved_form (side (lit dmax)))
-                          && Sysc_lin.with_facts ~ge:[ Sysc_lin.fsub ([ (v, 1) ], dmax) hi_f ]
-                               (fun () -> proved_form (side (Sysc_lin.fsub hi_f ([ (v, 1) ], 1))))
+                          && Linear_bounds.with_facts ~ge:[ Linear_facts.fsub hi_f ([ (v, 1) ], 1 + dmax) ] (fun () -> proved_form (side (lit dmax)))
+                          && Linear_bounds.with_facts ~ge:[ Linear_facts.fsub ([ (v, 1) ], dmax) hi_f ]
+                               (fun () -> proved_form (side (Linear_facts.fsub hi_f ([ (v, 1) ], 1))))
                       | `From1 ->
-                          proved_form (side (lit 1)) && proved_form (side (Sysc_lin.fsub hi_f ([ (v, 1) ], 1))) in
+                          proved_form (side (lit 1)) && proved_form (side (Linear_facts.fsub hi_f ([ (v, 1) ], 1))) in
                     let r = not (holds above || holds below || blocks_apart_m x y range) in
                     if r && Sys.getenv_opt "SYSC_TRIPS_DEBUG" = Some name then begin
                       let pf (t, c) = String.concat " + " (List.map (fun (x, k) -> Printf.sprintf "%d*%s" k x) t) ^ Printf.sprintf " + %d" c in
                       Printf.eprintf "[apart] above(1): %s >= 0; below(1): %s >= 0\n  facts: %s\n%!" (pf (above (lit 1))) (pf (below (lit 1)))
-                        (String.concat "; " (List.map pf !Sysc_lin.facts_ge))
+                        (String.concat "; " (List.map pf !Linear_facts.facts_ge))
                     end;
                     r
                   end) in

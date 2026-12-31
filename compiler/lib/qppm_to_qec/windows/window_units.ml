@@ -16,7 +16,7 @@ open Joint_windows
    a formal of a copy made without its value (the general form of a gadget beside its literal copies).  A source
    cell's index is no operand here; the comparison names a cell by its terms. *)
 let formal_operand (body : prog) : string option =
-  let free bound e = List.find_opt (fun u -> u <> Qec_ast.data_base_formal && not (List.mem u bound)) (free_vars e) in
+  let free bound e = List.find_opt (fun u -> u <> Qec_shift.data_base_formal && not (List.mem u bound)) (free_vars e) in
   let rec go bound (p : prog) = match p with
     | Seq (a, b) -> (match go bound a with None -> go bound b | r -> r)
     | Guard (_, b) -> go bound b

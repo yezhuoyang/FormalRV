@@ -5,6 +5,7 @@
 open Formalrv_compile
 open Gexpr
 open Sys_ast
+open Sys_census
 
 module C = Complex
 

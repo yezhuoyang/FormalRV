@@ -107,8 +107,8 @@ let premise_call_for (callee : string) : string option =
 (* the expression split into its part without a literal term (and that part's signature, which keys it) and that
    term *)
 let split_const (e : idx) : idx * string * int =
-  let s, c = Sysc_lin.split (Sysc_lin.simplify e) in
-  (Sysc_lin.simplify (Sub (e, Lit c)), s, c)
+  let s, c = Linear_terms.split (Polynomial_forms.simplify e) in
+  (Polynomial_forms.simplify (Sub (e, Lit c)), s, c)
 
 (* whether [e] grows ([up]) or shrinks (not [up]) with each of [vars] (an address, a loop bound): sums,
    products by a factor free of them, a truncated difference (the subtrahend the other way), a floor quotient
@@ -138,7 +138,7 @@ let span (high : idx) (low : idx) : int option =
     | x -> (M.singleton ("(" ^ pp x ^ ")") 1, 0) in
   let (x, c) = lin high and (y, d) = lin low in
   let clean m = M.filter (fun _ k -> k <> 0) m in
-  match Sysc_lin.simplify (Sub (high, low)) with
+  match Polynomial_forms.simplify (Sub (high, low)) with
   | Lit w -> Some w
   | _ -> if M.equal ( = ) (clean x) (clean y) && c >= d then Some (c - d) else None
 
@@ -203,9 +203,9 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
         let low = fold (subst_env (List.map (fun (v, a, _) -> (v, a)) ends) x)
         and high = fold (subst_env (List.map (fun (v, _, b) -> (v, b)) ends) x) in
         (match span high low with
-         | Some w -> (Sysc_lin.simplify low, w)
+         | Some w -> (Polynomial_forms.simplify low, w)
          | None -> refuse "premise call `%s`: the address %s in `%s` spans %s, not a number" what (pp x) u.uname
-                     (pp (Sysc_lin.simplify (Sub (high, low))))) in
+                     (pp (Polynomial_forms.simplify (Sub (high, low))))) in
       let rec go env loops (p : prog) = let sub x = fold (tables_in (subst_env env x)) in match p with
         | Skip | Def _ | IDef _ -> ()
         | Seq _ -> List.iter (go env loops) (items p)
@@ -238,7 +238,7 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
              | Some 0 -> ()
              | Some _ -> go ((v, Var v') :: env) (loops @ [ (v', lo', hi') ]) b
              | None -> refuse "premise call `%s`: the loop over %s in `%s` has %s trips, not a number at the call" what v u.uname
-                         (pp (Sysc_lin.simplify (Sub (hi', lo')))))
+                         (pp (Polynomial_forms.simplify (Sub (hi', lo')))))
         | Guard (_, b) | GuardNot (_, b) -> go env loops b
         | Cases (_, arms) -> List.iter (fun (_, b) -> go env loops b) arms
         | Call (n, a) when is_round_helper n ->
@@ -285,7 +285,7 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
                     |> List.map snd in
       let join (groups : (idx * int * int) list) ((sym, lo, hi) : idx * int * int) =
         (* a group: its base, and the least and largest offsets from it *)
-        let start = Sysc_lin.simplify (Add (sym, Lit lo)) in
+        let start = Polynomial_forms.simplify (Add (sym, Lit lo)) in
         let rec go = function
           | [] -> [ (start, 0, hi - lo) ]
           | (base, a, b) :: rest ->
@@ -310,7 +310,7 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
                  let sites = List.concat_map (fun (sym, lo, hi) ->
                      List.init (hi - lo + 1) (fun i -> QD (fold (Add (sym, Lit (lo + i)))))) (merged qs) in
                  let bands = List.map (fun (sym, lo, hi) ->
-                     BQ (Rec, Sysc_lin.simplify (Sub (Add (sym, Lit lo), frame)), Lit (hi - lo + 1))) (merged bs) in
+                     BQ (Rec, Polynomial_forms.simplify (Sub (Add (sym, Lit lo), frame)), Lit (hi - lo + 1))) (merged bs) in
                  premise_noted name;
                  lowered := name :: !lowered;
                  Printf.eprintf "[sysc] premise %s: call of `%s` in `%s`: %d data qubits held (%s), %d record bands written\n%!"

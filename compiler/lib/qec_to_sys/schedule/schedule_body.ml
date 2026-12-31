@@ -81,16 +81,16 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       let route_ext : (string * string, int * int * bool) Hashtbl.t = Hashtbl.create 8 in
       let register r (acc : access list) =
         List.iter (fun (x : access) ->
-          let key = (x.space, x.sp.Sysc_lin.sig_) in
+          let key = (x.space, x.sp.Linear_terms.sig_) in
           let lo, hi, unb = Option.value ~default:(max_int, min_int, false) (Hashtbl.find_opt route_ext key) in
-          Hashtbl.replace route_ext key (match x.sp.Sysc_lin.len with
-            | Some n -> (min lo x.sp.Sysc_lin.lo, max hi (x.sp.Sysc_lin.lo + n), unb)
+          Hashtbl.replace route_ext key (match x.sp.Linear_terms.len with
+            | Some n -> (min lo x.sp.Linear_terms.lo, max hi (x.sp.Linear_terms.lo + n), unb)
             | None -> (lo, hi, true));
           let cells = match Hashtbl.find_opt route_cells key with
             | Some c -> c | None -> let c = Hashtbl.create 16 in Hashtbl.replace route_cells key c; c in
-          (match x.sp.Sysc_lin.len with
+          (match x.sp.Linear_terms.len with
            | Some n when n <= 4096 ->
-               for o = x.sp.Sysc_lin.lo to x.sp.Sysc_lin.lo + n - 1 do
+               for o = x.sp.Linear_terms.lo to x.sp.Linear_terms.lo + n - 1 do
                  Hashtbl.replace cells o (r :: Option.value ~default:[] (Hashtbl.find_opt cells o))
                done
            | _ -> Hashtbl.replace cells min_int (r :: Option.value ~default:[] (Hashtbl.find_opt cells min_int)));
@@ -108,32 +108,32 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         end in
       (* the latest end of a gate licensed by a route this access may touch *)
       let route_bound (x : access) =
-        let space = x.space and sg = x.sp.Sysc_lin.sig_ in
+        let space = x.space and sg = x.sp.Linear_terms.sig_ in
         (* with facts, a signature whose routed cells are provably apart from the access is
            skipped; otherwise every other signature of the space counts *)
-        let other = match x.sp.Sysc_lin.len with
-          | Some n when n > 0 && (Sysc_lin.has_facts () || Sysc_lin.has_apart ()) ->
-              let alo = x.sp.Sysc_lin.lo in
+        let other = match x.sp.Linear_terms.len with
+          | Some n when n > 0 && (Linear_bounds.has_facts () || Address_separation.has_apart ()) ->
+              let alo = x.sp.Linear_terms.lo in
               Hashtbl.fold (fun (sp', sg') (lo', hi', unb) m ->
                 if sp' <> space || sg' = sg then m else
                 let e = Option.value ~default:0 (Hashtbl.find_opt sig_last (sp', sg')) in
                 if e <= m then m
                 else if not unb && lo' < hi'
-                        && (Sysc_lin.declared_apart sg alo (alo + n) sg' lo' hi'
-                            || Sysc_lin.separated sg alo (alo + n) sg' lo' hi') then m
+                        && (Address_separation.declared_apart sg alo (alo + n) sg' lo' hi'
+                            || Address_separation.separated sg alo (alo + n) sg' lo' hi') then m
                 else e) route_ext 0
           | _ -> other_max (Option.value ~default:[] (Hashtbl.find_opt space_top space)) sg in
         let whole = Option.value ~default:0 (Hashtbl.find_opt sig_last (space, sg)) in
         let same = match Hashtbl.find_opt route_cells (space, sg) with
           | None -> 0
           | Some cells ->
-              match x.sp.Sysc_lin.len with
+              match x.sp.Linear_terms.len with
               | Some n when n <= 4096 ->
                   let m = ref 0 in
                   let look o = List.iter (fun r ->
                     m := max !m (Option.value ~default:0 (Hashtbl.find_opt route_last r)))
                     (Option.value ~default:[] (Hashtbl.find_opt cells o)) in
-                  for o = x.sp.Sysc_lin.lo to x.sp.Sysc_lin.lo + n - 1 do look o done;
+                  for o = x.sp.Linear_terms.lo to x.sp.Linear_terms.lo + n - 1 do look o done;
                   look min_int; !m
               | _ -> whole in
         max other same in
@@ -367,7 +367,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let reads = List.concat reads in
         fun (b : band) ->
           let w = baccess true b in
-          List.exists (fun (x : access) -> x.space = w.space && Sysc_lin.may_overlap x.sp w.sp) reads) in
+          List.exists (fun (x : access) -> x.space = w.space && Address_separation.may_overlap x.sp w.sp) reads) in
       let round_unit n = Expand_env.is_round_helper n || Expand_windows.is_window_unit n || Expand_lattice.is_lattice_unit n in
       let movable = function
         (* `call-windows`: an outcome another unit reads is published as soon as it is decoded *)
@@ -690,7 +690,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       | Some src ->
           (match summarize ctx.formals src with
            | Some fps ->
-               let acc = List.map (fun f -> { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
+               let acc = List.map (fun f -> { space = f.fspace; sp = Linear_terms.span_of f.fbase f.flen; write = f.fwrite }) fps in
                win_log := (acc, start, !base) :: !win_log
            | None -> win_ok := false)
       | None -> win_ok := false
@@ -698,7 +698,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     if !win_depth = !gwin_depth then begin
       match Option.bind !gwin_item (summarize ctx.formals) with
       | Some fps ->
-          let acc = List.map (fun f -> { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
+          let acc = List.map (fun f -> { space = f.fspace; sp = Linear_terms.span_of f.fbase f.flen; write = f.fwrite }) fps in
           gwin_log := (acc, start, !base) :: !gwin_log
       | None -> gwin_ok := false
     end in
@@ -778,9 +778,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     let w = Var "rv_pipetrip" and e = Var "rv_pipedist" in
     let dist = Add (e, Lit 1) in
     let at dd = [ (v, fold (Add (Add (lo, w), dd))) ] in
-    let exists = [ Sysc_lin.fsub (Sysc_lin.below_form hi)
-                     (Sysc_lin.fadd (Sysc_lin.form_of (fold (Add (Add (lo, w), dist)))) ([], 1)) ]
-                 @ Sysc_lin.choice_facts lo @ Sysc_lin.choice_facts hi in
+    let exists = [ Linear_facts.fsub (Linear_bounds.below_form hi)
+                     (Linear_facts.fadd (Linear_bounds.form_of (fold (Add (Add (lo, w), dist)))) ([], 1)) ]
+                 @ Linear_bounds.choice_facts lo @ Linear_bounds.choice_facts hi in
     let entries dd = List.concat_map (fun (fps, sub, _, _) ->
         let sub = List.map (fun (f, a) -> (f, fold (subst_idx dd a))) sub in
         let inst e = fold (subst_idx sub e) in
@@ -788,28 +788,28 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                             List.map (fun (h, l) -> (inst h, inst l)) f.fguard)) fps) facts in
     let t0 = Unix.gettimeofday () in
     let free = with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), dist)) ] exists @@ fun () ->
-      Sysc_lin.with_fact_atoms @@ fun () ->
+      Linear_bounds.with_fact_atoms @@ fun () ->
       let a = entries (at (Lit 0)) and b = entries (at dist) in
-      let ge x y = Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of x) (Sysc_lin.form_of y)) in
+      let ge x y = Linear_bounds.provable_ge (Linear_facts.fsub (Linear_bounds.form_of x) (Linear_bounds.form_of y)) in
       let apart_now (_, _, ba, la, _) (_, _, bb, lb, _) =
         lit la = Some 0 || lit lb = Some 0
         || (match lit la, lit lb with
-            | Some x, Some y -> not (Sysc_lin.may_overlap (Sysc_lin.span_of ba (Lit x)) (Sysc_lin.span_of bb (Lit y)))
+            | Some x, Some y -> not (Address_separation.may_overlap (Linear_terms.span_of ba (Lit x)) (Linear_terms.span_of bb (Lit y)))
             | _ -> false)
         || ge bb (fold (Add (ba, la))) || ge ba (fold (Add (bb, lb))) in
       (* an entry's accesses happen only where its loops run: hi > lo for each of its guards, read
          as `loop_at` reads a loop's range (a presence `1 - (1 - x)` runs only when x >= 1, and
          `1 - (1 - (1 - y))` only when y = 0; otherwise hi does not truncate there) *)
       let guard_facts (h, l) =
-        let below = Sysc_lin.fadd (Sysc_lin.fsub (Sysc_lin.below_form h) (Sysc_lin.form_of l)) ([], -1) in
+        let below = Linear_facts.fadd (Linear_facts.fsub (Linear_bounds.below_form h) (Linear_bounds.form_of l)) ([], -1) in
         below :: (match fold l, fold h with
-          | Lit 0, Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, y))) -> [ Sysc_lin.fneg (Sysc_lin.form_of y) ]
-          | Lit 0, Sub (Lit 1, Sub (Lit 1, x)) -> [ Sysc_lin.fadd (Sysc_lin.form_of x) ([], -1) ]
+          | Lit 0, Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, y))) -> [ Linear_facts.fneg (Linear_bounds.form_of y) ]
+          | Lit 0, Sub (Lit 1, Sub (Lit 1, x)) -> [ Linear_facts.fadd (Linear_bounds.form_of x) ([], -1) ]
           | _ -> []) in
       let apart ((_, _, _, _, gx) as x) ((_, _, _, _, gy) as y) =
         apart_now x y
         || ((gx <> [] || gy <> [])
-            && Sysc_lin.with_facts ~ge:(List.concat_map guard_facts (gx @ gy))
+            && Linear_bounds.with_facts ~ge:(List.concat_map guard_facts (gx @ gy))
                  (fun () -> apart_now x y)) in
       let conflicting ((sa, wa, _, _, _) as x) ((sb, wb, _, _, _) as y) =
         not (sa <> sb || not (wa || wb) || apart x y) in
@@ -820,13 +820,13 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
         let pg g = String.concat ", " (List.map (fun (h, l) -> pp l ^ " < " ^ pp h) g) in
         trace (Printf.sprintf "  guards [%s] and [%s]" (pg (let (_, _, _, _, g) = x in g)) (pg (let (_, _, _, _, g) = y in g)));
         if Sys.getenv_opt "SYSC_TRIPS_TRACE" = Some "2" then begin
-          let pf ((t, c) : Sysc_lin.form) =
+          let pf ((t, c) : Linear_facts.form) =
             String.concat " + " (List.map (fun (a, k) -> Printf.sprintf "%d*%s" k a) t) ^ Printf.sprintf " + %d" c in
           let (_, _, ba, la, _) = x and (_, _, bb, lb, _) = y in
           Printf.eprintf "  goal1: %s >= 0\n  goal2: %s >= 0\n%!"
-            (pf (Sysc_lin.fsub (Sysc_lin.form_of bb) (Sysc_lin.form_of (fold (Add (ba, la))))))
-            (pf (Sysc_lin.fsub (Sysc_lin.form_of ba) (Sysc_lin.form_of (fold (Add (bb, lb))))));
-          List.iter (fun f -> Printf.eprintf "  fact: %s >= 0\n" (pf f)) !Sysc_lin.facts_ge
+            (pf (Linear_facts.fsub (Linear_bounds.form_of bb) (Linear_bounds.form_of (fold (Add (ba, la))))))
+            (pf (Linear_facts.fsub (Linear_bounds.form_of ba) (Linear_bounds.form_of (fold (Add (bb, lb))))));
+          List.iter (fun f -> Printf.eprintf "  fact: %s >= 0\n" (pf f)) !Linear_facts.facts_ge
         end in
       (* the same entry of the two trips first (a shared operand fails there at once), then
          every pair *)
@@ -882,14 +882,14 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     (* a presence loop (`for v < 1 - (1 - x)`) runs its body only when x >= 1; when x is
        itself `1 - y`, only when y = 0 *)
     let presence = match fold lo, fold hi with
-      | Lit 0, Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, y))) -> [ Sysc_lin.fneg (Sysc_lin.form_of y) ]
-      | Lit 0, Sub (Lit 1, Sub (Lit 1, x)) -> [ Sysc_lin.fadd (Sysc_lin.form_of x) ([], -1) ]
+      | Lit 0, Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, y))) -> [ Linear_facts.fneg (Linear_bounds.form_of y) ]
+      | Lit 0, Sub (Lit 1, Sub (Lit 1, x)) -> [ Linear_facts.fadd (Linear_bounds.form_of x) ([], -1) ]
       | _ -> [] in
-    let range = if not (Sysc_lin.has_facts ()) then [] else
+    let range = if not (Linear_bounds.has_facts ()) then [] else
       presence @
-      [ Sysc_lin.fsub (Sysc_lin.form_of (Var v)) (Sysc_lin.form_of lo)
-      ; Sysc_lin.fadd (Sysc_lin.fsub (Sysc_lin.below_form hi) (Sysc_lin.form_of (Var v))) ([], -1) ]
-      @ Sysc_lin.choice_facts lo @ Sysc_lin.choice_facts hi in
+      [ Linear_facts.fsub (Linear_bounds.form_of (Var v)) (Linear_bounds.form_of lo)
+      ; Linear_facts.fadd (Linear_facts.fsub (Linear_bounds.below_form hi) (Linear_bounds.form_of (Var v))) ([], -1) ]
+      @ Linear_bounds.choice_facts lo @ Linear_bounds.choice_facts hi in
     let saved_pipelined = !pipelined_inside and saved_plain = !pipelined_plain in
     pipelined_inside := []; pipelined_plain := [];
     let b, finish, live_after = with_enclosing v lo hi @@ fun () ->
@@ -1180,10 +1180,10 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     (* an arm of a presence selector 1 - (1 - x) runs where x >= 1 (arm 1: 1 - x is 0) or
        x = 0 (arm 0: 1 - x is 1), as the presence loop it replaces knew *)
     let arm_facts j = match fold sel with
-      | Sub (Lit 1, Sub (Lit 1, x)) when Sysc_lin.has_facts () ->
-          let fx = Sysc_lin.form_of x and f1x = Sysc_lin.form_of (Sub (Lit 1, x)) in
-          if j = 1 then [ Sysc_lin.fadd fx ([], -1); Sysc_lin.fneg f1x ]
-          else if j = 0 then [ Sysc_lin.fneg fx; Sysc_lin.fadd f1x ([], -1) ] else []
+      | Sub (Lit 1, Sub (Lit 1, x)) when Linear_bounds.has_facts () ->
+          let fx = Linear_bounds.form_of x and f1x = Linear_bounds.form_of (Sub (Lit 1, x)) in
+          if j = 1 then [ Linear_facts.fadd fx ([], -1); Linear_facts.fneg f1x ]
+          else if j = 0 then [ Linear_facts.fneg fx; Linear_facts.fadd f1x ([], -1) ] else []
       | _ -> [] in
     (* F82: each arm sees the holds before the entry; afterwards the arms' together *)
     let entry_holds = !holds and arm_holds = ref [] and balanced = ref true in
@@ -1278,7 +1278,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               let selector = match src with
                 | Guard (bs, _) | GuardNot (bs, _) ->
                     Option.map (List.map (fun f ->
-                        { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }))
+                        { space = f.fspace; sp = Linear_terms.span_of f.fbase f.flen; write = f.fwrite }))
                       (summarize ctx.formals (Guard (bs, Skip)))
                 | Cases _ | For _ -> Some []
                 | _ -> None in
@@ -1315,7 +1315,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  last_presence := None;
                  let slots = max 0 (pk - (!live_offset + l)) in
                  let lacc = List.map (fun f ->
-                   { space = f.fspace; sp = Sysc_lin.span_of f.fbase f.flen; write = f.fwrite }) fps in
+                   { space = f.fspace; sp = Linear_terms.span_of f.fbase f.flen; write = f.fwrite }) fps in
                  (* the windows, when every logged time is a literal offset from the guard's start *)
                  let lwin = Option.bind glog (fun (opens, glog) ->
                    let rel e = lit (relative_span e (Var lv)) in

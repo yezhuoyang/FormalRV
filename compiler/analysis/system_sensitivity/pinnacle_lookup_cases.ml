@@ -2,7 +2,8 @@
    each column of every small Kraus operator, including its sign, against the
    ideal ANF lookup; basis probabilities alone would miss a phase bug. *)
 open Formalrv_compile
-open Source_events
+open Event_index
+open Prog_events
 
 let require label ok = if not ok then failwith ("compact lookup: " ^ label)
 let relative = "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog"

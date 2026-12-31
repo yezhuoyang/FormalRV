@@ -22,6 +22,7 @@
 
 open Gexpr
 open Qec_ast
+open Qec_shift
 module V = Lower_ir
 
 let refuse = Lowering_context.refuse
@@ -322,7 +323,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
                Code_layout.carry (Some g.gname)
                  { Requires.qvars = []; premise = []
                  ; disj = [ { Requires.rel = Requires.Le; lhs = fam.Code_layout.lo
-                            ; rhs = Gexpr.fold (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, t.Code_layout.tlo)) } ] })
+                            ; rhs = Gexpr.fold (Gexpr.Add (Gexpr.Var Qec_shift.data_base_formal, t.Code_layout.tlo)) } ] })
                ts
             | Data_footprint.Unknown _ -> ())
          | _ -> ()) f.gadgets
@@ -358,7 +359,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
            when (match Gexpr.fold fam.Code_layout.hi with Gexpr.Lit _ -> true | _ -> false) ->
            (match Data_footprint.footprint tb g.gname with
             | Data_footprint.Known ts ->
-             let taken = g.gparams @ f.Qppm_ast.params @ [ Qec_ast.data_base_formal ] in
+             let taken = g.gparams @ f.Qppm_ast.params @ [ Qec_shift.data_base_formal ] in
              List.iter (fun (t : Code_layout.term) ->
                (* the trips outermost first, each under a name of the clause's own *)
                let eqs = List.rev t.Code_layout.eqs in
@@ -395,7 +396,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
                  | (Gexpr.Sub (pw, _) :: more), rest ->
                      (* one unit cancels: the first such summand becomes its power, the `+ 1` goes *)
                      Some (Gexpr.fold (List.fold_left (fun acc x -> Gexpr.Add (acc, x))
-                             (Gexpr.Var Qec_ast.data_base_formal) (pw :: more @ rest)))
+                             (Gexpr.Var Qec_shift.data_base_formal) (pw :: more @ rest)))
                  | _ -> None in
                if List.for_all (fun (v, _) -> rises v thi) qvars
                   && closed thi && List.for_all (fun (_, h) -> closed h) qvars then
@@ -404,7 +405,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
                    ; disj = [ { Requires.rel = Requires.Le
                               ; lhs = (match exact_end thi with
                                   | Some e -> e
-                                  | None -> Gexpr.fold (Gexpr.Add (Gexpr.Add (Gexpr.Var Qec_ast.data_base_formal, thi), Gexpr.Lit 1)))
+                                  | None -> Gexpr.fold (Gexpr.Add (Gexpr.Add (Gexpr.Var Qec_shift.data_base_formal, thi), Gexpr.Lit 1)))
                               ; rhs = fam.Code_layout.hi } ] })
                ts
             | Data_footprint.Unknown _ -> ())
@@ -561,7 +562,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
                 ; grequires = []; gmagic_in = []
                 ; gtotals =
                     { t_qubits = prog_blocks;
-                      t_bits = Qec_ast.max_idx (Call_summary.widths l.summary).syndrome
+                      t_bits = Qec_totals.max_idx (Call_summary.widths l.summary).syndrome
                         (Call_summary.widths l.summary).records;
                       t_anc = (Call_summary.widths l.summary).physical } })
       lg
@@ -589,7 +590,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
     |> List.sort compare
   in
   let tot = { t_qubits = prog_blocks;
-    t_bits = Qec_ast.max_idx finish.syndrome finish.records; t_anc = finish.physical } in
+    t_bits = Qec_totals.max_idx finish.syndrome finish.records; t_anc = finish.physical } in
   let result = { Rules1.file =
       { params = f.Qppm_ast.params
       ; witness =
@@ -606,7 +607,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
       ; prog_q = (match f.prog_qubits with Some _ -> Some prog_blocks | None -> None)
       ; prog_c =
           Some
-            (Qec_ast.max_idx
+            (Qec_totals.max_idx
                (match f.prog_bits with Some e -> of_gexpr e | None -> Lit 0)
                tot.Qec_ast.t_bits)
       ; prog_anc = Some tot.Qec_ast.t_anc
@@ -637,10 +638,10 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
       | x -> x) xs @ List.map (fun (b:Code_layout.block_family) -> FFam(b.bcode.name,b.bblocks,b.bname)) (List.tl blocks) in
     let file={result.file with body=calls result.file.body;
       gadgets=List.map(fun g->{g with gformals=formals g.gformals;gbody=calls g.gbody}) result.file.gadgets} in
-    let inferred=Compile_profile.stage "qec assemble: totals" (fun () -> Qec_ast.totals_env file.gadgets file.body) in
+    let inferred=Compile_profile.stage "qec assemble: totals" (fun () -> Qec_totals.totals_env file.gadgets file.body) in
     let declared=Option.value file.prog_c ~default:file.ftotals.t_bits in
     {result with file={file with ftotals={file.ftotals with
-      t_bits=Qec_ast.max_idx declared inferred.t_bits}}} in
+      t_bits=Qec_totals.max_idx declared inferred.t_bits}}} in
   (match Compile_profile.stage "qec assemble: admit families" (fun () ->
       match layout with None -> Result.map (fun _ -> ()) (Qec_data_capacity.admit result.file)
       | Some _ -> (try ignore(Qec_families.admit ~allow_default:false result.file); Ok ()

@@ -27,8 +27,8 @@ let () =
       let stub = Gadget_table.recursive_stub contract ~data_family:"Data"
         ~ancilla_family:"Magic" effects widths in
       require "source formals followed by all generated formals"
-        (Call_summary.formals stub.lsummary = gadget.gparams @ [Qec_ast.data_base_formal; Qec_ast.anc_base_formal;
-          Qec_ast.lanc_base_formal; Qec_ast.syn_base_formal; Qec_ast.rec_base_formal;
+        (Call_summary.formals stub.lsummary = gadget.gparams @ [Qec_shift.data_base_formal; Qec_shift.anc_base_formal;
+          Qec_shift.lanc_base_formal; Qec_shift.syn_base_formal; Qec_shift.rec_base_formal;
           "Data"; "Magic"]);
       require "finite stub does not contain a body proof or solved report"
         (stub.lbody = Qec_ast.Skip && stub.ldrops = Qec_ast.drops_zero &&

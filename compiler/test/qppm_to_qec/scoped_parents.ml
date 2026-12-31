@@ -1,6 +1,7 @@
 open Formalrv_compile
 open Gexpr
 open Qec_ast
+open Qec_shift
 
 let factor ?(family="LogicalAncilla") depth patch : lfactor =
   { lfam=family; patch; logical=Lit 0; lkind=Qppm_ast.Z; bound_depth=depth; lsel = None }

@@ -244,7 +244,7 @@ let staged ?(gadgets = []) text =
   List.iter (fun needle -> check ("the staged compiler accepts: " ^ needle)
     (List.exists (fun l -> has l needle) out.Sysc.report))
     [ "match the declared codes `Surface`, `YokedSurface2D_d3_w4`"; "C4 system calls:"; "C6 capacity:" ];
-  Sys_ast.render out.Sysc.file
+  Sys_render.render out.Sysc.file
 
 let replace_first text old by =
   let n = String.length old in
@@ -266,7 +266,7 @@ let () =
   check "the attribute changes no family" (layout_of yoked layout_text = layout_of yoked plain);
   (* ---- the straight program: one window, two kept candidates ---- *)
   let file, r = run yoked straight in
-  let log = r.Stream_z.log in
+  let log = r.Stream_accesses.log in
   List.iter (fun l -> print_endline ("  log: " ^ l)) log;
   check "one window rewritten, two candidates kept" (r.rewritten = 1 && r.kept = 2);
   check "the window is logged with its records"

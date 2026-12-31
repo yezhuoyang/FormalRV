@@ -16,6 +16,7 @@
    left as it was, and the refusal is reported.  The argument above does not depend on the state's
    kind. *)
 open Qec_ast
+open Qec_shift
 open Gexpr
 
 let enabled () = !(Optional_passes.prefetch_magic.cell)

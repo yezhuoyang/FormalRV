@@ -19,7 +19,7 @@ let n = Var "n"
 let key = Canonical_keys.ck
 let nest_key e = Canonical_keys.with_nest_keys (fun () -> Canonical_keys.ck e)
 (* `normal-keys` switched with the keys' memos cleared, as a compile starts *)
-let normal_keys on = Sysc_lin.reset (); Sysc_keep.reset (); Sysc_lin.normal_keys := on
+let normal_keys on = Sysc_lin.reset (); Sysc_keep.reset (); Linear_facts.normal_keys := on
 
 let () =
   normal_keys false;
@@ -31,7 +31,7 @@ let () =
   (* symbolic subtrahends (GE2021's cut inverse QFT read), under K6's second reading *)
   let q = Var "q" and z = Var "z" and a = Var "a" and b = Var "b" in
   (* plain keys agree as well since the normal form folds a truncated subtraction of one into it
-     (Sysc_lin.poly, a lookup on memoized forms: no node is rebuilt, which is what made the nest
+     (Polynomial_forms.poly, a lookup on memoized forms: no node is rebuilt, which is what made the nest
      reading too slow for every key) *)
   check "control: without `normal-keys` plain keys keep the two spellings apart (main's keys)"
     (key (Sub (Sub (q, Sub (q, z)), Lit 1)) <> key (Sub (q, Add (Lit 1, Sub (q, z)))));

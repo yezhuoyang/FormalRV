@@ -1,5 +1,6 @@
 open Gexpr
 open Qec_ast
+open Qec_totals
 
 let band lo width = {lo; hi=fold(Add(lo,width))}
 

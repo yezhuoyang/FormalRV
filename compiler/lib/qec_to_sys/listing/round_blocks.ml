@@ -101,7 +101,7 @@ let uses_exemption ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) (g : S
   Expand_env.is_round_helper g.S.gname && Expand_checks.local_round code g.S.gname &&
   let used = ref false in
   (try walk_line ~local:(round_local ~local_rounds:true code g.S.gname) ~on_exempt:(fun () -> used := true)
-         machine g.S.gname (flatten g.S.gname (S.gadget_body_for_export ~gadgets:f.S.gadgets g)) (fun _ -> ())
+         machine g.S.gname (flatten g.S.gname (Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g)) (fun _ -> ())
    with Refusal _ -> used := true);
   !used
 
@@ -285,7 +285,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
   let bodies : (string, S.prog) Hashtbl.t = Hashtbl.create 64 in
   let body_of (g : S.gadget) : S.prog = match Hashtbl.find_opt bodies g.S.gname with
     | Some b -> b
-    | None -> let b = S.gadget_body_for_export ~gadgets:f.S.gadgets g in Hashtbl.replace bodies g.S.gname b; b in
+    | None -> let b = Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g in Hashtbl.replace bodies g.S.gname b; b in
   (* a callee's formals bound to a call's arguments *)
   let bind (g : S.gadget) (args : idx list) : (string * idx) list =
     if List.length g.S.gformals <> List.length args then
@@ -362,7 +362,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
     | None -> let r = uses_exemption ~machine ~code f (gadget callee) in Hashtbl.replace exempt callee r; r in
   let anc (s : S.site) = match s.S.sreg with S.RAnc | S.RAncPatch -> true | _ -> false in
   (* the listing's declaration of an encoded block: a request or release of one site that
-     carries the patch tag (printed `patch`, Sys_ast.op_line) *)
+     carries the patch tag (printed `patch`, Sys_lines.op_line) *)
   let tagged (o : S.op) = match o.S.sites with [ { S.spauli = Some _; _ } ] -> true | _ -> false in
   (* the ancilla ranges [lo, lo + len) an operation gives back: a release's site and count,
      and the sites of a `consumes` list *)

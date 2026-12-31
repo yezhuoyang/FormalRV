@@ -1,4 +1,6 @@
 ; Index expressions: the type, its comparison, and the call to the verified normaliser.
+(include_subdirs unqualified)
+
 (library
  (name formalrv_expr)
  (libraries unix zarith))

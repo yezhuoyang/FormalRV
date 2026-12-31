@@ -63,7 +63,7 @@ let expand_cat_measure (e : env) ~(via : bool) ~(cats : string list) ~(wname : s
           pin first put in (a copy of the square's step runs at si = 126 alone); or they are
           (x + c1)/n and (x + c2)/n with c1 and c2 at least n apart *)
        let pairs = match Hashtbl.find_opt unit_requires e.unit_name with
-         | Some r -> (try Sysc_lin.ge_pairs r with _ -> []) | None -> [] in
+         | Some r -> (try Linear_bounds.ge_pairs r with _ -> []) | None -> [] in
        let pinned = List.filter_map (fun (x, y) -> match fold x, fold y with
            | Var v, Lit k when List.exists (fun (x', y') -> fold x' = Lit k && fold y' = Var v) pairs -> Some (v, Lit k)
            | _ -> None) pairs in
@@ -467,9 +467,9 @@ let magic_in_args (e : env) (name : string) (bindings : (string * idx) list) : i
   match Hashtbl.find_opt magic_inputs name with
   | None -> []
   | Some clauses ->
-      let base = match List.assoc_opt Qec_ast.lanc_base_formal bindings with
+      let base = match List.assoc_opt Qec_shift.lanc_base_formal bindings with
         | Some b -> b
-        | None -> refuse "call `%s`: no `%s` argument for its `magic_in`" name Qec_ast.lanc_base_formal in
+        | None -> refuse "call `%s`: no `%s` argument for its `magic_in`" name Qec_shift.lanc_base_formal in
       let n = n_of e in
       List.mapi (fun i ((_ : Qec_ast.magic_kind), (b : Qec_ast.band)) ->
         let w = match fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo)) with
@@ -479,7 +479,7 @@ let magic_in_args (e : env) (name : string) (bindings : (string * idx) list) : i
         let g, off = port_of e first in
         for j = 1 to w - 1 do
           let g', off' = port_of e (fold (Add (first, Lit j))) in
-          if g' <> g || not (Sysc_lin.equal off' (fold (Add (off, Lit (j * n))))) then
+          if g' <> g || not (Polynomial_forms.equal off' (fold (Add (off, Lit (j * n))))) then
             refuse "call `%s`: `magic_in` clause %d: LogicalAncilla[%s] does not continue LogicalAncilla[%s] in one group"
               name i (pp (fold (Add (first, Lit j)))) (pp first)
         done;
@@ -492,8 +492,8 @@ let expand_call (e : env) (name : string) (args : idx list) : prog =
   let bindings = match Qec_call_arguments.project_identity formals args with
     | Ok b -> b | Error m -> refuse "call `%s`: %s" name m in
   Call (name, List.map (fun (f, a) ->
-    if f = Qec_ast.syn_base_formal then fold (Add (qframe e Syn, a))
-    else if f = Qec_ast.rec_base_formal then fold (Add (qframe e Rec, a))
+    if f = Qec_shift.syn_base_formal then fold (Add (qframe e Syn, a))
+    else if f = Qec_shift.rec_base_formal then fold (Add (qframe e Rec, a))
     else a) bindings @ magic_in_args e name bindings)
 
 (* Native surgery readouts serialize finite dispatch using existing zero/one-trip

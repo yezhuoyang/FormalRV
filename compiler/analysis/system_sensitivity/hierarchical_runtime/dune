@@ -1,7 +1,7 @@
 (library
  (name hierarchical_runtime)
  (wrapped false)
- (modules runtime_spec runtime_store unit_keys qec_plan qppm_plan longest_path prog_plan layer_runtime)
+ (modules runtime_spec runtime_store unit_keys qec_plan qppm_plan gap_floor unit_forms unit_schedule plan_records frame_checks longest_path prog_plan layer_runtime)
  (libraries finite_service_sensitivity formalrv_compile zarith yojson str))
 
 (test

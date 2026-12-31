@@ -481,10 +481,10 @@ let root_services ~(machine : Sysc_machine.t) ~(params : Sysc_box.env)
    kept under [u]'s name and [arg] is not [u] (compared whole).  For a check that reads its unit,
    what [arg] stands for (anything else it is called with) and nothing a pass changes.  A check
    may prove through Sysc_lin, whose forms read the facts in force: a verdict is kept and taken
-   only where there is none (`Sysc_lin.has_facts`); under facts the check is asked every
+   only where there is none (`Linear_bounds.has_facts`); under facts the check is asked every
    time.  A check that refuses (raises) keeps nothing. *)
 let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (u : unit_) (check : unit_ -> 'a) : 'a =
-  if Sysc_lin.has_facts () then check u else
+  if Linear_bounds.has_facts () then check u else
   match Hashtbl.find_opt table (u.uname, arg) with
   | Some (checked, r) when checked = u -> r
   | _ -> let r = check u in Hashtbl.replace table (u.uname, arg) (u, r); r
@@ -494,9 +494,9 @@ let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (
    compile `keep-routes` names, byte for byte, and a compile does not depend on the compiles before it
    in the process (test/pass_state).  Not reset: what the caller sets before a compile (`point` and its tables and texts,
    Expand_maintenance.explicit_maintenance, the printer's normaliser), the hooks modules wire at start-up, and
-   Sysc_lin.facts_gen, which only stamps memo entries and so never repeats: the default rule moves it on at
+   Linear_facts.facts_gen, which only stamps memo entries and so never repeats: the default rule moves it on at
    every entry and exit, and under `fact-contexts` a generation names one fact context and one given out
-   after a reset is new (Sysc_lin.fresh_gen). *)
+   after a reset is new (Linear_bounds.fresh_gen). *)
 let reset_pass_state () =
   List.iter (fun reset -> reset ())
     [ Sysc_ir.reset; Sysc_box.reset; Sysc_lin.reset; Sysc_prove.reset; Sysc_syscall.reset; Sysc_alloc.reset; Sysc_opt.reset
@@ -507,10 +507,10 @@ let reset_pass_state () =
 (* The options the provers and the listing checks read, set at the start of every pass (and by the
    replay tools, from SYSC_REPLAY_OPTS); each of these rules is opt-in *)
 let set_prover_options (opts : string list) =
-  Sysc_lin.exact_quotients := List.mem "exact-quotients" opts;
-  Sysc_lin.fact_contexts := List.mem "fact-contexts" opts;
-  Sysc_lin.normal_keys := List.mem "normal-keys" opts;
-  Sysc_lin.opaque_keys := List.mem "opaque-keys" opts;
+  Exact_forms.exact_quotients := List.mem "exact-quotients" opts;
+  Linear_facts.fact_contexts := List.mem "fact-contexts" opts;
+  Linear_facts.normal_keys := List.mem "normal-keys" opts;
+  Linear_facts.opaque_keys := List.mem "opaque-keys" opts;
   Allocation_overlap.presence_cap := List.mem "presence-cap" opts;
   Trip_order.empty_ranges := List.mem "empty-ranges" opts;
   Sysc_prove.atom_bounds_checks := List.mem "atom-bounds" opts;
@@ -715,7 +715,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   Expand_checks.literal_members := List.mem "literal-members" opts;
   Expand_checks.cat_labels := List.mem "cat-labels" opts;
   Expand_env.contact_rounds := List.mem "contact-rounds" opts;
-  Sysc_lin.kbase_apart := List.mem "contact-rounds" opts;
+  Address_separation.kbase_apart := List.mem "contact-rounds" opts;
   Gexpr.keep_wide_powers := List.mem "seam-layer" opts || List.mem "wide-powers" opts;
   Expand_checks.clone_requires := List.mem "clone-requires" opts;
   Expand_checks.heavy_route := List.mem "heavy-route" opts;
@@ -819,7 +819,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   Expand_ladders.fan_cap := min 256 machine.Sysc_machine.max_parallel_gates;
   Hashtbl.reset Expand_ladders.fan_widths;
   Hashtbl.reset Expand_checks.independent_binders;
-  Sysc_lin.reset_apart ();
+  Address_separation.reset_apart ();
   Hashtbl.reset Expand_checks.family_binders;
   Expand_checks.family_conditions := [];
   Expand_checks.families_proved := 0;
@@ -843,7 +843,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     Service_load.recursion_share := List.mem "recursion-share" opts;
     Service_load.late_items := List.mem "late-items" opts;
     Service_load.late_holders := List.mem "late-holders" opts;
-    Sysc_lin.magic_in_apart := List.mem "magic-in-apart" opts;
+    Address_separation.magic_in_apart := List.mem "magic-in-apart" opts;
     Service_load.late_requests := List.mem "late-requests" opts;
     Service_load.frame_layers := List.mem "frame-layers" opts;
     Service_load.prompt_releases := List.mem "prompt-releases" opts;
@@ -975,8 +975,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     match Hashtbl.find_opt Expand_env.unit_requires u.uname with
     | None -> u
     | Some r ->
-        let ge, ne = Sysc_lin.facts_of_requires r in
-        Sysc_lin.with_facts ~ge ~ne (fun () ->
+        let ge, ne = Linear_bounds.facts_of_requires r in
+        Linear_bounds.with_facts ~ge ~ne (fun () ->
           { u with ubody = Unit_rewrites.monus_bounds (Unit_rewrites.map_idx_prog (fun x -> Unit_rewrites.decide_presences x) u.ubody) }))
     ex.Sysc_expand.units in
   let ex = { ex with Sysc_expand.units } in
@@ -1072,10 +1072,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         match Hashtbl.find_opt Expand_env.unit_requires u.uname with
         | None -> run ()
         | Some r ->
-            let ge, ne = Sysc_lin.facts_of_requires r in
-            Presence_split.split_pre := Sysc_lin.ge_pairs r;
+            let ge, ne = Linear_bounds.facts_of_requires r in
+            Presence_split.split_pre := Linear_bounds.ge_pairs r;
             Fun.protect ~finally:(fun () -> Presence_split.split_pre := [])
-              (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
+              (fun () -> Linear_bounds.with_facts ~ge ~ne run)) units)
     else units in
   if List.mem "presence-split" opts then
     Printf.eprintf "[sysc] presence-split: %d loops cut, %d cuts not taken (the second proof or the work census disagreed)
@@ -1098,10 +1098,10 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           match Hashtbl.find_opt Expand_env.unit_requires u.uname with
           | None -> run ()
           | Some r ->
-              let ge, ne = Sysc_lin.facts_of_requires r in
-              Presence_split.split_pre := Sysc_lin.ge_pairs r;
+              let ge, ne = Linear_bounds.facts_of_requires r in
+              Presence_split.split_pre := Linear_bounds.ge_pairs r;
               Fun.protect ~finally:(fun () -> Presence_split.split_pre := [])
-                (fun () -> Sysc_lin.with_facts ~ge ~ne run)) units)
+                (fun () -> Linear_bounds.with_facts ~ge ~ne run)) units)
     else units in
   if List.mem "distance-loops" opts then
     Printf.eprintf "[sysc] distance-loops: %d nests cut, %d loops cut at the depth their walks are empty, %d calls of an empty walk written at its first empty index, %d cuts not taken (a proof or the work census disagreed)
@@ -1296,7 +1296,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | None -> refuse "K5 (the allocator keeps the operations) refused: the allocator returned a unit `%s` that it was not given" b.uname) al.Sysc_alloc.aunits);
   (* `frame-order`, C4c after allocation: every callee's invented frames at or above its caller's,
      and above the callee's own `.qec` frame where the caller hosts that in an invented group;
-     then the rule is in force for P6, K6, C6 and the listing checks (`Sysc_lin.frame_apart`) *)
+     then the rule is in force for P6, K6, C6 and the listing checks (`Address_separation.frame_apart`) *)
   let c4c_cursors, c4c_hosted = match c4c with
     | None -> (0, 0)
     | Some r ->
@@ -1310,7 +1310,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
               ~program_hosts:r.Sysc_check.rf_program_hosts u in
           c4c_refuse bad;
           (n + k, h + hk)) (0, 0) al.Sysc_alloc.aunits in
-        Sysc_lin.frame_atoms := [ (Expand_env.qec_rec_frame, Sysc_alloc.frame_ic); (Expand_env.qec_syn_frame, Sysc_alloc.frame_is) ];
+        Address_separation.frame_atoms := [ (Expand_env.qec_rec_frame, Sysc_alloc.frame_ic); (Expand_env.qec_syn_frame, Sysc_alloc.frame_is) ];
         counts in
   (* the window round units' frame facts (Expand_windows.window_unit), each proved at every call as
      placed (after C4c, whose rule can show an invented band above a `.qec` one); then P6 and C6
@@ -1342,7 +1342,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         let c0 = Sysc_prove.empty () in
         let ctx = List.fold_left (fun c (x, y) ->
             Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 ranges in
-        Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k))) || Sysc_lin.frame_above (arg a) (arg b)) calls in
+        Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k))) || Address_separation.frame_above (arg a) (arg b)) calls in
     (* the frame above the window band, and above a port block *)
     let facts = (Sysc_alloc.frame_anc, "wtop", Lit 0)
                 :: (if wu.Expand_windows.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Expand_windows.wu_n) ] else [])
@@ -1747,9 +1747,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
            cache).  Sysc_lin's atom table is not a cache: it is kept. *)
         Hashtbl.reset Sysc_syscall.key_memo;
         Hashtbl.reset Sysc_ir.vars_memo; Sysc_ir.vars_added := 0;
-        Sysc_lin.PhysMemo.reset Sysc_lin.exact_memo;
-        Sysc_lin.PhysMemo.reset Sysc_lin.poly_memo;
-        Sysc_lin.PhysMemo.reset Sysc_lin.simp_memo;
+        Exact_forms.PhysMemo.reset Exact_forms.exact_memo;
+        Exact_forms.PhysMemo.reset Polynomial_forms.poly_memo;
+        Exact_forms.PhysMemo.reset Polynomial_forms.simp_memo;
         Gexpr.with_physical_fold_cache (fun () ->
           if derive then Derived_contract.box_env := contract_env u.uname;
           (* a unit's checkpoint is its `.p6` record and the listing tables scheduling it
@@ -1781,7 +1781,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                 | Some path ->
                     let oc = open_out_bin path in
                     List.iter (fun l -> output_string oc l; output_char oc '
-') (Sys_ast.prog_lines 1 (fst r));
+') (Sys_lines.prog_lines 1 (fst r));
                     close_out oc
                 | None -> ());
                exit 0
@@ -2521,7 +2521,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       Sysc_prove.in_checks @@ fun () -> listing_report ?blocks:(Option.map fst blocks)
         ~blocks_kept:(match blocks with Some (_, k) -> k | None -> false) (if keep_ir || Sys.getenv_opt "SYSC_DUMP_LISTING" = None then checked
                               else { checked with lasc = [] }) file) in
-  if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then prerr_endline ("[sysc] " ^ Sysc_lin.simplex_stats ());
+  if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then prerr_endline ("[sysc] " ^ Farkas_certificates.simplex_stats ());
   let report =
     [ (match families with
        | None ->

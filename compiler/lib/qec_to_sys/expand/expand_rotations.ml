@@ -31,7 +31,7 @@ let flat_wire (e : env) (f : Qec_ast.lfactor) : idx =
     | Div (x, Lit k1), Mod (x', Lit k2) when k1 = k && k2 = k && Gexpr.equal_shared x x' -> x
     | p, l -> refuse "`%s`: rotation factor LogicData[%s][%s] is not the flat qubit index an item \
                       addresses" e.unit_name (pp p) (pp l) in
-  let db = Qec_ast.data_base_formal in
+  let db = Qec_shift.data_base_formal in
   if not (List.mem db e.formals) then flat
   else
     let rec spine x acc = match x with Add (a, b) -> spine a (spine b acc) | x -> x :: acc in
@@ -73,7 +73,7 @@ let expand_synth_rotation (e : env) ~neg ~(axis : Qec_ast.ltarget) ~exp : prog =
       walk_requests := (name, neg, kinds, fam) :: !walk_requests;
     match fam with
     | None ->
-        let db = Qec_ast.data_base_formal in
+        let db = Qec_shift.data_base_formal in
         let db_arg = if List.mem db e.formals then Var db else Lit 0 in
         Call (name, [ fold exp ] @ List.map (flat_wire e) axis @ [ db_arg ])
     | Some _ ->

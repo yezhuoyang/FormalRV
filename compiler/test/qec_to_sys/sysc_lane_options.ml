@@ -51,12 +51,12 @@ let () =
   let a pad = Add (rb3 pad, Mul (Lit 37, Add (Var "t", Mul (w, q)))) in
   let y = Add (Lit 22236, Add (cb, Mul (Lit 84876, w))) in
   let exact_with pad =
-    let fact = Sysc_lin.fsub (Sysc_lin.form_of (Add (rb3 pad, Lit 61732)))
-        (Sysc_lin.form_of (Add (cb, Lit 1358016))) in
-    let bound = Sysc_lin.fsub ([], 14) (Sysc_lin.form_of w) in
-    let p16 = Sysc_lin.fsub (Sysc_lin.form_of p) ([], 16) in
-    Sysc_lin.with_facts ~ge:[ fact; bound; p16 ] (fun () ->
-      let t, _ = Sysc_lin.exact (Sub (a pad, y)) in
+    let fact = Linear_facts.fsub (Linear_bounds.form_of (Add (rb3 pad, Lit 61732)))
+        (Linear_bounds.form_of (Add (cb, Lit 1358016))) in
+    let bound = Linear_facts.fsub ([], 14) (Linear_bounds.form_of w) in
+    let p16 = Linear_facts.fsub (Linear_bounds.form_of p) ([], 16) in
+    Linear_bounds.with_facts ~ge:[ fact; bound; p16 ] (fun () ->
+      let t, _ = Exact_forms.exact (Sub (a pad, y)) in
       not (List.exists (fun (n, _) -> String.contains n '-') t)) in
   let monus = Mul (Sub (q, Lit 1), Lit 15) and plain = Mul (q, Lit 15) in
   check "RB3 without a truncated subtraction: the cb-relative read is exact" (exact_with plain);
@@ -90,7 +90,7 @@ let () =
   let entry len = { Footprints.fspace = "data"; fbase = b; flen = len; fwrite = true;
                     fopen = false; fguard = [] } in
   let hull f = match Footprints.hull_over "n" (Lit 21) (Lit 33) f with
-    | Some h -> (match Sysc_lin.split h.Footprints.fbase, fold h.Footprints.flen with
+    | Some h -> (match Linear_terms.split h.Footprints.fbase, fold h.Footprints.flen with
         | ("1*S", lo), Lit w -> Some (lo, w) | _ -> None)
     | None -> None in
   let both f = Footprints.split_hulls := false; let off = hull f in

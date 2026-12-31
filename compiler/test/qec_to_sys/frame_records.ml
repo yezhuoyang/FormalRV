@@ -49,7 +49,7 @@ let () =
   Pipeline_fixture.dump "word frames plain" plain;
   (* the period of the word's loop over j *)
   let period o =
-    let text = Sys_ast.render o.Sysc.file in
+    let text = Sys_render.render o.Sysc.file in
     let re = Str.regexp "for 0 <= j < 16 every \\([0-9]+\\) ns" in
     ignore (Str.search_forward re text 0); int_of_string (Str.matched_group 1 text) in
   let p0 = period plain and p1 = period word in
@@ -68,7 +68,7 @@ let () =
   Printf.printf "two merges with their cat records: %d ns, with `stream-records` %d ns\n" t0 t1;
   check "streamed records end no later" (t1 <= t0);
   let streamed o =
-    let text = Sys_ast.render o.Sysc.file in
+    let text = Sys_render.render o.Sysc.file in
     List.exists (fun l ->
       String.length (String.trim l) > 0 && (String.trim l).[0] = '@'
       && (try ignore (Str.search_forward (Str.regexp "  c\\[.*decode_syndrome.*streamed") l 0); true with Not_found -> false))

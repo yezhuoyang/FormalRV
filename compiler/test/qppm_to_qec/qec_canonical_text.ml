@@ -45,7 +45,7 @@ let () =
     check "base code and product templates" (parsed.codes=qec.codes &&
       parsed.merged_decls=qec.merged_decls);
     check "canonical text round trip" (Qec_print.render parsed=text);
-    let listing file=Sys_ast.render(Sys_statevector.compile file) in
+    let listing file=Sys_render.render(Sys_statevector.compile file) in
     check "the listing is unchanged through text" (listing qec=listing parsed))
     [Code.rotated_surface 3;Code.steane;Code.of_name "fivequbit" 3];
   let qec=(Rules1.compile (Code.rotated_surface 3) source).file in

@@ -9,13 +9,13 @@ let refuses name f = match f () with
   | _ -> incr failures; Printf.printf "FAIL %s: accepted\n%!" name
   | exception Invalid_argument _ -> ()
 
-let ev ?(reads=[||]) ?(writes=[||]) gate quantum : Source_events.event =
+let ev ?(reads=[||]) ?(writes=[||]) gate quantum : Prog_events.event =
   { gate; quantum; reads; writes; service=0 }
 
 (* A stage of units: each unit is (events, durations); the plan runs them in
    order. Returns the longest path. *)
 let unit lp ?(is_local=fun _ -> false) ?record_id events durations =
-  Longest_path.register ?record_id lp ~label:"u" ~durations:(Array.of_list durations) ~is_local (Array.of_list events)
+  Unit_forms.register ?record_id lp ~label:"u" ~durations:(Array.of_list durations) ~is_local (Array.of_list events)
 let charge iid = Layer_walk.Plan_charges [Unit_keys.id_tag,Z.of_int iid]
 let seq = function
   | [] -> Layer_walk.Plan_empty
@@ -24,65 +24,65 @@ let path lp plan = fst (Longest_path.run lp plan)
 
 let () =
   (* Independent units overlap: no barrier between them (longestPath). *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let a=unit lp [ev "g" [|0|]] [10] and b=unit lp [ev "g" [|1|]] [5] in
   check "independent units overlap: 10, not 15" (path lp (seq [charge a;charge b])=10);
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let a=unit lp [ev "g" [|0|]] [10] and b=unit lp [ev "g" [|0|]] [5] in
   check "dependent units do not: 15" (path lp (seq [charge a;charge b])=15);
 
   (* The two chains: asynchronous 11, not the 20 of synchronized layers
      (twoChain_longestPath). *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let u=unit lp [ev "a1" [|0|];ev "a2" [|0|];ev "b1" [|1|];ev "b2" [|1|]] [10;1;1;10] in
   check "two chains in one unit: 11" (path lp (charge u)=11);
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let l1=unit lp [ev "a1" [|0|];ev "b1" [|1|]] [10;1] and l2=unit lp [ev "a2" [|0|];ev "b2" [|1|]] [1;10] in
   check "the same chains as two layer units, without barriers: 11" (path lp (seq [charge l1;charge l2])=11);
 
   (* A zero-duration event still orders its successors (zero_duration_keeps_order). *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let u=unit lp [ev "a" [|0|];ev "cx" [|0;1|];ev "b" [|1|]] [7;0;3] in
   check "a free CX carries the dependency: 10" (path lp (charge u)=10);
 
   (* Static branches reserve both alternatives (static_branch_worst_case). *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let m=unit lp [ev ~writes:[|9|] "m" [|0|]] [0] in
   let cheap=unit lp [ev ~reads:[|9|] "cheap" [|1|]] [1] and costly=unit lp [ev ~reads:[|9|] "costly" [|2|]] [100] in
   let v=path lp (seq [charge m;Layer_walk.Plan_envelope (charge cheap,charge costly)]) in
   check (Printf.sprintf "the worse alternative counts: 100, not 1 (got %d)" v) (v=100);
 
   (* A record read in a later unit waits for its writer (its write mark). *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let w=unit lp [ev ~writes:[|3|] "measure" [|0|]] [5] and r=unit lp [ev ~reads:[|3|] "guard" [|7|]] [2] in
   check "a guard in a later unit waits for the measurement: 7" (path lp (seq [charge w;charge r])=7);
 
   (* Every reader of a record waits for an earlier unit's writer, even after a
      reader of the same record in its own unit; a writer waits for earlier
      readers (depsOK_append_frontier). *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let w=unit lp [ev ~writes:[|3|] "measure" [|0|]] [5]
   and rr=unit lp [ev ~reads:[|3|] "guard" [|7|];ev ~reads:[|3|] "guard" [|8|]] [0;1] in
   check "a second reader waits for the write: 6" (path lp (seq [charge w;charge rr])=6);
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let r=unit lp [ev ~reads:[|3|] "read" [|0|]] [5]
   and rw=unit lp [ev ~reads:[|3|] "read" [|7|];ev ~writes:[|3|] "overwrite" [|8|]] [0;1] in
   check "a writer after a local reader waits for the earlier reader: 6" (path lp (seq [charge r;charge rw])=6);
 
   (* Marks are per record: units on different records and wires overlap, and
      a reader waits only for its own record's writer (depsOK_append_frontier). *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let a=unit lp [ev ~writes:[|1|] "measure" [|0|]] [10] and b=unit lp [ev ~writes:[|2|] "measure" [|1|]] [5] in
   check "writers of two records overlap: 10, not 15" (path lp (seq [charge a;charge b])=10);
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let a=unit lp [ev ~writes:[|1|] "measure" [|0|]] [10] and b=unit lp [ev ~writes:[|2|] "measure" [|1|]] [3]
   and r=unit lp [ev ~reads:[|2|] "guard" [|2|]] [20] in
   check "a reader waits for its record's writer only: 23, not 30" (path lp (seq [charge a;charge b;charge r])=23);
 
   (* A record of a walked gadget's frame is fresh at each call of it, and
      orders the units of one call. *)
-  let lp=Longest_path.create `Generate in
-  let framed r = if r=5 then Longest_path.Frame ("X",5) else Longest_path.Program r in
+  let lp=Unit_forms.create `Generate in
+  let framed r = if r=5 then Unit_forms.Frame ("X",5) else Unit_forms.Program r in
   let a=unit lp ~record_id:framed [ev ~writes:[|5|] "measure" [|0|]] [10]
   and b=unit lp ~record_id:framed [ev ~writes:[|5|] "measure" [|1|]] [10]
   and c=unit lp ~record_id:framed [ev ~reads:[|5|] "guard" [|2|]] [1] in
@@ -93,9 +93,9 @@ let () =
 
   (* A run of consecutive records of a frame is one record: a read of one of
      them waits for the run's last write, and another call's run is its own. *)
-  let lp=Longest_path.create `Generate in
-  let run r = if r=1 || r=2 then Longest_path.Run ("X",0,0,2) else if r=3 then Longest_path.Run ("X",0,1,2)
-    else Longest_path.Program r in
+  let lp=Unit_forms.create `Generate in
+  let run r = if r=1 || r=2 then Unit_forms.Run ("X",0,0,2) else if r=3 then Unit_forms.Run ("X",0,1,2)
+    else Unit_forms.Program r in
   let w=unit lp ~record_id:run [ev ~writes:[|1|] "measure" [|0|];ev ~writes:[|2|] "measure" [|1|]] [10;1]
   and r=unit lp ~record_id:run [ev ~reads:[|3|] "guard" [|2|]] [1] in
   check "a read of a run's record waits for the run: 11"
@@ -105,15 +105,15 @@ let () =
 
   (* A gadget that calls itself. The call starts the gadget's frame afresh, so a plan in
      which the outer call uses a record of the frame on both sides of it, one use a write, is
-     refused (Longest_path.check_frames): the later use would not wait for the earlier one. A
+     refused (Frame_checks.check_frames): the later use would not wait for the earlier one. A
      record on one side of the call only is accepted, and so is a call inside that uses no
      record of the frame (it starts nothing afresh). *)
   let crossed ?(first=true) ?(second=false) name f = match f () with
     | (_ : int) -> incr failures; Printf.printf "FAIL %s: accepted\n%!" name
-    | exception Longest_path.Frame_crossed c ->
+    | exception Frame_checks.Frame_crossed c ->
         check (name^": the gadget and its two uses") (c.gadget="X" && c.first.write=first && c.second.write=second) in
-  let lp=Longest_path.create `Generate in
-  let framed r = if r >= 5 then Longest_path.Frame ("X",r) else Longest_path.Program r in
+  let lp=Unit_forms.create `Generate in
+  let framed r = if r >= 5 then Unit_forms.Frame ("X",r) else Unit_forms.Program r in
   let w5=unit lp ~record_id:framed [ev ~writes:[|5|] "measure" [|0|]] [10]
   and r5=unit lp ~record_id:framed [ev ~reads:[|5|] "guard" [|2|]] [1]
   and g5=unit lp ~record_id:framed [ev ~reads:[|5|] "guard" [||]] [0]
@@ -128,7 +128,7 @@ let () =
   crossed ~second:true "a record written on both sides of the call"
     (fun () -> path lp (Layer_walk.Plan_shared (14,seq [charge w5;inner 15;charge w5])));
   (* the checker refuses the plan as the generator does, before it reads a certificate *)
-  let checker=Longest_path.create `Check in
+  let checker=Unit_forms.create `Check in
   let cw=unit checker ~record_id:framed [ev ~writes:[|5|] "measure" [|0|]] [10]
   and cr=unit checker ~record_id:framed [ev ~reads:[|5|] "guard" [|2|]] [1]
   and cx=unit checker ~record_id:framed [ev ~writes:[|6|] "measure" [|1|]] [3] in
@@ -139,7 +139,7 @@ let () =
   check "a call inside that uses no record of the frame: 11"
     (path lp (Layer_walk.Plan_shared (18,seq [charge w5;Layer_walk.Plan_shared (19,charge plain);charge r5]))=11);
   (* the gadget's call of itself inside a call of another gadget *)
-  let other r = if r=7 then Longest_path.Frame ("Y",7) else Longest_path.Program r in
+  let other r = if r=7 then Unit_forms.Frame ("Y",7) else Unit_forms.Program r in
   let y=unit lp ~record_id:other [ev ~writes:[|7|] "measure" [|5|]] [2] in
   crossed "the call of the gadget itself inside a call of another gadget"
     (fun () -> path lp (Layer_walk.Plan_shared (20,seq [charge w5;Layer_walk.Plan_shared (21,seq [charge y;inner 22]);charge r5])));
@@ -151,10 +151,10 @@ let () =
   crossed "a guard after the call on a record written before it"
     (fun () -> path lp (Layer_walk.Plan_shared (25,seq [charge w5;inner 26;Layer_walk.Plan_envelope (guard g5,charge plain)])));
   (* two runs of one register that meet are one record to the walk *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let run r = match r with
-    | 1 | 2 -> Longest_path.Run ("X",0,0,2) | 3 -> Longest_path.Run ("X",0,1,2)
-    | 4 -> Longest_path.Run ("X",0,2,3) | 5 -> Longest_path.Run ("X",0,7,8) | _ -> Longest_path.Program r in
+    | 1 | 2 -> Unit_forms.Run ("X",0,0,2) | 3 -> Unit_forms.Run ("X",0,1,2)
+    | 4 -> Unit_forms.Run ("X",0,2,3) | 5 -> Unit_forms.Run ("X",0,7,8) | _ -> Unit_forms.Program r in
   let w=unit lp ~record_id:run [ev ~writes:[|1|] "measure" [|0|];ev ~writes:[|2|] "measure" [|1|]] [10;1]
   and r=unit lp ~record_id:run [ev ~reads:[|3|] "guard" [|2|]] [1]
   and beside=unit lp ~record_id:run [ev ~writes:[|4|] "measure" [|3|];ev ~reads:[|4|] "guard" [|3|]] [1;1]
@@ -166,10 +166,10 @@ let () =
     (path lp (Layer_walk.Plan_shared (3,seq [charge w;charge r;inner 4;charge beside]))=11);
   (* bands: only a write before the call and a read after it; in a loop the read of the
      third trip comes after the second trip's call, and the first trip's write before it *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let band r = match r with
-    | 1 -> Longest_path.Band_write ("X",0,0,10) | 2 -> Longest_path.Band_read ("X",0,5,7)
-    | 3 -> Longest_path.Band_write ("X",0,20,30) | 4 -> Longest_path.Band_read ("X",0,20,22) | _ -> Longest_path.Program r in
+    | 1 -> Unit_forms.Band_write ("X",0,0,10) | 2 -> Unit_forms.Band_read ("X",0,5,7)
+    | 3 -> Unit_forms.Band_write ("X",0,20,30) | 4 -> Unit_forms.Band_read ("X",0,20,22) | _ -> Unit_forms.Program r in
   let w=unit lp ~record_id:band [ev ~writes:[|1|] "merge" [|0|]] [10]
   and r=unit lp ~record_id:band [ev ~reads:[|2|] "frame" [|1|]] [1]
   and w'=unit lp ~record_id:band [ev ~writes:[|3|] "merge" [|2|]] [3]
@@ -191,25 +191,25 @@ let () =
      is still found again (the textbook program's 4,096 multiplications, each
      around 10^4 inner calls). Restarting every table would drop the repeated
      call's entry each time it is added, and every call would be walked anew. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let inner=List.init 60 (fun k -> Layer_walk.Plan_shared (k+1,charge (unit lp [ev "g" [|0;1|]] [5]))) in
   let outer=Layer_walk.Plan_shared (1000,seq inner) in
   Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "242";
   let t=path lp (seq (List.init 8 (fun _ -> outer))) in
   Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "100000000";
-  check (Printf.sprintf "a repeated call survives a full shared memo (%d, %d shared hits)" t lp.Longest_path.shared_hits)
-    (t=2400 && lp.Longest_path.shared_hits>0);
+  check (Printf.sprintf "a repeated call survives a full shared memo (%d, %d shared hits)" t lp.Unit_forms.shared_hits)
+    (t=2400 && lp.Unit_forms.shared_hits>0);
 
   (* The frame record of a wire moves with the wire. *)
-  let lp=Longest_path.create `Generate in
-  let wire_frame r = Longest_path.Wire_frame r in
+  let lp=Unit_forms.create `Generate in
+  let wire_frame r = Unit_forms.Wire_frame r in
   let u=unit lp ~record_id:wire_frame [ev ~writes:[|0|] "frame" [|0|]] [10] in
   let r=unit lp ~record_id:wire_frame [ev ~reads:[|1|] "settle" [|5|]] [1] in
   check "a translated unit writes its own wire's frame record: 11"
-    (path lp (seq [charge u;charge (Longest_path.translate lp u 1);charge r])=11);
+    (path lp (seq [charge u;charge (Unit_forms.translate lp u 1);charge r])=11);
 
   (* A record only read by a repeated body still lets its cycles recur. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let w=unit lp [ev ~writes:[|1|] "measure" [|0|]] [5] and g=unit lp [ev ~reads:[|1|] "guard" [|1|]] [3] in
   check "10^9 guarded repetitions skipped exactly"
     (path lp (seq [charge w;Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,charge g)])=3_000_000_005);
@@ -217,10 +217,10 @@ let () =
   (* Bands: a write is a fresh value and waits for nothing; a read waits for
      every write of the bits it reads in earlier units of the same call. *)
   let band r = match r with
-    | 1 -> Longest_path.Band_write ("X",0,0,10) | 2 -> Longest_path.Band_read ("X",0,5,7)
-    | 3 -> Longest_path.Band_write ("X",0,20,30) | 4 -> Longest_path.Band_read ("X",0,0,10)
-    | 5 -> Longest_path.Band_read ("X",0,40,42) | _ -> Longest_path.Program r in
-  let lp=Longest_path.create `Generate in
+    | 1 -> Unit_forms.Band_write ("X",0,0,10) | 2 -> Unit_forms.Band_read ("X",0,5,7)
+    | 3 -> Unit_forms.Band_write ("X",0,20,30) | 4 -> Unit_forms.Band_read ("X",0,0,10)
+    | 5 -> Unit_forms.Band_read ("X",0,40,42) | _ -> Unit_forms.Program r in
+  let lp=Unit_forms.create `Generate in
   let a=unit lp ~record_id:band [ev ~writes:[|1|] "merge" [|0|]] [10]
   and b=unit lp ~record_id:band [ev ~reads:[|2|] "frame" [|1|]] [1]
   and c=unit lp ~record_id:band [ev ~writes:[|3|] "merge" [|2|]] [3]
@@ -266,7 +266,7 @@ let () =
     let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
       "service syndrome_round 1 ns";"service readout_round 1 ns";"service decode_reaction 100 ns";
       "service magic_state_production 1 ns";""]) in
-    let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+    let r=Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables:[] file in
     check (Printf.sprintf "a QEC guard after a loop boundary waits for its decode: 210 (got %d)" r.ticks) (r.ticks=210);
     (* The same with a native surgery: its extract is the merge's 10 rounds on both
@@ -283,7 +283,7 @@ let () =
       Stmt (Extract (Gexpr.Lit 1,Some {eblk={fam="LogicData";blk=Gexpr.Lit 2;log=Gexpr.Lit 0};edst=b 40 42;eblocks=1;
         eanc=None;eparents=None;ephase=None;erange=None}));
       Stmt (Decode (Gexpr.Lit 1,Some (CSyn,b 40 42)))] in
-    let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+    let r=Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=surgery} in
     check (Printf.sprintf "a native surgery is timed as a merge: 210 (got %d)" r.ticks) (r.ticks=210);
     (* A guard on a decoded band over a unit that writes a piece of that band:
@@ -301,7 +301,7 @@ let () =
       Stmt (Decode (Gexpr.Lit 10,Some (CRec,b 0 2)));
       Guard ([SelBits (CRec,b 0 2,0)],seq [Stmt (ParityRec ("t",Gexpr.Lit 1,Gexpr.Lit 0,[SelBits (CRec,b 0 2,0)],b 1 3));Call ("z",[])])] in
     let band_file={file with gadgets=[z];body=guarded} in
-    let qwalk rule = let lp=Longest_path.create `Generate in lp.guard_writes<-rule;
+    let qwalk rule = let lp=Unit_forms.create `Generate in lp.guard_writes<-rule;
       (Layer_runtime.qec ~lp ~services ~timed:[] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] band_file).ticks in
     (match qwalk true with
      | n -> check (Printf.sprintf "the guard rule refuses a unit under a QEC guard that writes a piece of its band: accepted (%d)" n) false
@@ -313,7 +313,7 @@ let () =
                 let rec at i = i+n <= k && (String.sub m i n=sub || at (i+1)) in at 0)));
     Printf.printf "GUARD-RULE QEC band: without the rule %d\n%!" (qwalk false);
     refuses "an extract of a surgery that is not open" (fun () ->
-      Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+      Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
         ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=Stmt (ExtractSurgery ("W",Gexpr.Lit 10,b 1 2,b 20 30))}) in
 
   (* Covering statements (docs/design/COVER_ACCESS_PROPOSAL.md), read from the text of a small
@@ -345,7 +345,7 @@ let () =
     let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
       "service syndrome_round 1 ns";"service readout_round 1 ns";"service decode_reaction 100 ns";
       "service magic_state_production 1 ns";""]) in
-    let ticks ?(unknown_tables=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
+    let ticks ?(unknown_tables=[]) file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables file).ticks in
     let lay k code rows = [
       Printf.sprintf "alloc LogicalAncilla@%s[%d,%d)" code k (k+1);
@@ -413,7 +413,7 @@ let () =
       name (String.concat "" (List.map (fun f -> f^", ") formals)) in
     let gadget name formals lines = (header name formals :: List.map (fun l -> "  "^l) lines) @ [""] in
     let rest = "0, 0, 0, 0, 0, Data, Aux, LogicalAncilla" in
-    let walk ?(timed=[]) ?(loop_runs=false) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~loop_runs
+    let walk ?(timed=[]) ?(loop_runs=false) file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed ~loop_runs
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let same name expected results =
       check (Printf.sprintf "%s: %d in every cut (got %s)" name expected (String.concat ", " (List.map string_of_int results)))
@@ -467,11 +467,11 @@ let () =
        is planned at its first trip; a loop whose cells something else names is planned
        trip by trip. *)
     let units file =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       ignore (Layer_runtime.qec ~lp ~services ~timed:[] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file);
-      let forms=Hashtbl.fold (fun id (f:Longest_path.form) acc -> if f.label="t" then id::acc else acc) lp.forms [] in
+      let forms=Hashtbl.fold (fun id (f:Unit_forms.form) acc -> if f.label="t" then id::acc else acc) lp.forms [] in
       let cells=Hashtbl.create 8 in
-      Hashtbl.iter (fun _ (i:Longest_path.instance) -> if List.mem i.form forms then Hashtbl.replace cells i.records ()) lp.instances;
+      Hashtbl.iter (fun _ (i:Unit_forms.instance) -> if List.mem i.form forms then Hashtbl.replace cells i.records ()) lp.instances;
       List.length forms,Hashtbl.length cells in
     check "four calls on four cells: one form, four placements" (units (unrolled [])=(1,4));
     check "a loop on its own cells: one form, the placement of its first trip" (units (looped [])=(1,1));
@@ -483,7 +483,7 @@ let () =
        selected by the cells c[cb], c[cb+1] (table T unavailable: both members taken), on
        logical ancilla a. *)
     let wi_stage ?gadgets body = stage ~templates:["  merged1 = canonical_product base=CatLDPC11 factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z"] ?gadgets body in
-    let wi_walk ?(timed=[]) ?(wide=false) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed
+    let wi_walk ?(timed=[]) ?(wide=false) file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed
       ~wide_inputs:wide ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"] file).ticks in
     let lookup ?(d=0) a cb = [
       Printf.sprintf "alloc LogicalAncilla@CatLDPC11[%d,%d)" a (a+1);Printf.sprintf "prepare |+> -> LogicalAncilla@CatLDPC11[%d,%d)" a (a+1);
@@ -536,7 +536,7 @@ let () =
     check "wide-inputs: exact looped and unrolled agree" (n=n');
     check "wide-inputs: the timed unit, exact and wide" (let a,b=wi_cmp ~timed:["t"] "overlapping bands, t timed" wi_looped in a=n && b >= a);
     (* Review cases, round 2 *)
-    let r2_wide ?(timed=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~wide_parity:2
+    let r2_wide ?(timed=[]) file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed ~wide_parity:2
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let r2_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
     let r2_cmp ?(timed=[]) name file =
@@ -607,7 +607,7 @@ let () =
     let t13b=stage ~gadgets:gm2 (List.init 5 (fun _ -> call "u") @ ws @ [call "mid"] @ ws @ [call "mid"] @ ws
       @ [calls "s1" 7;call "mid"]) in
     let timed=["p";"s1";"u";"w"] in
-    let shared ?wide_parity file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ?wide_parity
+    let shared ?wide_parity file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed ?wide_parity
       ~decompose:["mid"] ~shared_calls:true ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let exact=shared t13b in
     check (Printf.sprintf "T13b: the last parity waits for the late store (%d)" exact)
@@ -616,7 +616,7 @@ let () =
       [shared ~wide_parity:2 t13b;walk ~timed t13b;r2_wide ~timed t13b];
     (* Claim (3): stages that name no Program_all: the ticks and every certificate *)
     let r2_digest ?(timed=[]) file =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       let r=Layer_runtime.qec ~lp ~services ~timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file in
       let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.certificates []) in
       Printf.sprintf "%d/%d/%s" r.ticks (List.length certs) (Digest.to_hex (Digest.string (Marshal.to_string certs []))) in
@@ -631,14 +631,14 @@ let () =
        of a relocated loop's frame included: after the loop, and inside it. The rounds
        under its outcome wait for the parity, which waits for the latest store. The loop
        stays relocated. *)
-    let wide_walk file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~wide_parity:2
+    let wide_walk file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~wide_parity:2
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let wide_units file =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       ignore (Layer_runtime.qec ~lp ~services ~timed:[] ~wide_parity:2 ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file);
-      let forms=Hashtbl.fold (fun id (f:Longest_path.form) acc -> if f.label="t" then id::acc else acc) lp.forms [] in
+      let forms=Hashtbl.fold (fun id (f:Unit_forms.form) acc -> if f.label="t" then id::acc else acc) lp.forms [] in
       let cells=Hashtbl.create 8 in
-      Hashtbl.iter (fun _ (i:Longest_path.instance) -> if List.mem i.form forms then Hashtbl.replace cells i.records ()) lp.instances;
+      Hashtbl.iter (fun _ (i:Unit_forms.instance) -> if List.mem i.form forms then Hashtbl.replace cells i.records ()) lp.instances;
       List.length forms,Hashtbl.length cells in
     let parity at = [Printf.sprintf "parity c[%d,%d) <- ⊕ k < 4 . (source c[k*3 + 7] ∧ 1)" at (at+1);
       Printf.sprintf "when c[%d,%d):" at (at+1);
@@ -658,7 +658,7 @@ let () =
     same "a wide parity in every trip of a loop on cells that move with its trips" (wide_walk unrolled_wide) [wide_walk looped_wide];
     check "a loop with a wide parity in every trip: one form, the placement of its first trip" (wide_units looped_wide=(1,1));
     (* Review cases: attempts to break the relocated-loop / Program_all join *)
-    let rv_wide file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~wide_parity:2
+    let rv_wide file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~wide_parity:2
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let rv_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
     let rv_report name pairs =
@@ -715,7 +715,7 @@ let () =
     (* T9b: the parity reads every trip's cell (k < n), so the truth needs the last store *)
     List.iter (fun n -> rv_cmp ~tr:trip2 (Printf.sprintf "T9b %d-trip wire-bound loop then a parity over all its cells" n) n [] (rv_par n 200)) [4;12;40];
     (* T10: the same with the trip inside a gadget walked through its calls (a shared call). *)
-    let rv_wide_t ?(timed=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~wide_parity:2
+    let rv_wide_t ?(timed=[]) file = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed ~wide_parity:2
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let mids = gadget "t" ["cb"] trip2 @ gadget "mid" ["b"] [("t(b, "^rest^")")] in
     let rv_mid_loop n tail = stage ~gadgets:mids ([Printf.sprintf "for 0 <= i < %d:" n;("  mid(i*3 + 7, "^rest^")")] @ tail) in
@@ -747,7 +747,7 @@ let () =
       [rv_wide_t ~timed:["t"] (rv_mid_loop 40 (rv_par 4 200));rv_wide_t ~timed:["t"] (rv_mid_same 40 (rv_par 4 200))];
     (* Review cases, round 4: `walk marks` with `walk wide-parities` *)
     let r4_qec ?(timed=[]) ?(decompose=[]) ?(shared_calls=false) ~marks ~wide file =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       lp.marks_key <- marks;
       (Layer_runtime.qec ~lp ~services ~timed ~decompose ~shared_calls ?wide_parity:(if wide then Some 2 else None)
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
@@ -837,14 +837,14 @@ let () =
     same "an inner loop on the same cells at every outer trip" (walk reused_written) [walk reused];
     (* A gadget that calls itself, its calls shared plans (`walk shared-calls`): a band it
        measures and decodes before the call and frames a block under after it is refused
-       when the gadget is walked through its calls (Longest_path.check_frames); with the
+       when the gadget is walked through its calls (Frame_checks.check_frames); with the
        frame before the call, it is accepted. Without shared calls the gadget has one
        frame for the stage and nothing is started afresh. *)
     let rec_gadget lines = gadget "w" ["d"] ("for 0 <= g < 1 - (1 - d):" :: List.map (fun l -> "  "^l) lines) in
     let self = "w(d - 1, "^rest^")" in
     let readout = ["measure X[Aux[0][0]] -> c[0,3)";"decode rounds=1 c[0,3)"] and framed = "frame on c[0,3) X[Data[0][0]]" in
     let across = rec_gadget (readout @ [self;framed]) and one_side = rec_gadget (readout @ [framed;self]) in
-    let walked ?(shared_calls=true) ?(decompose=["w"]) g = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[]
+    let walked ?(shared_calls=true) ?(decompose=["w"]) g = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[]
       ~decompose ~shared_calls ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (stage ~gadgets:g [("w(2, "^rest^")")])).ticks in
     (match walked across with
      | n -> incr failures; Printf.printf "FAIL a band on both sides of the gadget's call of itself: walked to %d\n%!" n
@@ -861,7 +861,7 @@ let () =
        one call is unavailable at every call (its unit then reserves what the formal
        decides), where the gadget as a unit is keyed call by call. The round is reserved
        once with the gadget a unit (5) and at both calls when it is walked (10). *)
-    let reserved decompose = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~decompose
+    let reserved decompose = (Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~decompose
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:["T"]
       (stage ~gadgets:(gadget "u" ["p"] ["for 0 <= g < p%2:";"  extract Data[0][0] rounds=5 using ancilla[0,5) -> syndrome[0,25)"]
           @ gadget "mid" ["p"] [("u(p, "^rest^")")])
@@ -877,7 +877,7 @@ let () =
       "service measured_outcome_reaction 10 ns";"service ccz_state_preparation 21 ns";
       "service t_state_preparation 21 ns";"service y_state_preparation 7 ns";"service rotation_t_step 26 ns";""]) in
     let walk ?(timed=[]) ?(decompose=[]) lines =
-      (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed ~decompose ~point:[] ~arrays:(fun _ _ -> None)
+      (Layer_runtime.qppm ~lp:(Unit_forms.create `Generate) ~services ~timed ~decompose ~point:[] ~arrays:(fun _ _ -> None)
         ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
     let same name expected results =
       check (Printf.sprintf "%s: %d in every cut (got %s)" name expected (String.concat ", " (List.map string_of_int results)))
@@ -903,7 +903,7 @@ let () =
     (* A wide parity (`walk wide-parities`) after a write of a program record in its own
        unit reads that record too, as when the records are read one by one: what is under
        the parity's outcome waits for the measurement. *)
-    let wide lines = (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~wide_parity:2 ~point:[]
+    let wide lines = (Layer_runtime.qppm ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~wide_parity:2 ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "
 " (lines @ [""])))).ticks in
     let stored = program ["measure Z q[0] -> c[5]";"parity m[0] <- ⊕ k < 4 . (c[k + 5] ∧ 1 != 0)";
@@ -938,7 +938,7 @@ let () =
     same "PPM: a tree of calls in a nest whose outer trips differ" (walk written) [walk lookups];
     (* Review cases, round 3: the PPM layer *)
     let r3_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
-    let r3_wide ?(timed=[]) ?(decompose=[]) lines = (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed ~decompose
+    let r3_wide ?(timed=[]) ?(decompose=[]) lines = (Layer_runtime.qppm ~lp:(Unit_forms.create `Generate) ~services ~timed ~decompose
       ~wide_parity:2 ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
     let r3_cmp ?(timed=[]) ?(decompose=[]) name lines =
       Printf.printf "REVIEW3P %s: narrow=%s wide=%s\n%!" name (r3_try (fun () -> walk ~timed ~decompose lines))
@@ -979,7 +979,7 @@ let () =
       r3_cmp ~timed:["t2";"p"] (Printf.sprintf "P17 %d written out" n) (gq @ program (List.init n (fun i -> Printf.sprintf "q(%d) @ id()" (3*i+7))))) [4;30];
     (* Claim (3) at the PPM layer: no Program_all, the ticks and every certificate *)
     let r3_digest ?(timed=[]) lines =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       let r=Layer_runtime.qppm ~lp ~services ~timed ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[]
         (Qppm_parse.parse_file (String.concat "\n" (lines @ [""]))) in
       let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.certificates []) in
@@ -993,7 +993,7 @@ let () =
        [],lookups;[],varying;[],nest];
     (* Round 4 at the PPM layer: `walk marks`, `wide-parities`, `free-table-indices` together *)
     let r4_ppm ?(timed=[]) ~pin lines =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       lp.marks_key <- pin;
       (Layer_runtime.qppm ~lp ~services ~timed ?wide_parity:(if pin then Some 2 else None) ~free_table_indices:pin
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
@@ -1025,7 +1025,7 @@ let () =
     check (Printf.sprintf "PPM: a gadget that calls itself, as a unit and walked through its calls: 32 and 43 (got %d and %d)"
       (walk one) (walk ~decompose:["tree"] one)) (walk one=32 && walk ~decompose:["tree"] one=43);
     (* A record of the frame on both sides of the gadget's call of itself is refused when the
-       gadget is walked through its calls (Longest_path.check_frames): the outer call
+       gadget is walked through its calls (Frame_checks.check_frames): the outer call
        measures into m[0], calls itself (the inner call measures another qubit into m[5]),
        then frames a qubit under m[0] and measures it. A unit, it takes 21; walked, the
        frame would not wait for m[0] and the walk would take 11. The refusal names the
@@ -1086,7 +1086,7 @@ let () =
       "service measured_outcome_reaction 10 ns";"service ccz_state_preparation 21 ns";
       "service t_state_preparation 21 ns";"service y_state_preparation 7 ns";"service rotation_t_step 26 ns";""]) in
     let walk ?(decompose=[]) ?one_record ?one_record_skip ?one_record_keep_cut ?(guard_rule=true) lines =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       lp.guard_writes<-guard_rule;
       (Layer_runtime.qppm ~lp ~services ~timed:[] ~decompose ?one_record ?one_record_skip ?one_record_keep_cut
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
@@ -1236,7 +1236,7 @@ let () =
   let () =
     let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
     let walk macros lines =
-      (Layer_runtime.prog ~lp:(Longest_path.create `Generate) ~services ~macros:(List.map (fun m -> m,"tof") macros)
+      (Layer_runtime.prog ~lp:(Unit_forms.create `Generate) ~services ~macros:(List.map (fun m -> m,"tof") macros)
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[]
         (Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])))).ticks in
     let same name expected results =
@@ -1268,7 +1268,7 @@ let () =
     let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
     let parse lines = Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])) in
     let run ?wide_parity ?(decompose=[]) macros lines =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       let r=Layer_runtime.prog ~lp ?wide_parity ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (parse lines) in
       lp,r in
@@ -1355,7 +1355,7 @@ let () =
     let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
     let parse lines = Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])) in
     let r5_run ?(decompose=[]) macros lines =
-      let lp=Longest_path.create `Generate in
+      let lp=Unit_forms.create `Generate in
       let r=Layer_runtime.prog ~lp ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (parse lines) in
       lp,r in
@@ -1403,13 +1403,13 @@ let () =
     ] in
     List.iter (fun (name,decompose,macros,lines) ->
       let t f = try string_of_int (f ()) with e -> "EXN "^Printexc.to_string e in
-      let w f = t (fun () -> let lp=Longest_path.create `Generate in
+      let w f = t (fun () -> let lp=Unit_forms.create `Generate in
         (Layer_runtime.prog ~lp ~wide_parity:2 ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
           ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (f ())).ticks) in
       Printf.printf "REVIEW5 %s: exact=%s wide=%s\n%!" name (t (fun () -> (snd (r5_run ~decompose macros lines)).ticks)) (w (fun () -> parse lines))) cases;
     List.iteri (fun i (name,decompose,macros,lines) ->
       let d=try let lp,r=r5_run ~decompose macros lines in
-        let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.Longest_path.certificates []) in
+        let certs=List.sort compare (Hashtbl.fold (fun k v acc -> (k,v)::acc) lp.Unit_forms.certificates []) in
         Printf.sprintf "%d/%d/%s" r.ticks (List.length certs) (Digest.to_hex (Digest.string (Marshal.to_string certs []))) with e -> Printexc.to_string e in
       Printf.printf "REVIEW5D %d %s: %s\n%!" i name d) cases;
     (* X2 as a check: without the option the record of the sentinel's index is a record
@@ -1419,40 +1419,40 @@ let () =
     let e=(snd (r5_run ~decompose macros lines)).ticks in
     check (Printf.sprintf "prog: the record of the sentinel's index, without wide parities, is a record as any other: 50 (got %d)" e) (e=50);
     refuses "prog wide: a record of the sentinel's index" (fun () ->
-      (Layer_runtime.prog ~lp:(Longest_path.create `Generate) ~wide_parity:2 ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
+      (Layer_runtime.prog ~lp:(Unit_forms.create `Generate) ~wide_parity:2 ~decompose ~services ~macros:(List.map (fun m -> m,"tof") macros)
         ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (parse lines)).ticks) in
   (* A known over-approximation, pinned: the lagging-wire rule. A unit whose wires are
      ready more than its own length apart starts its early wire at the late one less that
      length, so the early wire leaves the unit later than its events need (here at 91 and
      not at 1), and a later unit on that wire alone ends at 121 where the events allow 110. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let before=unit lp [ev "g" [|1|]] [100]
   and split=unit lp [ev "g" [|0|];ev "g" [|1|]] [1;10]
   and after=unit lp [ev "g" [|0|]] [30] in
   check "the lagging-wire rule delays a wire's release: 121" (path lp (seq [charge before;charge split;charge after])=121);
 
   refuses "two records of one unit named alike" (fun () ->
-    unit (Longest_path.create `Generate) ~record_id:(fun _ -> Longest_path.Program 0)
+    unit (Unit_forms.create `Generate) ~record_id:(fun _ -> Unit_forms.Program 0)
       [ev ~writes:[|1|] "a" [|0|];ev ~writes:[|2|] "b" [|1|]] [1;1]);
 
   (* A unit placed by a translation is the same form on moved wires. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let u=unit lp [ev "g" [|0|];ev "h" [|0;1|]] [10;2] in
-  let moved=Longest_path.translate lp u 2 in
+  let moved=Unit_forms.translate lp u 2 in
   check "a translated unit on disjoint wires overlaps: 12" (path lp (seq [charge u;charge moved])=12);
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let u=unit lp [ev "g" [|0|];ev "h" [|0;1|]] [10;2] in
-  let moved=Longest_path.translate lp u 1 in
+  let moved=Unit_forms.translate lp u 1 in
   check "a translated unit sharing a wire waits: 24" (path lp (seq [charge u;charge moved])=24);
 
   (* Unit-local ancillas start at zero and do not link units. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let x=unit lp ~is_local:(fun q -> q=99) [ev "prep" [|99|];ev "use" [|99;0|]] [4;1] in
   check "a fresh ancilla is prepared ahead: 5" (path lp (seq [charge x;charge x])=6);
 
   (* A unit is reused from its memo once its program wires pass its own alone
      length, whatever the longest unit: the reused result equals a fresh one. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let big=unit lp [ev "slow" [|5|]] [1000] in
   let u=unit lp ~is_local:(fun q -> q=99) [ev "prep" [|99|];ev "cx" [|99;0|]] [50;1] in
   let v=unit lp [ev "g" [|0|]] [100] in
@@ -1463,7 +1463,7 @@ let () =
 
   (* An idle zone register far behind the data joins the unit's relative
      frontier: the result is unchanged and the next window's unit is a hit. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let v=unit lp [ev "data" [|0|]] [1000] in
   let window z = unit lp [ev "zone" [|z|];ev "join" [|z;0|]] [3;1] in
   let w6=window 6 and w8=window 8 in
@@ -1475,7 +1475,7 @@ let () =
      wire, gives the same path; with the option its frontier recurs, so its
      repetitions are skipped. *)
   let frame_limited marks n =
-    let lp=Longest_path.create `Generate in
+    let lp=Unit_forms.create `Generate in
     lp.marks_key <- marks;
     let u=unit lp ~is_local:(fun q -> q=99)
         [ev "g" [|0|];ev ~reads:[|1|] "slow" [|99|];ev ~writes:[|1|] "w" [|99|]] [1;10;0] in
@@ -1489,8 +1489,8 @@ let () =
   (* `walk wide-parities`: Program_all reads the latest write of any program
      record, is never dropped as unwritten, and a later write of a program
      record waits for that read. *)
-  let lp=Longest_path.create `Generate in
-  let rid r = if r=9 then Longest_path.Program_all else Longest_path.Program r in
+  let lp=Unit_forms.create `Generate in
+  let rid r = if r=9 then Unit_forms.Program_all else Unit_forms.Program r in
   let w=unit lp ~record_id:rid [ev ~writes:[|3|] "measure" [|0|]] [5]
   and p=unit lp ~record_id:rid [ev ~reads:[|9|] "parity" [|7|]] [2]
   and o=unit lp ~record_id:rid [ev ~writes:[|4|] "overwrite" [|8|]] [1] in
@@ -1498,22 +1498,22 @@ let () =
   check (Printf.sprintf "a wide parity waits for the latest program write, a later write for it: 8 (got %d)" t) (t=8);
 
   (* Repetition: whole cycles skipped once the relative frontier recurs. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let s=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
   check "10^9 repetitions skipped exactly"
     (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,charge s))=3_000_000_000);
   (* Wires that drift apart (3 and 1 ticks an iteration) recur only once the
      lagging one is held at the lag distance: found after a start-up. *)
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let s=unit lp [ev "g" [|0|]] [3] and r=unit lp [ev "h" [|1|]] [1] in
   check "10^9 repetitions of a drifting body skipped exactly"
     (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000,seq [charge s;charge r]))=3_000_000_000
      && lp.applied < 1000);
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let s=unit lp [ev "g" [|0|]] [3] in
   let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in
   check "a shared plan reused from each entry: 12" (path lp (seq [shared;shared])=12);
-  let lp=Longest_path.create `Generate in
+  let lp=Unit_forms.create `Generate in
   let s=unit lp [ev "g" [|0|]] [3] in
   let shared=Layer_walk.Plan_shared (1,seq [charge s;charge s]) in
   let t=path lp (seq [shared;shared;shared]) in
@@ -1524,7 +1524,7 @@ let () =
   let v=[|0;1;127;128;-5;1 lsl 40;max_int/2|] in
   check "a stored certificate decodes to its starts" (Runtime_store.decode (Runtime_store.encode v)=v);
   let build mode durations =
-    let lp=Longest_path.create mode in
+    let lp=Unit_forms.create mode in
     let u=unit lp [ev ~writes:[|1|] "m" [|0|];ev ~reads:[|1|] "guard" [|1|]] durations in
     lp,charge u in
   let gen,plan=build `Generate [4;1] in
@@ -1546,7 +1546,7 @@ let () =
   (* Checked beside the generation: the same path, and every certificate the
      checker took is one the generator stored. *)
   let build () =
-    let lp=Longest_path.create `Generate in
+    let lp=Unit_forms.create `Generate in
     let u=unit lp [ev ~writes:[|1|] "m" [|0|];ev ~reads:[|1|] "guard" [|1|]] [4;1] in
     let v=unit lp [ev "g" [|0|];ev "h" [|1|]] [3;2] in
     let shared=Layer_walk.Plan_shared (7,seq [charge u;charge v]) in
@@ -1565,24 +1565,24 @@ let () =
   (* Unresolved inputs never become free work. *)
   let file=Prog.parse_file "map id()(i) = i\n\nprogram p[q: 2]:\n  g(0) @ id()\n" in
   refuses "an unknown gadget is refused" (fun () ->
-    Source_events.extract Source_events.unitary_options ~arrays:(fun _ _ -> None) file ~gadget:"g" ~arguments:[]);
+    Prog_events.extract Prog_events.unitary_options ~arrays:(fun _ _ -> None) file ~gadget:"g" ~arguments:[]);
   let file=Prog.parse_file "gadget g[q: 4](n):\n  for 0 <= i < T[n]:\n    X(i)\n" in
   refuses "an unavailable loop bound is refused" (fun () ->
-    Source_events.extract {Source_events.unitary_options with unknown_tables=["T"]} ~arrays:(fun _ _ -> None)
-      file ~gadget:"g" ~arguments:[Source_events.Value 0]);
+    Prog_events.extract {Prog_events.unitary_options with unknown_tables=["T"]} ~arrays:(fun _ _ -> None)
+      file ~gadget:"g" ~arguments:[Event_index.Value 0]);
   (* A record index beyond the machine integers names one merged record. *)
   let file=Prog.parse_file "gadget g[q: 2](w):\n  measure (0) ↦ c[2^w]\n  measure (1) ↦ c[2^(w+1)]\n" in
-  let x=Source_events.extract {Source_events.unitary_options with unitary_only=false} ~arrays:(fun _ _ -> None) file ~gadget:"g"
-    ~arguments:[Source_events.Value 100] in
+  let x=Prog_events.extract {Prog_events.unitary_options with unitary_only=false} ~arrays:(fun _ _ -> None) file ~gadget:"g"
+    ~arguments:[Event_index.Value 100] in
   check "overflowing record indices merge into one record"
     (match x.events with
-     | [|a;b|] -> a.writes=[|Source_events.merged_record|] && b.writes=[|Source_events.merged_record|]
+     | [|a;b|] -> a.writes=[|Event_index.merged_record|] && b.writes=[|Event_index.merged_record|]
      | _ -> false);
-  refuses "durations must cover the unit" (fun () -> Longest_path.register (Longest_path.create `Generate)
+  refuses "durations must cover the unit" (fun () -> Unit_forms.register (Unit_forms.create `Generate)
     ~label:"x" ~durations:[|1|] ~is_local:(fun _ -> false) [|ev "a" [|0|];ev "b" [|1|]|]);
-  refuses "a negative duration is refused" (fun () -> Longest_path.register (Longest_path.create `Generate)
+  refuses "a negative duration is refused" (fun () -> Unit_forms.register (Unit_forms.create `Generate)
     ~label:"x" ~durations:[|-1|] ~is_local:(fun _ -> false) [|ev "a" [|0|]|]);
-  check "the empty stage takes no time" (path (Longest_path.create `Generate) Layer_walk.Plan_empty=0);
+  check "the empty stage takes no time" (path (Unit_forms.create `Generate) Layer_walk.Plan_empty=0);
 
   (* A run too large for one unit walks one loop level at a time: depth 1 gives one
      unit per row of a table write, depth 2 one per cell. *)
@@ -1686,7 +1686,7 @@ let () =
   let open Qec_ast in
   let b lo hi = {lo=Gexpr.Lit lo;hi=Gexpr.Lit hi} in
   let data q k = {lfam="LogicData";patch=q;logical=Gexpr.Lit 0;lkind=k;bound_depth=0;lsel=None} in
-  let anc a k = {(Source_events.qec_logical_ancilla a) with lkind=k} in
+  let anc a k = {(Qec_events.qec_logical_ancilla a) with lkind=k} in
   let merge name t out = Stmt (MergeOp (t,Some {mty="Surface";mname=name;manc=b 0 1;
     mcheck_anc=b 1 2;mout=out;mcommuting=true;mfan=None})) in
   let extract name = Stmt (Extract (Gexpr.Lit 27,Some {eblk={fam=name;blk=Gexpr.Lit 0;log=Gexpr.Lit 0};
@@ -1736,7 +1736,7 @@ let () =
   ignore (Qec_plan.plan ~point:["N",3] ~arrays:(fun _ _ -> None) ~unknown_tables:[] ~timed:["far"] based ~register);
   check "QEC plan: a unit is keyed by its data base"
     (Hashtbl.fold (fun (k,slots) _ acc -> acc || (k=Qec_plan.Unit_gadget "far"
-      && List.mem (Source_events.Known (Source_events.const 5)) slots)) registered false)
+      && List.mem (Event_index.Known (Event_index.const 5)) slots)) registered false)
   end;
   (* An index into an unavailable table is never evaluated, so it keys nothing. *)
   let e=Gexpr.Add (Gexpr.Var "q",Gexpr.Mod (Gexpr.Arr ("T",Gexpr.Add (Gexpr.Var "i",Gexpr.Var "t")),Gexpr.Lit 2)) in
@@ -1772,7 +1772,7 @@ let () =
       if Random.int 5 = 0 then 0 else Random.full_int spread) in
     let a=match trial mod 5 with 0 -> 0 | 1 -> 1 | _ -> Random.full_int (1+spread/(1+Random.int 50)) in
     let lo=Array.fold_left min max_int refs and hi=Array.fold_left max min_int refs in
-    if Longest_path.gap_floor refs ~lo ~hi a <> Longest_path.gap_floor_sorted refs a then agree:=false
+    if Gap_floor.gap_floor refs ~lo ~hi a <> Gap_floor.gap_floor_sorted refs a then agree:=false
   done;
   check "the linear lagging-wire floor equals the sorted one on 20,000 random frontiers" !agree;
   if !failures > 0 then (Printf.printf "%d runtime case(s) failed\n" !failures; exit 1)

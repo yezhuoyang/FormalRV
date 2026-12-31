@@ -9,7 +9,7 @@ let refusal fmt = Printf.ksprintf (fun s -> raise (Refusal s)) fmt
 
 (* `a - b` when it is one literal at every valuation. *)
 let lit_diff (a : idx) (b : idx) : int option =
-  let ta, ca = Sysc_lin.exact (fold a) and tb, cb = Sysc_lin.exact (fold b) in
+  let ta, ca = Exact_forms.exact (fold a) and tb, cb = Exact_forms.exact (fold b) in
   if List.sort compare ta = List.sort compare tb then Some (ca - cb) else None
 
 (* A qubit is named as the listing prints it: the register's printed name and the index. *)
@@ -27,7 +27,7 @@ let index_key (e : idx) : string =
   match Hashtbl.find_opt key_memo e with
   | Some k -> k
   | None ->
-      let k = Sysc_lin.canon_key (fold e) in
+      let k = Polynomial_forms.canon_key (fold e) in
       if Hashtbl.length key_memo > 200_000 then Hashtbl.reset key_memo;
       Hashtbl.replace key_memo e k; k
 

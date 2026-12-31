@@ -2,7 +2,7 @@
 
 open Gexpr
 open Qppm_ast
-open Qec_ast
+open Qec_shift
 open Lowering_context
 open Operand_lowering
 open Gadget_table

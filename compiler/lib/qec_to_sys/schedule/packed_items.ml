@@ -76,13 +76,13 @@ let f82_trace = lazy (Sys.getenv_opt "SYSC_F82_TRACE" = Some "1")
 
 (* [e] <= [by] on the naturals, or at every instance of [env] (the unit's instance box) *)
 let at_most ~(env : Sysc_box.env) (e : idx) (by : idx) : bool =
-  Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of by) (Sysc_lin.form_of e))
+  Linear_bounds.provable_ge (Linear_facts.fsub (Linear_bounds.form_of by) (Linear_bounds.form_of e))
   || Sysc_box.upper env (fold (Sub (e, by))) = Some 0
 
 (* [e] - [at] when it is a literal *)
 let offset_from (at : idx) : idx -> int option =
-  let fa = Sysc_lin.form_of at in
-  fun e -> match Sysc_lin.fsub (Sysc_lin.form_of e) fa with [], c -> Some c | _ -> None
+  let fa = Linear_bounds.form_of at in
+  fun e -> match Linear_facts.fsub (Linear_bounds.form_of e) fa with [], c -> Some c | _ -> None
 
 (* The holds that may overlap the window [at - lead, at), as offsets from [at] within it: a hold
    that ends by the window's start (`at_most`) is passed over; one whose ends are not a literal
@@ -372,7 +372,7 @@ let pack ctx ~(room : int option) (name : string) (args : idx list) : packed opt
            | Some s when s = 0 || (match room with Some r -> s <= r | None -> false) ->
                let pacc = List.map (fun f ->
                  let b, n = inst f in
-                 { space = f.fspace; sp = Sysc_lin.span_of b n; write = f.fwrite }) fps in
+                 { space = f.fspace; sp = Linear_terms.span_of b n; write = f.fwrite }) fps in
                Some { pname = name; pargs = args; pspan = span; pdemand = d; pacc; pslots = s }
            | _ -> tr (Printf.sprintf "private slots %s, room %s"
                         (match slots with Some s -> string_of_int s | None -> "none")

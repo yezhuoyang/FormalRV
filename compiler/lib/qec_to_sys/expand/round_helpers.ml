@@ -8,7 +8,7 @@ open Expand_checks
 (* The round helper: one round of every declared check on the block at `dbase`
    (in `data`, or in `ancilla` for a logical-ancilla block), check ancilla j at
    `abase + j`, outcome j at `syndrome[cbase + j]`.  Built frame-local: the
-   printer adds `abase` and `cbase` (Sys_ast.extraction_body_for_export).
+   printer adds `abase` and `cbase` (Sys_census.extraction_body_for_export).
    With a check phase, one round of that phase's checks only: check j of the phase
    (declared check lo + j) at `abase + j`, its outcome at `syndrome[cbase + j]`. *)
 let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : unit_ =
@@ -173,7 +173,7 @@ let contact_trip (e : env) ~(rest : prog) ~(rounds : prog) : (prog * prog * prog
     | QP x -> Some (true, x)
     | QG (g, x) -> Some (true, fold (Add (Var (base_var g), x)))
     | QA _ -> None in
-  let diff x db = try Some (Sysc_lin.fsub (Sysc_lin.form_of x) (Sysc_lin.form_of db)) with _ -> None in
+  let diff x db = try Some (Linear_facts.fsub (Linear_bounds.form_of x) (Linear_bounds.form_of db)) with _ -> None in
   let site_of q = match address q with
     | Some (port, x) ->
         List.find_map (fun (h, db, p, n) ->

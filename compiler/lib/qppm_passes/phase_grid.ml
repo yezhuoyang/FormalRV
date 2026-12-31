@@ -54,7 +54,7 @@ let widen g ~binder ~count ~(source : csite) ~mask =
   if g.source.creg <> source.creg then None else begin
     let here = Var g.binder in
     let second = [ (binder, Sub (here, g.count)) ] in
-    let pick first next = IfLt (here, g.count, first, Stream_z.subst_g second next) in
+    let pick first next = IfLt (here, g.count, first, Stream_accesses.subst_g second next) in
     Some { g with
            count = Add (g.count, count)
          ; source = { g.source with cidx = pick g.source.cidx source.cidx }

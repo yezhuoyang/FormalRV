@@ -85,7 +85,7 @@ let () =
       | DecodeSyndrome _ | DecodeSyndromeInput _ -> true | _ -> false) (all_ops on));
   check "on: fewer measurements than off (the merge's are replaced)"
     (count (Measure BX) on + count (Measure BZ) on < count (Measure BX) off + count (Measure BZ) off);
-  let text = Sys_ast.render on in
+  let text = Sys_render.render on in
   let has s = let n = String.length s in
     let rec go i = i + n <= String.length text && (String.sub text i n = s || go (i + 1)) in go 0 in
   check "the listing prints the premise back" (has "spec premise.bridged_measure:");
@@ -213,7 +213,7 @@ let () =
   check "@CODE: the merge's own code, the premise as without" (List.length (premises (compile_t with_other [ "premise=bridged_measure@Surface" ])) = 1);
   check "@CODE: another code of the program, the merge is ours" (premises (compile_t with_other [ "premise=bridged_measure@Other" ]) = []);
   check "@CODE: the restricted compile without the premise equals the plain one"
-    (Sys_ast.render (compile_t with_other [ "premise=bridged_measure@Other" ]) = Sys_ast.render (compile_t with_other []));
+    (Sys_render.render (compile_t with_other [ "premise=bridged_measure@Other" ]) = Sys_render.render (compile_t with_other []));
   check "@CODE: a name that is no code of the program is refused"
     (match compile_t with_other [ "premise=bridged_measure@Yoked" ] with _ -> false | exception Sysc_ir.Refused _ -> true);
   if !fails > 0 then exit 1
@@ -240,7 +240,7 @@ let () =
       | Case (_, arms) -> List.concat_map (fun (_, b) -> go b) arms | _ -> [] in go on.body in
   check "call: the program no longer calls the gadget" (not (List.mem "pair" calls));
   check "call: off, the listing is the plain one"
-    (Sys_ast.render (compile m []).Sysc.file = Sys_ast.render (compile declared []).Sysc.file
+    (Sys_render.render (compile m []).Sysc.file = Sys_render.render (compile declared []).Sysc.file
      || (compile m []).Sysc.file.body = (compile declared []).Sysc.file.body);
   check "call: a gadget the program does not have is refused" (refused m [ "premise=pair_op:nothere" ]);
   check "call: a name that is a lowering's own is refused" (refused (m ^ premise "in_block_measure" 9) [ "premise=in_block_measure:pair" ]);

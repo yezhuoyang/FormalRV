@@ -63,7 +63,7 @@ let block_offset ~(port : bool) (what : string) (q : qubit) : int =
   | Add (Var "dbase", Lit c) -> c
   | Var "dbase" -> 0
   | _ ->
-      match Sysc_lin.exact (fold e) with
+      match Exact_forms.exact (fold e) with
       | [ ("dbase", 1) ], c -> c
       | _ -> mismatch "%s: target `%s` is not dbase + a literal site" what (pp e)
 
@@ -142,7 +142,7 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
         | QP (Var "cw") -> Some (FCw 0)
         | QP (Add (Var "cw", Lit c)) | QP (Add (Lit c, Var "cw")) when c >= 0 -> Some (FCw c)
         | QP (Add (Var "dbase", Lit _)) | QP (Var "dbase") -> None
-        | QP e -> (match Sysc_lin.exact (fold e) with
+        | QP e -> (match Exact_forms.exact (fold e) with
             | [ ("cw", 1) ], c when c >= 0 -> Some (FCw c) | _ -> None)
         | _ -> None in
       let letter = function "CNOT" -> Code.PX | "CY" -> Code.PY | "CZ" -> Code.PZ
@@ -167,7 +167,7 @@ let check_dispatch (code : Code.block) (u : unit_) : int =
       if negative || List.exists (fun (_, p) -> p <> letter) sites then
         mismatch "%s: the row is not a positive product of its letter alone" what;
       let cell q = match q with
-        | QP e -> (match Sysc_lin.exact (fold e) with
+        | QP e -> (match Exact_forms.exact (fold e) with
             | [ ("cw", 1) ], c when c >= 0 -> c
             | _ -> mismatch "%s: `%s` is not cw + a covering qubit" what (pp e))
         | _ -> mismatch "%s: a covering qubit outside the ancilla register" what in

@@ -2,6 +2,7 @@
 
 open Gexpr
 open Qec_ast
+open Qec_shift
 open Window_affine
 
 (* Statements: bands, operands, substitution *)

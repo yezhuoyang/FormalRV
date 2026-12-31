@@ -40,7 +40,7 @@ let spec_text = String.concat ""
 let compile (opts : string list) : string * string list =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse qec) in
-  (Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file, out.Sysc.report)
+  (Sys_render.render ?layout:out.Sysc.layout out.Sysc.file, out.Sysc.report)
 
 let routed_prefix = "L2 round blocks, routed: `surfaceRoundLogicalAncilla`"
 let starts_with p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p

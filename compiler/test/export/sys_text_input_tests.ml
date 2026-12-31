@@ -1,6 +1,6 @@
 (* The .sysprog reader (Sys_text_input): small listings read and reprinted line for line.
 
-   Each gadget body and the program body of a fixture, reprinted with `Sys_ast.prog_lines`, must
+   Each gadget body and the program body of a fixture, reprinted with `Sys_lines.prog_lines`, must
    equal the body lines of the file.  A synthetic body covers the forms the fixtures do not
    (`case`, `when ¬`, `step` loops, `uncompute`, streamed decodes, a factory's workspace).
    SYS_TEXT_INPUT_CORPUS=1: walk every .sysprog stage under FormalRV/ and report parse failures
@@ -8,6 +8,8 @@
 open Formalrv_compile
 open Gexpr
 open Sys_ast
+open Sys_lines
+open Sys_render
 
 let check name ok = if not ok then failwith ("sys_text_input: " ^ name)
 

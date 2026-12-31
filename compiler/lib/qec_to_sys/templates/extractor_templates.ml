@@ -88,7 +88,7 @@ let check_extractor_merge (m : Expand_extractor.ext_emitted) : unit =
     | Mod (a, b) -> Mod (resolve a, resolve b)
     | e -> e in
   let close sub e = fold (resolve (fold (subst_idx sub e))) in
-  let akey sub e = Sysc_lin.canon_key (close sub e) in
+  let akey sub e = Polynomial_forms.canon_key (close sub e) in
   let lit sub e = match close sub e with Lit j -> j | e -> mismatch "%s: `%s` is not a number" what (pp e) in
   let qkey sub = function
     | QD e -> "D:" ^ akey sub e

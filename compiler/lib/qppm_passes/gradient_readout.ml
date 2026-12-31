@@ -36,7 +36,7 @@ let same = Phase_grid.same_expr
 let site = function
   | ForRange (d, Lit 1, hi, Cond ({ creg = C; cidx }, PpmRot { pneg = true; paxis = [ { reg = Q; kind = Z; qubit; sel = None } ]
                                                             ; pexp; pmagic = Arr ("tSynth", _); _ })) ->
-      let e = Stream_z.subst_g [ (d, Lit 0) ] cidx in
+      let e = Stream_accesses.subst_g [ (d, Lit 0) ] cidx in
       if same pexp (Add (Var d, Lit 1)) && same cidx (Sub (e, Var d)) && not (Grid_layers.mentions d qubit)
          && not (Grid_layers.mentions d hi) && not (Grid_layers.mentions d e)
       then Some (qubit, hi, e) else None

@@ -70,7 +70,7 @@ verdicts with and without the switch.
   together: accesses with the same symbolic part are swept as intervals, and the prover is asked only about
   distinct pairs of spans that are still undecided.
 - **Fewer prover calls.** If the difference of two addresses has only positive coefficients, a proof that
-  they are apart stays valid when the constant grows (`Sysc_lin.rising`). One threshold, found by bisection,
+  they are apart stays valid when the constant grows (`Address_separation.rising`). One threshold, found by bisection,
   then settles all larger constants. The argument is written above the function.
 - **Late placement.** `Late_index` finds the earliest later statement that conflicts with a given one
   without scanning all of them.

@@ -16,7 +16,7 @@ open Expand_operands
 let kind_name (k : Qppm_ast.pkind) = Qppm_ast.pkind_pretty k
 (* one value per (register, offset): a helper's alternatives name the same qubits (1480 LP24 rows of ~1668 sites
    each), so their operands, and the gates on them, are shared, not allocated per site.  Sharing is invisible to
-   the passes: every table keyed by physical identity (Sysc_lin.Phys, Sysc_ir.PhysNode, Gexpr's memos) holds a
+   the passes: every table keyed by physical identity (Exact_forms.Phys, Sysc_ir.PhysNode, Gexpr's memos) holds a
    function of the value alone. *)
 let helper_blocks : (bool * int, qubit) Hashtbl.t = Hashtbl.create 1024
 let helper_block ~(port : bool) (q : int) : qubit =

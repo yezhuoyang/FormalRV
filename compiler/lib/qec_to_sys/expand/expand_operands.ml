@@ -33,8 +33,8 @@ let port_of ?last (e : env) (patch : idx) : string * idx =
       let in_symbolic () =
         List.find_map (fun (lo, w, g) ->
             let at_or_after =
-              let sl, cl = Sysc_lin.split lo and sp, cp = Sysc_lin.split patch in
-              let tl = Sysc_lin.sig_terms sl and tp = Sysc_lin.sig_terms sp in
+              let sl, cl = Linear_terms.split lo and sp, cp = Linear_terms.split patch in
+              let tl = Linear_terms.sig_terms sl and tp = Linear_terms.sig_terms sp in
               cp >= cl && List.for_all (fun (_, k) -> k >= 0) tp
               && List.for_all (fun (v, k) -> Option.value ~default:0 (List.assoc_opt v tp) >= k) tl in
             if w < 0 && at_or_after

@@ -103,15 +103,15 @@ let case_max (a : idx) (b : idx) : idx =
     | Add (x, y) -> summands k x (summands k y acc)
     | Mul (Lit c, x) | Mul (x, Lit c) -> summands (k * c) x acc
     | Lit n -> ("", Lit 1, k * n) :: acc
-    | e -> (Sysc_lin.atom_name e, e, k) :: acc in
+    | e -> (Linear_terms.atom_name e, e, k) :: acc in
   let coeffs e = List.fold_left (fun m (key, at, k) ->
       let k0 = match List.assoc_opt key m with Some (_, k0) -> k0 | None -> 0 in
       (key, (at, k0 + k)) :: List.remove_assoc key m) [] (summands 1 e []) in
   if not !software_frames then Sysc_alloc.wmax a b else
   match fold a, fold b with
   | Lit x, Lit y -> Lit (max x y)
-  | x, y when Sysc_lin.geq x y -> x
-  | x, y when Sysc_lin.geq y x -> y
+  | x, y when Polynomial_forms.geq x y -> x
+  | x, y when Polynomial_forms.geq y x -> y
   | x, y ->
       let cx = coeffs x and cy = coeffs y in
       if List.exists (fun (_, (_, k)) -> k < 0) (cx @ cy) then Sysc_alloc.wmax x y
@@ -216,7 +216,7 @@ let hull_over (v : string) (lo : idx) (hi : idx) (f : fp) : fp option =
   else
   (* equal linear forms are equal naturals *)
   let top = match f.flen with
-    | Sub (e, b) when !split_hulls && Sysc_lin.split b = Sysc_lin.split f.fbase -> e
+    | Sub (e, b) when !split_hulls && Linear_terms.split b = Linear_terms.split f.fbase -> e
     | _ -> Add (f.fbase, f.flen) in
   match prof "footprint extremes" (fun () -> Gexpr.extremes ~v ~lo ~hi f.fbase),
              prof "footprint extremes" (fun () -> Gexpr.extremes ~v ~lo ~hi top) with
@@ -228,7 +228,7 @@ let hull_over (v : string) (lo : idx) (hi : idx) (f : fp) : fp option =
     | _ -> None
 
 (* A round helper is built frame-local: the printer adds `abase` to its check ancillas and
-   `cbase` to its syndrome bits (Sys_ast.extraction_body_for_export).  Its footprint takes
+   `cbase` to its syndrome bits (Sys_census.extraction_body_for_export).  Its footprint takes
    the same shift; every other unit's addresses are explicit. *)
 type frame = { qa : idx -> idx; syn : idx -> idx }
 let no_frame = { qa = Fun.id; syn = Fun.id }
@@ -291,7 +291,7 @@ let fold_closed (f : fp) : fp =
   | None ->
       (* the exact linear form under the facts: no atom left means every truncated subtraction
          was proved not to truncate *)
-      (match Sysc_lin.exact f.flen with
+      (match Exact_forms.exact f.flen with
        | [], n when n >= 0 -> { f with flen = Lit n }
        | _ -> f)
 
@@ -312,12 +312,12 @@ let compress (fps : fp list) : fp list option = prof "footprint compress" @@ fun
   if profiling then List.iter (fun _ -> prof_count "footprint entries calls") fps;
   let groups = Hashtbl.create 16 and keys = ref [] and rest = ref [] in
   List.iter (fun f ->
-    let sp = prof "footprint span_of" (fun () -> Sysc_lin.span_of f.fbase f.flen) in
-    match sp.Sysc_lin.len with
+    let sp = prof "footprint span_of" (fun () -> Linear_terms.span_of f.fbase f.flen) in
+    match sp.Linear_terms.len with
     | Some 0 -> ()
     | Some n ->
-        let key = (f.fspace, f.fwrite, f.fopen, sp.Sysc_lin.sig_) in
-        let lo = sp.Sysc_lin.lo in
+        let key = (f.fspace, f.fwrite, f.fopen, sp.Linear_terms.sig_) in
+        let lo = sp.Linear_terms.lo in
         (match Hashtbl.find_opt groups key with
          | None ->
              keys := key :: !keys;
@@ -428,17 +428,17 @@ module PhysProg = Hashtbl.Make (struct
 end)
 type summary_key =
   { k_fr : frame; k_table : (string, fp list option) Hashtbl.t; k_formals : (string, string list) Hashtbl.t
-  ; k_ge : Sysc_lin.form list; k_ne : Sysc_lin.form list; k_ranks : string list }
+  ; k_ge : Linear_facts.form list; k_ne : Linear_facts.form list; k_ranks : string list }
 let summary_memo : (summary_key * fp list option) list PhysProg.t = PhysProg.create 1024
 let summarize ?(fr = no_frame) ?(table = footprints) (formals : (string, string list) Hashtbl.t) (p : prog) : fp list option =
   let ( let* ) = Option.bind in
   let memo (q : prog) : fp list option =
     match q with
     | Skip | Op _ -> summarize_node ~fr ~table formals q
-    | _ when !Sysc_lin.fact_atoms || !Sysc_lin.in_lemmas -> summarize_node ~fr ~table formals q
+    | _ when !Linear_bounds.fact_atoms || !Linear_facts.in_lemmas -> summarize_node ~fr ~table formals q
     | _ ->
-        let key = { k_fr = fr; k_table = table; k_formals = formals; k_ge = !Sysc_lin.facts_ge
-                  ; k_ne = !Sysc_lin.facts_ne; k_ranks = !exact_ranks } in
+        let key = { k_fr = fr; k_table = table; k_formals = formals; k_ge = !Linear_facts.facts_ge
+                  ; k_ne = !Linear_facts.facts_ne; k_ranks = !exact_ranks } in
         let same ((k, _) : summary_key * fp list option) =
           k.k_fr == key.k_fr && k.k_table == key.k_table && k.k_formals == key.k_formals
           && k.k_ge == key.k_ge && k.k_ne == key.k_ne && k.k_ranks == key.k_ranks in

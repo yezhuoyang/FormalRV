@@ -12,7 +12,7 @@ let prof_count (cat : string) =
       | Some c -> c | None -> let c = ref 0. in Hashtbl.replace prof_times cat c; c in
     c := !c +. 1.
   end
-(* `clean` depends on the expression, the facts in force (`Sysc_lin.facts_gen` changes whenever
+(* `clean` depends on the expression, the facts in force (`Linear_facts.facts_gen` changes whenever
    they do) and the unit's quantified requires (the memo is cleared per unit), so equal
    expressions under one generation clean alike (P6 performance; SYSC_CLEAN_MEMO=0 turns it off;
    byte-identical listings on the corpus and GE2021). *)
@@ -71,9 +71,9 @@ let occurs (v : string) (e : idx) : bool =
 let clean_memo_on = Sys.getenv_opt "SYSC_CLEAN_MEMO" <> Some "0"
 let clean (e : idx) : idx = prof "clean" (fun () ->
   prof_count "clean calls";
-  let raw () = Sysc_lin.normalize ~limit:128 (Sysc_lin.simplify_exact (fold e)) in
+  let raw () = Polynomial_forms.normalize ~limit:128 (Polynomial_forms.simplify_exact (fold e)) in
   if not clean_memo_on then raw () else begin
-    let key = (!Sysc_lin.facts_gen, e) in
+    let key = (!Linear_facts.facts_gen, e) in
     match Hashtbl.find_opt clean_memo key with
     | Some r -> prof_count "clean memo hits"; r
     | None ->
@@ -171,18 +171,18 @@ let rec bits_bound (up : bool) (e : idx) : idx =
 let bits_up (e : idx) : idx = if !bit_slots then bits_bound true e else e
 
 (* An upper bound of a loop's trip count hi - lo, for its span.  A minimum in hi is at most
-   either argument and a maximum in lo at least either (choices as `Sysc_lin.choice` reads
+   either argument and a maximum in lo at least either (choices as `Linear_bounds.choice` reads
    them), so each pairing bounds the count; the one whose linear form is shortest is used, so
    `min(A, k w + w) - k w` is bounded by w, not by A + w.  The loop keeps its exact bounds. *)
 let count_bound (lo : idx) (hi : idx) : idx =
-  let choice e = match Sysc_lin.choice e with Some c -> Some c | None -> Sysc_lin.choice (fold e) in
-  let ups = match choice hi with Some (Sysc_lin.Min (a, b)) -> [ a; b ] | _ -> [ hi ]
-  and downs = match choice lo with Some (Sysc_lin.Max (a, b)) -> [ a; b ] | _ -> [ lo ] in
+  let choice e = match Linear_bounds.choice e with Some c -> Some c | None -> Linear_bounds.choice (fold e) in
+  let ups = match choice hi with Some (Linear_bounds.Min (a, b)) -> [ a; b ] | _ -> [ hi ]
+  and downs = match choice lo with Some (Linear_bounds.Max (a, b)) -> [ a; b ] | _ -> [ lo ] in
   match ups, downs with
   | [ _ ], [ _ ] -> fold (bits_up (Sub (hi, lo)))
   | _ ->
       let size e =
-        let t, c = Sysc_lin.exact e in
+        let t, c = Exact_forms.exact e in
         (List.fold_left (fun n (a, _) -> n + String.length a) 0 t, c) in
       let cands = List.concat_map (fun u -> List.map (fun d -> fold (Sub (u, d))) downs) ups in
       List.fold_left (fun best e -> if compare (size e) (size best) < 0 then e else best)

@@ -86,7 +86,7 @@ let compile ~mode text =
   Fun.protect ~finally:(fun () -> Expand_maintenance.explicit_maintenance := false) @@ fun () ->
   let out = Sysc.compile ~maintain:(mode = `Background) ~keep_ir:false ~opts:[]
       ~machine:(Sysc_machine.of_text machine_text) ~spec_text f in
-  (out, Sys_ast.render out.Sysc.file)
+  (out, Sys_render.render out.Sysc.file)
 
 let report_has (out : Sysc.output) needle = List.exists (fun l -> has l needle) out.Sysc.report
 let accepted what (out : Sysc.output) =
@@ -252,14 +252,14 @@ let () =
   let out, nones = compile ~mode:`None sym in
   accepted "symbolic, none" out;
   (* the layout's unproved obligations reach the staged compiler as `requires` facts, read like
-     every carried precondition (Expand_env.unit_requires, then Sysc_lin.facts_of_requires) *)
+     every carried precondition (Expand_env.unit_requires, then Linear_bounds.facts_of_requires) *)
   (match Hashtbl.find_opt Expand_env.unit_requires "coldpair" with
    | Some r ->
        Printf.printf "symbolic: coldpair requires %s (the staged compiler's facts)\n" (Requires.to_string r);
        let texts = List.map Requires.clause_text r in
        check "symbolic: the nonempty families are coldpair's `requires` facts"
          (List.mem "0 < hot" texts && List.mem "hot < hot + 2*m" texts);
-       check "symbolic: they are read as facts" (List.length (fst (Sysc_lin.facts_of_requires r)) = 2)
+       check "symbolic: they are read as facts" (List.length (fst (Linear_bounds.facts_of_requires r)) = 2)
    | None -> failwith "multi-code sys: the symbolic layout's obligations were not carried into coldpair");
   let w = data_width nones in
   Printf.printf "symbolic: data register %s\n" w;

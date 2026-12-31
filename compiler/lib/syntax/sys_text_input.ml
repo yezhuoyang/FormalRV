@@ -1,6 +1,6 @@
 (* The .sysprog reader: text in, the existing `Sys_ast` types out.
 
-   It reads exactly what `Sys_ast.render` prints (`op_line`, `prog_lines`, the gadget and
+   It reads exactly what `Sys_render.render` prints (`op_line`, `prog_lines`, the gadget and
    program headers) and the hand-written dialect of the older examples (a gadget header with no
    register bracket, `program:`).  No second AST: a body is a `Sys_ast.prog`, so every consumer
    of the compiler's listings can consume a printed one.
@@ -8,8 +8,8 @@
    What is and is not recovered from the text:
    - a gadget's register bracket is the exported one (`gadget_totals_for_export`, bases
      included) and its body is the exported body (`gadget_body_for_export`, bases explicit);
-     re-rendering a parsed file with `Sys_ast.render` would add those bases a second time.
-     `Sys_ast.prog_lines` of a parsed body reprints the body's lines.
+     re-rendering a parsed file with `Sys_render.render` would add those bases a second time.
+     `Sys_lines.prog_lines` of a parsed body reprints the body's lines.
    - `consumes` is not printed, so it is empty; `mhdr` is empty (the `#` header is gone).
    - a streamed decode is read as `DecodeSyndromeStreamed`.
    - a request's `patch` flag is read back as an axis on its one site (`op_line` prints the flag
@@ -20,6 +20,7 @@
 
 open Gexpr
 open Sys_ast
+open Sys_render
 
 exception Parse_error of int * string
 

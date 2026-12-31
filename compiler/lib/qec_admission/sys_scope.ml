@@ -111,8 +111,8 @@ let validate (file : sys_file) =
     | Guard (reads,body) | GuardNot (reads,body) ->
         List.iter (band where scope) reads; program (where ^ "/guard") scope body
     | Case (sel,arms) ->
-        (* a record case's selector is its arms' band, checked with them (Sys_ast.record_case) *)
-        if Sys_ast.record_case sel arms = None then expr where scope sel;
+        (* a record case's selector is its arms' band, checked with them (Sys_lines.record_case) *)
+        if Sys_lines.record_case sel arms = None then expr where scope sel;
         List.iter (fun (k,b) -> program (where ^ "/case " ^ string_of_int k) scope b) arms
     | Call (name,args,at) ->
         (match List.find_opt (fun g -> g.gname = name) file.gadgets with

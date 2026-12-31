@@ -5,7 +5,7 @@ open Qppm_ast
 open Qec_ast
 open Lowering_context
 
-(* §5.  The lowered gadget table.  [A2] *)
+(* The lowered gadget table. *)
 
 type lowered =
   { lname : string
@@ -105,7 +105,7 @@ let note_failure (nm : string) (why : string) : unit = Hashtbl.replace failed nm
 
 let failure_of (nm : string) : string option = Hashtbl.find_opt failed nm
 
-(* §6.  The walk.  Structurally recursive; no fuel, no `partial`.
+(* The walk.  Structurally recursive; no fuel, no `partial`.
 
    `n` is a fresh-binder counter: the derived forms name their binders `#g<n>`,
    `#d<n>`, and the .qec reader strips everything from `#` to end of line, so no

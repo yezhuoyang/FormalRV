@@ -51,18 +51,18 @@ let durations_of (m : Sysc_machine.t) (o : S.op) : idx =
 
 (* a unit's frame facts as forms under the facts in force (re-derived where more facts hold: a
    truncated subtraction in an extent, `176904 * (n - 1)`, is linear once they show n >= 1) *)
-let frame_forms (name : string) : Sysc_lin.form list =
-  List.map (fun (inv, qec, ext) -> Sysc_lin.fsub ([ (inv, 1) ], 0) (Sysc_lin.fadd ([ (qec, 1) ], 0) (exact_of ext)))
+let frame_forms (name : string) : Linear_facts.form list =
+  List.map (fun (inv, qec, ext) -> Linear_facts.fsub ([ (inv, 1) ], 0) (Linear_facts.fadd ([ (qec, 1) ], 0) (exact_of ext)))
     (Option.value ~default:[] (Hashtbl.find_opt Pipelining.frame_facts name))
 
 (* A unit's text read under the unit's own facts and no other: its carried preconditions, which
    every call establishes, then its frame facts.  Not the facts of whoever asks: a caller's loop
    range or precondition may name a variable of the callee's text that is another variable there. *)
 let under_own_facts (name : string) (k : unit -> 'a) : 'a =
-  Sysc_lin.without_facts @@ fun () ->
-  let framed () = Sysc_lin.with_facts ~ge:(frame_forms name) k in
+  Linear_bounds.without_facts @@ fun () ->
+  let framed () = Linear_bounds.with_facts ~ge:(frame_forms name) k in
   match Hashtbl.find_opt Expand_env.unit_requires name with
-  | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne framed
+  | Some r -> let ge, ne = Linear_bounds.facts_of_requires r in Linear_bounds.with_facts ~ge ~ne framed
   | None -> framed ()
 
 (* The listing's gadgets, for the footprint of a call (set by the listing checks). *)
@@ -79,7 +79,7 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
   | None ->
       Hashtbl.replace c6_footprints g.S.gname None;   (* a recursive callee stays None *)
       let t0 = Unix.gettimeofday () in
-      let body = S.gadget_body_for_export ~gadgets:!c6_gadgets g in
+      let body = Sys_census.gadget_body_for_export ~gadgets:!c6_gadgets g in
       if k6_stats then Printf.eprintf "[c6 footprint] %s: body for export %.1f s\n%!" g.S.gname (Unix.gettimeofday () -. t0);
       let hulls : (string * string, int * int) Hashtbl.t = Hashtbl.create 8 in
       let ok = ref true in

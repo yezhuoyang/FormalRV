@@ -157,7 +157,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     fun (e, pe) (s, ps) ->
       (* every truncated subtraction kept as a natural atom first: positivity is then often
          visible monomial by monomial, before exact differences hide it *)
-      Sysc_lin.geq s e
+      Polynomial_forms.geq s e
       || Sysc_prove.geq ~ctx:!ctx s e
       || (not (fold pe = Lit 1 && fold ps = Lit 1) && small_presence pe && small_presence ps
           && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (e, s))) (Lit 0)) in
@@ -237,7 +237,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
               | Sub (Lit 1, Var y) when List.mem y zero -> c
               | _ -> Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 (sub x)) (Sysc_prove.pconst 1))) base xs;
             Fun.protect ~finally:(fun () -> ctx := saved) (fun () ->
-              Sysc_lin.geq sx ex || Sysc_prove.geq ~ctx:!ctx sx ex
+              Polynomial_forms.geq sx ex || Sysc_prove.geq ~ctx:!ctx sx ex
               || (Sys.getenv_opt "SYSC_C5_STRONG" <> Some "off" && (Sysc_prove.strong := true;
                   Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:!ctx sx ex)))
               (* with the order facts about the goal's quotients by non-literal divisors and its
@@ -294,7 +294,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
        (let (ex, pe) = e and (sx, ps) = s in
         let ex' = fold (bound_presences ~upper:true ex) and sx' = fold (bound_presences ~upper:false sx) in
         (ex' <> fold ex || sx' <> fold sx)
-        && (Sysc_lin.geq sx' ex' || Sysc_prove.geq ~ctx:!ctx sx' ex'
+        && (Polynomial_forms.geq sx' ex' || Sysc_prove.geq ~ctx:!ctx sx' ex'
             || (not (fold pe = Lit 1 && fold ps = Lit 1) && small_presence pe && small_presence ps
                 && Sysc_prove.equal ~ctx:!ctx (Mul (Mul (pe, ps), Sub (ex', sx'))) (Lit 0))))) in
   (* `point-checks`: [f sub] with every fact of the context rewritten by [sub], which replaces each
@@ -441,7 +441,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
     let pick better l =
       let best = Hashtbl.create 16 and order = ref [] in
       List.iter (fun (e, p) ->
-        let terms, c = Sysc_lin.exact (fold e) in
+        let terms, c = Exact_forms.exact (fold e) in
         let k = (ck p, List.sort compare terms) in
         match Hashtbl.find_opt best k with
         | None -> Hashtbl.replace best k (c, (e, p)); order := k :: !order

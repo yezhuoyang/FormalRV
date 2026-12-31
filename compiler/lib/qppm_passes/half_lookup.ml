@@ -58,7 +58,7 @@ let and_template (g : gadget) : gadget option =
                    let sv = Add (Var s, Var pp) in
                    let wires =
                      [ (Add (sv, Pow (Lit 2, Var i)), Var "t"); (sv, Var "x"); (Add (Var addr, Var i), Var "y") ] in
-                   let fix e = Stream_z.subst_g [ (s, Lit 1); (i, Lit 1); (k, Lit 2) ] e in
+                   let fix e = Stream_accesses.subst_g [ (s, Lit 1); (i, Lit 1); (k, Lit 2) ] e in
                    (try Some { gname = and_name; gparams = [ "x"; "y"; "t" ]; gbody = recast wires fix cell }
                     with Failure _ -> None)
                | _ -> None)
@@ -73,7 +73,7 @@ let release_template (g : gadget) : gadget option =
       let sv = Add (Var s, Var pp) in
       let wires = [ (Add (sv, Pow (Lit 2, t)), Var "t"); (sv, Var "x")
                   ; (Pending_release.address_bit addr k i, Var "y") ] in
-      let fix e = Stream_z.subst_g [ (s, Lit 1); (i, Lit 0); (k, Lit 1) ] e in
+      let fix e = Stream_accesses.subst_g [ (s, Lit 1); (i, Lit 0); (k, Lit 1) ] e in
       (try
          let body = recast wires fix wire in
          Some { gname = release_name; gparams = [ "x"; "y"; "t"; cb ]; gbody = body }

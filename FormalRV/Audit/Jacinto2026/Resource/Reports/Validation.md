@@ -169,7 +169,7 @@ GidneyEkera2021's 61 stored verdicts were re-executed unchanged.
 
 ### The `exact-quotients` rule
 
-`Sysc_prove.quotient` and `Sysc_lin.exact`, off unless the option is named, so recorded listings are
+`Sysc_prove.quotient` and `Exact_forms.exact`, off unless the option is named, so recorded listings are
 unchanged: a quotient by a literal `g` of a form whose terms all have coefficients that are
 multiples of `g` is `(g·Q + r)/g = Q + r/g`, exact for every integer `Q` and natural `r`; with it
 `n % g` for such a form, a product with a factor of constant form, and a truncated subtraction of

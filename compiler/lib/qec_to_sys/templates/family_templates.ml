@@ -309,7 +309,7 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
                        | [] -> (match close sub e with Lit k -> Some (`Cell k) | _ -> None)
                        | [ bv ] ->
                            let x = fold (subst_idx [ (bv, Lit 0) ] e) in
-                           if Sysc_lin.fsub (Sysc_lin.form_of e) (Sysc_lin.form_of x) <> ([ (bv, 1) ], 0) then None
+                           if Linear_facts.fsub (Linear_bounds.form_of e) (Linear_bounds.form_of x) <> ([ (bv, 1) ], 0) then None
                            else (match close sub x with
                              | Lit k -> Some (`Group (Expand_env.group_of_base_var bv, k)) | _ -> None)
                        | _ -> None) in
@@ -337,7 +337,7 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
             | [] -> (match q with QD _ -> QD (close sub e) | _ -> QP (close sub e))
             | [ bv ] ->
                 let x = fold (subst_idx [ (bv, Lit 0) ] e) in
-                if Sysc_lin.fsub (Sysc_lin.form_of e) (Sysc_lin.form_of x) <> ([ (bv, 1) ], 0) then
+                if Linear_facts.fsub (Linear_bounds.form_of e) (Linear_bounds.form_of x) <> ([ (bv, 1) ], 0) then
                   mismatch "%s: `%s` names a cell of a group not as base + offset" c.mc_unit (pp e);
                 QG (Expand_env.group_of_base_var bv, close sub x)
             | _ -> mismatch "%s: `%s` names two groups" c.mc_unit (pp e) in
@@ -389,7 +389,7 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
                 let patch = literal sub member.Qec_ast.patch and j = literal sub member.Qec_ast.logical in
                 let row = Expand_operands.factor_row mcode member.Qec_ast.lkind j in
                 let fbase = literal sub family_base in
-                [ (row, List.map (fun (q, p) -> ("d:" ^ Sysc_lin.canon_key (Lit (fbase + patch * n + q)), p)) row.Code.sites) ]
+                [ (row, List.map (fun (q, p) -> ("d:" ^ Polynomial_forms.canon_key (Lit (fbase + patch * n + q)), p)) row.Code.sites) ]
               end) masks) in
         let mul p q = match p, q with
           | Code.PX, Code.PZ -> Some Code.PY, 3 | Code.PZ, Code.PX -> Some Code.PY, 1
@@ -416,7 +416,7 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
           let s, plo = c.mc_parity in
           let r = c.mc_rounds in
           (* the last check pair's records: a key that does not evaluate fails where its read did *)
-          let last_key j = try Ok ("c:" ^ Sysc_lin.canon_key (close ((s, Lit (r - 1)) :: base) (Add (plo, Lit (2 * (r - 1) + j)))))
+          let last_key j = try Ok ("c:" ^ Polynomial_forms.canon_key (close ((s, Lit (r - 1)) :: base) (Add (plo, Lit (2 * (r - 1) + j)))))
             with e -> Error e in
           let negative = phase mod 4 = 2 in
           items := `Run (what, plan, [| last_key 0; last_key 1 |], obs, negative, shared, t1 -. t_obs) :: !items

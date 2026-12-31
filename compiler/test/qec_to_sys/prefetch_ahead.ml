@@ -119,7 +119,7 @@ let compile ?(machine_text = machine_text) file =
 let write path text = let oc = open_out_bin path in output_string oc text; close_out oc
 let fails = ref 0
 let check what ok = if ok then Printf.printf "ok   %s\n" what else (incr fails; Printf.printf "FAIL %s\n" what)
-let render (out : Sysc.output) = Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
+let render (out : Sysc.output) = Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
 (* compile, write the listing for the VM when asked, and give the program's runtime *)
 let run ?machine_text tag file =
   let out = match machine_text with Some m -> compile ~machine_text:m file | None -> compile file in

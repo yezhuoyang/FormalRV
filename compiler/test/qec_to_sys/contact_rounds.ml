@@ -54,7 +54,7 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
 let compile text opts =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse text) in
-  Sys_ast.render out.Sysc.file
+  Sys_render.render out.Sysc.file
 let () =
   try
     let joint = "program[q: 2, c: 1]:\n  measure Z q[0] Z q[1] -> c[0]\n" in

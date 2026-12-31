@@ -132,7 +132,7 @@ let () =
    | None -> ());
   (* SYSC_RENDER=path: the dumped listing as text (a refused compile writes none) *)
   (match Sys.getenv_opt "SYSC_RENDER" with
-   | Some out -> let oc = open_out_bin out in output_string oc (Sys_ast.render file); close_out oc
+   | Some out -> let oc = open_out_bin out in output_string oc (Sys_render.render file); close_out oc
    | None -> ());
   (* SYSC_REPLAY_SPANS=a,b: only the span check on these units (a paper listing's full checks
      take hours); `program` in the selection checks the span arguments of the program's calls *)
@@ -387,6 +387,6 @@ let () =
       Printf.printf "accepted in %.1f s (%d case splits, %d prover control evaluations)\n"
         (Unix.gettimeofday () -. t0) !Sysc_prove.splits !Sysc_prove.controls;
       Printf.printf "simplex certificates: %d re-checked with integers, %d withdrawn\n"
-        !Sysc_lin.leaves_checked !Sysc_lin.leaves_rejected
+        !Farkas_certificates.leaves_checked !Farkas_certificates.leaves_rejected
   | exception Sysc_ir.Refused m ->
       Printf.printf "refused in %.1f s: %s\n" (Unix.gettimeofday () -. t0) m; exit 1

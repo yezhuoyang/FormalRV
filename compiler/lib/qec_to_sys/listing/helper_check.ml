@@ -27,7 +27,7 @@ type templates = { round_checks : int; alternatives : int; fan_calls : int }
 let templates ?only ?(local_rounds = false) ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) : templates =
   Hashtbl.reset fan_cells;
   List.fold_left (fun acc (g : S.gadget) ->
-    let body () = S.gadget_body_for_export ~gadgets:f.S.gadgets g in
+    let body () = Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g in
     if not (selected only g.S.gname) then acc else
     prof "L1" g.S.gname @@ fun () ->
     if Expand_env.is_round_helper g.S.gname then
@@ -40,7 +40,7 @@ let templates ?only ?(local_rounds = false) ~(machine : M.t) ~(code : Code.block
   if Hashtbl.length fan_cells = 0 then acc else
   let calls = List.fold_left (fun n (g : S.gadget) ->
     if not (selected only g.S.gname) || Expand_env.is_local_helper g.S.gname then n
-    else n + check_fan_callers g.S.gname (S.gadget_body_for_export ~gadgets:f.S.gadgets g)) 0 f.S.gadgets in
+    else n + check_fan_callers g.S.gname (Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g)) 0 f.S.gadgets in
   let calls = if selected only "program" then calls + check_fan_callers "program" f.S.body else calls in
   { acc with fan_calls = calls }
 
@@ -88,6 +88,6 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
     scope body in
   List.iter (fun (g : S.gadget) ->
     if not (Expand_env.is_local_helper g.S.gname) then
-      unit_ g.S.gname (S.gadget_body_for_export ~gadgets:f.S.gadgets g)) f.S.gadgets;
+      unit_ g.S.gname (Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g)) f.S.gadgets;
   unit_ "program" f.S.body;
   !checked

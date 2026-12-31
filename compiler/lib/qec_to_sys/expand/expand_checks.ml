@@ -323,7 +323,7 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
   let v = fn.Qec_ast.fbinder and d = "rv_member_gap" in
   let p = fold fn.Qec_ast.ffactor.Qec_ast.patch in
   let p' = fold (subst_idx [ (v, Add (Var v, Var d)) ] p) in
-  let linear = match Sysc_lin.fsub (Sysc_lin.form_of p') (Sysc_lin.form_of p) with
+  let linear = match Linear_facts.fsub (Linear_bounds.form_of p') (Linear_bounds.form_of p) with
     | [ (x, c) ], 0 -> x = d && c <> 0
     | _ -> false in
   let mentions e = List.mem v (expr_vars e) in
@@ -337,7 +337,7 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
             Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
             (Sysc_prove.extend (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 fn.Qec_ast.flo)))
                (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 fn.Qec_ast.fhi) pv) (Sysc_prove.pconst 1)))
-            (Sysc_lin.ge_pairs r) in
+            (Linear_bounds.ge_pairs r) in
         let geq a b = try Sysc_prove.geq ~ctx a b with _ -> false in
         (* the arguments of the quotients and remainders of the patch, and v itself *)
         let args = ref [ Var v ] in
@@ -360,7 +360,7 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
            so the clause's g(m) <> g(n) for m <> n is h(m) <> h(n), and the patch B + h(v), B free of v, is
            injective whatever A is (a copy's formal standing alone, `posBase`, need not be bound) *)
         let keys e = List.filter_map (fun t ->
-            if !clone_requires && not (mentions t) then None else Some (Sysc_lin.canon_key (fold t)))
+            if !clone_requires && not (mentions t) then None else Some (Polynomial_forms.canon_key (fold t)))
             (summands (fold e)) in
         List.exists (fun (cl : Requires.clause) -> match cl with
           | { Requires.qvars = [ (m, b1); (n, b2) ]
@@ -382,7 +382,7 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
                         | Some ts ->
                             let rec drop = function
                               | [] -> None
-                              | t :: r -> if Sysc_lin.canon_key (fold t) = k then Some r
+                              | t :: r -> if Polynomial_forms.canon_key (fold t) = k then Some r
                                   else Option.map (fun r -> t :: r) (drop r) in
                             drop ts) (Some (summands p)) gk in
                     match rest with
@@ -391,20 +391,20 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
           | _ -> false) r in
   (* linear once the unit's requires make its truncated subtractions exact (`F - 1376` with
      `1376 <= F` carried): under those facts and lo <= v, 1 <= d, v + d <= hi - 1, the patch at
-     v + d is the patch at v plus a nonzero multiple of d (Sysc_lin.exact reads a subtraction
+     v + d is the patch at v plus a nonzero multiple of d (Exact_forms.exact reads a subtraction
      linearly only where the facts prove it does not truncate) *)
   let linear_exact () = match Hashtbl.find_opt unit_requires unit_name with
     | None -> false
     | Some r ->
-        let ge, ne = Sysc_lin.facts_of_requires r in
+        let ge, ne = Linear_bounds.facts_of_requires r in
         (try
-           Sysc_lin.with_facts ~ge ~ne (fun () ->
-             let lo = Sysc_lin.exact (fold fn.Qec_ast.flo) and hi = Sysc_lin.exact (fold fn.Qec_ast.fhi) in
-             let range = [ Sysc_lin.fsub ([ (v, 1) ], 0) lo
+           Linear_bounds.with_facts ~ge ~ne (fun () ->
+             let lo = Exact_forms.exact (fold fn.Qec_ast.flo) and hi = Exact_forms.exact (fold fn.Qec_ast.fhi) in
+             let range = [ Linear_facts.fsub ([ (v, 1) ], 0) lo
                          ; ([ (d, 1) ], -1)
-                         ; Sysc_lin.fsub hi ([ (v, 1); (d, 1) ], 1) ] in
-             Sysc_lin.with_facts ~ge:range (fun () ->
-               match Sysc_lin.fsub (Sysc_lin.exact p') (Sysc_lin.exact p) with
+                         ; Linear_facts.fsub hi ([ (v, 1); (d, 1) ], 1) ] in
+             Linear_bounds.with_facts ~ge:range (fun () ->
+               match Linear_facts.fsub (Exact_forms.exact p') (Exact_forms.exact p) with
                | [ (x, c) ], 0 -> x = d && c <> 0
                | _ -> false))
          with _ -> false) in

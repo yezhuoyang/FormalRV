@@ -37,8 +37,8 @@ let () =
      && once a = 302 && !asked = 5);
   (* under a fact: asked every time, nothing kept, nothing kept taken *)
   let kept = Hashtbl.length table in
-  Sysc_lin.with_facts ~ge:[ ([ ("n", 1) ], 0) ] (fun () ->
-    check "a fact is in force" (Sysc_lin.has_facts ());
+  Linear_bounds.with_facts ~ge:[ ([ ("n", 1) ], 0) ] (fun () ->
+    check "a fact is in force" (Linear_bounds.has_facts ());
     check "under a fact the check is asked, whatever is kept" (once a = 602 && once a = 702 && !asked = 7);
     check "and nothing is kept there" (Hashtbl.length table = kept));
   check "outside it the kept verdict stands" (once a = 302 && !asked = 7);

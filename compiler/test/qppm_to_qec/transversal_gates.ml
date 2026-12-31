@@ -202,11 +202,11 @@ spec program:
   check "a LogicalAncilla block prints as its address"
     (Qec_print.stmt_lines "LogicData" tv = [ "transversal CX LogicData[0] LogicalAncilla[2]" ]);
   check "a block bound inside the shifted body moves; the data block stays"
-    (match Qec_ast.shift_lanc (Gexpr.Var "b") 0 (Qec_ast.Stmt tv) with
+    (match Qec_shift.shift_lanc (Gexpr.Var "b") 0 (Qec_ast.Stmt tv) with
      | Qec_ast.Stmt (Qec_ast.Transversal { tblocks = [ d; l ]; _ }) ->
          Gexpr.fold d.Qec_ast.patch = Gexpr.Lit 0 && Gexpr.fold l.Qec_ast.patch = Gexpr.fold (Gexpr.Add (Gexpr.Var "b", Gexpr.Lit 2))
      | _ -> false);
-  check "a block bound outside the shifted body stays" (Qec_ast.shift_lanc (Gexpr.Var "b") 1 (Qec_ast.Stmt tv) = Qec_ast.Stmt tv);
+  check "a block bound outside the shifted body stays" (Qec_shift.shift_lanc (Gexpr.Var "b") 1 (Qec_ast.Stmt tv) = Qec_ast.Stmt tv);
   (* The CCZ-state protocol through transversal gates (Transversal_rules.transversal_ccz), on all 8 outcome
      branches, as a statevector on the logical qubits: data a b c (0-2) with references (3-5), the
      CCZ state on x y z (6-8).  Each port: CX(a -> x) (XCX(t, z) for the Toffoli target), Z readout;
@@ -436,16 +436,16 @@ spec program:
   (* `transversal-layers`: two blocks of one gate are apart, inside the blocks only *)
   let declared_blocks () =
     let open Gexpr in
-    Sysc_lin.reset_apart ();
-    check "no block is declared at first" (not (Sysc_lin.has_apart ()));
-    Sysc_lin.declare_apart (Mul (Lit 9, Var "a")) (Mul (Lit 9, Var "b")) 9;
-    check "a declaration is seen" (Sysc_lin.has_apart ());
-    let sa, _ = Sysc_lin.split (Mul (Lit 9, Var "a")) and sb, _ = Sysc_lin.split (Mul (Lit 9, Var "b")) in
-    let apart = Sysc_lin.declared_apart in
+    Address_separation.reset_apart ();
+    check "no block is declared at first" (not (Address_separation.has_apart ()));
+    Address_separation.declare_apart (Mul (Lit 9, Var "a")) (Mul (Lit 9, Var "b")) 9;
+    check "a declaration is seen" (Address_separation.has_apart ());
+    let sa, _ = Linear_terms.split (Mul (Lit 9, Var "a")) and sb, _ = Linear_terms.split (Mul (Lit 9, Var "b")) in
+    let apart = Address_separation.declared_apart in
     check "qubits of the two blocks are apart" (apart sa 0 1 sb 8 9 && apart sb 3 4 sa 0 9);
     check "a qubit past a block is not" (not (apart sa 9 10 sb 0 1) && not (apart sa 0 1 sb 8 10));
     check "another signature is not" (not (apart sa 0 1 "9*c" 0 1));
-    Sysc_lin.reset_apart ();
-    check "a reset forgets the blocks" (not (apart sa 0 1 sb 0 1) && not (Sysc_lin.has_apart ())) in
+    Address_separation.reset_apart ();
+    check "a reset forgets the blocks" (not (apart sa 0 1 sb 0 1) && not (Address_separation.has_apart ())) in
   declared_blocks ();
   Printf.printf "ok   transversal gates: %d checks (CX on surface d=3,5 and Steane, CZ on Steane; H̄, CZ and XCX through H̄ on surface d=3,5,7; Steane S̄† and XCX; refusals; LogicalAncilla blocks; the CCZ and Toffoli protocols on every branch; the port coupling on every outcome; the statement's text; the lowerings of CX, CZ, a CX pair, CCZ, Toffoli, quarter rotations, a T injection and nondestructive measurements with, without and refused)\n" !checked

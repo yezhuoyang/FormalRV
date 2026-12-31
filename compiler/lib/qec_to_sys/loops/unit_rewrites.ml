@@ -21,7 +21,7 @@ let decide_presences ?(sums = false) (e : idx) : idx =
     | Lit _ | Var _ -> e
     | Sub (Lit 1, Sub (Lit 1, x)) ->
         let x = go x in
-        if Sysc_lin.known_positive x then (changed := true; Lit 1) else Sub (Lit 1, Sub (Lit 1, x))
+        if Conditional_facts.known_positive x then (changed := true; Lit 1) else Sub (Lit 1, Sub (Lit 1, x))
     | Add (a, b) -> Add (go a, go b) | Sub (a, b) -> Sub (go a, go b) | Mul (a, b) -> Mul (go a, go b)
     | Div (a, b) -> Div (go a, go b) | Mod (a, b) -> Mod (go a, go b) | Pow (a, b) -> Pow (go a, go b)
     | Sum (v, n, b) when sums -> Sum (v, go n, go b)
@@ -213,14 +213,14 @@ let symbolic_loops (p : prog) : int =
 
 let peel_counter = ref 0
 
-(* `a - b` is 0 wherever b >= a at every natural valuation (Sysc_lin.sub_is_exact b a):
+(* `a - b` is 0 wherever b >= a at every natural valuation (Exact_forms.sub_is_exact b a):
    after the index is written lo + 1 + v, the first trip's presence `1 - (1 - (1 - (v + 1)))`
    folds to 0 and the later trips' `1 - (1 - (v + 1))` to 1. *)
 let rec monus (e : idx) : idx =
   match e with
   | Sub (a, b) ->
       let a = monus a and b = monus b in
-      if Sysc_lin.sub_is_exact b a then Lit 0 else fold (Sub (a, b))
+      if Exact_forms.sub_is_exact b a then Lit 0 else fold (Sub (a, b))
   | Add (a, b) -> fold (Add (monus a, monus b))
   | Mul (a, b) -> fold (Mul (monus a, monus b))
   | e -> e

@@ -503,7 +503,7 @@ let apply (file : qppm_file) : qppm_file * string list =
        `subst_idx` refuses as outside the index language; only then the whole-language substitution, which
        gives the same expression wherever `subst_idx` succeeds *)
     and subst_body v e x = map_exprs (fun a -> fold (match subst_idx [ (v, e) ] a with
-        | r -> r | exception Gexpr.Refused _ -> Stream_z.subst_g [ (v, e) ] a)) x in
+        | r -> r | exception Gexpr.Refused _ -> Stream_accesses.subst_g [ (v, e) ] a)) x in
     let gadgets = List.map (fun g -> current_formals := g.gparams; { g with gbody = body [] g.gbody }) file.gadgets in
     current_formals := [];
     let prog_body = Option.map (body []) file.prog_body in

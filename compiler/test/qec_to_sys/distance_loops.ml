@@ -194,8 +194,8 @@ let () =
     Sysc_opt.reset ();
     Presence_split.scaled_presences := scaled;
     Presence_split.split_pre := [ (Var "w", Lit 1); (Var "a", Lit 1) ];
-    let f = Sysc_lin.form_of in
-    let r = Sysc_lin.with_facts ~ge:[ Sysc_lin.fadd (f (Var "w")) ([], -1); Sysc_lin.fadd (f (Var "a")) ([], -1) ]
+    let f = Linear_bounds.form_of in
+    let r = Linear_bounds.with_facts ~ge:[ Linear_facts.fadd (f (Var "w")) ([], -1); Linear_facts.fadd (f (Var "a")) ([], -1) ]
         (fun () -> Presence_split.presence_split p) in
     Presence_split.split_pre := [];
     let cuts = !Presence_split.presence_splits in

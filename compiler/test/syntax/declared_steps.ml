@@ -27,7 +27,7 @@ let () =
 
 let () =
   let op at = Sys_ast.Op (Sys_ast.mk (Sys_ast.Gate1q "H") ~at ~sites:[ Sys_ast.site_at Sys_ast.RData (Var "v") ]) in
-  let lines p = Sys_ast.prog_lines 0 p in
+  let lines p = Sys_lines.prog_lines 0 p in
   let first p = List.hd (lines p) in
   let stepped = Sys_ast.ForRange ("v", Lit 0, Var "n", Add (Lit 25, Mul (Lit 25, Var "v")), op (Lit 0)) in
   let starts p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p in

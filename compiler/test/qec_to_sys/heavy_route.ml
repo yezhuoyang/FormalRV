@@ -105,11 +105,11 @@ let () =
   (* one route carries the whole round: the layered round, with or without the option *)
   let wide = compile ~routing:1200 base and wide' = compile ~routing:1200 (base @ [ "heavy-route" ]) in
   check "where one route carries the round the option changes nothing"
-    (Sys_ast.render wide.Sysc.file = Sys_ast.render wide'.Sysc.file && routes (helper wide) = [ 118 ]);
+    (Sys_render.render wide.Sysc.file = Sys_render.render wide'.Sysc.file && routes (helper wide) = [ 118 ]);
   (* one route cannot carry the heavy checks: the round as without the option *)
   let narrow = compile ~routing:300 base and narrow' = compile ~routing:300 (base @ [ "heavy-route" ]) in
   check "where one route cannot carry the heavy checks the option changes nothing"
-    (Sys_ast.render narrow.Sysc.file = Sys_ast.render narrow'.Sysc.file);
+    (Sys_render.render narrow.Sysc.file = Sys_render.render narrow'.Sysc.file);
   (* C2 on a round in two blocks: an operation before its ancilla's definition is refused *)
   let code = List.hd (Qec_text_input.parse qec).Qec_ast.codes in
   Expand_checks.route_rounds := true; Expand_checks.layered_rounds := true; Expand_checks.heavy_route := true;

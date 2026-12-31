@@ -63,7 +63,7 @@ let agrees state expected scale =
    event omits the angle, so that event is refused instead of guessed. *)
 let of_events events =
   let lit n=Gexpr.Lit n in
-  let one (e:Source_events.event) =
+  let one (e:Prog_events.event) =
     let gate=match e.gate,e.quantum,e.writes with
       | "X",[|q|],[||] -> CX_(lit q)
       | "H",[|q|],[||] -> CH(lit q)

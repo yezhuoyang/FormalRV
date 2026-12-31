@@ -13,7 +13,7 @@
    - the option shortens `grid` and leaves the round helper as it was;
    - the report states what C4c proved: the unit's bands, the frame handed to `grid`, the round
      helper's outcomes through `cbase`, the invented frames handed on;
-   - the rule (Sysc_lin.frame_apart) answers only once the check has passed, only for one form in
+   - the rule (Address_separation.frame_apart) answers only once the check has passed, only for one form in
      the `.qec` frame and one in the invented frame of the same register, and not for a form that
      reads both;
    - controls on the check with units written out: a band that ends above its unit's extent, a
@@ -106,20 +106,20 @@ let () =
    | None -> check "the report has the record-frame line" false);
   (* a compile leaves the rule as its last pass set it; `reset`, which starts every pass, turns it off *)
   Sysc_lin.reset ();
-  let sig_of e = (Sysc_lin.span_of e (Lit 1)).Sysc_lin.sig_ in
+  let sig_of e = (Linear_terms.span_of e (Lit 1)).Linear_terms.sig_ in
   let in_qec = sig_of (Add (Var qrec, Mul (Var "k", Var "i")))
   and invented = sig_of (Add (Var Sysc_alloc.frame_ic, Mul (Var "i", Lit 3)))
   and both = sig_of (Add (Var qrec, Var Sysc_alloc.frame_ic))
   and other = sig_of (Add (Var Sysc_alloc.frame_is, Lit 0)) in
-  check "the rule answers nothing before the check has passed" (not (Sysc_lin.frame_apart in_qec invented));
-  Sysc_lin.frame_atoms := [ (qrec, Sysc_alloc.frame_ic); (qsyn, Sysc_alloc.frame_is) ];
-  check "a `.qec` record and an invented record are apart" (Sysc_lin.frame_apart in_qec invented && Sysc_lin.frame_apart invented in_qec);
-  check "they are separated at any offsets" (Sysc_lin.separated in_qec 0 100 invented 0 100);
-  check "a form that reads both frames is not judged" (not (Sysc_lin.frame_apart both invented) && not (Sysc_lin.frame_apart in_qec both));
-  check "the two registers are not compared" (not (Sysc_lin.frame_apart in_qec other));
-  check "a form is not apart from itself" (not (Sysc_lin.frame_apart in_qec in_qec));
+  check "the rule answers nothing before the check has passed" (not (Address_separation.frame_apart in_qec invented));
+  Address_separation.frame_atoms := [ (qrec, Sysc_alloc.frame_ic); (qsyn, Sysc_alloc.frame_is) ];
+  check "a `.qec` record and an invented record are apart" (Address_separation.frame_apart in_qec invented && Address_separation.frame_apart invented in_qec);
+  check "they are separated at any offsets" (Address_separation.separated in_qec 0 100 invented 0 100);
+  check "a form that reads both frames is not judged" (not (Address_separation.frame_apart both invented) && not (Address_separation.frame_apart in_qec both));
+  check "the two registers are not compared" (not (Address_separation.frame_apart in_qec other));
+  check "a form is not apart from itself" (not (Address_separation.frame_apart in_qec in_qec));
   Sysc_lin.reset ();
-  check "`reset` turns the rule off" (not (Sysc_lin.frame_apart in_qec invented));
+  check "`reset` turns the rule off" (not (Address_separation.frame_apart in_qec invented));
   (* ---- the check, unit by unit ---- *)
   let k = Var "k" and i = Var "i" in
   let ext_g = (Lit 9, Mul (k, Lit 2)) in

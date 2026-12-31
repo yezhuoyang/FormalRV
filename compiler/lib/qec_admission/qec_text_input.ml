@@ -900,8 +900,8 @@ let parse text =
   let totals,formals,body=match !program with Some p -> p | None -> bad "missing program" in
   if !codes=[] then bad "missing code specification";
   let gs=List.rev !gadgets in
-  let inferred=Qec_ast.totals_env gs body in
+  let inferred=Qec_totals.totals_env gs body in
   {params= !params;witness= !witness;codes= !codes;fsurgery = List.rev !surgery; merged_decls= !merged;gadgets=gs;
    prog_formals=formals;prog_q=Some totals.t_qubits;prog_c=Some totals.t_bits;
    prog_anc=Some totals.t_anc;body;
-   ftotals={totals with t_bits=Qec_ast.max_idx totals.t_bits inferred.t_bits}}
+   ftotals={totals with t_bits=Qec_totals.max_idx totals.t_bits inferred.t_bits}}

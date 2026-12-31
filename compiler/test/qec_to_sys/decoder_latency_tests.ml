@@ -79,7 +79,7 @@ let () =
   let compile ?model opts =
     match Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text (machine model)) ~spec_text
             (Qec_text_input.parse qec) with
-    | out -> Ok (Sys_ast.render out.Sysc.file)
+    | out -> Ok (Sys_render.render out.Sysc.file)
     | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e) in
   (match compile [] with
    | Ok l -> check "no model: the listing's machine block has none" (not (has l "decoder_latency_model"))

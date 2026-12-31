@@ -167,7 +167,7 @@ let starts_at (b : rband) (at : idx) : bool =
   || (match fold b.len with Lit _ -> false | _ ->
         Sysc_prove.equal (Mul (b.len, Add (Sub (b.lo, at), Sub (at, b.lo)))) (Lit 0)))
 
-let canon (e : idx) : string = Sysc_lin.canon_key (fold e)
+let canon (e : idx) : string = Polynomial_forms.canon_key (fold e)
 
 (* Match the decode items of a scope against its write items; what is left of each. *)
 (* SYSC_PROFILE=1: time inside L3's matching, by step (printed after the check) *)
@@ -330,7 +330,7 @@ let merge_adjacent (ws : ritem list) : ritem list =
   let bands, rest = List.partition (function
     | RB b -> (match fold b.len with Lit _ -> true | _ -> false) | RF _ -> false) ws in
   let keyed = List.filter_map (function
-    | RB b -> let t, c = Sysc_lin.exact (fold b.lo) in Some ((b.reg, List.sort compare t), c, b)
+    | RB b -> let t, c = Exact_forms.exact (fold b.lo) in Some ((b.reg, List.sort compare t), c, b)
     | RF _ -> None) bands in
   let sorted = List.stable_sort (fun (k, c, _) (k', c', _) -> compare (k, c) (k', c')) keyed in
   let latest a b = match a, b with
@@ -480,7 +480,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
     | Some s -> s
     | None ->
         Hashtbl.replace active g.S.gname ();
-        let body = S.gadget_body_for_export ~gadgets:f.S.gadgets g in
+        let body = Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g in
         let w, r = prof "L3" g.S.gname (fun () -> attempt g.S.gname body) in
         let w = l3t "merge_adjacent" (fun () -> merge_adjacent w) in
         if Sys.getenv_opt "SYSC_L3_TRACE" = Some g.S.gname then

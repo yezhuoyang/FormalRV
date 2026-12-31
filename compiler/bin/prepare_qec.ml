@@ -172,7 +172,7 @@ let () = try
   let input=if not (Clifford_frames.enabled ()) then input else (
     let r=Clifford_frames.apply ~source:contract_source input in
     Printf.eprintf "clifford-frames: %d quarters absorbed, %d re-emitted at boundaries, %d cancelled, %d measurements conjugated\n%!"
-      r.Clifford_frames.report.Pbc_frame.absorbed r.report.materialized r.report.cancelled r.report.conjugated_measurements;
+      r.Clifford_frames.report.Frame_quarters.absorbed r.report.materialized r.report.cancelled r.report.conjugated_measurements;
     List.iter (fun (g,why) -> Printf.eprintf "clifford-frames: %s left as it is: %s\n%!" g why) r.refused;
     let quarters (f : Qppm_ast.qppm_file)=List.fold_left (fun n (g : Qppm_ast.gadget) -> n+Pbc_frame.data_quarters g.gbody)
       (Option.fold ~none:0 ~some:Pbc_frame.data_quarters f.prog_body) f.gadgets in
@@ -388,7 +388,7 @@ let () = try
      or `FAM[LO, HI)`: the scratch range) that a run of leaves or a gadget call reads only as Z,
      beside hot operands, is read through a hot scratch wire between split_z and erase_z_branch.
      Every candidate is reported, never written into the artifact. *)
-  let input=if not (Stream_z.enabled ()) then input else (
+  let input=if not (Stream_accesses.enabled ()) then input else (
     let streams=match layout_before with Some (_,text) -> Code_layout.streams text | None -> [] in
     let input,r=Stream_z.apply ~bindings:report.specialized ~layout ~streams input in
     List.iter (Printf.eprintf "Stream z: %s\n%!") r.log;

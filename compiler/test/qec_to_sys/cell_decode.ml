@@ -30,6 +30,7 @@
      writes; the decoded bits equal the `.qec`'s demand). *)
 open Formalrv_compile
 open Sys_ast
+open Sys_render
 
 let check label ok = if not ok then (Printf.printf "FAIL cell decode: %s\n" label; exit 1)
 

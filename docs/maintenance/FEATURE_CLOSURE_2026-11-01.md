@@ -17,7 +17,7 @@ A compile figure can be refused by the VM later: `transversal-layers` was refuse
 
 | Option | Stage | Module | What it does | Test |
 |---|---|---|---|---|
-| `transversal-layers` | System | `Sysc_expand`, `Sysc_lin.declare_apart` | a transversal gate declares its two blocks apart, so its pairs start together | `test/qppm_to_qec/transversal_gates.ml` |
+| `transversal-layers` | System | `Sysc_expand`, `Address_separation.declare_apart` | a transversal gate declares its two blocks apart, so its pairs start together | `test/qppm_to_qec/transversal_gates.ml` |
 | `late-holders` | System | `Sysc_schedule` | the as-late-as-possible pass also moves calls and loops that hold ancillas | no unit test; measured per paper |
 | `reset-once` | System | `Sysc_expand` | a destructive readout followed at once by a `prepare` of that block keeps one re-encoding | none yet |
 | `frame-layers` | System | `Sysc_schedule` | a loop that only updates Pauli frames overlaps its trips, since frames commute | none yet |
@@ -73,7 +73,7 @@ A compile figure can be refused by the VM later: `transversal-layers` was refuse
 | `half-lookup` (extended) | QPPM | `Half_lookup` | its release gadgets carry `x + 1 ≤ t ∧ y + 1 ≤ t`, so `reset-read` applies | `test/qppm_to_qec/phase_tables.ml` |
 | `compact-layout` (extended) | QPPM, `--point` | `Compact_layout` | a program whose body is one call is placed from that call's body; registers keep their order | `test/qec_to_sys/compact_layout_tests.ml`, state vector |
 | `case-rotations` | QPPM | `Case_rotations` | a readout row's guarded rotations become one rotation per bit, a case over the last m outcomes, rotations past m dropped (at most π/2^(m+1) a bit) | `test/qppm_passes/case_rotations_tests.ml`, state vector |
-| `record-cases` | System | `Sysc_record_cases`, `Sys_ast.record_case` | a guard and its negation on one band become one case of two arms from one start, printed `case record`; needs the VM rule awaiting approval | `test/qec_to_sys/record_cases.ml` |
+| `record-cases` | System | `Sysc_record_cases`, `Sys_lines.record_case` | a guard and its negation on one band become one case of two arms from one start, printed `case record`; needs the VM rule awaiting approval | `test/qec_to_sys/record_cases.ml` |
 | `ancilla-rotations` | QPPM | `Ancilla_rotations` | a synthesised Z rotation runs on a fresh ancilla and is teleported by one Z⊗Z coupling; the other outcome takes twice the angle on the next level, down to a Pauli frame | `test/qppm_passes/ancilla_rotations_tests.ml`, state vector |
 | `root-inline` | QPPM | `Root_inline` | the program body's calls become their gadgets' bodies, so each phase is a statement of the program frame, where the idle cadence sees idle blocks | `test/qppm_passes/root_inline_tests.ml`, state vector |
 | `idle_period` machine input | System | `Sysc_machine.idle_period` | a machine's `spec inputs.maintenance { idle_period }` is printed on `spec maintenance` and required as a machine input | Zhou2025 small point, VM |
@@ -178,7 +178,7 @@ Owner (2 November 2026): build designs so that what remains of Pinnacle's and Ja
 | Premise layer (`spec premise.NAME`, `--opt premise=NAME`, VM premise rule, `bin/premise_attribution.exe`) | P26 F19, F18; Z25 F18 as a cross-check | a construction the paper relies on but does not demonstrate lowers to one premise op at the paper's claimed cost; a verdict using one is `conditional_on_premises` and lists them; the figure without premises stays the audited one; `docs/design/PREMISE_LAYER.md` | Pinnacle `jonesFourT`: audited 22.596 ms; `bridged_measure` (F19) 19.952 ms; `in_block_measure` (F18) 4.568 ms; both 1.923 ms. Pinnacle `pnForwardStep` at the assumed point: 2,408.5 ms audited, 685.2 ms with both premises (−72%); with frame families 2,346.7 ms and 663.5 ms. Zhou `gLaRunwayAt`: 22,112.8 → 20,978.9 ms with `one_round_prep`. The premises' services and Zhou's round time are ours; Pinnacle's section numbers are unchecked (its text is not in `Library/`) |
 | Table count certificate (`table-cert`, `gen_table_cert`, VM rule 7) | P26 F22 | an OCaml evaluator computes Pinnacle's T from RSA-2048's N, the primes and generators, streaming; a bit-by-bit word write runs one trip per certified set bit; the VM refuses a certificate it can contradict; agreement with T rests on the evaluator, named by T's digest | `pnLoop1(0)` at P = 1: 18,405,713,660 ns, 525 of 1,016 bits set; the uncertified compile did not finish in an hour (derived 20.704 s). Paper point: the evaluator runs in 1,333 s, 244 MB; at 4.68 ms a clear bit the L1 fan-out alone saves about 2,796 s a prime, derived, not a verdict |
 
-Found on the way, ours: the assumed Pinnacle point (29,960 twenty-bit primes) is not a valid residue system (588,842 bits against the 600,064 that N^W1 needs, and the deviation condition fails); small Pinnacle pieces take about an hour to compile, in `Sysc_lin.exact`.
+Found on the way, ours: the assumed Pinnacle point (29,960 twenty-bit primes) is not a valid residue system (588,842 bits against the 600,064 that N^W1 needs, and the deviation condition fails); small Pinnacle pieces take about an hour to compile, in `Exact_forms.exact`.
 
 ## Results
 

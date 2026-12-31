@@ -24,7 +24,7 @@ let cyclic_gadget (name : string) : string =
 let refused_callee (name : string) (why : string) : string =
   Printf.sprintf "call `%s`: the gadget itself is refused: %s" name why
 
-(* §1.  Bands — the flat-wire → family[block][logical] bridge.  [A5] *)
+(* Bands — the flat-wire → family[block][logical] bridge. *)
 
 (** A flat wire range belonging to one code family. At k=1, wire i is family[i][0].
     At larger k, block and logical indices use quotient and remainder. *)
@@ -60,7 +60,7 @@ let data_per_block (code : Code.block) : int =
   | Some n when n >= 1 && n <= k -> n
   | Some n -> failwith (Printf.sprintf "--wires-per-block %d: a block of `%s` has %d labels" n code.Code.name k)
 
-(* §2.  The lowering context — every floorplan and cost decision, named. *)
+(* The lowering context — every floorplan and cost decision, named. *)
 
 (** One outcome a unit produces, in the form a later reader can match against.
 

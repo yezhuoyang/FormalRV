@@ -9,6 +9,7 @@
    (Gidney2025's adder cell: 24,336 qubits held 490 us for a state delivered after 150 us.) *)
 open Formalrv_compile
 open Sys_ast
+open Sys_render
 
 let check label ok = if not ok then (Printf.printf "FAIL prompt releases: %s\n" label; exit 1)
 

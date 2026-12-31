@@ -14,7 +14,7 @@
    (Gidney2025's lookup: its table entries are `case` arms on one shared word; GidneyEkera2021's phase
    grid cells are cases on different blocks.) *)
 open Formalrv_compile
-open Sys_ast
+open Sys_render
 
 let test = "case windows"
 let check label ok = if not ok then Pipeline_fixture.fail test label

@@ -31,7 +31,7 @@ let runtime file =
       (String.split_on_char '\n' text)) in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine
       ~spec_text:"" (Qec_text_input.parse (strip (Qec_print.render file))) in
-  let text = Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file in
+  let text = Sys_render.render ?layout:out.Sysc.layout out.Sysc.file in
   let rec find = function
     | "spec program:" :: r :: _ -> r
     | _ :: rest -> find rest

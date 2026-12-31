@@ -78,7 +78,7 @@ let walk_of (callee : string -> (string list * prog) option) (g : string) : (int
    reads variables only: `(30 + t) - (t + v) + 2` is `32 - v` where v <= 29. *)
 let linear_opt (e : idx) : idx option =
   let plain a = a <> "" && not (String.contains a '(') in
-  match Sysc_lin.form_of e with
+  match Linear_bounds.form_of e with
   | terms, c when List.for_all (fun (a, _) -> plain a) terms ->
       let side sign =
         let ts = List.filter_map (fun (a, k) ->
@@ -117,10 +117,10 @@ let rec relinear (e : idx) : idx =
        | e -> e)
 
 (* lo <= v <= hi - 1 as facts of Sysc_lin and as a context of Sysc_prove *)
-let range_facts (v : string) (lo : idx) (hi : idx) : Sysc_lin.form list =
-  let f = Sysc_lin.form_of in
-  [ Sysc_lin.fsub (f (Var v)) (f lo)
-  ; Sysc_lin.fadd (Sysc_lin.fsub (Sysc_lin.below_form hi) (f (Var v))) ([], -1) ]
+let range_facts (v : string) (lo : idx) (hi : idx) : Linear_facts.form list =
+  let f = Linear_bounds.form_of in
+  [ Linear_facts.fsub (f (Var v)) (f lo)
+  ; Linear_facts.fadd (Linear_facts.fsub (Linear_bounds.below_form hi) (f (Var v))) ([], -1) ]
 
 let range_ctx (v : string) (lo : idx) (hi : idx) : Sysc_prove.ctx =
   let c0 = Sysc_prove.empty () in
@@ -136,13 +136,13 @@ let range_ctx (v : string) (lo : idx) (hi : idx) : Sysc_prove.ctx =
    word walks whose counted formal is bound to `hi - v + c` (c a literal), the largest K - c - 1.
    None when the body holds no such call. *)
 let inner_distance callee (v : string) (lo : idx) (hi : idx) (body : prog) : int option =
-  let f = Sysc_lin.form_of in
-  Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () ->
+  let f = Linear_bounds.form_of in
+  Linear_bounds.with_facts ~ge:(range_facts v lo hi) (fun () ->
     fold_prog (fun acc -> function
       | Call (g, args) ->
           (match walk_of callee g with
            | Some (k, zero_from) when k < List.length args ->
-               (match (try Some (Sysc_lin.fsub (f (List.nth args k)) (Sysc_lin.fsub (f hi) (f (Var v))))
+               (match (try Some (Linear_facts.fsub (f (List.nth args k)) (Linear_facts.fsub (f hi) (f (Var v))))
                        with _ -> None) with
                 | Some ([], c) ->
                     let d = zero_from - c - 1 in
@@ -154,7 +154,7 @@ let inner_distance callee (v : string) (lo : idx) (hi : idx) (body : prog) : int
 (* The body of a loop over [lo, hi) with every call of a walk that is empty at every trip
    written at the walk's first empty index; the calls rewritten. *)
 let empty_walks_at_first callee (v : string) (lo : idx) (hi : idx) (body : prog) : prog * int =
-  let f = Sysc_lin.form_of in
+  let f = Linear_bounds.form_of in
   let ctx = range_ctx v lo hi in
   let count = ref 0 in
   let rec go (p : prog) : prog = match p with
@@ -163,7 +163,7 @@ let empty_walks_at_first callee (v : string) (lo : idx) (hi : idx) (body : prog)
          | Some (k, zero_from) when k < List.length args ->
              let a = List.nth args k in
              if fold a <> Lit zero_from
-                && (try Sysc_lin.provable_ge (Sysc_lin.fsub (f a) ([], zero_from)) with _ -> false)
+                && (try Linear_bounds.provable_ge (Linear_facts.fsub (f a) ([], zero_from)) with _ -> false)
                 && (try Sysc_prove.geq ~ctx a (Lit zero_from) with _ -> false)
              then (incr count; Call (g, List.mapi (fun i x -> if i = k then Lit zero_from else x) args))
              else p
@@ -172,7 +172,7 @@ let empty_walks_at_first callee (v : string) (lo : idx) (hi : idx) (body : prog)
     | Guard (bs, b) -> Guard (bs, go b)
     | GuardNot (bs, b) -> GuardNot (bs, go b)
     | p -> p in
-  let body = Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () -> go body) in
+  let body = Linear_bounds.with_facts ~ge:(range_facts v lo hi) (fun () -> go body) in
   (body, !count)
 
 (* The inner loop `for lo <= v < hi: body` as its far and its near loop, where hi - lo >= d
@@ -181,7 +181,7 @@ let empty_walks_at_first callee (v : string) (lo : idx) (hi : idx) (body : prog)
 let cut_inner ~(tag : string) (v : string) (lo : idx) (hi : idx) (d : int) (body : prog) : prog * prog =
   let mentions e = List.mem v (expr_vars e) in
   let far_hi = match linear_opt (Sub (hi, Lit d)) with Some e -> e | None -> fold (Sub (hi, Lit d)) in
-  let near_body = Sysc_lin.with_facts ~ge:[ ([ (v, -1) ], d - 1) ] (fun () ->
+  let near_body = Linear_bounds.with_facts ~ge:[ ([ (v, -1) ], d - 1) ] (fun () ->
     map_idx_prog (fun e -> if mentions e then relinear e else e)
       (subst_prog [ (v, fold (Add (far_hi, Var v))) ] body)) in
   let near_body = if defines body
@@ -216,12 +216,12 @@ let depth_refused = ref 0
 (* The least index b from which every walk called at `v + c` is empty (b = K - c), over the
    body's calls; None when it calls none so. *)
 let depth_bound callee (v : string) (body : prog) : int option =
-  let f = Sysc_lin.form_of in
+  let f = Linear_bounds.form_of in
   fold_prog (fun acc -> function
     | Call (g, args) ->
         (match walk_of callee g with
          | Some (k, zero_from) when k < List.length args ->
-             (match (try Some (Sysc_lin.fsub (f (List.nth args k)) (f (Var v))) with _ -> None) with
+             (match (try Some (Linear_facts.fsub (f (List.nth args k)) (f (Var v))) with _ -> None) with
               | Some ([], c) -> let b = zero_from - c in Some (match acc with Some x -> max x b | None -> b)
               | _ -> acc)
          | _ -> acc)
@@ -270,14 +270,14 @@ let rec distance_loops (callee : string -> (string list * prog) option) (p : pro
 
 and cut_by_distance callee (t : string) (olo : idx) (ohi : idx) (obody : prog) : prog option =
   let mentions x e = List.mem x (expr_vars e) in
-  let f = Sysc_lin.form_of in
+  let f = Linear_bounds.form_of in
   let its = items obody in
   (* an inner loop over [lo, t + k), lo and k free of both indices, with a distance d >= 1 *)
   let candidate (it : prog) = match it with
     | For (v, lo, hi, body)
       when v <> t && not (mentions v lo) && not (mentions v hi) && not (mentions t lo) && mentions t hi ->
         let k = fold (subst_idx [ (t, Lit 0) ] hi) in
-        (match (try Some (Sysc_lin.fsub (f hi) (Sysc_lin.fadd (f (Var t)) (f k))) with _ -> None) with
+        (match (try Some (Linear_facts.fsub (f hi) (Linear_facts.fadd (f (Var t)) (f k))) with _ -> None) with
          | Some ([], 0) ->
              (match inner_distance callee v lo hi body with
               | Some d when d >= 1 -> Some (v, lo, hi, k, body, d)
@@ -297,13 +297,13 @@ and cut_by_distance callee (t : string) (olo : idx) (ohi : idx) (obody : prog) :
          as an atom and cannot decide; the second look is then that no sampled valuation
          violates the bound (as `presence-split` takes a breakpoint `a - k`), and the proved
          bound is given to Sysc_lin as a fact for the rest, which reads exact forms. *)
-      let need = try Some (Sysc_lin.fsub (f hi') (Sysc_lin.fadd (f lo) ([], d))) with _ -> None in
-      let by_lin = match need with Some g -> (try Sysc_lin.provable_ge g with _ -> false) | None -> false in
+      let need = try Some (Linear_facts.fsub (f hi') (Linear_facts.fadd (f lo) ([], d))) with _ -> None in
+      let by_lin = match need with Some g -> (try Linear_bounds.provable_ge g with _ -> false) | None -> false in
       let enough =
         (try Sysc_prove.geq ~ctx:(pre_ctx ()) hi' (Add (lo, Lit d)) with _ -> false)
         && (by_lin || Sysc_prove.sample_violation hi' (Add (lo, Lit d)) = None) in
       let under_need (k : unit -> prog option) : prog option = match need with
-        | Some g when not by_lin -> Sysc_lin.with_facts ~ge:[ g ] k
+        | Some g when not by_lin -> Linear_bounds.with_facts ~ge:[ g ] k
         | _ -> k () in
       if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
         Printf.eprintf "[distance] loop %s in [%s, %s) over %s in [%s, %s): distance %d, cut at %s, at least %d inner trips after it %b

@@ -205,7 +205,7 @@ let segments bodies =
   let context = Lowering_context.ctx_of_code trivial in
   with_rules box_rules (fun () ->
       List.map (fun body -> let qec, _, _ = Statement_lowering.lower_in context [] [] 0 body in
-          Qec_ast.expand_negated_frames qec) bodies)
+          Qec_totals.expand_negated_frames qec) bodies)
 let program wires body = { (lower wires Qppm_ast.Nop) with body }
 
 let factor kind i : Qppm_ast.pfactor = { qubit = Lit i; kind; reg = Q; sel = None }

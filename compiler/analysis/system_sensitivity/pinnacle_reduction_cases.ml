@@ -3,7 +3,8 @@
    test its reversible classical gates on every valid small basis input. *)
 open Formalrv_compile
 open Prog
-open Source_events
+open Event_index
+open Prog_events
 
 let require label condition =
   if not condition then failwith ("Pinnacle accumulator regression: " ^ label)
@@ -17,7 +18,7 @@ let rec find_source directory =
   else find_source parent
 
 let extract file bits modulus =
-  let x = Source_events.extract unitary_options ~arrays:(fun _ _ -> None) file
+  let x = Prog_events.extract unitary_options ~arrays:(fun _ _ -> None) file
       ~gadget:"pnFourAccumulatorReduce" ~arguments:[Value bits; Value modulus] in
   require "no envelopes or runtime guards" (x.envelopes=0 && x.guarded_events=0);
   Array.iter (fun e -> require "no records" (e.reads=[||] && e.writes=[||])) x.events;

@@ -10,7 +10,7 @@ let mismatch fmt = Printf.ksprintf (fun s -> raise (Mismatch s)) fmt
 let subst_env env e = if env = [] then fold e else fold (subst_idx (List.map (fun (v, n) -> (v, Lit n)) env) e)
 let lit_of env e = match subst_env env e with Lit n -> n | e -> mismatch "index `%s` is not literal in a template" (pp e)
 
-let ck env e = Sysc_lin.canon_key (subst_env env e)
+let ck env e = Polynomial_forms.canon_key (subst_env env e)
 
 let raw_key env = function
   | QD e -> "d:" ^ ck env e

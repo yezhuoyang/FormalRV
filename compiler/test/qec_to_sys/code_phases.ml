@@ -86,7 +86,7 @@ let () =
     "machine { qubits: 100 total, factories: 1 total, max_parallel_gates: 8 total, decoders: 4 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }\n" in
   let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 100 total, runtime_min: 1 ns, runtime: 100000000 ns }\n" in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine ~spec_text f in
-  let sys = Sys_ast.render out.Sysc.file in
+  let sys = Sys_render.render out.Sysc.file in
   check "the listing holds the phase helper" (has sys "gadget surfaceRound__zs[");
   check "the program calls only the phase helper"
     (has sys "call surfaceRound__zs(" && not (has sys "call surfaceRound("));
@@ -115,7 +115,7 @@ let () =
              "decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }\n" ]))
            (* the fixture's data register is 144 qubits: the program's limit is the machine's 1000 *)
            ~spec_text:"spec program:\n  resource { qubits_min: 1 total, qubits: 1000 total, runtime_min: 1 ns, runtime: 100000000 ns }\n" fx in
-       let sys = Sys_ast.render out.Sysc.file in
+       let sys = Sys_render.render out.Sysc.file in
        check "the yoked listing holds both phase helpers"
          (has sys "gadget surfaceRound__inner[" && has sys "gadget surfaceRound__outer[");
        check "C2 checked 142 yoked checks"

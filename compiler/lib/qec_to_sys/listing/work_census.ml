@@ -193,7 +193,7 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
         let c = at_step ("loop " ^ v) (fun () -> go b) in
         at_step ("sum over " ^ v) (fun () -> cmap (Sysc_prove.sum_range v lo hi) c)
     | S.Guard (_, b) | S.GuardNot (_, b) -> under_guard (go b)
-    | S.Case (sel, arms) when Sys_ast.record_case sel arms <> None ->
+    | S.Case (sel, arms) when Sys_lines.record_case sel arms <> None ->
         (* a record case (`record-cases`): its arms are the two guards of the source, each counted as taken,
            as the source's census counts them *)
         List.fold_left (fun acc (_, b) -> cadd acc (go b)) [] arms

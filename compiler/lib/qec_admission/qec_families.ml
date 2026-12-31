@@ -1,6 +1,7 @@
 (* Preserve typed family identity until it becomes a disjoint physical data base. *)
 open Gexpr
 open Qec_ast
+open Qec_shift
 type family = { name : string; code : Code.block; count : idx; base : idx }
 type t = family list
 exception Invalid of string

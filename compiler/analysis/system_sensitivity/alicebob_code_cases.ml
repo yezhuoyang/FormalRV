@@ -118,7 +118,7 @@ let () =
   let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 1000 total, runtime_min: 1 ns, runtime: 100000000 ns }\n" in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine ~spec_text
       (Qec_text_input.parse qec) in
-  let sys = Sys_ast.render out.Sysc.file in
+  let sys = Sys_render.render out.Sysc.file in
   require "the listing extracts the blocks' Z checks with CNOT gates" (has sys "  CNOT  ");
   require "the generic expansion uses H and CZ, outside a cat qubit's operations"
     (has sys "  H  " && has sys "  CZ  ");
@@ -127,7 +127,7 @@ let () =
      of the merge qubit (`Sysc_cat_gates`; compiler/test/qec_to_sys/cat_gates.ml compares the two channels). *)
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "cat-gates" ] ~machine ~spec_text
       (Qec_text_input.parse qec) in
-  let sys = Sys_ast.render out.Sysc.file in
+  let sys = Sys_render.render out.Sysc.file in
   require "with cat-gates the listing holds no Hadamard and no CZ"
     (has sys "  CNOT  " && not (has sys "  H  ") && not (has sys "  CZ  "));
   require "and reads its merge qubit in X" (has sys "measure  basis=X");

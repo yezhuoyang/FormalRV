@@ -27,7 +27,7 @@ and listing_opts ~on ~extra file =
   let opts = extra @ (if on then "software-frames" :: base else base) in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine
       ~spec_text:"" (Qec_text_input.parse (strip (Qec_print.render file))) in
-  Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
+  Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
 
 let runtime text =
   let rec find = function
@@ -214,7 +214,7 @@ let () =
      was issued at the instant the call before it made its last guard's read (RECORD_NOT_READY) *)
   Sysc_schedule.reset ();
   Service_demand.software_frames := true;
-  let cell write = { Dependences.space = Service_demand.ledger_space; sp = Sysc_lin.point (Gexpr.Lit 0); write } in
+  let cell write = { Dependences.space = Service_demand.ledger_space; sp = Linear_terms.point (Gexpr.Lit 0); write } in
   Dependences.record (cell true) 1000;
   check "an update after a guard's last read starts one ns after it" (Dependences.ready (cell false) = 1001);
   Dependences.record (cell false) 2000;
@@ -250,7 +250,7 @@ let () =
   let both = Footprints.case_max (arm "kL") (arm "kH") in
   let text = Gexpr.pp both in
   Printf.printf "a case of arms %s and %s spans %s\n" (Gexpr.pp (arm "kL")) (Gexpr.pp (arm "kH")) text;
-  check "the case bounds both arms" (Sysc_lin.geq both (arm "kL") && Sysc_lin.geq both (arm "kH"));
+  check "the case bounds both arms" (Polynomial_forms.geq both (arm "kL") && Polynomial_forms.geq both (arm "kH"));
   check "the case is not the arms' sum"
     (not (List.exists (fun i -> String.sub text i 10 = "1922504010") (List.init (max 0 (String.length text - 9)) Fun.id)));
   Service_demand.software_frames := false;

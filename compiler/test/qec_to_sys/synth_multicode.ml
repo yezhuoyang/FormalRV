@@ -76,7 +76,7 @@ let staged text =
   let names = List.map (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname) f.Qec_ast.gadgets in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[]
       ~machine:(Sysc_machine.of_text machine_text) ~spec_text:(spec_text names) f in
-  Sys_ast.render out.Sysc.file
+  Sys_render.render out.Sysc.file
 
 let () =
   let fixture = match Sys.argv with [| _; f |] -> f | _ -> failwith "usage: synth_multicode FIXTURE.qec" in

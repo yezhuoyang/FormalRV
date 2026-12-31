@@ -6,7 +6,7 @@
 
 open Gexpr
 
-(* §1.  Leaves. *)
+(* Leaves. *)
 
 type pkind = X | Y | Z
 
@@ -56,7 +56,7 @@ let map_pretty = function
   | MapId -> "id"
   | MapShift e -> "shift(" ^ (try pp (of_gexpr e) with Refused _ -> "?") ^ ")"
 
-(* §2.  The seventeen constructors. *)
+(* The seventeen constructors. *)
 
 type ast =
   (* structure *)
@@ -102,7 +102,7 @@ let rec seq_all = function
   | [ p ] -> p
   | p :: ps -> App (p, seq_all ps)
 
-(* §3.  The file. *)
+(* The file. *)
 
 type gadget = { gname : string; gparams : string list; gbody : ast }
 
@@ -146,7 +146,7 @@ let duplicate_gadget (gadgets : gadget list) : string option =
     if Hashtbl.mem seen g.gname then Some g.gname
     else (Hashtbl.add seen g.gname (); None)) gadgets
 
-(* §4.  Census — used by the driver's report, and by the anti-vacuity
+(* Census — used by the driver's report, and by the anti-vacuity
    guards.  A count is not a proof, but a count that moves when the compiler
    changes is how a silent drop becomes visible. *)
 

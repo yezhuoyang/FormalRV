@@ -206,7 +206,7 @@ let match_fused_pair (items : ast list) : (pfactor * pfactor * pfactor) option =
    Sec. IV.2): one for a direct gate, three for the block that carries H̄, CX, H̄⁻¹ (`rounds_of`).
    A block given no round is a port read out next: its destructive readout supplies its last
    syndrome.  A `LogicalAncilla` block keeps the depth it was bound at, so the statement moves
-   with the block's `alloc` (`Qec_ast.shift_lanc`); it takes no round here, since an `extract`
+   with the block's `alloc` (`Qec_shift.shift_lanc`); it takes no round here, since an `extract`
    names its block by an address that carries no bound depth. *)
 let transversal_rounds (c : ctx) (code : Code.block) (gate : string) (fa : lfactor) (fb : lfactor)
     (ra : int) (rb : int) : prog =

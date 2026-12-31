@@ -11,7 +11,7 @@ let () =
   let source = Artifact_io.read_file (Test_support.repo "FormalRV/Audit/CainXu2026/CainXu2026.qppm") in
   let f = Qppm_parse.parse_file source in
   let r = Clifford_frames.apply ~source f in
-  check (Printf.sprintf "the stored stage: %d quarters absorbed, %d measurements conjugated" r.report.Pbc_frame.absorbed
+  check (Printf.sprintf "the stored stage: %d quarters absorbed, %d measurements conjugated" r.report.Frame_quarters.absorbed
            r.report.conjugated_measurements) (r.report.absorbed > 0 && r.report.conjugated_measurements > 0);
   check "no gadget refused" (r.refused = []);
   let changed name =

@@ -233,7 +233,7 @@ let frame_values (file : qppm_file) (point : (string * int) list) : gadget -> (s
 
 type exported = { callee : string; args : gexpr list; kk : gexpr; aa : gexpr; ppp : gexpr; slot_of : gexpr -> gexpr }
 
-let subst_all = Stream_z.subst_g
+let subst_all = Stream_accesses.subst_g
 
 (* w1 + w2 = k, as the gadgets write their halves (w, w of 2*w; k/2, k - k/2 of k) *)
 let halves w1 w2 k =

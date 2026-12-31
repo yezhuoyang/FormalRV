@@ -268,7 +268,7 @@ let of_qppm_text ?(on_drop = fun (_ : string) (_ : string) -> ()) (text : string
    header quantifies below `dim` (`∀ base < dim . ∀α .`), read from the spec's lines before its
    first field.  A spec states its registers at `q[base + ...]` for every such base; a call
    `g(...) @ shift(e)` is the spec at base = e, which the lowered gadget receives as its data base
-   (`Qec_ast.data_base_formal`).  Nothing else of a header is read. *)
+   (`Qec_shift.data_base_formal`).  Nothing else of a header is read. *)
 let placement_binders (text : string) : (string * string list) list =
   let lines = String.split_on_char '\n' text in
   let indented l = String.length l > 0 && (l.[0] = ' ' || l.[0] = '\t') in

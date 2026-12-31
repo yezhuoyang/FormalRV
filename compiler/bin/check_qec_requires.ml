@@ -388,10 +388,10 @@ let () =
   let proved_at_sites (u : string) (c : Requires.clause) : string list option =
     let requires_of (unit_name : string) : Requires.t = match gadget unit_name with
       | Some g -> g.Qec_ast.grequires | None -> [] in
-    let form (e : idx) = Sysc_lin.exact (fold e) in
+    let form (e : idx) = Exact_forms.exact (fold e) in
     let at_least (pairs : (idx * idx) list) (a : idx) (b : idx) : bool =
       (match Listing_walk.lit_diff a b with Some k -> k >= 0 | None -> false)
-      || Sysc_lin.provable_ge (Sysc_lin.fsub (form a) (form b))
+      || Linear_bounds.provable_ge (Linear_facts.fsub (form a) (form b))
       || (try Sysc_prove.geq a b with _ -> false)
       || (pairs <> []
           && (try
@@ -414,11 +414,11 @@ let () =
         | Requires.Eq -> [ (a.Requires.rhs, a.Requires.lhs); (a.Requires.lhs, a.Requires.rhs) ]
         | Requires.Ne -> [] in
       let pairs =
-        Sysc_lin.ge_pairs r
+        Linear_bounds.ge_pairs r
         @ List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops
         @ List.concat_map (fun (q, b) -> [ (b, Add (q, Lit 1)) ]) qvars
         @ List.concat_map ge_of premise in
-      let ge0, ne0 = Sysc_lin.facts_of_requires r in
+      let ge0, ne0 = Linear_bounds.facts_of_requires r in
       (* the scalar inputs the caller's preconditions or the goal name, at their values: the proof
          is of this instance (a precondition written with `ppBase` meets an argument written 1631) *)
       let named = List.sort_uniq compare
@@ -429,29 +429,29 @@ let () =
       let input_pairs = List.concat_map (fun v -> match Hashtbl.find_opt bound_inputs v with
         | Some k -> [ (Var v, Lit k); (Lit k, Var v) ] | None -> []) named in
       let pairs = input_pairs @ pairs in
-      Sysc_lin.without_facts @@ fun () ->
-      Sysc_lin.with_facts ~ge:ge0 ~ne:ne0 @@ fun () ->
-      Sysc_lin.with_facts ~ge:(List.map (fun (x, y) -> Sysc_lin.fsub (form x) (form y)) input_pairs) @@ fun () ->
+      Linear_bounds.without_facts @@ fun () ->
+      Linear_bounds.with_facts ~ge:ge0 ~ne:ne0 @@ fun () ->
+      Linear_bounds.with_facts ~ge:(List.map (fun (x, y) -> Linear_facts.fsub (form x) (form y)) input_pairs) @@ fun () ->
       (* the facts that read the facts before them (a bound `hi - 1` is exact once `hi >= 1` is known) *)
-      let facts_of pairs = List.map (fun (x, y) -> Sysc_lin.fsub (form x) (form y)) pairs in
-      Sysc_lin.with_facts ~ge:(facts_of (List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops)) @@ fun () ->
-      Sysc_lin.with_facts ~ge:(facts_of (List.concat_map (fun (q, b) -> [ (b, Add (q, Lit 1)) ]) qvars)) @@ fun () ->
+      let facts_of pairs = List.map (fun (x, y) -> Linear_facts.fsub (form x) (form y)) pairs in
+      Linear_bounds.with_facts ~ge:(facts_of (List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops)) @@ fun () ->
+      Linear_bounds.with_facts ~ge:(facts_of (List.concat_map (fun (q, b) -> [ (b, Add (q, Lit 1)) ]) qvars)) @@ fun () ->
       let assumed_ne = List.filter_map (fun (a : Requires.atom) -> match a.Requires.rel with
-        | Requires.Ne -> Some (Sysc_lin.fsub (form a.Requires.lhs) (form a.Requires.rhs)) | _ -> None) premise in
-      Sysc_lin.with_facts ~ge:(facts_of (List.concat_map ge_of premise)) ~ne:assumed_ne @@ fun () ->
+        | Requires.Ne -> Some (Linear_facts.fsub (form a.Requires.lhs) (form a.Requires.rhs)) | _ -> None) premise in
+      Linear_bounds.with_facts ~ge:(facts_of (List.concat_map ge_of premise)) ~ne:assumed_ne @@ fun () ->
       (* the calling unit's quantified preconditions, at the indices in scope and their neighbours, at
          the site's arguments and at 0 (`for all t < n: B + 3*t + 1 <= top` gives the callee's bound
          at t = v + 1 under a loop over v < n - 1) *)
-      let q0 = !Sysc_lin.quantified in
-      Sysc_lin.quantified := Sysc_lin.quantified_of r;
-      Fun.protect ~finally:(fun () -> Sysc_lin.quantified := q0) @@ fun () ->
+      let q0 = !Conditional_facts.quantified in
+      Conditional_facts.quantified := Conditional_facts.quantified_of r;
+      Fun.protect ~finally:(fun () -> Conditional_facts.quantified := q0) @@ fun () ->
       let around x = [ x; fold (Add (x, Lit 1)); fold (Sub (x, Lit 1)) ] in
       let terms = List.sort_uniq compare
           (Lit 0 :: List.concat_map (fun (v, _, _) -> around (Var v)) loops
            @ List.concat_map (fun (q, _) -> around q) qvars
            @ List.concat_map (fun (_, a) -> around (fold a)) bound) in
-      let qg, qn = Sysc_lin.instances terms in
-      Sysc_lin.with_facts ~ge:qg ~ne:qn @@ fun () ->
+      let qg, qn = Conditional_facts.instances terms in
+      Linear_bounds.with_facts ~ge:qg ~ne:qn @@ fun () ->
       List.exists (fun (a : Requires.atom) ->
         let x = a.Requires.lhs and y = a.Requires.rhs in
         match a.Requires.rel with
@@ -459,7 +459,7 @@ let () =
         | Requires.Lt -> at_least pairs y (fold (Add (x, Lit 1)))
         | Requires.Eq -> at_least pairs y x && at_least pairs x y
         | Requires.Ne ->
-            Sysc_lin.known_distinct x y || at_least pairs y (fold (Add (x, Lit 1))) || at_least pairs x (fold (Add (y, Lit 1)))) disj in
+            Conditional_facts.known_distinct x y || at_least pairs y (fold (Add (x, Lit 1))) || at_least pairs x (fold (Add (y, Lit 1)))) disj in
     match Hashtbl.find_opt site_loops u with
     | None | Some [] -> None
     | Some ss ->

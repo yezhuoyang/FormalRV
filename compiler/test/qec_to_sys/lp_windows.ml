@@ -606,6 +606,7 @@ let () =
   (* the cuts of a loop, on statements written here: a frame on the trip's wire, a product and frames on wires 10..15 *)
   (let open Gexpr in
    let open Qec_ast in
+   let open Qec_shift in
    let factor lkind patch = { lfam = "LogicData"; patch; logical = Lit 0; lkind; bound_depth = 0; lsel = None } in
    let wire (f : lfactor) = Some f.patch in
    let own letter = Stmt (Frame [ factor letter (Var "v") ]) in

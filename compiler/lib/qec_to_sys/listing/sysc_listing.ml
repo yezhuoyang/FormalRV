@@ -1,7 +1,7 @@
 (* Listing-level checkers (docs/design/QEC_TO_SYS_PASSES.md §7, findings F16-F18).
 
    Every other checker of the staged compiler reads an intermediate program.  These read
-   the final listing only, as the printer writes it (`Sys_ast.gadget_body_for_export`),
+   the final listing only, as the printer writes it (`Sys_census.gadget_body_for_export`),
    together with the declared code and the machine, so a fault introduced by any pass after
    the one a stage checker follows is still seen.
 

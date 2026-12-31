@@ -15,7 +15,7 @@ type report = { helper_checks : int; merges : int; merge_cases : int; family_cas
 let under_unit_facts (unit_name : string) (k : unit -> 'a) : 'a =
   match Hashtbl.find_opt Expand_env.unit_requires unit_name with
   | None -> k ()
-  | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k
+  | Some r -> let ge, ne = Linear_bounds.facts_of_requires r in Linear_bounds.with_facts ~ge ~ne k
 
 (* Every merge, its shape checked once (`shape_memo`): the identifications of each new shape are prepared in
    order, under the unit's facts; their simulations and comparisons run in parallel (Work_pool); the results are

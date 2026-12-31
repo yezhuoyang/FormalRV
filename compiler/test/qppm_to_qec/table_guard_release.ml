@@ -98,6 +98,6 @@ let () =
       let machine = Sys_statevector.machine_text (Sys_statevector.factories 9) in
       let output = Sys_statevector.compile ~machine ~opts:[] qec in
       check (name ^ ": both gadgets are compiled") (List.length output.Sys_ast.gadgets >= 2);
-      check (name ^ ": the parallel row loop is present") (contains (Sys_ast.render output) "__par" = grid))
+      check (name ^ ": the parallel row loop is present") (contains (Sys_render.render output) "__par" = grid))
     [ false; true ];
   print_endline "table guards: end to end with and without grid layers"

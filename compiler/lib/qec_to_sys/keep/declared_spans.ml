@@ -32,7 +32,7 @@ type span_report = { mutable span_proved : int; mutable span_not_compared : int;
 
 (* A bound written as a choice: summands weighted by the presence [X >= 1] (sum A) or by its
    complement [1 - X >= 1] (sum B), with X = B - A, is A when B > A and B otherwise: min(A, B).
-   (How the .qec writes `min`; Sysc_lin.choice reads two summands, this any number.) *)
+   (How the .qec writes `min`; Linear_bounds.choice reads two summands, this any number.) *)
 (* A sum of terms weighted by the two presences of one x0, [x0 >= 1] and [x0 = 0]: x0 and the
    two weights, a where x0 >= 1 and b where x0 = 0.  [deep]: a term is any product with one
    presence factor (`5*(k*p)`), not only `c*p`. *)
@@ -575,7 +575,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
             let span = read span in
             let check_end e =
               let c = if !shifted = [] then !ctx else c0 in
-              let attempt c e = (c == c0 && Sysc_lin.geq span e)
+              let attempt c e = (c == c0 && Polynomial_forms.geq span e)
                        || (match closed_value e, closed_value span with
                            | Some x, Some y -> x <= y | _ -> false)
                        || holds (fun () -> if c == c0 then Sysc_prove.geq span e else Sysc_prove.geq ~ctx:c span e) in
@@ -597,7 +597,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                                    let c' = List.fold_left (fun c y -> match y with
                                      | Var _ -> c
                                      | y -> Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 y) (Sysc_prove.pconst 1))) c ys in
-                                   (c' == c0 && Sysc_lin.geq span' x')
+                                   (c' == c0 && Polynomial_forms.geq span' x')
                                    || holds (fun () -> Sysc_prove.geq ~ctx:c' span' x')))
                        || (* a case split on the variables under presences, y = 0 or y >= 1 (read as
                              y + 1): exhaustive over the naturals, and each `y - 1` exact in its case *)
@@ -611,7 +611,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
                              | [] ->
                                  let e' = Sysc_prove.simp_presence (fold (Gexpr.subst_idx sub e))
                                  and span' = Sysc_prove.simp_presence (fold (Gexpr.subst_idx sub span)) in
-                                 (c == c0 && Sysc_lin.geq span' e')
+                                 (c == c0 && Polynomial_forms.geq span' e')
                                  || holds (fun () -> if c == c0 then Sysc_prove.geq span' e' else Sysc_prove.geq ~ctx:c span' e')
                              | y :: rest ->
                                  cases ((y, Lit 0) :: sub) rest && cases ((y, Add (Var y, Lit 1)) :: sub) rest in

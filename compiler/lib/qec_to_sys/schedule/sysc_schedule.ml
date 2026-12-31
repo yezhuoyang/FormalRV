@@ -36,7 +36,7 @@ open Schedule_body
 
 let self_span = "rv_selfspan"
 
-let requires_facts = Sysc_lin.facts_of_requires
+let requires_facts = Linear_bounds.facts_of_requires
 
 let rec calls_spacelike_trip (p : prog) = match p with
   | Call (n, _) -> is_spacelike_trip n
@@ -52,20 +52,20 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   spacelike_fine_now := !spacelike_trips && (is_spacelike_trip u.uname || calls_spacelike_trip u.ubody);
   Hashtbl.reset clean_memo;
   PhysProg.reset summary_memo;
-  Sysc_lin.reset_memos ();
+  Exact_forms.reset_memos ();
   let ctx = { ctx with helper = Expand_env.is_round_helper u.uname } in
   Hashtbl.replace ctx.formals u.uname u.uformals;
   let ge, ne = match Hashtbl.find_opt Expand_env.unit_requires u.uname with
     | Some r -> requires_facts r | None -> ([], []) in
-  Sysc_lin.quantified := (match Hashtbl.find_opt Expand_env.unit_requires u.uname with
-    | Some r -> Sysc_lin.quantified_of r | None -> []);
+  Conditional_facts.quantified := (match Hashtbl.find_opt Expand_env.unit_requires u.uname with
+    | Some r -> Conditional_facts.quantified_of r | None -> []);
   binders_in_scope := [];
   Hashtbl.reset instantiated;
   (* the frame facts' forms are taken under the precondition, as every address will be *)
-  Sysc_lin.with_facts ~ge ~ne @@ fun () ->
+  Linear_bounds.with_facts ~ge ~ne @@ fun () ->
   current_frames := Option.value ~default:[] (Hashtbl.find_opt frame_facts u.uname);
   let frames = frames_now () in
-  Sysc_lin.with_facts ~ge:frames @@ fun () ->
+  Linear_bounds.with_facts ~ge:frames @@ fun () ->
   (* A self-recursive unit: its span is the stationary per-level recurrence
      S(r) <= levels(r) * L, L the per-level span with self calls free (design 4.6). *)
   unit_contract := (if u.uprogram then None else Hashtbl.find_opt contract_services u.uname);
@@ -105,7 +105,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
        let b = at 0 and t1 = at 1 and t2 = at 2 in
        let rv = Var rank in
        let span =
-         if Sysc_lin.equal t1 t2 && not (List.mem rank (expr_vars t1 @ expr_vars b)) then
+         if Polynomial_forms.equal t1 t2 && not (List.mem rank (expr_vars t1 @ expr_vars b)) then
            (match r.Sysc_alloc.children with
             | 1 -> fold (Add (Mul (rv, t1), b))
             | _ -> fold (Add (Mul (Sub (Pow (Lit 2, rv), Lit 1), t1), Mul (Pow (Lit 2, rv), b))))
@@ -300,9 +300,9 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
   spacelike_fine_now := !spacelike_trips && (is_spacelike_trip u.uname || calls_spacelike_trip u.ubody);
   Hashtbl.reset clean_memo;
   PhysProg.reset summary_memo;
-  Sysc_lin.reset_memos ();
-  Sysc_lin.quantified := (match Hashtbl.find_opt Expand_env.unit_requires u.uname with
-    | Some r -> Sysc_lin.quantified_of r | None -> []);
+  Exact_forms.reset_memos ();
+  Conditional_facts.quantified := (match Hashtbl.find_opt Expand_env.unit_requires u.uname with
+    | Some r -> Conditional_facts.quantified_of r | None -> []);
   binders_in_scope := [];
   Hashtbl.reset instantiated;
   current_frames := Option.value ~default:[] (Hashtbl.find_opt frame_facts u.uname);

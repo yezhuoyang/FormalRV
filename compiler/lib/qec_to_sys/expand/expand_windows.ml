@@ -488,9 +488,9 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
      when every argument that names qubits or outcomes advances by at least what one call covers
      there (a block, the part ancilla, the rows, every bridge site of the unit) and `wtop` does not move:
      disjoint trips, from literals. *)
-  (* b - a when it is a literal: equal linear terms (Sysc_lin.exact), the constants' difference *)
+  (* b - a when it is a literal: equal linear terms (Exact_forms.exact), the constants' difference *)
   let step a b =
-    let ta, ca = Sysc_lin.exact (fold a) and tb, cb = Sysc_lin.exact (fold b) in
+    let ta, ca = Exact_forms.exact (fold a) and tb, cb = Exact_forms.exact (fold b) in
     if List.sort compare ta = List.sort compare tb then Some (cb - ca) else None in
   (* the runs, in slot order: (first slot, its arguments, length, common step) *)
   let rec runs acc = function
@@ -793,9 +793,9 @@ let split_window ?graph_outcome (e : env) (wname : string) (b : Qec_ast.band) : 
   let logical (x : window_slot) (l, i) = { x.ws_factor with Qec_ast.logical = Lit i; lkind = l } in
   let by_rows (x : window_slot) =
     List.filter_map (function Qec_ast.PrBy (ops, ks) -> Some (ops, ks) | _ -> None) x.ws_part.Qec_ast.prows in
-  (* b - a when it is a literal: equal linear terms (Sysc_lin.exact), the constants' difference *)
+  (* b - a when it is a literal: equal linear terms (Exact_forms.exact), the constants' difference *)
   let step a b =
-    let ta, ca = Sysc_lin.exact (fold a) and tb, cb = Sysc_lin.exact (fold b) in
+    let ta, ca = Exact_forms.exact (fold a) and tb, cb = Exact_forms.exact (fold b) in
     if List.sort compare ta = List.sort compare tb then Some (cb - ca) else None in
   (* A run of consecutive slots of one part, its block and part ancilla advancing by one literal step each: the
      part's frame rows as one loop over the run, the records in one band of the run's length (a window of 1,456

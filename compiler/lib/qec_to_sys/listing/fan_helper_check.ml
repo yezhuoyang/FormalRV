@@ -35,7 +35,7 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
   let fan = Expand_env.has_prefix Expand_env.fan_prefix name in
   let cover = Expand_env.has_prefix Expand_env.cover_prefix name in
   (* the check qubit's key, once (not for every gate of every arm) *)
-  let cq_key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") in
+  let cq_key = "ancilla:" ^ Polynomial_forms.canon_key (Var "cq") in
   let arms = match body with
     | S.Case (Var "sel", arms) -> arms
     | _ -> refusal "%s: a representative helper must be one dispatch on its selector" name in

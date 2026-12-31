@@ -159,9 +159,9 @@ let frame_facts : (string, (string * string * idx) list) Hashtbl.t = Hashtbl.cre
    come into force (a loop's range, a pipelined trip's existence), since a monus in an extent,
    `78624 * (n - 1)`, is linear only once the facts show that it does not truncate. *)
 let current_frames : (string * string * idx) list ref = ref []
-let frames_now () : Sysc_lin.form list =
+let frames_now () : Linear_facts.form list =
   List.map (fun (inv, qec, ext) ->
-    Sysc_lin.fsub (Sysc_lin.form_of (Var inv)) (Sysc_lin.fadd (Sysc_lin.form_of (Var qec)) (Sysc_lin.form_of ext)))
+    Linear_facts.fsub (Linear_bounds.form_of (Var inv)) (Linear_facts.fadd (Linear_bounds.form_of (Var qec)) (Linear_bounds.form_of ext)))
     !current_frames
 (* The loop indices in scope (the terms a quantified clause is instantiated at). *)
 let binders_in_scope : idx list ref = ref []
@@ -177,21 +177,21 @@ let binders_in_scope : idx list ref = ref []
 let reuse_instances = ref false
 let instantiated : (int * idx list, unit) Hashtbl.t = Hashtbl.create 64
 
-let with_more_facts ?(frames = true) ?(terms = []) (ge : Sysc_lin.form list) (k : unit -> 'a) : 'a =
+let with_more_facts ?(frames = true) ?(terms = []) (ge : Linear_facts.form list) (k : unit -> 'a) : 'a =
   let saved = !binders_in_scope and added = ref [] in
   binders_in_scope := terms @ saved;
   Fun.protect ~finally:(fun () ->
     binders_in_scope := saved; List.iter (Hashtbl.remove instantiated) !added) @@ fun () ->
-  Sysc_lin.with_facts ~ge (fun () -> Sysc_lin.with_facts ~ge:(if frames then frames_now () else []) (fun () ->
+  Linear_bounds.with_facts ~ge (fun () -> Linear_bounds.with_facts ~ge:(if frames then frames_now () else []) (fun () ->
     let qg, qn =
-      if !Sysc_lin.quantified = [] then ([], [])
+      if !Conditional_facts.quantified = [] then ([], [])
       else if !reuse_instances then
-        Sysc_lin.instances ~seen:(Hashtbl.mem instantiated)
+        Conditional_facts.instances ~seen:(Hashtbl.mem instantiated)
           ~note:(fun key -> if not (Hashtbl.mem instantiated key) then begin
                    Hashtbl.replace instantiated key (); added := key :: !added end)
           !binders_in_scope
-      else Sysc_lin.instances !binders_in_scope in
-    Sysc_lin.with_facts ~ge:qg ~ne:qn k))
+      else Conditional_facts.instances !binders_in_scope in
+    Linear_bounds.with_facts ~ge:qg ~ne:qn k))
 
 (* What the pipeliner found: the pitch, whether no two trips conflict at any distance, and the
    most trips whose peaks fit every service and the budget together (max_int: no bound). *)
@@ -221,9 +221,9 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     let at d = [ (v, fold (Add (Add (lo, w), Lit d))) ] in
     (* the trips compared both exist: lo + w + d < hi (w, and a distance's fresh natural, are
        naturals), a fact for the disjointness prover *)
-    let exists_at (d : idx) = [ Sysc_lin.fsub (Sysc_lin.below_form hi)
-        (Sysc_lin.fadd (Sysc_lin.form_of (fold (Add (Add (lo, w), d)))) ([], 1)) ]
-      @ Sysc_lin.choice_facts lo @ Sysc_lin.choice_facts hi in
+    let exists_at (d : idx) = [ Linear_facts.fsub (Linear_bounds.below_form hi)
+        (Linear_facts.fadd (Linear_bounds.form_of (fold (Add (Add (lo, w), d)))) ([], 1)) ]
+      @ Linear_bounds.choice_facts lo @ Linear_bounds.choice_facts hi in
     (* the base trip's accesses, taken under the facts of the comparison at hand *)
     let base_accs () = Array.map (fun x -> item_accesses ctx ~shift:(at 0) x.p_item) arr in
     let memo = Hashtbl.create 8 in
@@ -305,11 +305,11 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                   m := x.p_end - from.(j);
                   if ptrace then begin
                     let show (a : access) = Printf.sprintf "%s%s[%s%+d, len %s]" (if a.write then "w " else "r ")
-                        a.space a.sp.Sysc_lin.sig_ a.sp.Sysc_lin.lo
-                        (match a.sp.Sysc_lin.len with Some n -> string_of_int n | None -> "?") in
+                        a.space a.sp.Linear_terms.sig_ a.sp.Linear_terms.lo
+                        (match a.sp.Linear_terms.len with Some n -> string_of_int n | None -> "?") in
                     let found = ref 0 in
                     List.iter (fun (a : access) -> List.iter (fun (b : access) ->
-                      if !found < 3 && a.space = b.space && (a.write || b.write) && Sysc_lin.may_overlap a.sp b.sp then begin
+                      if !found < 3 && a.space = b.space && (a.write || b.write) && Address_separation.may_overlap a.sp b.sp then begin
                         incr found;
                         Printf.eprintf "[pipe] %s: loop %s d=%d: item %d vs %d: %s  ~  %s\n%!" !current_unit v d i j (show a) (show b)
                       end) (Lazy.force sh.(j))) (Lazy.force base_acc.(i))
@@ -331,12 +331,12 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                          its read (`from`) *)
                       let ys = match wy with
                         | Some w when q < Array.length w && fst w.(q) > 0 -> y.p_t + fst w.(q) | _ -> from.(j) in
-                      if xe - ys > !m && not (member i p && member j q) && Sysc_lin.may_overlap a.sp b.sp then begin
+                      if xe - ys > !m && not (member i p && member j q) && Address_separation.may_overlap a.sp b.sp then begin
                         m := xe - ys;
                         if ptrace then begin
                           let show (a : access) = Printf.sprintf "%s%s[%s%+d, len %s]" (if a.write then "w " else "r ")
-                              a.space a.sp.Sysc_lin.sig_ a.sp.Sysc_lin.lo
-                              (match a.sp.Sysc_lin.len with Some n -> string_of_int n | None -> "?") in
+                              a.space a.sp.Linear_terms.sig_ a.sp.Linear_terms.lo
+                              (match a.sp.Linear_terms.len with Some n -> string_of_int n | None -> "?") in
                           let kind it = match it with SCall pk -> "call " ^ pk.pname | SLoop _ -> "loop" | SOp _ -> "op" in
                           Printf.eprintf "[pipe] %s: loop %s d=%d: item %d vs %d (windowed, need %d): %s  ~  %s [%s, %d accesses, window %s; access %d]\n%!"
                             !current_unit v d i j !m (show a) (show b) (kind x.p_item)

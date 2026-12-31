@@ -169,7 +169,7 @@ let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx
   let ctx = match Hashtbl.find_opt unit_requires unit_name with
     | None -> c0
     | Some r -> List.fold_left (fun c (x, y) ->
-        Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Sysc_lin.ge_pairs r) in
+        Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y))) c0 (Linear_bounds.ge_pairs r) in
   let geq a b = try Sysc_prove.geq ~ctx (fold a) (fold b) with _ -> false in
   (* upper bounds of a quotient of a sum: (a + b)/k <= a/k + b/k + 1 *)
   let rec split_div (e : idx) : idx list = match e with

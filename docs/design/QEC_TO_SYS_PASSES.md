@@ -71,7 +71,7 @@ The output name must end in `.sysprog`; a stage folder is written as a folder
 | P6 | Choose start times and loop periods (4.6) | TSC | `Sysc_schedule.unit_` | `Reorder` |
 | K6 | P6 kept the operations | | `Kept_schedule.k6` | `Keep` |
 | C6 | Capacity, order, trips and spans (4.8) | | `Derived_contract.c6_segment`, `Scope_order.c6_order`, `c6_trips`, `c6_spans` | `Capacity`, `Order`, `Trips`, `Spans`, `Monotone` |
-| P7 | Assemble headers, contracts and text | `.sysprog` | `Sysc`, `Sys_ast.render` | none |
+| P7 | Assemble headers, contracts and text | `.sysprog` | `Sysc`, `Sys_render.render` | none |
 | L1, L2, L3 | Judge the final listing against the code and the `.qec` (4.7) | | `Sysc_listing` | `Census`, `Records` |
 
 A failed check refuses the compile. These entries are listed in the compile report instead: templates that C2
@@ -766,7 +766,7 @@ rewrite must therefore visit each node once:
 
 - `Gexpr.fold_shared` folds an expression with a table keyed by node identity and returns the input itself when
   nothing changes.
-- `Sysc_lin.PhysMemo` is a bounded table keyed by node identity, for answers that several passes ask for.
+- `Exact_forms.PhysMemo` is a bounded table keyed by node identity, for answers that several passes ask for.
 
 A new pass over index expressions uses these and does not write a plain recursion. Test `fold_shared`.
 

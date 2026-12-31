@@ -77,7 +77,7 @@ let apply ~(point : (string * int) list) (f : qppm_file) : qppm_file * report =
                       | x :: more ->
                           (match Phase_grid.of_ast x with
                            | Some grid ->
-                               let at e w = Option.bind (exact env (Stream_z.subst_g [ (w, Lit 0) ] e)) (fun base -> Some base) in
+                               let at e w = Option.bind (exact env (Stream_accesses.subst_g [ (w, Lit 0) ] e)) (fun base -> Some base) in
                                (match at grid.a.qubit grid.row, at grid.b.qubit grid.col,
                                       exact env grid.row_lo, exact env grid.row_hi, exact env grid.col_lo, exact env grid.col_hi with
                                 | Some ra, Some cb, Some rlo, Some rhi, Some clo, Some chi ->

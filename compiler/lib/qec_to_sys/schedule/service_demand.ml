@@ -327,7 +327,7 @@ let emit (o : op) (f : facts) (at : idx) : S.prog =
     | Route qs -> mk ~sites:(List.map site qs) f.kind
     | ReqA (b, n, p) | RelA (b, n, p) ->
         (* A maintained patch: the printer writes `patch` for a request or release
-           whose one site carries an axis tag (Sys_ast.op_line). *)
+           whose one site carries an axis tag (Sys_lines.op_line). *)
         let s = S.site_block S.RAnc b n in
         mk ~sites:[ (if p then { s with S.spauli = Some S.PaZ } else s) ] f.kind
     | Decode (_, bs, _) -> mk ~reads:(List.map rband bs) f.kind

@@ -40,7 +40,7 @@ let rec mentions v = function
   | RecBand (a, b, c) -> mentions v a || mentions v b || mentions v c
   | Sum (w, bd, b) -> mentions v bd || ((not (String.equal w v)) && mentions v b)
 
-(* §1.  The certified blocks. *)
+(* The certified blocks. *)
 
 let next_kind = function Z -> X | X -> Y | Y -> Z
 let third_kind = function Z -> Y | X -> Z | Y -> X
@@ -63,7 +63,7 @@ let block_rots (e : int) (neg : bool) (axis : pfactor list) : rot_sym list =
         | Some codes -> List.map (item_rot f rest) (Array.to_list codes)
         | None -> []
 
-(* §2.  The words, as listing tables read them. *)
+(* The words, as listing tables read them. *)
 
 (** The item codes of the word `ctPolicy` gives a rotation by [+-pi/2^e], in order: depth 0,
     depth > [max_depth] and an unsynthesized depth give none (the policy truncates); depths 1-3
@@ -132,7 +132,7 @@ let item_gadget (kinds : pkind list) (code : int) : gadget =
     | [] -> Nop in
   { gname = item_name (shape kinds) code; gparams = formals; gbody = body }
 
-(* §3.  The pass. *)
+(* The pass. *)
 
 (** Rotation synthesis is selected by `--opt synth-rotations` (Optional_passes). Requests keep
     their symbolic depth; this pass adds the item gadgets their words use, and the staged

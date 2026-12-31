@@ -19,7 +19,7 @@
    (Gidney2025's power product: an AND of 496 items ran every 215,450 ns, a whole trip, where its
    trips do not conflict at half that distance.) *)
 open Formalrv_compile
-open Sys_ast
+open Sys_render
 
 let test = "wide loops"
 let check label ok = if not ok then Pipeline_fixture.fail test label

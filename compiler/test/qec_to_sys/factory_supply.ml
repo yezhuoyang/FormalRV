@@ -40,7 +40,7 @@ let listing ?(opts = base) text =
       (String.split_on_char '\n' s)) in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine_inputs:(Sysc.machine_inputs text) ~machine
       ~spec_text:"" (Qec_text_input.parse (strip (Qec_print.render (Lazy.force qec)))) in
-  Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
+  Sys_render.render ?layout:out.Sysc.layout out.Sysc.file
 
 let contract_of text =
   let rec find = function

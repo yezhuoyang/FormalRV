@@ -362,7 +362,7 @@ let block_rounds (st : state) ~(rounds : int) (code : Code.block) (f : lfactor) 
   and workspace = { lo = at.physical; hi = fold (Add (at.physical, Lit width)) } in
   set_cursors st { at with syndrome = syndrome.hi; physical = workspace.hi };
   (* an encoded ancilla block is named by its factor as well, which carries its depth: its
-     address moves with it (`Qec_ast.shift_lanc`) *)
+     address moves with it (`Qec_shift.shift_lanc`) *)
   let parents = if is_lanc f.lfam then Some [ { f with lkind = Qppm_ast.Z } ] else None in
   seq_all
     [ Stmt (Extract (Lit rounds, Some { eblk = { fam = f.lfam; blk = f.patch; log = Lit 0 }; edst = syndrome

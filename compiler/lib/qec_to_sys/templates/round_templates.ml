@@ -11,7 +11,7 @@ open Fragment_simulation
    contact precedes every operation of a check on its qubit, as in the trip before the move *)
 let contact_offset (q : qubit) (base : string) : int option = match q with
   | QD e | QP e ->
-      (match (try Some (Sysc_lin.fsub (Sysc_lin.form_of e) (Sysc_lin.form_of (Var base))) with _ -> None) with
+      (match (try Some (Linear_facts.fsub (Linear_bounds.form_of e) (Linear_bounds.form_of (Var base))) with _ -> None) with
        | Some ([], k) -> Some k | _ -> None)
   | _ -> None
 let without_contacts (u : unit_) (contacts : (string * int * int) list) : prog =
@@ -116,7 +116,7 @@ let rec check_helper (code : Code.block) (u : unit_) : int =
   let n = List.length checks in
   let seen = Array.make n false in
   let index = Hashtbl.create (2 * n + 1) in
-  List.iter (fun j -> Hashtbl.replace index ("syndrome:" ^ Sysc_lin.canon_key (Lit j)) j) (List.init n Fun.id);
+  List.iter (fun j -> Hashtbl.replace index ("syndrome:" ^ Polynomial_forms.canon_key (Lit j)) j) (List.init n Fun.id);
   List.iteri (fun pos chunk ->
     let sim = simulate ~key:raw_key ~is_data (unroll [] (seq_all chunk)) in
     let j, out = match List.of_seq (Hashtbl.to_seq sim.outs) with
@@ -128,7 +128,7 @@ let rec check_helper (code : Code.block) (u : unit_) : int =
           seen.(j) <- true; (j, o)
       | _ -> mismatch "%s: emitted check %d must write exactly one syndrome bit" u.uname pos in
     let h = List.nth checks j in
-    let site i = (if port then "p:" else "d:") ^ Sysc_lin.canon_key (Add (Var "dbase", Lit i)) in
+    let site i = (if port then "p:" else "d:") ^ Polynomial_forms.canon_key (Add (Var "dbase", Lit i)) in
     if List.length sim.data <> List.length h.Code.sites then
       mismatch "%s: check %d touches %d data qubits, its row has weight %d" u.uname j
         (List.length sim.data) (List.length h.Code.sites);

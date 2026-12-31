@@ -81,7 +81,7 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
 let compile text opts =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse text) in
-  (Sys_ast.render out.Sysc.file, String.concat "\n" out.Sysc.report)
+  (Sys_render.render out.Sysc.file, String.concat "\n" out.Sysc.report)
 let refused text opts = match compile text opts with
   | exception e -> Some (Printexc.to_string e)
   | _ -> None

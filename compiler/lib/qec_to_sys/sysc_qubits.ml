@@ -541,11 +541,11 @@ let sites sc (fps : Footprints.fp list) : int option =
 let lent_entries (fps : Footprints.fp list) : Footprints.fp list * Footprints.fp list =
   let opened = List.filter (fun (x : Footprints.fp) -> x.Footprints.fspace = "ancilla" && x.Footprints.fopen) fps in
   let within (x : Footprints.fp) = List.exists (fun (o : Footprints.fp) ->
-      let a = Sysc_lin.span_of x.Footprints.fbase x.Footprints.flen
-      and b = Sysc_lin.span_of o.Footprints.fbase o.Footprints.flen in
-      a.Sysc_lin.sig_ = b.Sysc_lin.sig_ && (match a.Sysc_lin.len, b.Sysc_lin.len with
-        | Some la, Some lb -> b.Sysc_lin.lo <= a.Sysc_lin.lo && a.Sysc_lin.lo + la <= b.Sysc_lin.lo + lb
-        | _ -> a.Sysc_lin.lo = b.Sysc_lin.lo
+      let a = Linear_terms.span_of x.Footprints.fbase x.Footprints.flen
+      and b = Linear_terms.span_of o.Footprints.fbase o.Footprints.flen in
+      a.Linear_terms.sig_ = b.Linear_terms.sig_ && (match a.Linear_terms.len, b.Linear_terms.len with
+        | Some la, Some lb -> b.Linear_terms.lo <= a.Linear_terms.lo && a.Linear_terms.lo + la <= b.Linear_terms.lo + lb
+        | _ -> a.Linear_terms.lo = b.Linear_terms.lo
                && Gexpr.equal_shared (fold x.Footprints.flen) (fold o.Footprints.flen))) opened in
   let own (x : Footprints.fp) = List.mem Sysc_alloc.frame_anc (expr_vars x.Footprints.fbase) in
   (List.filter (fun (x : Footprints.fp) -> x.Footprints.fspace = "data") fps,

@@ -101,7 +101,7 @@ let case ?(opts = [ "lattice-surgery" ]) ?(no_guard_between = false) name ~prefi
       (List.for_all (fun rest -> not (List.exists fst rest)) (after_unit false marks))
   end;
   (* through the printed text, as the exporter reads listings *)
-  let parsed = Sys_text_input.parse (Sys_ast.render out.Sysc.file) in
+  let parsed = Sys_text_input.parse (Sys_render.render out.Sysc.file) in
   let machine = if parsed.machine <> [] then parsed.machine
     else (Sys_text_input.parse (machine_text ^ "\nprogram:\n")).machine in
   let bound = Noise_profile.bind (Noise_profile.read (Test_support.repo "compiler/test/fixtures/sys_stim/si1000.noise")) ~machine in

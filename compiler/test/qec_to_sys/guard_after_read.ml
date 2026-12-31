@@ -168,7 +168,7 @@ let () =
       check (label ^ ": each guard starts when its own read has ended") (List.length gs = 2 && after_reads gs))
     sets;
   check "the listing prints a negated guard with the .qec's negation sign"
-    (contains (Sys_ast.render (compile negated [])) "when \xc2\xacc[");
+    (contains (Sys_render.render (compile negated [])) "when \xc2\xacc[");
   print_endline
     "guard after read: under every option set a guard's body starts when the read of its selector has ended, \
      packed or not; a read placed late stays before its guard; a loop's period counts a guard from its read; \

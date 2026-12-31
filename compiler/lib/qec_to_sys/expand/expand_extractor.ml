@@ -228,7 +228,7 @@ let expand_extractor_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged
                 let ne = Array.length x.Lp_extractor.edges and ng = Array.length x.Lp_extractor.guards in
                 (* the slots: the fixed factors' blocks in the product's order, then the members' blocks upwards *)
                 let fixed_blocks = List.fold_left (fun acc ((f : Qec_ast.lfactor), j) ->
-                    let k = Sysc_lin.canon_key f.Qec_ast.patch in
+                    let k = Polynomial_forms.canon_key f.Qec_ast.patch in
                     if List.mem_assoc k acc then List.map (fun (k', (f', js)) -> if k' = k then (k', (f', js @ [ j ])) else (k', (f', js))) acc
                     else acc @ [ (k, (f, [ j ])) ]) [] fixed in
                 let blocks = List.sort_uniq compare (List.map (fun (_, b, _) -> b) members) in
@@ -348,7 +348,7 @@ let expand_extractor_extract (e : env) (rounds : idx) (st : Qec_ast.extract_site
             nparents + (b - plo)
         | None ->
             (match List.find_opt (fun ((f : Qec_ast.lfactor), _, _) ->
-                 is_port f = is_port sl.xs_factor && Sysc_lin.canon_key f.Qec_ast.patch = Sysc_lin.canon_key sl.xs_factor.Qec_ast.patch) parents with
+                 is_port f = is_port sl.xs_factor && Polynomial_forms.canon_key f.Qec_ast.patch = Polynomial_forms.canon_key sl.xs_factor.Qec_ast.patch) parents with
              | Some (_, first, prefix) ->
                  (match fold first, fold prefix with
                   | Lit 1, Lit p -> p

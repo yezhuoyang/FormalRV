@@ -254,9 +254,9 @@ let rec apply ?(tails : string -> (Recursive_contract.resources * Recursive_cont
             (match unit_rewrite env cur file.body with
              | None -> file
              | Some (b, _) ->
-                 let grow old n = match old with Some e -> Some (fold_ (Qec_ast.max_idx e (Lit n))) | None -> Some (Lit n) in
+                 let grow old n = match old with Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n))) | None -> Some (Lit n) in
                  let prog_formals = List.map (function
-                     | FFam (c, n, "LogicalAncilla") -> FFam (c, fold_ (Qec_ast.max_idx n (Lit cur.logi)), "LogicalAncilla")
+                     | FFam (c, n, "LogicalAncilla") -> FFam (c, fold_ (Qec_totals.max_idx n (Lit cur.logi)), "LogicalAncilla")
                      | f -> f) file.prog_formals in
                  { file with body = b; prog_formals; prog_c = grow file.prog_c (max cur.syn cur.recs); prog_anc = grow file.prog_anc cur.phys }) in
       let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
@@ -295,7 +295,7 @@ and gapply ~tails (file : qec_file) : qec_file * string list =
         (match gunit_rewrite env (family_codes file file.prog_formals) cur file.body with
          | None -> file
          | Some (b, _) ->
-             let grow old n = match old with Some e -> Some (fold_ (Qec_ast.max_idx e (Lit n))) | None -> Some (Lit n) in
+             let grow old n = match old with Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n))) | None -> Some (Lit n) in
              { file with body = b; prog_c = grow file.prog_c (max cur.syn cur.recs); prog_anc = grow file.prog_anc cur.phys }) in
   let decls = List.concat_map (fun key -> let s = Hashtbl.find shape_cache key in
                                 if List.mem s.sys env.gused then s.decls else []) env.gorder in

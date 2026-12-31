@@ -36,6 +36,8 @@
 
 open Gexpr
 open Qec_ast
+open Qec_shift
+open Qec_totals
 
 exception Unsupported of string
 let unsupported fmt = Printf.ksprintf (fun s -> raise (Unsupported s)) fmt

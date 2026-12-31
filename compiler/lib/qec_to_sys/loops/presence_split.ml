@@ -89,7 +89,7 @@ let scaled_index (v : string) (e : idx) : (idx * idx) option =
   let k = fold (subst_idx [ (v, Lit 0) ] e) in
   let c = fold (Sub (subst_idx [ (v, Lit 1) ] e, k)) in
   if mentions c || mentions k || c = Lit 0 || c = Lit 1 then None
-  else if not (Sysc_lin.equal e (Add (Mul (c, Var v), k))) then None
+  else if not (Polynomial_forms.equal e (Add (Mul (c, Var v), k))) then None
   else if not (try Sysc_prove.geq ~ctx:(pre_ctx ()) c (Lit 1) with _ -> false) then None
   else Some (c, k)
 
@@ -104,7 +104,7 @@ let presence_breakpoints ~(scaled : bool) (v : string) (es : idx list) : (idx * 
     if not (mentions b) && not (List.exists (fun w -> List.mem w (expr_vars b)) bound)
        && not (List.mem_assoc b !cands) then cands := (b, ceil) :: !cands in
   let affine e = (* e = v + k, k free of v *)
-    match Sysc_lin.form_of e with
+    match Linear_bounds.form_of e with
     | terms, _ when List.assoc_opt v terms = Some 1 ->
         let k = fold (subst_idx [ (v, Lit 0) ] e) in if mentions k then None else Some k
     | _ -> None
@@ -113,7 +113,7 @@ let presence_breakpoints ~(scaled : bool) (v : string) (es : idx list) : (idx * 
   (* the least v >= 0 with c*v + k >= m: ceil((m - k)/c) = ((m - k) + c - 1)/c, written
      (m - 1)/c when k = c, so that no truncated subtraction stands inside where m >= 1 *)
   let ceiling bound m c k =
-    let n = if Sysc_lin.equal k c then fold (Sub (m, Lit 1)) else fold (Add (Sub (m, k), Sub (c, Lit 1))) in
+    let n = if Polynomial_forms.equal k c then fold (Sub (m, Lit 1)) else fold (Add (Sub (m, k), Sub (c, Lit 1))) in
     add bound ~ceil:(m, c, k) (Div (n, c)) in
   let rec breaks bound (x : idx) = match x with
     | Sub (a, e) when not (mentions a) && mentions e ->
@@ -148,7 +148,7 @@ let range_decisions ?ceil (v : string) (lo' : idx) (hi' : idx) (apply : (idx -> 
   let mentions e = List.mem v (expr_vars e) in
   (* a bound that is a truncated subtraction a - k, in linear form: v >= a - k gives
      v + k >= a, and v <= (a - k) - 1 gives v + 1 + k <= a (then a - k >= 1 is exact) *)
-  let f = Sysc_lin.form_of in
+  let f = Linear_bounds.form_of in
   (* a ceiling breakpoint b = ceil((m - k)/c) (c >= 1), written without a truncated
      subtraction: v < b gives c*v + k + 1 <= m, v >= b gives c*v + k >= m (where m <= k,
      b = 0 and the piece below is empty); on a piece of a cut clipped to [lo, hi) the fact
@@ -157,15 +157,15 @@ let range_decisions ?ceil (v : string) (lo' : idx) (hi' : idx) (apply : (idx -> 
     | Some (true, (m, c, k)) -> [ (m, Add (Add (Mul (c, Var v), k), Lit 1)) ]
     | Some (false, (m, c, k)) -> [ (Add (Mul (c, Var v), k), m) ]
     | None -> [] in
-  let facts = [ Sysc_lin.fsub (f (Var v)) (f lo')
-              ; Sysc_lin.fadd (Sysc_lin.fsub (Sysc_lin.below_form hi') (f (Var v))) ([], -1) ]
+  let facts = [ Linear_facts.fsub (f (Var v)) (f lo')
+              ; Linear_facts.fadd (Linear_facts.fsub (Linear_bounds.below_form hi') (f (Var v))) ([], -1) ]
               @ (match lo' with
-                 | Sub (a, k) -> [ Sysc_lin.fsub (Sysc_lin.fadd (f (Var v)) (f k)) (f a) ]
+                 | Sub (a, k) -> [ Linear_facts.fsub (Linear_facts.fadd (f (Var v)) (f k)) (f a) ]
                  | _ -> [])
               @ (match hi' with
-                 | Sub (a, k) -> [ Sysc_lin.fadd (Sysc_lin.fsub (f a) (Sysc_lin.fadd (f (Var v)) (f k))) ([], -1) ]
+                 | Sub (a, k) -> [ Linear_facts.fadd (Linear_facts.fsub (f a) (Linear_facts.fadd (f (Var v)) (f k))) ([], -1) ]
                  | _ -> [])
-              @ List.map (fun (x, y) -> Sysc_lin.fsub (f x) (f y)) ceil_pair in
+              @ List.map (fun (x, y) -> Linear_facts.fsub (f x) (f y)) ceil_pair in
   let done_ = ref [] in
   let rec dec (e : idx) : idx = match e with
     (* `scaled-presences`: a nested truncated subtraction read with its terms gathered,
@@ -173,19 +173,19 @@ let range_decisions ?ceil (v : string) (lo' : idx) (hi' : idx) (apply : (idx -> 
     | Sub (Sub _, _) when ceil <> None && flat e <> e -> dec (flat e)
     | Sub (Lit 1, Sub (Lit 1, x)) ->
         let x' = dec x in
-        if (try Sysc_lin.known_positive x' with _ -> false) then (done_ := `Pos x' :: !done_; Lit 1)
+        if (try Conditional_facts.known_positive x' with _ -> false) then (done_ := `Pos x' :: !done_; Lit 1)
         else fold (Sub (Lit 1, Sub (Lit 1, x')))
     | Sub (a, b) ->
         let a' = dec a and b' = dec b in
         if mentions (Sub (a', b'))
-           && (try Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of b') (Sysc_lin.form_of a')) with _ -> false)
+           && (try Linear_bounds.provable_ge (Linear_facts.fsub (Linear_bounds.form_of b') (Linear_bounds.form_of a')) with _ -> false)
         then (done_ := `Zero (a', b') :: !done_; Lit 0)
         else fold (Sub (a', b'))
     | Add (a, b) -> fold (Add (dec a, dec b))
     | Mul (a, b) -> fold (Mul (dec a, dec b))
     | Sum (w, n, b) when w <> v -> Sum (w, dec n, dec b)
     | e -> e in
-  let r = Sysc_lin.with_facts ~ge:facts (fun () -> apply (fun e -> if mentions e then dec e else e)) in
+  let r = Linear_bounds.with_facts ~ge:facts (fun () -> apply (fun e -> if mentions e then dec e else e)) in
   (* the second proof, by Sysc_prove under the same range *)
   let c0 = Sysc_prove.empty () in
   let pv = Sysc_prove.poly c0 (Var v) in

@@ -3,6 +3,7 @@
    surface patches, the staged compile, and the period of the program's loop over `t`. *)
 open Formalrv_compile
 open Sys_ast
+open Sys_render
 
 let fail (test : string) (label : string) = Printf.printf "FAIL %s: %s\n" test label; exit 1
 

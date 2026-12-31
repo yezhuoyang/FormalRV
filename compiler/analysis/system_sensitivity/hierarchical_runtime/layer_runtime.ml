@@ -10,11 +10,11 @@ let fail s = invalid_arg ("layer runtime: "^s)
 let pure_contract (s : Runtime_spec.services) names =
   List.iter (fun (x : Runtime_spec.service) ->
     if not (List.mem x.sname names) then fail ("this layer prices no service "^x.sname)) s.services;
-  let services=Array.of_list (Source_events.ideal :: List.map (fun n ->
+  let services=Array.of_list (Event_services.ideal :: List.map (fun n ->
     if List.exists (fun (x : Runtime_spec.service) -> x.sname=n) s.services then Runtime_spec.event_service s n
     else fail ("services "^s.label^" declare no "^n)) names) in
-  let contract={Source_events.tick_ns=s.tick_ns;services} in
-  Source_events.validate contract;
+  let contract={Event_services.tick_ns=s.tick_ns;services} in
+  Event_services.validate contract;
   let index n = let rec go i = if services.(i).name=n then i else go (i+1) in go 1 in
   contract,index
 
@@ -25,8 +25,8 @@ let traced label n =
 
 let id_charge iid = [{Layer_walk.tag=Unit_keys.id_tag;count=Gexpr.Lit iid}]
 
-let durations (contract : Source_events.contract) (events : Source_events.event array) =
-  Array.map (fun (e : Source_events.event) -> contract.services.(e.service).ticks) events
+let durations (contract : Event_services.contract) (events : Prog_events.event array) =
+  Array.map (fun (e : Prog_events.event) -> contract.services.(e.service).ticks) events
 
 (* Plans can fail on a unit too large for one event list: decompose and retry.
    A run too large walks one more loop level of its owner ([split] holds the
@@ -61,7 +61,7 @@ let keep_gadget_units (registered : (int * ('k * 'a), int) Hashtbl.t) ~(is_run :
 
 (* Source cells. A cell of the program's record register is one record
    wherever it is named. A unit is extracted once, with the variables that
-   only place its cells at one base (Source_events.placed), and each cell of
+   only place its cells at one base (Event_index.placed), and each cell of
    it is then the index its form gives at the placement of the call: the
    program's cell, so that a cell stored in one unit and read in another is
    one record, and two calls of a unit on the same relative cells share its
@@ -71,7 +71,7 @@ let keep_gadget_units (registered : (int * ('k * 'a), int) Hashtbl.t) ~(is_run :
    fixed slopes; the loop is planned once or trip by trip, and its units get
    each placement at the first trip) a cell that moves with the trip is a
    record of the loop's frame, named by the cell of the first trip and fresh
-   at each trip (Longest_path.loop_scope). That is exact when the cells of
+   at each trip (Gap_floor.loop_scope). That is exact when the cells of
    the other trips are named by nothing else, which [verify_cells] checks over
    the whole plan; a loop that fails is planned again as any other loop,
    where every cell is named by its own index.
@@ -82,13 +82,13 @@ let keep_gadget_units (registered : (int * ('k * 'a), int) Hashtbl.t) ~(is_run :
    the cell moves with: the loop, its trips, the cell's slope a trip);
    [forms]: for each extracted
    instance, its unit, its cells (place among its records, kind, form), the
-   needs of their forms (Source_events.Moved) and the placement it was
+   needs of their forms (Event_index.Moved) and the placement it was
    registered at; [placed]: an instance on a placement. *)
 type cells = {
   dense : (int * int, int) Hashtbl.t;
   global : (int * int, unit) Hashtbl.t;
   moved : (int * int * (int * int * int) list, unit) Hashtbl.t;
-  forms : (int, string * (int * int * Source_events.form) list * Source_events.form list * Layer_walk.placement) Hashtbl.t;
+  forms : (int, string * (int * int * Event_index.form) list * Event_index.form list * Layer_walk.placement) Hashtbl.t;
   placed : (int * (int * Layer_walk.placement), int) Hashtbl.t;   (* keyed with a hash of the whole placement *)
 }
 let new_cells () = { dense=Hashtbl.create 1024; global=Hashtbl.create 1024; moved=Hashtbl.create 64;
@@ -112,7 +112,7 @@ let form_at ~label (coefficients,zero) (p : Layer_walk.placement) =
 (* The record of the cell with [form] at the placement [p]: the program's cell
    when it moves with no relocated loop around, and else a record of the frame
    of the innermost loop it moves with, named by the cell of the first trips. *)
-let cell_record cells ~label ~kind form (p : Layer_walk.placement) : Longest_path.record_id =
+let cell_record cells ~label ~kind form (p : Layer_walk.placement) : Unit_forms.record_id =
   let index,slopes=form_at ~label form p in
   let id=match Hashtbl.find_opt cells.dense (kind,index) with
     | Some i -> i | None -> let i=Hashtbl.length cells.dense in Hashtbl.add cells.dense (kind,index) i; i in
@@ -121,11 +121,11 @@ let cell_record cells ~label ~kind form (p : Layer_walk.placement) : Longest_pat
     | [] -> []
     | ((loop,n),(_,s))::rest -> (match path rest with [] when s=0 -> [] | inner -> (loop,n,s)::inner) in
   match path (List.combine p.trips slopes) with
-  | [] -> Hashtbl.replace cells.global (kind,index) (); Longest_path.Program id
+  | [] -> Hashtbl.replace cells.global (kind,index) (); Unit_forms.Program id
   | moving ->
       Hashtbl.replace cells.moved (kind,index,moving) ();
       let scope,_,_=List.nth moving (List.length moving-1) in
-      Longest_path.Frame (Longest_path.loop_scope scope,id)
+      Unit_forms.Frame (Gap_floor.loop_scope scope,id)
 
 (* An extraction of [unit] whose cell indices must move with its placements. *)
 let movable ~unit ~fixed extract =
@@ -153,7 +153,7 @@ let register_placed cells lp ~label ~unit ~fixed ~needs ~durations ~is_local ~re
     | Some (kind,form) -> found:=(r,kind,form) :: !found; cell_record cells ~label ~kind form p
     | None -> record_id r in
   let positions=Hashtbl.create 16 in
-  let iid=try Longest_path.register lp ~label ~durations ~is_local ~record_id ~positions events
+  let iid=try Unit_forms.register lp ~label ~durations ~is_local ~record_id ~positions events
     with Invalid_argument m when not fixed && !found<>[] && String.ends_with ~suffix:"are named alike" m ->
       Printf.eprintf "%s: two of its source cells are one cell at a record placement\n%!" unit;
       raise (Cells_fixed unit) in
@@ -176,7 +176,7 @@ let place cells lp ~base j (p : Layer_walk.placement) =
       check_needs ~unit needs p;
       let changes=List.map (fun (place,kind,form) -> place,cell_record cells ~label:unit ~kind form p) positions in
       let i=if p=registered_at then j else
-        (try Longest_path.with_records lp j changes with Longest_path.Named_alike _ ->
+        (try Unit_forms.with_records lp j changes with Gap_floor.Named_alike _ ->
           Printf.eprintf "%s: two of its source cells are one cell at a record placement\n%!" unit;
           raise (Cells_fixed unit)) in
       Hashtbl.add cells.placed key i; i
@@ -213,7 +213,7 @@ type cell_class = { c_loop : int; c_trips : int; c_stride : int; mutable c_point
        taking the cell to its trip's range and looking inside it.
    A unit that reads every source cell at once (`walk wide-parities`) names no
    cell: it reads Program_all, whose marks join those of every program cell,
-   the cells of relocated loops' frames included (Longest_path.program_cell),
+   the cells of relocated loops' frames included (Unit_forms.program_cell),
    so it orders no loop. [repeated]: loops whose plan runs again on the same
    cells (Layer_walk). The loops to plan again as any other. *)
 let verify_cells cells ~repeated =
@@ -359,7 +359,7 @@ type result = { ticks : int; counts : (string * Z.t) list; local_ticks : Z.t; js
    when the key matches, so a restart or a later check does not plan again; the
    key is the caller's digest of the executable, program, inputs and services. *)
 type planned = { p_plan : Layer_walk.execution_plan; p_extra : (string * Yojson.Safe.t) list }
-let planned ?cache (lp:Longest_path.t) (plan_stage : unit -> planned) =
+let planned ?cache (lp:Unit_forms.t) (plan_stage : unit -> planned) =
   let load (path,key) =
     if not (Sys.file_exists path) then None else
     let ch=open_in_bin path in
@@ -389,15 +389,15 @@ let planned ?cache (lp:Longest_path.t) (plan_stage : unit -> planned) =
       p
 
 (* Walk a planned stage. A plan refused because a gadget calls itself between
-   two uses of a record of its frame (Longest_path.check_frames) is refused in
+   two uses of a record of its frame (Frame_checks.check_frames) is refused in
    the layer's words: [record] names a record of a frame, and [statements]
    gives the statements of a run of statements, where the stage was planned
    here (a plan loaded from a file has the runs' labels only). *)
 let walk_planned ?record ?statements lp (pl : planned) =
   try Longest_path.run lp pl.p_plan
-  with Longest_path.Frame_crossed c -> fail (Longest_path.crossing_text ?record ?statements c)
+  with Frame_checks.Frame_crossed c -> fail (Frame_checks.crossing_text ?record ?statements c)
 
-let summary (lp : Longest_path.t) extra =
+let summary (lp : Unit_forms.t) extra =
   `Assoc ([
     "unit_forms",`Int (Hashtbl.length lp.forms);
     "unit_instances",`Int (Hashtbl.length lp.instances);
@@ -413,11 +413,11 @@ let summary (lp : Longest_path.t) extra =
 let program_globals ~point ~unknown_tables params =
   List.filter_map (fun v ->
     match List.assoc_opt v point with
-    | Some n -> Some (v,Source_events.Known (Source_events.const n))
-    | None -> if List.mem v unknown_tables then Some (v,Source_events.Hidden) else None) params
+    | Some n -> Some (v,Event_index.Known (Event_index.const n))
+    | None -> if List.mem v unknown_tables then Some (v,Event_index.Hidden) else None) params
 
-(* [wide_parity]: `walk wide-parities` (Source_events.extract). *)
-let prog ?cache ?wide_parity ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~(macros:(string*string) list)
+(* [wide_parity]: `walk wide-parities` (Prog_events.extract). *)
+let prog ?cache ?wide_parity ?(decompose=[]) ?(split=[]) ~(lp:Unit_forms.t) ~(services:Runtime_spec.services) ~(macros:(string*string) list)
     ~point ~arrays ~unknown_tables (file : Prog.prog_file) =
   let names=List.sort_uniq compare (List.map snd macros) in
   let contract,index=pure_contract services names in
@@ -428,7 +428,7 @@ let prog ?cache ?wide_parity ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(
     match List.find_map (fun g -> List.assoc_opt (base_name g) macros) stack with
     | Some s -> index s
     | None -> incr uncovered; 0 in
-  let options={Source_events.unknown_tables;unitary_only=false;event_limit=8_000_000;classify} in
+  let options={Prog_events.unknown_tables;unitary_only=false;event_limit=8_000_000;classify} in
   let registered=Hashtbl.create 1024 in
   let cells=new_cells () and fixed_units=ref [] in
   let globals=program_globals ~point ~unknown_tables file.fparams in
@@ -437,26 +437,26 @@ let prog ?cache ?wide_parity ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let unit=unit_of call.label in
       let fixed=List.mem unit !fixed_units in
-      let table=Source_events.cell_table () in
+      let table=Event_index.cell_table () in
       let x=movable ~unit ~fixed @@ fun () ->
-        try Source_events.extract ~globals ~cells:table ~probe:call.probe ?wide_parity options ~arrays !extended ~gadget:call.gadget ~arguments:call.arguments
+        try Prog_events.extract ~globals ~cells:table ~probe:call.probe ?wide_parity options ~arrays !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: event limit exceeded" -> raise (Prog_plan.Unit_too_large call.label) in
       (* every record of a program is a source cell; a wide parity's names none,
          and only an extraction with [wide_parity] emits it *)
-      let wide r = wide_parity <> None && r=Source_events.prog_all_records in
-      let cell_of r = if wide r then None else Some (0,match Hashtbl.find_opt table.cell_forms (r-Source_events.prog_moved_base) with
-        | Some form when r >= Source_events.prog_moved_base -> form
+      let wide r = wide_parity <> None && r=Event_index.prog_all_records in
+      let cell_of r = if wide r then None else Some (0,match Hashtbl.find_opt table.cell_forms (r-Event_index.prog_moved_base) with
+        | Some form when r >= Event_index.prog_moved_base -> form
         | _ -> [],r) in
       traced (call.gadget^"("^String.concat "," (List.map (function
-        | Source_events.Value n -> string_of_int n | Withheld_argument -> "?" | Record_origin -> "o"
+        | Event_index.Value n -> string_of_int n | Withheld_argument -> "?" | Record_origin -> "o"
         | Placed _ -> "c" | Rebased _ -> "b") call.arguments)^")")
         (Array.length x.events);
       let iid=register_placed cells lp ~label:call.label ~unit ~fixed ~needs:table.cell_needs
         ~durations:(durations contract x.events) ~is_local:(fun _ -> false) ~record_id:(fun r ->
-          if wide r then Longest_path.Program_all else Longest_path.Program r)
+          if wide r then Unit_forms.Program_all else Unit_forms.Program r)
         ~cell_of placement x.events in
       Hashtbl.add registered k iid; iid in
-    id_charge (place cells lp ~base:iid (Longest_path.translate lp iid call.shift) placement) in
+    id_charge (place cells lp ~base:iid (Unit_forms.translate lp iid call.shift) placement) in
   let timed=List.map fst macros in
   let pl=planned ?cache lp (fun () ->
     (* A run found too large has every loop level walked; a written split, its depth. *)
@@ -478,7 +478,7 @@ let prog ?cache ?wide_parity ?(decompose=[]) ?(split=[]) ~(lp:Longest_path.t) ~(
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
       @ cells_summary cells ~fixed ~still ~relocated}) in
   let ticks,counts=walk_planned lp pl in
-  let counts,local_ticks=Longest_path.split_local counts in
+  let counts,local_ticks=Unit_forms.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
   {ticks;counts;local_ticks;plan=pl.p_plan;json=summary lp pl.p_extra}
 
@@ -496,7 +496,7 @@ let qppm_service = function
   | "frame" | "parity" -> None
   | g -> fail ("unpriced PPM event kind "^g)
 
-(* PPM records (Source_events.ppm_extract): a source record is the program's;
+(* PPM records (Ppm_events.ppm_extract): a source record is the program's;
    an outcome of the call frame a run of statements belongs to (frame 1 of the
    run) is a record of its gadget's frame, fresh at each call, and the run's
    outcomes are named in runs of consecutive indices, each run as one record
@@ -504,14 +504,14 @@ let qppm_service = function
    then names two runs, not two records per cell); an outcome of a unit
    gadget's frames lives inside the unit; the frame record of a data wire is
    that wire's (moved with it), an ancilla's is local. *)
-let ppm_record_id ~owner (events : Source_events.event array) =
+let ppm_record_id ~owner (events : Prog_events.event array) =
   let index r = (r lsr 3) land ((1 lsl 33)-1) and reg r = if r land 7=3 then 1 else 0 in
-  let own r = (r land 7=2 || r land 7=3) && Source_events.record_frame r=Some 1 in
+  let own r = (r land 7=2 || r land 7=3) && Event_services.record_frame r=Some 1 in
   let runs=Hashtbl.create 64 in
   if owner<>None then begin
     let seen=[|Hashtbl.create 64;Hashtbl.create 64|] in
     let see r = if own r then Hashtbl.replace seen.(reg r) (index r) () in
-    Array.iter (fun (e:Source_events.event) -> Array.iter see e.reads; Array.iter see e.writes) events;
+    Array.iter (fun (e:Prog_events.event) -> Array.iter see e.reads; Array.iter see e.writes) events;
     Array.iteri (fun g t ->
       let rec go = function
         | [] -> ()
@@ -523,15 +523,15 @@ let ppm_record_id ~owner (events : Source_events.event array) =
       go (List.sort Int.compare (Hashtbl.fold (fun k () acc -> k::acc) t []))) seen
   end;
   fun r -> match r land 7 with
-    | 0 | 1 -> Longest_path.Program r
+    | 0 | 1 -> Unit_forms.Program r
     | 2 | 3 -> (match owner with
-        | Some o when own r -> let lo,hi=Hashtbl.find runs (reg r,index r) in Longest_path.Run (o,reg r,lo,hi)
-        | _ -> Longest_path.Local)
-    | 4 -> let w=r lsr 3 in if w land 1=0 then Longest_path.Wire_frame w else Longest_path.Local
-    | 5 -> Longest_path.Program_all
+        | Some o when own r -> let lo,hi=Hashtbl.find runs (reg r,index r) in Unit_forms.Run (o,reg r,lo,hi)
+        | _ -> Unit_forms.Local)
+    | 4 -> let w=r lsr 3 in if w land 1=0 then Unit_forms.Wire_frame w else Unit_forms.Local
+    | 5 -> Unit_forms.Program_all
     | _ -> fail "an unknown PPM record kind"
 
-(* [wide_parity]: `walk wide-parities` (Source_events.ppm_extract). [one_record]:
+(* [wide_parity]: `walk wide-parities` (Ppm_events.ppm_extract). [one_record]:
    `walk one-record <root>` (Qppm_plan.one_record_gadgets), checked before
    planning (Qppm_plan.one_record_check). Two variations serve the
    regressions and nothing else: [one_record_skip] leaves one gadget of the
@@ -541,7 +541,7 @@ let ppm_record_id ~owner (events : Source_events.event array) =
    the exact walk have the same cut. *)
 let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?one_record ?one_record_skip
     ?(one_record_keep_cut=false)
-    ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+    ~(lp:Unit_forms.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qppm_ast.qppm_file) =
   let merged=match one_record with
     | Some root -> Qppm_plan.one_record_gadgets file root | None -> Qppm_plan.SS.empty in
@@ -563,7 +563,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?on
     let base,on=match call.relocation with
     | Some (k,low) when Hashtbl.mem relocated (relocation_key call k) ->
         let iid,low0=Hashtbl.find relocated (relocation_key call k) in
-        iid,Longest_path.translate lp iid (2*(low-low0+call.shift))
+        iid,Unit_forms.translate lp iid (2*(low-low0+call.shift))
     | _ ->
     let owner=match key with
       | Qppm_plan.Unit_segment _ -> Some (String.sub call.label 0 (String.rindex call.label '#'))
@@ -572,27 +572,27 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?on
     let iid=match Hashtbl.find_opt registered k with Some i -> i | None ->
       let unit=unit_of call.label in
       let fixed=List.mem unit !fixed_units in
-      let table=Source_events.cell_table () in
+      let table=Event_index.cell_table () in
       let x=movable ~unit ~fixed @@ fun () ->
-        try Source_events.ppm_extract ~globals ?wide_parity ?one_record:one_record_of ~cells:table ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
+        try Ppm_events.ppm_extract ~globals ?wide_parity ?one_record:one_record_of ~cells:table ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays
           ~classify !extended ~gadget:call.gadget ~arguments:call.arguments
         with Invalid_argument m when m="source events: PPM event limit exceeded" -> raise (Qppm_plan.Unit_too_large call.label) in
       traced call.gadget (Array.length x.events);
-      (* a source record, raw or settled (Source_events.source_record): its cell *)
+      (* a source record, raw or settled (Event_services.source_record): its cell *)
       let cell_of r = if r land 7 > 1 then None else begin
         let payload=r lsr 3 in
         let index=payload lsr 1 and kind=(r land 1)+2*(payload land 1) in
-        Some (kind,match Hashtbl.find_opt table.cell_forms (index-Source_events.ppm_moved_base) with
-          | Some form when index >= Source_events.ppm_moved_base -> form
+        Some (kind,match Hashtbl.find_opt table.cell_forms (index-Event_index.ppm_moved_base) with
+          | Some form when index >= Event_index.ppm_moved_base -> form
           | _ -> [],index)
       end in
       let iid=register_placed cells lp ~label:call.label ~unit ~fixed ~needs:table.cell_needs
-        ~durations:(durations contract x.events) ~is_local:Source_events.ppm_ancilla
+        ~durations:(durations contract x.events) ~is_local:Event_services.ppm_ancilla
         ~record_id:(ppm_record_id ~owner x.events) ~cell_of placement x.events in
       Hashtbl.add registered k iid; iid in
     Option.iter (fun (k,low) -> Hashtbl.replace relocated (relocation_key call k) (iid,low)) call.relocation;
     (* Data qubit q is wire 2q: a shift of s qubits moves wires by 2s. *)
-    iid,Longest_path.translate lp iid (2*call.shift) in
+    iid,Unit_forms.translate lp iid (2*call.shift) in
     id_charge (place cells lp ~base on placement) in
   let pl=planned ?cache lp (fun () ->
     let checked=Option.map (fun root ->
@@ -618,7 +618,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?on
       @ Option.to_list checked
       @ cells_summary cells ~fixed ~still ~relocated:moved}) in
   (* an outcome of a run's frame: register 0 as measured, register 1 as settled *)
-  let record : Longest_path.record_key -> string option = function
+  let record : Unit_forms.record_key -> string option = function
     | K_run (_,reg,lo,hi) ->
         Some (Printf.sprintf "%s %s"
           (if hi=lo+1 then Printf.sprintf "m[%d]" lo else Printf.sprintf "m[%d] to m[%d]" lo (hi-1))
@@ -628,7 +628,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?on
     | Some g -> (try Ppmc.render_body 0 g.gbody with _ -> [])
     | None -> [] in
   let ticks,counts=walk_planned ~record ~statements lp pl in
-  let counts,local_ticks=Longest_path.split_local counts in
+  let counts,local_ticks=Unit_forms.split_local counts in
   let counts=List.map (fun (k,v) -> contract.services.(k).name,v) counts in
   let census=Qppm_plan.census ?free_table_indices ~point ~arrays ~unknown_tables !extended in
   let get k l = Option.value ~default:Z.zero (List.assoc_opt k l) in
@@ -646,12 +646,12 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose=[]) ?(split=[]) ?on
    preparations, frames and parities take no time. Data blocks are program
    wires, and their Pauli frame records move with them; a source cell is the
    program's; the bands of a run of statements are its gadget's frame's
-   (Source_events.qec_extract ~record_names); every other record and every
+   (Qec_events.qec_extract ~record_names); every other record and every
    logical ancilla lives inside its unit. A logical ancilla used in one unit
    and allocated in another is refused: nothing would order the two. *)
 let qec_names=["syndrome_round";"readout_round";"decode_reaction";"magic_state_production"]
 
-let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~(lp:Longest_path.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
+let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(shared_calls=false) ~(lp:Unit_forms.t) ~(services:Runtime_spec.services) ~timed ~point ~arrays ~unknown_tables
     (file : Qec_ast.qec_file) =
   let contract,index=pure_contract services qec_names in
   let tick name = contract.services.(index name).ticks in
@@ -689,7 +689,7 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(sh
     if d=0 then iid else match Hashtbl.find_opt moved (iid,d) with
     | Some j -> j
     | None ->
-        let j=Longest_path.relabel lp iid (fun w ->
+        let j=Unit_forms.relabel lp iid (fun w ->
           let fam,block=Hashtbl.find block_of (w/2) in 2*global (fam,block+d)) in
         Hashtbl.add moved (iid,d) j; j in
   let cells=new_cells () in
@@ -732,10 +732,10 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(sh
       let label,x=movable ~unit ~fixed @@ fun () -> try match key,segment with
         | _,Some ((name,_,body) as seg) ->
             Hashtbl.replace run_bodies name body;
-            name,Source_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            name,Qec_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~cell_needs ~segment:seg ~globals ~unknown_tables ~arrays ~classify file ~gadget:name ~arguments:[]
         | Qec_plan.Unit_gadget n,None ->
-            let x=Source_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
+            let x=Qec_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000 ~intern_data:true ~data_names:names ~outside
               ~record_names ~cell_needs ~call_values:slots ~globals ~unknown_tables ~arrays ~classify file ~gadget:n ~arguments:[] in
             if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
               let c=1+Option.value ~default:0 (Hashtbl.find_opt large n) in
@@ -750,26 +750,26 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(sh
       if Hashtbl.length outside > 0 then
         fail (Printf.sprintf "%s uses %d logical ancillas allocated in another unit" label (Hashtbl.length outside));
       let data w = match Hashtbl.find_opt names w with Some fb -> 2*global fb | None -> fail ("unnamed data wire in "^label) in
-      let events=Array.map (fun (e:Source_events.event) ->
+      let events=Array.map (fun (e:Prog_events.event) ->
         {e with quantum=Array.map (fun w -> if w land 1=0 then data w else w) e.quantum}) x.events in
       (* The gadget whose frame a run of statements runs in. *)
       let owner=match key with
         | Qec_plan.Unit_segment _ -> Some (String.sub label 0 (String.rindex label '#'))
         | Qec_plan.Unit_gadget _ -> None in
       let reg_index = function Qec_ast.CSyn -> 0 | Qec_ast.CRec -> 1 in
-      let record_id r : Longest_path.record_id = match Hashtbl.find_opt record_names r with
-        | Some (Source_events.Qec_frame w) -> if w land 1=0 then Wire_frame (data w) else Local
+      let record_id r : Unit_forms.record_id = match Hashtbl.find_opt record_names r with
+        | Some (Qec_events.Qec_frame w) -> if w land 1=0 then Wire_frame (data w) else Local
         | Some (Qec_band_read (reg,lo,hi)) -> Band_read (Option.get owner,reg_index reg,lo,hi)
         | Some (Qec_band_write (reg,lo,hi)) -> Band_write (Option.get owner,reg_index reg,lo,hi)
         | Some Qec_all_sources -> Program_all
         | Some (Qec_source _ | Qec_cell _) | None -> Local in
       (* a source cell: its register and whether it is origin-relative, its form *)
       let cell_of r = match Hashtbl.find_opt record_names r with
-        | Some (Source_events.Qec_source (c,o,b)) -> Some ((if c then 1 else 0)+(if o then 2 else 0),([],b))
+        | Some (Qec_events.Qec_source (c,o,b)) -> Some ((if c then 1 else 0)+(if o then 2 else 0),([],b))
         | Some (Qec_cell (c,coefficients,zero)) -> Some ((if c then 1 else 0),(coefficients,zero))
         | _ -> None in
       traced label (Array.length events);
-      let durations=Array.map (fun (e:Source_events.event) -> duration e.gate) events in
+      let durations=Array.map (fun (e:Prog_events.event) -> duration e.gate) events in
       let iid=register_placed cells lp ~label ~unit ~fixed ~needs:!cell_needs ~durations
         ~is_local:(fun w -> w land 1=1) ~record_id ~cell_of placement events in
       (* A run with a relocation key is found again by that key, which its
@@ -797,7 +797,7 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(sh
       "data_blocks",`Int (Hashtbl.length blocks);
       "unresolved_branches",`Int plan.interpreted.stats.unknown_branches]
       @ cells_summary cells ~fixed ~still ~relocated}) in
-  let record : Longest_path.record_key -> string option = function
+  let record : Unit_forms.record_key -> string option = function
     | K_band_read (_,reg,lo,hi) | K_band_write (_,reg,lo,hi) ->
         Some (Printf.sprintf "%s[%d,%d)" (if reg=0 then "syndrome" else "c") lo hi)
     | _ -> None in
@@ -805,7 +805,7 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose=[]) ?(loop_runs=false) ?(sh
     | Some body -> (try Qec_print.prog_lines "" 0 body with _ -> [])
     | None -> [] in
   let ticks,counts=walk_planned ~record ~statements lp pl in
-  let counts,local_ticks=Longest_path.split_local counts in
+  let counts,local_ticks=Unit_forms.split_local counts in
   let counts=List.map (fun (k,v) -> (match k with
     | 1 -> "syndrome_or_merge_rounds_events" | 2 -> "readout_events" | 3 -> "decode_events"
     | 4 -> "magic_requests_other" | 5 -> "magic_requests_ccz" | _ -> "ideal_events"),v) counts in

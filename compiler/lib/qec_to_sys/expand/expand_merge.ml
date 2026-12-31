@@ -146,7 +146,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     List.map (fun f -> match fold f.Qec_ast.logical with
       | Lit j -> (f, j, None)
       | l ->
-          let key = (is_port f, (if e.families = None then "" else f.Qec_ast.lfam), Sysc_lin.canon_key f.Qec_ast.patch) in
+          let key = (is_port f, (if e.families = None then "" else f.Qec_ast.lfam), Polynomial_forms.canon_key f.Qec_ast.patch) in
           let j = List.length (List.filter (( = ) key) !used) in
           used := key :: !used;
           if j >= (factor_code e f).Code.k then
@@ -327,7 +327,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
   let dispatched = List.exists (fun (_, _, sym) -> sym <> None) reps in
   let distinct (a : Qec_ast.lfactor) (b : Qec_ast.lfactor) =
     is_port a <> is_port b || (e.families <> None && a.Qec_ast.lfam <> b.Qec_ast.lfam) ||
-    (let ta, ca = Sysc_lin.exact (fold a.Qec_ast.patch) and tb, cb = Sysc_lin.exact (fold b.Qec_ast.patch) in
+    (let ta, ca = Exact_forms.exact (fold a.Qec_ast.patch) and tb, cb = Exact_forms.exact (fold b.Qec_ast.patch) in
      ta = tb && ca <> cb) in
   let separable = List.for_all (fun (f, _, sym) ->
     sym = None || List.for_all (fun (g, _, _) -> g == f || distinct f g) reps) reps in

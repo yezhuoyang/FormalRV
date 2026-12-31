@@ -13,7 +13,9 @@ open Formalrv_compile
 let check label ok = if not ok then failwith ("simplex points: " ^ label)
 
 let () =
-  let open Sysc_lin in
+  let open Linear_facts in
+  let open Farkas_certificates in
+  let reset = Sysc_lin.reset in
   reset ();
   let x k c : form = ([ ("x", k) ], c) in
   (* 1 <= x <= 5 *)

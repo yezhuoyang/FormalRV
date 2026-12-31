@@ -18,11 +18,11 @@ type loop = {body : Qec_ast.prog; at : t; finish : t}
 
 let loop ?(has_source = fun _ -> false) ~start ~pitch ~trip ~trips ~depth body =
   let at = advance ~start (scale trip pitch) in
-  let body = Qec_ast.shift_syn at.syndrome depth body in
-  let body = Qec_ast.shift_anc at.physical body in
-  let body = Qec_ast.shift_lanc at.logical depth body in
-  let body = Qec_ast.shift_rec at.records depth body in
-  let body = if at.source = Gexpr.Lit 0 then body else Qec_ast.shift_src ~has_source at.source body in
+  let body = Qec_shift.shift_syn at.syndrome depth body in
+  let body = Qec_shift.shift_anc at.physical body in
+  let body = Qec_shift.shift_lanc at.logical depth body in
+  let body = Qec_shift.shift_rec at.records depth body in
+  let body = if at.source = Gexpr.Lit 0 then body else Qec_shift.shift_src ~has_source at.source body in
   {body;at;finish=advance ~start (scale trips pitch)}
 
 let call ~start ~bindings ~self_rank widths =
