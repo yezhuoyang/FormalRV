@@ -138,6 +138,7 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - Python: `compile(code="surface")`, a machine for another distance, `if c[0]:`, a noise profile that does not exist and a
   constant that is no probability, as in `done.noise(p=2)`, are each told what to write. Before, `p=2` gave a report
   without the physical circuit. A size above the largest number of the compiler is named as such.
+- Python: a `.sysprog` compiled with another machine than the one it states says that the other one is not used.
 - Python: the data rates of `machines.example(block)` grow with the block. Before, they stayed those of distance 3, and
   from distance 11 on the machine could not run a CNOT. Runtimes on `example(25)` are a little shorter than before.
 - A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.

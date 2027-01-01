@@ -51,6 +51,11 @@ MISSING_VALUE = (
     "(in Python, `point={{prog.param.{0}: 4}}`)"
 )
 UNUSED = "the size `{0}` has a value and the program does not use it"
+OWN_MACHINE = (
+    "the `.sysprog` states its own machine and is checked on that one; the other machine, given "
+    "here, is not used: compile the `.qec` for it"
+)
+MACHINE = re.compile(r"^machine \{[^}]*\}", re.M)
 STAGE_TITLES = {
     "prog-qppm": ".prog → .qppm",
     "qppm-qec": ".qppm → .qec",
@@ -483,6 +488,9 @@ class _Run:
         self.check(
             self.file("sysprog"), "--json", "--validate-resources", "--exact-footprints", *inputs
         )
+        stated, other = map(MACHINE.search, (layers["sysprog"], options["machine"]))
+        if stated and other and stated[0].split() != other[0].split():
+            self.remark("vm", OWN_MACHINE, layer="sysprog", severity="info")
 
 
 def compile_text(
@@ -549,4 +557,4 @@ def _placed(diagnostic: Mapping, document: Document) -> str:
     if not (line and diagnostic["layer"] == document.layer):
         return message
     place = document.place_of(line) if isinstance(document, Source) else f"line {line}"
-    return f"{place}: {message}" if place else message
+    return f"{place}: {message.removeprefix(f'line {line}: ')}" if place else message

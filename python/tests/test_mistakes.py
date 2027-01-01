@@ -136,6 +136,11 @@ def test_a_number_above_the_largest(toolchain):
         program(lambda prog: toffolis(prog, 10**12)).compile(machines.EXAMPLE)
 
 
+def test_a_line_is_named_once(toolchain):
+    with pytest.raises(CompileError, match=r"^line 1: `program main\[q: 1\]:` begins no part"):
+        Document("qppm", "program main[q: 1]:\n  H(0)\n").compile()
+
+
 def test_of_two_writes_the_second_is_named(toolchain):
     with pytest.raises(CompileError, match="`0` is written twice") as refused:
         program(twice).compile(machines.EXAMPLE)

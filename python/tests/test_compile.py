@@ -59,6 +59,15 @@ def test_a_listing_is_replayed_as_written(machine):
     assert verdict.valid and verdict.qubits == 2
 
 
+def test_a_listing_keeps_its_machine(machine):
+    """A listing is timed for one machine; that another one is not used is told."""
+    listing = reset().compile(machine).sys
+    assert "note: " not in str(listing.compile(machine))
+    done = listing.compile(replace(machine, classical_data_bandwidth=1))
+    assert done.verdict.valid
+    assert "note: the `.sysprog` states its own machine" in str(done)
+
+
 def test_a_gadget_on_blocks_costs_what_the_compiled_program_costs(machine):
     by_hand = two_t_states().compile(machine).verdict
     compiled = joint_measurement().compile(machine).verdict
