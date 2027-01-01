@@ -3,8 +3,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # The record discipline of a listing (checker L3)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.7.  OCaml: `compiler/lib/qec_to_sys/sysc_listing.ml`
-(`cancel`, `starts_at`).
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.7.  OCaml:
+`compiler/lib/qec_to_sys/listing/sysc_listing.ml` (`cancel`, `starts_at`).
 
 A decode must read exactly the bits that were written for it.  The checker matches a group of
 decode bands against a group of write bands of one register.  Both groups are *chains* from one
@@ -114,8 +114,8 @@ theorem check_sound : ∀ (bs : List Band) (b e : ℕ), check b bs e = true → 
 
 P6 splits a request of `count` ancillas at `base` into batches of at most `L`: trip `v` requests
 `min L (count - v * L)` qubits at `base + v * L`, for `[count ≥ 1] + (count - 1) / L` trips
-(`Ancilla_prepare.make`; recognized by `Sysc_keep.batch_of`).  The batches are a chain from `base`
-to `base + count`: they tile the requested range exactly. -/
+(`Ancilla_prepare.make`; recognized by `Operation_keys.batch_of`).  The batches are a chain from
+`base` to `base + count`: they tile the requested range exactly. -/
 
 /-- Appending a band that starts where the chain ends, or is empty. -/
 theorem Chained.snoc {b e lo len : ℕ} {bs : List Band} (h : Chained b bs e)

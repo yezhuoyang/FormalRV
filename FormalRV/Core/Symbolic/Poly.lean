@@ -36,7 +36,7 @@ Every function is a `List.foldl` or a match, never `termination_by`, and a sum m
 in one pass (§4). Sortedness, positivity and absence of repeats are maintained by construction:
 `cancel` removes what it finds, so `cancel_eval` holds for any two lists. The order buys canonicity
 of the printed form; soundness never depends on it. `norm_eval` is the Lean form of the compiler's
-rule (`compiler/lib/expr/gexpr.ml`) that a printer-side simplification must never claim two
+rule (`compiler/lib/expr/gexpr/gexpr.ml`) that a printer-side simplification must never claim two
 different expressions are one.
 -/
 

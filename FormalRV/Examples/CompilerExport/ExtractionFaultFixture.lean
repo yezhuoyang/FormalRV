@@ -4,7 +4,7 @@ import FormalRV.QParamQEC.Syntax
 /-!
 # The Steane code and one extraction round
 
-Data reflected from Code.steane and the actual Rules2.surface_round output.
+Written by the compiler: the code `Code.steane` and one round of its checks.
 -/
 
 namespace FormalRV.CompilerExportTests.ExtractionFaultFixture

@@ -1,7 +1,7 @@
 import FormalRV.Compile.Admission.QecCallProjection
 
 /-!
-# Structural family admission before R2 erases family actuals
+# Structural family admission before the calls lose their family arguments
 
 This ABI has no family relocation operand, so family arguments must be identity bindings: `identity`
 decides `IdentityBinding` (`identity_iff`), and on such calls the family-aware `project` agrees with

@@ -4,7 +4,7 @@ import Mathlib.Order.Basic
 /-!
 # Dependences keep program order in time (checker C6, dependences)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Sysc_keep.c6_order`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Scope_order.c6_order`.
 
 The checker walks a scope's operations in program order with, per cell (a qubit, or a record
 bit), the latest end of the earlier writes and the latest end of the earlier reads.  An

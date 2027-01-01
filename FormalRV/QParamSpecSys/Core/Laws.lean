@@ -394,7 +394,7 @@ def DurationsPositive (P : SysParams) : Prop :=
   0 < P.gate1qNs ∧ 0 < P.gate2qNs ∧ 0 < P.measureNs ∧ 0 < P.resetNs ∧
     0 < P.routeLatencyNs ∧ 0 < P.decoderLatencyNs ∧ 0 < P.magicLatencyNs ∧ 0 < P.frameUpdateNs
 
-/-- A release is a zero-duration liveness event, matching the emitted R2 schedule.
+/-- A release is a zero-duration liveness event, as in a `.sysprog` listing.
 All other operations occupy a service interval. -/
 def ServiceKind : SysOpKind → Prop
   | .releaseAncilla _ => False

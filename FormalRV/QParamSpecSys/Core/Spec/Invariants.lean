@@ -439,11 +439,10 @@ ancilla space is refused.
 **The dedup is gone and that is sound, not a shortcut.**  The previous form kept a live list and
 filtered `!acc.1.contains s` on every open — O(n²), and at 49,696 live sites it does not return.  It
 was also a no-op: ancillas at this layer are SSA (`SysProg.lean`: *"every ancilla the listing
-touches gets a fresh index and none is ever reallocated"*), enforced upstream by
-`compiler/lib/legacy_r2/ssa_check.ml`, so no index is ever opened twice and the filter never removed
-anything. Counting intervals instead is exact under that invariant and linear.
-If SSA is ever violated this over-counts rather than under-counts — the safe direction for a
-demand figure, and the violation is a defect the SSA checker exists to catch upstream. -/
+touches gets a fresh index and none is ever reallocated"*), so no index is ever opened twice and the
+filter never removed anything. Counting intervals instead is exact under that invariant and linear.
+If SSA is ever violated this over-counts rather than under-counts — the safe direction for a demand
+figure. -/
 
 /-- Liveness windows retain whether an operation is under a runtime guard. The time and
 operation are unchanged; this provenance is used only to prevent conditional closes from
@@ -492,7 +491,7 @@ def peakLiveTagged (env : String → Nat) (ws : List (Window × Bool)) : Nat :=
       + (o.work.map (fun q => width q 1)).foldl (· + ·) 0
     -- A `measure` retires a qubit: an ancilla is live between its request and its measurement.
     -- `consumes` is not in the grammar, and `Parser.lean` sets it to `[]` on every parsed
-    -- operation. `compiler/lib/syntax/sys_ast.ml` states the rule: *"`measure`
+    -- operation. `compiler/lib/syntax/sys/sys_ast.ml` states the rule: *"`measure`
     --   consumes what it measures, and every virtual resource is single-assignment, so nothing is
     --   ever handed back."*  So a `measure` retires the sites it names, and the sweep closes there.
     -- `o.consumes` is still added, not dropped: it is empty on every parsed listing, but a

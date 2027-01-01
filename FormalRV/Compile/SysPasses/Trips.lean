@@ -3,7 +3,7 @@ import Mathlib.Tactic
 /-!
 # Dependent operations of different trips keep their order (checker C6, trips)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` F32.  OCaml: `Sysc_keep.c6_trips`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` F32.  OCaml: `Trip_order.c6_trips`.
 
 A loop of `n` trips every `P`: operation `x` of the body runs in trip `k` from
 `start x + k * P` to `fin x + k * P`, on the cells `cells x k`.  The checker compares trip `v`
@@ -71,7 +71,7 @@ theorem trips_ordered_indexed (start fin : Op → ℕ → ℕ) (cells : Op → �
   have : (k + (d + 1)) * P = k * P + (d + 1) * P := by ring
   omega
 
-/-- Trips that run one after another (`Sysc_keep.sequential_loop`): every operation of trip
+/-- Trips that run one after another (`Trip_order.sequential_loop`): every operation of trip
 `k + 1` starts after every operation of trip `k` ends, and each operation ends no earlier than it
 starts; then every operation of a later trip starts after every operation of an earlier one ends,
 whatever their cells. -/

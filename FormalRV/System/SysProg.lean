@@ -263,7 +263,7 @@ def pauliCode : String → Option Nat
 
 /-- `data[3]`, `ancilla[0]`, `data[lo:hi]` — the register is spelled out on every line.
 
-Each register has one name, spelled out, as in the compiler (`compiler/lib/syntax/sys_ast.ml`,
+Each register has one name, spelled out, as in the compiler (`compiler/lib/syntax/sys/sys_ast.ml`,
 `reg_pretty`).
 
 A site may be a run.  `site_list_pretty` collapses a maximal consecutive run into

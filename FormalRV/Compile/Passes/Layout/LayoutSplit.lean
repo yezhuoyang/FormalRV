@@ -5,7 +5,8 @@ import FormalRV.Compile.Passes.Layout.LayoutDerive
 # S6 and S7 as functions: the parts shared by every family table
 
 Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twins:
-`compiler/lib/qppm_to_qec/lower_resolve.ml`, `compiler/lib/qppm_to_qec/lower_alloc.ml`.
+`compiler/lib/qppm_to_qec/lowering/lower_resolve.ml`,
+`compiler/lib/qppm_to_qec/lowering/lower_alloc.ml`.
 
 Resolution makes `derive`'s def-use choices on VQEC and returns VQECᴿ: the bracket of a symbolic
 branch and the names of its loops (`rv_g⟨n⟩`, `rv_e⟨n⟩`), a descending loop's counter

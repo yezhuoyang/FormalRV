@@ -105,7 +105,7 @@ theorem presence_count (x c : ℕ) : (N : ℕ) → sumBelow (fun k => 1 - (1 - (
       simp only [sumBelow, presence_count x c N]
       omega
 
-/-! ### Dyadic quotients and telescoping steps (`dyadic-clocks`, `Sysc_schedule.dyadic_facts`) -/
+/-! ### Dyadic quotients and telescoping steps (`dyadic-clocks`, `Loop_clocks.dyadic_facts`) -/
 
 /-- A doubled numerator over a doubled power. -/
 theorem dyadic_double (A e : ℕ) : (2 * A) / 2 ^ (e + 1) = A / 2 ^ e := by

@@ -245,7 +245,7 @@ def parseKind : List String → Option (SysOpKind × List String)
       some ((if negative then .ppmRotateNeg e m r bt else .ppmRotate e m r bt), rest)
   | "route" :: rest                   => some (.route, rest)
   -- The three that give a resource back.  Without them `peak_routes` and `peak_qubits`
-  --   never come down, which is exactly the defect the compiler records at its own `R2.2`.
+  --   never come down.
   | "pauli_frame_update" :: rest      => some (.pauliFrameUpdate, rest)
   -- A gate is named, and the name is the opcode: `H`, `CNOT`.  The numeric id survives only
   --   inside the IR, where the table lives; `gate1q gate=0` told a reader nothing.

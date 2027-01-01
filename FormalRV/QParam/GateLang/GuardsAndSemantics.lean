@@ -61,9 +61,9 @@ def Circ.reverseOk : Circ → Bool
 
 `Circ.reverseOk` refuses `.call`, because it does not know the callee. `Circ.reverseDOk` admits it,
 because `Circ.reverse` flips the direction on the name and the reversal happens where the body is
-inlined. It is the guard for an `uncompute` in a program, where `reverseClosureOk`
-(`FormalRV/QParamSpec/Parser.lean`) checks the callees too. Do not weaken `reverseOk` to admit
-calls: its users rely on it to exclude them.
+inlined. It is the guard for an `uncompute` in a program, where `reversible`
+(`FormalRV/QParamSpec/Parser/FileAndChecks.lean`) checks the callees too. Do not weaken `reverseOk`
+to admit calls: its users rely on it to exclude them.
 
 Both refuse `Rz`: `Rz q k` denotes `diag(1, e^{−iπ/2^k})` with a fixed sign, and its conjugate is
 not an `Rz`. -/

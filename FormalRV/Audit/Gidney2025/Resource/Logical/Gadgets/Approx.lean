@@ -29,8 +29,7 @@ open FormalRV.QParam (elabAt)
 /-! ### §32a The parsed bodies of `gPrimes` and `gApproxModexp`
 
 `gPrimes` has no `spec` block.  It is one of the 52 gadgets and not one of the 25 `resource`
-blocks; it exists because `firstOriginsX` refuses a `for` loop as a `surelyOrigin`, so the loop had
-to become a unit of its own.  It therefore gets a pricing lemma and no column. -/
+blocks.  It therefore gets a pricing lemma and no column. -/
 
 /-- The body of `gPrimes` with `cb` for its parameter. -/
 def primesBody (cb : GExpr) : Circ :=

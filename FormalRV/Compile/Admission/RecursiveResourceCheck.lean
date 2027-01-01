@@ -142,7 +142,7 @@ theorem Certificate.child_width (c : Certificate r) (args : List IdxExpr)
   rw [c.width row member, c.cost_preserved args edge row member,
     c.rank_decreases args edge]
 
-/-- The caller-rank guard used by `Rules1.lower_in` for self-call reservations.
+/-- The caller-rank guard used by `Statement_lowering.lower_in` for self-call reservations.
 At zero depth the call cannot run; reserving its positive base-case width is unsound
 when a subsequent operation lands beyond the caller's frame. -/
 def reserve (rank width : IdxExpr) : IdxExpr :=

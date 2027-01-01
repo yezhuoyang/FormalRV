@@ -302,9 +302,8 @@ structure Alloc where
   cmap : List (Nat × Nat)
   /-- next unbound higher-program record (the `c` register), 0-based in measurement order.
       A second counter, not a slice of `slot`: the two registers are independent and both start
-      at 0.  `GRAMMAR.md` §9.6 hands surface slots out in time order, and `Err.slotOutOfOrder`
-      enforces it, so counting source measurements in program order reproduces exactly the `c[j]`
-      the author wrote. -/
+      at 0.  Counting source measurements in program order gives the `c[j]` that the author wrote
+      where the program writes its slots in time order. -/
   recIdx : Nat := 0
   deriving Repr
 

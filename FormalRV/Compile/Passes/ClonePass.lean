@@ -4,8 +4,8 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The clone pass: soundness
 
-OCaml: `compiler/lib/qppm_to_qec/clone_by_family.ml` (`Lower_passes.compile`, automatic under a
-layout).
+OCaml: `compiler/lib/qppm_to_qec/source/clone_by_family.ml` (`Lower_passes.compile`,
+automatic under a layout).
 
 A gadget that two code families need is copied, once per family, under new names `g__F`, and each
 call site is sent to the copy of its own family.  Every copy has its source's parameters and its

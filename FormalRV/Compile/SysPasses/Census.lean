@@ -3,7 +3,7 @@ import FormalRV.Compile.SysPasses.Keep
 /-!
 # The demand census counts executed operations (checker L2)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.7.  OCaml: `Sysc_listing.listing_census`,
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.7.  OCaml: `Work_census.listing_census`,
 `qec_census`, `demand`.
 
 L2 compares, per unit and per kind of work (extraction rounds, decoded bits, magic requests,

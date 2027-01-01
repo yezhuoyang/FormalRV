@@ -4,7 +4,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The general-basis move of the streaming pass: soundness
 
-OCaml: `compiler/lib/qppm_passes/stream_z.ml` (`move_sequence`, `rewrite_span`),
+OCaml: `compiler/lib/qppm_passes/stream/stream_z.ml` (`move_sequence`, `rewrite_span`),
 `Ppm_transfer.split_z_at`, `erase_z_branch_at`.  Design:
 `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5.
 

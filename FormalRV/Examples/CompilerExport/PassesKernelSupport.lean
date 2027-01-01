@@ -533,8 +533,8 @@ elaborating).  The literal is not trusted: `validateHygienicFileWith` checks eve
 These parts also take the optional passes the printed file was compiled with (`FileOpts`): the
 readout width of `dead-port-read` and the fusions, as the evaluation harnesses set them. -/
 
-/-- R1's readout width (`Rules1.dead_port_readout`): one logical qubit, and the logical-0
-representative of the kind uniform and positive; the width is its support. -/
+/-- R1's readout width (`Measurement_lowering.dead_port_readout`): one logical qubit, and the
+logical-0 representative of the kind uniform and positive; the width is its support. -/
 def readoutOf (code : FormalRV.QParamQEC.Syntax.CodeBlock) (kind : FormalRV.PPM.Prog.PKind) :
     Option Nat :=
   if code.k != 1 then none else

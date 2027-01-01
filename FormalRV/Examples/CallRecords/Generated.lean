@@ -5,8 +5,8 @@ import FormalRV.Compile.Artifact.ArtifactText
 # Exported QEC target of the call-records example
 
 This module holds, as data, the QEC `target` file of the call-records example (a merged measurement
-whose record the gadget `futureRead` reads later) and its `scratchIndices`, as exported by
-`compiler/test/r2_record_reservation.ml`.
+whose record the gadget `futureRead` reads later) and its `scratchIndices`, as the compiler wrote
+them.
 -/
 
 namespace FormalRV.Examples.CallRecords

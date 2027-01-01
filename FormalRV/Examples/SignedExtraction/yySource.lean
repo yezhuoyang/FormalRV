@@ -4,7 +4,7 @@ import FormalRV.QParamQEC.Syntax
 # Two-qubit YY code of the signed-extraction example
 
 This module holds, as data, the `code` of the `yy` signed-extraction example: a two-qubit code with
-the single stabilizer YY, exported by `compiler/test/signed_extraction.ml`.
+the single stabilizer YY.
 -/
 
 namespace FormalRV.Examples.SignedExtraction.yy

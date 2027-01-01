@@ -508,7 +508,7 @@ theorem runRepeatedExtractedWithParents_eq_source (parents : List (Matrix d d �
   rw [hfinal, runExtractedWithParents_eq_source parents P _ hP b hpast]
   exact sourceBranch_dataRounds P ρ hInv b preceding
 
-/-- The R2 schedule order: repeat the new checks first, then perform the parent-check
+/-- The order of the compiler's schedule: repeat the new checks first, then perform the parent-check
 schedule, then split. The earlier new-check outcomes are internal; the last pair is retained. -/
 noncomputable def runRepeatedThenParents (parents : List (Matrix d d ℂ))
     (preceding : Nat) (P ρ : Matrix d d ℂ) (b : Bool) : Matrix d d ℂ :=

@@ -5,7 +5,7 @@ import FormalRV.QParamQEC.IdxExpr
 # Executable QEC syntax
 
 This module defines the executable QEC syntax, the information-bearing image of
-`compiler/lib/syntax/qec_ast.ml`: bands and logical factors (`Band`, `LFactor`, `LTarget`),
+`compiler/lib/syntax/qec/qec_ast.ml`: bands and logical factors (`Band`, `LFactor`, `LTarget`),
 classical registers and selectors (`CReg`, `CSel`), merged blocks, splits and extractions
 (`MergedBlock`, `SplitSite`, `ExtractSite`), statements and programs (`Stmt`, `Prog`, with
 `Prog.spine`), gadgets (`Gadget`, `Formal`, `Totals`), signed code rows and code declarations
@@ -246,7 +246,7 @@ end CodeOper
 
 /-- A named check phase of a code block (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1): the
 checks `stabs[lo, hi)`, extracted once every `period` rounds. The period is an expression over
-the program's parameters. The mirror of `Code.phase` in `compiler/lib/syntax/code.ml`. -/
+the program's parameters. The mirror of `Code.phase` in `compiler/lib/syntax/code/code.ml`. -/
 structure CodePhase where
   name : String
   period : IdxExpr

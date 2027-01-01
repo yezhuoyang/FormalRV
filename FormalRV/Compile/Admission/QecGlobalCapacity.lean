@@ -11,8 +11,8 @@ module checks that the file's capacities (`capacities`) are `stable` under every
 loop binder, so call substitution and loops leave them unchanged (`call_preserves`,
 `loop_preserves`). `check` and `checkFile` are sound for the predicate `Safe` (`check_sound`,
 `file_safe`), which gives the dimensions at every call (`Safe.call_dimensions`,
-`Safe.declared_call_dimensions`). This mirrors the OCaml check on the final R1 artifact and before
-R2 inserts maintenance.
+`Safe.declared_call_dimensions`). This mirrors the check that the OCaml compiler makes on
+its `.qec` program.
 -/
 
 namespace FormalRV.Compile.QecGlobalCapacity

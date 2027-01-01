@@ -4,8 +4,9 @@ import FormalRV.Compile.Passes.Layout.LayoutRules
 /-!
 # The optional passes `fuse-cx`, `fuse-cz` and `fuse-hcxh` on VQEC
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.11.  OCaml: `compiler/lib/qppm_to_qec/lower_fuse.ml`,
-which reproduces R1's `fusable_cx` (`Rules1.spine_take`, `Rules1.match_fused`).
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.11.  OCaml:
+`compiler/lib/qppm_to_qec/lowering/lower_fuse.ml`, which reproduces R1's `fusable_cx`
+(`Fused_two_qubit.spine_take`, `Fused_two_qubit.match_fused`).
 
 At every node, the first seventeen items of the node's statement spine are ppmc's `CX` pattern
 (three `|Y+⟩` quarter rotations on `Z_c X_t`, `Z_c`, `X_t`) or its `CZ` pattern (on `Z_c`,
@@ -40,9 +41,9 @@ def size : VProg → Nat
   | .ite _ a b => size a + size b + 1
   | _ => 1
 
-/-- `Rules1.spine_take`: the first `k` items of the statement spine and the rest; a left-nested
-sequence is reassociated as it is taken.  With `nop` (R1 with `fuse-cx-pair`), a `skip` at the
-head of a sequence is no item.  `fuel` bounds the steps. -/
+/-- `Fused_two_qubit.spine_take`: the first `k` items of the statement spine and the rest; a
+left-nested sequence is reassociated as it is taken.  With `nop` (R1 with `fuse-cx-pair`), a `skip`
+at the head of a sequence is no item.  `fuel` bounds the steps. -/
 def spineTake (nop : Bool) : Nat → Nat → VProg → Option (List VProg × VProg)
   | _, 0, p => some ([], p)
   | 0, _ + 1, _ => none

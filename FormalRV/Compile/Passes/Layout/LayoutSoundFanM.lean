@@ -6,7 +6,7 @@ import FormalRV.Compile.Passes.Layout.LayoutSoundFanM.PrintedFanBlock
 # L5 over a family table: the fan-out (`fuse-fanout`)
 
 Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.5. OCaml: `Lower_fuse.match_fan`,
-`Lower_alloc.fan_block`.
+`Alloc_blocks.fan_block`.
 
 The pass replaces the loop `for v in [lo, hi): if g: <ppmc's CX(c, t(v))>` (`fanV`) by one
 lattice-surgery CNOT from `c` onto the product of the selected targets. Its second surgery merges

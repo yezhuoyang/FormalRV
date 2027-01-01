@@ -138,9 +138,9 @@ It is conjoined to the parse in `LookupW` below.
 `holdsIn`'s `allLt` arm is literally `∀ x, x < b.eval … → holdsIn ((v,x) :: env) …`).
 `FormalRV/QParamSpec/Parser.lean` conditions its `Err.specArrayRead` refusal on the file's `arrays`
 line: a read of a declared array is admitted, an undeclared name is refused.  Both directions are
-controls in `FormalRV/QParamSpec/ParserCheck.lean` ((ii), (ii-b), (ii-c)), differing in exactly one
-header line.  `LookupW` below passes the real supplier `lookupAenv tbl`, not `[]`, since
-`GExpr.eval`'s `.idx` arm silently returns `0` for an absent table.
+fixtures in `FormalRV/QParamSpec/Parser/Fixtures.lean`.  `LookupW` below passes the real supplier
+`lookupAenv tbl`, not `[]`, since `GExpr.eval`'s `.idx` arm silently returns `0` for an absent
+table.
 
 The two names must agree, and nothing errors if they do not.  `LookupLegacy.prog` declares
 `arrays  T`; `lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`.  Both are the string `"T"`.  Were
