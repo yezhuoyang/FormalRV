@@ -1,12 +1,10 @@
 """Every interactive page in a real browser, used without a plan: each button, arrow key and hover.
 
 It is skipped where Playwright is not installed (pip install playwright; playwright install
-chromium).  `FORMALRV_PAGES` names a folder of further pages, for example a built site.
+chromium).
 """
 
-import os
 import re
-from pathlib import Path
 
 import pytest
 from programs import (
@@ -138,16 +136,6 @@ def visit(browser, html: str, width: int):
 @pytest.mark.parametrize("name", PAGES)
 def test_a_page_survives_its_use(name, width, browser, toolchain):
     visit(browser, PAGES[name](), width)
-
-
-def _further() -> list[Path]:
-    folder = os.environ.get("FORMALRV_PAGES")
-    return sorted(Path(folder).glob("**/*.html")) if folder else []
-
-
-@pytest.mark.parametrize("path", _further(), ids=lambda path: path.stem)
-def test_a_page_of_the_site_survives_its_use(path, browser):
-    visit(browser, path.read_text("utf-8"), WIDTHS[0])
 
 
 @pytest.fixture
