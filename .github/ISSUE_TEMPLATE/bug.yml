@@ -13,6 +13,6 @@ body:
     id: revision
     attributes:
       label: Revision
-      description: Output of `git rev-parse --short HEAD`, and your operating system.
+      description: "Of the Python package: `formalrv.__version__`. Of a checkout: `git rev-parse --short HEAD`. And your operating system."
     validations:
       required: true

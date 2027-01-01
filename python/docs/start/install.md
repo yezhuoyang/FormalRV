@@ -38,6 +38,13 @@ def hello():
 prog.compile(frv.machines.EXAMPLE).verdict
 ```
 
+`frv.__version__` is the version that you have.
+
+:::{note}
+On Windows, Python writes files and pipes in an old encoding, which has no `→` and no `⟩`. To send printed results to a
+file, as in `python program.py > out.txt`, set `$env:PYTHONUTF8 = "1"` first.
+:::
+
 ## Add Lean
 
 Everything works without Lean, except to prove something new. These need a FormalRV checkout with a built library:

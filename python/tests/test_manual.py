@@ -1,7 +1,8 @@
-"""The manual for AI agents: all its code runs, and shows what it says."""
+"""What the package says of itself: all code in the manual for AI agents runs, as it says."""
 
 import ast
 import re
+from importlib import metadata
 
 import pytest
 
@@ -25,6 +26,16 @@ def run(text: str) -> object:
             if show := getattr(shown, "_repr_html_", None):
                 assert show()
     return shown
+
+
+def test_the_version(monkeypatch):
+    def not_installed(name):
+        raise metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(metadata, "version", lambda name: f"1.2.3 of {name}")
+    assert formalrv.__version__ == "1.2.3 of formalrv"
+    monkeypatch.setattr(metadata, "version", not_installed)
+    assert formalrv.__version__ == "unknown"
 
 
 def test_topics():
