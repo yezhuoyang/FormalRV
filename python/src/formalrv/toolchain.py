@@ -10,6 +10,8 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
+from collections.abc import Mapping, Sequence
 from functools import cache
 from pathlib import Path
 
@@ -56,18 +58,48 @@ def locate(name: str) -> Path:
     )
 
 
+def call(
+    command: Sequence[str],
+    *,
+    folder: str | Path | None = None,
+    variables: Mapping[str, str] | None = None,
+    limit: float | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """Run a program to its end and return what it printed. An interrupt ends the program too.
+
+    `variables` are added to those of the environment, and `limit` is in seconds.
+    """
+    start = time.monotonic()
+    with subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding="utf-8",
+        errors="replace",
+        cwd=folder,
+        env={**os.environ, **(variables or {})},
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    ) as process:
+        try:
+            while True:
+                try:  # short waits: else Windows keeps an interrupt back until the program ends
+                    out, err = process.communicate(timeout=0.1)
+                    return subprocess.CompletedProcess(command, process.returncode, out, err)
+                except subprocess.TimeoutExpired:
+                    if limit is not None and time.monotonic() - start > limit:
+                        raise
+        except BaseException:
+            process.kill()
+            process.wait()  # `Popen` itself does not wait after an interrupt
+            raise
+
+
 def run(name: str, *arguments, limit: float | None = None) -> subprocess.CompletedProcess[str]:
     """Run the program of one stage and return what it printed; `limit` is in seconds."""
+    command = [str(locate(name)), *map(str, arguments)]
     try:
-        return subprocess.run(
-            [str(locate(name)), *map(str, arguments)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            cwd=os.environ.get("FORMALRV_HOME") or None,
-            timeout=limit,
-        )
+        return call(command, folder=os.environ.get("FORMALRV_HOME") or None, limit=limit)
     except subprocess.TimeoutExpired:
         message = f"{name} did not finish within {limit:g} s"
         return subprocess.CompletedProcess(name, 1, "", message)

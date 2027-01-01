@@ -10,7 +10,7 @@ import html
 import json
 import os
 import re
-import subprocess
+import shutil
 import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -21,7 +21,7 @@ from .dirac import State
 from .document import Document
 from .proof import Proof
 from .proving import Claim, Statement, main_program
-from .toolchain import ToolchainError
+from .toolchain import ToolchainError, call
 
 LIBRARY = Path(".lake/build/lib/lean")
 STANDARD_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
@@ -473,19 +473,29 @@ class Lean:
     def _is_built(self, module: str) -> bool:
         return (self.home / LIBRARY / (module.replace(".", "/") + ".olean")).exists()
 
+    @cached_property
+    def _lean(self) -> tuple[str, dict[str, str]]:
+        """Lean's program and the variables with which it finds the library.
+
+        Lean is not started as `lake env lean`: on Windows that one would stay, with its memory,
+        when Python is killed.
+        """
+        lake = shutil.which("lake")
+        if not lake:
+            raise ToolchainError("lake is not installed; see https://lean-lang.org/install/")
+        done = call([lake, "env"], folder=self.home)
+        known = dict(line.split("=", 1) for line in done.stdout.splitlines() if "=" in line)
+        if done.returncode or "LEAN" not in known:
+            raise LeanError((done.stderr or done.stdout).strip() or "`lake env` names no Lean")
+        return known["LEAN"], {name: known[name] for name in ("LEAN_PATH", "LEAN_SYSROOT")}
+
     def _run(self, text: str) -> tuple[list, list]:
         """Elaborate a file in the checkout: the results it prints and the errors."""
+        lean, variables = self._lean
         with tempfile.TemporaryDirectory(prefix="formalrv-") as folder:
             path = Path(folder) / "Query.lean"
             path.write_text(text, encoding="utf-8", newline="\n")
-            done = subprocess.run(
-                ["lake", "env", "lean", "--json", str(path)],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                cwd=self.home,
-            )
+            done = call([lean, "--json", str(path)], folder=self.home, variables=variables)
         messages = [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]
         errors = [message for message in messages if message["severity"] == "error"]
         if done.returncode and not errors:

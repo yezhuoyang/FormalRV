@@ -91,6 +91,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 
 ### Fixed
 
+- Python: an interrupt ends a compile or a Lean check at once, on Windows too. There, Lean stayed in memory for ever when
+  the kernel was restarted during a check; now it ends.
 - The compiler accepts a program whose number of qubits is a sum with a size, such as `2*n + 1`.
 - A gadget called at a shifted place, `maj() @ shift(i)`, compiles down to a `.sysprog` under explicit maintenance, which
   the Python package uses. Before, its idle rounds left the register and the resource VM refused the listing. No
