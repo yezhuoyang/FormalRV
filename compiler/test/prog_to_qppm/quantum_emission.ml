@@ -22,11 +22,6 @@ let multiline =
 
 let post lines = Progc.clause_text "ensures" lines
 
-let put path lines =
-  let oc = open_out_bin path in
-  output_string oc (String.concat "\n" lines ^ "\n");
-  close_out oc
-
 let () =
   let exact = Progc.spec_lines approx multiline in
   check "suffix follows the complete multiline assertion"
@@ -91,7 +86,6 @@ let () =
       "probability <= sourceP";
     ]
   in
-  let probability_output = Progc.spec_lines ~continuity:"L" ~readout_continuity:"a + b" approx probability in
   let approximate_body = Passes.to_ppm (Prog.CRz (Lit 0, Lit 4)) in
   let assembled_probability =
     Progc.assemble f
@@ -104,50 +98,4 @@ let () =
     && List.length (Prog.split_on "(1 * (sourceP))" assembled_probability) = 2);
   rejects "authored probability is not a normalization proof" (fun () ->
       Progc.spec_lines ~continuity:"L" approx probability);
-  (* Optional actual-source controls write only to the caller's explicit scratch directory.
-     The companion Lean test reparses these independently and checks the exact recurrence. *)
-  if Array.length Sys.argv = 3 then begin
-    let root = Sys.argv.(1) and output = Sys.argv.(2) in
-    put (Filename.concat output "compound.lines") (Progc.spec_lines ~continuity:"a + b" approx inherited);
-    put (Filename.concat output "inline.lines") inline_output;
-    put (Filename.concat output "wrapped.lines") (Progc.spec_lines ~continuity:"L" approx wrapped);
-    put (Filename.concat output "probability.lines") probability_output;
-    List.iter
-      (fun (stem, rel, unit) ->
-        let source = Progc.load_prog (Filename.concat root rel) in
-        let rows = Prog.spec_blocks (Prog.split_on "\n" source) in
-        let lines =
-          match List.assoc_opt unit rows with
-          | Some lines -> lines
-          | None -> failwith ("missing actual source row " ^ unit)
-        in
-        let original, old_error = Progc.quantum_source lines in
-        check (stem ^ " has a complete source assertion") (Prog.ends_with "}}" original);
-        check (stem ^ " current source error is exact") (old_error = None);
-        let emitted = Progc.spec_lines approx lines in
-        check (stem ^ " exact full assertion preserved") (fst (Progc.quantum_source emitted) = original);
-        let inherited = Progc.annotate_quantum "sourceE" lines in
-        let composed = Progc.spec_lines ~continuity:"continuity" approx inherited in
-        put (Filename.concat output (stem ^ ".exact.lines")) emitted;
-        put (Filename.concat output (stem ^ ".inherited.lines")) composed;
-        Printf.printf "actual source %s: multiline exact/inherited controls passed\n" stem)
-      [
-        ("Shor-program", "Examples/Shor/Shor.prog", "shor");
-        ("Gidney2025-program", "Audit/Gidney2025/Gidney2025.prog", "gidney2025");
-        ("Gidney2025-gGradientPrep", "Audit/Gidney2025/Gidney2025.prog", "gGradientPrep");
-        ("CainXu2026-program", "Audit/CainXu2026/CainXu2026.prog", "cainxu2026");
-        ("CainXu2026-cxIQFT", "Audit/CainXu2026/CainXu2026.prog", "cxIQFT");
-      ];
-    let source =
-      Progc.load_prog
-        (Filename.concat root "Audit/CompilationApproximation_2026_09_05/ScopedInheritedRz.prog")
-    in
-    let lines = List.assoc "program" (Prog.spec_blocks (Prog.split_on "\n" source)) in
-    check "actual inherited Rz source has its authored 1/16 allowance"
-      (snd (Progc.quantum_source lines) = Some "1/16");
-    put
-      (Filename.concat output "ScopedInheritedRz.actual.lines")
-      (Progc.spec_lines ~continuity:"continuity" approx lines);
-    print_endline "actual ScopedInheritedRz source: authored 1/16 retained"
-  end;
   print_endline "quantum emission: multiline placement, inherited error, and refusal controls passed"

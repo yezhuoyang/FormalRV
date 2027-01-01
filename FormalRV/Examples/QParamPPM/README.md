@@ -55,13 +55,11 @@ program or the gadgets.
 From the repository root, with the OCaml environment of the [compiler guide](../../../compiler/README.md):
 
 ```sh
-(cd compiler && dune exec test/export/qec_corpus.exe -- ../FormalRV/Examples \
-    --manifest ../FormalRV/Examples/CORPUS_MANIFEST.tsv --check)
+(cd compiler && dune exec tools/r1_corpus_oracle.exe -- ../FormalRV/Examples/QParamPPM)
 lake build FormalRV.QParamSpecPPM.Pins.Pins
 ```
 
-The first command compiles the sources registered in [CORPUS_MANIFEST.tsv](../CORPUS_MANIFEST.tsv), among them
-these four. The second checks `ZZmerge.qppm` and `GadgetLoop.qppm` in Lean:
+The first command compiles the four programs and compares each result with the stored `.qec`. The second checks `ZZmerge.qppm` and `GadgetLoop.qppm` in Lean:
 [Pins.lean](../../QParamSpecPPM/Pins/Pins.lean) reads the files, proves that the program of `ZZmerge` has the
 shape written above (`zzMerge_shape`), and compares the `resource` lines with the counts of the lowered
 programs. A wrong line fails the check.

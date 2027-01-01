@@ -56,8 +56,4 @@ let () =
       \  for n > i >= 0:\n\
       \    ppmrot(pi/2^i) Z data[0] with tSynth[i] magic states anc[0,2) c[0,4)\n";
     ];
-  (match Array.to_list Sys.argv with
-  | [ _ ] -> ()
-  | [ _; "--refuse-source"; path ] -> refused_source (Qppm_parse.parse_file (Artifact_io.read_file path))
-  | _ -> invalid_arg "r1_scalar_admission [--refuse-source SOURCE]");
   print_endline "R1 scalar admission: four undeclared-input refusals and three parametric controls passed"

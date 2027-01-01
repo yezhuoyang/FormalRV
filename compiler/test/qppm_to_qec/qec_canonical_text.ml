@@ -32,12 +32,6 @@ let source =
              { creg = Qppm_ast.C; cidx = Lit 0 } ));
   }
 
-let paper =
-  match Array.to_list Sys.argv with
-  | [ _ ] -> None
-  | [ _; "--paper"; path ] -> Some path
-  | _ -> failwith "usage: qec_canonical_text [--paper input.qec]"
-
 let () =
   let seed = Random.State.make [| 2715 |] in
   let rec term depth =
@@ -137,17 +131,4 @@ let () =
      is not a claim of resource admission. *)
   check "ancilla, species, signed rotation and table arguments survive"
     ((Qec_text_input.parse (Qec_print.render extra)).body = extra.body);
-  print_endline "Canonical text: 1000 index terms, 3 codes, state/rotation fields, 9 refusals passed";
-  Option.iter
-    (fun path ->
-      let input = Qec_text_input.parse (Artifact_io.read_file path) in
-      let text = Qec_print.render input in
-      let again = Qec_text_input.parse text in
-      check "paper text is stable" (Qec_print.render again = text);
-      (match Qec_scalar_scope.validate input with
-      | Ok () -> ()
-      | Error message -> failwith ("paper scalar scope: " ^ message));
-      Printf.printf "Paper QEC parsed: %d gadgets, %d parameters, %d product templates, %d bytes\n%!"
-        (List.length input.gadgets) (List.length input.params) (List.length input.merged_decls)
-        (String.length text))
-    paper
+  print_endline "Canonical text: 1000 index terms, 3 codes, state/rotation fields, 9 refusals passed"

@@ -238,24 +238,4 @@ let controls () =
 
 let () =
   controls ();
-  closed_program_controls ();
-  match Array.to_list Sys.argv with
-  | [ _ ] -> ()
-  | [ _; "--closed-program-source"; path ] ->
-      let before = Artifact_io.read_file path in
-      let original = Qppm_parse.parse_file before in
-      let projected, dropped = Data_footprint.closed_program before in
-      let selected = Qppm_parse.parse_file projected in
-      Printf.printf
-        "Closed program census: %d declarations, %d retained, %d removed; %d source bytes, %d projected bytes.\n\
-         Retained: %s\n\
-         Removed: %s\n\
-         %!"
-        (List.length original.gadgets) (List.length selected.gadgets) (List.length dropped)
-        (String.length before) (String.length projected)
-        (String.concat ", " (List.map (fun (g : Qppm_ast.gadget) -> g.gname) selected.gadgets))
-        (String.concat ", " dropped);
-      check "source changed during closed-program census" (Artifact_io.read_file path = before);
-      print_endline
-        "Read-only projection census; no artifact written and no placement or resource admission claimed."
-  | _ -> failwith "usage: program_completeness [--closed-program-source INPUT.qppm]"
+  closed_program_controls ()

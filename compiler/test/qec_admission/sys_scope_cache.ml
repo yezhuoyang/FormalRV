@@ -61,14 +61,4 @@ let () =
   assert (!Sys_ast.render_printer = None);
   print_endline
     "system scope cache: shared depth-32 expressions, 20000 offsets, changed scopes, empty bodies, file \
-     isolation and negative literals passed";
-  if Array.length Sys.argv = 2 then begin
-    let input = open_in_bin Sys.argv.(1) in
-    let file : sys_file = Marshal.from_channel input in
-    close_in input;
-    let started = Sys.time () in
-    Sys_scope.validate file;
-    Printf.printf "saved whole-file scope check: %.3fs, %d gadgets\n%!"
-      (Sys.time () -. started)
-      (List.length file.gadgets)
-  end
+     isolation and negative literals passed"

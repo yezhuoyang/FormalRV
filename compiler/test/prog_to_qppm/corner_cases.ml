@@ -294,8 +294,7 @@ let () =
             in
             if not (Formalrv_compile.Prog.contains_sub place m) then
               report name ("another line in: " ^ m) text
-          end;
-          if Array.length Sys.argv > 1 then Printf.printf "%-45s %s\n" name m
+          end
       | exception error -> report name ("not a refusal but " ^ Printexc.to_string error) text)
     refused;
   if !failures > 0 then exit 1;

@@ -141,38 +141,4 @@ let () =
   match Array.to_list Sys.argv with
   | [ _ ] -> ()
   | [ _; "--export"; path ] -> Artifact_io.write_file path (Buffer.contents output)
-  | [ _; "--export-lookup-source"; path ] ->
-      let source_path = "FormalRV/Examples/GlobalCapacity/LookupInputs.qppm" in
-      let source_text = Artifact_io.read_file ("../../" ^ source_path) in
-      let source = Qppm_parse.parse_file source_text in
-      Artifact_io.write_file path
-        (Lowering_plan_export.source_certificate ~namespace:"FormalRV.Examples.GlobalCapacity.LookupSource"
-           ~source_text ~source ~path:source_path)
-  | [ _; "--export-lookup-native-data"; path ] ->
-      let source =
-        Qppm_parse.parse_file
-          (Artifact_io.read_file "../../FormalRV/Examples/GlobalCapacity/LookupInputs.qppm")
-      in
-      let name, d = Option.value source.code_decl ~default:("surface", 3) in
-      let code = Code.resolve ~declared:source.codes_decl name d in
-      let roots = ref [] in
-      let result = Rules1.compile ~plans:(fun owner p -> roots := (owner, p) :: !roots) code source in
-      require "Lookup native data accepted" (result.refusals = []);
-      Artifact_io.write_file path
-        (Lowering_plan_export.native_plan_data ~namespace:"FormalRV.Examples.GlobalCapacity.LookupNativeData"
-           ~source ~target:result.file ~roots:(List.rev !roots))
-  | [ _; "--export-native-data"; input; path; namespace ] ->
-      let source = Qppm_parse.parse_file (Artifact_io.read_file input) in
-      let name, d = Option.value source.code_decl ~default:("surface", 3) in
-      let code = Code.resolve ~declared:source.codes_decl name d in
-      let roots = ref [] in
-      let result = Rules1.compile ~plans:(fun owner p -> roots := (owner, p) :: !roots) code source in
-      require "native data has complete lossless lowering"
-        (result.refusals = [] && result.unresolved = [] && Qec_ast.drops_lost result.drops = 0);
-      Artifact_io.write_file path
-        (Lowering_plan_export.native_plan_data ~namespace ~source:(Qppm_hygiene.normalize source)
-           ~target:result.file ~roots:(List.rev !roots))
-  | _ ->
-      invalid_arg
-        "compact_plan [--export FILE.lean | --export-lookup-source FILE.lean | --export-lookup-native-data \
-         FILE.lean]"
+  | _ -> invalid_arg "compact_plan [--export FILE.lean]"

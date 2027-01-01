@@ -31,10 +31,6 @@ let () =
         Printf.printf "call scope: %s -> %s captures %s\n" conflict.caller conflict.callee conflict.scalar);
     print_endline "Scope checks only; no compilation or paper resource proof asserted."
   end
-  else if Array.length Sys.argv > 1 && Sys.argv.(1) = "--reproduce" then
-    match Rules1.compile (Code.of_name "surface" 1) captured with
-    | _ -> print_endline "implicit callee capture: ACCEPTED by R1"
-    | exception Lowering_context.Refuse1 reason -> print_endline ("implicit callee capture: REFUSED " ^ reason)
   else begin
     rejected "direct" captured;
     let transitive =

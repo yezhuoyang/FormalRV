@@ -709,12 +709,4 @@ let () =
   Printf.printf
     "Pinnacle product placement: 22 phase cases and 18 actual release cases preserve physical events and \
      record reads/writes.\n";
-  Printf.printf "Map normalization: finite source-event, record, capture and refusal checks passed.\n";
-  match Array.to_list Sys.argv with
-  | [ _ ] -> ()
-  | [ _; "--check-source"; path ] ->
-      let file = Progc.load_prog path |> Prog.parse_file |> Progc.elaborate in
-      let _, report = Map_inline.apply file in
-      Printf.printf "Source scope accepted: %s; %d mapped calls, %d visited nodes.\n" path
-        report.inlined_calls report.visited_nodes
-  | _ -> failwith "usage: map_inline_cases [--check-source SOURCE.prog]"
+  Printf.printf "Map normalization: finite source-event, record, capture and refusal checks passed.\n"

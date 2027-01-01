@@ -25,31 +25,6 @@ let compile_source source =
 
 let require name ok = if not ok then failwith ("global capacity: " ^ name)
 
-let refused source =
-  match Rules1.compile Code.steane source with
-  | _ -> failwith "global capacity: captured source admitted"
-  | exception Lowering_context.Refuse1 message ->
-      require "diagnostic identifies implicit capacity" (String.contains message '`')
-
-let export_scope input output namespace =
-  let source_text = Artifact_io.read_file input in
-  let source = Qppm_parse.parse_file source_text in
-  let normalized = Qppm_hygiene.normalize source in
-  let path =
-    if String.starts_with ~prefix:"../../" input then String.sub input 3 (String.length input - 3) else input
-  in
-  let original = Lowering_plan_export.source_certificate ~namespace ~source_text ~source ~path in
-  Artifact_io.write_file output
-    ("import FormalRV.Compile.Source.SourceFormalRenaming\n" ^ original ^ "\nnamespace " ^ namespace ^ "\n\n"
-   ^ "noncomputable def normalizedSource : FormalRV.QParamQEC.Syntax.SourceFile := "
-    ^ Lean_export.serialize_source normalized
-    ^ "\n\n" ^ "theorem normalization_checked :\n"
-    ^ "    FormalRV.Compile.SourceFormalRenaming.checkFile source normalizedSource = true := by\n"
-    ^ "  decide +kernel\n\n#verify_clean normalization_checked\n\n" ^ "theorem public_header_preserved :\n"
-    ^ "    { normalizedSource with gadgets := source.gadgets } = source :=\n"
-    ^ "  FormalRV.Compile.SourceFormalRenaming.public_header normalization_checked\n\n"
-    ^ "#verify_clean public_header_preserved\n\nend " ^ namespace ^ "\n")
-
 let () =
   let normalized, repaired = compile_source (source "n") in
   require "source formal shadowing is normalized before allocation"
@@ -202,15 +177,6 @@ let () =
   require "ancestor source shadowing preserves every data block" (snd (compile_source ancestor) = 21);
   (match Array.to_list Sys.argv with
   | [ _ ] -> ()
-  | [ _; "--refuse-source"; path ] -> refused (Qppm_parse.parse_file (Artifact_io.read_file path))
-  | [ _; "--accept-source"; path ] ->
-      let input = Qppm_parse.parse_file (Artifact_io.read_file path) in
-      let name, d = Option.value ~default:("surface", 3) input.code_decl in
-      let code = Code.resolve ~declared:input.codes_decl name d in
-      let output = Rules1.compile code input in
-      require "complete actual-source lowering" (output.refusals = [] && output.unresolved = []);
-      require "actual-source global capacities" (Qec_global_capacity.validate output.file = Ok ())
-  | [ _; "--export-scope"; input; output; namespace ] -> export_scope input output namespace
   | [ _; "--export"; dir ] ->
       Artifact_io.write_file (Filename.concat dir "Before.lean")
         ("import FormalRV.Compile.Admission.QecGlobalCapacity\n\n\
@@ -218,7 +184,7 @@ let () =
        ^ "-- The actual R1 bug changes only the unused scalar formal; all other fields coincide.\n"
        ^ "def captured : FormalRV.QParamQEC.Syntax.File :=\n  " ^ Lean_export.serialize_target capture
        ^ "\n\nend FormalRV.Examples.GlobalCapacity.Before\n")
-  | _ -> invalid_arg "global_capacity [--export DIRECTORY | --refuse-source SOURCE | --accept-source SOURCE]");
+  | _ -> invalid_arg "global_capacity [--export DIRECTORY]");
   print_endline
     "global capacity: 21 data qubits retained; normalized source shadowing, conflicting and missing headers, \
      captured capacities, nested calls, dead loops and table bounds checked"

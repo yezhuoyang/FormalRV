@@ -33,7 +33,6 @@ let longer =
   [
     ("FormalRV/Examples/CallSummaries/Compact.lean", to_split);
     ("FormalRV/Examples/CompilerExport/AllFixtures.lean", generated);
-    ("FormalRV/Examples/GlobalCapacity/LookupNativeData.lean", generated);
     ("FormalRV/QEC/Codes/LiftedProduct/LP16BasisImport.lean", generated);
     ("FormalRV/QEC/Codes/LiftedProduct/LP20BasisImport.lean", generated);
     ("FormalRV/QEC/Codes/LiftedProduct/LP24BasisImport.lean", generated);
