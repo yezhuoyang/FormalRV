@@ -12,7 +12,7 @@ open Gexpr
 
 (* The printer's fold, and only the printer's.  `Gexpr.norm` collapses an
    `Add` spine's literals; it is not in `Gexpr.fold` because `Ppmc` prints
-   through that one and `progc --check` is 20/22 byte-identical against the
+   through that one and `prog_passes check` is 20/22 byte-identical against the
    Lean emitter.  Value-preserving, so a number this changes is still the
    same number - only its spelling, hundreds of terms long, gets shorter. *)
 (* The same hook as `Sys_ast.render_normalizer` of the .sysprog printer: `None` is `norm`, and
@@ -276,7 +276,7 @@ let stmt_lines (fam : string) (s : stmt) : string list =
   | CondFrame (sel, t) ->
       (* The selector names its register, exactly as `decode` above already does.  `frame on
          c[0,3)` is the XOR-parity of a declared band; `frame on seam` is the open merge's parity,
-         whose bits belong to R2.  Printing `frame on c[<idx>]` for both would name a bit in a
+         whose bits belong to the system layer.  Printing `frame on c[<idx>]` for both would name a bit in a
          register the guard has nothing to do with — see `Qec_ast.csel`. *)
       [ Printf.sprintf "frame on %s %s" (fmt_csel sel) (fmt_target fam t) ]
 

@@ -39,7 +39,7 @@
 
    Recognised by shape: a gadget whose body is exactly four calls, mapped by `id`, to gadgets whose bodies are
    those four loops, the first and last calling the same level gadget with the same arguments, with H read from
-   the loop bounds.  Test: compiler/test/interleave_carry.ml (state vector on CainXu2026's own tree; wire
+   the loop bounds.  Test: compiler/test/qppm_to_qec/interleave_carry_tests.ml (state vector on CainXu2026's own tree; wire
    disjointness of each trip's two levels).  Not proved in Lean. *)
 open Gexpr
 open Qppm_ast

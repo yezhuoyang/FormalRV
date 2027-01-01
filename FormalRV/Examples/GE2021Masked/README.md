@@ -20,8 +20,8 @@ classical, 12 qubits/us routing and 20 qubits/us ancilla bandwidth.
 | `outlined.sysprog` | Three calls of one gadget `prepareYReturn` | 3,765,973 bytes |
 | `contracted.sysprog` | The same, with the addresses in the gadget written in another order | 3,775,277 bytes |
 
-The compiler option `--outline-preparations` replaces a preparation by a call only if every instruction and
-every loop matches the gadget symbolically. The resource VM gives the same result for all three:
+A call stands for a preparation only where every instruction and every loop matches the gadget symbolically.
+The resource VM gives the same result for all three:
 
 | Quantity | Value |
 | --- | ---: |
@@ -104,25 +104,11 @@ decode, 19,656 for each preparation.
 [VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md) lists these
 rules. The contract of `cPrepMasked` itself has no `resource_interface`.
 
-## Compile the program again
+## The source
 
 `cPrepMasked.qec` holds the gadget body of the paper input
-[`program.qec`](../../Audit/Resource/PaperInputs/GE2021/program.qec) with a small program around it. Build the
-compiler and `nexpr_canon` as in the [compiler guide](../../../compiler/README.md#compile-a-small-example).
-Then:
-
-```sh
-mkdir -p compiler/_scratch/masked
-compiler/_build/default/bin/qec_sys.exe FormalRV/Examples/GE2021Masked/cPrepMasked.qec \
-  --machine FormalRV/Examples/GE2021Masked/cPrepMasked.machine \
-  --system-spec FormalRV/Examples/GE2021Masked/cPrepMasked.sysspec \
-  -o compiler/_scratch/masked/cPrepMasked.sysprog
-```
-
-For the version with `prepareYReturn`, use `outlined.sysspec` and add `--outline-preparations`. The current
-compiler produces shorter files than the stored ones, with the same peak and an upper bound of 268,300,030 ns.
-
-The compiler must show that the workspace of an extraction has the size of its targets, also when their
-addresses are shifted by a parameter. [`index_equivalence.ml`](../../../compiler/lib/expr/index_equivalence.ml)
-compares such expressions without inserting values, and [its test](../../../compiler/test/index_equivalence.ml)
-includes the expression of this program.
+[`program.qec`](../../Audit/Resource/PaperInputs/GE2021/program.qec) with a small program around it. The
+workspace of an extraction has the size of its targets, also when their addresses are shifted by a parameter.
+[`index_equivalence.ml`](../../../compiler/lib/expr/index_equivalence.ml) compares such expressions without
+inserting values, and [its test](../../../compiler/test/expr/index_equivalence_tests.ml) includes the expression of this
+program.

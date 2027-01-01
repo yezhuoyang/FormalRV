@@ -10,17 +10,21 @@ open Gexpr
 open Prog
 
 (** A loop around a statement: [first <= binder < stop].  [every_trip] is false when a branch
-    inside the loop reads its variable, so that some trip may not reach the statement. *)
-type loop = { binder : string; first : gexpr; stop : gexpr; every_trip : bool }
+    inside the loop reads its variable, so that some trip may not reach the statement.  [on_a_trip] is
+    true when the limits are those on one trip of a loop further out: on that trip the loop may not run. *)
+type loop = { binder : string; first : gexpr; stop : gexpr; every_trip : bool; on_a_trip : bool }
 
 let loop (binder : string) (first : gexpr) (stop : gexpr) : loop =
-  { binder; first; stop; every_trip = true }
+  { binder; first; stop; every_trip = true; on_a_trip = false }
 
-(** The loops around an arm of a branch whose condition reads [read]. *)
+(** The [loops], the innermost first, around an arm of a branch whose condition reads [read].  Where the limits of
+    a loop that the branch chooses trips of read the variable of an outer loop, a trip of that one may have none of
+    the chosen trips, so that it is not certain either. *)
 let under_branch (read : gexpr list) (loops : loop list) : loop list =
-  List.map
-    (fun l -> if List.exists (mentions_e l.binder) read then { l with every_trip = false } else l)
-    loops
+  let mark read l =
+    if List.exists (mentions_e l.binder) read then (l.first :: l.stop :: read, { l with every_trip = false })
+    else (read, l) in
+  snd (List.fold_left_map mark read loops)
 
 let folded (e : gexpr) : gexpr = try fold_e e with Refused _ -> e
 
@@ -46,17 +50,20 @@ let rec outside_renamed (loops : loop list) (width : gexpr) (index : gexpr) : bo
   | l :: inner -> (
       let at (formals : (string * gexpr) list) (trip : gexpr) =
         let put e = subst_e [ (l.binder, trip) ] (subst_e formals e) in
-        outside_renamed
-          (List.map (fun l -> { l with first = put l.first; stop = put l.stop }) inner)
-          (put width) (put index)
+        let on_the_trip i =
+          let read = mentions_e l.binder i.first || mentions_e l.binder i.stop in
+          { i with first = put i.first; stop = put i.stop; on_a_trip = i.on_a_trip || read } in
+        outside_renamed (List.map on_the_trip inner) (put width) (put index)
       in
+      let runs = Nat_inequality.le (Add (folded l.first, Lit 1)) (folded l.stop) in
       match (folded l.first, folded l.stop) with
       | Lit a, Lit b when b <= a -> false
+      | _ when l.on_a_trip && not runs -> false
       | _ when not l.every_trip -> outside_renamed inner width index
       | Lit 0, Var n ->
           let successor = [ (n, Add (Var n, Lit 1)) ] in
           at successor (Var n) || at successor (Lit 0)
-      | first, stop when Nat_inequality.le (Add (first, Lit 1)) stop ->
+      | first, stop when runs ->
           let last =
             match stop with
             | Lit b -> Lit (b - 1)

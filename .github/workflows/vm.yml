@@ -1,0 +1,31 @@
+# The resource VM under ftq_vm/: the dune tests of the OCaml VM, which is the evaluator of record, and the tests
+# of listings that the current compiler writes.
+name: Resource VM
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: ./.github/actions/ocaml
+      - uses: ./.github/actions/normaliser
+      - name: The VM and the point-folder tool
+        run: opam exec -- dune runtest --root ftq_vm/ocaml
+      # Tests with an open failure are listed in ftq_vm/known_failing_tests.txt; the change that fixes one
+      # removes its line.
+      - name: Listings of the current compiler
+        run: |
+          pip install pytest
+          mkdir -p compiler/_scratch  # the tests put private dune build directories here
+          sed -e '/^\s*$/d' -e 's/^/--deselect=/' ftq_vm/known_failing_tests.txt > "$RUNNER_TEMP/deselect"
+          opam exec -- python -m pytest ftq_vm -q "@$RUNNER_TEMP/deselect"

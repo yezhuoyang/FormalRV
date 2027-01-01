@@ -1,0 +1,48 @@
+code surface d=3
+params n
+witness n=3
+map id()(i) = i
+map shift(b)(i) = b + i
+map back(b)(i) = b - i
+map stride(b, s)(i) = b + s * i
+map gap(b, g)(i) = b + (if i < g then i else i + 1)
+map one(a) = [a]
+map two(a, b) = [a, b]
+map three(a, b, c) = [a, b, c]
+
+gadget alpha[q: 1](a):
+  for 0 ≤ a < (n + 1) % 3:
+    X(a + 0)
+  Rz(min(n, 0), (a + 3) // 2)
+
+gadget read[q: 2, c: 5](a, b, cb):
+  measure 2 - 1 - n ↦ c[cb]
+  measure 1 ↦ c[cb + 1 + 1]
+  measure 2 - 2 ↦ c[cb + 1]
+  when c[cb + 1]:
+    for (if n < 1 then 3 else n) > d1 ≥ 0:
+      CX(2 - 1, 2 - 1 - n)
+  CX(1 - n, 1)
+  measure 2 - 1 ↦ c[cb + 1 + 2]
+  measure 0 ↦ c[cb + 1 + 2 + 1]
+  Rz(2 - 2, b)
+
+program main[q: n + 2, c: 1 + 3]:
+  alpha(1) @ one(n + 2 - 1 - n)
+  Z((if n < 1 then 1 else n))
+  measure (n + 3) // 2 ↦ c[0]
+  for 2 ≤ i4 < 1 headfirst:
+    when c[0]:
+      when c[0]:
+        CX(3, min(n, 2))
+      CZ(n + 2 - 1 - n, 3)
+  for 0 ≤ r5 < 3:
+    measure r5 ↦ c[1 + r5]
+    if ((if r5 < 2 then 2 else r5) >> 0) % 2 = 0:
+      Z(n + 2 - 1)
+      for 0 ≤ i6 < r5:
+        H((r5 + 1) // 2)
+        CZ(n + 2 - 1 - n, n + 2 - 1)
+    else:
+      Rz(r5, n + 2)
+      Z((n + 1) % 3)

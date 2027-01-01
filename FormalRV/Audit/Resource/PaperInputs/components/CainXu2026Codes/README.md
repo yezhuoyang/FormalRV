@@ -1,8 +1,7 @@
 # Actual Cain–Xu code extraction: native resource audit
 
-These are concrete LP24 and BB18 syndrome-extraction implementations, compiled
-from explicit `.qec` matrices with the native OCaml compiler and checked by the
-independent OCaml VM. They are **components, not a full RSA-2048 execution**.
+These are concrete LP24 and BB18 syndrome-extraction implementations of explicit
+`.qec` matrices, stored as listings and checked by the independent OCaml VM. They are **components, not a full RSA-2048 execution**.
 No Lean build or proof is used in this audit. [Current full-program findings](../../../../CainXu2026/Resource/README.md) have a separate scope.
 
 The LP24 seed is read against `Library/2603.28627/source/main.tex`, equation
@@ -40,7 +39,6 @@ from the paper. Primitive durations remain explicit; no `cycle_ns` or
 `factory_tiles` input is introduced. These extraction components do not request
 magic states or instantiate a factory.
 
-The compiler searches three scheduling priorities for each extraction helper.
 Calls and repetition loops remain in the output. LP24's 24-round case represents
 1,330,057 instructions through 55,423 visited summary nodes and one called gadget
 instance. BB18's 18-round case represents 46,873 instructions through 2,608 nodes.
@@ -48,11 +46,8 @@ The service profile reserves its authored capacity throughout each call; it is
 not an instantaneous utilization measurement. The written smoke-test budgets
 are admission ceilings; the table reports the tighter body-derived bounds.
 
-Recorded local measurements: LP24 compilation about 14 seconds; VM admission
-about 12–16 seconds (a separate one-round run took 6.3 seconds). BB18 compilation
-about 0.8 seconds; VM admission about 0.12 seconds. Timings depend on workstation
-load. The same LP24 VM checks previously took about 52 seconds, and compilation
-previously exceeded 180 seconds.
+VM admission takes about 12–16 seconds for LP24 (6.3 seconds for one round) and about
+0.12 seconds for BB18. Timings depend on workstation load.
 
 ## Validation and reproduction
 
@@ -73,11 +68,10 @@ longer gate duration (`QUBIT_BUSY`), and an omitted ancilla release (`ANCILLA_LE
 The LP24 listings (`extraction.sysprog`, `repeated.sysprog`) are not cases yet: the
 Cain–Xu lane adds them with its pending change to those listings.
 
-`AUDIT.json` in each code directory was written by
-`scripts/vm_audits/audit_cainxu_code_blocks.py` and records the QEC, SysProg, machine,
-specification, primary-paper, basis, compiler and evaluator hashes and the verdicts of
-that run, the fourteen rejections of both codes included;
-`compiler/examples/multicode/check_actual_codes.py` reads its `qec_sha256`.
+`AUDIT.json` in each code directory records the QEC, SysProg, machine, specification,
+primary-paper, basis, compiler and evaluator hashes and the verdicts of one run, the
+fourteen rejections of both codes included. `scripts/vm_audits/audit_cainxu_code_blocks.py`
+writes the `.qec` program of either code.
 
 The sparse LP construction is compared with an independent dense
 polynomial-tensor/circulant implementation on forty small instances. Packed

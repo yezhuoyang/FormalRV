@@ -449,8 +449,8 @@ let extract ?(globals=[]) ?cells ?(probe=false) ?(wide_parity=max_int) options ~
       | Some g -> g | None -> refuse "unknown source gadget: %s" name in
     if List.length values <> List.length declaration.dparams then refuse "call arity: %s" name;
     let body=if Prog.is_reversed raw then begin
-      if not (Progc.reverse_body_ok declaration.dbody) then refuse "unsupported reversed source: %s" name;
-      Progc.reverse_circ declaration.dbody
+      if Reversal.measures declaration.dbody then refuse "unsupported reversed source: %s" name;
+      Reversal.reverse_circ declaration.dbody
     end else declaration.dbody in
     (* A gadget's `c[k]` parses as `#recBase + k`; production elaboration drops
        that base inside gadgets (Progc.drop_rec_base), so it is zero here. *)

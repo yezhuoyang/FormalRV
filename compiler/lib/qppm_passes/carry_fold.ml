@@ -20,7 +20,7 @@
    source form.  The copies' specs are their sources' (`Code_layout.pre_clone_origin`): a `requires` still
    holds, and a cell's own postcondition is no longer the source's (the copy is correct only inside the
    adder, which is why nothing else calls it).  Whatever does not have exactly this shape is left alone, and
-   the checks below say why.  Test: compiler/test/carry_fold.ml, on a state vector. *)
+   the checks below say why.  Test: compiler/test/qppm_to_qec/carry_fold_tests.ml, on a state vector. *)
 open Qppm_ast
 open Cnot_conj
 open Gexpr

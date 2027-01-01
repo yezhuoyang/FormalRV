@@ -289,7 +289,7 @@ let slot_key (s : csite) : string =
 let bind_slot (c : ctx) (s : csite) (sel : Qec_ast.csel) : unit =
   c.c_slots <- (slot_key s, sel) :: c.c_slots;
   (* And the same binding in the form a cross-gadget reader can use.  Only a
-     `CRec` band is exportable: `SelSeam` names bits R2 owns and has no index a
+     `CRec` band is exportable: `SelSeam` names bits the system layer owns and has no index a
      caller could instantiate. *)
   match sel with
   | Qec_ast.SelBits (Qec_ast.CRec, bd, d) ->
@@ -1149,8 +1149,8 @@ let loop_entry (c : ctx) (_lg : lenv) ~v:_ lo hi body : ctx =
    with target Pauli P (X for CX, Z for CZ):
      |+>_x; M(Z_c Z_x) -> m1; M(X_x P_t) -> m2; destructive M(Z_x) -> m3;
      frames Z_c^m2 and P_t^(m1 xor m3),
-   checked equal to the gate on all 8 branches, and end to end through R1/R2
-   by test/fused_cx.ml.  FORMALRV_FUSE_CX=1 fuses CX, FORMALRV_FUSE_CZ=1 fuses
+   checked equal to the gate on all 8 branches, and end to end down to the listing
+   by test/qppm_to_qec/fused_cx.ml.  FORMALRV_FUSE_CX=1 fuses CX, FORMALRV_FUSE_CZ=1 fuses
    CZ.  Only the exact pattern with six distinct records is fused.  Operands
    that are literally equal are never fused (CX refuses exactly as its unfused
    first merge does); an unresolved symbolic separation is counted as an
@@ -1811,7 +1811,7 @@ let lower_h (c : ctx) (q : pfactor) : prog =
    depend on [m], and only through a positive guard (the listing has no negated guard; the frames' negations are
    expanded). The paper runs these fix-ups as layers of parallel ZZ or ZX measurements on up to 3P ancilla logical
    qubits (Cain-Xu main.tex:764); a surgery window measures a fixed set, not one chosen by outcomes. Exact on every
-   outcome for CX and CZ: test/uniform_fixups.ml (stabilizer simulation with symbolic outcomes). *)
+   outcome for CX and CZ: test/qppm_to_qec/uniform_fixups.ml (stabilizer simulation with symbolic outcomes). *)
 let uniform_fixups = Optional_passes.uniform_fixups.cell
 
 (* A guarded body that `uniform_fused` takes: one fused CX or CZ (`match_fused`; with `fuse-hcxh` also
@@ -1906,7 +1906,7 @@ let port_partner (c : ctx) (f : lfactor) =
    run in two layers (even and odd v), so the state takes constant depth.  A prefix's parity is the XOR of
    one record band, so no parity statement is needed.  The ancilla blocks get no rounds between their gates
    (`.qec` has no extraction of a LogicalAncilla block), so this form rests on correlated decoding, as the
-   paper's does.  Test on a state vector: compiler/test/transversal_gates.ml. *)
+   paper's does.  Test on a state vector: compiler/test/qppm_to_qec/transversal_gates.ml. *)
 (* `record-fanout` (R1's rule; the chain's is `Lower_fuse.match_row`, the same bytes): a row of CZs or CNOTs from one control, each guarded by its own parity (a phase leaf,
    a phaseup row),
 
@@ -1914,7 +1914,7 @@ let port_partner (c : ctx) (f : lfactor) =
 
    becomes the parities, then one product over the row whose member v is present when r(v) reads 1 (`lower_fanout`
    with `select`): G^r on every member through one merge, as `Fused fan-out` does for a table known at compile time.
-   Its identity is the fan-out's, on the present members; test/record_fanout.ml runs it by state vector.
+   Its identity is the fan-out's, on the present members; test/qec_to_sys/record_fanout.ml runs it by state vector.
    The record r(v) must have no reader but this row, which the source's shape shows only for the guard here: a later
    read of r(v) finds no slot bound to it and is refused. *)
 let record_fanout_enabled = Optional_passes.record_fanout.cell
@@ -2109,7 +2109,7 @@ let transversal_s_window (c : ctx) (p : ast) : (prog * ast) option =
    a product with everything else, the routing pairs linked to it included, so M(X_x) only reads a
    fresh bit s and U† is P_f^s, which the frame cancels.  So each block is U and its Z readout into r;
    s is not written, and a later read of it is refused by name.  The routing pairs are read as before.
-   Returns the couplings and the rest, without those frames.  Test: compiler/test/transversal_gates.ml. *)
+   Returns the couplings and the rest, without those frames.  Test: compiler/test/qppm_to_qec/transversal_gates.ml. *)
 let transversal_autoccz_window (c : ctx) (p : ast) : (prog * ast) option =
   if not !(Optional_passes.transversal_autoccz.cell) || not !(Optional_passes.transversal_gates.cell)
      || c.code.Code.k <> 1 then None else
@@ -2904,20 +2904,22 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       result
   (* Record parity.  The family c[e(v)] resolves, for the binder v in
      [0, n), through the same loop exports a guard uses: the reader's binder is
-     scoped so the export's affine inversion and range check apply.  The family
-     must depend on the binder, and the result lands in one fresh record bit. *)
+     scoped so the export's affine inversion and range check apply.  A family whose
+     slot does not name the binder is one record, read in every trip.  The result
+     lands in one fresh record bit. *)
   | ParityC (v, cnt, src, mask, dst) ->
       let n' = of_gexpr cnt in
       if List.exists (fun (b, _, _) -> String.equal b v) c.c_binders then
         refuse "record-parity binder `%s` shadows an enclosing loop binder" v;
       let scoped = { c with c_binders = (v, Lit 0, n') :: c.c_binders } in
       let sel, dsel = of_csite scoped src in
+      let fixed = not (mentions v (of_gexpr src.cidx)) in
       (match sel with
-       | Qec_ast.SelBits (_, b, _) when mentions v b.lo -> ()
+       | Qec_ast.SelBits (_, b, _) when fixed || mentions v b.lo -> ()
        (* A family no statement of this unit writes (the caller's records, e.g. the
           outcomes a gadget measures before calling its phase fixup) is read from the
           kept source record register, one cell per trip, like any other such read. *)
-       | Qec_ast.SelSrc (_, i) when mentions v i -> ()
+       | Qec_ast.SelSrc (_, i) when fixed || mentions v i -> ()
        | _ -> refuse "record-parity family %s[%s] does not resolve to a per-trip band"
                 (Qppm_ast.creg_pretty src.creg) (pp (fold (of_gexpr src.cidx))));
       let bits = { lo = c.c_next; hi = fold (Add (c.c_next, Lit 1)) } in
@@ -3467,8 +3469,9 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
     | Some _ -> { result with file = (Qec_families.carry_obligations result.file).Qec_families.file } in
   (match Qec_global_capacity.validate result.file with
    | Ok () -> () | Error message -> refuse "%s" message);
-  (* Close the emitted scalar interface before publishing R1 output. Reuse the
-     same admission as R2, including dormant branches and service quantities. *)
+  (* Close the emitted scalar interface before publishing the `.qec`, by the
+     admission the staged compiler applies, including dormant branches and service
+     quantities. *)
   (match Qec_scalar_scope.validate result.file with
    | Ok () -> () | Error message -> refuse "%s" message);
   result

@@ -241,4 +241,3 @@ let graph_frame ~(code : Code.block) ~target ~vertex_data ~edges =
       | Some z -> ones edge_count z
       | None -> invalid_arg "graph centralizer row has no edge lift") preserved in
   {preserved; readout_masks; corrections = graph_recovery ~data_qubits:n ~vertex_data ~edges}
-

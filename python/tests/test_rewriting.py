@@ -104,7 +104,7 @@ def test_teleportation(done):
     steps = done[teleport].rewriting.bodies[0].steps
     assert [str(one) for one in steps[6].past] == ["R_Z_1X_2(π/4)"]
     last = steps[-1]
-    assert str(last.after) == "1 line of .sysprog, from 3,175,625 ns" and last.source == (13,)
+    assert str(last.after) == "1 line of .sysprog, from 3,165,625 ns" and last.source == (13,)
 
 
 def test_a_small_turn_takes_a_magic_state(done):

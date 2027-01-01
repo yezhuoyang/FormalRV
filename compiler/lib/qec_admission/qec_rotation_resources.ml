@@ -6,10 +6,9 @@ open Gexpr
 let ordered_band name (band : band) =
   (* A positive normalized difference also detects uniformly reversed symbolic
      intervals, such as [n+1,n). Unknown order still needs certification. *)
-  match Service_ports.half_open_width ~lo:band.lo ~hi:band.hi with
-  | Error _ ->
-      Error ("rotation " ^ name ^ " workspace has reversed endpoints")
-  | Ok _ -> Ok ()
+  match fold(Sub(norm(fold band.lo),norm(fold band.hi))) with
+  | Lit n when n>0 -> Error ("rotation " ^ name ^ " workspace has reversed endpoints")
+  | _ -> Ok ()
 
 let bands anc bits =
   match ordered_band "ancilla" anc with

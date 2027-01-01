@@ -1,0 +1,9 @@
+code surface d=3
+
+program main[q: 4]:
+  ctrl 0:
+    ctrl 1:
+      ctrl 2:
+        X(3)
+    H(3)
+    Rz(2, 1)

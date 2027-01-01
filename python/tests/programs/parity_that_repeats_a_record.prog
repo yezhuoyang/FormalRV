@@ -1,0 +1,12 @@
+code surface d=3
+params n
+witness n=3
+
+program main[q: n + 1, c: n]:
+  for 0 ≤ i < n:
+    H(i)
+    measure i ↦ c[i]
+  when ⊕ v < n . (c[0] ∧ v ≠ 1):
+    X(n)
+  when ⊕ v < n . (c[1] ∧ 1 = 1):
+    X(n)

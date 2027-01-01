@@ -7,7 +7,7 @@
    with X_c -> X_c X_t, Z_t -> Z_c Z_t and every other single-qubit Pauli fixed.  Qubits are compared by
    index polynomial: two indices must be equal or differ by a nonzero constant, and anything else refuses
    (`Skip`), since a pass cannot then tell the two wires apart.  A product that would hold X and Z on one
-   qubit also refuses, since the sign of the image is then not tracked here.  Test: compiler/test/carry_fold.ml. *)
+   qubit also refuses, since the sign of the image is then not tracked here.  Test: compiler/test/qppm_to_qec/carry_fold_tests.ml. *)
 open Qppm_ast
 open Gexpr
 

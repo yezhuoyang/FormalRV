@@ -10,10 +10,10 @@ They do not implement a full paper workload or establish noisy fault tolerance.
 From `compiler/`, with OCaml, Dune and Zarith available:
 
 ```powershell
-dune build bin/prepare_qec.exe bin/qec_sys.exe
+dune build bin/prepare_qec.exe bin/qec_sys_staged.exe
 New-Item -ItemType Directory -Force _scratch/readme-demo | Out-Null
 dune exec bin/prepare_qec.exe -- examples/multicode/measurement.qppm --code steane --distance 3 --layout examples/multicode/measurement.layout -o _scratch/readme-demo/measurement.qec
-dune exec bin/qec_sys.exe -- _scratch/readme-demo/measurement.qec --machine examples/multicode/measurement.machine --system-spec examples/multicode/measurement.sysspec -o _scratch/readme-demo/measurement.sysprog
+dune exec bin/qec_sys_staged.exe -- _scratch/readme-demo/measurement.qec --machine examples/multicode/measurement.machine --system-spec examples/multicode/measurement.sysspec --maintenance explicit -o _scratch/readme-demo/measurement.sysprog
 ```
 
 From the repository root:
@@ -21,6 +21,9 @@ From the repository root:
 ```powershell
 python3 -m ftq_vm run-symbolic compiler/_scratch/readme-demo/measurement.sysprog --json
 ```
+
+The machine has 8 gate slots. The default maintenance of idle blocks, in the background, reserves 22, and the VM
+refuses such a listing; `--maintenance explicit` places the maintenance rounds in the schedule.
 
 The compiler reports that it does not check the hypotheses of the Lean theorem for a
 multi-family layout (`compile_sound_frontPasses`).
@@ -64,7 +67,7 @@ Use the transfer layout/machine and the streaming specification:
 
 ```powershell
 dune exec bin/prepare_qec.exe -- examples/multicode/streaming.qppm --code steane --distance 3 --layout examples/multicode/transfer.layout -o _scratch/readme-demo/streaming.qec
-dune exec bin/qec_sys.exe -- _scratch/readme-demo/streaming.qec --machine examples/multicode/transfer.machine --system-spec examples/multicode/streaming.sysspec -o _scratch/readme-demo/streaming.sysprog
+dune exec bin/qec_sys_staged.exe -- _scratch/readme-demo/streaming.qec --machine examples/multicode/transfer.machine --system-spec examples/multicode/streaming.sysspec --maintenance explicit -o _scratch/readme-demo/streaming.sysprog
 ```
 
 Run the native VM from the repository root on that generated `.sysprog`.
@@ -74,25 +77,15 @@ include geometric patch splitting, yoke checks or paper-specific noise analysis.
 
 ## Check the implementations
 
-From the repository root:
+From `compiler/`:
 
 ```powershell
-python3 -m unittest ftq_vm.test_multicode_layout -v
+dune exec test/qppm_to_qec/multicode_layout.exe
+dune exec test/qppm_to_qec/transfer_protocol.exe -- examples/multicode/transfer.qppm
+dune exec test/qppm_to_qec/surgery_semantics.exe
 ```
 
-The tests exercise public compiler stages, literal/native resource comparisons
-and invalid controls. The compiler's `test/surgery_semantics.exe` separately
-compares small encoded channels, including entangled spectators and deliberately
-missing corrections.
-
-For the larger LP24/BB18 component, after building the compiler:
-
-```powershell
-python3 compiler/examples/multicode/check_actual_codes.py --compiler-dir compiler/_build/default/bin --output compiler/_scratch/readme-demo/actual-codes
-```
-
-This is a substantially larger component check. It reads the actual declarations,
-compiles fresh stages and records input hashes. Its explicit budgets and machine
-are test assumptions; a passing component is not the paper's bridge surgery or
-a full-paper result. See [supported mapping scope](../../../docs/design/MULTICODE_LAYOUT.md)
+The first two run the examples through the compiler's stages, with invalid
+layouts and interfaces. The last one compares small encoded channels, including
+entangled spectators and deliberately missing corrections. See [supported mapping scope](../../../docs/design/MULTICODE_LAYOUT.md)
 and the [VM interpretation](../../../ftq_vm/README.md).

@@ -1,0 +1,25 @@
+(tests
+ (names
+  call_compilation corner_cases fault_locations_tests loop_allocation noise_emission outcome_emission
+  pass_pipeline quantum_emission trace_norm_emission)
+ (modules :standard \
+  alicebob_reduce and_form rewriting_tests)
+ (libraries formalrv_compile meaning qppm_statevector))
+
+(test
+ (name rewriting_tests)
+ (modules rewriting_tests)
+ (deps (universe))
+ (libraries formalrv_compile qppm_statevector test_support))
+
+(test
+ (name and_form)
+ (modules and_form)
+ (deps (universe))
+ (libraries formalrv_compile qppm_statevector test_support))
+
+(test
+ (name alicebob_reduce)
+ (modules alicebob_reduce)
+ (deps (universe))
+ (libraries formalrv_compile qppm_statevector test_support))

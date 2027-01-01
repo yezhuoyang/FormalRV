@@ -41,7 +41,7 @@ From `compiler/`, with OCaml, Dune and Zarith available:
 
 ```powershell
 dune runtest
-dune exec test/surgery_semantics.exe
+dune exec test/qppm_to_qec/surgery_semantics.exe
 ```
 
 The oracle includes independent ideal-channel calculations and deliberate

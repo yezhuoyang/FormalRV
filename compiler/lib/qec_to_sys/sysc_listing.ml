@@ -34,8 +34,8 @@ let lit_diff (a : idx) (b : idx) : int option =
 (* A qubit is named as the listing prints it: the register's printed name and the index. *)
 let reg_name (what : string) : S.reg -> string = function
   | S.RData -> "data"
-  | S.RAnc | S.RAncPatch | S.RSurg -> "ancilla"
-  | S.RPatch | S.RSyn -> refusal "%s: an operand in a register that holds no physical qubit" what
+  | S.RAnc | S.RAncPatch -> "ancilla"
+  | S.RSyn -> refusal "%s: an operand in a register that holds no physical qubit" what
 
 type qubit = { reg : string; index : idx; key : string }
 
@@ -325,7 +325,7 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
       | S.Gate2q g, [ a; b ] -> Sysc_ir.G2 (g, a, b)
       | S.Measure b, [ q ] ->
           (match o.S.writes with
-           | [ ({ S.rreg = S.CSyn | S.CSeam; _ } as w) ] when fold w.S.rlen = Lit 1 ->
+           | [ ({ S.rreg = S.CSyn; _ } as w) ] when fold w.S.rlen = Lit 1 ->
                if !band <> None then refusal "%s: a check ancilla is measured twice" what;
                band := Some w.S.rbase;
                Sysc_ir.Meas (b, q, Sysc_ir.BA (Sysc_ir.Syn, w.S.rbase, Lit 1))
@@ -1085,7 +1085,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
   let exempt_helper (callee : string) : bool = match Hashtbl.find_opt exempt callee with
     | Some r -> r
     | None -> let r = uses_exemption ~machine ~code f (gadget callee) in Hashtbl.replace exempt callee r; r in
-  let anc (s : S.site) = match s.S.sreg with S.RAnc | S.RAncPatch | S.RSurg -> true | _ -> false in
+  let anc (s : S.site) = match s.S.sreg with S.RAnc | S.RAncPatch -> true | _ -> false in
   (* the listing's declaration of an encoded block: a request or release of one site that
      carries the patch tag (printed `patch`, Sys_ast.op_line) *)
   let tagged (o : S.op) = match o.S.sites with [ { S.spauli = Some _; _ } ] -> true | _ -> false in
@@ -2072,8 +2072,8 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
          | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ ->
              List.fold_left (fun acc (r : S.rec_band) ->
                let k = match r.S.rreg with
-                 | S.CSyn | S.CSeam -> "decoded:syndrome"
-                 | S.CRec | S.CScratch -> "decoded:c"
+                 | S.CSyn -> "decoded:syndrome"
+                 | S.CRec -> "decoded:c"
                  | S.CSrc _ -> refusal "a decode reads the source record register" in
                cadd acc [ ((if invented r.S.rreg r.S.rbase then k ^ "+" else k), r.S.rlen) ]) [] o.S.reads
          | S.RequestMagic k -> [ (magic_key k, Lit 1) ]
@@ -2442,7 +2442,7 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
             ; dfamilies = families formals; dspan; dcadence = 0; dseam = None } in
     (* A gadget names its invented frames; the program's start at its .qec extents. *)
     let invented (reg : S.creg) (base : idx) =
-      let syn = (match reg with S.CSyn | S.CSeam -> true | _ -> false) in
+      let syn = (match reg with S.CSyn -> true | _ -> false) in
       if name = "program" then Sysc_prove.geq base (if syn then fst extent else snd extent)
       else List.mem (if syn then Sysc_alloc.frame_is else Sysc_alloc.frame_ic) (Sysc_ir.expr_vars base) in
     (* SYSC_L2_TRACE=FILE: the time of each census too *)
@@ -3093,8 +3093,8 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
   let summaries : (string, unit_records) Hashtbl.t = Hashtbl.create 64 in
   let active : (string, unit) Hashtbl.t = Hashtbl.create 8 in
   let reg_of what (r : S.rec_band) : string option = match r.S.rreg with
-    | S.CSyn | S.CSeam -> Some "syndrome"
-    | S.CRec | S.CScratch -> Some "c"
+    | S.CSyn -> Some "syndrome"
+    | S.CRec -> Some "c"
     | S.CSrc _ -> None in
   let rec unit_ (g : S.gadget) : unit_records =
     match Hashtbl.find_opt summaries g.S.gname with

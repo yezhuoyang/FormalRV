@@ -335,7 +335,7 @@ declares several code families, and, for a masked family, under explicit mainten
 
 ### Tests
 
-`dune build @test/runtest-NAME` in `compiler/` runs one test.
+`dune build @test/FOLDER/runtest-NAME` in `compiler/` runs one test.
 
 | Test | Checks |
 |---|---|

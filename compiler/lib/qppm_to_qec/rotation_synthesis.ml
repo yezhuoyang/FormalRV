@@ -14,7 +14,7 @@
    unrolled by depth; the word keeps its exact item order at the system layer.  So requests keep
    their symbolic depth, this pass adds one item gadget per (axis shape, item code) - the ppmc
    template of that one rotation from site 0 and record 0, as `blockBody` lays each item - and
-   R2 lowers a request of depth e to a call of the word walk for its sign and shape: a step loop
+   the staged compiler lowers a request of depth e to a call of the word walk for its sign and shape: a step loop
    over the word's positions whose body dispatches (`case`) on the item code, reading listing
    tables built from these words and the items' compiled spans. *)
 
@@ -77,6 +77,16 @@ let word (e : int) (neg : bool) : int array =
 let t_items (e : int) (neg : bool) : int =
   Array.fold_left (fun n c -> if (c mod 8) / 2 = 3 then n + 1 else n) 0 (word e neg)
 
+(** The tables a `.qppm` reads for a synthesized rotation, as the certified words fill them, by
+    depth: its |T> states, its ancillas and its record bits.  An item holds 8 bits when it consumes
+    a |T> state, 3 when it is a quarter turn and none when it moves the frame. *)
+let tables () : (string * int array) list =
+  let by_depth g = Array.init (2 * max_depth + 1) g in
+  let bits code = match (code mod 8) / 2 with 3 -> 8 | 2 -> 3 | _ -> 0 in
+  [ "tSynth", by_depth (fun e -> t_items e false)
+  ; "synthAnc", by_depth (fun e -> if List.exists (fun c -> bits c > 0) (Array.to_list (word e false)) then 1 else 0)
+  ; "synthBits", by_depth (fun e -> Array.fold_left (fun n c -> n + bits c) 0 (word e false)) ]
+
 (** A point's declared `tSynth` against the words a listing walks (QEC_TO_SYS_PASSES.md F83): a
     rotation of depth [e] walks [word e] whatever `tSynth[e]` declares, so every entry must be its
     word's |T> states (both signs hold the same; past [max_depth] the word is empty).  [None], or
@@ -101,7 +111,7 @@ let shape (kinds : pkind list) : string = String.concat "" (List.map kind_letter
 (** The item gadget of one code about an axis of this shape; its formals w0.. are the wires. *)
 let item_name (shape : string) (code : int) : string = Printf.sprintf "synthItem%s%d" shape code
 
-(** The system gadget (built by R2) that walks the word of this sign and shape in order. *)
+(** The system gadget (built by the staged compiler) that walks the word of this sign and shape in order. *)
 let rotation_name (neg : bool) (shape : string) : string =
   Printf.sprintf "synthRot%s%s" (if neg then "n" else "p") shape
 
@@ -125,8 +135,8 @@ let item_gadget (kinds : pkind list) (code : int) : gadget =
 (* §3.  The pass. *)
 
 (** Rotation synthesis is selected by `--opt synth-rotations` (Optional_passes). Requests keep
-    their symbolic depth; this pass adds the item gadgets their words use, and R2 lowers each
-    request to a call of the word walk for its sign and axis shape (DECLARED_TRIP_CLOCKS.md §3). *)
+    their symbolic depth; this pass adds the item gadgets their words use, and the staged
+    compiler lowers each request to a call of the word walk for its sign and axis shape (DECLARED_TRIP_CLOCKS.md §3). *)
 let enabled () = !(Optional_passes.synth_rotations.cell)
 
 type report = { mutable requests : int; mutable shapes : int; mutable items : int }

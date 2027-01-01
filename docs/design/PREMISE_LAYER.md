@@ -128,8 +128,8 @@ base that used a premise, and a `--with` verdict that did not use its premise.
 
 ## How it is checked
 
-- `compiler/test/premise_layer.ml` compiles small programs with and without a premise of each kind except
-  `clifford_frame`, which `compiler/test/cat_measure_pass.ml` covers. It checks that nothing else changes, and
+- `compiler/test/qec_to_sys/premise_layer.ml` compiles small programs with and without a premise of each kind except
+  `clifford_frame`, which `compiler/test/qec_to_sys/cat_measure_pass_tests.ml` covers. It checks that nothing else changes, and
   that undeclared and unknown names are refused.
 - `ftq_vm/ocaml/test/cases/premise.cases` and `review_r5c.cases` hold the VM cases, among them an undeclared
   premise, a record read before the premise ends, and a premise in a round body.
@@ -139,4 +139,3 @@ base that used a premise, and a `--with` verdict that did not use its premise.
 - A premise says nothing about the error rate or the distance of the construction it stands for.
 - The compiler does not check that the source line supports the declared values. The line is there for a
   reader to compare.
-- The direct compiler `qec_sys` refuses a premise.

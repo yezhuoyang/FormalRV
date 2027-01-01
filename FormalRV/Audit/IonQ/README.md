@@ -75,7 +75,7 @@ measurements on the paper's memory blocks reach a VM verdict.
 | Codes | Q102 `[[102, 22, 9]]` and Q66 `[[66, 4, 10]]` from the printed polynomials have the printed `n` and `k`; the Walking Cat paper's basis is a symplectic basis of Q102 (rows of weight at most 12); C6 with the four logical operators the paper prints. Distances are the papers' figures, not checked | `compiler/analysis/ionq_codes` |
 | Factory representatives | The appendix's 190 representatives on Q66: each commutes with the checks and has the printed weight, the rows of one measurement layer are pairwise disjoint, the four cat-mediated layers stay at weight 16 (the destructive layers reach 22), and the names are the logical operators of one basis | `ionq_code_cases.exe`, input `Resource/Inputs/Q66Representatives.txt` |
 | Memory representatives | Every logical Pauli product of at most three logical qubits of Q102 (43,725 of them) has a representative of weight at most 30: the bound the Walking Cat paper states and the IonQ paper uses, for which neither prints the operators. Found by a search of ours, each checked as its product times checks with its sign | `ionq_code_cases.exe`, input `Resource/Inputs/IonQCodes.codes` |
-| Cat-state measurement | The `.qec` statement `catmeasure` on one block or two, with its certificate and its expansion to physical cycles (cat preparation and verification, the stitch of two cats by Bell pairs, the coupling, the block's round): a state-vector control of a cycle on `[[6, 2, 2]]` blocks, and listings that the VM validates | `compiler/test/cat_measure.ml`; [design](../../../docs/design/CAT_STATE_BLOCKS_PROPOSAL.md) |
+| Cat-state measurement | The `.qec` statement `catmeasure` on one block or two, with its certificate and its expansion to physical cycles (cat preparation and verification, the stitch of two cats by Bell pairs, the coupling, the block's round): a state-vector control of a cycle on `[[6, 2, 2]]` blocks, and listings that the VM validates | `compiler/test/qec_to_sys/cat_measure.ml`; [design](../../../docs/design/CAT_STATE_BLOCKS_PROPOSAL.md) |
 | Single measurements on the memory code | A measurement of one or three logical qubits of a Q102 block, and of a product over two blocks, lowered by `prepare_qec --opt cat-measure` and compiled with the audits' standard schedule: `RESOURCE_VALIDATED`; a cycle takes 4.64 ms on one block and 5.46 ms on two, against the paper's 5.4 ms, with a round that is the compiler's and not the paper's. Component checks, not a result of the paper | [Validation](Resource/Reports/Validation.md) |
 | Syndrome cycle | The depth of a syndrome-extraction cycle is printed, not derived. By the Walking Cat architecture's transport rule the printed schedules give 26.75 to 27.75 operation cycles for the memory code (printed 27.0) and 19.1 to 20.1 for the factory code (printed 17.0) | `Resource/Logical/SyndromeCycle.lean` |
 
@@ -189,11 +189,11 @@ The paper does not fix these; each is a place where another reading would change
 Run from the repository root, with the OCaml switch of the [compiler guide](../../../compiler/README.md).
 
 ```sh
-dune build --root compiler ./analysis/ionq_source/ionq_source_cases.exe ./analysis/ionq_codes/ionq_code_cases.exe ./test/cat_measure.exe ./test/cat_measure_pass.exe ./analysis/system_sensitivity/prepare_mapped_qppm.exe
+dune build --root compiler ./analysis/ionq_source/ionq_source_cases.exe ./analysis/ionq_codes/ionq_code_cases.exe ./test/qec_to_sys/cat_measure.exe ./test/qec_to_sys/cat_measure_pass_tests.exe ./analysis/system_sensitivity/prepare_mapped_qppm.exe
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe                        # the regression, about 80 s
 compiler/_build/default/analysis/ionq_codes/ionq_code_cases.exe                           # the codes and the two tables of representatives
-compiler/_build/default/test/cat_measure.exe                                              # the cat-state measurement
-compiler/_build/default/test/cat_measure_pass.exe                                         # its lowering pass
+compiler/_build/default/test/qec_to_sys/cat_measure.exe                                              # the cat-state measurement
+compiler/_build/default/test/qec_to_sys/cat_measure_pass_tests.exe                                         # its lowering pass
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --failure-rate 1000000  # modelled failure rate
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-fraction 1000000  # the Lean predicates, sampled (about 46 min)
 compiler/_build/default/analysis/ionq_source/ionq_source_cases.exe --gcd-structured        # records on structured inputs

@@ -101,7 +101,7 @@ lake build FormalRV.Targets.Examples
 cd compiler
 dune runtest
 mkdir -p _scratch/export
-dune exec test/lean_export_tests.exe -- --aggregate-only _scratch/export
+dune exec test/export/lean_export_tests.exe -- --aggregate-only _scratch/export
 ```
 
 `FormalRV.Targets.Examples` builds most modules of this folder and takes long. `dune runtest` tests the

@@ -1,52 +1,52 @@
-source	expected	stage	format	diagnostic
-AutomaticRenaming/nested.qppm	compile	system	census	
-CallSummaries/Before/ancilla_family.qppm	refuse	qec	census	call interface: duplicate source/generated formal `LogicalAncilla`
-CallSummaries/Before/custom_family.qppm	control	qec	census	
-CallSummaries/Before/data_family.qppm	refuse	qec	census	call interface: duplicate source/generated formal `LogicData`
-CodeSelection/Before/api_code_override.qppm	control	qec	census	
-CodeSelection/Before/overwritten_selection.qppm	refuse	qec	census	line 2: duplicate code selection
-ContractInputs/parallel_frames.qppm	compile	system	census	
-ContractedExtraction/Addressed.qppm	compile	fixture	census	
-ContractedExtraction/Maintenance.qppm	compile	fixture	census	
-ControlScope/Rotation.qppm	compile	qec	census	
-ControlScope/UnboundBad.qppm	refuse	qec	census	QEC program: unbound source scalar `missing`
-Cuccaro/cuccaro.qppm	compile	system	census	
-DJ/DJ.qppm	compile	system	census	
-DJ/DJLegacy.qppm	compile	system	census	
-Gidney/gidney.qppm	compile	system	census	
-GlobalCapacity/Before/CallResourcesCaptured.qppm	control	qec	census	
-GlobalCapacity/Captured.qppm	control	qec	census	
-GlobalCapacity/LookupInputs.qppm	compile	qec	census	
-GlobalCapacity/Renamed.qppm	compile	fixture	census	
-Grover/Grover.qppm	compile	system	census	
-Grover/GroverLegacy.qppm	compile	system	census	
-Lookup/Lookup.qppm	compile	system	census	
-Lookup/LookupLegacy.qppm	compile	system	census	
-MeasAdder/MeasAdder.qppm	compile	system	census	
-MeasAdder/MeasAdderLegacy.qppm	compile	system	census	
-ModMult/modmult.qppm	compile	system	census	
-Pauli/Pauli.qppm	compile	system	census	
-Pauli/PauliBadAxis.qppm	control	qec	census	
-Pauli/PauliBadWire.qppm	control	qec	census	
-PauliCall/PauliCall.qppm	compile	system	census	
-PauliCall/PauliCallBadArg.qppm	control	qec	census	
-PauliCond/PauliCond.qppm	compile	system	census	
-PauliCond/PauliCondBadPolarity.qppm	control	qec	census	
-PauliLoop/PauliLoop.qppm	compile	system	census	
-PauliLoop/PauliLoopBadBound.qppm	control	qec	census	
-PauliSeq/PauliSeq.qppm	compile	system	census	
-Primer/primer.qppm	compile	system	census	
-QParamPPM/DJ.qppm	compile	system	census	
-QParamPPM/ZZmerge.qppm	compile	system	census	
-QParamPPM/LoopMerge.qppm	compile	system	census	
-QParamPPM/GadgetLoop.qppm	compile	system	census	
-RecursionAdmission/Helper.qppm	compile	qec	census	
-ResourceComposition/MultiLogical.qppm	compile	system	census	
-ResourceComposition/Table.qppm	compile	qec	census	
-Shor/Shor.qppm	compile	system	census	
-Shor/Shor_LP2.qppm	compile	system	census	
-Shor/ShorLegacy.qppm	compile	system	census	
-SourcePasses/Before/duplicate_formals.qppm	refuse	qec	census	duplicate formal in gadget `choose` `x`
-SourcePasses/Before/ignored_code_distance.qppm	refuse	qec	census	line 1: expected exactly `code <name> [d=<positive integer>]`
-SourcePasses/Current/LoopMerge.qppm	compile	qec	raw	
-SourcePasses/Current/GadgetLoop.qppm	compile	qec	raw	
+source	expected	format	diagnostic
+AutomaticRenaming/nested.qppm	compile	census	
+CallSummaries/Before/ancilla_family.qppm	refuse	census	call interface: duplicate source/generated formal `LogicalAncilla`
+CallSummaries/Before/custom_family.qppm	control	census	
+CallSummaries/Before/data_family.qppm	refuse	census	call interface: duplicate source/generated formal `LogicData`
+CodeSelection/Before/api_code_override.qppm	control	census	
+CodeSelection/Before/overwritten_selection.qppm	refuse	census	line 2: duplicate code selection
+ContractInputs/parallel_frames.qppm	compile	census	
+ContractedExtraction/Addressed.qppm	compile	census	
+ContractedExtraction/Maintenance.qppm	compile	census	
+ControlScope/Rotation.qppm	compile	census	
+ControlScope/UnboundBad.qppm	refuse	census	QEC program: unbound source scalar `missing`
+Cuccaro/cuccaro.qppm	compile	census	
+DJ/DJ.qppm	compile	census	
+DJ/DJLegacy.qppm	compile	census	
+Gidney/gidney.qppm	compile	census	
+GlobalCapacity/Before/CallResourcesCaptured.qppm	control	census	
+GlobalCapacity/Captured.qppm	control	census	
+GlobalCapacity/LookupInputs.qppm	compile	census	
+GlobalCapacity/Renamed.qppm	compile	census	
+Grover/Grover.qppm	compile	census	
+Grover/GroverLegacy.qppm	compile	census	
+Lookup/Lookup.qppm	compile	census	
+Lookup/LookupLegacy.qppm	compile	census	
+MeasAdder/MeasAdder.qppm	compile	census	
+MeasAdder/MeasAdderLegacy.qppm	compile	census	
+ModMult/modmult.qppm	compile	census	
+Pauli/Pauli.qppm	compile	census	
+Pauli/PauliBadAxis.qppm	control	census	
+Pauli/PauliBadWire.qppm	control	census	
+PauliCall/PauliCall.qppm	compile	census	
+PauliCall/PauliCallBadArg.qppm	control	census	
+PauliCond/PauliCond.qppm	compile	census	
+PauliCond/PauliCondBadPolarity.qppm	control	census	
+PauliLoop/PauliLoop.qppm	compile	census	
+PauliLoop/PauliLoopBadBound.qppm	control	census	
+PauliSeq/PauliSeq.qppm	compile	census	
+Primer/primer.qppm	compile	census	
+QParamPPM/DJ.qppm	compile	census	
+QParamPPM/ZZmerge.qppm	compile	census	
+QParamPPM/LoopMerge.qppm	compile	census	
+QParamPPM/GadgetLoop.qppm	compile	census	
+RecursionAdmission/Helper.qppm	compile	census	
+ResourceComposition/MultiLogical.qppm	compile	census	
+ResourceComposition/Table.qppm	compile	census	
+Shor/Shor.qppm	compile	census	
+Shor/Shor_LP2.qppm	compile	census	
+Shor/ShorLegacy.qppm	compile	census	
+SourcePasses/Before/duplicate_formals.qppm	refuse	census	duplicate formal in gadget `choose` `x`
+SourcePasses/Before/ignored_code_distance.qppm	refuse	census	line 1: expected exactly `code <name> [d=<positive integer>]`
+SourcePasses/Current/LoopMerge.qppm	compile	raw	
+SourcePasses/Current/GadgetLoop.qppm	compile	raw	

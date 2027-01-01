@@ -14,7 +14,7 @@
    transversal X read and a reset, and the second frame gives the wire the read value back in software.  This is
    the readout of a register known elsewhere, as Gidney 2025 prices it (G25 F25: the Fourier readout's H, every
    readout without its own correction).  A window that already opens a guard on its record is left alone: that
-   is the form the rule already reads.  Test: compiler/test/carry_fold.ml. *)
+   is the form the rule already reads.  Test: compiler/test/qppm_to_qec/carry_fold_tests.ml. *)
 open Qppm_ast
 
 let enabled () = !(Optional_passes.read_frames.cell)

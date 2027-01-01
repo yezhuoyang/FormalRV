@@ -11,10 +11,8 @@ decoder call. The gadget `surfaceRound` compiled here is, byte for byte, the one
 | `round.qec` | The code of `FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec`, one `extract` and one `decode` |
 | `round.machine` | The component machine; its latencies and rates are test assumptions, not values of the paper |
 | `round.sysspec` | The budgets of the two gadgets and of the program |
-| `round.sysprog` | The compiled listing (`compiler/bin/qec_sys.ml`) |
+| `round.sysprog` | The compiled listing |
 | `repetition.sysprog` | The same gadgets under a written caller that repeats the round `n` times (witness `n=27`) |
-
-`compiler/tools/ge2021_round.ml` writes the first three files from the audit's `.qec` stage and a machine file.
 
 ## One round
 

@@ -286,7 +286,7 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx)
   let out_za = read_ (la ia Qppm_ast.Z) in
   let out_zc = read_ (c Qppm_ast.Z) in
   (* The read of C is followed at once by its reset (in [back]): read, reset,
-     decode, the shape R2 keeps C live for. *)
+     decode, the shape that keeps C live. *)
   let out_zc_read, out_zc_decode = match out_zc with
     | [ r; d ] -> r, d | _ -> unsupported "a read without its decode" in
   (* Teleport C into B, C then reset to |+> at once (read, reset, decode). *)

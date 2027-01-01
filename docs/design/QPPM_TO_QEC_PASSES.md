@@ -221,7 +221,7 @@ lake build FormalRV.Compile.Passes.EndToEnd.EndToEnd FormalRV.Compile.Passes.Cer
 ```
 
 The surgery circuits are also executed on small codes and compared with the ideal instrument
-(`compiler/test/fused_cx.ml`, `compiler/test/surgery_semantics.ml`).
+(`compiler/test/qppm_to_qec/fused_cx.ml`, `compiler/test/qppm_to_qec/surgery_semantics.ml`).
 
 ## 8. Details of layout, and the optional passes
 
@@ -318,6 +318,9 @@ These run before selection. The module has the name of the option unless the row
 | `split-residues` | Turns a choice by `e mod k` into copies and unrolled loops | Refuses above the limits `FORMALRV_SPLIT_MAX_COPIES` and `FORMALRV_SPLIT_MAX_UNROLLED` | `split_residues` |
 | `literal-choices` | Takes the arm of a choice whose condition is a number (`split_residues.ml`) | With a pass that copies gadgets | `split_residues` |
 | `split-conditions` | Splits a loop at the threshold of a conditional index | Leaves other conditions | `split_conditions` |
+| `loops-from-zero` | A loop that starts at another index, as `for i <= j < n`, or that counts down, counts up from zero | — | `qec/loops_and_wires` |
+| `wires-in-range` | Writes a wire that leaves the register only on trips that do not run, as in `for i < 4: if i < 3: q[i+1]`, modulo its greatest value plus one, and a difference such as `q[i-1-j]` without a part below zero; drops a loop or an arm that never runs | Needs numbers for the width and the loops, else leaves the file; leaves an index that needs more than 200,000 trips | `qec/loops_and_wires` |
+| `written-out` | Writes every trip of a loop, the arm of an `if` that is taken, and a copy of a gadget for each list of arguments. The Python package compiles a program so when a later stage refuses it with its loops. | Needs numbers for the loops and arguments, else leaves the file, as it does above 4,000 statements | `qec/loops_and_wires` |
 | `stream-z` | Runs work that reads a cold logical qubit only in Z on a hot scratch copy | Needs a layout with a `stream-to` line; leaves a run that touches the scratch range. Lean `stream_sound` (`StreamZ/OnePair`). | `stream_z` |
 | `toggle-fold` | Turns a CNOT right before an X readout of its target into a Z frame on its control | Leaves other CNOTs | `toggle_fold` |
 | `grid-layers` | Runs a diagonal grid of trips as layers of independent trips | Leaves a nest that does not match | `grid_layers` |
@@ -377,7 +380,7 @@ and then `dead-port-read`. A pattern that does not match is left.
 | `batch` | Runs the three twisted readouts of a CCZ as one `mergebatch` | R1 only; with `ccz-twist` | — |
 | `parallel-toffoli` | Marks independent fused Toffolis as parallel | R1 only | `optional_passes` |
 | `uniform-fixups` | Runs the data measurements of a CZ fix-up whether or not it is needed | R1 only; with `fuse-ccz` or `fuse-toffoli` | `surgery_windows` |
-| `pipeline-carry` | Turns a loop that carries one block into teleported trips (`lib/legacy_r2/spacelike_pass.ml`) | R1 only | `spacelike_trips` |
+| `pipeline-carry` | Turns a loop that carries one block into teleported trips (`lib/qppm_to_qec/spacelike_pass.ml`) | R1 only | `spacelike_trips` |
 | `site-bounds` | Proves more facts about the wires at a call site (`site_facts.ml`) | With a layout | `multicode_layout` |
 | `family-extents` | Prints the upper end of a placed gadget's footprint as a `requires` clause | With a layout | `family_extents` |
 | `merge-phase` | A merge extracts only the check phase of period one of a block that declares phases | With a layout | `merge_phase` |
@@ -430,7 +433,7 @@ On inputs that both accept, the two lowerings print the same bytes, by default a
   a fused Toffoli leaves.
 
 A quarter-rotation triple fuses to a CX in the order `Z_c X_t`, `Z_c`, `X_t`. With `fuse-cx-pair` the order
-`Z_c`, `Z_c X_t`, `X_t` fuses as well, to the same output (`compiler/test/fuse_cx_order.ml`).
+`Z_c`, `Z_c X_t`, `X_t` fuses as well, to the same output (`compiler/test/qppm_to_qec/fuse_cx_order.ml`).
 
 ### 8.8 Reads whose last writer is not known
 

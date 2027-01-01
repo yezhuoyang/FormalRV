@@ -111,7 +111,7 @@ moves earlier could find no finished state, so a listing with a supply contract 
 
 The compiler option `guard-cuts` ([QEC_TO_SYS_PASSES.md](QEC_TO_SYS_PASSES.md)) schedules a guard on one band
 so that nothing of its unit overlaps it. The worst case can only become longer. Its test is
-`compiler/test/guard_cuts.ml`.
+`compiler/test/qec_to_sys/guard_cuts.ml`.
 
 ## Limits
 

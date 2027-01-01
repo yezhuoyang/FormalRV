@@ -27,7 +27,7 @@ dependencies = []
 
 [project.optional-dependencies]
 notebook = ["anywidget", "ipykernel", "mcp>=2,<3; python_version >= '3.11'"]
-dev = ["pytest", "pytest-xdist", "nbclient", "matplotlib", "ruff"]
+dev = ["pytest", "pytest-cov", "pytest-xdist", "nbclient", "matplotlib", "ruff"]
 docs = ["sphinx>=9,<10", "pydata-sphinx-theme>=0.16,<1", "myst-parser>=5,<6", "sphinx-design>=0.7,<1", "sphinx-copybutton>=0.5,<1"]
 
 [project.urls]
@@ -54,6 +54,14 @@ formalrv = ["py.typed", "bin/*", "web/**/*", "skill/**/*.md", "arguments/*", "no
 testpaths = ["tests"]
 pythonpath = ["src"]
 markers = ["browser: needs JupyterLab, Playwright and a browser"]
+
+[tool.coverage.run]
+source = ["formalrv"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
 
 [tool.ruff]
 line-length = 100

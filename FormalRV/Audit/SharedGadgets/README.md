@@ -28,7 +28,7 @@ programs carry their own copies of some of these gadget bodies, and their proofs
 [Semantic/](Semantic/README.md) about them.
 
 A `use` path resolves beside the using file first, then from the repository root, in the OCaml loader
-(`Progc.expand_uses`, `compiler/lib/prog_to_qppm/progc.ml`) and the Lean one (`SourceLoad.expandUses`,
+(`Prog_load.lines`, `compiler/lib/prog_to_qppm/prog_load.ml`) and the Lean one (`SourceLoad.expandUses`,
 `FormalRV/QParamSpec/Core/SourceLoad.lean`) alike. The expanded text, and so every generated stage and every
 stored `program_md5`, does not depend on where the library sits.
 

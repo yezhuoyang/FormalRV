@@ -2,12 +2,9 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
-
-`compiler/test/magic_scope.ml` compiles these QEC programs with explicit machine,
-factory and program contracts. The source count deliberately uses `rv_m` or
-`rv_m_1`, names that used to collide with the generated draw-loop binder.
+These QEC programs are compiled with explicit machine, factory and program contracts. The
+source count deliberately uses `rv_m` or `rv_m_1`, names that a generated draw-loop binder
+could also have.
 
 Each program allocates all output qubits, makes n serial requests, releases each
 two-qubit private factory workspace at completion, and finally releases the outputs.
@@ -27,12 +24,8 @@ The VM rejects t_fast at 3 qubits/us and admits it at 4 qubits/us, while its
 initial three-output allocation only needs 3 qubits/us.
 
 The VM checks n=0,1,2,3,7 for all three machines and rejects restored capture, missing
-workspace releases and insufficient capacities. The OCaml regression also exercises
-nonzero inherited output/workspace bases and clocks without a supplied scalar scope.
-These address, scheduling and resource results do not prove the quantum state made
+workspace releases and insufficient capacities. These address, scheduling and resource results do not prove the quantum state made
 by a factory or universal correctness of every QEC lowering branch.
-
-Validation: the complete isolated OCaml regression suite passes, and the independent VM suite passes all 481 tests.
 
 ## Check this example
 

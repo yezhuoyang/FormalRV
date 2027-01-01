@@ -10,7 +10,7 @@ open Prog
 let () = try
   let source=ref "" and target=ref "" and jones=ref false and pbc=ref false and ccx=ref None in
   let form f = Arg.Unit (fun () -> ccx := Some f) in
-  (* `--ccx`: every Toffoli through one plain |CCZ> (S-CCX), as `progc --ccx`.  `--ccx-open`: the
+  (* `--ccx`: every Toffoli through one plain |CCZ> (S-CCX), as `prog_passes --ccx`.  `--ccx-open`: the
      same, and also a Toffoli whose window lost its closing quarter to a CX on its target
      (S-CCX-OPEN, `TofPlainOpen`; docs/design/CCZ_SELECTION_PASS.md §8.16), so that every Toffoli
      takes one plain |CCZ>, as a paper that counts one CCZ state per Toffoli does.  `--accx-open`:
@@ -22,7 +22,7 @@ let () = try
      M-CxPCx, S-CXCX; docs/design/CCZ_SELECTION_PASS.md §8.17). *)
   Arg.parse ["--jones",Arg.Set jones,"use the existing four-T Jones helper";
     "--pbc",Arg.Set pbc,"transport generated Clifford frames and externalize exact Jones calls (requires --jones)";
-    "--ccx",form Pass_select.TofPlain,"every Toffoli through one plain |CCZ> (S-CCX), as progc --ccx";
+    "--ccx",form Pass_select.TofPlain,"every Toffoli through one plain |CCZ> (S-CCX), as prog_passes --ccx";
     "--ccx-open",form Pass_select.TofPlainOpen,"also a Toffoli whose window lost its closing quarter (S-CCX-OPEN)";
     "--accx-open",form Pass_select.TofAutoOpen,"the same windows through one |AutoCCZ> (S-ACCX and S-ACCX-OPEN)";
     "--and-open",form Pass_select.TofAndOpen,"the same windows as an AND into a clean target, through one |CCZ> and three |Y+>, Z products only (S-AND and S-AND-OPEN)";

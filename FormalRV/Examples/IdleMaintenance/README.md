@@ -61,7 +61,7 @@ The listings of [`controls/`](controls/) each change one thing:
 
 ## Decoder jobs of several rounds
 
-`bounded_decode.sysprog` is maintenance as the compiler emits it, with the parameter `rounds` (witness 5). A round takes
+`bounded_decode.sysprog` has the parameter `rounds` (witness 5). A round takes
 7,700 ns and is not followed by its own decoder call. At 2 bits/us and a latency of 2,000 ns, one job can read four
 records, which are two rounds. Five rounds need three jobs, of 2, 2 and 1 rounds:
 
@@ -70,8 +70,8 @@ records, which are two rounds. Five rounds need three jobs, of 2, 2 and 1 rounds
 | `bounded_decode.sysprog` | 38,500, 40,500, 42,500 ns | 44,500 ns | 5 |
 | `bounded_decode_scheduled.sysprog` | 15,400, 30,800, 38,500 ns | 40,500 ns | 5 |
 
-The first runs all jobs after the last round: 5·7,700 + 3·2,000 ns. The second is the output of the compiler's
-scheduler for five rounds. Both keep the written budget of 44,500 ns.
+The first runs all jobs after the last round: 5·7,700 + 3·2,000 ns. The second starts each job as soon as
+its rounds are measured, for five rounds. Both keep the written budget of 44,500 ns.
 
 [`DecodeBatching.lean`](../../QParamSpecSys/Machine/DecodeBatching.lean) proves the formulas for every number of rounds:
 each round and each record is in exactly one job (`unique_batch`, `unique_record_batch`), each job fits the bandwidth
@@ -95,7 +95,7 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune build @test/runtest-decode_batch @test/runtest-atomic_decode)
+(cd compiler && dune build @test/qec_to_sys/runtest-decode_batch_tests)
 lake build FormalRV.QParamSpecSys.Machine.DecodeBatching
 ```
 
@@ -107,5 +107,5 @@ python3 -m ftq_vm run-sysprog FormalRV/Examples/IdleMaintenance/parallel_nested.
 python3 -m unittest ftq_vm.test_idle_maintenance ftq_vm.test_decode_batching -v
 ```
 
-[`CompiledMaintenance`](../CompiledMaintenance/README.md) shows maintenance that the compiler inserts into a program. No
+[`CompiledMaintenance`](../CompiledMaintenance/README.md) shows maintenance of an idle block beside a measured one. No
 Lean module reads the listings of this folder.

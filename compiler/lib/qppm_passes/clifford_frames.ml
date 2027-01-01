@@ -8,7 +8,7 @@
    frame here is per gadget and flushed at its boundaries, which is the part the paper's construction needs from
    the compiler; a frame across calls and loops is stage 2 of the design note and not built.  `Pbc_frame` is
    checked by its own cases (analysis/system_sensitivity/beverland_psspc_cases.ml); this pass adds the state
-   vector on CainXu2026's gadgets (compiler/test/clifford_frames.ml).  Not proved in Lean as a traversal
+   vector on CainXu2026's gadgets (compiler/test/qppm_passes/clifford_frames_tests.ml).  Not proved in Lean as a traversal
    (FrameConjugation.lean proves the identities). *)
 open Qppm_ast
 

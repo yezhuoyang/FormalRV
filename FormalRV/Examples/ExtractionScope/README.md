@@ -5,10 +5,10 @@
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
-`compiler/test/extraction_scope.ml` compiles the supplied QEC files using the accompanying
-`.machine` and `.sysspec` inputs. The original parameter `rv_r` is both the number of
-rounds and the starting syndrome-record index. It must remain unchanged inside each
-generated extraction-loop iteration. The old binder captured that record base.
+The listings are compiled from the QEC files with the accompanying `.machine` and `.sysspec`
+inputs. The parameter `rv_r` is both the number of rounds and the starting syndrome-record
+index. It must remain unchanged inside each iteration of the generated extraction loop, so the
+binder of that loop must not capture it.
 
 | Code | Checks per round | Physical round time | Decoder latency | n=3 peak | n=3 time |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -26,13 +26,6 @@ payload-dependent decoder bandwidth. A sparse ideal quantum audit checks a nonze
 [[4,2,2]] syndrome and the complete eight-branch Steane instrument on |0^7>. Its expected
 Steane states are computed directly from the three source X-check projectors, including
 branch probabilities and signs. Removing a CNOT changes that instrument.
-
-The same compiler test separately checks surgery with an inherited nonzero data parent,
-ancilla cursor, record cursor and clock named `rv_s`. This direct surgery regression is
-not a full source-linked surgery certificate.
-
-Validation: the complete isolated OCaml regression suite passes, and the independent VM suite
-passes all 490 tests.
 
 ## Check this example
 

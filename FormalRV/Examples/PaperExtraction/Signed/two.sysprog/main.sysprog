@@ -1,4 +1,0 @@
-program[data: 9, ancilla: 16, c: 16, syndrome: 16]:
-  @0 ns  call surfaceRound(0, 0, 0)
-  @15750 ns  call surfaceRound(0, 8, 8)
-  @31500 ns  syndrome[0:15] -> decode_syndrome  rounds=2

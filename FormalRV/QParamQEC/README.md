@@ -72,4 +72,4 @@ LEAN_NUM_THREADS=2 lake build FormalRV.QParamQEC.FilePins FormalRV.QParamQEC.Fro
 
 Every module here is in the default target. A `.qec` file read by `qec_def` is not tracked by Lake, so
 after editing one, re-elaborate its reading module with `lake env lean <module file>`. The OCaml reader
-is tested from `compiler/` with `dune exec test/qec_text_input_tests.exe`.
+is tested from `compiler/` with `dune exec test/qec_admission/qec_text_input_tests.exe`.

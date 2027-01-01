@@ -7,15 +7,20 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import tempfile
 from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .document import Document
+from .expr import num
+from .machine import machine_source
 from .rewriting import Rewriting, read_rewriting
+from .source import Source, natural
 from .toolchain import CompileError, run
 from .web import Shown, page
 
@@ -24,17 +29,34 @@ if TYPE_CHECKING:
     from .lean import Lean
     from .noise import Noise
 
-SYSTEM_OPTIONS = "derive-contracts,region-qubits"
-CODE_LINE = re.compile(r"^code\s+(\w+)\s+d\s*=\s*(\d+)\s*$", re.M)
-COMPLAINT = re.compile(r"refused|error|exception|not |cannot|unknown|duplicate|unbound", re.I)
-FINDINGS = (
-    "gate_without_route",
-    "read_before_decode",
-    "read_unwritten",
-    "syndrome_never_decoded",
-    "record_overwrite",
-    "record_rewritten_before_read",
+SYSTEM_OPTIONS = ",".join(
+    (
+        "derive-contracts,region-qubits,point-checks",  # contracts at the program's sizes
+        "empty-ranges,presence-split,scaled-presences",  # loops cut where a condition changes
+        "table-numbers,trip-clocks,monus-keys",  # clocks of loops whose trips take different times
+        "split-parities",  # a parity in steps that the classical link carries
+    )
 )
+LOOPS = ("loops-from-zero", "wires-in-range")  # loops and wires in a form that the listing keeps
+WRITTEN_OUT = "The loops are written out, trip after trip: with them the compile stopped at\n{0}"
+CODE_LINE = re.compile(r"^code\s+(\S+)(?:\s+d=(\d+))?\s*$", re.M)
+PARAMS = re.compile(r"^params\s+(.*)$", re.M)
+PROGRAM = re.compile(r"^program\b", re.M)
+WITNESS = re.compile(r"^witness\s+(.*)$", re.M)
+COMPLAINT = re.compile(r"refused|error|exception|not |cannot|unknown|duplicate|unbound", re.I)
+MISSING_VALUE = (
+    "the size `{0}` has no value: give one, such as `{0} = 4`, with the inputs "
+    "(in Python, `point={{{0}: 4}}`)"
+)
+# What the VM reports besides its verdict, and what each means.
+FINDINGS = {
+    "gate_without_route": "a gate acts on qubits that no route brought together",
+    "read_before_decode": "a record is read before a decoder has written it",
+    "read_unwritten": "a record is read that no measurement has written: it counts as 0",
+    "syndrome_never_decoded": "a syndrome is never decoded",
+    "record_overwrite": "a record is written twice",
+    "record_rewritten_before_read": "a record is written again before anything reads it",
+}
 
 
 @dataclass(frozen=True)
@@ -98,6 +120,9 @@ class Compilation(Shown):
             )
             out.append(f"  at the peak: {', '.join(used)}")
         out += [f"  {one['stage']}: {one['message']}" for one in self.trace["diagnostics"]]
+        for name, found in self.trace["result"].get("findings", {}).items():
+            if found["count"]:
+                out.append(f"  note: {FINDINGS[name]} (.sysprog, line {found['line']})")
         return "\n".join(out)
 
     __repr__ = __str__
@@ -172,10 +197,14 @@ class Compilation(Shown):
         return page("trace", {"trace": self.trace, "rewriting": told})
 
 
+# How a stage names the line of its own input that it refuses.
+LOCATED = re.compile(r"\.[\\/]program\.\w+:(\d+): (?:in `[^`]*`: )?(.+)")
+
+
 def _message(log: str) -> str:
-    """The line of a stage's output that says why it refused."""
+    """The line of a stage's output that says why it refused: its last complaint."""
     lines = [line.strip() for line in log.splitlines() if line.strip()]
-    line = next(filter(COMPLAINT.search, lines), lines[-1] if lines else "")
+    line = next(filter(COMPLAINT.search, reversed(lines)), lines[-1] if lines else "")
     return re.sub(r"^[\w ]+ refused: (?:error )?", "", line)
 
 
@@ -248,7 +277,10 @@ class _Run:
         if target is None:
             return done.stdout
         if done.returncode:
-            self.refuse(source, _message(log) or f"{tool} exited with status {done.returncode}")
+            for line, message in LOCATED.findall(log):
+                self.refuse(source, message, line=int(line))
+            if not self.trace["diagnostics"]:
+                self.refuse(source, _message(log) or f"{tool} exited with status {done.returncode}")
             return None
         text = self.trace["layers"][target] = self.file(target).read_text(encoding="utf-8")
         return text
@@ -272,16 +304,13 @@ class _Run:
             "failedStage": stage["id"],
             "code": code,
         }
-        self.trace["diagnostics"].append(
-            {
-                "stage": stage["id"],
-                "severity": "error",
-                "code": code,
-                "message": message,
-                "layer": layer,
-                "line": line or _line_named(message, self.trace["layers"][layer]),
-            }
-        )
+        self.remark(stage["id"], message, layer=layer, line=line, code=code)
+
+    def remark(self, stage: str, message: str, *, layer: str, line=None, code=None) -> None:
+        """Add a message about a stage, with the line of the layer that it names."""
+        line = line or _line_named(message, self.trace["layers"][layer])
+        one = {"stage": stage, "severity": "error", "code": code, "message": message}
+        self.trace["diagnostics"].append(one | {"layer": layer, "line": line})
 
     def check(self, *arguments) -> None:
         """Replay the listing on its machine."""
@@ -307,35 +336,113 @@ class _Run:
             "findings": summary["findings"],
         }
 
+    def sizes(self, layer: str) -> dict[str, str]:
+        """The value of each parameter of a layer that has one, from the inputs or its `witness`."""
+        text = self.trace["layers"][layer]
+        names = ",".join(PARAMS.findall(text)).replace(" ", "").split(",")
+        stated = " ".join(WITNESS.findall(text)) + "\n" + self.trace["options"]["inputs"]
+        values = dict(re.findall(r"(\w+)\s*=\s*(\d+)", stated))
+        return {name: values[name] for name in names if name in values}
+
+    @staticmethod
+    def open_parameters(inputs: list[str], listing: str) -> list[str]:
+        """The parameters of a listing that neither its `witness` nor the inputs give a value."""
+        stated = re.findall(r"(\w+)=", " ".join(WITNESS.findall(listing)))
+        stated += [line.split("=")[0].strip() for line in inputs]
+        names = re.findall(r"\w+", " ".join(PARAMS.findall(listing)))
+        return [name for name in names if name not in stated]
+
+    @classmethod
+    def needed(cls, inputs: str, listing: str) -> list[str]:
+        """The lines of the inputs that a listing asks for: its tables, and its open parameters."""
+        asked = cls.open_parameters([], listing)
+        lines = [line for line in inputs.splitlines() if line.strip()]
+        return [line for line in lines if "[" in line or line.split("=")[0].strip() in asked]
+
     def all(self, code: str, distance: int) -> None:
         """Every stage from the source's layer on; stops at the first refusal."""
+        if "prog" in self.trace["layers"] and not self.rewritten():
+            return
+        if "qppm" in self.trace["layers"]:
+            self.from_measurements(code, distance)
+        else:
+            self.from_codes()
+
+    def rewritten(self) -> bool:
+        """`.prog` to `.qppm`, with the passes."""
+        dump = self.folder / "prog-passes"
+        paths = ("--source", self.file("prog"), "-o", self.file("qppm"), "--dump", dump)
+        paths += ("--canon",)  # the spelling of Lean's own compilation
+        if self.stage("prog", "qppm", "formalrv-qppm", *paths) is None:
+            return False
+        self.passes(dump)
+        return True
+
+    def from_measurements(self, code: str, distance: int) -> None:
+        """The stages below `.qppm`.
+
+        A program that one of them refuses is compiled again with its loops written out, trip after
+        trip.  When that is refused too, the record is that of the program with its loops.
+        """
+        text = self.trace["layers"]["qppm"]
+        if not PROGRAM.search(text):
+            message = "no `program`: a gadget goes below .qppm with the program that calls it"
+            self.remark("qppm-qec", message, layer="qppm")
+            self.trace["result"]["status"] = "NEEDS_PROGRAM"
+            return
+        if named := CODE_LINE.search(text):
+            code, distance = named[1], int(named[2] or 3)
+        above = deepcopy(self.trace)
+        if self.encoded(code, distance, *LOOPS):
+            self.from_codes()
+        if not self.trace["result"]["failedStage"]:
+            return
+        refused, self.trace = (self.trace, self.verdict), above
+        if self.encoded(code, distance, "written-out"):
+            self.trace["stages"][-1]["log"] = WRITTEN_OUT.format(
+                refused[0]["diagnostics"][0]["message"]
+            )
+            self.from_codes()
+        if not self.trace["result"]["ok"]:
+            self.trace, self.verdict = refused
+
+    def encoded(self, code: str, distance: int, *loops: str) -> bool:
+        """`.qppm` to `.qec`; `loops` are the passes that rewrite its loops."""
+        choice = ("--code", code, "--distance", distance, "-o", self.file("qec"))
+        choice += ("--closed-program",)  # the gadgets that the program calls
+        for name in ("synth-rotations", *loops):  # small rotations as their Clifford+T words
+            choice += ("--opt", name)
+        for name, value in self.sizes("qppm").items():
+            choice += ("--specialize", f"{name}={value}")
+        return self.stage("qppm", "qec", "formalrv-qec", self.file("qppm"), *choice) is not None
+
+    def from_codes(self) -> None:
+        """The stages below `.qec`: the listing, and its replay on the machine."""
         layers, options = self.trace["layers"], self.trace["options"]
-        if "prog" in layers:
-            dump = self.folder / "prog-passes"
-            paths = ("--source", self.file("prog"), "-o", self.file("qppm"), "--dump", dump)
-            paths += ("--canon",)  # the spelling of Lean's own compilation
-            if self.stage("prog", "qppm", "formalrv-qppm", *paths) is None:
-                return
-            self.passes(dump)
-        if "qppm" in layers:
-            if named := CODE_LINE.search(layers["qppm"]):
-                code, distance = named[1], int(named[2])
-            choice = ("--code", code, "--distance", distance, "-o", self.file("qec"))
-            if self.stage("qppm", "qec", "formalrv-qec", self.file("qppm"), *choice) is None:
-                return
         if "qec" in layers:
             if not options["machine"].strip():
                 self.trace["result"]["status"] = "NEEDS_MACHINE"
                 return
             dump = self.folder / "system-passes"
+            shutil.rmtree(dump, ignore_errors=True)
             point = ("--machine", self.file("machine"), "--point", self.file("inputs"))
             choice = ("--opt", SYSTEM_OPTIONS, "--maintenance", "explicit")
             paths = (self.file("qec"), "-o", self.file("sysprog"), "--dump", dump)
             if self.stage("qec", "sysprog", "formalrv-sys", *paths, *point, *choice) is None:
+                if missing := self.open_parameters(options["inputs"].splitlines(), layers["qec"]):
+                    self.trace["diagnostics"] = []
+                    self.refuse("qec", MISSING_VALUE.format(missing[0]))
                 return
             self.passes(dump)
-        inputs = ("--inputs", self.file("inputs")) if options["inputs"].strip() else ()
-        self.check(self.file("sysprog"), "--json", "--validate-resources", *inputs)
+        given = self.needed(options["inputs"], layers["sysprog"])
+        if missing := self.open_parameters(given, layers["sysprog"]):
+            self.refuse("sysprog", MISSING_VALUE.format(missing[0]))
+            return
+        self.file("inputs").write_text("\n".join(given), encoding="utf-8", newline="\n")
+        inputs = ("--inputs", self.file("inputs")) if given else ()
+        self.check(
+            self.file("sysprog"), "--json", "--validate-resources", "--exact-footprints", *inputs
+        )
 
 
 def compile_text(
@@ -362,29 +469,30 @@ def compile_text(
 
 def inputs_of(point: Mapping | None) -> str:
     """The sizes `{n: 4, a: 5}` as the compiler and the VM read them."""
-    return "".join(f"{name.text}={value}\n" for name, value in dict(point or {}).items())
+    given = dict(point or {}).items()
+    return "".join(f"{num(name).text}={natural(value).text}\n" for name, value in given)
 
 
 def compile_document(document: Document, *, machine, code, point: Mapping | None) -> Compilation:
     """Compile what Python wrote; a refusal by the compiler is raised, with its place in Python."""
+    __tracebackhide__ = True
     done = compile_text(
         document.layer,
         document.source(),
-        machine=machine.source() if machine else "",
+        machine="" if machine is None else machine_source(machine),
         inputs=inputs_of(point),
         **({} if code is None else {"code": code.family, "distance": code.distance}),
     )
     if done.trace["result"]["failedStage"] and done.verdict is None:
-        message = done.trace["diagnostics"][-1]["message"]
-        raise CompileError(_placed(message, getattr(document, "units", {})), done)
+        refusals = [_placed(one, document) for one in done.trace["diagnostics"]]
+        raise CompileError("\n".join(refusals), done)
     return done
 
 
-def _placed(message: str, units: Mapping) -> str:
-    """A refusal that names a gadget as `[name]`, with the Python place of that gadget."""
-    named = re.match(r"\[(\w+)\]\s*", message)
-    if not named:
+def _placed(diagnostic: Mapping, document: Document) -> str:
+    """The message of a refusal after the refused line, or the place in Python that wrote it."""
+    message, line = diagnostic["message"], diagnostic["line"]
+    if not (line and diagnostic["layer"] == document.layer):
         return message
-    unit = units.get(named[1])
-    place = f"{named[1]} ({unit.origin})" if unit else named[1]
-    return f"{place}: {message[named.end() :]}"
+    place = document.place_of(line) if isinstance(document, Source) else f"line {line}"
+    return f"{place}: {message}" if place else message

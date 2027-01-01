@@ -30,9 +30,9 @@ From the repository root:
 
 ```powershell
 python3 scripts/vm_audits/audit_paper_architectures.py --output compiler/_scratch/paper-readiness-20261007.json
-python3 scripts/vm_audits/audit_cainxu_code_blocks.py --help
+python3 scripts/vm_audits/audit_cainxu_code_blocks.py BB18 compiler/_scratch/BB18.qec
 ```
 
-The architecture checker returns a failure status when its selected compilation inputs are incomplete. That result concerns the catalog's exact inputs, not every later paper-root candidate. Inspect each audit tool's options before regenerating evidence.
+The second command writes the extraction program of one Cain–Xu code (`LP24` or `BB18`). The architecture checker returns a failure status when its selected compilation inputs are incomplete. That result concerns the catalog's exact inputs, not every later paper-root candidate. Inspect each audit tool's options before regenerating evidence.
 
 Noise thresholds, protection distances and stochastic retries remain separate from deterministic resource validation. In particular, an expected factoring time is not a hard deadline for every attempt.

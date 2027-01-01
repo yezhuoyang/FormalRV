@@ -26,12 +26,12 @@ A = [ 1   1 + x^11 + x^29   1                        ]
 | Logical qubits | 36, all canonical: no residual pair | the same |
 | Canonical representatives | weight 20 for every `X` and `Z`; a pair meets on one qubit | the same; `Code.check_wf` on the declaration (commutation, rank, symplectic pairing) |
 | `gamma_A` (largest column weight of `B(A')^-1`) | 4 | the same; the paper's value |
-| Symmetry | `symmetry sigma of LP36 shift=36 labels=1`: the shift moves label `t` to `t + 1` | certificate check A-Y1 (`compiler/test/lp_canonical.ml`) |
+| Symmetry | `symmetry sigma of LP36 shift=36 labels=1`: the shift moves label `t` to `t + 1` | certificate check A-Y1 (`compiler/test/qec_admission/lp_canonical_tests.ml`) |
 | Distance | 20 is the declaration's `d` field, an input | the paper states it from an exhaustive search by a tool this repository does not have. Nothing here proves it; the weight-20 representatives show `d <= 20` |
 
 The other candidates of the paper are declared the same way by the same tool (`C28` `[[952, 112, 17]]`, `C16`
 `[[320, 64, 10]]`, `C20` `[[680, 80, 13]]`; their parameters, weights and `gamma_A` are checked in
-`compiler/test/lp_canonical.ml`). This study uses `[[468, 36, 20]]` because its distance is the paper's time-efficient
+`compiler/test/qec_admission/lp_canonical_tests.ml`). This study uses `[[468, 36, 20]]` because its distance is the paper's time-efficient
 distance, 20, so the baseline's rounds per surgery are unchanged in kind.
 
 ## `CainXuFixedSmallerCode.machine`

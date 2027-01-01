@@ -284,9 +284,9 @@ together. The search proves no minimum.
 ## Cat-state measurement on `[[6, 2, 2]]` blocks (2026-11-16)
 
 ```sh
-dune build --root compiler ./test/cat_measure.exe ./test/cat_measure_pass.exe
-compiler/_build/default/test/cat_measure.exe
-compiler/_build/default/test/cat_measure_pass.exe
+dune build --root compiler ./test/qec_to_sys/cat_measure.exe ./test/qec_to_sys/cat_measure_pass_tests.exe
+compiler/_build/default/test/qec_to_sys/cat_measure.exe
+compiler/_build/default/test/qec_to_sys/cat_measure_pass_tests.exe
 ```
 
 end with `cat measure: all checks hold` (reader and printer; the refusals; the state-vector control of one

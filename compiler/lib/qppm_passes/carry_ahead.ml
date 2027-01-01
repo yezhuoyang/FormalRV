@@ -24,7 +24,7 @@
    a copy is correct only inside the rewritten loop, which is the only thing that calls it.
 
    Off by default.  It replaces `pipeline-carry` on the loops it rewrites (that pass reads the
-   loop's original trips), so the two are not selected together.  Test: compiler/test/carry_ahead.ml,
+   loop's original trips), so the two are not selected together.  Test: compiler/test/qppm_passes/carry_ahead_tests.ml,
    on a state vector of the GidneyEkera2021 chain. *)
 open Qppm_ast
 open Gexpr

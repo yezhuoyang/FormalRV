@@ -1,0 +1,19 @@
+# The verified normaliser `nexpr_canon` alone, for a machine that builds the compiler and not the Lean library.
+# From the repository root:
+#
+#   sh compiler/normaliser/build.sh
+#
+# Its three modules import neither Mathlib nor the rest of the library, so this package has no dependency to
+# download.  `lake build nexpr_canon` at the root builds the same program from the same files.
+name = "normaliser"
+defaultTargets = ["nexpr_canon"]
+
+[[lean_lib]]
+name = "Symbolic"
+srcDir = "../.."
+roots = ["FormalRV.Core.Symbolic.NExpr", "FormalRV.Core.Symbolic.Poly"]
+
+[[lean_exe]]
+name = "nexpr_canon"
+srcDir = "../.."
+root = "FormalRV.Tools.NExprCanon"

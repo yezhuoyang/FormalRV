@@ -1,23 +1,29 @@
 (* prog_passes — the pass-structured `.prog` -> `.qppm` front end, as a tool.
 
-     prog_passes check [UNIT…]      every rotation IR is run-maximal, and the
-                                    artifact the pass chain assembles is the `.qppm`
-                                    on disk (line identity)
-     prog_passes wf [UNIT…]         P1 well-formedness diagnostics of the source
-     prog_passes recsort [UNIT…]    P1's sort `rec`: each gadget's record-base formal
-                                    (a UNIT is a name of `Progc`'s table or a `.prog`
-                                    source given by its path)
-     prog_passes dump UNIT DIR      every intermediate IR of every body, as text
+     prog_passes check [UNIT…]           every rotation IR is run-maximal, and the
+                                         artifact the pass chain assembles is the
+                                         `.qppm` on disk (line identity)
+     prog_passes write [--force] [UNIT…] writes the `.qppm` artifacts; one that
+                                         differs from the disk needs --force
+     prog_passes out DIR [UNIT…]         writes the compiled artifacts into DIR
+     prog_passes wf [UNIT…]              P1 well-formedness diagnostics of the source
+     prog_passes recsort [UNIT…]         P1's sort `rec`: each gadget's record-base formal
+     prog_passes ssa [UNIT…]             the allocation contract of every body, sampled
+     prog_passes dump UNIT DIR           every intermediate IR of every body, as text
 
+   A UNIT is a name of `Progc`'s table or a `.prog` source given by its path; no
+   UNIT means the whole corpus.  `--ccz`, `--ccx` and `--accx` select the rules
+   S-CCZ, S-CCX and S-ACCX for every named unit.
    Run from the repository root (the unit table in `Progc` is root-relative).
-   Nothing here writes under the corpus. *)
+   Only `write` writes under the corpus. *)
 
 open Formalrv_compile
 
 let lines_of s = List.map (Prog.replace "\r" "") (Prog.split_on "\n" s)
 
 let elaborated (nm : string) : Prog.prog_file =
-  Progc.elaborate (Prog.parse_file (Progc.load_prog (Progc.src_of nm)))
+  Progc.elaborate ~reserved_slots:(Progc.reserves_slots nm)
+    (Prog.parse_file (Progc.load_prog (Progc.src_of nm)))
 
 let first_difference a b =
   let rec go i x y =
@@ -77,6 +83,44 @@ let check (names : string list) : bool =
   Printf.printf "\n  %d bodies, %d refused\n" !tot_bodies !tot_refused;
   !all_ok
 
+let compiled (nm : string) : (string, string) result =
+  match Progc.compile_unit nm with
+  | text -> Ok text
+  | exception (Prog.Perr e | Ppmc.Refuse e | Ctrl_elim.Refuse e | Failure e) -> Error e
+
+let line_count text = List.length (lines_of text) - 1
+
+(* An artifact is written only when the compiler's own reader takes it back with
+   every gadget, and only over an equal or missing file unless [force]. *)
+let write ~(force : bool) (names : string list) : bool =
+  let written nm text =
+    let dst = Progc.dst_of nm in
+    let gadgets = List.length (Prog.split_on "\ngadget " text) - 1 in
+    match Qppm_parse.parse_file text with
+    | exception Qppm_parse.Parse_error e -> Error ("its own reader refuses it: " ^ e)
+    | back when List.length back.Qppm_ast.gadgets <> gadgets ->
+        Error (Printf.sprintf "%d gadgets read back as %d" gadgets (List.length back.Qppm_ast.gadgets))
+    | _ ->
+        let before = if Sys.file_exists dst then Some (Progc.read_file dst) else None in
+        if before = Some text then Ok "unchanged"
+        else if before <> None && not force then
+          Error ("differs from " ^ dst ^ "; pass --force to overwrite")
+        else (Progc.write_file dst text; Ok ("-> " ^ dst)) in
+  List.fold_left (fun all_ok nm ->
+    match Result.bind (compiled nm) (written nm) with
+    | Ok what -> Printf.printf "  %-14s OK  %s\n" nm what; all_ok
+    | Error e -> Printf.printf "  %-14s NOT WRITTEN  %s\n" nm e; false) true names
+
+let out (dir : string) (names : string list) : bool =
+  List.fold_left (fun all_ok nm ->
+    match compiled nm with
+    | Ok text ->
+        let dst = Filename.concat dir (Filename.basename (Progc.dst_of nm)) in
+        Out_channel.with_open_bin dst (fun oc -> output_string oc text);
+        Printf.printf "  %-14s -> %s (%d lines)\n" nm dst (line_count text);
+        all_ok
+    | Error e -> Printf.printf "  %-14s REFUSED  %s\n" nm e; false) true names
+
 let wf (names : string list) : bool =
   let tot_err = ref 0 and tot_warn = ref 0 and tot_obl = ref 0 in
   List.iter
@@ -87,9 +131,10 @@ let wf (names : string list) : bool =
           match Prog.parse_file src with
           | exception Prog.Perr e -> Printf.printf "  %-14s PARSE ERROR  %s\n" nm e
           | f ->
+              let reserved_slots = Progc.reserves_slots nm in
               let ds =
-                Prog_check.check_file ~source:src f
-                @ (match Progc.elaborate f with
+                Prog_check.check_file ~source:src ~reserved_slots f
+                @ (match Progc.elaborate ~reserved_slots f with
                    | exception (Prog.Perr _ | Ppmc.Refuse _ | Ctrl_elim.Refuse _ | Failure _) -> []
                    | g when g == f || g.Prog.fgadgets = f.Prog.fgadgets -> []
                    | g ->
@@ -185,7 +230,12 @@ let dump (nm : string) (dir : string) : unit =
 let () = Refusal.report_uncaught "prog_passes"
 
 let () =
-  let args = List.tl (Array.to_list Sys.argv) in
+  let rule = function
+    | "--ccz" -> Progc.force_ccz := true; false
+    | "--ccx" -> Progc.force_ccx := true; false
+    | "--accx" -> Progc.force_accx := true; false
+    | _ -> true in
+  let args = List.filter rule (List.tl (Array.to_list Sys.argv)) in
   let units l = if l = [] then Progc.corpus_units else l in
   match args with
   | "recsort" :: rest ->
@@ -204,11 +254,20 @@ let () =
   | "check" :: rest ->
       Canon_emit.enable ();
       if not (check (units rest)) then exit 1
+  | "write" :: rest ->
+      Canon_emit.enable ();
+      let force, names = List.partition (( = ) "--force") rest in
+      if not (write ~force:(force <> []) (units names)) then exit 1
+  | "out" :: dir :: rest ->
+      Canon_emit.enable ();
+      if not (out dir (units rest)) then exit 1
   | "wf" :: rest -> if not (wf (units rest)) then exit 1
   | "ssa" :: rest -> if not (ssa (units rest)) then exit 1
   | [ "dump"; nm; dir ] ->
       Canon_emit.enable ();
       dump nm dir
   | _ ->
-      prerr_endline "usage: prog_passes check [UNIT…] | wf [UNIT…] | dump UNIT DIR";
+      prerr_endline
+        "usage: prog_passes [--ccz] [--ccx | --accx] check [UNIT…] | write [--force] [UNIT…] | out DIR [UNIT…]\n\
+        \         | wf [UNIT…] | recsort [UNIT…] | ssa [UNIT…] | dump UNIT DIR";
       exit 2

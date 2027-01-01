@@ -12,7 +12,7 @@
 
    Both windows are recognised by the lowering's own matchers (`Rules1.match_fused`,
    `Rules1.match_reset_read`), so what is folded is exactly what they would fuse.  Test:
-   compiler/test/toggle_fold.ml. *)
+   compiler/test/qppm_to_qec/toggle_fold_tests.ml. *)
 open Qppm_ast
 
 let enabled () = !(Optional_passes.toggle_fold.cell)

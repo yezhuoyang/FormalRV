@@ -72,7 +72,7 @@ certificate with its tables, base, width, word count, number of set bits and dig
   ([`sysc_table_cert.ml`](../../compiler/lib/qec_to_sys/sysc_table_cert.ml)) reads the certificate from the
   parameter point. It turns the loop over the bits into a loop over the set bits and prints the tables and
   the certificate line. A trip keeps its bit index, so its qubits and record cells are those of the original
-  trip; the trip of a clear bit runs nothing. The test is `compiler/test/table_cert.ml`.
+  trip; the trip of a clear bit runs nothing. The test is `compiler/test/qec_to_sys/table_cert.ml`.
 
 ## Tests
 

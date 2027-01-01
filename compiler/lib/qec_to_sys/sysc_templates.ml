@@ -1584,7 +1584,7 @@ let extractor_rows = ref 0
 let extractor_merges = ref 0
 (* the merges of more than four slots, run at their first three *)
 let extractor_first_slots = ref 0
-(* SYSC_EXTRACTOR_PLANT (the controls of test/extractor_merge.ml): 1 a guarded gate under the wrong cell in the
+(* SYSC_EXTRACTOR_PLANT (the controls of test/qec_to_sys/extractor_merge.ml): 1 a guarded gate under the wrong cell in the
    unit read, 2 the merge run with one guard cell flipped, 3 the merge run without the split's corrections *)
 let extractor_plant () = match Sys.getenv_opt "SYSC_EXTRACTOR_PLANT" with Some "1" -> 1 | Some "2" -> 2 | Some "3" -> 3 | _ -> 0
 

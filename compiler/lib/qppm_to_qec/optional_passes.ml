@@ -25,13 +25,19 @@ let alias_set alias = Sys.getenv_opt alias = Some "1"
 let make name alias ir rewrite = { name; alias; ir; rewrite; cell = ref (alias_set alias) }
 
 let synth_rotations = make "synth-rotations" "FORMALRV_SYNTH_ROTATIONS" "QPPM"
-  "item gadgets of the certified Clifford+T words; R2 lowers every ppmrot to the word walk for its depth"
+  "item gadgets of the certified Clifford+T words; the staged compiler lowers every ppmrot to the word walk for its depth"
 let grid_layers = make "grid-layers" "FORMALRV_GRID_LAYERS" "QPPM"
   "a grid of trips diagonal on the data register, each data index naming one of its two binders, runs as layers of parallel trips"
 let split_residues = make "split-residues" "FORMALRV_SPLIT_RESIDUES" "QPPM"
   "a choice by `e mod k` on a gadget's formals becomes a literal: copies of the gadget under the residues its calls establish, loops reaching such a formal unrolled by k in order"
 let split_conditions = make "split-conditions" "FORMALRV_SPLIT_CONDITIONS" "QPPM"
   "a loop whose body reads `if k·v + c < y then a else b` of its binder v is split at the threshold into the trips that read a and those that read b, in order (an adder's operand and its zero padding become one wire a loop)"
+let written_out = make "written-out" "FORMALRV_WRITTEN_OUT" "QPPM"
+  "a program of at most 4,000 statements without its loops, its index conditions and its arguments: every trip written, the arm that is taken, and a copy of a gadget for every list of arguments"
+let loops_from_zero = make "loops-from-zero" "FORMALRV_LOOPS_FROM_ZERO" "QPPM"
+  "a loop that starts at an expression of other indices, or that counts down, counts up from zero: the same trips in the same order"
+let wires_in_range = make "wires-in-range" "FORMALRV_WIRES_IN_RANGE" "QPPM"
+  "in a program whose width is a number: a wire that would leave the register only on trips that do not run (`q[i+1]` under `if i < 3` in a loop of four) is written modulo one more than its greatest value on the trips that do, and so is an index that is a difference, without a part below zero"
 let clone_by_value = make "clone-by-value" "FORMALRV_CLONE_BY_VALUE" "QPPM"
   "a gadget whose formal reaches a data-qubit address gets a copy per closed parameter expression its calls pass; short literal loops reaching an address are unrolled (placement by regions)"
 let literal_choices = make "literal-choices" "FORMALRV_LITERAL_CHOICES" "QPPM"
@@ -53,7 +59,7 @@ let autoccz = make "autoccz" "FORMALRV_AUTOCCZ" "VQEC"
 let batch = make "batch" "FORMALRV_QEC_BATCH" "QEC"
   "with ccz-twist: the three commuting twisted readouts become one mergebatch"
 let parallel_toffoli = make "parallel-toffoli" "FORMALRV_PARALLEL_TOFFOLI" "QEC"
-  "independent fused Toffolis are wrapped in one-trip loops (a scheduling hint for R2)"
+  "independent fused Toffolis are wrapped in one-trip loops (a scheduling hint)"
 let uniform_fixups = make "uniform-fixups" "FORMALRV_UNIFORM_FIXUPS" "QEC"
   "with fuse-ccz or fuse-toffoli: the data measurements of each CZ fixup run whether or not it is needed (an X and a Z readout of its fresh block make an unneeded one the identity), so that they can be measured in parallel"
 let fuse_hcxh = make "fuse-hcxh" "FORMALRV_FUSE_HCXH" "VQEC"
@@ -229,7 +235,7 @@ let prefetch_magic = make "prefetch-magic" "FORMALRV_PREFETCH_MAGIC" "QEC"
 
 (* In R1's priority order (docs/design/QPPM_TO_QEC_PASSES.md §8.5), the QPPM pass first and the
    QEC pass last. *)
-let all = [ cat_cells; root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; pair_levels; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; split_conditions; clone_by_value; literal_choices; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
+let all = [ cat_cells; root_inline; semiclassical_readout; recycle_exponent; drop_read_copies; gradient_readout; case_rotations; ancilla_rotations; zone_to_use; compact_layout; rank_copies; shape_copies; synth_rotations; merge_grids; pending_release; half_lookup; defer_fixups; parallel_copies; pauli_autoccz; clifford_frames; frame_families; frame_contracts; frame_entries; record_frames; interleave_carry; pair_levels; carry_ahead; carry_fold; read_frames; grid_layers; split_residues; split_conditions; written_out; loops_from_zero; wires_in_range; clone_by_value; literal_choices; clone_fan_widths; window_copies; stream_z; fuse_toffoli; fuse_ccz; ccz_twist; autoccz; batch; parallel_toffoli; uniform_fixups;
             fuse_hcxh; reset_read; reset_read_linear; reset_read_transported; block_frames; fuse_cx_pair; fuse_cx; fuse_cz; transversal_gates; transversal_s; transversal_autoccz; transversal_ghz; record_fanout; toggle_fold; fuse_h; fuse_fanout;
             transversal_cx; cover_gates; cover_fanout; dead_port_read; port_read_any_k; gadget_read; pipeline_carry; prefetch_magic; prefetch_requests; merge_batches; boundary_contacts; defer_frames; factory_ancillas; surgery_windows; window_completion; lp_windows; window_runs; unroll_levels; literal_families; commuting_groups; port_lanes; trip_bodies; data_first; source_stores; magic_chunks; literal_base; cat_measure; joint_windows; masked_fixups; shared_ports; trip_outcomes;
             merge_windows; site_bounds; family_extents; merge_phase; placed_requires; specialize_requires ]

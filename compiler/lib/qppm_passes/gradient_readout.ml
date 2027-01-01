@@ -17,7 +17,7 @@
 
    The pass adds G + G + 1 data wires above the program's register (the gradient, the load, the carry; the adder's
    own form) and needs the program's own `relocAdder`; without one the file is left as it is.  Test:
-   compiler/test/record_fanout.ml, on the state vector. *)
+   compiler/test/qec_to_sys/record_fanout.ml, on the state vector. *)
 open Gexpr
 open Qppm_ast
 

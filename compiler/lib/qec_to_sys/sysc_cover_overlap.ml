@@ -508,7 +508,7 @@ let check ~(measure_ns : int) ?(decode_fit : int option)
                      (match List.nth_opt o.S.sites operand, List.nth_opt o.S.sites (1 - operand) with
                       | Some s, Some own when s.S.shi = None && own.S.shi = None ->
                           if own.S.sreg = S.RData || not (of_cover st own.S.sidx) then displaced st "layer";
-                          face st (match s.S.sreg with S.RData | S.RPatch -> false | _ -> true) s.S.sidx None
+                          face st (match s.S.sreg with S.RData -> false | _ -> true) s.S.sidx None
                       | _ -> displaced st "layer"))
                (Option.value ~default:[] (Hashtbl.find_opt r.ops !opi))
          | None -> ());

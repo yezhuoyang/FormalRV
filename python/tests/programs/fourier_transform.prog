@@ -1,0 +1,22 @@
+code surface d=3
+
+map id()(i) = i
+map pair(a, b) = [a, b]
+
+gadget turn[q: 2](k):
+  Rz(1, k + 1)
+
+gadget phase[q: 2](k):
+  Rz(0, k + 1)
+  Rz(1, k + 1)
+  CX(0, 1)
+  uncompute turn(k) @ id()
+  CX(0, 1)
+
+program main[q: 5, c: 5]:
+  for 0 ≤ j < 5:
+    H(j)
+    for j + 1 ≤ k < 5:
+      phase(k - j) @ pair(j, k)
+  for 0 ≤ j < 5:
+    measure j ↦ c[j]

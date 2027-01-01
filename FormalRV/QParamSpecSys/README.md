@@ -95,7 +95,7 @@ lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.Examples
 ```
 
-The first four commands are the steps of `.github/workflows/lean_action_ci.yml` for this folder; the
+The first four commands are the steps of `.github/workflows/lean.yml` for this folder; the
 last builds the example suites that use the certificate commands. A listing is not a Lean import, so a
 module that reads one is re-checked after an edit with `lake env lean`, not `lake build`. Of the 114 modules here,
 the default target builds 22, `FormalRV.Targets.All` builds most of the rest through the examples and

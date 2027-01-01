@@ -33,9 +33,9 @@ when c[1 - n:n - 1], c[1]:
 ```
 
 `c[1]` belongs to both groups, and for `n = 0` the first group is empty. One instruction may not read a bit
-twice or read an empty band. The compiler therefore sends each group separately, leaves out an empty one, and
-keeps the condition in the guard `when`. If the groups do not overlap and are not empty, it writes a single
-frame instruction.
+twice or read an empty band. The listing therefore sends each group separately, leaves out an empty one, and
+keeps the condition in the guard `when`. If the groups do not overlap and are not empty, a single frame
+instruction is enough.
 
 | Machine | Frame update | Classical bandwidth | No frame | Frame applied | Peak |
 |---|---:|---:|---:|---:|---:|
@@ -47,8 +47,7 @@ frame instruction.
 - **Bandwidth.** The two transfers overlap and carry 1 and 2 bits. In 500 ns this is 2 + 4 = 6 bits/us; in 2000
   ns, rounded up, 1 + 1 = 2.
 
-The measurements and the decode are written by hand in the test program; the compiler produces the conditional
-part. The files ending in `_taken` and `_skipped` hold the two paths without the guard.
+The listings are stored files. The files ending in `_taken` and `_skipped` hold the two paths without the guard.
 
 ## Check
 
@@ -57,9 +56,6 @@ No Lean module checks the files of this folder. From the repository root:
 ```sh
 python3 -m unittest ftq_vm.test_frame_execution
 dune runtest --root ftq_vm/ocaml
-cd compiler
-mkdir -p _scratch/frame_execution
-dune exec test/frame_execution.exe -- _scratch/frame_execution
 ```
 
 - [`test_frame_execution.py`](../../../ftq_vm/test_frame_execution.py) runs both paths of the guard for `n` = 0,
@@ -70,5 +66,3 @@ dune exec test/frame_execution.exe -- _scratch/frame_execution
   The resource VM validates the conditional programs for `n` = 0 and 1. For `n = 2`, as stored, it refuses them:
   the guard itself reads `c[1]` in both groups (`DUPLICATE_OPERAND`). The `_taken` and `_skipped` files pass at
   the times of the second table.
-- [`frame_execution.ml`](../../../compiler/test/frame_execution.ml) writes all programs into the scratch folder,
-  equal to the stored ones.

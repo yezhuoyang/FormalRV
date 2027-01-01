@@ -1,0 +1,11 @@
+code surface d=3
+params n
+witness n=1
+map back(b)(i) = b - i
+
+gadget last[q: 2](a):
+  for 1 - a > d >= 0:
+    CX(1, a)
+
+program main[q: 3]:
+  last(1) @ back(1)

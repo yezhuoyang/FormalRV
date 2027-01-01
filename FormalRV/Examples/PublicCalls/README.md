@@ -33,12 +33,12 @@ the calls inside. With one decoder the wrappers therefore run one after the othe
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-public_calls)
+(cd compiler && dune build @test/export/runtest-public_calls)
 dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Examples.PublicCalls.Resources
 ```
 
-- `compiler/test/public_calls.ml` checks how the compiler shifts the arguments of a call. It must refuse wrong argument
+- `compiler/test/export/public_calls.ml` checks how the compiler shifts the arguments of a call. It must refuse wrong argument
   counts, wrong signatures of the built-in helper gadgets, duplicate parameters, and calls to unknown or ambiguous
   gadgets.
 - [`Resources.lean`](Resources.lean) certifies the three listings and proves the peaks and completions of the table
@@ -63,10 +63,9 @@ proves for every caller valuation that a shifted argument has the value of the a
 (`accepted_variable`), and that substituting the arguments into an expression preserves its value (`expression_eval`).
 These theorems are about the Lean definition, not about the OCaml code.
 
-To write the generated files again, use a scratch folder:
+To write `Arguments.lean` again, use a scratch folder:
 
 ```sh
 mkdir -p compiler/_scratch/public-calls
-(cd compiler && dune exec test/public_frames.exe -- --export-nested _scratch/public-calls ../FormalRV/Examples/PhysicalRanges/fast.sysprog)
-(cd compiler && dune exec test/public_calls.exe -- --export _scratch/public-calls)
+(cd compiler && dune exec test/export/public_calls.exe -- --export _scratch/public-calls)
 ```

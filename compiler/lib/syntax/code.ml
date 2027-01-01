@@ -23,7 +23,7 @@ let pauli_of_char = function 'X' -> Some PX | 'Y' -> Some PY | 'Z' -> Some PZ | 
     case in which every letter agrees (`uniform`); nothing below assumes it.  The
     sign is part of the code: the codespace is the `-1` eigenspace of a negative
     row, and its extraction prepares the syndrome ancilla in the opposite
-    eigenstate so that the measured observable is the signed row (`Rules2`). *)
+    eigenstate so that the measured observable is the signed row. *)
 type oper = { negative : bool; sites : (int * pauli) list }
 
 (** The data qubits a row acts on, in the written order. *)
@@ -226,8 +226,8 @@ let measure_count ~(one_basis : bool) (b : block) : int =
 
 (** The selected repetition count is the declaration's d field. This fixes the
     emitted schedule and its resource count; it is not a fault-tolerance proof.
-    In particular, repetitions do not distinguish the Steane hook-fault witness
-    in test/resource_protocol_audit.ml. An FT claim needs its own protocol contract.
+    In particular, repetition does not detect a hook fault of the Steane code. An FT
+    claim needs its own protocol contract.
 
     FORMALRV_SURGERY_TWO_THIRDS=NAME[,NAME..]: a block of a named code runs ceil(2d/3) rounds instead (Cain-Xu's
     surgery cycle tau_s ~ 2d/3, main.tex:211 and :489). Every surgery round count of the compiler is this one
@@ -721,8 +721,8 @@ let two_logical : block =
     it can be expressed as an `Hx`/`Hz` pair.  It is here as the built-in control
     that the general row representation, the symplectic `check_wf`, the general
     extraction schedule and the Lean readers all accept a non-CSS declaration —
-    and that the CSS-only consumers (`Css_prep`, the transversal readout) refuse
-    it by name rather than by silently reading one letter. *)
+    and that the CSS-only consumers (the CSS preparation, the transversal
+    readout) refuse it by name rather than by silently reading one letter. *)
 let five_qubit : block =
   { name = "FiveQubit"
   ; n = 5
@@ -820,7 +820,7 @@ let lpproc : block Lazy.t =
 type builder = { bname : string; bmake : int -> block; bparam : bool }
 
 let registry : builder list =
-  [ { bname = "surface"; bmake = (fun d -> rotated_surface d); bparam = true }
+  [ { bname = "surface"; bmake = rotated_surface; bparam = true }
   ; { bname = "steane"; bmake = (fun _ -> steane); bparam = false }
   ; { bname = "lp2"; bmake = (fun _ -> two_logical); bparam = false }
     (* The paper's own two codes, not a toy standing in for them.  `lp2` above is
@@ -932,4 +932,3 @@ let logical_direction (code : block) ~(w : int) (p : pauli) : [ `Row | `Col ] op
   | [ `Row ] -> Some `Row
   | [ `Col ] -> Some `Col
   | _ -> None
-

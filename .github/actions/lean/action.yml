@@ -1,0 +1,27 @@
+# The Lean toolchain, Mathlib's build and the last kept build of this library.
+name: Lean
+description: Lean, Mathlib and the last kept build
+outputs:
+  key:
+    description: The first part of the key of a kept build
+    value: ${{ steps.kept.outputs.cache-primary-key }}
+runs:
+  using: composite
+  steps:
+    # The runner's disk holds tools that no job here uses, and Mathlib with the library needs their place.
+    - shell: bash
+      run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+    - uses: leanprover/lean-action@v1
+      with:
+        auto-config: false
+        build: false
+        test: false
+        lint: false
+        use-mathlib-cache: true
+        use-github-cache: false
+    - id: kept
+      uses: actions/cache/restore@v6
+      with:
+        path: .lake/build
+        key: lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.ref_name }}-
+        restore-keys: lean-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-main-

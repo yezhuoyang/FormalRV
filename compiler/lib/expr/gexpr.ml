@@ -65,6 +65,12 @@ let no_index_image (e : expr) : 'a =
     | _ -> "an expression" in
   raise (Refused (what ^ " has no index image and must not reach the index language"))
 
+(** The direct subexpressions of an index expression; none under a binder or a record band. *)
+let children : expr -> expr list = function
+  | Lit _ | Var _ | Sum _ | IfLt _ | RecBand _ -> []
+  | Arr (_, a) | TableMax (_, a) -> [ a ]
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> [ a; b ]
+
 (* Index arithmetic denotes naturals. Refuse a compile-time or witness calculation
    that cannot be represented; wrapping would change the circuit being emitted. *)
 let checked_add x y =
@@ -200,56 +206,6 @@ let lt_i (x : idx) (y : idx) : idx = Sub (one, Sub (one, Sub (y, x)))
 
 (** `1` iff the bracket `b` is `0`. *)
 let not_i (b : idx) : idx = Sub (one, b)
-
-(** Collect like terms in a sum — `a*X + b*X` is `(a+b)*X`.
-
-    This is deliberately **not** part of [fold], and the separation is the point.  [fold]`s own
-    docstring says it is "a printer-side simplification, not a normaliser", and every `.qppm` in
-    the corpus is byte-compared against `progc --check`; a normaliser wired into [fold] would move
-    those bytes.  This is applied only where the R2 band/ancilla cursors advance, so it can reach
-    the `.sysprog` and nothing above it.
-
-    Why it matters.  `fresh_bits` sets each band base to the accumulated `mr_next`, which grows by
-    one term per allocation, so n bands carry O(n) terms each and the emitted file is O(n^2) in
-    bytes.  On `Shor` at d = 3 the longest operand is 33 033 characters over 83
-    top-level terms of which only 38 are distinct — one 60-character subterm appears nine times.
-    At d = 27 the check count is 91x, the quadratic is ~8300x, and a lowering does not finish
-    in 17 hours.
-
-    Sound, not merely convenient: it rewrites by distributivity over natural numbers and never
-    identifies two expressions that differ.  Order of first appearance is preserved so the output
-    is deterministic and diffable. *)
-let collect_sum (e : idx) : idx =
-  let rec terms e acc = match e with Add (a, b) -> terms a (terms b acc) | _ -> e :: acc in
-  let split t =
-    match t with
-    | Mul (m, Lit k) -> (m, k)
-    | Mul (Lit k, m) -> (m, k)
-    | Lit k -> (Lit 1, k)
-    | _ -> (t, 1)
-  in
-  let ts = terms e [] in
-  (* first-appearance order, coefficients summed *)
-  let order = ref [] and tbl = Hashtbl.create 16 in
-  List.iter
-    (fun t ->
-      let m, k = split t in
-      match Hashtbl.find_opt tbl m with
-      | Some c -> Hashtbl.replace tbl m (checked_add c k)
-      | None -> Hashtbl.add tbl m k; order := m :: !order)
-    ts;
-  let rebuild m =
-    let k = match Hashtbl.find_opt tbl m with Some c -> c | None -> 0 in
-    match (m, k) with
-    | _, 0 -> None
-    | Lit 1, _ -> Some (Lit k)
-    | _, 1 -> Some m
-    | _ -> Some (Mul (m, Lit k))
-  in
-  match List.filter_map rebuild (List.rev !order) with
-  | [] -> Lit 0
-  | x :: tl -> List.fold_left (fun acc y -> Add (acc, y)) x tl
-
 
 (** `1` iff `x = y`.  Two-sided: neither is below the other. *)
 let eq_i (x : idx) (y : idx) : idx = Mul (not_i (lt_i x y), not_i (lt_i y x))
@@ -408,23 +364,6 @@ module IndexNodes = Hashtbl.Make (struct
     | Lit x,Lit y -> x=y | Var x,Var y -> x=y | _ -> false
   let hash = index_node_hash
 end)
-
-let dag_stats e =
-  let seen = IndexNodes.create 1024 in
-  let tree = IndexNodes.create 1024 in
-  let rec go e = match IndexNodes.find_opt tree e with
-    | Some n -> n
-    | None ->
-      IndexNodes.replace seen e ();
-      let n = match e with
-        | Lit _ | Var _ -> 1
-        | Add(a,b)|Sub(a,b)|Mul(a,b)|Pow(a,b)|Div(a,b)|Mod(a,b) -> min (max_int/4) (1 + go a + go b)
-        | Arr(_,x)|TableMax(_,x) -> min (max_int/4) (1 + go x)
-        | Sum(_,a,b) -> min (max_int/4) (1 + go a + go b)
-        | _ -> 1 in
-      IndexNodes.replace tree e n; n in
-  let t = go e in
-  IndexNodes.length seen, t
 
 (* Evicting memo for pure immutable-expression results only. Hash collisions
    never identify nodes; bounded chains avoid quadratic identity scans. Missing
@@ -621,7 +560,7 @@ let fold_node (f : idx -> idx) (e : idx) : idx =
          `min (min x 1) 1` are the same function, which is why this is sound rather than merely
          convenient.
 
-         No `.qppm` of the corpus contains this idiom, so `progc --check` is
+         No `.qppm` of the corpus contains this idiom, so `prog_passes check` is
          unaffected; the rule changes `.qec` and `.sysprog` bytes only. *)
       | Lit 1, Sub (Lit 1, (Sub (Lit 1, Sub (Lit 1, _)) as inner)) -> inner
       | a', b' when equal_shared a' b' -> Lit 0
@@ -770,19 +709,6 @@ let fold_shared (e : idx) : idx =
                     end in
       go e
 
-(* A local owner may retain folded clocks across several address-analysis scopes.
-   This uses the same folder, overflow checks and entry bound; it does not retain
-   alias-normalization intermediates. Both dynamic settings are restored on failure. *)
-let memoized_fold () =
-  let memo = FoldMemo.create 4096 in
-  fun expression ->
-    let previous = !active_fold_memo and enabled = !fold_cache_enabled in
-    active_fold_memo := memo;
-    fold_cache_enabled := true;
-    Fun.protect ~finally:(fun () ->
-      active_fold_memo := previous; fold_cache_enabled := enabled)
-      (fun () -> fold expression)
-
 (* §8.  Simultaneous substitution of index variables.
 
    One copy, shared by every rail, so that no rail is without it.  Without the
@@ -809,7 +735,7 @@ let memoized_fold () =
     `fold` cannot do this and must not learn to.  Its `Add` arm re-associates
       only a trailing literal (`(x + 7) + 1`), so a right-nested chain whose
       literals are interleaved with symbolic terms never collapses.  But `Ppmc`
-      prints through `fold`, and `progc --check` is 20 of 22 byte-identical against
+      prints through `fold`, and `prog_passes check` is 20 of 22 byte-identical against
       the Lean emitter - a smarter shared `fold` changes all 20.  So this lives
       apart and is used by the `.qec` and `.sysprog` printers only, where there is
       no byte-identity obligation and the artifacts are read by people.
@@ -893,16 +819,7 @@ let shared_normalizer () =
       result in
   go
 
-(* A bounded owner can reuse exact normalization of immutable shared prefixes.
-   Restore the previous owner even when an overflow/refusal exits the scope. *)
-let active_normalizer = ref None
-let with_normalization_cache run =
-  let previous = !active_normalizer in
-  active_normalizer := Some(shared_normalizer ());
-  Fun.protect ~finally:(fun () -> active_normalizer := previous) run
-let norm_shared e = match !active_normalizer with
-  | Some normalize -> normalize e
-  | None -> (shared_normalizer ()) e
+let norm_shared e = (shared_normalizer ()) e
 
 let rec norm_tree (e : idx) : idx =
   match e with
@@ -982,6 +899,23 @@ let rec cancel_equal_addends left right =
   | a,Add(b,c) when equal_shared a b -> cancel_equal_addends (Lit 0) c
   | a,Add(b,c) when equal_shared a c -> cancel_equal_addends (Lit 0) b
   | _ -> left,right
+
+(** [e] with every occurrence of the subexpression [part] as [by], folded. *)
+let replace ~(part : idx) ~(by : idx) (e : idx) : idx =
+  let rec go e =
+    if equal_shared e part then by else
+    match e with
+    | Lit _ | Var _ | IfLt _ | RecBand _ -> e
+    | Add (a, b) -> Add (go a, go b)
+    | Sub (a, b) -> Sub (go a, go b)
+    | Mul (a, b) -> Mul (go a, go b)
+    | Pow (a, b) -> Pow (go a, go b)
+    | Div (a, b) -> Div (go a, go b)
+    | Mod (a, b) -> Mod (go a, go b)
+    | Arr (t, i) -> Arr (t, go i)
+    | TableMax (t, i) -> TableMax (t, go i)
+    | Sum _ -> e in
+  fold (go e)
 
 module SubstitutionSyntax = Hashtbl.Make(struct
   type t = idx
@@ -1090,7 +1024,7 @@ let mentions (v : string) (x : idx) : bool = mention_test v x
      Over-declaring is the accepted direction (the `.qec` resource line is a
      worst-case bound); the exact total is a Σ this index language cannot
      write.  Every use of a pitch that is not the trip's own width is
-     reported (`Rules1.pitched`, R2's guard note), so no header is read as
+     reported (`Rules1.pitched`), so no header is read as
      tight that is not. *)
 
 (** `Some (l, h)`: binder-free `l`, `h` with `l <= x[v] <= h` for every `v` in
@@ -1098,12 +1032,12 @@ let mentions (v : string) (x : idx) : bool = mention_test v x
     at the binder, which no endpoint bounds. *)
 (* Clock callers may preserve binder-independent subexpressions exactly. Besides
    retaining DAG sharing, this avoids widening an inherited division/modulus.
-   The default remains the historical interval construction for R1 plans. *)
-(* Opt-in tight division (`qec_sys --tight-division`).  By default a quotient
+   The default is the plain interval construction, which the lowering to `.qec` uses. *)
+(* Tight division, which the staged compiler turns on.  By default a quotient
    whose divisor is a symbolic parameter is bounded by its dividend alone, so a
    piece count such as `(bits + gSep - 1)/gSep` is charged as `bits + gSep - 1`
    in every loop pitch and width.  With this switch a binder-free divisor divides
-   the dividend's bounds.  Off by default: existing listings keep their bounds. *)
+   the dividend's bounds. *)
 let tight_division = ref false
 
 let extremes ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) (x : idx) : (idx * idx) option =
@@ -1193,26 +1127,7 @@ let bound_over ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx
   else if mentions v lo || mentions v hi then None
   else Option.map (fun (_, h) -> fold_shared h) (extremes ~preserve_invariants ~v ~lo ~hi x)
 
-(* Under FORMALRV_CASE_BOUND=1: a case-split bound of a per-trip width.
-
-   `extremes` bounds each operand of a monus independently, so a difference of two
-   terms that grow together with the binder -- `min(g, (k+1)w) - k*w`, a window's
-   trip count -- is priced at the first term's last trip minus the second term's
-   first trip.  This bound instead
-     1. splits the width into its summands (a sum is bounded by the sum of bounds);
-     2. in a summand, finds the primitive threshold atoms: monus nodes `X - Y` whose
-        sides are polynomials and whose difference is affine in the binder with a
-        slope of one sign;
-     3. for every truth assignment of those atoms, computes the exact binder range
-        on which it holds (a threshold per atom, widened to the whole range when the
-        slope may be zero), substitutes the atoms' brackets `1 - X` by their values,
-        cancels monus nodes whose polynomial difference has one sign, and bounds the
-        rest with `extremes` over that range;
-     4. takes the maximum over assignments, each weighted by its range being
-        nonempty.
-   Every binder value lies in the range of its own assignment, where the rewritten
-   summand equals the original, so the result is an upper bound.  A summand with no
-   atom, or more than [case_atom_limit], keeps `extremes`. *)
+(* Polynomials with signed coefficients, for comparisons that monus arithmetic cannot decide. *)
 
 module StructNodes = Hashtbl.Make (struct
   type t = idx
@@ -1222,16 +1137,11 @@ end)
 
 module Mono = Map.Make (struct type t = int list let compare = compare end)
 
-let case_atom_limit = 6
-
 (* Expansion of products of sums grows combinatorially; a polynomial past this
-   many monomials is treated as non-polynomial, and a case bound that runs past
-   [case_time_budget] CPU seconds falls back to `extremes`. *)
+   many monomials is treated as non-polynomial. *)
 let poly_monomial_limit = 48
-let case_time_budget = 2.0
 
 exception Poly_overflow
-exception Case_budget
 
 let signed_mul x y =
   if x = 0 || y = 0 then 0 else
@@ -1283,258 +1193,3 @@ let poly_of ctx contains x =
     | _ when not (contains x) -> Some (Mono.singleton [ atom_id ctx x ] 1)
     | _ -> None in
   try go x with Poly_overflow -> IndexNodes.replace memo x None; None
-
-let idx_of_poly ctx p =
-  Mono.fold (fun m c acc ->
-    let term = List.fold_left (fun t i -> Mul (t, Hashtbl.find ctx.terms i)) (Lit c) m in
-    match acc with Lit 0 -> fold term | _ -> fold (Add (acc, term))) p (Lit 0)
-
-let uniform_sign p =
-  if Mono.for_all (fun _ c -> c >= 0) p then Some true
-  else if Mono.for_all (fun _ c -> c <= 0) p then Some false else None
-
-(* Cancel every monus whose two sides are polynomials with a difference of one
-   sign: nonnegative gives the difference, nonpositive gives 0.  Exact for all
-   natural values of the variables and opaque subterms. *)
-let simplify_monus ctx contains x =
-  let memo = IndexNodes.create 256 in
-  let rec go x = match IndexNodes.find_opt memo x with
-    | Some r -> r
-    | None -> let r = step x in IndexNodes.add memo x r; r
-  and step x = match x with
-    | Lit _ | Var _ -> x
-    | Sub (a, b) ->
-        let a' = go a and b' = go b in
-        (match poly_of ctx contains a', poly_of ctx contains b' with
-         | Some p, Some q ->
-             (match (try let d = poly_add p (poly_neg q) in Some (d, uniform_sign d)
-                     with Poly_overflow -> None) with
-              | Some (d, Some true) -> idx_of_poly ctx d
-              | Some (_, Some false) -> Lit 0
-              | _ -> fold (Sub (a', b')))
-         | _ -> fold (Sub (a', b')))
-    | Add (a, b) -> fold (Add (go a, go b))
-    | Mul (a, b) -> fold (Mul (go a, go b))
-    | Div (a, b) -> fold (Div (go a, go b))
-    | Mod (a, b) -> fold (Mod (go a, go b))
-    | Pow (a, b) -> fold (Pow (go a, go b))
-    | _ -> x in
-  go x
-
-type threshold_atom = { node : idx; lo_true : idx; hi_true : idx; lo_false : idx; hi_false : idx;
-                        slope : int Mono.t; intercept : int Mono.t; increasing : bool }
-
-let max_i a b = fold (Add (a, Sub (b, a)))
-let min_i a b = fold (Sub (a, Sub (a, b)))
-
-(* The binder ranges on which a primitive atom `X - Y` is at least 1 (true) and 0
-   (false), within [lo, hi). *)
-let threshold_of ctx vid ~lo ~hi node d =
-  let slope = Mono.filter_map (fun m c ->
-    if List.mem vid m then Some c else None) d in
-  let slope_mono = Mono.fold (fun m c acc ->
-    poly_add acc (Mono.singleton (List.filter (fun i -> i <> vid) m) c)) slope Mono.empty in
-  let constant = Mono.filter (fun m _ -> not (List.mem vid m)) d in
-  let pos = Mono.filter (fun _ c -> c > 0) constant
-  and neg = poly_neg (Mono.filter (fun _ c -> c < 0) constant) in
-  let p = idx_of_poly ctx pos and n = idx_of_poly ctx neg in
-  let zero_slope a = fold (Sub (Lit 1, a)) in
-  (* With a zero slope the atom is the constant [p >= 1 + n]. *)
-  let constant_true = fold (Sub (Lit 1, Sub (Add (Lit 1, n), p))) in
-  match uniform_sign slope_mono with
-  | Some true ->
-      let a = idx_of_poly ctx slope_mono in
-      (* True exactly from the cut on: for a >= 1 the least v with a*v + p - n >= 1
-         (division by zero is 0); for a = 0, 0 when the constant is true, else hi. *)
-      let t = fold (Div (Sub (Add (Sub (Add (Lit 1, n), p), a), Lit 1), a)) in
-      let cut = fold (Add (t, Mul (zero_slope a, Mul (Sub (Lit 1, constant_true), hi)))) in
-      Some { node; lo_true = max_i lo cut; hi_true = hi; lo_false = lo; hi_false = min_i hi cut;
-             slope = slope_mono; intercept = constant; increasing = true }
-  | Some false ->
-      let a = idx_of_poly ctx (poly_neg slope_mono) in
-      (* True exactly before the cut: p - n - a*v >= 1 iff v <= (p - (1 + n)) / a,
-         feasible when p >= 1 + n; for a = 0, past hi when the constant is true. *)
-      let first_false = fold (Mul (constant_true, Add (Div (Sub (p, Add (Lit 1, n)), a), Lit 1))) in
-      let cut = fold (Add (first_false, Mul (zero_slope a, Mul (constant_true, hi)))) in
-      Some { node; lo_true = lo; hi_true = min_i hi cut; lo_false = max_i lo cut; hi_false = hi;
-             slope = slope_mono; intercept = constant; increasing = false }
-  | None -> None
-
-let primitive_atoms ctx contains vid ~lo ~hi x =
-  let found = StructNodes.create 8 and order = ref [] and seen = IndexNodes.create 256 in
-  let rec walk x =
-    if IndexNodes.mem seen x then () else begin
-      IndexNodes.add seen x ();
-      (match x with
-       | Sub (a, b) when contains x && not (StructNodes.mem found x) ->
-           (match poly_of ctx contains a, poly_of ctx contains b with
-            | Some p, Some q ->
-                (match (try Some (poly_add p (poly_neg q)) with Poly_overflow -> None) with
-                 | Some d when Mono.exists (fun m _ -> List.mem vid m) d
-                             && Mono.for_all (fun m _ ->
-                                  List.length (List.filter (( = ) vid) m) <= 1) d ->
-                     (match threshold_of ctx vid ~lo ~hi x d with
-                      | Some atom -> StructNodes.replace found x (); order := atom :: !order
-                      | None -> ())
-                 | _ -> ())
-            | _ -> ())
-       | _ -> ());
-      match x with
-      | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> walk a; walk b
-      | _ -> ()
-    end in
-  walk x;
-  List.rev !order
-
-(* Replace every bracket `1 - X` of an atom X by its value under [truth]. *)
-let substitute_brackets atoms truth x =
-  let table = StructNodes.create 8 in
-  List.iter2 (fun a t -> StructNodes.replace table a.node t) atoms truth;
-  let memo = IndexNodes.create 256 in
-  let rec go x = match IndexNodes.find_opt memo x with
-    | Some r -> r
-    | None -> let r = step x in IndexNodes.add memo x r; r
-  and step x = match x with
-    | Sub (Lit 1, e) when StructNodes.mem table e ->
-        if StructNodes.find table e then Lit 0 else Lit 1
-    | Add (a, b) -> fold (Add (go a, go b))
-    | Sub (a, b) -> fold (Sub (go a, go b))
-    | Mul (a, b) -> fold (Mul (go a, go b))
-    | Div (a, b) -> fold (Div (go a, go b))
-    | Mod (a, b) -> fold (Mod (go a, go b))
-    | Pow (a, b) -> fold (Pow (go a, go b))
-    | _ -> x in
-  go x
-
-(* The maximum of a list as a balanced tree: a monus maximum names one operand
-   twice, so a chain would double the tree at every step. *)
-let rec max_list = function
-  | [] -> Lit 0
-  | [ x ] -> x
-  | xs ->
-      let rec split k acc = function
-        | x :: rest when k > 0 -> split (k - 1) (x :: acc) rest
-        | rest -> List.rev acc, rest in
-      let left, right = split (List.length xs / 2) [] xs in
-      max_i (max_list left) (max_list right)
-
-let rec min_list = function
-  | [] -> Lit 0
-  | [ x ] -> x
-  | xs ->
-      let rec split k acc = function
-        | x :: rest when k > 0 -> split (k - 1) (x :: acc) rest
-        | rest -> List.rev acc, rest in
-      let left, right = split (List.length xs / 2) [] xs in
-      min_i (min_list left) (min_list right)
-
-let dedupe xs = List.fold_left (fun acc x ->
-  if List.exists (fun y -> equal_shared x y) acc then acc else acc @ [ x ]) [] xs
-
-(* [implies.(i).(j)]: atom i is true whenever atom j is -- the same slope and
-   direction, and an intercept difference of one sign.  Only assignments closed
-   under these implications hold for some binder value, and within one an implied
-   atom's constraint is redundant (its truth set contains the implying one's). *)
-let implication_matrix (arr : threshold_atom array) =
-  let n = Array.length arr in
-  Array.init n (fun i -> Array.init n (fun j ->
-    i <> j && arr.(i).increasing = arr.(j).increasing
-    && Mono.equal ( = ) arr.(i).slope arr.(j).slope
-    && (try uniform_sign (poly_add arr.(i).intercept (poly_neg arr.(j).intercept)) = Some true
-        with Poly_overflow -> false)))
-
-let case_summands_split = ref 0
-let case_summands_plain = ref 0
-
-(* The summands of [x], distributing binder-free factors over sums:
-   a*(x + y) = a*x + a*y over the naturals, so the bound of the whole is at most
-   the sum of the summands' bounds. *)
-let rec summands_of ?(contains = fun _ -> true) x = match x with
-  | Add (a, b) -> summands_of ~contains a @ summands_of ~contains b
-  | Mul (a, (Add _ as b)) when not (contains a) ->
-      List.map (fun s -> Mul (a, s)) (summands_of ~contains b)
-  | Mul ((Add _ as a), b) when not (contains b) ->
-      List.map (fun s -> Mul (s, b)) (summands_of ~contains a)
-  | _ -> [ x ]
-
-let case_bound ~(v : string) ~(lo : idx) ~(hi : idx) (x : idx) : idx option =
-  let contains = mention_test v in
-  if not (contains x) then Some x
-  else if contains lo || contains hi then None
-  else
-    let ctx = new_poly_ctx () in
-    let vid = atom_id ctx (Var v) in
-    let started = Sys.time () in
-    let plain s = Option.map snd (extremes ~v ~lo ~hi s) in
-    let one s =
-      if Sys.time () -. started > case_time_budget then raise Case_budget;
-      if not (contains s) then Some s else
-      let atoms = primitive_atoms ctx contains vid ~lo ~hi s in
-      let count = List.length atoms in
-      if count = 0 || count > case_atom_limit then plain s else
-      (* Assignments closed under the implications; each range keeps only the
-         constraints that no other atom of the same assignment implies. *)
-      let arr = Array.of_list atoms in
-      let implies = implication_matrix arr in
-      let rec all k = if k = 0 then [ [] ] else
-        List.concat_map (fun rest -> [ true :: rest; false :: rest ]) (all (k - 1)) in
-      let closed truth =
-        let t = Array.of_list truth in
-        let ok = ref true in
-        Array.iteri (fun i row -> Array.iteri (fun j imp ->
-          if imp && t.(j) && not t.(i) then ok := false) row) implies;
-        !ok in
-      let assignments = List.filter closed (all count) in
-      let range truth =
-        let t = Array.of_list truth in
-        let redundant i =
-          let found = ref false in
-          Array.iteri (fun j _ ->
-            if j <> i && t.(j) = t.(i) then
-              (* true i is implied by true j when i is true whenever j is; false i
-                 is implied by false j when j is true whenever i is. *)
-              let stronger = if t.(i) then implies.(i).(j) else implies.(j).(i) in
-              let equivalent = implies.(i).(j) && implies.(j).(i) in
-              if stronger && (not equivalent || j < i) then found := true) arr;
-          !found in
-        let lows = ref [ lo ] and highs = ref [ hi ] in
-        Array.iteri (fun i a ->
-          if not (redundant i) then begin
-            lows := (if t.(i) then a.lo_true else a.lo_false) :: !lows;
-            highs := (if t.(i) then a.hi_true else a.hi_false) :: !highs
-          end) arr;
-        max_list (dedupe (List.rev !lows)), min_list (dedupe (List.rev !highs)) in
-      let cases = List.map (fun truth ->
-        if Sys.time () -. started > case_time_budget then raise Case_budget;
-        let lo_c, hi_c = range truth in
-        let body = simplify_monus ctx contains (substitute_brackets atoms truth s) in
-        match extremes ~v ~lo:lo_c ~hi:hi_c body with
-        | None -> None
-        | Some (_, h) ->
-            let nonempty = fold (Sub (Lit 1, Sub (Lit 1, Sub (hi_c, lo_c)))) in
-            Some (fold (Mul (nonempty, h)))) assignments in
-      if List.exists Option.is_none cases then plain s else
-      let distinct = List.fold_left (fun acc c ->
-        if List.exists (fun d -> equal_shared c d) acc then acc else acc @ [ c ]) []
-        (List.filter (fun c -> c <> Lit 0) (List.filter_map Fun.id cases)) in
-      let split = max_list distinct in
-      (* Keep the split bound only when its tree stays small beside the interval
-         bound of the same summand: later passes walk expressions as trees. *)
-      match plain s with
-      | Some p when snd (dag_stats split) > 64 * snd (dag_stats p) + 16384 ->
-          if Sys.getenv_opt "FORMALRV_BOUND_LOG" = Some "1" then
-            Printf.eprintf "CASEKEPT binder %s atoms %d assignments %d cases %d split-tree %d plain-tree %d summand-tree %d
-%!"
-              v count (List.length assignments) (List.length distinct)
-              (snd (dag_stats split)) (snd (dag_stats p)) (snd (dag_stats s));
-          incr case_summands_plain; Some p
-      | _ -> incr case_summands_split; Some split in
-    match List.map one (summands_of ~contains x) with
-    | exception Case_budget ->
-        if Sys.getenv_opt "FORMALRV_BOUND_LOG" = Some "1" then
-          Printf.eprintf "CASEBOUND budget exceeded for binder %s; interval bound kept
-%!" v;
-        None
-    | parts ->
-    if List.exists Option.is_none parts then None
-    else Some (fold (List.fold_left (fun acc p -> Add (acc, p)) (Lit 0) (List.filter_map Fun.id parts)))

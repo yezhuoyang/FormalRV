@@ -41,7 +41,7 @@ do.
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-qec_operand_families)
+(cd compiler && dune build @test/qec_admission/runtest-qec_operand_families_tests)
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -49,12 +49,5 @@ The compiler test refuses a wrong name in each kind of statement, in a loop, in 
 and runs the check on 100,000 statements. The cases of `ftq_vm/ocaml/test/cases/operand_families.cases` validate
 both listings and refuse `frame70` on a machine with 4 qubits (`QUBIT_CAPACITY`) and with a longer frame update
 (`PROGRAM_BUDGET`).
-
-To write the files again, give the test program a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/operand-families
-(cd compiler && dune exec test/qec_operand_families.exe -- _scratch/operand-families)
-```
 
 No Lean module checks the files of this folder.

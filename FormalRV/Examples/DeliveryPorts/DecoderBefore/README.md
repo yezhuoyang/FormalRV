@@ -11,7 +11,5 @@ its intended input:
 | `symbolic_reversed` | `[n+1,n)` | A zero-trip loop for every natural $`n`$ |
 | `missing` | No input band | A decoder with no reads |
 
-[The service-port regression](../../../../compiler/test/service_ports.ml) checks
-current rejection of malformed requests. The former `ServicePortsAudit.lean` is
-no longer present; the frozen outputs are historical bug evidence, not a current
-local Lean certificate. **Do not regenerate them.**
+[The refusal test](../../../../compiler/test/qppm_to_qec/qec_refusals.ml) checks that the compiler refuses a
+decoder without records. The listings are stored wrong files on purpose. **Do not regenerate them.**

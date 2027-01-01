@@ -489,14 +489,13 @@ exception Refuse of string
 
 let csite_of (e : gexpr) : csite = { cidx = e; creg = C }
 
-(** `Render.mapOf`, applied at lowering time: every stored map renders as either
-    `@ id()` or `@ shift(X)`, and `Qppm_ast.map_expr` is exactly those two. *)
+(** The placement of a call, which is the identity or a shift here: `Gadget_copy` has rewritten
+    every other one. *)
 let to_map_expr : mapx -> map_expr = function
-  | MGen (Var v) -> if v = idx_var then MapId else MapShift (Var v)
-  | MGen (Add (a, Var v)) -> if v = idx_var then MapShift a else MapShift (Add (a, Var v))
-  | MGen (Add (Var v, a)) -> if v = idx_var then MapShift a else MapShift (Add (Var v, a))
-  | MGen e -> MapShift e
-  | MTable _ -> MapId
+  | MGen (Var v) when v = idx_var -> MapId
+  | MGen (Add (a, Var v)) when v = idx_var && not (mentions_e v a) -> MapShift a
+  | MGen (Add (Var v, a)) when v = idx_var && not (mentions_e v a) -> MapShift a
+  | MGen _ | MTable _ -> raise (Refuse "a placement that is not a shift has no PPM image")
 
 (* §6.  The resource count — `countsWith`, with a memo. *)
 
@@ -708,6 +707,9 @@ let species_pretty = function
 
 let ind n = String.make n ' '
 
+(** A block with nothing in it is not printed: the reader refuses an empty one. *)
+let under (head : string) (body : string list) : string list = if body = [] then [] else head :: body
+
 let rec render_body (i : int) (p : ast) : string list =
   match p with
   | Nop -> []
@@ -749,8 +751,8 @@ let rec render_body (i : int) (p : ast) : string list =
       in
       [ ind i ^ head ^ "(" ^ argtxt ^ ") " ^ map_of m ]
   | App (a, b) -> render_body i a @ render_body i b
-  | Cond (c, b) -> (ind i ^ "when " ^ csite_pretty c ^ ":") :: render_body (i + 2) b
-  | CondNot (c, b) -> (ind i ^ "when !" ^ csite_pretty c ^ ":") :: render_body (i + 2) b
+  | Cond (c, b) -> under (ind i ^ "when " ^ csite_pretty c ^ ":") (render_body (i + 2) b)
+  | CondNot (c, b) -> under (ind i ^ "when !" ^ csite_pretty c ^ ":") (render_body (i + 2) b)
   (* A placed block is not artifact syntax (`Parser.lean` refuses it).
      A placement rides on the instruction: an embedded call takes the offset into its own
      map, and anything else under an `Embed` is refused rather than printed as a block. *)
@@ -762,12 +764,11 @@ let rec render_body (i : int) (p : ast) : string list =
   | Embed (off, _) ->
       raise (Refuse ("a placed block `@ shift(" ^ pretty off ^ "):` is not artifact syntax; the placement must ride on a gadget call"))
   | ForRange (v, lo, hi, b) ->
-      (ind i ^ "for " ^ pretty lo ^ " <= " ^ v ^ " < " ^ pretty hi ^ ":") :: render_body (i + 2) b
+      under (ind i ^ "for " ^ pretty lo ^ " <= " ^ v ^ " < " ^ pretty hi ^ ":") (render_body (i + 2) b)
   | ForRangeH (v, lo, hi, b) ->
-      (ind i ^ "for " ^ pretty lo ^ " <= " ^ v ^ " < " ^ pretty hi ^ " headfirst:")
-      :: render_body (i + 2) b
+      under (ind i ^ "for " ^ pretty lo ^ " <= " ^ v ^ " < " ^ pretty hi ^ " headfirst:") (render_body (i + 2) b)
   | ForRangeDown (v, hi, b) ->
-      (ind i ^ "for " ^ pretty hi ^ " > " ^ v ^ " >= 0:") :: render_body (i + 2) b
+      under (ind i ^ "for " ^ pretty hi ^ " > " ^ v ^ " >= 0:") (render_body (i + 2) b)
   | Ite (p, x, y) ->
       (* An empty branch must not be printed as an empty block — a bare `else:`
          under a one-armed `if` is refused by the reader.  A `Nop` then-branch is

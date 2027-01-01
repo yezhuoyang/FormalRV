@@ -36,24 +36,26 @@ let to_ppm (c : circ) : Qppm_ast.ast = (trace c).ppm
 
 open Qppm_ast
 
-(** Flatten every `App` spine into a right-nested sequence and drop `Nop`s, at
-    every depth.  Two ASTs with equal `flat` render to the same text. *)
+(** Flatten every `App` spine into a right-nested sequence and drop `Nop`s and the blocks
+    around nothing, at every depth.  Two ASTs with equal `flat` render to the same text. *)
 let rec flat (p : ast) : ast =
   let rec spine acc = function
     | App (a, b) -> spine (spine acc a) b
     | Nop -> acc
-    | x -> flat x :: acc
+    | x -> ( match flat x with Nop -> acc | x -> x :: acc)
   in
+  let around b block = match flat b with Nop -> Nop | b -> block b in
   match p with
   | App _ | Nop -> seq_all (List.rev (spine [] p))
-  | Cond (c, b) -> Cond (c, flat b)
+  | Cond (c, b) -> around b (fun b -> Cond (c, b))
+  | CondNot (c, b) -> around b (fun b -> CondNot (c, b))
   (* the printer's rule: a placed identity call prints as the call with a shift map *)
   | Embed (o, Call (nm, args, MapId)) -> Call (nm, args, MapShift o)
-  | Embed (o, b) -> Embed (o, flat b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, flat b)
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, flat b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, flat b)
-  | Ite (p, x, y) -> Ite (p, flat x, flat y)
+  | Embed (o, b) -> around b (fun b -> Embed (o, b))
+  | ForRange (v, lo, hi, b) -> around b (fun b -> ForRange (v, lo, hi, b))
+  | ForRangeH (v, lo, hi, b) -> around b (fun b -> ForRangeH (v, lo, hi, b))
+  | ForRangeDown (v, hi, b) -> around b (fun b -> ForRangeDown (v, hi, b))
+  | Ite (p, x, y) -> ( match flat x, flat y with Nop, Nop -> Nop | x, y -> Ite (p, x, y))
   | x -> x
 
 let same_modulo_association (a : ast) (b : ast) : bool = flat a = flat b

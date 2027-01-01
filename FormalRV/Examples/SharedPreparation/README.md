@@ -2,10 +2,7 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
-
-Eight production-compiled programs retain their allocation/extraction loops and
+Eight listings retain their allocation/extraction loops and
 call the shared extraction gadget. They cover Steane and distance-3 surface codes
 on four explicit machines. All gadget and program resource clauses are printed
 in each SysProg file. The program lower bounds are derived from routing work and
@@ -36,18 +33,15 @@ is routed. That gives at least n routed sites, whatever the circuit. With the
 extraction rounds' corridors the floor is `(rounds * check sites + n) * 1000 /
 bandwidth`:
 
-| Code | Bandwidth | Floor (ns) | R2 listing evidence | Staged listing evidence |
-|---|---:|---:|---:|---:|
-| Steane | 5 | `(3*30 + 7)*1000/5` = 19,400 | 22,400 | 20,600 |
-| Steane | 2 | `(3*48 + 7)*1000/2` = 75,500 | 83,000 | 83,000 |
-| Surface-3 | 5 | `(3*32 + 9)*1000/5` = 21,000 | 23,200 | 21,600 |
-| Surface-3 | 2 | `(3*48 + 9)*1000/2` = 76,500 | 82,000 | 82,000 |
+| Code | Bandwidth | Floor (ns) | Routing work of the listing (ns) |
+|---|---:|---:|---:|
+| Steane | 5 | `(3*30 + 7)*1000/5` = 19,400 | 22,400 |
+| Steane | 2 | `(3*48 + 7)*1000/2` = 75,500 | 83,000 |
+| Surface-3 | 5 | `(3*32 + 9)*1000/5` = 21,000 | 23,200 |
+| Surface-3 | 2 | `(3*48 + 9)*1000/2` = 76,500 | 82,000 |
 
-Until 2026-10-01 the floor counted R2's encoder (2 sites per CNOT, 10 CNOTs for
-Surface-3: 23,200 ns). The staged `.qec -> .sysprog` compiler's certified encoder
-routes fan-out corridors and needs less, so R2's number was not a program bound.
-The generator is `compiler/test/shared_preparation.ml`; it also checks the
-stabilizer premise.
+The encoder of the listings routes 2 sites per CNOT. An encoder that routes fan-out
+corridors needs less, so the routing work of a listing is not a bound of the program.
 
 No Lean module checks the files of this folder.
 

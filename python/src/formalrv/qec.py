@@ -22,13 +22,13 @@ chosen logical qubits of a block, and cat-state measurements.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 from .expr import TENSOR, Band, Num, num, variable_of
 from .pauli import Angle, Logical, Pauli
 from .qppm import Magic
-from .source import Code, Source, Unit, slot
+from .source import Code, Source, Unit, opens_block, slot
 
 # A gadget numbers its registers from 0.  These formals, which every gadget has, are the places
 # where a call puts them.
@@ -206,13 +206,17 @@ class Qec(Source):
             f"({_records(record)} ∧ {num(mask).within(TENSOR)})"
         )
 
-    def when(self, records: Band | Stored):
+    @opens_block
+    def when(self, records: Band | Stored) -> Iterator[None]:
         """Run the block where the parity of the records is 1."""
-        return self._nested(f"when {_records(records)}")
+        with self._nested(f"when {_records(records)}"):
+            yield
 
-    def when_not(self, records: Band | Stored):
+    @opens_block
+    def when_not(self, records: Band | Stored) -> Iterator[None]:
         """Run the block where the parity of the records is 0."""
-        return self._nested(f"when ¬{_records(records)}")
+        with self._nested(f"when ¬{_records(records)}"):
+            yield
 
     # Gadgets.
 

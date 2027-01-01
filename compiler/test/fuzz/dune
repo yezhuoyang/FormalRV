@@ -1,0 +1,8 @@
+(executable
+ (name fuzz)
+ (libraries meaning))
+
+(rule
+ (alias runtest)
+ (action
+  (run ./fuzz.exe --seed 1 --count 400)))

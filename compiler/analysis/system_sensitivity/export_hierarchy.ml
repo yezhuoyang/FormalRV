@@ -117,7 +117,7 @@ let git_head root =
 let as_compiled (f : Prog.prog_file) =
   let ctl=List.exists (fun (g : Prog.gadget_decl) -> Ctrl_elim.has_ctrl g.dbody) f.fgadgets
     || List.exists (fun (p : Prog.prog_decl) -> Ctrl_elim.has_ctrl p.pbody) f.fprograms in
-  if ctl then Progc.elaborate f else f
+  if ctl then Progc.elaborate ~reserved_slots:true f else f
 
 (* A stage's paper: its spec's `paper`, else the Audit folder of its program. *)
 let paper_of (spec : Runtime_spec.spec) = match spec.paper with

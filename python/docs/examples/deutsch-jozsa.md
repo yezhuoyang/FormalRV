@@ -32,7 +32,7 @@ def dj():
         prog.h(i)
     prog.x(n)
     prog.h(n)
-    prog.call(oracle, n, a, at=frv.IDENTITY)
+    prog.call(oracle, n, a)
     with prog.loop(0, n) as i:
         prog.h(i)
     with prog.loop(0, n) as i:

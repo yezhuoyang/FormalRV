@@ -35,16 +35,14 @@ No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-cd compiler
-mkdir -p _scratch/family_calls
-dune exec test/qec_family_scope.exe -- _scratch/family_calls
+(cd compiler && dune exec test/qec_admission/qec_family_scope.exe)
 ```
 
 - [`family_calls.cases`](../../../ftq_vm/ocaml/test/cases/family_calls.cases) validates the table and refuses a
-  slower machine with the old call contract (`CALL_SPAN`). A listing with an X frame in place of the Z frame
+  slower machine with an unchanged call contract (`CALL_SPAN`). A listing with an X frame in place of the Z frame
   passes with the same figures: a resource check does not show that the operation is the right one.
-- [`qec_family_scope.ml`](../../../compiler/test/qec_family_scope.ml) tests nine wrong programs and a program
-  with 100,000 calls, and writes the eight files into the scratch folder, equal to the stored ones.
+- [`qec_family_scope.ml`](../../../compiler/test/qec_admission/qec_family_scope.ml) tests nine wrong programs and a program
+  with 100,000 calls.
 - [QecFamilyScope.lean](../../Compile/Admission/QecFamilyScope.lean) proves the rules: which arguments are
   accepted (`identity_iff`), and that the check reaches every call of a program (`checkCalls_sound`,
   `checkCalls_complete`). It is a model of

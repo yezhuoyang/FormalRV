@@ -58,6 +58,6 @@ result. [build_hoare.py](../../scripts/build/build_hoare.py) removes the build t
 modules the target reaches (with `--source-directory`, only those that read that folder) and rebuilds
 the target; its default target is `FormalRV.Targets.HoareContracts`, and `--list` prints the bindings
 without touching the cache. The Lean workflow
-([.github/workflows/lean_action_ci.yml](../../.github/workflows/lean_action_ci.yml)) runs on pull
-requests and by hand: it builds the default target and `FormalRV.Targets.All`, and later runs
+([.github/workflows/lean.yml](../../.github/workflows/lean.yml)) runs on a pull request that touches
+the library, and by hand: it builds the default target and `FormalRV.Targets.All`, and later runs
 `build_hoare.py`.

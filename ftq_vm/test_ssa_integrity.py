@@ -1,4 +1,4 @@
-"""Independent execution controls for the compiler's incomplete SSA walks."""
+"""Independent execution of listings on which a walk over the records would stop early."""
 from pathlib import Path
 import unittest
 from ftq_vm.sysprog import VMError, execute, parse_source

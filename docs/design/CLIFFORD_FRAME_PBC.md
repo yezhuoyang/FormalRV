@@ -58,7 +58,7 @@ Details of the last three:
 - With `frame-contracts` the program body drops the frame that is left after its last operation. It changes no
   record.
 
-**Example.** From `compiler/test/frame_families.ml`: a loop of `S` gates over a symbolic number of wires,
+**Example.** From `compiler/test/qppm_to_qec/frame_families.ml`: a loop of `S` gates over a symbolic number of wires,
 followed by X measurements of these wires, becomes a loop of Y measurements of the same wires. The gates are
 one family, which is materialized as a loop at the end of the body.
 
@@ -116,7 +116,7 @@ report lists the parts of the peak: records, syndrome, buffers, Pauli frame and 
 
 ## How it is checked
 
-- `compiler/test/clifford_frames.ml`, `frame_families.ml`, `record_frames.ml`: state-vector runs from random
+- `compiler/test/qppm_passes/clifford_frames_tests.ml`, `frame_families.ml`, `record_frames.ml`: state-vector runs from random
   product inputs, before and after the pass, compared for every value of the records that the program reads
   later. The cases include loops of S and H gates, a ladder of CZ gates, a frame that leaves a gadget and one
   that enters it, and a `T` or `|CCZ>` injection under a Hadamard.

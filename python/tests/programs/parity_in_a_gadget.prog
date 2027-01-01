@@ -1,0 +1,19 @@
+code surface d=3
+params n
+witness n=0
+map only(a) = [a]
+
+gadget vote[q: 1, c: cb + k](k, cb):
+  when ⊕ v < k . (c[cb + v] ∧ v ≠ 9):
+    X(0)
+
+program main[q: 4, c: 3]:
+  H(0)
+  measure 0 ↦ c[0]
+  measure 1 ↦ c[1]
+  vote(0, 0) @ only(2)
+  vote(1, 0) @ only(2)
+  vote(1, 1) @ only(3)
+  when ⊕ v < n . (c[v] ∧ v ≠ 9):
+    X(3)
+  measure 2 ↦ c[2]

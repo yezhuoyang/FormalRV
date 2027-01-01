@@ -107,7 +107,7 @@ That the controller alternates the rounds is a premise. With `--require-specs` t
 ## The compiler
 
 - The option `merge-maintenance` lets the scheduler place a round helper without the background load of its
-  block (`Sysc_schedule.call_services`, test `compiler/test/merge_maintenance.ml`). The verdict is the VM's.
+  block (`Sysc_schedule.call_services`, test `compiler/test/qec_to_sys/merge_maintenance.ml`). The verdict is the VM's.
 - A machine file whose `spec inputs.maintenance` holds `check_bases: 1 total` makes the compiler split the
   checks into the phases `x` and `z` (`Code.with_basis_phases`) and print the two contracts.
 

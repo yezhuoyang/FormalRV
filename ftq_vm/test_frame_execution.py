@@ -1,4 +1,4 @@
-"""Independent ideal frame-action audit plus VM admission of actual compiler exports."""
+"""Independent ideal frame-action audit plus VM admission of stored listings."""
 from math import sqrt
 from pathlib import Path
 import re

@@ -147,7 +147,7 @@ let rec flatten = function
   | Seq (a, b) -> flatten a @ flatten b
   | p -> [ p ]
 
-(* Right-nested, as R1 emits: R2's read-then-reset rule matches Seq (read, Seq (reset, _)). *)
+(* Right-nested, as R1 emits: a read then a reset is Seq (read, Seq (reset, _)). *)
 let rec seq_of = function
   | [] -> Skip
   | [ p ] -> p
@@ -210,7 +210,7 @@ let units_of ~(hoisted : prog -> bool) (p : prog) : unit_ list =
     | Seq (g1, g2) when complementary_pair (g1, g2) <> None -> flush (); cur := Some ([ item ], Consumer)
     | Stmt (ParityRec _) -> flush (); push ~kind:Consumer [ item ]
     (* A read immediately followed by the preparation of its block (a reset) is
-       one unit (R2 keeps the block live only for that shape). *)
+       one unit (the block stays live only for that shape). *)
     | Stmt (PrepState (_, PLogical f)) ->
         (match !cur with
          | Some ([ Stmt (MeasLogical (g, _)) ] as stmts, kind) when same_block f g ->

@@ -44,7 +44,9 @@ let () = try
         (match String.split_on_char '=' value with
          | [name;natural] when name<>"" && natural<>"" &&
              String.for_all(fun c->c>='0' && c<='9') natural ->
-             bindings:=(name,int_of_string natural)::!bindings
+             (match int_of_string_opt natural with
+              | Some value -> bindings:=(name,value)::!bindings
+              | None -> failwith (Printf.sprintf "the value of `%s` is above the largest number, %d" name max_int))
          | _ -> failwith "--specialize expects NAME=DECIMAL_NATURAL");options rest
     | "--zero-on-skip"::_ -> retired "--zero-on-skip"
     | "--r1"::rest -> Qec_lowering.force_r1 := true; options rest
@@ -74,6 +76,8 @@ let () = try
   let source_before=Artifact_io.read_file source in
   let target_before=Artifact_io.read_optional target in
   Printf.printf "Reading complete QPPM source %s\n%!" source;
+  if not (List.exists (fun line -> String.starts_with ~prefix:"program" line) (String.split_on_char '\n' source_before))
+  then failwith "the source has gadgets and no `program`: a gadget is lowered with the program that calls it";
   let working_source=if not !closed_program then source_before else begin
     let text,dropped=Data_footprint.closed_program source_before in
     Printf.eprintf "Closed program: retained the program call closure; removed %d unreachable gadget declarations and their matching specs. Removed gadgets are not exported: %s\n%!"
@@ -132,7 +136,7 @@ let () = try
     List.iter (Printf.eprintf "compact-layout: %s\n%!") r.Compact_layout.notes;
     input) in
   (* Rotation synthesis (--opt synth-rotations): the item gadgets of the certified Clifford+T
-     words are added; R2 lowers every `ppmrot` to the word walk for its depth, so no opaque
+     words are added; the staged compiler lowers every `ppmrot` to the word walk for its depth, so no opaque
      `ppm_rotate` reaches the system layer. *)
   let input=if not (Gradient_readout.enabled ()) then input else (
     let input,n=Gradient_readout.apply input in
@@ -346,6 +350,18 @@ let () = try
     let input,log=Split_conditions.apply input in
     List.iter (Printf.eprintf "Split conditions: %s\n%!") log;
     input) in
+  let input=if not (Written_out.enabled ()) then input else (
+    match Written_out.apply input with
+    | Some written -> Printf.eprintf "written-out: %d gadgets\n%!" (List.length written.gadgets); written
+    | None -> Printf.eprintf "written-out: the program keeps its loops\n%!"; input) in
+  let input=if not (Loops_from_zero.enabled ()) then input else (
+    let input,n=Loops_from_zero.apply input in
+    Printf.eprintf "loops-from-zero: %d loops written so\n%!" n;
+    input) in
+  let input=if not (Wires_in_range.enabled ()) then input else (
+    let input,n=Wires_in_range.apply input in
+    Printf.eprintf "wires-in-range: %d indices rewritten or blocks dropped\n%!" n;
+    input) in
   let layout_before=Option.map (fun path->path,Artifact_io.read_file path) layout_path in
   let layout=Option.map(fun(_,text)->Code_layout.parse ~declared:input.Qppm_ast.codes_decl text) layout_before in
   (* A layout's symbolic endpoints follow the specialized parameter slice. *)
@@ -387,6 +403,8 @@ let () = try
   let code=if !(Optional_passes.transversal_gates.cell) then Code.with_builtin_tgates code else code in
   if code.Code.d <> distance then
     failwith "declared code distance differs from the explicitly requested distance";
+  if code_name = "surface" && distance < 2 then
+    failwith (Printf.sprintf "the code `surface` has a distance of at least 2, not %d" distance);
   Printf.printf "Preparing QEC using %s [[%d,%d,%d]], %d source gadgets\n%!"
     code.name code.n code.k code.d (List.length input.gadgets);
   (* Carry pipelining (--opt pipeline-carry): R1 reserves the records the

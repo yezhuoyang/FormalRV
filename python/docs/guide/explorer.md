@@ -11,8 +11,8 @@ explorer
 It compiles in your own Python session, and Python sees what is on the screen:
 
 ```python
-explorer.program          # the program as it is now
-explorer.result.verdict   # of the last compile
+explorer.program  # the program as it is now
+explorer.result.verdict  # of the last compile
 ```
 
 `frv.explore()` opens it with the examples. Outside a notebook, `prog.explore().show()` opens it in a browser.

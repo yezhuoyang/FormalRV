@@ -181,8 +181,8 @@ decides:
 | Program in `compiler/bin` | Writes | Verified normal form |
 |---|---|---|
 | `prepare_qppm`, `prepare_qec` | `.qppm`, `.qec` | no: the printers use `Gexpr.fold` and `Gexpr.norm` |
-| `qec_sys_staged`, `qec_sys` | `.sysprog` | yes |
-| `main`, `prog_passes` | `.qec` of the R1 driver; the front-end checks against stored `.qppm` files | yes, in the commands that print artifacts |
+| `qec_sys_staged` | `.sysprog` | yes |
+| `prog_passes` | `.qppm` of the corpus, and its checks against the stored files | yes, in the commands that print artifacts |
 
 `Gexpr.fold` and `Gexpr.norm` fold constants and collect the terms of a sum. They are OCaml code without a
 proof, and they do less: the `.qppm` stage prints an index such as `c[1+0]` as it was generated. The text of
@@ -214,10 +214,10 @@ program with its own arithmetic.
 | Test | What it checks |
 |---|---|
 | `Pins.lean`, `TacticPins.lean` | the rules above, including expressions that must stay different; `#verify_clean` shows that the theorems add no axiom |
-| `compiler/test/canon_service_test.ml` | the same rules through the child process |
-| `compiler/test/canon_sharing.ml` | encoding and decoding of random trees, bounded sums, expressions that stay unchanged |
-| `compiler/test/qec_canonical_text.ml` | the printed `.qec` text |
-| `compiler/test/index_equivalence.ml`, `index_cancellation.ml`, `nat_inequality.ml` | the decisions made in OCaml |
+| `compiler/test/expr/canon_service_test.ml` | the same rules through the child process |
+| `compiler/test/expr/canon_sharing.ml` | encoding and decoding of random trees, bounded sums, expressions that stay unchanged |
+| `compiler/test/qppm_to_qec/qec_canonical_text.ml` | the printed `.qec` text |
+| `compiler/test/expr/index_equivalence_tests.ml`, `index_cancellation.ml`, `nat_inequality.ml` | the decisions made in OCaml |
 | `scripts/artifact_checks/check_artifact_canonical.py FILE...` | reports every expression in an artifact that is not its own normal form; the Lean side is `scripts/emitters/CanonExprLines.lean` |
 
 The first two compiler tests skip the questions to the child process when `nexpr_canon` is not built. The CI

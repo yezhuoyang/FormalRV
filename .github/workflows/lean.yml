@@ -1,0 +1,82 @@
+# The Lean library.  A run starts from the last kept build, so it elaborates the modules that a change touches and
+# the modules above them, and not the whole library.  Runs on `main` keep their build for the pull requests; the
+# daily one keeps it in use, because GitHub deletes what no run has read for a week.  A pull request reads the
+# builds of `main` and its own, and keeps its own only after a long build, because there is room for four or so.
+name: Lean
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * *"
+
+permissions:
+  contents: read
+
+env:
+  # lakefile.toml stops a Lean worker at 8 GB and the runner has 16 GB, so two workers fit.  Lake has no -j flag.
+  LEAN_NUM_THREADS: 2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v7
+      - id: lean
+        uses: ./.github/actions/lean
+      - id: missing
+        name: Is anything to be built?
+        run: |
+          status=0
+          lake build --no-build FormalRV FormalRV.Targets.All > missing.txt || status=$?
+          sed -n '/^Some required/,$p' missing.txt
+          echo "modules=$([ "$status" -eq 0 ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+      # The default target is the core: the languages, the compiler proofs, Shor, Arithmetic and QEC.  The
+      # examples and the paper audits are the aggregators under FormalRV/Targets/.  A first build takes longer
+      # than one job may run: it stops in time to be kept, and the run started again continues from there.
+      - id: library
+        name: The library, the examples and the paper audits
+        run: |
+          status=0
+          timeout 5h lake build FormalRV FormalRV.Targets.All || status=$?
+          echo "minutes=$((SECONDS / 60))" >> "$GITHUB_OUTPUT"
+          exit "$status"
+      # A *.setup.json is written again before each use, and all of them are larger than the build itself.
+      - name: Drop what need not be kept
+        if: always()
+        run: find .lake/build -name '*.setup.json' -delete
+      - uses: actions/cache/save@v6
+        if: always() && steps.missing.outputs.modules == 'true' && (github.ref == 'refs/heads/main' || steps.library.outputs.minutes >= 30)
+        with:
+          path: .lake/build
+          key: ${{ steps.lean.outputs.key }}${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Tests of the checks (lake test)
+        run: lake test
+      - name: Environment linters, and the three standard axioms only
+        run: |
+          lake lint
+          lake env lean --run scripts/lean_checks/CheckAxioms.lean
+      - name: Specifications of the examples, read back
+        run: |
+          lake build FormalRV.QParamSpecSys.Tests.MachineUnitsTests \
+            FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec \
+            FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
+          lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
+      # Lake follows imports, and a program file is not an import: after an edit of one, `lake build` would
+      # report the old result.  `lake env lean` elaborates the module and reads the files again.
+      - name: Theorems about the text of program files, elaborated again
+        run: |
+          python3 scripts/build/build_hoare.py
+          for module in \
+            QParamSpec/ParserCheck \
+            QParamSpec/ProgramsQ \
+            QParamSpecSys/Core/Laws \
+            QParamSpecSys/Core/BoundsProofs \
+            Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible \
+            Audit/GidneyEkera2021Fixed/Resource/Runtime/DistanceLaw \
+            Audit/Gidney2025Fixed/Resource/Runtime/DistanceLaw
+          do
+            echo "$module"
+            lake env lean "FormalRV/$module.lean"
+          done

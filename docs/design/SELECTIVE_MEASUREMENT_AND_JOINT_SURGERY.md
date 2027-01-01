@@ -71,8 +71,7 @@ The option `--opt ccz-twist`, with `fuse-ccz` or `fuse-toffoli`, makes the compi
 |---|---|
 | Direct lowering `Rules1` (`prepare_qec`) | all of the above. A selected factor may stand on the same logical qubit as one unselected factor of another letter |
 | Lean-verified chain (`Qec_lowering.Chain`) | selected factors of the source. The options `ccz-twist` and `batch` belong to `Rules1` alone and select it |
-| Staged compiler to `.sysprog` | selected products in a [surgery window](CANONICAL_LP_SURGERY.md#a-window-whose-products-are-under-selectors), one selector for each product; refused in an ordinary merge (`a record-selected factor is an optional R2 extension outside the staged core`) |
-| Direct lowering `qec_sys` | the two-qubit gates of a selected factor run under a guard on its record. Refused if a selected factor shares a physical qubit with another factor, except for the pair of letters on one logical qubit |
+| Staged compiler to `.sysprog` | selected products in a [surgery window](CANONICAL_LP_SURGERY.md#a-window-whose-products-are-under-selectors), one selector for each product; refused in an ordinary merge (`a record-selected factor is not lowered to the system level`) |
 
 The option `masked-fixups` writes selected products for the windows: a correction under `when c[..]:` becomes
 a measurement of the same products under that outcome as selector.

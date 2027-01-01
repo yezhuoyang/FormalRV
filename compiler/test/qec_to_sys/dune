@@ -1,0 +1,160 @@
+(tests
+ (names
+  ancilla_prepare_tests bit_slots boundary_contacts c2_recycle c4_routes c5_at_point c6_at_point c6_forms
+  call_halves call_ranges case_windows cat_gates cat_labels cat_measure cat_measure_pass_tests
+  checked_once classical_memory_fields clone_injective compact_layout_tests contact_rounds copied_patch
+  decode_batch_tests decoder_latency_tests derive_checks distance_loops exact_quotients extractor_merge
+  factory_rate_forms factory_supply family_range fan_literals frame_order frame_records frame_widths
+  guard_after_read guard_cuts guard_windows guarded_parity heavy_route hook_order k6_widths
+  keep_monus l2_at_point late_prep level_clocks literal_members logical_readout lp_windows
+  machine_input memory_tails merge_batches_tests merge_maintenance one_basis pass_state patch_maintenance
+  prefetch_ahead premise_layer presence_census profile_ranges program_point_budget prompt_releases
+  qubits_shared range_census rank_copies_tests record_cases record_fanout record_parities_tests
+  rotation_admission round_blocks_trips seam_rounds set_bits shifted_maintenance software_frames
+  split_parities_tests staged_surgery_window surgery_rounds surgery_windows_tests sysc_lane_options
+  sysc_lin_fact_atoms table_cert table_numbers_tests table_slots transversal_s trip_check_cases wide_loops)
+ (modules :standard \
+  cat_adder cell_decode code_basis_gate code_phases cover_lowering cover_overlap family_extents
+  frame_targets local_round_tiles merge_phase multicode_sys parity_hulls pass_state_reset
+  patch_loads phased_maintenance spacelike_trips stream_z_tests synth_multicode system_contract_input)
+ (libraries formalrv_compile formalrv_qec_to_sys qppm_sim qppm_statevector str test_support unix))
+
+(test
+ (name code_basis_gate)
+ (modules code_basis_gate)
+ (deps ../fixtures/translation/AnticommutingLogicalX.qppm
+       ../fixtures/translation/InconsistentSignedCode.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name code_phases)
+ (modules code_phases)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec yoked_codes_from.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec yoked_codes_from.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name phased_maintenance)
+ (modules phased_maintenance)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name local_round_tiles)
+ (modules local_round_tiles)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name multicode_sys)
+ (modules multicode_sys)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name family_extents)
+ (modules family_extents)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name stream_z_tests)
+ (modules stream_z_tests)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name synth_multicode)
+ (modules synth_multicode)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name pass_state_reset)
+ (modules pass_state_reset)
+ (deps
+  (glob_files ../../lib/qec_to_sys/sysc*.ml)
+  (glob_files ../../lib/algebra/sysc*.ml)
+  (glob_files ../../lib/syntax/sysc*.ml))
+ (libraries str)
+ (action (run %{test} ../../lib/qec_to_sys ../../lib/algebra ../../lib/syntax)))
+
+(test
+ (name merge_phase)
+ (modules merge_phase)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+(test
+ (name cell_decode)
+ (modules cell_decode)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile))
+
+; Tests that also write fixtures when given an output directory (see each file's header).
+(test
+ (name system_contract_input)
+ (modules system_contract_input)
+ (libraries formalrv_compile test_support sys_statevector))
+
+(test
+ (name frame_targets)
+ (modules frame_targets)
+ (deps ../../bin/qec_sys_staged.exe)
+ (libraries formalrv_compile stage_reduce test_support))
+
+; `parity-hulls` (Sysc_schedule.affine_hull): the band a record-parity family reads when its base is `c + a v`
+(test
+ (name parity_hulls)
+ (modules parity_hulls)
+ (libraries formalrv_compile))
+
+(test
+ (name spacelike_trips)
+ (modules spacelike_trips)
+ (deps ../../bin/qec_sys_staged.exe ../fixtures/spacelike_trips.qec ../fixtures/spacelike_trips.machine ../fixtures/spacelike_trips.inputs)
+ (libraries formalrv_compile test_support))
+
+(test
+ (name cat_adder)
+ (modules cat_adder)
+ (libraries formalrv_compile test_support)
+ (deps (universe))
+ (action (run %{test} %{exe:../../bin/prepare_qec.exe} %{exe:../../bin/qec_sys_staged.exe})))
+
+(test
+ (name cover_lowering)
+ (modules cover_lowering)
+ (libraries formalrv_compile test_support)
+ (deps (universe))
+ (action (run %{test} %{exe:../../bin/prepare_qec.exe} %{exe:../../bin/qec_sys_staged.exe})))
+
+(test
+ (name cover_overlap)
+ (modules cover_overlap)
+ (libraries formalrv_compile test_support)
+ (deps (universe))
+ (action (run %{test} %{exe:../../bin/prepare_qec.exe} %{exe:../../bin/qec_sys_staged.exe})))
+
+(rule
+ (targets yoked_input.qppm yoked_codes_from.qec)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
+ (action
+  (progn
+   (with-stdout-to yoked_input.qppm (echo "program[q: 1, c: 1]:\n  measure X data[0] -> c[0]\n"))
+   (run %{exe:../../bin/prepare_qec.exe} yoked_input.qppm --code YokedSurface2D_d3_w4 --distance 12
+        --codes-from ../fixtures/yoked/YokedSurface2D_d3_w4.qec -o yoked_codes_from.qec))))
+
+(test
+ (name patch_loads)
+ (modules patch_loads)
+ (deps ../../bin/qec_sys_staged.exe)
+ (libraries formalrv_compile stage_reduce test_support))

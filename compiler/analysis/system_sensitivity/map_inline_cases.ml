@@ -409,7 +409,11 @@ let () =
      all-taken, so these rows also retain every correction's record read. *)
   let pinnacle_path="FormalRV/Audit/Pinnacle/Pinnacle.prog" in
   let pinnacle=Progc.load_prog pinnacle_path |> Prog.parse_file |> Progc.elaborate in
-  let leaves=List.filter(fun g->List.mem g.dname
+  (* `!at0!powerProduct` is `powerProduct` as `pnPhase` places it. *)
+  let authored name=match String.rindex_opt name '!' with
+    | None->name
+    | Some i->String.sub name(i+1)(String.length name-i-1) in
+  let leaves=List.filter(fun g->List.mem(authored g.dname)
     ["pnPhase";"powerProduct";"powerProductRelease"])pinnacle.fgadgets in
   let phase_file={pinnacle with fgadgets=leaves;fprograms=[]} in
   let rows file name arguments =
@@ -440,8 +444,7 @@ let () =
       |> List.filter(fun line->Prog.starts_with "powerProductRelease(" line) in
     require "two actual Pinnacle release calls" (List.length releases=2);
     List.iteri(fun half line->
-      let call,rest=Prog.parse_block pinnacle.fmaps 0 [line] in
-      require "complete release call parse" (rest=[]);
+      let call=Prog.parse_statement pinnacle.fmaps line in
       let wrapper=gadget "release_actual"
         ["w3";"w4";"pnB";"ell";"pnA";"cb";"pnStep";"W3a";"W3b"] call in
       let release_file={phase_file with fgadgets=wrapper::phase_file.fgadgets} in

@@ -1542,7 +1542,7 @@ let hoist_ports env (cur : cursor) v lo hi (pl : plan) =
    the orbits only, and is generated once for all windows over them); a completing label d gets a dummy product with
    a fresh port in |+> (|0> for an X port), read out after the window in the other basis by one surgery of its block,
    and the data's Pauli frame on that readout (the product then the readout is the identity up to that frame:
-   test/uniform_fixups.ml). Trip r's record is bit pos0 + slope (r - r1) of the window's.
+   test/qppm_to_qec/uniform_fixups.ml). Trip r's record is bit pos0 + slope (r - r1) of the window's.
 
    `window-runs` (with `lp-windows`), a run of blocks as one loop. Trip r is on wire b + a r, so with
    g = gcd (a, k) the labels come back every T = k/g trips, q = a/g blocks further on. The windows of q

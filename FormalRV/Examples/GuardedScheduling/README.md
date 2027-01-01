@@ -2,11 +2,9 @@
 
 [Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-The resource scheduler of the compiler (`compiler/lib/legacy_r2/resource_schedule.ml`) moves independent work
-together until a capacity of the machine stops it. These seven listings show what it does with a `when`: the
-selector transfer and the guarded body move as one block, with their relative times kept.
-[`compiler/test/guarded_resource_schedule.ml`](../../../compiler/test/guarded_resource_schedule.ml) writes the
-listings, given an output folder.
+Independent work can run together until a capacity of the machine stops it. These seven listings show such
+schedules with a `when`: the selector transfer and the guarded body move as one block, with their relative times
+kept.
 
 `fast.sysprog` has two independent branches. Each measures (300 ns), decodes (700 ns), reads its selector (500
 ns) and applies `H` (1,000 ns) if the selector is 1:
@@ -48,13 +46,14 @@ bits/us each.
   two calls would run one after the other and end at 4,000 ns.
 
 Every listing declares the lower bounds of 4 qubits and 700 ns: the initial data and one decoder call, which no
-path skips. The upper bounds are those of the printed schedule; the scheduler does not claim the shortest one.
+path skips. The upper bounds are those of the printed schedule, which need not be the shortest one.
 
 ## Check this example
 
+From the repository root:
+
 ```sh
-dune runtest --root ftq_vm/ocaml                                    # from the repository root
-(cd compiler && dune build @test/runtest-guarded_resource_schedule)   # the scheduler on these programs
+dune runtest --root ftq_vm/ocaml
 ```
 
 The resource VM validates the seven listings with the times and peaks of the table. It counts every guard as
@@ -77,7 +76,5 @@ them (`GUARD_SELECTOR_SERVICE`, `GUARD_NOT_READY`), by rules listed in
 
 ## Limits
 
-- The scheduler does not reorder work inside a guard, and refuses a guard that would return an ancilla or
-  release a borrowed qubit: it then keeps the input schedule.
-- No Lean module checks the files of this folder. They start from a system program, so they say nothing about
-  the lowering from `.qec`.
+No Lean module checks the files of this folder. They are system programs without a `.qec` source, so they say nothing
+about the lowering from `.qec`.

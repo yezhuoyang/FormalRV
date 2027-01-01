@@ -4,13 +4,13 @@ import FormalRV.QParamQEC.Syntax
 # QEC body of the selector-transport example
 
 This module holds, as data, the exact QEC body `source` passed to `Rules2.compile` by
-`compiler/test/selector_bands.ml`: a guard over the record bands `c[0,n)` and `c[base,base+count)`. The
+`compiler/test/export/selector_bands.ml`: a guard over the record bands `c[0,n)` and `c[base,base+count)`. The
 source AST/text association remains an exporter trust boundary.
 -/
 
 namespace FormalRV.Examples.SelectorTransport
 
--- Exact QEC body passed to Rules2.compile by compiler/test/selector_bands.ml.
+-- Exact QEC body passed to Rules2.compile by compiler/test/export/selector_bands.ml.
 def source : FormalRV.QParamQEC.Syntax.Prog :=
   (.guard [
     (.bits .cRec { lo := (.lit 0), hi := (.var "n") } 0),

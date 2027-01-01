@@ -6,7 +6,7 @@ import FormalRV.QParamQEC.Syntax
 This module holds serialized snapshots of the actual original and normalized OCaml source ASTs of the
 automatic-renaming example: `originalSource` uses the shadowed loop binder `i`, and `renamedSource` is
 the same `SourceFile` with that binder renamed to `qecLoop0`. The test executable is
-`compiler/test/compiled_renaming.ml`.
+`compiler/test/export/compiled_renaming.ml`.
 -/
 
 namespace FormalRV.Examples.AutomaticRenaming

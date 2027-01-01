@@ -109,6 +109,20 @@ let head item = match Pass_ir.render_item (fun _ _ -> []) 0 item with
   | text :: _ -> text
   | [] -> ""
 
+(** The lines of the artifact that a history accounts for (`Ppmc.render_body`: an `if` prints no
+    arm that is empty). *)
+let rec length steps =
+  let one = function
+    | Run { choices; _ } -> List.fold_left (fun n (c : choice) -> n + c.lines) 0 choices
+    | Statement { lines; _ } -> lines
+    | Block { lines; body; other = None; _ } -> lines + length body
+    | Block { body; other = Some other; _ } -> (
+        match length body, length other with
+        | 0, 0 -> 0
+        | n, 0 | 0, n -> 1 + n
+        | n, m -> 2 + n + m) in
+  List.fold_left (fun n step -> n + one step) 0 steps
+
 let rec steps circ (rot : Pass_dict.rot_ir) (merged : Pass_dict.rot_ir) (tmpl : Pass_select.tmpl_ir) =
   let rec leaves taken = function
     | c :: rest when Pass_dict.leaf c <> None -> leaves (c :: taken) rest
@@ -124,7 +138,10 @@ let rec steps circ (rot : Pass_dict.rot_ir) (merged : Pass_dict.rot_ir) (tmpl : 
   go (statements circ) rot merged tmpl
 
 and item circ rot merged tmpl =
-  let block ?other lines body = Block { text = head rot; lines; body; other } in
+  let block ?other lines body =
+    (* P6 writes no header over an empty block; the parity before a `when` stays *)
+    let lines = if other = None && length body = 0 then max 0 (lines - 1) else lines in
+    Block { text = head rot; lines; body; other } in
   match circ, rot, merged, tmpl with
   | (CMeasure _ | CCall _ | CEmbed (_, CCall _)), _, _, _ -> Statement { text = head rot; lines = 1 }
   | CCif (_, b), Cond (_, r), Cond (_, m), Cond (_, t) -> block 1 (steps b r m t)
@@ -136,20 +153,6 @@ and item circ rot merged tmpl =
   | CIte (_, x, y), Ite (_, rx, ry), Ite (_, mx, my), Ite (_, tx, ty) ->
       block 1 (steps x rx mx tx) ~other:(steps y ry my ty)
   | _ -> differs "P3"
-
-(** The lines of the artifact that a history accounts for (`Ppmc.render_body`: an `if` prints no
-    arm that is empty). *)
-let rec length steps =
-  let one = function
-    | Run { choices; _ } -> List.fold_left (fun n (c : choice) -> n + c.lines) 0 choices
-    | Statement { lines; _ } -> lines
-    | Block { lines; body; other = None; _ } -> lines + length body
-    | Block { body; other = Some other; _ } -> (
-        match length body, length other with
-        | 0, 0 -> 0
-        | n, 0 | 0, n -> 1 + n
-        | n, m -> 2 + n + m) in
-  List.fold_left (fun n step -> n + one step) 0 steps
 
 (** The history of one body.  It accounts for every line that P6 writes. *)
 let of_body circ =

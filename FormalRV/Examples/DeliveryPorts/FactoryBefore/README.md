@@ -2,8 +2,7 @@
 
 [Examples guide](../../README.md) · [Compiler](../../../../compiler/README.md) · [VM and syscalls](../../../../ftq_vm/README.md)
 
-These are saved outputs of the old QPPM → QEC → SysProg compiler, before factory
-output and workspace validation. For Steane-encoded outputs:
+These listings contain factories that do not cover the state they deliver. For Steane-encoded outputs:
 
 | Fixture | Requested physical output | Declared factory output | Workspace |
 |---|---:|---:|---:|
@@ -12,9 +11,8 @@ output and workspace validation. For Steane-encoded outputs:
 | `t_zero_workspace` | 7 | 7 | 0 |
 
 A factory must cover the whole delivered encoded state and provide its declared
-workspace. [The current compiler regression](../../../../compiler/test/factory_output.ml)
-checks refusal of these invalid contracts. The former `FactoryAudit.lean` is no
-longer present, so these saved artifacts do not provide a current local Lean
-certificate. Positive examples live in [DeliveryPorts](../README.md).
+workspace. [The refusal test](../../../../compiler/test/qppm_to_qec/qec_refusals.ml)
+checks that the compiler refuses these invalid contracts. Positive examples live in
+[DeliveryPorts](../README.md).
 
-**Do not regenerate these historical negative controls.**
+**Do not regenerate these negative controls.**

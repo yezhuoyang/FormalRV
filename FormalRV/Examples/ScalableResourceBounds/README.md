@@ -73,16 +73,6 @@ does: it prints its own lower bounds as `lower_bound_evidence` and refuses a lar
 has](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md) includes this one. No Lean module checks the files of
 this folder.
 
-The unit test also compiles `parallel.qec` with the `qec_sys` program, which it builds first unless `QEC_SYS` names one.
-To do the same by hand:
-
-```sh
-mkdir -p compiler/_scratch/bounds
-(cd compiler && dune exec bin/qec_sys.exe -- ../FormalRV/Examples/ScalableResourceBounds/parallel.qec --machine ../FormalRV/Examples/ScalableResourceBounds/parallel.machine --system-spec ../FormalRV/Examples/ScalableResourceBounds/parallel.sysspec -o _scratch/bounds/parallel.sysprog)
-```
-
-With `service.sysspec` it gives `service.sysprog`.
-
 Changes that the tests make (the cases are in `ftq_vm/ocaml/test/cases`, in a file named after the listing; those of the
 first two listings are in `scalable_resources.cases`, those of `primitive_local` in `primitive_local_assembly.cases`):
 

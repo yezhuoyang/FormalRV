@@ -2,7 +2,7 @@
 
 [Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-The example compiles syndrome extraction for the LP2 code `[[6,2,2]]` and the Steane code `[[7,1,3]]`. From
+The example is syndrome extraction for the LP2 code `[[6,2,2]]` and the Steane code `[[7,1,3]]`. From
 `lp2_one.qec`:
 
 ```
@@ -11,7 +11,7 @@ program[LogicData: 1, c: 0, ancilla: 4] (LP2[1] LogicData):
   decode rounds=1 syndrome[0,4)
 ```
 
-The compiler measures the checks one after the other, each with one ancilla. The first X check of `lp2_one.sysprog`:
+The listings measure the checks one after the other, each with one ancilla. The first X check of `lp2_one.sysprog`:
 
 ```
   @0 ns  request_ancilla  count=1  ancilla[abase]
@@ -40,7 +40,7 @@ LP2 has two checks of each kind, 15,400 ns a round; the Steane code has three, 2
 | `lp2_serial` | The same with one gate slot | 32,800 ns | 13 |
 | `record_frame` | A gadget writes `c[3]`, the program decodes it at 1,000 ns | 3,000 ns | 1 |
 
-The last three test the scheduler of the compiler. It must use the addresses that a call really has: two calls on
+The last three concern the addresses that a call really has: two calls on
 different blocks may overlap, and a decoder waits for the call that writes its record. `lp2_serial` stays serial because
 each call reserves one gate slot for its whole span.
 
@@ -52,13 +52,10 @@ are examples, not those of hardware.
 From the repository root:
 
 ```sh
-mkdir -p compiler/_scratch/extraction
-(cd compiler && dune exec test/scheduled_extraction.exe -- _scratch/extraction)
 dune runtest --root ftq_vm/ocaml
 ```
 
-The first command compiles the nine listings into a scratch folder and checks their completions and peaks. The VM cases
-in `ftq_vm/ocaml/test/cases/scheduled_extraction.cases` run the stored ones and changed copies of them:
+The VM cases in `ftq_vm/ocaml/test/cases/scheduled_extraction.cases` run the stored ones and changed copies of them:
 
 | Listing | Change | Verdict |
 |---|---|---|

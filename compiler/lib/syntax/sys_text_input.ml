@@ -11,8 +11,7 @@
      re-rendering a parsed file with `Sys_ast.render` would add those bases a second time.
      `Sys_ast.prog_lines` of a parsed body reprints the body's lines.
    - `consumes` is not printed, so it is empty; `mhdr` is empty (the `#` header is gone).
-   - a streamed decode is read as `DecodeSyndromeStreamed`, the kind that prints the same
-     fields whatever FORMALRV_STREAM_DECODE says.
+   - a streamed decode is read as `DecodeSyndromeStreamed`.
    - a request's `patch` flag is read back as an axis on its one site (`op_line` prints the flag
      from that axis).
    - a band `reg[lo:hi]` is read back to the `rbase`/`rlen` that `band_endpoints` prints as

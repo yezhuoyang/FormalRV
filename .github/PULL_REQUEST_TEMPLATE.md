@@ -8,9 +8,8 @@
 
 <!-- The commands you ran and the lines of their output that matter. -->
 
-- [ ] `lake build` of the modules or the paper target this touches
-- [ ] `python3 scripts/check_duplication.py`
-- [ ] `dune test` in `compiler/` (compiler changes), `dune runtest --root ftq_vm/ocaml` (VM changes)
+- [ ] A test fails without this change and passes with it
+- [ ] The tests of the areas this touches pass (`.github/CONTRIBUTING.md`, "Tests")
 
 ## Statements and numbers
 

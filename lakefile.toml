@@ -15,7 +15,7 @@ version = "git#v4.37.1"
 # The library; `FormalRV.lean` is its root and the default target, `FormalRV/Targets/` the paper targets.
 # Each `lean` worker stops at 8 GB (`-M 8000`): a clean build error, not an out-of-memory crash; a file
 # that reaches it is split. Lake runs one worker per task thread of the `lake` process, so cap them with
-# `LEAN_NUM_THREADS=2 lake build ...` (CI sets the same cap in .github/workflows/lean_action_ci.yml).
+# `LEAN_NUM_THREADS=2 lake build ...` (CI sets the same cap in .github/workflows/lean.yml).
 [[lean_lib]]
 name = "FormalRV"
 moreLeanArgs = ["-M", "8000"]

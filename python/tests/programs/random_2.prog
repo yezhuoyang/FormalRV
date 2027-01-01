@@ -1,0 +1,57 @@
+code surface d=3
+params n
+witness n=1
+map id()(i) = i
+map shift(b)(i) = b + i
+map back(b)(i) = b - i
+map stride(b, s)(i) = b + s * i
+map gap(b, g)(i) = b + (if i < g then i else i + 1)
+map one(a) = [a]
+map two(a, b) = [a, b]
+map three(a, b, c) = [a, b, c]
+
+gadget alpha[q: b + 2](b):
+  X(1)
+  Rz(0, b + 2 - 2)
+  Rz(b + 2 - 1 - b, n)
+
+program main[q: n + 3, c: (n + 3) // 2 + (if n < 1 then 1 else n) + n]:
+  alpha((n + 3) % 3) @ three((n + 1) // 2, 3, n + 1)
+  Rz(3, n + 1)
+  for 0 ≤ r27 < (n + 3) // 2:
+    measure n + 1 ↦ c[r27]
+    CZ(n, 2)
+  for min(n, 3) > d28 ≥ 0:
+    alpha(min(d28, 0)) @ shift(1)
+    for 0 ≤ i29 < n + 3 - 2 headfirst:
+      CCX((d28 + 2) // 2, n + 3 - 1 - i29, d28)
+      for 0 ≤ i30 < min(d28, 3):
+        H(d28)
+        CX(n, max(n, 3))
+  for (if n < 1 then 1 else n) > r31 ≥ 0:
+    measure r31 + 1 ↦ c[(n + 3) // 2 + r31]
+    CCX(n + 3 - 1, r31, n)
+  if 2 * n + 2 ≠ 0:
+    for max(n, 1) ≤ i32 < n + 2:
+      if not (i32 + 1) % 3 = 0:
+        Z((i32 + 1) % 2)
+        CX((if n < 2 then 1 else n), n + 3 - 2)
+      else:
+        H(i32)
+        Rz(i32, n)
+      when ⊕ v33 < (if n < 1 then 1 else n) . (c[(n + 3) // 2 + v33] ∧ ((n + 3 - 1 - i32) >> 1) % 2 = 1):
+        CZ(0, 2 * n + 0)
+  else:
+    Rz(1, n)
+  for (n + 0) % 3 > d34 ≥ 0:
+    H(n + 2)
+    if (0 >> 1) % 2 = 1:
+      if d34 = 0:
+        alpha((if d34 < 2 then 0 else d34)) @ stride(d34, 2)
+      else:
+        CCX(n, n + 1, d34)
+    else:
+      CZ(n + 3 - 2, d34)
+  for 0 ≤ r35 < n headfirst:
+    measure max(r35, 1) ↦ c[(n + 3) // 2 + (if n < 1 then 1 else n) + r35]
+    Rz(max(r35, 1), r35 + 2)

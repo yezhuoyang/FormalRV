@@ -20,7 +20,7 @@ from threading import Thread
 from . import examples, machines, web
 from .compilation import Compilation, compile_text, inputs_of
 from .document import LAYERS, Document
-from .machine import Machine
+from .machine import Machine, machine_source
 from .toolchain import ToolchainError
 
 STAGE_SECONDS = 120
@@ -41,7 +41,7 @@ class Explorer:
         self._start = {
             "layer": document.layer,
             "text": document.source(),
-            "machine": (machine or machines.EXAMPLE).source(),
+            "machine": machine_source(machine or machines.EXAMPLE),
             "inputs": inputs or inputs_of(point),
         }
         self.program = Document(document.layer, document.source())

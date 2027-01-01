@@ -74,7 +74,7 @@ carries Z on its edge qubit, and a `flux` row is Z on a face or a cycle, on anci
 refuses a Y factor, a label outside the code, a label in two products, and a set of supports with a codeword
 that is neither a product nor a declared row.
 
-`test/lp_surgery.ml` compares windows on the code `[[468, 36, 20]]` (seed `C36`) with the paper's table, at
+`test/qppm_to_qec/lp_surgery_tests.ml` compares windows on the code `[[468, 36, 20]]` (seed `C36`) with the paper's table, at
 four layers and five parallel copies:
 
 | Products | Vertex checks | Ancilla qubits | Flux checks |
@@ -217,7 +217,7 @@ these hypotheses give a merged code of dressed distance at least `d`, and the th
 that `d` rounds before, during and after the merge then give a phenomenological fault distance of at least
 `d`. The distance of the data code is an input too.
 
-**What is searched on a small code.** `test/lp_surgery.ml` looks at every operator of weight below 4 on merged
+**What is searched on a small code.** `test/qppm_to_qec/lp_surgery_tests.ml` looks at every operator of weight below 4 on merged
 codes of the toy code `[[100, 26, 4]]`. A window of two layers has no logical operator among them. The same
 window without thickening has one.
 
@@ -241,7 +241,7 @@ Conditions:
   holds `N` wires, on its labels `0 .. N - 1`. Otherwise the window is refused with the label that was found.
 
 **Runs of blocks.** With `--opt window-runs`, windows that repeat block after block with shifted trips and
-ports are written as one loop over the blocks. From `test/lp_windows.ml`, inside `for 0 <= rv_run_k < 3:`
+ports are written as one loop over the blocks. From `test/qec_to_sys/lp_windows.ml`, inside `for 0 <= rv_run_k < 3:`
 
 ```text
 .. = surgery ALL k from 0 to 4 . Z[LogicData[rv_run_k][k]] Z[LogicalAncilla[k*3 + rv_run_k*12 + ..

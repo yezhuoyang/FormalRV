@@ -39,12 +39,11 @@ decoder they therefore run one after the other, although their bodies could over
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-public_frames)
+(cd compiler && dune build @test/syntax/runtest-public_frames)
 dune runtest --root ftq_vm/ocaml
 ```
 
-`compiler/test/public_frames.ml` builds the gadget, runs the passes that assign addresses, declarations and start times,
-and checks the shifted addresses of all operand and record kinds. `ftq_vm/ocaml/test/cases/public_frames.cases` runs the
+`compiler/test/syntax/public_frames.ml` checks the shifted addresses of all operand and record kinds. `ftq_vm/ocaml/test/cases/public_frames.cases` runs the
 listings and changed copies of `parallel`:
 
 | Change | Verdict |
@@ -62,12 +61,5 @@ offset preserves memory use (`memory_execution`), protocol order (`protocol_exec
 the uniqueness of allocated and recorded names (`allocation_ssa_iff`, `record_ssa_iff`), for every trace and all
 parameter values. It is a theorem about the shift, not about the OCaml code that applies it. No Lean module checks the
 files of this folder.
-
-To write the listings again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/public-frames
-(cd compiler && dune exec test/public_frames.exe -- --export _scratch/public-frames ../FormalRV/Examples/PhysicalRanges/fast.sysprog)
-```
 
 [PublicCalls](../PublicCalls/README.md) puts the same gadget into a loop of a second gadget.

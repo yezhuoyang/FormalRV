@@ -1,0 +1,67 @@
+# Checks of the sources that build nothing: formatters, linters and the guards of the repository.
+name: Style
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # The tools and their versions are those of a commit on a developer's machine: .pre-commit-config.yaml.
+      - run: pipx run pre-commit run --all-files --show-diff-on-failure
+
+  # One syntax, one semantics, one Hoare logic, one resource evaluator, one specification language and one lemma
+  # for each concept.  A duplicate compiles, so no build refuses it; these guards read the source text.  Each
+  # compares the tree with a recorded list of the copies that exist, and the lists only shrink
+  # (FormalRV/QParam/NORM.md).
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Duplication (a new copy fails)
+        run: python3 scripts/check_duplication.py
+      - name: Every test of the compiler runs, and has a name of its own
+        if: ${{ !cancelled() }}
+        run: |
+          for dune in $(git ls-files 'compiler/test/*/dune' ':!compiler/test/fuzz' ':!compiler/test/meaning' ':!compiler/test/support'); do
+            folder=$(dirname "${dune#compiler/}")
+            grep -qE "folders:.*${folder}[ }]" .github/workflows/compiler.yml || { echo "::error::$folder is in no part"; bad=1; }
+          done
+          for name in $(git ls-files 'compiler/lib/*/*.ml' 'compiler/test/*/*.ml' | sed 's#.*/##' | sort | uniq -d); do
+            echo "::error::the tests of $name are ${name%.ml}_tests.ml: a neighbour would take $name for the module"; bad=1
+          done
+          test -z "${bad:-}"
+      # Checkers are moving from Python to OCaml (docs/design/PYTHON_TO_OCAML_MIGRATION.md): outside the
+      # published package the number of Python files only shrinks.
+      - name: Python budget
+        if: ${{ !cancelled() }}
+        run: |
+          n=$(git ls-files '*.py' ':!python/' | wc -l); b=$(cat docs/design/python_budget.txt)
+          echo "tracked Python files: $n (budget $b)"
+          test "$n" -le "$b"
+      - name: Import rules of docs/reference/ARCHITECTURE.md
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml
+          ocaml compiler/tools/import_rules.ml
+      - name: System ledger (every module of FormalRV/System is accounted for)
+        if: ${{ !cancelled() }}
+        run: python3 scripts/checks/check_system_ledger.py
+      - name: The .prog files are the only definition of the programs
+        if: ${{ !cancelled() }}
+        run: python3 scripts/checks/check_prog_sole_source.py
+      # The cost check of `gidney2025_column_is_satisfiable` does not use `requires`, so the theorem alone does
+      # not show that its witness is a permitted point.
+      - name: The witness of gidney2025 is admissible
+        if: ${{ !cancelled() }}
+        run: python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --top

@@ -55,7 +55,7 @@ The check covers names only: not whether a table exists, an index is in range or
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-qec_scalar_scope)
+(cd compiler && dune build @test/qec_admission/runtest-qec_scalar_scope_tests)
 dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Compile.Admission.QecScalarScope
 ```
@@ -72,9 +72,4 @@ guard or use a loop variable outside its loop, and 5 malformed files. It accepts
 | The call passes the undeclared name `missing` | `UNBOUND_PARAMETER` |
 | A longer frame update | `CALL_SPAN` |
 
-No Lean module checks the files of this folder. To write them again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/scalar-scope
-(cd compiler && dune exec test/qec_scalar_scope.exe -- _scratch/scalar-scope)
-```
+No Lean module checks the files of this folder.

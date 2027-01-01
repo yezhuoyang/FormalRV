@@ -25,8 +25,8 @@ its size is symbolic. It never splits an input into several calls.
 | `slow`, `slow_scheduled` | 1 bit/us | 1,300 ns | 7,300 ns | 7,300 ns | 3 |
 | `parallel` | 2 bits/us | 700 ns | 6,700 ns | 6,700 ns | 6 |
 
-The `_scheduled` listings come out of the compiler's scheduler. On the fast machine it runs two measurements together;
-on the slow one there is bandwidth for only one. `parallel` runs two calls together, each with 3 bits in 3,000 ns, and
+The `_scheduled` listings start each operation as early as the machine allows. On the fast machine two measurements run
+together; on the slow one there is bandwidth for only one. `parallel` runs two calls together, each with 3 bits in 3,000 ns, and
 needs both decoders and both bits/us.
 
 `runtime_min` is the classical work divided by the bandwidth. In `fast` three measurements of 1,000 ns take 1 bit/us
@@ -38,7 +38,6 @@ in `parallel` 6,000 + 7,400. The slow and the parallel schedules reach the bound
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-sized_decode)
 dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_sized_decode
 ```
@@ -57,10 +56,3 @@ python3 -m unittest ftq_vm.test_sized_decode
 [`SizedDecode.lean`](../../QParamSpecSys/Decode/SizedDecode.lean) proves for every program that a call cannot end before
 its input has arrived at the full bandwidth and the decoder latency has passed (`every_duration_lower`,
 `certificate_lower`). No Lean module checks the files of this folder.
-
-To write the listings again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/sized-decode
-(cd compiler && dune exec test/sized_decode.exe -- _scratch/sized-decode)
-```

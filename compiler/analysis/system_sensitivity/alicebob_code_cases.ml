@@ -124,7 +124,7 @@ let () =
     (has sys "  H  " && has sys "  CZ  ");
   (* With `cat-gates` the same merge is listed in a cat qubit's operations: its controls and its
      merge qubit in the conjugate basis, CNOT gates, Z readouts of the controls and an X readout
-     of the merge qubit (`Sysc_cat_gates`; compiler/test/cat_gates.ml compares the two channels). *)
+     of the merge qubit (`Sysc_cat_gates`; compiler/test/qec_to_sys/cat_gates.ml compares the two channels). *)
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "cat-gates" ] ~machine ~spec_text
       (Qec_text_input.parse qec) in
   let sys = Sys_ast.render out.Sysc.file in

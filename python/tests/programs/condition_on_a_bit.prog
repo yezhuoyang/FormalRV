@@ -1,0 +1,6 @@
+code surface d=3
+
+program main[q: 4]:
+  for 0 ≤ r < 3:
+    if ((r + 2) >> 1) % 2 = 1:
+      CX(2, r)

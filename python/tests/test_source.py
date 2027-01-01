@@ -113,7 +113,7 @@ def test_recursion_and_branches():
     assert "  if a = 0:\n    X(0)\n  else:\n    Z(1)\n" in text
 
 
-def test_other_layers():
+def test_other_layers(toolchain):
     assert "  for 0 <= i < 2:\n    use_port(i, i, 2*i) @ id()\n" in str(joint_measurement())
     blocks = str(two_t_states())
     assert "gadget use_port[LogicData: 2, c: 72, ancilla: 86](wire, rv_database, " in blocks

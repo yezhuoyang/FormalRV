@@ -45,20 +45,10 @@ let check_request ~output_qubits ~hold_ns contract =
       let workspace=workspace_qubits contract in
       if output<=0 || output<>output_qubits then
           Error (Printf.sprintf
-            "request_magic needs %d output qubits but the factory contract declares %d"
+            "a magic state of this program's code is %d qubits and the machine's factory delivers %d (its `output_qubits`): the machine is for another code"
             output_qubits output)
       else if workspace<=0 then Error "request_magic requires positive factory workspace"
       else Ok ()
-
-(* The lowering path supplies a payload, not an independently maintained count.
-   Return that same payload so the admitted and emitted output cannot diverge. *)
-let admit_request ~(ports : Service_ports.qubits Service_ports.t) ~hold_ns contract =
-  let output=Contract_fields.get contract "output_qubits" in
-  match check_request ~output_qubits:output ~hold_ns contract with
-  | Error _ as error -> error
-  | Ok () -> match Service_ports.exact ~expected:(Gexpr.Lit output) ports with
-    | Error message -> Error ("request_magic: " ^ message)
-    | Ok () -> Ok ports
 
 let of_text_named name text =
   let strip line = String.trim (List.hd (String.split_on_char '#' line)) in

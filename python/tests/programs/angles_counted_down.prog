@@ -1,0 +1,5 @@
+code surface d=3
+
+program main[q: 5, c: 0]:
+  for 5 > i ≥ 0:
+    Rz(i, i)

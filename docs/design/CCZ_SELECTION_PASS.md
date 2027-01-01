@@ -172,14 +172,14 @@ Lean has the same forms in `TofForm` (`FormalRV/Descent/Passes/Rules.lean`).
 | Form (OCaml, Lean) | Rules | Option |
 |---|---|---|
 | `TofOff`, `.off` | None | default |
-| `TofPlain`, `.plain` | `S-CCX` | `progc --ccx`, `prepare_mapped_qppm --ccx` |
-| `TofAuto`, `.auto` | `S-ACCX` | `progc --accx` |
+| `TofPlain`, `.plain` | `S-CCX` | `prog_passes --ccx`, `prepare_mapped_qppm --ccx` |
+| `TofAuto`, `.auto` | `S-ACCX` | `prog_passes --accx` |
 | `TofPlainOpen`, `.plainOpen` | `S-CCX`, `S-CCX-OPEN` | `prepare_mapped_qppm --ccx-open` |
 | `TofAutoOpen`, `.autoOpen` | `S-ACCX`, `S-ACCX-OPEN` | `prepare_mapped_qppm --accx-open` |
 | `TofAndOpen`, `.andOpen` | The cat form (§8.17) | `prepare_mapped_qppm --and-open` |
 
-`progc` compiles each unit of its corpus with the form of the table `Progc.uses_tof`. `S-CCZ` is reached by
-`progc --ccz` only. The stored artifacts of the audits are pinned to their form by
+`prog_passes` compiles each unit of its corpus with the form of the table `Progc.uses_tof`. `S-CCZ` is reached by
+`prog_passes --ccz` only. The stored artifacts of the audits are pinned to their form by
 `Semantic/Compilation/ArtifactIsTheCompilation.lean`:
 
 | Form | Audits |
@@ -287,7 +287,7 @@ measured adder at two bits (`measAdder_and_meets_spec`) and the audit program `A
 | `cat_adder.ml` | The adder in the cat form lists in the operations of a cat qubit (`cat-gates`), and through `\|AutoCCZ>` it is refused |
 | `cat_cells.ml` | `cat-cells` gives the output of `--and-open`, body by body, and refuses other bodies by name |
 
-`qppmc progc --check` compares the compiled units with the stored artifacts.
+`prog_passes check` compares the compiled units with the stored artifacts.
 
 ## Limits
 

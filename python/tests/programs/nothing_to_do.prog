@@ -1,0 +1,5 @@
+code surface d=3
+
+program main[q: 3, c: 3]:
+  for 0 ≤ i < 0:
+    X(i)

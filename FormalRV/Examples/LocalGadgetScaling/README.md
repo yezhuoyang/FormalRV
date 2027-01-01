@@ -22,13 +22,14 @@ program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
 | `large_nested_pair.sysprog` | 19 | 2 · 2¹⁸ = 524,288 | 2¹⁸ · 100 = 26,214,400 ns | 2 |
 
 The two trees run at the same time, because they use different data qubits and the machine has two gate slots.
-Every gadget reserves one gate slot for its whole span. The scheduler of the compiler analyzes a gadget once per
+Every gadget reserves one gate slot for its whole span. The resource VM analyzes a gadget once per
 value of its arguments, so the 2¹⁸ calls of `layer0` in one tree cost one analysis.
 
-## Lean checks of compiler outputs
+## Lean checks of stored outputs
 
-Three generated Lean files hold inputs and outputs of small OCaml functions of the compiler. Each file proves
-that the outputs agree with a rule that is proved in Lean for all inputs.
+Three Lean files hold inputs and outputs of small functions on expressions and schedules. Each file proves
+that the outputs agree with a rule that is proved in Lean for all inputs. The compiler has the first function
+(`compiler/test/export/index_cancellation.ml`); the outputs of the other two are stored data.
 
 | File | Outputs | Rule |
 |---|---:|---|
@@ -37,7 +38,7 @@ that the outputs agree with a rule that is proved in Lean for all inputs.
 | [`ClockOutputs.lean`](ClockOutputs.lean) | 169, with refusals | A start time splits into a common origin and a rest, `time = origin + rest`, for all parameters ([`ClockResidual.lean`](../../QParamSpecSys/Core/ClockResidual.lean)). |
 
 The theorems `all_parameters`, `all_differences`, `all_uses_before` and `output_exact` state the consequence for
-the stored outputs. They are about these outputs, not about the OCaml functions on other inputs.
+the stored outputs. They are about these outputs, not about the functions on other inputs.
 
 ## Check this example
 
@@ -45,7 +46,7 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune build @test/runtest-local_gadget_scaling @test/runtest-index_cancellation @test/runtest-local_clock_scaling)
+(cd compiler && dune build @test/export/runtest-index_cancellation)
 lake build FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs
 ```
 
@@ -54,10 +55,6 @@ The resource VM validates both listings with the numbers of the table.
 one qubit (`QUBIT_BUSY`), one gate slot (`CAPACITY_NOT_ADMITTED`) and a budget of 1,599 ns (`PROGRAM_BUDGET`).
 No case reads `large_nested_pair`.
 
-`local_gadget_scaling.exe --export DIR` writes the two listings, `index_cancellation.exe --export FILE` writes
-`IndexCancellation.lean`, and `local_clock_scaling.exe` writes the other two (`--export FILE`,
-`--export-clock FILE`). The tests also run the compiler's expression and release passes on large inputs, such as
-100,001 instructions in one sequence.
+`index_cancellation.exe --export FILE` writes `IndexCancellation.lean`.
 
-Two calls of a gadget with different arguments are analyzed separately. The scheduler is a heuristic and does
-not claim the shortest schedule.
+Two calls of a gadget with different arguments are analyzed separately.

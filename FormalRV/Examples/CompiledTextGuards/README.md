@@ -68,15 +68,4 @@ python3 -m unittest ftq_vm.test_symbolic_resource_specs ftq_vm.test_compiled_tex
 - `test_compiled_text_guard_repetition` compares selected paths with the formula, up to `n = 50000` (100,006
   instructions when every guard is taken).
 
-To compile a listing again, build the compiler and `nexpr_canon` as in the
-[compiler guide](../../../compiler/README.md#compile-a-small-example). Then:
-
-```sh
-mkdir -p compiler/_scratch/guards
-compiler/_build/default/bin/qec_sys.exe FormalRV/Examples/CompiledTextGuards/tiny.qec \
-  --machine FormalRV/Examples/CompiledTextGuards/fast.machine \
-  --system-spec FormalRV/Examples/CompiledTextGuards/fast.symbolic.sysspec \
-  -o compiler/_scratch/guards/fast.symbolic.sysprog
-```
-
-No Lean module checks the files of this folder. The compiler does not claim an optimal schedule.
+No Lean module checks the files of this folder. The schedules are not claimed to be optimal.

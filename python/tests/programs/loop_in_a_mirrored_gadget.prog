@@ -1,0 +1,11 @@
+code surface d=3
+map back(b)(i) = b - i
+
+gadget alpha[q: 3]():
+  for 0 ≤ i < 2 headfirst:
+    CX(2 * i, 1)
+    CCX(1, 0, 2)
+
+program main[q: 4]:
+  for 0 ≤ r < 2:
+    alpha() @ back(2 + r)

@@ -1,0 +1,22 @@
+# The programs of the Python package at python/src/formalrv/bin: the compiler's stages, the resource VM and the
+# normaliser, kept until one of their sources changes.  A change of Python alone needs no OCaml.
+name: Programs
+description: The compiler, the VM and the normaliser inside the Python package
+runs:
+  using: composite
+  steps:
+    - id: kept
+      uses: actions/cache@v6
+      with:
+        path: python/src/formalrv/bin
+        key: programs-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('compiler/dune-project', 'compiler/bin/**', 'compiler/lib/**', 'compiler/test/fixtures/sys_stim/*.noise', 'ftq_vm/ocaml/*', 'lean-toolchain', 'compiler/normaliser/*', 'FormalRV/Tools/NExprCanon.lean', 'FormalRV/Core/Symbolic/NExpr.lean', 'FormalRV/Core/Symbolic/Poly.lean', 'python/bundle_programs.sh') }}
+    - if: steps.kept.outputs.cache-hit != 'true'
+      uses: ./.github/actions/ocaml
+    - if: steps.kept.outputs.cache-hit != 'true'
+      uses: ./.github/actions/normaliser
+    - if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        opam exec -- dune build --root compiler ./bin
+        opam exec -- dune build --root ftq_vm/ocaml ./resource_vm.exe
+        opam exec -- bash python/bundle_programs.sh

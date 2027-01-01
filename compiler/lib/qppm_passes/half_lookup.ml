@@ -16,7 +16,7 @@
    one half of S is empty and the wandering wire's otherwise.  The AND count is unchanged, (2^wL - 1)(2^wH - 1)
    plus those of the halves, and so is the number of record slots, one per AND; the wandering wire and the halves
    fit in the wires the full product used when a >= 3.  Both templates are taken from the two gadgets themselves,
-   so the AND and the release stay the program's own.  Test: compiler/test/phase_tables.ml. *)
+   so the AND and the release stay the program's own.  Test: compiler/test/qppm_to_qec/phase_tables.ml. *)
 open Gexpr
 open Qppm_ast
 

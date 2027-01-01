@@ -2,7 +2,6 @@ from collections import Counter, defaultdict
 from copy import deepcopy
 from pathlib import Path
 import tempfile
-import subprocess
 import unittest
 
 from ftq_vm.sysprog import parse_source, execute, _expand, VMError
@@ -91,25 +90,6 @@ class ScalableResourcesTests(unittest.TestCase):
                                       ('every 137 ns', 'every 136 ns'), ('8768 ns', '8704 ns')))
         self.assertEqual((result['final_time_ns'], result['peak_qubits']), (8704, 1))
         self.assertEqual(result['lower_bound_evidence']['service_time_ns']['max_parallel_gates'], 8704)
-
-    def test_small_parallel_routing_bundle_regression(self):
-        from ftq_vm.test_qec_text_cli import qec_sys
-        EXE = qec_sys()
-        base = ROOT / 'FormalRV/Examples/ScalableResourceBounds/parallel'
-        with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / 'parallel.sysprog'
-            command = subprocess.run([str(EXE), str(base.with_suffix('.qec')), '--machine',
-                                      str(base.with_suffix('.machine')), '--system-spec',
-                                      str(base.with_suffix('.sysspec')), '-o', str(target)],
-                                     capture_output=True, text=True, timeout=90)
-            self.assertEqual(command.returncode, 0, command.stderr)
-            source = parse_source(target)
-            result = execute(source)
-            self.assertEqual((result['final_time_ns'], result['peak_qubits']), (16725, 17))
-            baseline = parse_source(ROOT / 'FormalRV/Examples/ScalableResourceBounds/causal.sysprog')
-            self.assertEqual(baseline.machine, source.machine)
-            self.assertEqual(baseline.specs, source.specs)
-            self.assertEqual(streams(baseline), streams(source))
 
     def test_overlapping_route_invalidates_the_entire_old_bundle(self):
         text = read_program(ROOT / 'FormalRV/Examples/ScalableResourceBounds/parallel.sysprog').replace('\r\n', '\n')

@@ -1,0 +1,8 @@
+code surface d=3
+
+program main[q: 60, c: 60]:
+  H(0)
+  for 0 ≤ i < 59:
+    CX(i, i + 1)
+  for 0 ≤ i < 60:
+    measure i ↦ c[i]

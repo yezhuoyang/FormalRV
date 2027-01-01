@@ -1,0 +1,9 @@
+code surface d=3
+
+program main[q: 2, c: 1]:
+  measure 0 ↦ c[0]
+  when c[0]:
+    X(1)
+    H(1)
+    Rz(1, 2)
+    CX(1, 0)

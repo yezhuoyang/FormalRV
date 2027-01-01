@@ -348,7 +348,7 @@ let timed (name : string) (f : unit -> 'a) : 'a =
    default: on a large code (LP24's representative helpers) each stage's program is
    millions of operations, and keeping all of them alive exhausts memory. *)
 (* The optional passes (docs/design/QEC_TO_SYS_PASSES.md §4.6a), each off by default. *)
-let optimizations = ["bit-slots"; "parity-hulls"; "table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "cat-labels"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms"; "lattice-surgery"; "defer-frames"; "early-readouts"; "frame-widths"; "extractors"; "cat-gates"; "cat-rotations-outside"; "cover-overlap"; "wide-powers"]
+let optimizations = ["bit-slots"; "parity-hulls"; "table-cert"; "spacelike-trips"; "guard-cuts"; "contact-rounds"; "merge-maintenance"; "set-bits"; "literal-members"; "record-cases"; "site-blocks"; "independent-decodes"; "factory-supply"; "point-ends"; "software-frames"; "seam-rounds"; "seam-layer"; "patch-loads"; "replan-once"; "magic-in-apart"; "late-requests"; "case-windows"; "call-windows"; "exact-clocks"; "level-clocks"; "cat-labels"; "monus-keys"; "stream-records"; "div-blocks"; "transversal-layers"; "late-holders"; "reset-once"; "frame-layers"; "merge-prep"; "clone-requires"; "pack-calls"; "unroll-small"; "pipeline-loops"; "colour-rounds"; "parallel-decode"; "cat-checks"; "route-rounds"; "trip-clocks"; "round-major"; "peel-first"; "actual-services"; "layered-rounds"; "pack-loops"; "recursion-share"; "late-items"; "yield-decodes"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "presence-split"; "dyadic-clocks"; "min-arms"; "reserve-maintenance"; "derive-decoders"; "local-rounds"; "derive-contracts"; "region-qubits"; "factory-holds"; "program-room"; "layered-windows"; "stream-decodes"; "prompt-releases"; "frame-order"; "heavy-route"; "cell-decode"; "distance-loops"; "call-ranges"; "memory-tails"; "late-prep"; "wide-loops"; "guard-windows"; "fan-literals"; "exact-quotients"; "table-slots"; "scaled-presences"; "closed-spans"; "coarse-footprints"; "printed-reservations"; "bounded-peaks"; "split-hulls"; "reuse-instances"; "fact-contexts"; "normal-keys"; "presence-cap"; "empty-ranges"; "atom-bounds"; "point-checks"; "opaque-keys"; "census-forms"; "lattice-surgery"; "defer-frames"; "early-readouts"; "frame-widths"; "extractors"; "cat-gates"; "cat-rotations-outside"; "cover-overlap"; "wide-powers"; "table-numbers"; "split-parities"]
 
 (* `NAME=K`: the option NAME with at most K trips at once *)
 let cap_of (name : string) (o : string) : int option =
@@ -606,7 +606,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   (* P1 *)
   let adm = timed "P1 admit" (fun () -> Sysc_admit.admit input) in
   let code = adm.Sysc_admit.code in
-  let f = adm.Sysc_admit.file in
+  let f = match !point with
+    | Some point -> Record_parities.normalize ~point adm.Sysc_admit.file
+    | None -> adm.Sysc_admit.file in
   (* a multi-code file (P2-sys): its typed families; each block of family F is |F's code| qubits *)
   let families = adm.Sysc_admit.families in
   (* the program's data register, in qubits: every data family's blocks times its code's size *)
@@ -649,10 +651,17 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         Some (max 1 (min cap (machine.Sysc_machine.qubits - dw - measure))) in
   (* P2 *)
   Hashtbl.reset Sys_ast.listing_tables;
+  (* a synthesized rotation walks its certified word, so its tables are known: the listing states
+     those that the point leaves out *)
+  if !point <> None then
+    List.iter (fun (name, entries) ->
+      if not (List.mem_assoc name !point_texts) then Sys_ast.register_table name entries)
+      (Rotation_synthesis.tables ());
   Sys_ast.certificates := [];
   Sysc_expand.colour_rounds := List.mem "colour-rounds" opts;
   Sysc_expand.route_rounds := List.mem "route-rounds" opts;
   Sysc_expand.layered_windows := List.mem "layered-windows" opts;
+  Table_numbers.enabled := List.mem "table-numbers" opts;
   Sysc_schedule.stream_decodes := List.mem "stream-decodes" opts;
   Sysc_schedule.stream_records := List.mem "stream-records" opts;
   Sysc_listing.div_blocks := List.mem "div-blocks" opts;
@@ -1036,10 +1045,20 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
         ex.Sysc_expand.units)
     else ex.Sysc_expand.units in
   let ex = { ex with Sysc_expand.units } in
-  let units = if List.mem "unroll-small" opts then
-      timed "opt unroll-small" (fun () -> List.map (fun u -> { u with ubody = Sysc_opt.unroll_small u.ubody })
-        ex.Sysc_expand.units)
-    else ex.Sysc_expand.units in
+  (* optional: a parity too wide for the classical link in steps that fit (Split_parities) *)
+  let ex = if not (List.mem "split-parities" opts) then ex else begin
+      Split_parities.count := 0;
+      let reads = Split_parities.reads machine in
+      let units = List.map (fun u -> { u with ubody = Split_parities.apply ~reads u.ubody }) ex.Sysc_expand.units in
+      Printf.eprintf "[sysc] split-parities: %d parities in steps of at most %d records\n%!" !Split_parities.count reads;
+      { ex with Sysc_expand.units } end in
+  let unroll = if List.mem "unroll-small" opts then Some Sysc_opt.unroll_small
+    else if List.mem "empty-ranges" opts then Some Sysc_opt.settled_loops
+    else None in
+  let units = match unroll with
+    | Some unroll -> timed "opt unroll-small" (fun () ->
+        List.map (fun u -> { u with ubody = unroll u.ubody }) ex.Sysc_expand.units)
+    | None -> ex.Sysc_expand.units in
   (* optional: loops cut at a presence's breakpoint, under the unit's carried preconditions
      (after unroll-small: a one-trip binder is substituted first, so the presence reads the
      outer index) *)
@@ -1363,6 +1382,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     let b = timed "C5 point boxes" (fun () -> Sysc_box.compute ~params:pt
         ~roots:(if maintain then List.concat_map maintenance_rounds (maintained_codes ()) else []) al.Sysc_alloc.aunits) in
     Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n));
+    Point_instances.environments := Sysc_box.envs_of b;
     (* and L2's open entries, under each instance's environment *)
     Sysc_listing.l2_point_envs := Some (Sysc_box.envs_of b)
   end;

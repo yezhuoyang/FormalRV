@@ -117,4 +117,3 @@ The paper takes each Toffoli as four T gates and one logical measurement (Jones;
 
   `--expected-attempts` reads these counts with `walk free-table-indices` (the `.qppm`'s `.runtime`) in 21 seconds; keyed, the same walk did not finish in 50 minutes.
 - **Idle.** The register's block-rounds at 7/9·10⁻¹⁹ each are 2.68·10¹³ over the program row (Λ 2.1·10⁻⁶), 4.28·10¹⁴ over the PPM row (Λ 3.3·10⁻⁵) and 3.92·10¹⁴ over the QEC row (Λ 3.1·10⁻⁵). Success barely moves, so the expected time follows the runtime: 787.8 h at the PPM row, ×14.31 the program row's 55.05 h, and 804.7 h at the QEC row. Over the System row they are 1.84·10¹⁶ (Λ 1.4·10⁻³), and the expected time is 37,758 h (4.3 years).
-

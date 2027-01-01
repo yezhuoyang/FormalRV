@@ -1,0 +1,15 @@
+code surface d=3
+
+program main[q: 3, c: 3]:
+  Rz(0, 2)
+  H(1)
+  CX(1, 2)
+  CX(0, 1)
+  H(0)
+  measure 0 ↦ c[0]
+  measure 1 ↦ c[1]
+  when c[1]:
+    X(2)
+  when c[0]:
+    Z(2)
+  measure 2 ↦ c[2]

@@ -109,9 +109,6 @@ because the VM has closed forms for these. `dyadic-clocks`, `exact-clocks` and `
 with powers of two, by steps whose sum telescopes. `set-bits` reads the bits of a table word through a
 derived table, so that a `case` on a bit has a summable span.
 
-The earlier lowering `compiler/lib/legacy_r2` prints the same constructs with the environment variable
-`FORMALRV_DECLARED_STEPS=1`.
-
 ## 4. Tests
 
 | Test | What it covers |
@@ -121,9 +118,9 @@ The earlier lowering `compiler/lib/legacy_r2` prints the same constructs with th
 | `ftq_vm/ocaml/test/cases/every_count_under_step.cases` | An `every` loop whose trip count moves with a `step` index |
 | `ftq_vm/ocaml/test/cases/case_join.cases` | Arms charged as alternatives |
 | `ftq_vm/ocaml/test/cases/execution_inputs.cases`, `modular_power.cases` | `TABLE_BOUNDS` |
-| `compiler/test/declared_steps.ml`, `table_guard_release.ml` | Folding, substitution and printing of sums, steps, `case` and tables |
-| `compiler/test/rotation_synthesis.ml`, `synth_multicode.ml` | Words equal to the policy's blocks at depths 0 to 40, item gadgets, several codes |
-| `compiler/test/set_bits.ml`, `level_clocks.ml` | Steps that read a bits table, telescoping steps |
+| `compiler/test/syntax/declared_steps.ml`, `table_guard_release.ml` | Folding, substitution and printing of sums, steps, `case` and tables |
+| `compiler/test/qppm_to_qec/rotation_synthesis_tests.ml`, `synth_multicode.ml` | Words equal to the policy's blocks at depths 0 to 40, item gadgets, several codes |
+| `compiler/test/qec_to_sys/set_bits.ml`, `level_clocks.ml` | Steps that read a bits table, telescoping steps |
 
 ## 5. Closed forms in the engine
 

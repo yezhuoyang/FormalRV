@@ -2,204 +2,171 @@
  (name finite_service_sensitivity)
  (wrapped false)
  (modules service_model gap_attribution layer_walk layer_program source_events source_branch verification_scope shot_count pinnacle pinnacle_code pinnacle_pauli beverland_psspc zhou_model jacinto_model alicebob_model alicebob_code)
- (modes byte native)
  (libraries zarith yojson formalrv_compile))
 
 (executable
  (name export_hierarchy)
  (modules export_hierarchy)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile hierarchical_runtime))
 
 (executable
  (name export_curves)
  (modules export_curves)
- (modes byte)
  (libraries finite_service_sensitivity))
 
 (executable
  (name export_attribution)
  (modules export_attribution)
- (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name logical_certificate_cases)
  (modules logical_certificate_cases)
- (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name source_events_cases)
  (modules source_events_cases)
- (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name layer_walk_cases)
  (modules layer_walk_cases)
- (modes byte)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name attribution_cases)
  (modules attribution_cases)
- (modes byte)
  (libraries finite_service_sensitivity))
 
 (test
  (name sensitivity_cases)
  (modules sensitivity_cases)
- (modes byte)
  (libraries finite_service_sensitivity))
 
 (test
  (name shot_count_cases)
  (modules shot_count_cases)
- (modes byte)
  (libraries finite_service_sensitivity formalrv_compile yojson zarith))
 
 (test
  (name pinnacle_cases)
  (modules pinnacle_cases)
- (modes byte)
  (libraries finite_service_sensitivity))
 
 (executable
  (name export_pinnacle)
  (modules export_pinnacle)
- (modes byte exe)
  (libraries finite_service_sensitivity yojson))
 
 (test
  (name pinnacle_reduction_cases)
  (modules pinnacle_reduction_cases)
- (modes byte)
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (universe)))
 
 (test
  (name pinnacle_code_cases)
  (modules pinnacle_code_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (executable
  (name export_pinnacle_codes)
  (modules export_pinnacle_codes)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile yojson))
 
 (test
  (name map_inline_cases)
  (modules map_inline_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (universe)))
 
 (executable
  (name prepare_mapped_qppm)
  (modules prepare_mapped_qppm)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name pinnacle_lookup_cases)
  (modules pinnacle_lookup_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (universe)))
 
 (test
  (name jones_toffoli_cases)
  (modules jones_toffoli_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name pinnacle_pauli_cases)
  (modules pinnacle_pauli_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (executable
  (name export_pinnacle_pauli)
  (modules export_pinnacle_pauli)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile yojson))
 
 (test
  (name beverland_psspc_cases)
  (modules beverland_psspc_cases)
- (modes byte exe)
  (deps (universe))
  (libraries finite_service_sensitivity formalrv_compile))
 
 (executable
  (name prepare_beverland_psspc)
  (modules prepare_beverland_psspc)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile yojson))
 
 (executable
  (name export_zhou)
  (modules export_zhou)
- (modes byte exe)
  (libraries finite_service_sensitivity yojson))
 
 (test
  (name zhou_cases)
  (modules zhou_cases)
- (modes byte)
  (libraries finite_service_sensitivity))
 
 (executable
  (name export_jacinto)
  (modules export_jacinto)
- (modes byte exe)
  (libraries finite_service_sensitivity yojson))
 
 (test
  (name jacinto_cases)
  (modules jacinto_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity))
 
 (test
  (name jacinto_source_cases)
  (modules jacinto_source_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile)
  (deps (universe)))
 
 (executable
  (name export_alicebob)
  (modules export_alicebob)
- (modes byte exe)
  (libraries finite_service_sensitivity yojson))
 
 (test
  (name alicebob_cases)
  (modules alicebob_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity))
 
 (test
  (name alicebob_code_cases)
  (modules alicebob_code_cases)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (executable
  (name export_alicebob_codes)
  (modules export_alicebob_codes)
- (modes byte exe)
  (libraries finite_service_sensitivity formalrv_compile))
 
 (test
  (name entry_contract_cases)
  (modules entry_contract_cases)
- (modes byte exe)
  (libraries formalrv_compile))
 
 (executable

@@ -1,0 +1,218 @@
+(tests
+ (names
+  affine_loop_records automatic_renaming call_placement_parse call_scope_integrity call_summary_pass
+  data_family_separation defer_frames_tests descending_record_read export_compaction factory_ancillas_tests
+  frame_families fuse_cx_order fuse_fanout_chain fused_cx general_code index_overflow
+  interleave_carry_tests lowering_ledger lp_extractor_tests lp_surgery_tests measurement_arithmetic
+  measurement_manifest merged_code_tests optional_passes_tests phase_tables placed_requires prefetch_magic_tests
+  program_completeness qec_canonical_text qec_protocol_capabilities qec_refusals r1_scalar_admission
+  record_traces recursive_replay recursive_stub refusal_messages requires_renames reset_read_check_tests
+  reset_read_linear rotation_resources rotation_synthesis_tests scoped_parents semiclassical_readout_tests
+  source_passes spacelike_bridge spacelike_transversal specialize_requires split_conditions_tests
+  split_residues_tests surgery_generator_tests surgery_semantics table_guard_release toggle_fold_tests
+  transversal_cx_chain transversal_gates uniform_fixups)
+ (modules :standard \
+  binder_scope call_export_capture call_loop_guard carry_fold_tests check_requires_tool
+  conditional_indices descending_resources descending_return duplicate_gadgets multicode_layout
+  power_associativity record_alias recursive_contract_tests recursive_dispatch recursive_layout
+  recursive_multiplicity recursive_record_context scoped_recursive_choices scoped_runtime_guards
+  staged_refusal_report transfer_protocol)
+ (libraries formalrv_compile meaning qppm_statevector stage_reduce str sys_statevector test_support unix))
+
+(test
+ (name record_alias)
+ (modules record_alias)
+ (deps ../fixtures/translation/RecordAlias.qppm)
+ (libraries formalrv_compile))
+
+(executable
+ (name binder_scope)
+ (modules binder_scope)
+ (libraries formalrv_compile))
+
+(executable
+ (name scoped_runtime_guards)
+ (modules scoped_runtime_guards)
+ (libraries formalrv_compile))
+
+(executable
+ (name scoped_recursive_choices)
+ (modules scoped_recursive_choices)
+ (libraries formalrv_compile))
+
+(test
+ (name recursive_record_context)
+ (modules recursive_record_context)
+ (libraries formalrv_compile)
+ (deps ../../examples/checked_recursive_record_consumer.qppm
+       ../../examples/checked_guarded_record_context.qppm
+       ../../examples/checked_choice_record_context.qppm
+       ../../examples/checked_recursive_loop_body.qppm
+       ../../examples/checked_recursive_loop_return.qppm)
+ (action (run %{test} %{dep:../../examples/checked_recursive_record_consumer.qppm}
+                     %{dep:../../examples/checked_guarded_record_context.qppm}
+                     %{dep:../../examples/checked_choice_record_context.qppm}
+                     %{dep:../../examples/checked_recursive_loop_body.qppm}
+                     %{dep:../../examples/checked_recursive_loop_return.qppm})))
+
+(test
+ (name recursive_dispatch)
+ (modules recursive_dispatch)
+ (libraries formalrv_compile)
+ (deps ../../examples/checked_recursive_dispatch.qppm ../../examples/checked_recursive_joins.qppm)
+ (action (run %{test} %{dep:../../examples/checked_recursive_dispatch.qppm}
+                     %{dep:../../examples/checked_recursive_joins.qppm})))
+
+(test
+ (name descending_resources)
+ (modules descending_resources)
+ (libraries formalrv_compile)
+ (deps ../../examples/checked_descending_resources.qppm)
+ (action (run %{test} %{dep:../../examples/checked_descending_resources.qppm})))
+
+(test
+ (name descending_return)
+ (modules descending_return)
+ (libraries formalrv_compile)
+ (deps ../../examples/checked_descending_return.qppm)
+ (action (run %{test} %{dep:../../examples/checked_descending_return.qppm})))
+
+(executable
+ (name call_loop_guard)
+ (modules call_loop_guard)
+ (libraries formalrv_compile))
+
+(executable
+ (name recursive_multiplicity)
+ (modules recursive_multiplicity)
+ (libraries formalrv_compile))
+
+(executable
+ (name recursive_contract_tests)
+ (modules recursive_contract_tests)
+ (libraries formalrv_compile))
+
+(executable
+ (name recursive_layout)
+ (modules recursive_layout)
+ (libraries formalrv_compile))
+
+(executable
+ (name call_export_capture)
+ (modules call_export_capture)
+ (libraries formalrv_compile))
+
+(executable
+ (name duplicate_gadgets)
+ (modules duplicate_gadgets)
+ (libraries formalrv_compile))
+
+(test
+ (name power_associativity)
+ (modules power_associativity)
+ (deps ../fixtures/translation/PowerAssociativity.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name conditional_indices)
+ (modules conditional_indices)
+ (deps ../fixtures/translation/ConditionalIndices.qppm ../fixtures/translation/ConditionalRotation.qppm)
+ (libraries formalrv_compile))
+
+(test
+ (name multicode_layout)
+ (modules multicode_layout)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec
+       ../../examples/multicode/measurement.qppm ../../examples/multicode/measurement.layout
+       ../../examples/multicode/transfer.qppm ../../examples/multicode/transfer.layout
+       ../../examples/multicode/streaming.qppm)
+ (libraries formalrv_compile sys_statevector))
+
+(test
+ (name transfer_protocol)
+ (modules transfer_protocol)
+ (deps ../../examples/multicode/transfer.qppm ../../examples/multicode/streaming.qppm)
+ (libraries formalrv_compile sys_statevector)
+ (action (run %{test} %{dep:../../examples/multicode/transfer.qppm})))
+
+(test
+ (name check_requires_tool)
+ (modules check_requires_tool)
+ (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec %{exe:../../bin/check_qec_requires.exe})
+ (action (run %{test} %{exe:../../bin/check_qec_requires.exe} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
+ (libraries formalrv_compile test_support))
+
+(test
+ (name staged_refusal_report)
+ (modules staged_refusal_report)
+ (deps ../fixtures/idle_cadence/two_family_literal.qec)
+ (libraries formalrv_compile test_support)
+ (action (run %{test} %{exe:../../bin/qec_sys_staged.exe} ../fixtures/idle_cadence/two_family_literal.qec)))
+
+(test
+ (name carry_fold_tests)
+ (modules carry_fold_tests)
+ (deps ../fixtures/gidney_adder.qppm)
+ (libraries formalrv_compile qppm_sim str))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/BinderCapture.qppm ../fixtures/translation/LoopCarry.qppm)
+ (action (run %{exe:binder_scope.exe} ../fixtures/translation)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/NestedChoice.qppm ../fixtures/translation/GuardNestedChoice.qppm
+       ../fixtures/translation/NestedEmbedding.qppm)
+ (action (run %{exe:scoped_recursive_choices.exe} ../fixtures/translation)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/NestedRuntimeGuards.qppm)
+ (action (run %{exe:scoped_runtime_guards.exe} ../fixtures/translation/NestedRuntimeGuards.qppm)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/CallLoopGuard.qppm ../fixtures/translation/ReadOnlyLoopGuard.qppm)
+ (action (progn
+   (run %{exe:call_loop_guard.exe} ../fixtures/translation/CallLoopGuard.qppm)
+   (run %{exe:call_loop_guard.exe} ../fixtures/translation/ReadOnlyLoopGuard.qppm))))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/RecursiveLoop.qppm)
+ (action (run %{exe:recursive_multiplicity.exe} ../fixtures/translation/RecursiveLoop.qppm)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/RecursiveChangingCost.qppm
+       ../fixtures/translation/RecursiveShadowedCost.qppm
+       ../fixtures/translation/RecursiveChangingCostBefore.qec)
+ (action (run %{exe:recursive_contract_tests.exe}
+   ../fixtures/translation/RecursiveChangingCost.qppm
+   ../fixtures/translation/RecursiveChangingCostBefore.qec
+   ../fixtures/translation/RecursiveShadowedCost.qppm)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/RecursiveTrailingCost.qppm
+       ../fixtures/translation/RecursiveTrailingCostBefore.qec)
+ (action (run %{exe:recursive_layout.exe}
+   ../fixtures/translation/RecursiveTrailingCost.qppm
+   ../fixtures/translation/RecursiveTrailingCostBefore.qec)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/RecursivePortRewrite.qppm)
+ (action (run %{exe:recursive_replay.exe}
+   ../fixtures/translation/RecursivePortRewrite.qppm)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/DuplicateGadget.qppm)
+ (action (run %{exe:duplicate_gadgets.exe} ../fixtures/translation/DuplicateGadget.qppm)))
+
+(rule
+ (alias runtest)
+ (deps ../fixtures/translation/CallBinderCapture.qppm)
+ (action (run %{exe:call_export_capture.exe} ../fixtures/translation/CallBinderCapture.qppm)))

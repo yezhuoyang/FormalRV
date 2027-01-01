@@ -54,7 +54,7 @@ Change a field and compile again to see what limits a program:
 
 ```{live}
 bigger = dataclasses.replace(
-    machines.EXAMPLE, qubits=20_000, decoders=10, classical_data_bandwidth=256
+    machines.EXAMPLE, qubits=20_000, decoders=10, qubit_routing_bandwidth=32
 )
 prog.compile(bigger).verdict
 ```
@@ -64,6 +64,8 @@ prog.compile(bigger).verdict
 ## Codes and sizes
 
 `prog.code(frv.surface(d=5))` chooses the surface code and its distance. The compiler does not choose a distance for you.
+`machines.EXAMPLE` makes magic states for distance 3, blocks of nine qubits; `machines.example(25)` is the same machine
+for distance 5.
 A program with a size needs its value: `prog.compile(machine, point={n: 4})`. Without a machine, the compile stops at the
 `.qec`.
 

@@ -70,7 +70,7 @@ dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/PublicGadge
 python3 -m ftq_vm.sysprog FormalRV/Examples/PublicGadgetInterface/parallel_returns.sysprog --require-public-interfaces
 python3 -m unittest ftq_vm.test_public_interface
 dune runtest --root ftq_vm/ocaml
-(cd compiler && dune build @test/runtest-system_contract_input)
+(cd compiler && dune build @test/qec_to_sys/runtest-system_contract_input)
 ```
 
 With `--require-public-interfaces` the Python VM refuses a listing in which some gadget has no clause; its JSON output

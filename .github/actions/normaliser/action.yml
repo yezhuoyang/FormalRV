@@ -1,0 +1,19 @@
+# `nexpr_canon`, the verified normaliser that the compiler runs, at .lake/build/bin.  Its Lean modules import no
+# Mathlib, so it is built alone (compiler/normaliser), and kept until one of its sources changes.
+name: Normaliser
+description: The Lean program nexpr_canon, built or restored
+runs:
+  using: composite
+  steps:
+    - id: kept
+      uses: actions/cache@v6
+      with:
+        path: .lake/build/bin
+        key: normaliser-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'compiler/normaliser/*', 'FormalRV/Tools/NExprCanon.lean', 'FormalRV/Core/Symbolic/NExpr.lean', 'FormalRV/Core/Symbolic/Poly.lean') }}
+    - if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        if [ ! -x "$HOME/.elan/bin/elan" ]; then
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+        fi
+        PATH="$HOME/.elan/bin:$PATH" sh compiler/normaliser/build.sh

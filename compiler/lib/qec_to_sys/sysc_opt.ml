@@ -181,6 +181,34 @@ let rec unroll_small (p : prog) : prog =
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, unroll_small a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 
+(* `empty-ranges`: a loop without a trip on any trip of the loops around it is dropped.  A loop of one trip is its body when it starts
+   at an expression (a loop that counts down binds its index so) or when a bound inside reads its
+   index, which the start then settles. *)
+let bounds_read (v : string) (body : prog) : bool =
+  fold_prog (fun found -> function
+    | For (_, lo, hi, _) -> found || List.mem v (expr_vars (Sub (hi, lo)))
+    | _ -> found) false body
+
+let settled_loops (p : prog) : prog =
+  (* [around]: the loops around a statement, the innermost first *)
+  let rec go around p = match p with
+    | Seq _ -> seq_all (List.rev (List.rev_map (go around) (items p)))
+    | For (v, lo, hi, body) ->
+        let trips = fold (Sub (hi, lo)) in
+        let never_runs () =
+          Index_range.on_every_trip (List.rev around) (fun env -> Index_range.value env trips = 0) in
+        (match trips with
+         | Lit 0 -> Skip
+         | Lit 1 when expr_vars lo <> [] || bounds_read v body -> go around (subst_prog [ (v, fold lo) ] body)
+         | Lit _ -> For (v, lo, hi, go ((v, lo, hi) :: around) body)
+         | _ when never_runs () -> Skip
+         | _ -> For (v, lo, hi, go ((v, lo, hi) :: around) body))
+    | Guard (bs, body) -> Guard (bs, go around body)
+    | GuardNot (bs, body) -> GuardNot (bs, go around body)
+    | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, go around a)) arms)
+    | Skip | Op _ | Call _ | Def _ | IDef _ -> p in
+  go [] p
+
 (* `peel-first`: a loop whose first trip differs from the others only through presences
    (`1 - (1 - (1 - k))`, the first trip; `1 - (1 - k)`, every later one) is replaced by its
    first trip, guarded by the loop being nonempty, and the loop over the rest, its index
@@ -483,7 +511,10 @@ and split_at_presence (v : string) (lo : idx) (hi : idx) (body : prog) : prog op
     (* the breakpoints of the presences that read v *)
     let es = ref [] in
     ignore (map_idx_prog (fun e -> es := e :: !es; e) body);
-    let cands = presence_breakpoints ~scaled:!scaled_presences v (List.rev !es) in
+    (* a breakpoint that reads the variable of a loop inside has no value at this loop *)
+    let inner = fold_prog (fun inner -> function For (w, _, _, _) -> w :: inner | _ -> inner) [] body in
+    let cands = List.filter (fun (b, _) -> not (List.exists (fun w -> List.mem w inner) (expr_vars b)))
+      (presence_breakpoints ~scaled:!scaled_presences v (List.rev !es)) in
     (* one piece: the body under lo' <= v <= hi' - 1, every decided subtraction and presence
        replaced *)
     let piece ?ceil lo' hi' = range_decisions ?ceil v lo' hi' (fun f -> map_idx_prog f body) in

@@ -37,7 +37,7 @@ prog
 | `with when(c[k]):` | the block runs if the record is 1 |
 | `with loop(lo, hi) as i:` | lo ≤ i < hi |
 | `with if_(cond):` | a condition on sizes and indices, known when the program is compiled |
-| `call(gadget, …, at=frv.IDENTITY)` | a gadget on the same wires; `at=frv.shift(n)` moves them up by n |
+| `call(gadget, …)` | a gadget on the same wires; `at=frv.shift(n)` moves them up by n |
 | `uncompute(gadget, …, at=…)` | its inverse |
 
 There is no reset: measure, and `x` when the record is 1. A wire that is measured twice needs two records.

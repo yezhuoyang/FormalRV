@@ -21,7 +21,7 @@
    coupling; the deeper levels share q[a + L + 1 + j].  The synthesised words keep the source's scratch ancillas and
    records (anc[0, ...), c[0, ...)), which still order them; giving each word its own scratch is what running them
    all at once would also need.  The pass adds 2L + 2 wires above the program's register, L = `levels` (32, the
-   depth of `Rotation_synthesis`), and uses records m[4(L + 1)k, 4(L + 1)(k + 1)) for a rotation of depth k.  Test: compiler/test/ancilla_rotations.ml, on the
+   depth of `Rotation_synthesis`), and uses records m[4(L + 1)k, 4(L + 1)(k + 1)) for a rotation of depth k.  Test: compiler/test/qppm_passes/ancilla_rotations_tests.ml, on the
    state vector. *)
 open Gexpr
 open Qppm_ast

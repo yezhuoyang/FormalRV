@@ -34,17 +34,14 @@ No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-cd compiler
-mkdir -p _scratch/family_extent
-dune exec test/qec_family_extent.exe -- _scratch/family_extent
+(cd compiler && dune exec test/qec_admission/qec_family_extent.exe)
 ```
 
 - [`family_extent.cases`](../../../ftq_vm/ocaml/test/cases/family_extent.cases) validates the table. It refuses
   a frame update that takes longer than the call (`CALL_SPAN`), and the argument 4, whose qubits 15 to 19 do not
   exist (`REGISTER_BOUNDS`).
-- [`qec_family_extent.ml`](../../../compiler/test/qec_family_extent.ml) compares all 81 pairs of sizes from 0 to
-  8, tests symbolic and nested sizes and five wrong programs, and writes the eight files into the scratch
-  folder, equal to the stored ones.
+- [`qec_family_extent.ml`](../../../compiler/test/qec_admission/qec_family_extent.ml) compares all 81 pairs of sizes from 0 to
+  8, and tests symbolic and nested sizes and five wrong programs.
 
 The size of a family does not show that the gadget stays inside it: a gadget that declares zero blocks and uses
 block 0 needs a separate check of its addresses. Which family a call may pass is the subject of

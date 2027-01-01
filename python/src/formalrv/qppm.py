@@ -12,12 +12,12 @@ def reset():
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 from .expr import TENSOR, Band, Num, num, prop, variable_of
 from .pauli import Angle, Pauli
-from .source import Source, Unit, slot
+from .source import Source, Unit, natural, opens_block, slot
 
 RECORDS = ("c", "m")
 
@@ -82,17 +82,23 @@ class Qppm(Source):
             f"({slot(record, RECORDS)} ∧ {prop(mask).text})"
         )
 
-    def when(self, record: Band):
+    @opens_block
+    def when(self, record: Band) -> Iterator[None]:
         """Run the block where the record slot holds 1."""
-        return self._nested(f"when {slot(record, RECORDS)}")
+        with self._nested(f"when {slot(record, RECORDS)}"):
+            yield
 
-    def when_not(self, record: Band):
+    @opens_block
+    def when_not(self, record: Band) -> Iterator[None]:
         """Run the block where the record slot holds 0."""
-        return self._nested(f"when !{slot(record, RECORDS)}")
+        with self._nested(f"when !{slot(record, RECORDS)}"):
+            yield
 
-    def shifted(self, offset):
+    @opens_block
+    def shifted(self, offset) -> Iterator[None]:
         """Move every wire of the block up by `offset`."""
-        return self._nested(f"@ shift({num(offset).text})")
+        with self._nested(f"@ shift({natural(offset).text})"):
+            yield
 
     def _needs_wires(self, unit: Unit) -> bool:
         return unit.kind == "program"

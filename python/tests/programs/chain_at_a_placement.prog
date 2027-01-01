@@ -1,0 +1,18 @@
+code surface d=3
+
+map at(s)(i) = s + i
+
+gadget chain[q: 4]():
+  for 0 ≤ i < 4:
+    if i < 3:
+      CX(i, i + 1)
+
+gadget step[q: 4](a):
+  if a < 3:
+    CX(a, a + 1)
+
+program main[q: 8, c: 2]:
+  for 0 ≤ j < 2:
+    chain() @ at(4 * j)
+  for 0 ≤ i < 4:
+    step(i) @ at(4)

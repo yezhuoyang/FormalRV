@@ -37,8 +37,7 @@ let rename_formal = function
   | f when f = Qec_ast.rec_base_formal -> qec_rec_frame
   | f -> f
 
-(* The round helpers keep R2's names and signature, so existing system
-   specifications and both VMs treat them as the same gadgets. *)
+(* The names of the round helpers, which system specifications and the VM know. *)
 let round_data = "surfaceRound"
 let round_port = "surfaceRoundLogicalAncilla"
 let has_prefix p n = String.length n >= String.length p && String.sub n 0 (String.length p) = p
@@ -53,7 +52,7 @@ let phase_sep = "__"
    `surfaceRoundLogicalAncilla__<Code>[__<phase>]`, `logicalLadder<K>[LogicalAncilla]__<Code>`,
    `logicalFrame<K>[LogicalAncilla]_<reads>__<Code>`.  A code name has no `__` (Sysc_admit), so
    the code is the first `__`-field after the helper's stem and the last of a representative
-   helper's name.  R2's `surfaceRound__<Code>` and P1's `surfaceRound__<phase>` never meet: the
+   helper's name.  `surfaceRound__<Code>` and P1's `surfaceRound__<phase>` never meet: the
    first form exists only in multi-code files, the second only in single-code files. *)
 let file_codes : Code.block list ref = ref []
 let is_multi () = !file_codes <> []
@@ -446,10 +445,10 @@ let check_family (e : env) (f : Qec_ast.lfactor) =
        if not (List.exists (fun (x : Qec_families.family) -> x.Qec_families.name = f.Qec_ast.lfam) fs) then
          refuse "factor family `%s` is not a declared family of `%s`" f.Qec_ast.lfam e.unit_name);
   if f.Qec_ast.lsel <> None then
-    refuse "a record-selected factor is an optional R2 extension outside the staged core"
+    refuse "a record-selected factor is not lowered to the system level"
 
 (* Multi-code: the data address of a data factor's block, its family's base plus the patch times
-   its code's block size (Qec_families.base, R2's layout). *)
+   its code's block size (Qec_families.base). *)
 let family_address (e : env) (f : Qec_ast.lfactor) : idx =
   match e.families with
   | Some fs -> (try Qec_families.base fs f with Qec_families.Invalid m -> refuse "%s" m)
@@ -1046,7 +1045,7 @@ let cat_labels = ref false
 let labelled_sim_cells () = match Option.bind (Sys.getenv_opt "FORMALRV_LABELLED_SIM_CELLS") int_of_string_opt with
   | Some n when n >= 1 -> n | _ -> 1600
 (* SYSC_LABELLED_PLANT: a planted fault in a labelled family's own emission, for the controls of
-   test/cat_labels.ml: 1 drops one contact of its last run, 2 puts its last run on the blocks after its own *)
+   test/qec_to_sys/cat_labels.ml: 1 drops one contact of its last run, 2 puts its last run on the blocks after its own *)
 let labelled_plant () = match Sys.getenv_opt "SYSC_LABELLED_PLANT" with Some "1" -> 1 | Some "2" -> 2 | _ -> 0
 (* the members as (index, block, label), in index order: each a literal and no (block, label) twice; else None *)
 let labelled_members (fn : Qec_ast.fan) : (int * int * int) list option =
@@ -1640,7 +1639,7 @@ let use_helper (e : env) (name : string) =
 
 (* The decode of `rounds` complete syndrome rounds of invented group `syn` from element
    `off`, as decoder jobs whose input fits the classical bandwidth times the decoder
-   latency (Decode_batch, the rule R2 applies).  When one round
+   latency (Decode_batch).  When one round
    alone exceeds that product, each job is one round.  Authored decodes are not split. *)
 (* the most decode jobs a re-encoding writes out instead of looping over them *)
 let job_unroll = 64
@@ -1675,15 +1674,15 @@ let decode_jobs ?per (e : env) (rounds : idx) (syn : string) (off : idx) : prog 
         ; when_present e (fold (Sub (Lit 1, Sub (Lit 1, rest))))
             (Op (Decode (rest, [ BI (syn, tail, fold (Mul (rest, Lit per))) ], None))) ]
 
-(* `--maintenance explicit` (R2's rule): while an extraction runs
+(* `--maintenance explicit`: while an extraction runs
    `rounds` rounds, every other block of the unit's data register gets the same rounds of its
    checks, decoded in jobs, so an idle block is not left uncorrected.  [covered] lists the
    extracted blocks with the presence of each.  The machine then needs no background
    maintenance service. *)
 let explicit_maintenance = ref false
 
-(* The idle patch indices of [0, count), as disjoint ranges between the covered indices
-   (R2's `idle_segments`): [0, min e) and, for each first occurrence e_i, [e_i + 1, next_i)
+(* The idle patch indices of [0, count), as disjoint ranges between the covered indices:
+   [0, min e) and, for each first occurrence e_i, [e_i + 1, next_i)
    with next_i the least covered index above e_i, or count.  Monus arithmetic makes the
    ranges correct for any order, repetition, or index at or above count. *)
 let idle_segments (count : idx) (excl : idx list) : (idx * idx) list =
@@ -1727,7 +1726,7 @@ let cadence_certs : cadence_cert list ref = ref []
    scheduled span of one extraction round, the sum of the spans of the helpers its slots run
    (the scheduler runs the slot loops one after another); an idle block then gets the rounds of
    its own helpers that cover the extraction's wall time, rounds * wall, instead of [rounds]
-   (R2's rule, still the single-code one: there every span is the same). *)
+   (in a single-code file every span is the same). *)
 let maintain_register ?phase ?wall (e : env) ~(code : Code.block) ~(count : idx) ~(data_base : idx)
     ~(address : idx -> idx) (rounds : idx) (covered : (idx * idx) list) : prog =
       if fold rounds = Lit 0 || fold count = Lit 0 then Skip else begin
@@ -2041,7 +2040,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
   (* the literal fan trees' workspace, defined before a loop of rounds *)
   let with_lit_ws (p : prog) = match !lit_ws with Some (g, w) -> seq (Def (g, Lit w, GPhys)) p | None -> p in
   (* A parametric family (`* PROD v from lo to hi if mask . F`): the same check also carries
-     the ladder of every member whose mask is 1 (one joint check, as R2 lowers it).  A member
+     the ladder of every member whose mask is 1 (one joint check).  A member
      names its representative by a literal index. *)
   let member (fn : Qec_ast.fan) (at : idx) =
     let sub e = fold (subst_idx [ (fn.Qec_ast.fbinder, at) ] e) in
@@ -2284,7 +2283,7 @@ let expand_batch (e : env) (products : Qec_ast.ltarget list) (m : Qec_ast.merged
   loops
 
 (* Multi-code (P2-sys): each parent block is extracted with the round helper of its own code, in
-   R2's weighted layout (Qec_families.weighted_slots): with W_i the checks of the present slots
+   the weighted layout (Qec_families.weighted_slots): with W_i the checks of the present slots
    before slot i (slot j counting first_j * |S_j|), slot i's rounds write syndrome
    [cbase + rounds * W_i + v * |S_i|), so the band holds rounds * W bits, W every present slot's
    checks.  A family merge's members follow the parents, member v at W + (v - lo) * |S_member|.

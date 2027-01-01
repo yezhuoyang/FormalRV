@@ -1,0 +1,19 @@
+# OCaml 5.3 with the packages the compiler and the resource VM need.  OCaml 4.14 does not compile with the C
+# compiler of the current ubuntu-latest image.
+name: OCaml
+description: OCaml 5.3 with dune, zarith, yojson and any further packages
+inputs:
+  packages:
+    description: Further opam packages
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: ocaml/setup-ocaml@v3
+      with:
+        ocaml-compiler: "5.3"
+    - shell: bash
+      run: |
+        if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y libgmp-dev; fi
+        if [ "$RUNNER_OS" = macOS ]; then brew list gmp > /dev/null 2>&1 || brew install gmp; fi
+        opam install --yes dune zarith yojson ${{ inputs.packages }}

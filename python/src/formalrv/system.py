@@ -19,13 +19,12 @@ Not covered: streamed decoding, background maintenance and synthesised rotations
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
 
 from .expr import TENSOR, Band, Num, num, variable_of
 from .machine import Machine
 from .pauli import Pauli
 from .qppm import Magic
-from .source import Source, Unit
+from .source import Source, Unit, opens_block
 
 # What a contract may bound, and in which unit.
 BOUNDS = {
@@ -169,7 +168,7 @@ class Sys(Source):
             raise TypeError(f"{gadget.name} takes ({', '.join(gadget.formals)})")
         self._at(at, f"call {gadget.name}({', '.join(num(a).text for a in args)})")
 
-    @contextmanager
+    @opens_block
     def loop(self, low, high, *, every) -> Iterator[Num]:
         """Repeat the block for `low ≤ v < high`, one round every `every` nanoseconds."""
         with self._variable() as v:

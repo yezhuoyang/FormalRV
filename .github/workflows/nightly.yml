@@ -1,0 +1,18 @@
+# New random programs every night.  A failure prints the seed, and `fuzz.exe --seed N --count 1 --show` the program.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  random-programs:
+    uses: ./.github/workflows/random_programs.yml
+    with:
+      seed: ${{ github.run_id }}
+      front_end: 20000
+      every_stage: 400

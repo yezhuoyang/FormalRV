@@ -114,7 +114,7 @@ let () =
       exit 1
     end;
     (* background: the VM's maintenance service; explicit: rounds on idle blocks during each
-       extraction, for machines without that service (R2's rule); none: no maintenance *)
+       extraction, for machines without that service; none: no maintenance *)
     let maintain = match get "--maintenance" with
       | None | Some "background" -> true | Some "none" -> false
       | Some "explicit" -> Sysc_expand.explicit_maintenance := true; false
@@ -129,8 +129,16 @@ let () =
          let entries = List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
            | [ k; v ] -> Some (String.trim k, String.trim v)
            | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)) in
-         Sysc.point := Some (List.filter_map (fun (k, v) ->
-           Option.map (fun n -> (k, n)) (int_of_string_opt v)) entries);
+         let given = List.filter_map (fun (k, v) ->
+           Option.map (fun n -> (k, n)) (int_of_string_opt v)) entries in
+         (* the values that the program itself states (`witness n=4`) belong to the point *)
+         let stated = List.filter (fun (k, n) -> match List.assoc_opt k given with
+           | None -> true
+           | Some m when m = n -> false
+           | Some m -> raise (Sysc_ir.Refused (Printf.sprintf
+               "the program states `%s=%d` (its `witness` line) and the point `%s=%d`" k n k m)))
+           input.Qec_ast.witness in
+         Sysc.point := Some (given @ stated);
          Sysc.point_texts := entries;
          (* a table given entry by entry, `T=[a, b, ...]` (`set-bits`); a bounded table is not one *)
          Sysc.point_tables := List.filter_map (fun (k, v) ->

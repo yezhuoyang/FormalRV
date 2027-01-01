@@ -15,7 +15,7 @@
    the grid's cell applies it with its own table (Phase_grid.widen).  A fix-up whose wires are no cell of a later
    grid, or that a CNOT or an X read reaches first, has no table that absorbs it and stays in place, logged.  The
    wires and the cell are read at --point (an interval check, as `pending-release` reads its windows); a wire that
-   has no value there is no rewrite.  Within a gadget body, at its top level.  Test: compiler/test/phase_tables.ml. *)
+   has no value there is no rewrite.  Within a gadget body, at its top level.  Test: compiler/test/qppm_to_qec/phase_tables.ml. *)
 open Gexpr
 open Qppm_ast
 

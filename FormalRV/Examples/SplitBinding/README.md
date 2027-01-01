@@ -51,12 +51,13 @@ Each listing has the `.qec`, `.machine` and `.sysspec` it was compiled with besi
 From the repository root:
 
 ```sh
-(cd compiler && dune build @test/runtest-split_binding)
+(cd compiler && dune exec test/qppm_to_qec/qec_refusals.exe)
 dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_split_binding ftq_vm.test_channel_schedule
 ```
 
-The compiler test refuses splits with a wrong name, changed, missing or repeated operands, and a second split.
+The compiler test checks the refusal of splits with a wrong name, changed, missing or repeated operands, and of a
+second split.
 `ftq_vm/ocaml/test/cases/split_binding.cases` refuses `split2000` on a machine with one decoder, 4 qubits, 5
 routed qubits/us or 3 classical bits/us (`CAPACITY_NOT_ADMITTED`). It validates `split1000` with a `CNOT` in
 place of the `CZ`: the resources are the same, the circuit is wrong.
@@ -65,8 +66,8 @@ The Python tests find that error. `test_split_binding` runs the scheduled gates 
 + |11⟩|1⟩)/√2, whose last qubit is an untouched reference, and compares the state for each result with that of
 an ideal logical Z measurement.
 
-`test_channel_schedule` checks the order of the instructions. The compiler starts the second check before the
-first ends, and it releases the ancillas before the syndrome extraction. The test compares states on a fixed
+`test_channel_schedule` checks the order of the instructions. The listings start the second check before the
+first ends, and release the ancillas before the syndrome extraction. The test compares states on a fixed
 entangled input:
 
 | Comparison | Result |
@@ -79,10 +80,3 @@ entangled input:
 The states must be compared for each outcome. An average over the outcomes can hide a wrong exchange, and the
 test contains an example. These are numerical checks on small states. No Lean module checks the files of this
 folder.
-
-To write the files again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/split
-(cd compiler && dune exec test/split_binding.exe -- _scratch/split)
-```

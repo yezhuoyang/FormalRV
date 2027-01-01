@@ -1,4 +1,4 @@
-# The Python package under python/: lint, then one wheel for each system. A wheel carries the compiler, the
+# The release of the Python package: one wheel for each system. A wheel carries the compiler, the
 # resource VM and the Lean normaliser, and is tested in a clean environment outside the repository.
 # A tag `python-vX.Y.Z` publishes the wheels to PyPI, which trusts this workflow: no password is stored.
 name: python-wheels
@@ -9,22 +9,18 @@ on:
   workflow_dispatch:
 
 jobs:
-  lint:
+  # The gate (ci.yml) has tested the commit; a tag only has to name it.
+  version:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.13"
-      - run: pip install ruff==0.15.6  # the version the sources are formatted with
-      - run: ruff check python && ruff format --check python
+      - uses: actions/checkout@v7
       - name: The tag names the package's version
         if: github.ref_type == 'tag'
         run: grep -qx "version = \"${GITHUB_REF_NAME#python-v}\"" python/pyproject.toml
 
   wheel:
-    needs: lint
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -39,21 +35,13 @@ jobs:
         shell: bash
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.10"
 
-      - name: Set up OCaml 5.3
-        uses: ocaml/setup-ocaml@v3
-        with:
-          ocaml-compiler: "5.3"
-
-      - name: Install the OCaml packages
-        run: |
-          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y libgmp-dev; fi
-          if [ "$RUNNER_OS" = macOS ]; then brew list gmp > /dev/null 2>&1 || brew install gmp; fi
-          opam install --yes dune zarith yojson
+      - uses: ./.github/actions/ocaml
+      - uses: ./.github/actions/normaliser
 
       # Without the shared library the linker takes GMP from its archive, and the programs need no GMP at run
       # time.  Only now: building zarith needs the shared library.
@@ -68,20 +56,6 @@ jobs:
           opam exec -- dune build --root compiler ./bin
           opam exec -- dune build --root ftq_vm/ocaml ./resource_vm.exe
 
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.elan
-            .lake/packages
-          key: nexpr-canon-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
-      - name: Build the Lean normaliser
-        run: |
-          if [ ! -x "$HOME/.elan/bin/elan" ]; then
-            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          fi
-          export PATH="$HOME/.elan/bin:$PATH"
-          lake build nexpr_canon
-
       - name: Build the wheel
         run: |
           opam exec -- bash python/bundle_programs.sh
@@ -94,14 +68,14 @@ jobs:
           # Python is a native Windows program and cannot read a Cygwin path.
           if [ "$RUNNER_OS" = Windows ]; then work="$(cygpath -m "$work")" scripts=Scripts; fi
           mkdir -p "$work"
-          cp -r python/tests python/notebooks "$work/"
+          cp -R python/tests python/notebooks "$work/"
           python -m venv "$work/venv"
           py="$work/venv/$scripts/python"
           "$py" -m pip install pytest nbclient matplotlib "$(ls dist/*.whl)[notebook]"
           cd "$work"
           "$py" -m pytest -q tests
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheel-${{ matrix.platform }}
           path: dist/*.whl
@@ -114,7 +88,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true

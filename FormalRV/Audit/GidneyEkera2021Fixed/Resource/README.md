@@ -78,7 +78,7 @@ R1's CX fusions and the verified chain's `Lower_fuse.separated` already do. It a
 reported by `prepare_qec` are GE2021's own). The unlookup drops from 138 to 30 ms. It is off by
 default because it changes R1's output wherever it applies: GE2021, Gidney2025, Zhou2025 and
 Beverland2022 would gain the same readouts (their owners' decision). Test:
-`compiler/test/reset_read_linear.ml`.
+`compiler/test/qppm_to_qec/reset_read_linear.ml`.
 
 ## The success bound at the point of record
 

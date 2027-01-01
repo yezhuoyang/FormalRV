@@ -147,19 +147,18 @@ Programs open `Formalrv_compile`, which names every module of every layer (`lib/
 | `lib/expr` | Index expressions: the type, comparison, and the call to the verified normalizer `nexpr_canon` | |
 | `lib/syntax` | Syntax trees, readers and printers of the four languages; code, machine and specification declarations; the staged compiler's intermediate language | `expr` |
 | `lib/algebra` | Decision procedures the stages share: linear forms, the prover of index equalities and inequalities, intervals, the stabilizer tableau, Pauli rows, transversal-gate certificates | `expr`, `syntax` |
-| `lib/inputs` | Machine and contract inputs: factories, decoders, premises, service ports, table delivery, lifted-product codes | `expr`, `syntax`, `algebra` |
+| `lib/inputs` | Machine and contract inputs: factories, decoders, premises, table delivery, lifted-product codes | `expr`, `syntax`, `algebra` |
 | `lib/qec_admission` | `.qec` admission: scope, capacity and surgery certificates, the layout of codes on logical wires | the four above but `parallel` |
 | `lib/prog_to_qppm` | `.prog` → `.qppm` | `expr`, `syntax` |
 | `lib/qppm_to_qec` | `.qppm` → `.qec`: the verified pass chain (`lower_*`), R1, the surgery generators and the source analyses they run | all above but `parallel` |
 | `lib/qppm_passes` | Optional `.qppm` → `.qppm` rewrites | all above but `parallel`, `inputs` |
 | `lib/qec_to_sys` | `.qec` → `.sysprog`: the staged compiler (`sysc_*`, passes P0–P7) | all above but `prog_to_qppm`, `qppm_passes` |
-| `lib/legacy_r2` | The rule table R2 behind `bin/qec_sys`, kept for the tests that call it. No new work goes here. | `expr`, `syntax`, `inputs`, `qec_admission`, `qppm_to_qec`, `qec_to_sys` |
 | `lib/export` | Lean exports of compiled artifacts | `expr`, `syntax`, `prog_to_qppm`, `qppm_to_qec`, `qec_to_sys` |
 | `lib/sys_to_stim` | Noisy Stim circuits from `.sysprog` gadgets ([STIM_LER_EXPORT.md](../docs/design/STIM_LER_EXPORT.md)) | `expr`, `syntax`, `algebra` |
 
 | Folder | Holds |
 |---|---|
-| `bin/` | The three stages, `formalrv`, `qec_sys`, `main` (the R1 driver), `prog_passes`, `check_qec_requires`, `qec_data_probe`, `distance_budget`, `service_check`, `factory_rate`, `premise_attribution`, `sys_stim`, `gate_alphabet`, the code tools `lp_canonical`, `lp_surgery`, `merged_code`, `window_trace`, and the Lean exporters `export_*` |
+| `bin/` | The three stages, `formalrv`, `prog_passes`, `check_qec_requires`, `qec_data_probe`, `distance_budget`, `service_check`, `factory_rate`, `premise_attribution`, `sys_stim`, `gate_alphabet`, the code tools `lp_canonical`, `lp_surgery`, `merged_code`, `window_trace`, and the Lean exporters `export_*` |
 | `test/` | The tests that `dune test` runs |
 | `tools/` | Fixture generators run by hand, the R1 equivalence oracle, replay and mutants of staged listings |
 | `analysis/` | Paper models and exports (`system_sensitivity`, `residue_instance`, `ionq_source`, `ionq_codes`) |
@@ -181,12 +180,14 @@ the design documents say which. The results for papers are in the [paper audits]
 
 ## Tests
 
-From `compiler/`:
+`test/X` tests `lib/X`, and the tests of one module are called `<module>_tests.ml`. Three folders serve all of them: `support` (what tests share), `meaning` (what a program does
+to a quantum state, before and after compilation) and `fuzz` (random programs). From `compiler/`:
 
 ```sh
-dune test                                    # the suite that CI runs
-dune build @test/runtest-surgery_semantics   # one test by name
-dune build @test/slow                        # the fused CX/CZ channel test, about 4.5 min
+dune test                                                 # the suite that CI runs
+dune build @test/qppm_to_qec/runtest                      # one folder
+dune build @test/qppm_to_qec/runtest-surgery_semantics    # one test by name
+dune exec test/fuzz/fuzz.exe -- --count 2000              # random programs
 ```
 
 The circuit tests compare small generated channels with independent ideal calculations and check deliberate

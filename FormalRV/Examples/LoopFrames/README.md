@@ -2,12 +2,8 @@
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
-
-These `.qec` and `.sysprog` files are actual outputs of `compiler/test/loop_frames.ml`.
 Each iteration `i` allocates `i+1` physical ancillas and prepares each in `|+>`.
-The system compiler inserts their retirement after the final H gate. Both files carry
+Their retirement follows the final H gate. Both listings carry
 an explicit machine and program specification; their witness is `n=3`.
 
 No Lean module checks the files of this folder.
@@ -30,7 +26,7 @@ The lower bounds use the current model's integral per-service bandwidth
 reservation, `ceil(payload*1000/latency)`: slow ancilla work is
 `(1+2+2)*1700=8500`, and fast work is `(2+3+4)*900=8100`. Dividing by the respective
 capacities gives 4250 ns and 2025 ns. These are lower bounds, not optimal schedules;
-the compiler currently retains the symbolic fixed-slot schedule for this example.
+the listings keep a symbolic schedule with one fixed slot per iteration.
 
 The independent VM checks zero through three iterations, exact preparation addresses,
 gate multiplicity, release times and both machine profiles. It rejects missing
@@ -48,13 +44,6 @@ Validation:
 ```sh
 dune runtest --root ftq_vm/ocaml
 ```
-
-The OCaml regression additionally checks 18 parameter/profile combinations, `n=0..8`,
-for exact lowering addresses and timestamps. Those larger points are lowering checks,
-not claims of admission on the three-qubit machines.
-
-Universal QEC-to-SysProg correctness, full compiler
-SSA synthesis and globally optimized symbolic scheduling remain open.
 
 ## Check this example
 

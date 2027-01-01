@@ -962,4 +962,3 @@ let run_qec ?free_table_indices ?trip_limit ?(parallel_loops=[]) ?unknown_tables
   mark_parallel_loops decls parallel_loops;
   let root=qec_body profile file.codes file.prog_formals file.body in
   run ?free_table_indices ?trip_limit ?unknown_tables ~point ~arrays ~profile decls root
-

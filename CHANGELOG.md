@@ -35,6 +35,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
   statement. `prepare_qppm --canon` prints index expressions in the verified normal form.
 - The command `formalrv` and the opam packages `formalrv` (the compiler) and `formalrv-vm` (the resource VM).
 - `formalrv` 0.2.1 for Python: the compiler accepts the two kinds of programs listed under "Fixed".
+- Python: a call needs no `at` where the wires of the gadget stay in place. A mistake is told as one: a block without
+  `with`, a size without a value, a negative wire, an angle given to `rz`, `cnot` where the name is `cx`. A result notes a
+  record that is read before anything has written it.
 - A documentation site, <https://yezhuoyang.github.io/FormalRV/>: guides, examples that run in the build and are shown
   as interactive views, and the reference of the Python API, the languages and the headline theorems.
 - Notation for the Hoare logic in Lean: `{{ P }} C {{ Q }}`, commands in concrete syntax, one tactic for each
@@ -50,6 +53,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
   ([Architecture](docs/reference/ARCHITECTURE.md)).
 - A theorem that the two meanings of a `.qppm` program, one used by each compiler, agree
   ([Compile/Passes](FormalRV/Compile/Passes/README.md)).
+- Continuous integration as one gate: a pull request is merged when the style checks and the tests of every area that it
+  touches pass, on Linux, macOS and Windows, with random programs through the compiler and the pages of the Python
+  package in a real browser. `pre-commit` runs the same style checks on your machine.
 - Contributor guide, security policy, code of conduct, issue forms, citation data and a glossary.
 
 ### Changed
@@ -78,8 +84,18 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - A gadget called at a shifted place, `maj() @ shift(i)`, compiles down to a `.sysprog` under explicit maintenance, which
   the Python package uses. Before, its idle rounds left the register and the resource VM refused the listing. No
   listing that was accepted changes.
+- Many programs that the last compiler or the resource VM refused, found by random programs and by a list of common
+  patterns: a wire that a condition keeps in its register, loops that never run or count down, loops of rotations with
+  words of different lengths, a gadget called at a place that moves with a loop, nested loops whose limits depend on each
+  other, wide parities, records read under a condition. The Python package selects the passes for them; a listing
+  compiled with other options does not change.
+- The Python package compiles a program again with its loops written out when a later stage refuses it with its loops.
+- A wire is no longer refused for a trip of an outer loop on which the loop around the wire does not run.
+- A refusal says which line it is about, and names what a program or a machine lacks.
 - A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.
 
 ### Removed
 
+- The first compiler from `.qec` to `.sysprog` and its driver program. `qec_sys_staged` compiles `.qec` files, and
+  `prog_passes check|write|out DIR` compiles the `.prog` programs of the repository.
 - Unused lowering modules, records of superseded listings, and documents about finished work.
