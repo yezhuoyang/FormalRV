@@ -25,15 +25,15 @@ type family = { count : expr option; slot : expr -> expr }
 (** No valid choice was found: the caller makes another one. *)
 exception Stuck
 
-type t = { rng : Random.State.t; params : env; mutable fresh : int }
+type t = { rng : Random.State.t; params : env }
 
 let below g n = Random.State.int g.rng n
 let chance g percent = below g 100 < percent
 let pick g choices = List.nth choices (below g (List.length choices))
 
-let fresh g prefix =
-  g.fresh <- g.fresh + 1;
-  Printf.sprintf "%s%d" prefix g.fresh
+(** The first name of a loop that is free here. People write `i` in every gadget, so a gadget and its caller
+    often have loops over variables of the same name. *)
+let fresh scope = List.find (fun v -> not (List.mem v scope.names)) [ "i"; "j"; "k"; "l"; "s"; "t"; "u"; "w" ]
 
 let everywhere scope holds = List.for_all holds scope.envs
 
@@ -210,18 +210,18 @@ let rec quiet g scope gadgets readable =
     (* no `when` under a control *)
   in
   (* a slot is written in the names of the unit, so none of them is hidden where a slot is read *)
-  let binder prefix =
-    if readable = [] && scope.names <> [] && chance g 25 then pick g scope.names else fresh g prefix
+  let binder () =
+    if readable = [] && scope.names <> [] && chance g 25 then pick g scope.names else fresh scope
   in
   match below g 24 with
   | (0 | 1) when not deep ->
-      let v = binder "i" and hi = loop_end g scope in
+      let v = binder () and hi = loop_end g scope in
       let lo =
         if chance g 70 || List.mem v scope.names then lit 0 else index_where g scope (fun _ n -> n <= 2)
       in
       For (v, lo, hi, chance g 20, several (inside scope v lo hi))
   | 2 when not deep ->
-      let v = binder "d" and hi = loop_end g scope in
+      let v = binder () and hi = loop_end g scope in
       Down (v, hi, several (inside scope v (lit 0) hi))
   | (3 | 4) when not deep ->
       let c = condition g scope ~positive:false in
@@ -251,7 +251,7 @@ and slot g scope readable =
 
 and parity g scope readable =
   let f = pick g readable in
-  let v = fresh g "v" in
+  let v = fresh scope in
   let count =
     match f.count with
     | None -> lit 1
@@ -294,7 +294,7 @@ let measuring g scope quiet_gadgets loud_gadgets base =
   in
   let loop () =
     let here = !next and descending = chance g 30 in
-    let v = fresh g "r" and hi = index_where g scope (fun _ n -> n >= 1 && n <= 3) in
+    let v = fresh scope and hi = index_where g scope (fun _ n -> n >= 1 && n <= 3) in
     let each = 1 + below g 2 in
     let scope' = inside scope v (lit 0) hi in
     let at k j = plus (plus here (times (lit each) k)) (lit j) in
@@ -346,7 +346,7 @@ let product_envs domain params =
 let attempt rng : Prog_model.t =
   let below_ n = Random.State.int rng n in
   let params = List.filteri (fun i _ -> i < below_ 3) [ ("n", 1 + below_ 3); ("m", 1 + below_ 2) ] in
-  let g = { rng; params; fresh = 0 } in
+  let g = { rng; params } in
   let unit_scope names envs width =
     fix register width { envs; names = names @ List.map fst params; width; banned = []; depth = 0 }
   in

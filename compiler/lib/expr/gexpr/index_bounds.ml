@@ -134,7 +134,8 @@ let extremes ?(preserve_invariants = false) ~(v : string) ~(lo : idx) ~(hi : idx
           else Some (x, x)
       | Sum (w, n, b) ->
           if not (contains x) then Some (x, x)
-          else if String.equal w v then None
+            (* an endpoint that reads a variable of the sum's name would be captured *)
+          else if String.equal w v || mentions w lo || mentions w hi then None
           else both (fun (ln, hn) (lb, hb) -> (Sum (w, ln, lb), Sum (w, hn, hb))) n b
       | IfLt _ | RecBand _ -> no_index_image x
   in

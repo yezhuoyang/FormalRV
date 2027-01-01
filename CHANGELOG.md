@@ -111,6 +111,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - A `.prog` file whose loop variable has the name of a parameter in the width of the program, as in `program[q: n, c: 2]`
   with `for 0 ≤ n < 2:`, and which calls a gadget with records inside that loop: the call used other records than the ones
   written. **Compile such programs again.**
+- The `resource` and `ensures` rows of a gadget with a loop `for 0 ≤ i < n:` that calls a gadget with a loop over the
+  same name, with rotations whose angle depends on `i`, and gives it `i` as an argument: `magicT`, `synthEps` and the error
+  bound were those of other angles, often too small. The compiled circuit was right. **Compile such programs again.**
 - Lean's reader of `.prog` reads the language that the compiler reads. Before, it took a block for another one where the
   indentation was not two spaces, and so could prove a theorem about another program than the one that was compiled. It
   also took a line that is indented too far, and it refused comparisons such as `n > 2` and records in a free order.

@@ -162,6 +162,22 @@ let rec eval_e (env : (string * int) list) (e : gexpr) : int =
 
 let eval0 (e : gexpr) : int = eval_e [] e
 
+(** Does [v] occur free in [e]? *)
+let rec mentions_e (v : string) (e : gexpr) : bool =
+  match e with
+  | Var u -> String.equal u v
+  | Lit _ -> false
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) ->
+      mentions_e v a || mentions_e v b
+  | Arr (_, i) | TableMax (_, i) -> mentions_e v i
+  | IfLt (x, y, a, b) -> mentions_e v x || mentions_e v y || mentions_e v a || mentions_e v b
+  | RecBand (lo, hi, st) -> mentions_e v lo || mentions_e v hi || mentions_e v st
+  (* the node's own binder is not free below it *)
+  | Sum (u, bd, b) -> mentions_e v bd || ((not (String.equal u v)) && mentions_e v b)
+
+(** A substitution that captures nothing. A sum binds its variable: no value replaces that one, and where a
+    value that enters the body reads a variable of the same name, the sum takes another name. `rv_` begins the
+    names that no source may use. *)
 let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
   match e with
   | Var v -> ( match List.assoc_opt v s with Some x -> x | None -> e)
@@ -176,12 +192,14 @@ let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
   | TableMax (n, i) -> TableMax (n, subst_e s i)
   | IfLt (x, y, a, b) -> IfLt (subst_e s x, subst_e s y, subst_e s a, subst_e s b)
   | RecBand (lo, hi, st) -> RecBand (subst_e s lo, subst_e s hi, subst_e s st)
-  (* The binder shadows.  A substitution reaching a `sum(v, …)` must not rewrite
-     the `v` the node itself binds — that is what "capture-free" means, and it is
-     the whole reason the arm carries its binder. *)
   | Sum (v, bd, b) ->
-      let s' = List.filter (fun (x, _) -> not (String.equal x v)) s in
-      Sum (v, subst_e s bd, subst_e s' b)
+      let inner = List.filter (fun (x, _) -> (not (String.equal x v)) && mentions_e x b) s in
+      let read w = List.exists (fun (_, value) -> mentions_e w value) inner in
+      let rec fresh w = if read w || mentions_e w b then fresh ("rv_" ^ w) else w in
+      if read v then
+        let w = fresh ("rv_" ^ v) in
+        Sum (w, subst_e s bd, subst_e ((v, Var w) :: inner) b)
+      else Sum (v, subst_e s bd, subst_e inner b)
 
 (* Preserve unchanged immutable nodes: every P6 record address can then share
    its existing symbolic prefix. The rules and printed constructors are the
@@ -270,19 +288,6 @@ let rec reader_norm_e (e : gexpr) : gexpr =
 
    The answer is a bound, never a guess: a width that it cannot dominate comes back `None`, and the caller
    refuses it by name. *)
-
-(** Does [v] occur free in [e]? *)
-let rec mentions_e (v : string) (e : gexpr) : bool =
-  match e with
-  | Var u -> String.equal u v
-  | Lit _ -> false
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) ->
-      mentions_e v a || mentions_e v b
-  | Arr (_, i) | TableMax (_, i) -> mentions_e v i
-  | IfLt (x, y, a, b) -> mentions_e v x || mentions_e v y || mentions_e v a || mentions_e v b
-  | RecBand (lo, hi, st) -> mentions_e v lo || mentions_e v hi || mentions_e v st
-  (* the node's own binder is not free below it *)
-  | Sum (u, bd, b) -> mentions_e v bd || ((not (String.equal u v)) && mentions_e v b)
 
 (* `Some (l, h)`: binder-free `l`, `h` with `l <= e[v] <= h` for every `v` in
     `[lo, hi)` over ℕ (monus, floor division).  `None`: a table read or a record
