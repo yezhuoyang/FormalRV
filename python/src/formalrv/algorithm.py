@@ -185,7 +185,7 @@ def _amplitudes(name: str) -> Function:
 def invocation(gadget: Unit, args: tuple, at: Placement) -> str:
     """A call as it is written: the gadget, its arguments and its placement."""
     if not isinstance(gadget, Unit) or gadget.kind != "gadget":
-        raise TypeError(f"{gadget!r} is not a gadget")
+        raise TypeError(f"{repr(gadget).splitlines()[0]} is not a gadget")
     if not isinstance(at, Placement):
         raise TypeError("`at` is a placement: a map applied to its parameters, such as at=shift(3)")
     if len(args) != len(gadget.formals):

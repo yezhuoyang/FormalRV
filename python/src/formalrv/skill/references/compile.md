@@ -26,6 +26,7 @@ As the last line of a cell this shows every pass, what it changed, and the verdi
 * `done.verdict.valid`, `.qubits` (peak of physical qubits), `.seconds` (time of one run), `.report` (everything).
 * `done.prog`, `done.qppm`, `done.qec`, `done.sys` are programs, drawn as the last line of a cell.
 * `prog.compile(machine, point={n: 4})` for a program with sizes. Without a machine the compile stops at `.qec`.
+* A line `note:` in `print(done)` is often a mistake in the program: a record read before it is written, or a size that has a value and is not used (a distance belongs to `prog.code`). Repair it or tell the person.
 * `prog.code(frv.surface(d=5))` sets the code and its distance. The compiler does not choose the distance for an error rate, and the verdict says nothing about the logical error rate.
 
 ## Step by step
@@ -82,8 +83,8 @@ prog.compile(bigger).verdict
 
 `CompileError` has the message of the stage. Read it as a fact about the program, not as an obstacle:
 
-* *"… exceeds the live-qubit budget"*, *"capacity"*: the machine is too small. Say which resource, and by how much.
-* *"… refused: not proved … at every valuation"*: the compiler could not follow the sizes. Write the program for one size, with a Python loop.
+* *"the program needs more qubits than the machine has"*, *"… live ancillas … exceed"*, *"capacity"*: the machine is too small. Say which resource, and by how much.
+* *"… a check that the compiler makes of its own listing"*: the compiler could not follow the sizes. Write the program for one size, with a Python loop. If that is refused too, it is an error of the compiler: say so, and show the program.
 * A gadget name with a file and a line: the statement there is wrong.
 
 `error.compilation` holds the stages up to the refusal and can be shown.

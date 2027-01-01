@@ -1,7 +1,7 @@
 # Write a program
 
-A `Prog` records one source file in the language `.prog`. Every statement is a method, wires are numbers, and no name
-is written as a string.
+A `Prog` records one source file in the language `.prog`. Every statement is a method, a wire is a number, and no name
+is written as a string. `q[0]` is another way to write wire 0.
 
 ```{live}
 :label: Point at a shape or at a line
@@ -94,7 +94,8 @@ Sizes, wires and records make expressions in the usual way.
 | Python | Meaning |
 |---|---|
 | `q[0:n]`, `c[k]` | wires 0 to n − 1, record k |
-| `(a >> i) % 2 == 1` | bit i of a |
+| `(a >> i) % 2 == 1` | bit i of a; `(a >> i) & 1` is the same number |
+| `2**n`, `1 << n` | the power 2^n |
 | `total(2**n, lambda y: …)` | the sum over y < 2^n |
 | `(0 < n) & (a < 2**n)` | both conditions hold |
 | `ite(a == 0, 1, 2)` | 1 if a is 0, else 2 |

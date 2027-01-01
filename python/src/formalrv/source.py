@@ -318,7 +318,11 @@ def place_in_python(file: str, line: int) -> str:
 
 
 def natural(value: Any) -> Num:
-    """`value` as a wire, a size or another number that counts from 0."""
+    """`value` as a wire, a size or another number that counts from 0; `q[i]` is wire `i`."""
+    if isinstance(value, Band):
+        if value.sigil != "q" or value.index is None:
+            raise TypeError(f"{value} is not a wire or a size; write a wire as 0 or q[0]")
+        value = value.index
     number = num(value)
     if number.text.startswith("-"):
         raise ValueError(f"{number.text} is negative; wires, records and sizes count from 0")

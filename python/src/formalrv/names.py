@@ -61,6 +61,14 @@ class Names:
             self._terms[name] = self._make(check_name(name))
         return self._terms[name]
 
+    def __setattr__(self, name: str, value: object) -> None:
+        if not name.startswith("_"):
+            raise AttributeError(
+                f"`{name}` is declared by its use and not set; a size gets its value at the "
+                f"compile: prog.compile(machine, point={{prog.param.{name}: {value}}})"
+            )
+        super().__setattr__(name, value)
+
     def __iter__(self):
         return iter(self._terms)
 

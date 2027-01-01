@@ -59,6 +59,16 @@ def test_the_page_compiles_through_the_server(server):
     assert (status, trace["result"]["status"]) == (200, "RESOURCE_VALIDATED")
 
 
+def test_the_page_is_always_answered(server):
+    start = request(reset().explore())
+    too_long = json.dumps(start | {"text": "#" * 1_000_001})
+    status, answer = ask(server, "POST", None, too_long)
+    assert status == 200 and "1,000,001 characters" in json.loads(answer)["missing"]
+    status, answer = ask(server, "POST", None, "[]")
+    assert status == 200 and "No answer from Python" in json.loads(answer)["missing"]
+    assert ask(server, "POST", None, "{")[0] == 400
+
+
 @pytest.mark.usefixtures("toolchain")
 def test_a_refused_program_is_shown_at_its_line():
     explorer = reset().explore()
@@ -85,5 +95,7 @@ def test_the_widget_answers_a_message():
     widget, sent = explorer._widget, []
     widget.send = sent.append
     widget._handle_custom_msg({"id": 7, "request": request(explorer, "edit")}, [])
-    assert sent == [{"id": 7, "reply": None}]
+    widget._handle_custom_msg({"id": 8, "request": request(explorer, layer="../prog")}, [])
+    assert sent[0] == {"id": 7, "reply": None}
+    assert "not a program of one of the four layers" in sent[1]["reply"]["missing"]
     assert "application/vnd.jupyter.widget-view+json" in explorer._repr_mimebundle_()[0]

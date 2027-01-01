@@ -12,12 +12,14 @@ def maj(a, b, carry):
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 from .algorithm import IDENTITY, Algorithm, Placement, invocation
 from .expr import TENSOR, Band, Prop, bind, num, prop
+from .pauli import Angle
 from .source import Unit, natural, opens_block, slot
 
 
@@ -121,7 +123,7 @@ class Prog(Algorithm):
 
     def rz(self, wire, k) -> None:
         """The rotation `diag(1, exp(-2πi / 2^(k+1)))` on `wire`; `k` is an index, not an angle."""
-        if isinstance(k, float):
+        if isinstance(k, float | Angle) or re.search(r"\bpi\b", num(k).text):
             raise TypeError(f"{k} is an angle; k is an index: 0 is Z, 1 is S†, 2 is T†")
         self._gate("Rz", wire, k)
 
@@ -172,6 +174,11 @@ class Prog(Algorithm):
     @opens_block
     def if_(self, condition: Prop) -> Iterator[None]:
         """Keep the block where `condition`, known at compile time, holds."""
+        if re.search(r"\bc\[", prop(condition).text):
+            raise TypeError(
+                f"`{condition}` is about a record, which is known when the program runs: write "
+                "`with prog.when(c[0]):`; if_() is decided when the program is compiled"
+            )
         with self._nested(f"if {prop(condition).text}"):
             yield
         self._branch = self._here()
