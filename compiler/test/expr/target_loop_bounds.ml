@@ -47,6 +47,10 @@ let () =
   done;
   bound [] 0 4 (Mod (Pow (Var "i", Var "i"), Lit 2));
   check "captured range endpoint refused" (bound_over ~v:"i" ~lo:(Lit 0) ~hi:(Var "i") inverse = None);
+  let sum = Sum ("k", Lit 3, Add (Var "i", Var "k")) in
+  check "an endpoint that a sum would capture refused"
+    (bound_over ~v:"i" ~lo:(Lit 0) ~hi:(Var "k") sum = None
+    && bound_over ~v:"i" ~lo:(Lit 0) ~hi:(Var "n") sum <> None);
   let table = [ ("table[0]", 2); ("table[1]", 19); ("table[2]", 1); ("table[3]", 7) ] in
   bound table 0 3 (Arr ("table", Var "i"));
   bound table 0 4 (TableMax ("table", Var "i"));
