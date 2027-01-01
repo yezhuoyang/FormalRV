@@ -126,6 +126,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - Lean's reader of `.prog` reads the language that the compiler reads. Before, it took a block for another one where the
   indentation was not two spaces, and so could prove a theorem about another program than the one that was compiled. It
   also took a line that is indented too far, and it refused comparisons such as `n > 2` and records in a free order.
+- `done.check()` proves the compile of a program in which a condition without `else` stands in a loop and comes after a
+  block that grows with the trip. Lean gave its helper qubits other numbers than the compiler, and refused the compile.
 - Lean's reader of `.qppm` takes what the compiler writes: the ranges of a rotation with an `if` or a `mod` inside, and a
   gadget whose gates cancel. A line that it does not know is refused; it was passed over.
 - A call at `shift(0)` is a call at `id()` in the `.qppm` too, as it was in Lean.
