@@ -1247,7 +1247,7 @@
     "status": "active",
     "purpose": "ci.yml is the gate of main: it runs style.yml, and compiler.yml, vm.yml, python.yml, docs.yml and lean.yml for the areas that a change touches (changed_areas.sh); the job `gate` is green when all of them are. On main lean.yml keeps its build, and the next run starts from it. python_wheels.yml builds and publishes the package. comparator.yml runs `lake comparator`. .github/actions holds the steps that several workflows share.",
     "add_here": "A check of one area goes into the workflow of the area; a formatter or linter goes into .pre-commit-config.yaml, which style.yml runs.",
-    "entry_points": "docs.yml builds python/docs, and ci.yml deploys it to GitHub Pages; scripts/build/api_docs.sh OUT writes the reference of the Lean library, by doc-gen4",
+    "entry_points": "docs.yml builds python/docs and uses every page in a browser (python/tests/test_site.py), and ci.yml deploys it to GitHub Pages; scripts/build/api_docs.sh OUT writes the reference of the Lean library, by doc-gen4",
     "level": "component"
   },
   {
