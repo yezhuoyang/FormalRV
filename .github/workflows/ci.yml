@@ -57,10 +57,6 @@ jobs:
   docs:
     needs: changes
     if: needs.changes.outputs.docs == 'true'
-    # Of two runs on `main`, the older one does not deploy its pages over the newer ones.
-    concurrency:
-      group: docs-${{ github.ref }}
-      cancel-in-progress: true
     uses: ./.github/workflows/docs.yml
 
   lean:
@@ -89,11 +85,21 @@ jobs:
     needs: docs
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Several runs on `main` go on at once, and any of them can be the last to end.  Where a later push touched the
+      # site, that push deploys it, and this run does not put its older pages over the newer ones.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - id: later
+        run: sh .github/changed_areas.sh "$GITHUB_SHA" | grep '^docs=' | tee -a "$GITHUB_OUTPUT"
       - id: deployment
+        if: steps.later.outputs.docs == 'false'
         uses: actions/deploy-pages@v5
