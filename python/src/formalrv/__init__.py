@@ -1,7 +1,9 @@
 """FormalRV: write, compile, check and draw fault-tolerant quantum programs."""
 
 from . import dirac, examples, machines
+from .algorithm import IDENTITY, shift
 from .argument import Argument, proofs
+from .codes import surface
 from .compilation import Compilation, Verdict
 from .document import Document
 from .explorer import Explorer, explore
@@ -50,7 +52,6 @@ from .prog import Prog
 from .proof import Proof
 from .qec import PLUS, Y_PLUS, ZERO, Qec
 from .qppm import AUTO_CCZ_STATE, CCZ_STATE, T_STATE, Y_STATE, Qppm
-from .source import IDENTITY, shift, surface
 from .system import Sys
 from .toolchain import CompileError, ToolchainError
 

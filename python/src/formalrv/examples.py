@@ -8,11 +8,18 @@ names.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
-from .compilation import Compilation, compile_text
+from .codes import Code
+from .compilation import Compilation, chosen_code, compile_text, inputs_of
 from .document import Document
+from .machine import machine_source
 from .machines import PRESETS
 from .web import source
+
+if TYPE_CHECKING:
+    from .explorer import Explorer
 
 MACHINES = {name: machine for name, machine, _, _ in PRESETS}
 RECORDS = {record["id"]: record for record in json.loads(source("/examples.json"))}
@@ -34,18 +41,27 @@ class Example(Document):
         self.machine = MACHINES.get(record["machine"])
         self.inputs: str = record["inputs"]
 
-    def compile(self, machine=None) -> Compilation:
-        """Compile the example, on its own machine unless another is given."""
+    def compile(
+        self, machine=None, *, code: Code | None = None, point: Mapping | None = None
+    ) -> Compilation:
+        """Compile the example, on its own machine and at its own sizes unless others are given."""
         chosen = machine or self.machine
         return compile_text(
-            self.layer, self.source(), machine=chosen.source() if chosen else "", inputs=self.inputs
+            self.layer,
+            self.source(),
+            machine=machine_source(chosen) if chosen else "",
+            inputs=self._inputs(point),
+            **chosen_code(code),
         )
 
-    def explore(self, machine=None):
+    def explore(self, machine=None, *, point: Mapping | None = None) -> Explorer:
         """Open the example in the live Explorer."""
         from .explorer import Explorer
 
-        return Explorer(self, machine or self.machine, inputs=self.inputs)
+        return Explorer(self, machine or self.machine, inputs=self._inputs(point))
+
+    def _inputs(self, point: Mapping | None) -> str:
+        return self.inputs if point is None else inputs_of(point)
 
 
 def __getattr__(name: str) -> Example:

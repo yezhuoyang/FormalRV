@@ -8,6 +8,7 @@ tightly its outermost operator binds, so parentheses appear only where the gramm
 from __future__ import annotations
 
 import inspect
+import re
 from collections.abc import Callable, Iterable
 from fractions import Fraction
 from typing import Any
@@ -16,6 +17,9 @@ from typing import Any
 ATOM, POWER, NEGATE, TIMES, PLUS, SHIFT, XOR, TENSOR = 1, 2, 3, 4, 5, 6, 7, 8
 COMPARE, NOT, AND, OR, IMPLIES, IFF, BINDER = 9, 10, 11, 12, 13, 14, 15
 
+
+# Names that mean a register or a keyword in the languages.
+RESERVED = frozenset("q c t ctrl dim".split())
 
 # Arithmetic on two literals is carried out, so that `data[0:6]` can print its last wire.
 FOLDED = {" + ": int.__add__, " - ": int.__sub__, "*": int.__mul__}
@@ -365,18 +369,32 @@ def iff(a, b) -> Prop:
 # Bounded binders.  The bound variable is the parameter of the function.
 
 
-def variable_of(body: Callable) -> str:
-    """The name of the only parameter of `body`."""
+def bind(body: Callable, *outside: Any) -> tuple[str, Any]:
+    """The variable of a binder, and the value of `body` at it.
+
+    The variable has the name of the parameter of `body`.  It gets a number behind it where `body`,
+    or one of the values `outside`, holds another variable with that name: a loop `as row` may be
+    written with the variable `i`, and `lambda i: 4*row + i` then holds two of them.
+    """
     names = list(inspect.signature(body).parameters)
     if len(names) != 1:
         raise TypeError("a binder takes a function of one variable, such as lambda i: ...")
-    return names[0]
+    [name] = names
+    others = set(_names_in(body(Num("•"))) + _names_in(outside)) | RESERVED
+    fresh = [name, *(f"{name}{k}" for k in range(1, len(others) + 1))]
+    variable = next(one for one in fresh if one not in others)
+    return variable, body(Num(variable))
+
+
+def _names_in(value: Any) -> list[str]:
+    if isinstance(value, tuple):
+        return [name for one in value for name in _names_in(one)]
+    return re.findall(r"[^\W\d]\w*", getattr(value, "text", ""))
 
 
 def total(bound, body: Callable):
     """The sum of `body(v)` over `v < bound`, of numbers or of states."""
-    name = variable_of(body)
-    value = body(Num(name))
+    name, value = bind(body, num(bound))
     if not isinstance(value, Ket):
         value = num(value)
     sort = Ket if isinstance(value, Ket) else Num
@@ -385,8 +403,7 @@ def total(bound, body: Callable):
 
 def product(bound, body: Callable):
     """The product of `body(v)` over `v < bound`; of states, their tensor product."""
-    name = variable_of(body)
-    value = body(Num(name))
+    name, value = bind(body, num(bound))
     if isinstance(value, Ket):
         return Ket(f"⊗ {name} < {num(bound).within(TENSOR)} . {value.text}", BINDER)
     return Num(f"Π {name} < {num(bound).within(TENSOR)} . {num(value).text}", BINDER)
@@ -403,10 +420,8 @@ def some(bound, body: Callable) -> Prop:
 
 
 def _quantifier(symbol: str, bound, body: Callable) -> Prop:
-    name = variable_of(body)
-    return Prop(
-        f"{symbol} {name} < {num(bound).within(TENSOR)} . {prop(body(Num(name))).text}", BINDER
-    )
+    name, value = bind(body, num(bound))
+    return Prop(f"{symbol} {name} < {num(bound).within(TENSOR)} . {prop(value).text}", BINDER)
 
 
 # Registers, states and probabilities.

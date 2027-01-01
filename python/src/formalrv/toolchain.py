@@ -13,7 +13,7 @@ import tempfile
 from functools import cache
 from pathlib import Path
 
-from .source import Code
+from .codes import Code
 
 # The installed name of each stage, and where a checkout builds it.
 STAGES = {

@@ -25,10 +25,11 @@ import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
-from .expr import TENSOR, Band, Num, num, variable_of
+from .codes import Code
+from .expr import TENSOR, Band, Num, bind, num
 from .pauli import Angle, Logical, Pauli
 from .qppm import Magic
-from .source import Code, Source, Unit, opens_block, slot
+from .source import Source, Unit, natural, opens_block, slot
 
 # A gadget numbers its registers from 0.  These formals, which every gadget has, are the places
 # where a call puts them.
@@ -70,7 +71,9 @@ class Qec(Source):
     """One `.qec` source file: code blocks, merges, syndrome extraction, decoding and frames."""
 
     layer = "qec"
-    at_most, at_least, division = "<=", ">=", "/"
+    elsewhere = {**Source.elsewhere, "wires": "registers", "cnot": "cx"}
+    declares = "registers(blocks=...)"
+    at_most, division = "<=", "/"
 
     def __init__(self, code: Code) -> None:
         super().__init__()
@@ -80,8 +83,8 @@ class Qec(Source):
 
     def registers(self, *, blocks, c=0, ancilla=0, logical_ancilla=0) -> None:
         """Declare the code blocks, record slots and ancillas the unit uses."""
-        self.wires(q=blocks, c=c)
-        self._unit.extra = {"ancilla": num(ancilla), "logical_ancilla": num(logical_ancilla)}
+        unit = self._bands(LogicData=blocks, c=c, ancilla=ancilla)
+        unit.extra = {"logical_ancilla": natural(logical_ancilla)}
 
     def alloc(self, band: Band) -> None:
         """Bring a band of fresh ancillas, or of ancilla blocks, online."""
@@ -199,12 +202,19 @@ class Qec(Source):
         `term` takes `v < bound` and returns a stored record and a number: the record is read where
         it is 1 and left out where it is 0.
         """
-        v = variable_of(term)
-        record, mask = term(Num(v))
+        v, (record, mask) = bind(term, num(bound))
         self._say(
             f"parity {_band(into)} <- ⊕ {v} < {num(bound).within(TENSOR)} . "
             f"({_records(record)} ∧ {num(mask).within(TENSOR)})"
         )
+
+    # Blocks.
+
+    @opens_block
+    def loop(self, low, high) -> Iterator[Num]:
+        """Repeat the block for `low ≤ v < high`; the block receives `v`."""
+        with self._counted(low, high) as v:
+            yield v
 
     @opens_block
     def when(self, records: Band | Stored) -> Iterator[None]:
@@ -236,26 +246,24 @@ class Qec(Source):
         listed = ", ".join(num(place).text for place in places)
         self._say(f"{gadget.name}({listed}, LogicData, LogicalAncilla)")
 
-    def _say(self, text: str) -> None:
+    def _say(self, text: str) -> list[str]:
         if self._unit is not None and self._unit.kind == "gadget":
             text = _moved(text)
-        super()._say(text)
+        return super()._say(text)
 
     def _preamble(self) -> list[str]:
         from .toolchain import code_definitions
 
-        return [code_definitions(self.chosen_code, self._factors)]
+        return [*super()._preamble(), code_definitions(self.chosen_code, self._factors)]
 
     def _head(self, unit: Unit) -> str:
         code = "Surface" if self.chosen_code.family == "surface" else self.chosen_code.family
-        blocks, spare = unit.wires.text, unit.extra["logical_ancilla"].text
-        ancilla = unit.extra["ancilla"].text
-        bands = f"[LogicData: {blocks}, c: {unit.records.text}, ancilla: {ancilla}]"
+        blocks, spare = unit.bands["LogicData"].text, unit.extra["logical_ancilla"].text
         registers = f"{code}[{blocks}] LogicData, {code}[{spare}] LogicalAncilla"
         if unit.kind == "program":
-            return f"program{bands} ({registers})"
+            return f"program[{unit.sizes()}] ({registers})"
         formals = ", ".join((*unit.formals, *PLACES.values(), registers))
-        return f"gadget {unit.name}{bands}({formals})"
+        return f"gadget {unit.name}[{unit.sizes()}]({formals})"
 
 
 def _moved(text: str) -> str:

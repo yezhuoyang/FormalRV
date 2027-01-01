@@ -6,9 +6,7 @@ import difflib
 import inspect
 from collections.abc import Callable, Iterable, Mapping
 
-from .expr import Term
-
-RESERVED = frozenset("q c t ctrl dim".split())
+from .expr import RESERVED, Term
 
 
 def check_name(name: str) -> str:
@@ -41,15 +39,24 @@ def absent(name: str, owner: str, names: Iterable[str], elsewhere: Mapping[str, 
 
 
 class Names:
-    """A header line such as `params n, a`: `names.n` declares `n` and returns it."""
+    """A header line such as `params n, a`: `names.n` declares `n` and returns it.
 
-    def __init__(self, make: Callable[[str], Term]):
+    `hidden` gives the names that mean something else at the place of the program being written.
+    """
+
+    def __init__(self, make: Callable[[str], Term], hidden: Callable[[], Iterable[str]] = tuple):
         self._make = make
+        self._hidden = hidden
         self._terms: dict[str, Term] = {}
 
     def __getattr__(self, name: str) -> Term:
         if name.startswith("_"):
             raise AttributeError(name)
+        if name in self._hidden():
+            raise NameError(
+                f"`{name}` is a formal of the gadget or the variable of a loop here; rename the "
+                f"formal, or write `{name} = prog.param.{name}` before the loop"
+            )
         if name not in self._terms:
             self._terms[name] = self._make(check_name(name))
         return self._terms[name]

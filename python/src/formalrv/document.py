@@ -4,10 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from .names import absent
 from .web import Shown, page
+
+if TYPE_CHECKING:
+    from .codes import Code
+    from .compilation import Compilation
+    from .explorer import Explorer
 
 LAYERS = ("prog", "qppm", "qec", "sysprog")
 SHORT = 60  # lines of a program that are shown with its name
@@ -60,7 +65,9 @@ class Document(Shown):
         target.write_text(self.source(), encoding="utf-8", newline="\n")
         return target
 
-    def compile(self, machine=None, *, code=None, point: Mapping | None = None):
+    def compile(
+        self, machine=None, *, code: Code | None = None, point: Mapping | None = None
+    ) -> Compilation:
         """Compile down the stack and check the result.
 
         Without a machine the compilation ends at codes and lattice surgery.  With one it goes on
@@ -73,7 +80,7 @@ class Document(Shown):
         __tracebackhide__ = True
         return compile_document(self, machine=machine, code=code, point=point)
 
-    def explore(self, machine=None, *, point: Mapping | None = None):
+    def explore(self, machine=None, *, point: Mapping | None = None) -> Explorer:
         """Open the program in the live Explorer: edit it, compile it, step through every pass.
 
         In a notebook the Explorer appears in the cell; elsewhere, `prog.explore(machine).show()`.
