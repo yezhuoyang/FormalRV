@@ -70,29 +70,33 @@ def call(
     `variables` are added to those of the environment, and `limit` is in seconds.
     """
     start = time.monotonic()
-    with subprocess.Popen(
-        command,
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        encoding="utf-8",
-        errors="replace",
-        cwd=folder,
-        env={**os.environ, **(variables or {})},
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-    ) as process:
+    with (
+        tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as out,
+        tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as err,
+    ):
+        process = subprocess.Popen(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=err,
+            cwd=folder,
+            env={**os.environ, **(variables or {})},
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
         try:
-            while True:
-                try:  # short waits: else Windows keeps an interrupt back until the program ends
-                    out, err = process.communicate(timeout=0.1)
-                    return subprocess.CompletedProcess(command, process.returncode, out, err)
-                except subprocess.TimeoutExpired:
-                    if limit is not None and time.monotonic() - start > limit:
-                        raise
+            # Not `communicate` or `wait`: on Windows, before Python 3.12, they keep an interrupt
+            # back until the program ends.
+            while process.poll() is None:
+                if limit is not None and time.monotonic() - start > limit:
+                    raise subprocess.TimeoutExpired(command, limit)
+                time.sleep(0.02)
         except BaseException:
             process.kill()
-            process.wait()  # `Popen` itself does not wait after an interrupt
+            process.wait()
             raise
+        out.seek(0)
+        err.seek(0)
+        return subprocess.CompletedProcess(command, process.returncode, out.read(), err.read())
 
 
 def run(name: str, *arguments, limit: float | None = None) -> subprocess.CompletedProcess[str]:
