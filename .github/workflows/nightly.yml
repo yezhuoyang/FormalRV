@@ -1,4 +1,5 @@
-# New random programs every night.  A failure prints the seed, and `fuzz.exe --seed N --count 1 --show` the program.
+# Every night: new random programs, and the tests with the newest versions of the OCaml packages.  A failure of a random
+# program prints the seed, and `fuzz.exe --seed N --count 1 --show` the program.
 name: Nightly
 
 on:
@@ -16,3 +17,13 @@ jobs:
       seed: ${{ github.run_id }}
       front_end: 20000
       every_stage: 400
+
+  newest-packages-compiler:
+    uses: ./.github/workflows/compiler.yml
+    with:
+      newest: true
+
+  newest-packages-vm:
+    uses: ./.github/workflows/vm.yml
+    with:
+      newest: true

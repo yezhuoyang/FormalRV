@@ -1,11 +1,12 @@
-# OCaml 5.3 with the packages the compiler and the resource VM need.  OCaml 4.14 does not compile with the C
-# compiler of the current ubuntu-latest image.
+# OCaml 5.3 with the packages the compiler and the resource VM need, in fixed versions: the result of a pull request
+# depends on the change alone.  nightly.yml asks for the newest versions; when they pass there, raise the ones below.
+# OCaml 4.14 does not compile with the C compiler of the current ubuntu-latest image.
 name: OCaml
-description: OCaml 5.3 with dune, zarith, yojson and any further packages
+description: OCaml 5.3 with dune, zarith and yojson
 inputs:
-  packages:
-    description: Further opam packages
-    default: ""
+  newest:
+    description: "true: the newest version of every package"
+    default: "false"
 runs:
   using: composite
   steps:
@@ -16,4 +17,10 @@ runs:
       run: |
         if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y libgmp-dev; fi
         if [ "$RUNNER_OS" = macOS ]; then brew list gmp > /dev/null 2>&1 || brew install gmp; fi
-        opam install --yes dune zarith yojson ${{ inputs.packages }}
+        if [ "$NEWEST" = true ]; then
+          opam install --yes dune zarith yojson
+        else
+          opam install --yes dune.3.26.0 zarith.1.14 yojson.3.0.0
+        fi
+      env:
+        NEWEST: ${{ inputs.newest }}
