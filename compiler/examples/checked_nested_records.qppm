@@ -1,8 +1,0 @@
-code surface d=1
-params n
-program[q: 1, c: 1]:
-  for 0 <= i < n:
-    for 0 <= j < i + 1:
-      measure Z data[0] -> c[0]
-      when c[0]:
-        measure Z data[0] -> m[0]
