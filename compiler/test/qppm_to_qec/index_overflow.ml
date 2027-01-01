@@ -8,6 +8,11 @@ let refused name action =
   | exception Lowering_context.Refuse1 _ -> ()
 
 let () =
+  let message action = match action () with _ -> "" | exception Gexpr.Refused said -> said in
+  assert (
+    message (fun () -> checked_mul 2 max_int)
+    = Printf.sprintf "2 * %d overflows: the largest number the compiler computes with is %d" max_int max_int);
+  assert (message (fun () -> checked_add (-1) 2) = "-1 + 2 has a negative operand");
   let huge = Pow (Lit 2, Lit Sys.int_size) in
   refused "literal addition" (fun () -> fold (Add (Lit max_int, Lit 1)));
   refused "trailing literal" (fun () -> fold (Add (Add (Var "n", Lit max_int), Lit 1)));

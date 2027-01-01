@@ -11,10 +11,10 @@ import formalrv as frv
 from formalrv import CompileError, Document, c, machines
 
 
-def program(write, *, q=3, records=2):
+def program(write, *, q=3, records=2, distance=3):
     """A program whose statements `write` records."""
     prog = frv.Prog()
-    prog.code(frv.surface(d=3))
+    prog.code(frv.surface(distance))
 
     @prog.program
     def main():
@@ -37,6 +37,11 @@ def branch(prog, condition):
 def loop(prog, low, high):
     with prog.loop(low, high) as i:
         prog.x(i)
+
+
+def toffolis(prog, number):
+    with prog.loop(0, number):
+        prog.ccx(0, 1, 2)
 
 
 def twice(prog):
@@ -66,6 +71,7 @@ def python_loop(prog):
         (lambda prog: prog.x(frv.q[0:2]), TypeError, "q[0, 2) is not a wire or a size"),
         (lambda prog: conditional(prog, c[0] == 1), TypeError, "write c[0]"),
         (lambda prog: branch(prog, c[0] == 1), TypeError, "`with prog.when(c[0]):`; if_() is"),
+        (lambda prog: bool(c[0]), TypeError, "`with prog.when(c[0]):` on a record"),
         (lambda prog: prog.call(prog), TypeError, "<Prog: a .prog program of 2 lines> is not"),
         (lambda prog: prog.measure(0, into=1), TypeError, "write c[0]"),
         (lambda prog: prog.measure(0, into=c[-1]), ValueError, "-1 is negative"),
@@ -98,6 +104,36 @@ def test_the_compiler_refuses_and_names_the_line(toolchain, write, message):
     with pytest.raises(CompileError, match=re.escape(message)) as refused:
         prog.compile(machines.EXAMPLE)
     assert str(refused.value).startswith("main (test_mistakes.py, line ")
+
+
+@pytest.mark.parametrize("code", ["surface", 3])
+def test_a_code_that_is_none(code):
+    with pytest.raises(TypeError, match=re.escape(f"{code!r} is not a code; write code=frv.surf")):
+        program(lambda prog: prog.x(0)).compile(machines.EXAMPLE, code=code)
+
+
+def test_a_machine_for_another_distance(toolchain):
+    prog = program(lambda prog: prog.rz(0, 3), distance=4)
+    with pytest.raises(CompileError, match=re.escape("`frv.machines.example(d * d)` is the")):
+        prog.compile(machines.EXAMPLE)
+    assert prog.compile(machines.example(4 * 4)).verdict.valid
+
+
+def test_the_example_machine_grows_with_the_block(toolchain):
+    """A merge at distance 11 needs more qubits in a microsecond than `EXAMPLE` delivers."""
+    assert machines.example(9) == machines.EXAMPLE
+
+    def write(prog):
+        prog.h(0)
+        prog.cx(0, 1)
+
+    done = program(write, distance=11).compile(machines.example(11 * 11))
+    assert done.verdict.valid
+
+
+def test_a_number_above_the_largest(toolchain):
+    with pytest.raises(CompileError, match=r"1000000000000 \* \d+ overflows: the largest number"):
+        program(lambda prog: toffolis(prog, 10**12)).compile(machines.EXAMPLE)
 
 
 def test_of_two_writes_the_second_is_named(toolchain):

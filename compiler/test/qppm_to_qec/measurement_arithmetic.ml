@@ -16,7 +16,7 @@ let compile code program =
 
 let refused label run =
   let check reason =
-    let needle = "multiplication overflow" in
+    let needle = "overflows: the largest number" in
     let rec contains i =
       i + String.length needle <= String.length reason
       && (String.sub reason i (String.length needle) = needle || contains (i + 1))

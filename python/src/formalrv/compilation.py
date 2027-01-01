@@ -57,8 +57,13 @@ STAGE_TITLES = {
     "qec-sysprog": ".qec → .sysprog",
     "vm": "resource VM",
 }
-# What the VM says in few words, and how to repair it.
+# What a tool says in few words, and how to repair it.
+OTHER_CODE = "the machine is for another code"
 IN_FULL = {
+    OTHER_CODE: (
+        f"{OTHER_CODE} (in Python, `frv.machines.example(d * d)` is the example machine for the "
+        "surface code at distance d)"
+    ),
     "missing spec program": (
         "the program states no resources, and the resource VM checks the run against them: write "
         "`spec program:` with a line such as `resource { qubits: 2 total, runtime: 2175 ns }` (in "
@@ -333,6 +338,7 @@ class _Run:
     ) -> None:
         """Add a message about a stage, with the line of the layer that it names."""
         line = line or _line_named(message, self.trace["layers"][layer])
+        message = message.replace(OTHER_CODE, IN_FULL[OTHER_CODE])
         one = {"stage": stage, "severity": severity, "code": code, "message": message}
         self.trace["diagnostics"].append(one | {"layer": layer, "line": line})
 
@@ -512,7 +518,11 @@ def inputs_of(point: Mapping | None) -> str:
 
 def chosen_code(code: Code | None) -> dict[str, Any]:
     """A code as the choices of `compile_text`; none for the code of the program itself."""
-    return {} if code is None else {"code": code.family, "distance": code.distance}
+    if code is None:
+        return {}
+    if not isinstance(code, Code):
+        raise TypeError(f"{code!r} is not a code; write code=frv.surface(d=3)")
+    return {"code": code.family, "distance": code.distance}
 
 
 def compile_document(
