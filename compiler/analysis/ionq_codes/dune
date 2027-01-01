@@ -7,7 +7,7 @@
 (test
  (name ionq_code_cases)
  (modules ionq_code_cases)
- (libraries ionq_codes formalrv_compile)
+ (libraries formalrv_compile ionq_codes test_support)
  (deps (universe)))
 
 (executable

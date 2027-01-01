@@ -112,24 +112,8 @@ let lines s = String.split_on_char '\n' s
 
 (* the literal periods of the merges' round loops (r = 5 trips) *)
 let periods listing =
-  let key = " < 5 every " in
   List.filter_map
-    (fun l ->
-      if (not (has "rv_s" l)) || not (has key l) then None
-      else
-        let rec find i =
-          if i + String.length key > String.length l then None
-          else if String.sub l i (String.length key) = key then Some (i + String.length key)
-          else find (i + 1)
-        in
-        Option.bind (find 0) (fun i ->
-            let j = ref i in
-            while !j < String.length l && l.[!j] >= '0' && l.[!j] <= '9' do
-              incr j
-            done;
-            if !j + 3 <= String.length l && String.sub l !j 3 = " ns" then
-              int_of_string_opt (String.sub l i (!j - i))
-            else None))
+    (fun l -> if has "rv_s" l then Test_support.number_after ~unit:" ns" l " < 5 every " else None)
     (lines listing)
 
 (* the prover on its own *)

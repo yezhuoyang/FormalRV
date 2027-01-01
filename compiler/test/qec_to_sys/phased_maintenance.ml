@@ -11,23 +11,8 @@ open Formalrv_compile
 open Gexpr
 
 let check label ok = if not ok then failwith ("phased maintenance: " ^ label)
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
-
-(* the text after the first [needle], up to the end of its line *)
-let line_after text needle =
-  let n = String.length needle in
-  let rec go i =
-    if i + n > String.length text then failwith ("phased maintenance: no " ^ needle)
-    else if String.sub text i n = needle then
-      let j = try String.index_from text (i + n) '\n' with Not_found -> String.length text in
-      String.sub text (i + n) (j - i - n)
-    else go (i + 1)
-  in
-  go 0
+let has = Test_support.contains
+let line_after = Test_support.line_after
 
 (* the integer after `key: ` in a resource line *)
 let field line key =
@@ -278,15 +263,7 @@ let () =
              (String.split_on_char '\n' text))
         |> fun s ->
         List.fold_left
-          (fun s (a, b) ->
-            let la = String.length a in
-            let rec go i =
-              if i + la > String.length s then s
-              else if String.sub s i la = a then
-                String.sub s 0 i ^ b ^ String.sub s (i + la) (String.length s - i - la)
-              else go (i + 1)
-            in
-            go 0)
+          (fun s (a, b) -> Test_support.replace a b s)
           s
           [
             ("LogicData: 1, c: 0, ancilla: 142*rounds", "LogicData: 2, c: 0, ancilla: 128*rounds");

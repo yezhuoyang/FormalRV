@@ -62,17 +62,7 @@ let runtime file =
       (Qec_text_input.parse (strip (Qec_print.render file)))
   in
   let text = Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file in
-  let rec find = function
-    | "spec program:" :: r :: _ -> r
-    | _ :: rest -> find rest
-    | [] -> failwith "no program contract"
-  in
-  let line = find (String.split_on_char '\n' text) in
-  let key = "runtime: " in
-  let rec at i = if String.sub line i (String.length key) = key then i + String.length key else at (i + 1) in
-  let i = at 0 in
-  let j = String.index_from line i ' ' in
-  (int_of_string (String.sub line i (j - i)), text)
+  (Test_support.resource text "program" "runtime", text)
 
 let write path text =
   let oc = open_out_bin path in

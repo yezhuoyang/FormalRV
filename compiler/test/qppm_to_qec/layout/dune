@@ -3,4 +3,4 @@
   multicode_examples site_facts_tests symbolic_layouts)
  (deps ../../fixtures/yoked/YokedSurface2D_d3_w4.qec
        (glob_files ../../../examples/multicode/*.{qppm,layout}))
- (libraries formalrv_compile sys_statevector))
+ (libraries formalrv_compile sys_statevector test_support))

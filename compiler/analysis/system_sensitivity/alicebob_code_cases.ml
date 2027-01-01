@@ -10,11 +10,7 @@ open Formalrv_compile
 open Alicebob_code
 
 let require name condition = if not condition then failwith name
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let () =
   List.iter

@@ -83,18 +83,7 @@ let compile tag qec opts =
 let lines text = String.split_on_char '\n' text
 
 (* the `spec NAME:` resource line's `gates: N total` *)
-let gates_of name text =
-  let rec go = function
-    | l :: r :: _ when l = "spec " ^ name ^ ":" ->
-        let key = "gates: " in
-        let n = String.length key in
-        let rec at i = if String.sub r i n = key then i + n else at (i + 1) in
-        let i = at 0 in
-        int_of_string (String.sub r i (String.index_from r i ' ' - i))
-    | _ :: rest -> go rest
-    | [] -> failwith ("no spec " ^ name)
-  in
-  go (lines text)
+let gates_of name text = Test_support.resource text name "gates"
 
 (* a decode at a gadget's top level that starts before its window: `  @T ns ... streamed  window_ns=W` *)
 let early_streamed text =
@@ -104,11 +93,7 @@ let early_streamed text =
       && (not (starts "   " l))
       && contains "streamed" l && contains "window_ns=" l
       &&
-      try
-        Scanf.sscanf l "  @%d ns" (fun t ->
-            let k = "window_ns=" in
-            let rec at i = if String.sub l i (String.length k) = k then i + String.length k else at (i + 1) in
-            Scanf.sscanf (String.sub l (at 0) (String.length l - at 0)) "%d" (fun w -> t < w))
+      try Scanf.sscanf l "  @%d ns" (fun t -> t < Option.get (Test_support.number_after l "window_ns="))
       with _ -> false)
     (lines text)
 

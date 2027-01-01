@@ -66,10 +66,7 @@ let nested : string =
         "os"
     @ [ "" ])
 
-let has (s : string) (sub : string) : bool =
-  let n = String.length s and m = String.length sub in
-  let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let () =
   let base = [ "pack-calls"; "pack-loops"; "pipeline-loops" ] in

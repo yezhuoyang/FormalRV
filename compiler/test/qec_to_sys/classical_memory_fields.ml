@@ -16,11 +16,8 @@ let refused label fragment action =
   match action () with
   | _ -> failwith ("accepted " ^ label)
   | exception Machine_decl.Bad message ->
-      let n = String.length fragment in
-      let rec find i =
-        i + n <= String.length message && (String.sub message i n = fragment || find (i + 1))
-      in
-      if not (find 0) then failwith (label ^ ": refused with `" ^ message ^ "`")
+      if not (Test_support.contains message fragment) then
+        failwith (label ^ ": refused with `" ^ message ^ "`")
 
 let () =
   (* Undeclared: the printer reproduces the declaration, with nothing added. *)

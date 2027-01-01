@@ -12,32 +12,12 @@ let check name ok =
     Printf.printf "FAIL %s\n%!" name)
   else Printf.printf "ok   %s\n%!" name
 
-let has s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
-
-let count s sub =
-  let n = String.length sub in
-  let rec go i acc =
-    if i + n > String.length s then acc else go (i + 1) (if String.sub s i n = sub then acc + 1 else acc)
-  in
-  go 0 0
+let has = Test_support.contains
+let count = Test_support.count
 
 (* the first [a] of a text replaced by [b], and every [a] *)
-let replace a b text =
-  let n = String.length a in
-  let rec go i =
-    if i + n > String.length text then text
-    else if String.sub text i n = a then
-      String.sub text 0 i ^ b ^ String.sub text (i + n) (String.length text - i - n)
-    else go (i + 1)
-  in
-  go 0
-
-let rec replace_all a b text =
-  let t = replace a b text in
-  if t = text then text else replace_all a b t
+let replace = Test_support.replace
+let rec replace_all a b text = if has text a then replace_all a b (replace a b text) else text
 
 let admit text =
   let f = Qec_text_input.parse text in
@@ -114,10 +94,7 @@ let staged ?also ?(opts = []) label n text =
     match also with
     | None -> spec_text
     | Some g ->
-        let at =
-          let rec go i = if String.sub spec_text i 12 = "spec toyAdd:" then i else go (i + 1) in
-          go 0
-        in
+        let at = Option.get (Test_support.position spec_text "spec toyAdd:") in
         let mine = String.sub spec_text at (String.length spec_text - at) in
         spec_text ^ "spec " ^ g ^ String.sub mine 11 (String.length mine - 11)
   in

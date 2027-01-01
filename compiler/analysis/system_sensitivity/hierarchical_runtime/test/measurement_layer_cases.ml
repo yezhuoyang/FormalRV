@@ -711,11 +711,7 @@ let () =
     | v -> check (Printf.sprintf "the guard rule refuses %s: accepted (%d)" name v) false
     | exception Invalid_argument m ->
         let prefix = "longest path: a unit under a guard writes a record the guard reads: " in
-        let has sub =
-          let n = String.length sub and k = String.length m in
-          let rec at i = i + n <= k && (String.sub m i n = sub || at (i + 1)) in
-          at 0
-        in
+        let has = Test_support.contains m in
         check
           (Printf.sprintf "the guard rule refuses %s, naming %S (got: %s)" name names m)
           (String.starts_with ~prefix m && has names)

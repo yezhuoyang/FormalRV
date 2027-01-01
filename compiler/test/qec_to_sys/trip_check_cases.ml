@@ -34,10 +34,7 @@ let trips ?(gadgets = []) (body : S.prog) : Trip_order.report =
   Gexpr.with_physical_fold_cache (fun () -> Trip_order.c6_trips ~dur rep "cases" body);
   rep
 
-let has (s : string) (sub : string) : bool =
-  let n = String.length s and m = String.length sub in
-  let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let h ~(at : int) (address : idx) : S.prog =
   S.Op

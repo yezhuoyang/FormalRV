@@ -22,14 +22,7 @@ let () =
   in
   let file = (Rules1.compile surface source).Rules1.file in
   let text = Qec_print.render file in
-  let count sub =
-    let n = String.length sub in
-    let rec go i acc =
-      if i + n > String.length text then acc
-      else go (i + 1) (if String.sub text i n = sub then acc + 1 else acc)
-    in
-    go 0 0
-  in
+  let count = Test_support.count text in
   check "every extraction and decode of a merge runs 2 rounds" (count "rounds=2" > 0 && count "rounds=3" = 0);
   let machine =
     String.concat ""

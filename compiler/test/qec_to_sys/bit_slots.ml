@@ -114,15 +114,7 @@ let compile opts =
 let lines s = String.split_on_char '\n' s
 
 (* the part of a loop's header after ` step `, and the part of a gadget's header after ` spans ` *)
-let after key l =
-  let n = String.length key in
-  let rec go i =
-    if i + n > String.length l then None
-    else if String.sub l i n = key then Some (String.sub l (i + n) (String.length l - i - n))
-    else go (i + 1)
-  in
-  go 0
-
+let after key l = Test_support.after l key
 let reads_table s = has "T[" s
 let steps listing = List.filter_map (after " step ") (List.filter (fun l -> has "for " l) (lines listing))
 let spans listing = List.filter_map (after " spans ") (List.filter (fun l -> has "gadget " l) (lines listing))
@@ -133,13 +125,7 @@ let stamp_exprs listing =
     (fun l ->
       let l = String.trim l in
       if String.length l > 0 && l.[0] = '@' then
-        let key = " ns  " and n = 5 in
-        let rec go i =
-          if i + n > String.length l then Some l
-          else if String.sub l i n = key then Some (String.sub l 0 i)
-          else go (i + 1)
-        in
-        go 0
+        match Test_support.position l " ns  " with Some i -> Some (String.sub l 0 i) | None -> Some l
       else None)
     (lines listing)
 

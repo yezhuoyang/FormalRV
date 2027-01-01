@@ -27,19 +27,8 @@ let check label ok =
     Printf.printf "FAIL merge phase: %s\n" label;
     exit 1)
 
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
-
-let count text needle =
-  let n = String.length needle in
-  let rec go i acc =
-    if i + n > String.length text then acc
-    else go (i + 1) (if String.sub text i n = needle then acc + 1 else acc)
-  in
-  go 0 0
-
+let has = Test_support.contains
+let count = Test_support.count
 let raises f = match f () with _ -> false | exception _ -> true
 
 let machine_text =
@@ -83,15 +72,7 @@ let compile text =
   Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "route-rounds"; "colour-rounds" ]
     ~machine:(Sysc_machine.of_text machine_text) ~spec_text (Qec_text_input.parse text)
 
-let replace text a b =
-  let n = String.length a in
-  let rec go i =
-    if i + n > String.length text then failwith ("merge phase: no " ^ a)
-    else if String.sub text i n = a then
-      String.sub text 0 i ^ b ^ String.sub text (i + n) (String.length text - i - n)
-    else go (i + 1)
-  in
-  go 0
+let replace text a b = Test_support.replace a b text
 
 let () =
   let fixture =

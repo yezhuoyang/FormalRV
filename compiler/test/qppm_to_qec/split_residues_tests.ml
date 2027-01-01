@@ -63,11 +63,7 @@ let () =
   let names = List.map (fun g -> g.gname) rewritten.gadgets in
   let copies = List.filter (fun n -> String.length n > 8 && String.sub n 0 8 = "choose__") names in
   check "four copies of the choosing gadget (m parity x pass)" (List.length copies >= 4);
-  let contains s sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-    go 0
-  in
+  let contains = Test_support.contains in
   let both = List.filter (fun n -> contains n "m_r" && contains n "pass_v") copies in
   check "copies with both facts exist" (List.length both = 4);
   List.iter

@@ -1,11 +1,7 @@
 (* A one-gadget program cut from a stored `.qec` stage, for tests that compile one gadget of a paper
    (test/qec_to_sys/patch_loads.ml, test/qppm_passes/compose_interactions.ml). *)
 
-let contains (sub : string) (s : string) : bool =
-  let n = String.length sub and m = String.length s in
-  let rec go i = i + n <= m && (String.sub s i n = sub || go (i + 1)) in
-  go 0
-
+let contains sub s = Test_support.contains s sub
 let starts p l = String.length l >= String.length p && String.sub l 0 (String.length p) = p
 
 (* the stage's header, one gadget, and the program line with one call of it *)

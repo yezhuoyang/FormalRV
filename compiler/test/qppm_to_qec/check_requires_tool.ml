@@ -9,11 +9,7 @@
 open Formalrv_compile
 
 let check label ok = if not ok then failwith ("check_qec_requires: " ^ label)
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let symbolic_src =
   "params hot, m\n\
@@ -103,15 +99,7 @@ let () =
       ]
   in
   let old_line = "  requires 0 < hot \xe2\x88\xa7 hot < hot + 2*m\n" in
-  let k =
-    let n = String.length old_line in
-    let rec go i = if String.sub qec i n = old_line then i else go (i + 1) in
-    go 0
-  in
-  let more =
-    String.sub qec 0 k ^ "  requires " ^ extra ^ "\n"
-    ^ String.sub qec (k + String.length old_line) (String.length qec - k - String.length old_line)
-  in
+  let more = Test_support.replace old_line ("  requires " ^ extra ^ "\n") qec in
   write "requires_more.qec" more;
   let code, out = run "more" "requires_more.qec" "hot=3\nm=5\nU=[1,2,3]\nT=bound[3,0,4]\n" in
   check "more: a conjunct fails, so exit 1" (code = 1);

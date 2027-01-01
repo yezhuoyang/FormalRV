@@ -4,7 +4,7 @@
   packed_code_checks public_frames requires_defines spec_slicing sys_print)
  (modules :standard \
   external_codes_cli)
- (libraries formalrv_compile unix))
+ (libraries formalrv_compile test_support unix))
 
 (test
  (name external_codes_cli)

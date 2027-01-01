@@ -29,11 +29,7 @@ let () =
   let m = Sysc_machine.of_text complete in
   if m.gate1q_ns <> 25 then failwith "the authored machine did not reach the compiler";
   let block = String.concat "\n" (Machine_text.machine_block m) in
-  let has fragment =
-    let n = String.length fragment in
-    let rec go i = i + n <= String.length block && (String.sub block i n = fragment || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains block in
   List.iter
     (fun field -> if not (has field) then failwith ("missing emitted " ^ field))
     [

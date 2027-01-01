@@ -26,11 +26,7 @@ let rec statements = function
   | ForRange (_, _, _, b) | Guard (_, b) -> statements b
 
 let read_file = Artifact_io.read_file
-
-let contains text sub =
-  let n = String.length text and m = String.length sub in
-  let rec at i = i + m <= n && (String.sub text i m = sub || at (i + 1)) in
-  at 0
+let contains = Test_support.contains
 
 (* the refusals counted, so that a test can report how many it saw *)
 let refusals = ref 0

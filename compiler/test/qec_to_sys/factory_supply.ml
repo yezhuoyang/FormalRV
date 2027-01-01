@@ -79,25 +79,8 @@ let listing ?(opts = base) text =
   in
   Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file
 
-let contract_of text =
-  let rec find = function
-    | "spec program:" :: r :: _ -> r
-    | _ :: rest -> find rest
-    | [] -> failwith "no program contract"
-  in
-  find (String.split_on_char '\n' text)
-
-let field text key =
-  let line = contract_of text and key = key ^ ": " in
-  let rec at i = if String.sub line i (String.length key) = key then i + String.length key else at (i + 1) in
-  let i = at 0 in
-  int_of_string (String.sub line i (String.index_from line i ' ' - i))
-
-let holds s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
-
+let field text key = Test_support.resource text "program" key
+let holds = Test_support.contains
 let refused f = match f () with exception Sysc_ir.Refused _ -> true | _ -> false
 
 let write path text =

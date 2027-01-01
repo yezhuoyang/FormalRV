@@ -4,12 +4,8 @@ open Qppm_ast
 let require label ok = if not ok then failwith ("duplicate gadgets: " ^ label)
 
 let diagnostic reason =
-  let needle = "duplicate gadget declaration `choose`" in
-  let rec at i =
-    i + String.length needle <= String.length reason
-    && (String.sub reason i (String.length needle) = needle || at (i + 1))
-  in
-  require ("specific diagnostic: " ^ reason) (at 0)
+  require ("specific diagnostic: " ^ reason)
+    (Test_support.contains reason "duplicate gadget declaration `choose`")
 
 let () =
   let text = Artifact_io.read_file Sys.argv.(1) in

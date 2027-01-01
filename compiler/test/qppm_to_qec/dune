@@ -90,7 +90,7 @@
 (executable
  (name recursive_contract_tests)
  (modules recursive_contract_tests)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (executable
  (name recursive_layout)
@@ -105,7 +105,7 @@
 (executable
  (name duplicate_gadgets)
  (modules duplicate_gadgets)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name power_associativity)
@@ -123,7 +123,7 @@
  (name transfer_protocol)
  (modules transfer_protocol)
  (deps ../../examples/multicode/transfer.qppm ../../examples/multicode/streaming.qppm)
- (libraries formalrv_compile sys_statevector)
+ (libraries formalrv_compile sys_statevector test_support)
  (action (run %{test} %{dep:../../examples/multicode/transfer.qppm})))
 
 (test

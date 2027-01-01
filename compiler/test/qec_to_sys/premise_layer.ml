@@ -127,11 +127,7 @@ let () =
   check "on: fewer measurements than off (the merge's are replaced)"
     (count (Measure BX) on + count (Measure BZ) on < count (Measure BX) off + count (Measure BZ) off);
   let text = Sys_render.render on in
-  let has s =
-    let n = String.length s in
-    let rec go i = i + n <= String.length text && (String.sub text i n = s || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains text in
   check "the listing prints the premise back" (has "spec premise.bridged_measure:");
   check "the listing prints its source" (has "source \"test paper, line 1: the construction in one cycle\"");
   check "the listing prints the operation" (has "premise  name=bridged_measure");
@@ -156,11 +152,7 @@ let () =
       ~each:[ ("a", f 3_000_000 10) ]
       ~all:(f 2_000_000 9) ()
   in
-  let has_t s =
-    let n = String.length s in
-    let rec go i = i + n <= String.length t && (String.sub t i n = s || go (i + 1)) in
-    go 0
-  in
+  let has_t = Test_support.contains t in
   check "attribution: a premise's share of the gap (5 ms ours, 1 ms the paper's, 3 ms granted: 50%)"
     (has_t "| ours | a | 3.000 ms | 10 | 50.0% |");
   check "attribution: all granted (2 ms: 75%)" (has_t "| 2.000 ms | 9 | 75.0% |");
@@ -466,13 +458,8 @@ let () =
       (* a transversal CX between two data blocks is followed by one SE round of each block
          (`transversal CX c t; extract c; extract t`): the target's round is premised too *)
       let header = "program[LogicData: 2, c: 112, ancilla: 126]" in
-      let at =
-        let rec find i = if String.sub text i (String.length header) = header then i else find (i + 1) in
-        find 0
-      in
       let text2 =
-        String.sub text 0 at ^ "program[LogicData: 2, c: 128, ancilla: 142]"
-        ^ String.sub text (at + String.length header) (String.length text - at - String.length header)
+        Test_support.replace header "program[LogicData: 2, c: 128, ancilla: 142]" text
         ^ String.concat "\n"
             [
               "  transversal CX LogicData[0] LogicData[1]";

@@ -45,13 +45,7 @@ let product_of_label (l : string) : (Qppm_ast.pkind * int) list =
          | _ -> None))
 
 let is_ok = function Ok () -> true | Error _ -> false
-
-let fails_with needle = function
-  | Ok () -> false
-  | Error (m : string) ->
-      let n = String.length needle and l = String.length m in
-      let rec go i = i + n <= l && (String.sub m i n = needle || go (i + 1)) in
-      go 0
+let fails_with needle = function Ok () -> false | Error m -> Test_support.contains m needle
 
 let () =
   (* 1. The blocks. *)

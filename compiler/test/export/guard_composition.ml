@@ -36,11 +36,7 @@ let loop_return_controls (source : Qppm_ast.qppm_file) =
   | _ -> failwith "guarded-loop return exposed an uncertain ancilla port"
   | exception Lowering_context.Refuse1 reason ->
       let needle = "escaping loop/branch preparation" in
-      let rec contains i =
-        i + String.length needle <= String.length reason
-        && (String.sub reason i (String.length needle) = needle || contains (i + 1))
-      in
-      if not (contains 0) then failwith ("unexpected loop-return refusal: " ^ reason));
+      if not (Test_support.contains reason needle) then failwith ("unexpected loop-return refusal: " ^ reason));
   let restored = compile (seq_all [ loop; PrepMagic (TState, Gexpr.Lit 0); frame ]) in
   if restored.refusals <> [] then failwith "definite post-loop preparation was refused";
   let rec correct_frame = function
@@ -63,11 +59,8 @@ let choice_return_controls (source : Qppm_ast.qppm_file) =
   | _ -> failwith "nested choice return exposed an uncertain ancilla port"
   | exception Lowering_context.Refuse1 reason ->
       let needle = "runtime-guarded preparation requires guarded lifetime/state selection" in
-      let rec contains i =
-        i + String.length needle <= String.length reason
-        && (String.sub reason i (String.length needle) = needle || contains (i + 1))
-      in
-      if not (contains 0) then failwith ("unexpected choice-return refusal: " ^ reason));
+      if not (Test_support.contains reason needle) then
+        failwith ("unexpected choice-return refusal: " ^ reason));
   if (compile 1).refusals <> [] then failwith "nested choice return refused the definitely restored port"
 
 let () =

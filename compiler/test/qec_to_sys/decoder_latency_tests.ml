@@ -13,11 +13,7 @@ let check what ok =
     Printf.printf "FAIL %s\n" what)
   else Printf.printf "ok   %s\n" what
 
-let has s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
-
+let has = Test_support.contains
 let latency f n = Decoder_latency.eval (Decoder_latency.parse f) n
 let refused f = match Decoder_latency.parse f with _ -> false | exception Decoder_latency.Bad _ -> true
 

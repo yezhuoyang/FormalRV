@@ -14,11 +14,7 @@ let refuses fragment run =
   match run () with
   | _ -> failwith ("accepted: " ^ fragment)
   | (exception Lowering_context.Refuse1 reason) | (exception Recursive_contract.Refused reason) ->
-      let n = String.length fragment in
-      let rec contains i =
-        i + n <= String.length reason && (String.sub reason i n = fragment || contains (i + 1))
-      in
-      require ("wrong diagnostic: " ^ reason) (contains 0)
+      require ("wrong diagnostic: " ^ reason) (Test_support.contains reason fragment)
 
 let () =
   (* The reader accepts program syntax; the emitter's trailing count ledger is metadata. *)

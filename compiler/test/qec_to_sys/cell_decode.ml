@@ -139,11 +139,7 @@ let round_span (f : sys_file) (suffix : string) : int =
       exit 1
 
 let z a b = Code.uniform Code.PZ [ a; b ]
-
-let has (l : string) (s : string) : bool =
-  let n = String.length s in
-  let rec at i = i + n <= String.length l && (String.sub l i n = s || at (i + 1)) in
-  at 0
+let has = Test_support.contains
 
 (* the period of the one loop of cell jobs, and how long one of its jobs holds its decoder *)
 let cell_loop (f : sys_file) (m : Sysc_machine.t) : int * int =

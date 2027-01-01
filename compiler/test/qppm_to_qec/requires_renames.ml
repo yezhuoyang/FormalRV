@@ -128,11 +128,7 @@ let () =
     let g = List.find (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = "g") file.Qec_ast.gadgets in
     (Requires.to_string g.Qec_ast.grequires, List.length dropped)
   in
-  let has (s : string) (sub : string) =
-    let n = String.length s and m = String.length sub in
-    let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains in
   let kept, n = carried [ "  g(2, 9)"; "  g(4, 7)" ] [ ("P", 5) ] in
   check
     ("true at every call: both kept (" ^ kept ^ ")")

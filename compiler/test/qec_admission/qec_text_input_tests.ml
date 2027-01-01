@@ -41,15 +41,7 @@ let source code =
     ftotals = { t_qubits = Lit 1; t_bits = b.hi; t_anc = b.hi };
   }
 
-let replace old next text =
-  let n = String.length old in
-  let rec go i =
-    if i + n > String.length text then failwith ("test replacement absent: " ^ old)
-    else if String.sub text i n = old then
-      String.sub text 0 i ^ next ^ String.sub text (i + n) (String.length text - i - n)
-    else go (i + 1)
-  in
-  go 0
+let replace = Test_support.replace
 
 let refused text =
   match Qec_text_input.parse text with

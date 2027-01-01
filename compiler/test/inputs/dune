@@ -3,10 +3,10 @@
   command_line_tests distance_budget_tests factory_representation point_file_tests service_models symbolic_resource_contracts)
  (modules :standard \
   contract_runtime_beyond_native)
- (libraries formalrv_compile zarith))
+ (libraries formalrv_compile test_support zarith))
 
 ; A contract's runtime above the native integer range: read, printed as written, native otherwise.
 (test
  (name contract_runtime_beyond_native)
  (modules contract_runtime_beyond_native)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))

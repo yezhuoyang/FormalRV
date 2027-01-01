@@ -200,23 +200,7 @@ let run ?machine_text tag file =
       write (d ^ "/m.machine") (Option.value ~default:machine_text_default machine_text);
       write (d ^ "/p.inputs") "n=6\n"
   | None -> ());
-  let rec find_runtime = function
-    | l :: r :: _ when l = "spec program:" -> r
-    | _ :: rest -> find_runtime rest
-    | [] -> ""
-  in
-  let line = find_runtime (String.split_on_char '\n' text) in
-  let key = "runtime: " in
-  let runtime =
-    let rec at i =
-      if i + String.length key > String.length line then 0
-      else if String.sub line i (String.length key) = key then i + String.length key
-      else at (i + 1)
-    in
-    let a = at 0 in
-    let b = String.index_from line a ' ' in
-    int_of_string (String.sub line a (b - a))
-  in
+  let runtime = Test_support.resource text "program" "runtime" in
   Printf.printf "%-10s %d ns\n" tag runtime;
   (runtime, text)
 
@@ -349,12 +333,7 @@ let () =
     let line =
       List.find (fun l -> contains l "qubits:" && contains l "runtime:") (String.split_on_char '\n' text)
     in
-    let key = "qubits: " in
-    let rec at i =
-      if String.sub line i (String.length key) = key then i + String.length key else at (i + 1)
-    in
-    let a = at 0 in
-    int_of_string (String.sub line a (String.index_from line a ' ' - a))
+    Option.get (Test_support.number_after line "qubits: ")
   in
   let spec_only text =
     let rec go = function

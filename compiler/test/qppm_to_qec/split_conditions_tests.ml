@@ -181,11 +181,7 @@ let () =
     (match lower fixed with
     | _ -> false
     | exception Lowering_context.Refuse1 m ->
-        let has s sub =
-          let n = String.length sub in
-          let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-          go 0
-        in
+        let has = Test_support.contains in
         has m "crosses a family boundary");
   (match lower (fst (Split_conditions.apply fixed)) with
   | r ->

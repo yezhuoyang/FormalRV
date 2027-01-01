@@ -85,15 +85,7 @@ let prepares species (f : qppm_file) =
        (function PrepMagic (k, _) -> k = species | _ -> false)
        (List.concat_map (fun (_, b) -> deep b) (units f)))
 
-let replace_first (part : string) (by : string) (text : string) : string =
-  let n = String.length part in
-  let rec go i =
-    if i + n > String.length text then failwith ("cat cells: no `" ^ part ^ "` to replace")
-    else if String.sub text i n = part then
-      String.sub text 0 i ^ by ^ String.sub text (i + n) (String.length text - i - n)
-    else go (i + 1)
-  in
-  go 0
+let replace_first = Test_support.replace
 
 let small_sources () =
   let program header body =

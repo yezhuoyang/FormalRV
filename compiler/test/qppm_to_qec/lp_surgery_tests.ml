@@ -23,11 +23,7 @@ let admitted code pt =
   with Surgery_parts.Invalid m -> Some m
 
 let refused_with code pt word =
-  let has s sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains in
   match admitted code pt with
   | Some m ->
       has m word
@@ -37,11 +33,7 @@ let refused_with code pt word =
   | None -> false
 
 let holds (r : Lp_surgery.report) word =
-  let has s sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains in
   List.for_all
     (fun (o : Lp_surgery.obligation) -> (not (has o.Lp_surgery.oname word)) || o.Lp_surgery.holds)
     r.Lp_surgery.obligations

@@ -24,11 +24,7 @@ let check label ok =
     Printf.printf "FAIL heavy route: %s\n" label;
     exit 1)
 
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
-
+let has = Test_support.contains
 let xs lo hi = String.concat "" (List.init (hi - lo) (fun i -> Printf.sprintf "X[%d]" (lo + i)))
 let zz i j = Printf.sprintf "    stab    Z[%d]Z[%d]" i j
 

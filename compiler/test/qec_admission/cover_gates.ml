@@ -302,13 +302,7 @@ let () =
   let refused name cover data letter labels needle =
     match T.realise_cover cover data letter labels with
     | Ok _ -> check ("refused: " ^ name) false
-    | Error m ->
-        let has =
-          let n = String.length needle in
-          let rec go i = i + n <= String.length m && (String.sub m i n = needle || go (i + 1)) in
-          go 0
-        in
-        check (Printf.sprintf "refused: %s (%s)" name m) has
+    | Error m -> check (Printf.sprintf "refused: %s (%s)" name m) (Test_support.contains m needle)
   in
   refused "a chain shorter than the support" (chain 2) toy Code.PX [ 0 ] "3 qubits and the covering code 2";
   check "a chain longer than the support: its last qubit is in no pair"
@@ -406,13 +400,7 @@ let () =
   let union_refused name cover letter labels needle =
     match T.realise_cover_union cover toy letter labels with
     | Ok _ -> check ("union refused: " ^ name) false
-    | Error m ->
-        let has =
-          let n = String.length needle in
-          let rec go i = i + n <= String.length m && (String.sub m i n = needle || go (i + 1)) in
-          go 0
-        in
-        check (Printf.sprintf "union refused: %s (%s)" name m) has
+    | Error m -> check (Printf.sprintf "union refused: %s (%s)" name m) (Test_support.contains m needle)
   in
   union_refused "a chain shorter than the union" (chain 7) Code.PX [ 0; 2; 4 ] "8 qubits";
   union_refused "a row twice" (chain 8) Code.PX [ 0; 0; 4 ] "twice";

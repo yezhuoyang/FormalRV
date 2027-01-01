@@ -163,16 +163,8 @@ let lines s = String.split_on_char '\n' s
 let span listing =
   List.find_map
     (fun l ->
-      if not (String.length l > 11 && String.sub l 0 11 = "gadget fan[") then None
-      else
-        let key = " spans " in
-        let rec find i =
-          if i + String.length key > String.length l then None
-          else if String.sub l i (String.length key) = key then Some (i + String.length key)
-          else find (i + 1)
-        in
-        Option.bind (find 0) (fun i ->
-            Scanf.sscanf_opt (String.sub l i (String.length l - i)) "%d ns" (fun n -> n)))
+      if String.starts_with ~prefix:"gadget fan[" l then Test_support.number_after ~unit:" ns" l " spans "
+      else None)
     (lines listing)
 
 let () =

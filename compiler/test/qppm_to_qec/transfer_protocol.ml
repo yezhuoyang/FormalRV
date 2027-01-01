@@ -53,13 +53,7 @@ let () =
     { authored with prog_body = Some (ForRange ("i", Lit 0, Lit 2, Option.get authored.prog_body)) }
   in
   let program_line = "program[q: 3, c: 3]:" in
-  let rec program_start i =
-    if i + String.length program_line > String.length authored_text then
-      failwith "missing authored program header"
-    else if String.sub authored_text i (String.length program_line) = program_line then i
-    else program_start (i + 1)
-  in
-  let pos = program_start 0 in
+  let pos = Option.get (Test_support.position authored_text program_line) in
   let repeated_text =
     String.sub authored_text 0 pos ^ program_line ^ "\n"
     ^ String.concat "\n" (Ppmc.render_body 2 (Option.get repeated.prog_body))
