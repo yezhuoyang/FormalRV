@@ -119,16 +119,22 @@ def test_a_machine_for_another_distance(toolchain):
     assert prog.compile(machines.example(4 * 4)).verdict.valid
 
 
-def test_the_example_machine_grows_with_the_block(toolchain):
-    """A merge at distance 11 needs more qubits in a microsecond than `EXAMPLE` delivers."""
-    assert machines.example(9) == machines.EXAMPLE
+@pytest.mark.parametrize("distance", [2, 5, 11])
+def test_the_example_machine_for_another_distance(toolchain, distance):
+    """A merge at distance 11 needs more qubits in a microsecond than `EXAMPLE` delivers, and one at
+    distance 2 as many bits as it has."""
 
     def write(prog):
         prog.h(0)
         prog.cx(0, 1)
+        prog.rz(1, 3)
 
-    done = program(write, distance=11).compile(machines.example(11 * 11))
+    done = program(write, distance=distance).compile(machines.example(distance**2))
     assert done.verdict.valid
+
+
+def test_the_example_machine_for_distance_3():
+    assert machines.example(9) == machines.EXAMPLE
 
 
 def test_a_number_above_the_largest(toolchain):

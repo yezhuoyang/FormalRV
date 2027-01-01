@@ -43,6 +43,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - `formalrv` 0.2.4 for Python. Update to it if you read the `resource` or `ensures` rows of a compiled program: up to
   0.2.3, `magicT`, `synthEps` and the error bound could be too small where a loop calls a gadget that loops over the same
   name. "Fixed" has the details.
+- `formalrv` 0.2.5 for Python: a mistake is told what to write, `done.check()` proves the `.qec` also for
+  `compile(code=surface(d=3))`, and `machines.example(block)` works for larger codes too. "Fixed" has the details.
 - Python: a call needs no `at` where the wires of the gadget stay in place. A mistake is told as one: a block without
   `with`, a size without a value, a negative wire, an angle given to `rz`, `cnot` where the name is `cx`. A result notes a
   record that is read before anything has written it.
