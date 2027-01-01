@@ -21,7 +21,7 @@ from test_rewriting import shared
 from formalrv import examples, machines, proofs
 from formalrv.explorer import _Server
 
-pytest.importorskip("playwright.sync_api", reason="needs Playwright")
+playwright = pytest.importorskip("playwright.sync_api", reason="needs Playwright")
 pytestmark = pytest.mark.browser
 
 WIDTHS = (1280, 390)
@@ -104,11 +104,22 @@ class Visit:
             self.page.evaluate("at => document.querySelectorAll('button')[at].click()", at)
             assert not self.wrong, (text, self.wrong)
 
+    def point_at(self, part) -> bool:
+        """Moves the pointer over a part. False: it is hidden, or a view that plays just hid it."""
+        for _ in range(3):
+            if not part.is_visible():
+                return False
+            try:
+                part.hover(force=True)
+            except playwright.Error:
+                continue
+            return True
+        raise AssertionError(f"the pointer does not reach {part}")
+
     def touch(self):
         """Moves over the parts that answer the pointer, and walks with the keys."""
         for part in self.page.locator(TOUCHED).all()[:25]:
-            if part.is_visible():
-                part.hover(force=True)
+            if self.point_at(part):
                 part.dispatch_event("click")
         for key in ("ArrowRight", "ArrowRight", "ArrowLeft", "ArrowDown", "Enter", "Escape", "Tab"):
             self.page.keyboard.press(key)
