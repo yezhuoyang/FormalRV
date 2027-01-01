@@ -94,8 +94,8 @@ allocation, capacities and spans, preservation of operations, the listing) and r
 Optimizations are separate passes, off unless named. A pass changes cost only, except an approximate one
 (`synth-rotations`, `case-rotations`), which keeps its error explicit.
 
-- `prepare_qec --opt NAME` (repeatable, one name each) selects `.qppm` and `.qec` rewrites. `prepare_qec.exe`
-  without arguments prints the list, which
+- `prepare_qec --opt NAME` (repeatable, one name each) selects `.qppm` and `.qec` rewrites. `prepare_qec
+  --help` prints the list, which
   [`lib/qppm_to_qec/optional_passes.ml`](lib/qppm_to_qec/optional_passes.ml) defines. The `FORMALRV_*`
   environment variables that also select passes are deprecated, and the compiler reports each one it finds.
 - `qec_sys_staged --opt a,b` (comma-separated) selects scheduling and system options. They are listed in

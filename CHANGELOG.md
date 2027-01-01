@@ -96,6 +96,10 @@ Changes since revision `93a7ef66f`, which the paper cites.
   slot that is written twice. Before, only the resource VM refused the first, and nothing refused the second.
 - `--point FILE` refuses a line that is not `NAME=VALUE` and a name that is given twice, and reads a value with a comment
   behind it, as the resource VM does. Before, the compiler passed over such lines in silence.
+- Each stage of the compiler, and each subcommand of `formalrv noise`, lists its options with `--help`. A refusal names
+  the word that is wrong: "there is no option `--maintenence`; did you mean `--maintenance`?". Before, `qec_sys_staged`
+  passed over an option that it does not know, and over a second `--opt`. `prepare_qppm` takes its input as the other
+  stages do: `prepare_qppm INPUT.prog`.
 
 ### Fixed
 

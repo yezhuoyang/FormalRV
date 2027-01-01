@@ -1,6 +1,6 @@
 (test
  (name formalrv_command)
  (modules formalrv_command)
- (libraries unix)
- (deps %{bin:formalrv-qppm})
+ (libraries unix test_support)
+ (deps %{bin:formalrv-qppm} %{bin:formalrv-qec} %{bin:formalrv-sys} %{bin:formalrv-noise})
  (action (run %{test} %{bin:formalrv})))

@@ -1,0 +1,8 @@
+; The program `qec_sys_staged` (`formalrv sys`): its options, what one run reads and writes, and its report.
+(library
+ (name formalrv_qec_sys_staged)
+ (libraries formalrv_expr formalrv_syntax formalrv_inputs formalrv_qec_admission formalrv_qppm_to_qec
+  formalrv_qec_to_sys formalrv_export)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_inputs
+  -open Formalrv_qec_admission
+  -open Formalrv_qppm_to_qec -open Formalrv_qec_to_sys -open Formalrv_export)))

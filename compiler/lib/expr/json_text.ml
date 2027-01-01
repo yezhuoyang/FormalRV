@@ -16,3 +16,10 @@ let record fields = "{" ^ String.concat "," (List.map (fun (k, v) -> quoted k ^ 
 let list f items = "[" ^ String.concat "," (List.map f items) ^ "]"
 let option f = function Some x -> f x | None -> "null"
 let number = string_of_int
+
+(* The same with a space behind each comma and colon, as the reports of the repository are stored. The items of a list are
+   texts already. *)
+module Spaced = struct
+  let record fields = "{" ^ String.concat ", " (List.map (fun (k, v) -> quoted k ^ ": " ^ v) fields) ^ "}"
+  let list items = "[" ^ String.concat ", " items ^ "]"
+end

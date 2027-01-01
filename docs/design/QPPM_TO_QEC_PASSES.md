@@ -30,7 +30,7 @@ prepare_qec input.qppm --code NAME --distance D [--layout FILE] [--wires-per-blo
 | `--requires` | Carries the readable `requires` clauses of the specification to the lowered gadgets. |
 | `--entry-contract` | Wraps the program body in an entry gadget that carries the program's clauses; implies `--requires`. |
 | `--closed-program` | Keeps only the gadgets that the program reaches. |
-| `--opt NAME` | Selects one optional pass (§8.5). Without arguments, `prepare_qec` prints the list. |
+| `--opt NAME` | Selects one optional pass (§8.5). `prepare_qec --help` prints the list. |
 | `--r1` | Forces the older rule table R1 (§8.7). |
 
 The command prints which lowering ran, and a status line for each part of it that has no Lean proof. It

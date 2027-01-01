@@ -3,8 +3,11 @@
 open Formalrv_compile
 
 let () =
-  try Prepare.compile (Prepare_options.parse (List.tl (Array.to_list Sys.argv)))
-  with error ->
-    Printf.eprintf "QEC input preparation refused: %s\n%!" (Refusal.message error);
-    if Printexc.backtrace_status () then Printexc.print_backtrace stderr;
-    exit 1
+  let words = List.tl (Array.to_list Sys.argv) in
+  if Command_line.asks_for_help words then print_string (Prepare_options.help ())
+  else
+    try Prepare.compile (Prepare_options.parse words)
+    with error ->
+      Printf.eprintf "QEC input preparation refused: %s\n%!" (Refusal.message error);
+      if Printexc.backtrace_status () then Printexc.print_backtrace stderr;
+      exit 1
