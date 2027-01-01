@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from .compilation import Compilation
 
 PAGE = "compile.md"
-CODE = re.compile(r"(?m)^code surface d=3$")  # the code whose certificate the library has
+CODE = "  Surface [[9,1,3]]:\n"  # in a .qec, the code whose certificate the library has
 
 # How deeply the statements of a program may be nested when Lean unrolls it.
 DEPTH = 5000
@@ -216,7 +216,7 @@ class _Files:
     @property
     def certified(self) -> bool:
         """Whether the library has a certificate for the code of the `.qec`."""
-        return "qec" in self.layers and CODE.search(self.layers["prog"]) is not None
+        return CODE in self.layers.get("qec", "")
 
     def main(self, layer: str) -> dict[str, str]:
         """The main program of a layer, by its name; the compiled ones have none."""

@@ -19,10 +19,23 @@ def edited(done, layer: str, old: str, new: str):
     return replace(done, trace={**done.trace, "layers": changed})
 
 
+def flip() -> Prog:
+    """A program without a `code` line."""
+    prog = Prog()
+
+    @prog.program
+    def flip():
+        prog.wires(q=1)
+        prog.h(0)
+
+    return prog
+
+
 def test_the_files_and_their_numbers():
     files = _Files.of(shared().compile())
     assert (files.name, files.qubits, files.records, files.blocks) == ("demo", 3, 1, 16)
     assert files.certified
+    assert not _Files.of(flip().compile(code=surface(d=5))).certified
     files = _Files.of(examples.pauli_call.compile())
     assert (files.name, files.sizes, files.qubits) == ("program", {"n": 3, "cst": 5}, 3)
 
@@ -80,15 +93,12 @@ def test_a_small_angle_is_not_covered(lean):
         prog.compile().check(lean)
 
 
+def test_a_code_given_to_compile(lean):
+    proof = flip().compile(code=surface(d=3)).check(lean)
+    assert str(proof.claim) == "tr(O ⟦ flip.qec ⟧ρ) = tr(O ⟦ flip.prog ⟧ρ)"
+
+
 def test_another_distance_stops_at_the_measurements(lean):
-    prog = Prog()
-    prog.code(surface(d=5))
-
-    @prog.program
-    def flip():
-        prog.wires(q=1)
-        prog.h(0)
-
-    proof = prog.compile().check(lean)
+    proof = flip().compile(code=surface(d=5)).check(lean)
     assert "surface(d=3) only" in proof.open[0]
     assert len(proof.facts) == 4
