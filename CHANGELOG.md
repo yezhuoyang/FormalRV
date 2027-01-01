@@ -35,6 +35,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
   statement. `prepare_qppm --canon` prints index expressions in the verified normal form.
 - The command `formalrv` and the opam packages `formalrv` (the compiler) and `formalrv-vm` (the resource VM).
 - `formalrv` 0.2.1 for Python: the compiler accepts the two kinds of programs listed under "Fixed".
+- `formalrv` 0.2.2 for Python. Update to it: up to 0.2.1, a parity, a guard or a sum written with `lambda i: …` inside a
+  loop could be compiled as another program, without a message. "Fixed" has the details, and the other repairs.
 - Python: a call needs no `at` where the wires of the gadget stay in place. A mistake is told as one: a block without
   `with`, a size without a value, a negative wire, an angle given to `rz`, `cnot` where the name is `cx`. A result notes a
   record that is read before anything has written it.
