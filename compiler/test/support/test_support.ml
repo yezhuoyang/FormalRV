@@ -64,8 +64,54 @@ let with_directory run =
       Unix.rmdir directory)
     (fun () -> run directory)
 
-(* `part` occurs in `text`. *)
-let contains text part =
+(* ---- Searching a text ---- *)
+
+(* The place of the first `part` in `text`. *)
+let position text part =
   let length = String.length part in
-  let rec from i = i + length <= String.length text && (String.sub text i length = part || from (i + 1)) in
+  let rec from i =
+    if i + length > String.length text then None
+    else if String.sub text i length = part then Some i
+    else from (i + 1)
+  in
   from 0
+
+let contains text part = position text part <> None
+
+(* The places where `part` stands in `text`; they may overlap. *)
+let count text part =
+  let length = String.length part in
+  let at i = String.sub text i length = part in
+  List.length (List.filter at (List.init (max 0 (String.length text - length + 1)) Fun.id))
+
+(* The text from `start` to its end. *)
+let rest text start = String.sub text start (String.length text - start)
+
+(* What follows the first `mark`. *)
+let after text mark = Option.map (fun i -> rest text (i + String.length mark)) (position text mark)
+let absent part = failwith (Printf.sprintf "the text has no `%s`" part)
+
+(* What follows the first `mark` on its line; without a `mark` the test fails. *)
+let line_after text mark =
+  match after text mark with Some found -> List.hd (String.split_on_char '\n' found) | None -> absent mark
+
+(* `text` with `by` in the place of its first `part`; without a `part` the test fails. *)
+let replace part by text =
+  match position text part with
+  | Some i -> String.sub text 0 i ^ by ^ rest text (i + String.length part)
+  | None -> absent part
+
+(* The number that stands between the first `mark` and `unit`: 40 in `runtime: 40 ns`. *)
+let number_after ?(unit = "") text mark =
+  let read found =
+    let digits = String.to_seq found |> Seq.take_while (fun c -> c >= '0' && c <= '9') |> String.of_seq in
+    if String.starts_with ~prefix:(digits ^ unit) found then int_of_string_opt digits else None
+  in
+  Option.bind (after text mark) read
+
+(* The amount of a resource that the contract `spec name:` of a listing states. *)
+let resource listing name field =
+  let contract = line_after listing (Printf.sprintf "spec %s:\n" name) in
+  match number_after contract (Printf.sprintf " %s: " field) with
+  | Some amount -> amount
+  | None -> absent (Printf.sprintf "%s: " field)

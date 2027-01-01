@@ -29,10 +29,7 @@ let check label ok =
     Printf.printf "FAIL frame order: %s\n" label;
     exit 1)
 
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let machine_text =
   String.concat ""

@@ -32,10 +32,7 @@ let src ~(shared : bool) : string =
     @ (if shared then [ "      measure Z q[0] Z anc[t] -> c[4·t+2]" ] else [])
     @ [ "      measure X anc[t] -> c[4·t+1]"; "" ])
 
-let has (s : string) (sub : string) : bool =
-  let n = String.length s and m = String.length sub in
-  let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 (* The `.qec` writes an if/else as two complementary presence loops, as a fused table write does
    (`for g < 1 - (1 - x)` and `for e < 1 - (1 - (1 - x))`); the scheduler reads them as one `case`.

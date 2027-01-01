@@ -7,11 +7,7 @@
 open Formalrv_compile
 
 let fail fmt = Printf.ksprintf failwith fmt
-
-let contains sub text =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length text && (String.sub text i n = sub || go (i + 1)) in
-  go 0
+let contains sub text = Test_support.contains text sub
 
 let with_prog text f =
   let path = Filename.temp_file "record_parity" ".prog" in

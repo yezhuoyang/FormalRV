@@ -2,4 +2,4 @@
  (names certificate_cases code_layer_cases cover_access_cases longest_path_cases
   measurement_layer_cases program_layer_cases relocated_loop_cases stage_input_cases
   unit_reuse_cases wide_input_cases wide_parity_cases)
- (libraries hierarchical_runtime finite_service_sensitivity formalrv_compile zarith))
+ (libraries finite_service_sensitivity formalrv_compile hierarchical_runtime test_support zarith))

@@ -5,7 +5,7 @@
   surgery_certificate surgery_syntax sys_scope_cache sys_scope_collision system_scope)
  (modules :standard \
   cover_gates)
- (libraries formalrv_compile str sys_statevector))
+ (libraries formalrv_compile str sys_statevector test_support))
 
 (test
  (name cover_gates)

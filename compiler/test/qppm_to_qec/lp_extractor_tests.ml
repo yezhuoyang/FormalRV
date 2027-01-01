@@ -11,10 +11,7 @@ let check name ok =
     Printf.printf "FAIL %s\n%!" name)
   else Printf.printf "ok   %s\n%!" name
 
-let has s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let block ?pivots ~d nm =
   let c =

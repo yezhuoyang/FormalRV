@@ -33,49 +33,49 @@
  (modules code_phases)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec yoked_codes_from.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec yoked_codes_from.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name phased_maintenance)
  (modules phased_maintenance)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name local_round_tiles)
  (modules local_round_tiles)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name multicode_sys)
  (modules multicode_sys)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name family_extents)
  (modules family_extents)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name stream_z_tests)
  (modules stream_z_tests)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name synth_multicode)
  (modules synth_multicode)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name pass_state_reset)
@@ -92,14 +92,14 @@
  (modules merge_phase)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name cell_decode)
  (modules cell_decode)
  (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec)
  (action (run %{test} ../fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 ; Tests that also write fixtures when given an output directory (see each file's header).
 (test

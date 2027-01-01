@@ -11,15 +11,7 @@ let check label ok =
   if not ok then failwith ("QEC protocol capability: " ^ label);
   incr checks
 
-let replace old next text =
-  let n = String.length old in
-  let rec go i =
-    if i + n > String.length text then failwith ("missing test input: " ^ old)
-    else if String.sub text i n = old then
-      String.sub text 0 i ^ next ^ String.sub text (i + n) (String.length text - i - n)
-    else go (i + 1)
-  in
-  go 0
+let replace = Test_support.replace
 
 let parse_refused label diagnostic text =
   match Qec_text_input.parse text with

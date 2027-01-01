@@ -19,10 +19,7 @@ let check label ok =
     Printf.printf "FAIL placed requires: %s\n" label;
     exit 1)
 
-let has (s : string) (sub : string) : bool =
-  let n = String.length s and m = String.length sub in
-  let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let all = "\xe2\x88\x80"
 and le = "\xe2\x89\xa4"

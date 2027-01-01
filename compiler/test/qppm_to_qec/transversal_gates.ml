@@ -121,12 +121,7 @@ let () =
   check "the statement prints as written" (Qec_print.stmt_lines "LogicData" stmt = [ line ]);
   let counts = Qec_print.count Qec_print.counts_zero (Qec_ast.Stmt stmt) in
   check "it counts as a transversal gate" (counts.Qec_print.transversals = 1);
-  let contains s sub =
-    try
-      ignore (Str.search_forward (Str.regexp_string sub) s 0);
-      true
-    with Not_found -> false
-  in
+  let contains = Test_support.contains in
   check "the count line names it when present" (contains (Qec_print.counts_pretty counts) "transversals: 1");
   check "the count line is as before without one"
     (not (contains (Qec_print.counts_pretty Qec_print.counts_zero) "transversals"));

@@ -41,11 +41,7 @@ let () =
   if r <> "(\xe2\x88\x80 j < n . 2*j + 1 \xe2\x89\xa0 base) \xe2\x88\xa7 2*base < 2^n" then
     fail "carried requires differ: %S" r;
   (* nothing carried mentions the case-defined definition, nor a mangled fold *)
-  let has sub =
-    let n = String.length sub and m = String.length r in
-    let rec go i = i + n <= m && (String.sub r i n = sub || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains r in
   if has "Tanf" || has "look" || has "fold" then fail "mangled or unexpanded definition carried: %s" r;
   (* a defines list never contains a numeral-pattern clause or a clause of a case-defined name *)
   let defs = Requires.defines_of_text source in

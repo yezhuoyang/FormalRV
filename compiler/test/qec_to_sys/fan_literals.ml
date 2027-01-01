@@ -30,10 +30,7 @@ let check what ok =
     incr fails;
     Printf.printf "FAIL %s: %s\n" test what)
 
-let has s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let code =
   let chain lo = List.init 63 (fun i -> Printf.sprintf "    stab    Z[%d]Z[%d]" (lo + i) (lo + i + 1)) in
@@ -138,22 +135,7 @@ let compile ?(kinds = [ `Mixed ]) (opts : string list) : (string * string list, 
 let span_of_g (listing : string) : int option =
   List.find_map
     (fun l ->
-      if String.length l > 9 && String.sub l 0 9 = "gadget g[" then
-        match String.index_opt l ' ' with
-        | _ ->
-            let key = " spans " in
-            let rec find i =
-              if i + String.length key > String.length l then None
-              else if String.sub l i (String.length key) = key then Some (i + String.length key)
-              else find (i + 1)
-            in
-            Option.bind (find 0) (fun i ->
-                let j = ref i in
-                while !j < String.length l && l.[!j] >= '0' && l.[!j] <= '9' do
-                  incr j
-                done;
-                int_of_string_opt (String.sub l i (!j - i)))
-      else None)
+      if String.starts_with ~prefix:"gadget g[" l then Test_support.number_after l " spans " else None)
     (String.split_on_char '\n' listing)
 
 (* the period of the merge's rounds in gadget g: its loop over `rv_s...` *)
@@ -165,20 +147,10 @@ let round_of_g (listing : string) : int option =
   in
   List.find_map
     (fun l ->
-      let pre = "  for 0 <= rv_s" and key = " every " in
+      let pre = "  for 0 <= rv_s" in
       let np = String.length pre in
       if String.length l > np && String.sub l 0 np = pre && l.[np] >= '0' && l.[np] <= '9' then
-        let rec find i =
-          if i + String.length key > String.length l then None
-          else if String.sub l i (String.length key) = key then Some (i + String.length key)
-          else find (i + 1)
-        in
-        Option.bind (find 0) (fun i ->
-            let j = ref i in
-            while !j < String.length l && l.[!j] >= '0' && l.[!j] <= '9' do
-              incr j
-            done;
-            int_of_string_opt (String.sub l i (!j - i)))
+        Test_support.number_after l " every "
       else None)
     (after_g lines)
 

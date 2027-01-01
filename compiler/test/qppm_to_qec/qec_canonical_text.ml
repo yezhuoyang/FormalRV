@@ -3,16 +3,7 @@ open Gexpr
 open Qec_ast
 
 let check label yes = if not yes then failwith ("QEC canonical text: " ^ label)
-
-let replace old next text =
-  let size = String.length old in
-  let rec find i =
-    if i + size > String.length text then failwith ("test marker absent: " ^ old)
-    else if String.sub text i size = old then
-      String.sub text 0 i ^ next ^ String.sub text (i + size) (String.length text - i - size)
-    else find (i + 1)
-  in
-  find 0
+let replace = Test_support.replace
 
 let refused text =
   match Qec_text_input.parse text with

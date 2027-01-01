@@ -29,27 +29,9 @@ let check what ok =
     Printf.printf "FAIL %s\n" what)
   else Printf.printf "ok   %s\n" what
 
-let has s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
-
-let replace_once old next t =
-  let n = String.length old in
-  let rec go i =
-    if i + n > String.length t then t
-    else if String.sub t i n = old then
-      String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
-    else go (i + 1)
-  in
-  go 0
-
-let count s sub =
-  let n = String.length sub in
-  let rec go i acc =
-    if i + n > String.length s then acc else go (i + 1) (if String.sub s i n = sub then acc + 1 else acc)
-  in
-  go 0 0
+let has = Test_support.contains
+let replace_once = Test_support.replace
+let count = Test_support.count
 
 let catalog_text =
   String.concat "\n"

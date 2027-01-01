@@ -19,10 +19,7 @@ let check label ok =
     Printf.printf "FAIL contract runtime: %s\n" label;
     exit 1)
 
-let has fragment text =
-  let n = String.length fragment in
-  let rec find i = i + n <= String.length text && (String.sub text i n = fragment || find (i + 1)) in
-  find 0
+let has fragment text = Test_support.contains text fragment
 
 let refused label text =
   match System_contracts.parse text with

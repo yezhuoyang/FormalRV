@@ -19,12 +19,7 @@ open Gexpr
 open Qppm_ast
 
 let check label ok = if not ok then failwith ("stream-z: " ^ label)
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
-
+let has = Test_support.contains
 let render body = String.concat "\n" (Ppmc.render_body 0 body)
 
 (* ── The fixture and the sources ─────────────────────────────────────────── *)
@@ -323,16 +318,7 @@ let staged ?(gadgets = []) text =
     [ "match the declared codes `Surface`, `YokedSurface2D_d3_w4`"; "C4 system calls:"; "C6 capacity:" ];
   Sys_render.render out.Compile_output.file
 
-let replace_first text old by =
-  let n = String.length old in
-  let rec at i =
-    if i + n > String.length text then failwith ("stream-z: no " ^ old)
-    else if String.sub text i n = old then i
-    else at (i + 1)
-  in
-  let i = at 0 in
-  String.sub text 0 i ^ by ^ String.sub text (i + n) (String.length text - i - n)
-
+let replace_first text old by = Test_support.replace old by text
 let line_with log needle = List.exists (fun l -> has l needle) log
 
 let () =

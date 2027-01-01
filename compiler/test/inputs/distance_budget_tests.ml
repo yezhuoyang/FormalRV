@@ -73,11 +73,7 @@ let () =
     \  resource { logical_ancilla: 1 total, latency: 7 ns }"
   in
   let s = Distance_budget.scale_machine ~cultivated:[ "factory_y" ] ~d0:13 ~d:17 m in
-  let has sub =
-    let n = String.length s and k = String.length sub in
-    let rec f i = i + k <= n && (String.sub s i k = sub || f (i + 1)) in
-    f 0
-  in
+  let has = Test_support.contains s in
   check "decode cube" (has "decoder_latency_ns: 22363 ns");
   (* ⌈10000·17³/13³⌉ *)
   check "magic linear" (has "magic_state_latency_ns: 95200 ns");

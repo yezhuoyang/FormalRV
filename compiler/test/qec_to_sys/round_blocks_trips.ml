@@ -127,11 +127,7 @@ let () =
      its contract block is derived and keeps that judgement for the finished listing when both read
      the same: kept for a listing that differs only in what L2b does not read, made again for one
      that differs in the addresses of a round call or in a period. *)
-  let has l s =
-    let n = String.length s in
-    let rec go i = i + n <= String.length l && (String.sub l i n = s || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains in
   check "the compile kept its early judgement of this listing, and its report says so"
     (List.exists
        (fun l -> has l "L2 round blocks: 1 calls" && has l "judged before the contract block was derived")

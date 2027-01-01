@@ -58,11 +58,7 @@ let authored_graph_test () =
   let f = Qec_text_input.parse (Qec_print.render result.Rules1.file) in
   check "authored provider survives complete QEC readback" (f.fsurgery = decls);
   check "the exact authored product replaces its serial merge" ((Qec_print.count_file f).merges = 0);
-  let has text part =
-    let n = String.length part in
-    let rec go i = i + n <= String.length text && (String.sub text i n = part || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains in
   check "coverage reports one exact authored graph site"
     (List.exists (fun s -> has s "1 exact authored graph sites; 0 serial") log);
   (match

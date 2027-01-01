@@ -78,10 +78,7 @@ let compile opts gates state =
   | out -> Ok (Sys_render.render out.Compile_output.file)
   | exception Sysc_ir.Refused m -> Error m
 
-let contains (sub : string) (s : string) : bool =
-  let n = String.length sub and m = String.length s in
-  let rec go i = i + n <= m && (String.sub s i n = sub || go (i + 1)) in
-  go 0
+let contains sub s = Test_support.contains s sub
 
 let () =
   List.iter

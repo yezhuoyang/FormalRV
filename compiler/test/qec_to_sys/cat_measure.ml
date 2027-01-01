@@ -25,20 +25,8 @@ let check what ok =
     Printf.printf "FAIL %s\n" what)
   else Printf.printf "ok   %s\n" what
 
-let has s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
-
-let replace old next t =
-  let n = String.length old in
-  let rec go i =
-    if i + n > String.length t then failwith ("absent: " ^ old)
-    else if String.sub t i n = old then
-      String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
-    else go (i + 1)
-  in
-  go 0
+let has = Test_support.contains
+let replace = Test_support.replace
 
 let code_lines =
   [

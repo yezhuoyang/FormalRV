@@ -155,7 +155,7 @@
 (test
  (name alicebob_code_cases)
  (modules alicebob_code_cases)
- (libraries finite_service_sensitivity formalrv_compile))
+ (libraries finite_service_sensitivity formalrv_compile test_support))
 
 (executable
  (name export_alicebob_codes)

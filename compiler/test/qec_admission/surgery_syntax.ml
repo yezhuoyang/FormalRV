@@ -59,15 +59,7 @@ let refused name t =
       exit 1
   | exception Qec_text_operands.Error m -> Printf.printf "refused %s: %s\n" name m
 
-let replace old next t =
-  let n = String.length old in
-  let rec go i =
-    if i + n > String.length t then failwith ("absent: " ^ old)
-    else if String.sub t i n = old then
-      String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
-    else go (i + 1)
-  in
-  go 0
+let replace = Test_support.replace
 
 let () =
   let f = Qec_text_input.parse text in

@@ -85,10 +85,7 @@ let pass_test () =
       (Qec_print.surgery_decl_lines
          (Qec_ast.SSym { Qec_ast.yname = "tau"; ycode = "Il422"; yorder = 3; ystride = 2 }))
   in
-  let cut =
-    let rec find i = if String.sub toy i 9 = "\nprogram[" then i else find (i + 1) in
-    find 0
-  in
+  let cut = Option.get (Test_support.position toy "\nprogram[") in
   let text = String.sub toy 0 cut ^ "\n" ^ sym ^ String.sub toy cut (String.length toy - cut) in
   let admit (f : Qec_ast.qec_file) =
     match Qec_operand_families.validate f with
@@ -104,11 +101,7 @@ let pass_test () =
   let g, log = Surgery_windows_pass.apply f in
   List.iter (fun l -> Printf.printf "  %s\n" l) log;
   let out = Qec_print.render g in
-  let contains sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length out && (String.sub out i n = sub || go (i + 1)) in
-    go 0
-  in
+  let contains = Test_support.contains out in
   if not (List.exists (fun l -> l = "surgery-windows: 2 windows of 1 shapes") log) then print_endline out;
   check "two windows of one shape" (List.exists (fun l -> l = "surgery-windows: 2 windows of 1 shapes") log);
   check "a window is a product family"
@@ -264,11 +257,7 @@ let two_body_test letter =
   in
   List.iter (fun l -> Printf.printf "  %s\n" l) log;
   let out = Qec_print.render r.Rules1.file in
-  let contains sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length out && (String.sub out i n = sub || go (i + 1)) in
-    go 0
-  in
+  let contains = Test_support.contains out in
   check "four two-body windows of one shape" (List.mem "surgery-windows: 4 windows of 1 shapes" log);
   check "the gadget reserved its tail"
     (List.exists
@@ -341,11 +330,7 @@ let two_body_test letter =
   in
   ignore (staged "the serial program" serial);
   let report = staged "the windowed program" out in
-  let has l sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length l && (String.sub l i n = sub || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains in
   check "the staged compiler lowered the windows into round units"
     (List.exists (fun l -> has l "C2 surgery windows:") report);
   Printf.printf
@@ -452,11 +437,7 @@ let fixup_test ?(trips = 12) ?(complete = false) () =
       log
   in
   let plain, plain_log = run false and out, log = run true in
-  let contains text sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length text && (String.sub text i n = sub || go (i + 1)) in
-    go 0
-  in
+  let contains = Test_support.contains in
   check "without uniform fix-ups the fix-up stays guarded"
     (contains plain "when c[" && not (contains plain "when ¬"));
   check "with them, the readouts of the fresh block are guarded by the negated outcome"

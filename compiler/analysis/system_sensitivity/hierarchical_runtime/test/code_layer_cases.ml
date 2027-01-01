@@ -239,12 +239,7 @@ let () =
            "the guard rule refuses a unit under a QEC guard that writes a piece of its band, naming band [1, \
             3) (got: %s)"
            m)
-        (String.starts_with ~prefix:want m
-        &&
-        let sub = "band [1, 3)" in
-        let n = String.length sub and k = String.length m in
-        let rec at i = i + n <= k && (String.sub m i n = sub || at (i + 1)) in
-        at 0));
+        (String.starts_with ~prefix:want m && Test_support.contains m "band [1, 3)"));
   Printf.printf "GUARD-RULE QEC band: without the rule %d\n%!" (qwalk false);
   refuses "an extract of a surgery that is not open" (fun () ->
       Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]

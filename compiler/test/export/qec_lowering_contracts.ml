@@ -444,13 +444,7 @@ let check_escaping_ite_refusals () =
   | exception Lowering_context.Refuse1 _ -> ()
 
 let check_rotation_alias_contract () =
-  let contains needle text =
-    let rec scan i =
-      i + String.length needle <= String.length text
-      && (String.sub text i (String.length needle) = needle || scan (i + 1))
-    in
-    scan 0
-  in
+  let contains needle text = Test_support.contains text needle in
   let source axis =
     {
       Qppm_ast.empty_file with

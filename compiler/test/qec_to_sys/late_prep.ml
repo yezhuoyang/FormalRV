@@ -90,10 +90,7 @@ let time_of label (l : (string * int) list) (pred : string -> bool) : int =
   | [ (_, t) ] -> t
   | found -> Pipeline_fixture.fail test (Printf.sprintf "%s: %d statements match" label (List.length found))
 
-let contains (sub : string) (s : string) : bool =
-  let n = String.length sub and m = String.length s in
-  let rec go i = i + n <= m && (String.sub s i n = sub || go (i + 1)) in
-  go 0
+let contains sub s = Test_support.contains s sub
 
 let () =
   let text = qec () in

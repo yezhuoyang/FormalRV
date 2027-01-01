@@ -6,11 +6,7 @@ open Gexpr
 
 let check label ok = if not ok then failwith ("code phases: " ^ label)
 let raises f = match f () with _ -> false | exception _ -> true
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 (* Steane's three X checks every round and its three Z checks every 2r + 1 rounds. *)
 let phase pname period lo hi = { Code.pname; period; lo; hi }
@@ -83,16 +79,7 @@ let () =
   let refused needle t =
     match Qec_text_input.parse t with _ -> false | exception Qec_text_operands.Error m -> has m needle
   in
-  let replace a b s =
-    let la = String.length a in
-    let rec go i =
-      if i + la > String.length s then s
-      else if String.sub s i la = a then
-        String.sub s 0 i ^ b ^ String.sub s (i + la) (String.length s - i - la)
-      else go (i + 1)
-    in
-    go 0
-  in
+  let replace = Test_support.replace in
   check "an undeclared phase name is refused"
     (refused "declares no check phase `ys`" (replace "phase=zs" "phase=ys" text));
   check "a phase of an unphased code is refused"

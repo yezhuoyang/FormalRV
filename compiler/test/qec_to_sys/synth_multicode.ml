@@ -26,20 +26,8 @@ let check label ok =
     incr failures;
     Printf.printf "FAIL: %s\n%!" label)
 
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
-
-let replace_first text needle by =
-  let n = String.length needle in
-  let rec go i =
-    if i + n > String.length text then text
-    else if String.sub text i n = needle then
-      String.sub text 0 i ^ by ^ String.sub text (i + n) (String.length text - i - n)
-    else go (i + 1)
-  in
-  go 0
+let has = Test_support.contains
+let replace_first text needle by = Test_support.replace needle by text
 
 let refused_with label needle f =
   match f () with

@@ -13,31 +13,9 @@ open Formalrv_compile
 open Gexpr
 
 let check label ok = if not ok then failwith ("multi-code sys: " ^ label)
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
-
-let count text needle =
-  let n = String.length needle in
-  let rec go i acc =
-    if i + n > String.length text then acc
-    else if String.sub text i n = needle then go (i + n) (acc + 1)
-    else go (i + 1) acc
-  in
-  go 0 0
-
-let line_after text needle =
-  let n = String.length needle in
-  let rec go i =
-    if i + n > String.length text then failwith ("multi-code sys: no " ^ needle)
-    else if String.sub text i n = needle then
-      let j = try String.index_from text (i + n) '\n' with Not_found -> String.length text in
-      String.sub text (i + n) (j - i - n)
-    else go (i + 1)
-  in
-  go 0
+let has = Test_support.contains
+let count = Test_support.count
+let line_after = Test_support.line_after
 
 (* the text of `key: ` in a resource line, up to its unit *)
 let field_text line key =
@@ -264,15 +242,7 @@ let () =
     ];
   let ceil_div a b = (a + b - 1) / b in
   (* the trip counts of the maintenance round loops of the program body, in order *)
-  let index_of text needle =
-    let k = String.length needle in
-    let rec go i =
-      if i + k > String.length text then failwith ("multi-code sys: no " ^ needle)
-      else if String.sub text i k = needle then i
-      else go (i + 1)
-    in
-    go 0
-  in
+  let index_of text needle = Option.get (Test_support.position text needle) in
   let maint_rounds sys =
     let p = index_of sys "\nprogram[" in
     let body = String.sub sys p (String.length sys - p) in

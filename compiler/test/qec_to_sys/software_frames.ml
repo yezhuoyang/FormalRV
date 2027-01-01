@@ -59,17 +59,7 @@ and listing_opts ~on ~extra file =
   in
   Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file
 
-let runtime text =
-  let rec find = function
-    | "spec program:" :: r :: _ -> r
-    | _ :: rest -> find rest
-    | [] -> failwith "no program contract"
-  in
-  let line = find (String.split_on_char '\n' text) in
-  let key = "runtime: " in
-  let rec at i = if String.sub line i (String.length key) = key then i + String.length key else at (i + 1) in
-  let i = at 0 in
-  int_of_string (String.sub line i (String.index_from line i ' ' - i))
+let runtime text = Test_support.resource text "program" "runtime"
 
 (* each frame operation of a listing as (time, band it reads, the text after the arrow), in listing order *)
 let frames text =

@@ -56,12 +56,7 @@ let () =
     (fun v ->
       check
         (Printf.sprintf "`%s` is refused, and the refusal names it" v)
-        (match value (Some v) with
-        | Error m ->
-            let n = String.length v in
-            let rec has i = i + n <= String.length m && (String.sub m i n = v || has (i + 1)) in
-            has 0
-        | Ok _ -> false))
+        (match value (Some v) with Error m -> Test_support.contains m v | Ok _ -> false))
     [ "8.5G"; "8500MB"; "0"; "-200"; "many" ];
   Unix.putenv "FORMALRV_HEAP_BUDGET_MB" "8.5G";
   check "a value that is not understood installs nothing and is returned as an error"

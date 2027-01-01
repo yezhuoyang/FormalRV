@@ -18,10 +18,7 @@ let check what ok =
     Printf.printf "FAIL %s\n" what)
   else Printf.printf "ok   %s\n" what
 
-let has s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 (* the lines holding one of [subs], each counted as often as it runs: times the trips of the literal loops
    around it in its gadget (P2 emits a run of rows, readouts or frame rows as one loop).  The frame helpers'
@@ -284,14 +281,9 @@ let one ?(opts = []) label ~cn ~ns (parts : Qec_ast.surgery_part list) (s : Qec_
         (match program_c with Some c -> c >= t + a | None -> false);
       (* a window over a symbolic count of rounds is refused (slot-major layout multiplies by it) *)
       if label = "bridged 0 layered" then begin
-        let text = file () and pat = "extract surgery W rounds=2" in
-        let i =
-          let rec find k = if String.sub text k (String.length pat) = pat then k else find (k + 1) in
-          find 0
-        in
         let symbolic =
-          String.sub text 0 i ^ "extract surgery W rounds=rv_database + 2"
-          ^ String.sub text (i + String.length pat) (String.length text - i - String.length pat)
+          Test_support.replace "extract surgery W rounds=2" "extract surgery W rounds=rv_database + 2"
+            (file ())
         in
         match compile ~opts symbolic with
         | Error _ ->

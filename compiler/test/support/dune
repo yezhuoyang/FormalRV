@@ -15,7 +15,8 @@
 
 (library
  (name stage_reduce)
- (modules stage_reduce))
+ (modules stage_reduce)
+ (libraries test_support))
 
 (library
  (name qppm_statevector)

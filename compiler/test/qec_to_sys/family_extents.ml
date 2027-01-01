@@ -20,11 +20,7 @@
 open Formalrv_compile
 
 let check label ok = if not ok then failwith ("family extents: " ^ label)
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
+let has = Test_support.contains
 
 let machine_text =
   String.concat ""
@@ -91,15 +87,7 @@ let compile ?(gadget = "sweep") text =
   in
   out
 
-let replace text a b =
-  let n = String.length a in
-  let rec go i =
-    if i + n > String.length text then failwith ("family extents: no " ^ a)
-    else if String.sub text i n = a then
-      String.sub text 0 i ^ b ^ String.sub text (i + n) (String.length text - i - n)
-    else go (i + 1)
-  in
-  go 0
+let replace text a b = Test_support.replace a b text
 
 let () =
   let fixture = match Sys.argv with [| _; f |] -> f | _ -> failwith "usage: family_extents FIXTURE.qec" in

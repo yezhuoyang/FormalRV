@@ -69,22 +69,7 @@ let compile (opts : string list) (text : string) : Compile_output.output =
 
 (* the program's runtime, from its printed contract *)
 let runtime (o : Compile_output.output) : int =
-  let rec find = function
-    | l :: c :: _ when String.length l >= 13 && String.sub l 0 13 = "spec program:" ->
-        let key = "runtime: " in
-        let n = String.length key in
-        let rec at i =
-          if i + n > String.length c then failwith "the program contract has no runtime"
-          else if String.sub c i n = key && (i = 0 || c.[i - 1] = ' ') then
-            let j = String.index_from c (i + n) ' ' in
-            int_of_string (String.sub c (i + n) (j - i - n))
-          else at (i + 1)
-        in
-        at 0
-    | _ :: r -> find r
-    | [] -> failwith "no program contract"
-  in
-  find (String.split_on_char '\n' (render o.Compile_output.file))
+  Test_support.resource (render o.Compile_output.file) "program" "runtime"
 
 (* with FORMALRV_TEST_LISTINGS=<dir>: the listing, for a run of the VM by hand *)
 let dump (name : string) (o : Compile_output.output) =

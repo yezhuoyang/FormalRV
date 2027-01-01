@@ -16,22 +16,8 @@
 open Formalrv_compile
 
 let check label ok = if not ok then failwith ("local round tiles: " ^ label)
-
-let has text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
-
-let line_after text needle =
-  let n = String.length needle in
-  let rec go i =
-    if i + n > String.length text then failwith ("local round tiles: no " ^ needle)
-    else if String.sub text i n = needle then
-      let j = try String.index_from text (i + n) '\n' with Not_found -> String.length text in
-      String.sub text (i + n) (j - i - n)
-    else go (i + 1)
-  in
-  go 0
+let has = Test_support.contains
+let line_after = Test_support.line_after
 
 let field line key =
   let v = line_after line (key ^ ": ") in

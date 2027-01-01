@@ -528,11 +528,7 @@ let windows_as_families () =
   let b, _ = Surgery_generator.build_sym ~shift:sh ~name:"Orb" il products in
   let w = b.window in
   let text = file_for ~code_text:il_text ~sym:tau "Il422" w products in
-  let has sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length text && (String.sub text i n = sub || go (i + 1)) in
-    go 0
-  in
+  let has = Test_support.contains text in
   if not (has "ALL s < 3 . new") then (
     print_endline ("FAIL families: no family row\n" ^ text);
     exit 1);
@@ -554,16 +550,7 @@ let windows_as_families () =
     | Error m -> Printf.printf "families: refused %s: %s\n" label m
     | exception Qec_text_operands.Error m -> Printf.printf "families: refused %s (unreadable): %s\n" label m
   in
-  let replace old next t =
-    let n = String.length old in
-    let rec go i =
-      if i + n > String.length t then failwith ("absent: " ^ old)
-      else if String.sub t i n = old then
-        String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
-      else go (i + 1)
-    in
-    go 0
-  in
+  let replace = Test_support.replace in
   expect_refused "a symmetry whose label map is not the code's"
     (replace "symmetry tau of Il422 shift=3 labels=2" "symmetry tau of Il422 shift=3 labels=1" text);
   expect_refused "a symmetry that is not an automorphism of the code"
@@ -692,11 +679,7 @@ let star_windows () =
         Printf.printf "\nFAIL star %d: the ports should share one part (%d slot rows)\n" i nslot_rows;
         exit 1);
       let hub_text = star_file ~gadget:false w hub in
-      let has sub =
-        let n = String.length sub in
-        let rec go k = k + n <= String.length hub_text && (String.sub hub_text k n = sub || go (k + 1)) in
-        go 0
-      in
+      let has = Test_support.contains hub_text in
       if not (has "ALL s < 3 . new") then (
         Printf.printf "\nFAIL star %d: the hub is not printed as families\n" i;
         exit 1);

@@ -16,11 +16,7 @@ let check what ok =
     incr fails;
     Printf.printf "FAIL %s\n" what)
 
-let holds s sub =
-  let n = String.length sub in
-  let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-  go 0
-
+let holds = Test_support.contains
 let surface = Code.resolve ~declared:[] "surface" 3
 let kind h = Code.uniform_kind h
 
@@ -60,19 +56,6 @@ let listing text =
   in
   Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file
 
-(* the integer after `key: ` on the line after `header` *)
-let field text header key =
-  let rec find = function h :: r :: _ when h = header -> r | _ :: rest -> find rest | [] -> "" in
-  let line = find (String.split_on_char '\n' text) and key = key ^ ": " in
-  let rec at i =
-    if i + String.length key > String.length line then None
-    else if String.sub line i (String.length key) = key then Some (i + String.length key)
-    else at (i + 1)
-  in
-  match at 0 with
-  | None -> -1
-  | Some i -> int_of_string (String.sub line i (String.index_from line i ' ' - i))
-
 let () =
   check "the fixture is a CSS code with both bases" (nx > 0 && nz > 0);
   let b = Code.with_basis_phases css in
@@ -110,18 +93,19 @@ let () =
      with _ -> true);
   let one = listing (machine_text one_basis_input) and both = listing (machine_text "") in
   check "on the one-basis machine, spec maintenance states check_bases 1" (holds one "check_bases: 1 total");
-  let rx = field one "spec maintenance:" "round" and rz = field one "spec maintenance.z:" "round" in
+  let rx = Test_support.resource one "maintenance" "round"
+  and rz = Test_support.resource one "maintenance.z" "round" in
   check "the Z round is spec maintenance.z, its period both rounds"
-    (rx > 0 && rz > 0 && field one "spec maintenance.z:" "period" = rx + rz);
+    (rx > 0 && rz > 0 && Test_support.resource one "maintenance.z" "period" = rx + rz);
   check "a block holds the larger basis's measure qubits"
-    (field one "spec maintenance:" "measure_qubits" = nx
-    && field one "spec maintenance.z:" "measure_qubits" = nz);
+    (Test_support.resource one "maintenance" "measure_qubits" = nx
+    && Test_support.resource one "maintenance.z" "measure_qubits" = nz);
   check "on the committed machine nothing changes: every check each round"
     ((not (holds both "check_bases"))
     && (not (holds both "spec maintenance.z:"))
-    && field both "spec maintenance:" "measure_qubits" = nx + nz);
+    && Test_support.resource both "maintenance" "measure_qubits" = nx + nz);
   Printf.printf "rounds: one basis %d + %d ns, both bases %d ns\n" rx rz
-    (field both "spec maintenance:" "round");
+    (Test_support.resource both "maintenance" "round");
   if !fails > 0 then (
     Printf.printf "one_basis: %d failures\n" !fails;
     exit 1)

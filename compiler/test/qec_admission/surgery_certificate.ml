@@ -56,15 +56,7 @@ let text =
       "";
     ]
 
-let replace old next t =
-  let n = String.length old in
-  let rec go i =
-    if i + n > String.length t then failwith ("absent: " ^ old)
-    else if String.sub t i n = old then
-      String.sub t 0 i ^ next ^ String.sub t (i + n) (String.length t - i - n)
-    else go (i + 1)
-  in
-  go 0
+let replace = Test_support.replace
 
 let verdict t =
   match Qec_text_input.parse t with
@@ -150,11 +142,7 @@ let () =
       Printf.printf "FAIL: the family form is not accepted: %s\n" m;
       exit 1);
   let printed = Qec_print.render (Qec_text_input.parse family) in
-  let contains s sub =
-    let n = String.length sub in
-    let rec go i = i + n <= String.length s && (String.sub s i n = sub || go (i + 1)) in
-    go 0
-  in
+  let contains = Test_support.contains in
   if
     not
       (contains printed "surgery ALL v from 0 to 2 . Z[LogicData[0][v]] on"
