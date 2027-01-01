@@ -6,20 +6,9 @@
  (modules :standard \
   bound_walk_export call_return cat_cells_tests compact_plan embedded_scope guard_composition
   lean_export_audits lean_export_checks lean_export_mutations lean_export_refusals lean_export_sources
-  lean_export_tests local_sequence lowering_plan port_overwrite program_relocation qec_corpus
-  qec_corpus_controls shared_parent source_effects)
+  lean_export_tests local_sequence lowering_plan port_overwrite program_relocation
+  shared_parent source_effects)
  (libraries formalrv_compile sys_statevector test_support unix))
-
-(executable
- (name qec_corpus)
- (modules qec_corpus)
- (libraries formalrv_compile unix))
-
-(test
- (name qec_corpus_controls)
- (modules qec_corpus_controls)
- (libraries formalrv_compile unix test_support)
- (action (run %{test} %{exe:qec_corpus.exe} %{exe:bound_walk_export.exe})))
 
 (executable
  (name lean_export_tests)
@@ -31,6 +20,12 @@
  (name bound_walk_export)
  (modules bound_walk_export)
  (libraries formalrv_compile))
+
+(rule
+ (alias runtest)
+ (deps (universe))
+ (action (run %{exe:bound_walk_export.exe} --check ../../../../../FormalRV/Examples
+   ../../../../../FormalRV/Examples/CompilerExport/CorpusBoundFixtures.lean)))
 
 (executable
  (name guard_composition)

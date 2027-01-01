@@ -38,7 +38,6 @@ FormalRV.Examples.DeclarationLoops.Bounds
 FormalRV.Examples.ExtractionTargets.Source
 FormalRV.Examples.FanOut.ReaderProd
 FormalRV.Examples.GlobalCapacity.Before
-FormalRV.Examples.GlobalCapacity.LookupNativeData
 FormalRV.Examples.GuardedInstrument.GuardValidationInput
 FormalRV.Examples.LocalGadgetScaling.IndexCancellation
 FormalRV.Examples.LocalGadgetScaling.LastUseOutputs

@@ -45,18 +45,6 @@ let () =
           set_option maxHeartbeats 8000000\n\
           namespace FormalRV.CodeRegistryAudit\n\n" ^ String.concat "\n" declarations
        ^ "\nend FormalRV.CodeRegistryAudit\n")
-  | [ _; "--capture-before"; output ] ->
-      let result = Rules1.compile (Code.rotated_surface 1) source in
-      require "old API accepts wrong selected code" (result.refusals = []);
-      Artifact_io.write_file
-        (Filename.concat output "api_code_override.qppm")
-        "code steane\nprogram[q: 1, c: 1]:\n  measure Z data[0] -> c[0]\n";
-      Artifact_io.write_file (Filename.concat output "api_code_override.qec") (Qec_print.render result.file);
-      let text = "code surface d=9\ncode surface d=3\nprogram[q: 1, c: 0]:\n  frame Z data[0]\n" in
-      let parsed = Qppm_parse.parse_file text in
-      require "old parser replaces distance" (parsed.code_decl = Some ("surface", 3));
-      Artifact_io.write_file (Filename.concat output "overwritten_selection.qppm") text;
-      print_endline "Captured wrong-code API output and overwritten source selection"
   | [ _ ] ->
       List.iter
         (fun name ->
@@ -119,4 +107,4 @@ let () =
       require "unselected API source retains explicit caller choice"
         ((Rules1.compile Code.steane { source with code_decl = None }).refusals = []);
       print_endline "Code selection: exact code, signs, staged entry, unique selection and overrides passed"
-  | _ -> invalid_arg "code_selection [--capture-before OUTPUT | --export-registry OUTPUT.lean]"
+  | _ -> invalid_arg "code_selection [--export-registry OUTPUT.lean]"

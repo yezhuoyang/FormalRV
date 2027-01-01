@@ -186,6 +186,20 @@ program[q: 4]:
   X(n)
 |}
     );
+    ( "a loop variable with the name of a parameter of the width, around records",
+      {|
+gadget flip[q: 2](a, cb):
+  when c[cb]:
+    X(a)
+
+program[q: n, c: 2]:
+  X(2)
+  measure 0 -> c[0]
+  measure 2 -> c[1]
+  for 0 <= n < 2:
+    flip(n, n) @ id()
+|}
+    );
     ( "rotations by a whole turn, which leave an empty block",
       "program[q: 2]:\n  for 0 <= i < 2:\n    Rz(i, 0)\n    Rz(i, 0)\n  H(0)\n" );
     ("an indentation of four", "program[q: 2]:\n    for 0 <= i < 2:\n        H(i)\n    CX(0, 1)\n");
@@ -243,6 +257,12 @@ let refused =
     ( "a slot written twice",
       "program[q: 1, c: 1]:\n  measure 0 -> c[0]\n  measure 0 -> c[0]\n",
       "written twice" );
+    ( "a slot of a callee outside the register",
+      reader ^ "program[q: 2, c: 3]:\n  read(3) @ id() #!\n",
+      "outside the declared register" );
+    ( "a slot of a callee in a program without records",
+      reader ^ "program[q: 2]:\n  read(0) @ id() #!\n",
+      "outside the declared register" );
     ("a measurement under a control", "program[q: 2, c: 1]:\n  ctrl 0: #!\n    measure 1 -> c[0]\n", "control");
     ("the inverse of a measurement", reader ^ "program[q: 2, c: 2]:\n  uncompute read(0) @ id()\n", "measure");
     ( "a gadget that calls itself under a control",
@@ -294,8 +314,7 @@ let () =
             in
             if not (Formalrv_compile.Prog.contains_sub place m) then
               report name ("another line in: " ^ m) text
-          end;
-          if Array.length Sys.argv > 1 then Printf.printf "%-45s %s\n" name m
+          end
       | exception error -> report name ("not a refusal but " ^ Printexc.to_string error) text)
     refused;
   if !failures > 0 then exit 1;

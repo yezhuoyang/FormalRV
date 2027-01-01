@@ -207,3 +207,21 @@
  (alias runtest)
  (deps ../fixtures/translation/CallBinderCapture.qppm)
  (action (run %{exe:call_export_capture.exe} ../fixtures/translation/CallBinderCapture.qppm)))
+
+; Every stored .qec of the examples is what the compiler writes today, and the pass chain and R1 write the same
+; bytes, or refuse with the same words, for every example and fixture.
+(rule
+ (alias runtest)
+ (deps (universe))
+ (action (run %{exe:../../tools/r1_corpus_oracle.exe} ../../../../../FormalRV/Examples --chain)))
+
+(rule
+ (alias runtest)
+ (deps (universe))
+ (action (run %{exe:../../tools/r1_corpus_oracle.exe} ../../test/fixtures --chain --lowerings-only)))
+
+(rule
+ (alias runtest)
+ (deps (universe))
+ (action (run %{exe:../../tools/r1_corpus_oracle.exe} ../../test/fixtures --chain --lowerings-only
+   --opt synth-rotations --opt loops-from-zero --opt wires-in-range)))

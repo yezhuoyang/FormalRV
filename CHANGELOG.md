@@ -100,6 +100,10 @@ Changes since revision `93a7ef66f`, which the paper cites.
   other, wide parities, records read under a condition. The Python package selects the passes for them; a listing
   compiled with other options does not change.
 - The Python package compiles a program again with its loops written out when a later stage refuses it with its loops.
+- A `.prog` file whose loop variable has the name of a parameter in the width of the program, as in `program[q: n, c: 2]`
+  with `for 0 ≤ n < 2:`, and which calls a gadget with records inside that loop: the call used other records than the ones
+  written. **Compile such programs again.**
+- A call that puts the record of a gadget outside the register `c:` of its caller is refused.
 - A wire is no longer refused for a trip of an outer loop on which the loop around the wire does not run.
 - A refusal says which line it is about, and names what a program or a machine lacks.
 - A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.

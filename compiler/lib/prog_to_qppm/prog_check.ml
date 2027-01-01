@@ -548,7 +548,10 @@ let register_diags (opens : string -> int option) (unit_ : string) (width : gexp
         wire q;
         record k;
         List.iter (write repeats) (sure_writes opens c)
-    | CCall _ -> List.iter (write repeats) (sure_writes opens c)
+    | CCall _ ->
+        let slots = sure_writes opens c in
+        List.iter record slots;
+        List.iter (write repeats) slots
     | CCif (k, b) ->
         read k;
         block loops [] shift b

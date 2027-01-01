@@ -696,7 +696,7 @@
     "name": "Library units without Lean",
     "paths": "FormalRV/Examples/{Cuccaro,ModMult,Gidney}/",
     "status": "generated",
-    "purpose": "Gadget-library .qppm/.qec/.sysprog stage folders (program is nop; README says the program-level equation is deliberately not stated). Registered in CORPUS_MANIFEST.tsv; ~50 MB of .sysprog.",
+    "purpose": "Gadget-library .qppm/.qec/.sysprog stage folders (program is nop; README says the program-level equation is deliberately not stated). ~50 MB of .sysprog.",
     "add_here": "",
     "entry_points": "",
     "level": "component"
@@ -723,9 +723,9 @@
     "name": "QEC-layer regression cases",
     "paths": "FormalRV/Examples/{ResourceComposition,GlobalCapacity,DataCapacity,CallSummaries,CallRecords,CodeSelection,ContractedExtraction,ControlScope,EmittedExtraction,LocalProtocols,RecursionAdmission,SourceNormalization,SourcePasses,GuardReservation,SignedExtraction,DeliveryPorts,QECLanguage,AutomaticRenaming}/",
     "status": "active",
-    "purpose": "Small .qppm and .qec cases checked against FormalRV.Compile (native plan, capacity, scope admission, record reservation) and driven by compiler/test. GlobalCapacity holds two large generated data files.",
+    "purpose": "Small .qppm and .qec cases checked against FormalRV.Compile (native plan, capacity, scope admission, record reservation) and driven by compiler/test.",
     "add_here": "",
-    "entry_points": "ResourceComposition/Table.lean, GlobalCapacity/LookupNativeData.lean",
+    "entry_points": "ResourceComposition/Table.lean",
     "level": "component"
   },
   {
@@ -793,9 +793,9 @@
   },
   {
     "name": "Top-level index files",
-    "paths": "FormalRV/Examples/{README.md,SYSTEM_SPECIFICATIONS.md,CORPUS_MANIFEST.tsv,PauliLadder.lean} and FormalRV/Examples.lean",
+    "paths": "FormalRV/Examples/{README.md,SYSTEM_SPECIFICATIONS.md,PauliLadder.lean} and FormalRV/Examples.lean",
     "status": "core",
-    "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/export/qec_corpus.ml). FormalRV/Examples.lean aggregates only the algorithm examples; FormalRV/Targets/Examples.lean builds all of them.",
+    "purpose": "README describes the one-folder-per-example convention. FormalRV/Examples.lean aggregates only the algorithm examples; FormalRV/Targets/Examples.lean builds all of them.",
     "add_here": "",
     "entry_points": "",
     "level": "component"
@@ -1081,9 +1081,9 @@
   },
   {
     "name": "Lean export / translation-validation data",
-    "paths": "compiler/lib/export/{lean_export,lowering_plan_export,corpus_manifest}.ml",
+    "paths": "compiler/lib/export/{lean_export,lowering_plan_export}.ml",
     "status": "active",
-    "purpose": "Serialize OCaml ASTs and R1 lowering evidence as Lean data (bin/export_lean, export_plan, export_recursion). Tied to the R1 chain; Corpus_manifest reads FormalRV/Examples/CORPUS_MANIFEST.tsv for test/export/qec_corpus.ml.",
+    "purpose": "Serialize OCaml ASTs and R1 lowering evidence as Lean data (bin/export_lean, export_plan, export_recursion). Tied to the R1 chain.",
     "add_here": "",
     "entry_points": "Lean_export.record",
     "level": "component"
@@ -1103,7 +1103,7 @@
     "status": "active",
     "purpose": "test/X tests lib/X. support/ holds what tests share: the files of the repository, running a program, state-vector simulators of .qppm and of a listing, one gadget cut from a stored stage. meaning/ says what a program does, before and after compilation. fuzz/ makes random .prog programs (`fuzz.exe --seed N --count N [--show]`); python/tests/test_programs.py takes them through every stage. fixtures/translation (.qppm and .qec) are also read by Lean under FormalRV/Examples/CompilerExport and others.",
     "add_here": "the folder of the library folder under test, as a name in the first stanza of its dune file; a new folder also goes into a part of .github/workflows/compiler.yml",
-    "entry_points": "test/export/qec_corpus.exe, tools/r1_corpus_oracle.exe, test/prog_to_qppm/pass_pipeline.exe",
+    "entry_points": "tools/r1_corpus_oracle.exe (the suite runs it on every example and fixture), test/prog_to_qppm/pass_pipeline.exe",
     "level": "component"
   },
   {
@@ -1341,12 +1341,12 @@
     "level": "component"
   },
   {
-    "name": "Example READMEs and corpus manifest",
-    "paths": "FormalRV/Examples/README.md, FormalRV/Examples/CORPUS_MANIFEST.tsv, FormalRV/Examples/SYSTEM_SPECIFICATIONS.md, FormalRV/Examples/*/README.md (about 120)",
+    "name": "Example READMEs",
+    "paths": "FormalRV/Examples/README.md, FormalRV/Examples/SYSTEM_SPECIFICATIONS.md, FormalRV/Examples/*/README.md (about 120)",
     "status": "active",
-    "purpose": "Per-example description plus the fixed QPPM corpus (51 sources). The top README is a concise guide: walkthroughs (MeasureReset first), the feature map, and what the regression folders are.",
+    "purpose": "Per-example description. The top README is a concise guide: walkthroughs (MeasureReset first), the feature map, and what the regression folders are.",
     "add_here": "",
-    "entry_points": "CORPUS_MANIFEST.tsv is machine-readable and already acts as a registry. The knowledge base should ingest it, not duplicate it.",
+    "entry_points": "FormalRV/Examples/README.md",
     "level": "component"
   },
   {

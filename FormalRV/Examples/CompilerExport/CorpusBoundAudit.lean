@@ -3,9 +3,9 @@ import FormalRV.Examples.CompilerExport.CorpusBoundFixtures
 /-!
 # The compiler's loop bounds on the corpus
 
-Each of the 409 bound queries recorded from the QPPM-to-QEC compiler (`obligations`) is checked by
-the symbolic bound walk without fixing parameters (`all_checked`), so each recorded upper bound
-holds in every environment (`emitted_bound`).
+Each bound query recorded from the QPPM-to-QEC compiler (`obligations`) is checked by the symbolic
+bound walk without fixing parameters (`all_checked`), so each recorded upper bound holds in every
+environment (`emitted_bound`). The compiler tests compare the list with what the compiler reports today.
 -/
 
 namespace FormalRV.CompilerExportTests.CorpusBoundWalk
@@ -36,10 +36,8 @@ theorem compare_sound (label v : String) (lo hi demand upper : IdxExpr)
     rw [← equality]
     exact (SymbolicBoundWalk.sound v lo hi demand bound result).2 env arrays i hl hh
 
-/-- Every captured actual R1 bound query is checked symbolically, without fixing parameters. -/
+/-- Every recorded bound query is checked symbolically, without fixing parameters. -/
 theorem all_checked : obligations.all compareBound = true := by decide +kernel
-
-theorem corpus_size : obligations.length = 409 := by decide +kernel
 
 theorem emitted_bound (label v : String) (lo hi demand upper : IdxExpr)
     (member : (label, v, lo, hi, demand, upper) ∈ obligations) :
@@ -50,7 +48,6 @@ theorem emitted_bound (label v : String) (lo hi demand upper : IdxExpr)
 
 #verify_clean compare_sound
 #verify_clean all_checked
-#verify_clean corpus_size
 #verify_clean emitted_bound
 
 end FormalRV.CompilerExportTests.CorpusBoundWalk

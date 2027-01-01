@@ -392,12 +392,6 @@ let () =
   print_endline "recursive returns: 30 mixed-namespace guarded/rewrite traces passed";
   if Array.length Sys.argv > 1 then begin
     let file = Artifact_io.read_file Sys.argv.(1) |> Qppm_parse.parse_file in
-    let reference =
-      match Array.to_list Sys.argv with
-      | [ _; _ ] -> None
-      | [ _; _; "--equivalent-source"; path ] -> Some (Artifact_io.read_file path |> Qppm_parse.parse_file)
-      | _ -> invalid_arg "recursive_replay SOURCE [--equivalent-source ORIGINAL]"
-    in
     let name, distance = Option.value ~default:("surface", 3) file.code_decl in
     let code = Code.resolve ~declared:file.codes_decl name distance in
     let result = Rules1.compile code file in
@@ -422,12 +416,6 @@ let () =
           | _ -> 0
         in
         let source = source_trace file env seed and target = target_trace result env seed in
-        Option.iter
-          (fun original ->
-            require
-              (Printf.sprintf "renamed source depth=%d seed=%d" depth seed)
-              (source_trace original env seed = source))
-          reference;
         require (Printf.sprintf "actual example depth=%d seed=%d" depth seed) (source = target)
       done
     done;

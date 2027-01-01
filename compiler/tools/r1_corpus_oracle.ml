@@ -1,13 +1,18 @@
 (* R1 corpus oracle: compile every .qppm under a directory and compare the rendered .qec with
    the sibling artifact, byte for byte (CRLF-normalised).
 
-   Usage: r1_corpus_oracle.exe DIR [--out DIR2] [--chain] [--against DIR3] [--census] [--opt PASS]...
+   The exit code is 1 when a stored .qec is not what the compiler writes, when a program with a stored .qec is
+   refused, and with --chain when the two lowerings differ. `dune test` runs it on the examples and the fixtures.
+
+   Usage: r1_corpus_oracle.exe DIR [--out DIR2] [--chain] [--against DIR3 | --lowerings-only] [--census]
+                               [--opt PASS]...
    --out      also write every rendered result under DIR2 (flat, path-keyed names), so a
               refactored compiler can be diffed against a frozen baseline without touching
               artifacts;
    --chain    compile with the pass chain (Lower_passes) instead of Rules1; for every refusal,
               also compile with Rules1 and require the same refusal message;
    --against  compare with DIR3/<path-key>.qec instead of the sibling .qec;
+   --lowerings-only  with --chain: read no stored .qec, compare the two lowerings with each other;
    --census   instead, classify every program body R1 accepts against the Lean L5 rules
               (FormalRV/Compile/Passes/Layout/LayoutRules.lean): in, or the first VQEC construct
               no rule covers yet;
@@ -201,7 +206,8 @@ let () =
     |> List.iter (fun (k, v) -> Printf.printf "%5d  %s\n" v k);
     exit 0
   end;
-  let same = ref 0 and differ = ref 0 and refused = ref 0 and nosib = ref 0 in
+  let same = ref 0 and differ = ref 0 and refused = ref 0 and nosib = ref 0 and lost = ref 0 in
+  let stored = not (List.mem "--lowerings-only" args) in
   let agree = ref 0 and disagree = ref 0 in
   List.iter
     (fun path ->
@@ -214,6 +220,9 @@ let () =
       | exception e -> (
           incr refused;
           Printf.printf "REFUSED  %s\n    %s\n" path (clip 160 (msg_of e));
+          if stored && Sys.file_exists sibling then (
+            incr lost;
+            Printf.printf "    AND A .qec IS STORED\n");
           if use_chain then
             match render ~chain:false path with
             | _ ->
@@ -243,7 +252,7 @@ let () =
                    | Some (i, w, g) ->
                        Printf.printf "CHAIN/R1 DIFFER %s line %d\n    R1:    %s\n    chain: %s\n" path i
                          (clip 140 w) (clip 140 g)));
-          if not (Sys.file_exists sibling) then (
+          if not (stored && Sys.file_exists sibling) then (
             incr nosib;
             Printf.printf "NO-QEC   %s\n" path)
           else
@@ -262,4 +271,5 @@ let () =
     (gather dir);
   Printf.printf "\n%d same, %d differ, %d refused, %d without sibling .qec\n" !same !differ !refused !nosib;
   if use_chain then
-    Printf.printf "chain vs R1 (outputs and refusal messages): %d agree, %d differ\n" !agree !disagree
+    Printf.printf "chain vs R1 (outputs and refusal messages): %d agree, %d differ\n" !agree !disagree;
+  if !differ + !lost + !disagree > 0 || !agree + !same = 0 then exit 1

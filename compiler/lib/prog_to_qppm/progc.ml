@@ -163,8 +163,10 @@ let rec_base_table (gs : gadget_decl list) : string -> int option =
   let tbl = fst (Prog_check.rec_sorts gs) in
   fun nm -> List.assoc_opt (callee_of nm) tbl
 
-(** `Lit 0` is special-cased so a surface base of `0` yields the program's width exactly, not `w + 0`. *)
-let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ =
+(** The record arguments of the calls, relative to `#rec`. `Lit 0` is special-cased so a surface base of `0`
+    yields the program's width exactly, not `w + 0`. *)
+let rebase_rec_args (rb : string -> int option) (c : circ) : circ =
+  let base = Var rec_base_var in
   circ_map_call
     (fun nm args ->
       match rb nm with
@@ -215,13 +217,12 @@ let resolve_bases (f : prog_file) : prog_file =
         f.fgadgets;
   }
 
-(** Not idempotent — exactly one application per pipeline, and this is it. *)
+(** Not idempotent — exactly one application per pipeline, and this is it. The width enters the loops by
+    `Circ_subst`, as a loop variable may have the name of a parameter in it. *)
 let resolve_rec_args (f : prog_file) : prog_file =
   let rb = rec_base_table f.fgadgets in
-  {
-    f with
-    fprograms = List.map (fun d -> { d with pbody = rebase_rec_args rb d.pqubits d.pbody }) f.fprograms;
-  }
+  let resolve d = Circ_subst.subst_circ [ (rec_base_var, d.pqubits) ] (rebase_rec_args rb d.pbody) in
+  { f with fprograms = List.map (fun d -> { d with pbody = resolve d }) f.fprograms }
 
 (* The memo, to a fixpoint — `buildMemo`. *)
 

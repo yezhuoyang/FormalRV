@@ -1,6 +1,5 @@
-; Hand-run tools of the compiler: fixture generators, the R1/pass-chain equivalence oracle and the
-; staged-listing replay and mutation controls.  `dune test` does not run them; each file's header gives
-; its command line.  Build with `dune build ./tools/<name>.exe`.
+; Tools of the compiler; each file's header gives its command line.  test/qppm_to_qec runs r1_corpus_oracle on
+; the examples and the fixtures; the fixture generator and the staged-listing replay are run by hand.
 (executables
  (names artifact_export_tests r1_corpus_oracle)
  (modules artifact_export_tests r1_corpus_oracle)
