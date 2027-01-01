@@ -21,6 +21,7 @@ from collections import Counter
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cached_property
+from numbers import Real
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -457,6 +458,9 @@ def _asked(*arguments) -> str:
 
 def _profile(hardware: str | Path, constants: Mapping) -> str:
     """The text of a noise profile, with other values for its constants."""
+    for name, value in constants.items():
+        if not isinstance(value, Real) or not math.isfinite(value):
+            raise TypeError(f"{name} = {value!r} is not a number")
     path = Path(hardware)
     if str(hardware) in HARDWARE:
         folders = [Path(__file__).parent / "bin"]
@@ -466,9 +470,14 @@ def _profile(hardware: str | Path, constants: Mapping) -> str:
         if not found:
             raise ToolchainError(f"the noise profile {hardware} is not installed")
         path = found[0]
+    elif not path.is_file():
+        raise ValueError(
+            f"there is no noise profile {str(hardware)!r}: write {', '.join(HARDWARE)}, or the "
+            "path of a `.noise` file"
+        )
     text = path.read_text(encoding="utf-8")
     for name, value in constants.items():
-        text, count = re.subn(rf"(?m)^(\s*const {name} = ).*$", rf"\g<1>{value!r}", text)
+        text, count = re.subn(rf"(?m)^(\s*const {name} = ).*$", rf"\g<1>{float(value)!r}", text)
         if not count:
             known = ", ".join(re.findall(r"(?m)^\s*const (\w+) =", text))
             raise ValueError(f"the profile has no constant {name}; it has {known}")
@@ -492,7 +501,15 @@ def _round(done: Compilation, hardware: str | Path, constants: Mapping) -> Round
         experiment = ("--gadget", called[1], "--code", name, "--distance", distance)
         length = ("--rounds", 1, "--basis", "Z", "--noise", paths["noise"])
         results = ("-o", paths["stim"], "--summary", paths["json"])
-        _asked("memory", paths["sysprog"], *experiment, *length, *results)
+        try:
+            _asked("memory", paths["sysprog"], *experiment, *length, *results)
+        except CompileError as refusal:
+            about = f"{paths['noise']}:"
+            if not str(refusal).startswith(about):
+                raise
+            why = re.sub(r"^(?=\d+:)", " line ", str(refusal).removeprefix(about))
+            given = "".join(f", {name}={value}" for name, value in constants.items())
+            raise ValueError(f"the noise profile {hardware}{given}:{why}") from None
         summary = json.loads(paths["json"].read_text(encoding="utf-8"))
         summary["listing"] = paths["sysprog"].name  # not the folder, which holds the user's name
         return Round(paths["stim"].read_text(encoding="utf-8"), summary, profile)

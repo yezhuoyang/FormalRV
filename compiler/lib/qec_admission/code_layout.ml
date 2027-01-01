@@ -328,9 +328,9 @@ let requires_hook ?(gadget_bind = fun (_ : string) -> ([] : (string * idx) list)
     @ List.concat_map atom_vars c.Requires.disj
   in
   (* Binding the scalars folds each conjunct's constants, and a conjunct over a huge literal (a
-     2048-bit modulus, a power of it) leaves the native integers: `Gexpr` refuses it by name
-     (`natural index multiplication overflow`).  Such a conjunct is dropped, one at a time: a
-     weaker precondition is always sound, and one conjunct's overflow must not cost the others. *)
+     2048-bit modulus, a power of it) leaves the native integers: `Gexpr` refuses the
+     overflow.  Such a conjunct is dropped, one at a time: a weaker precondition is always sound, and
+     one conjunct's overflow must not cost the others. *)
   let subst_each env (r : Requires.t) : Requires.t =
     List.concat_map (fun c -> try Requires.subst env [ c ] with Refused _ -> []) r
   in

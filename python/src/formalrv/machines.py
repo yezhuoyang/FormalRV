@@ -1,11 +1,11 @@
 """Machines to start from.  `dataclasses.replace(machines.EXAMPLE, qubits=20_000)` varies one.
 
 `EXAMPLE` is for blocks of nine qubits, the surface code at distance 3; `example(25)` is the same
-machine for blocks of 25."""
+machine for blocks of 25, with more qubits and higher data rates."""
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import fields, replace
 
 from .machine import Factory, Machine
 
@@ -37,18 +37,28 @@ EXAMPLE = Machine(
 )
 
 
+PER_BLOCK = {  # what grows with the number of qubits in a block
+    "qubits",
+    "output_qubits",
+    "workspace_qubits",
+    "classical_data_bandwidth",
+    "qubit_routing_bandwidth",
+    "ancilla_bandwidth",
+}
+
+
 def example(block: int) -> Machine:
-    """`EXAMPLE` for a code with `block` data qubits: 25 for the surface code at distance 5."""
+    """`EXAMPLE` for a code with `block` data qubits: 25 for the surface code at distance 5.
 
-    def scaled(qubits: int) -> int:
-        return -(-qubits * block // 9)
+    Its qubits and its data rates grow with the block; its latencies stay.
+    """
 
-    factory = replace(
-        EXAMPLE_FACTORY,
-        output_qubits=block,
-        workspace_qubits=scaled(EXAMPLE_FACTORY.workspace_qubits),
-    )
-    return replace(EXAMPLE, qubits=scaled(EXAMPLE.qubits), factory=factory)
+    def grown(record, **others):
+        names = {one.name for one in fields(record)} & PER_BLOCK
+        sizes = {name: -(-getattr(record, name) * block // 9) for name in names}
+        return replace(record, **sizes, **others)
+
+    return grown(EXAMPLE, factory=grown(EXAMPLE_FACTORY))
 
 
 NARROW_LINK = replace(EXAMPLE, classical_data_bandwidth=64)

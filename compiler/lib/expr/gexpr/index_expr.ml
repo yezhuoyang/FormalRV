@@ -60,14 +60,19 @@ let children : expr -> expr list = function
 
 (* Index arithmetic denotes naturals. Refuse a compile-time or witness calculation
    that cannot be represented; wrapping would change the circuit being emitted. *)
+let refuse_result x op y =
+  let why =
+    if x < 0 || y < 0 then "has a negative operand"
+    else Printf.sprintf "overflows: the largest number the compiler computes with is %d" max_int
+  in
+  raise (Refused (Printf.sprintf "%d %s %d %s" x op y why))
+
 let checked_add x y =
-  if x < 0 || y < 0 || x > max_int - y then
-    raise (Refused "natural index addition overflow or negative operand");
+  if x < 0 || y < 0 || x > max_int - y then refuse_result x "+" y;
   x + y
 
 let checked_mul x y =
-  if x < 0 || y < 0 || (y <> 0 && x > max_int / y) then
-    raise (Refused "natural index multiplication overflow or negative operand");
+  if x < 0 || y < 0 || (y <> 0 && x > max_int / y) then refuse_result x "*" y;
   x * y
 
 (* `clone-fan-widths`, `seam-layer`: a word of literal width above 61 bits has a mask 2^W no machine integer

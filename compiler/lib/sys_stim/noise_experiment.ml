@@ -187,7 +187,7 @@ let write path text = Out_channel.with_open_bin path (fun out -> output_string o
 let naming_profile (path : string) work =
   try work ()
   with Noise_profile.Profile_error (line, message) ->
-    failwith (Printf.sprintf "%s:%d: %s" path line message)
+    failwith (Printf.sprintf "%s:%s %s" path (if line = 0 then "" else string_of_int line ^ ":") message)
 
 (* The values of `--drop`, each the tag of one origin of noise. *)
 let dropped (given : Command_line.t) : string list =

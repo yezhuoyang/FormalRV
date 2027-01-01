@@ -51,14 +51,24 @@ MISSING_VALUE = (
     "(in Python, `point={{prog.param.{0}: 4}}`)"
 )
 UNUSED = "the size `{0}` has a value and the program does not use it"
+OWN_MACHINE = (
+    "the `.sysprog` states its own machine and is checked on that one; the other machine, given "
+    "here, is not used: compile the `.qec` for it"
+)
+MACHINE = re.compile(r"^machine \{[^}]*\}", re.M)
 STAGE_TITLES = {
     "prog-qppm": ".prog → .qppm",
     "qppm-qec": ".qppm → .qec",
     "qec-sysprog": ".qec → .sysprog",
     "vm": "resource VM",
 }
-# What the VM says in few words, and how to repair it.
+# What a tool says in few words, and how to repair it.
+OTHER_CODE = "the machine is for another code"
 IN_FULL = {
+    OTHER_CODE: (
+        f"{OTHER_CODE} (in Python, `frv.machines.example(d * d)` is the example machine for the "
+        "surface code at distance d)"
+    ),
     "missing spec program": (
         "the program states no resources, and the resource VM checks the run against them: write "
         "`spec program:` with a line such as `resource { qubits: 2 total, runtime: 2175 ns }` (in "
@@ -333,6 +343,7 @@ class _Run:
     ) -> None:
         """Add a message about a stage, with the line of the layer that it names."""
         line = line or _line_named(message, self.trace["layers"][layer])
+        message = message.replace(OTHER_CODE, IN_FULL[OTHER_CODE])
         one = {"stage": stage, "severity": severity, "code": code, "message": message}
         self.trace["diagnostics"].append(one | {"layer": layer, "line": line})
 
@@ -477,6 +488,9 @@ class _Run:
         self.check(
             self.file("sysprog"), "--json", "--validate-resources", "--exact-footprints", *inputs
         )
+        stated, other = map(MACHINE.search, (layers["sysprog"], options["machine"]))
+        if stated and other and stated[0].split() != other[0].split():
+            self.remark("vm", OWN_MACHINE, layer="sysprog", severity="info")
 
 
 def compile_text(
@@ -512,7 +526,11 @@ def inputs_of(point: Mapping | None) -> str:
 
 def chosen_code(code: Code | None) -> dict[str, Any]:
     """A code as the choices of `compile_text`; none for the code of the program itself."""
-    return {} if code is None else {"code": code.family, "distance": code.distance}
+    if code is None:
+        return {}
+    if not isinstance(code, Code):
+        raise TypeError(f"{code!r} is not a code; write code=frv.surface(d=3)")
+    return {"code": code.family, "distance": code.distance}
 
 
 def compile_document(
@@ -539,4 +557,4 @@ def _placed(diagnostic: Mapping, document: Document) -> str:
     if not (line and diagnostic["layer"] == document.layer):
         return message
     place = document.place_of(line) if isinstance(document, Source) else f"line {line}"
-    return f"{place}: {message}" if place else message
+    return f"{place}: {message.removeprefix(f'line {line}: ')}" if place else message

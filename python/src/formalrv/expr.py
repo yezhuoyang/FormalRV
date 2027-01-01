@@ -45,8 +45,9 @@ class Term:
     def __bool__(self) -> bool:
         raise TypeError(
             f"`{self.text}` is symbolic and has no truth value in Python; combine propositions "
-            "with & | ~, write a two-sided bound as (a <= x) & (x < b), branch with if_(), and use "
-            "max_() and min_() for max() and min()"
+            "with & | ~, write a two-sided bound as (a <= x) & (x < b), use max_() and min_() for "
+            "max() and min(), and branch with a block: `with prog.if_(n > 2):` on a size, "
+            "`with prog.when(c[0]):` on a record"
         )
 
     __hash__ = object.__hash__

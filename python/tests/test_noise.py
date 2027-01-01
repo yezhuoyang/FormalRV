@@ -117,6 +117,19 @@ def test_a_constant_of_the_profile():
     assert large == pytest.approx(2 * small, rel=0.02)
     with pytest.raises(ValueError, match="no constant q; it has p"):
         done.noise(q=0.1)
+    with pytest.raises(ValueError, match="si1000, p=2: line 8: flip evaluates to 4, not a prob"):
+        done.noise(p=2)
+    with pytest.raises(ValueError, match="si1000, p=0: profile si1000: the idle rule has no"):
+        done.noise(p=0)
+    for value in ("0.1", None, math.nan):
+        with pytest.raises(TypeError, match=f"p = {value!r} is not a number"):
+            done.noise(p=value)
+
+
+def test_a_profile_that_is_none():
+    done = teleport().compile(machines.EXAMPLE)
+    with pytest.raises(ValueError, match="no noise profile 'si100': write si1000, uniform_dep"):
+        done.noise(hardware="si100")
 
 
 def test_wrong_rates_are_refused():
