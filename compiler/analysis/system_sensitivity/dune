@@ -175,13 +175,7 @@
 (test
  (name alicebob_instance_cases)
  (modules alicebob_instance_cases)
- (deps
-  (file ../../../FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs)
-  (file ../../../FormalRV/Audit/AliceBob/Resource/Inputs/Instance/rsa2048.inputs)
-  (file ../../../FormalRV/Audit/AliceBob/Resource/Inputs/Instance/spec.args)
-  (glob_files ../../../FormalRV/Shor/Witness/RSA2048ResidueAB/*.lean)
-  (file ../../../FormalRV/Audit/AliceBob/Semantic/Validation/PointTables.lean)
-  (file ../../../FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPointRequires.lean))
+ (deps (universe))
  (libraries residue_instance zarith test_support)
  (action
   (run %{test} %{exe:export_alicebob_instance.exe}
