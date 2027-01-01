@@ -54,7 +54,7 @@ writer); resource composition is the separate judgment `SpecCost`.
 | [Placement.lean](Placement.lean), [GateLocality.lean](GateLocality.lean), [CallFrameTwoWindow.lean](CallFrameTwoWindow.lean), [GenvCongr.lean](GenvCongr.lean) | The placement map of a call in the semantics; locality and the call rule with read and write windows; a row between sources declaring the same gadgets. |
 | [LoweringDomain.lean](LoweringDomain.lean), [ExprLemmas.lean](ExprLemmas.lean), [IndexedBandChecks.lean](IndexedBandChecks.lean), [Norm.lean](Norm.lean) | The domain of `Circ.toBaseCom` and totality of the cost walk; `Ctx` and `BasisFn` lemmas; mapped bands; `GadgetSpec`, the Lean-stated obligation record. |
 | [Programs.lean](Programs.lean), [ProgramsQ.lean](ProgramsQ.lean), [GadgetLibrary.lean](GadgetLibrary.lean), [Oracles.lean](Oracles.lean) | The five exercise programs as parses of their files, their gadget blocks against the library, the gadget environment `fullEnv`, every oracle as a `Circ`. |
-| [ParserCheck.lean](ParserCheck.lean), [ParserRecordReadCheck.lean](ParserRecordReadCheck.lean), [PathResolveCheck.lean](PathResolveCheck.lean) | Build-time acceptance checks of the reader. |
+| [ParserCheck.lean](ParserCheck.lean), [Parser/Fixtures.lean](Parser/Fixtures.lean), [PathResolveCheck.lean](PathResolveCheck.lean) | Build-time acceptance checks of the reader. |
 
 ## Entry points
 
@@ -67,4 +67,4 @@ writer); resource composition is the separate judgment `SpecCost`.
 
 - `lake build FormalRV.QParamSpec` builds the aggregator [FormalRV/QParamSpec.lean](../QParamSpec.lean).
 - `lake build FormalRV.Examples.Primer.Proof.LadderAndReleaseRows` checks the example above.
-- The default target `lake build FormalRV` builds most modules here; part of `Hoare/` and `Basis/`, `ProgramSatisfiesItsSpec`, `OutcomesBornBound`, `IndexedBandChecks` and `ParserRecordReadCheck` are outside it and are built by `lake build FormalRV.Targets.All`.
+- The default target `lake build FormalRV` builds most modules here; part of `Hoare/` and `Basis/`, `ProgramSatisfiesItsSpec`, `OutcomesBornBound` and `IndexedBandChecks` are outside it and are built by `lake build FormalRV.Targets.All`.

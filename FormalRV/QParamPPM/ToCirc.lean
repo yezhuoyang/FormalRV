@@ -436,8 +436,8 @@ an expression in the binder.
 
 `toCirc` keeps a `forRange` rather than unrolling it,
 so a slot index that does not mention `v` would have every trip write the same wire — and since
-`Circ.toBaseCom` writes a record as an XOR, the trips would cancel in pairs.  This is exactly
-`ProgParser.Err.recOriginLoopInvariant`, which `checkFile` already refuses on the `c` register.
+`Circ.toBaseCom` writes a record as an XOR, the trips would cancel in pairs.  On the `c` register
+the program reader refuses it (`ProgParser.Err.slotWrittenInEveryRound`).
 
 The two registers are treated differently, on purpose.  Only `m` is freshened.  The source
 program's `c` records are its own namespace and are single-assigned by construction — `checkFile`
@@ -762,7 +762,7 @@ example : toCircChecked (.lit 100) (.lit 200) (.lit 99)
                   (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)) = none := by decide
 
 /-! And a loop is refused even with one gadget in it — every trip writes the same slot, which is
-`ProgParser.Err.recOriginLoopInvariant` on the `m` register. -/
+`ProgParser.Err.slotWrittenInEveryRound` on the `m` register. -/
 example : mSlotsSingleAssigned
             (.forRange "i" (.lit 0) (.var "n") (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))
           = false := by decide

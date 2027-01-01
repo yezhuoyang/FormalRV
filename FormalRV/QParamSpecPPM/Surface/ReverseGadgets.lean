@@ -47,7 +47,7 @@ def closeNames (gs : List GadgetDecl) (roots : List Circ) :
         let key := dropRev nm
         if (gs.find? (fun g ↦ g.name == key)).isNone then
           throw s!"reversed call {nm} has no source gadget {key}"
-        unless FormalRV.QParamSpec.ProgParser.reverseClosureOk gs (gs.length + 1) key do
+        unless FormalRV.QParamSpec.ProgParser.reversible gs key do
           throw s!"source gadget {key} has no supported reversible call closure"
       closeNames gs roots fuel (names ++ pending)
 
@@ -94,7 +94,7 @@ private def outer : GadgetDecl :=
   { name := "outer", params := [], width := .lit 2, cwidth := .lit 0,
     body := .call "leaf" [] MapExpr.idM }
 
--- Runtime regression of the existing parser's (partial) reverse-closure checker.
+-- A gadget that calls itself has an inverse, which calls itself too.
 #guard (materialize [leaf, outer] (.call "!rev!outer" [] MapExpr.idM)).map
   (fun ds ↦ ds.map (·.name)) == .ok ["!rev!leaf", "!rev!outer"]
 #guard (materialize [leaf, outer] .skip).map (fun ds ↦ ds.map (·.name)) == .ok []
@@ -102,7 +102,7 @@ private def outer : GadgetDecl :=
 #guard (materialize [{ leaf with body := .Rz (.lit 0) (.lit 2) }]
   (.call "!rev!leaf" [] MapExpr.idM)).toOption.isNone
 #guard (materialize [{ leaf with body := .call "leaf" [] MapExpr.idM }]
-  (.call "!rev!leaf" [] MapExpr.idM)).toOption.isNone
+  (.call "!rev!leaf" [] MapExpr.idM)).map (fun ds ↦ ds.map (·.name)) == .ok ["!rev!leaf"]
 
 /-- The leaf's two gates reverse before they are lowered to software-applied Pauli frames. -/
 theorem reverse_leaf_compiles :

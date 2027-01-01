@@ -56,7 +56,7 @@ def parseFields (pc : Parser.PCtx) (fields : List (String × String)) : Except S
     | some (_, value) => pure value
     | none => throw s!"missing resource field {name}"
   let index (name : String) : Except String GExpr := do
-    FormalRV.QParamPPM.Parser.parseExpr (← get name)
+    FormalRV.QParamSpec.ProgParser.parseExpr (← get name)
   let bound ← match ← get "bound" with
     | "upper" => pure Bound.upper
     | "exact" => pure Bound.exact

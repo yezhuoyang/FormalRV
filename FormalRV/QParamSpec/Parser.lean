@@ -8,10 +8,13 @@ import FormalRV.QParamSpec.Parser.FileAndChecks
 
 This module is the one concrete syntax of `Circ`: it parses `.prog` text directly into `Circ` and
 `GadgetDef`s, with no intermediate AST. It reads the declarations of a file (`GadgetDecl`,
-`ProgramDecl`, `ProgFile`), expands `define` as a macro, and parses index expressions (`parseExpr`),
-spec propositions (`parseSProp`), predicates (`parsePred`), wire maps, statements and whole files
-with their `spec` blocks and `define` declarations. Its declaration checks make the `q:` and `c:`
-widths and call names binding, so a violation is a parse error.
+`ProgramDecl`, `ProgFile`), index expressions (`parseExpr`), spec propositions (`parseSProp`),
+predicates (`parsePred`), wire maps, statements and whole files with their `spec` blocks. Its checks
+make the `q:` and `c:` widths and the names binding, so a violation is a parse error.
+
+It accepts the programs that the compiler accepts and gives them the same meaning
+(`FormalRV/QParamSpec/QParam/GRAMMAR.md` §9), except that it refuses `uncompute` of a gadget that
+contains an `Rz`.
 
 ## The canonical path
 
@@ -35,16 +38,20 @@ enter through `parseChecked`, which is `parseFile` followed by `checkFile`.
 
 ## What `checkFile` decides (§7)
 
-Every call resolves against the file's own `gadget` blocks at the declared arity
-(`Err.unknownGadget`, `Err.gadgetArity`); no body has more measurement sites than its `c:` declares
-(`Err.tooManyRecords`); every wire expression is compared with the enclosing `q:`, decided when both
-are closed and returned as an obligation otherwise, never assumed.
+Every call names a `gadget` of the file, with as many arguments as it has formals
+(`Err.unknownGadget`, `Err.gadgetArity`); every name is a parameter, a formal or a loop variable
+(`Err.freeName`); no wire and no record slot lies outside the declared register at every size
+(`Err.wireOutOfWidth`, `Err.slotOutOfWidth`); no slot is written twice (`Err.slotWrittenTwice`,
+`Err.slotWrittenInEveryRound`); a gadget that uses records takes one base for them
+(`Err.recordAtFixedSlot`, `Err.recBaseAmbiguous`). A wire or a slot that is outside its register
+only for some parameters is not reported.
 
 ## Parts
 
 `Declarations` holds the string helpers, the declarations a file carries and the refusal type.
-`Expressions` holds the `define` macro and the parsers of expressions, spec propositions,
-predicates and wire maps. `StatementsAndSpecs` parses statements, headers, `spec` and `define`
-declarations and `assumes`/`ensures` lines. `FileAndChecks` holds `parseFile`, the declaration
-checks, the record base and band across calls, `checkFile`, `parseChecked` and `seq` normalisation.
+`Expressions` holds the parsers of expressions, spec propositions, predicates and wire maps, and the
+renaming of loop variables. `StatementsAndSpecs` parses statements, headers, `spec` blocks and
+`assumes`/`ensures` lines. `FileAndChecks` holds `parseFile`, the checks, the record base across
+calls, `checkFile`, `parseChecked` and `seq` normalisation. `Fixtures` holds small programs with the
+result that the reader must give.
 -/
