@@ -504,14 +504,17 @@ class _Outline:
                 else:
                     (*facts, one, zero) = premises
                 wire = command["args"][0]
-                source = self.listing.measure(wire)
-                head = headed(lambda: row(*measurement(wire), keyword(" then")), source, *facts)
+                head = headed(
+                    lambda: row(*measurement(wire), keyword(" then")),
+                    self.listing.measure(wire),
+                    *facts,
+                )
                 with self.listing.block(outcome=1):
                     inner = self.follow(one, depth + 1)
-                source = self.listing.otherwise(command["args"][2])
+                arm = self.listing.otherwise(command["args"][2])
                 with self.listing.block(outcome=0):
                     other = self.follow(zero, depth + 1)
-                return [first, head, *inner, word("else", source), *other, word("end"), last]
+                return [first, head, *inner, word("else", arm), *other, word("end"), last]
             case "onRecord", [_, _, one]:
                 record = command["args"][0]
                 head = headed(lambda: row(*condition(record)), self.listing.when(record))
@@ -524,6 +527,7 @@ class _Outline:
                 return [first, *self.turns(command, turn, headed, word, depth, enter, leave), last]
         if step["rule"] == "rewrite" and premises and _reads_alike(step, premises[0]):
             return self.follow(premises[0], depth)
+        source: tuple[int, int] | None
         number = self.next()
         start = self.listing.position
         if step["rule"] == "rewrite" and premises:

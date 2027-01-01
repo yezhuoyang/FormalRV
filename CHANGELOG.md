@@ -95,6 +95,13 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - A wire is no longer refused for a trip of an outer loop on which the loop around the wire does not run.
 - A refusal says which line it is about, and names what a program or a machine lacks.
 - A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.
+- Python: a loop, a sum and a size that have the same name are kept apart. A parity, a guard, `total` or `every` with
+  `lambda i: …` inside a loop, and `prog.param.i` inside a loop, could mean the variable of the loop, and another program
+  than the one that was written was compiled. **Compile such programs again.**
+- Python: `show()` opens a program that is written in Python; it stopped with an `AttributeError`.
+- Python: `Qec` and `Sys` write the sizes of `param` into the source, so a loop may end at one. They and `Qppm` no longer
+  have statements that their language lacks; some of those were left out of the source in silence.
+- Python: a `.sysprog` without resources, or with a size that has no value, is told what to write.
 
 ### Removed
 

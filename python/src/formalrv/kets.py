@@ -82,18 +82,25 @@ def _split(terms: Terms, at: int) -> tuple[Terms, Terms] | None:
         return None
     corner = table[heads[0], tails[0]]
     # one of the two keeps the coefficient of the corner, the other one starts with 1
-    for keep_left in (True, False):
-        if keep_left:
-            left: Terms = [(table[h, tails[0]], h) for h in heads]
-            right = [(_over(table[heads[0], t], corner), t) for t in tails]
-        else:
-            left = [(_over(table[h, tails[0]], corner), h) for h in heads]
-            right = [(table[heads[0], t], t) for t in tails]
-        if any(poly is None for poly, _ in left + right):
+    column = [(table[h, tails[0]], h) for h in heads]
+    line = [(table[heads[0], t], t) for t in tails]
+    for left, right in ((column, _divided(line, corner)), (_divided(column, corner), line)):
+        if left is None or right is None:
             continue
         if all(times(p, q) == table[h, t] for p, h in left for q, t in right):
             return left, right
     return None
+
+
+def _divided(terms: Terms, by: Poly) -> Terms | None:
+    """The superposition with every coefficient divided, if each can be."""
+    out: Terms = []
+    for poly, bits in terms:
+        quotient = _over(poly, by)
+        if quotient is None:
+            return None
+        out.append((quotient, bits))
+    return out
 
 
 def factors(terms: Terms) -> list[Terms]:
@@ -242,5 +249,5 @@ def _scaled(power: int, number: Fraction, body: Layout, brackets=("(", ")")) -> 
     if scale is None and not sign:
         return body
     held = row(brackets[0], body, brackets[1]) if brackets else body
-    front = [scale, Sign(" ")] if scale else []
-    return Row((*([Sign(sign)] if sign else []), *front, held))
+    signs = [Sign(sign)] if sign else []
+    return Row((*signs, *((scale, Sign(" ")) if scale else ()), held))

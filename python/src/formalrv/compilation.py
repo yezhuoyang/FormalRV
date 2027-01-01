@@ -14,8 +14,9 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
+from .codes import Code
 from .document import Document
 from .expr import num
 from .machine import machine_source
@@ -48,6 +49,14 @@ MISSING_VALUE = (
     "the size `{0}` has no value: give one, such as `{0} = 4`, with the inputs "
     "(in Python, `point={{{0}: 4}}`)"
 )
+# What the VM says in few words, and how to repair it.
+IN_FULL = {
+    "missing spec program": (
+        "the program states no resources, and the resource VM checks the run against them: write "
+        "`spec program:` with a line such as `resource { qubits: 2 total, runtime: 2175 ns }` (in "
+        "Python, `sys.resource(qubits=2, runtime=2175)` under `@sys.spec(...)`)"
+    ),
+}
 # What the VM reports besides its verdict, and what each means.
 FINDINGS = {
     "gate_without_route": "a gate acts on qubits that no route brought together",
@@ -210,8 +219,8 @@ def _message(log: str) -> str:
 
 def _line_named(message: str, source: str) -> int | None:
     """The line of `source` that a refusal points at, by number or by the text it quotes."""
-    if number := re.search(r"\bline (\d+)\b", message):
-        return int(number[1])
+    if stated := re.search(r"\bline (\d+)\b", message):
+        return int(stated[1])
     lines = source.split("\n")
     quoted = re.findall(r"\bGot: (.+)$", message)
     quoted += [text.split(": ")[-1] for text in re.findall(r'["`]([^"`\\]{3,})["`]', message)]
@@ -251,7 +260,7 @@ class _Run:
     def __init__(self, folder: Path, layer: str, text: str, machine: str, inputs: str, limit):
         self.folder, self.limit = folder, limit
         self.verdict: Verdict | None = None
-        self.trace = {
+        self.trace: dict[str, Any] = {
             "source": {"layer": layer, "text": text},
             "options": {"machine": machine, "inputs": inputs},
             "layers": {layer: text},
@@ -271,9 +280,7 @@ class _Run:
         done = run(tool, *arguments, limit=self.limit)
         log = (done.stdout + done.stderr).replace(str(self.folder), ".").strip()
         shown = " ".join([tool, *map(str, arguments)]).replace(str(self.folder), ".")
-        self.trace["stages"].append(
-            {"id": name, "tool": tool, "command": shown, "status": "ok", "log": log, "passes": []}
-        )
+        self.record(name, tool, shown, log)
         if target is None:
             return done.stdout
         if done.returncode:
@@ -285,10 +292,15 @@ class _Run:
         text = self.trace["layers"][target] = self.file(target).read_text(encoding="utf-8")
         return text
 
+    def record(self, name: str, tool: str, command: str = "", log: str = "") -> None:
+        """Add a stage, which a refusal may turn to failed."""
+        stage = {"id": name, "tool": tool, "command": command, "status": "ok", "log": log}
+        self.trace["stages"].append(stage | {"passes": []})
+
     def passes(self, folder: Path) -> None:
         """Record the passes the last stage printed: files such as `1_P4_merge.txt`."""
         for path in sorted(folder.glob("*.txt")):
-            number, name = re.match(r"\d+_(P\d+)_(.*)$", path.stem).groups()
+            _, number, name = path.stem.split("_", 2)
             name = re.sub(r"__(.*?)_$", r" (\1)", name).replace("_", " ")
             text = path.read_text(encoding="utf-8")
             self.trace["stages"][-1]["passes"].append({"id": number, "name": name, "text": text})
@@ -314,7 +326,7 @@ class _Run:
 
     def check(self, *arguments) -> None:
         """Replay the listing on its machine."""
-        answer = self.stage("sysprog", None, "formalrv-vm", *arguments)
+        answer = self.stage("sysprog", None, "formalrv-vm", *arguments) or ""
         if not answer.lstrip().startswith("{"):
             log = self.trace["stages"][-1]["log"]
             self.refuse("sysprog", log or "the resource VM gave no answer")
@@ -325,6 +337,7 @@ class _Run:
         self.trace["stages"][-1] |= {"log": "", "verdict": summary}
         if not self.verdict.valid:
             message = report.get("message") or f"the resource VM answered {self.verdict.status}"
+            message = IN_FULL.get(message, message)
             self.refuse("sysprog", message, line=report.get("line"), code=report.get("code"))
         self.trace["result"] |= {
             "ok": self.verdict.valid,
@@ -372,8 +385,8 @@ class _Run:
         """`.prog` to `.qppm`, with the passes."""
         dump = self.folder / "prog-passes"
         paths = ("--source", self.file("prog"), "-o", self.file("qppm"), "--dump", dump)
-        paths += ("--canon",)  # the spelling of Lean's own compilation
-        if self.stage("prog", "qppm", "formalrv-qppm", *paths) is None:
+        # `--canon` is the spelling of Lean's own compilation
+        if self.stage("prog", "qppm", "formalrv-qppm", *paths, "--canon") is None:
             return False
         self.passes(dump)
         return True
@@ -397,23 +410,22 @@ class _Run:
             self.from_codes()
         if not self.trace["result"]["failedStage"]:
             return
-        refused, self.trace = (self.trace, self.verdict), above
+        refused, verdict, self.trace = self.trace, self.verdict, above
         if self.encoded(code, distance, "written-out"):
-            self.trace["stages"][-1]["log"] = WRITTEN_OUT.format(
-                refused[0]["diagnostics"][0]["message"]
-            )
+            reason = refused["diagnostics"][0]["message"]
+            self.trace["stages"][-1]["log"] = WRITTEN_OUT.format(reason)
             self.from_codes()
         if not self.trace["result"]["ok"]:
-            self.trace, self.verdict = refused
+            self.trace, self.verdict = refused, verdict
 
     def encoded(self, code: str, distance: int, *loops: str) -> bool:
         """`.qppm` to `.qec`; `loops` are the passes that rewrite its loops."""
-        choice = ("--code", code, "--distance", distance, "-o", self.file("qec"))
-        choice += ("--closed-program",)  # the gadgets that the program calls
+        choice = ["--code", code, "--distance", distance, "-o", self.file("qec")]
+        choice += ["--closed-program"]  # the gadgets that the program calls
         for name in ("synth-rotations", *loops):  # small rotations as their Clifford+T words
-            choice += ("--opt", name)
+            choice += ["--opt", name]
         for name, value in self.sizes("qppm").items():
-            choice += ("--specialize", f"{name}={value}")
+            choice += ["--specialize", f"{name}={value}"]
         return self.stage("qppm", "qec", "formalrv-qec", self.file("qppm"), *choice) is not None
 
     def from_codes(self) -> None:
@@ -436,6 +448,7 @@ class _Run:
             self.passes(dump)
         given = self.needed(options["inputs"], layers["sysprog"])
         if missing := self.open_parameters(given, layers["sysprog"]):
+            self.record("vm", "formalrv-vm")
             self.refuse("sysprog", MISSING_VALUE.format(missing[0]))
             return
         self.file("inputs").write_text("\n".join(given), encoding="utf-8", newline="\n")
@@ -473,7 +486,14 @@ def inputs_of(point: Mapping | None) -> str:
     return "".join(f"{num(name).text}={natural(value).text}\n" for name, value in given)
 
 
-def compile_document(document: Document, *, machine, code, point: Mapping | None) -> Compilation:
+def chosen_code(code: Code | None) -> dict[str, Any]:
+    """A code as the choices of `compile_text`; none for the code of the program itself."""
+    return {} if code is None else {"code": code.family, "distance": code.distance}
+
+
+def compile_document(
+    document: Document, *, machine, code: Code | None, point: Mapping | None
+) -> Compilation:
     """Compile what Python wrote; a refusal by the compiler is raised, with its place in Python."""
     __tracebackhide__ = True
     done = compile_text(
@@ -481,7 +501,7 @@ def compile_document(document: Document, *, machine, code, point: Mapping | None
         document.source(),
         machine="" if machine is None else machine_source(machine),
         inputs=inputs_of(point),
-        **({} if code is None else {"code": code.family, "distance": code.distance}),
+        **chosen_code(code),
     )
     if done.trace["result"]["failedStage"] and done.verdict is None:
         refusals = [_placed(one, document) for one in done.trace["diagnostics"]]

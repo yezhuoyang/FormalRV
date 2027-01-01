@@ -313,6 +313,7 @@ def _worded(words: Mapping[str, str], known, stops: list[str]) -> str:
     kept = [head.replace("open: ", "".join(f"open: {why}\n" for why in stops) + "open: ", 1)]
     for part in parts:
         opening, *facts = re.split(r"(?m)^(?=### )", part)
-        facts = [one for one in facts if re.search(r"(?m)^theorem: (.*)$", one)[1] in known]
+        named = {one: re.findall(r"(?m)^theorem: (.*)$", one) for one in facts}
+        facts = [one for one in facts if all(name in known for name in named[one])]
         kept += [opening, *facts] if facts else []
     return "".join(kept)

@@ -115,7 +115,8 @@ def _write(term: dict) -> Written:
         case {"apply": head, "args": args}:
             return _call(_inside(head, CLOSED), args)
         case {"fun": _, "body": _}:
-            names, body = [], term
+            names: list[Layout] = []
+            body = term
             while "fun" in body:
                 names.append(Name(body["fun"]))
                 body = body["body"]
@@ -282,7 +283,7 @@ def _norm(term: dict) -> Written:
 
 def _bit(term: dict) -> Layout:
     known = {"Bool.true": Number("1"), "Bool.false": Number("0")}
-    return known.get(term.get("const")) or write(term)
+    return known.get(term.get("const", "")) or write(term)
 
 
 def _ket(bit: dict) -> Layout:
@@ -395,7 +396,8 @@ def _ensemble(states: dict, state: dict | None = None) -> Written | None:
         return None
     lines: list[tuple[str, Layout]] = []
     for n, one in enumerate(kets, 1):
-        read = _state(*one["args"][1:3], one["args"][3] if len(one["args"]) > 3 else None)
+        _, power, terms, *qubits = one["args"]
+        read = _state(power, terms, qubits[0] if qubits else None)
         state_, records = read or (write(one), "")
         if records:  # the records tell the kets apart
             named = row(Name("c"), " = ", Number(records), " : ", "|", Name("ψ"), "⟩")
@@ -416,17 +418,16 @@ def _takes(matrix: dict, before: dict, after: dict) -> Written:
     old, new = _items(before), _items(after)
     if old is None or new is None:
         return row(write(matrix), " : ", write(before), " ↦ ", write(after)), RELATION
-    images: list[dict | None] = [*new] if len(new) == len(old) else []
-    if not images:
+    if not new or len(new) != len(old):
         shown = joined([write(one) for one in new]) if new else Number("0")
         started = joined([write(one) for one in old])
         return row(write(matrix), " : ", started, " ↦ ", shown), RELATION
     if matrix.get("const") == _CORE + "uc_eval" and all(len(one["args"]) > 3 for one in old):
         # a gate leaves the records alone, so they are not written
-        old, images = [_bare(one) for one in old], [_bare(one) for one in images]
+        old, new = [_bare(one) for one in old], [_bare(one) for one in new]
     lines = [
         row(write(matrix), "\u2009", _inside(one, PRODUCT), " = ", write(two))
-        for one, two in zip(old, images, strict=True)
+        for one, two in zip(old, new, strict=True)
     ]
     return (lines[0] if len(lines) == 1 else Rows(tuple(lines))), RELATION
 

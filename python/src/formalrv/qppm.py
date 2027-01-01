@@ -15,9 +15,10 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
-from .expr import TENSOR, Band, Num, num, prop, variable_of
+from .algorithm import Algorithm
+from .expr import TENSOR, Band, bind, num, prop
 from .pauli import Angle, Pauli
-from .source import Source, Unit, natural, opens_block, slot
+from .source import Unit, natural, opens_block, slot
 
 RECORDS = ("c", "m")
 
@@ -35,11 +36,10 @@ AUTO_CCZ_STATE = Magic("|AutoCCZ>")
 Y_STATE = Magic("|Y+>")
 
 
-class Qppm(Source):
+class Qppm(Algorithm):
     """One `.qppm` source file: joint Pauli measurements, Pauli frames and resource states."""
 
     layer = "qppm"
-    needs_requires = True
     resources = ("meas", "frame", "magicT", "synthEps", "bound")
     at_most, at_least = "<=", ">="
 
@@ -75,8 +75,7 @@ class Qppm(Source):
 
         `term` takes `v < bound` and returns a slot and the condition that selects it.
         """
-        v = variable_of(term)
-        record, mask = term(Num(v))
+        v, (record, mask) = bind(term, num(bound))
         self._say(
             f"parity {slot(into, RECORDS)} <- ⊕ {v} < {num(bound).within(TENSOR)} . "
             f"({slot(record, RECORDS)} ∧ {prop(mask).text})"
@@ -100,17 +99,17 @@ class Qppm(Source):
         with self._nested(f"@ shift({natural(offset).text})"):
             yield
 
-    def _needs_wires(self, unit: Unit) -> bool:
+    def _needs_bands(self, unit: Unit) -> bool:
         return unit.kind == "program"
 
-    def _title(self, unit: Unit) -> str:
+    def _name_in_spec(self, unit: Unit) -> str:
         return unit.name if unit.kind == "gadget" else "program"
 
     def _head(self, unit: Unit) -> str:
         if unit.kind == "gadget":
             return f"gadget {unit.name}({', '.join(unit.formals)})"
-        records = "0" if unit.records is None else unit.records.text
-        return f"program[q: {unit.wires.text}, c: {records}]"
+        records = "" if "c" in unit.bands else ", c: 0"
+        return f"program[{unit.sizes()}{records}]"
 
 
 def _pauli(product: Pauli) -> str:

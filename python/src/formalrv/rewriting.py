@@ -342,15 +342,20 @@ def _rotation_text(one: Mapping) -> str:
     return f"rot {one['axis']} by {'-' * one['negative']}pi/2^{power}"
 
 
-_GATE = re.compile(r"(?:ctrl (.+?): )?(\w+)\((.*)\)$")
+_GATE = re.compile(r"^(?:ctrl (.+?): )?(\w+)\((.*)\)$")
 _TURNS = {"0": "Z", "1": "S", "2": "T"}  # `Rz(q, j)` is Z, S† and T† for these `j`
+
+
+def _parts_of_gate(text: str) -> tuple[str, str, list[str]]:
+    """The control of a gate, its name and its arguments."""
+    [(control, name, inner)] = _GATE.findall(text)
+    return control, name, _arguments(inner)
 
 
 def _gate(text: str) -> Layout:
     """`CX(0, 1)` as CX₀,₁."""
-    control, name, inner = _GATE.match(text).groups()
-    args = _arguments(inner)
-    turn = ()
+    control, name, args = _parts_of_gate(text)
+    turn: tuple[Layout | str, ...] = ()
     if name == "Rz" and not control and args[1] in _TURNS:
         dagger = Sign("†") if args[1] != "0" else None
         return Script(Marked("gate", Name(_TURNS[args[1]])), low=_index(args[0]), high=dagger)
@@ -372,8 +377,7 @@ def _arguments(text: str) -> list[str]:
 
 def _gate_row(text: str) -> str:
     """A gate as a statement that the drawings of `.qppm` know."""
-    control, name, inner = _GATE.match(text).groups()
-    args = _arguments(inner)
+    control, name, args = _parts_of_gate(text)
     if name == "Rz" and not control and args[1] in _TURNS:
         name, args = _TURNS[args[1]] + "dg" * (args[1] != "0"), args[:1]
     if name == "Rz" or control:
@@ -472,7 +476,9 @@ class _Front:
         for meeting in run["meetings"]:
             pair = [rows[meeting["left"]], rows[meeting["right"]]]
             source = tuple(sorted({n for one in pair for n in one.source}))
-            into, after, gives = meeting["into"], Number("1"), ()
+            into = meeting["into"]
+            after: Layout = Number("1")
+            gives: tuple[Row, ...] = ()
             if into:
                 known[into["id"]] = into
                 rows[into["id"]] = Row(next(self._ids), depth, _rotation_text(into), source)
@@ -500,14 +506,14 @@ class _Front:
             else:
                 takes, before = (rows[of].id,), _rotation(known[of])
             rule = choice["rule"]
-            after = _template(rule, known.get(of), [line.strip() for _, line in lines])
+            work = _template(rule, known.get(of), [line.strip() for _, line in lines])
             if lines:
-                self.origin[lines[0][0]].what = after
+                self.origin[lines[0][0]].what = work
             self._step(
                 "select",
                 rule if rule in RULES else "quarter" if rule == "quarter-x" else "window",
                 before,
-                after,
+                work,
                 words=_cost(choice),
                 source=source,
                 takes=takes,
@@ -548,16 +554,16 @@ def _cost(choice: Mapping) -> str:
 
 def _template(rule: str, rotation: Mapping | None, lines: list[str]) -> Layout:
     """What the template does, in the order of time."""
-    if rule == "frame":
-        return row(_axis(rotation["axis"]), " in the frame")
     if rule == "phase":
         return Number("1")
     if rotation is None or rule == "synth":
         return Sign(f"{len(lines)} statement{'s' * (len(lines) != 1)}")
+    if rule == "frame":
+        return row(_axis(rotation["axis"]), " in the frame")
     parts: list[Layout] = []
     for line in lines:
         if line.startswith("prepare "):
-            ket, place = re.match(r"prepare (\|.*?>) -> (.*)$", line).groups()
+            ket = line.removeprefix("prepare ").partition(" -> ")[0]
             parts.append(row(Marked("ket", Sign(ket.replace(">", "⟩")))))
         elif line.startswith("measure "):
             parts.append(row(Script(Name("M"), low=_axis(_measured(line)))))
@@ -577,7 +583,8 @@ def read_rewriting(trace: Mapping) -> Rewriting | None:
     layers = trace["layers"]
     if "qppm" not in layers:
         return None
-    report = next((x["rewriting"] for x in trace["stages"] if x.get("rewriting")), [])
+    reports = (stage.get("rewriting") for stage in trace["stages"])
+    report: Sequence[Mapping] = next(filter(None, reports), ())
     sources = units_of(layers["prog"]) if "prog" in layers else {}
     targets = {layer: units_of(text) for layer, text in layers.items() if layer != "prog"}
     names = {name for _, name in targets["qppm"]}
@@ -625,10 +632,14 @@ def _lower(
     known: dict[int, tuple[Layout, _Origin]] = {}
     text = layers[above].split("\n")
     for below in ("qec", "sysprog"):
-        if not units.get(above) or not units.get(below):
+        one, other = units.get(above), units.get(below)
+        if not one or not other:
             return
         try:
-            operations = [operations_of(x, units[x].inside, names) for x in (above, below)]
+            operations = [
+                operations_of(layer, unit.inside, names)
+                for layer, unit in ((above, one), (below, other))
+            ]
             pairs = [pair for pair in pairs_of(*operations) if pair[0].kind != "block"]
         except Mismatch:
             return

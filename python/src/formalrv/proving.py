@@ -11,7 +11,7 @@ import ast
 import math
 import operator
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import EllipsisType
 
@@ -98,7 +98,7 @@ class Statement:
             return "_"
         return f"Ensemble [{', '.join(state.lean(bits) for bits, state in kets)}]"
 
-    def text(self, claim: Claim) -> str:
+    def text(self, claim: Claim | EllipsisType | None) -> str:
         """The assertion as a person reads it."""
         kets = sorted(self.kets(claim), key=lambda one: one[0])
         named = [
@@ -150,7 +150,7 @@ _SIGNS = {
     ast.Mod: operator.mod,
     ast.Pow: operator.pow,
 }
-_FUNCTIONS = {
+_FUNCTIONS: dict[str, Callable[..., int]] = {
     "max": max,
     "min": min,
     "ilog2": lambda n: max(0, n.bit_length() - 1),

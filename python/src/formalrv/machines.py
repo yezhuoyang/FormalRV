@@ -9,6 +9,14 @@ from dataclasses import replace
 
 from .machine import Factory, Machine
 
+EXAMPLE_FACTORY = Factory(
+    output_qubits=9,
+    workspace_qubits=819,
+    latency=135000,
+    classical_data_bandwidth=8,
+    qubit_routing_bandwidth=2,
+)
+
 EXAMPLE = Machine(
     qubits=9739,
     decoders=5,
@@ -25,13 +33,7 @@ EXAMPLE = Machine(
     decoder_latency_ns=10000,
     magic_state_latency_ns=135000,
     pauli_frame_update_ns=25,
-    factory=Factory(
-        output_qubits=9,
-        workspace_qubits=819,
-        latency=135000,
-        classical_data_bandwidth=8,
-        qubit_routing_bandwidth=2,
-    ),
+    factory=EXAMPLE_FACTORY,
 )
 
 
@@ -42,9 +44,9 @@ def example(block: int) -> Machine:
         return -(-qubits * block // 9)
 
     factory = replace(
-        EXAMPLE.factory,
+        EXAMPLE_FACTORY,
         output_qubits=block,
-        workspace_qubits=scaled(EXAMPLE.factory.workspace_qubits),
+        workspace_qubits=scaled(EXAMPLE_FACTORY.workspace_qubits),
     )
     return replace(EXAMPLE, qubits=scaled(EXAMPLE.qubits), factory=factory)
 

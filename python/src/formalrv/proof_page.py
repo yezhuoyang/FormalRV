@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from typing import Any
 
 from .mathematics import Layout, Marked, Name, Word, broken, row
 from .notation import DIRAC, assertion, condition, loop, measurement, styled, write
@@ -102,7 +103,7 @@ class _Names:
 
 
 def _line(proof: Proof, line: Line, places: Mapping[str, int], names: _Names) -> dict:
-    out = {
+    out: dict[str, Any] = {
         "kind": line.kind,
         "depth": line.depth,
         "number": line.number,
@@ -184,7 +185,7 @@ class _Tree:
         line = self._lines.get(id(step))
         rule = step["rule"]
         title, _ = rule_text(rule)
-        out = {
+        out: dict[str, Any] = {
             "number": line.number if line else "",
             "rule": title,
             "kind": "rule" if rule.startswith(_RULES) else rule,

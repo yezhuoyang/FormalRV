@@ -107,7 +107,7 @@ class Explorer:
 
     def show(self) -> None:
         """Open the Explorer in a browser.  A script waits here until it is stopped with Ctrl+C."""
-        server = _serve(self)
+        server = _Server(self)
         webbrowser.open(server.address)
         if not (hasattr(sys, "ps1") or "IPython" in sys.modules):
             print(f"The Explorer is at {server.address}. Stop it with Ctrl+C.")
@@ -117,48 +117,53 @@ class Explorer:
                 server.shutdown()
 
 
-def _serve(explorer: Explorer) -> ThreadingHTTPServer:
+class _Server(ThreadingHTTPServer):
     """A server for one Explorer: only this computer reaches it, under an address with a secret."""
-    path = f"/{secrets.token_urlsafe(24)}/"
 
-    class Handler(BaseHTTPRequestHandler):
-        def _allowed(self) -> bool:
-            host = f"127.0.0.1:{self.server.server_port}"
-            ours = self.path == path and self.headers.get("Host") == host
-            if not ours:
-                self.send_error(404)
-            return ours
+    daemon_threads = True
 
-        def _send(self, content: str, kind: str) -> None:
-            body = content.encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", f"{kind}; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Referrer-Policy", "no-referrer")
-            self.end_headers()
-            self.wfile.write(body)
+    def __init__(self, explorer: Explorer):
+        super().__init__(("127.0.0.1", 0), _Handler)
+        self.explorer = explorer
+        self.host = f"127.0.0.1:{self.server_port}"
+        self.path = f"/{secrets.token_urlsafe(24)}/"
+        self.address = f"http://{self.host}{self.path}"
+        self.thread = Thread(target=self.serve_forever, daemon=True)
+        self.thread.start()
 
-        def do_GET(self) -> None:
-            if self._allowed():
-                self._send(explorer._page, "text/html")
 
-        def do_POST(self) -> None:
-            length = int(self.headers.get("Content-Length") or 0)
-            if self._allowed():
-                if length > 4 * LARGEST_PROGRAM:
-                    return self.send_error(413)
-                answer = explorer.answer(json.loads(self.rfile.read(length)))
-                self._send(json.dumps(answer, ensure_ascii=False), "application/json")
+class _Handler(BaseHTTPRequestHandler):
+    server: _Server
 
-        def log_message(self, *arguments) -> None:
-            """Print nothing for a request."""
+    def _allowed(self) -> bool:
+        ours = self.path == self.server.path and self.headers.get("Host") == self.server.host
+        if not ours:
+            self.send_error(404)
+        return ours
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.daemon_threads = True
-    server.address = f"http://127.0.0.1:{server.server_port}{path}"
-    server.thread = Thread(target=server.serve_forever, daemon=True)
-    server.thread.start()
-    return server
+    def _send(self, content: str, kind: str) -> None:
+        body = content.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", f"{kind}; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        if self._allowed():
+            self._send(self.server.explorer._page, "text/html")
+
+    def do_POST(self) -> None:
+        length = int(self.headers.get("Content-Length") or 0)
+        if self._allowed():
+            if length > 4 * LARGEST_PROGRAM:
+                return self.send_error(413)
+            answer = self.server.explorer.answer(json.loads(self.rfile.read(length)))
+            self._send(json.dumps(answer, ensure_ascii=False), "application/json")
+
+    def log_message(self, *arguments) -> None:
+        """Print nothing for a request."""
 
 
 def explore() -> Explorer:

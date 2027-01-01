@@ -8,7 +8,7 @@ import pytest
 from programs import reset
 
 from formalrv import examples, explore, machines
-from formalrv.explorer import _serve
+from formalrv.explorer import _Server
 
 
 def request(explorer, kind="compile", **changes):
@@ -17,7 +17,7 @@ def request(explorer, kind="compile", **changes):
 
 @pytest.fixture
 def server():
-    running = _serve(reset().explore())
+    running = _Server(reset().explore())
     yield urlsplit(running.address)
     running.shutdown()
     running.server_close()

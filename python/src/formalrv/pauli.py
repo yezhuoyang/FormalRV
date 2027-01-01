@@ -27,7 +27,8 @@ class Pauli:
         """The product as source text."""
         return " ".join(self.factors)
 
-    __repr__ = __str__ = lambda self: self.text
+    def __repr__(self) -> str:
+        return self.text
 
 
 QUBITS = ("q", "anc", "data", "ancilla")
@@ -98,7 +99,8 @@ class Angle:
         """The angle as source text."""
         return f"{'-' if self.negative else ''}pi/2^{num(self.exponent).within(ATOM)}"
 
-    __repr__ = __str__ = lambda self: self.text
+    def __repr__(self) -> str:
+        return self.text
 
 
 def angle(exponent) -> Angle:
