@@ -14,11 +14,9 @@ every name a clause uses resolves (`namesOfBlock`, `unresolved`), and parses the
 `checkedBlockOf`, `checkedBlockOfFile`). The command `qppm_spec_def` (`elabQppmSpecDef`) declares
 the parsed obligation as a Lean constant.
 
-`QppmFile.specs` holds each block as raw text, and the emitter transfers the clauses unchanged
-(`specBlocksOf`), since re-parsing them only to print them back would need a printer that agrees
-with the reader exactly. The parse is added alongside the text: the artifact still carries the
-verbatim lines, `CheckQppmRoundTrip.lean` still holds them byte-identical, and the reader
-additionally folds them into a `SpecBlock`.
+`QppmFile.specs` holds each block as raw text, and the compiler transfers the clauses unchanged,
+since re-parsing them only to print them back would need a printer that agrees with the reader
+exactly. The parse is added alongside the text: the reader folds the lines into a `SpecBlock`.
 
 The obligation is the parse of this artifact and of nothing else. It does not reuse the `.prog`'s
 parsed block: reading a spec against another file's `define` table is the pairing risk
@@ -52,7 +50,7 @@ namespace FormalRV.QParamSpecPPM.SpecParse
 | `within \|\|.\|\| <= e` | a suffix; `parseAssertion` requires the line to close on `}}` |
 
 `semanticLines` removes the three. A row with the suffix `within ||Tr_anc(.)||_1 <= E`, which every
-compiled row has, is read by `TraceNormSurface`; `scripts/lean_checks/CheckQppmSpecParse.lean` reads
+compiled row has, is read by `TraceNormSurface`; `scripts/lean_checks/CheckCompiledPrograms.lean` reads
 all rows of the corpus with it.
 
 **The `resource` line is dropped, not translated, and that has a consequence to state out loud.**

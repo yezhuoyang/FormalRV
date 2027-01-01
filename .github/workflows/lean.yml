@@ -60,7 +60,7 @@ jobs:
       - name: Specifications and programs of the examples, read back
         run: |
           lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
-          lake env lean --run scripts/lean_checks/CheckQppmRoundTrip.lean
+          lake env lean --run scripts/lean_checks/CheckCompiledPrograms.lean
       # The theorems are about the rules in Lean, and the program that runs is the OCaml compiler.
       - uses: ./.github/actions/ocaml
       - uses: ./.github/actions/normaliser
@@ -70,10 +70,10 @@ jobs:
           lake env lean --run scripts/lean_checks/CheckRandomPrograms.lean programs
         env:
           SEED: ${{ github.event_name == 'schedule' && github.run_id || 1 }}
-      # Four minutes, and a change of the reader is rare.
-      - name: Every specification in the stored .qppm programs, read
+      # It takes long, and a change of the reader is rare.
+      - name: Every specification in the compiled programs, read
         if: github.event_name == 'schedule'
-        run: lake env lean --run scripts/lean_checks/CheckQppmSpecParse.lean
+        run: lake env lean --run scripts/lean_checks/CheckCompiledPrograms.lean --rows
       # Lake follows imports, and a program file is not an import: after an edit of one, `lake build` would
       # report the old result.  `lake env lean` elaborates the module and reads the files again.
       - name: Theorems about the text of program files, elaborated again

@@ -1101,7 +1101,7 @@
     "name": "test/",
     "paths": "compiler/test/",
     "status": "active",
-    "purpose": "test/X tests lib/X. support/ holds what tests share: the files of the repository, running a program, state-vector simulators of .qppm and of a listing, one gadget cut from a stored stage. meaning/ says what a program does, before and after compilation. fuzz/ makes random .prog programs (`fuzz.exe --seed N --count N [--show]`); python/tests/test_programs.py takes them through every stage. fixtures/translation (.qppm and .qec) are also read by Lean under FormalRV/Examples/CompilerExport and others.",
+    "purpose": "test/X tests lib/X. support/ holds what tests share: the files of the repository, running a program, state-vector simulators of .qppm and of a listing, one gadget cut from a stored stage. meaning/ says what a program does, before and after compilation, and what it takes (Resource_rows). fuzz/ makes random .prog programs (`fuzz.exe --seed N --count N [--show]`); python/tests/test_programs.py takes them through every stage. fixtures/translation (.qppm and .qec) are also read by Lean under FormalRV/Examples/CompilerExport and others.",
     "add_here": "the folder of the library folder under test, as a name in the first stanza of its dune file; a new folder also goes into a part of .github/workflows/compiler.yml",
     "entry_points": "tools/r1_corpus_oracle.exe (the suite runs it on every example and fixture), test/prog_to_qppm/pass_pipeline.exe",
     "level": "component"
@@ -1218,7 +1218,7 @@
     "name": "Lean runners and checkers (current)",
     "paths": "scripts/lean_checks/**, scripts/emitters/export_frame_traversal.lean",
     "status": "active",
-    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean, CheckQppmRoundTrip.lean, CheckAxioms.lean, CheckRandomPrograms.lean and Lint.lean (`lake lint`) are in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. CheckRandomPrograms.lean compares the rules of the verified pass chain with the OCaml compiler on the random programs of `compiler/test/fuzz`.",
+    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean, CheckCompiledPrograms.lean, CheckAxioms.lean, CheckRandomPrograms.lean and Lint.lean (`lake lint`) are in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. CheckRandomPrograms.lean compares the rules of the verified pass chain with the OCaml compiler on the random programs of `compiler/test/fuzz`.",
     "add_here": "",
     "entry_points": "lake lint; lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean; lake env lean --run scripts/lean_checks/CheckAxioms.lean",
     "level": "component"

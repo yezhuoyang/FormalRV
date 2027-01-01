@@ -33,7 +33,6 @@ import FormalRV.Descent.CallInv
 
 -- The specification language at the `.qppm` layer.
 import FormalRV.QParamSpecPPM.Pins.Pins
-import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpecPPM.Surface.SynthError
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface

@@ -2,4 +2,4 @@
 (library
  (name meaning)
  (wrapped false)
- (libraries formalrv_compile qppm_statevector))
+ (libraries formalrv_compile qppm_statevector str))

@@ -162,9 +162,7 @@ because the true value lies strictly inside `(0, 1)`.
 
 ⇒ **the `within` column cannot be closed inside `GExpr`.**  It needs a real-valued clause, bound to
 `synthEps` (§1) or `synthEpsRS` (§2).  Until then the four `ppmrot`-bearing files state a budget
-that denotes `0`, and `scripts/lean_checks/CheckQppmSpecs.lean` checks that figure for internal
-consistency with the `synthEps` resource key — which it has, and which is a different property from
-soundness.
+that denotes `0`.
 -/
 
 /-- Every depth the corpus uses is `≥ 2`, and there the truncation error is below one. -/

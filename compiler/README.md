@@ -181,7 +181,7 @@ the design documents say which. The results for papers are in the [paper audits]
 ## Tests
 
 `test/X` tests `lib/X`, and the tests of one module are called `<module>_tests.ml`. Three folders serve all of them: `support` (what tests share), `meaning` (what a program does
-to a quantum state, before and after compilation) and `fuzz` (random programs). From `compiler/`:
+to a quantum state, before and after compilation, and whether its `resource` rows hold) and `fuzz` (random programs). From `compiler/`:
 
 ```sh
 dune test                                                 # the suite that CI runs
