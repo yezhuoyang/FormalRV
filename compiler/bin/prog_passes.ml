@@ -11,10 +11,10 @@
      prog_passes ssa [UNIT…]             the allocation contract of every body, sampled
      prog_passes dump UNIT DIR           every intermediate IR of every body, as text
 
-   A UNIT is a name of `Progc`'s table or a `.prog` source given by its path; no
+   A UNIT is a name of `Corpus.programs` or a `.prog` source given by its path; no
    UNIT means the whole corpus.  `--ccz`, `--ccx` and `--accx` select the rules
    S-CCZ, S-CCX and S-ACCX for every named unit.
-   Run from the repository root (the unit table in `Progc` is root-relative).
+   Run from the repository root, from which `Corpus` names its files.
    Only `write` writes under the corpus. *)
 
 open Formalrv_compile
@@ -22,8 +22,15 @@ open Formalrv_compile
 let lines_of s = List.map (Prog.replace "\r" "") (Prog.split_on "\n" s)
 
 let elaborated (nm : string) : Prog.prog_file =
-  Progc.elaborate ~reserved_slots:(Progc.reserves_slots nm)
-    (Prog.parse_file (Progc.load_prog (Progc.src_of nm)))
+  let program = Corpus.find nm in
+  Progc.elaborate ~reserved_slots:program.reserved_slots (Prog.parse_file (Progc.load_prog program.source))
+
+let stored nm = (Corpus.find nm).stages ^ ".qppm"
+
+(* The rules that the options select, in place of those that a unit is stored with. *)
+let ccz = ref false
+let toffoli = ref None
+let compile nm = Progc.compile_unit ~ccz:!ccz ?toffoli:!toffoli nm
 
 let first_difference a b =
   let rec go i x y =
@@ -55,11 +62,11 @@ let check (names : string list) : bool =
             (Progc.bodies f);
           tot_refused := !tot_refused + !refused;
           let artifact =
-            match Progc.compile_unit nm with
+            match compile nm with
             | exception (Prog.Perr e | Ppmc.Refuse e | Ctrl_elim.Refuse e | Failure e) ->
                 Error ("pass chain refused: " ^ e)
             | txt -> (
-                let dst = Progc.dst_of nm in
+                let dst = stored nm in
                 if not (Sys.file_exists dst) then Error ("no artifact at " ^ dst)
                 else
                   match first_difference (lines_of txt) (lines_of (Progc.read_file dst)) with
@@ -82,7 +89,7 @@ let check (names : string list) : bool =
   !all_ok
 
 let compiled (nm : string) : (string, string) result =
-  match Progc.compile_unit nm with
+  match compile nm with
   | text -> Ok text
   | exception (Prog.Perr e | Ppmc.Refuse e | Ctrl_elim.Refuse e | Failure e) -> Error e
 
@@ -92,7 +99,7 @@ let line_count text = List.length (lines_of text) - 1
    every gadget, and only over an equal or missing file unless [force]. *)
 let write ~(force : bool) (names : string list) : bool =
   let written nm text =
-    let dst = Progc.dst_of nm in
+    let dst = stored nm in
     let gadgets = List.length (Prog.split_on "\ngadget " text) - 1 in
     match Qppm_parse.parse_file text with
     | exception Qppm_parse.Parse_error e -> Error ("its own reader refuses it: " ^ e)
@@ -122,7 +129,7 @@ let out (dir : string) (names : string list) : bool =
     (fun all_ok nm ->
       match compiled nm with
       | Ok text ->
-          let dst = Filename.concat dir (Filename.basename (Progc.dst_of nm)) in
+          let dst = Filename.concat dir (Filename.basename (stored nm)) in
           Out_channel.with_open_bin dst (fun oc -> output_string oc text);
           Printf.printf "  %-14s -> %s (%d lines)\n" nm dst (line_count text);
           all_ok
@@ -135,13 +142,13 @@ let wf (names : string list) : bool =
   let tot_err = ref 0 and tot_warn = ref 0 and tot_obl = ref 0 in
   List.iter
     (fun nm ->
-      match Progc.load_prog (Progc.src_of nm) with
+      let { Corpus.source; reserved_slots; _ } = Corpus.find nm in
+      match Progc.load_prog source with
       | exception (Prog.Perr e | Failure e | Sys_error e) -> Printf.printf "  %-14s UNREADABLE  %s\n" nm e
       | src -> (
           match Prog.parse_file src with
           | exception Prog.Perr e -> Printf.printf "  %-14s PARSE ERROR  %s\n" nm e
           | f ->
-              let reserved_slots = Progc.reserves_slots nm in
               let ds =
                 Prog_check.check_file ~source:src ~reserved_slots f
                 @
@@ -258,23 +265,23 @@ let () = Refusal.report_uncaught "prog_passes"
 let () =
   let rule = function
     | "--ccz" ->
-        Progc.force_ccz := true;
+        ccz := true;
         false
     | "--ccx" ->
-        Progc.force_ccx := true;
+        if !toffoli = None then toffoli := Some Pass_select.TofPlain;
         false
     | "--accx" ->
-        Progc.force_accx := true;
+        toffoli := Some Pass_select.TofAuto;
         false
     | _ -> true
   in
   let args = List.filter rule (List.tl (Array.to_list Sys.argv)) in
-  let units l = if l = [] then Progc.corpus_units else l in
+  let units l = if l = [] then Corpus.names else l in
   match args with
   | "recsort" :: rest ->
       List.iter
         (fun nm ->
-          let f = Progc.resolve_bases (Prog.parse_file (Progc.load_prog (Progc.src_of nm))) in
+          let f = Progc.resolve_bases (Prog.parse_file (Progc.load_prog (Corpus.find nm).source)) in
           let sorts, ds = Prog_check.rec_sorts f.fgadgets in
           Printf.printf "  %-14s %d rec gadgets, %d sort errors\n" nm (List.length sorts) (List.length ds);
           List.iter

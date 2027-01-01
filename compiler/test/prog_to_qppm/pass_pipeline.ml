@@ -343,17 +343,17 @@ let () =
     ];
   (* A unit given by its path: the source is the path itself, its stages are named beside it,
      and it compiles as a unit of the table does (the artifact carries the `noise` block). *)
-  let p = "some/dir/Unit.prog" in
-  if
-    Progc.src_of p <> p
-    || Progc.dst_of p <> "some/dir/Unit.qppm"
-    || Progc.qec_of p <> "some/dir/Unit.qec"
-    || Progc.sysprog_of p <> "some/dir/Unit.sysprog"
-  then fail "a source given by its path must have its stages beside it";
-  if
-    Progc.src_of "Shor" <> "FormalRV/Examples/Shor/Shor.prog"
-    || Progc.dst_of "GE2021" <> "FormalRV/Audit/GidneyEkera2021/GE2021.qppm"
-  then fail "a name of the table must keep its row";
+  let found = Corpus.find "some/dir/Unit.prog" in
+  if found.source <> "some/dir/Unit.prog" || found.stages <> "some/dir/Unit" then
+    fail "a source given by its path must have its stages beside it";
+  List.iter
+    (fun (name, (program : Corpus.program)) ->
+      if Corpus.find name <> program || Corpus.find program.source <> program then
+        fail "%s: its name and the path of its source must give the same program" name)
+    Corpus.programs;
+  (match Corpus.find "Shoor" with
+  | _ -> fail "a name that is not in the table must be refused"
+  | exception Prog.Perr _ -> ());
   let tmp = Filename.temp_file "unit_by_path" ".prog" in
   let oc = open_out_bin tmp in
   output_string oc (header ^ "program[q: 3]:\n  CCX(0, 1, 2)\n");

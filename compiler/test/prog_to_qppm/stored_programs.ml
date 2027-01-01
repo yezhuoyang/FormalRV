@@ -27,7 +27,6 @@ let audits =
     ("Jacinto2026/Jacinto2026", Mapped "--ccx-open");
     ( "Pinnacle/Pinnacle",
       Older (Mapped "--jones", "FormalRV/Audit/Pinnacle/Resource/Reports/ArtifactIdentity.json") );
-    ("Textbook/Textbook", Unit "FormalRV/Audit/Textbook/Textbook.prog");
     ("Zhou2025/Zhou2025", Mapped "--accx-open");
   ]
 
@@ -35,7 +34,7 @@ let audits =
 let commands =
   ("FormalRV/Examples/Pinnacle/AccumulatorReduction.qppm", Plain)
   :: List.map (fun (path, command) -> ("FormalRV/Audit/" ^ path ^ ".qppm", command)) audits
-  @ List.map (fun name -> (Progc.dst_of name, Unit name)) Progc.corpus_units
+  @ List.map (fun (name, (program : Corpus.program)) -> (program.stages ^ ".qppm", Unit name)) Corpus.programs
 
 let source_of stored = Filename.remove_extension stored ^ ".prog"
 
