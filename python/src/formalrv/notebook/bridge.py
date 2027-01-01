@@ -11,7 +11,6 @@ import os
 import sys
 from collections.abc import Callable
 from functools import partial
-from importlib.metadata import PackageNotFoundError, version
 from typing import Annotated, Any
 
 import anyio.to_thread
@@ -22,6 +21,7 @@ from mcp.server.mcpserver.tools import Tool
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from .. import __version__
 from ..manual import topics
 from .link import VARIABLE, ask
 
@@ -132,19 +132,12 @@ def _tool(what: Callable[..., Any], title: str, writes: bool = False) -> Tool:
     return tool
 
 
-def _version() -> str:
-    try:
-        return version("formalrv")
-    except PackageNotFoundError:  # a copy that is not installed
-        return "unknown"
-
-
 def server() -> MCPServer:
     """The server with its tools, not started yet."""
     return MCPServer(
         NAME,
         title="Notebook",
-        version=_version(),
+        version=__version__,
         instructions=INSTRUCTIONS,
         log_level="WARNING",
         tools=[

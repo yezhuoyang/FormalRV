@@ -43,6 +43,7 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - Python: `q[0]` as a wire, `1 << n` as a power of 2, `x & 1` as the lowest bit, and the integers of numpy. `range(n)`,
   `max(n, 1)`, `prog.param.n = 4` and an `if_` about a record are answered with what to write instead.
   A size that gets a value at the compile and is not used by the program is noted.
+- Python: `formalrv.__version__`.
 - Python: the Explorer always gets an answer from the session; before, a program it did not take left the page waiting.
 - Compiler: when a listing fails one of the compiler's own checks, the refusal says what to try and where to report it.
   A program that is too large for its machine, a machine without a factory and a size without a value are told as such.
