@@ -313,7 +313,7 @@ def _sections(text: str) -> tuple[dict, list[tuple[str, str]], list[dict]]:
 
 def written(name: str) -> str:
     """A file of `arguments/`."""
-    return files(__package__).joinpath(FOLDER, name).read_text(encoding="utf-8")
+    return (files(__package__) / FOLDER / name).read_text(encoding="utf-8")
 
 
 def assembled(name: str, text: str, record: Mapping) -> Argument:

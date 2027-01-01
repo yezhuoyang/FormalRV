@@ -435,9 +435,9 @@ class Lean:
     def _check(self, text: str, name: str) -> Reading:
         stated = re.findall(r"(?m)^(?:theorem|def) (\w+)", text)
         results, errors = self._run(text + _describe(stated))
-        costs = [r for r in results if r is None or "toffoli" in r]
-        if costs == [None]:
+        if None in results:
             raise LeanError(f"{name} performs an operation that has no price")
+        costs = [r for r in results if "toffoli" in r]
         row = text.count("\n", 0, text.find("theorem resource_row"))
         if errors and costs and "resource_row" in stated and errors[0]["pos"]["line"] > row:
             counts = ", ".join(f"{key}: {value}" for key, value in costs[0].items())

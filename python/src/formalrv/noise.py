@@ -195,8 +195,13 @@ class Noise(Explained):
         """How many locations of a kind the run has; None if the program does not say."""
         if kind == "idle":
             return self.blocks
-        times = [one.times for one in self.locations if one.kind == kind]
-        return None if None in times else sum(times)
+        total = 0
+        for one in self.locations:
+            if one.kind == kind:
+                if one.times is None:
+                    return None
+                total += one.times
+        return total
 
     @property
     def terms(self) -> dict[str, tuple[int | None, float]]:
@@ -342,17 +347,19 @@ def noise_of(
     came = _sources(rewriting) if rewriting else {}
     text = layers["qppm"].split("\n")
     own = _registers(text)
-    units, locations = [], []
+    units: list[dict] = []
+    locations: list[Location] = []
     runs: dict[tuple[int, int], list] = {}
     for one in report["locations"]:
         faults = tuple(_fault(x, own) for x in one["faults"])
         runs.setdefault((one["unit"], one["statement"]), []).append((one["trip"], faults))
     for number, unit in enumerate(report["units"]):
         head = places[unit["kind"], unit["name"]]
-        lines = [one for one in walk(head.inside) if not one.text.endswith(":")]
-        if len(lines) != len(unit["statements"]):
-            lines = [None] * len(unit["statements"])
-        found = [line.first if line else None for line in lines]
+        found: list[int | None] = [
+            one.first for one in walk(head.inside) if not one.text.endswith(":")
+        ]
+        if len(found) != len(unit["statements"]):
+            found = [None] * len(unit["statements"])
         units.append(
             {
                 "kind": unit["kind"],
@@ -374,7 +381,7 @@ def noise_of(
                     number,
                     at,
                     line,
-                    came.get(line, ()),
+                    came.get(line, ()) if line else (),
                     one["times"],
                     f"{one['logical']} + {one['magic']}" if kind == "synthesis" else "",
                     tuple(runs.get((number, at), ())),
@@ -401,12 +408,12 @@ def _registers(text: Sequence[str]) -> set[str]:
 
 def _fault(said: Mapping, own: set[str]) -> Fault:
     paulis = re.findall(r"[XYZ] \w+\[\d+\]", said["error"])
-    ends = {True: ([], []), False: ([], [])}
-    for kind, names in enumerate((said["records"], paulis)):
-        for name in names:
-            ends[name.split("[")[0].split(" ")[-1] in own][kind].append(name)
-    wrong, error = map(tuple, ends[True])
-    scratch = (*ends[False][0], *ends[False][1])
+
+    def declared(name: str) -> bool:
+        return name.split("[")[0].split(" ")[-1] in own
+
+    wrong, error = tuple(filter(declared, said["records"])), tuple(filter(declared, paulis))
+    scratch = tuple(name for name in (*said["records"], *paulis) if not declared(name))
     return Fault(said["fault"], tuple(said["events"]), wrong, error, scratch, said["lost"])
 
 
@@ -425,7 +432,8 @@ def _block_rounds(verdict: Verdict | None) -> tuple[int | None, bool]:
         int(one["borrowed_data_qubits"]) * int(one["span_ns"])
         for one in verdict.report.get("maintenance_rounds") or ()
     ]
-    return (int(place["qubit_ns_all"]) // min(held), True) if held and min(held) else (None, False)
+    shortest = min(held, default=0)
+    return (int(place["qubit_ns_all"]) // shortest, True) if shortest else (None, False)
 
 
 def _sources(rewriting) -> dict[int, tuple[int, ...]]:

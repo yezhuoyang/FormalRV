@@ -94,7 +94,7 @@ class Name(Layout):
         letter = unicodedata.normalize("NFD", self.text)
         if letter.endswith(_BAR):
             return rf"\bar{{{letter[:-1]}}}"
-        stem, low, primes = re.fullmatch(r"(.*?)([₀-₉]*)(['′]*)", self.text, re.DOTALL).groups()
+        [(stem, low, primes)] = re.findall(r"(?s)\A(.*?)([₀-₉]*)(['′]*)\Z", self.text)
         known = _LATEX.get(stem)
         base = known or (stem if len(stem) == 1 else rf"\mathit{{{_escaped(stem)}}}")
         below = f"_{{{low.translate(_SMALL)}}}" if low else ""
@@ -382,7 +382,7 @@ def _several(text: str) -> tuple[Layout, str]:
             base = parts.pop() if parts else Sign("")
             low, high = (small, None) if text[0] == "_" else (None, small)
             if isinstance(base, Script) and (base.low is None or base.high is None):
-                base, low, high = base.base, base.low or low, base.high or high
+                low, high, base = base.low or low, base.high or high, base.base
             parts.append(Script(base, low, high))
         else:
             part, rest = _one(text)

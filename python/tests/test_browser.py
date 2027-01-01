@@ -21,7 +21,7 @@ from programs import (
 from test_rewriting import shared
 
 from formalrv import examples, machines, proofs
-from formalrv.explorer import _serve
+from formalrv.explorer import _Server
 
 pytest.importorskip("playwright.sync_api", reason="needs Playwright")
 pytestmark = pytest.mark.browser
@@ -154,7 +154,7 @@ def test_a_page_of_the_site_survives_its_use(path, browser):
 def explorer(browser, toolchain):
     """The page of a live Explorer, its Python side and its server."""
     session = reset().explore()
-    server = _serve(session)
+    server = _Server(session)
     page = browser.new_page(viewport={"width": 1280, "height": 800})
     page.set_default_timeout(20_000)
     wrong = []
