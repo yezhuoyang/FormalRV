@@ -16,15 +16,12 @@
 open Qppm_ast
 
 let enabled () = !(Optional_passes.toggle_fold.cell)
-
 let key e = Gexpr.norm (Gexpr.fold (Gexpr.of_gexpr e))
 
 (* The first [k] items and the rest, when there are that many. *)
 let rec split_at k l =
-  if k = 0 then Some ([], l) else
-  match l with
-  | [] -> None
-  | x :: t -> Option.map (fun (a, b) -> (x :: a, b)) (split_at (k - 1) t)
+  if k = 0 then Some ([], l)
+  else match l with [] -> None | x :: t -> Option.map (fun (a, b) -> (x :: a, b)) (split_at (k - 1) t)
 
 let rec last_and_front = function
   | [] -> None
@@ -34,36 +31,31 @@ let rec last_and_front = function
 (* The window at the head of [items]: the readout with the frame, and what follows. *)
 let fold_head (items : ast list) : (ast list * ast list) option =
   Option.bind (split_at 17 items) (fun (cx, after) ->
-  match Fused_two_qubit.match_fused cx with
-  | Some (Fused_two_qubit.FusedCX, ctrl, targ) when ctrl.reg = Q && targ.reg = Q ->
-      Option.bind (split_at 17 after) (fun (read, rest) ->
-      match Measurement_lowering.match_reset_read read with
-      | Some (q, _, _, _) when q.reg = Q && key q.qubit = key targ.qubit && key ctrl.qubit <> key targ.qubit ->
-          Option.bind (last_and_front read) (function
-            | front, Cond (s, body) ->
-                let frame = FrameP [ { ctrl with kind = Z; sel = None } ] in
-                Some (front @ [ Cond (s, App (frame, body)) ], rest)
-            | _ -> None)
+      match Fused_two_qubit.match_fused cx with
+      | Some (Fused_two_qubit.FusedCX, ctrl, targ) when ctrl.reg = Q && targ.reg = Q ->
+          Option.bind (split_at 17 after) (fun (read, rest) ->
+              match Measurement_lowering.match_reset_read read with
+              | Some (q, _, _, _)
+                when q.reg = Q && key q.qubit = key targ.qubit && key ctrl.qubit <> key targ.qubit ->
+                  Option.bind (last_and_front read) (function
+                    | front, Cond (s, body) ->
+                        let frame = FrameP [ { ctrl with kind = Z; sel = None } ] in
+                        Some (front @ [ Cond (s, App (frame, body)) ], rest)
+                    | _ -> None)
+              | _ -> None)
       | _ -> None)
-  | _ -> None)
 
-let rec list_of = function
-  | App (a, b) -> list_of a @ list_of b
-  | Nop -> []
-  | x -> [ x ]
-
+let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 let count = ref 0
 
-let rec rewrite (p : ast) : ast =
-  seq_all (block (list_of p))
+let rec rewrite (p : ast) : ast = seq_all (block (list_of p))
 
 and block (items : ast list) : ast list =
   match fold_head items with
-  | Some (folded, rest) -> incr count; folded @ block rest
-  | None ->
-      match items with
-      | [] -> []
-      | x :: rest -> inner x :: block rest
+  | Some (folded, rest) ->
+      incr count;
+      folded @ block rest
+  | None -> ( match items with [] -> [] | x :: rest -> inner x :: block rest)
 
 and inner = function
   | ForRange (v, a, b, p) -> ForRange (v, a, b, rewrite p)

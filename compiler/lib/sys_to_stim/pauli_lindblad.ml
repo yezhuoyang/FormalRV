@@ -34,8 +34,10 @@ let weights (r : rates) (duration_ns : float) : weights =
 let check_rates what (r : rates) =
   let ok x = Float.is_finite x && x >= 0. in
   if not (ok r.rx && ok r.ry && ok r.rz && ok r.re) then
-    raise (Not_representable (Printf.sprintf "%s: rates (%g, %g, %g; loss %g) per ns are not all finite and non-negative"
-      what r.rx r.ry r.rz r.re));
+    raise
+      (Not_representable
+         (Printf.sprintf "%s: rates (%g, %g, %g; loss %g) per ns are not all finite and non-negative" what
+            r.rx r.ry r.rz r.re));
   r
 
 (* Pauli-twirled amplitude and phase damping: f_X = f_Y = exp(-t/T2), f_Z = exp(-t/T1). *)
@@ -63,9 +65,7 @@ let channel (w : weights) : float * float * float =
   let clamp x = if x < 0. && x > -1e-15 then 0. else x in
   (clamp px, clamp py, clamp pz)
 
-let fidelities (px, py, pz) =
-  (1. -. 2. *. (py +. pz), 1. -. 2. *. (px +. pz), 1. -. 2. *. (px +. py))
-
+let fidelities (px, py, pz) = (1. -. (2. *. (py +. pz)), 1. -. (2. *. (px +. pz)), 1. -. (2. *. (px +. py)))
 let of_fidelities = pauli_of_fidelities
 
 (* The rates whose integral over [duration_ns] is the Pauli channel (px, py, pz). Refused when the
@@ -75,14 +75,16 @@ let of_pauli_per (px, py, pz) ~duration_ns : rates =
   let fx, fy, fz = fidelities (px, py, pz) in
   if not (fx > 0. && fy > 0. && fz > 0.) then
     raise (Not_representable (Printf.sprintf "pauli (%g, %g, %g) has a non-positive fidelity" px py pz));
-  let l f = -. log f /. (2. *. duration_ns) in
+  let l f = -.log f /. (2. *. duration_ns) in
   let lx = l fx and ly = l fy and lz = l fz in
-  check_rates (Printf.sprintf "pauli (%g, %g, %g) per %g ns" px py pz duration_ns)
+  check_rates
+    (Printf.sprintf "pauli (%g, %g, %g) per %g ns" px py pz duration_ns)
     { rx = (ly +. lz -. lx) /. 2.; ry = (lx +. lz -. ly) /. 2.; rz = (lx +. ly -. lz) /. 2.; re = 0. }
 
 (* Depolarizing with probability p (each Pauli p/3) over [duration_ns]. *)
 let of_depolarize_per p ~duration_ns : rates =
-  if not (p >= 0. && p < 0.75) then raise (Not_representable (Printf.sprintf "depolarize1 %g: needs 0 <= p < 3/4" p));
+  if not (p >= 0. && p < 0.75) then
+    raise (Not_representable (Printf.sprintf "depolarize1 %g: needs 0 <= p < 3/4" p));
   of_pauli_per (p /. 3., p /. 3., p /. 3.) ~duration_ns
 
 (* Loss with probability p over [duration_ns]: the rate -ln(1 - p)/duration, heralded as its own rate,
@@ -90,11 +92,11 @@ let of_depolarize_per p ~duration_ns : rates =
 let of_erase_per p ~duration_ns ~heralded : rates =
   if not (p >= 0. && p < 1.) then raise (Not_representable (Printf.sprintf "erase %g: needs 0 <= p < 1" p));
   if not (duration_ns > 0.) then raise (Not_representable "per: the duration must be positive");
-  let r = -. log1p (-. p) /. duration_ns in
+  let r = -.log1p (-.p) /. duration_ns in
   if heralded then { zero_rates with re = r } else { rx = r /. 4.; ry = r /. 4.; rz = r /. 4.; re = 0. }
 
 (* The heralded erasure probability of integrated weights. *)
-let erasure (w : weights) : float = -. Float.expm1 (-. w.we)
+let erasure (w : weights) : float = -.Float.expm1 (-.w.we)
 
 (* Sequential composition of two single-qubit Pauli channels. *)
 let compose a b =

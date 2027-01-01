@@ -23,29 +23,50 @@ open Sys_render
 let test = "late prep"
 let check label ok = if not ok then Pipeline_fixture.fail test label
 
-let machine_text = String.concat "" [
-  "machine { qubits: 1000000 total, factories: 1 total, max_parallel_gates: 100000 total, ";
-  "decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 10000 qubits/us, ";
-  "ancilla_bandwidth: 10000 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, ";
-  "route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, ";
-  "pauli_frame_update_ns: 25 ns }\n\n";
-  "spec factory:\n";
-  "  resource { output_qubits: 9 total, workspace_qubits: 40 total, latency: 135000 ns, gates: 8 total, decoders: 1 total, ";
-  "classical_data_bandwidth: 16 bits/us, qubit_routing_bandwidth: 9 qubits/us }\n" ]
-let spec_text =
-  "spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n"
+let machine_text =
+  String.concat ""
+    [
+      "machine { qubits: 1000000 total, factories: 1 total, max_parallel_gates: 100000 total, ";
+      "decoders: 64 total, classical_data_bandwidth: 100000 bits/us, qubit_routing_bandwidth: 10000 \
+       qubits/us, ";
+      "ancilla_bandwidth: 10000 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: \
+       250 ns, ";
+      "route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, ";
+      "pauli_frame_update_ns: 25 ns }\n\n";
+      "spec factory:\n";
+      "  resource { output_qubits: 9 total, workspace_qubits: 40 total, latency: 135000 ns, gates: 8 total, \
+       decoders: 1 total, ";
+      "classical_data_bandwidth: 16 bits/us, qubit_routing_bandwidth: 9 qubits/us }\n";
+    ]
 
-let src = String.concat "\n"
-  [ "code surface d=3"; "program[q: 1, c: 2]:"; "  prepare |T> -> anc[0]"; "  prepare |Y+> -> anc[1]"
-  ; "  measure Z anc[0] Z anc[1] -> c[0]"; "  measure X anc[1] -> c[1]"; "" ]
+let spec_text =
+  "spec program:\n\
+  \  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n"
+
+let src =
+  String.concat "\n"
+    [
+      "code surface d=3";
+      "program[q: 1, c: 2]:";
+      "  prepare |T> -> anc[0]";
+      "  prepare |Y+> -> anc[1]";
+      "  measure Z anc[0] Z anc[1] -> c[0]";
+      "  measure X anc[1] -> c[1]";
+      "";
+    ]
 
 let qec () = Pipeline_fixture.fresh_zero ~test (Pipeline_fixture.qec ~test ~wires:1 src)
 
 let compile opts text =
-  let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
-      (String.split_on_char '\n' text)) in
+  let text =
+    String.concat "\n"
+      (List.filter
+         (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
+         (String.split_on_char '\n' text))
+  in
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
-     (Qec_text_input.parse text)).Compile_output.file
+     (Qec_text_input.parse text))
+    .Compile_output.file
 
 let lit (e : Gexpr.idx) : int =
   match Gexpr.fold e with Gexpr.Lit n -> n | e -> Pipeline_fixture.fail test ("not a number: " ^ Gexpr.pp e)
@@ -60,7 +81,8 @@ let statements (f : sys_file) : (string * int) list =
         [ (name ^ "(" ^ (match args with a :: _ -> Gexpr.pp a | [] -> "") ^ ")", lit at) ]
     | Seq (a, b) -> go a @ go b
     | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
-    | Case (_, arms) -> List.concat_map (fun (_, b) -> go b) arms in
+    | Case (_, arms) -> List.concat_map (fun (_, b) -> go b) arms
+  in
   go f.body
 
 let time_of label (l : (string * int) list) (pred : string -> bool) : int =
@@ -79,19 +101,24 @@ let () =
   let late = statements (compile (base @ [ "late-items" ]) text) in
   let prep = statements (compile (base @ [ "late-items"; "late-prep" ]) text) in
   (* the |0> patch is ancilla[49:57]: its request, its three rounds, its release *)
-  let request l = time_of "the patch's request" l (fun s -> contains "request_ancilla" s && contains "ancilla[49:57]" s) in
-  let release l = time_of "the patch's release" l (fun s -> contains "release_ancilla" s && contains "ancilla[49:57]" s) in
-  let rounds l = List.sort compare (List.filter_map (fun (s, t) ->
-      if s = "surfaceRoundLogicalAncilla(49)" then Some t else None) l) in
+  let request l =
+    time_of "the patch's request" l (fun s -> contains "request_ancilla" s && contains "ancilla[49:57]" s)
+  in
+  let release l =
+    time_of "the patch's release" l (fun s -> contains "release_ancilla" s && contains "ancilla[49:57]" s)
+  in
+  let rounds l =
+    List.sort compare
+      (List.filter_map (fun (s, t) -> if s = "surfaceRoundLogicalAncilla(49)" then Some t else None) l)
+  in
   let magic l = time_of "the magic request" l (contains "request_magic") in
   check "the |T> state is requested at 250 ns in both" (magic late = 250 && magic prep = 250);
-  check "with `late-items` alone the patch is requested when the program starts"
-    (request late = 0);
+  check "with `late-items` alone the patch is requested when the program starts" (request late = 0);
   check "and its rounds follow at once (250 ns), 135,000 ns before the state arrives"
     (match rounds late with first :: _ -> first = 250 | [] -> false);
   (* the state arrives at 250 + 135,000 ns; three rounds of 6,725 ns end there when they start at 115,075 *)
   check "with `late-prep` the rounds start so that they end when the state arrives (115,075 ns)"
-    (match rounds prep with first :: _ -> first = 135250 - 3 * 6725 | [] -> false);
+    (match rounds prep with first :: _ -> first = 135250 - (3 * 6725) | [] -> false);
   check "the request (250 ns) is just before them" (request prep = 115075 - 250);
   check "the patch is released when it was" (release prep = release late);
   check "its qubit-time: 9 qubits for 197,000 ns without the option, for 82,175 ns with it"
@@ -100,14 +127,19 @@ let () =
   let moved s = contains "request_ancilla" s && contains "ancilla[49:57]" s in
   let others l =
     let first_rounds = match rounds l with t :: _ -> t | [] -> -1 in
-    List.sort compare (List.filter (fun (s, t) -> not (moved s) && not (s = "surfaceRoundLogicalAncilla(49)" && t = first_rounds)) l) in
+    List.sort compare
+      (List.filter
+         (fun (s, t) -> (not (moved s)) && not (s = "surfaceRoundLogicalAncilla(49)" && t = first_rounds))
+         l)
+  in
   check "every other statement is where `late-items` put it" (others prep = others late);
   check "among them the rounds of the merge's extraction, on both blocks at one time (141,175 ns)"
-    (List.mem ("surfaceRoundLogicalAncilla(0)", 141175) prep && List.mem ("surfaceRoundLogicalAncilla(49)", 141175) prep);
+    (List.mem ("surfaceRoundLogicalAncilla(0)", 141175) prep
+    && List.mem ("surfaceRoundLogicalAncilla(49)", 141175) prep);
   check "the program ends when it ended"
     (List.fold_left (fun m (_, t) -> max m t) 0 prep = List.fold_left (fun m (_, t) -> max m t) 0 late);
   check "without `late-items` the option changes nothing"
     (render (compile (base @ [ "late-prep" ]) text) = render (compile base text));
   print_endline
-    "late prep: a |0> ancilla used when a |T> state arrives was requested and prepared at the program's start; \
-     with the option its request and rounds end where its first use begins, and nothing else moves"
+    "late prep: a |0> ancilla used when a |T> state arrives was requested and prepared at the program's \
+     start; with the option its request and rounds end where its first use begins, and nothing else moves"

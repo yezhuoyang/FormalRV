@@ -29,11 +29,15 @@ let check label ok = if not ok then Pipeline_fixture.fail test label
 let src (merges : int) : string =
   let c = merges + 1 in
   String.concat "\n"
-    ([ "code surface d=3"; Printf.sprintf "program[q: %d, c: %d]:" (4 * merges) (4 * c); "  for 0 <= t < 4:"
-     ; "    prepare |T> -> anc[t]" ]
-     @ List.init merges (fun i ->
-         Printf.sprintf "    measure Z q[%d·t+%d] Z anc[t] -> c[%d·t+%d]" merges i c i)
-     @ [ Printf.sprintf "    measure X anc[t] -> c[%d·t+%d]" c merges; "" ])
+    ([
+       "code surface d=3";
+       Printf.sprintf "program[q: %d, c: %d]:" (4 * merges) (4 * c);
+       "  for 0 <= t < 4:";
+       "    prepare |T> -> anc[t]";
+     ]
+    @ List.init merges (fun i ->
+          Printf.sprintf "    measure Z q[%d·t+%d] Z anc[t] -> c[%d·t+%d]" merges i c i)
+    @ [ Printf.sprintf "    measure X anc[t] -> c[%d·t+%d]" c merges; "" ])
 
 let qec (merges : int) : string = Pipeline_fixture.qec ~test ~wires:(4 * merges) (src merges)
 let compile opts text = (Pipeline_fixture.compile opts text).Compile_output.file
@@ -44,17 +48,21 @@ let () =
   (* a trip under the bound *)
   let small = qec 12 in
   let plain = compile base small and wide = compile (base @ [ "wide-loops" ]) small in
-  check "12 merges: the four trips are in flight at once without the option (917 ns apart)" (fst (trips plain) = 917);
+  check "12 merges: the four trips are in flight at once without the option (917 ns apart)"
+    (fst (trips plain) = 917);
   check "12 merges: the option changes nothing" (render wide = render plain);
   (* a trip over it *)
   let large = qec 20 in
   let plain = compile base large and wide = compile (base @ [ "wide-loops" ]) large in
   let p0, rest0 = trips plain and p1, rest1 = trips wide in
-  check "20 merges: without the option the trips run one after another (668,750 ns, a whole trip)" (p0 = 668750);
-  check "20 merges: with it the four are in flight at once (1,307 ns apart)" (p1 = (668750 + 511) / 512 && p1 = 1307);
+  check "20 merges: without the option the trips run one after another (668,750 ns, a whole trip)"
+    (p0 = 668750);
+  check "20 merges: with it the four are in flight at once (1,307 ns apart)"
+    (p1 = (668750 + 511) / 512 && p1 = 1307);
   check "20 merges: nothing but the loop's period changes" (rest1 = rest0);
   check "nothing changes without `pipeline-loops`"
-    (render (compile [ "pack-calls"; "pack-loops"; "wide-loops" ] large) = render (compile [ "pack-calls"; "pack-loops" ] large));
+    (render (compile [ "pack-calls"; "pack-loops"; "wide-loops" ] large)
+    = render (compile [ "pack-calls"; "pack-loops" ] large));
   print_endline
-    "wide loops: a loop whose trip is 275 items ran one trip after another; with the option its four trips are in \
-     flight at once, as those of a trip of 171 items are without it; nothing else changes"
+    "wide loops: a loop whose trip is 275 items ran one trip after another; with the option its four trips \
+     are in flight at once, as those of a trip of 171 items are without it; nothing else changes"

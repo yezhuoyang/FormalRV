@@ -12,19 +12,23 @@ let dump_units (stage : string) (us : unit_ list) : stage_dump =
 
 (* SYSC_PROFILE=1 prints each stage's wall time. *)
 let timed (name : string) (f : unit -> 'a) : 'a =
-  if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f () else begin
+  if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f ()
+  else begin
     let t0 = Unix.gettimeofday () in
     let r = f () in
-    Printf.eprintf "[sysc] %-22s %8.2f s  heap %d MB\n%!" name (Unix.gettimeofday () -. t0)
+    Printf.eprintf "[sysc] %-22s %8.2f s  heap %d MB\n%!" name
+      (Unix.gettimeofday () -. t0)
       ((Gc.quick_stat ()).Gc.heap_words * (Sys.word_size / 8) / 1048576);
     r
   end
 
 (* SYSC_...=path: what a replay tool reads, written there *)
 let dump (variable : string) (value : unit -> 'a) : unit =
-  Option.iter (fun path ->
-    let oc = open_out_bin path in
-    Marshal.to_channel oc (value ()) [];
-    close_out oc) (Sys.getenv_opt variable)
+  Option.iter
+    (fun path ->
+      let oc = open_out_bin path in
+      Marshal.to_channel oc (value ()) [];
+      close_out oc)
+    (Sys.getenv_opt variable)
 
 let listing_tables () = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sys_ast.listing_tables []

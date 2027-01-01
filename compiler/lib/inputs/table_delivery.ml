@@ -19,37 +19,53 @@
    reported and added to nothing; it is a time before the quantum run starts).  The generator's
    throughput is a machine value and an assumption. *)
 
-type family =
-  { name : string; tables : int; entries : int; word_bits : int; reads : int; entry_ns : int
-  ; concurrent : int; stored : bool }
+type family = {
+  name : string;
+  tables : int;
+  entries : int;
+  word_bits : int;
+  reads : int;
+  entry_ns : int;
+  concurrent : int;
+  stored : bool;
+}
 
-type t =
-  { families : family list; memory_bits : int option; bandwidth_bits_per_us : int; run_ns : int
-  ; generator_bits_per_us : int option }
+type t = {
+  families : family list;
+  memory_bits : int option;
+  bandwidth_bits_per_us : int;
+  run_ns : int;
+  generator_bits_per_us : int option;
+}
 
-type result =
-  { held_bits : int; delivered_bits : int
-  ; peak_bits_per_us : int         (* rounded up *)
-  ; generated_bits_per_us : int    (* the generator's load from the families generated per use, rounded up *)
-  ; precompute_ns : int            (* generating the stored families before the run; 0 without a generator *)
-  ; refusals : string list }
+type result = {
+  held_bits : int;
+  delivered_bits : int;
+  peak_bits_per_us : int; (* rounded up *)
+  generated_bits_per_us : int; (* the generator's load from the families generated per use, rounded up *)
+  precompute_ns : int; (* generating the stored families before the run; 0 without a generator *)
+  refusals : string list;
+}
 
 let mul = Gexpr.checked_mul
 let add = Gexpr.checked_add
 
 let check_input (m : t) =
-  if m.bandwidth_bits_per_us <= 0 || m.run_ns <= 0 then invalid_arg "table_delivery: bandwidth and run must be positive";
+  if m.bandwidth_bits_per_us <= 0 || m.run_ns <= 0 then
+    invalid_arg "table_delivery: bandwidth and run must be positive";
   (match m.generator_bits_per_us with
-   | Some g when g <= 0 -> invalid_arg "table_delivery: the generator's rate must be positive"
-   | _ -> ());
-  List.iter (fun f ->
-    if f.tables < 0 || f.entries <= 0 || f.word_bits <= 0 || f.reads < 0 || f.entry_ns <= 0 || f.concurrent <= 0 then
-      invalid_arg ("table_delivery: family " ^ f.name ^ " has a value out of range")) m.families
+  | Some g when g <= 0 -> invalid_arg "table_delivery: the generator's rate must be positive"
+  | _ -> ());
+  List.iter
+    (fun f ->
+      if
+        f.tables < 0 || f.entries <= 0 || f.word_bits <= 0 || f.reads < 0 || f.entry_ns <= 0
+        || f.concurrent <= 0
+      then invalid_arg ("table_delivery: family " ^ f.name ^ " has a value out of range"))
+    m.families
 
 let table_bits f = mul f.entries f.word_bits
-
-let held_bits f =
-  if f.stored then mul f.tables (table_bits f) else mul f.concurrent f.word_bits
+let held_bits f = if f.stored then mul f.tables (table_bits f) else mul f.concurrent f.word_bits
 
 (* every read moves its table's bits once, whether from memory or from the generator *)
 let delivered_bits f = mul (mul f.tables f.reads) (table_bits f)
@@ -63,15 +79,17 @@ let eval (m : t) : result =
   let delivered = List.fold_left (fun a f -> add a (delivered_bits f)) 0 m.families in
   let peak = List.fold_left (fun a f -> add a (rate_of f)) 0 m.families in
   let generated = List.fold_left (fun a f -> if f.stored then a else add a (rate_of f)) 0 m.families in
-  let stored_bits = List.fold_left (fun a f -> if f.stored then add a (mul f.tables (table_bits f)) else a) 0 m.families in
-  let precompute = match m.generator_bits_per_us with
-    | Some g -> (mul stored_bits 1000 + g - 1) / g
-    | None -> 0 in
+  let stored_bits =
+    List.fold_left (fun a f -> if f.stored then add a (mul f.tables (table_bits f)) else a) 0 m.families
+  in
+  let precompute =
+    match m.generator_bits_per_us with Some g -> (mul stored_bits 1000 + g - 1) / g | None -> 0
+  in
   let refusals =
     (match m.memory_bits with
-     | Some c when held_bits_total > c ->
-         [ Printf.sprintf "the tables hold %d bits, above the %d declared" held_bits_total c ]
-     | _ -> [])
+    | Some c when held_bits_total > c ->
+        [ Printf.sprintf "the tables hold %d bits, above the %d declared" held_bits_total c ]
+    | _ -> [])
     @ (if peak > m.bandwidth_bits_per_us then
          [ Printf.sprintf "delivery needs %d bits/us, above the %d declared" peak m.bandwidth_bits_per_us ]
        else [])
@@ -79,9 +97,17 @@ let eval (m : t) : result =
     @ (if float_of_int delivered *. 1000. > float_of_int m.bandwidth_bits_per_us *. float_of_int m.run_ns then
          [ Printf.sprintf "a run moves %d bits, more than the rate carries in %d ns" delivered m.run_ns ]
        else [])
-    @ (match m.generator_bits_per_us with
-       | Some g when generated > g ->
-           [ Printf.sprintf "generation per use needs %d bits/us, above the generator's %d" generated g ]
-       | _ -> []) in
-  { held_bits = held_bits_total; delivered_bits = delivered; peak_bits_per_us = peak
-  ; generated_bits_per_us = generated; precompute_ns = precompute; refusals }
+    @
+    match m.generator_bits_per_us with
+    | Some g when generated > g ->
+        [ Printf.sprintf "generation per use needs %d bits/us, above the generator's %d" generated g ]
+    | _ -> []
+  in
+  {
+    held_bits = held_bits_total;
+    delivered_bits = delivered;
+    peak_bits_per_us = peak;
+    generated_bits_per_us = generated;
+    precompute_ns = precompute;
+    refusals;
+  }

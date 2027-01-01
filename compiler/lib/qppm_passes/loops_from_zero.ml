@@ -18,21 +18,38 @@ let apply (file : qppm_file) : qppm_file * int =
   let file = Qppm_hygiene.normalize file and rewritten = ref 0 in
   let shifted v by b =
     incr rewritten;
-    map_exprs (fun e -> if Qppm_hygiene.(List.mem v (expr_names e)) then fold (subst_idx [ v, by ] (of_gexpr e)) else e) b in
+    map_exprs
+      (fun e ->
+        if Qppm_hygiene.(List.mem v (expr_names e)) then fold (subst_idx [ (v, by) ] (of_gexpr e)) else e)
+      b
+  in
   let rec go = function
     | ForRange (v, lo, hi, b) when Qppm_hygiene.expr_names lo <> [] ->
         ForRange (v, Lit 0, index (Sub (hi, lo)), go (shifted v (Add (index lo, Var v)) b))
     | ForRangeH (v, lo, hi, b) when Qppm_hygiene.expr_names lo <> [] ->
         ForRangeH (v, Lit 0, index (Sub (hi, lo)), go (shifted v (Add (index lo, Var v)) b))
-    | ForRangeDown (v, hi, b) -> ForRange (v, Lit 0, index hi, go (shifted v (Sub (index hi, Add (Var v, Lit 1))) b))
+    | ForRangeDown (v, hi, b) ->
+        ForRange (v, Lit 0, index hi, go (shifted v (Sub (index hi, Add (Var v, Lit 1))) b))
     | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
     | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, go b)
-    | App (a, b) -> let a = go a in App (a, go b)
-    | Ite (p, a, b) -> let a = go a in Ite (p, a, go b)
+    | App (a, b) ->
+        let a = go a in
+        App (a, go b)
+    | Ite (p, a, b) ->
+        let a = go a in
+        Ite (p, a, go b)
     | Cond (site, b) -> Cond (site, go b)
     | CondNot (site, b) -> CondNot (site, go b)
     | Embed (shift, b) -> Embed (shift, go b)
-    | (Nop | Call _ | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _) as p -> p in
-  let file = { file with prog_body = Option.map go file.prog_body
-             ; gadgets = List.map (fun g -> { g with gbody = go g.gbody }) file.gadgets } in
+    | ( Nop | Call _ | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _
+      | Rot _ ) as p ->
+        p
+  in
+  let file =
+    {
+      file with
+      prog_body = Option.map go file.prog_body;
+      gadgets = List.map (fun g -> { g with gbody = go g.gbody }) file.gadgets;
+    }
+  in
   (file, !rewritten)

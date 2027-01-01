@@ -20,21 +20,34 @@ let with_prog text f =
   close_out oc;
   Fun.protect ~finally:(fun () -> Sys.remove path) (fun () -> f path)
 
-let source guard = String.concat "\n"
-  [ "params  n"; ""; "arrays  T"; ""; "map id()(i) = i"; "";
-    "program pgrid[q: 4, c: 3]:";
-    "  for 0 \xe2\x89\xa4 i < 3:";
-    "    measure i \xe2\x86\xa6 c[i]";
-    "  " ^ guard;
-    "    X(3)"; "" ]
+let source guard =
+  String.concat "\n"
+    [
+      "params  n";
+      "";
+      "arrays  T";
+      "";
+      "map id()(i) = i";
+      "";
+      "program pgrid[q: 4, c: 3]:";
+      "  for 0 \xe2\x89\xa4 i < 3:";
+      "    measure i \xe2\x86\xa6 c[i]";
+      "  " ^ guard;
+      "    X(3)";
+      "";
+    ]
 
 let good = "when \xe2\x8a\x95 j < 3 . (c[j] \xe2\x88\xa7 (T[j] >> 0) % 2 = 1):"
 
 let rec has_parity = function
   | Qppm_ast.ParityC _ -> true
   | Qppm_ast.App (a, b) -> has_parity a || has_parity b
-  | Qppm_ast.ForRange (_, _, _, b) | Qppm_ast.ForRangeH (_, _, _, b)
-  | Qppm_ast.ForRangeDown (_, _, b) | Qppm_ast.Cond (_, b) | Qppm_ast.Embed (_, b) -> has_parity b
+  | Qppm_ast.ForRange (_, _, _, b)
+  | Qppm_ast.ForRangeH (_, _, _, b)
+  | Qppm_ast.ForRangeDown (_, _, b)
+  | Qppm_ast.Cond (_, b)
+  | Qppm_ast.Embed (_, b) ->
+      has_parity b
   | Qppm_ast.Ite (_, a, b) -> has_parity a || has_parity b
   | _ -> false
 
@@ -65,10 +78,21 @@ let check_qec_round_trip () =
   let body = seq_all [ Stmt (ParityRec ("i", Lit 3, Lit 1, [ sel ], { lo = Lit 3; hi = Lit 4 })) ] in
   let code = Code.rotated_surface 3 in
   let input =
-    { params = []; witness = []; codes = [ code ]; fsurgery = []; merged_decls = []; gadgets = [];
-      prog_formals = [ FFam (code.Code.name, Lit 1, "Q") ]; prog_q = Some (Lit 1);
-      prog_c = Some (Lit 4); prog_anc = Some (Lit 0); body;
-      ftotals = { t_qubits = Lit 1; t_bits = Lit 4; t_anc = Lit 0 } } in
+    {
+      params = [];
+      witness = [];
+      codes = [ code ];
+      fsurgery = [];
+      merged_decls = [];
+      gadgets = [];
+      prog_formals = [ FFam (code.Code.name, Lit 1, "Q") ];
+      prog_q = Some (Lit 1);
+      prog_c = Some (Lit 4);
+      prog_anc = Some (Lit 0);
+      body;
+      ftotals = { t_qubits = Lit 1; t_bits = Lit 4; t_anc = Lit 0 };
+    }
+  in
   let text = Qec_print.render input in
   if not (contains "parity c[3,4) <- \xe2\x8a\x95 i < 3" text) then
     fail "the `.qec` parity statement did not render as expected:\n%s" text;
@@ -82,4 +106,6 @@ let () =
   refused_prog "when \xe2\x8a\x95 j . (c[j] \xe2\x88\xa7 (T[j] >> 0) % 2 = 1):" "no count";
   refused_prog "when \xe2\x8a\x95 j < 3 . (c[j] \xe2\x88\xa7 (T[j] >> 0) % 2 = 0):" "a negated mask";
   check_qec_round_trip ();
-  Printf.printf "record parity text: .prog guard -> .qppm step (deterministic, parses back), .qec statement round trip, 3 malformed-guard refusals\n"
+  Printf.printf
+    "record parity text: .prog guard -> .qppm step (deterministic, parses back), .qec statement round trip, \
+     3 malformed-guard refusals\n"

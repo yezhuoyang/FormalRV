@@ -6,20 +6,25 @@ open Formalrv_compile
 let () = Sys.chdir (Lazy.force Test_support.repository)
 
 let of_unit name =
-  let file = Progc.elaborate ~reserved_slots:(Progc.reserves_slots name) (Prog.parse_file (Progc.load_prog (Progc.src_of name))) in
-  List.iter (fun (body, circ) ->
-    match Passes.to_ppm circ with
-    | exception Ppmc.Refuse _ -> ()
-    | _ -> (
-        match Rewriting.of_body circ with
-        | _ -> ()
-        | exception Rewriting.Differs why -> failwith (name ^ ", " ^ body ^ ": " ^ why)))
+  let file =
+    Progc.elaborate ~reserved_slots:(Progc.reserves_slots name)
+      (Prog.parse_file (Progc.load_prog (Progc.src_of name)))
+  in
+  List.iter
+    (fun (body, circ) ->
+      match Passes.to_ppm circ with
+      | exception Ppmc.Refuse _ -> ()
+      | _ -> (
+          match Rewriting.of_body circ with
+          | _ -> ()
+          | exception Rewriting.Differs why -> failwith (name ^ ", " ^ body ^ ": " ^ why)))
     (Progc.bodies file)
 
 let () =
-  List.iter (fun form ->
-    Pass_select.tof_form := form;
-    List.iter of_unit Progc.corpus_units)
+  List.iter
+    (fun form ->
+      Pass_select.tof_form := form;
+      List.iter of_unit Progc.corpus_units)
     [ TofOff; TofPlain; TofAuto; TofAutoOpen; TofPlainOpen; TofAndOpen ];
   Pass_select.tof_form := TofOff
 

@@ -6,11 +6,13 @@
    beside itself first, then in the directories of PATH. *)
 
 let stages =
-  [ "qppm", "formalrv-qppm", "compile a .prog program to .qppm (Pauli-product measurements)";
-    "qec", "formalrv-qec", "compile a .qppm program to .qec (codes and lattice surgery)";
-    "sys", "formalrv-sys", "compile a .qec program to .sysprog (timed system calls on a machine)";
-    "vm", "formalrv-vm", "replay a .sysprog listing on its machine and check its resources";
-    "noise", "formalrv-noise", "list the fault locations of a .qppm, or inject noise into a .sysprog" ]
+  [
+    ("qppm", "formalrv-qppm", "compile a .prog program to .qppm (Pauli-product measurements)");
+    ("qec", "formalrv-qec", "compile a .qppm program to .qec (codes and lattice surgery)");
+    ("sys", "formalrv-sys", "compile a .qec program to .sysprog (timed system calls on a machine)");
+    ("vm", "formalrv-vm", "replay a .sysprog listing on its machine and check its resources");
+    ("noise", "formalrv-noise", "list the fault locations of a .qppm, or inject noise into a .sysprog");
+  ]
 
 let usage channel =
   output_string channel "usage: formalrv STAGE [ARGUMENT…]\n\nstages:\n";
@@ -29,27 +31,28 @@ let find name =
 let run name arguments =
   match find name with
   | None ->
-    Printf.eprintf "formalrv: the program %s is not installed beside formalrv or on PATH\n" name;
-    127
-  | Some file ->
-    let pid =
-      Unix.create_process file (Array.of_list (name :: arguments)) Unix.stdin Unix.stdout Unix.stderr in
-    (match snd (Unix.waitpid [] pid) with
-     | Unix.WEXITED status -> status
-     | Unix.WSIGNALED _ | Unix.WSTOPPED _ ->
-       Printf.eprintf "formalrv: %s was stopped by a signal\n" name;
-       1)
+      Printf.eprintf "formalrv: the program %s is not installed beside formalrv or on PATH\n" name;
+      127
+  | Some file -> (
+      let pid =
+        Unix.create_process file (Array.of_list (name :: arguments)) Unix.stdin Unix.stdout Unix.stderr
+      in
+      match snd (Unix.waitpid [] pid) with
+      | Unix.WEXITED status -> status
+      | Unix.WSIGNALED _ | Unix.WSTOPPED _ ->
+          Printf.eprintf "formalrv: %s was stopped by a signal\n" name;
+          1)
 
 let () =
   match List.tl (Array.to_list Sys.argv) with
   | [] ->
-    usage stderr;
-    exit 2
+      usage stderr;
+      exit 2
   | [ ("help" | "--help" | "-h") ] -> usage stdout
-  | stage :: arguments ->
-    (match List.find_opt (fun (known, _, _) -> known = stage) stages with
-     | Some (_, name, _) -> exit (run name arguments)
-     | None ->
-       Printf.eprintf "formalrv: unknown stage %s\n\n" stage;
-       usage stderr;
-       exit 2)
+  | stage :: arguments -> (
+      match List.find_opt (fun (known, _, _) -> known = stage) stages with
+      | Some (_, name, _) -> exit (run name arguments)
+      | None ->
+          Printf.eprintf "formalrv: unknown stage %s\n\n" stage;
+          usage stderr;
+          exit 2)

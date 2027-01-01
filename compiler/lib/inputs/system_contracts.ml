@@ -1,24 +1,44 @@
 (* Authored system contracts are compiler inputs, not estimates inferred from output.
    Expressions retain their lexical parameters and explicit units. The fields member holds
    the quantities that are constant. *)
-type declaration = { name : string; fields : (string * int) list;
-  expressions : (string * Gexpr.idx) list; text : string; interface : string option }
+type declaration = {
+  name : string;
+  fields : (string * int) list;
+  expressions : (string * Gexpr.idx) list;
+  text : string;
+  interface : string option;
+}
 
 let bad fmt = Printf.ksprintf (fun message -> raise (Machine_decl.Bad ("system spec: " ^ message))) fmt
-let services = ["gates"; "factories"; "decoders"; "classical_data_bandwidth";
-  "qubit_routing_bandwidth"; "ancilla_bandwidth"]
+
+let services =
+  [
+    "gates";
+    "factories";
+    "decoders";
+    "classical_data_bandwidth";
+    "qubit_routing_bandwidth";
+    "ancilla_bandwidth";
+  ]
 
 let clean line = String.trim (List.hd (String.split_on_char '#' line))
 
 let rec variables = function
-  | Gexpr.Lit n -> if n < 0 then bad "negative resource quantity"; []
-  | Gexpr.Var name -> [name]
-  | Gexpr.Add (a,b) | Gexpr.Sub (a,b) | Gexpr.Mul (a,b) | Gexpr.Pow (a,b)
-  | Gexpr.Div (a,b) | Gexpr.Mod (a,b) -> variables a @ variables b
+  | Gexpr.Lit n ->
+      if n < 0 then bad "negative resource quantity";
+      []
+  | Gexpr.Var name -> [ name ]
+  | Gexpr.Add (a, b)
+  | Gexpr.Sub (a, b)
+  | Gexpr.Mul (a, b)
+  | Gexpr.Pow (a, b)
+  | Gexpr.Div (a, b)
+  | Gexpr.Mod (a, b) ->
+      variables a @ variables b
   | Gexpr.Arr _ | Gexpr.TableMax _ | Gexpr.IfLt _ | Gexpr.RecBand _ ->
       bad "resource quantities require scalar parameters"
   (* A declared-step clock in a loop header: its free names (the binder is bound inside). *)
-  | Gexpr.Sum (w,n,b) -> variables n @ List.filter (fun x -> x <> w) (variables b)
+  | Gexpr.Sum (w, n, b) -> variables n @ List.filter (fun x -> x <> w) (variables b)
 
 let resource_quantity dimension value =
   match List.rev (Machine_decl.words value) with
@@ -44,85 +64,139 @@ let resource_quantity dimension value =
    lower bounds stay native and an overflow there stays an error. *)
 let beyond_native value =
   match Machine_decl.words value with
-  | [digits; "ns"] ->
-      digits <> "" && String.for_all (fun c -> c >= '0' && c <= '9') digits
-      && int_of_string_opt digits = None
+  | [ digits; "ns" ] ->
+      digits <> "" && String.for_all (fun c -> c >= '0' && c <= '9') digits && int_of_string_opt digits = None
   | _ -> false
 
 let parse_block name lines =
   let body = String.concat " " (List.map clean lines) |> String.trim in
-  if not (String.starts_with ~prefix:"resource {" body && String.ends_with ~suffix:"}" body)
-    then bad "%s: expected resource { ... }" name;
+  if not (String.starts_with ~prefix:"resource {" body && String.ends_with ~suffix:"}" body) then
+    bad "%s: expected resource { ... }" name;
   let inside = String.sub body 10 (String.length body - 11) |> String.trim in
-  let fields = String.split_on_char ',' inside |> List.map (fun entry ->
-    match String.split_on_char ':' entry with
-    | [key; value] ->
-        let key = String.trim key in
-        if not (List.mem key ("qubits_min" :: "runtime_min" :: "qubits" :: "runtime" :: "returned_ancilla_qubits"
-                              :: "classical_memory" :: services))
-          then bad "%s: unknown resource %s" name key;
-        if name = "program" && not (List.mem key ["qubits"; "runtime"; "qubits_min"; "runtime_min"; "classical_memory"])
-          then bad "program: unexpected resource %s" key;
-        let dimension = match key with
-          | "runtime" | "runtime_min" -> "gate1q_ns"
-          | "qubits_min" -> "qubits"
-          | "gates" | "returned_ancilla_qubits" -> "qubits"
-          | key -> key in
-        key, (if key = "runtime" && beyond_native value then Gexpr.Lit max_int
-              else resource_quantity dimension value)
-    | _ -> bad "%s: malformed resource entry %s" name entry) |> Machine_decl.unique in
-  List.iter (fun key -> if not (List.mem_assoc key fields) then bad "%s: missing %s" name key)
-    (if name = "program" then ["qubits"; "runtime"] else "qubits" :: "runtime" :: services);
-  List.iter (fun (lower,upper) -> match List.assoc_opt lower fields with
-    | Some value when variables value = [] && variables (List.assoc upper fields) = [] &&
-        Resource_expr.eval (fun _ -> assert false) value >
-        Resource_expr.eval (fun _ -> assert false) (List.assoc upper fields) ->
+  let fields =
+    String.split_on_char ',' inside
+    |> List.map (fun entry ->
+           match String.split_on_char ':' entry with
+           | [ key; value ] ->
+               let key = String.trim key in
+               if
+                 not
+                   (List.mem key
+                      ("qubits_min" :: "runtime_min" :: "qubits" :: "runtime" :: "returned_ancilla_qubits"
+                     :: "classical_memory" :: services))
+               then bad "%s: unknown resource %s" name key;
+               if
+                 name = "program"
+                 && not
+                      (List.mem key [ "qubits"; "runtime"; "qubits_min"; "runtime_min"; "classical_memory" ])
+               then bad "program: unexpected resource %s" key;
+               let dimension =
+                 match key with
+                 | "runtime" | "runtime_min" -> "gate1q_ns"
+                 | "qubits_min" -> "qubits"
+                 | "gates" | "returned_ancilla_qubits" -> "qubits"
+                 | key -> key
+               in
+               ( key,
+                 if key = "runtime" && beyond_native value then Gexpr.Lit max_int
+                 else resource_quantity dimension value )
+           | _ -> bad "%s: malformed resource entry %s" name entry)
+    |> Machine_decl.unique
+  in
+  List.iter
+    (fun key -> if not (List.mem_assoc key fields) then bad "%s: missing %s" name key)
+    (if name = "program" then [ "qubits"; "runtime" ] else "qubits" :: "runtime" :: services);
+  List.iter
+    (fun (lower, upper) ->
+      match List.assoc_opt lower fields with
+      | Some value
+        when variables value = []
+             && variables (List.assoc upper fields) = []
+             && Resource_expr.eval (fun _ -> assert false) value
+                > Resource_expr.eval (fun _ -> assert false) (List.assoc upper fields) ->
           bad "%s: %s exceeds %s" name lower upper
-    | _ -> ()) ["qubits_min","qubits";"runtime_min","runtime"];
-  if List.exists (fun key -> List.mem_assoc key fields) ["qubits_min";"runtime_min"] then
-    List.iter (fun key -> if not (List.mem_assoc key fields) then
-      bad "%s: lower bounds require both qubits_min and runtime_min" name)
-      ["qubits_min";"runtime_min"];
-  let constants = List.filter_map (fun (key, expression) ->
-    if variables expression = [] then
-      Some (key, Resource_expr.eval (fun _ -> assert false) expression) else None) fields in
-  {name; fields = constants; expressions = fields;
-    text = "spec " ^ name ^ ":\n" ^ String.concat "\n" lines; interface = None}
+      | _ -> ())
+    [ ("qubits_min", "qubits"); ("runtime_min", "runtime") ];
+  if List.exists (fun key -> List.mem_assoc key fields) [ "qubits_min"; "runtime_min" ] then
+    List.iter
+      (fun key ->
+        if not (List.mem_assoc key fields) then
+          bad "%s: lower bounds require both qubits_min and runtime_min" name)
+      [ "qubits_min"; "runtime_min" ];
+  let constants =
+    List.filter_map
+      (fun (key, expression) ->
+        if variables expression = [] then Some (key, Resource_expr.eval (fun _ -> assert false) expression)
+        else None)
+      fields
+  in
+  {
+    name;
+    fields = constants;
+    expressions = fields;
+    text = "spec " ^ name ^ ":\n" ^ String.concat "\n" lines;
+    interface = None;
+  }
 
 (* Public interface expressions remain separate from scalar resource quantities. *)
 let interface_expressions name line =
   let text = clean line in
-  if not (String.starts_with ~prefix:"resource_interface {" text && String.ends_with ~suffix:"}" text)
-    then bad "%s: expected closed resource_interface" name;
+  if not (String.starts_with ~prefix:"resource_interface {" text && String.ends_with ~suffix:"}" text) then
+    bad "%s: expected closed resource_interface" name;
   let body = String.sub text 20 (String.length text - 21) in
-  let fields = String.split_on_char ';' body |> List.map (fun field ->
-    match String.index_opt field ':' with
-    | None -> bad "%s: malformed resource_interface field" name
-    | Some i -> String.sub field 0 i |> String.trim,
-        String.sub field (i+1) (String.length field-i-1) |> String.trim)
-    |> Machine_decl.unique in
-  let expected = ["borrows";"private";"returns";"private_qubits";"reads";"controls";
-    "writes";"pending";"decodes";"routing"] in
+  let fields =
+    String.split_on_char ';' body
+    |> List.map (fun field ->
+           match String.index_opt field ':' with
+           | None -> bad "%s: malformed resource_interface field" name
+           | Some i ->
+               ( String.sub field 0 i |> String.trim,
+                 String.sub field (i + 1) (String.length field - i - 1) |> String.trim ))
+    |> Machine_decl.unique
+  in
+  let expected =
+    [
+      "borrows";
+      "private";
+      "returns";
+      "private_qubits";
+      "reads";
+      "controls";
+      "writes";
+      "pending";
+      "decodes";
+      "routing";
+    ]
+  in
   if List.sort compare (List.map fst fields) <> List.sort compare expected then
     bad "%s: incomplete resource_interface" name;
-  List.concat_map (fun (key,value) ->
-    if key = "routing" then (if value <> "local" then bad "%s: routing must be local" name; [])
-    else if key = "private_qubits" then [resource_quantity "qubits" value]
-    else if value = "none" then []
-    else String.split_on_char ',' value |> List.concat_map (fun site ->
-      let site = String.trim site in
-      match String.index_opt site '[' with
-      | None -> bad "%s: invalid interface range" name
-      | Some i ->
-          let reg = String.sub site 0 i in
-          let allowed = if List.mem key ["borrows";"private";"returns"]
-            then ["data";"ancilla"] else ["c";"syndrome"] in
-          if not (List.mem reg allowed && String.ends_with ~suffix:"]" site) then
-            bad "%s: invalid interface register" name;
-          let indices = String.sub site (i+1) (String.length site-i-2)
-            |> String.split_on_char ':' in
-          if List.length indices > 2 then bad "%s: invalid interface range" name;
-          List.map (fun text -> Resource_expr.parse text) indices)) fields
+  List.concat_map
+    (fun (key, value) ->
+      if key = "routing" then (
+        if value <> "local" then bad "%s: routing must be local" name;
+        [])
+      else if key = "private_qubits" then [ resource_quantity "qubits" value ]
+      else if value = "none" then []
+      else
+        String.split_on_char ',' value
+        |> List.concat_map (fun site ->
+               let site = String.trim site in
+               match String.index_opt site '[' with
+               | None -> bad "%s: invalid interface range" name
+               | Some i ->
+                   let reg = String.sub site 0 i in
+                   let allowed =
+                     if List.mem key [ "borrows"; "private"; "returns" ] then [ "data"; "ancilla" ]
+                     else [ "c"; "syndrome" ]
+                   in
+                   if not (List.mem reg allowed && String.ends_with ~suffix:"]" site) then
+                     bad "%s: invalid interface register" name;
+                   let indices =
+                     String.sub site (i + 1) (String.length site - i - 2) |> String.split_on_char ':'
+                   in
+                   if List.length indices > 2 then bad "%s: invalid interface range" name;
+                   List.map (fun text -> Resource_expr.parse text) indices))
+    fields
 
 let parse text =
   let rec go result = function
@@ -130,32 +204,48 @@ let parse text =
     | line :: rest when clean line = "" -> go result rest
     | line :: rest ->
         let header = clean line in
-        if not (String.starts_with ~prefix:"spec " header && String.ends_with ~suffix:":" header)
-          then bad "unexpected declaration: %s" header;
+        if not (String.starts_with ~prefix:"spec " header && String.ends_with ~suffix:":" header) then
+          bad "unexpected declaration: %s" header;
         let name = String.sub header 5 (String.length header - 6) |> String.trim in
         (* Source uncompute already materializes a distinct !rev!g declaration
            through QPPM and QEC. Its independently checked system contract must
            be able to name that exact generated gadget. *)
-        let identifier = if String.starts_with ~prefix:"!rev!" name then
-            String.sub name 5 (String.length name-5) else name in
-        if identifier = "" || identifier = "factory" || String.exists
-            (fun c -> not ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-              (c >= '0' && c <= '9') || c = '_' || c = '\'')) identifier
-          then bad "invalid gadget/program name %s" name;
+        let identifier =
+          if String.starts_with ~prefix:"!rev!" name then String.sub name 5 (String.length name - 5) else name
+        in
+        if
+          identifier = "" || identifier = "factory"
+          || String.exists
+               (fun c ->
+                 not
+                   ((c >= 'a' && c <= 'z')
+                   || (c >= 'A' && c <= 'Z')
+                   || (c >= '0' && c <= '9')
+                   || c = '_' || c = '\''))
+               identifier
+        then bad "invalid gadget/program name %s" name;
         if List.exists (fun d -> d.name = name) result then bad "duplicate contract %s" name;
         let rec take acc = function
           | [] -> bad "%s: unclosed resource block" name
           | line :: tail ->
               let acc = line :: acc in
-              if String.contains (clean line) '}' then List.rev acc, tail else take acc tail in
+              if String.contains (clean line) '}' then (List.rev acc, tail) else take acc tail
+        in
         let lines, rest = take [] rest in
         let declaration = parse_block name lines in
-        let declaration, rest = match rest with
+        let declaration, rest =
+          match rest with
           | line :: tail when String.starts_with ~prefix:"resource_interface" (clean line) ->
               if name = "program" then bad "program cannot declare a gadget resource_interface";
               ignore (interface_expressions name line);
-              { declaration with interface = Some (clean line);
-                text = declaration.text ^ "\n  " ^ clean line }, tail
-          | _ -> declaration, rest in
-        go (declaration :: result) rest in
+              ( {
+                  declaration with
+                  interface = Some (clean line);
+                  text = declaration.text ^ "\n  " ^ clean line;
+                },
+                tail )
+          | _ -> (declaration, rest)
+        in
+        go (declaration :: result) rest
+  in
   go [] (String.split_on_char '\n' text)

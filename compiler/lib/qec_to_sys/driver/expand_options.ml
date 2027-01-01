@@ -10,38 +10,55 @@ open Compile_job
 (* `premise=NAME:GADGET` (the `call` kind): each call of GADGET or of a copy of it is the declared premise *)
 let premises ({ opts; machine; f = input; _ } : t) =
   Expand_premise.premise_codes := [];
-  Expand_premise.premise_calls := List.filter_map (fun o -> match value_of "premise" o with
-    | Some k when String.contains k ':' ->
-        let i = String.index k ':' in
-        let name = String.sub k 0 i and g = String.sub k (i + 1) (String.length k - i - 1) in
-        if name = "" || g = "" then refuse "`premise=%s`: the call kind is `premise=NAME:GADGET`" k;
-        if List.mem name Expand_premise.premise_kinds then
-          refuse "`premise=%s`: `%s` names a lowering of its own; a call premise needs a name of its own" k name;
-        let n = String.length g in
-        if not (List.exists (fun (x : Qec_ast.gadget) -> let x = x.Qec_ast.gname in
-            x = g || (String.length x > n + 2 && String.sub x 0 (n + 2) = g ^ "__")) input.Qec_ast.gadgets) then
-          refuse "`premise=%s`: the program has no gadget `%s`, nor a copy of it (`%s__…`)" k g g;
-        ignore (Sysc_machine.premise machine name);
-        Some (name, g)
-    | _ -> None) opts;
-  Expand_premise.premises := List.filter_map (fun o -> match value_of "premise" o with
-    | None -> None
-    | Some k when String.contains k ':' -> Some (String.sub k 0 (String.index k ':'))
-    | Some k ->
-        let k = match String.index_opt k '@' with
-          | None -> k
-          | Some i ->
-              let name = String.sub k 0 i and c = String.sub k (i + 1) (String.length k - i - 1) in
-              let codes = List.map (fun (b : Code.block) -> b.Code.name) input.Qec_ast.codes in
-              if not (List.mem c codes) then
-                refuse "`premise=%s@%s`: `%s` is not a code of the program (its codes: %s)" name c c (String.concat ", " codes);
-              Expand_premise.premise_codes := (name, c) :: !Expand_premise.premise_codes;
-              name in
-        if not (List.mem k Expand_premise.premise_kinds) then
-          refuse "`premise=%s`: no lowering is named `%s` (known: %s)" k k (String.concat ", " Expand_premise.premise_kinds);
-        ignore (Sysc_machine.premise machine k);
-        Some k
-    ) opts
+  Expand_premise.premise_calls :=
+    List.filter_map
+      (fun o ->
+        match value_of "premise" o with
+        | Some k when String.contains k ':' ->
+            let i = String.index k ':' in
+            let name = String.sub k 0 i and g = String.sub k (i + 1) (String.length k - i - 1) in
+            if name = "" || g = "" then refuse "`premise=%s`: the call kind is `premise=NAME:GADGET`" k;
+            if List.mem name Expand_premise.premise_kinds then
+              refuse "`premise=%s`: `%s` names a lowering of its own; a call premise needs a name of its own"
+                k name;
+            let n = String.length g in
+            if
+              not
+                (List.exists
+                   (fun (x : Qec_ast.gadget) ->
+                     let x = x.Qec_ast.gname in
+                     x = g || (String.length x > n + 2 && String.sub x 0 (n + 2) = g ^ "__"))
+                   input.Qec_ast.gadgets)
+            then refuse "`premise=%s`: the program has no gadget `%s`, nor a copy of it (`%s__…`)" k g g;
+            ignore (Sysc_machine.premise machine name);
+            Some (name, g)
+        | _ -> None)
+      opts;
+  Expand_premise.premises :=
+    List.filter_map
+      (fun o ->
+        match value_of "premise" o with
+        | None -> None
+        | Some k when String.contains k ':' -> Some (String.sub k 0 (String.index k ':'))
+        | Some k ->
+            let k =
+              match String.index_opt k '@' with
+              | None -> k
+              | Some i ->
+                  let name = String.sub k 0 i and c = String.sub k (i + 1) (String.length k - i - 1) in
+                  let codes = List.map (fun (b : Code.block) -> b.Code.name) input.Qec_ast.codes in
+                  if not (List.mem c codes) then
+                    refuse "`premise=%s@%s`: `%s` is not a code of the program (its codes: %s)" name c c
+                      (String.concat ", " codes);
+                  Expand_premise.premise_codes := (name, c) :: !Expand_premise.premise_codes;
+                  name
+            in
+            if not (List.mem k Expand_premise.premise_kinds) then
+              refuse "`premise=%s`: no lowering is named `%s` (known: %s)" k k
+                (String.concat ", " Expand_premise.premise_kinds);
+            ignore (Sysc_machine.premise machine k);
+            Some k)
+      opts
 
 (* `maintenance-routing=K`, `maintenance-classical=K`: every maintenance round helper is routed
    (P4) and scheduled (P6) within K qubits/us of routing, K bits/us of classical data, before
@@ -50,14 +67,18 @@ let premises ({ opts; machine; f = input; _ } : t) =
    measurement time); a share spreads it, and the block is charged at most the share. *)
 let maintenance_shares ({ opts; maintain; _ } as job : t) =
   Hashtbl.reset Service_load.background_caps;
-  let routing_share = least maintenance_routing_of opts and classical_share = least maintenance_classical_of opts in
+  let routing_share = least maintenance_routing_of opts
+  and classical_share = least maintenance_classical_of opts in
   if routing_share < max_int || classical_share < max_int then begin
     if not maintain then
-      refuse "`maintenance-routing=K` and `maintenance-classical=K` cap the rounds of background maintenance: they need it";
+      refuse
+        "`maintenance-routing=K` and `maintenance-classical=K` cap the rounds of background maintenance: \
+         they need it";
     let cap = Array.make 5 max_int in
     cap.(3) <- classical_share;
     cap.(4) <- routing_share;
-    List.iter (fun name -> Hashtbl.replace Service_load.background_caps name cap)
+    List.iter
+      (fun name -> Hashtbl.replace Service_load.background_caps name cap)
       (List.concat_map (maintenance_rounds job) (maintained_codes job))
   end
 
@@ -69,10 +90,13 @@ let factories ({ opts; machine; _ } : t) =
   (* the VM reads a contract's supply whatever the options: a listing must be compiled the same way *)
   if (not !Sysc_machine.factory_supply) && Machine_text.supply_contracts machine <> [] then
     refuse "the machine's factory contracts declare `output_period`: compile with `factory-supply`";
-  List.iter (fun c ->
+  List.iter
+    (fun c ->
       let field = Sysc_machine.factory_field c in
       if field "output_period" < field "latency" then
-        refuse "a factory contract's `output_period` %d ns is below its `latency` %d ns: a factory makes one state per latency at best; declare more factories"
+        refuse
+          "a factory contract's `output_period` %d ns is below its `latency` %d ns: a factory makes one \
+           state per latency at best; declare more factories"
           (field "output_period") (field "latency"))
     (Machine_text.supply_contracts machine);
   if !Sysc_machine.factory_supply && List.mem "late-requests" opts then
@@ -83,8 +107,9 @@ let set ({ opts; code; routed; machine; _ } as job : t) =
   (* a synthesized rotation walks its certified word, so its tables are known: the listing states
      those that the point leaves out *)
   if !Parameter_point.point <> None then
-    List.iter (fun (name, entries) ->
-      if not (List.mem_assoc name !Parameter_point.point_texts) then Sys_ast.register_table name entries)
+    List.iter
+      (fun (name, entries) ->
+        if not (List.mem_assoc name !Parameter_point.point_texts) then Sys_ast.register_table name entries)
       (Rotation_synthesis.tables ());
   Sys_ast.certificates := [];
   Expand_checks.colour_rounds := List.mem "colour-rounds" opts;
@@ -111,11 +136,11 @@ let set ({ opts; code; routed; machine; _ } as job : t) =
   Expand_checks.clone_requires := List.mem "clone-requires" opts;
   Expand_checks.heavy_route := List.mem "heavy-route" opts;
   Expand_checks.local_rounds := List.mem "local-rounds" opts;
-  Expand_checks.local_rounds_code := (if !Expand_checks.local_rounds then Some code else None);
+  Expand_checks.local_rounds_code := if !Expand_checks.local_rounds then Some code else None;
   Expand_checks.routed_helpers := List.map fst routed;
   maintenance_shares job;
   Expand_checks.route_capacity := Sysc_syscall.route_limit machine;
-  Expand_checks.round_room := (fun name -> cap_private job name (round_room job name));
+  (Expand_checks.round_room := fun name -> cap_private job name (round_room job name));
   Expand_checks.parallel_decode := List.mem "parallel-decode" opts;
   Expand_checks.independent_decodes := List.mem "independent-decodes" opts;
   Expand_checks.cell_decode := List.mem "cell-decode" opts;

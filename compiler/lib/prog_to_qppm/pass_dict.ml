@@ -29,8 +29,8 @@ open Gexpr
 open Prog
 open Pass_ir
 
-(** A straight-line run: the rotations in program order, and the distinctness
-    facts their own gate leaves assert (`CX a b` asserts `a ≠ b`, …). *)
+(** A straight-line run: the rotations in program order, and the distinctness facts their own gate leaves
+    assert (`CX a b` asserts `a ≠ b`, …). *)
 type run = { rots : Qppm_ast.rot_sym list; dist : Ppmc.dwires }
 
 type rot_ir = run prog
@@ -42,7 +42,7 @@ let fuse (a : rot_ir) (b : rot_ir) : rot_ir =
       List.rev_append ra (Leaf { rots = r1.rots @ r2.rots; dist = r1.dist @ r2.dist } :: rb)
   | _ -> a @ b
 
-(** The leaf table.  `None` for every constructor that is not a run leaf. *)
+(** The leaf table. `None` for every constructor that is not a run leaf. *)
 let leaf (c : circ) : run option =
   match c with
   | CX_ _ | CCXg _ | CCCX _ | CH _ | CRz _ | CCtrl (_, CRz _) ->
@@ -69,8 +69,7 @@ let rec run (c : circ) : rot_ir =
       | CForRangeDown (v, hi, b) -> [ Loop (Desc, v, Lit 0, hi, run b) ]
       | CIte (p, x, y) -> [ Ite (p, run x, run y) ]
       | CCall (nm, args, m) -> [ Call (nm, args, Ppmc.to_map_expr m) ]
-      | CCtrl _ ->
-          raise (Ppmc.Refuse "a quantum control over anything but `Rz` has no PPM image")
+      | CCtrl _ -> raise (Ppmc.Refuse "a quantum control over anything but `Rz` has no PPM image")
       | CX_ _ | CCXg _ | CCCX _ | CH _ | CRz _ -> assert false)
 
 (* Printing *)
@@ -80,8 +79,9 @@ let render_run (i : int) (r : run) : string list =
   @
   if r.dist = [] then []
   else
-    [ Pass_ir.ind i ^ "-- distinct: "
-      ^ String.concat ", "
-          (List.map (fun (a, b) -> Prog.pretty a ^ " != " ^ Prog.pretty b) r.dist) ]
+    [
+      Pass_ir.ind i ^ "-- distinct: "
+      ^ String.concat ", " (List.map (fun (a, b) -> Prog.pretty a ^ " != " ^ Prog.pretty b) r.dist);
+    ]
 
 let render (p : rot_ir) : string list = Pass_ir.render render_run 2 p

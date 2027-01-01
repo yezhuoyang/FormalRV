@@ -17,12 +17,14 @@ let () =
   expect "an entry" (Table_numbers.settle (steps (Lit 2))) (Lit 1300);
   expect "the largest of the first three" (Table_numbers.settle (TableMax ("steps", Lit 3))) (Lit 1300);
   expect "a sum" (Table_numbers.settle (word (Lit 1))) (Lit 1700);
-  expect "a part of an expression" (Table_numbers.settle (Add (Mul (i, Lit 10), word (Lit 1)))) (Add (Mul (i, Lit 10), Lit 1700));
+  expect "a part of an expression"
+    (Table_numbers.settle (Add (Mul (i, Lit 10), word (Lit 1))))
+    (Add (Mul (i, Lit 10), Lit 1700));
   expect "a variable's entry" (Table_numbers.settle (steps i)) (steps i);
   expect "an entry past the end" (Table_numbers.settle (steps (Lit 4))) (steps (Lit 4));
   (match Table_numbers.longest_trip "i" (Lit 0) (Lit 3) (word i) with
-   | Some longest -> expect "the longest trip" longest (Lit 1700)
-   | None -> failwith "the longest trip is a number");
+  | Some longest -> expect "the longest trip" longest (Lit 1700)
+  | None -> failwith "the longest trip is a number");
   assert (Table_numbers.longest_trip "i" (Lit 0) (Var "n") (word i) = None);
   let other_part = Add (Mul (Lit 50, Sub (Lit 1, i)), Mul (Lit 50, i)) in
   expect "trips of one length" (Table_numbers.common_trip "i" (Lit 0) (Lit 2) other_part) (Lit 50);

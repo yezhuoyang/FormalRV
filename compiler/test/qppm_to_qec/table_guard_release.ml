@@ -5,7 +5,8 @@ open Test_support
 
 let check name ok = if not ok then failwith ("table guards: " ^ name)
 
-let qppm = {|code surface d=3
+let qppm =
+  {|code surface d=3
 
 params  n
 
@@ -81,7 +82,8 @@ spec program:
 |}
 
 let () =
-  List.iter (fun grid ->
+  List.iter
+    (fun grid ->
       let name = if grid then "with grid layers" else "without grid layers" in
       let input = Qppm_parse.parse_file qppm in
       let input =
@@ -90,7 +92,8 @@ let () =
           let input, r = Grid_layers.apply input in
           check (name ^ ": the table-guarded grid is rewritten") (r.grids = 1);
           input
-        end in
+        end
+      in
       let code = Code.resolve ~declared:input.Qppm_ast.codes_decl "surface" 3 in
       let lowered = Rules1.compile code input in
       check (name ^ ": R1 lowers every gadget") (lowered.Rules1.refusals = []);

@@ -6,24 +6,29 @@
 open Qec_ast
 
 type prefix = Empty | Allocated of band | Plus of band | Ready of band * band
+
 exception Invalid of string
 
 let validate file =
   let rec scan prefix = function
     | Skip -> prefix
-    | Seq(a,b) -> scan (scan prefix a) b
-    | ForRange(_,_,_,body) | Guard(_,body) -> ignore (scan Empty body); Empty
+    | Seq (a, b) -> scan (scan prefix a) b
+    | ForRange (_, _, _, body) | Guard (_, body) ->
+        ignore (scan Empty body);
+        Empty
     | Call _ -> Empty
-    | Stmt (Alloc(APhys,b)) ->
-        (match prefix with Plus helper -> Ready(helper,b) | _ -> Allocated b)
-    | Stmt (PrepPlus b) ->
-        (match prefix with Allocated helper when helper=b -> Plus b | _ -> Empty)
-    | Stmt (MergeOp(_,Some m)) | Stmt (MergeBatch(_,Some m)) ->
-        (match prefix with
-         | Ready(helper,checks) when helper=m.manc && checks=m.mcheck_anc -> Empty
-         | _ -> raise (Invalid (Printf.sprintf
-             "merge `%s` requires the canonical preparation prefix: alloc helper; prepare |+> helper; alloc checks, in the same control region"
-             m.mname)))
+    | Stmt (Alloc (APhys, b)) -> ( match prefix with Plus helper -> Ready (helper, b) | _ -> Allocated b)
+    | Stmt (PrepPlus b) -> ( match prefix with Allocated helper when helper = b -> Plus b | _ -> Empty)
+    | Stmt (MergeOp (_, Some m)) | Stmt (MergeBatch (_, Some m)) -> (
+        match prefix with
+        | Ready (helper, checks) when helper = m.manc && checks = m.mcheck_anc -> Empty
+        | _ ->
+            raise
+              (Invalid
+                 (Printf.sprintf
+                    "merge `%s` requires the canonical preparation prefix: alloc helper; prepare |+> helper; \
+                     alloc checks, in the same control region"
+                    m.mname)))
     | Stmt _ -> Empty
   in
   try

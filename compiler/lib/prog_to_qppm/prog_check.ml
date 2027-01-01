@@ -34,40 +34,49 @@ open Prog
 
 type severity = Error | Warning | Obligation
 
-type diag =
-  { sev : severity
-  ; unit_ : string
-  ; msg : string
-  ; at : circ option  (** the statement of the unit that it is about, if it is one *) }
+type diag = {
+  sev : severity;
+  unit_ : string;
+  msg : string;
+  at : circ option;  (** the statement of the unit that it is about, if it is one *)
+}
 
 let sev_string = function Error -> "error" | Warning -> "warning" | Obligation -> "obligation"
-
 let diag_string (d : diag) = sev_string d.sev ^ " [" ^ d.unit_ ^ "] " ^ d.msg
 
 (** Names no author may write: the compiler's own markers and binders. *)
 let reserved (s : string) : bool =
-  String.length s > 0
-  && (s.[0] = '!' || s.[0] = '#' || starts_with "rv_" s || starts_with "__" s)
+  String.length s > 0 && (s.[0] = '!' || s.[0] = '#' || starts_with "rv_" s || starts_with "__" s)
 
 (** Free scalar variables and array names of an expression. *)
 let rec fv (bound : string list) (e : gexpr) (vars : string list ref) (arrs : string list ref) =
   let go x = fv bound x vars arrs in
   match e with
   | Lit _ -> ()
-  | Var v -> if not (List.mem v bound) && not (List.mem v !vars) then vars := !vars @ [ v ]
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) -> go a; go b
+  | Var v -> if (not (List.mem v bound)) && not (List.mem v !vars) then vars := !vars @ [ v ]
+  | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) ->
+      go a;
+      go b
   | Arr (n, i) ->
       if not (List.mem n !arrs) then arrs := !arrs @ [ n ];
       go i
   | TableMax (n, i) ->
       if not (List.mem n !arrs) then arrs := !arrs @ [ n ];
       go i
-  | IfLt (x, y, a, b) -> go x; go y; go a; go b
-  | RecBand (lo, hi, st) -> go lo; go hi; go st
-  | Sum (v, bd, b) -> go bd; fv (v :: bound) b vars arrs
+  | IfLt (x, y, a, b) ->
+      go x;
+      go y;
+      go a;
+      go b
+  | RecBand (lo, hi, st) ->
+      go lo;
+      go hi;
+      go st
+  | Sum (v, bd, b) ->
+      go bd;
+      fv (v :: bound) b vars arrs
 
 let pred_exprs = function PIsZero e | PNonzero e -> [ e ] | PTestBit (a, b) -> [ a; b ]
-
 let map_exprs = function MGen e -> [ e ] | MTable es -> es
 
 (** The operands a gate leaf touches, for distinctness and control checks. *)
@@ -78,8 +87,8 @@ let operands = function
   | CCCX (a, b, c) -> [ a; b; c ]
   | _ -> []
 
-(** The wires of the gates under the control [q].  A loop that hides a variable of [q] binds another one, which is
-    written with a prime here. *)
+(** The wires of the gates under the control [q]. A loop that hides a variable of [q] binds another one, which
+    is written with a prime here. *)
 let rec gate_operands (q : gexpr) (c : circ) : gexpr list =
   let under v b =
     let wires = gate_operands q b in
@@ -98,24 +107,24 @@ let rec incoherent (c : circ) : string option =
   | CMeasure _ -> Some "a measurement"
   | CCif _ | CCifPar _ -> Some "a classically guarded block"
   | CSeq (a, b) | CIte (_, a, b) -> ( match incoherent a with Some s -> Some s | None -> incoherent b)
-  | CCtrl (_, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b)
-  | CForRangeDown (_, _, b) ->
+  | CCtrl (_, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b)
+    ->
       incoherent b
   | _ -> None
 
-type env =
-  { sigs : (string * int) list      (* gadget name -> arity *)
-  ; sizes : (string * int) list     (* gadget name -> its wires, where that is a number *)
-  ; arrays : string list
-  ; globals : string list }         (* file `params` *)
+type env = {
+  sigs : (string * int) list (* gadget name -> arity *);
+  sizes : (string * int) list (* gadget name -> its wires, where that is a number *);
+  arrays : string list;
+  globals : string list (* file `params` *);
+}
 
 (** The `arrays` header is not kept by `Prog.parse_file`; read it off the text. *)
 let arrays_of_source (src : string) : string list =
   List.concat_map
     (fun l ->
       let t = trim (List.hd (split_on "#" l)) in
-      if starts_with "arrays " t then
-        List.filter (fun s -> s <> "") (List.map trim (split_on "," (drp 7 t)))
+      if starts_with "arrays " t then List.filter (fun s -> s <> "") (List.map trim (split_on "," (drp 7 t)))
       else [])
     (split_on "\n" src)
 
@@ -129,7 +138,9 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
   List.iter (fun p -> if reserved p then add Error "formal `%s` uses a reserved spelling" p) formals;
   let rec dups = function
     | [] -> ()
-    | x :: rest -> if List.mem x rest then add Error "formal `%s` is declared twice" x; dups rest
+    | x :: rest ->
+        if List.mem x rest then add Error "formal `%s` is declared twice" x;
+        dups rest
   in
   dups formals;
   (* implicit binders: the record base every `c[k]` carries, and a map's index *)
@@ -151,8 +162,9 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
           List.iter
             (fun b ->
               if a = b then add Error "%s has two identical operands `%s`" what (pretty a)
-              else if closed_e a && closed_e b then
-                (if eval0 a = eval0 b then add Error "%s operands `%s` and `%s` are the same wire" what (pretty a) (pretty b))
+              else if closed_e a && closed_e b then (
+                if eval0 a = eval0 b then
+                  add Error "%s operands `%s` and `%s` are the same wire" what (pretty a) (pretty b))
               else add Obligation "%s requires `%s != %s`" what (pretty a) (pretty b))
             rest;
           pairs rest
@@ -167,14 +179,21 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
     | CSkip -> ()
     | CX_ q -> e "`X`" q
     | CH q -> e "`H`" q
-    | CRz (q, k) -> e "`Rz`" q; e "`Rz` depth" k
-    | CCXg (a, b) -> e "`CX`" a; e "`CX`" b; distinct scope "`CX`" [ a; b ]
-    | CCCX (a, b, t) -> e "`CCX`" a; e "`CCX`" b; e "`CCX`" t; distinct scope "`CCX`" [ a; b; t ]
+    | CRz (q, k) ->
+        e "`Rz`" q;
+        e "`Rz` depth" k
+    | CCXg (a, b) ->
+        e "`CX`" a;
+        e "`CX`" b;
+        distinct scope "`CX`" [ a; b ]
+    | CCCX (a, b, t) ->
+        e "`CCX`" a;
+        e "`CCX`" b;
+        e "`CCX`" t;
+        distinct scope "`CCX`" [ a; b; t ]
     | CCtrl (q, b) ->
         e "a control" q;
-        (match incoherent b with
-         | Some what -> add Error "a quantum control over %s" what
-         | None -> ());
+        (match incoherent b with Some what -> add Error "a quantum control over %s" what | None -> ());
         List.iter
           (fun o ->
             let q' = fold_e q and o' = fold_e o in
@@ -183,34 +202,42 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
               add Obligation "control requires `%s != %s`" (pretty q') (pretty o'))
           (gate_operands q b);
         go scope b
-    | CSeq (a, b) -> go scope a; go scope b
-    | CMeasure (q, k) -> e "a measured wire" q; e "a record index" k
-    | CCif (k, b) -> e "a record guard" k; go scope b
+    | CSeq (a, b) ->
+        go scope a;
+        go scope b
+    | CMeasure (q, k) ->
+        e "a measured wire" q;
+        e "a record index" k
+    | CCif (k, b) ->
+        e "a record guard" k;
+        go scope b
     | CCifPar (v, n, k, p, b) ->
         e "a parity count" n;
         let inner = v :: scope in
         expr inner "a parity site" k;
         List.iter (expr inner "a parity mask") (pred_exprs p);
         go scope b
-    | CEmbed (o, b) -> e "a placement offset" o; go scope b
-    | CForRange (v, lo, hi, b) | CForRangeH (v, lo, hi, b) ->
-        loop scope v lo hi b
+    | CEmbed (o, b) ->
+        e "a placement offset" o;
+        go scope b
+    | CForRange (v, lo, hi, b) | CForRangeH (v, lo, hi, b) -> loop scope v lo hi b
     | CForRangeDown (v, hi, b) -> loop scope v (Lit 0) hi b
     | CIte (p, x, y) ->
         List.iter (e "a branch predicate") (pred_exprs p);
-        go scope x; go scope y
+        go scope x;
+        go scope y
     | CCall (nm, args, m) ->
         let callee = callee_of nm in
         (match List.assoc_opt callee env.sigs with
-         | None -> add Error "call to undefined gadget `%s`" callee
-         | Some n ->
-             if n <> List.length args then
-               add Error "`%s` takes %d argument(s), called with %d" callee n (List.length args));
-        (match m, List.assoc_opt callee env.sizes with
-         | MTable entries, Some n when n <> List.length entries ->
-             add Error "`%s` has %d wires, and the table that places it has %d entries" callee n
-               (List.length entries)
-         | _ -> ());
+        | None -> add Error "call to undefined gadget `%s`" callee
+        | Some n ->
+            if n <> List.length args then
+              add Error "`%s` takes %d argument(s), called with %d" callee n (List.length args));
+        (match (m, List.assoc_opt callee env.sizes) with
+        | MTable entries, Some n when n <> List.length entries ->
+            add Error "`%s` has %d wires, and the table that places it has %d entries" callee n
+              (List.length entries)
+        | _ -> ());
         List.iter (e ("an argument of `" ^ callee ^ "`")) args;
         List.iter (e ("the placement of `" ^ callee ^ "`")) (map_exprs m)
   and loop scope v lo hi b =
@@ -273,8 +300,7 @@ let index_of (x : string) (l : string list) : int option =
   go 0 l
 
 (** A gadget's own record index is parsed as `#recBase + e`; the sort reads `e`. *)
-let strip_rec_base (e : gexpr) : gexpr =
-  match e with Add (Var v, x) when v = rec_base_var -> x | _ -> e
+let strip_rec_base (e : gexpr) : gexpr = match e with Add (Var v, x) when v = rec_base_var -> x | _ -> e
 
 (** Every record-position expression of a gadget, given the `rec` positions known so far. *)
 let rec_uses (pos : string -> int list) (d : gadget_decl) : gexpr list =
@@ -289,8 +315,8 @@ let rec_positions (gs : gadget_decl list) : (string * int list) list =
     let pos nm = match List.assoc_opt nm tbl with Some l -> l | None -> [] in
     List.map
       (fun (d : gadget_decl) ->
-        ( d.dname
-        , List.sort_uniq compare
+        ( d.dname,
+          List.sort_uniq compare
             (List.filter_map
                (fun e -> match base_var_of e with Some v -> index_of v d.dparams | None -> None)
                (rec_uses pos d)) ))
@@ -302,28 +328,30 @@ let rec_positions (gs : gadget_decl list) : (string * int list) list =
   in
   go (List.map (fun (d : gadget_decl) -> (d.dname, [])) gs)
 
-(** The sort table (gadget -> the position of its `rec` formal) and the [R-None]/[R-One]/[R-All]
-    diagnostics.  A gadget with fixed slots would share them with every gadget that it calls or that
-    calls it, and with the wires of the program below its records. *)
+(** The sort table (gadget -> the position of its `rec` formal) and the [R-None]/[R-One]/[R-All] diagnostics.
+    A gadget with fixed slots would share them with every gadget that it calls or that calls it, and with the
+    wires of the program below its records. *)
 let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
   let tbl = rec_positions gs in
   let pos nm = match List.assoc_opt nm tbl with Some l -> l | None -> [] in
   let out = ref [] in
-  let add unit_ fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg; at = None } ]) fmt in
+  let add unit_ fmt =
+    Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg; at = None } ]) fmt
+  in
   let sorts =
     List.filter_map
       (fun (d : gadget_decl) ->
         match pos d.dname with
         | [] ->
             (match rec_uses pos d with
-             | [] -> ()
-             | slot :: _ ->
-                 add d.dname
-                   "the record slot `c[%s]` is a fixed one, which other gadgets use too: take the base of the \
-                    records as a formal, `%s(%s)`, and write `c[%s]`"
-                   (pretty slot) d.dname
-                   (String.concat ", " (d.dparams @ [ "cb" ]))
-                   (pretty (fold_e (Add (Var "cb", slot)))));
+            | [] -> ()
+            | slot :: _ ->
+                add d.dname
+                  "the record slot `c[%s]` is a fixed one, which other gadgets use too: take the base of the \
+                   records as a formal, `%s(%s)`, and write `c[%s]`"
+                  (pretty slot) d.dname
+                  (String.concat ", " (d.dparams @ [ "cb" ]))
+                  (pretty (fold_e (Add (Var "cb", slot)))));
             None
         | [ p ] ->
             let v = List.nth d.dparams p in
@@ -341,11 +369,11 @@ let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
   in
   (sorts, !out)
 
-(** The Lean reader's `normE` (`FormalRV/QParamSpec/Core/Normalise.lean`): constant folding and
-    the unit and zero laws that hold in the naturals, in that definition's order of rules.
-    `Prog.fold_e` has only some of the `+`, `-` and `·` rules: it leaves `2^0` unfolded, and the
-    first slot of a doubling ladder, `cb + (2^0 - 1)·2^k`, is `cb` only after that fold.  A literal
-    result an OCaml integer cannot hold is left unfolded, which can only refuse. *)
+(** The Lean reader's `normE` (`FormalRV/QParamSpec/Core/Normalise.lean`): constant folding and the unit and
+    zero laws that hold in the naturals, in that definition's order of rules. `Prog.fold_e` has only some of
+    the `+`, `-` and `·` rules: it leaves `2^0` unfolded, and the first slot of a doubling ladder, `cb + (2^0
+    \- 1)·2^k`, is `cb` only after that fold. A literal result an OCaml integer cannot hold is left unfolded,
+    which can only refuse. *)
 let rec reader_norm_e (e : gexpr) : gexpr =
   let lit f m n unfolded = match f m n with v -> Lit v | exception Refused _ -> unfolded in
   match e with
@@ -406,19 +434,20 @@ let rec reader_norm_e (e : gexpr) : gexpr =
    A branch may exclude a trip: a loop does not count as repeating a write in the arms of an `if`
    that reads its variable, nor under a run-time guard. *)
 
-(** The slots a statement writes on every run, as far as it shows without unfolding a loop, each with
-    the statement that writes it.
-    [opens g] is the position of `g`'s record base if `g` writes its base on every run. *)
+(** The slots a statement writes on every run, as far as it shows without unfolding a loop, each with the
+    statement that writes it. [opens g] is the position of `g`'s record base if `g` writes its base on every
+    run. *)
 let rec sure_writers (opens : string -> int option) (c : circ) : (circ * gexpr) list =
   match c with
-  | CMeasure (_, k) -> [ c, reader_norm_e (strip_rec_base k) ]
+  | CMeasure (_, k) -> [ (c, reader_norm_e (strip_rec_base k)) ]
   | CSeq (a, b) -> sure_writers opens a @ sure_writers opens b
   | CEmbed (_, b) -> sure_writers opens b
   | CIte (_, a, b) ->
       let other = sure_writes opens b in
       List.filter (fun (_, e) -> List.mem e other) (sure_writers opens a)
   | CCall (g, args, _) ->
-      List.map (fun e -> c, reader_norm_e e)
+      List.map
+        (fun e -> (c, reader_norm_e e))
         (Option.to_list (Option.bind (opens (callee_of g)) (List.nth_opt args)))
   | _ -> []
 
@@ -428,8 +457,7 @@ and sure_writes opens c = List.map snd (sure_writers opens c)
 let openers (gs : gadget_decl list) (sorts : (string * int) list) : (string * int) list =
   let step known =
     let writes_base (d : gadget_decl) position =
-      List.mem (Var (List.nth d.dparams position))
-        (sure_writes (fun g -> List.assoc_opt g known) d.dbody)
+      List.mem (Var (List.nth d.dparams position)) (sure_writes (fun g -> List.assoc_opt g known) d.dbody)
     in
     List.filter
       (fun (g, position) ->
@@ -438,11 +466,14 @@ let openers (gs : gadget_decl list) (sorts : (string * int) list) : (string * in
         | None -> false)
       sorts
   in
-  let rec go known = let next = step known in if next = known then known else go next in
+  let rec go known =
+    let next = step known in
+    if next = known then known else go next
+  in
   go []
 
-let register_diags (opens : string -> int option) (unit_ : string) (width : gexpr)
-    (slots : gexpr) (body : circ) : diag list =
+let register_diags (opens : string -> int option) (unit_ : string) (width : gexpr) (slots : gexpr)
+    (body : circ) : diag list =
   let out = ref [] and at = ref None in
   let add sev fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev; unit_; msg; at = !at } ]) fmt in
   let judge loops what width index =
@@ -456,8 +487,7 @@ let register_diags (opens : string -> int option) (unit_ : string) (width : gexp
     | [] -> None
     | (l : Register_range.loop) :: around ->
         let read (i : Register_range.loop) = mentions_e l.binder i.first || mentions_e l.binder i.stop in
-        if mentions_e l.binder e || List.exists read inside then repeating (l :: inside) e around
-        else Some l
+        if mentions_e l.binder e || List.exists read inside then repeating (l :: inside) e around else Some l
   in
   let write loops e =
     match repeating [] e loops with
@@ -469,20 +499,25 @@ let register_diags (opens : string -> int option) (unit_ : string) (width : gexp
           add Error "record slot `%s` is written in every trip of loop `%s`" (pretty e) binder
         else if not (Nat_inequality.le stop (after 1)) then
           add Obligation "record slot `%s`, written in every trip of loop `%s`, requires `%s <= %s`"
-            (pretty e) binder (pretty stop) (pretty (after 1))
+            (pretty e) binder (pretty stop)
+            (pretty (after 1))
   in
   let rec twice = function
     | [] -> ()
     | (_, e) :: rest ->
         let again, others = List.partition (fun (_, x) -> x = e) rest in
         (match again with
-         | [] -> ()
-         | (second, _) :: _ -> at := Some second; add Error "record slot `%s` is written twice" (pretty e));
+        | [] -> ()
+        | (second, _) :: _ ->
+            at := Some second;
+            add Error "record slot `%s` is written twice" (pretty e));
         twice others
   in
   (* [loops]: the enclosing loops, the innermost first; [repeats]: those of them that repeat the
      statement for certain; [shift]: the placement of the wires. *)
-  let rec block loops repeats shift c = twice (sure_writers opens c); go loops repeats shift c
+  let rec block loops repeats shift c =
+    twice (sure_writers opens c);
+    go loops repeats shift c
   and go loops repeats shift c =
     at := Some c;
     let wire q = judge loops "wire" width (Add (shift, q)) in
@@ -496,13 +531,27 @@ let register_diags (opens : string -> int option) (unit_ : string) (width : gexp
     match c with
     | CSkip -> ()
     | CX_ q | CH q | CRz (q, _) -> wire q
-    | CCXg (a, b) -> wire a; wire b
-    | CCCX (a, b, t) -> wire a; wire b; wire t
-    | CCtrl (q, b) -> wire q; go loops repeats shift b
-    | CSeq (a, b) -> go loops repeats shift a; go loops repeats shift b
-    | CMeasure (q, k) -> wire q; record k; List.iter (write repeats) (sure_writes opens c)
+    | CCXg (a, b) ->
+        wire a;
+        wire b
+    | CCCX (a, b, t) ->
+        wire a;
+        wire b;
+        wire t
+    | CCtrl (q, b) ->
+        wire q;
+        go loops repeats shift b
+    | CSeq (a, b) ->
+        go loops repeats shift a;
+        go loops repeats shift b
+    | CMeasure (q, k) ->
+        wire q;
+        record k;
+        List.iter (write repeats) (sure_writes opens c)
     | CCall _ -> List.iter (write repeats) (sure_writes opens c)
-    | CCif (k, b) -> read k; block loops [] shift b
+    | CCif (k, b) ->
+        read k;
+        block loops [] shift b
     | CCifPar (_, _, _, _, b) -> block loops [] shift b
     | CEmbed (o, b) -> go loops repeats (Add (o, shift)) b
     | CForRange (v, lo, hi, b) | CForRangeH (v, lo, hi, b) -> loop v lo hi b
@@ -511,7 +560,8 @@ let register_diags (opens : string -> int option) (unit_ : string) (width : gexp
         let in_arm = Register_range.under_branch (pred_exprs p) in
         let repeats = List.filter (fun l -> l.Register_range.every_trip) (in_arm repeats) in
         let arm = block (in_arm loops) repeats shift in
-        arm x; arm y
+        arm x;
+        arm y
   in
   block [] [] (Lit 0) body;
   !out
@@ -551,7 +601,9 @@ let rec circ_mentions (v : string) (c : circ) : bool =
 (** [C-Slot] and [C-Outer], on the source file. *)
 let slot_diags (f : prog_file) : diag list =
   let out = ref [] in
-  let add unit_ fmt = Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg; at = None } ]) fmt in
+  let add unit_ fmt =
+    Printf.ksprintf (fun msg -> out := !out @ [ { sev = Error; unit_; msg; at = None } ]) fmt
+  in
   List.iter
     (fun (d : prog_decl) ->
       if Ctrl_elim.has_ctrl d.pbody then begin
@@ -572,15 +624,17 @@ let slot_diags (f : prog_file) : diag list =
           (fun n ->
             let s = Ctrl_elim.slots n in
             if fold_e s.Ctrl_elim.cw = fold_e s.Ctrl_elim.anc then
-              add d.pname "the control slot of `%s` names one wire `%s` for both the control copy and the scratch"
-                n (pretty s.Ctrl_elim.cw))
+              add d.pname
+                "the control slot of `%s` names one wire `%s` for both the control copy and the scratch" n
+                (pretty s.Ctrl_elim.cw))
           (closure [] (Ctrl_elim.ctrl_callees d.pbody));
         (* [C-Outer]: eliminate with a marker in place of the outer scratch wire *)
         let marker = "__outer_anc" in
         match Ctrl_elim.elim_ctrl_g (Var marker) d.pbody with
         | Some b when circ_mentions marker b ->
             add d.pname
-              "a control directly over a Toffoli needs an outer scratch wire, and the wire the slot table names (`%s`) is not inside the program's declared register; put the Toffoli in a gadget"
+              "a control directly over a Toffoli needs an outer scratch wire, and the wire the slot table \
+               names (`%s`) is not inside the program's declared register; put the Toffoli in a gadget"
               (pretty Ctrl_elim.outer_anc)
         | _ -> ()
       end)
@@ -589,20 +643,24 @@ let slot_diags (f : prog_file) : diag list =
 
 let check_file ?(source = "") ?(elaborated = false) ?(reserved_slots = false) (f : prog_file) : diag list =
   let env =
-    { sigs = List.map (fun (g : gadget_decl) -> (g.dname, List.length g.dparams)) f.fgadgets
-    ; sizes =
+    {
+      sigs = List.map (fun (g : gadget_decl) -> (g.dname, List.length g.dparams)) f.fgadgets;
+      sizes =
         List.filter_map
           (fun (g : gadget_decl) -> match fold_e g.dwidth with Lit n -> Some (g.dname, n) | _ -> None)
-          f.fgadgets
-    ; arrays = arrays_of_source source
-    ; globals = f.fparams }
+          f.fgadgets;
+      arrays = arrays_of_source source;
+      globals = f.fparams;
+    }
   in
   let dup_units =
     let rec go seen acc = function
       | [] -> acc
       | (g : gadget_decl) :: rest ->
           if List.mem g.dname seen then
-            go seen (acc @ [ { sev = Error; unit_ = g.dname; msg = "gadget declared twice"; at = None } ]) rest
+            go seen
+              (acc @ [ { sev = Error; unit_ = g.dname; msg = "gadget declared twice"; at = None } ])
+              rest
           else go (g.dname :: seen) acc rest
     in
     go [] [] f.fgadgets
@@ -625,15 +683,14 @@ let check_file ?(source = "") ?(elaborated = false) ?(reserved_slots = false) (f
   dup_units @ reserved_units @ sort_diags
   @ (if elaborated then [] else (if reserved_slots then slot_diags f else []) @ registers)
   @ List.concat_map
-      (fun (g : gadget_decl) ->
-        check_unit ~elaborated env g.dname g.dparams [ g.dwidth; g.dcwidth ] g.dbody)
+      (fun (g : gadget_decl) -> check_unit ~elaborated env g.dname g.dparams [ g.dwidth; g.dcwidth ] g.dbody)
       f.fgadgets
   @ List.concat_map
       (fun (p : prog_decl) -> check_unit ~elaborated env p.pname [] [ p.pqubits; p.precords ] p.pbody)
       f.fprograms
 
-(** [C-Gate]: P1 on the output of P2.  Its errors are refusals like the source's; its obligations
-    include every `slot != body wire` the control twins rely on. *)
+(** [C-Gate]: P1 on the output of P2. Its errors are refusals like the source's; its obligations include every
+    `slot != body wire` the control twins rely on. *)
 let check_elaborated ?(source = "") (f : prog_file) : diag list = check_file ~source ~elaborated:true f
 
 let errors (ds : diag list) = List.filter (fun d -> d.sev = Error) ds

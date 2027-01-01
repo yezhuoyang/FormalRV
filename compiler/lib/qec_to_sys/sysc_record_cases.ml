@@ -14,15 +14,15 @@ open Sysc_ir
 
 let count = ref 0
 let prefix = "rv_rcase"
-
-let reset () =
-  count := 0
-
+let reset () = count := 0
 let rec flat = function Seq (a, b) -> flat a @ flat b | Skip -> [] | p -> [ p ]
 let rebuild = function [] -> Skip | x :: r -> List.fold_left (fun a b -> Seq (a, b)) x r
 
 let rec apply (p : prog) : prog =
-  let fresh () = incr count; Gexpr.Var (prefix ^ string_of_int !count) in
+  let fresh () =
+    incr count;
+    Gexpr.Var (prefix ^ string_of_int !count)
+  in
   let rec go = function
     (* as the expansion writes a guard: the classical read of its bands, then the guard *)
     | (Op (Frame (b0, [])) as read) :: Guard (bs, a) :: Op (Frame (b1, [])) :: GuardNot (bs', b) :: rest
@@ -33,10 +33,10 @@ let rec apply (p : prog) : prog =
         let sel = fresh () in
         Cases (sel, [ (1, Guard (bs, apply a)); (0, GuardNot (bs, apply b)) ]) :: go rest
     | x :: rest -> one x :: go rest
-    | [] -> [] in
-  match p with
-  | Seq _ -> rebuild (go (flat p))
-  | _ -> (match go [ p ] with [ x ] -> x | xs -> rebuild xs)
+    | [] -> []
+  in
+  match p with Seq _ -> rebuild (go (flat p)) | _ -> ( match go [ p ] with [ x ] -> x | xs -> rebuild xs)
+
 and one = function
   | For (v, lo, hi, b) -> For (v, lo, hi, apply b)
   | Guard (bs, b) -> Guard (bs, apply b)

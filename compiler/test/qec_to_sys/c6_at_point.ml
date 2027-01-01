@@ -6,18 +6,28 @@
 open Formalrv_compile
 open Gexpr
 
-let check label ok = if not ok then (Printf.printf "FAIL c6 at point: %s\n" label; exit 1)
+let check label ok =
+  if not ok then (
+    Printf.printf "FAIL c6 at point: %s\n" label;
+    exit 1)
 
 let x = Add (Mul (Lit 10, Var "u"), Var "q")
 let r = Mod (x, Lit 8)
-let walk = Mul (r, Add (Sum ("w", TableMax ("len", Add (r, Lit 2)), TableMax ("step", Add (Var "w", r))), Lit 40))
+
+let walk =
+  Mul (r, Add (Sum ("w", TableMax ("len", Add (r, Lit 2)), TableMax ("step", Add (Var "w", r))), Lit 40))
 
 let () =
   (match Trip_order.remainders_at_most walk with
-   | Some top ->
-       check "the word walk is at most its value at the largest remainder"
-         (fold top = fold (Mul (Lit 7, Add (Sum ("w", TableMax ("len", Lit 9), TableMax ("step", Add (Var "w", Lit 7))), Lit 40))))
-   | None -> check "the word walk is bounded at its largest remainder" false);
+  | Some top ->
+      check "the word walk is at most its value at the largest remainder"
+        (fold top
+        = fold
+            (Mul
+               ( Lit 7,
+                 Add (Sum ("w", TableMax ("len", Lit 9), TableMax ("step", Add (Var "w", Lit 7))), Lit 40) ))
+        )
+  | None -> check "the word walk is bounded at its largest remainder" false);
   check "control: a remainder on the subtracted side gives no bound"
     (Trip_order.remainders_at_most (Sub (Lit 100, r)) = None);
   check "control: a remainder by a symbolic divisor gives no bound"
@@ -26,4 +36,6 @@ let () =
     (Trip_order.remainders_at_most (Add (x, Lit 1)) = None);
   check "control: a table entry is not monotone in its index"
     (Trip_order.remainders_at_most (Arr ("len", r)) = None);
-  print_endline "c6 at point: an end nondecreasing in its remainders is bounded at their largest values; no bound otherwise"
+  print_endline
+    "c6 at point: an end nondecreasing in its remainders is bounded at their largest values; no bound \
+     otherwise"

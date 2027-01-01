@@ -16,15 +16,18 @@
    gives the runtime and `R` (its opcode count `magic |CCZ>`), the machine `b` and `T`. *)
 
 type t = { runtime_ns : int; requests : int; batch : int; batch_ns : int }
-
 type result = { batches : int; pauses : int; bound_ns : int; refusals : string list }
 
 let eval (m : t) : result =
   let refusals =
     (if m.batch <= 0 then [ "the batch size must be positive" ] else [])
     @ (if m.batch_ns <= 0 then [ "the batch time must be positive" ] else [])
-    @ (if m.requests < 0 || m.runtime_ns < 0 then [ "the runtime and the request count must not be negative" ] else []) in
-  if refusals <> [] then { batches = 0; pauses = 0; bound_ns = 0; refusals } else
-  let batches = (m.requests + m.batch - 1) / m.batch in
-  let pauses = if m.requests = 0 then 0 else (m.requests - 1) / m.batch in
-  { batches; pauses; bound_ns = m.runtime_ns + (pauses * m.batch_ns); refusals }
+    @
+    if m.requests < 0 || m.runtime_ns < 0 then [ "the runtime and the request count must not be negative" ]
+    else []
+  in
+  if refusals <> [] then { batches = 0; pauses = 0; bound_ns = 0; refusals }
+  else
+    let batches = (m.requests + m.batch - 1) / m.batch in
+    let pauses = if m.requests = 0 then 0 else (m.requests - 1) / m.batch in
+    { batches; pauses; bound_ns = m.runtime_ns + (pauses * m.batch_ns); refusals }

@@ -6,14 +6,26 @@ open Formalrv_compile
 open Sysc_ir
 
 let fails = ref 0
-let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
-let raises f = try ignore (f ()); false with Fragment_simulation.Mismatch _ -> true
 
-let key _ (q : qubit) = match q with
+let check what ok =
+  if not ok then (
+    incr fails;
+    Printf.printf "FAIL %s\n" what)
+  else Printf.printf "ok   %s\n" what
+
+let raises f =
+  try
+    ignore (f ());
+    false
+  with Fragment_simulation.Mismatch _ -> true
+
+let key _ (q : qubit) =
+  match q with
   | QD e -> "d:" ^ Gexpr.pp e
   | QG (g, e) -> g ^ ":" ^ Gexpr.pp e
   | QA e -> "a:" ^ Gexpr.pp e
   | QP e -> "p:" ^ Gexpr.pp e
+
 let is_data k = String.length k > 2 && String.sub k 0 2 = "d:"
 let q = QG ("w", Gexpr.Lit 0)
 let rec_ i = BI ("r", Gexpr.Lit i, Gexpr.Lit 1)
@@ -24,9 +36,12 @@ let fragment ~mask ~(guard_on : band) =
   let guards = Hashtbl.create 2 in
   Hashtbl.replace guards 0 [ guard_on ];
   let ops =
-    [ (Parity ("v", Gexpr.Lit 2, mask, [ BS (Qppm_ast.C, Gexpr.Var "v") ], rec_ 0, Gexpr.Lit 2), [])
-    ; (G1 ("X", q), [ (Fragment_simulation.guard_name, 0) ])
-    ; (Meas (Sys_ast.BZ, q, rec_ 1), []) ] in
+    [
+      (Parity ("v", Gexpr.Lit 2, mask, [ BS (Qppm_ast.C, Gexpr.Var "v") ], rec_ 0, Gexpr.Lit 2), []);
+      (G1 ("X", q), [ (Fragment_simulation.guard_name, 0) ]);
+      (Meas (Sys_ast.BZ, q, rec_ 1), []);
+    ]
+  in
   (ops, Hashtbl.find guards)
 
 let outcome ~source ~mask =
@@ -44,24 +59,29 @@ let () =
     (outcome ~source:(src_is [ 0; 1 ]) ~mask:(Gexpr.Lit 1) = Sysc_stab.aconst false);
   (* src = (1, 1), mask selects v = 0 only: p = 1 *)
   check "the mask selects the terms"
-    (outcome ~source:(src_is [ 0; 1 ])
-       ~mask:(Gexpr.Sub (Gexpr.Lit 1, Gexpr.Var "v")) = Sysc_stab.aconst true);
+    (outcome ~source:(src_is [ 0; 1 ]) ~mask:(Gexpr.Sub (Gexpr.Lit 1, Gexpr.Var "v")) = Sysc_stab.aconst true);
   (* a guard on a measured record *)
   check "a guard on a measured record is refused"
     (raises (fun () ->
-       let guards = Hashtbl.create 1 in
-       Hashtbl.replace guards 0 [ rec_ 5 ];
-       Fragment_simulation.simulate ~key ~is_data ~source:(fun _ -> true) ~guards:(Hashtbl.find guards)
-         [ (G1 ("H", QG ("m", Gexpr.Lit 0)), []); (Meas (Sys_ast.BZ, QG ("m", Gexpr.Lit 0), rec_ 5), [])
-         ; (G1 ("X", q), [ (Fragment_simulation.guard_name, 0) ]) ]));
+         let guards = Hashtbl.create 1 in
+         Hashtbl.replace guards 0 [ rec_ 5 ];
+         Fragment_simulation.simulate ~key ~is_data
+           ~source:(fun _ -> true)
+           ~guards:(Hashtbl.find guards)
+           [
+             (G1 ("H", QG ("m", Gexpr.Lit 0)), []);
+             (Meas (Sys_ast.BZ, QG ("m", Gexpr.Lit 0), rec_ 5), []);
+             (G1 ("X", q), [ (Fragment_simulation.guard_name, 0) ]);
+           ]));
   (* a parity over two bands *)
   check "a parity over two bands is refused"
     (raises (fun () ->
-       Fragment_simulation.simulate ~key ~is_data ~source:(fun _ -> true)
-         [ (Parity ("v", Gexpr.Lit 1, Gexpr.Lit 1, [ src 0; src 1 ], rec_ 0, Gexpr.Lit 2), []) ]));
+         Fragment_simulation.simulate ~key ~is_data
+           ~source:(fun _ -> true)
+           [ (Parity ("v", Gexpr.Lit 1, Gexpr.Lit 1, [ src 0; src 1 ], rec_ 0, Gexpr.Lit 2), []) ]));
   (* a source cell without a source function, as before *)
   check "a source cell without source values is refused"
     (raises (fun () ->
-       Fragment_simulation.simulate ~key ~is_data
-         [ (Parity ("v", Gexpr.Lit 1, Gexpr.Lit 1, [ src 0 ], rec_ 0, Gexpr.Lit 1), []) ]));
+         Fragment_simulation.simulate ~key ~is_data
+           [ (Parity ("v", Gexpr.Lit 1, Gexpr.Lit 1, [ src 0 ], rec_ 0, Gexpr.Lit 1), []) ]));
   if !fails > 0 then exit 1

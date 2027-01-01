@@ -9,7 +9,7 @@ let rec loops = function
 let rec allocations = function
   | Qec_ast.Seq (a, b) -> allocations a @ allocations b
   | ForRange (_, _, _, body) | Guard (_, body) -> allocations body
-  | Stmt (Alloc (ALogical, band)) -> [Gexpr.fold band.lo, Gexpr.fold band.hi]
+  | Stmt (Alloc (ALogical, band)) -> [ (Gexpr.fold band.lo, Gexpr.fold band.hi) ]
   | _ -> []
 
 let rejected source_text suffix =
@@ -21,7 +21,8 @@ let rejected source_text suffix =
 (* A read whose latest write is not static names its cell of the source record register,
    which every write of the register stores. *)
 let reads_cell index file =
-  List.exists (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
+  List.exists
+    (fun (r, i) -> r = Qppm_ast.C && Gexpr.pp (Qec_print.fold_pr i) = index)
     (Qec_ast.file_source_reads file)
 
 let reads_register source_text suffix index =
@@ -36,16 +37,19 @@ let check directory name =
   if result.refusals <> [] then failwith (name ^ ": unexpected compilation refusal");
   if loops result.file.body <> 4 then failwith (name ^ ": nested choice loops changed");
   let open Gexpr in
-  if allocations result.file.body <>
-      [Lit 0, Lit 3; Lit 3, Lit 4; Lit 4, Lit 5; Lit 5, Lit 6; Lit 6, Lit 7]
+  if
+    allocations result.file.body
+    <> [ (Lit 0, Lit 3); (Lit 3, Lit 4); (Lit 4, Lit 5); (Lit 5, Lit 6); (Lit 6, Lit 7) ]
   then failwith (name ^ ": choice allocation bands changed");
   rejected source_text "  frame X ancilla[1]";
   reads_register source_text "  when c[1]:\n    frame X data[0]" "1";
-  Printf.printf "%s: four retained loops, five disjoint bands, the port refusal and the register read passed\n"
-    name
+  Printf.printf
+    "%s: four retained loops, five disjoint bands, the port refusal and the register read passed\n" name
 
 let () =
-  let directory = match Array.to_list Sys.argv with
-    | [_; directory] -> directory
-    | _ -> failwith "usage: scoped_recursive_choices <fixture-directory>" in
-  List.iter (check directory) ["NestedChoice"; "GuardNestedChoice"; "NestedEmbedding"]
+  let directory =
+    match Array.to_list Sys.argv with
+    | [ _; directory ] -> directory
+    | _ -> failwith "usage: scoped_recursive_choices <fixture-directory>"
+  in
+  List.iter (check directory) [ "NestedChoice"; "GuardNestedChoice"; "NestedEmbedding" ]

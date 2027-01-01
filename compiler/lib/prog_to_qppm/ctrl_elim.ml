@@ -1,22 +1,18 @@
 (** Control elimination — the OCaml port of [FormalRV/Descent/CtrlGadget.lean].
 
-    Why this file exists.  [Pass_dict.run] refuses [CCtrl] over anything
-      but [Rz] ("a quantum control over anything but `Rz` has no PPM image"), and
-      that refusal is correct but terminal: [Shor.prog:139] wraps its whole
-      modexp stage in [ctrl j:], so without this pass `qppmc progc Shor` is refused.
-      The Lean emitter has this pass.  This module is the same
-      pass, so the OCaml compiler can produce the artifact itself.
+    Why this file exists. [Pass_dict.run] refuses [CCtrl] over anything but [Rz] ("a quantum control over
+    anything but `Rz` has no PPM image"), and that refusal is correct but terminal: [Shor.prog:139] wraps its
+    whole modexp stage in [ctrl j:], so without this pass `qppmc progc Shor` is refused. The Lean emitter has
+    this pass. This module is the same pass, so the OCaml compiler can produce the artifact itself.
 
-    Nothing in the four languages is touched.  This is a [circ -> circ] rewrite
-      plus new [gadget_decl]s; [Gexpr], [Prog]'s types, [Qppm_ast], [Qec_ast] and
-      [Sys_ast] are read, never changed.  The output is ordinary QParam: gates,
-      calls and gadget definitions the existing emitter already accepts.  A
-      controlled twin is a call to [!ctl!g], exactly as a reversed call is a call
-      to [!rev!g] ([Prog.rev_prefix]) — the direction rides on the name.
+    Nothing in the four languages is touched. This is a [circ -> circ] rewrite plus new [gadget_decl]s;
+    [Gexpr], [Prog]'s types, [Qppm_ast], [Qec_ast] and [Sys_ast] are read, never changed. The output is
+    ordinary QParam: gates, calls and gadget definitions the existing emitter already accepts. A controlled
+    twin is a call to [!ctl!g], exactly as a reversed call is a call to [!rev!g] ([Prog.rev_prefix]) — the
+    direction rides on the name.
 
-    The invariant is [ctrl_ppm_ready], not "control-free".  [ctrl _ (Rz _ _)] is a
-      controlled phase and is a PPM primitive (three Z-rotations, no ancilla, no
-      Toffoli), so it is deliberately left standing. *)
+    The invariant is [ctrl_ppm_ready], not "control-free". [ctrl _ (Rz _ _)] is a controlled phase and is a
+    PPM primitive (three Z-rotations, no ancilla, no Toffoli), so it is deliberately left standing. *)
 
 open Gexpr
 open Prog
@@ -27,8 +23,7 @@ let ctl_prefix = "!ctl!"
 let ctl_name (n : string) : string = ctl_prefix ^ n
 
 let is_ctl (n : string) : bool =
-  String.length n >= String.length ctl_prefix
-  && String.sub n 0 (String.length ctl_prefix) = ctl_prefix
+  String.length n >= String.length ctl_prefix && String.sub n 0 (String.length ctl_prefix) = ctl_prefix
 
 (** The two extra parameters a controlled twin takes, appended to the callee's own. *)
 let cw_param = "__cw"
@@ -53,9 +48,9 @@ let slots (n : string) : ctl_slots =
     { cw = Add (Mul (Lit 3, bits_e), Lit 3); anc = Add (Mul (Lit 3, bits_e), Lit 4) }
   else { cw = Add (Mul (Lit 4, bits_e), Lit 5); anc = Add (Mul (Lit 4, bits_e), Lit 6) }
 
-(** The outer scratch wire (`shAnc`, `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`).  One wire, not a supply
-    indexed by nesting depth: nested control is refused outright, so there is only
-    ever one layer to serve. *)
+(** The outer scratch wire (`shAnc`, `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`). One
+    wire, not a supply indexed by nesting depth: nested control is refused outright, so there is only ever one
+    layer to serve. *)
 let outer_anc : gexpr = Add (Add (Var "m", Mul (Lit 4, bits_e)), Lit 7)
 
 (* The gate spellings the controlled Hadamard needs.
@@ -77,25 +72,21 @@ let ry_neg_c (q : gexpr) : circ =
   (* `Ry(−π/4)` as `S† · H · T† · H · S`. *)
   CSeq (CSeq (CSeq (CSeq (CRz (q, Lit 1), CH q), CRz (q, Lit 2)), CH q), s_gate_c q)
 
-(** Controlled Hadamard, `CH = (I⊗U)·CZ·(I⊗U†)` with `U ∝ Ry(π/4)`, since
-    `Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2 = H`.  The middle factor is a controlled phase,
-    which the emitter takes natively — so a controlled `H` costs no ancilla and no
-    Toffoli, only the two `T`-type rotations inside the two `Ry`s. *)
-let ctrl_h (cw : gexpr) (q : gexpr) : circ =
-  CSeq (CSeq (ry_neg_c q, CCtrl (cw, CRz (q, Lit 0))), ry_pos_c q)
+(** Controlled Hadamard, `CH = (I⊗U)·CZ·(I⊗U†)` with `U ∝ Ry(π/4)`, since `Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2 = H`.
+    The middle factor is a controlled phase, which the emitter takes natively — so a controlled `H` costs no
+    ancilla and no Toffoli, only the two `T`-type rotations inside the two `Ry`s. *)
+let ctrl_h (cw : gexpr) (q : gexpr) : circ = CSeq (CSeq (ry_neg_c q, CCtrl (cw, CRz (q, Lit 0))), ry_pos_c q)
 
 (* Map recognisers. *)
 
 let is_id (m : mapx) : bool = m = map_id
 
-(** The offset a shift map contributes, if it is one.  The arm order is
-    `eventsIn`'s: `#i + e` is tried before `e + #i`, so a map that mentions `#i` on
-    both sides resolves the same way in both places. *)
+(** The offset a shift map contributes, if it is one. The arm order is `eventsIn`'s: `#i + e` is tried before
+    `e + #i`, so a map that mentions `#i` on both sides resolves the same way in both places. *)
 let shift_offset_of (m : mapx) : gexpr option =
   match m with
-  | MGen (Add (Var v, e)) ->
-      if v = idx_var then Some e
-      else ( match e with Var w when w = idx_var -> Some (Var v) | _ -> None )
+  | MGen (Add (Var v, e)) -> (
+      if v = idx_var then Some e else match e with Var w when w = idx_var -> Some (Var v) | _ -> None)
   | MGen (Add (e, Var v)) -> if v = idx_var then Some e else None
   | _ -> None
 
@@ -110,9 +101,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
       (* three Toffolis through the scratch wire *)
       Some (CSeq (CSeq (CCCX (cw, a, anc), CCCX (anc, b, t)), CCCX (cw, a, anc)))
   | CSeq (p, q) -> (
-      match (ctrl_one anc cw p, ctrl_one anc cw q) with
-      | Some p', Some q' -> Some (CSeq (p', q'))
-      | _ -> None)
+      match (ctrl_one anc cw p, ctrl_one anc cw q) with Some p', Some q' -> Some (CSeq (p', q')) | _ -> None)
   | CIte (pr, x, y) -> (
       match (ctrl_one anc cw x, ctrl_one anc cw y) with
       | Some x', Some y' -> Some (CIte (pr, x', y'))
@@ -125,9 +114,9 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
       match ctrl_one anc cw b with Some b' -> Some (CForRangeDown (v, hi, b')) | None -> None)
   (* Cite the twin.  `cw`/`anc` are appended as wire arguments in the callee's own
      frame, so an identity placement passes them straight through. *)
-  | CCall (n, args, m) ->
+  | CCall (n, args, m) -> (
       if is_id m then Some (CCall (ctl_name n, args @ [ cw; anc ], m))
-      else (
+      else
         (* A call placed by `@ shift(o)`: `s.cw`/`s.anc` are local to the window,
            so the control is CNOT-copied to the outer absolute address `o + s.cw`
            and the map places the twin's arguments along with its body. *)
@@ -136,9 +125,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
             let s = slots n in
             Some
               (CSeq
-                 ( CSeq
-                     ( CCXg (cw, Add (o, s.cw)),
-                       CCall (ctl_name n, args @ [ s.cw; s.anc ], m) ),
+                 ( CSeq (CCXg (cw, Add (o, s.cw)), CCall (ctl_name n, args @ [ s.cw; s.anc ], m)),
                    CCXg (cw, Add (o, s.cw)) ))
         | None -> None)
   (* Copy the control across the window, written at the outer absolute address. *)
@@ -146,9 +133,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
       let s = slots n in
       Some
         (CSeq
-           ( CSeq
-               ( CCXg (cw, Add (o, s.cw)),
-                 CEmbed (o, CCall (ctl_name n, args @ [ s.cw; s.anc ], m)) ),
+           ( CSeq (CCXg (cw, Add (o, s.cw)), CEmbed (o, CCall (ctl_name n, args @ [ s.cw; s.anc ], m))),
              CCXg (cw, Add (o, s.cw)) ))
   (* A controlled phase is already a PPM primitive — not eliminated. *)
   | CRz (q, k) -> Some (CCtrl (cw, CRz (q, k)))
@@ -165,19 +150,27 @@ let rec has_ctrl (c : circ) : bool =
   match c with
   | CCtrl _ -> true
   | CSeq (a, b) | CIte (_, a, b) -> has_ctrl a || has_ctrl b
-  | CCif (_, b) | CCifPar (_, _, _, _, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b)
+  | CCif (_, b)
+  | CCifPar (_, _, _, _, b)
+  | CEmbed (_, b)
+  | CForRange (_, _, _, b)
+  | CForRangeH (_, _, _, b)
   | CForRangeDown (_, _, b) ->
       has_ctrl b
   | _ -> false
 
-(** Every remaining control is over an `Rz`, i.e. a controlled phase the emitter
-    takes natively.  This — not "control-free" — is the pass's output invariant. *)
+(** Every remaining control is over an `Rz`, i.e. a controlled phase the emitter takes natively. This — not
+    "control-free" — is the pass's output invariant. *)
 let rec ctrl_ppm_ready (c : circ) : bool =
   match c with
   | CCtrl (_, CRz _) -> true
   | CCtrl _ -> false
   | CSeq (a, b) | CIte (_, a, b) -> ctrl_ppm_ready a && ctrl_ppm_ready b
-  | CCif (_, b) | CCifPar (_, _, _, _, b) | CEmbed (_, b) | CForRange (_, _, _, b) | CForRangeH (_, _, _, b)
+  | CCif (_, b)
+  | CCifPar (_, _, _, _, b)
+  | CEmbed (_, b)
+  | CForRange (_, _, _, b)
+  | CForRangeH (_, _, _, b)
   | CForRangeDown (_, _, b) ->
       ctrl_ppm_ready b
   | _ -> true
@@ -205,32 +198,31 @@ let twin (d : gadget_decl) : gadget_decl option =
   match ctrl_one (Var anc_param) (Var cw_param) d.dbody with
   | Some b ->
       Some
-        { dname = ctl_name d.dname
-        ; dparams = d.dparams @ [ cw_param; anc_param ]
-        ; dwidth = d.dwidth
-        ; dcwidth = d.dcwidth
-        ; dbody = b }
+        {
+          dname = ctl_name d.dname;
+          dparams = d.dparams @ [ cw_param; anc_param ];
+          dwidth = d.dwidth;
+          dcwidth = d.dcwidth;
+          dbody = b;
+        }
   | None -> None
 
 (** Close a gadget environment under twinning, following calls.
 
-    Fuel exhaustion is a refusal, not a truncation: a gadget that transitively
-      calls itself under a control has no finite twin closure, and a partial
-      environment would emit calls to twins that do not exist.
+    Fuel exhaustion is a refusal, not a truncation: a gadget that transitively calls itself under a control
+    has no finite twin closure, and a partial environment would emit calls to twins that do not exist.
 
-    The recursion walks [d.dbody], not [t.dbody].  [twin] rewrites every call in
-      [d] to a call of the twin, so [called_names t.dbody] is a list of already
-      prefixed names; recursing on those asks for the twin of [!ctl!leaf] and finds
-      nothing, and the closure then fails for Shor. *)
-let rec ctl_close (genv : gadget_decl list) (fuel : int) (names : string list) :
-    gadget_decl list option =
+    The recursion walks [d.dbody], not [t.dbody]. [twin] rewrites every call in [d] to a call of the twin, so
+    [called_names t.dbody] is a list of already prefixed names; recursing on those asks for the twin of
+    [!ctl!leaf] and finds nothing, and the closure then fails for Shor. *)
+let rec ctl_close (genv : gadget_decl list) (fuel : int) (names : string list) : gadget_decl list option =
   match names with
   | [] -> Some genv
-  | n :: ns ->
+  | n :: ns -> (
       if fuel <= 0 then None
       else if List.exists (fun (g : gadget_decl) -> g.dname = ctl_name n) genv then
         ctl_close genv (fuel - 1) ns
-      else (
+      else
         match List.find_opt (fun (g : gadget_decl) -> g.dname = n) genv with
         | None -> None
         | Some d -> (
@@ -247,13 +239,10 @@ let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
   (* Nested control is refused, by decision, and refused here on the source
      rather than falling out of some arm's absence: a refusal that happens by
      accident is one nobody can rely on. *)
-  | CCtrl (cw, b) ->
-      if has_ctrl b then None
-      else ( match elim_ctrl_g anc b with Some b' -> ctrl_one anc cw b' | None -> None )
+  | CCtrl (cw, b) -> (
+      if has_ctrl b then None else match elim_ctrl_g anc b with Some b' -> ctrl_one anc cw b' | None -> None)
   | CSeq (x, y) -> (
-      match (elim_ctrl_g anc x, elim_ctrl_g anc y) with
-      | Some x', Some y' -> Some (CSeq (x', y'))
-      | _ -> None)
+      match (elim_ctrl_g anc x, elim_ctrl_g anc y) with Some x', Some y' -> Some (CSeq (x', y')) | _ -> None)
   | CIte (pr, x, y) -> (
       match (elim_ctrl_g anc x, elim_ctrl_g anc y) with
       | Some x', Some y' -> Some (CIte (pr, x', y'))
@@ -264,8 +253,7 @@ let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
       match elim_ctrl_g anc b with Some b' -> Some (CForRangeH (v, lo, hi, b')) | None -> None)
   | CForRangeDown (v, hi, b) -> (
       match elim_ctrl_g anc b with Some b' -> Some (CForRangeDown (v, hi, b')) | None -> None)
-  | CCif (cc, b) -> (
-      match elim_ctrl_g anc b with Some b' -> Some (CCif (cc, b')) | None -> None)
+  | CCif (cc, b) -> ( match elim_ctrl_g anc b with Some b' -> Some (CCif (cc, b')) | None -> None)
   | CCifPar (v, n, cc, p, b) -> (
       match elim_ctrl_g anc b with Some b' -> Some (CCifPar (v, n, cc, p, b')) | None -> None)
   | CEmbed (o, b) -> if ctrl_ppm_ready b then Some (CEmbed (o, b)) else None
@@ -275,9 +263,9 @@ let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
 
 exception Refuse of string
 
-(** Eliminate every eliminable control in the file's programs, and append the
-    controlled twins the rewrite cites.  A file with no control comes back
-    unchanged and byte-identical, so the other 20 corpus units are untouched. *)
+(** Eliminate every eliminable control in the file's programs, and append the controlled twins the rewrite
+    cites. A file with no control comes back unchanged and byte-identical, so the other 20 corpus units are
+    untouched. *)
 let descend (f : prog_file) : prog_file =
   let needs = List.exists (fun (d : prog_decl) -> has_ctrl d.pbody) f.fprograms in
   if not needs then f
@@ -287,8 +275,8 @@ let descend (f : prog_file) : prog_file =
     | None ->
         raise
           (Refuse
-             "the controlled twin closure does not terminate (a gadget calls itself under a \
-              control), so `!ctl!` calls would name twins that do not exist")
+             "the controlled twin closure does not terminate (a gadget calls itself under a control), so \
+              `!ctl!` calls would name twins that do not exist")
     | Some genv ->
         let twins = List.filter (fun (g : gadget_decl) -> is_ctl g.dname) genv in
         let progs =
@@ -300,8 +288,8 @@ let descend (f : prog_file) : prog_file =
                   raise
                     (Refuse
                        ("`" ^ d.pname
-                      ^ "` has a control this pass cannot remove (nested control, or a control \
-                         over a measurement, a classical branch or a non-shift window)")))
+                      ^ "` has a control this pass cannot remove (nested control, or a control over a \
+                         measurement, a classical branch or a non-shift window)")))
             f.fprograms
         in
         (* Originals first, then the twins in reverse-creation order.  `ctl_close`

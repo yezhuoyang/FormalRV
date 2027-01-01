@@ -28,11 +28,19 @@ let () =
   (* one trip: an encoded block `p1` of 625 qubits and a plain group `a2` of 7, requested and
      released, and an inner loop of `[i >= 1]` trips, which makes `peel-first` peel the first trip *)
   let trip =
-    seq_all [ Def ("p1", Lit 625, GPhys); Def ("a2", Lit 7, GPhys)
-            ; Op (Req "p1"); Op (Req "a2")
-            ; Op (G1 ("H", QG ("p1", Lit 0))); Op (G1 ("H", QG ("a2", Lit 0)))
-            ; For ("w", Lit 0, Sub (Lit 1, Sub (Lit 1, Var "i")), Op (G1 ("H", QG ("a2", Var "w"))))
-            ; Op (Rel "a2"); Op (Rel "p1") ] in
+    seq_all
+      [
+        Def ("p1", Lit 625, GPhys);
+        Def ("a2", Lit 7, GPhys);
+        Op (Req "p1");
+        Op (Req "a2");
+        Op (G1 ("H", QG ("p1", Lit 0)));
+        Op (G1 ("H", QG ("a2", Lit 0)));
+        For ("w", Lit 0, Sub (Lit 1, Sub (Lit 1, Var "i")), Op (G1 ("H", QG ("a2", Var "w"))));
+        Op (Rel "a2");
+        Op (Rel "p1");
+      ]
+  in
   let peeled = Sysc_opt.peel_first (For ("i", Lit 0, Var "n", trip)) in
   let copies = List.length (List.filter (function For _ -> true | _ -> false) (items peeled)) in
   check "the loop is peeled into its first trip and the rest" (copies = 2);
@@ -40,14 +48,19 @@ let () =
   check "the peeled copy's block is a renamed group"
     (List.exists (fun g -> g <> "p1" && group_origin g = "p1") defined && List.mem "p1" defined);
   let placed ~maintain ~recorded =
-    Expand_env.port_groups := (if recorded then [ ("u", "p1") ] else []);
-    let r = Sysc_alloc.file ~maintain ~qec_syn:(Lit 0) ~qec_rec:(Lit 0)
-        [ { uname = "u"; uformals = [ "n" ]; ubody = peeled; uprogram = false } ] in
+    Expand_env.port_groups := if recorded then [ ("u", "p1") ] else [];
+    let r =
+      Sysc_alloc.file ~maintain ~qec_syn:(Lit 0) ~qec_rec:(Lit 0)
+        [ { uname = "u"; uformals = [ "n" ]; ubody = peeled; uprogram = false } ]
+    in
     Expand_env.port_groups := [];
-    flags (List.hd r.Sysc_alloc.aunits).ubody in
-  let blocks l = List.filter (fun (n, _) -> n = "625") l and plain l = List.filter (fun (n, _) -> n = "7") l in
+    flags (List.hd r.Sysc_alloc.aunits).ubody
+  in
+  let blocks l = List.filter (fun (n, _) -> n = "625") l
+  and plain l = List.filter (fun (n, _) -> n = "7") l in
   let on = placed ~maintain:true ~recorded:true in
-  check "both copies request their block and their plain group" (List.length (blocks on) = 2 && List.length (plain on) = 2);
+  check "both copies request their block and their plain group"
+    (List.length (blocks on) = 2 && List.length (plain on) = 2);
   check "the block is a patch in the peeled copy and in the rest" (List.for_all snd (blocks on));
   check "the plain group is not, in either" (List.for_all (fun (_, pt) -> not pt) (plain on));
   check "a block P2 did not record is not a patch, copied or not"

@@ -7,9 +7,6 @@ open Sys_ast
 
 let indent n = String.make (2 * n) ' '
 
-(** No wrapper brackets.  `[` and `]` mean indexing and nothing else, so
-    `H a[abase]` rather than `H [a[abase]]`: the second form has two bracket
-    meanings one character apart, and a reader has to know which is which. *)
 (* Run-length shorthand for an operand list.
 
    A maximal run of consecutive indices in one register collapses to `reg[lo:hi]`,
@@ -28,6 +25,10 @@ let indent n = String.make (2 * n) ' '
    The run is detected symbolically: two indices are consecutive when their folded
      forms differ by exactly the literal 1, so `dbase + 3` and `dbase + 4` join even
      though neither is a number. *)
+
+(** No wrapper brackets. `[` and `]` mean indexing and nothing else, so `H a[abase]` rather than `H
+    [a[abase]]`: the second form has two bracket meanings one character apart, and a reader has to know which
+    is which. *)
 let idx_succ (a : idx) (b : idx) : bool =
   (* `b = a + 1`, after folding.  Compares the shapes, since neither need be a
      literal: `(x + 3) + 1` folds to `x + 4`, which is `b` syntactically. *)
@@ -47,8 +48,7 @@ let site_list_pretty ?relative (sts : site list) : string =
            on adjacent patches does
            merge, and that is exact: `Z[a] Z[b]` on adjacent blocks is `Z data[a..b]`. *)
         | (prev : site) :: _
-          when prev.sreg = st.sreg && prev.shi = None && st.shi = None
-               && prev.spauli = st.spauli
+          when prev.sreg = st.sreg && prev.shi = None && st.shi = None && prev.spauli = st.spauli
                && idx_succ prev.sidx st.sidx ->
             runs acc (st :: cur) rest
         | [] -> runs acc [ st ] rest
@@ -76,8 +76,7 @@ let op_line ?relative (o : op) : string =
      line in the listing - a measurement's `data[0] -> c[0:1]` and a decoder's
      alike. *)
   if o.reads <> [] then
-    Buffer.add_string b
-      (" " ^ String.concat ", " (List.map (band_pretty ?relative) o.reads) ^ " ->");
+    Buffer.add_string b (" " ^ String.concat ", " (List.map (band_pretty ?relative) o.reads) ^ " ->");
   (* **An instruction that burns a workspace puts its result on the left.**
        `@194625 ns  ancilla[218:226] request_magic  state=|T> with ancilla[X:Y]`:
        `ancilla[X:Y]` is the ancilla qubits used in magic state cultivation or distillation,
@@ -86,16 +85,17 @@ let op_line ?relative (o : op) : string =
        keeps the reading in `op_line`'s own note above true — left is the source, right is
        the destination — while still letting a distillation name two operand lists without
        either one being guessed from position alone.  No other instruction has it. *)
-  if o.work <> [] && o.sites <> [] then
-    Buffer.add_string b (" " ^ site_list_pretty ?relative o.sites);
+  if o.work <> [] && o.sites <> [] then Buffer.add_string b (" " ^ site_list_pretty ?relative o.sites);
   Buffer.add_string b (Printf.sprintf " %s" (opkind_pretty o.kind));
   (* The flag `patch` of a request or a release of a logical block, which is maintained while allocated:
      its site carries an axis (a site of a request carries none otherwise). *)
-  let o = match o.kind, o.sites with
+  let o =
+    match (o.kind, o.sites) with
     | (RequestAncilla _ | ReleaseAncilla _), [ ({ spauli = Some _; _ } as s) ] ->
         Buffer.add_string b "  patch";
         { o with sites = [ { s with spauli = None } ] }
-    | _ -> o in
+    | _ -> o
+  in
   (* `consumes` is not printed.  It would say nothing the operand list does not: a
      `measure` consumes what it measures, and every virtual resource is
      single-assignment, so nothing is ever handed back.  The internal `consumes`
@@ -117,11 +117,9 @@ let op_line ?relative (o : op) : string =
        request prints the bare index, because that is the same range. *)
   (* The extent is on the site (`site_block`), so this prints it like any other operand
      list — see the note on `type site`. *)
-  if o.sites <> [] && o.work = [] then
-    Buffer.add_string b ("  " ^ site_list_pretty ?relative o.sites);
+  if o.sites <> [] && o.work = [] then Buffer.add_string b ("  " ^ site_list_pretty ?relative o.sites);
   (* The workspace, last, behind `with` — what the production consumed to make the result. *)
-  if o.work <> [] then
-    Buffer.add_string b ("  with " ^ site_list_pretty ?relative o.work);
+  if o.work <> [] then Buffer.add_string b ("  with " ^ site_list_pretty ?relative o.work);
   if o.writes <> [] then
     Buffer.add_string b ("  -> " ^ String.concat ", " (List.map (band_pretty ?relative) o.writes));
   Buffer.contents b
@@ -131,67 +129,92 @@ let op_line ?relative (o : op) : string =
 let record_case ?relative (sel : idx) (arms : (int * prog) list) : string option =
   let rec first_guard = function
     | Guard (bs, _) | GuardNot (bs, _) -> Some bs
-    | Seq (a, b) -> (match first_guard a with Some bs -> Some bs | None -> first_guard b)
-    | _ -> None in
-  match sel, arms with
-  | Var v, [ (1, a); (0, b) ] when String.length v > 8 && String.sub v 0 8 = "rv_rcase" ->
-      (match first_guard a, first_guard b with
-       | Some ba, Some bb when ba = bb -> Some (String.concat ", " (List.map (band_pretty ?relative) ba))
-       | _ -> None)
+    | Seq (a, b) -> ( match first_guard a with Some bs -> Some bs | None -> first_guard b)
+    | _ -> None
+  in
+  match (sel, arms) with
+  | Var v, [ (1, a); (0, b) ] when String.length v > 8 && String.sub v 0 8 = "rv_rcase" -> (
+      match (first_guard a, first_guard b) with
+      | Some ba, Some bb when ba = bb -> Some (String.concat ", " (List.map (band_pretty ?relative) ba))
+      | _ -> None)
   | _ -> None
 
 let rec prog_lines ?relative (ind : int) (p : prog) : string list =
   (* Explicit pending scopes preserve indentation and instruction order without
      repeatedly copying the prefix of a large, left-associated sequence. *)
-  let rec walk pending result = match pending with
-  | [] -> List.rev result
-  | (ind,Skip)::rest -> walk rest ((indent ind ^ "skip")::result)
-  | (ind,Op o)::rest -> walk rest ((indent ind ^ op_line ?relative o)::result)
-  | (ind,Seq(a,b))::rest -> walk ((ind,a)::(ind,b)::rest) result
-  | (ind,ForRange (v, lo, hi, per, b))::rest ->
-      let line=indent ind
-       ^ Printf.sprintf "for %s <= %s < %s %s %s ns:" (pp (fold_pr lo)) v (pp (fold_pr hi))
-           (if declared_step v per then "step" else "every") (pp (fold_pr per)) in
-      walk ((ind+1,b)::rest) (line::result)
-  | (ind,Case (sel, arms))::rest ->
-      let arm_lines = List.concat_map (fun (k, b) ->
-        (indent (ind+1) ^ string_of_int k ^ ":") :: prog_lines ?relative (ind+2) b) arms in
-      let head = match record_case ?relative sel arms with
-        | Some bands -> "case record " ^ bands ^ ":"
-        | None -> "case " ^ pp (fold_pr sel) ^ ":" in
-      walk rest (List.rev_append arm_lines ((indent ind ^ head)::result))
-  (* The guard is a block, in the `.qec`'s own spelling one layer up.  Its
+  let rec walk pending result =
+    match pending with
+    | [] -> List.rev result
+    | (ind, Skip) :: rest -> walk rest ((indent ind ^ "skip") :: result)
+    | (ind, Op o) :: rest -> walk rest ((indent ind ^ op_line ?relative o) :: result)
+    | (ind, Seq (a, b)) :: rest -> walk ((ind, a) :: (ind, b) :: rest) result
+    | (ind, ForRange (v, lo, hi, per, b)) :: rest ->
+        let line =
+          indent ind
+          ^ Printf.sprintf "for %s <= %s < %s %s %s ns:"
+              (pp (fold_pr lo))
+              v
+              (pp (fold_pr hi))
+              (if declared_step v per then "step" else "every")
+              (pp (fold_pr per))
+        in
+        walk ((ind + 1, b) :: rest) (line :: result)
+    | (ind, Case (sel, arms)) :: rest ->
+        let arm_lines =
+          List.concat_map
+            (fun (k, b) -> (indent (ind + 1) ^ string_of_int k ^ ":") :: prog_lines ?relative (ind + 2) b)
+            arms
+        in
+        let head =
+          match record_case ?relative sel arms with
+          | Some bands -> "case record " ^ bands ^ ":"
+          | None -> "case " ^ pp (fold_pr sel) ^ ":"
+        in
+        walk rest (List.rev_append arm_lines ((indent ind ^ head) :: result))
+    (* The guard is a block, in the `.qec`'s own spelling one layer up.  Its
      bands print exactly as a `pauli_frame_update`'s `reads` do, so a reader sees
      the same record in the same form whether it gates one op or five. *)
-  | (ind,Guard (bs, b))::rest ->
-      let line=indent ind ^ "when " ^ String.concat ", " (List.map (band_pretty ?relative) bs) ^ ":" in
-      walk ((ind+1,b)::rest) (line::result)
-  (* the outcome-0 branch: every band negated, with the `.qec`'s `¬` *)
-  | (ind,GuardNot (bs, b))::rest ->
-      let line=indent ind ^ "when " ^ String.concat ", " (List.map (fun x -> "\xc2\xac" ^ band_pretty ?relative x) bs) ^ ":" in
-      walk ((ind+1,b)::rest) (line::result)
-  (* One line, whatever the callee holds.  Flat, `primer` is of order 10^5
+    | (ind, Guard (bs, b)) :: rest ->
+        let line = indent ind ^ "when " ^ String.concat ", " (List.map (band_pretty ?relative) bs) ^ ":" in
+        walk ((ind + 1, b) :: rest) (line :: result)
+    (* the outcome-0 branch: every band negated, with the `.qec`'s `¬` *)
+    | (ind, GuardNot (bs, b)) :: rest ->
+        let line =
+          indent ind ^ "when "
+          ^ String.concat ", " (List.map (fun x -> "\xc2\xac" ^ band_pretty ?relative x) bs)
+          ^ ":"
+        in
+        walk ((ind + 1, b) :: rest) (line :: result)
+    (* One line, whatever the callee holds.  Flat, `primer` is of order 10^5
      lines; the extraction circuit is written once and every `extract` in the
      source is a single call. *)
-  | (ind,Call (nm, args, at))::rest ->
-      let shown_args = match relative with
-        | None -> List.map (fun e -> pp (fold_pr e)) args
-        | Some(qbase,sbase) ->
-            (* a contact round (`contact-rounds`) also names its cat qubits, an ancilla base *)
-            let bases = match extraction_role nm with
-              | Some RAncPatch -> [Some qbase;Some qbase;Some sbase;Some qbase]
-              | Some RData -> [None;Some qbase;Some sbase;Some qbase]
-              | _ -> invalid_arg "relative operand printer: unsupported callee" in
-            if List.length args<>3 && List.length args<>4 then invalid_arg "relative operand printer: call arity";
-            let bases = List.filteri (fun i _ -> i < List.length args) bases in
-            List.map2 index_pretty bases args in
-      let line=indent ind
-        (* The direction survives to the physical layer.  `uncompute g` is a
+    | (ind, Call (nm, args, at)) :: rest ->
+        let shown_args =
+          match relative with
+          | None -> List.map (fun e -> pp (fold_pr e)) args
+          | Some (qbase, sbase) ->
+              (* a contact round (`contact-rounds`) also names its cat qubits, an ancilla base *)
+              let bases =
+                match extraction_role nm with
+                | Some RAncPatch -> [ Some qbase; Some qbase; Some sbase; Some qbase ]
+                | Some RData -> [ None; Some qbase; Some sbase; Some qbase ]
+                | _ -> invalid_arg "relative operand printer: unsupported callee"
+              in
+              if List.length args <> 3 && List.length args <> 4 then
+                invalid_arg "relative operand printer: call arity";
+              let bases = List.filteri (fun i _ -> i < List.length args) bases in
+              List.map2 index_pretty bases args
+        in
+        let line =
+          indent ind
+          (* The direction survives to the physical layer.  `uncompute g` is a
            `.prog` primitive, so every layer below it must say so rather than drop
            it: a listing that prints `call g(...)` for a backwards run is a listing
            of a different program. *)
-        ^ Printf.sprintf "@%s ns  call %s" (pp (fold_pr at))
-            (Qec_ast.call_pretty nm
-               (String.concat ", " shown_args)) in
-      walk rest (line::result)
-  in walk [ind,p] []
+          ^ Printf.sprintf "@%s ns  call %s"
+              (pp (fold_pr at))
+              (Qec_ast.call_pretty nm (String.concat ", " shown_args))
+        in
+        walk rest (line :: result)
+  in
+  walk [ (ind, p) ] []

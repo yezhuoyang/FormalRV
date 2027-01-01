@@ -16,23 +16,30 @@ let compute ({ f; code; families; _ } as job : t) =
   Hashtbl.reset Expand_maintenance.helper_spans;
   if families <> None && !Expand_maintenance.explicit_maintenance then
     timed "P2 helper spans" (fun () ->
-      Expand_env.file_codes := f.Qec_ast.codes;
-      Schedule_options.set job;
-      let ctx = schedule_context job and answers = Lone_helper.no_answers () in
-      let span_of name =
-        let u = Lone_helper.placed job answers (Round_helpers.round_helper_named code name) in
-        let budget = cap_private job name (contract_room job name) in
-        Hashtbl.reset Sysc_syscall.key_memo;
-        let _, sp = Gexpr.with_physical_fold_cache (fun () -> Sysc_schedule.unit_ ctx ~budget u) in
-        match fold sp with Lit v -> Some v | _ -> None in
-      List.iter (fun (c : Code.block) ->
-        List.iter (fun port ->
-          List.iter (fun phase ->
-            let name = Expand_env.round_helper_name ~code:c.Code.name ~port phase in
-            match (try span_of name with
-                   | Sysc_ir.Refused _ | Sysc_check.Violation _ | Failure _ | Invalid_argument _ -> None) with
-            | Some v -> Hashtbl.replace Expand_maintenance.helper_spans name v
-            | None -> ())
-            (None :: List.map (fun (ph : Code.phase) -> Some ph.Code.pname) c.Code.phases))
-          [ false; true ])
-        f.Qec_ast.codes)
+        Expand_env.file_codes := f.Qec_ast.codes;
+        Schedule_options.set job;
+        let ctx = schedule_context job and answers = Lone_helper.no_answers () in
+        let span_of name =
+          let u = Lone_helper.placed job answers (Round_helpers.round_helper_named code name) in
+          let budget = cap_private job name (contract_room job name) in
+          Hashtbl.reset Sysc_syscall.key_memo;
+          let _, sp = Gexpr.with_physical_fold_cache (fun () -> Sysc_schedule.unit_ ctx ~budget u) in
+          match fold sp with Lit v -> Some v | _ -> None
+        in
+        List.iter
+          (fun (c : Code.block) ->
+            List.iter
+              (fun port ->
+                List.iter
+                  (fun phase ->
+                    let name = Expand_env.round_helper_name ~code:c.Code.name ~port phase in
+                    match
+                      try span_of name
+                      with Sysc_ir.Refused _ | Sysc_check.Violation _ | Failure _ | Invalid_argument _ ->
+                        None
+                    with
+                    | Some v -> Hashtbl.replace Expand_maintenance.helper_spans name v
+                    | None -> ())
+                  (None :: List.map (fun (ph : Code.phase) -> Some ph.Code.pname) c.Code.phases))
+              [ false; true ])
+          f.Qec_ast.codes)

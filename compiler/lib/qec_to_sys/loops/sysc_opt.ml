@@ -29,9 +29,12 @@ let rec peel_first (p : prog) : prog =
         let first = rename_groups (fun g -> if defines_group g body then g ^ tag else g) first in
         let g = Printf.sprintf "rv_peel%d" !peel_counter in
         seq_all
-          [ For (g, Lit 0, fold (Sub (Lit 1, Sub (Lit 1, Sub (hi, lo)))), first)
-          ; For (v, Lit 0, fold (Sub (hi, Add (lo, Lit 1))), rest) ]
-      end else For (v, lo, hi, body)
+          [
+            For (g, Lit 0, fold (Sub (Lit 1, Sub (Lit 1, Sub (hi, lo)))), first);
+            For (v, Lit 0, fold (Sub (hi, Add (lo, Lit 1))), rest);
+          ]
+      end
+      else For (v, lo, hi, body)
   | Guard (bs, body) -> Guard (bs, peel_first body)
   | GuardNot (bs, body) -> GuardNot (bs, peel_first body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, peel_first a)) arms)
@@ -41,4 +44,7 @@ let rec peel_first (p : prog) : prog =
    from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
-  Distance_split.reset (); Presence_split.reset (); Range_split.reset (); Unit_rewrites.reset ()
+  Distance_split.reset ();
+  Presence_split.reset ();
+  Range_split.reset ();
+  Unit_rewrites.reset ()

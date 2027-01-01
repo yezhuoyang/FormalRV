@@ -14,14 +14,7 @@ let place (l : line) : string =
 
 let fail (l : line) fmt = Printf.ksprintf (fun m -> err "%s: %s" (place l) m) fmt
 
-type token =
-  | Name of string
-  | Number of int
-  | Symbol of string
-  | Newline
-  | Indent
-  | Dedent
-  | End
+type token = Name of string | Number of int | Symbol of string | Newline | Indent | Dedent | End
 
 let describe = function
   | Name n -> Printf.sprintf "`%s`" n
@@ -37,9 +30,24 @@ let is_digit c = c >= '0' && c <= '9'
 
 (** The spellings of the symbols, longer ones first, each with its token. *)
 let symbols =
-  [ ("≤", "<="); ("≥", ">="); ("≠", "!="); ("↦", "->"); ("⊕", "⊕"); ("∧", "∧"); ("·", "*")
-  ; ("//", "//"); (">>", ">>"); ("<=", "<="); (">=", ">="); ("!=", "!="); ("->", "->") ]
-  @ List.map (fun c -> (c, c)) [ "("; ")"; "["; "]"; ","; ":"; "."; "@"; "="; "<"; ">"; "+"; "-"; "*"; "/"; "%"; "^" ]
+  [
+    ("≤", "<=");
+    ("≥", ">=");
+    ("≠", "!=");
+    ("↦", "->");
+    ("⊕", "⊕");
+    ("∧", "∧");
+    ("·", "*");
+    ("//", "//");
+    (">>", ">>");
+    ("<=", "<=");
+    (">=", ">=");
+    ("!=", "!=");
+    ("->", "->");
+  ]
+  @ List.map
+      (fun c -> (c, c))
+      [ "("; ")"; "["; "]"; ","; ":"; "."; "@"; "="; "<"; ">"; "+"; "-"; "*"; "/"; "%"; "^" ]
 
 (** The character that begins at byte [i], as UTF-8. *)
 let character (text : string) (i : int) : string =
@@ -62,7 +70,9 @@ let tokens_of_line (l : line) : token list =
       let digits = String.sub text i (j - i) in
       if j < n && is_letter text.[j] then begin
         let k = stop_of (fun c -> is_letter c || is_digit c) j in
-        fail l "`%s` is neither a number nor a name (a product is written `%s*%s`)" (String.sub text i (k - i)) digits
+        fail l "`%s` is neither a number nor a name (a product is written `%s*%s`)"
+          (String.sub text i (k - i))
+          digits
           (String.sub text j (k - j))
       end;
       match int_of_string_opt digits with
@@ -98,8 +108,8 @@ let is_blank (l : line) : bool =
 (** Does a new unit or declaration begin on this line? *)
 let starts_block (l : line) : bool = (not (is_blank l)) && not (is_space l.text.[0])
 
-(** The tokens of the unit whose header begins at [lines.(first)], each with its line, and the index of the line after
-    the unit. *)
+(** The tokens of the unit whose header begins at [lines.(first)], each with its line, and the index of the
+    line after the unit. *)
 let unit_ (lines : line array) (first : int) : (token * line) array * int =
   let out = ref [] in
   let add l t = out := (t, l) :: !out in
@@ -114,7 +124,7 @@ let unit_ (lines : line array) (first : int) : (token * line) array * int =
         | Symbol (("(" | "[") as b) -> brackets := (b, l) :: !brackets
         | Symbol ((")" | "]") as b) -> (
             match !brackets with
-            | (opening, _) :: rest when (opening = "(") = (b = ")") -> brackets := rest
+            | (opening, _) :: rest when opening = "(" = (b = ")") -> brackets := rest
             | _ -> fail l "`%s` closes no bracket" b)
         | Symbol ":" when !brackets = [] -> in_header := false
         | _ -> ())
@@ -149,9 +159,7 @@ let unit_ (lines : line array) (first : int) : (token * line) array * int =
   in
   let next = go first in
   let last = lines.(next - 1) in
-  (match !brackets with
-   | (b, l) :: _ -> fail l "`%s` is never closed" b
-   | [] -> ());
+  (match !brackets with (b, l) :: _ -> fail l "`%s` is never closed" b | [] -> ());
   if !in_header then fail lines.(first) "a header ends with `:`";
   List.iter (fun depth -> if depth > 0 then add last Dedent) !depths;
   add last End;

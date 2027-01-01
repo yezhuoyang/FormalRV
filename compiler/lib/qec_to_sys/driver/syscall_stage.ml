@@ -13,8 +13,11 @@ let local_rounds ({ code; _ } : t) (u : unit_) = Expand_checks.c4_local_rounds c
 
 (* P4's route size: one route holds what the routing bandwidth delivers in a route's latency;
    a helper under a share is routed within its share *)
-let route_limit ({ machine; _ } : t) (u : unit_) : int = match Hashtbl.find_opt Service_load.background_caps u.uname with
-  | Some cap -> Sysc_syscall.route_limit { machine with Sysc_machine.routing_bw = min machine.Sysc_machine.routing_bw cap.(4) }
+let route_limit ({ machine; _ } : t) (u : unit_) : int =
+  match Hashtbl.find_opt Service_load.background_caps u.uname with
+  | Some cap ->
+      Sysc_syscall.route_limit
+        { machine with Sysc_machine.routing_bw = min machine.Sysc_machine.routing_bw cap.(4) }
   | None -> Sysc_syscall.route_limit machine
 
 let lower (job : t) ~(one_route : bool) (u : unit_) : unit_ =
@@ -32,16 +35,21 @@ let check_bounds (bounds : string list) : unit =
 
 (* Every unit's system calls, checked, and the bounds not proved. *)
 let units (job : t) (units : unit_ list) : unit_ list =
-  let one_route (u : unit_) = !Expand_checks.route_rounds
-    && (Expand_env.is_round_helper u.uname || (!Expand_windows.layered_windows && Expand_windows.is_window_unit u.uname)
-        || Expand_lattice.is_lattice_unit u.uname) in
+  let one_route (u : unit_) =
+    !Expand_checks.route_rounds
+    && (Expand_env.is_round_helper u.uname
+       || (!Expand_windows.layered_windows && Expand_windows.is_window_unit u.uname)
+       || Expand_lattice.is_lattice_unit u.uname)
+  in
   let vsc = timed "P4 syscalls" (fun () -> List.map (fun u -> lower job ~one_route:(one_route u) u) units) in
   timed "C4 syscalls" (fun () -> List.iter (check job) vsc);
   vsc
 
 (* K4, K5, K6: the passes after C2 keep each unit's operations (Sysc_keep); [kept] counts the units compared. *)
 let keep (kept : int ref) (stage : string) (compare_unit : unit -> unit) : unit =
-  try compare_unit (); incr kept
+  try
+    compare_unit ();
+    incr kept
   with Canonical_keys.Changed m ->
     if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then Printf.eprintf "[keep] %s: %s\n%!" stage m
     else refuse "%s refused: %s" stage m
@@ -49,7 +57,9 @@ let keep (kept : int ref) (stage : string) (compare_unit : unit -> unit) : unit 
 (* the covering blocks of each unit and the operations on them (`cover-overlap`), read here, where a group has its
    name and its request; their lifetimes are compared on the schedule, after P6 (Sysc_cover_overlap) *)
 let cover_roles (job : t) (vsc : unit_ list) =
-  if not (has job "cover-overlap") then None else
-    Some (timed "cover-overlap roles" (fun () ->
-      try Sysc_cover_overlap.roles vsc
-      with Sysc_cover_overlap.Overlap m -> refuse "cover-overlap refused: %s" m))
+  if not (has job "cover-overlap") then None
+  else
+    Some
+      (timed "cover-overlap roles" (fun () ->
+           try Sysc_cover_overlap.roles vsc
+           with Sysc_cover_overlap.Overlap m -> refuse "cover-overlap refused: %s" m))

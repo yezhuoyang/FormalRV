@@ -55,7 +55,6 @@ open Pass_select
 exception Refused of string
 
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
-
 let enabled () = !(Optional_passes.cat_cells.cell)
 
 let status =
@@ -64,20 +63,18 @@ let status =
 
 (* Statements and their text. *)
 
-let rec stmts (p : ast) : ast list =
-  match p with Nop -> [] | App (a, b) -> stmts a @ stmts b | x -> [ x ]
+let rec stmts (p : ast) : ast list = match p with Nop -> [] | App (a, b) -> stmts a @ stmts b | x -> [ x ]
 
 let lines (p : ast) : string list =
-  try Ppmc.render_body 2 p with Ppmc.Refuse why -> refuse "a statement the `.qppm` printer does not write: %s" why
+  try Ppmc.render_body 2 p
+  with Ppmc.Refuse why -> refuse "a statement the `.qppm` printer does not write: %s" why
 
 let first_line (s : ast) : string =
   match lines s with l :: _ -> Prog.trim l | [] -> "an empty statement" | exception Refused why -> why
 
 let rec split_at k l =
-  if k = 0 then Some ([], l) else
-  match l with
-  | [] -> None
-  | x :: t -> Option.map (fun (a, b) -> (x :: a, b)) (split_at (k - 1) t)
+  if k = 0 then Some ([], l)
+  else match l with [] -> None | x :: t -> Option.map (fun (a, b) -> (x :: a, b)) (split_at (k - 1) t)
 
 (* 1. Templates: P6 inverted. *)
 
@@ -95,8 +92,10 @@ let coupled (axis : pfactor list) : pfactor list option =
 let candidates (l : ast list) : (tmpl * gexpr * gexpr) list =
   let signed mk depth a m axis =
     match coupled axis with
-    | Some ax -> List.map (fun neg -> (mk { rneg = neg; rexp = Lit depth; raxis = ax }, a, m.cidx)) [ true; false ]
-    | None -> [] in
+    | Some ax ->
+        List.map (fun neg -> (mk { rneg = neg; rexp = Lit depth; raxis = ax }, a, m.cidx)) [ true; false ]
+    | None -> []
+  in
   match l with
   | FrameP ax :: _ -> [ (Frame ax, Lit 0, Lit 0) ]
   | PpmRot r :: _ -> [ (Synth { rneg = r.pneg; rexp = r.pexp; raxis = r.paxis }, Lit 0, Lit 0) ]
@@ -104,7 +103,7 @@ let candidates (l : ast list) : (tmpl * gexpr * gexpr) list =
   | PrepMagic (TState, a) :: MeasP (axis, m) :: _ when m.creg = M -> signed (fun r -> Inject r) 3 a m axis
   | PrepMagic (species, s) :: MeasP ([ fa; _ ], m) :: MeasP ([ fb; _ ], _) :: MeasP ([ ft; _ ], _) :: _
     when m.creg = M -> (
-      match species, plain Z fa, plain Z fb, plain X ft, plain Z ft with
+      match (species, plain Z fa, plain Z fb, plain X ft, plain Z ft) with
       | AutoCczState, Some a, Some b, Some t, _ -> [ (AutoCcx (a, b, t), s, m.cidx) ]
       | CczState, Some a, Some b, Some t, _ -> [ (CcxTel (a, b, t), s, m.cidx) ]
       | CczState, Some a, Some b, None, Some c -> [ (CczTel (a, b, c), s, m.cidx) ]
@@ -113,11 +112,12 @@ let candidates (l : ast list) : (tmpl * gexpr * gexpr) list =
 
 (* The instance at the head of [l], by regeneration, and the statements after it. *)
 let instance (norm : gexpr -> gexpr) (l : ast list) : (tmpl * ast list) option =
-  List.find_map (fun (t, site, mb) ->
+  List.find_map
+    (fun (t, site, mb) ->
       let written = stmts (Pass_alloc.instantiate site mb t) in
       match split_at (List.length written) l with
       | Some (found, rest)
-        when (try lines (map_exprs norm (seq_all written)) = lines (seq_all found) with Refused _ -> false) ->
+        when try lines (map_exprs norm (seq_all written)) = lines (seq_all found) with Refused _ -> false ->
           Some (t, rest)
       | _ -> None)
     (candidates l)
@@ -131,7 +131,8 @@ let rec read (norm : gexpr -> gexpr) (unit_ : string) (l : ast list) : tmpl_ir =
     match l with
     | [] -> List.rev (block pending acc)
     | Meas (q, c) :: rest -> item (Pass_ir.Meas (q, c)) rest
-    | MeasP ([ f ], { cidx; creg = C }) :: rest when plain Z f <> None -> item (Pass_ir.Meas (f.qubit, cidx)) rest
+    | MeasP ([ f ], { cidx; creg = C }) :: rest when plain Z f <> None ->
+        item (Pass_ir.Meas (f.qubit, cidx)) rest
     | Call (nm, args, m) :: rest -> item (Pass_ir.Call (nm, args, m)) rest
     | Cond (s, b) :: rest when s.creg = C -> item (Pass_ir.Cond (s, inner b)) rest
     | ParityC (v, n, s, p, dst) :: Cond (dst', b) :: rest when dst = dst' ->
@@ -145,9 +146,10 @@ let rec read (norm : gexpr -> gexpr) (unit_ : string) (l : ast list) : tmpl_ir =
         match instance norm l with
         | Some (t, rest) -> go (t :: pending) acc rest
         | None ->
-            refuse "%s: `%s` starts no template instance of the standard form (a frame, a |Y+> quarter rotation, \
-                    a |T> injection, a synthesised rotation, a Toffoli through |AutoCCZ> or |CCZ>) and is no \
-                    statement of the source's control"
+            refuse
+              "%s: `%s` starts no template instance of the standard form (a frame, a |Y+> quarter rotation, \
+               a |T> injection, a synthesised rotation, a Toffoli through |AutoCCZ> or |CCZ>) and is no \
+               statement of the source's control"
               unit_ (first_line s))
   in
   go [] [] l
@@ -177,7 +179,7 @@ let printed (r : rot_sym) : rot_sym list = fst (rotations (select r))
 (* 3. M-CxPCx on merged rotations. *)
 
 let rec strip_prefix (prefix : 'a list) (l : 'a list) : 'a list option =
-  match prefix, l with
+  match (prefix, l) with
   | [], rest -> Some rest
   | p :: ps, x :: xs when p = x -> strip_prefix ps xs
   | _ -> None
@@ -192,19 +194,22 @@ let conjugate (count : int ref) (rs : rot_sym list) : rot_sym list =
     | [] -> []
     | r :: rest -> (
         match r.raxis with
-        | [ fc; ft ] when plain Z fc <> None && plain X ft <> None ->
+        | [ fc; ft ] when plain Z fc <> None && plain X ft <> None -> (
             let c = fc.qubit and t = ft.qubit in
             let cx = Prog.CCXg (c, t) in
             let moved gate =
               let raw = Ppmc.gate_rots_sym_of cx @ Ppmc.gate_rots_sym_of gate @ Ppmc.gate_rots_sym_of cx in
               let dist = Ppmc.run_distinct cx @ Ppmc.run_distinct gate @ Ppmc.run_distinct cx in
               let merged = List.concat_map printed (Ppmc.merge_cliffords dist raw) in
-              match Pass_merge.conjugate_cx raw, strip_prefix merged rs with
+              match (Pass_merge.conjugate_cx raw, strip_prefix merged rs) with
               | [ pauli ], Some rest' when List.exists (is_depth 2) merged -> Some (printed pauli, rest')
-              | _ -> None in
-            (match List.find_map moved [ Prog.CRz (t, Lit 0); Prog.CX_ c ] with
-             | Some (pauli, rest') -> incr count; pauli @ go rest'
-             | None -> r :: go rest)
+              | _ -> None
+            in
+            match List.find_map moved [ Prog.CRz (t, Lit 0); Prog.CX_ c ] with
+            | Some (pauli, rest') ->
+                incr count;
+                pauli @ go rest'
+            | None -> r :: go rest)
         | _ -> r :: go rest)
   in
   go rs
@@ -212,11 +217,15 @@ let conjugate (count : int ref) (rs : rot_sym list) : rot_sym list =
 (* 4. The cat form. *)
 
 let rec blocks (p : 'l Pass_ir.prog) : 'l list =
-  List.concat_map (function
+  List.concat_map
+    (function
       | Pass_ir.Leaf l -> [ l ]
       | Pass_ir.Meas _ | Pass_ir.Call _ -> []
-      | Pass_ir.Cond (_, b) | Pass_ir.CondPar (_, _, _, _, b) | Pass_ir.Embed (_, b)
-      | Pass_ir.Loop (_, _, _, _, b) -> blocks b
+      | Pass_ir.Cond (_, b)
+      | Pass_ir.CondPar (_, _, _, _, b)
+      | Pass_ir.Embed (_, b)
+      | Pass_ir.Loop (_, _, _, _, b) ->
+          blocks b
       | Pass_ir.Ite (_, x, y) -> blocks x @ blocks y)
     p
 
@@ -227,9 +236,13 @@ let count (f : tmpl -> bool) (p : tmpl_ir) : int =
 let rec cx_pairs (b : block) : int =
   match b with
   | Quarter r1 :: Quarter r2 :: Quarter r3 :: Quarter r4 :: Quarter r5 :: Quarter r6 :: rest -> (
-      match r1.raxis, r4.raxis with
+      match (r1.raxis, r4.raxis) with
       | [ fc; ft ], [ fc'; fu ]
-        when plain Z fc <> None && fc = fc' && plain X ft <> None && plain X fu <> None && ft <> fu
+        when plain Z fc <> None
+             && fc = fc'
+             && plain X ft <> None
+             && plain X fu <> None
+             && ft <> fu
              && [ r1; r2; r3 ] = Ppmc.cx_rots_sym fc.qubit ft.qubit
              && [ r4; r5; r6 ] = Ppmc.cx_rots_sym fc.qubit fu.qubit ->
           1 + cx_pairs rest
@@ -237,14 +250,15 @@ let rec cx_pairs (b : block) : int =
   | _ :: rest -> cx_pairs rest
   | [] -> 0
 
-type report =
-  { bodies : int                 (* bodies read *)
-  ; changed : string list        (* the units whose statements changed *)
-  ; toffolis : int               (* Toffoli windows selected as the AND cell *)
-  ; hadamards : int              (* Hadamards whose X quarter couples its ancilla in X *)
-  ; pairs : int                  (* pairs of CNOTs from one control selected one by one *)
-  ; conjugated : int             (* Paulis between two equal CNOTs conjugated *)
-  ; canonical : bool }           (* the indices were read through the verified normaliser *)
+type report = {
+  bodies : int; (* bodies read *)
+  changed : string list (* the units whose statements changed *);
+  toffolis : int; (* Toffoli windows selected as the AND cell *)
+  hadamards : int; (* Hadamards whose X quarter couples its ancilla in X *)
+  pairs : int; (* pairs of CNOTs from one control selected one by one *)
+  conjugated : int; (* Paulis between two equal CNOTs conjugated *)
+  canonical : bool; (* the indices were read through the verified normaliser *)
+}
 
 let no_report =
   { bodies = 0; changed = []; toffolis = 0; hadamards = 0; pairs = 0; conjugated = 0; canonical = false }
@@ -253,7 +267,11 @@ let with_cat_form ~(ccz : bool) (f : unit -> 'a) : 'a =
   let form = !tof_form and window = !ccz_enabled in
   tof_form := TofAndOpen;
   ccz_enabled := ccz;
-  Fun.protect ~finally:(fun () -> tof_form := form; ccz_enabled := window) f
+  Fun.protect
+    ~finally:(fun () ->
+      tof_form := form;
+      ccz_enabled := window)
+    f
 
 let allocate (unit_ : string) (p : tmpl_ir) : ast =
   try Pass_alloc.run p with Ppmc.Refuse why -> refuse "%s: %s" unit_ why
@@ -274,34 +292,43 @@ let body (norm : gexpr -> gexpr) (unit_ : string) (source : ast) (r : report) : 
     | x :: xs, y :: ys -> if x = y then differ (i + 1) (xs, ys) else Some (i, x, y)
     | x :: _, [] -> Some (i, x, "nothing")
     | [], y :: _ -> Some (i, "nothing", y)
-    | [], [] -> None in
+    | [], [] -> None
+  in
   let text p = try lines p with Refused why -> refuse "%s: %s" unit_ why in
   (match differ 1 (text source, text (map_exprs norm allocation)) with
-   | None -> ()
-   | Some (i, found, written) ->
-       refuse "%s: not the standard form's allocation of its templates: line %d of the body reads `%s`, the \
-               allocation writes `%s`" unit_ i (Prog.trim found) (Prog.trim written));
+  | None -> ()
+  | Some (i, found, written) ->
+      refuse
+        "%s: not the standard form's allocation of its templates: line %d of the body reads `%s`, the \
+         allocation writes `%s`"
+        unit_ i (Prog.trim found) (Prog.trim written));
   let conjugated = ref 0 in
   let rotated =
-    Pass_ir.map_leaves (fun (b : block) ->
+    Pass_ir.map_leaves
+      (fun (b : block) ->
         let rots, dist = List.split (List.map rotations b) in
         ({ rots = conjugate conjugated (List.concat rots); dist = List.concat dist } : Pass_dict.run))
-      standard in
+      standard
+  in
   let cat =
-    with_cat_form ~ccz:(count (function CczTel _ -> true | _ -> false) standard > 0) (fun () ->
-        Pass_select.run rotated) in
+    with_cat_form
+      ~ccz:(count (function CczTel _ -> true | _ -> false) standard > 0)
+      (fun () -> Pass_select.run rotated)
+  in
   let selected = allocate unit_ cat in
   let r = { r with bodies = r.bodies + 1 } in
   if Passes.flat selected = Passes.flat allocation then (source, r)
   else
     let total f = List.fold_left (fun n b -> n + f b) 0 in
-    ( reread unit_ (text (map_exprs norm selected))
-    , { r with
-        changed = r.changed @ [ unit_ ]
-      ; toffolis = r.toffolis + count (function AndTel _ -> true | _ -> false) cat
-      ; hadamards = r.hadamards + count (function QuarterX _ -> true | _ -> false) cat
-      ; pairs = r.pairs + total cx_pairs (blocks cat) - total cx_pairs (blocks standard)
-      ; conjugated = r.conjugated + !conjugated } )
+    ( reread unit_ (text (map_exprs norm selected)),
+      {
+        r with
+        changed = r.changed @ [ unit_ ];
+        toffolis = r.toffolis + count (function AndTel _ -> true | _ -> false) cat;
+        hadamards = r.hadamards + count (function QuarterX _ -> true | _ -> false) cat;
+        pairs = r.pairs + total cx_pairs (blocks cat) - total cx_pairs (blocks standard);
+        conjugated = r.conjugated + !conjugated;
+      } )
 
 (* The file read in one spelling of its indices: the file in the cat form, or how many bodies were read before
    one was refused, and why. *)
@@ -310,24 +337,29 @@ let file (norm : gexpr -> gexpr) (f : qppm_file) : (qppm_file * report, int * st
   let unit_ name source =
     let selected, r' = body norm name source !r in
     r := r';
-    selected in
+    selected
+  in
   try
-    let gadgets = List.map (fun (g : gadget) -> { g with gbody = unit_ ("gadget " ^ g.gname) g.gbody }) f.gadgets in
+    let gadgets =
+      List.map (fun (g : gadget) -> { g with gbody = unit_ ("gadget " ^ g.gname) g.gbody }) f.gadgets
+    in
     let prog_body = Option.map (unit_ "the program") f.prog_body in
     Ok ({ f with gadgets; prog_body }, !r)
   with Refused why -> Error (!r.bodies, why)
 
-(** The file in the cat form.  Raises [Refused] where a body is not the standard form's output: the refusal
-    of each spelling is given, the one that read more bodies first. *)
+(** The file in the cat form. Raises [Refused] where a body is not the standard form's output: the refusal of
+    each spelling is given, the one that read more bodies first. *)
 let apply (f : qppm_file) : qppm_file * report =
   match file (fun e -> e) f with
   | Ok result -> result
-  | Error (read, why) ->
+  | Error (read, why) -> (
       let written = "with the indices as the allocator writes them, " ^ why in
       if not (Canon_service.available ()) then
-        refuse "cat-cells: %s; the normaliser service that reads the canonical spelling is not built (`lake build \
-                nexpr_canon`)" written
-      else (
+        refuse
+          "cat-cells: %s; the normaliser service that reads the canonical spelling is not built (`lake build \
+           nexpr_canon`)"
+          written
+      else
         match file Canon_service.canon_gexpr f with
         | Ok (f, r) -> (f, { r with canonical = true })
         | Error (read', why') ->
@@ -338,8 +370,8 @@ let apply (f : qppm_file) : qppm_file * report =
 let report_line (r : report) : string =
   Printf.sprintf
     "cat-cells: %d of %d bodies selected again (%s); Toffoli windows as AND cells: %d; Hadamards with the X \
-     quarter coupled in X: %d; pairs of CNOTs from one control selected one by one: %d; Paulis between two equal \
-     CNOTs conjugated: %d; indices read %s"
+     quarter coupled in X: %d; pairs of CNOTs from one control selected one by one: %d; Paulis between two \
+     equal CNOTs conjugated: %d; indices read %s"
     (List.length r.changed) r.bodies
     (if r.changed = [] then "none" else String.concat ", " r.changed)
     r.toffolis r.hadamards r.pairs r.conjugated

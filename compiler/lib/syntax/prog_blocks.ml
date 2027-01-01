@@ -14,17 +14,20 @@ let header_tables (lines : string list) : string list * string list =
       let t = trim l in
       if starts_with "amps" l then begin
         in_define := false;
-        List.iter (fun x -> if x <> "" && not (List.mem x !amps) then amps := !amps @ [ x ])
+        List.iter
+          (fun x -> if x <> "" && not (List.mem x !amps) then amps := !amps @ [ x ])
           (List.map trim (split_on "," (drp 4 l)))
       end
-      else if starts_with "define" l then (in_define := true; defines := t :: !defines)
+      else if starts_with "define" l then (
+        in_define := true;
+        defines := t :: !defines)
       else if !in_define && starts_with " " l && t <> "" then defines := ("  " ^ t) :: !defines
       else if t <> "" then in_define := false)
     lines;
   (!amps, List.rev !defines)
 
-(** The lines of every `spec` block under the name of its unit, without its `resource` line: the compiler counts the
-    resources itself. *)
+(** The lines of every `spec` block under the name of its unit, without its `resource` line: the compiler
+    counts the resources itself. *)
 let spec_blocks (lines : string list) : (string * string list) list =
   let blocks = ref [] and current = ref None and in_resource = ref false in
   let close () =
@@ -41,10 +44,12 @@ let spec_blocks (lines : string list) : (string * string list) list =
         current := Some (trim (drp_r 1 (drp 5 t)), [])
       end
       else if starts_with " " l then
-        Option.iter (fun (name, clauses) ->
-          if starts_with "resource" t then in_resource := not (ends_with "}" t)
-          else if !in_resource then in_resource := not (ends_with "}" t)
-          else current := Some (name, ("  " ^ t) :: clauses)) !current
+        Option.iter
+          (fun (name, clauses) ->
+            if starts_with "resource" t then in_resource := not (ends_with "}" t)
+            else if !in_resource then in_resource := not (ends_with "}" t)
+            else current := Some (name, ("  " ^ t) :: clauses))
+          !current
       else close ())
     lines;
   close ();
@@ -55,9 +60,11 @@ let count c s = String.fold_left (fun n d -> if d = c then n + 1 else n) 0 s
 (** Do the braces of [text] close? *)
 let closed text = count '{' text <= count '}' text
 
-(** The `code`, `witness` and `machine` declarations of a file, each with the comment above it and a blank line below.
+(** The `code`, `witness` and `machine` declarations of a file, each with the comment above it and a blank
+    line below.
 
-    They belong to the program that is compiled and not to the files it uses, so [lines] is the program's own file. *)
+    They belong to the program that is compiled and not to the files it uses, so [lines] is the program's own
+    file. *)
 let header_preamble (lines : string list) : string list =
   let starts_unit t = List.exists (fun w -> starts_with w t) [ "program["; "program "; "gadget "; "spec " ] in
   let rec declaration t rest =

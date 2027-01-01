@@ -1,0 +1,3 @@
+# Tables that a program writes.
+lib/qppm_to_qec/clifford_t_words.ml
+lib/syntax/code_lp.ml

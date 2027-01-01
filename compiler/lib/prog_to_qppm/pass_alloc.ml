@@ -58,9 +58,9 @@ let block (c : cursor) (ts : block) : ast * cursor =
   let blocks, used, mused =
     List.fold_left
       (fun (acc, n, mn) t ->
-        ( instantiate (Add (c.anc, Lit n)) (fold_e (Add (c.recd, Lit mn))) t :: acc
-        , n + anc_demand t
-        , mn + rec_demand t ))
+        ( instantiate (Add (c.anc, Lit n)) (fold_e (Add (c.recd, Lit mn))) t :: acc,
+          n + anc_demand t,
+          mn + rec_demand t ))
       ([], 0, 0) ts
   in
   (seq_all (List.rev blocks), { anc = Add (c.anc, Lit used); recd = fold_e (Add (c.recd, Lit mused)) })
@@ -104,24 +104,27 @@ and barrier (c : cursor) (it : block Pass_ir.item) : ast * cursor =
       (* An empty arm reserves no resources: its cursor denotes the incoming
          cursor (the block's +0 is only syntax). Keep both emitted branches,
          but avoid duplicating that symbolic prefix in the next cursor. *)
-      let joined = if x=[] then cy else if y=[] then cx else
-        { anc = Add (cx.anc, Sub (cy.anc, c.anc))
-        ; recd = fold_e (Add (cx.recd, Sub (cy.recd, c.recd))) } in
-      ( Ite (p, tx, ty)
-      , joined )
+      let joined =
+        if x = [] then cy
+        else if y = [] then cx
+        else { anc = Add (cx.anc, Sub (cy.anc, c.anc)); recd = fold_e (Add (cx.recd, Sub (cy.recd, c.recd))) }
+      in
+      (Ite (p, tx, ty), joined)
   | Pass_ir.Loop (k, v, lo, hi, b) -> loop c k v lo hi b
 
-(** [A-Loop]: count one trip from the origin, bound its footprint over the binder,
-    then lay trip `v` at `σ + (v − lo)·W`. *)
-and loop (c : cursor) (k : Pass_ir.loop_kind) (v : string) (lo : gexpr) (hi : gexpr)
-    (b : tmpl_ir) : ast * cursor =
+(** [A-Loop]: count one trip from the origin, bound its footprint over the binder, then lay trip `v` at `σ +
+    (v − lo)·W`. *)
+and loop (c : cursor) (k : Pass_ir.loop_kind) (v : string) (lo : gexpr) (hi : gexpr) (b : tmpl_ir) :
+    ast * cursor =
   if mentions_e v lo then
     refuse
-      "loop `%s`: lower bound `%s` refers to its own binder; resource placement would capture the caller value. Rename the loop binder before compiling."
+      "loop `%s`: lower bound `%s` refers to its own binder; resource placement would capture the caller \
+       value. Rename the loop binder before compiling."
       v (pretty lo);
   if mentions_e v c.anc || mentions_e v c.recd then
     refuse
-      "loop `%s`: its binder occurs in an incoming symbolic resource base. Rename the loop binder before compiling."
+      "loop `%s`: its binder occurs in an incoming symbolic resource base. Rename the loop binder before \
+       compiling."
       v;
   let _, foot = body origin b in
   let pitch (what : string) (w : gexpr) : gexpr =
@@ -130,14 +133,13 @@ and loop (c : cursor) (k : Pass_ir.loop_kind) (v : string) (lo : gexpr) (hi : ge
     | Some x -> x
     | None ->
         refuse
-          "loop `for %s <= %s < %s`: the per-trip %s footprint `%s` varies with the binder and no endpoint of the range is known to dominate the others."
+          "loop `for %s <= %s < %s`: the per-trip %s footprint `%s` varies with the binder and no endpoint \
+           of the range is known to dominate the others."
           (pretty lo) v (pretty hi) what (pretty w)
   in
   let wa = pitch "ancilla" foot.anc and wm = pitch "record" foot.recd in
   let off = fold_e (Sub (Var v, lo)) in
-  let t, _ =
-    body { anc = Add (c.anc, Mul (off, wa)); recd = fold_e (Add (c.recd, Mul (off, wm))) } b
-  in
+  let t, _ = body { anc = Add (c.anc, Mul (off, wa)); recd = fold_e (Add (c.recd, Mul (off, wm))) } b in
   let trips = fold_e (Sub (hi, lo)) in
   let node =
     match k with

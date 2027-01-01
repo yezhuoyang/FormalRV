@@ -25,7 +25,7 @@ A change needs the tools of the areas it touches. From the repository root:
 | Area | Tools | Set up |
 |---|---|---|
 | every change | Python 3.10 or later | `pip install pre-commit && pre-commit install`: formatters and linters run at each commit |
-| [compiler/](../compiler/README.md), [ftq_vm/](../ftq_vm/README.md) | OCaml 5.3 with Dune 3, Zarith and Yojson; [elan](https://github.com/leanprover/elan) | `sh compiler/normaliser/build.sh`, the verified normaliser that the compiler calls, without Mathlib; then `dune build --root compiler` |
+| [compiler/](../compiler/README.md), [ftq_vm/](../ftq_vm/README.md) | OCaml 5.3 with Dune 3, Zarith and Yojson; [elan](https://github.com/leanprover/elan) | `sh compiler/normaliser/build.sh`, the verified normaliser that the compiler calls, without Mathlib; then `dune build --root compiler`; the formatter: `opam install ocamlformat.0.27.0` |
 | [python/](../python/README.md) | the compiler above | `dune build --root ftq_vm/ocaml && bash python/bundle_programs.sh`, then `pip install -e "python[dev,notebook]"` |
 | [FormalRV/](../docs/reference/ARCHITECTURE.md) | Lean, as [lean-toolchain](../lean-toolchain) pins it | `lake exe cache get`, the build of Mathlib; then `lake build`, the core library |
 | the large listings of the paper audits | Git LFS | `git lfs pull` |
@@ -69,6 +69,7 @@ A change comes with a test that fails without it. The tests of each area:
 | many Lean modules | `lake build FormalRV.Targets.All`, then `lake lint` (0 findings) | |
 | a headline theorem | its statement in [FormalRVChallenge](../FormalRVChallenge/README.md), then `lake comparator --config <its file>` on Linux | |
 | a Lean definition or lemma | `python3 scripts/check_duplication.py` (a minute, no Lean build) | |
+| any OCaml file | `dune fmt --root compiler`, `dune fmt --root ftq_vm/ocaml`: they write the layout that CI expects | |
 | imports across folders | `ocaml compiler/tools/import_rules.ml` | |
 | a file that grows, or a new folder of tests | `ocaml compiler/tools/source_layout.ml` | |
 | the layout of an audit | `python3 scripts/check_audit_layout.py` | |

@@ -27,18 +27,25 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.ancilla_rotations.cell)
-
 let levels = ref 32
-
 let top_name neg = if neg then "rvAncRotTopN" else "rvAncRotTopP"
-
 let same = Phase_grid.same_expr
 
 (* `ppmrot(±pi/2^k) Z q[x] with tSynth[k] magic states anc[0,synthAnc[k]) c[0,synthBits[k])`, as (neg, x, k) *)
 let site = function
-  | PpmRot { pneg; paxis = [ { reg = Q; kind = Z; qubit; sel = None } ]; pexp; pmagic = Arr ("tSynth", k1)
-           ; anc_lo = Lit 0; anc_hi = Arr ("synthAnc", k2); c_lo = Lit 0; c_hi = Arr ("synthBits", k3) }
-    when same pexp k1 && same pexp k2 && same pexp k3 -> Some (pneg, qubit, pexp)
+  | PpmRot
+      {
+        pneg;
+        paxis = [ { reg = Q; kind = Z; qubit; sel = None } ];
+        pexp;
+        pmagic = Arr ("tSynth", k1);
+        anc_lo = Lit 0;
+        anc_hi = Arr ("synthAnc", k2);
+        c_lo = Lit 0;
+        c_hi = Arr ("synthBits", k3);
+      }
+    when same pexp k1 && same pexp k2 && same pexp k3 ->
+      Some (pneg, qubit, pexp)
   | _ -> None
 
 (* one level: make |+> on w, its word at depth k, couple to x (outcome m[rb+1]), read w in X, reset w *)
@@ -47,10 +54,18 @@ let level ~neg ~indent ~k ~w ~rb =
   let i = String.make indent ' ' in
   let sign = if neg then "-" else "" in
   String.concat ""
-    [ t "%smeasure X q[%s] -> m[%s]\n%swhen m[%s]:\n%s  frame Z q[%s]\n" i w rb i rb i w
-    ; t "%sppmrot(%spi/2^(%s)) Z q[%s] with tSynth[%s] magic states anc[0,synthAnc[%s]) c[0,synthBits[%s])\n" i sign k w k k k
-    ; t "%smeasure Z q[x] Z q[%s] -> m[%s+1]\n%smeasure X q[%s] -> m[%s+2]\n%swhen m[%s+2]:\n%s  frame Z q[x]\n" i w rb i w rb i rb i
-    ; t "%smeasure Z q[%s] -> m[%s+3]\n%swhen m[%s+3]:\n%s  frame X q[%s]\n" i w rb i rb i w ]
+    [
+      t "%smeasure X q[%s] -> m[%s]\n%swhen m[%s]:\n%s  frame Z q[%s]\n" i w rb i rb i w;
+      t "%sppmrot(%spi/2^(%s)) Z q[%s] with tSynth[%s] magic states anc[0,synthAnc[%s]) c[0,synthBits[%s])\n"
+        i sign k w k k k;
+      t
+        "%smeasure Z q[x] Z q[%s] -> m[%s+1]\n\
+         %smeasure X q[%s] -> m[%s+2]\n\
+         %swhen m[%s+2]:\n\
+         %s  frame Z q[x]\n"
+        i w rb i w rb i rb i;
+      t "%smeasure Z q[%s] -> m[%s+3]\n%swhen m[%s+3]:\n%s  frame X q[%s]\n" i w rb i rb i w;
+    ]
 
 (* A rotation of depth k keeps its records at m[B + 4j, B + 4j + 4), B = 4(L + 1)k, for its level j: the first on
    w, then for 1 <= j < k - 1 the level at depth k - j on e + j, run when the level before it gave the inverse
@@ -61,24 +76,29 @@ let template neg =
   let t = Printf.sprintf in
   let b = t "%d·k" (4 * (!levels + 1)) in
   String.concat ""
-    [ t "gadget %s(x, k, w, e):\n  if k-1 != 0:\n" (top_name neg)
-    ; level ~neg ~indent:4 ~k:"k" ~w:"w" ~rb:b
-    ; "    for 1 <= j < k-1:\n"
-    ; t "      when m[%s+4·j-3]:\n" b
-    ; level ~neg ~indent:8 ~k:"k-j" ~w:"e+j" ~rb:(t "%s+4·j" b)
-    ; t "      when !m[%s+4·j-3]:\n        measure Z q[e+j] -> m[%s+4·j+1]\n" b b
-    ; t "    when m[%s+4·k-7]:\n      frame Z q[x]\n" b
-    ; "  else:\n    if k != 0:\n      frame Z q[x]\n\n" ]
+    [
+      t "gadget %s(x, k, w, e):\n  if k-1 != 0:\n" (top_name neg);
+      level ~neg ~indent:4 ~k:"k" ~w:"w" ~rb:b;
+      "    for 1 <= j < k-1:\n";
+      t "      when m[%s+4·j-3]:\n" b;
+      level ~neg ~indent:8 ~k:"k-j" ~w:"e+j" ~rb:(t "%s+4·j" b);
+      t "      when !m[%s+4·j-3]:\n        measure Z q[e+j] -> m[%s+4·j+1]\n" b b;
+      t "    when m[%s+4·k-7]:\n      frame Z q[x]\n" b;
+      "  else:\n    if k != 0:\n      frame Z q[x]\n\n";
+    ]
 
 let templates () = "arrays tSynth, synthAnc, synthBits\n\n" ^ template true ^ template false
 
 let apply (f : qppm_file) : qppm_file * int =
-  match f.prog_qubits, f.prog_body with
+  match (f.prog_qubits, f.prog_body) with
   | Some width, Some body ->
       let count = ref 0 in
-      let rec go p = match site p with
-        | Some (neg, x, k) -> incr count; Call (top_name neg, [ x; k; Add (width, k); Add (width, Lit (!levels + 1)) ], MapId)
-        | None ->
+      let rec go p =
+        match site p with
+        | Some (neg, x, k) ->
+            incr count;
+            Call (top_name neg, [ x; k; Add (width, k); Add (width, Lit (!levels + 1)) ], MapId)
+        | None -> (
             match p with
             | App (a, b) -> App (go a, go b)
             | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
@@ -88,12 +108,18 @@ let apply (f : qppm_file) : qppm_file * int =
             | Cond (s, b) -> Cond (s, go b)
             | CondNot (s, b) -> CondNot (s, go b)
             | Embed (e, b) -> Embed (e, go b)
-            | x -> x in
+            | x -> x)
+      in
       let gadgets = List.map (fun (x : gadget) -> { x with gbody = go x.gbody }) f.gadgets in
       let body = go body in
-      if !count = 0 then (f, 0) else
-      let added = (Qppm_parse.parse_file (templates ())).gadgets in
-      ({ f with gadgets = added @ gadgets
-              ; prog_qubits = Some (Add (width, Lit ((2 * !levels) + 2)))
-              ; prog_body = Some body }, !count)
+      if !count = 0 then (f, 0)
+      else
+        let added = (Qppm_parse.parse_file (templates ())).gadgets in
+        ( {
+            f with
+            gadgets = added @ gadgets;
+            prog_qubits = Some (Add (width, Lit ((2 * !levels) + 2)));
+            prog_body = Some body;
+          },
+          !count )
   | _ -> (f, 0)

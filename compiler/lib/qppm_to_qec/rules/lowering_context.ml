@@ -17,8 +17,8 @@ let undeclared_gadget (name : string) : string =
 
 let cyclic_gadget (name : string) : string =
   Printf.sprintf
-    "call `%s`: the gadget calls itself, directly or through others; a `.qec` program has no \
-     recursion, so unroll the calls to a fixed depth"
+    "call `%s`: the gadget calls itself, directly or through others; a `.qec` program has no recursion, so \
+     unroll the calls to a fixed depth"
     name
 
 let refused_callee (name : string) (why : string) : string =
@@ -26,15 +26,16 @@ let refused_callee (name : string) (why : string) : string =
 
 (* Bands — the flat-wire → family[block][logical] bridge. *)
 
-(** A flat wire range belonging to one code family. At k=1, wire i is family[i][0].
-    At larger k, block and logical indices use quotient and remainder. *)
-type band_map =
-  { fam : string           (* the family name, e.g. "LogicData" *)
-  ; base : idx             (* where this family's patches start *)
-  ; per_block : int }      (* logical qubits per block — k *)
+(** A flat wire range belonging to one code family. At k=1, wire i is family[i][0]. At larger k, block and
+    logical indices use quotient and remainder. *)
+type band_map = {
+  fam : string; (* the family name, e.g. "LogicData" *)
+  base : idx; (* where this family's patches start *)
+  per_block : int; (* logical qubits per block — k *)
+}
 
-(** A5a/A5d: resolve a flat index into (block, logical). Both literal and symbolic
-    indices support k>1 codes through the QEC index language's division/modulo forms. *)
+(** A5a/A5d: resolve a flat index into (block, logical). Both literal and symbolic indices support k>1 codes
+    through the QEC index language's division/modulo forms. *)
 let band_resolve (b : band_map) (reg : string) (e : idx) : idx * idx =
   if b.per_block = 1 then (e, Lit 0)
   else
@@ -53,52 +54,54 @@ let band_resolve (b : band_map) (reg : string) (e : idx) : idx * idx =
    pairs of a lifted-product code (Lp_canonical), which a surgery window on a column or row also
    measures.  Unset: every label, the code's k. *)
 let wires_per_block : int option ref = ref None
+
 let data_per_block (code : Code.block) : int =
   let k = Code.logical_per_block code in
   match !wires_per_block with
   | None -> k
   | Some n when n >= 1 && n <= k -> n
-  | Some n -> failwith (Printf.sprintf "--wires-per-block %d: a block of `%s` has %d labels" n code.Code.name k)
+  | Some n ->
+      failwith (Printf.sprintf "--wires-per-block %d: a block of `%s` has %d labels" n code.Code.name k)
 
 (* The lowering context — every floorplan and cost decision, named. *)
 
 (** One outcome a unit produces, in the form a later reader can match against.
 
-    [esrc] is the source slot index the producing statement wrote, in the names
-    visible where the export is held — a gadget's own formals while it is being
-    lowered, the caller's expressions once a call site has instantiated it.
-    [ebnd] is the loop binder it varies over, if any, with that loop's range.
-    [eband] is the `.qec` band the outcome actually landed in, and [edepth] the
-    loop depth its writer was bound at — which is what `shift_rec` needs, and
-    tagging a resolved selector with the reader's depth instead double-shifts it. *)
-type cexport =
-  { esrc : idx
-  ; esrc_reg : Qppm_ast.creg
-  ; emaybe_written : bool
-  ; eopaque : bool
-  ; eunsupported_escape : string option
-  ; ebnd : (string * idx * idx) option
-  ; eband : band
-  ; edepth : int }
+    [esrc] is the source slot index the producing statement wrote, in the names visible where the export is
+    held — a gadget's own formals while it is being lowered, the caller's expressions once a call site has
+    instantiated it. [ebnd] is the loop binder it varies over, if any, with that loop's range. [eband] is the
+    `.qec` band the outcome actually landed in, and [edepth] the loop depth its writer was bound at — which is
+    what `shift_rec` needs, and tagging a resolved selector with the reader's depth instead double-shifts it.
+*)
+type cexport = {
+  esrc : idx;
+  esrc_reg : Qppm_ast.creg;
+  emaybe_written : bool;
+  eopaque : bool;
+  eunsupported_escape : string option;
+  ebnd : (string * idx * idx) option;
+  eband : band;
+  edepth : int;
+}
 
 (* Source ancilla names are global across calls. Entries are newest first;
    an uncertain writer prevents a later read from falling back to an old port. *)
-type aexport =
-  | PreparedPort of idx * idx * int
-  | UncertainPort of idx option * string
+type aexport = PreparedPort of idx * idx * int | UncertainPort of idx option * string
 
-and ctx =
-  { code : Code.block            (* The user's code.  Every derived number
+and ctx = {
+  code : Code.block;
+      (* The user's code.  Every derived number
                                     below is a function of this.        [A6] *)
-  ; q_band : band_map
-  ; layout : Code_layout.t option
-  (* The encoded-ancilla register.  It has a code, like `q_band` does - a magic port
+  q_band : band_map;
+  layout : Code_layout.t option;
+      (* The encoded-ancilla register.  It has a code, like `q_band` does - a magic port
      is a code block and a reader must be told which code the factory emits into.
      The physical ancilla has no `band_map` because it is not addressed by block: it
      is raw space, named only by band. *)
-  ; lanc_band : band_map
-  ; emit_corridor : bool         (* request/release around a merge *)
-  ; free_after_y_prep : bool     (* see R1.12 *)
+  lanc_band : band_map;
+  emit_corridor : bool; (* request/release around a merge *)
+  free_after_y_prep : bool;
+  (* see R1.12 *)
   (* Symbolic, not `int`.  A call inside `for v in lo..hi` must advance the
      caller's cursor by `(hi - lo) * W` — a number no `int` can hold.  With an
      int cursor every trip of a loop writes the same band, an SSA defect
@@ -107,9 +110,10 @@ and ctx =
      is decoder input; `c[i]` is the algorithm's answers.  One shared cursor
      would keep them apart only by accident of ordering; separate registers are
      separate index spaces and each is SSA in its own. *)
-  ; mutable syn_next : idx       (* syndrome[] - A8c/A8d *)
-  ; mutable c_next : idx         (* c[] - the upper layer's own register *)
-  (** **Where each `.qppm` outcome slot landed in the `.qec`.**
+  mutable syn_next : idx; (* syndrome[] - A8c/A8d *)
+  mutable c_next : idx;
+  (* c[] - the upper layer's own register *)
+  (* **Where each `.qppm` outcome slot landed in the `.qec`.**
 
       Keyed by the source slot's printed form (`m[0]`, `c[cb]`), valued by the `.qec` selector the
       measurement that wrote it produced.  Last writer wins, and it must: 6,122 slots in the
@@ -117,8 +121,8 @@ and ctx =
       trip — so this is SSA renaming, not a table built once.
       A loop body gets a copy, which is the right scope: a binding made inside a trip does not
         escape it, and `{ c with … }` gives that for free. *)
-  ; mutable c_slots : (string * Qec_ast.csel) list
-  (** **Where every outcome this unit produces can be found by a later
+  mutable c_slots : (string * Qec_ast.csel) list;
+      (* **Where every outcome this unit produces can be found by a later
       reader — including one in another gadget.**
 
       `c_slots` is keyed on the printed source slot and starts empty in every
@@ -136,20 +140,21 @@ and ctx =
         this answers "did anything it called write a slot that this expression
         denotes", which is the question a cross-gadget read asks.
       A list, most recent first — last writer wins, exactly as `c_slots` does. *)
-  ; mutable c_exports : cexport list
-  (** The loop binders this context is lowering inside, with their ranges.  Used
-      only to discharge "the solved binder value is inside the producer's range":
-      an export match that cannot be shown in range is refused and the slot stays
-      counted.  Under-resolving is safe; over-resolving is a silent wrong band. *)
-  ; mutable c_binders : (string * idx * idx) list
-  (* Two cursors, because two registers.  One shared cursor would make a surgery corridor
+  mutable c_exports : cexport list;
+      (** The loop binders this context is lowering inside, with their ranges. Used only to discharge "the
+          solved binder value is inside the producer's range": an export match that cannot be shown in range
+          is refused and the slot stays counted. Under-resolving is safe; over-resolving is a silent wrong
+          band. *)
+  mutable c_binders : (string * idx * idx) list;
+      (* Two cursors, because two registers.  One shared cursor would make a surgery corridor
      and a T-port consecutive in a single space, so `merge … with LogicalAncilla[1,6)` and
      `magic |T> -> LogicalAncilla[0,1)` would read as neighbours in one register when they
      are not in the same register at all. *)
-  ; mutable anc_next : idx       (* Physical ancilla: corridors, syndrome space *)
-  ; mutable lanc_next : idx      (* Logical ancilla: encoded ancilla blocks *)
-  ; mutable src_next : idx       (* Source cells for host-input selection bits (`mask=input`), relative *)
-  ; src_base : idx               (* where those cells start: `rv_srcbase` in a gadget, 0 in the program *)
+  mutable anc_next : idx; (* Physical ancilla: corridors, syndrome space *)
+  mutable lanc_next : idx; (* Logical ancilla: encoded ancilla blocks *)
+  mutable src_next : idx; (* Source cells for host-input selection bits (`mask=input`), relative *)
+  src_base : idx;
+  (* where those cells start: `rv_srcbase` in a gadget, 0 in the program *)
   (* The source's ancilla-slot namespace, mapped into the allocator's. [M2]
 
      Without the mapping the two are one register with no coordination, and they collide.
@@ -172,21 +177,21 @@ and ctx =
   (* The wire offset an `@ shift(e)` block is under.  A shift is an operation on the
      source's flat index, applied before `band_resolve` turns it into
      `family[block][logical]`. *)
-  ; mutable wire_off : idx
-  (* Each binding remembers the loop depth it was made at (`lfactor.bound_depth`):
+  mutable wire_off : idx;
+      (* Each binding remembers the loop depth it was made at (`lfactor.bound_depth`):
      the loop rule shifts a factor's patch by exactly the loops its `prepare` sat
      inside, which its value cannot say. *)
-  ; mutable anc_env : aexport list
-  ; effects : Qppm_effects.table
-  ; call_signatures : (string * Call_summary.signature) list
-  (* How many loop bodies this context is inside.  0 at a unit's top level; each
+  mutable anc_env : aexport list;
+  effects : Qppm_effects.table;
+  call_signatures : (string * Call_summary.signature) list;
+      (* How many loop bodies this context is inside.  0 at a unit's top level; each
      loop rule lowers its body in a sub-context one deeper.  Not a cursor: nothing
      advances it, and `if` branches (R1.6) stay at their parent's depth because
      their separate source-binding contexts keep the same depth and are never shifted. *)
-  ; depth : int
-  (* A field of the printed report, always 0: unprepared ports are refused. *)
-  ; mutable anc_unprepared : int
-  ; mutable blk_next : int }     (* merged-block names: T0, T1, ...  *)
+  depth : int; (* A field of the printed report, always 0: unprepared ports are refused. *)
+  mutable anc_unprepared : int;
+  mutable blk_next : int; (* merged-block names: T0, T1, ...  *)
+}
 
 (* A code block is `LogicData`.
 
@@ -218,34 +223,46 @@ and ctx =
    `ancilla` unqualified means exactly one thing - a physical ancilla qubit - and
    it appears only in the listing, where that is the only kind there is. *)
 let ctx_of_code ?(fam = "LogicData") (code : Code.block) : ctx =
-  { code
-  ; layout = None
-  ; q_band = { fam; base = Lit 0; per_block = data_per_block code }
-  (* The family a helper patch is addressed under.  `Z[ancilla[42][0]]`, not
-     `Z[anc[42][0]]` - the same register, spelled the same way everywhere. *)
-  ; lanc_band = { fam = "LogicalAncilla"; base = Lit 0; per_block = 1 }
-  ; emit_corridor = true
-  ; free_after_y_prep = false
-  ; syn_next = Lit 0
-  ; c_next = Lit 0
-  ; c_slots = []
-  ; c_exports = []
-  ; c_binders = []
-  ; anc_next = Lit 0
-  ; lanc_next = Lit 0
-  ; src_next = Lit 0
-  ; src_base = Lit 0
-  ; wire_off = Lit 0
-  ; anc_env = []
-  ; effects = []
-  ; call_signatures = []
-  ; depth = 0
-  ; anc_unprepared = 0
-  ; blk_next = 0 }
+  {
+    code;
+    layout = None;
+    q_band =
+      { fam; base = Lit 0; per_block = data_per_block code }
+      (* The family a helper patch is addressed under.  `Z[ancilla[42][0]]`, not
+     `Z[anc[42][0]]` - the same register, spelled the same way everywhere. *);
+    lanc_band = { fam = "LogicalAncilla"; base = Lit 0; per_block = 1 };
+    emit_corridor = true;
+    free_after_y_prep = false;
+    syn_next = Lit 0;
+    c_next = Lit 0;
+    c_slots = [];
+    c_exports = [];
+    c_binders = [];
+    anc_next = Lit 0;
+    lanc_next = Lit 0;
+    src_next = Lit 0;
+    src_base = Lit 0;
+    wire_off = Lit 0;
+    anc_env = [];
+    effects = [];
+    call_signatures = [];
+    depth = 0;
+    anc_unprepared = 0;
+    blk_next = 0;
+  }
 
 let resource_cursors (c : ctx) : Resource_frame.t =
-  {syndrome=c.syn_next;physical=c.anc_next;logical=c.lanc_next;records=c.c_next;source=c.src_next}
+  {
+    syndrome = c.syn_next;
+    physical = c.anc_next;
+    logical = c.lanc_next;
+    records = c.c_next;
+    source = c.src_next;
+  }
 
 let set_resource_cursors (c : ctx) (r : Resource_frame.t) =
-  c.syn_next <- r.syndrome; c.anc_next <- r.physical;
-  c.lanc_next <- r.logical; c.c_next <- r.records; c.src_next <- r.source
+  c.syn_next <- r.syndrome;
+  c.anc_next <- r.physical;
+  c.lanc_next <- r.logical;
+  c.c_next <- r.records;
+  c.src_next <- r.source

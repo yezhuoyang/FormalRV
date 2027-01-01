@@ -69,43 +69,60 @@ module M = Sysc_machine
    declared steps) of the earlier trips; the loops two operations share have the same trip.
    Read from the listing and the `.qec`'s declarations alone (not from P2's block_base, nor
    from K6's comparison with the ASC). *)
-type round_block_counts =
-  { rb_data_extent : int     (* data calls inside a data family's extent: b = base + k*n, 0 <= k < count *)
-  ; rb_data_aligned : int    (* data calls block-aligned only, in a data register of the helper's code alone *)
-  ; rb_held : int            (* logical-ancilla calls on one encoded block the unit holds *)
-  ; rb_routed : int          (* calls of planar round helpers that route every gate: not exempt, not read *)
-  ; rb_unproved : (string * string) list   (* (helper, the first call of it that is not proved) *)
-  ; rb_partial : bool }      (* only the named units were read (a tool): never an acceptance *)
+type round_block_counts = {
+  rb_data_extent : int; (* data calls inside a data family's extent: b = base + k*n, 0 <= k < count *)
+  rb_data_aligned : int; (* data calls block-aligned only, in a data register of the helper's code alone *)
+  rb_held : int; (* logical-ancilla calls on one encoded block the unit holds *)
+  rb_routed : int; (* calls of planar round helpers that route every gate: not exempt, not read *)
+  rb_unproved : (string * string) list (* (helper, the first call of it that is not proved) *);
+  rb_partial : bool; (* only the named units were read (a tool): never an acceptance *)
+}
 
 (* Does round helper [g]'s listing body use the exemption?  L1's own walk of it with the
    exemption allowed: a gate it passes without a completed route.  A body the walk refuses
    counts as using it (L1 refuses it too).  A helper with a check that is not a face of one
    planar patch of its block never does. *)
 let uses_exemption ~(machine : M.t) ~(code : Code.block) (f : S.sys_file) (g : S.gadget) : bool =
-  Expand_env.is_round_helper g.S.gname && Expand_checks.local_round code g.S.gname &&
+  Expand_env.is_round_helper g.S.gname
+  && Expand_checks.local_round code g.S.gname
+  &&
   let used = ref false in
-  (try walk_line ~local:(round_local ~local_rounds:true code g.S.gname) ~on_exempt:(fun () -> used := true)
-         machine g.S.gname (flatten g.S.gname (Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g)) (fun _ -> ())
+  (try
+     walk_line
+       ~local:(round_local ~local_rounds:true code g.S.gname)
+       ~on_exempt:(fun () -> used := true)
+       machine g.S.gname
+       (flatten g.S.gname (Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g))
+       (fun _ -> ())
    with Refusal _ -> used := true);
   !used
 
 let judge (env : Block_env.t) ~(data_frame : idx) (u : Call_scopes.t) (call : Call_scopes.call)
     ~(ancilla : bool) : Block_verdicts.t =
   let code = Expand_env.helper_code env.code call.callee in
-  let b = match call.args with
+  let b =
+    match call.args with
     | b :: _ -> fold b
-    | [] -> refusal "%s: a call of `%s` has no block argument" u.name call.callee in
+    | [] -> refusal "%s: a call of `%s` has no block argument" u.name call.callee
+  in
   let text = Printf.sprintf "%s: `%s(%s, ...)`" u.name call.callee (pp b) in
   match u.rebound with
   | Some v ->
-      Unproved (Printf.sprintf "%s: the name `%s` is rebound in scope or has L2b's reserved form (rv_l2b...) somewhere in the listing, so no fact is read" text v)
+      Unproved
+        (Printf.sprintf
+           "%s: the name `%s` is rebound in scope or has L2b's reserved form (rv_l2b...) somewhere in the \
+            listing, so no fact is read"
+           text v)
   | None ->
       let facts = Call_scopes.facts_of call.cframes @ u.requires in
-      let w : Held_apart.window = { u; call; n = code.Code.n; b; text; facts; ctx = Block_goals.context env.goals facts } in
+      let w : Held_apart.window =
+        { u; call; n = code.Code.n; b; text; facts; ctx = Block_goals.context env.goals facts }
+      in
       if ancilla then Block_verdicts.ancilla_call ~code:code.Code.name w
       else Block_verdicts.data_call ~code:code.Code.name ~data_frame w
 
-let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts =
+let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file)
+    (f : S.sys_file) : round_block_counts =
   let env = Block_env.create ~machine ~code q f in
   let data_extent = ref 0 and data_aligned = ref 0 and held = ref 0 and routed = ref 0 in
   let failed : (string * string) list ref = ref [] in
@@ -116,38 +133,55 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
   let diag_all = Sys.getenv_opt "SYSC_L2B_ALL" = Some "1" in
   let fail (helper : string) (m : string) =
     if diag_all then prerr_endline ("[l2b all] " ^ m);
-    if not (List.mem_assoc helper !failed) then failed := (helper, m) :: !failed in
+    if not (List.mem_assoc helper !failed) then failed := (helper, m) :: !failed
+  in
   (* the helpers whose listing body uses the exemption *)
   let exempt : (string, bool) Hashtbl.t = Hashtbl.create 8 in
-  let exempt_helper (callee : string) : bool = match Hashtbl.find_opt exempt callee with
+  let exempt_helper (callee : string) : bool =
+    match Hashtbl.find_opt exempt callee with
     | Some r -> r
     | None ->
         let r = uses_exemption ~machine ~code f (Block_env.gadget env callee) in
-        Hashtbl.replace exempt callee r; r in
-  let judge_call u ~data_frame (call : Call_scopes.call) = match Expand_env.round_helper_info call.callee with
-    | Some k when Expand_checks.local_round code call.callee ->
+        Hashtbl.replace exempt callee r;
+        r
+  in
+  let judge_call u ~data_frame (call : Call_scopes.call) =
+    match Expand_env.round_helper_info call.callee with
+    | Some k when Expand_checks.local_round code call.callee -> (
         if not (exempt_helper call.callee) then incr routed
         else if List.mem_assoc call.callee !failed && not diag_all then ()
-        else (match judge env ~data_frame u call ~ancilla:k.Expand_env.hport with
+        else
+          match judge env ~data_frame u call ~ancilla:k.Expand_env.hport with
           | In_family -> incr data_extent
           | Aligned_only -> incr data_aligned
           | Held -> incr held
           | Unproved m -> fail call.callee m)
-    | _ -> () in
+    | _ -> ()
+  in
   let judge_unit name formals data_frame body =
-    if (match only with Some l -> List.mem name l | None -> true) then
+    if match only with Some l -> List.mem name l | None -> true then
       prof "L2b" name (fun () ->
-        let u = Call_scopes.read env name formals (body ()) in
-        List.iter (judge_call u ~data_frame) u.calls) in
-  List.iter (fun (g : S.gadget) ->
-    judge_unit g.S.gname g.S.gformals g.S.gtotals.S.t_data (fun () -> Block_env.body_of env g)) f.S.gadgets;
+          let u = Call_scopes.read env name formals (body ()) in
+          List.iter (judge_call u ~data_frame) u.calls)
+  in
+  List.iter
+    (fun (g : S.gadget) ->
+      judge_unit g.S.gname g.S.gformals g.S.gtotals.S.t_data (fun () -> Block_env.body_of env g))
+    f.S.gadgets;
   judge_unit "program" [] f.S.ftotals.S.t_data (fun () -> f.S.body);
   if Sys.getenv_opt "SYSC_L2B_STATS" = Some "1" then begin
-    Printf.eprintf "[l2b stats] names made for loops %d, not new where put %d\n%!" env.names_made !(env.names_taken);
+    Printf.eprintf "[l2b stats] names made for loops %d, not new where put %d\n%!" env.names_made
+      !(env.names_taken);
     Block_goals.print_stats env.goals
   end;
-  { rb_data_extent = !data_extent; rb_data_aligned = !data_aligned; rb_held = !held; rb_routed = !routed
-  ; rb_unproved = List.rev !failed; rb_partial = only <> None }
+  {
+    rb_data_extent = !data_extent;
+    rb_data_aligned = !data_aligned;
+    rb_held = !held;
+    rb_routed = !routed;
+    rb_unproved = List.rev !failed;
+    rb_partial = only <> None;
+  }
 
 (* What [round_blocks] reads, as a digest.  Of the listing: its parameters, gadgets, body and
    totals; not its header, its machine block or its contract block, nor its witness.  Of the .qec:
@@ -159,31 +193,47 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
    are equal.  Marshal writes sharing, so two equal values that share differently have different
    digests: the comparison can only err towards judging again.  A value that cannot be marshalled
    has no digest. *)
-let round_blocks_reads ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : Digest.t option =
+let round_blocks_reads ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) :
+    Digest.t option =
   let sorted tbl = List.sort compare (Hashtbl.fold (fun k v acc -> (k, v) :: acc) tbl []) in
-  try Some (Digest.string (Marshal.to_string
-    ( (f.S.params, f.S.gadgets, f.S.body, f.S.ftotals)
-    , (q.Qec_ast.codes
-      , List.map (fun (g : Qec_ast.gadget) -> (g.Qec_ast.gname, g.Qec_ast.grequires)) q.Qec_ast.gadgets
-      , q.Qec_ast.prog_formals)
-    , (machine, code)
-    , (!Expand_env.file_codes, !Expand_checks.local_rounds, !Expand_maintenance.explicit_maintenance
-      , sorted Expand_env.unit_requires, sorted Sys_ast.listing_tables)
-    , (!Sysc_prove.strong, !Sysc_prove.pow_products, !Sysc_prove.use_monus_facts, !Gexpr.tight_division) ) []))
+  try
+    Some
+      (Digest.string
+         (Marshal.to_string
+            ( (f.S.params, f.S.gadgets, f.S.body, f.S.ftotals),
+              ( q.Qec_ast.codes,
+                List.map
+                  (fun (g : Qec_ast.gadget) -> (g.Qec_ast.gname, g.Qec_ast.grequires))
+                  q.Qec_ast.gadgets,
+                q.Qec_ast.prog_formals ),
+              (machine, code),
+              ( !Expand_env.file_codes,
+                !Expand_checks.local_rounds,
+                !Expand_maintenance.explicit_maintenance,
+                sorted Expand_env.unit_requires,
+                sorted Sys_ast.listing_tables ),
+              ( !Sysc_prove.strong,
+                !Sysc_prove.pow_products,
+                !Sysc_prove.use_monus_facts,
+                !Gexpr.tight_division ) )
+            []))
   with Invalid_argument _ | Failure _ -> None
 
 (* L2b's judgement of [f].  [kept]: a judgement already made, with the digest of what it read.
    When [f] reads the same (equal digests) that judgement is returned and the check does not run
    again; else, and whenever a diagnosis switch of the check is set, the check runs.  A partial
    judgement (a tool's) is never kept. *)
-let round_blocks_or_kept ?(kept : (Digest.t * round_block_counts) option) ~(machine : M.t) ~(code : Code.block)
-    (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts * [ `Kept | `Judged ] =
-  let diagnosis = List.exists (fun v -> Sys.getenv_opt v = Some "1")
-      [ "SYSC_L2B_ALL"; "SYSC_L2B_TRACE"; "SYSC_L2B_STATS" ] in
+let round_blocks_or_kept ?(kept : (Digest.t * round_block_counts) option) ~(machine : M.t)
+    ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts * [ `Kept | `Judged ] =
+  let diagnosis =
+    List.exists (fun v -> Sys.getenv_opt v = Some "1") [ "SYSC_L2B_ALL"; "SYSC_L2B_TRACE"; "SYSC_L2B_STATS" ]
+  in
   match kept with
-  | Some (d, b) when not diagnosis && not b.rb_partial && round_blocks_reads ~machine ~code q f = Some d ->
+  | Some (d, b) when (not diagnosis) && (not b.rb_partial) && round_blocks_reads ~machine ~code q f = Some d
+    ->
       (b, `Kept)
   | _ -> (round_blocks ~machine ~code q f, `Judged)
 
 let reset () =
-  Data_register.reset (); Unit_facts.reset ()
+  Data_register.reset ();
+  Unit_facts.reset ()

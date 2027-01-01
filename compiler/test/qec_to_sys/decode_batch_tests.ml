@@ -12,7 +12,7 @@ let () =
   for rounds = 0 to 57 do
     for limit = 1 to 11 do
       let sizes = List.init (Decode_batch.count rounds limit) (Decode_batch.size rounds limit) in
-      check "all rounds retained" (List.fold_left (+) 0 sizes = rounds);
+      check "all rounds retained" (List.fold_left ( + ) 0 sizes = rounds);
       check "positive bounded batches" (List.for_all (fun n -> n > 0 && n <= limit) sizes)
     done
   done;

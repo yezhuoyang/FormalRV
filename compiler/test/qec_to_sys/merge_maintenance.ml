@@ -9,7 +9,12 @@
 open Formalrv_compile
 
 let fails = ref 0
-let check what ok = if ok then Printf.printf "ok   %s\n" what else (incr fails; Printf.printf "FAIL %s\n" what)
+
+let check what ok =
+  if ok then Printf.printf "ok   %s\n" what
+  else (
+    incr fails;
+    Printf.printf "FAIL %s\n" what)
 
 let () =
   let contract = [| 232; 900; 1; 630; 508; 1270; 2 |] and load = [| 232; 0; 1; 630; 300; 1000; 0 |] in
@@ -22,12 +27,13 @@ let () =
   let credited = [| 0; 900; 1; 0; 208; 270; 2 |] in
   check "on: a data block's round helper less one block's load, its decoders, factories and routes kept"
     (Footprints.call_services "surfaceRound" = Some credited);
-  check "on: a patch's round helper the same" (Footprints.call_services "surfaceRoundLogicalAncilla" = Some credited);
+  check "on: a patch's round helper the same"
+    (Footprints.call_services "surfaceRoundLogicalAncilla" = Some credited);
   check "on: any other gadget unchanged" (Footprints.call_services "jonesFourT" = Some contract);
   Service_load.patch_maintenance := Some (254, [| 500; 0; 5; 0; 0; 0; 0 |]);
   check "on: a load above the contract leaves 0, never a negative service; decoders kept"
     ((Option.get (Footprints.call_services "surfaceRound")).(0) = 0
-     && (Option.get (Footprints.call_services "surfaceRound")).(2) = 1);
+    && (Option.get (Footprints.call_services "surfaceRound")).(2) = 1);
   Service_load.patch_maintenance := None;
   check "on: no maintained block load, unchanged" (Footprints.call_services "surfaceRound" = Some contract);
   Sysc_schedule.reset ();

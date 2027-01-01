@@ -19,6 +19,34 @@ jobs:
       # The tools and their versions are those of a commit on a developer's machine: .pre-commit-config.yaml.
       - run: pipx run pre-commit run --all-files --show-diff-on-failure
 
+  # `dune fmt` changes nothing: the layout of the OCaml sources is ocamlformat's, in the version that
+  # compiler/.ocamlformat names.
+  ocaml-format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: sed -n 's/^version *= */version=/p' compiler/.ocamlformat >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/bin/ocamlformat
+          key: ocamlformat-${{ steps.version.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.3"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          opam install --yes ocamlformat.${{ steps.version.outputs.version }}
+          install -D "$(opam var bin)/ocamlformat" ~/.local/bin/ocamlformat
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml ocaml-dune
+          export PATH="$HOME/.local/bin:$PATH"
+          /usr/bin/dune build --root compiler @fmt
+          /usr/bin/dune build --root ftq_vm/ocaml @fmt
+
   # One syntax, one semantics, one Hoare logic, one resource evaluator, one specification language and one lemma
   # for each concept.  A duplicate compiles, so no build refuses it; these guards read the source text.  Each
   # compares the tree with a recorded list of the copies that exist, and the lists only shrink

@@ -71,7 +71,7 @@ SYSC_CLEAN_MEMO=1`. The settings follow two rules:
 - **Service ceilings follow the machine.** The six authored service ceilings of `gadgets.sysspec` (`gates`,
   `factories`, `decoders`, `classical_data_bandwidth`, `qubit_routing_bandwidth`, `ancilla_bandwidth`) equal
   the tested machine capacity, as in the 2026-10-13 screen. Program qubit and time budgets stay as authored.
-- **Consistent pairs.** The compiler plans decoding with `decoder_latency_model` F(n) (`sysc_machine.ml:95`).
+- **Consistent pairs.** The compiler plans decoding with `decoder_latency_model` F(n) (`compiler/lib/inputs/decoder_latency.ml`).
   The VM's maintenance-decode check uses `decoder_latency_ns + ⌈1000·bits/decoder_bandwidth⌉`
   (`resource_vm.ml:4941`). The two agree only while F(n) = latency + 1000·n/bandwidth. Three axes therefore
   move inputs together:

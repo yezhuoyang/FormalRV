@@ -31,8 +31,7 @@ let fact_contexts = ref false
    the keys are the default ones. *)
 let normal_keys = ref false
 let opaque_keys = ref false
-
-let fneg ((t, c) : form) : form = (List.map (fun (v, k) -> (v, - k)) t, - c)
+let fneg ((t, c) : form) : form = (List.map (fun (v, k) -> (v, -k)) t, -c)
 let fadd ((ta, ca) : form) ((tb, cb) : form) : form = (merge ta tb, ca + cb)
 let fsub a b = fadd a (fneg b)
 let fscale l ((t, c) : form) : form = (List.map (fun (v, k) -> (v, l * k)) t, l * c)
@@ -54,19 +53,32 @@ let nonneg ((t, c) : form) = c >= 0 && List.for_all (fun (_, k) -> k >= 0) t
    every coefficient and the constant nonnegative (an exact simplex, phase one). *)
 let div_atoms : (string, idx * idx) Hashtbl.t = Hashtbl.create 256
 let prod_atoms : (string, string * string) Hashtbl.t = Hashtbl.create 1024
+
 let prod_atom (x : string) (y : string) : string =
   let a, b = if x <= y then (x, y) else (y, x) in
   let p = "(" ^ a ^ "*" ^ b ^ ")" in
   if not (Hashtbl.mem prod_atoms p) then Hashtbl.replace prod_atoms p (a, b);
   p
+
 let reads_quotient ((t, _) : form) : bool =
-  List.exists (fun (a, _) -> Hashtbl.mem div_atoms a ||
-    (match Hashtbl.find_opt prod_atoms a with
-     | Some (x, y) -> Hashtbl.mem div_atoms x || Hashtbl.mem div_atoms y
-     | None -> false)) t
+  List.exists
+    (fun (a, _) ->
+      Hashtbl.mem div_atoms a
+      ||
+      match Hashtbl.find_opt prod_atoms a with
+      | Some (x, y) -> Hashtbl.mem div_atoms x || Hashtbl.mem div_atoms y
+      | None -> false)
+    t
+
 let lemmas_ref : (form -> form list) ref = ref (fun _ -> [])
 let in_lemmas = ref false
 
 let reset () =
-  fact_contexts := false; normal_keys := false; opaque_keys := false; facts_ge := []; facts_ne := [];
-  Hashtbl.reset div_atoms; Hashtbl.reset prod_atoms; in_lemmas := false
+  fact_contexts := false;
+  normal_keys := false;
+  opaque_keys := false;
+  facts_ge := [];
+  facts_ne := [];
+  Hashtbl.reset div_atoms;
+  Hashtbl.reset prod_atoms;
+  in_lemmas := false

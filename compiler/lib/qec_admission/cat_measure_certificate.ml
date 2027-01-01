@@ -33,14 +33,14 @@ let reduce (g : group) (p : A.ps) : A.ps =
   p
 
 let group_of_strings nq (gens : A.ps list) : group =
-  List.fold_left (fun g gen ->
-    let r = reduce g gen in
-    match first_bit nq r with None -> g | Some c -> { g with rows = g.rows @ [ (c, r) ] })
+  List.fold_left
+    (fun g gen ->
+      let r = reduce g gen in
+      match first_bit nq r with None -> g | Some c -> { g with rows = g.rows @ [ (c, r) ] })
     { nq; rows = [] } gens
 
 (** The group the checks of a code generate. *)
-let group_of (code : Code.block) : group =
-  group_of_strings code.n (List.map (A.of_oper code.n) code.stabs)
+let group_of (code : Code.block) : group = group_of_strings code.n (List.map (A.of_oper code.n) code.stabs)
 
 type membership = Member | Negated | Outside
 
@@ -49,15 +49,15 @@ let membership (g : group) (p : A.ps) : membership =
   let r = reduce g p in
   match first_bit g.nq r with
   | Some _ -> Outside
-  | None -> (match r.e with 0 -> Member | 2 -> Negated | _ -> Outside)
+  | None -> ( match r.e with 0 -> Member | 2 -> Negated | _ -> Outside)
 
 (** The bits of a string lie in the group's row space: an element up to a phase. *)
 let member_up_to_phase (g : group) (p : A.ps) : bool = first_bit g.nq (reduce g p) = None
 
 (* One representative. *)
 
-(** A row of a `cat` declaration: the logical product (letters on logical indices of the block) and
-    the physical representative that measures it. *)
+(** A row of a `cat` declaration: the logical product (letters on logical indices of the block) and the
+    physical representative that measures it. *)
 type gives = { product : (Qppm_ast.pkind * int) list; physical : Code.oper }
 
 let weight (o : Code.oper) : int = List.length o.sites
@@ -74,13 +74,17 @@ let check_gives (code : Code.block) (g : group) ~(weight : int) (r : gives) : (u
   else if List.length (List.sort_uniq compare logicals) <> List.length logicals then
     Error (Printf.sprintf "`%s` names a logical qubit twice" (product_pretty r.product))
   else if List.exists (fun i -> i < 0 || i >= code.k) logicals then
-    Error (Printf.sprintf "`%s` names a logical qubit the code `%s` does not have" (product_pretty r.product) code.name)
+    Error
+      (Printf.sprintf "`%s` names a logical qubit the code `%s` does not have" (product_pretty r.product)
+         code.name)
   else if List.exists (fun (q, _) -> q < 0 || q >= code.n) r.physical.sites then
     Error (Printf.sprintf "the representative of `%s` leaves the block" (product_pretty r.product))
   else if List.length (support r.physical) <> w then
     Error (Printf.sprintf "the representative of `%s` names a data qubit twice" (product_pretty r.product))
   else if w > weight then
-    Error (Printf.sprintf "the representative of `%s` has weight %d, above the cat weight %d" (product_pretty r.product) w weight)
+    Error
+      (Printf.sprintf "the representative of `%s` has weight %d, above the cat weight %d"
+         (product_pretty r.product) w weight)
   else begin
     (* R·L is an element of the group exactly when R = S·L: L is Hermitian, a product of rows on
        distinct logical qubits *)
@@ -89,9 +93,13 @@ let check_gives (code : Code.block) (g : group) ~(weight : int) (r : gives) : (u
     match membership g p with
     | Member -> Ok ()
     | Negated ->
-        Error (Printf.sprintf "the representative of `%s` has the opposite sign of the declared rows' product" (product_pretty r.product))
+        Error
+          (Printf.sprintf "the representative of `%s` has the opposite sign of the declared rows' product"
+             (product_pretty r.product))
     | Outside ->
-        Error (Printf.sprintf "the representative of `%s` is not the declared rows' product times checks" (product_pretty r.product))
+        Error
+          (Printf.sprintf "the representative of `%s` is not the declared rows' product times checks"
+             (product_pretty r.product))
   end
 
 (** C3: pairwise-disjoint supports. The error names the first two rows that meet and a shared qubit. *)
@@ -99,48 +107,61 @@ let check_disjoint (reps : Code.oper list) : (unit, string) result =
   let seen = Hashtbl.create 64 in
   let rec go i = function
     | [] -> Ok ()
-    | (o : Code.oper) :: rest ->
+    | (o : Code.oper) :: rest -> (
         let clash = List.find_opt (fun q -> Hashtbl.mem seen q) (support o) in
-        (match clash with
-         | Some q -> Error (Printf.sprintf "representatives %d and %d share data qubit %d" (Hashtbl.find seen q) i q)
-         | None -> List.iter (fun q -> Hashtbl.replace seen q i) (support o); go (i + 1) rest)
+        match clash with
+        | Some q ->
+            Error (Printf.sprintf "representatives %d and %d share data qubit %d" (Hashtbl.find seen q) i q)
+        | None ->
+            List.iter (fun q -> Hashtbl.replace seen q i) (support o);
+            go (i + 1) rest)
   in
   go 0 reps
 
 (* A table of named representatives without a declared basis. *)
 
-(** A row of such a table: a Pauli word on the [k] logical qubits (letter i on logical qubit i, `I`
-    absent) and a Pauli word on the [n] data qubits. *)
+(** A row of such a table: a Pauli word on the [k] logical qubits (letter i on logical qubit i, `I` absent)
+    and a Pauli word on the [n] data qubits. *)
 type named = { label : string; word : string }
 
-type table_report =
-  { rows : int
-  ; outside_normalizer : int      (* rows that do not commute with every check *)
-  ; commutation_mismatches : int  (* pairs whose representatives commute and labels do not, or the reverse *)
-  ; product_mismatches : int      (* rows whose label is a product of earlier labels and whose representative is not
+type table_report = {
+  rows : int;
+  outside_normalizer : int; (* rows that do not commute with every check *)
+  commutation_mismatches : int; (* pairs whose representatives commute and labels do not, or the reverse *)
+  product_mismatches : int;
+      (* rows whose label is a product of earlier labels and whose representative is not
                                      that product of representatives times checks, up to a phase *)
-  ; label_rank : int }            (* rank of the labels over GF(2), at most 2k *)
+  label_rank : int; (* rank of the labels over GF(2), at most 2k *)
+}
 
 let ps_of_word nq (w : string) : A.ps =
-  if String.length w <> nq then invalid_arg (Printf.sprintf "a Pauli word of length %d on %d qubits" (String.length w) nq);
+  if String.length w <> nq then
+    invalid_arg (Printf.sprintf "a Pauli word of length %d on %d qubits" (String.length w) nq);
   A.of_oper nq (Code.oper_of_word w)
 
 (* Labels in echelon form over the 2k bits, each carrying the product of representatives that has it. *)
 let label_echelon (code : Code.block) (g : group) (table : named list) =
   let k = code.k and n = code.n in
   let basis = ref [] and bad = ref 0 in
-  List.iter (fun (r : named) ->
-    let lab = ps_of_word k r.label and phys = ps_of_word n r.word in
-    List.iter (fun (c, bl, bp) -> if bit k lab c then (A.mul_into lab bl; A.mul_into phys bp)) !basis;
-    match first_bit k lab with
-    | Some c -> basis := !basis @ [ (c, lab, phys) ]
-    | None -> if not (member_up_to_phase g phys) then incr bad) table;
+  List.iter
+    (fun (r : named) ->
+      let lab = ps_of_word k r.label and phys = ps_of_word n r.word in
+      List.iter
+        (fun (c, bl, bp) ->
+          if bit k lab c then (
+            A.mul_into lab bl;
+            A.mul_into phys bp))
+        !basis;
+      match first_bit k lab with
+      | Some c -> basis := !basis @ [ (c, lab, phys) ]
+      | None -> if not (member_up_to_phase g phys) then incr bad)
+    table;
   (!basis, !bad)
 
-(** The table's names can be the logical operators of one basis of the code: every representative
-    commutes with the checks, representatives commute exactly when their names do, and a name that is a
-    product of other names has their representatives' product, up to checks and a phase. Signs are not
-    judged: such a table prints none. *)
+(** The table's names can be the logical operators of one basis of the code: every representative commutes
+    with the checks, representatives commute exactly when their names do, and a name that is a product of
+    other names has their representatives' product, up to checks and a phase. Signs are not judged: such a
+    table prints none. *)
 let consistent (code : Code.block) (table : named list) : table_report =
   let n = code.n and k = code.k in
   let g = group_of code in
@@ -149,40 +170,60 @@ let consistent (code : Code.block) (table : named list) : table_report =
   let outside = List.length (List.filter (fun (_, p) -> not (List.for_all (A.commute p) checks)) rows) in
   let arr = Array.of_list rows in
   let mism = ref 0 in
-  Array.iteri (fun i (li, pi) ->
-    for j = i + 1 to Array.length arr - 1 do
-      let (lj, pj) = arr.(j) in
-      if A.commute li lj <> A.commute pi pj then incr mism
-    done) arr;
-  let (basis, bad) = label_echelon code g table in
-  { rows = List.length table; outside_normalizer = outside; commutation_mismatches = !mism
-  ; product_mismatches = bad; label_rank = List.length basis }
+  Array.iteri
+    (fun i (li, pi) ->
+      for j = i + 1 to Array.length arr - 1 do
+        let lj, pj = arr.(j) in
+        if A.commute li lj <> A.commute pi pj then incr mism
+      done)
+    arr;
+  let basis, bad = label_echelon code g table in
+  {
+    rows = List.length table;
+    outside_normalizer = outside;
+    commutation_mismatches = !mism;
+    product_mismatches = bad;
+    label_rank = List.length basis;
+  }
 
-(** A logical basis that the table's names refer to: rows `log_x` and `log_z` with positive signs, when
-    the names span every logical Pauli (rank 2k). A sign of the table's operators is then fixed by this
-    choice, not by the table. *)
+(** A logical basis that the table's names refer to: rows `log_x` and `log_z` with positive signs, when the
+    names span every logical Pauli (rank 2k). A sign of the table's operators is then fixed by this choice,
+    not by the table. *)
 let basis_of_table (code : Code.block) (table : named list) : (Code.oper list * Code.oper list) option =
   let k = code.k and n = code.n in
-  let (basis, _) = label_echelon code (group_of code) table in
+  let basis, _ = label_echelon code (group_of code) table in
   if List.length basis <> 2 * k then None
   else begin
     (* back-substitute to single letters: process pivots from the last added to the first *)
     let rows = Array.of_list (List.map (fun (c, l, p) -> (c, A.copy l, A.copy p)) basis) in
     let m = Array.length rows in
     for i = m - 1 downto 0 do
-      let (ci, li, pi) = rows.(i) in
+      let ci, li, pi = rows.(i) in
       for j = 0 to m - 1 do
         if j <> i then begin
-          let (_, lj, pj) = rows.(j) in
-          if bit k lj ci then (A.mul_into lj li; A.mul_into pj pi)
+          let _, lj, pj = rows.(j) in
+          if bit k lj ci then (
+            A.mul_into lj li;
+            A.mul_into pj pi)
         end
       done
     done;
     let positive (p : A.ps) : Code.oper =
-      let sites = List.filter_map (fun q -> match A.get p.x q, A.get p.z q with
-        | false, false -> None | true, false -> Some (q, Code.PX)
-        | false, true -> Some (q, Code.PZ) | true, true -> Some (q, Code.PY)) (List.init n Fun.id) in
-      { Code.negative = false; sites } in
-    let find c = let (_, _, p) = List.find (fun (c', _, _) -> c' = c) (Array.to_list rows) in positive p in
+      let sites =
+        List.filter_map
+          (fun q ->
+            match (A.get p.x q, A.get p.z q) with
+            | false, false -> None
+            | true, false -> Some (q, Code.PX)
+            | false, true -> Some (q, Code.PZ)
+            | true, true -> Some (q, Code.PY))
+          (List.init n Fun.id)
+      in
+      { Code.negative = false; sites }
+    in
+    let find c =
+      let _, _, p = List.find (fun (c', _, _) -> c' = c) (Array.to_list rows) in
+      positive p
+    in
     Some (List.init k find, List.init k (fun j -> find (k + j)))
   end

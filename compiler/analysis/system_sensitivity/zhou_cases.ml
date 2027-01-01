@@ -16,16 +16,16 @@ let () =
   require "estimator lookup-additions" (e.inner_loop_count = 1056617);
   require "estimator adder depth is one runway piece" (e.adder_depth = 277);
   require "estimator Toffolis above the stated count" (e.estimator_toffoli > 6.59e9);
-  let (_, _, printed_total) = printed table_two in
+  let _, _, printed_total = printed table_two in
   require "printed accounting (Lean: printed_accounting_at_table_two)"
-    (abs_float (printed_total -. 145016694784. /. 27.) < 1.);
+    (abs_float (printed_total -. (145016694784. /. 27.)) < 1.);
   require "stated target misses budget at the source count"
     ((budget (float_of_int s.total)).failure_at_target > 0.11);
-  require "stated runtime" (abs_float (1.07e6 *. 0.45 -. 481500.) < 1e-6);
+  require "stated runtime" (abs_float ((1.07e6 *. 0.45) -. 481500.) < 1e-6);
   require "patch-width move is about 500 us" (abs_float (move_time (27. *. 12e-6) -. 485e-6) < 1e-6);
-  let (x, edge) = eq6_optimum ~printed:false (1. /. 6.) in
+  let x, edge = eq6_optimum ~printed:false (1. /. 6.) in
   require "corrected Eq. (6) has an interior optimum near 0.2 SE rounds per CNOT"
-    ((not edge) && abs_float (1. /. x -. 0.2) < 0.01);
-  let (_, edge_printed) = eq6_optimum ~printed:true (1. /. 6.) in
+    ((not edge) && abs_float ((1. /. x) -. 0.2) < 0.01);
+  let _, edge_printed = eq6_optimum ~printed:true (1. /. 6.) in
   require "printed Eq. (6) has no interior optimum" edge_printed;
   print_endline "zhou_cases: all checks pass"

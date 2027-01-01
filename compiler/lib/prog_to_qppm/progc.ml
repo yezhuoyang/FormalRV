@@ -20,19 +20,21 @@ open Ppmc
 
 let read_file (p : string) : string =
   (* a program stage may be a source folder: its listed members joined (Program_source) *)
-  if Program_source.is_stage p && Program_source.is_folder p then Program_source.join p else
-  let ic = open_in_bin p in
-  let n = in_channel_length ic in
-  let s = really_input_string ic n in
-  close_in ic;
-  s
+  if Program_source.is_stage p && Program_source.is_folder p then Program_source.join p
+  else
+    let ic = open_in_bin p in
+    let n = in_channel_length ic in
+    let s = really_input_string ic n in
+    close_in ic;
+    s
 
 let write_file (p : string) (s : string) : unit =
   (* a program stage that is a source folder is rewritten as a folder (Artifact_io swaps it in whole) *)
-  if Artifact_io.folder_target p then Artifact_io.write_file p s else
-  let oc = open_out_bin p in
-  output_string oc s;
-  close_out oc
+  if Artifact_io.folder_target p then Artifact_io.write_file p s
+  else
+    let oc = open_out_bin p in
+    output_string oc s;
+    close_out oc
 
 let load_prog (path : string) : string = Prog_load.text_of (Prog_load.lines path)
 
@@ -41,16 +43,15 @@ let load_prog (path : string) : string = Prog_load.text_of (Prog_load.lines path
    They are duals and must stay duals.  With only `dstOf` right, the emitter is
    able to write to the right place and unable to read. *)
 
-(** {b the examples subject folder} — the one place that knows which
-    [FormalRV/Examples/<Subject>/] folder a unit belongs to.
+(** {b the examples subject folder} — the one place that knows which [FormalRV/Examples/<Subject>/] folder a
+    unit belongs to.
 
-    Every example has its own folder ([FormalRV/Examples/README.md]).
-      A stale entry does not fail loudly: it reads as a missing source, which the
-      emitter reports and skips, so the artifact silently keeps its old contents.
+    Every example has its own folder ([FormalRV/Examples/README.md]). A stale entry does not fail loudly: it
+    reads as a missing source, which the emitter reports and skips, so the artifact silently keeps its old
+    contents.
 
-    [src_of], [dst_of], [qec_of] and [sysprog_of] are all derived from
-      this one function, so the four layers cannot drift apart.
-      Adding an example means adding one line here. *)
+    [src_of], [dst_of], [qec_of] and [sysprog_of] are all derived from this one function, so the four layers
+    cannot drift apart. Adding an example means adding one line here. *)
 let subject_of (nm : string) : string =
   if ends_with "Legacy" nm then drp_r 6 nm
   else
@@ -75,62 +76,79 @@ let subject_of (nm : string) : string =
     | "CainXu2026" -> "CainXu2026"
     | _ -> err "no `Examples/` folder is known for `%s` -- add it to `subject_of`" nm
 
-(** The three paper units live under [FormalRV/Audit/<Paper>/] beside the proofs
-    that audit them, not under [Examples/]. *)
-let is_paper (nm : string) : bool =
-  nm = "GE2021" || nm = "Gidney2025" || nm = "CainXu2026"
+(** The three paper units live under [FormalRV/Audit/<Paper>/] beside the proofs that audit them, not under
+    [Examples/]. *)
+let is_paper (nm : string) : bool = nm = "GE2021" || nm = "Gidney2025" || nm = "CainXu2026"
 
-(** A unit is a name of the tables in this section, or any `.prog` source given by its path.
-    A path has no row: it compiles with the option set of the command line alone
-    ([uses_tof] and [uses_ccz] have no entry for it), and its artifacts are named beside it. *)
+(** A unit is a name of the tables in this section, or any `.prog` source given by its path. A path has no
+    row: it compiles with the option set of the command line alone ([uses_tof] and [uses_ccz] have no entry
+    for it), and its artifacts are named beside it. *)
 let is_path (nm : string) : bool = ends_with ".prog" nm
 
-(** Four units' sources live beside their Lean proofs, not in [Examples/].
-    [cuccaro], [gidney] and [modmult] are bound by [prog_env ... from "..."] in
-    [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [Shor] by the whole
-    [FormalRV/Audit/Textbook/] lane -- the path string is part of those proofs, so
-    the source cannot move without moving them.  Only the derived artifacts land
-    in [Examples/<Subject>/]. *)
+(** Four units' sources live beside their Lean proofs, not in [Examples/]. [cuccaro], [gidney] and [modmult]
+    are bound by [prog_env ... from "..."] in [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [Shor] by
+    the whole [FormalRV/Audit/Textbook/] lane -- the path string is part of those proofs, so the source cannot
+    move without moving them. Only the derived artifacts land in [Examples/<Subject>/]. *)
 let src_of (nm : string) : string =
-  if is_path nm then nm else
-  match nm with
-  | "cuccaro" -> "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
-  | "gidney" -> "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
-  | "modmult" -> "FormalRV/Arithmetic/ModMult/modmult.prog"
-  | "Shor" -> "FormalRV/Examples/Shor/Shor.prog"
-  | "GE2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
-  | "Gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog"
-  | "CainXu2026" -> "FormalRV/Audit/CainXu2026/CainXu2026.prog"
-  | _ ->
-      (* An exercise is named for its older source: `DJLegacy` compiles
+  if is_path nm then nm
+  else
+    match nm with
+    | "cuccaro" -> "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
+    | "gidney" -> "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
+    | "modmult" -> "FormalRV/Arithmetic/ModMult/modmult.prog"
+    | "Shor" -> "FormalRV/Examples/Shor/Shor.prog"
+    | "GE2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
+    | "Gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+    | "CainXu2026" -> "FormalRV/Audit/CainXu2026/CainXu2026.prog"
+    | _ ->
+        (* An exercise is named for its older source: `DJLegacy` compiles
          `Examples/DJ/DJLegacy.prog` and writes `Examples/DJ/DJLegacy.qppm`, beside the
          `DJ` pipeline of the same subject. *)
-      "FormalRV/Examples/" ^ subject_of nm ^ "/" ^ nm ^ ".prog"
+        "FormalRV/Examples/" ^ subject_of nm ^ "/" ^ nm ^ ".prog"
 
 (** The directory every derived artifact of [nm] is written to. *)
 let unit_dir (nm : string) : string =
-  if is_paper nm then "FormalRV/Audit/" ^ subject_of nm
-  else "FormalRV/Examples/" ^ subject_of nm
+  if is_paper nm then "FormalRV/Audit/" ^ subject_of nm else "FormalRV/Examples/" ^ subject_of nm
 
-(** The stage [ext] (".qppm", ".qec", ".sysprog") of unit [nm]: in the unit's directory, or
-    beside a source given by its path. *)
+(** The stage [ext] (".qppm", ".qec", ".sysprog") of unit [nm]: in the unit's directory, or beside a source
+    given by its path. *)
 let stage_of (ext : string) (nm : string) : string =
   if is_path nm then drp_r 5 nm ^ ext else unit_dir nm ^ "/" ^ nm ^ ext
 
 let dst_of : string -> string = stage_of ".qppm"
 
-(** The table of the two lower layers.  Without it [.qec] and [.sysprog] are
-    written only through an explicit [-o] on the command line, and nothing names
-    where the file is to go. *)
+(** The table of the two lower layers. Without it [.qec] and [.sysprog] are written only through an explicit
+    [-o] on the command line, and nothing names where the file is to go. *)
 let qec_of : string -> string = stage_of ".qec"
+
 let sysprog_of : string -> string = stage_of ".sysprog"
 
 (** One list — `SourceSpecs.corpusUnits`, and every producer reads it. *)
 let corpus_units =
-  [ "primer"; "DJ"; "Grover"; "MeasAdder"; "Lookup"; "Shor"; "GE2021"
-  ; "Gidney2025"; "CainXu2026"; "cuccaro"; "gidney"; "modmult"; "DJLegacy"; "GroverLegacy"
-  ; "LookupLegacy"; "MeasAdderLegacy"; "ShorLegacy"; "Pauli"; "PauliSeq"; "PauliLoop"
-  ; "PauliCond"; "PauliCall" ]
+  [
+    "primer";
+    "DJ";
+    "Grover";
+    "MeasAdder";
+    "Lookup";
+    "Shor";
+    "GE2021";
+    "Gidney2025";
+    "CainXu2026";
+    "cuccaro";
+    "gidney";
+    "modmult";
+    "DJLegacy";
+    "GroverLegacy";
+    "LookupLegacy";
+    "MeasAdderLegacy";
+    "ShorLegacy";
+    "Pauli";
+    "PauliSeq";
+    "PauliLoop";
+    "PauliCond";
+    "PauliCall";
+  ]
 
 (* §9.6 surface → physical: `resolveRecArgs`. *)
 
@@ -145,23 +163,19 @@ let rec_base_table (gs : gadget_decl list) : string -> int option =
   let tbl = fst (Prog_check.rec_sorts gs) in
   fun nm -> List.assoc_opt (callee_of nm) tbl
 
-(** `Lit 0` is special-cased so a surface base of `0` yields the program's
-    width exactly, not `w + 0`. *)
+(** `Lit 0` is special-cased so a surface base of `0` yields the program's width exactly, not `w + 0`. *)
 let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ =
   circ_map_call
     (fun nm args ->
       match rb nm with
       | None -> args
       | Some p ->
-          List.mapi
-            (fun i a -> if i = p then (match a with Lit 0 -> base | _ -> Add (base, a)) else a)
-            args)
+          List.mapi (fun i a -> if i = p then match a with Lit 0 -> base | _ -> Add (base, a) else a) args)
     c
 
 (* `#rec` — the record base, resolved per unit. *)
 
-let drop_rec_base_e (e : gexpr) : gexpr =
-  match e with Add (Var v, x) when v = rec_base_var -> x | _ -> e
+let drop_rec_base_e (e : gexpr) : gexpr = match e with Add (Var v, x) when v = rec_base_var -> x | _ -> e
 
 let rec drop_rec_base (c : circ) : circ =
   match c with
@@ -180,29 +194,34 @@ let rec drop_rec_base (c : circ) : circ =
 let erase_dups (l : 'a list) : 'a list =
   List.rev (List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) [] l)
 
-(** Each program resolves its own base; a gadget's `c[k]` is `k` in its own
-    0-based namespace, so the base is not `0` — it is absent.  Substituting
-    `0` would leave `0 + e`, a different `GExpr` and so a different circuit. *)
+(** Each program resolves its own base; a gadget's `c[k]` is `k` in its own 0-based namespace, so the base is
+    not `0` — it is absent. Substituting `0` would leave `0 + e`, a different `GExpr` and so a different
+    circuit. *)
 let resolve_bases (f : prog_file) : prog_file =
-  { f with
+  {
+    f with
     fprograms =
       List.map
         (fun d ->
-          { d with
-            pbody = Circ_subst.subst_circ [ (rec_base_var, d.pqubits) ] d.pbody
-          ; precords = subst_e [ (rec_base_var, d.pqubits) ] d.precords })
-        f.fprograms
-  ; fgadgets =
+          {
+            d with
+            pbody = Circ_subst.subst_circ [ (rec_base_var, d.pqubits) ] d.pbody;
+            precords = subst_e [ (rec_base_var, d.pqubits) ] d.precords;
+          })
+        f.fprograms;
+    fgadgets =
       List.map
         (fun d -> { d with dbody = drop_rec_base d.dbody; dcwidth = drop_rec_base_e d.dcwidth })
-        f.fgadgets }
+        f.fgadgets;
+  }
 
 (** Not idempotent — exactly one application per pipeline, and this is it. *)
 let resolve_rec_args (f : prog_file) : prog_file =
   let rb = rec_base_table f.fgadgets in
-  { f with
-    fprograms =
-      List.map (fun d -> { d with pbody = rebase_rec_args rb d.pqubits d.pbody }) f.fprograms }
+  {
+    f with
+    fprograms = List.map (fun d -> { d with pbody = rebase_rec_args rb d.pqubits d.pbody }) f.fprograms;
+  }
 
 (* The memo, to a fixpoint — `buildMemo`. *)
 
@@ -215,10 +234,9 @@ let memo_pass (gs : ppm_gadget list) (seed : memo) : memo =
       m @ [ (g.qname, (g.qparams, fold_counts (counts_with m' g.qbody))) ])
     [] gs
 
-(** One pass in declaration order is not enough, and the failure is silent.
-    `Lookup` declares `unaryQROMCoh` before the `unaryQROMSegCoh` it calls, so
-    a single forward pass scores that call `0` and the file's magic count reads
-    `0` — a plausible number, not an error. *)
+(** One pass in declaration order is not enough, and the failure is silent. `Lookup` declares `unaryQROMCoh`
+    before the `unaryQROMSegCoh` it calls, so a single forward pass scores that call `0` and the file's magic
+    count reads `0` — a plausible number, not an error. *)
 let build_memo (gs : ppm_gadget list) : memo =
   let n = min (List.length gs) 8 in
   let rec go k seed = if k <= 0 then seed else go (k - 1) (memo_pass gs seed) in
@@ -232,20 +250,17 @@ let rec callees_of : Qppm_ast.ast -> string list = function
   | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) -> callees_of b
   | _ -> []
 
-(** `memoGaps` cannot find these.  After the fixpoint a recursive gadget is
-    in the memo — put there by an earlier pass — so no call looks unresolved.
-    What the memo holds for it is a bounded unrolling.  Recursion has to be
-    found in the call graph. *)
+(** `memoGaps` cannot find these. After the fixpoint a recursive gadget is in the memo — put there by an
+    earlier pass — so no call looks unresolved. What the memo holds for it is a bounded unrolling. Recursion
+    has to be found in the call graph. *)
 let recursive_gadgets (gs : ppm_gadget list) : string list =
   let direct = List.map (fun g -> (g.qname, erase_dups (callees_of g.qbody))) gs in
   let step m =
     List.map
       (fun (n, cs) ->
-        ( n
-        , erase_dups
-            (cs
-            @ List.concat_map (fun c -> match List.assoc_opt c m with Some cs' -> cs' | None -> []) cs)
-        ))
+        ( n,
+          erase_dups
+            (cs @ List.concat_map (fun c -> match List.assoc_opt c m with Some cs' -> cs' | None -> []) cs) ))
       m
   in
   let rec go k m = if k <= 0 then m else go (k - 1) (step m) in
@@ -257,23 +272,21 @@ let recursive_gadgets (gs : ppm_gadget list) : string list =
 let within_suffix = "  within ||.|| <= "
 let probability_suffix = "  within probability <= "
 
-(** The norm a row states.  The verified pass chain (`Descent/Passes`) proves, for the artifact
-    it compiles, `‖Tr_anc (ρ' − σ)‖₁ ≤ E`: the output `ρ'` is within `E` in trace norm, after
-    tracing out the ancillas and records it allocates, of a state `σ` meeting the source's
-    `ensures`; and every outcome probability moves by at most `E`
-    (`Descent/Passes/TraceNormSpec.lean`, `TraceNorm.dClose_iff_traceNormLe`).  A row compiled
-    through that chain says so: `within ||Tr_anc(.)||_1 <= E`, and its outcome bounds relaxed by
-    `E` (`≥ q` to `≥ q - E`, `≤ q` to `≤ q + E`), with no `2^(2*dim)` readout factor.
-    The operator-norm reading of `within ||.||` is not what that chain proves: it compares whole
-    states, fresh-resource junk included.  The paper units are compiled through the chain; the
-    other units keep the spelling their existing proofs read. *)
+(** The norm a row states. The verified pass chain (`Descent/Passes`) proves, for the artifact it compiles,
+    `‖Tr_anc (ρ' − σ)‖₁ ≤ E`: the output `ρ'` is within `E` in trace norm, after tracing out the ancillas and
+    records it allocates, of a state `σ` meeting the source's `ensures`; and every outcome probability moves
+    by at most `E` (`Descent/Passes/TraceNormSpec.lean`, `TraceNorm.dClose_iff_traceNormLe`). A row compiled
+    through that chain says so: `within ||Tr_anc(.)||_1 <= E`, and its outcome bounds relaxed by `E` (`≥ q` to
+    `≥ q - E`, `≤ q` to `≤ q + E`), with no `2^(2*dim)` readout factor. The operator-norm reading of `within
+    ||.||` is not what that chain proves: it compares whole states, fresh-resource junk included. The paper
+    units are compiled through the chain; the other units keep the spelling their existing proofs read. *)
 let trace_norm_metric = ref false
+
 let trace_norm_suffix = "  within ||Tr_anc(.)||_1 <= "
 
-(** The logical-error term of the unit being printed, `pL * N_L + pT * N_T + pI * N_I`
-    (`Noise_count.lterm`).  Set only for a paper program's row: twice it is added to the
-    trace-norm bound, and it is subtracted from each outcome bound, as its own term after the
-    synthesis error. *)
+(** The logical-error term of the unit being printed, `pL * N_L + pT * N_T + pI * N_I` (`Noise_count.lterm`).
+    Set only for a paper program's row: twice it is added to the trace-norm bound, and it is subtracted from
+    each outcome bound, as its own term after the synthesis error. *)
 let logical_term : string option ref = ref None
 
 (* Split on [sep] outside every bracket: `(`, `[` open and `)`, `]` close, so a half-open band
@@ -283,26 +296,36 @@ let split_top (sep : string) (s : string) : string list =
   let parts = ref [] and depth = ref 0 and start = ref 0 and i = ref 0 in
   while !i < n do
     let c = s.[!i] in
-    if c = '(' || c = '[' then (incr depth; incr i)
-    else if c = ')' || c = ']' then (decr depth; incr i)
+    if c = '(' || c = '[' then (
+      incr depth;
+      incr i)
+    else if c = ')' || c = ']' then (
+      decr depth;
+      incr i)
     else if !depth = 0 && !i + k <= n && String.sub s !i k = sep then begin
       parts := String.sub s !start (!i - !start) :: !parts;
       i := !i + k;
       start := !i
-    end else incr i
+    end
+    else incr i
   done;
   List.rev (String.sub s !start (n - !start) :: !parts)
 
 (* A bound needs no brackets when it is one number, fraction or name. *)
 let simple_bound (q : string) : bool =
-  q <> "" && String.for_all (fun c ->
-    (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c = '/'
-      || c = '.' || c = '_') q
+  q <> ""
+  && String.for_all
+       (fun c ->
+         (c >= '0' && c <= '9')
+         || (c >= 'a' && c <= 'z')
+         || (c >= 'A' && c <= 'Z')
+         || c = '/' || c = '.' || c = '_')
+       q
 
-(** An outcomes clause with every probability bound relaxed by [e]: `Pr[ P ] ≥ q` becomes
-    `Pr[ P ] ≥ q - e` and `Pr[ P ] ≤ q` becomes `Pr[ P ] ≤ q + e`, conjunct by conjunct.  This is
-    `widen` in `Descent/Passes/TraceNormSpec.lean`, spelled.  `=` and `≠` are refused: `=` would
-    need two conjuncts, and a probability known up to `e` refutes no single value. *)
+(** An outcomes clause with every probability bound relaxed by [e]: `Pr[ P ] ≥ q` becomes `Pr[ P ] ≥ q - e`
+    and `Pr[ P ] ≤ q` becomes `Pr[ P ] ≤ q + e`, conjunct by conjunct. This is `widen` in
+    `Descent/Passes/TraceNormSpec.lean`, spelled. `=` and `≠` are refused: `=` would need two conjuncts, and a
+    probability known up to `e` refutes no single value. *)
 let widen_outcomes (e : string) (outcome : string) : string =
   let widen_one conj =
     let t = trim conj in
@@ -310,10 +333,12 @@ let widen_outcomes (e : string) (outcome : string) : string =
     let n = String.length t in
     let rec close depth i =
       if i >= n then err "unbalanced outcome `%s`" t
-      else match t.[i] with
+      else
+        match t.[i] with
         | '(' | '[' -> close (depth + 1) (i + 1)
         | ')' | ']' -> if depth = 1 then i + 1 else close (depth - 1) (i + 1)
-        | _ -> close depth (i + 1) in
+        | _ -> close depth (i + 1)
+    in
     let stop = close 0 2 in
     let pr = String.sub t 0 stop and rest = trim (String.sub t stop (n - stop)) in
     let ops = [ ("≥", "-"); (">=", "-"); ("≤", "+"); ("<=", "+"); (">", "-"); ("<", "+") ] in
@@ -321,7 +346,8 @@ let widen_outcomes (e : string) (outcome : string) : string =
       let q = if simple_bound q then q else "(" ^ q ^ ")" in
       let e' = if trim e = "0" then "" else " " ^ sign ^ " " ^ e in
       let l = match !logical_term with Some l -> " " ^ sign ^ " (" ^ l ^ ")" | None -> "" in
-      pr ^ "  " ^ op ^ "  " ^ q ^ e' ^ l in
+      pr ^ "  " ^ op ^ "  " ^ q ^ e' ^ l
+    in
     let after op = trim (String.sub rest (String.length op) (String.length rest - String.length op)) in
     match List.find_opt (fun (op, _) -> starts_with op rest) ops with
     | Some (op, sign) -> relax op sign (after op)
@@ -330,15 +356,17 @@ let widen_outcomes (e : string) (outcome : string) : string =
           err "cannot relax `%s` by an error: a probability known up to an error refutes no single value" t
         else if starts_with "=" rest then
           (* `Pr[P] = q` is `Pr[P] ≥ q ∧ Pr[P] ≤ q`; each side is relaxed. *)
-          let q = after "=" in relax "≥" "-" q ^ " ∧ " ^ relax "≤" "+" q
-        else err "cannot read the comparison of outcome `%s`" t in
+          let q = after "=" in
+          relax "≥" "-" q ^ " ∧ " ^ relax "≤" "+" q
+        else err "cannot read the comparison of outcome `%s`" t
+  in
   String.concat " ∧ " (List.map widen_one (split_top "∧" outcome))
 
-(** A budget is printed in the spec surface, not the body surface.  A body index reads `/` as
-    floor division (`GExpr`); the spec reader (`QParamParser`) reads `/` as exact division over ℂ
-    and `//` as floor.  In the body surface, `nA·((m·wExp)/nA)` in a `within` bound means
-    `m·wExp`, and the budget of `GE2021` and `CainXu2026` undercounts the synthesis requests of
-    every window not aligned to `nA`.  Everything else is `Prog.pretty_p`'s spelling. *)
+(** A budget is printed in the spec surface, not the body surface. A body index reads `/` as floor division
+    (`GExpr`); the spec reader (`QParamParser`) reads `/` as exact division over ℂ and `//` as floor. In the
+    body surface, `nA·((m·wExp)/nA)` in a `within` bound means `m·wExp`, and the budget of `GE2021` and
+    `CainXu2026` undercounts the synthesis requests of every window not aligned to `nA`. Everything else is
+    `Prog.pretty_p`'s spelling. *)
 let rec spec_pretty_p (paren : bool) (e : gexpr) : string =
   let wrap s = if paren then "(" ^ s ^ ")" else s in
   match e with
@@ -347,8 +375,8 @@ let rec spec_pretty_p (paren : bool) (e : gexpr) : string =
   | Add (a, b) -> wrap (spec_pretty_p false a ^ "+" ^ spec_pretty_p (is_add_sub b) b)
   | Sub (a, b) -> wrap (spec_pretty_p false a ^ "-" ^ spec_pretty_p (is_add_sub b) b)
   | IfLt (x, y, a, b) ->
-      "(if " ^ spec_pretty_p false x ^ " < " ^ spec_pretty_p false y ^ " then "
-      ^ spec_pretty_p false a ^ " else " ^ spec_pretty_p false b ^ ")"
+      "(if " ^ spec_pretty_p false x ^ " < " ^ spec_pretty_p false y ^ " then " ^ spec_pretty_p false a
+      ^ " else " ^ spec_pretty_p false b ^ ")"
   | Mul (a, b) -> wrap (spec_pretty_p true a ^ "\xc2\xb7" ^ spec_pretty_p true b)
   | Pow (a, b) -> spec_pretty_p true a ^ "^(" ^ spec_pretty_p false b ^ ")"
   | Arr (n, i) -> n ^ "[" ^ spec_pretty_p false i ^ "]"
@@ -356,16 +384,16 @@ let rec spec_pretty_p (paren : bool) (e : gexpr) : string =
       "c[" ^ spec_pretty_p false lo ^ ", " ^ spec_pretty_p false hi
       ^ (match st with Lit 1 -> "" | _ -> " : " ^ spec_pretty_p false st)
       ^ ")"
-  | Sum (v, bd, b) ->
-      "(\xce\xa3 " ^ v ^ " < " ^ spec_pretty_p false bd ^ " . " ^ spec_pretty_p false b ^ ")"
+  | Sum (v, bd, b) -> "(\xce\xa3 " ^ v ^ " < " ^ spec_pretty_p false bd ^ " . " ^ spec_pretty_p false b ^ ")"
   | Var _ | Lit _ -> pretty e
   | TableMax _ -> err "a `tablemax` budget has no spec-surface spelling"
 
 let spec_pretty (e : gexpr) : string = spec_pretty_p false e
 
 let spec_keyword t =
-  List.exists (fun k -> starts_with k t)
-    ["requires"; "assumes"; "ensures"; "outcomes"; "resource"; "∀"; "∃"]
+  List.exists
+    (fun k -> starts_with k t)
+    [ "requires"; "assumes"; "ensures"; "outcomes"; "resource"; "∀"; "∃" ]
 
 (* Recognize the same optional inline binder form as Lean's peelBinders. The binder
    remains verbatim in the replacement; unsupported ambiguous heads are refused. *)
@@ -375,42 +403,49 @@ let clause_parts name line =
   if starts_with name t then Some ("", drop (String.length name))
   else if starts_with "∀" t || starts_with "∃" t then
     match split_on name t with
-    | [before; body] when ends_with "." (trim before) -> Some (trim before ^ " ", trim body)
+    | [ before; body ] when ends_with "." (trim before) -> Some (trim before ^ " ", trim body)
     | _ -> None
   else None
 
 let logical_spec_lines lines =
-  let finish acc current = if trim current = "" then acc else acc @ [trim current] in
+  let finish acc current = if trim current = "" then acc else acc @ [ trim current ] in
   let rec go acc current = function
     | [] -> finish acc current
     | line :: rest ->
         let t = trim (List.hd (split_on "#" line)) in
         if t = "" then go acc current rest
         else if spec_keyword t then go (finish acc current) t rest
-        else go acc (current ^ " " ^ t) rest in
+        else go acc (current ^ " " ^ t) rest
+  in
   go [] "" lines
 
 (* Only collect the selected clause, including its continuations. *)
 let clause_text name lines =
   let logical = logical_spec_lines lines in
-  List.iter (fun line ->
-    let t = trim line in
-    if (starts_with "∀" t || starts_with "∃" t) &&
-       List.length (split_on name t) > 1 && clause_parts name t = None then
-      err "unsupported or ambiguous inline %s clause; place the binder on its own line" name) logical;
+  List.iter
+    (fun line ->
+      let t = trim line in
+      if
+        (starts_with "∀" t || starts_with "∃" t)
+        && List.length (split_on name t) > 1
+        && clause_parts name t = None
+      then err "unsupported or ambiguous inline %s clause; place the binder on its own line" name)
+    logical;
   let hits = List.filter_map (fun line -> Option.map snd (clause_parts name line)) logical in
-  match hits with [] -> "" | [text] -> text
-  | _ -> err "expected exactly one %s clause" name
+  match hits with [] -> "" | [ text ] -> text | _ -> err "expected exactly one %s clause" name
 
 let replace_logical_clause name body lines =
   let rec go inside = function
     | [] -> []
-    | line :: rest ->
+    | line :: rest -> (
         let t = trim line in
         match clause_parts name t with
         | Some (binders, _) -> ("  " ^ binders ^ name ^ " " ^ body) :: go true rest
-        | None -> if spec_keyword t then line :: go false rest
-          else if inside then go true rest else line :: go false rest in
+        | None ->
+            if spec_keyword t then line :: go false rest
+            else if inside then go true rest
+            else line :: go false rest)
+  in
   go false lines
 
 (* Narrow source basis-writer recognizer. Operators inside a ket's value or band are
@@ -418,60 +453,71 @@ let replace_logical_clause name body lines =
    proof obligation over the actual parsed assumption. *)
 let one_band_tail s =
   let rec go square round i =
-    if i = String.length s then false else
-    match s.[i] with
-    | ']' when square = 0 && round = 0 -> i = String.length s - 1
-    | ')' when square = 0 && round = 0 -> i = String.length s - 1
-    | '[' -> go (square+1) round (i+1)
-    | ']' when square > 0 -> go (square-1) round (i+1)
-    | '(' -> go square (round+1) (i+1)
-    | ')' when round > 0 -> go square (round-1) (i+1)
-    | ']' | ')' -> false
-    | _ -> go square round (i+1) in
+    if i = String.length s then false
+    else
+      match s.[i] with
+      | ']' when square = 0 && round = 0 -> i = String.length s - 1
+      | ')' when square = 0 && round = 0 -> i = String.length s - 1
+      | '[' -> go (square + 1) round (i + 1)
+      | ']' when square > 0 -> go (square - 1) round (i + 1)
+      | '(' -> go square (round + 1) (i + 1)
+      | ')' when round > 0 -> go square (round - 1) (i + 1)
+      | ']' | ')' -> false
+      | _ -> go square round (i + 1)
+  in
   go 0 0 0
+
 let basis_assumption lines =
   let pre = clause_text "assumes" lines in
-  if not (starts_with "{{" pre && ends_with "}}" pre) then false else
-  let body = trim (String.sub pre 2 (String.length pre - 4)) in
-  List.for_all (fun factor ->
-    let f = trim factor in
-    match split_on "⟩_q[" f with
-    | [value; band] ->
-        starts_with "|" value && String.length value > 1 &&
-        not (List.mem (trim (String.sub value 1 (String.length value - 1))) ["+"; "−"; "-"]) &&
-        List.length (split_on "|" value) = 2 &&
-        one_band_tail band && List.length (split_on "⟩" band) = 1 &&
-        List.length (split_on "|" band) = 1
-    | _ -> false) (split_on "⊗" body)
+  if not (starts_with "{{" pre && ends_with "}}" pre) then false
+  else
+    let body = trim (String.sub pre 2 (String.length pre - 4)) in
+    List.for_all
+      (fun factor ->
+        let f = trim factor in
+        match split_on "⟩_q[" f with
+        | [ value; band ] ->
+            starts_with "|" value
+            && String.length value > 1
+            && (not (List.mem (trim (String.sub value 1 (String.length value - 1))) [ "+"; "−"; "-" ]))
+            && List.length (split_on "|" value) = 2
+            && one_band_tail band
+            && List.length (split_on "⟩" band) = 1
+            && List.length (split_on "|" band) = 1
+        | _ -> false)
+      (split_on "⊗" body)
 
 (* Numeric SExpr syntax is owned by the Lean specification parser. Preserve authored
    expressions (including sums and spec functions) verbatim, with an early delimiter
    check; the strict same-file reader validates their full grammar before proving them. *)
 let balanced_budget s =
   let rec go stack i =
-    if i = String.length s then stack = [] else
-    match s.[i], stack with
-    | ('(' | '[' as ch), _ -> go (ch :: stack) (i+1)
-    | ')', ('(' | '[') :: rest -> go rest (i+1)
-    | ']', '[' :: rest -> go rest (i+1)
-    | (')' | ']'), _ -> false
-    | _, _ -> go stack (i+1) in
+    if i = String.length s then stack = []
+    else
+      match (s.[i], stack) with
+      | (('(' | '[') as ch), _ -> go (ch :: stack) (i + 1)
+      | ')', ('(' | '[') :: rest -> go rest (i + 1)
+      | ']', '[' :: rest -> go rest (i + 1)
+      | (')' | ']'), _ -> false
+      | _, _ -> go stack (i + 1)
+  in
   trim s <> "" && go [] 0
+
 (* The `.qppm` printer's hook, the twin of `Qec_print.render_normalizer`. A program that calls
    `Canon_emit.enable` prints every derived expression (a resource column, an error budget, a
    declared width) in the shared normal form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).
    Authored specification text is never rewritten. *)
 let render_normalizer : (gexpr -> gexpr) option ref = ref None
-let norm_e (e : gexpr) : gexpr =
-  match !render_normalizer with Some f -> f (fold_e e) | None -> fold_e e
+let norm_e (e : gexpr) : gexpr = match !render_normalizer with Some f -> f (fold_e e) | None -> fold_e e
 let pretty_col (e : gexpr) : string = pretty (norm_e e)
 
-(** The noise block's fault-free obligations (`Noise_count.fault_lines`) of a paper program's row,
-    read off its printed outcome `Pr[ P ]  ≥  b - (L)`, `L` the logical-error term: one lower bound
-    on one event, which a fault-free branch keeps; a row with no outcome states none. *)
+(** The noise block's fault-free obligations (`Noise_count.fault_lines`) of a paper program's row, read off
+    its printed outcome `Pr[ P ] ≥ b - (L)`, `L` the logical-error term: one lower bound on one event, which a
+    fault-free branch keeps; a row with no outcome states none. *)
 let fault_obligations (outcome : string) : string list =
   let t = trim outcome in
-  if t = "" || t = "none" then [] else begin
+  if t = "" || t = "none" then []
+  else begin
     if List.length (split_top "∧" t) <> 1 then
       err "a fault-free bound needs one outcome bound, not a conjunction: `%s`" t;
     let suffix = " - (" ^ Noise_count.lterm ^ ")" in
@@ -490,12 +536,14 @@ let annotate_outcomes ?readout_continuity quantum_budget lines =
   let global_markers = List.fold_left (fun n l -> n + markers l) 0 logical in
   if global_markers <> markers outcome then
     err "probability approximation is allowed only on the complete outcomes clause";
-  let bare, authored = match split_on "within probability <=" outcome with
-    | [bare] when global_markers = 0 -> bare, None
-    | [bare; allowance] when global_markers = 1 && trim bare <> "none" && trim bare <> "" ->
+  let bare, authored =
+    match split_on "within probability <=" outcome with
+    | [ bare ] when global_markers = 0 -> (bare, None)
+    | [ bare; allowance ] when global_markers = 1 && trim bare <> "none" && trim bare <> "" ->
         if not (balanced_budget allowance) then err "unbalanced authored probability budget";
-        trim bare, Some (trim allowance)
-    | _ -> err "expected one `within probability <= E` suffix on nonempty outcomes" in
+        (trim bare, Some (trim allowance))
+    | _ -> err "expected one `within probability <= E` suffix on nonempty outcomes"
+  in
   if trim quantum_budget = "0" && !logical_term = None then lines
   else if bare = "" || bare = "none" then lines
   else if !trace_norm_metric then begin
@@ -504,18 +552,23 @@ let annotate_outcomes ?readout_continuity quantum_budget lines =
     if authored <> None then
       err "an authored `within probability` allowance cannot be restated under the trace norm";
     replace_logical_clause "outcomes" (widen_outcomes quantum_budget bare) lines
-  end else
+  end
+  else
     let increment =
-      let factor = match readout_continuity with
+      let factor =
+        match readout_continuity with
         | Some text when balanced_budget text -> "(" ^ text ^ ")"
         | Some _ -> err "malformed explicit readout-continuity bound"
         | None ->
             if not (basis_assumption lines) then
               err "cannot infer input normalization; supply an explicit readout-continuity bound and prove it";
-            "2^(2*dim)" in
-      "(" ^ factor ^ " * (" ^ quantum_budget ^ "))" in
-    let total = match authored with None -> increment
-      | Some source -> "(" ^ increment ^ " + (1 * (" ^ source ^ ")))" in
+            "2^(2*dim)"
+      in
+      "(" ^ factor ^ " * (" ^ quantum_budget ^ "))"
+    in
+    let total =
+      match authored with None -> increment | Some source -> "(" ^ increment ^ " + (1 * (" ^ source ^ ")))"
+    in
     replace_logical_clause "outcomes" (bare ^ probability_suffix ^ total) lines
 
 (* The error suffix belongs to the complete logical postcondition. In particular,
@@ -529,45 +582,54 @@ let quantum_source lines =
     err "quantum approximation is allowed only on the complete ensures clause";
   let complete_assertion before =
     let t = trim before in
-    t = "unspecified" || (starts_with "{{" t && ends_with "}}" t) in
+    t = "unspecified" || (starts_with "{{" t && ends_with "}}" t)
+  in
   match split_on "within ||.|| <=" post with
-  | [bare] when global_markers = 0 -> (bare, None)
-  | [bare; allowance] when global_markers = 1 ->
+  | [ bare ] when global_markers = 0 -> (bare, None)
+  | [ bare; allowance ] when global_markers = 1 ->
       if not (complete_assertion bare) then
         err "quantum approximation must follow the closing braces of the complete ensures assertion";
-      if not (balanced_budget allowance) ||
-         List.exists (fun token -> List.length (split_on token allowance) > 1)
-           ["{{"; "}}"; "⊗"; "within"] then
-        err "malformed inherited quantum budget; author one complete SExpr after ensures";
+      if
+        (not (balanced_budget allowance))
+        || List.exists (fun token -> List.length (split_on token allowance) > 1) [ "{{"; "}}"; "⊗"; "within" ]
+      then err "malformed inherited quantum budget; author one complete SExpr after ensures";
       (trim bare, Some (trim allowance))
   | _ -> err "expected one `within ||.|| <= E` suffix on the complete ensures clause"
 
 let annotate_quantum ?continuity quantum_budget lines =
   let bare, source_error = quantum_source lines in
   let compiler = if trim quantum_budget = "0" then None else Some quantum_budget in
-  let total = match compiler, source_error with
+  let total =
+    match (compiler, source_error) with
     | None, None -> None
     | Some e, None -> Some e
     | compiler, Some source ->
-        let l = match continuity with
+        let l =
+          match continuity with
           | Some l when balanced_budget l -> l
-          | _ -> err "an inherited source quantum error requires an explicit resource-continuity bound" in
+          | _ -> err "an inherited source quantum error requires an explicit resource-continuity bound"
+        in
         let inherited = "((" ^ l ^ ") * (" ^ source ^ "))" in
-        Some (match compiler with None -> inherited
-          | Some e -> "(" ^ e ^ " + " ^ inherited ^ ")") in
+        Some (match compiler with None -> inherited | Some e -> "(" ^ e ^ " + " ^ inherited ^ ")")
+  in
   let suffix = if !trace_norm_metric then trace_norm_suffix else within_suffix in
-  let total = match total, !logical_term with
+  let total =
+    match (total, !logical_term) with
     | Some t, Some l when !trace_norm_metric -> Some (t ^ " + 2 * (" ^ l ^ ")")
     | None, Some l when !trace_norm_metric -> Some ("2 * (" ^ l ^ ")")
-    | t, _ -> t in
+    | t, _ -> t
+  in
   if !trace_norm_metric && source_error <> None then
     err "an authored `within ||.||` bound cannot be restated under the trace norm";
   match total with
   | None -> lines
   | Some total ->
-      let count = List.length (List.filter (fun l -> Option.is_some (clause_parts "ensures" l)) (logical_spec_lines lines)) in
+      let count =
+        List.length
+          (List.filter (fun l -> Option.is_some (clause_parts "ensures" l)) (logical_spec_lines lines))
+      in
       if count > 1 then err "quantum emission requires exactly one ensures clause";
-      if count = 0 then lines @ ["  ensures    unspecified" ^ suffix ^ total]
+      if count = 0 then lines @ [ "  ensures    unspecified" ^ suffix ^ total ]
       else begin
         let t = trim bare in
         (* A record-conditioned readout reads `{{ … }} given c[…] = m`: the conditioning belongs to
@@ -581,9 +643,9 @@ let annotate_quantum ?continuity quantum_budget lines =
 
 (** An exact postcondition carries no suffix, and that is the common case.
 
-    A spec block holds specification clauses only. A `verify …` line is not specification
-    syntax: the verifier's proof obligations are fixed on the Lean side
-    (`CompilationChecks.all`), never declared by the artifact. *)
+    A spec block holds specification clauses only. A `verify …` line is not specification syntax: the
+    verifier's proof obligations are fixed on the Lean side (`CompilationChecks.all`), never declared by the
+    artifact. *)
 let spec_lines ?continuity ?readout_continuity (c : counts) (inherited : string list) : string list =
   if List.exists (fun l -> starts_with "verify" (trim l)) inherited then
     err "a `verify` line is not specification syntax";
@@ -593,8 +655,8 @@ let spec_lines ?continuity ?readout_continuity (c : counts) (inherited : string 
      a `Σ` already carries its brackets. *)
   let atom = match e with Lit _ | Var _ | Sum _ -> spec_pretty e | _ -> spec_paren in
   let inherited =
-    annotate_outcomes ?readout_continuity (if !trace_norm_metric then atom else spec_pretty e)
-      inherited in
+    annotate_outcomes ?readout_continuity (if !trace_norm_metric then atom else spec_pretty e) inherited
+  in
   annotate_quantum ?continuity (if !trace_norm_metric then atom else spec_paren) inherited
 
 (** The simplification pass: every expression of a body, through the installed normaliser. *)
@@ -605,8 +667,8 @@ let render_gadget (g : ppm_gadget) : string list =
   (("gadget " ^ g.qname ^ "(" ^ String.concat ", " g.qparams ^ "):") :: render_body 2 (simplified g.qbody))
   @ [ "" ]
 
-let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
-    (prog : Qppm_ast.ast) (qubits : gexpr) (cwidth : gexpr) (prog_name : string) : string =
+let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list) (prog : Qppm_ast.ast)
+    (qubits : gexpr) (cwidth : gexpr) (prog_name : string) : string =
   let m = build_memo gs in
   let c = fold_counts (counts_with m prog) in
   let rec_ = recursive_gadgets gs in
@@ -635,60 +697,91 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   let src_specs = spec_blocks src_lines in
   (* A nonzero inherited source error needs a reviewed continuity bound. Declare it
      explicitly, rather than silently assuming the resource channel is non-expansive. *)
-  let prog_inh = match List.assoc_opt prog_name src_specs with
+  let prog_inh =
+    match List.assoc_opt prog_name src_specs with
     | Some l -> l
-    | None -> (match List.assoc_opt "program" src_specs with Some l -> l | None -> []) in
-  let units = List.map (fun g -> (g.qname, fold_counts (counts_with m g.qbody),
-      match List.assoc_opt g.qname src_specs with Some l -> l | None -> [])) gs
-    @ ["program", c, prog_inh] in
+    | None -> ( match List.assoc_opt "program" src_specs with Some l -> l | None -> [])
+  in
+  let units =
+    List.map
+      (fun g ->
+        ( g.qname,
+          fold_counts (counts_with m g.qbody),
+          match List.assoc_opt g.qname src_specs with Some l -> l | None -> [] ))
+      gs
+    @ [ ("program", c, prog_inh) ]
+  in
   let source_text = String.concat "\n" src_lines in
   let rec fresh kind i used =
     let name = "ppm0_" ^ kind ^ "Continuity_" ^ string_of_int i in
-    if List.mem name used || List.length (split_on name source_text) > 1 then fresh kind (i+1) used
-    else name in
-  let continuity = List.fold_left (fun acc (unit, _, lines) ->
-    match snd (quantum_source lines) with
-    | None -> acc
-    | Some _ -> acc @ [unit, fresh "Resource" (List.length acc) (List.map snd acc)]) [] units in
-  let readout_continuity = if !trace_norm_metric then [] else List.fold_left (fun acc (unit, count, lines) ->
-    let outcome = clause_text "outcomes" lines in
-    if pretty (norm_e count.synth_eps) = "0" || outcome = "" || outcome = "none"
-      || basis_assumption lines then acc
-    else acc @ [unit, fresh "Readout" (List.length continuity + List.length acc)
-      (List.map snd (continuity @ acc))]) [] units in
-  let all_params = f.fparams @ List.map snd (continuity @ readout_continuity) in
-  let hdr_params =
-    if all_params = [] then [] else [ "params  " ^ String.concat ", " all_params ]
+    if List.mem name used || List.length (split_on name source_text) > 1 then fresh kind (i + 1) used
+    else name
   in
+  let continuity =
+    List.fold_left
+      (fun acc (unit, _, lines) ->
+        match snd (quantum_source lines) with
+        | None -> acc
+        | Some _ -> acc @ [ (unit, fresh "Resource" (List.length acc) (List.map snd acc)) ])
+      [] units
+  in
+  let readout_continuity =
+    if !trace_norm_metric then []
+    else
+      List.fold_left
+        (fun acc (unit, count, lines) ->
+          let outcome = clause_text "outcomes" lines in
+          if
+            pretty (norm_e count.synth_eps) = "0"
+            || outcome = "" || outcome = "none" || basis_assumption lines
+          then acc
+          else
+            acc
+            @ [
+                ( unit,
+                  fresh "Readout" (List.length continuity + List.length acc) (List.map snd (continuity @ acc))
+                );
+              ])
+        [] units
+  in
+  let all_params = f.fparams @ List.map snd (continuity @ readout_continuity) in
+  let hdr_params = if all_params = [] then [] else [ "params  " ^ String.concat ", " all_params ] in
   let hdr_amps = if f.famps = [] then [] else [ "amps    " ^ String.concat ", " f.famps ] in
   let hdr_defs = if f.fdefines = [] then [] else f.fdefines @ [ "" ] in
   let prog_lines =
-    if !trace_norm_metric && not is_lib then
-      logical_term := Some Noise_count.lterm;
-    Fun.protect ~finally:(fun () -> logical_term := None) (fun () ->
-      spec_lines ?continuity:(List.assoc_opt "program" continuity)
-        ?readout_continuity:(List.assoc_opt "program" readout_continuity) c prog_inh) in
+    if !trace_norm_metric && not is_lib then logical_term := Some Noise_count.lterm;
+    Fun.protect
+      ~finally:(fun () -> logical_term := None)
+      (fun () ->
+        spec_lines
+          ?continuity:(List.assoc_opt "program" continuity)
+          ?readout_continuity:(List.assoc_opt "program" readout_continuity)
+          c prog_inh)
+  in
   (* The global noise specification of a paper program: the rates, the program's step counts,
      the fault-free obligations of its row and every gadget's count function. *)
   let hdr_noise =
     if !trace_norm_metric then
-      let faults = if is_lib then []
-        else fault_obligations (clause_text "outcomes" (logical_spec_lines prog_lines)) in
+      let faults =
+        if is_lib then [] else fault_obligations (clause_text "outcomes" (logical_spec_lines prog_lines))
+      in
       Noise_count.noise_block ~faults (simplified prog)
-        (List.map (fun g -> (g.qname, g.qparams, simplified g.qbody)) gs) @ [ "" ]
-    else [] in
+        (List.map (fun g -> (g.qname, g.qparams, simplified g.qbody)) gs)
+      @ [ "" ]
+    else []
+  in
   (* The source's `code` / `witness` declarations lead the artifact, verbatim
      and before `params`, which is where all 16 shipped artifacts carry them. *)
   let hdr =
     f.fpreamble
-    @ (if hdr_params = [] && hdr_amps = [] then hdr_noise @ hdr_defs
-       else hdr_params @ hdr_amps @ [ "" ] @ hdr_noise @ hdr_defs)
+    @
+    if hdr_params = [] && hdr_amps = [] then hdr_noise @ hdr_defs
+    else hdr_params @ hdr_amps @ [ "" ] @ hdr_noise @ hdr_defs
   in
   let gs_txt = List.concat_map render_gadget gs in
   let body = render_body 2 (simplified prog) in
   let prog_txt =
-    if body = [] then []
-    else ("program[q: " ^ pretty_col qubits ^ ", c: " ^ pretty_col cwidth ^ "]:") :: body
+    if body = [] then [] else ("program[q: " ^ pretty_col qubits ^ ", c: " ^ pretty_col cwidth ^ "]:") :: body
   in
   let res_line (x : counts) extra =
     "  resource   { meas: " ^ pretty_col x.meas ^ ", frame: " ^ pretty_col x.frame ^ ", magicT: "
@@ -701,29 +794,31 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
         let inh = match List.assoc_opt g.qname src_specs with Some l -> l | None -> [] in
         if !trace_norm_metric then logical_term := Some (Noise_count.gadget_lterm g.qname g.qparams);
         let lines =
-          Fun.protect ~finally:(fun () -> logical_term := None) (fun () ->
-            spec_lines ?continuity:(List.assoc_opt g.qname continuity)
-              ?readout_continuity:(List.assoc_opt g.qname readout_continuity) gc inh) in
+          Fun.protect
+            ~finally:(fun () -> logical_term := None)
+            (fun () ->
+              spec_lines ?continuity:(List.assoc_opt g.qname continuity)
+                ?readout_continuity:(List.assoc_opt g.qname readout_continuity)
+                gc inh)
+        in
         (g.qname, lines @ [ res_line gc "" ]))
       gs
   in
   let specs = gadget_specs @ [ ("program", prog_lines @ [ res_line c (", bound: " ^ bound) ]) ] in
-  let spec_txt =
-    List.concat_map (fun (unit, lines) -> ("" :: ("spec " ^ unit ^ ":") :: lines)) specs
-  in
+  let spec_txt = List.concat_map (fun (unit, lines) -> "" :: ("spec " ^ unit ^ ":") :: lines) specs in
   Artifact_io.without_comments (String.concat "\n" (hdr @ gs_txt @ prog_txt @ spec_txt) ^ "\n")
 
 (* The compiler, end to end. *)
 
-(** P2 — the source-to-source elaboration: controls and placements, record bases, record
-    arguments, then reversal.  [reserved_slots]: the source keeps the scratch wires of its
-    controls inside its own registers (`Ctrl_elim`), and none is added. *)
+(** P2 — the source-to-source elaboration: controls and placements, record bases, record arguments, then
+    reversal. [reserved_slots]: the source keeps the scratch wires of its controls inside its own registers
+    (`Ctrl_elim`), and none is added. *)
 let elaborate ?(reserved_slots = false) (f : prog_file) : prog_file =
   (if reserved_slots then Ctrl_elim.descend f else Gadget_copy.apply f)
   |> resolve_bases |> resolve_rec_args |> Reversal.materialize
 
-(** The units that keep the scratch wires of their controls in their own registers, at the
-    places which `FormalRV/Examples/Shor/Slots.lean` proves to be free. *)
+(** The units that keep the scratch wires of their controls in their own registers, at the places which
+    `FormalRV/Examples/Shor/Slots.lean` proves to be free. *)
 let reserves_slots (nm : string) : bool = nm = "Shor" || nm = "ShorLegacy"
 
 let compile_path ?(reserved_slots = false) (path : string) : string =
@@ -757,7 +852,9 @@ let compile_path ?(reserved_slots = false) (path : string) : string =
     with Ppmc.Refuse why -> err "%s" (Prog_load.located lines (Printf.sprintf "in `%s`: %s" unit_ why))
   in
   let gs =
-    List.map (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = to_ppm g.dname g.dbody }) f.fgadgets
+    List.map
+      (fun (g : gadget_decl) -> { qname = g.dname; qparams = g.dparams; qbody = to_ppm g.dname g.dbody })
+      f.fgadgets
   in
   match f.fprograms with
   | [] -> assemble f src_lines gs Qppm_ast.Nop (Lit 0) (Lit 0) "program"
@@ -771,39 +868,40 @@ let bodies (f : prog_file) : (string * circ) list =
 (** The program of one body after each of the passes P3 to P6, as lines for a reader. *)
 let rendered_passes (c : circ) : (string * string list) list =
   let t = Passes.trace c in
-  [ "P3 dictionary", Pass_dict.render t.rot
-  ; "P4 merge", Pass_dict.render t.merged
-  ; "P5 selection", Pass_select.render t.tmpl
-  ; "P6 allocation", Ppmc.render_body 2 (simplified t.ppm) ]
+  [
+    ("P3 dictionary", Pass_dict.render t.rot);
+    ("P4 merge", Pass_dict.render t.merged);
+    ("P5 selection", Pass_select.render t.tmpl);
+    ("P6 allocation", Ppmc.render_body 2 (simplified t.ppm));
+  ]
 
 (** The whole program at [path] after each of those passes, every body under its name. *)
 let dumps (path : string) : (string * string) list =
   let compiled =
-    List.map (fun (name, c) -> (name, rendered_passes c)) (bodies (elaborate (parse_lines (Prog_load.lines path)))) in
+    List.map
+      (fun (name, c) -> (name, rendered_passes c))
+      (bodies (elaborate (parse_lines (Prog_load.lines path))))
+  in
   let text pass =
     String.concat "\n"
-      (List.concat_map (fun (name, passes) -> (name ^ ":") :: List.assoc pass passes @ [ "" ]) compiled) in
-  match compiled with
-  | [] -> []
-  | (_, passes) :: _ -> List.map (fun (pass, _) -> (pass, text pass)) passes
+      (List.concat_map (fun (name, passes) -> ((name ^ ":") :: List.assoc pass passes) @ [ "" ]) compiled)
+  in
+  match compiled with [] -> [] | (_, passes) :: _ -> List.map (fun (pass, _) -> (pass, text pass)) passes
 
 (** Which rule rewrote each statement of the program at [path], as JSON (`Rewriting`). *)
 let history (path : string) : string =
   Rewriting.json (bodies (elaborate (parse_lines (Prog_load.lines path))))
 
-(** The optional passes of each unit.  A canonical artifact is compiled with exactly the
-    options listed here, so its Lean pin states the same option set.  `S-CCZ`
-    (`Pass_select.ccz_enabled`) is on for no unit yet. *)
+(** The optional passes of each unit. A canonical artifact is compiled with exactly the options listed here,
+    so its Lean pin states the same option set. `S-CCZ` (`Pass_select.ccz_enabled`) is on for no unit yet. *)
 let uses_ccz (_nm : string) : bool = false
 
-(** The Toffoli form (`Pass_select.tof_form`) of each unit, every one taking the open window too
-    (each Toffoli goes through one CCZ-type state, as the papers count
-    them, even where a CX on its target after it has merged the window's closing quarter):
-    `TofPlainOpen` (S-CCX and S-CCX-OPEN, the whole Toffoli through one plain |CCZ>) for
-    CainXu2026, whose pins are `compileKW false .plainOpen`; `TofAutoOpen` (S-ACCX and
-    S-ACCX-OPEN, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (Gidney2025's corrections
-    are by AutoCCZ, the method its paper cites), whose pins are
-    `compileKW false .autoOpen`; `TofOff` for every other unit. *)
+(** The Toffoli form (`Pass_select.tof_form`) of each unit, every one taking the open window too (each Toffoli
+    goes through one CCZ-type state, as the papers count them, even where a CX on its target after it has
+    merged the window's closing quarter): `TofPlainOpen` (S-CCX and S-CCX-OPEN, the whole Toffoli through one
+    plain |CCZ>) for CainXu2026, whose pins are `compileKW false .plainOpen`; `TofAutoOpen` (S-ACCX and
+    S-ACCX-OPEN, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (Gidney2025's corrections are by AutoCCZ, the
+    method its paper cites), whose pins are `compileKW false .autoOpen`; `TofOff` for every other unit. *)
 let uses_tof (nm : string) : Pass_select.tof_form =
   if nm = "CainXu2026" then Pass_select.TofPlainOpen
   else if nm = "GE2021" || nm = "Gidney2025" then Pass_select.TofAutoOpen
@@ -815,18 +913,18 @@ let force_ccz = ref false
 (** `progc --ccx`: compile every named unit with S-CCX (whole Toffoli via plain |CCZ>). *)
 let force_ccx = ref false
 
-(** `progc --accx`: compile every named unit with S-ACCX (whole Toffoli via |AutoCCZ>);
-    it wins over `--ccx`. *)
+(** `progc --accx`: compile every named unit with S-ACCX (whole Toffoli via |AutoCCZ>); it wins over `--ccx`.
+*)
 let force_accx = ref false
 
 let compile_unit (nm : string) : string =
   trace_norm_metric := true;
   Pass_select.ccz_enabled := !force_ccz || uses_ccz nm;
   Pass_select.tof_form :=
-    if !force_accx then Pass_select.TofAuto
-    else if !force_ccx then Pass_select.TofPlain
-    else uses_tof nm;
-  Fun.protect ~finally:(fun () ->
-      trace_norm_metric := false; Pass_select.ccz_enabled := false;
+    if !force_accx then Pass_select.TofAuto else if !force_ccx then Pass_select.TofPlain else uses_tof nm;
+  Fun.protect
+    ~finally:(fun () ->
+      trace_norm_metric := false;
+      Pass_select.ccz_enabled := false;
       Pass_select.tof_form := Pass_select.TofOff)
     (fun () -> compile_path ~reserved_slots:(reserves_slots nm) (src_of nm))

@@ -11,9 +11,10 @@ open Gexpr
 open Sysc_ir
 
 let check label ok = if not ok then failwith ("table slots: " ^ label)
-
 let table = [| 5; 10; 20; 40; 80; 37; 74; 19 |]
-let rec value env e = match e with
+
+let rec value env e =
+  match e with
   | Lit n -> n
   | Var v -> List.assoc v env
   | Add (a, b) -> value env a + value env b
@@ -33,20 +34,28 @@ let () =
   Unit_rewrites.table_slots := 0;
   let out = items (Unit_rewrites.table_presences (seq_all arms)) in
   check "both arms rewritten" (!Unit_rewrites.table_slots = 2 && List.length out = 2);
-  List.iter2 (fun before after ->
-    let b = bound_of before and a = bound_of after in
-    check "presence form" (a = Sub (Lit 1, Sub (Lit 1, b)));
-    for r = 0 to Array.length table - 1 do for i = 0 to 7 do
-      let env = [ ("r", r); ("i", i) ] in
-      check (Printf.sprintf "same trips at r=%d i=%d" r i) (value env a = value env b)
-    done done;
-    check "P5 reserves the new form at its bound" (fold (Sysc_alloc.reserve (Mul (a, Lit 7))) = Lit 7);
-    check "P5 kept the old form exact" (fold (Sysc_alloc.reserve (Mul (b, Lit 7))) <> Lit 7))
+  List.iter2
+    (fun before after ->
+      let b = bound_of before and a = bound_of after in
+      check "presence form" (a = Sub (Lit 1, Sub (Lit 1, b)));
+      for r = 0 to Array.length table - 1 do
+        for i = 0 to 7 do
+          let env = [ ("r", r); ("i", i) ] in
+          check (Printf.sprintf "same trips at r=%d i=%d" r i) (value env a = value env b)
+        done
+      done;
+      check "P5 reserves the new form at its bound" (fold (Sysc_alloc.reserve (Mul (a, Lit 7))) = Lit 7);
+      check "P5 kept the old form exact" (fold (Sysc_alloc.reserve (Mul (b, Lit 7))) <> Lit 7))
     arms out;
-  check "bodies kept" (match out with [ For (_, _, _, Op (Rel "a")); For (_, _, _, Skip) ] -> true | _ -> false);
+  check "bodies kept"
+    (match out with [ For (_, _, _, Op (Rel "a")); For (_, _, _, Skip) ] -> true | _ -> false);
   (* controls *)
-  let untouched p = Unit_rewrites.table_slots := 0; Unit_rewrites.table_presences p = p && !Unit_rewrites.table_slots = 0 in
-  check "a parameter's bit is left" (untouched (For ("g", Lit 0, Mod (Div (Var "kc", Pow (Lit 2, Var "i")), Lit 2), Skip)));
+  let untouched p =
+    Unit_rewrites.table_slots := 0;
+    Unit_rewrites.table_presences p = p && !Unit_rewrites.table_slots = 0
+  in
+  check "a parameter's bit is left"
+    (untouched (For ("g", Lit 0, Mod (Div (Var "kc", Pow (Lit 2, Var "i")), Lit 2), Skip)));
   check "a loop not from 0 is left" (untouched (For ("g", Lit 1, Add (Lit 1, bit), Skip)));
   check "a table read that is no bit test is left" (untouched (For ("g", Lit 0, Arr ("KC", Var "r"), Skip)));
   print_endline "table_slots: all checks pass"

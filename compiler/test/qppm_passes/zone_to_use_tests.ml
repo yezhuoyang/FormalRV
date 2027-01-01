@@ -12,28 +12,36 @@ open Qppm_ast
 open Test_support
 
 let fails = ref 0
-let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
 
-let toy ?(zone_base = "z") ?(window = "2*w") ?(tail = "  measure Z q[accBase+1] -> c[61]") () = String.concat "\n"
-    [ "params w, nw, addrZone, accBase, top"
-    ; ""
-    ; "define zoneBase(z, w, k) = " ^ zone_base
-    ; "define zoneStride(w) = 2*w"
-    ; ""
-    ; "spec win:"
-    ; "  requires  0 < w  ∧  zoneBase(z, w, k) + zoneStride(w) ≤ a"
-    ; "spec program:"
-    ; "  requires  0 < w  ∧  addrZone + nw*zoneStride(w) ≤ accBase  ∧  accBase + 2 ≤ top"
-    ; ""
-    ; "gadget win(z, w, k, a):"
-    ; "  for 0 <= i < " ^ window ^ ":"
-    ; "    measure Z q[z+i] Z q[a] -> c[k*2*w+i]"
-    ; "program[q: top, c: 64]:"
-    ; "  measure X q[accBase] -> c[60]"
-    ; "  for 0 <= k < nw:"
-    ; "    win(addrZone, w, k, accBase) @ id()"
-    ; tail
-    ; "" ]
+let check what ok =
+  if not ok then (
+    incr fails;
+    Printf.printf "FAIL %s\n" what)
+  else Printf.printf "ok   %s\n" what
+
+let toy ?(zone_base = "z") ?(window = "2*w") ?(tail = "  measure Z q[accBase+1] -> c[61]") () =
+  String.concat "\n"
+    [
+      "params w, nw, addrZone, accBase, top";
+      "";
+      "define zoneBase(z, w, k) = " ^ zone_base;
+      "define zoneStride(w) = 2*w";
+      "";
+      "spec win:";
+      "  requires  0 < w  ∧  zoneBase(z, w, k) + zoneStride(w) ≤ a";
+      "spec program:";
+      "  requires  0 < w  ∧  addrZone + nw*zoneStride(w) ≤ accBase  ∧  accBase + 2 ≤ top";
+      "";
+      "gadget win(z, w, k, a):";
+      "  for 0 <= i < " ^ window ^ ":";
+      "    measure Z q[z+i] Z q[a] -> c[k*2*w+i]";
+      "program[q: top, c: 64]:";
+      "  measure X q[accBase] -> c[60]";
+      "  for 0 <= k < nw:";
+      "    win(addrZone, w, k, accBase) @ id()";
+      tail;
+      "";
+    ]
 
 let point = [ ("w", 2); ("nw", 3); ("addrZone", 1); ("accBase", 13); ("top", 15) ]
 
@@ -56,29 +64,45 @@ let () =
   check "the register shrinks: 15 wires to 7" (r.before = 15 && r.after = 7);
   check "the program header reads the new size" (out.prog_qubits = Some (Gexpr.Lit 7));
   let same = ref 0 and n = 64 in
-  for seed = 1 to n do if records src seed = records out seed then incr same done;
+  for seed = 1 to n do
+    if records src seed = records out seed then incr same
+  done;
   check "seed by seed, the moved program writes the original's records" (!same = n);
   (* control: the first readout one wire off its moved register; the windows then read a |0> wire *)
-  let off = match out.prog_body with
-    | Some (App (MeasP ([ x ], s), rest)) -> { out with prog_body = Some (App (MeasP ([ { x with qubit = Gexpr.Add (x.qubit, Gexpr.Lit 1) } ], s), rest)) }
-    | _ -> out in
+  let off =
+    match out.prog_body with
+    | Some (App (MeasP ([ x ], s), rest)) ->
+        {
+          out with
+          prog_body = Some (App (MeasP ([ { x with qubit = Gexpr.Add (x.qubit, Gexpr.Lit 1) } ], s), rest));
+        }
+    | _ -> out
+  in
   let differ = ref 0 in
-  for seed = 1 to n do if records src seed <> records off seed then incr differ done;
+  for seed = 1 to n do
+    if records src seed <> records off seed then incr differ
+  done;
   check "control: a wire off its register changes the records" (off != out && !differ > 0);
   check "the reservation is restated: nw*zoneStride(w) -> zoneStride(w)"
-    (r.restated = 1 && contains text' "addrZone + zoneStride(w) ≤ accBase" && not (contains text' "nw*zoneStride"));
+    (r.restated = 1
+    && contains text' "addrZone + zoneStride(w) ≤ accBase"
+    && not (contains text' "nw*zoneStride"));
   check "a lone zoneStride(w) is left alone" (contains text' "zoneBase(z, w, k) + zoneStride(w) ≤ a");
   check "one_zone restates every multiplier, spaced or not"
     (fst (Zone_to_use.one_zone "az + nwm * zoneStride(we, wm) ≤ ab ∧ x = nw*zoneStride(w)")
-     = "az + zoneStride(we, wm) ≤ ab ∧ x = zoneStride(w)");
+    = "az + zoneStride(we, wm) ≤ ab ∧ x = zoneStride(w)");
   (* controls *)
   let _, _, out1, r1 = run_pass (toy ~zone_base:"z + k*zoneStride(w)" ()) in
-  check "control: a zoneBase that reads its window leaves the program" (out1.prog_qubits <> Some (Gexpr.Lit 7) && r1.restated = 0);
+  check "control: a zoneBase that reads its window leaves the program"
+    (out1.prog_qubits <> Some (Gexpr.Lit 7) && r1.restated = 0);
   let _, _, out2, r2 = run_pass (toy ~window:"2*w + 1" ()) in
-  check "control: a window past one stride leaves the program" (r2.used = 5 && out2.prog_qubits <> Some (Gexpr.Lit 7));
+  check "control: a window past one stride leaves the program"
+    (r2.used = 5 && out2.prog_qubits <> Some (Gexpr.Lit 7));
   let _, _, out3, r3 = run_pass (toy ~tail:"  measure Z q[14] -> c[61]" ()) in
   check "control: an address that does not go through its base leaves the program"
     (out3.prog_qubits <> Some (Gexpr.Lit 7) && r3.restated = 0);
   check "options off: the pass is not enabled" (not (Zone_to_use.enabled ()));
-  if !fails > 0 then (Printf.printf "zone_to_use: %d failures\n" !fails; exit 1)
+  if !fails > 0 then (
+    Printf.printf "zone_to_use: %d failures\n" !fails;
+    exit 1)
   else print_endline "zone_to_use: all checks passed"

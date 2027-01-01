@@ -20,34 +20,45 @@ let instantiate ~(case : facts) ({ env; requires; quantified; _ } : t) (frames :
   let ctx = Block_goals.context env.goals (facts_of frames @ requires @ case) in
   let few (cl : Requires.clause) =
     let terms = List.length binders + 2 in
-    List.fold_left (fun acc _ -> if acc > 64 then acc else acc * terms) 1 cl.Requires.qvars <= 64 in
+    List.fold_left (fun acc _ -> if acc > 64 then acc else acc * terms) 1 cl.Requires.qvars <= 64
+  in
   let instances (cl : Requires.clause) =
     let rec assign terms = function
-      | [] ->
+      | [] -> (
           let at e = fold (subst_idx terms e) in
-          (match cl.Requires.disj with
-           | [ a ] -> comparison { a with Requires.lhs = at a.Requires.lhs; rhs = at a.Requires.rhs }
-           | _ -> [])
+          match cl.Requires.disj with
+          | [ a ] -> comparison { a with Requires.lhs = at a.Requires.lhs; rhs = at a.Requires.rhs }
+          | _ -> [])
       | (v, bound) :: rest ->
           let h = fold (subst_idx terms bound) in
-          List.concat_map (fun w ->
-            if Block_goals.geq env.goals ctx h (Add (w, Lit 1)) then assign ((v, w) :: terms) rest else [])
-            (binders @ [ Lit 0; fold (Sub (h, Lit 1)) ]) in
-    assign [] cl.Requires.qvars in
+          List.concat_map
+            (fun w ->
+              if Block_goals.geq env.goals ctx h (Add (w, Lit 1)) then assign ((v, w) :: terms) rest else [])
+            (binders @ [ Lit 0; fold (Sub (h, Lit 1)) ])
+    in
+    assign [] cl.Requires.qvars
+  in
   List.concat_map (fun cl -> if few cl then instances cl else []) quantified
 
 let at_loops ?(case : facts = []) (u : t) (frames : frame list) : facts =
-  if u.quantified = [] then []
-  (* under the facts of a case (`cases_prove`) the instances are found afresh *)
+  if u.quantified = [] then [] (* under the facts of a case (`cases_prove`) the instances are found afresh *)
   else if case <> [] then instantiate ~case u frames
   else
-    let key = String.concat "," (List.map (function
-      | Loop (i, _, _, _, _) -> "l" ^ string_of_int i
-      | Guard i -> "g" ^ string_of_int i
-      | Arm (i, _, k) -> Printf.sprintf "a%d:%d" i k) frames) in
+    let key =
+      String.concat ","
+        (List.map
+           (function
+             | Loop (i, _, _, _, _) -> "l" ^ string_of_int i
+             | Guard i -> "g" ^ string_of_int i
+             | Arm (i, _, k) -> Printf.sprintf "a%d:%d" i k)
+           frames)
+    in
     match Hashtbl.find_opt u.instances key with
     | Some r -> r
-    | None -> let r = instantiate ~case u frames in Hashtbl.replace u.instances key r; r
+    | None ->
+        let r = instantiate ~case u frames in
+        Hashtbl.replace u.instances key r;
+        r
 
 (* The cases of the truncated subtractions in the bounds of the loops around a point.  A loop
    bound `min(K, E)` is printed with presences (`1 - (1 - (a - b))`); as a fact it bounds
@@ -61,14 +72,27 @@ let cases_prove (frames : frame list) (goal : facts -> bool) : bool =
   let subs = ref [] in
   let rec walk = function
     | Sub (a, b) ->
-        walk a; walk b;
+        walk a;
+        walk b;
         if a <> Lit 1 && not (List.mem (a, b) !subs) then subs := (a, b) :: !subs
-    | Add (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> walk a; walk b
-    | _ -> () in
-  List.iter (function Loop (_, _, lo, hi, _) -> walk (fold lo); walk (fold hi) | _ -> ()) frames;
+    | Add (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) ->
+        walk a;
+        walk b
+    | _ -> ()
+  in
+  List.iter
+    (function
+      | Loop (_, _, lo, hi, _) ->
+          walk (fold lo);
+          walk (fold hi)
+      | _ -> ())
+    frames;
   let subs = List.rev !subs in
-  subs <> [] && List.length subs <= 3 &&
+  subs <> []
+  && List.length subs <= 3
+  &&
   let rec go case = function
     | [] -> goal case
-    | (a, b) :: rest -> go ((a, Add (b, Lit 1)) :: case) rest && go ((b, a) :: case) rest in
+    | (a, b) :: rest -> go ((a, Add (b, Lit 1)) :: case) rest && go ((b, a) :: case) rest
+  in
   go [] subs

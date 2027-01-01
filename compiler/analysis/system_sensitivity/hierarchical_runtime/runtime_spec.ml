@@ -88,12 +88,19 @@ type service = { sname : string; duration_ns : Q.t }
 type assumption = { aname : string; source : string; text : string }
 type services = { label : string; tick_ns : Q.t; services : service list; assumptions : assumption list }
 type layer = Prog | Qppm | Qec
+
 type spec = {
-  rlabel : string; layer : layer; program : string; inputs : string;
-  services_path : string; bound_ns : Q.t;
-  paper : string option; source : string option;
-  timed : (string * string option) list;  (* macro, the prog layer's service *)
-  reserve : string list; specialize : string list;
+  rlabel : string;
+  layer : layer;
+  program : string;
+  inputs : string;
+  services_path : string;
+  bound_ns : Q.t;
+  paper : string option;
+  source : string option;
+  timed : (string * string option) list; (* macro, the prog layer's service *)
+  reserve : string list;
+  specialize : string list;
   walk : string list;
   decompose : string list;
   split : (string * int) list;
@@ -101,45 +108,58 @@ type spec = {
 
 let lines text =
   String.split_on_char '\n' (String.concat "" (String.split_on_char '\r' text))
-  |> List.map String.trim |> List.filter (( <> ) "")
+  |> List.map String.trim
+  |> List.filter (( <> ) "")
 
 let words s = List.filter (( <> ) "") (String.split_on_char ' ' s)
 
 let exact_ns what = function
   | [ v; "ns" ] ->
       let q = try Q.of_string v with _ -> fail "%s: not an exact number: %s" what v in
-      if not (Q.is_real q) || Q.sign q < 0 then fail "%s: negative or undefined: %s" what v;
+      if (not (Q.is_real q)) || Q.sign q < 0 then fail "%s: negative or undefined: %s" what v;
       q
   | [ _; u ] -> fail "%s: unit %s is not ns" what u
   | _ -> fail "%s: expected `<value> ns`" what
 
 let parse_services text =
   let label = ref None and tick = ref None and services = ref [] and assumptions = ref [] in
-  List.iter (fun line ->
-    match words line with
-    | [ "services"; l ] -> if !label <> None then fail "duplicate services header"; label := Some l
-    | "tick" :: rest ->
-        if !tick <> None then fail "duplicate tick";
-        let t = exact_ns "tick" rest in
-        if Q.sign t <= 0 then fail "tick must be positive";
-        tick := Some t
-    | [ "service"; name; v; "ns" ] ->
-        if List.exists (fun s -> s.sname = name) !services then fail "duplicate service %s" name;
-        services := !services @ [ { sname = name; duration_ns = exact_ns ("service " ^ name) [ v; "ns" ] } ]
-    | "service" :: name :: _ -> fail "service %s: expected `service <name> <value> ns`" name
-    | "assumption" :: name :: "source" :: src :: "text" :: _ ->
-        let i = (try Str.search_forward (Str.regexp_string " text ") line 0 with Not_found -> fail "assumption %s" name) in
-        if List.exists (fun a -> a.aname = name) !assumptions then fail "duplicate assumption %s" name;
-        assumptions := !assumptions @ [ { aname = name; source = src; text = String.sub line (i + 6) (String.length line - i - 6) } ]
-    | w :: _ -> fail "unknown services line: %s" w
-    | [] -> ()) (lines text);
+  List.iter
+    (fun line ->
+      match words line with
+      | [ "services"; l ] ->
+          if !label <> None then fail "duplicate services header";
+          label := Some l
+      | "tick" :: rest ->
+          if !tick <> None then fail "duplicate tick";
+          let t = exact_ns "tick" rest in
+          if Q.sign t <= 0 then fail "tick must be positive";
+          tick := Some t
+      | [ "service"; name; v; "ns" ] ->
+          if List.exists (fun s -> s.sname = name) !services then fail "duplicate service %s" name;
+          services := !services @ [ { sname = name; duration_ns = exact_ns ("service " ^ name) [ v; "ns" ] } ]
+      | "service" :: name :: _ -> fail "service %s: expected `service <name> <value> ns`" name
+      | "assumption" :: name :: "source" :: src :: "text" :: _ ->
+          let i =
+            try Str.search_forward (Str.regexp_string " text ") line 0
+            with Not_found -> fail "assumption %s" name
+          in
+          if List.exists (fun a -> a.aname = name) !assumptions then fail "duplicate assumption %s" name;
+          assumptions :=
+            !assumptions
+            @ [ { aname = name; source = src; text = String.sub line (i + 6) (String.length line - i - 6) } ]
+      | w :: _ -> fail "unknown services line: %s" w
+      | [] -> ())
+    (lines text);
   let label = match !label with Some l -> l | None -> fail "missing services header" in
   let tick_ns = match !tick with Some t -> t | None -> fail "missing tick" in
   if !services = [] then fail "no services";
-  List.iter (fun s ->
-    let t = Q.div s.duration_ns tick_ns in
-    if not (Z.equal (Q.den t) Z.one) then fail "service %s: %s ns is not a whole number of %s-ns ticks"
-      s.sname (Q.to_string s.duration_ns) (Q.to_string tick_ns)) !services;
+  List.iter
+    (fun s ->
+      let t = Q.div s.duration_ns tick_ns in
+      if not (Z.equal (Q.den t) Z.one) then
+        fail "service %s: %s ns is not a whole number of %s-ns ticks" s.sname (Q.to_string s.duration_ns)
+          (Q.to_string tick_ns))
+    !services;
   { label; tick_ns; services = !services; assumptions = !assumptions }
 
 (* A `.success` file states the paper's own success model, the first rows of
@@ -169,10 +189,16 @@ let parse_services text =
 
 type rounding = { mode : [ `Up | `Down | `Nearest ]; step : Q.t }
 type cited = { value : Q.t; csource : string; ctext : string }
+
 type located = {
-  count : Q.t; rate : Q.t; rule : [ `Union | `Product ]; rounded : rounding option;
-  lsource : string; ltext : string;
+  count : Q.t;
+  rate : Q.t;
+  rule : [ `Union | `Product ];
+  rounded : rounding option;
+  lsource : string;
+  ltext : string;
 }
+
 type success_model = {
   slabel : string;
   reported : cited option;
@@ -184,26 +210,43 @@ type success_model = {
 }
 
 let parse_success text =
-  let label = ref None and reported = ref None and reported_rounding = ref None and attempt = ref None
-  and idle = ref None and locations = ref [] and factors = ref [] in
+  let label = ref None
+  and reported = ref None
+  and reported_rounding = ref None
+  and attempt = ref None
+  and idle = ref None
+  and locations = ref []
+  and factors = ref [] in
   let rational what v = try Q.of_string v with _ -> fail "%s: %s is not an exact rational" what v in
   let cite what line =
     match Str.search_forward (Str.regexp " source \\([^ ]+\\) text ") line 0 with
-    | _ -> let src = Str.matched_group 1 line in
-        let t = Str.match_end () in src, String.sub line t (String.length line - t)
-    | exception Not_found -> fail "%s: expected `source <citation> text <text>`" what in
+    | _ ->
+        let src = Str.matched_group 1 line in
+        let t = Str.match_end () in
+        (src, String.sub line t (String.length line - t))
+    | exception Not_found -> fail "%s: expected `source <citation> text <text>`" what
+  in
   (* A rate lies in [0, 1); a factor or a success in (0, 1]. *)
   let unit_interval what v ~closed_low =
     let out = if closed_low then Q.sign v < 0 || Q.geq v Q.one else Q.sign v <= 0 || Q.gt v Q.one in
-    if out then fail "%s out of range: %s" what (Q.to_string v) in
-  let once what r v = if !r <> None then fail "duplicate %s" what; r := Some v in
+    if out then fail "%s out of range: %s" what (Q.to_string v)
+  in
+  let once what r v =
+    if !r <> None then fail "duplicate %s" what;
+    r := Some v
+  in
   let rounding what mode step =
-    let mode = match mode with
-      | "up" -> `Up | "down" -> `Down | "nearest" -> `Nearest
-      | m -> fail "%s: rounding %s is not up, down or nearest" what m in
+    let mode =
+      match mode with
+      | "up" -> `Up
+      | "down" -> `Down
+      | "nearest" -> `Nearest
+      | m -> fail "%s: rounding %s is not up, down or nearest" what m
+    in
     let step = rational what step in
     if Q.sign step <= 0 then fail "%s: the rounding step must be positive" what;
-    { mode; step } in
+    { mode; step }
+  in
   (* <count> at <rate> by <rule> [rounded <mode> <step>] source ... *)
   let located what rest line =
     match rest with
@@ -211,51 +254,72 @@ let parse_success text =
         let count = rational what count and rate = rational what rate in
         if Q.sign count < 0 then fail "%s: negative count" what;
         unit_interval (what ^ " rate") rate ~closed_low:true;
-        let rule = match rule with
-          | "union" -> `Union | "product" -> `Product
-          | r -> fail "%s: the rule %s is not union or product" what r in
-        let rounded = match tail with
+        let rule =
+          match rule with
+          | "union" -> `Union
+          | "product" -> `Product
+          | r -> fail "%s: the rule %s is not union or product" what r
+        in
+        let rounded =
+          match tail with
           | "rounded" :: mode :: step :: "source" :: _ -> Some (rounding what mode step)
           | "source" :: _ -> None
-          | _ -> fail "%s: expected `[rounded <mode> <step>] source <citation> text <text>`" what in
-        let lsource, ltext = cite what line in { count; rate; rule; rounded; lsource; ltext }
-    | _ -> fail "%s: expected `<count> at <rate> by union|product`" what in
-  List.iter (fun line ->
-    match words line with
-    | [ "success"; l ] -> once "success header" label l
-    | "reported" :: v :: tail ->
-        let value = rational "reported" v in
-        unit_interval "reported success" value ~closed_low:false;
-        (match tail with
-         | "rounding" :: "error" :: mode :: step :: "source" :: _ ->
-             once "reported rounding" reported_rounding (rounding "reported" mode step)
-         | "source" :: _ -> ()
-         | _ -> fail "reported: expected `[rounding error <mode> <step>] source <citation> text <text>`");
-        let csource, ctext = cite "reported" line in once "reported" reported { value; csource; ctext }
-    | "attempt" :: v :: "ns" :: "source" :: _ ->
-        let value = rational "attempt" v in
-        if Q.sign value <= 0 then fail "attempt must be positive";
-        let csource, ctext = cite "attempt" line in once "attempt" attempt { value; csource; ctext }
-    | "idle" :: rest -> once "idle" idle (located "idle" rest line)
-    | "locations" :: rest -> locations := !locations @ [ located "locations" rest line ]
-    | "factor" :: v :: "source" :: _ ->
-        let value = rational "factor" v in
-        unit_interval "factor" value ~closed_low:false;
-        let csource, ctext = cite "factor" line in factors := !factors @ [ { value; csource; ctext } ]
-    | w :: _ -> fail "unknown success line: %s" w
-    | [] -> ()) (lines text);
+          | _ -> fail "%s: expected `[rounded <mode> <step>] source <citation> text <text>`" what
+        in
+        let lsource, ltext = cite what line in
+        { count; rate; rule; rounded; lsource; ltext }
+    | _ -> fail "%s: expected `<count> at <rate> by union|product`" what
+  in
+  List.iter
+    (fun line ->
+      match words line with
+      | [ "success"; l ] -> once "success header" label l
+      | "reported" :: v :: tail ->
+          let value = rational "reported" v in
+          unit_interval "reported success" value ~closed_low:false;
+          (match tail with
+          | "rounding" :: "error" :: mode :: step :: "source" :: _ ->
+              once "reported rounding" reported_rounding (rounding "reported" mode step)
+          | "source" :: _ -> ()
+          | _ -> fail "reported: expected `[rounding error <mode> <step>] source <citation> text <text>`");
+          let csource, ctext = cite "reported" line in
+          once "reported" reported { value; csource; ctext }
+      | "attempt" :: v :: "ns" :: "source" :: _ ->
+          let value = rational "attempt" v in
+          if Q.sign value <= 0 then fail "attempt must be positive";
+          let csource, ctext = cite "attempt" line in
+          once "attempt" attempt { value; csource; ctext }
+      | "idle" :: rest -> once "idle" idle (located "idle" rest line)
+      | "locations" :: rest -> locations := !locations @ [ located "locations" rest line ]
+      | "factor" :: v :: "source" :: _ ->
+          let value = rational "factor" v in
+          unit_interval "factor" value ~closed_low:false;
+          let csource, ctext = cite "factor" line in
+          factors := !factors @ [ { value; csource; ctext } ]
+      | w :: _ -> fail "unknown success line: %s" w
+      | [] -> ())
+    (lines text);
   let slabel = match !label with Some l -> l | None -> fail "missing success header" in
-  { slabel; reported = !reported; reported_rounding = !reported_rounding; attempt_ns = !attempt;
-    idle = !idle; locations = !locations; factors = !factors }
+  {
+    slabel;
+    reported = !reported;
+    reported_rounding = !reported_rounding;
+    attempt_ns = !attempt;
+    idle = !idle;
+    locations = !locations;
+    factors = !factors;
+  }
 
 (* [x] rounded to a multiple of [r.step]. *)
 let round_to (r : rounding) x =
   let k = Q.div x r.step in
   let n = Q.num k and d = Q.den k in
-  let z = match r.mode with
+  let z =
+    match r.mode with
     | `Up -> Z.cdiv n d
     | `Down -> Z.fdiv n d
-    | `Nearest -> Z.fdiv (Z.add (Z.mul n (Z.of_int 2)) d) (Z.mul d (Z.of_int 2)) in
+    | `Nearest -> Z.fdiv (Z.add (Z.mul n (Z.of_int 2)) d) (Z.mul d (Z.of_int 2))
+  in
   Q.mul (Q.of_bigint z) r.step
 
 (* The paper's own formula over its stated lines: the product of each line's
@@ -265,76 +329,155 @@ let round_to (r : rounding) x =
    (exact; a product line not rounded by the paper is its float value). *)
 let paper_success (m : success_model) =
   let survival (l : located) =
-    let s = match l.rule with
+    let s =
+      match l.rule with
       | `Union -> Q.sub Q.one (Q.mul l.count l.rate)
-      | `Product -> Q.of_float (exp (Q.to_float l.count *. Float.log1p (-. Q.to_float l.rate))) in
+      | `Product -> Q.of_float (exp (Q.to_float l.count *. Float.log1p (-.Q.to_float l.rate)))
+    in
     let printed = match l.rounded with Some r -> round_to r s | None -> s in
-    Q.to_float s, printed in
+    (Q.to_float s, printed)
+  in
   let lines = (match m.idle with Some l -> [ l ] | None -> []) @ m.locations in
-  let raw, printed = List.fold_left (fun (a, b) l -> let x, y = survival l in a *. x, Q.mul b y)
-      (1., Q.one) lines in
+  let raw, printed =
+    List.fold_left
+      (fun (a, b) l ->
+        let x, y = survival l in
+        (a *. x, Q.mul b y))
+      (1., Q.one) lines
+  in
   let f = List.fold_left (fun a (c : cited) -> Q.mul a c.value) Q.one m.factors in
   let raw = raw *. Q.to_float f and printed = Q.mul printed f in
-  let printed = match m.reported_rounding with
+  let printed =
+    match m.reported_rounding with
     | Some r -> Q.sub Q.one (round_to r (Q.sub Q.one printed))
-    | None -> printed in
-  raw, printed
+    | None -> printed
+  in
+  (raw, printed)
 
 let parse_spec text =
-  let get key = List.filter_map (fun l -> match words l with k :: rest when k = key -> Some rest | _ -> None) (lines text) in
-  let one key = match get key with
+  let get key =
+    List.filter_map
+      (fun l -> match words l with k :: rest when k = key -> Some rest | _ -> None)
+      (lines text)
+  in
+  let one key =
+    match get key with
     | [ [ v ] ] -> v
     | [] -> fail "missing %s" key
     | [ _ ] -> fail "%s takes one value" key
-    | _ -> fail "duplicate %s" key in
-  List.iter (fun l -> match words l with
-    | k :: _ when List.mem k [ "runtime"; "layer"; "program"; "inputs"; "services"; "bound";
-        "paper"; "source"; "timed"; "reserve"; "specialize"; "walk"; "decompose"; "split" ] -> ()
-    | k :: _ -> fail "unknown runtime-spec line: %s" k
-    | [] -> ()) (lines text);
-  let optional key = match get key with
-    | [] -> None | [ [ v ] ] -> Some v | [ _ ] -> fail "%s takes one value" key | _ -> fail "duplicate %s" key in
+    | _ -> fail "duplicate %s" key
+  in
+  List.iter
+    (fun l ->
+      match words l with
+      | k :: _
+        when List.mem k
+               [
+                 "runtime";
+                 "layer";
+                 "program";
+                 "inputs";
+                 "services";
+                 "bound";
+                 "paper";
+                 "source";
+                 "timed";
+                 "reserve";
+                 "specialize";
+                 "walk";
+                 "decompose";
+                 "split";
+               ] ->
+          ()
+      | k :: _ -> fail "unknown runtime-spec line: %s" k
+      | [] -> ())
+    (lines text);
+  let optional key =
+    match get key with
+    | [] -> None
+    | [ [ v ] ] -> Some v
+    | [ _ ] -> fail "%s takes one value" key
+    | _ -> fail "duplicate %s" key
+  in
   let each key = List.map (function [ v ] -> v | _ -> fail "%s takes one value" key) (get key) in
-  let timed = List.map (function
-    | [ m ] -> m, None
-    | [ m; service ] -> m, Some service
-    | _ -> fail "timed takes a macro and an optional service") (get "timed") in
+  let timed =
+    List.map
+      (function
+        | [ m ] -> (m, None)
+        | [ m; service ] -> (m, Some service)
+        | _ -> fail "timed takes a macro and an optional service")
+      (get "timed")
+  in
   let rec duplicate = function a :: rest -> List.mem a rest || duplicate rest | [] -> false in
   if duplicate (List.map fst timed) then fail "a macro is timed twice";
   let reserve = each "reserve" in
   if duplicate reserve then fail "a table is reserved twice";
-  let walk = List.map (function
-    | [ o ] -> o
-    | [ "one-record"; g ] -> "one-record " ^ g
-    | _ -> fail "walk takes one option (one-record takes a gadget)") (get "walk") in
-  List.iter (fun o -> if not (List.mem o [ "marks"; "wide-parities"; "wide-inputs"; "free-table-indices"; "loop-runs"; "shared-calls" ]
-      || String.starts_with ~prefix:"one-record " o) then
-    fail "unknown walk option %s" o) walk;
+  let walk =
+    List.map
+      (function
+        | [ o ] -> o
+        | [ "one-record"; g ] -> "one-record " ^ g
+        | _ -> fail "walk takes one option (one-record takes a gadget)")
+      (get "walk")
+  in
+  List.iter
+    (fun o ->
+      if
+        not
+          (List.mem o
+             [ "marks"; "wide-parities"; "wide-inputs"; "free-table-indices"; "loop-runs"; "shared-calls" ]
+          || String.starts_with ~prefix:"one-record " o)
+      then fail "unknown walk option %s" o)
+    walk;
   if duplicate walk then fail "a walk option is given twice";
-  if List.length (List.filter (String.starts_with ~prefix:"one-record ") walk) > 1 then fail "one-record is given twice";
+  if List.length (List.filter (String.starts_with ~prefix:"one-record ") walk) > 1 then
+    fail "one-record is given twice";
   let decompose = each "decompose" in
   if duplicate decompose then fail "a gadget is decomposed twice";
-  let split = List.map (function
-    | [ g; d ] -> (match int_of_string_opt d with
-        | Some k when k >= 1 -> g, k
-        | _ -> fail "split %s takes a loop depth of at least 1" g)
-    | _ -> fail "split takes a gadget and a loop depth") (get "split") in
+  let split =
+    List.map
+      (function
+        | [ g; d ] -> (
+            match int_of_string_opt d with
+            | Some k when k >= 1 -> (g, k)
+            | _ -> fail "split %s takes a loop depth of at least 1" g)
+        | _ -> fail "split takes a gadget and a loop depth")
+      (get "split")
+  in
   if duplicate (List.map fst split) then fail "a gadget is split twice";
-  let layer = match one "layer" with
-    | "prog" -> Prog | "qppm" -> Qppm | "qec" -> Qec
-    | l -> fail "unknown layer %s" l in
+  let layer =
+    match one "layer" with "prog" -> Prog | "qppm" -> Qppm | "qec" -> Qec | l -> fail "unknown layer %s" l
+  in
   if layer <> Qppm && List.exists (String.starts_with ~prefix:"one-record ") walk then
     fail "one-record is a walk option of PPM stages";
-  let bound_ns = match get "bound" with
+  let bound_ns =
+    match get "bound" with
     | [ v ] -> exact_ns "bound" v
-    | [] -> fail "missing bound" | _ -> fail "duplicate bound" in
-  { rlabel = one "runtime"; layer; program = one "program"; inputs = one "inputs";
-    services_path = one "services"; bound_ns;
-    paper = optional "paper"; source = optional "source"; timed; reserve; specialize = each "specialize"; walk; decompose; split }
+    | [] -> fail "missing bound"
+    | _ -> fail "duplicate bound"
+  in
+  {
+    rlabel = one "runtime";
+    layer;
+    program = one "program";
+    inputs = one "inputs";
+    services_path = one "services";
+    bound_ns;
+    paper = optional "paper";
+    source = optional "source";
+    timed;
+    reserve;
+    specialize = each "specialize";
+    walk;
+    decompose;
+    split;
+  }
 
 (* The root of `walk one-record <gadget>`, if the spec gives one. *)
 let one_record spec =
-  List.find_map (fun o -> match String.split_on_char ' ' o with [ "one-record"; g ] -> Some g | _ -> None) spec.walk
+  List.find_map
+    (fun o -> match String.split_on_char ' ' o with [ "one-record"; g ] -> Some g | _ -> None)
+    spec.walk
 
 let ticks (s : services) what ns =
   let t = Q.div ns s.tick_ns in
@@ -343,7 +486,8 @@ let ticks (s : services) what ns =
 
 let find (s : services) name =
   match List.find_opt (fun x -> x.sname = name) s.services with
-  | Some x -> x | None -> fail "services %s declare no %s" s.label name
+  | Some x -> x
+  | None -> fail "services %s declare no %s" s.label name
 
 (* The Source_events service for a declared one: a duration, nothing else. *)
 let event_service (s : services) name : Event_services.service =

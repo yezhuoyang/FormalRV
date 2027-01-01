@@ -18,6 +18,7 @@ open Packed_items
    of re-deriving a closed form in the rank at every level.  Every call to such a unit,
    its own self calls included, carries the extra argument. *)
 let span_formal = "rv_span"
+
 let call_args ctx (name : string) (args : idx list) : idx list =
   if Hashtbl.mem Sysc_alloc.recursions name then args @ [ callee_span ctx name args ] else args
 
@@ -27,30 +28,31 @@ let batched_request ctx (base : idx) (n : idx) (at : idx) : S.prog * idx =
   let limit = ctx.batch_limit in
   let jobs = Ancilla_prepare.jobs n limit in
   let binder = fresh ctx "rv_batch" in
-  (Ancilla_prepare.make ~count:n ~base ~at ~limit ~latency_ns:ctx.m.M.reset_ns ~binder,
-   fold (Mul (jobs, Lit ctx.m.M.reset_ns)))
+  ( Ancilla_prepare.make ~count:n ~base ~at ~limit ~latency_ns:ctx.m.M.reset_ns ~binder,
+    fold (Mul (jobs, Lit ctx.m.M.reset_ns)) )
 
 (* `finish - base` where `finish` was built by adding to `base`: the terms of
    base's sum are removed from finish's (a shared term by physical identity, else
    syntactically) and the literal parts subtracted.  When every term of base
    occurs in finish and the literals do not underflow, the result is exactly the
    difference; otherwise the truncated subtraction is kept. *)
-let relative_span (finish : idx) (base : idx) : idx = prof "relative_span" @@ fun () ->
-  let rec spine e acc = match e with
-    | Add (a, b) -> spine a (spine b acc)
-    | e -> e :: acc in
-  let split es = List.fold_left (fun (c, ts) e -> match e with
-    | Lit n -> (c + n, ts) | e -> (c, e :: ts)) (0, []) es in
+let relative_span (finish : idx) (base : idx) : idx =
+  prof "relative_span" @@ fun () ->
+  let rec spine e acc = match e with Add (a, b) -> spine a (spine b acc) | e -> e :: acc in
+  let split es =
+    List.fold_left (fun (c, ts) e -> match e with Lit n -> (c + n, ts) | e -> (c, e :: ts)) (0, []) es
+  in
   let fc, fts = split (spine (fold finish) []) and bc, bts = split (spine (fold base) []) in
   let rec remove t = function
     | [] -> None
     | x :: rest when x == t || Gexpr.equal_shared x t -> Some rest
-    | x :: rest -> Option.map (fun r -> x :: r) (remove t rest) in
-  let rest = List.fold_left (fun acc t -> match acc with
-    | None -> None | Some l -> remove t l) (Some fts) bts in
+    | x :: rest -> Option.map (fun r -> x :: r) (remove t rest)
+  in
+  let rest =
+    List.fold_left (fun acc t -> match acc with None -> None | Some l -> remove t l) (Some fts) bts
+  in
   match rest with
-  | Some rest when fc >= bc ->
-      clean (List.fold_left (fun a t -> Add (a, t)) (Lit (fc - bc)) rest)
+  | Some rest when fc >= bc -> clean (List.fold_left (fun a t -> Add (a, t)) (Lit (fc - bc)) rest)
   | _ -> clean (Sub (finish, base))
 
 (* A listing sequence as a balanced tree: `Seq` is associative and the printer flattens
@@ -61,7 +63,10 @@ let balanced_seq (ps : S.prog list) : S.prog =
   let rec go lo hi =
     if hi - lo = 0 then S.Skip
     else if hi - lo = 1 then a.(lo)
-    else let mid = (lo + hi) / 2 in S.Seq (go lo mid, go mid hi) in
+    else
+      let mid = (lo + hi) / 2 in
+      S.Seq (go lo mid, go mid hi)
+  in
   go 0 (Array.length a)
 
 (* A loop whose body is one dispatch on a listing table read at a position that moves
@@ -69,26 +74,27 @@ let balanced_seq (ps : S.prog list) : S.prog =
    arms' spans at the same position (registered as a listing table). *)
 let declared_step ctx (v : string) (body : prog) : idx option =
   match List.filter (fun p -> p <> Skip) (items body) with
-  | [ Cases (Arr (t, pos), arms) ] when List.mem v (expr_vars pos)
-                                    && Hashtbl.mem Sys_ast.listing_tables t ->
+  | [ Cases (Arr (t, pos), arms) ] when List.mem v (expr_vars pos) && Hashtbl.mem Sys_ast.listing_tables t ->
       let arm_span (_, arm) =
         match List.filter (fun p -> p <> Skip) (items arm) with
-        | [ Call (name, args) ] ->
-            (match fold (callee_span ctx name args) with Lit k -> Some k | _ -> None)
+        | [ Call (name, args) ] -> (
+            match fold (callee_span ctx name args) with Lit k -> Some k | _ -> None)
         | [] -> Some 0
-        | _ -> None in
+        | _ -> None
+      in
       let spans = List.map (fun (c, a) -> (c, arm_span (c, a))) arms in
       if List.exists (fun (_, s) -> s = None) spans then None
       else begin
         let entries = Hashtbl.find Sys_ast.listing_tables t in
         let name = t ^ "Step" in
         if not (Hashtbl.mem Sys_ast.listing_tables name) then
-          Sys_ast.register_table name (Array.map (fun c ->
-            match List.assoc_opt c spans with Some (Some s) -> max s 1 | _ -> 0) entries);
+          Sys_ast.register_table name
+            (Array.map
+               (fun c -> match List.assoc_opt c spans with Some (Some s) -> max s 1 | _ -> 0)
+               entries);
         Some (Arr (name, pos))
       end
   | _ -> None
-
 
 (* Loop pipelining (optimization `pipeline-loops`, design 4.6a)
 
@@ -142,20 +148,31 @@ let windows : (string, (int * int) array) Hashtbl.t = Hashtbl.create 16
    for it at the guard, the VM reads it where the body's first statement starts, which the late
    pass may have moved after the guard's start, so a window closed at the guard's start would let
    a later trip rewrite the selector before that read. *)
-let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log : (access list * int * int) list)
-    : (int * int) array =
+let entry_windows ?(opens : access list = []) (fps : fp list) (span : int)
+    (log : (access list * int * int) list) : (int * int) array =
   let entries = Array.of_list (List.map (fun f -> (f, Linear_terms.span_of f.fbase f.flen)) fps) in
   let win = Array.make (Array.length entries) (span, 0) in
-  let widen i a b = let lo, hi = win.(i) in win.(i) <- (min lo a, max hi b) in
+  let widen i a b =
+    let lo, hi = win.(i) in
+    win.(i) <- (min lo a, max hi b)
+  in
   (* [meet x k]: k on every entry the access x may touch: those of its signature that overlap it,
      or every entry of its space when none is, or when its length is symbolic *)
   let meet (x : access) (k : int -> unit) =
     let own = ref false in
-    Array.iteri (fun i ((f : fp), sp) ->
-      if x.space = f.fspace && x.sp.Linear_terms.sig_ = sp.Linear_terms.sig_ && Address_separation.may_overlap x.sp sp then
-        (own := true; k i)) entries;
-    if not !own || x.sp.Linear_terms.len = None then
-      Array.iteri (fun i ((f : fp), _) -> if x.space = f.fspace then k i) entries in
+    Array.iteri
+      (fun i ((f : fp), sp) ->
+        if
+          x.space = f.fspace
+          && x.sp.Linear_terms.sig_ = sp.Linear_terms.sig_
+          && Address_separation.may_overlap x.sp sp
+        then (
+          own := true;
+          k i))
+      entries;
+    if (not !own) || x.sp.Linear_terms.len = None then
+      Array.iteri (fun i ((f : fp), _) -> if x.space = f.fspace then k i) entries
+  in
   List.iter (fun (acc, a, b) -> List.iter (fun x -> meet x (fun i -> widen i a b)) acc) log;
   let win = Array.map (fun (lo, hi) -> if lo > hi then (0, span) else (lo, hi)) win in
   List.iter (fun x -> meet x (fun i -> win.(i) <- (0, snd win.(i)))) opens;
@@ -177,21 +194,22 @@ let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log 
    `gwin_depth`: the value of `win_depth` at which the body's items are logged (-1: no guard is
    being packed). *)
 let guard_windows = ref false
+
 (* `guard-cuts` (feature closure, C-react): a guard on one record band (the parity of its
    bits) is never packed as a segment item; it is a barrier, so nothing of its unit overlaps it: everything before it has finished
    when it starts and everything after it starts when it has finished.  A reactive run that skips it
    (the VM's `--reactive-uniform`, docs/design/VM_REACTIVE_EXPECTED_TIME.md) then starts what follows
    earlier.  The worst case can only lengthen; off by default. *)
 let guard_cuts = ref false
-let one_band_guard (bs : band list) = match bs with
-  | [ BA _ ] | [ BS _ ] -> true
-  | _ -> false
+let one_band_guard (bs : band list) = match bs with [ BA _ ] | [ BS _ ] -> true | _ -> false
+
 (* `case-windows`: a `case`, or a presence loop, of a span that is a number is a segment item like a
    packed guard: its footprint the union of its arms', its span the longest arm's, each footprint
    entry used only in the window its arms use it.  Without it a `case` is a barrier, so trips whose
    arms touch different blocks run one after another.  Whether two arms of two trips may overlap
    stays the prover's and the VM's question.  (A span that is not a number: `shape-copies`.) *)
 let case_windows = ref false
+
 (* `call-windows`: a packed call's accesses are placed at their windows (`windows`, a callee's
    contract when every time in it is a number), not over the callee's whole span: a later call that
    shares a block with an earlier one starts as soon as the earlier one's last use of that block has
@@ -203,7 +221,6 @@ let gwin_depth = ref (-1)
 let gwin_item : prog option ref = ref None
 let gwin_log : (access list * idx * idx) list ref = ref []
 let gwin_ok = ref true
-
 let pipeline_loops = ref false
 
 (* The variables that the trip counts of the loops pipelined so far in a body read.  The VM
@@ -250,8 +267,10 @@ let rec vars_outside_pow (e : idx) : string list =
    re-checks that closed form when the copies would be many. *)
 let adaptive_pitch = ref false
 let adaptive_cap = ref max_int
+
 (* the loops enclosing the body being scheduled, innermost first: index, bounds *)
 let enclosing_loops : (string * idx * idx) list ref = ref []
+
 let with_enclosing (v : string) (lo : idx) (hi : idx) (k : unit -> 'a) : 'a =
   let saved = !enclosing_loops in
   enclosing_loops := (v, lo, hi) :: saved;
@@ -259,11 +278,13 @@ let with_enclosing (v : string) (lo : idx) (hi : idx) (k : unit -> 'a) : 'a =
 
 (* `derive-contracts`: the unit's instance box with the ranges of the enclosing loops. *)
 let loop_env () : Sysc_box.env =
-  List.fold_left (fun env (v, lo, hi) ->
-    let (l, _) = Sysc_box.eval env lo and (_, h) = Sysc_box.eval env hi in
-    (v, (l, Option.map (fun x -> max l (x - 1)) h)) :: env) !box_env (List.rev !enclosing_loops)
+  List.fold_left
+    (fun env (v, lo, hi) ->
+      let l, _ = Sysc_box.eval env lo and _, h = Sysc_box.eval env hi in
+      (v, (l, Option.map (fun x -> max l (x - 1)) h)) :: env)
+    !box_env (List.rev !enclosing_loops)
 
-let () = peak_box := (fun e -> Sysc_box.upper (loop_env ()) e)
+let () = peak_box := fun e -> Sysc_box.upper (loop_env ()) e
 
 (* `bounded-peaks`: a symbolic size met inside loops, as a term of the unit's peak expression:
    a size that reads an enclosing loop's index is taken at its upper end over the loops' ranges,
@@ -276,10 +297,13 @@ let sym_term (n : idx) : idx option =
   let bound e =
     if List.exists (fun v -> List.mem v loopvars) (expr_vars e) then
       Option.map (fun k -> Lit k) (Sysc_box.upper env e)
-    else Some e in
-  List.fold_left (fun acc (_, lo, hi) -> match acc with
-    | None -> None
-    | Some a -> Option.map (fun c -> fold (Mul (c, a))) (bound (fold (Sub (hi, lo)))))
+    else Some e
+  in
+  List.fold_left
+    (fun acc (_, lo, hi) ->
+      match acc with
+      | None -> None
+      | Some a -> Option.map (fun c -> fold (Mul (c, a))) (bound (fold (Sub (hi, lo)))))
     (bound n) !enclosing_loops
 
 (* `derive-contracts` (C1.3): an operation of symbolic demand, placed alone, charged in the printed
@@ -292,8 +316,11 @@ let printed_symbolic ctx (o : op) =
     let d = M.zero_services () in
     let classical what bits dur =
       match ub bits with
-      | Some b -> d.(3) <- (if b = 0 then 0 else M.rate b dur); raise_printed d
-      | None -> printed_mark [ 3 ] what in
+      | Some b ->
+          d.(3) <- (if b = 0 then 0 else M.rate b dur);
+          raise_printed d
+      | None -> printed_mark [ 3 ] what
+    in
     match o with
     | Frame (bs, _) -> classical "pauli_frame_update" (bits_of bs) m.M.frame_ns
     | Parity (_, _, _, _, _, bits) -> classical "parity_record" (fold (Add (bits, Lit 1))) m.M.frame_ns
@@ -303,16 +330,19 @@ let printed_symbolic ctx (o : op) =
            input rate, else the input phase, which is sized to that rate *)
         let cap = decode_cap m in
         d.(2) <- 1;
-        d.(3) <- (match ub (bits_of bs) with
+        d.(3) <-
+          (match ub (bits_of bs) with
           | Some 0 -> 0
           (* the latency only grows with the width, so the narrowest band's is the rate's bound *)
           | Some b -> min cap (M.rate b (M.decode_latency m 0))
           | None -> cap);
         raise_printed d
-    | ReqA (_, n, _) ->
-        (match ub n with
-         | Some k -> d.(5) <- (if k = 0 then 0 else M.rate k m.M.reset_ns); raise_printed d
-         | None -> printed_mark [ 5 ] "request_ancilla")
+    | ReqA (_, n, _) -> (
+        match ub n with
+        | Some k ->
+            d.(5) <- (if k = 0 then 0 else M.rate k m.M.reset_ns);
+            raise_printed d
+        | None -> printed_mark [ 5 ] "request_ancilla")
     | _ -> printed_mark [ 0; 1; 2; 3; 4; 5 ] "operation"
   end
 
@@ -365,8 +395,27 @@ let pack_loops = ref false
 let barrier_calls = ref 0
 
 let reset () =
-  guard_windows := false; guard_cuts := false; case_windows := false; call_windows := false; gwin_depth := (-1);
-  gwin_item := None; gwin_log := []; gwin_ok := true; win_depth := 0; win_item := None; win_log := [];
-  win_ok := true; Hashtbl.reset windows; pipeline_loops := false; pipelined_inside := []; pipelined_plain := [];
-  adaptive_pitch := false; adaptive_cap := max_int; enclosing_loops := []; independent_trips := false;
-  trips_cap := max_int; trip_conditions := []; pack_loops := false; barrier_calls := 0
+  guard_windows := false;
+  guard_cuts := false;
+  case_windows := false;
+  call_windows := false;
+  gwin_depth := -1;
+  gwin_item := None;
+  gwin_log := [];
+  gwin_ok := true;
+  win_depth := 0;
+  win_item := None;
+  win_log := [];
+  win_ok := true;
+  Hashtbl.reset windows;
+  pipeline_loops := false;
+  pipelined_inside := [];
+  pipelined_plain := [];
+  adaptive_pitch := false;
+  adaptive_cap := max_int;
+  enclosing_loops := [];
+  independent_trips := false;
+  trips_cap := max_int;
+  trip_conditions := [];
+  pack_loops := false;
+  barrier_calls := 0

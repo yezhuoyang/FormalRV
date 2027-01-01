@@ -15,34 +15,57 @@ let budget = 4_000
 let copy_name name args = String.concat "!" (name :: List.map string_of_int args)
 
 (** The program so; [None] when a bound, a condition or an argument is not a number, when a gadget calls
-    itself, and when there are more than [budget] statements.  A gadget that no call reaches stays as it is:
+    itself, and when there are more than [budget] statements. A gadget that no call reaches stays as it is:
     the words of the rotations are such, which the next stage calls. *)
 let apply (file : qppm_file) : qppm_file option =
   let left = ref budget and copies = ref [] and opened = ref [] in
-  let one p = decr left; if !left < 0 then raise Index_range.Unknown; p in
-  let join a b = match a, b with Nop, p | p, Nop -> p | _ -> App (a, b) in
+  let one p =
+    decr left;
+    if !left < 0 then raise Index_range.Unknown;
+    p
+  in
+  let join a b = match (a, b) with Nop, p | p, Nop -> p | _ -> App (a, b) in
   let guarded c = function Nop -> Nop | b -> one (c b) in
   let rec run env p : ast =
     let number = Index_range.value env in
     let at e = fold (subst_idx (List.map (fun (v, n) -> (v, Lit n)) env) (of_gexpr e)) in
     let site (c : csite) = { c with cidx = at c.cidx } in
     let trips v first count nth b =
-      let rec from k = if k >= count then Nop else (let trip = run ((v, nth first k) :: env) b in decr left; join trip (from (k + 1))) in
-      if count > budget then raise Index_range.Unknown else from 0 in
+      let rec from k =
+        if k >= count then Nop
+        else
+          let trip = run ((v, nth first k) :: env) b in
+          decr left;
+          join trip (from (k + 1))
+      in
+      if count > budget then raise Index_range.Unknown else from 0
+    in
     match p with
-    | App (a, b) -> let a = run env a in join a (run env b)
+    | App (a, b) ->
+        let a = run env a in
+        join a (run env b)
     | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) ->
-        let first = number lo in trips v first (number hi - first) ( + ) b
-    | ForRangeDown (v, hi, b) -> let count = number hi in trips v (count - 1) count ( - ) b
+        let first = number lo in
+        trips v first (number hi - first) ( + ) b
+    | ForRangeDown (v, hi, b) ->
+        let count = number hi in
+        trips v (count - 1) count ( - ) b
     | Ite (c, a, b) -> run env (if Wires_in_range.holds env c then a else b)
-    | Cond (c, b) -> let c = site c in guarded (fun b -> Cond (c, b)) (run env b)
-    | CondNot (c, b) -> let c = site c in guarded (fun b -> CondNot (c, b)) (run env b)
-    | Embed (shift, b) -> let shift = Lit (number shift) in guarded (fun b -> Embed (shift, b)) (run env b)
+    | Cond (c, b) ->
+        let c = site c in
+        guarded (fun b -> Cond (c, b)) (run env b)
+    | CondNot (c, b) ->
+        let c = site c in
+        guarded (fun b -> CondNot (c, b)) (run env b)
+    | Embed (shift, b) ->
+        let shift = Lit (number shift) in
+        guarded (fun b -> Embed (shift, b)) (run env b)
     | Call (name, args, place) ->
         let place = match place with MapId -> MapId | MapShift e -> MapShift (Lit (number e)) in
         one (Call (copy name (List.map number args), [], place))
     | Nop -> Nop
-    | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _ -> one (map_exprs at p)
+    | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _ ->
+        one (map_exprs at p)
   (* the name of the copy of a gadget for these arguments, made at the first call *)
   and copy name args =
     let gname = copy_name name args in
@@ -54,7 +77,8 @@ let apply (file : qppm_file) : qppm_file option =
       opened := List.tl !opened;
       copies := { gname; gparams = []; gbody } :: !copies
     end;
-    gname in
+    gname
+  in
   let program = Option.value file.prog_body ~default:Nop in
   match run [] program with
   | body ->
