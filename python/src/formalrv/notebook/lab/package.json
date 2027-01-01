@@ -1,6 +1,6 @@
 {
   "name": "@formalrv/notebook",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Your own AI agent writes programs and proofs of FormalRV in your notebook",
   "license": "MIT",
   "homepage": "https://github.com/yezhuoyang/FormalRV/tree/main/python",
