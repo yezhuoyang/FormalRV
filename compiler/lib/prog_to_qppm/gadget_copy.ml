@@ -206,7 +206,9 @@ let offset_formal = "__off"
 (** [ctrl w: H(q)]. *)
 let controlled_h = Ctrl_elim.ctrl_h
 
-let apply (f : prog_file) : prog_file =
+(** With [keep_placements], a call that is placed by a formula or a table, without a control, stays as it is
+    written: `Map_inline` writes the gadget into its caller instead. *)
+let apply ?(keep_placements = false) (f : prog_file) : prog_file =
   let gadget name =
     match List.find_opt (fun (g : gadget_decl) -> g.dname = name) f.fgadgets with
     | Some g -> g
@@ -330,6 +332,7 @@ let apply (f : prog_file) : prog_file =
     let wires = need g.dname controlled in
     if (not controlled) && wires = 0 && place.form = Shift then
       CCall (name, args, if is_shift m && cx.place = identity then m else shift place.offset)
+    else if keep_placements && (not controlled) && wires = 0 && cx.place = identity then CCall (name, args, m)
     else begin
       let shifted = place.offset <> Lit 0 in
       let copy = name_of { gadget = g.dname; form = place.form; shifted; controlled } in

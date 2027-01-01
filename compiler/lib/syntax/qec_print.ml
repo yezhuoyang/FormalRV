@@ -12,9 +12,9 @@ open Gexpr
 
 (* The printer's fold, and only the printer's.  `Gexpr.norm` collapses an
    `Add` spine's literals; it is not in `Gexpr.fold` because `Ppmc` prints
-   through that one and `prog_passes check` is 20/22 byte-identical against the
-   Lean emitter.  Value-preserving, so a number this changes is still the
-   same number - only its spelling, hundreds of terms long, gets shorter. *)
+   through that one, and the stored `.qppm` files have its spelling.
+   Value-preserving, so a number this changes is still the same number -
+   only its spelling, hundreds of terms long, gets shorter. *)
 (* The same hook as `Sys_ast.render_normalizer` of the .sysprog printer: `None` is `norm`, and
    `Canon_emit.enable` installs the shared normal form
    (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7). *)

@@ -112,6 +112,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
   gadget whose gates cancel. A line that it does not know is refused; it was passed over.
 - A call at `shift(0)` is a call at `id()` in the `.qppm` too, as it was in Lean.
 - A call that puts the record of a gadget outside the register `c:` of its caller is refused.
+- The commands in the guides that compile the audits IonQ, Jacinto2026, Pinnacle and Textbook write the stored `.qppm`
+  files again; on `main` they had stopped with an error. The files of DJ, Grover and Shor now also state, in their `noise`
+  block, the bound on a fault-free run and the number of shots.
 - A wire is no longer refused for a trip of an outer loop on which the loop around the wire does not run.
 - A refusal says which line it is about, and names what a program or a machine lacks.
 - A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.

@@ -609,7 +609,7 @@ let () =
     gadget "mapped" [ "n"; "a"; "b"; "c"; "rec" ] (CCall ("gidneyAddNoCarry", [ v "n"; v "rec" ], bank_map))
   in
   let source = { source with fgadgets = wrapper :: source.fgadgets } in
-  let source = Progc.elaborate source in
+  let source = Progc.elaborate ~keep_placements:true source in
   let normalized, _ = Map_inline.apply source in
   for n = 2 to 24 do
     require "shared measured adder placement"
@@ -621,16 +621,10 @@ let () =
      asserted by the direct calls. Runtime guards are
      all-taken, so these rows also retain every correction's record read. *)
   let pinnacle_path = "FormalRV/Audit/Pinnacle/Pinnacle.prog" in
-  let pinnacle = Progc.load_prog pinnacle_path |> Prog.parse_file |> Progc.elaborate in
-  (* `!at0!powerProduct` is `powerProduct` as `pnPhase` places it. *)
-  let authored name =
-    match String.rindex_opt name '!' with
-    | None -> name
-    | Some i -> String.sub name (i + 1) (String.length name - i - 1)
-  in
+  let pinnacle = Progc.load_prog pinnacle_path |> Prog.parse_file |> Progc.elaborate ~keep_placements:true in
   let leaves =
     List.filter
-      (fun g -> List.mem (authored g.dname) [ "pnPhase"; "powerProduct"; "powerProductRelease" ])
+      (fun g -> List.mem g.dname [ "pnPhase"; "powerProduct"; "powerProductRelease" ])
       pinnacle.fgadgets
   in
   let phase_file = { pinnacle with fgadgets = leaves; fprograms = [] } in

@@ -229,7 +229,7 @@ let compile ?(scoped_synthesis = false) ?(data_axis_synthesis = false) ?(ccz_syn
     ?(frame_loops = false) ?(frame_families = false) source_path =
   let expanded = Progc.load_prog source_path in
   let generated = Progc.compile_unit source_path in
-  let file = Progc.elaborate (Prog.parse_file expanded) in
+  let file = Progc.elaborate ~keep_placements:true (Prog.parse_file expanded) in
   let file =
     {
       file with

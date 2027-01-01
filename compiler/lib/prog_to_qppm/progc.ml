@@ -1,7 +1,5 @@
 (* progc.ml — **the file assembly and the driver.**
 
-   Mirrors  FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (the slicers of the spec blocks)
-
    The `resource` line is derived, never transcribed.  Every key is counted off
    the parametric program with calls resolved through the gadget memo, so the
    file states what it actually costs rather than what someone believed.
@@ -37,10 +35,7 @@ let write_file (p : string) (s : string) : unit =
 
 let load_prog (path : string) : string = Prog_load.text_of (Prog_load.lines path)
 
-(* The location table — `SourceSpecs.srcOf` / `dstOf`.
-
-   They are duals and must stay duals.  With only `dstOf` right, the emitter is
-   able to write to the right place and unable to read. *)
+(* The location table. *)
 
 (** {b the examples subject folder} — the one place that knows which [FormalRV/Examples/<Subject>/] folder a
     unit belongs to.
@@ -122,7 +117,7 @@ let qec_of : string -> string = stage_of ".qec"
 
 let sysprog_of : string -> string = stage_of ".sysprog"
 
-(** One list — `SourceSpecs.corpusUnits`, and every producer reads it. *)
+(** The units of the table. *)
 let corpus_units =
   [
     "primer";
@@ -511,19 +506,24 @@ let render_normalizer : (gexpr -> gexpr) option ref = ref None
 let norm_e (e : gexpr) : gexpr = match !render_normalizer with Some f -> f (fold_e e) | None -> fold_e e
 let pretty_col (e : gexpr) : string = pretty (norm_e e)
 
-(** The noise block's fault-free obligations (`Noise_count.fault_lines`) of a paper program's row, read off
-    its printed outcome `Pr[ P ] ≥ b - (L)`, `L` the logical-error term: one lower bound on one event, which a
-    fault-free branch keeps; a row with no outcome states none. *)
+(** The noise block's fault-free obligations (`Noise_count.fault_lines`) of a program's row, read off its
+    printed outcome `Pr[ P ] ≥ b - (L)`, `L` the logical-error term: one lower bound on one event, which a
+    fault-free branch keeps. An upper bound beside it is passed over, since no fault-free branch keeps one; a
+    row with no outcome states none. *)
 let fault_obligations (outcome : string) : string list =
   let t = trim outcome in
   if t = "" || t = "none" then []
   else begin
-    if List.length (split_top "∧" t) <> 1 then
-      err "a fault-free bound needs one outcome bound, not a conjunction: `%s`" t;
+    let is_lower bound = List.length (split_on "  ≥  " bound) > 1 in
+    let lower =
+      match List.filter is_lower (List.map trim (split_top "∧" t)) with
+      | [ bound ] -> bound
+      | _ -> err "a fault-free bound needs one lower bound in the outcome: `%s`" t
+    in
     let suffix = " - (" ^ Noise_count.lterm ^ ")" in
-    if not (ends_with suffix t) then
+    if not (ends_with suffix lower) then
       err "the program's outcome does not end in its logical-error term: `%s`" t;
-    let body = String.sub t 0 (String.length t - String.length suffix) in
+    let body = String.sub lower 0 (String.length lower - String.length suffix) in
     match split_on "  ≥  " body with
     | [ pr; b ] when starts_with "Pr[" pr -> Noise_count.fault_lines pr (trim b)
     | _ -> err "a fault-free bound needs one lower bound `Pr[ P ]  ≥  b`: `%s`" t
@@ -812,14 +812,20 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list) (p
 
 (** P2 — the source-to-source elaboration: controls and placements, record bases, record arguments, then
     reversal. [reserved_slots]: the source keeps the scratch wires of its controls inside its own registers
-    (`Ctrl_elim`), and none is added. *)
-let elaborate ?(reserved_slots = false) (f : prog_file) : prog_file =
-  (if reserved_slots then Ctrl_elim.descend f else Gadget_copy.apply f)
+    (`Ctrl_elim`), and none is added. [keep_placements]: `Gadget_copy.apply`. *)
+let elaborate ?(reserved_slots = false) ?(keep_placements = false) (f : prog_file) : prog_file =
+  (if reserved_slots then Ctrl_elim.descend f else Gadget_copy.apply ~keep_placements f)
   |> resolve_bases |> resolve_rec_args |> Reversal.materialize
 
-(** The units that keep the scratch wires of their controls in their own registers, at the places which
-    `FormalRV/Examples/Shor/Slots.lean` proves to be free. *)
-let reserves_slots (nm : string) : bool = nm = "Shor" || nm = "ShorLegacy"
+(** The programs, by the paths of their sources, that keep the scratch wires of their controls in their own
+    registers, at the places which `FormalRV/Examples/Shor/Slots.lean` proves to be free. *)
+let reserves_slots (nm : string) : bool =
+  List.mem (src_of nm)
+    [
+      "FormalRV/Examples/Shor/Shor.prog";
+      "FormalRV/Examples/Shor/ShorLegacy.prog";
+      "FormalRV/Audit/Textbook/Textbook.prog";
+    ]
 
 let compile_path ?(reserved_slots = false) (path : string) : string =
   if not (Filename.check_suffix path ".prog") then err "source must be a `.prog`: `%s`" path;

@@ -65,7 +65,7 @@ let () =
     in
     check (Prog_check.check_file ~source:expanded f);
     if List.length f.fprograms <> 1 then failwith "exactly one source program is required";
-    let f = Progc.elaborate f in
+    let f = Progc.elaborate ~keep_placements:true f in
     Printf.eprintf "Source elaborated; normalizing call placements.\n%!";
     let f, report = Map_inline.apply ~node_limit:1000000 f in
     Printf.eprintf "Normalized %d calls across %d source nodes.\n%!" report.inlined_calls report.visited_nodes;

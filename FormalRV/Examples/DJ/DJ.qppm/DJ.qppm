@@ -8,6 +8,9 @@ noise   measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·
         N_L = 9 + (Σ i < n . 9) + NL_djOracle(n, a) + (Σ i < n . 9) + (Σ i < n . 1)
         N_T = NT_djOracle(n, a)
         N_I = V
+        faults                     : Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)
+        success                    : Pr[ c[0,n) = a ]  ≥  exp(-Λ) * (1)
+        shots                      : <= 1 / (exp(-Λ) * (1))
         NL_probe() = 9
         NT_probe() = 0
         NL_kickbackCX(ctl, tgt) = 9

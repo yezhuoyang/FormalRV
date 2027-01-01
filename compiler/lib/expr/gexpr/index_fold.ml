@@ -129,8 +129,8 @@ let fold_node (f : idx -> idx) (e : idx) : idx =
          `min (min x 1) 1` are the same function, which is why this is sound rather than merely
          convenient.
 
-         No `.qppm` of the corpus contains this idiom, so `prog_passes check` is
-         unaffected; the rule changes `.qec` and `.sysprog` bytes only. *)
+         No stored `.qppm` contains this idiom; the rule changes `.qec` and `.sysprog` bytes
+         only. *)
       | Lit 1, Sub (Lit 1, (Sub (Lit 1, Sub (Lit 1, _)) as inner)) -> inner
       | a', b' when equal_shared a' b' -> Lit 0
       | a', b' -> Sub (a', b'))
@@ -311,9 +311,8 @@ let fold_shared (e : idx) : idx =
 
     `fold` cannot do this and must not learn to. Its `Add` arm re-associates only a trailing literal (`(x + 7)
     \+ 1`), so a right-nested chain whose literals are interleaved with symbolic terms never collapses. But
-    `Ppmc` prints through `fold`, and `prog_passes check` is 20 of 22 byte-identical against the Lean emitter
-    \- a smarter shared `fold` changes all 20. So this lives apart and is used by the `.qec` and `.sysprog`
-    printers only, where there is no byte-identity obligation and the artifacts are read by people.
+    `Ppmc` prints through `fold`, and the stored `.qppm` files, which Lean compares with its own compilation,
+    have that spelling. So this lives apart and is used by the `.qec` and `.sysprog` printers only.
 
     Only across `Add`. `Sub` here is truncated (`Lit (max 0 (x - y))`), so re-associating one is not sound:
     `(a - b) + c` and `a - (b - c)` differ whenever `b > a`. Every other constructor is walked, never

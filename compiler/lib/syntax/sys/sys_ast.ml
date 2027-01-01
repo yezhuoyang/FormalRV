@@ -13,9 +13,9 @@ open Gexpr
 
 (* The printer's fold, and only the printer's.  `Gexpr.norm` collapses an
    `Add` spine's literals; it is not in `Gexpr.fold` because `Ppmc` prints
-   through that one and `prog_passes check` is 20/22 byte-identical against the
-   Lean emitter.  Value-preserving, so a number this changes is still the
-   same number - only its spelling, hundreds of terms long, gets shorter. *)
+   through that one, and the stored `.qppm` files have its spelling.
+   Value-preserving, so a number this changes is still the same number -
+   only its spelling, hundreds of terms long, gets shorter. *)
 let render_normalizer = ref None
 let render_printer = ref None
 let pp expression = match !render_printer with Some show -> show expression | None -> Gexpr.pp expression
