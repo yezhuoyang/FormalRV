@@ -1,6 +1,6 @@
 # Clifford+T words: generate the certificates and check the errors numerically
 
-[Compiler guide](../../compiler/README.md) · [Logical-noise counts](../noise/README.md) · [Clifford+T policy](../../docs/design/PROG_TO_QPPM_PASSES.md#6-the-cliffordt-policy)
+[Compiler guide](../../compiler/README.md) · [Logical noise](../../docs/design/LOGICAL_NOISE_LOCATIONS.md) · [Clifford+T policy](../../docs/design/PROG_TO_QPPM_PASSES.md#6-the-cliffordt-policy)
 
 The compiler replaces a rotation by `±π/2^e` with `4 ≤ e ≤ 32` by a finite Clifford+T word, and it drops a
 deeper rotation. [`CliffordTCerts.lean`](../../FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean) holds one

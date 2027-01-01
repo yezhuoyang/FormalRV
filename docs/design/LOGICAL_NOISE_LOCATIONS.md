@@ -1,7 +1,7 @@
 # Logical noise by spacetime location
 
 [Documentation guide](../README.md) · [Resource VM](../../ftq_vm/README.md) ·
-[Simulated error rates](STIM_LER_EXPORT.md) · [Noise counts of a `.qppm`](../../scripts/noise/README.md)
+[Simulated error rates](STIM_LER_EXPORT.md)
 
 A run of an error-corrected program succeeds with the probability of the ideal circuit, less what logical
 errors can take away. This page says how FormalRV counts logical errors: each error belongs to one place and

@@ -1198,7 +1198,7 @@
   },
   {
     "name": "Repository guards and layout checks (Python)",
-    "paths": "scripts/check_*.py, scripts/checks/**, scripts/artifact_checks/**",
+    "paths": "scripts/check_*.py, scripts/checks/**",
     "status": "active",
     "purpose": "Text-level guards: duplication, one semantics per rail, one home per spec, layering, audit layout, claims and naming. scripts/check_duplication.py runs the duplication guards.",
     "add_here": "A new duplication category is a new concept or piece in the guard that already covers its kind (a concept in check_one_semantics.py, a piece in check_spec_one_home.py, a carrier in check_semantics_rails.py), built on checks/ratchet.py; not a new script.",
@@ -1225,11 +1225,11 @@
   },
   {
     "name": "Generators",
-    "paths": "scripts/cliffordt/**, scripts/noise/**, scripts/generators/{gen_clifford_t_words.py,gen_lp24_orbit_basis.py,gen_rsa2048_witness.py,lp24_orbit_zseeds.json}",
+    "paths": "scripts/cliffordt/**, scripts/generators/{gen_clifford_t_words.py,gen_lp24_orbit_basis.py,gen_rsa2048_witness.py,lp24_orbit_zseeds.json}",
     "status": "active",
     "purpose": "Producers of checked-in files: compiler/lib/qppm_to_qec/rotations/clifford_t_words.ml, FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean and CliffordTChecks1-3.lean, FormalRV/Shor/Witness/RSA2048.lean, GE2021 tables and rotation words, and the noise-count evaluator.",
     "add_here": "",
-    "entry_points": "python scripts/generators/gen_clifford_t_words.py; scripts/noise/noise_counts.py ARTIFACT.qppm POINT.json",
+    "entry_points": "python scripts/generators/gen_clifford_t_words.py",
     "level": "component"
   },
   {

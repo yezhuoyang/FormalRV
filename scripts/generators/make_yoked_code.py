@@ -48,7 +48,7 @@ The code (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1):
   workspace charges the qubits and the per-round maintenance of the patches that measure them.
 
 The catalog carries a program that extracts one round of each phase, so it is also a fixture
-for the `phase=` extraction syntax.  Validate it with scripts/artifact_checks/check_code_catalog.py.
+for the `phase=` extraction syntax.  The compiler refuses a code that is not valid (`Code.check_wf`).
 """
 import argparse
 import re

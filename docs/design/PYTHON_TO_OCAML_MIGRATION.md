@@ -38,7 +38,7 @@ The Python that remains is older and is replaced step by step.
 | `scripts/vm_audits/` | 9 | modules that the tests of the Python VM import |
 | `scripts/machine_admission/` | 3 | the static calculator of machine capacities |
 | `scripts/checks/`, `scripts/*.py`, `scripts/codemap/`, `scripts/build/` | 23 | the repository guards and tools |
-| `scripts/generators/`, `cliffordt/`, `noise/`, `artifact_checks/`, `validation/` | 15 | their generated files or the checks they repeat |
+| `scripts/generators/`, `cliffordt/`, `validation/` | 12 | their generated files or the checks they repeat |
 | `FormalRV/Audit/`, `compiler/examples/` | 10 | tools of three audits and one example |
 
 A Python VM test that only compares verdicts is already a case of
