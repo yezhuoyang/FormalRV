@@ -21,6 +21,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    # One build at a time, because the next one starts from what this one keeps.
+    concurrency:
+      group: lean-${{ github.ref }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - id: lean
