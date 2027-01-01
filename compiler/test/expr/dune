@@ -1,5 +1,5 @@
 (tests
  (names
   canon_service_test canon_sharing fold_shared index_equivalence_tests index_node_cache nat_inequality_tests
-  substitution_sharing target_loop_bounds)
+  substitution_sharing substitution_sums target_loop_bounds)
  (libraries formalrv_compile str))

@@ -200,6 +200,21 @@ program[q: n, c: 2]:
     flip(n, n) @ id()
 |}
     );
+    ( "a loop that gives its variable to a gadget with a loop over the same name",
+      {|
+gadget turns[q: 1](k):
+  for 0 <= i < k:
+    Rz(0, i + k)
+
+gadget rounds[q: 1](k):
+  for 0 <= i < k:
+    turns(i + 1) @ id()
+
+program[q: 1]:
+  for 0 <= i < n:
+    rounds(i) @ id()
+|}
+    );
     ( "rotations by a whole turn, which leave an empty block",
       "program[q: 2]:\n  for 0 <= i < 2:\n    Rz(i, 0)\n    Rz(i, 0)\n  H(0)\n" );
     ("an indentation of four", "program[q: 2]:\n    for 0 <= i < 2:\n        H(i)\n    CX(0, 1)\n");
