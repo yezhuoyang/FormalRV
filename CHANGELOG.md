@@ -96,6 +96,10 @@ Changes since revision `93a7ef66f`, which the paper cites.
   slot that is written twice. Before, only the resource VM refused the first, and nothing refused the second.
 - `--point FILE` refuses a line that is not `NAME=VALUE` and a name that is given twice, and reads a value with a comment
   behind it, as the resource VM does. Before, the compiler passed over such lines in silence.
+- Each stage of the compiler, and each subcommand of `formalrv noise`, lists its options with `--help`. A refusal names
+  the word that is wrong: "there is no option `--maintenence`; did you mean `--maintenance`?". Before, `qec_sys_staged`
+  passed over an option that it does not know, and over a second `--opt`. `prepare_qppm` takes its input as the other
+  stages do: `prepare_qppm INPUT.prog`.
 
 ### Fixed
 
@@ -110,6 +114,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
   words of different lengths, a gadget called at a place that moves with a loop, nested loops whose limits depend on each
   other, wide parities, records read under a condition. The Python package selects the passes for them; a listing
   compiled with other options does not change.
+- `done.check()` proves the `.qec` also where the code is given to `compile(code=surface(d=3))`. Before, it stopped at the
+  `.qppm` and said that Lean has a certificate for `surface(d=3)` only.
 - The Python package compiles a program again with its loops written out when a later stage refuses it with its loops.
 - A `.prog` file whose loop variable has the name of a parameter in the width of the program, as in `program[q: n, c: 2]`
   with `for 0 ≤ n < 2:`, and which calls a gadget with records inside that loop: the call used other records than the ones

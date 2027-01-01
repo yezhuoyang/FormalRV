@@ -30,7 +30,7 @@ qec_sys_staged input.qec --machine M --system-spec K -o out.sysprog [--opt a,b] 
 |---|---|
 | `--machine FILE` | Required. Capacities, latencies and factory contracts. |
 | `--system-spec FILE` | One authored `spec` block per gadget and one for `program`. Required, except with `derive-contracts`, where it is refused. |
-| `--opt a,b` | Options of section 4.6a, comma separated. An unknown name is refused, and the refusal prints the list. |
+| `--opt a,b` | Options of section 4.6a, comma separated; `--opt` may be given again. An unknown name is refused, and `--help` prints the list. |
 | `--point FILE` | The parameter point: lines `name=value` and tables `T=[a, b, ...]`. Required by `derive-contracts`, `call-ranges` and `point-checks`. |
 | `--maintenance background\|explicit\|none` | Who keeps idle blocks alive (section 4.3). Default `background`. |
 | `--budgets FILE` | Lines `<gadget or program> <field> <value>`, compared with the derived contracts. A derived value above its budget is refused. Needs `derive-contracts`. |

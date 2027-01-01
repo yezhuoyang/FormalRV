@@ -1,0 +1,7 @@
+; The program `sys_stim` (`formalrv noise`): its subcommands, their options and the JSON they print.
+(library
+ (name formalrv_sys_stim)
+ (libraries formalrv_expr formalrv_syntax formalrv_inputs formalrv_qec_admission formalrv_prog_to_qppm
+  formalrv_qec_to_sys formalrv_sys_to_stim)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_inputs -open Formalrv_qec_admission
+  -open Formalrv_prog_to_qppm -open Formalrv_qec_to_sys -open Formalrv_sys_to_stim)))

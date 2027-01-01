@@ -1,6 +1,6 @@
 (tests
  (names
-  distance_budget_tests factory_representation point_file_tests service_models symbolic_resource_contracts)
+  command_line_tests distance_budget_tests factory_representation point_file_tests service_models symbolic_resource_contracts)
  (modules :standard \
   contract_runtime_beyond_native)
  (libraries formalrv_compile zarith))

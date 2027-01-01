@@ -1090,10 +1090,10 @@
   },
   {
     "name": "bin/ executables",
-    "paths": "compiler/bin/*.ml, compiler/lib/prepare_qec/**, compiler/lib/inputs/point_file.ml",
+    "paths": "compiler/bin/*.ml, compiler/lib/prepare_qec/**, compiler/lib/qec_sys_staged/**, compiler/lib/sys_stim/**, compiler/lib/inputs/{command_line,point_file}.ml",
     "status": "active",
-    "purpose": "prepare_qppm (.prog -> .qppm); prog_passes (compile, check or write the .prog units of the corpus); prepare_qec (.qppm -> .qec; the library prepare_qec holds its options and steps, Prepare.compile runs them; Point_file reads the `--point` of every program); qec_sys_staged (.qec -> .sysprog); qec_data_probe (memory precheck); export_lean, export_plan and export_recursion (Lean data).",
-    "add_here": "",
+    "purpose": "prepare_qppm (.prog -> .qppm); prog_passes (compile, check or write the .prog units of the corpus); prepare_qec (.qppm -> .qec; the library prepare_qec holds its options and steps, Prepare.compile runs them); qec_sys_staged (.qec -> .sysprog; the library qec_sys_staged holds its options, its run and its report, System_run.compile runs it); sys_stim (the noise command; the library sys_stim holds its subcommands, one module for each report); qec_data_probe (memory precheck); export_lean, export_plan and export_recursion (Lean data). Command_line reads the words of a command and refuses an unknown one; Point_file reads the `--point` of every program.",
+    "add_here": "an option of a stage: Prepare_options, System_options or Noise_command, and its line in `help`",
     "entry_points": "prepare_qppm, prepare_qec, qec_sys_staged; installed by the opam package formalrv (compiler/dune-project) as formalrv-qppm, formalrv-qec, formalrv-sys, with the command formalrv (bin/formalrv.ml) that runs the program of a stage, and formalrv-vm of the package formalrv-vm (ftq_vm/ocaml)",
     "level": "component"
   },
