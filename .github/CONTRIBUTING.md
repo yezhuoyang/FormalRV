@@ -65,6 +65,7 @@ A change comes with a test that fails without it. The tests of each area:
 | the VM | `dune runtest --root ftq_vm/ocaml` | `ftq_vm/ocaml/test/` |
 | the Python package | `pytest python/tests -n auto`; the pages in a browser: `pytest python/tests -m browser` | `python/tests/` |
 | the documentation site | `sphinx-build -W python/docs site`; then in a browser: `FORMALRV_SITE=site pytest python/tests/test_site.py` | an example is a cell that the build runs |
+| a reader, or a rule that the compiler has in OCaml and in Lean | [CheckRandomPrograms](../scripts/lean_checks/CheckRandomPrograms.lean): both write the same `.qppm` | |
 | Lean | `lake build <module>`, or the paper you touched: `lake build FormalRV.Targets.<Paper>` | next to the definition, or `FormalRVTest/` for a check |
 | many Lean modules | `lake build FormalRV.Targets.All`, then `lake lint` (0 findings) | |
 | a headline theorem | its statement in [FormalRVChallenge](../FormalRVChallenge/README.md), then `lake comparator --config <its file>` on Linux | |

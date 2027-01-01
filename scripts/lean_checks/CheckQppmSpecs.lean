@@ -120,7 +120,7 @@ inductive CmpResult | agree | differs | unreadable
   deriving DecidableEq
 
 def cmpCount (declared : String) (actual : GExpr) : CmpResult :=
-  match Parser.parseExpr declared with
+  match FormalRV.QParamSpec.ProgParser.parseExpr declared with
   | .error _ => .unreadable
   | .ok d    => if canon d == canon actual then .agree else .differs
 

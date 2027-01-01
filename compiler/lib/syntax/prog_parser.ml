@@ -202,9 +202,9 @@ let placement (maps : mapdef list) c : mapx =
       if List.length m.mparams <> List.length args then
         fail l "map `%s` takes %d numbers, not %d" f (List.length m.mparams) (List.length args);
       let given = List.combine m.mparams args in
-      match m.mbody with
-      | MGen e -> MGen (subst_e given e)
-      | MTable es -> MTable (List.map (subst_e given) es))
+      (* folded, so that a shift by 0 is `id()`, as in Lean's reader *)
+      let at e = reader_norm_e (subst_e given e) in
+      match m.mbody with MGen e -> MGen (at e) | MTable es -> MTable (List.map at es))
 
 (* 4. Statements *)
 

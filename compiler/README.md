@@ -190,5 +190,8 @@ dune build @test/qppm_to_qec/runtest-surgery_semantics    # one test by name
 dune exec test/fuzz/fuzz.exe -- --count 2000              # random programs
 ```
 
+[CheckRandomPrograms](../scripts/lean_checks/CheckRandomPrograms.lean) compiles random programs with the rules in Lean
+and compares the result with the output of this compiler.
+
 The circuit tests compare small generated channels with independent ideal calculations and check deliberate
 corruptions. They do not prove fault tolerance at arbitrary size.

@@ -325,7 +325,7 @@
   },
   {
     "name": "QParamSpec program front end (.prog parser and loaders)",
-    "paths": "FormalRV/QParamSpec/{FromProg,GadgetLibrary,Oracles,Parser,ParserCheck,ParserRecordReadCheck,PathResolveCheck,Programs,ProgramsQ,Show}.lean, FormalRV/QParamSpec/Parser/*.lean, FormalRV/QParamSpec/Core/{Ledger,Normalise,PlacementLimit,ProgramSource,ProgramStr,SourceLoad,SpecAst}.lean",
+    "paths": "FormalRV/QParamSpec/{FromProg,GadgetLibrary,Oracles,Parser,ParserCheck,PathResolveCheck,Programs,ProgramsQ,Show}.lean, FormalRV/QParamSpec/Parser/*.lean, FormalRV/QParamSpec/Core/{Ledger,Normalise,PlacementLimit,ProgramSource,ProgramStr,SourceLoad,SpecAst}.lean",
     "status": "core",
     "purpose": "Program text to Circ: the parser (Parser.lean and its parts), the `prog_def`, `spec_def` and `gadget_body%` commands (FromProg.lean), the readers of program stage folders (Core/ProgramSource.lean `readText`, Core/ProgramStr.lean `program_str`), the oracles and the gadget library.",
     "add_here": "",
@@ -1218,7 +1218,7 @@
     "name": "Lean runners and checkers (current)",
     "paths": "scripts/lean_checks/**, scripts/emitters/{EmitQppmExamples,export_frame_traversal,print_qec_program}.lean",
     "status": "active",
-    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean, CheckAxioms.lean and Lint.lean (`lake lint`) are in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. EmitQppmExamples.lean is the Lean emitter that compiler/lib/prog_to_qppm/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
+    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean, CheckAxioms.lean, CheckRandomPrograms.lean and Lint.lean (`lake lint`) are in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. CheckRandomPrograms.lean compares the rules of the verified pass chain with the OCaml compiler on the random programs of `compiler/test/fuzz`. EmitQppmExamples.lean is the Lean emitter that compiler/lib/prog_to_qppm/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
     "add_here": "",
     "entry_points": "lake lint; lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean; lake env lean --run scripts/lean_checks/CheckAxioms.lean; scripts/lean_checks/CompileAllProgs.lean",
     "level": "component"

@@ -1,8 +1,10 @@
 (* Random programs through the compiler (`Comparison`).
 
-     fuzz [--seed N] [--count N] [--show]
+     fuzz [--seed N] [--count N] [--show | --write DIR]
 
-   A program that fails is made smaller while it fails in the same way, and printed with its seed. *)
+   A program that fails is made smaller while it fails in the same way, and printed with its seed.  With [--write]
+   nothing is tested: the programs and their compiled forms go to DIR, where Lean compares them with its own rules
+   ([scripts/lean_checks/CheckRandomPrograms.lean]). *)
 open Comparison
 
 (* Two failures are the same if they are of the same kind and their messages differ in names and numbers only. *)
@@ -85,20 +87,39 @@ let reduce seed p failure =
   let rec go p = match List.find_opt same (reductions p) with Some q -> go q | None -> p in
   go p
 
+(* [DIR/pSEED.prog] and [DIR/pSEED.qppm]; nothing for a program that the compiler refuses *)
+let write dir seed (p : Prog_model.t) =
+  let source = Prog_model.to_string p in
+  match compile source with
+  | exception Formalrv_compile.Prog.Perr _ -> ()
+  | compiled ->
+      let save extension text =
+        let path = Filename.concat dir (Printf.sprintf "p%d.%s" seed extension) in
+        Out_channel.with_open_bin path (fun out -> output_string out text)
+      in
+      save "prog" source;
+      save "qppm" compiled
+
 let () =
-  let seed = ref 1 and count = ref 300 and show = ref false in
+  let seed = ref 1 and count = ref 300 and show = ref false and dir = ref "" in
   Arg.parse
     [
       ("--seed", Arg.Set_int seed, "N the seed of the first program");
       ("--count", Arg.Set_int count, "N how many programs");
       ("--show", Arg.Set show, " print the programs and stop");
+      ("--write", Arg.Set_string dir, "DIR write the programs and what they compile to, and stop");
     ]
     (fun _ -> raise (Arg.Bad "no arguments"))
-    "fuzz [--seed N] [--count N] [--show]";
+    "fuzz [--seed N] [--count N] [--show | --write DIR]";
+  if !dir <> "" then begin
+    if not (Sys.file_exists !dir) then Sys.mkdir !dir 0o755;
+    Formalrv_compile.Canon_emit.enable ()
+  end;
   let failures = Hashtbl.create 16 in
   for seed = !seed to !seed + !count - 1 do
     let p = Random_program.program seed in
     if !show then print_endline (Prog_model.to_string p)
+    else if !dir <> "" then write !dir seed p
     else
       match check seed p with
       | None -> ()
@@ -116,7 +137,7 @@ let () =
             (Prog_model.to_string p);
           Hashtbl.replace failures "invalid" 1
   done;
-  if not !show then begin
+  if (not !show) && !dir = "" then begin
     let total = Hashtbl.fold (fun _ n sum -> n + sum) failures 0 in
     Hashtbl.iter (fun k n -> Printf.printf "%5d  %s\n" n k) failures;
     Printf.printf "fuzz: %d programs, %d failed\n" !count total;

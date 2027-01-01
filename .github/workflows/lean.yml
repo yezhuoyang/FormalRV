@@ -63,6 +63,15 @@ jobs:
             FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec \
             FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
           lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
+      # The theorems are about the rules in Lean, and the program that runs is the OCaml compiler.
+      - uses: ./.github/actions/ocaml
+      - uses: ./.github/actions/normaliser
+      - name: Random programs, compiled in Lean as by the compiler
+        run: |
+          opam exec -- dune exec --root compiler test/fuzz/fuzz.exe -- --seed "$SEED" --count 600 --write programs
+          lake env lean --run scripts/lean_checks/CheckRandomPrograms.lean programs
+        env:
+          SEED: ${{ github.event_name == 'schedule' && github.run_id || 1 }}
       # Lake follows imports, and a program file is not an import: after an edit of one, `lake build` would
       # report the old result.  `lake env lean` elaborates the module and reads the files again.
       - name: Theorems about the text of program files, elaborated again

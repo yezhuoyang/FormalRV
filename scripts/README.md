@@ -35,6 +35,7 @@ files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), 
 | `lean_checks/Lint.lean` (`lake lint`) | `lean.yml` | The environment linters of Batteries and Mathlib that the library passes, on every declaration |
 | `lean_checks/CheckAxioms.lean` | `lean.yml` | Every theorem of the library rests on the three standard axioms only |
 | `lean_checks/CheckExampleSysSpecs.lean` | `lean.yml` | The Lean readers accept the machine capacities and the resource specifications of every `.sysprog` under `FormalRV/Examples` with a machine and a numeric budget; the others are listed by name |
+| `lean_checks/CheckRandomPrograms.lean DIR` | `lean.yml` | Random programs, written by `fuzz.exe --write DIR`: Lean's readers take the `.prog` and its `.qppm`, and the compiler's rules in Lean give that `.qppm` |
 | `build/api_docs.sh OUT` | `docs.yml` | The API documentation of the core library, by doc-gen4 from the compiled library |
 
 The workflows are in `.github/workflows/`. `ci.yml` starts the others: the style checks and the guards on every

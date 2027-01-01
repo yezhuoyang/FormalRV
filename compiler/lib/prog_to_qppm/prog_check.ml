@@ -369,57 +369,6 @@ let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
   in
   (sorts, !out)
 
-(** The Lean reader's `normE` (`FormalRV/QParamSpec/Core/Normalise.lean`): constant folding and the unit and
-    zero laws that hold in the naturals, in that definition's order of rules. `Prog.fold_e` has only some of
-    the `+`, `-` and `·` rules: it leaves `2^0` unfolded, and the first slot of a doubling ladder, `cb + (2^0
-    \- 1)·2^k`, is `cb` only after that fold. A literal result an OCaml integer cannot hold is left unfolded,
-    which can only refuse. *)
-let rec reader_norm_e (e : gexpr) : gexpr =
-  let lit f m n unfolded = match f m n with v -> Lit v | exception Refused _ -> unfolded in
-  match e with
-  | Var _ | Lit _ | Sum _ -> e
-  | Add (a, b) -> (
-      match (reader_norm_e a, reader_norm_e b) with
-      | Lit 0, y -> y
-      | x, Lit 0 -> x
-      | Lit m, Lit n -> lit checked_add m n (Add (Lit m, Lit n))
-      | x, y -> Add (x, y))
-  | Sub (a, b) -> (
-      match (reader_norm_e a, reader_norm_e b) with
-      | Lit 0, _ -> Lit 0
-      | x, Lit 0 -> x
-      | Lit m, Lit n -> Lit (max 0 (m - n))
-      | x, y -> Sub (x, y))
-  | Mul (a, b) -> (
-      match (reader_norm_e a, reader_norm_e b) with
-      | Lit 0, _ | _, Lit 0 -> Lit 0
-      | Lit 1, y -> y
-      | x, Lit 1 -> x
-      | Lit m, Lit n -> lit checked_mul m n (Mul (Lit m, Lit n))
-      | x, y -> Mul (x, y))
-  | Div (a, b) -> (
-      match (reader_norm_e a, reader_norm_e b) with
-      | x, Lit 1 -> x
-      | Lit m, Lit n -> Lit (if n = 0 then 0 else m / n)
-      | x, y -> Div (x, y))
-  | Pow (a, b) -> (
-      match (reader_norm_e a, reader_norm_e b) with
-      | _, Lit 0 -> Lit 1
-      | x, Lit 1 -> x
-      | Lit m, Lit n -> lit checked_pow m n (Pow (Lit m, Lit n))
-      | x, y -> Pow (x, y))
-  | Mod (a, b) -> (
-      match (reader_norm_e a, reader_norm_e b) with
-      | Lit m, Lit n -> Lit (if n = 0 then m else m mod n)
-      | x, y -> Mod (x, y))
-  | Arr (n, i) -> Arr (n, reader_norm_e i)
-  | TableMax (n, b) -> TableMax (n, reader_norm_e b)
-  | IfLt (x, y, a, b) -> (
-      match (reader_norm_e x, reader_norm_e y) with
-      | Lit p, Lit q -> if p < q then reader_norm_e a else reader_norm_e b
-      | x', y' -> IfLt (x', y', reader_norm_e a, reader_norm_e b))
-  | RecBand (lo, hi, st) -> RecBand (reader_norm_e lo, reader_norm_e hi, reader_norm_e st)
-
 (* [W-Band] and [W-Once]: the declared registers.
 
    A gate or a measurement on a wire that the unit does not declare compiles, and only the VM
