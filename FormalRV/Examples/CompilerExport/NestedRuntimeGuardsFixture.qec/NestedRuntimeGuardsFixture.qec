@@ -1,8 +1,0 @@
-params  i
-
-codes:
-  Surface [[1,1,1]]:
-    logX[0] X[0]
-    logZ[0] Z[0]
-  merged1 = canonical_product base=Surface factors=1 requires=commuting_factors(P) blocks=distinct(family,block) n=sum(n)+1 k=sum(k)-rank(P_mod_base_checks) distance=unclaimed ancillas=1 checks=(base_checks,P*X[a],X[a]) check_signs=decoded_outcomes check_scope=(P*X[a],X[a]) check_prepare=|+> check_read=X split=Z
-

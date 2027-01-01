@@ -388,4 +388,3 @@ def qecText : String :=
   "params  e\n\ncodes:\n  Surface [[9,1,3]]:\n    stab    X[1]X[2]\n    stab    X[0]X[1]X[3]X[4]\n    stab    X[4]X[5]X[7]X[8]\n    stab    X[6]X[7]\n    stab    Z[0]Z[3]\n    stab    Z[1]Z[2]Z[4]Z[5]\n    stab    Z[3]Z[4]Z[6]Z[7]\n    stab    Z[5]Z[8]\n    logX[0] X[0]X[3]X[6]\n    logZ[0] Z[0]Z[1]Z[2]\n\nprogram[LogicData: 3, c: 8, ancilla: 2] (Surface[3] LogicData, Surface[0] LogicalAncilla):\n  skip\n\nresource { merges: 0, extracts: 0, decodes: 0, allocs: 0, magic: 0, frames: 0, ppmrots: 0, log_meas: 0, calls: 0, loops: 0, guards: 0, preps: 0 }\n"
 
 end FormalRV.CompilerExportTests.RotationLostOperation
-

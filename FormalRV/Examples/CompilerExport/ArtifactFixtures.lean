@@ -1,6 +1,5 @@
 import FormalRV.QParamQEC.Syntax
 
-
 /-!
 # Compiler artifact `FormalRV.CompilerArtifactTests.Measurement`
 

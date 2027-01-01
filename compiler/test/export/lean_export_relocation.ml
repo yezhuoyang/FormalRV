@@ -3,12 +3,6 @@ open Gexpr
 open Qec_ast
 open Qec_shift
 
-let read path =
-  let channel = open_in_bin path in
-  Fun.protect
-    ~finally:(fun () -> close_in channel)
-    (fun () -> really_input_string channel (in_channel_length channel))
-
 let offsets =
   [
     Add (Lit 11, Mul (Var "u", Lit 3));
@@ -117,9 +111,7 @@ let controls () =
   in
   nested :: List.init 10 (fun length -> Call ("g", List.init length (fun i -> Lit i)))
 
-let () =
-  if Array.length Sys.argv <> 3 then failwith "usage: program_relocation fixture-directory output.lean";
-  let root = Sys.argv.(1) and output = Sys.argv.(2) in
+let text () =
   let examples =
     [
       ("ScopedLoopParents.qppm", "steane", 3);
@@ -130,7 +122,10 @@ let () =
   let programs =
     List.concat_map
       (fun (name, code, distance) ->
-        let source = Qppm_parse.parse_file (read (Filename.concat root name)) in
+        let source =
+          Qppm_parse.parse_file
+            (Artifact_io.read_file (Test_support.repo ("compiler/test/fixtures/translation/" ^ name)))
+        in
         let compiled = Rules1.compile (Code.of_name code distance) source in
         compiled.file.body :: List.map (fun g -> g.gbody) compiled.file.gadgets)
       examples
@@ -163,6 +158,4 @@ let () =
   Buffer.add_string b (String.concat ", " (List.mapi (fun i _ -> "sample" ^ string_of_int i) samples));
   Buffer.add_char b ']';
   Buffer.add_string b "\n\nend FormalRV.CompilerExportTests.ProgramRelocationFixture\n";
-  let channel = open_out_bin output in
-  Fun.protect ~finally:(fun () -> close_out channel) (fun () -> output_string channel (Buffer.contents b));
-  Printf.printf "production relocation: %d symbolic AST cases exported\n" (List.length samples)
+  Buffer.contents b

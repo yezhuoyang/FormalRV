@@ -103,10 +103,10 @@ dune build @test/export/runtest
 dune exec test/export/lean_export_tests.exe -- ../FormalRV/Examples/CompilerExport
 ```
 
-`FormalRV.Targets.Examples` builds the modules of this folder and takes long. The tests of the exporters fail when
-`AllFixtures.lean`, `InjectionAxisFixtures.lean`, `RotationFixtures.lean`, `ParametricFixtures.lean` or
-`CorpusParametricFixtures.lean` is not what the compiler writes today. The last command writes these files again;
-build the folder in Lean afterwards.
+`FormalRV.Targets.Examples` builds the modules of this folder and takes long. The tests of the exporters fail when a
+file in the tables of [`lean_export_tests.ml`](../../../compiler/test/export/lean_export_tests.ml) is not what the
+compiler writes today. The last command writes these files again; build the folder in Lean afterwards. A new fixture is
+a new line in a table there.
 
 ## Limits
 

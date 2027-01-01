@@ -33,30 +33,16 @@ let () =
       | _ -> failwith "usage: export_plan <input.qppm> <output.lean> <Lean.Namespace> [--compact]"
     in
     if not (Filename.check_suffix output ".lean") then failwith "output must end in .lean";
-    let source_text = Artifact_io.read_file input in
-    let source = Qppm_parse.parse_file source_text in
-    let name, d = Option.value source.Qppm_ast.code_decl ~default:("surface", 3) in
-    let code = Code.resolve ~declared:source.codes_decl name d in
-    let roots = ref [] in
-    let result = Rules1.compile ~plans:(fun owner p -> roots := (owner, p) :: !roots) code source in
-    if
-      result.refusals <> [] || result.unresolved <> [] || result.drops.anc_unprepared <> 0
-      || Qec_ast.drops_lost result.drops <> 0
-    then failwith "lowering has refusals, unresolved producers, unprepared ports or lost operations";
-    let qec_text =
-      Qec_print.render result.file ^ "\n" ^ Qec_print.counts_pretty (Qec_print.count_file result.file) ^ "\n"
-    in
     let qec_path = Filename.remove_extension output ^ ".qec" in
     if input = output || input = qec_path then failwith "output must not overwrite source";
-    let artifact =
-      Lowering_plan_export.artifact
+    let artifact, qec_text =
+      Lowering_plan_export.compiled
         ~files:(proof_path input, proof_path qec_path)
-        ~compact ~namespace ~source_text ~source ~target:result.file ~roots:(List.rev !roots) ~qec_text ()
+        ~compact ~namespace (Artifact_io.read_file input)
     in
     Artifact_io.write_file output artifact;
     Artifact_io.write_file qec_path qec_text;
-    Printf.printf "Exported %d finite native body plans: %s\nAssociated QEC: %s\n" (List.length !roots) output
-      qec_path;
+    Printf.printf "Exported the lowering plan: %s\nAssociated QEC: %s\n" output qec_path;
     print_endline
       "Run Lean on the exported proof from the project root: source parsing, selected code, complete QEC \
        text, final extraction bands, recursive admission, global capacities, typed data width, current-file \

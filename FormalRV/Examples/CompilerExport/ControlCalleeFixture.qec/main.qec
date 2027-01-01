@@ -1,4 +1,0 @@
-program[LogicData: 1, c: 2, ancilla: 3] (Surface[1] LogicData, Surface[n] LogicalAncilla):
-  refresh(n, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
-
-resource { merges: 1, extracts: 1, decodes: 2, allocs: 3, magic: 0, frames: 0, ppmrots: 0, log_meas: 0, calls: 1, loops: 1, guards: 1, preps: 1 }

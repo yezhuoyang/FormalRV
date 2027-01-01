@@ -1,4 +1,4 @@
-gadget restore[LogicData: 2, c: (1 - (1 - d))*((d - 1 + 1)*4) + 4, ancilla: (1 - (1 - d))*((d - 1 + 1)*6) + 6](d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3 + (1 - (1 - n))*((n - 1 + 1)*7) + 4] LogicalAncilla):
+gadget restore[LogicData: 1, c: (1 - (1 - d))*((d - 1 + 1)*4) + 4, ancilla: (1 - (1 - d))*((d - 1 + 1)*6) + 6](d, rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, Surface[1] LogicData, Surface[3 + (1 - (1 - n))*((n - 1 + 1)*7) + 4] LogicalAncilla):
   alloc LogicalAncilla[0,3)
   1 magic |CCZ> -> LogicalAncilla[0,3)
   for 0 <= rv_g0 < 1 - (1 - d):

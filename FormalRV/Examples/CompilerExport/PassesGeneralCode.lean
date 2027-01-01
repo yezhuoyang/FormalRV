@@ -8,7 +8,7 @@ import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 /-!
 # An R1 artifact certified through the verified passes
 
-`ArtifactGeneralCode.qppm` measures `Z̄` on one [[5,1,3]] block and, on outcome 1, applies `X̄`.
+`checked_general_code.qppm` measures `Z̄` on one [[5,1,3]] block and, on outcome 1, applies `X̄`.
 R1 compiled it to `ArtifactGeneralCode.qec`: a lattice-surgery block and a conditional frame.
 
 `certified` states that this `.qec` file, as it is on disk, implements its source.  It is read by
@@ -41,7 +41,7 @@ open FormalRV.Compile.AddressedPauliMatrix (Density interpret quantumCheck)
 
 set_option maxRecDepth 100000
 
-artifact_text_def qppmText from "compiler/test/fixtures/translation/ArtifactGeneralCode.qppm"
+artifact_text_def qppmText from "compiler/examples/checked_general_code.qppm"
 artifact_text_def qecText from "compiler/test/fixtures/translation/ArtifactGeneralCode.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 
@@ -124,7 +124,7 @@ theorem obligations (qcallOK : Env → String → List FormalRV.Core.Symbolic.NE
     (qcb := fun _ _ _ ↦ false) (fun _ _ _ h ↦ by cases h) target.body _ (by decide +kernel)
 
 /-- **The compiled artifact implements its source.**  The `.qec` file R1 emitted for
-`ArtifactGeneralCode.qppm`, read back from disk, run statement by statement against its own
+`checked_general_code.qppm`, read back from disk, run statement by statement against its own
 declared [[5,1,3]] code on the encoded input, simulates the source program. -/
 theorem certified (fuel : Nat) (R : Density (code.k * (1 + 0)))
     (src : FormalRV.QParamPPM.CReg → Nat → Bool) (r y : Nat → Bool) :
