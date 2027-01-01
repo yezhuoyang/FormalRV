@@ -175,16 +175,6 @@ let () =
       \  outer(n)\n"
   in
   require "ancestor source shadowing preserves every data block" (snd (compile_source ancestor) = 21);
-  (match Array.to_list Sys.argv with
-  | [ _ ] -> ()
-  | [ _; "--export"; dir ] ->
-      Artifact_io.write_file (Filename.concat dir "Before.lean")
-        ("import FormalRV.Compile.Admission.QecGlobalCapacity\n\n\
-          namespace FormalRV.Examples.GlobalCapacity.Before\n\n"
-       ^ "-- The actual R1 bug changes only the unused scalar formal; all other fields coincide.\n"
-       ^ "def captured : FormalRV.QParamQEC.Syntax.File :=\n  " ^ Lean_export.serialize_target capture
-       ^ "\n\nend FormalRV.Examples.GlobalCapacity.Before\n")
-  | _ -> invalid_arg "global_capacity [--export DIRECTORY]");
   print_endline
     "global capacity: 21 data qubits retained; normalized source shadowing, conflicting and missing headers, \
      captured capacities, nested calls, dead loops and table bounds checked"

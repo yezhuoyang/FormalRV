@@ -113,9 +113,7 @@ LEAN_NUM_THREADS=2 lake build FormalRV.Compile.SysPasses.All
 
 Both are part of the default target. Most of the certificates of single files are built by the default target
 or by `FormalRV.Targets.All` through the compiler-export fixtures
-([Examples/CompilerExport](../Examples/CompilerExport/README.md)); a few modules of `System/Physical`,
-`Extraction` and `Lowering` are outside every target
-([outside_targets.txt](../../docs/codemap/outside_targets.txt)). To validate an emitted pair, follow
+([Examples/CompilerExport](../Examples/CompilerExport/README.md)). To validate an emitted pair, follow
 [compiler/examples/README.md](../../compiler/examples/README.md): `export_lean.exe` writes the parsed source,
 target and certificate obligation as a Lean file, which `lake env lean` checks. The OCaml checkers that
 `SysPasses` proves sound run inside `qec_sys_staged.exe` in a default compilation.

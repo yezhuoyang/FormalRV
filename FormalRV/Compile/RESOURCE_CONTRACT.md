@@ -112,8 +112,7 @@ which quantum operation it performs. They check one file. They do not say that t
 
 The Lean certificates are applied to stored listings in these folders of `FormalRV/Examples`:
 [SignedExtraction](../Examples/SignedExtraction/README.md) (the five-qubit code with positive and negative
-checks, a YY check, and changed copies that are refused), `DeliveryPorts`, `PublicCalls`, `FrameTraversal` and
-`DeclarationCalls`. The module of the last one is outside the build targets.
+checks, a YY check, and changed copies that are refused), `DeliveryPorts` and `FrameTraversal`.
 [FTQVM](../Examples/FTQVM/README.md) describes the listings that the resource VM runs.
 
 The OCaml tests run in `compiler/` with `dune build @test/FOLDER/runtest-NAME`:
@@ -138,6 +137,3 @@ The OCaml tests run in `compiler/` with `dune build @test/FOLDER/runtest-NAME`:
 - `SystemSurgery` treats CSS codes with one parent block at a scalar address.
 - The sorting of `ScheduledResources` preserves dependencies on qubits and records. It is not a theorem about
   the quantum state.
-- The encoder modules in `System/Physical` (`EncoderZeroState`, `SignedEncoderTableau` and others) and
-  `Extraction/ContractedExtraction` are outside every build target
-  ([outside_targets.txt](../../docs/codemap/outside_targets.txt)).

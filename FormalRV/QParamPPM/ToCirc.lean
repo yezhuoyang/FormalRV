@@ -45,14 +45,7 @@ rotation at symbolic depth has no exact Clifford+T form, so any circuit written 
 fabricated. A surviving `.rot` or `.frameC` would mean T injection did not run or the π/4 frame
 repair regressed.
 
-## Audits
-
-`scripts/lean_checks/CheckPPMToCircCoverage.lean` walks every corpus gadget body and program and
-counts the refusals by leaf kind; the `rot` and `frameC` counts are regression detectors, and the
-walk is independent of `frameRefusals`. `scripts/lean_checks/CheckFreshSlotsDisjoint.lean` checks
-slot freshness on the produced circuit (loops unrolled, one distinct slot per record write).
-`toCirc` and `toCircChecked` are kept so the census can compare them with `toCircFresh`; new
-consumers should call `toCircFresh`.
+New consumers should call `toCircFresh`.
 -/
 
 namespace FormalRV.QParamPPM.ToCirc
@@ -321,8 +314,7 @@ A gadget may call itself (`Lookup`'s `unaryQROMSegCoh` does), so the recursion h
 fuel runs out, the `.call` remains and `toCirc` refuses the program; the callee is never dropped.
 
 The fuel decreases on every arm, so the recursion is structural on `Nat` and reduces in the kernel.
-It therefore bounds the depth of the syntax tree, not the nesting of calls.
-`scripts/lean_checks/CheckPPMToCircCoverage.lean` counts the units that translate, with fuel 64. -/
+It therefore bounds the depth of the syntax tree, not the nesting of calls. -/
 def inlineCalls (genv : PPMGadgetEnv) : Nat → QParamPPMAST → QParamPPMAST
   | 0,      p => p                    -- out of fuel: the `.call` remains, and `toCirc` refuses it
   | fuel+1, p =>
@@ -384,10 +376,7 @@ The parametric layer reuses the names: `injectTRot` and `quarterRot` both write 
 `m[1]`, because each outcome is consumed by the `when`s immediately after it. The ground lowering
 `alloc` handles this by giving every measurement a fresh slot and resolving a condition to the most
 recent binding. `toCirc` does not, and `toCircChecked` refuses the programs on which it would be
-wrong. §5c gives the translation that allocates fresh slots.
-
-`scripts/lean_checks/CheckMSlotSingleAssignment.lean` counts the repeated writes in the example
-programs. -/
+wrong. §5c gives the translation that allocates fresh slots. -/
 
 /-- Every `m` slot a term writes, as syntax, in traversal order. -/
 def mWrites : QParamPPMAST → List GExpr

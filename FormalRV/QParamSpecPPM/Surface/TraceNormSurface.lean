@@ -118,7 +118,7 @@ def boundUnresolved (de : DefEnv) (bound : Option SExpr) (givenClause : Option (
   ((nb ++ ng).apps.eraseDups).filter (fun x ↦ !(de.map Prod.fst).contains x)
 
 /-- **The artifact's `spec <unit>:` row, with its trace-norm bound.**  The program row takes its
-record base from the `program[q: …]` header, as `BoundContract` does. -/
+record base from the `program[q: …]` header. -/
 def rowOf (src : String) (f : QppmFile) (unit : String) : Except String Row := do
   let pc ← SpecParse.pctxOf f
   let [(_, lines)] := f.specs.filter (fun s ↦ s.1 == unit)

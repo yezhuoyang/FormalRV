@@ -76,44 +76,4 @@ let () =
     && not (Qppm_effects.lookup (Qppm_admission.effects b) "touch").c);
   ignore (check first Code.steane);
   ignore (check second Code.steane);
-  (match Array.to_list Sys.argv with
-  | [ _ ] -> ()
-  | [ _; "--examples"; root; output ] ->
-      let effect_exports =
-        List.map
-          (fun (name, label) ->
-            let path = Filename.concat root ("QParamPPM/" ^ name ^ ".qppm") in
-            let text = Artifact_io.read_file path in
-            let source = Qppm_parse.parse_file text in
-            let code =
-              match source.code_decl with
-              | Some (name, d) -> Code.resolve ~declared:source.codes_decl name d
-              | None -> Code.rotated_surface 3
-            in
-            let result = check source code in
-            let analysis = Qppm_admission.prepare source in
-            require
-              (name ^ " exported source is unchanged by normalization")
-              (Qppm_admission.source analysis = source);
-            require (name ^ " complete lowering") (result.refusals = []);
-            Artifact_io.write_file (Filename.concat output (name ^ ".qppm")) text;
-            Artifact_io.write_file (Filename.concat output (name ^ ".qec")) (Qec_print.render result.file);
-            let entries =
-              Qppm_admission.effects analysis
-              |> List.map (fun (name, f) ->
-                     Printf.sprintf "(%S, { ports := %b, c := %b, m := %b })" name f.Qppm_effects.ports f.c
-                       f.m)
-            in
-            "def " ^ label ^ " : FormalRV.Compile.EffectInference.Table :=\n  ["
-            ^ String.concat ",\n   " entries ^ "]\n")
-          [ ("LoopMerge", "loopMerge"); ("GadgetLoop", "gadgetLoop") ]
-      in
-      Artifact_io.write_file
-        (Filename.concat output "Effects.lean")
-        ("import FormalRV.Compile.Lowering.Walk.Effect.EffectInference\n\n"
-       ^ "/-!\n# Effect tables of the source passes\n\n"
-       ^ "Actual OCaml pass outputs; independently checked in SourcePasses/Audit.lean.\n" ^ "-/\n\n"
-       ^ "namespace FormalRV.Examples.SourcePasses.Current.Effects\n\n" ^ String.concat "\n" effect_exports
-       ^ "\nend FormalRV.Examples.SourcePasses.Current.Effects\n")
-  | _ -> invalid_arg "source_passes [--examples EXAMPLES OUTPUT]");
   print_endline "source passes: admission, normalization, source-bound analysis and staged lowering passed"

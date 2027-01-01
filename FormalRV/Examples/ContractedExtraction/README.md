@@ -47,6 +47,4 @@ take 42 ns (`input_ns=42 ns`), and the decode follows for 40 ns.
 
 The files are stored examples of the instruction `idle_extract`. The compiler writes every extraction as gates
 instead. The two listings do not state a complete machine, so the resource VM refuses them (`MACHINE`). The table above
-is a hand calculation, not a verdict. [AddressedSource.lean](AddressedSource.lean) and
-[MaintenanceSource.lean](MaintenanceSource.lean) are `.qec` programs as Lean data, not proofs. They say nothing about
-the syndrome under noise.
+is a hand calculation, not a verdict, and says nothing about the syndrome under noise.

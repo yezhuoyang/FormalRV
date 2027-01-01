@@ -550,8 +550,7 @@ body), so "the refused arms refuse" is still pinned by the same figures.
 **It is a straight-line census and must not be compared with `magicCount`.**  It has no
 environment, so `.ite` adds both arms where the compiler takes the one that runs, and a loop body
 is counted once where `magicCount` multiplies by the trip count.  §7d's figures are exact because
-those programs have neither; `scripts/lean_checks/CompileAllProgs.lean` records what happens to
-anyone who forgets — six programs reported as losing magic, `Grover` at exactly 2×.
+those programs have neither; `Grover` counted this way seems to lose half of its magic.
 
 `.call` scores zero — the same known under-count `magicCount`'s call arm carries, and for the
 same reason: resolving a callee needs the gadget environment and, for a recursive gadget, a fuel

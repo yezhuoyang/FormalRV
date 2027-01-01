@@ -49,7 +49,6 @@ take 1,000 ns each.
 | [`compiled_maintenance.cases`](../../../ftq_vm/ocaml/test/cases/compiled_maintenance.cases) | The resource VM on the table and on 2, 7 and 16 rounds, and on changed listings |
 | [`test_compiled_maintenance.py`](../../../ftq_vm/test_compiled_maintenance.py) | The same listings in the Python VM |
 | [`test_maintenance_quantum.py`](../../../ftq_vm/test_maintenance_quantum.py) | A small state-vector simulation of the printed gates on a logical Bell pair, with each syndrome bit flipped in turn |
-| [`Source.lean`](Source.lean) | The typed `.qec` source for each count |
 
 From the repository root:
 

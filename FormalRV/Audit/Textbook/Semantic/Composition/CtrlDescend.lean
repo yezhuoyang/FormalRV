@@ -46,8 +46,7 @@ def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
 -- The pass accepts the frozen, parsed `Shor` program.
 #guard (elimCtrlG shSlots shAnc shProgC).isSome = true
 
--- …and the emitter accepts what comes out.  Before this, `toQParamPPMAST shProgC` was
---   `none`, and `scripts/lean_checks/CompileAllProgs.lean` reported `Shor  LOWER  refused`.
+-- …and the emitter accepts what comes out.
 #guard (Circ.toQParamPPMAST shProgCtrlFree).isSome = true
 
 -- The anti-vacuity pair.  Inlining would also make the emitter accept it, and would be wrong.

@@ -25,9 +25,8 @@ instantiation, the ground `mk2` sorts with `if c < t`, and `gateRots (.CCX …)`
 with `sort3`. So `I` and `X` agree outright (a singleton axis has nothing to sort), and `CX` agrees
 whenever `c ≠ t`, which is the ground theorem's own `opsOK` precondition. `CCX` is not proved here:
 it agrees when the operands are already sorted and is otherwise a permutation, harmless because
-every rotation that moves has an all-`Z` axis and all-`Z` rotations commute pairwise.
-`scripts/lean_checks/CheckGateDictionaryBridge.lean` checks that case by evaluation, sweeping the
-orderings and reporting `DIFFER` if a non-`Z` rotation ever moves.
+every rotation that moves has an all-`Z` axis and all-`Z` rotations commute pairwise. §3 evaluates
+that case for every order of three wires.
 -/
 
 namespace FormalRV.QParamPPM.DictBridge
@@ -126,5 +125,18 @@ theorem bridge_CX_needs_distinct :
 theorem bridge_CX_is_satisfiable :
     symAt [] [] 0 (.CX (.lit 0) (.lit 1)) = gndAt [] [] 0 (.CX (.lit 0) (.lit 1)) :=
   bridge_CX [] [] 0 (.lit 0) (.lit 1) (by decide)
+
+/-! ## §3. `CCX`, by evaluation -/
+
+/-- The two lists hold the same rotations, and wherever they differ both rotations have an all-`Z`
+axis. -/
+private def agreeUpToZ (a b : List RN) : Bool :=
+  let allZ (r : RN) := r.axis.all (·.kind == .z)
+  a.length == b.length && a.all (fun r => b.count r == a.count r) &&
+    (a.zip b).all fun (x, y) => x == y || (allZ x && allZ y)
+
+#guard [(0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0)].all fun (a, b, c) =>
+  let ccx : GateS := .CCX (.lit a) (.lit b) (.lit c)
+  agreeUpToZ (symAt [] [] 0 ccx) (gndAt [] [] 0 ccx)
 
 end FormalRV.QParamPPM.DictBridge

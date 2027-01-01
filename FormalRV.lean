@@ -260,6 +260,8 @@ import FormalRV.Compile.Code.CanonicalProduct
 import FormalRV.Compile.Code.CanonicalStabilizer
 import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.Compile.SysPasses.All
+import FormalRV.Compile.Lowering.Loops.DeclarationCeiling
+import FormalRV.Compile.System.Physical.EncoderCodeContract
 import FormalRV.Compile.Validation.ValidatedAdaptive
 import FormalRV.Compile.Validation.ValidatedSequence
 import FormalRV.Compile.Code.SignedPauliMatrix

@@ -19,52 +19,6 @@ let refused action =
     false
   with Gexpr.Refused _ -> true
 
-let export directory =
-  let write name text = Artifact_io.write_file (Filename.concat directory name) text in
-  let example_calls =
-    [
-      ( gadget "ordinary" [ "base"; "width" ] { zero with t_data = Add (Var "base", Var "width") },
-        [ Var "offset"; Var "count" ] );
-      ( gadget "framed" [ "rv_pabase"; "width"; "unused" ] { zero with t_anc = Var "width" },
-        [ Var "caller_base"; Var "caller_width"; Lit 99 ] );
-      ( gadget "all_fields"
-          [ "width"; "rv_recbase"; "rv_synbase"; "rv_pabase" ]
-          {
-            t_data = Add (Var "width", Var "global");
-            t_anc = Var "width";
-            t_c = Var "width";
-            t_syn = Var "width";
-          },
-        [ Lit 3; Lit 17; Lit 11; Lit 7 ] );
-    ]
-  in
-  let idx e = Lean_export.render (Lean_export.idx e) in
-  let totals t =
-    "{ data := " ^ idx t.t_data ^ ",\n     ancilla := " ^ idx t.t_anc ^ ",\n     c := " ^ idx t.t_c
-    ^ ",\n     syndrome := " ^ idx t.t_syn ^ " }"
-  in
-  let entries =
-    List.map
-      (fun (g, args) ->
-        "  (["
-        ^ String.concat ", " (List.map (Printf.sprintf "%S") g.gformals)
-        ^ "],\n   ["
-        ^ String.concat ", " (List.map idx args)
-        ^ "],\n   "
-        ^ totals (gadget_totals_for_export g)
-        ^ ",\n   "
-        ^ totals (call_totals g args)
-        ^ ")")
-      example_calls
-  in
-  write "Bindings.lean"
-    ("import FormalRV.Compile.Lowering.Calls.DeclarationCall\n\n"
-   ^ "namespace FormalRV.Examples.DeclarationCalls\n\n"
-   ^ "open FormalRV.QEC.Parametric (IdxExpr)\nopen FormalRV.System.SysProg (Totals)\n\n"
-   ^ "-- Exact formal lists, actual arguments, emitted callee extents and inferred caller extents.\n"
-   ^ "def cases : List (List String × List IdxExpr × Totals × Totals) := [\n" ^ String.concat ",\n" entries
-   ^ "]\n\nend FormalRV.Examples.DeclarationCalls\n")
-
 let () =
   let ordinary = gadget "ordinary" [ "base"; "width" ] { zero with t_data = Add (Var "base", Var "width") } in
   attempt "ordinary formals are substituted into the caller"
@@ -100,10 +54,5 @@ let () =
   check "duplicate formals are refused"
     (refused (fun () -> totals_env [ duplicate ] (Call ("duplicate", [ Lit 2; Lit 3 ], Lit 0))));
   match List.rev !failures with
-  | [] -> (
-      print_endline "declaration calls: nine argument and refusal controls passed";
-      match Array.to_list Sys.argv with
-      | [ _; "--export"; directory ] -> export directory
-      | [ _ ] -> ()
-      | _ -> failwith "declaration_calls [--export directory]")
+  | [] -> print_endline "declaration calls: nine argument and refusal controls passed"
   | bad -> failwith (String.concat "; " bad)

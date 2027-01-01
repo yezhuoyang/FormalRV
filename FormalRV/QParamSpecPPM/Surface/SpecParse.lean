@@ -21,8 +21,7 @@ verbatim lines, `CheckQppmRoundTrip.lean` still holds them byte-identical, and t
 additionally folds them into a `SpecBlock`.
 
 The obligation is the parse of this artifact and of nothing else. It does not reuse the `.prog`'s
-parsed block: `CheckQppmClauseTransfer.lean`, which shows the text identical, is a script and not a
-theorem, and reading a spec against another file's `define` table is the pairing risk
+parsed block: reading a spec against another file's `define` table is the pairing risk
 `QParamFromProg` §2 names. Clauses, `amps` and the `define` table all come from one `QppmFile`.
 
 A parse is not yet a meaning. `SExpr.evalF`'s `.app` arm is `| none => 0` and `parseAtom` emits

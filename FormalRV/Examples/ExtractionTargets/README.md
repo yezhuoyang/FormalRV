@@ -50,9 +50,7 @@ From the repository root:
 ```sh
 python3 -m unittest ftq_vm.test_extraction_targets
 dune runtest --root ftq_vm/ocaml
-cd compiler
-mkdir -p _scratch/targets
-dune exec test/export/extraction_targets.exe -- _scratch/targets
+(cd compiler && dune build @test/export/runtest-extraction_targets)
 ```
 
 - [`test_extraction_targets.py`](../../../ftq_vm/test_extraction_targets.py) simulates the listings on the four
@@ -62,8 +60,5 @@ dune exec test/export/extraction_targets.exe -- _scratch/targets
   verdicts with the resource VM: `CAPACITY_NOT_ADMITTED`, `QUBIT_BUSY` and `PROGRAM_BUDGET` for the machine,
   `REGISTER_BOUNDS` for a call on the data register. A listing with `CNOT` in place of `CY` measures the wrong
   operator and still passes: a resource check says nothing about the quantum operation.
-- [`extraction_targets.ml`](../../../compiler/test/export/extraction_targets.ml) tests the choice of blocks,
-  compiles the program, and writes `Source.lean` into the scratch folder.
-
-[Source.lean](Source.lean) holds the compiler's input as Lean data, including a field that `.qec` text does not
-show (`eparents = none`). It states no theorem.
+- [`extraction_targets.ml`](../../../compiler/test/export/extraction_targets.ml) tests the choice of blocks
+  and compiles the program.

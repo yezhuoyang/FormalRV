@@ -128,3 +128,6 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - The first compiler from `.qec` to `.sysprog` and its driver program. `qec_sys_staged` compiles `.qec` files, and
   `prog_passes check|write|out DIR` compiles the `.prog` programs of the repository.
 - Unused lowering modules, records of superseded listings, and documents about finished work.
+- The Lean program that printed the `.qppm` files before the compiler did (`EmitQppmExamples.lean`), with the 47 modules
+  that only it used: the folders `ErrorRows`, `Production`, `RecursiveResources`, `Resources` and `SpecTransport` of
+  `QParamSpecPPM`, and parts of three others. `lake build FormalRV FormalRV.Targets.All` now checks every Lean module.

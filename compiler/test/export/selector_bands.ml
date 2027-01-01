@@ -4,23 +4,6 @@ open Sys_ast
 
 let check name ok = if not ok then failwith ("selector bands: " ^ name)
 
-(* Keep record fields aligned under Lean's layout rule. All scalar data is serialized by
-   the shared exporter; this fixture has no comma-containing identifier literals. *)
-let source_body = function
-  | Qec_ast.Guard (selectors, Stmt (Frame factors)) ->
-      let selected = List.map (fun s -> "    " ^ Lean_export.render (Lean_export.csel s)) selectors in
-      let framed =
-        List.map
-          (fun f ->
-            "      "
-            ^ String.concat ",\n        "
-                (String.split_on_char ',' (Lean_export.render (Lean_export.lfactor f)) |> List.map String.trim))
-          factors
-      in
-      "(.guard [\n" ^ String.concat ",\n" selected ^ "\n  ] (.stmt (.frame [\n" ^ String.concat ",\n" framed
-      ^ "\n  ])))"
-  | _ -> failwith "unexpected selector fixture source structure"
-
 let export directory =
   let code = Code.of_name "surface" 1 in
   let selectors =
@@ -52,12 +35,7 @@ let export directory =
     let channel = open_out_bin (Filename.concat directory name) in
     Fun.protect ~finally:(fun () -> close_out channel) (fun () -> output_string channel text)
   in
-  write "actual.qec" (Qec_print.render source);
-  write "Source.lean"
-    ("import FormalRV.QParamQEC.Syntax\n\n" ^ "namespace FormalRV.Examples.SelectorTransport\n\n"
-   ^ "-- The body of `actual.qec`, by compiler/test/export/selector_bands.ml.\n"
-   ^ "def source : FormalRV.QParamQEC.Syntax.Prog :=\n  " ^ source_body source.body
-   ^ "\n\nend FormalRV.Examples.SelectorTransport\n")
+  write "actual.qec" (Qec_print.render source)
 
 let () =
   check "empty zero-based band must not become one public record"

@@ -797,9 +797,8 @@ transcribed numbers (§5d). Because of §5c no composite statement may use `ppmF
 /-- **`seamsTight` is sound for the merged emitter, not for the leaf-local rule.**  `gateToPPM`
 — the rule that compiles a gate in isolation, without the straight-line run's Clifford merge —
 emits **46** PPMs for the same Toffoli, which exceeds `seamsTight.ops { t := 7, toff := 1 } = 42`.
-The artifact is written by the merged emitter (`Circ.toQParamPPMAST`, via
-`scripts/emitters/EmitQppmExamples.lean`), so §4 is the statement that matters; but any future
-consumer that prices `gateToPPM` output must use 7 per `t`, not 6. -/
+The artifact is written by the merged emitter (`Circ.toQParamPPMAST`), so §4 is the statement that
+matters; but any future consumer that prices `gateToPPM` output must use 7 per `t`, not 6. -/
 theorem ccx_leaf_local_rule_is_looser :
     measOf (gateToPPM (.CCX wireA wireB wireT)) = 46
       ∧ ¬ (measOf (gateToPPM (.CCX wireA wireB wireT)) ≤ seamsTight.ops { t := 7, toff := 1 }) := by

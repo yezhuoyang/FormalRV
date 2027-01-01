@@ -57,15 +57,7 @@ lake build FormalRV.Examples.PublicCalls.Resources
 
 The last row shows that a caller pays for what the wrapper declares.
 
-[`Arguments.lean`](Arguments.lean) holds four argument lists before and after the shift, written by the compiler test;
-no theorem uses it. [`PublicCall.lean`](../../Compile/Lowering/Calls/PublicCall.lean) defines the shift (`rebase`) and
+[`PublicCall.lean`](../../Compile/Lowering/Calls/PublicCall.lean) defines the shift (`rebase`) and
 proves for every caller valuation that a shifted argument has the value of the argument plus its offset
 (`accepted_variable`), and that substituting the arguments into an expression preserves its value (`expression_eval`).
 These theorems are about the Lean definition, not about the OCaml code.
-
-To write `Arguments.lean` again, use a scratch folder:
-
-```sh
-mkdir -p compiler/_scratch/public-calls
-(cd compiler && dune exec test/export/public_calls.exe -- --export _scratch/public-calls)
-```

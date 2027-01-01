@@ -1,7 +1,6 @@
 (* progc.ml — **the file assembly and the driver.**
 
-   Mirrors  scripts/emitters/EmitQppmExamples.lean       (what the artifact contains)
-            FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (srcOf / dstOf / the slicers)
+   Mirrors  FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (the slicers of the spec blocks)
 
    The `resource` line is derived, never transcribed.  Every key is counted off
    the parametric program with calls resolved through the gadget memo, so the

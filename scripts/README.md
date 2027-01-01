@@ -69,7 +69,6 @@ pull request, and the tests of each area that the change touches (`.github/chang
 | `validation/find_logicals.py` | Logical bases of CSS codes as Lean import files (`QEC/Codes/LiftedProduct/*BasisImport.lean`), from the matrices `emitters/DumpCodeMatrices.lean` prints |
 | `generators/gen_rsa2048_witness.py` | `FormalRV/Shor/Witness/RSA2048.lean` |
 | `generators/make_yoked_code.py` | A yoked surface-code catalog (`.qec`) |
-| `emitters/print_qec_program.lean` | `docs/QEC_PROGRAM.pp.txt` |
 | `emitters/export_frame_traversal.lean` | `FormalRV/Examples/FrameTraversal/*.sysprog` |
 
 ## Lean scripts

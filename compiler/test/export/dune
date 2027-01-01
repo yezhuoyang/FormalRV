@@ -1,10 +1,11 @@
 (tests
  (names
   code_selection compiled_renaming declaration_calls declaration_loops extraction_targets
-  global_capacity index_cancellation loop_record_order public_calls qec_lowering_contracts
-  selector_bands sys_text_input_tests)
+  global_capacity loop_record_order public_calls qec_lowering_contracts selector_bands
+  sys_text_input_tests)
  (modules :standard \
   bound_walk_export call_return cat_cells_tests compact_plan embedded_scope guard_composition
+  index_cancellation
   lean_export_audits lean_export_checks lean_export_mutations lean_export_refusals lean_export_sources
   lean_export_tests local_sequence lowering_plan port_overwrite program_relocation
   shared_parent source_effects)
@@ -16,9 +17,9 @@
   lean_export_tests)
  (libraries formalrv_compile))
 
-(executable
- (name bound_walk_export)
- (modules bound_walk_export)
+(executables
+ (names bound_walk_export index_cancellation)
+ (modules bound_walk_export index_cancellation)
  (libraries formalrv_compile))
 
 (rule
@@ -26,6 +27,12 @@
  (deps (universe))
  (action (run %{exe:bound_walk_export.exe} --check ../../../../../FormalRV/Examples
    ../../../../../FormalRV/Examples/CompilerExport/CorpusBoundFixtures.lean)))
+
+(rule
+ (alias runtest)
+ (deps (universe))
+ (action (run %{exe:index_cancellation.exe} --check
+   ../../../../../FormalRV/Examples/LocalGadgetScaling/IndexCancellation.lean)))
 
 (executable
  (name guard_composition)

@@ -56,14 +56,12 @@ is the exact row transported with `mz`'s logical-error term.
 | [Certificates/](Certificates/) | Certificates of the pending-run compiler and structural certificates; exact runs, loops and operator-norm factors; their approximation ([COMPILATION_APPROXIMATION.md](Certificates/COMPILATION_APPROXIMATION.md)). |
 | [GateDictionary/](GateDictionary/) | Source gate to PPM rotation dictionaries: matrices, Pauli and frame entries, the `Rz` rule, commutation and exchange of Pauli-product axes. |
 | [PrimitiveRuns/](PrimitiveRuns/) | Merged runs of primitive rotations before resource scoping: checked compilation and freshness, allocation, regions, intervals and run certificates. |
-| [ScopedPackets/](ScopedPackets/) | Compilation packets after the resource scoper: runs, calls, branches, loops, measurement, readout and `Rz` truncation. |
+| [ScopedPackets/](ScopedPackets/) | Compilation packets after the resource scoper: runs, calls, branches, measurement and `Rz` truncation. |
 | [Allocator/](Allocator/), [AllocatorTransport/](AllocatorTransport/) | The state transitions of the allocator `allocCircAt` ([QParamPPM/ToCirc.lean](../QParamPPM/ToCirc.lean)) through branches, loops and scopes; its results carried through printed, reassociated and normalized forms, named records, bounded loops and relocation. |
-| [Regions/](Regions/) | Interval capsules over fresh records and their composition, `H` regions, conditional approximation. |
-| [Amplification/](Amplification/) | Operator-norm continuity and contraction bounds of concrete resource maps. |
+| [Regions/](Regions/) | Interval capsules over fresh records and their composition, conditional approximation. |
+| [Amplification/](Amplification/) | Operator-norm bounds of concrete resource maps. |
 | [Source/](Source/) | Source execution certificates and substitution at call boundaries. |
 | [Pins/](Pins/) | `#guard` checks of reader and lowering shapes on `.qppm` files bound by `qppm_def` ([Pins](Pins/Pins.lean)). |
-| [ErrorRows/](ErrorRows/), [Resources/](Resources/), [RecursiveResources/](RecursiveResources/) | The emitted error column, the resource column and guarded resource equations of recursive gadgets, imported by the Lean `.qppm` emitter `scripts/emitters/EmitQppmExamples.lean`. |
-| [SpecTransport/](SpecTransport/), [Production/](Production/) | Transport of a source spec through a scoped packet, and the generated-draft producer built on it. |
 
 ## Entry points
 
@@ -74,4 +72,4 @@ is the exact row transported with `mz`'s logical-error term.
 ## Check
 
 - `lake build FormalRV.Examples.Primer.MzPPMSpecSat` and `lake build FormalRV.Examples.Primer.MzCheckedCompilation` check the example.
-- The default target `lake build FormalRV` builds most modules here and `lake build FormalRV.Targets.All` a few more. All of `ErrorRows/`, `Production/`, `RecursiveResources/`, `Resources/` and `SpecTransport/`, and parts of `Amplification/`, `Regions/`, `ScopedPackets/` and `Surface/`, are outside every build target ([docs/codemap/outside_targets.txt](../../docs/codemap/outside_targets.txt)): `lake build` does not check them.
+- `lake build FormalRV FormalRV.Targets.All` builds every module here.

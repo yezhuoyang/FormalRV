@@ -49,8 +49,7 @@ qppm_source_row_def pauliSpec from "FormalRV/Examples/Pauli/Pauli.qppm"
 
 /-! ## §2 The `.qppm` spec is the `.prog` spec — mechanised, per column
 
-`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as text, over all 394 corpus units.
-Text agreement is necessary and is not sufficient: two texts can parse to different terms.  These
+Equal text would not be enough: two equal texts can parse to different terms.  These
 are `rfl` against the two parses, so they hold at the level the obligation is actually read.
 
 The blocks are not equal, and must not be asserted to be.  `SpecParse` drops the `.qppm`

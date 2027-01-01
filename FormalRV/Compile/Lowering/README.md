@@ -20,6 +20,4 @@ go to [Passes](../Passes/README.md).
 | [Scoped](Scoped/README.md) | Scope-aware recursive lowering with origin-tagged records, ports and allocation reservations, and the replay, histories and framed decoding it constructs. | [ScopedProgramLowering](Scoped/Program/ScopedProgramLowering.lean), [ScopedRecursiveLowering](Scoped/Recursive/ScopedRecursiveLowering.lean), [ScopedLoopLowering](Scoped/Loop/ScopedLoopLowering.lean) |
 | [RecordCompiler](RecordCompiler/README.md) | Compositional receipts on top of the scoped lowering for sequences, retained, counter and descending loops, choices, guards and callee bodies. | [RecordCompilerCertificate](RecordCompiler/RecordCompilerCertificate.lean), [RecursiveRecordCompiler](RecordCompiler/RecursiveRecordCompiler.lean) |
 
-Check: `lake build FormalRV FormalRV.Targets.Examples` builds every module here except
-`Loops/DeclarationCeiling`, which is in no build target ([list](../../../docs/codemap/outside_targets.txt));
-build it with `lake build FormalRV.Compile.Lowering.Loops.DeclarationCeiling`.
+Check: `lake build FormalRV FormalRV.Targets.Examples` builds every module here.

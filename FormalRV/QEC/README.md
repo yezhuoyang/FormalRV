@@ -67,7 +67,5 @@ LEAN_NUM_THREADS=2 lake build FormalRV.Targets.Textbook
 
 The default target (`lake build`) builds most modules here. Most of `Semantics/`,
 `Codes/LiftedProduct/LPLogicalBasis` and `Syscall/PPMContract` are built only through the Textbook
-audit (second command, also part of `FormalRV.Targets.All`), and `Parametric/Render`, imported by
-`scripts/emitters/print_qec_program.lean`, is outside every target
-([outside_targets.txt](../../docs/codemap/outside_targets.txt)). The BB18 declaration is checked from
+audit (second command, also part of `FormalRV.Targets.All`). The BB18 declaration is checked from
 `compiler/` by `dune exec test/qppm_to_qec/merged_code_tests.exe`.

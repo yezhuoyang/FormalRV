@@ -186,7 +186,7 @@ to a quantum state, before and after compilation) and `fuzz` (random programs). 
 ```sh
 dune test                                                 # the suite that CI runs
 dune build @test/qppm_to_qec/runtest                      # one folder
-dune build @test/qppm_to_qec/runtest-surgery_semantics    # one test by name
+dune build @test/qppm_to_qec/runtest-surgery_semantics    # one test by name (dune 3.20)
 dune exec test/fuzz/fuzz.exe -- --count 2000              # random programs
 ```
 

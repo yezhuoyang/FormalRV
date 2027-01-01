@@ -4,10 +4,10 @@
             FormalRV/QParamPPM/Pauli/PauliAlgebra.lean (the commutation decision)
             FormalRV/QParamPPM/RotMerge.lean     (the Clifford merge)
             FormalRV/QParamPPM/Render.lean       (the printer)
-            scripts/emitters/EmitQppmExamples.lean        (the file assembly)
 
-   The acceptance test is byte identity with the Lean emitter, on all 22
-   shipped artifacts.  Nothing else would mean anything: a `.qppm` is an input
+   The result must be the same program as Lean's, statement for statement:
+   `scripts/lean_checks/CheckRandomPrograms.lean` compares the two on random
+   programs.  Nothing less would mean anything: a `.qppm` is an input
    to proofs (`qppm_spec_def` reads it off disk and `AllArtifactsCompiled`
    `decide`s against it), so a one-character difference is a different program
    and every theorem about it is about something else.

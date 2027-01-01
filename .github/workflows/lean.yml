@@ -57,12 +57,10 @@ jobs:
         run: |
           lake lint
           lake env lean --run scripts/lean_checks/CheckAxioms.lean
-      - name: Specifications of the examples, read back
+      - name: Specifications and programs of the examples, read back
         run: |
-          lake build FormalRV.QParamSpecSys.Tests.MachineUnitsTests \
-            FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec \
-            FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
           lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
+          lake env lean --run scripts/lean_checks/CheckQppmRoundTrip.lean
       # The theorems are about the rules in Lean, and the program that runs is the OCaml compiler.
       - uses: ./.github/actions/ocaml
       - uses: ./.github/actions/normaliser
@@ -72,6 +70,10 @@ jobs:
           lake env lean --run scripts/lean_checks/CheckRandomPrograms.lean programs
         env:
           SEED: ${{ github.event_name == 'schedule' && github.run_id || 1 }}
+      # Four minutes, and a change of the reader is rare.
+      - name: Every specification in the stored .qppm programs, read
+        if: github.event_name == 'schedule'
+        run: lake env lean --run scripts/lean_checks/CheckQppmSpecParse.lean
       # Lake follows imports, and a program file is not an import: after an edit of one, `lake build` would
       # report the old result.  `lake env lean` elaborates the module and reads the files again.
       - name: Theorems about the text of program files, elaborated again
@@ -82,6 +84,7 @@ jobs:
             QParamSpec/ProgramsQ \
             QParamSpecSys/Core/Laws \
             QParamSpecSys/Core/BoundsProofs \
+            Examples/CompilerExport/ArtifactControls \
             Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible \
             Audit/GidneyEkera2021Fixed/Resource/Runtime/DistanceLaw \
             Audit/Gidney2025Fixed/Resource/Runtime/DistanceLaw
