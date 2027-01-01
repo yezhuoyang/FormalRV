@@ -40,6 +40,9 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - `formalrv` 0.2.3 for Python. Update to it if you compile `.prog` files: up to 0.2.2, a loop variable with the name of a
   parameter in the width of the program could make a call use other records than the ones written. An interrupt now ends
   the compile or the Lean check that runs. Both are under "Fixed".
+- `formalrv` 0.2.4 for Python. Update to it if you read the `resource` or `ensures` rows of a compiled program: up to
+  0.2.3, `magicT`, `synthEps` and the error bound could be too small where a loop calls a gadget that loops over the same
+  name. "Fixed" has the details.
 - Python: a call needs no `at` where the wires of the gadget stay in place. A mistake is told as one: a block without
   `with`, a size without a value, a negative wire, an angle given to `rz`, `cnot` where the name is `cx`. A result notes a
   record that is read before anything has written it.
