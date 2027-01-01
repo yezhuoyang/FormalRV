@@ -27,7 +27,7 @@ dependencies = []
 
 [project.optional-dependencies]
 notebook = ["anywidget", "ipykernel", "mcp>=2,<3; python_version >= '3.11'"]
-dev = ["pytest", "pytest-cov", "pytest-xdist", "nbclient", "matplotlib", "ruff"]
+dev = ["pytest", "pytest-cov", "pytest-xdist", "nbclient", "matplotlib", "ruff", "mypy"]
 docs = ["sphinx>=9,<10", "pydata-sphinx-theme>=0.16,<1", "myst-parser>=5,<6", "sphinx-design>=0.7,<1", "sphinx-copybutton>=0.5,<1"]
 
 [project.urls]
@@ -62,6 +62,15 @@ branch = true
 [tool.coverage.report]
 skip_covered = true
 show_missing = true
+
+[tool.mypy]
+packages = ["formalrv"]
+mypy_path = ["python/src", "src"]  # from the root of the repository, where the pre-commit hook runs, and from here
+python_version = "3.10"
+check_untyped_defs = true
+ignore_missing_imports = true  # Jupyter and its widgets are optional
+warn_redundant_casts = true
+warn_unused_ignores = true
 
 [tool.ruff]
 line-length = 100

@@ -78,11 +78,21 @@ def bell():
     sys.measure_z(data[1], into=c[1], at=500)
 
 
+@sys.spec(bell)
+def _():
+    sys.resource(qubits=2, runtime=1100)
+
+
 sys
 ```
 
 Every operation has a start time in nanoseconds. The resource VM checks that no qubit is used twice at one time, that
-gates, decoders, factories and links stay within the machine, and that nothing reads a result before it exists.
+gates, decoders, factories and links stay within the machine, and that nothing reads a result before it exists. The
+specification states the qubits and the time that the run may take.
+
+```{live}
+sys.compile().verdict
+```
 
 ## Examples of every layer
 

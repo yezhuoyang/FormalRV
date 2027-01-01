@@ -32,6 +32,13 @@ repos:
         files: ^python/
       - id: ruff-format
         files: ^python/
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.5.0
+    hooks:
+      - id: mypy
+        args: [--config-file=python/pyproject.toml]
+        pass_filenames: false
+        files: ^python/src/
   - repo: https://github.com/biomejs/pre-commit
     rev: v2.6.12
     hooks:
