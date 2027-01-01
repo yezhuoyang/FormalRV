@@ -26,6 +26,20 @@ let () =
           "\"detector_space\": 24";
         ])
 
+(* A probability above 1 is found only where the circuit uses it: the refusal names the profile all the same. *)
+let () =
+  with_directory (fun directory ->
+      let large = Filename.concat directory "large.noise" in
+      let line text = if text = "  const p = 0.001" then "  const p = 2" else text in
+      Noise_experiment.write large
+        (String.concat "\n" (List.map line (String.split_on_char '\n' (read_log profile))));
+      match Noise_command.run (memory @ [ "--rounds"; "3"; "--noise"; large ]) with
+      | () -> failwith "accepted: a flip of probability 4"
+      | exception error ->
+          let said = Noise_command.message error in
+          let message = large ^ ":8: flip evaluates to 4, not a probability" in
+          if said <> message then failwith (said ^ ", not " ^ message))
+
 let refusals =
   [
     ([], "the subcommand is missing; `--help` lists them");

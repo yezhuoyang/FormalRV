@@ -183,9 +183,9 @@ let summary_fields (expanded : Sys_expand.result) (s : Noisy_circuit.summary) ~(
 
 let write path text = Out_channel.with_open_bin path (fun out -> output_string out text)
 
-(* The profile of `--noise`, bound to the machine of the listing. *)
-let noise (path : string) (text : string) machine =
-  try Noise_profile.bind (Noise_profile.parse text) ~machine
+(* A refusal of the profile with its file: a probability is computed, and can be refused, where it is used. *)
+let naming_profile (path : string) work =
+  try work ()
   with Noise_profile.Profile_error (line, message) ->
     failwith (Printf.sprintf "%s:%d: %s" path line message)
 
@@ -204,9 +204,12 @@ let run (kind : string) build (given : Command_line.t) =
   let noise_path = Command_line.required given "--noise" "PROFILE" and dropped = dropped given in
   let text = Artifact_io.read_file path and noise_text = Artifact_io.read_file noise_path in
   let listing = Sys_text_input.parse text in
-  let bound = noise noise_path noise_text listing.machine in
-  let { expanded; observables; role_of; fields } = build given listing in
-  let circuit, summary = Noisy_circuit.build ~drop:dropped bound expanded ~observables ~role_of in
+  let bound, { expanded; fields; _ }, (circuit, summary) =
+    naming_profile noise_path (fun () ->
+        let bound = Noise_profile.(bind (parse noise_text)) ~machine:listing.machine in
+        let ({ expanded; observables; role_of; _ } as built) = build given listing in
+        (bound, built, Noisy_circuit.build ~drop:dropped bound expanded ~observables ~role_of))
+  in
   check_detectors given summary;
   Option.fold ~none:print_string ~some:write (Command_line.value given "-o") circuit;
   let md5 text = quoted (Digest.to_hex (Digest.string text)) in
