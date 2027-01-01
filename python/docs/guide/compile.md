@@ -69,6 +69,9 @@ for distance 5.
 A program with a size needs its value: `prog.compile(machine, point={n: 4})`. Without a machine, the compile stops at the
 `.qec`.
 
+A line `note:` in the printed result says what the program may not have meant: a record that is read before it is written,
+or a size that has a value and is not used. The distance, for example, belongs to the code and is not a size.
+
 ## When it is refused
 
 `CompileError` has the message of the stage that refused. Its `compilation` holds the layers up to there, and draws them.
@@ -79,6 +82,10 @@ try:
 except frv.CompileError as refused:
     print(refused)
 ```
+
+"Found by …, a check that the compiler makes of its own listing" means that the compiler could not follow the sizes of
+the program, or that it is wrong. Write the program for one size, with Python loops. If that is refused too, please
+[report it](https://github.com/yezhuoyang/FormalRV/issues) with the program.
 
 ## See also
 

@@ -929,10 +929,8 @@ let parse_file (src : string) : qppm_file =
                witness` - all handled above.  `layout` has already dropped blank
                and comment lines, so nothing reaching here is incidental. *)
           fail
-            "line %d: unknown top-level line `%s`.  A `.qppm` header is one of `code` `witness` `machine` \
-             `params` `amps` `arrays` `noise` `define` `gadget` `program[` `spec`; anything else was \
-             previously DROPPED IN SILENCE, which compiles the file to a program that is missing whatever \
-             this line said."
+            "line %d: `%s` begins no part of a `.qppm` file, which are `code` `witness` `machine` `params` \
+             `amps` `arrays` `noise` `define` `gadget` `program[` `spec`"
             l.ln t
   done;
   !f

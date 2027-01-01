@@ -1,6 +1,7 @@
 """Mistakes of a person who writes a program in Python: each is told what is wrong and where."""
 
 import copy
+import math
 import pickle
 import re
 
@@ -28,6 +29,11 @@ def conditional(prog, record):
         prog.x(0)
 
 
+def branch(prog, condition):
+    with prog.if_(condition):
+        prog.x(0)
+
+
 def loop(prog, low, high):
     with prog.loop(low, high) as i:
         prog.x(i)
@@ -49,10 +55,18 @@ def python_loop(prog):
     [
         (lambda prog: prog.x(-1), ValueError, "-1 is negative"),
         (lambda prog: prog.x(1.5), TypeError, "1.5 is not exact"),
+        (lambda prog: prog.x(2.0), TypeError, "2.0 is a float, which Python rounds; write 2"),
         (lambda prog: prog.x("a"), TypeError, "'a' is a Python string"),
         (lambda prog: prog.x(None), TypeError, "None is not a number"),
         (lambda prog: prog.rz(0, 0.5), TypeError, "k is an index: 0 is Z"),
         (lambda prog: prog.rz(0, -1), ValueError, "-1 is negative"),
+        (lambda prog: prog.rz(0, frv.pi / 4), TypeError, "k is an index: 0 is Z"),
+        (lambda prog: prog.rz(0, frv.angle(3)), TypeError, "k is an index: 0 is Z"),
+        (lambda prog: prog.x(c[0]), TypeError, "c[0] is not a wire or a size"),
+        (lambda prog: prog.x(frv.q[0:2]), TypeError, "q[0, 2) is not a wire or a size"),
+        (lambda prog: conditional(prog, c[0] == 1), TypeError, "write c[0]"),
+        (lambda prog: branch(prog, c[0] == 1), TypeError, "`with prog.when(c[0]):`; if_() is"),
+        (lambda prog: prog.call(prog), TypeError, "<Prog: a .prog program of 2 lines> is not"),
         (lambda prog: prog.measure(0, into=1), TypeError, "write c[0]"),
         (lambda prog: prog.measure(0, into=c[-1]), ValueError, "-1 is negative"),
         (lambda prog: conditional(prog, 0), TypeError, "write c[0]"),
@@ -171,7 +185,7 @@ def test_a_gadget_is_not_a_python_function(layer):
 
 
 def test_a_size_without_a_value(toolchain, layer):
-    with pytest.raises(CompileError, match=re.escape("point={n: 4}")):
+    with pytest.raises(CompileError, match=re.escape("point={prog.param.n: 4}")):
         layer.compile(machines.EXAMPLE)
     assert layer.compile(machines.EXAMPLE, point={layer.param.n: 2}).verdict.valid
 
@@ -265,3 +279,47 @@ def test_a_program_can_be_copied():
     prog = program(lambda prog: prog.x(0))
     assert copy.deepcopy(prog).source() == prog.source()
     assert pickle.loads(pickle.dumps(Document("prog", "X(0)"))).source() == "X(0)"
+
+
+def test_python_spellings_of_arithmetic():
+    n = frv.Prog().param.n
+    spelled = [1 << n, n << 2, n & 1, 1 & n, (n >> 3) & 7, frv.num(6) << 1, list(range(frv.num(2)))]
+    assert [str(one) for one in spelled] == [
+        "2^n",
+        "n*2^2",
+        "n % 2",
+        "n % 2",
+        "(n >> 3) % 8",
+        "6*2^1",
+        "[0, 1]",
+    ]
+
+
+def test_a_wire_is_a_number_or_a_place_of_the_register():
+    numbers = pytest.importorskip("numpy")
+    prog = program(lambda prog: (prog.cx(frv.q[0], 1), prog.x(numbers.int64(2))))
+    assert prog.units["main"].lines == ["  CX(0, 1)", "  X(2)"]
+
+
+@pytest.mark.parametrize(
+    ("mistake", "error", "message"),
+    [
+        (lambda n: range(n), TypeError, "write `with prog.loop(0, n) as i:` for a range"),
+        (lambda n: math.log2(n), TypeError, "compute with functions of formalrv"),
+        (lambda n: n & 2, TypeError, "bit k of x is (x >> k) % 2"),
+        (lambda n: 2 & n, TypeError, "bit k of x is (x >> k) % 2"),
+        (lambda n: n & (1 == 1), TypeError, "(x & 1) == 1"),
+        (lambda n: n & (n < 3), TypeError, "(a < b) & (b < n)"),
+        (lambda n: c[0] & c[1], TypeError, "`&` joins conditions"),
+        (lambda n: max(n, 1), TypeError, "use max_() and min_()"),
+    ],
+)
+def test_a_size_has_no_value_in_python(mistake, error, message):
+    with pytest.raises(error, match=re.escape(message)):
+        mistake(frv.Prog().param.n)
+
+
+def test_a_size_is_not_set_in_the_program():
+    prog = frv.Prog()
+    with pytest.raises(AttributeError, match=re.escape("point={prog.param.n: 4}")):
+        prog.param.n = 4

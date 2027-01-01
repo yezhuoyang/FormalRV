@@ -11,6 +11,7 @@ import inspect
 import re
 from collections.abc import Callable, Iterable
 from fractions import Fraction
+from numbers import Integral
 from typing import Any
 
 # Binding strength of the outermost operator, tightest first (GRAMMAR.md, section 3).
@@ -44,7 +45,8 @@ class Term:
     def __bool__(self) -> bool:
         raise TypeError(
             f"`{self.text}` is symbolic and has no truth value in Python; combine propositions "
-            "with & | ~, write a two-sided bound as (a <= x) & (x < b), and branch with if_()"
+            "with & | ~, write a two-sided bound as (a <= x) & (x < b), branch with if_(), and use "
+            "max_() and min_() for max() and min()"
         )
 
     __hash__ = object.__hash__
@@ -104,6 +106,41 @@ class Num(Term):
 
     def __rrshift__(self, other):
         return self._infix(" >> ", other, SHIFT, swap=True)
+
+    def __lshift__(self, other):
+        power = 2 ** num(other)
+        return power if self.text == "1" else self * power
+
+    def __rlshift__(self, other):
+        return num(other) << self
+
+    def __and__(self, other):
+        """The low bits of a number, for a mask of ones: `x & 1` is `x % 2`."""
+        if isinstance(other, bool | Prop):
+            raise TypeError(
+                "`&` binds tighter than == and < in Python: put parentheses around each side, "
+                "such as (x & 1) == 1 and (a < b) & (b < n)"
+            )
+        mask = num(other).text
+        if mask.isdigit() and int(mask) & (int(mask) + 1) == 0:
+            return self % (int(mask) + 1)
+        raise TypeError(
+            f"`&` joins conditions, such as (a < b) & (b < n), or takes the low bits of a number, "
+            f"such as x & 1, and not `{self.text} & {mask}`; bit k of x is (x >> k) % 2"
+        )
+
+    def __rand__(self, other):
+        return self & other
+
+    def __index__(self) -> int:
+        """The value of a numeral; a name has none in Python."""
+        if self.text.isdigit():
+            return int(self.text)
+        raise TypeError(
+            f"`{self.text}` has no value in Python, it gets one at the compile: write "
+            f"`with prog.loop(0, {self.text}) as i:` for a range, and compute with functions of "
+            "formalrv"
+        )
 
     def __xor__(self, other):
         return self._infix(" ⊕ ", other, XOR)
@@ -273,11 +310,14 @@ def num(value: Any) -> Num:
         return value
     if isinstance(value, bool):
         raise TypeError("True and False are not numbers of the language; write 1 or 0")
-    if isinstance(value, int):
+    if isinstance(value, Integral):  # also those of numpy
+        value = int(value)
         return Num(str(value)) if value >= 0 else -Num(str(-value))
     if isinstance(value, Fraction):
         return num(value.numerator) / num(value.denominator)
     if isinstance(value, float):
+        if value.is_integer():
+            raise TypeError(f"{value} is a float, which Python rounds; write {int(value)}")
         raise TypeError(f"{value} is not exact; write a quotient such as num(1) / 1000")
     if isinstance(value, str):
         raise TypeError(

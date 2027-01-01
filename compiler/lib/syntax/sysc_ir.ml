@@ -36,6 +36,18 @@ exception Refused of string
 
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
 
+(* A check that the compiler makes of its own listing fails: either it cannot follow a size, or the listing is
+   wrong. The refusal says what to try, and where to report it. *)
+let own_check check fmt =
+  Printf.ksprintf
+    (fun found ->
+      refuse
+        "%s (found by %s, a check that the compiler makes of its own listing. Compile the program for one \
+         size, with its loops written out; if that is refused too, the compiler is wrong: please report it \
+         with the program at https://github.com/yezhuoyang/FormalRV/issues)"
+        found check)
+    fmt
+
 (* The two classical registers of the listing. *)
 type ckind = Syn | Rec
 

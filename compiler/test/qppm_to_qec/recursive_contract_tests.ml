@@ -41,10 +41,10 @@ let () =
       require "actual six-qubit overlap" (start + child_width - next = 6)
   | _ -> failwith "archived recursive calls changed");
   let source = Qppm_parse.parse_file (Artifact_io.read_file Sys.argv.(1)) in
-  refuses "changes cost parameter `W`" (fun () -> Rules1.compile (Code.of_name "surface" 1) source);
+  refuses "calls itself with another `W`" (fun () -> Rules1.compile (Code.of_name "surface" 1) source);
   (* Production alpha-renaming must expose loop capture before recurrence admission. *)
   let shadowed = Qppm_parse.parse_file (Artifact_io.read_file Sys.argv.(3)) in
-  refuses "changes cost parameter `W`" (fun () -> Rules1.compile (Code.of_name "surface" 1) shadowed);
+  refuses "calls itself with another `W`" (fun () -> Rules1.compile (Code.of_name "surface" 1) shadowed);
   let call d w = Call ("walk", [ d; w ], MapId) in
   let down = Sub (Var "d", Lit 1) in
   let guard body = Ite (PNonzero (Var "d"), body, Nop) in
@@ -64,7 +64,7 @@ let () =
   ignore (Recursive_contract.solve contract constant);
   List.iter
     (fun resources ->
-      refuses "changes cost parameter `W`" (fun () -> Recursive_contract.solve contract resources))
+      refuses "calls itself with another `W`" (fun () -> Recursive_contract.solve contract resources))
     [
       { constant with syndrome = Var "W" };
       { constant with physical = Var "W" };

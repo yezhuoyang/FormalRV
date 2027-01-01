@@ -312,7 +312,10 @@ let factory_for (m : t) (kind : int) : Factory_decl.t =
       | Some f -> f
       | None -> refuse "an AutoCCZ request needs `spec factory_autoccz` in the machine file")
   | _, _, Some f -> f
-  | _ -> refuse "request_magic requires an explicit `spec factory` contract in the machine file"
+  | _ ->
+      refuse
+        "the program takes magic states, and the machine has no factory for them: declare `spec factory` in \
+         the machine file"
 
 let factory_field (f : Factory_decl.t) (k : string) : int =
   match List.assoc_opt k (Factory_decl.fields f) with Some v -> v | None -> 0

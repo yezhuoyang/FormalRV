@@ -134,12 +134,13 @@ let derive
           (fun q -> (q + bn - 1) / bn)
           (Option.join (Hashtbl.find_opt Footprints.printed_patch_peaks name))
   in
+  (* the program's own arguments: those that the compiler adds, `rv_…`, say nothing to its author *)
   let box_text name =
     String.concat ", "
       (List.map
          (fun (k, i) -> k ^ " in " ^ Sysc_box.pretty i)
          (List.filter
-            (fun (k, _) -> not (List.mem_assoc k bx.Sysc_box.params))
+            (fun (k, _) -> not (List.mem_assoc k bx.Sysc_box.params || String.starts_with ~prefix:"rv_" k))
             (Instance_boxes.env boxes name)))
   in
   let runtime_of name envs span =
@@ -147,10 +148,11 @@ let derive
     | Some v -> v
     | None ->
         refuse
-          "`derive-contracts`: the span `%s` of `%s` has no literal bound over the instances called at the \
-           point (%s)"
+          "the running time of `%s` has no bound at the given sizes: it is `%s` ns%s; give a value to every \
+           size in it"
+          name
           (pp (fold span))
-          name (box_text name)
+          (match box_text name with "" -> "" | arguments -> ", called with (" ^ arguments ^ ")")
   in
   (* the six printed peaks: P6's, plus the maintenance load of the patches held *)
   let services name =

@@ -21,8 +21,7 @@ let cyclic_gadget (name : string) : string =
      unroll the calls to a fixed depth"
     name
 
-let refused_callee (name : string) (why : string) : string =
-  Printf.sprintf "call `%s`: the gadget itself is refused: %s" name why
+let refused_callee (name : string) (why : string) : string = Printf.sprintf "in the gadget `%s`: %s" name why
 
 (* Bands — the flat-wire → family[block][logical] bridge. *)
 

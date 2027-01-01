@@ -1,6 +1,7 @@
 """The builders' programs through the compiler and the resource VM."""
 
 import inspect
+import re
 from dataclasses import replace
 
 import pytest
@@ -34,6 +35,18 @@ def test_parameters_are_set_by_the_point(machine):
     large = prog.compile(machine, point={n: 4, a: 5}).verdict
     assert small.valid and large.valid
     assert small.qubits < large.qubits
+
+
+def test_a_size_that_is_missing_or_not_used_is_told(machine):
+    prog, n, a = deutsch_jozsa()
+    d = Prog().param.d
+    done = prog.compile(machine, point={n: 2, a: 1, d: 9})
+    assert done.verdict.valid
+    assert "\n  note: the size `d` has a value and the program does not use it" in str(done)
+    with pytest.raises(CompileError, match=re.escape("point={prog.param.n: 4}")):
+        prog.compile(machine, point={a: 1})
+    with pytest.raises(TypeError, match=re.escape("write point={prog.param.n: 4}")):
+        prog.compile(machine, point=4)
 
 
 @pytest.mark.parametrize("program", [joint_measurement, read_z])

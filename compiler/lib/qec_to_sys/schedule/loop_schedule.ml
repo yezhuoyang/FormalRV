@@ -158,7 +158,7 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
           (fun i x ->
             if overlap * x > cap.(i) then begin
               let msg =
-                Printf.sprintf "C6: %s load %d of %d overlapping trips exceeds the machine's %d"
+                Printf.sprintf "%s load %d of %d overlapping trips exceeds the machine's %d"
                   M.service_names.(i) (overlap * x) overlap cap.(i)
               in
               last_over := Some (i, (overlap * x) - cap.(i), msg);
@@ -240,7 +240,7 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
             (fun i x ->
               if overlap * x > cap.(i) then begin
                 let msg =
-                  Printf.sprintf "C6: %s load %d of %d overlapping trips exceeds the machine's %d"
+                  Printf.sprintf "%s load %d of %d overlapping trips exceeds the machine's %d"
                     M.service_names.(i) (overlap * x) overlap cap.(i)
                 in
                 last_over := Some (i, (overlap * x) - cap.(i), msg);
@@ -249,7 +249,7 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
             peaks;
           (match budget with
           | Some bd when overlap * live_peak > bd ->
-              refuse "C6: %d live ancillas of %d overlapping trips exceed the budget %d" (overlap * live_peak)
+              refuse "%d live ancillas of %d overlapping trips exceed the budget %d" (overlap * live_peak)
                 overlap bd
           | _ -> ());
           incr c6_checked

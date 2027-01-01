@@ -663,10 +663,12 @@ let leaf families templates active t =
     | None -> bad ("unsupported QEC instruction `" ^ t ^ "`")
   end
 
+(* The line of the innermost statement is the one to read: a block keeps the line that a statement in it has named. *)
 let at (line : P.line) action =
+  let named m = String.length m > 5 && prefix "line " m && m.[5] >= '0' && m.[5] <= '9' in
   try action ()
   with Error m | P.Parse_error m | Failure m | Machine_decl.Bad m ->
-    bad (Printf.sprintf "line %d: %s" line.ln m)
+    bad (if named m then m else Printf.sprintf "line %d: %s" line.ln m)
 
 let rec block families templates indentation lines =
   let active = ref None in

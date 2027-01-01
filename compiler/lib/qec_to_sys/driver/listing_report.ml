@@ -29,12 +29,12 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
   (match Data_register.header_prints_width i.lqec file with
   | true -> ()
   | false ->
-      refuse
-        "L1 (listing header) refused: the program header prints the data width %s, which is not proved equal \
-         to the data register %s that the .qec families declare"
+      own_check "L1 (listing header)"
+        "the program header prints the data width %s, which is not proved equal to the data register %s that \
+         the .qec families declare"
         (Gexpr.pp (Gexpr.fold file.Sys_ast.ftotals.Sys_ast.t_data))
         (Gexpr.pp (Data_register.width i.lqec))
-  | exception Listing_walk.Refusal m -> refuse "L1 (listing header) refused: %s" m);
+  | exception Listing_walk.Refusal m -> own_check "L1 (listing header)" "%s" m);
   (* the operations' durations: C6's dependence check runs inside K6 *)
   let dur = Scope_order.durations_of i.lmachine in
   Scope_order.c6_durations := Some dur;
@@ -57,11 +57,11 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
             (List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = u.uname) file.Sys_ast.gadgets)
       in
       match body with
-      | None -> refuse "K6 (the listing keeps the operations) refused: the listing has no unit `%s`" u.uname
+      | None -> own_check "K6 (the listing keeps the operations)" "the listing has no unit `%s`" u.uname
       | Some b ->
           let t0 = Unix.gettimeofday () in
           (try Kept_schedule.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
-           with Canonical_keys.Changed m -> refuse "K6 (the listing keeps the operations) refused: %s" m);
+           with Canonical_keys.Changed m -> own_check "K6 (the listing keeps the operations)" "%s" m);
           let dt = Unix.gettimeofday () -. t0 in
           if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   K6+C6 %-22s %8.2f s\n%!" u.uname dt)
     i.lasc;
@@ -70,7 +70,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
   Declared_spans.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
   (match List.rev sr.Presence_bounds.span_open with
   | x :: rest when not report_only ->
-      refuse "C6 (declared spans) refused: %s%s" x
+      own_check "C6 (declared spans)" "%s%s" x
         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
   | _ -> ());
   (* C6, dependences between the trips of a loop (F32): from the listing alone *)
@@ -85,7 +85,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
   Trip_order.c6_trips ~dur tr "program" file.Sys_ast.body;
   (match List.rev tr.Trip_order.conflicts with
   | x :: rest when not report_only ->
-      refuse "C6 (dependences between trips) refused: %s%s" x
+      own_check "C6 (dependences between trips)" "%s%s" x
         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
   | _ -> ());
   let c6_lines =
@@ -138,7 +138,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
     try
       tm "L1 templates" @@ fun () ->
       Helper_check.templates ~local_rounds:i.llocal_rounds ~machine:i.lmachine ~code:i.lcode file
-    with Listing_walk.Refusal m -> refuse "L1 (listing templates) refused: %s" m
+    with Listing_walk.Refusal m -> own_check "L1 (listing templates)" "%s" m
   in
   (* `local-rounds` only (off, neither check runs): L1r, a completed route
      before every two-qubit gate outside the compiler helpers, and L2b, every call of a
@@ -147,7 +147,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
     if not i.llocal_rounds then 0
     else
       try Helper_check.routes_present ~machine:i.lmachine file
-      with Listing_walk.Refusal m -> refuse "L1 (listing routes) refused: %s" m
+      with Listing_walk.Refusal m -> own_check "L1 (listing routes)" "%s" m
   in
   (* L2b accepts only a whole proof: a call that is not proved, or a run over some units only
      (a tool's), refuses.  [blocks]: the judgement `compile` already made of this listing, or
@@ -161,14 +161,14 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
         | Some b -> b
         | None -> (
             try Round_blocks.round_blocks ~machine:i.lmachine ~code:i.lcode i.lqec file
-            with Listing_walk.Refusal m -> refuse "L2 (round blocks) refused: %s" m)
+            with Listing_walk.Refusal m -> own_check "L2 (round blocks)" "%s" m)
       in
       if b.Round_blocks.rb_partial then
-        refuse "L2 (round blocks) refused: only some units were read (partial); not an acceptance";
+        own_check "L2 (round blocks)" "only some units were read (partial); not an acceptance";
       (match b.Round_blocks.rb_unproved with
       | [] -> ()
       | (_, m) :: rest ->
-          refuse "L2 (round blocks) refused: %s%s" m
+          own_check "L2 (round blocks)" "%s%s" m
             (if rest = [] then ""
              else Printf.sprintf " (and calls of %d more round helpers)" (List.length rest)));
       Some b
@@ -177,13 +177,13 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
     try
       tm "L2 demand" @@ fun () ->
       Work_demand.demand ~code:i.lcode ~data_family:i.lfamily ~extent:i.lextent i.lqec file
-    with Listing_walk.Refusal m -> refuse "L2 (listing demand) refused: %s" m
+    with Listing_walk.Refusal m -> own_check "L2 (listing demand)" "%s" m
   in
   let line (u, k, h, w) = Printf.sprintf "`%s` %s: the listing has %s, the .qec demands %s" u k h w in
   (match d.Work_demand.unproved with
   | [] -> ()
   | x :: _ ->
-      refuse "L2 (listing demand) refused: not proved at least the demand at every valuation: %s%s" (line x)
+      own_check "L2 (listing demand)" "not proved at least the demand at every valuation: %s%s" (line x)
         (match List.length d.Work_demand.unproved with
         | 1 -> ""
         | n -> Printf.sprintf " (and %d more)" (n - 1)));
@@ -250,7 +250,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
   @ List.map (fun u -> "L2 unchecked: " ^ u) d.Work_demand.unchecked
   @ (let r =
        try tm "L3 records" @@ fun () -> Record_discipline.records ~machine:i.lmachine file
-       with Listing_walk.Refusal m -> refuse "L3 (record discipline) refused: %s" m
+       with Listing_walk.Refusal m -> own_check "L3 (record discipline)" "%s" m
      in
      let some tag l =
        List.filteri
@@ -263,7 +263,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
        | _ when Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" ->
            () (* development: report, do not refuse *)
        | x :: rest ->
-           refuse "L3 (record discipline) refused: %s: %s%s" what x
+           own_check "L3 (record discipline)" "%s: %s%s" what x
              (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
      in
      fail "a decode band is not tiled exactly by writes" r.Record_items.untiled;

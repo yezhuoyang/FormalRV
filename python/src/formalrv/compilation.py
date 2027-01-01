@@ -42,13 +42,21 @@ LOOPS = ("loops-from-zero", "wires-in-range")  # loops and wires in a form that 
 WRITTEN_OUT = "The loops are written out, trip after trip: with them the compile stopped at\n{0}"
 CODE_LINE = re.compile(r"^code\s+(\S+)(?:\s+d=(\d+))?\s*$", re.M)
 PARAMS = re.compile(r"^params\s+(.*)$", re.M)
+GIVEN = re.compile(r"^\s*(\w+)[^=\n]*=", re.M)  # the name of an input
 PROGRAM = re.compile(r"^program\b", re.M)
 WITNESS = re.compile(r"^witness\s+(.*)$", re.M)
 COMPLAINT = re.compile(r"refused|error|exception|not |cannot|unknown|duplicate|unbound", re.I)
 MISSING_VALUE = (
     "the size `{0}` has no value: give one, such as `{0} = 4`, with the inputs "
-    "(in Python, `point={{{0}: 4}}`)"
+    "(in Python, `point={{prog.param.{0}: 4}}`)"
 )
+UNUSED = "the size `{0}` has a value and the program does not use it"
+STAGE_TITLES = {
+    "prog-qppm": ".prog → .qppm",
+    "qppm-qec": ".qppm → .qec",
+    "qec-sysprog": ".qec → .sysprog",
+    "vm": "resource VM",
+}
 # What the VM says in few words, and how to repair it.
 IN_FULL = {
     "missing spec program": (
@@ -128,7 +136,9 @@ class Compilation(Shown):
                 if name in has
             )
             out.append(f"  at the peak: {', '.join(used)}")
-        out += [f"  {one['stage']}: {one['message']}" for one in self.trace["diagnostics"]]
+        for one in self.trace["diagnostics"]:
+            stage = "note" if one["severity"] == "info" else STAGE_TITLES[one["stage"]]
+            out.append(f"  {stage}: {one['message']}")
         for name, found in self.trace["result"].get("findings", {}).items():
             if found["count"]:
                 out.append(f"  note: {FINDINGS[name]} (.sysprog, line {found['line']})")
@@ -318,10 +328,12 @@ class _Run:
         }
         self.remark(stage["id"], message, layer=layer, line=line, code=code)
 
-    def remark(self, stage: str, message: str, *, layer: str, line=None, code=None) -> None:
+    def remark(
+        self, stage: str, message: str, *, layer: str, line=None, code=None, severity="error"
+    ) -> None:
         """Add a message about a stage, with the line of the layer that it names."""
         line = line or _line_named(message, self.trace["layers"][layer])
-        one = {"stage": stage, "severity": "error", "code": code, "message": message}
+        one = {"stage": stage, "severity": severity, "code": code, "message": message}
         self.trace["diagnostics"].append(one | {"layer": layer, "line": line})
 
     def check(self, *arguments) -> None:
@@ -356,6 +368,15 @@ class _Run:
         stated = " ".join(WITNESS.findall(text)) + "\n" + self.trace["options"]["inputs"]
         values = dict(re.findall(r"(\w+)\s*=\s*(\d+)", stated))
         return {name: values[name] for name in names if name in values}
+
+    def unused(self) -> None:
+        """Note the inputs that the program does not mention: a distance given as a size, a typo."""
+        layer, text = self.trace["source"].values()
+        words = set(re.findall(r"\w+", PARAMS.sub("", text)))
+        for name in dict.fromkeys(GIVEN.findall(self.trace["options"]["inputs"])):
+            if name not in words:
+                stage = self.trace["stages"][0]["id"]
+                self.remark(stage, UNUSED.format(name), layer=layer, severity="info")
 
     @staticmethod
     def open_parameters(inputs: list[str], listing: str) -> list[str]:
@@ -477,13 +498,16 @@ def compile_text(
     with tempfile.TemporaryDirectory(prefix="formalrv-") as folder:
         run_ = _Run(Path(folder), layer, text, machine, inputs, limit)
         run_.all(code, distance)
+        run_.unused()
     return Compilation(run_.trace, run_.verdict)
 
 
 def inputs_of(point: Mapping | None) -> str:
     """The sizes `{n: 4, a: 5}` as the compiler and the VM read them."""
-    given = dict(point or {}).items()
-    return "".join(f"{num(name).text}={natural(value).text}\n" for name, value in given)
+    given = {} if point is None else point
+    if not isinstance(given, Mapping):
+        raise TypeError(f"{point!r} gives no name its value: write point={{prog.param.n: 4}}")
+    return "".join(f"{num(name).text}={natural(value).text}\n" for name, value in given.items())
 
 
 def chosen_code(code: Code | None) -> dict[str, Any]:

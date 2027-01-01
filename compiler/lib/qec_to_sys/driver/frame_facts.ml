@@ -17,7 +17,7 @@ let refuse_unproved (bad : string list) =
   if bad <> [] then begin
     if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
       List.iter (fun m -> Printf.eprintf "[sysc] C4 record frames, not proved: %s\n%!" m) bad;
-    refuse "C4 (record frames, `frame-order`) refused, %d not proved: %s%s" (List.length bad)
+    own_check "C4 (record frames)" "%d frames are not proved to stand in order: %s%s" (List.length bad)
       (String.concat "; " (List.filteri (fun i _ -> i < 6) bad))
       (if List.length bad > 6 then "; ..." else "")
   end

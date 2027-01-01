@@ -90,7 +90,7 @@ let () =
       | Error m ->
           check
             (name ^ ": refused at C6 with the patch's maintenance (" ^ m ^ ")")
-            (contains "C6: max_parallel_gates load 3 at t=1000 exceeds the machine's 2" m)
+            (contains "max_parallel_gates load 3 at t=1000 exceeds the machine's 2" m)
       | Ok _ -> check (name ^ ": a factory request beside a maintained patch over the gates is refused") false);
       (match compile [ "reserve-maintenance" ] 0 state with
       | Ok listing ->

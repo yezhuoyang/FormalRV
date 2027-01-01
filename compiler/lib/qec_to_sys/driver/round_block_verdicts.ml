@@ -68,7 +68,7 @@ let final ({ machine; code; f; routed; _ } : t) kept (file : Sys_ast.sys_file) :
     let b, how =
       timed "L2b round blocks" (fun () ->
           try Round_blocks.round_blocks_or_kept ?kept ~machine ~code f file
-          with Listing_walk.Refusal m -> refuse "L2 (round blocks) refused: %s" m)
+          with Listing_walk.Refusal m -> own_check "L2 (round blocks)" "%s" m)
     in
     (match List.filter (fun (h, _) -> not (List.mem_assoc h routed)) b.Round_blocks.rb_unproved with
     | [] -> ()

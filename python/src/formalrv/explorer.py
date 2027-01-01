@@ -50,8 +50,13 @@ class Explorer:
     def answer(self, request: Mapping):
         """Answer the page: `edit` reports the program on the screen, `compile` also compiles it."""
         layer, text = request["layer"], str(request["text"])
-        if layer not in LAYERS or len(text) > LARGEST_PROGRAM:
+        if layer not in LAYERS:
             raise ValueError("not a program of one of the four layers")
+        if len(text) > LARGEST_PROGRAM:
+            raise ValueError(
+                f"the program has {len(text):,} characters and the Explorer takes up to "
+                f"{LARGEST_PROGRAM:,}; compile it with `Document.read(path).compile(machine)`"
+            )
         self.program = Document(layer, text)
         if request["kind"] != "compile":
             return None
@@ -66,6 +71,13 @@ class Explorer:
         except ToolchainError as missing:
             return {"missing": str(missing)}
         return self.result.trace
+
+    def reply(self, request: Mapping):
+        """What the page is sent: the answer, or why there is none, so that it never waits."""
+        try:
+            return self.answer(request)
+        except Exception as error:
+            return {"missing": f"No answer from Python: {type(error).__name__}: {error}"}
 
     @cached_property
     def _page(self) -> str:
@@ -92,7 +104,7 @@ class Explorer:
             frame = traitlets.Unicode().tag(sync=True)
 
         def receive(widget, message, _buffers):
-            widget.send({"id": message["id"], "reply": self.answer(message["request"])})
+            widget.send({"id": message["id"], "reply": self.reply(message["request"])})
 
         widget = Widget(frame=web.frame(860, srcdoc=self._page))
         widget.on_msg(receive)
@@ -159,7 +171,11 @@ class _Handler(BaseHTTPRequestHandler):
         if self._allowed():
             if length > 4 * LARGEST_PROGRAM:
                 return self.send_error(413)
-            answer = self.server.explorer.answer(json.loads(self.rfile.read(length)))
+            try:
+                request = json.loads(self.rfile.read(length))
+            except ValueError:
+                return self.send_error(400)
+            answer = self.server.explorer.reply(request)
             self._send(json.dumps(answer, ensure_ascii=False), "application/json")
 
     def log_message(self, *arguments) -> None:

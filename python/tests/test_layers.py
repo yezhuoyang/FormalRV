@@ -97,7 +97,7 @@ def flips(end, point=None):
 def test_a_size_of_a_lower_layer(toolchain, program):
     assert program(2).verdict.valid
     assert program("n", point=2).verdict.valid
-    with pytest.raises(frv.CompileError, match=re.escape("point={n: 4}")):
+    with pytest.raises(frv.CompileError, match=re.escape("point={prog.param.n: 4}")):
         program("n")
 
 
