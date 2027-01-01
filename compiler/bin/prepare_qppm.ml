@@ -11,7 +11,7 @@ let () =
     if canonical <> [] then Canon_emit.enable ();
     let source, target, dump =
       match arguments with
-      | [ name; "-o"; target ] -> (Progc.src_of name, target, None)
+      | [ name; "-o"; target ] -> ((Corpus.find name).source, target, None)
       | [ "--source"; path; "-o"; target ] -> (path, target, None)
       | [ "--source"; path; "-o"; target; "--dump"; directory ] -> (path, target, Some directory)
       | _ ->

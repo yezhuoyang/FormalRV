@@ -991,9 +991,9 @@
   },
   {
     "name": ".prog front end",
-    "paths": "compiler/lib/syntax/{prog,prog_ast,prog_lexer,prog_parser,prog_blocks}.ml, compiler/lib/prog_to_qppm/{prog_load,progc,ppmc,circ_subst,gadget_copy,reversal,ctrl_elim,noise_count,fault_locations}.ml",
+    "paths": "compiler/lib/syntax/{prog,prog_ast,prog_lexer,prog_parser,prog_blocks}.ml, compiler/lib/prog_to_qppm/{prog_load,corpus,progc,ppmc,circ_subst,gadget_copy,reversal,ctrl_elim,noise_count,fault_locations}.ml",
     "status": "active",
-    "purpose": "Prog = the .prog syntax tree and reader (lexer, recursive descent, text blocks); Prog_load = a file with those it uses; Progc = the driver and the printed file; Gadget_copy = copies of a gadget for controls and placements; Ctrl_elim = the reserved slots of the Shor examples, port of Descent/CtrlGadget.lean; Reversal = inverses; Circ_subst = substitution without capture; Ppmc = Pauli rotations, resource count, printer; Noise_count = logical-error counts; Fault_locations = what a fault at each counted location does to the rest of the run (sys_stim logical). Driven by prog_passes and prepare_qppm.",
+    "purpose": "Prog = the .prog syntax tree and reader (lexer, recursive descent, text blocks); Prog_load = a file with those it uses; Corpus = the stored programs with their places and options; Progc = the driver and the printed file; Gadget_copy = copies of a gadget for controls and placements; Ctrl_elim = the reserved slots of the Shor examples, port of Descent/CtrlGadget.lean; Reversal = inverses; Circ_subst = substitution without capture; Ppmc = Pauli rotations, resource count, printer; Noise_count = logical-error counts; Fault_locations = what a fault at each counted location does to the rest of the run (sys_stim logical). Driven by prog_passes and prepare_qppm.",
     "add_here": "A new rule on programs goes to Prog_check with a case in compiler/test/prog_to_qppm/corner_cases.ml.",
     "entry_points": "Prog_load.lines, Progc.compile_path, Progc.compile_unit, Prog.parse_file, Ppmc.render_body",
     "level": "component"

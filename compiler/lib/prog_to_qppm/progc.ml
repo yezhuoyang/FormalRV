@@ -35,115 +35,6 @@ let write_file (p : string) (s : string) : unit =
 
 let load_prog (path : string) : string = Prog_load.text_of (Prog_load.lines path)
 
-(* The location table. *)
-
-(** {b the examples subject folder} — the one place that knows which [FormalRV/Examples/<Subject>/] folder a
-    unit belongs to.
-
-    Every example has its own folder ([FormalRV/Examples/README.md]). A stale entry does not fail loudly: it
-    reads as a missing source, which the emitter reports and skips, so the artifact silently keeps its old
-    contents.
-
-    [src_of], [dst_of], [qec_of] and [sysprog_of] are all derived from this one function, so the four layers
-    cannot drift apart. Adding an example means adding one line here. *)
-let subject_of (nm : string) : string =
-  if ends_with "Legacy" nm then drp_r 6 nm
-  else
-    match nm with
-    | "primer" -> "Primer"
-    | "DJ" -> "DJ"
-    | "Grover" -> "Grover"
-    | "MeasAdder" -> "MeasAdder"
-    | "Lookup" -> "Lookup"
-    | "Shor" -> "Shor"
-    | "cuccaro" -> "Cuccaro"
-    | "gidney" -> "Gidney"
-    | "modmult" -> "ModMult"
-    | "Pauli" -> "Pauli"
-    | "PauliSeq" -> "PauliSeq"
-    | "PauliLoop" -> "PauliLoop"
-    | "PauliCond" -> "PauliCond"
-    | "PauliCall" -> "PauliCall"
-    (* the three papers are a separate lane -- see [is_paper] / [unit_dir] *)
-    | "GE2021" -> "GidneyEkera2021"
-    | "Gidney2025" -> "Gidney2025"
-    | "CainXu2026" -> "CainXu2026"
-    | _ -> err "no `Examples/` folder is known for `%s` -- add it to `subject_of`" nm
-
-(** The three paper units live under [FormalRV/Audit/<Paper>/] beside the proofs that audit them, not under
-    [Examples/]. *)
-let is_paper (nm : string) : bool = nm = "GE2021" || nm = "Gidney2025" || nm = "CainXu2026"
-
-(** A unit is a name of the tables in this section, or any `.prog` source given by its path. A path has no
-    row: it compiles with the option set of the command line alone ([uses_tof] and [uses_ccz] have no entry
-    for it), and its artifacts are named beside it. *)
-let is_path (nm : string) : bool = ends_with ".prog" nm
-
-(** Four units' sources live beside their Lean proofs, not in [Examples/]. [cuccaro], [gidney] and [modmult]
-    are bound by [prog_env ... from "..."] in [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [Shor] by
-    the whole [FormalRV/Audit/Textbook/] lane -- the path string is part of those proofs, so the source cannot
-    move without moving them. Only the derived artifacts land in [Examples/<Subject>/]. *)
-let src_of (nm : string) : string =
-  if is_path nm then nm
-  else
-    match nm with
-    | "cuccaro" -> "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
-    | "gidney" -> "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
-    | "modmult" -> "FormalRV/Arithmetic/ModMult/modmult.prog"
-    | "Shor" -> "FormalRV/Examples/Shor/Shor.prog"
-    | "GE2021" -> "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
-    | "Gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog"
-    | "CainXu2026" -> "FormalRV/Audit/CainXu2026/CainXu2026.prog"
-    | _ ->
-        (* An exercise is named for its older source: `DJLegacy` compiles
-         `Examples/DJ/DJLegacy.prog` and writes `Examples/DJ/DJLegacy.qppm`, beside the
-         `DJ` pipeline of the same subject. *)
-        "FormalRV/Examples/" ^ subject_of nm ^ "/" ^ nm ^ ".prog"
-
-(** The directory every derived artifact of [nm] is written to. *)
-let unit_dir (nm : string) : string =
-  if is_paper nm then "FormalRV/Audit/" ^ subject_of nm else "FormalRV/Examples/" ^ subject_of nm
-
-(** The stage [ext] (".qppm", ".qec", ".sysprog") of unit [nm]: in the unit's directory, or beside a source
-    given by its path. *)
-let stage_of (ext : string) (nm : string) : string =
-  if is_path nm then drp_r 5 nm ^ ext else unit_dir nm ^ "/" ^ nm ^ ext
-
-let dst_of : string -> string = stage_of ".qppm"
-
-(** The table of the two lower layers. Without it [.qec] and [.sysprog] are written only through an explicit
-    [-o] on the command line, and nothing names where the file is to go. *)
-let qec_of : string -> string = stage_of ".qec"
-
-let sysprog_of : string -> string = stage_of ".sysprog"
-
-(** The units of the table. *)
-let corpus_units =
-  [
-    "primer";
-    "DJ";
-    "Grover";
-    "MeasAdder";
-    "Lookup";
-    "Shor";
-    "GE2021";
-    "Gidney2025";
-    "CainXu2026";
-    "cuccaro";
-    "gidney";
-    "modmult";
-    "DJLegacy";
-    "GroverLegacy";
-    "LookupLegacy";
-    "MeasAdderLegacy";
-    "ShorLegacy";
-    "Pauli";
-    "PauliSeq";
-    "PauliLoop";
-    "PauliCond";
-    "PauliCall";
-  ]
-
 (* §9.6 surface → physical: `resolveRecArgs`. *)
 
 (* The record-base formal of a gadget is P1's sort `rec`.  It is not guessed here,
@@ -817,16 +708,6 @@ let elaborate ?(reserved_slots = false) ?(keep_placements = false) (f : prog_fil
   (if reserved_slots then Ctrl_elim.descend f else Gadget_copy.apply ~keep_placements f)
   |> resolve_bases |> resolve_rec_args |> Reversal.materialize
 
-(** The programs, by the paths of their sources, that keep the scratch wires of their controls in their own
-    registers, at the places which `FormalRV/Examples/Shor/Slots.lean` proves to be free. *)
-let reserves_slots (nm : string) : bool =
-  List.mem (src_of nm)
-    [
-      "FormalRV/Examples/Shor/Shor.prog";
-      "FormalRV/Examples/Shor/ShorLegacy.prog";
-      "FormalRV/Audit/Textbook/Textbook.prog";
-    ]
-
 let compile_path ?(reserved_slots = false) (path : string) : string =
   if not (Filename.check_suffix path ".prog") then err "source must be a `.prog`: `%s`" path;
   if not (Sys.file_exists path) then err "no `.prog` at `%s`" path;
@@ -898,39 +779,16 @@ let dumps (path : string) : (string * string) list =
 let history (path : string) : string =
   Rewriting.json (bodies (elaborate (parse_lines (Prog_load.lines path))))
 
-(** The optional passes of each unit. A canonical artifact is compiled with exactly the options listed here,
-    so its Lean pin states the same option set. `S-CCZ` (`Pass_select.ccz_enabled`) is on for no unit yet. *)
-let uses_ccz (_nm : string) : bool = false
-
-(** The Toffoli form (`Pass_select.tof_form`) of each unit, every one taking the open window too (each Toffoli
-    goes through one CCZ-type state, as the papers count them, even where a CX on its target after it has
-    merged the window's closing quarter): `TofPlainOpen` (S-CCX and S-CCX-OPEN, the whole Toffoli through one
-    plain |CCZ>) for CainXu2026, whose pins are `compileKW false .plainOpen`; `TofAutoOpen` (S-ACCX and
-    S-ACCX-OPEN, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (Gidney2025's corrections are by AutoCCZ, the
-    method its paper cites), whose pins are `compileKW false .autoOpen`; `TofOff` for every other unit. *)
-let uses_tof (nm : string) : Pass_select.tof_form =
-  if nm = "CainXu2026" then Pass_select.TofPlainOpen
-  else if nm = "GE2021" || nm = "Gidney2025" then Pass_select.TofAutoOpen
-  else Pass_select.TofOff
-
-(** `progc --ccz`: compile every named unit with S-CCZ, whatever the table says. *)
-let force_ccz = ref false
-
-(** `progc --ccx`: compile every named unit with S-CCX (whole Toffoli via plain |CCZ>). *)
-let force_ccx = ref false
-
-(** `progc --accx`: compile every named unit with S-ACCX (whole Toffoli via |AutoCCZ>); it wins over `--ccx`.
-*)
-let force_accx = ref false
-
-let compile_unit (nm : string) : string =
+(** A program of [Corpus] as its stored `.qppm` has it, with the spans of the noise block. [ccz] and [toffoli]
+    select other rules (`Pass_select`) than the program is stored with. *)
+let compile_unit ?(ccz = false) ?toffoli (name : string) : string =
+  let program = Corpus.find name in
   trace_norm_metric := true;
-  Pass_select.ccz_enabled := !force_ccz || uses_ccz nm;
-  Pass_select.tof_form :=
-    if !force_accx then Pass_select.TofAuto else if !force_ccx then Pass_select.TofPlain else uses_tof nm;
+  Pass_select.ccz_enabled := ccz;
+  Pass_select.tof_form := Option.value toffoli ~default:program.toffoli;
   Fun.protect
     ~finally:(fun () ->
       trace_norm_metric := false;
       Pass_select.ccz_enabled := false;
       Pass_select.tof_form := Pass_select.TofOff)
-    (fun () -> compile_path ~reserved_slots:(reserves_slots nm) (src_of nm))
+    (fun () -> compile_path ~reserved_slots:program.reserved_slots program.source)

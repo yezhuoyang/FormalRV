@@ -178,7 +178,7 @@ Lean has the same forms in `TofForm` (`FormalRV/Descent/Passes/Rules.lean`).
 | `TofAutoOpen`, `.autoOpen` | `S-ACCX`, `S-ACCX-OPEN` | `prepare_mapped_qppm --accx-open` |
 | `TofAndOpen`, `.andOpen` | The cat form (§8.17) | `prepare_mapped_qppm --and-open` |
 
-`prog_passes` compiles each unit of its corpus with the form of the table `Progc.uses_tof`. `S-CCZ` is reached by
+`prog_passes` compiles each stored program with the form that `Corpus.programs` gives it. `S-CCZ` is reached by
 `prog_passes --ccz` only. The stored artifacts of the audits are pinned to their form by
 `Semantic/Compilation/ArtifactIsTheCompilation.lean`:
 

@@ -225,7 +225,7 @@ change the source before P3. The rules `S-…` are in [CCZ_SELECTION_PASS.md](CC
 | `--jones` | `prepare_mapped_qppm` | Jones's four-T Toffoli (`jones_toffoli.ml`) | Exclusive with the forms above; refuses a source gadget with the helper's name |
 | `--pbc` | `prepare_mapped_qppm` | Moves Clifford frames through the program ([CLIFFORD_FRAME_PBC.md](CLIFFORD_FRAME_PBC.md)) | Needs `--jones` |
 
-`Progc.uses_tof` fixes the form of the corpus units: `CainXu2026` uses `S-CCX` with open windows, `GE2021` and
+`Corpus.programs` fixes the form of the corpus units: `CainXu2026` uses `S-CCX` with open windows, `GE2021` and
 `Gidney2025` use `S-ACCX` with open windows, and every other unit uses none. `prepare_qppm` does not read this
 table.
 

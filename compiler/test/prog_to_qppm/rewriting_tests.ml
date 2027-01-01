@@ -2,14 +2,12 @@
    every body of the repository's units and in every form of the Toffoli. *)
 open Formalrv_compile
 
-(* The unit table names files from the repository root. *)
+(* `Corpus` names files from the repository root. *)
 let () = Sys.chdir (Lazy.force Test_support.repository)
 
 let of_unit name =
-  let file =
-    Progc.elaborate ~reserved_slots:(Progc.reserves_slots name)
-      (Prog.parse_file (Progc.load_prog (Progc.src_of name)))
-  in
+  let { Corpus.source; reserved_slots; _ } = Corpus.find name in
+  let file = Progc.elaborate ~reserved_slots (Prog.parse_file (Progc.load_prog source)) in
   List.iter
     (fun (body, circ) ->
       match Passes.to_ppm circ with
@@ -24,7 +22,7 @@ let () =
   List.iter
     (fun form ->
       Pass_select.tof_form := form;
-      List.iter of_unit Progc.corpus_units)
+      List.iter of_unit Corpus.names)
     [ TofOff; TofPlain; TofAuto; TofAutoOpen; TofPlainOpen; TofAndOpen ];
   Pass_select.tof_form := TofOff
 
