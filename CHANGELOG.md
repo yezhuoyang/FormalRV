@@ -65,6 +65,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - Continuous integration as one gate: a pull request is merged when the style checks and the tests of every area that it
   touches pass, on Linux, macOS and Windows, with random programs through the compiler and the pages of the Python
   package in a real browser. `pre-commit` runs the same style checks on your machine.
+- `scripts/lean_checks/CheckRandomPrograms.lean`: random programs are compiled by the rules in Lean and by the compiler,
+  and both must write the same `.qppm`. The theorems are about the first, and you run the second.
 - Contributor guide, security policy, code of conduct, issue forms, citation data and a glossary.
 
 ### Changed
@@ -106,7 +108,16 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - A `.prog` file whose loop variable has the name of a parameter in the width of the program, as in `program[q: n, c: 2]`
   with `for 0 ≤ n < 2:`, and which calls a gadget with records inside that loop: the call used other records than the ones
   written. **Compile such programs again.**
+- Lean's reader of `.prog` reads the language that the compiler reads. Before, it took a block for another one where the
+  indentation was not two spaces, and so could prove a theorem about another program than the one that was compiled. It
+  also took a line that is indented too far, and it refused comparisons such as `n > 2` and records in a free order.
+- Lean's reader of `.qppm` takes what the compiler writes: the ranges of a rotation with an `if` or a `mod` inside, and a
+  gadget whose gates cancel. A line that it does not know is refused; it was passed over.
+- A call at `shift(0)` is a call at `id()` in the `.qppm` too, as it was in Lean.
 - A call that puts the record of a gadget outside the register `c:` of its caller is refused.
+- The commands in the guides that compile the audits IonQ, Jacinto2026, Pinnacle and Textbook write the stored `.qppm`
+  files again; on `main` they had stopped with an error. The files of DJ, Grover and Shor now also state, in their `noise`
+  block, the bound on a fault-free run and the number of shots.
 - A wire is no longer refused for a trip of an outer loop on which the loop around the wire does not run.
 - A refusal says which line it is about, and names what a program or a machine lacks.
 - A saved page of `done.noise()` no longer holds the address of a temporary folder, which names the user.
@@ -123,3 +134,6 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - The first compiler from `.qec` to `.sysprog` and its driver program. `qec_sys_staged` compiles `.qec` files, and
   `prog_passes check|write|out DIR` compiles the `.prog` programs of the repository.
 - Unused lowering modules, records of superseded listings, and documents about finished work.
+- The Lean program that printed the `.qppm` files before the compiler did (`EmitQppmExamples.lean`), with the 47 modules
+  that only it used: the folders `ErrorRows`, `Production`, `RecursiveResources`, `Resources` and `SpecTransport` of
+  `QParamSpecPPM`, and parts of three others. `lake build FormalRV FormalRV.Targets.All` now checks every Lean module.

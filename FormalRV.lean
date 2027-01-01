@@ -33,7 +33,6 @@ import FormalRV.Descent.CallInv
 
 -- The specification language at the `.qppm` layer.
 import FormalRV.QParamSpecPPM.Pins.Pins
-import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpecPPM.Surface.SynthError
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
@@ -260,6 +259,8 @@ import FormalRV.Compile.Code.CanonicalProduct
 import FormalRV.Compile.Code.CanonicalStabilizer
 import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.Compile.SysPasses.All
+import FormalRV.Compile.Lowering.Loops.DeclarationCeiling
+import FormalRV.Compile.System.Physical.EncoderCodeContract
 import FormalRV.Compile.Validation.ValidatedAdaptive
 import FormalRV.Compile.Validation.ValidatedSequence
 import FormalRV.Compile.Code.SignedPauliMatrix

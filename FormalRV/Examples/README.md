@@ -86,7 +86,7 @@ one compiler or VM feature, with a short README when they have one; find one by 
 | Algorithm examples without a guide | `Grover`, `Lookup`, `MeasAdder`, `Shor`: source, stages, parsed rows, proofs, costs and `ArtifactIsTheCompilation`; paper audits import their proofs | `lake build FormalRV.Targets.Examples` |
 | One construct each | `Pauli`, `PauliSeq`, `PauliLoop`, `PauliCond`, `PauliCall`, gathered by `PauliLadder.lean` | the same target |
 | Compiler output in Lean | [`CompilerExport`](CompilerExport/README.md): fixtures the OCaml tests export, with checks over them | the same target and the compiler tests |
-| QEC-layer regressions | `QECLanguage`, `ResourceComposition`, `GlobalCapacity`, `CallSummaries`, `SourcePasses` and others: small `.qppm` and `.qec` cases | their Lean modules and the compiler tests |
+| QEC-layer regressions | `QECLanguage`, `ResourceComposition`, `GlobalCapacity`, `CallSummaries` and others: small `.qppm` and `.qec` cases | their Lean modules and the compiler tests |
 | Compiler corpus | Every `.qppm` in these folders: a stored `.qec` beside it is byte for byte what the compiler writes today | `compiler/tools/r1_corpus_oracle.ml`, in the compiler tests |
 | `.sysprog` regressions | About 80 folders (calls, lifetimes, guards, frames, routing, extraction, maintenance, decoding), read as cases by `ftq_vm/ocaml/test/cases/*.cases` | `dune runtest --root ftq_vm/ocaml` |
 | GE2021 components | `GE2021Round`, `GE2021Readout`, `GE2021Preparation`, `GE2021PreparationShared`, `GE2021Masked`, `GE2021Const`: distance-27 components of GE2021 at small witnesses, each with its own README | the VM's `ge2021_*` cases and the staged compiler's corpus |

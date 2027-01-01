@@ -1,12 +1,11 @@
 open Formalrv_compile
 
-let compile path =
-  let text = Artifact_io.read_file path in
-  let source = Qppm_parse.parse_file text in
+let compile name =
+  let source = Qppm_parse.parse_file (Artifact_io.read_file ("../../examples/" ^ name)) in
   let name, d = Option.get source.Qppm_ast.code_decl in
   let result = Rules1.compile (Code.resolve ~declared:source.codes_decl name d) source in
   if result.refusals <> [] then failwith "guard fixture contains a refused gadget";
-  (text, source, result.file)
+  (source, result.file)
 
 let rec nested = function
   | Qec_ast.Guard ([ _ ], Guard ([ _ ], _)) -> true
@@ -72,64 +71,10 @@ let choice_return_controls (source : Qppm_ast.qppm_file) =
   if (compile 1).refusals <> [] then failwith "nested choice return refused the definitely restored port"
 
 let () =
-  let root, output, continuation, choice =
-    match Array.to_list Sys.argv with
-    | [ _; root; output ] -> (root, output, None, None)
-    | [ _; root; output; "--continuation"; file ] -> (root, output, Some file, None)
-    | [ _; root; output; "--choice-continuation"; file ] -> (root, output, None, Some file)
-    | [ _; root; output; "--continuation"; file; "--choice-continuation"; choice ] ->
-        (root, output, Some file, Some choice)
-    | _ ->
-        failwith
-          "usage: guard_composition <examples-directory> <output.lean> [--continuation output.lean] \
-           [--choice-continuation output.lean]"
-  in
-  let products =
-    List.map
-      (fun (name, filename) ->
-        let path = Filename.concat root filename in
-        let source_text, source, target = compile path in
-        if name = "Loop" then loop_return_controls source;
-        if name = "Nested" && not (nested target.Qec_ast.body) then
-          failwith "R1 erased the nested guard structure expected by quantum certification";
-        if name = "Empty" && not (empty_guard target.Qec_ast.body) then
-          failwith "R1 erased the empty guard expected by source-aligned replay";
-        let qec_text =
-          Qec_print.render target ^ "\n" ^ Qec_print.counts_pretty (Qec_print.count_file target) ^ "\n"
-        in
-        Lean_export.artifact_with_text ~source_text
-          ~namespace:("FormalRV.CompilerExportTests.GuardComposition." ^ name)
-          ~source ~target ~qec_text ())
-      [
-        ("Nested", "checked_nested_guard.qppm");
-        ("Loop", "checked_guarded_loop.qppm");
-        ("Empty", "checked_empty_guard.qppm");
-      ]
-  in
-  Artifact_io.write_file output
-    ("import FormalRV.QParamQEC.Syntax\n\n"
-    ^ String.concat "\n"
-        (List.map
-           (fun text ->
-             String.split_on_char '\n' text
-             |> List.filter (fun line -> not (String.starts_with ~prefix:"import " line))
-             |> String.concat "\n")
-           products));
-  Printf.printf "actual nested, empty and loop guard artifacts exported\n";
-  let export_continuation filename namespace output =
-    let source_text, source, target = compile (Filename.concat root filename) in
-    if filename = "checked_loop_choice_continuation.qppm" then choice_return_controls source;
-    let qec_text = Qec_print.render target in
-    Artifact_io.write_file (Filename.remove_extension output ^ ".qec") qec_text;
-    Artifact_io.write_file output
-      (Lean_export.artifact_with_text ~source_text ~namespace ~source ~target ~qec_text ());
-    Printf.printf "actual continuation artifact exported: %s\n" filename
-  in
-  Option.iter
-    (export_continuation "checked_loop_continuation.qppm"
-       "FormalRV.CompilerExportTests.LoopContinuationFixture")
-    continuation;
-  Option.iter
-    (export_continuation "checked_loop_choice_continuation.qppm"
-       "FormalRV.CompilerExportTests.LoopChoiceContinuationFixture")
-    choice
+  let _, target = compile "checked_nested_guard.qppm" in
+  if not (nested target.Qec_ast.body) then failwith "R1 erased the nested guard";
+  let _, target = compile "checked_empty_guard.qppm" in
+  if not (empty_guard target.Qec_ast.body) then failwith "R1 erased the empty guard";
+  loop_return_controls (fst (compile "checked_guarded_loop.qppm"));
+  choice_return_controls (fst (compile "checked_loop_choice_continuation.qppm"));
+  print_endline "guards: nested and empty ones are kept, and no uncertain port leaves a loop or a choice"

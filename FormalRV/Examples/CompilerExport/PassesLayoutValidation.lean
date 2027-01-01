@@ -204,7 +204,7 @@ theorem loopMerge_valid : validateTarget loopMergeBody loopMergeTarget = true :=
 
 /-! ### `ArtifactEncoded` -/
 
-artifact_text_def encodedQppm from "compiler/test/fixtures/translation/ArtifactEncoded.qppm"
+artifact_text_def encodedQppm from "compiler/examples/checked_encoded_artifact.qppm"
 artifact_text_def encodedQec from "compiler/test/fixtures/translation/ArtifactEncoded.qec"
 artifact_qec_def encodedTarget := ArtifactRead.target encodedQec
 passes_body_def encodedBody := sourceBody encodedQppm
@@ -224,7 +224,7 @@ theorem encoded_valid : validateTarget encodedBody encodedTarget = true := by de
 
 /-! ### `ArtifactGeneralCode` -/
 
-artifact_text_def generalCodeQppm from "compiler/test/fixtures/translation/ArtifactGeneralCode.qppm"
+artifact_text_def generalCodeQppm from "compiler/examples/checked_general_code.qppm"
 artifact_text_def generalCodeQec from "compiler/test/fixtures/translation/ArtifactGeneralCode.qec"
 artifact_qec_def generalCodeTarget := ArtifactRead.target generalCodeQec
 passes_body_def generalCodeBody := sourceBody generalCodeQppm
@@ -245,7 +245,7 @@ theorem generalCode_valid : validateTarget generalCodeBody generalCodeTarget = t
 
 /-! ### `ArtifactLoop` -/
 
-artifact_text_def artifactLoopQppm from "compiler/test/fixtures/translation/ArtifactLoop.qppm"
+artifact_text_def artifactLoopQppm from "compiler/examples/checked_loop.qppm"
 artifact_text_def artifactLoopQec from "compiler/test/fixtures/translation/ArtifactLoop.qec"
 artifact_qec_def artifactLoopTarget := ArtifactRead.target artifactLoopQec
 passes_body_def artifactLoopBody := sourceBody artifactLoopQppm
@@ -266,7 +266,7 @@ theorem artifactLoop_valid : validateTarget artifactLoopBody artifactLoopTarget 
 
 /-! ### `ArtifactMeasurement` -/
 
-artifact_text_def measurementQppm from "compiler/test/fixtures/translation/ArtifactMeasurement.qppm"
+artifact_text_def measurementQppm from "compiler/examples/checked_measurement.qppm"
 artifact_text_def measurementQec from "compiler/test/fixtures/translation/ArtifactMeasurement.qec"
 artifact_qec_def measurementTarget := ArtifactRead.target measurementQec
 passes_body_def measurementBody := sourceBody measurementQppm
@@ -288,7 +288,7 @@ theorem measurement_valid : validateTarget measurementBody measurementTarget = t
 /-! ### `ArtifactRepeatPreparation` -/
 
 artifact_text_def repeatPrepQppm
-  from "compiler/test/fixtures/translation/ArtifactRepeatPreparation.qppm"
+  from "compiler/examples/checked_repeated_preparation.qppm"
 artifact_text_def repeatPrepQec
   from "compiler/test/fixtures/translation/ArtifactRepeatPreparation.qec"
 artifact_qec_def repeatPrepTarget := ArtifactRead.target repeatPrepQec
@@ -311,7 +311,7 @@ theorem repeatPrep_valid : validateTarget repeatPrepBody repeatPrepTarget = true
 /-! ### `ArtifactGuardedPreparation` -/
 
 artifact_text_def guardedPrepQppm
-  from "compiler/test/fixtures/translation/ArtifactGuardedPreparation.qppm"
+  from "compiler/examples/checked_guarded_preparation.qppm"
 artifact_text_def guardedPrepQec
   from "compiler/test/fixtures/translation/ArtifactGuardedPreparation.qec"
 artifact_qec_def guardedPrepTarget := ArtifactRead.target guardedPrepQec
@@ -334,7 +334,7 @@ theorem guardedPrep_valid : validateTarget guardedPrepBody guardedPrepTarget = t
 /-! ### `ArtifactGuardedOverwrite` -/
 
 artifact_text_def guardedOverwriteQppm
-  from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qppm"
+  from "compiler/examples/checked_guarded_overwrite.qppm"
 artifact_text_def guardedOverwriteQec
   from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qec"
 artifact_qec_def guardedOverwriteTarget := ArtifactRead.target guardedOverwriteQec

@@ -1,6 +1,7 @@
 (* A program before and after compilation.  The source runs by the meaning of `.prog` (`Dense_state`), its compiled
    form by the meaning of `.qppm` (`Qppm_statevector`), from the same state and with the same outcomes in the
-   program's records: the final states must be equal, and the outcomes equally probable. *)
+   program's records: the final states must be equal, and the outcomes equally probable.  Its `resource` rows must
+   hold (`Resource_rows`). *)
 open Formalrv_compile
 
 type failure =
@@ -78,11 +79,15 @@ let failure ~seed ~params ~width ~steps text : failure option =
           with
           | exception Failure m -> Some (Different m)
           | exception error -> Some (Crashed ("the .qppm does not run: " ^ Printexc.to_string error))
-          | reduced ->
+          | reduced -> (
               if Dense_state.overlap final reduced < 1. -. 1e-6 then Some (Different "the final state")
               else if Float.abs (state.forced -. source.probability) > 1e-6 *. source.probability then
                 Some (Different "the probability of the outcomes")
-              else other_statements params file))
+              else
+                match Resource_rows.wrong ~params text file with
+                | Some row -> Some (Different row)
+                | None -> other_statements params file
+                | exception error -> Some (Crashed ("the resource rows: " ^ Printexc.to_string error)))))
 
 (** The same for the text of a program, read by the compiler's own reader. *)
 let failure_of_text ~seed ~params text : failure option =

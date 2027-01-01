@@ -1,9 +1,0 @@
-code surface d=3
-params n
-witness n=3
-
-program[q: n, c: n]:
-  for 0 <= i < n:
-    measure Z data[i] -> c[i]
-    when c[i]:
-      frame X data[i]

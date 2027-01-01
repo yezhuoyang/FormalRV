@@ -1,7 +1,0 @@
-code surface d=1
-program[q: 1, c: 2]:
-  measure Z data[0] -> c[0]
-  when c[0]:
-    prepare |Y+> -> ancilla[0]
-  prepare |T> -> ancilla[1]
-  measure Z ancilla[1] -> c[1]

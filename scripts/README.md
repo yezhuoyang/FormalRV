@@ -35,6 +35,8 @@ files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), 
 | `lean_checks/Lint.lean` (`lake lint`) | `lean.yml` | The environment linters of Batteries and Mathlib that the library passes, on every declaration |
 | `lean_checks/CheckAxioms.lean` | `lean.yml` | Every theorem of the library rests on the three standard axioms only |
 | `lean_checks/CheckExampleSysSpecs.lean` | `lean.yml` | The Lean readers accept the machine capacities and the resource specifications of every `.sysprog` under `FormalRV/Examples` with a machine and a numeric budget; the others are listed by name |
+| `lean_checks/CheckCompiledPrograms.lean` | `lean.yml` | Each `.qppm` beside its `.prog` is read and printed again, and comes back byte for byte; with `--rows`, in the nightly run, the library's reader takes every specification row |
+| `lean_checks/CheckRandomPrograms.lean DIR` | `lean.yml` | Random programs, written by `fuzz.exe --write DIR`: Lean's readers take the `.prog` and its `.qppm`, and the compiler's rules in Lean give that `.qppm` |
 | `build/api_docs.sh OUT` | `docs.yml` | The API documentation of the core library, by doc-gen4 from the compiled library |
 
 The workflows are in `.github/workflows/`. `ci.yml` starts the others: the style checks and the guards on every
@@ -67,7 +69,6 @@ pull request, and the tests of each area that the change touches (`.github/chang
 | `validation/find_logicals.py` | Logical bases of CSS codes as Lean import files (`QEC/Codes/LiftedProduct/*BasisImport.lean`), from the matrices `emitters/DumpCodeMatrices.lean` prints |
 | `generators/gen_rsa2048_witness.py` | `FormalRV/Shor/Witness/RSA2048.lean` |
 | `generators/make_yoked_code.py` | A yoked surface-code catalog (`.qec`) |
-| `emitters/print_qec_program.lean` | `docs/QEC_PROGRAM.pp.txt` |
 | `emitters/export_frame_traversal.lean` | `FormalRV/Examples/FrameTraversal/*.sysprog` |
 
 ## Lean scripts

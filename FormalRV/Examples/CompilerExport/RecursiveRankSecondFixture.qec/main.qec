@@ -1,4 +1,0 @@
-program[LogicData: 1, c: W*3 + (1 - (1 - n))*((2^(n - 1 + 1) - 1)*(W*2))*2, ancilla: W*3 + (1 - (1 - n))*((2^(n - 1 + 1) - 1)*(W*3))*2] (Surface[1] LogicData, Surface[0] LogicalAncilla):
-  walk(W, n, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)
-
-resource { merges: 1, extracts: 1, decodes: 2, allocs: 2, magic: 0, frames: 1, ppmrots: 0, log_meas: 0, calls: 3, loops: 3, guards: 0, preps: 0 }

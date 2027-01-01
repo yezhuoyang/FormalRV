@@ -6,7 +6,7 @@ import FormalRV.Compile.Passes.StreamZ.WindowsAndLoops
 /-!
 # The streaming pass `stream-z`: soundness
 
-OCaml: `compiler/lib/qppm_passes/stream_z.ml` (`prepare_qec --opt stream-z`), and
+OCaml: `compiler/lib/qppm_passes/stream/stream_z.ml` (`prepare_qec --opt stream-z`), and
 `Ppm_transfer.split_z_at` and `erase_z_branch_at`.  Design:
 `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §3 P4 and §5.
 

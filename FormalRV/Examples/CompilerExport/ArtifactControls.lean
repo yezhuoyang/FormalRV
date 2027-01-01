@@ -24,9 +24,9 @@ set_option linter.unusedSimpArgs false
 set_option maxRecDepth 10000
 set_option maxHeartbeats 8000000
 
-artifact_text_def measurementSource from "compiler/test/fixtures/translation/ArtifactMeasurement.qppm"
+artifact_text_def measurementSource from "compiler/examples/checked_measurement.qppm"
 artifact_text_def measurementTarget from "compiler/test/fixtures/translation/ArtifactMeasurement.qec"
-artifact_text_def loopSource from "compiler/test/fixtures/translation/ArtifactLoop.qppm"
+artifact_text_def loopSource from "compiler/examples/checked_loop.qppm"
 artifact_text_def loopTarget from "compiler/test/fixtures/translation/ArtifactLoop.qec"
 
 def contiguous (code : CodeBlock) : Placement := fun addr i ↦ addr.2 * code.n + i

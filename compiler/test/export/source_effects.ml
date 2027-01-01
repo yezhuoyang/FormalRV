@@ -326,18 +326,4 @@ let controls () =
   require "mutual recursion closure" (Qppm_effects.check mutual.gadgets effects);
   print_endline "source effects: recursion, namespace preservation, closure and fallback passed"
 
-let export output =
-  let source_text = read "EffectLoop" in
-  let source = Qppm_parse.parse_file source_text in
-  let target = (compile source).file in
-  Artifact_io.write_file output
-    (Lean_export.artifact_with_text ~source_text ~namespace:"FormalRV.CompilerExportTests.EffectLoopFixture"
-       ~source ~target ~qec_text:(Qec_print.render target) ())
-
-let () =
-  match Array.to_list Sys.argv with
-  | [ _ ] -> controls ()
-  | [ _; "--export"; output ] ->
-      controls ();
-      export output
-  | _ -> failwith "usage: source_effects [--export output.lean]"
+let () = controls ()

@@ -18,35 +18,6 @@ let check_bound name env expected body =
   let actual = eval env (totals_env [] body).t_data in
   check name (expected <= actual)
 
-let export directory =
-  let write name text = Artifact_io.write_file (Filename.concat directory name) text in
-  let i = Var "i" in
-  let cases =
-    [
-      (Lit 0, Var "n", Add (Sub (Lit 10, i), Lit 1));
-      (Lit 0, Var "n", Add (Div (Lit 24, Add (i, Lit 1)), Lit 1));
-      (Lit 0, Var "n", Add (Mod (i, Lit 3), Lit 1));
-      (Lit 0, Var "n", Add (Arr ("addresses", i), Lit 1));
-      (Add (i, Lit 1), Add (i, Lit 3), Add (Sub (Lit 10, i), Lit 1));
-    ]
-  in
-  let entries =
-    List.map
-      (fun (lo, hi, expression) ->
-        let upper = loop_ceiling "i" lo hi expression in
-        let terms =
-          List.map (fun e -> Lean_export.render (Lean_export.idx e)) [ lo; hi; expression; upper ]
-        in
-        "  (" ^ String.concat ",\n   " terms ^ ")")
-      cases
-  in
-  write "Bounds.lean"
-    ("import FormalRV.Compile.Lowering.Loops.DeclarationCeiling\n\n"
-   ^ "namespace FormalRV.Examples.DeclarationLoops\n\n" ^ "open FormalRV.QEC.Parametric (IdxExpr)\n\n"
-   ^ "-- Exact loop endpoints, body ceilings and inferred outputs from the OCaml pass.\n"
-   ^ "def cases : List (IdxExpr × IdxExpr × IdxExpr × IdxExpr) := [\n" ^ String.concat ",\n" entries
-   ^ "]\n\nend FormalRV.Examples.DeclarationLoops\n")
-
 let () =
   let i = Var "i" in
   check_bound "decreasing addresses need the first trip" [] 11
@@ -129,10 +100,6 @@ let () =
   check "large loop bounds are inferred without enumerating iterations"
     ((totals_env [] (loop "i" (Lit 0) (Lit 100000000) (site (Mod (i, Lit 3))))).t_data = Lit 3);
   match List.rev !failures with
-  | [] -> (
-      Printf.printf "declaration loops: ten controls and %d four-register iteration checks passed\n" !probes;
-      match Array.to_list Sys.argv with
-      | [ _; "--export"; directory ] -> export directory
-      | [ _ ] -> ()
-      | _ -> failwith "declaration_loops [--export directory]")
+  | [] ->
+      Printf.printf "declaration loops: ten controls and %d four-register iteration checks passed\n" !probes
   | bad -> failwith (String.concat "; " bad)

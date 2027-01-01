@@ -9,7 +9,8 @@ import FormalRV.Compile.Admission.RecursiveResourceEnvelope
 # L5 — layout, VQEC → QEC, as inference rules
 
 Design: `docs/design/QPPM_TO_QEC_PASSES.md` §3.3.  OCaml twin:
-`compiler/lib/qppm_to_qec/lower_resolve.ml` and `compiler/lib/qppm_to_qec/lower_alloc.ml`.
+`compiler/lib/qppm_to_qec/lowering/lower_resolve.ml` and
+`compiler/lib/qppm_to_qec/lowering/lower_alloc.ml`.
 
 The judgement `Lays Γ v q Γ'` has three components in `Γ`:
 

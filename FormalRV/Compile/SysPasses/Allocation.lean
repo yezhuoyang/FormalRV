@@ -4,7 +4,7 @@ import Mathlib.Order.Basic
 /-!
 # Ancilla allocations never overlap (checker C5)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Sysc_keep.c5`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Allocation_overlap.c5`.
 
 A unit at one parameter point, as C5 reads it: an allocation is a band `[base, base + len)` of
 ancilla addresses (a request, a magic workspace, a callee's frame); a block runs its items in

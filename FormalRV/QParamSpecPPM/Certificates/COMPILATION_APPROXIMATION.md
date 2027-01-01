@@ -126,7 +126,6 @@ gadget `rzLadder` repeats a rotation by $`-\pi/2^j`$ `n` times, and the implemen
 ```sh
 lake build FormalRV.QParamSpecPPM.Certificates.PendingCertifiedSpec
 lake build FormalRV.Examples.Primer.MzCheckedCompilation FormalRV.Examples.Primer.RzDropApproximation
-lake env lean --run scripts/lean_checks/CheckQppmCompilationChecks.lean
 ```
 
 `#verify_clean` in the Lean files checks that the main theorems use no `sorry` and no additional axiom. The

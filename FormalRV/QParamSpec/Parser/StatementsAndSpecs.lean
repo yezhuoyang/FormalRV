@@ -4,16 +4,16 @@ import FormalRV.QParamSpec.Parser.Expressions
 # Statements, headers and the declarations beside circuits
 
 The statement parser `parseBlock`, in which a block opens with a trailing `:`; the gadget and
-program headers (`parseGadgetHead`), named map definitions (`parseMapDef`), `spec` blocks
-(`takeIndented`, `parseSpecBlock`), `define` declarations, and the `assumes` and `ensures` lines,
-which are read by `QParamParser.parseAssertion` rather than a second reader.
+program headers (`parseGadgetHead`), named map definitions (`parseMapDef`), and `spec` blocks
+(`takeIndented`, `parseSpecBlock`), whose `assumes` and `ensures` lines are read by
+`QParamParser.parseAssertion` rather than a second reader.
 -/
 
 namespace FormalRV.QParamSpec.ProgParser
 
 open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core (normE)
-open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
+open FormalRV.QParamSpec.Core (SProp SpecDecl)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -22,12 +22,45 @@ set_option relaxedAutoImplicit false
 
 One block rule: a block opens with a trailing `:` and nothing else. -/
 
-/-- Net unclosed `(`/`[` on a line. -/
+/-- Net unclosed `(`/`[`/`{` on a line. -/
 private def netOpen (s : String) : Int :=
   s.toList.foldl (fun acc ch =>
-    if ch == '(' || ch == '[' then acc + 1
-    else if ch == ')' || ch == ']' then acc - 1
+    if ch == '(' || ch == '[' || ch == '{' then acc + 1
+    else if ch == ')' || ch == ']' || ch == '}' then acc - 1
     else acc) 0
+
+/-- The head of a loop: its variable and its bounds. -/
+inductive LoopHead
+  | up (v : String) (lo hi : GExpr)
+  | headFirst (v : String) (lo hi : GExpr)
+  | down (v : String) (hi : GExpr)
+
+/-- The variable of a loop. -/
+def LoopHead.binder : LoopHead → String
+  | .up v _ _ | .headFirst v _ _ | .down v _ => v
+
+/-- Read `lo ≤ v < hi`, `lo ≤ v < hi headfirst` or `hi > v ≥ 0`. A first bound `lo < v` is
+`lo + 1 ≤ v`. -/
+def parseLoop (text : String) : Except String LoopHead := do
+  let t := ((text.replace "≤" "<=").replace "≥" ">=").trimAscii.copy
+  let malformed :=
+    s!"malformed loop: `for {text}`  (expected `for lo ≤ v < hi:` or `for hi > v ≥ 0:`)"
+  let name (v : String) : Except String String := do
+    let v := v.trimAscii.copy
+    unless isIdent v do throw s!"`{v}` is not a name a loop variable may take: `for {text}`"
+    return v
+  if t.endsWith ">= 0" then
+    let some (hi, v) := splitOutside ">" (drpR t 4) | throw malformed
+    return .down (← name v) (← parseExpr hi)
+  let headFirst := t.endsWith " headfirst"
+  let some (lo, upper) := splitOutside "<" (if headFirst then drpR t 10 else t) | throw malformed
+  let closed := upper.startsWith "="
+  let some (v, hi) := splitOutside "<" (if closed then drp upper 1 else upper) | throw malformed
+  let v ← name v
+  let lo ← parseExpr lo
+  let lo := if closed then lo else .add lo (.lit 1)
+  let hi ← parseExpr hi
+  return if headFirst then .headFirst v lo hi else .up v lo hi
 
 /-- **A wrapped statement - the one rule that makes it decidable.**
 
@@ -65,24 +98,48 @@ partial def joinHeaderLine (t : String) (rest : List String) : String × List St
         else if opensUnit nxt then (t, l :: ls)
         else joinHeaderLine (t ++ " " ++ nxt) ls
 
-partial def parseBlock (maps : List MapDef) (ind : Nat) :
-    List String → Except String (Circ × List String)
+/-- Drop the lines that hold nothing but spaces and a comment. -/
+def dropBlank (ls : List String) : List String :=
+  ls.dropWhile (fun l => (stripComment l).trimAscii.copy.isEmpty)
+
+/-- The lines of a header without their comments. A line whose brackets are open takes the next one.
+-/
+partial def logicalLines (ls : List String) : List String :=
+  match dropBlank ls with
+  | [] => []
+  | l :: rest =>
+      let (t, rest) := joinOpenBrackets (stripComment l).trimAscii.copy rest
+      t :: logicalLines rest
+
+/-- The statements that stand deeper than column `outer`. The first one fixes their column. -/
+partial def parseBlock (maps : List MapDef) (outer : Nat) (ls : List String) :
+    Except String (Circ × List String) :=
+  match dropBlank ls with
   | [] => return (Circ.skip, [])
-  | ls@(l :: rest) => do
-    let body := stripComment l
-    if body.trimAscii.copy.isEmpty then return ← parseBlock maps ind rest
-    if indentOf body < ind then return (Circ.skip, ls)
-    let (t, rest) := joinOpenBrackets body.trimAscii.copy rest
-    let (stmt, rem) ← parseOne maps ind t rest
-    let (more, rem') ← parseBlock maps ind rem
-    return (if more == Circ.skip then stmt else Circ.seq stmt more, rem')
+  | l :: rest => if indentOf l ≤ outer then return (Circ.skip, l :: rest)
+                 else statements maps outer (indentOf l) (l :: rest)
 where
-  parseOne (maps : List MapDef) (ind : Nat) (t : String) (rest : List String) :
+  statements (maps : List MapDef) (outer column : Nat) (ls : List String) :
+      Except String (Circ × List String) := do
+    match dropBlank ls with
+    | [] => return (Circ.skip, [])
+    | l :: rest =>
+      if indentOf l ≤ outer then return (Circ.skip, l :: rest)
+      let t := (stripComment l).trimAscii.copy
+      unless indentOf l == column do
+        throw s!"this line starts after {indentOf l} spaces and the lines above it after \
+                 {column}: {t}"
+      let (t, rest) := joinOpenBrackets t rest
+      let (stmt, rem) ← parseOne maps column t rest
+      let (more, rem') ← statements maps outer column rem
+      return (if more == Circ.skip then stmt else Circ.seq stmt more, rem')
+  parseOne (maps : List MapDef) (column : Nat) (t : String) (rest : List String) :
       Except String (Circ × List String) := do
     --block forms
     if t.endsWith ":" then
       let head := (drpR t 1).trimAscii.copy
-      let (inner, rem) ← parseBlock maps (ind + 1) rest
+      let (inner, rem) ← parseBlock maps column rest
+      if inner == Circ.skip then throw s!"`{head}` has no statements: indent them under it"
       -- `when c[k]:` — the runtime branch, on a named classical register slot.
       -- `Circ.cif` reads `St.c` — the classical array, disjoint from `St.q` (`GateLang.lean`
       -- §`runAt`) — so the slot is a register index.
@@ -93,34 +150,32 @@ where
       --   restricted to one `X`, `Z`, `CX` or `CZ` not mentioning `v`, and a negated predicate
       --   (`GPred` has no negation) is refused rather than approximated.
       if head.startsWith "when ⊕" then
-        let spec := (drp head 6).trimAscii.copy
-        match spec.splitOn " . " with
-        | bnd :: guardParts =>
-            let guard := (String.intercalate " . " guardParts).trimAscii.copy
-            let (vn, nE) ← match bnd.splitOn "<" with
-              | [v, n] => pure (v.trimAscii.copy, ← parseExpr n.trimAscii.copy)
-              | _ => throw s!"a record parity binds `v < n`: `when ⊕ v < n . (c[k] ∧ P):`, got `{head}`"
-            if vn.isEmpty then throw s!"a record parity needs a binder: {head}"
-            let g := if guard.startsWith "(" &&
-              guard.endsWith ")" then (drpR (drp guard 1) 1).trimAscii.copy else guard
-            let (slotS, predS) := match g.splitOn "∧" with
-              | [s] => (s.trimAscii.copy, "")
-              | s :: ps => (s.trimAscii.copy, (String.intercalate "∧" ps).trimAscii.copy)
-              | [] => ("", "")
+        match splitOutside "." (drp head 6) with
+        | some (bnd, guard) =>
+            let some (v, n) := splitOutside "<" bnd
+              | throw s!"a record parity binds `v < n`: `when ⊕ v < n . (c[k] ∧ P):`, got `{head}`"
+            let vn := v.trimAscii.copy
+            unless isIdent vn do throw s!"a record parity needs a binder: {head}"
+            let nE ← parseExpr n
+            let guard := guard.trimAscii.copy
+            let g :=
+              if guard.startsWith "(" && guard.endsWith ")" then drpR (drp guard 1) 1 else guard
+            let (slotS, predS) := (splitOutside "∧" g).getD (g, "")
             let slot ← parseSlot slotS
             let pr ← if predS.isEmpty then pure (GPred.nonzero (.lit 1)) else do
               let (pr, neg) ← parsePred predS
-              if neg then throw s!"a record-parity predicate must be positive (`GPred` has no negation): `{predS}`"
+              if neg then throw s!"the condition of a parity cannot be negated: `{predS}`"
               pure pr
             let involutive := match inner with
               | .X _ | .CX _ _ | .Rz _ (.lit 0) | .ctrl _ (.Rz _ (.lit 0)) => true
               | _ => false
             unless involutive do
-              throw s!"the body of a record parity must be ONE `X`, `Z`, `CX` or `CZ` (an involution) — got another form under `{head}`"
+              throw s!"under a parity stands one `X`, `Z`, `CX` or `CZ`: `{head}`"
             if (inner.freeVars []).contains vn then
-              throw s!"the body of `{head}` reads its binder `{vn}`: the parity guard runs the body ONCE, so it cannot depend on the record index"
+              throw s!"the gate under `{head}` reads `{vn}`, but it is applied once for the whole \
+                       parity"
             return (Circ.cifPar vn nE slot pr inner, rem)
-        | [] => throw s!"malformed record parity: {head}"
+        | none => throw s!"malformed record parity: {head}"
       if head.startsWith "when " then
         return (Circ.cif (← parseSlot (drp head 5)) inner, rem)
       -- `when` without a record slot is an error that names the right form.
@@ -141,45 +196,26 @@ where
       --     a record slot is not shifted -- a placement addresses qubits, and the `c` register
       --       is global (`Circ.place`'s `.measure`/`.cif` arms leave it alone).
       if head.startsWith "@ " then
-        throw ("a placed BLOCK is not syntax: `@ map` is a POSTFIX on a gadget call. Put the map on the call (`g(args) @ shift(base)`) and add the offset to each gate wire (`CX(base+a, base+b)`); record slots are NOT shifted. Got: " ++ head)
-      -- `for lo <= v < hi:` / `for lo < v < hi:` / `for lo <= v < hi headfirst:`
-      --                    / `for hi > v >= 0:`
+        throw s!"a block has no placement: `{head}`.  Place each call (`g(args) @ shift(base)`) \
+                 and add the offset to the wires of each gate (`CX(base + a, base + b)`); a \
+                 record slot is not shifted"
       if head.startsWith "for " then
-        let d := (drp head 4).trimAscii.copy
-        -- The surface form is Unicode, `for 0 ≤ i < n:`, and the splitter below splits on `"<"`.
-        let d := (d.replace "≤" "<=").replace "≥" ">="
-        -- descending: `for hi > v >= 0`
-        if d.endsWith ">= 0" then
-          match (drpR d 4).splitOn ">" with
-          | [hi, vn] => return (Circ.forRangeDown vn.trimAscii.copy (← parseExpr hi) inner, rem)
-          | _ => throw s!"malformed descending loop: {head}  (expected `for hi > v >= 0:`)"
-        let (d, headFirst) := if d.endsWith " headfirst" then ((drpR d 10).trimAscii.copy,
-          true) else (d, false)
-        -- ascending: `lo <= v < hi` or `lo < v < hi`
-        match d.splitOn "<" with
-        | [lo, mid, hi] =>
-            -- `lo <= v < hi` splits as ["lo ", "= v ", " hi"]; `lo < v < hi` as ["lo ", " v ", "
-            -- hi"]
-            let m := mid.trimAscii.copy
-            let loRaw ← parseExpr lo
-            -- `lo < v < hi` is sugar for `(lo+1) <= v < hi`, and it is desugared here so the
-            --   emitted `Circ.forRange` always carries the bound the reader wrote.
-            let (loE, vn) :=
-              if m.startsWith "=" then (loRaw, (drp m 1).trimAscii.copy)
-              else (GExpr.add loRaw (.lit 1), m)
-            let hiE ← parseExpr hi
-            return (if headFirst then Circ.forRangeH vn loE hiE inner
-                    else Circ.forRange vn loE hiE inner, rem)
-        | _ => throw s!"malformed loop: {head}  (expected `for lo <= v < hi:`)"
+        let loop ← parseLoop (drp head 4)
+        if loop.binder.startsWith "__" then
+          throw s!"names that begin with `__` are the compiler's: {head}"
+        return (match loop with
+          | .up v lo hi => Circ.forRange v lo hi inner
+          | .headFirst v lo hi => Circ.forRangeH v lo hi inner
+          | .down v hi => Circ.forRangeDown v hi inner, rem)
       -- `if p:` with an optional `else:` at the same indent.  `if not p:` swaps the branches.
       if head.startsWith "if " then
         let (p, neg) ← parsePred (drp head 3)
         let mk (a b : Circ) := if neg then Circ.ite p b a else Circ.ite p a b
-        match rem with
+        match dropBlank rem with
         | e :: rest' =>
-            let eb := stripComment e
-            if indentOf eb == ind && eb.trimAscii.copy == "else:" then
-              let (elseC, rem') ← parseBlock maps (ind + 1) rest'
+            if indentOf e == column && (stripComment e).trimAscii.copy == "else:" then
+              let (elseC, rem') ← parseBlock maps column rest'
+              if elseC == Circ.skip then throw s!"the `else` of `{head}` has no statements"
               return (mk inner elseC, rem')
             else return (mk inner Circ.skip, rem)
         | [] => return (mk inner Circ.skip, rem)
@@ -194,12 +230,13 @@ where
       | [qs, cs] => return (Circ.measure (← parseExpr qs.trimAscii.copy)
         (← parseSlot cs.trimAscii.copy), rest)
       | _ =>
-        throw s!"`measure` must say where the outcome goes — write `measure {body} -> c[k]`.                   The qubit and the classical slot are different indices and the program must                  name both."
+        throw s!"`measure` needs a wire and a record slot: `measure {body} ↦ c[k]`"
     -- `g(args) @ map(margs)` — a placed call.  The placement is mandatory (see the leaf-form
     -- refusal at the end of this function): a call with no `@` says nothing about which of the
     -- caller's wires the callee's local wires land on, which is the whole question a call raises.
-    if let some k := (t.splitOn " @ ")[1]? then
-      let callPart := ((t.splitOn " @ ")[0]!).trimAscii.copy
+    if let some (callPart, k) := splitOutside "@" t then
+      let callPart := callPart.trimAscii.copy
+      unless callPart.endsWith ")" do throw s!"malformed placed call: {t}"
       let m ← useMap maps k
       -- `uncompute g(args) @ m(args)` — the call, run backwards.  This is the only way to
       -- reverse anything, and it is a modifier on a call rather than a block or a node because
@@ -301,9 +338,11 @@ def parseGadgetHead (t : String) : Except String (String × List String × GExpr
             else if fld.startsWith "c:" then
               c := .add (.var recBaseVar) (← parseExpr (drp fld 2))
             else throw s!"unknown gadget field `{fld}` (expected `q:` or `c:`)"
+          let nm := nm.trimAscii.copy
+          for x in nm :: params do unless isIdent x do throw s!"`{x}` is not a name: {t}"
           match w with
-          | none    => throw s!"gadget `{nm.trimAscii.copy}` declares no `q:` width"
-          | some wE => return (nm.trimAscii.copy, params, wE, c)
+          | none    => throw s!"gadget `{nm}` declares no `q:` width"
+          | some wE => return (nm, params, wE, c)
       | _ => throw s!"malformed gadget declaration: {decl}"
   | none => throw s!"malformed gadget header: {t}"
 
@@ -331,14 +370,15 @@ def parseMapDef (t : String) : Except String MapDef := do
         else (lhs, none)
       match headPart.splitOn "(" with
       | [nm, ps] =>
+          let name := nm.trimAscii.copy
           let params := splitCommas (drpR ps.trimAscii.copy 1)
           if let some v := binder then
             let e ← parseExpr rhs
-            return { name := nm.trimAscii.copy, params := params, body := .gen (e.subst [(v, .var idxVar)]) }
+            return { name := name, params := params, body := .gen (e.subst [(v, .var idxVar)]) }
           else
             unless rhs.startsWith "[" && rhs.endsWith "]" do
-              throw s!"map `{nm.trimAscii.copy}` has no `(i)` binder, so its body must be a table `[…]`: {rhs}"
-            return { name := nm.trimAscii.copy, params := params,
+              throw s!"map `{name}` has no `(i)` binder, so its body must be a table `[…]`: {rhs}"
+            return { name := name, params := params,
                      body := .table (← (splitCommas (drpR (drp rhs 1) 1)).mapM parseExpr) }
       | _ => throw s!"malformed map header: {lhs}"
   | _ => throw s!"malformed map definition (expected one `=`): {t}"
@@ -350,16 +390,16 @@ Rather than widen its return type — which would put a spec-shaped hole in ever
 lines are collected here and read separately.  This is the only generic line collector in the file
 and it exists for exactly that reason. -/
 
-/-- Take the lines indented at least `ind`, stopping at the first line that is not.  Blank and
+/-- Take the indented lines, stopping at the first line that is not.  Blank and
     comment-only lines are dropped (they belong to neither side). -/
-def takeIndented (ind : Nat) : List String → List String × List String
+def takeIndented : List String → List String × List String
   | [] => ([], [])
   | l :: rest =>
       let body := stripComment l
-      if body.trimAscii.copy.isEmpty then takeIndented ind rest
-      else if indentOf body < ind then ([], l :: rest)
+      if body.trimAscii.copy.isEmpty then takeIndented rest
+      else if indentOf body == 0 then ([], l :: rest)
       else
-        let (inner, rem) := takeIndented ind rest
+        let (inner, rem) := takeIndented rest
         (body.trimAscii.copy :: inner, rem)
 
 /-- The `GRAMMAR.md` §7 lines this reader still does not read.  They are skipped here only
@@ -368,74 +408,6 @@ def takeIndented (ind : Nat) : List String → List String × List String
     `assumes` and `ensures` are not in this list: they are read by `QParamParser.parseAssertion`, so
     a malformed assertion is an error. -/
 private def specLinesNotYet : List String := ["outcomes", "resource", "∀", "∃"]
-
-/-! ### A `define` declaration (`GRAMMAR.md` §5) -/
-
-/-- The index of the `)` matching the `(` at `i`. -/
-private def matchParen (cs : List Char) (i : Nat) : Option Nat := Id.run do
-  let mut depth : Nat := 0
-  let mut j := i
-  for c in cs.drop i do
-    if c == '(' then depth := depth + 1
-    else if c == ')' then
-      depth := depth - 1
-      if depth == 0 then return some j
-    j := j + 1
-  return none
-
-/-- `define f(x, …) = e` — one declaration.
-
-    **The split is at the `=` after the header's `)`, not at the first `=`.**  A body is very
-    often a proposition and a proposition very often contains `=`:
-    `define Order(a, r, N) = 0 < r ∧ a^(r) mod N = 1 ∧ …` has three of them.  Splitting on the
-    first `=` after the formals is what keeps the body whole.
-
-    **Which kind of body is decided by reading it, and the tie is broken by refusals.**
-    `GRAMMAR.md` §5 lists arithmetic and propositional bodies in one production and gives no
-    marker, so the body is parsed as a proposition first and as arithmetic second.  A bare call
-    (`define c2(i) = carryIdx(i)`) parses both ways — as a proposition it is a kind error, as
-    arithmetic it is correct — so the reading that records no refusal wins.  Without that rule a
-    one-line alias of an arithmetic `define` would be accepted as a false proposition. -/
-private def parseDefineDecl (defs : List DefineDecl) (allNames : List String) (t : String)
-    : ExpM DefineDecl := do
-  let hd := (drp t 7).trimAscii.copy                                   -- after "define "
-  let cs := hd.toList
-  let some iOpen := (cs.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd
-    | throw s!"a `define` needs an argument list — `define f(x, …) = e`; got: {t}"
-  let name := (String.ofList (cs.take iOpen)).trimAscii.copy
-  unless isIdent name do
-    throw s!"`{name}` is not a name a `define` may take (`GRAMMAR.md` §4); got: {t}"
-  let some iClose := matchParen cs iOpen
-    | throw s!"`define {name}`: the argument list is not closed; got: {t}"
-  let formals := splitTopCommas (String.ofList (cs.drop (iOpen + 1) |>.take (iClose - iOpen - 1)))
-  let after := (String.ofList (cs.drop (iClose + 1))).trimAscii.copy
-  -- §5's amplitude-returning form `define l1Update(n, s, α)(x) = …` needs `amps`, which phase 1
-  --   does not read at all.  Refused by name rather than mis-read as a nullary second header.
-  if after.startsWith "(" then
-    throw s!"`define {name}(…)(x) = …`: the amplitude-returning form of `GRAMMAR.md` §5 needs \
-             an `amps` declaration, which is NOT READ yet.  Refusing rather than dropping the \
-             second binder"
-  unless after.startsWith "=" do
-    throw s!"`define {name}` has no `= <body>`; got: {t}"
-  let bodyS := (drp after 1).trimAscii.copy
-  if bodyS.isEmpty then throw s!"`define {name}` has an empty body"
-  let ctx : DefCtx := { defs := defs, allNames := allNames, self := name
-                      , unit := "define " ++ name }
-  let st ← get
-  let asProp := (parseSProp ctx bodyS).run st
-  let asExpr := (parseExprIn (some ctx) bodyS).run st
-  match asProp, asExpr with
-  | .ok (p, stP), .ok (e, stE) =>
-      -- both readings parse: take the one that records no refusal (see the docstring)
-      if stP.length == st.length then
-        set stP; return { name := name, formals := formals, body := .prop p }
-      else
-        set stE; return { name := name, formals := formals, body := .expr e }
-  | .ok (p, stP), .error _ => set stP; return { name := name, formals := formals, body := .prop p }
-  | .error _, .ok (e, stE) => set stE; return { name := name, formals := formals, body := .expr e }
-  | .error ep, .error ee =>
-      throw s!"`define {name}`: the body reads neither as a proposition nor as arithmetic.\n\
-               as a proposition: {ep}\n               as arithmetic:    {ee}"
 
 /-- **The names a `∀`/`∃` prefix line binds.**  A spec block may open with its binders on
 their own line — `∀ i < P + 1 . ∀ y < 2^m . ∀ x0 < 2^D .` — and that prefix scopes over the whole
@@ -488,7 +460,8 @@ of a line that does not parse, or that parses into an assertion the grammar bans
 
 `|v⟩_c[…]` is banned (`GRAMMAR.md` §7): a record is not a quantum state, so what it holds is written
 as an equation (`∧ c[lo, hi) = e`, `Assertion.creg`) and not as a ket. -/
-private def readAssertionLine (amps : List String) (unit kw body : String) : ExpM Unit := do
+private def readAssertionLine (amps : List String) (unit kw body : String) :
+    Except String Unit := do
   let pc : FormalRV.QParamSpec.Parser.PCtx := { amps := amps }
   match FormalRV.QParamSpec.Parser.parseAssertion pc body with
   | .error e => throw s!"spec `{unit}`: `{kw}` does not parse (`GRAMMAR.md` §6): {e}"
@@ -503,9 +476,9 @@ private def readAssertionLine (amps : List String) (unit kw body : String) : Exp
           ++ s!"`q[…]`.  Got: {body.trimAscii.copy}"
       else pure ()
 
-/-- Read the body of one `spec <unit>:` block. -/
-def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : List String)
-    : ExpM SpecDecl := do
+/-- Read the body of one `spec <unit>:` block of a file that declares `defines` and `amps`. -/
+def parseSpecBlock (defines amps : List String) (unit : String) (ls : List String) :
+    Except String SpecDecl := do
   let mut req : Option SProp := none
   let mut bnds : List String := []
   let mut canGive := false
@@ -527,7 +500,7 @@ def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : Lis
     if !t.startsWith "given" && !t.startsWith "ensures" then canGive := false
     if t.startsWith "requires " then
       if req.isSome then throw s!"spec `{unit}`: two `requires` lines — one spec, one precondition"
-      req := some (← parseSProp ctx (drp t 9))
+      req := some (← parseSProp defines (drp t 9))
     else if t == "requires" then
       throw s!"spec `{unit}`: `requires` with no proposition"
     -- The two §6 lines, read by `QParamParser.parseAssertion`.  Their failure is a parse

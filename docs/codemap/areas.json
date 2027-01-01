@@ -111,7 +111,7 @@
     "name": "QParamSpecSys: system resource certificates",
     "paths": "FormalRV/QParamSpecSys/**",
     "status": "active",
-    "purpose": "Resource specifications and certificates for .sysprog: machine contracts, schedules, lifetimes, calls, leases and spec columns, in one folder per subject. Modules outside the build targets are listed in docs/codemap/outside_targets.txt.",
+    "purpose": "Resource specifications and certificates for .sysprog: machine contracts, schedules, lifetimes, calls, leases and spec columns, in one folder per subject.",
     "add_here": "Check which suite consumes a module with `dependents` before changing it; tests and negative controls are mixed with library code.",
     "entry_points": "Spec",
     "level": "layer"
@@ -325,7 +325,7 @@
   },
   {
     "name": "QParamSpec program front end (.prog parser and loaders)",
-    "paths": "FormalRV/QParamSpec/{FromProg,GadgetLibrary,Oracles,Parser,ParserCheck,ParserRecordReadCheck,PathResolveCheck,Programs,ProgramsQ,Show}.lean, FormalRV/QParamSpec/Parser/*.lean, FormalRV/QParamSpec/Core/{Ledger,Normalise,PlacementLimit,ProgramSource,ProgramStr,SourceLoad,SpecAst}.lean",
+    "paths": "FormalRV/QParamSpec/{FromProg,GadgetLibrary,Oracles,Parser,ParserCheck,PathResolveCheck,Programs,ProgramsQ,Show}.lean, FormalRV/QParamSpec/Parser/*.lean, FormalRV/QParamSpec/Core/{Ledger,Normalise,PlacementLimit,ProgramSource,ProgramStr,SourceLoad,SpecAst}.lean",
     "status": "core",
     "purpose": "Program text to Circ: the parser (Parser.lean and its parts), the `prog_def`, `spec_def` and `gadget_body%` commands (FromProg.lean), the readers of program stage folders (Core/ProgramSource.lean `readText`, Core/ProgramStr.lean `program_str`), the oracles and the gadget library.",
     "add_here": "",
@@ -714,14 +714,14 @@
     "name": "CompilerExport",
     "paths": "FormalRV/Examples/CompilerExport/",
     "status": "generated",
-    "purpose": "Output directory of the OCaml test suite's Lean exporters plus hand-written checks over them. 276 modules (6 outside the build targets: ArtifactControls, named by compiler/tools/artifact_export_tests.ml, and SystemCode/SystemMagicSource/SurgerySource/SurgeryConsumerSource/InjectionSource, stored listings that no test writes and no module imports), 142 .qec members, 3 manifests. Generated files: *Fixture(s).lean (about 72; header 'Generated from the actual OCaml source and target ASTs'), ArtifactParsedFixtures.lean. Generators: compiler/tools/artifact_export_tests.ml (it hardcodes the path), lean_export_tests.ml, compact_plan.ml, generate_parsed_artifacts.lean, run by dune runtest.",
+    "purpose": "Output directory of the OCaml test suite's Lean exporters plus hand-written checks over them. 271 modules, 11 .qec programs that Lean reads. Generated files: *Fixture(s).lean (header 'Generated from the actual OCaml source and target ASTs') from compiler/test/export/lean_export_tests.ml, ArtifactParsedFixtures.lean from compiler/test/export/parsed_artifacts.lean. *Before and *Snapshot files are outputs of older compilers, kept as controls.",
     "add_here": "",
-    "entry_points": "CompilerExport/AllFixtures.lean (9 importers), manifest.tsv, ParametricManifest.tsv, CorpusParametricManifest.tsv",
+    "entry_points": "CompilerExport/AllFixtures.lean; compiler/test/export/lean_export_tests.ml writes 64 files and compares them (dune runtest); a new fixture is a new line in a table there",
     "level": "component"
   },
   {
     "name": "QEC-layer regression cases",
-    "paths": "FormalRV/Examples/{ResourceComposition,GlobalCapacity,DataCapacity,CallSummaries,CallRecords,CodeSelection,ContractedExtraction,ControlScope,EmittedExtraction,LocalProtocols,RecursionAdmission,SourceNormalization,SourcePasses,GuardReservation,SignedExtraction,DeliveryPorts,QECLanguage,AutomaticRenaming}/",
+    "paths": "FormalRV/Examples/{ResourceComposition,GlobalCapacity,DataCapacity,CallSummaries,CallRecords,CodeSelection,ContractedExtraction,ControlScope,EmittedExtraction,LocalProtocols,RecursionAdmission,SourceNormalization,GuardReservation,SignedExtraction,DeliveryPorts,QECLanguage,AutomaticRenaming}/",
     "status": "active",
     "purpose": "Small .qppm and .qec cases checked against FormalRV.Compile (native plan, capacity, scope admission, record reservation) and driven by compiler/test.",
     "add_here": "",
@@ -1101,7 +1101,7 @@
     "name": "test/",
     "paths": "compiler/test/",
     "status": "active",
-    "purpose": "test/X tests lib/X. support/ holds what tests share: the files of the repository, running a program, state-vector simulators of .qppm and of a listing, one gadget cut from a stored stage. meaning/ says what a program does, before and after compilation. fuzz/ makes random .prog programs (`fuzz.exe --seed N --count N [--show]`); python/tests/test_programs.py takes them through every stage. fixtures/translation (.qppm and .qec) are also read by Lean under FormalRV/Examples/CompilerExport and others.",
+    "purpose": "test/X tests lib/X. support/ holds what tests share: the files of the repository, running a program, state-vector simulators of .qppm and of a listing, one gadget cut from a stored stage. meaning/ says what a program does, before and after compilation, and what it takes (Resource_rows). fuzz/ makes random .prog programs (`fuzz.exe --seed N --count N [--show]`); python/tests/test_programs.py takes them through every stage. fixtures/translation (.qppm and .qec) are also read by Lean under FormalRV/Examples/CompilerExport and others.",
     "add_here": "the folder of the library folder under test, as a name in the first stanza of its dune file; a new folder also goes into a part of .github/workflows/compiler.yml",
     "entry_points": "tools/r1_corpus_oracle.exe (the suite runs it on every example and fixture), test/prog_to_qppm/pass_pipeline.exe",
     "level": "component"
@@ -1216,11 +1216,11 @@
   },
   {
     "name": "Lean runners and checkers (current)",
-    "paths": "scripts/lean_checks/**, scripts/emitters/{EmitQppmExamples,export_frame_traversal,print_qec_program}.lean",
+    "paths": "scripts/lean_checks/**, scripts/emitters/export_frame_traversal.lean",
     "status": "active",
-    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean, CheckAxioms.lean and Lint.lean (`lake lint`) are in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. EmitQppmExamples.lean is the Lean emitter that compiler/lib/prog_to_qppm/progc.ml, ppmc.ml and prog.ml say they reproduce exactly.",
+    "purpose": "Scripts run with `lake env lean --run` that re-read artifacts from disk (lake does not track them). CheckExampleSysSpecs.lean, CheckCompiledPrograms.lean, CheckAxioms.lean, CheckRandomPrograms.lean and Lint.lean (`lake lint`) are in CI. CheckAxioms.lean checks that every theorem of a target rests on the three standard axioms only. CheckRandomPrograms.lean compares the rules of the verified pass chain with the OCaml compiler on the random programs of `compiler/test/fuzz`.",
     "add_here": "",
-    "entry_points": "lake lint; lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean; lake env lean --run scripts/lean_checks/CheckAxioms.lean; scripts/lean_checks/CompileAllProgs.lean",
+    "entry_points": "lake lint; lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean; lake env lean --run scripts/lean_checks/CheckAxioms.lean",
     "level": "component"
   },
   {
@@ -1302,15 +1302,6 @@
     "purpose": "ARCHITECTURE (layers and import rules), CONVENTIONS (layout, naming, comments) and GLOSSARY (naming vocabulary).",
     "add_here": "",
     "entry_points": "ARCHITECTURE.md; compiler/tools/import_rules.ml checks its import rules (style.yml).",
-    "level": "component"
-  },
-  {
-    "name": "Generated program listings in docs",
-    "paths": "docs/QEC_PROGRAM.pp.txt",
-    "status": "generated",
-    "purpose": "Listing of a parametric rotated-surface-code QEC program at d = 27, printed by scripts/emitters/print_qec_program.lean.",
-    "add_here": "",
-    "entry_points": "",
     "level": "component"
   },
   {
@@ -1579,16 +1570,16 @@
     "paths": "FormalRV/Compile/Extraction/**",
     "status": "active",
     "level": "component",
-    "purpose": "Syndrome extraction and maintenance: direct, scheduled, signed and contracted extraction, storage bands, measurement counts, decoder resources, explicit maintenance checks.",
+    "purpose": "Syndrome extraction and maintenance: direct, scheduled and signed extraction, storage bands, measurement counts, decoder resources, explicit maintenance checks.",
     "add_here": "Extraction-circuit, decode-resource or idle-maintenance checks for a code block.",
-    "entry_points": "ExtractionStorage (12), SignedExtraction (12), DirectExtraction (5), ContractedExtraction (QParamSpecSys, compiler test)"
+    "entry_points": "ExtractionStorage (12), SignedExtraction (12), DirectExtraction (5)"
   },
   {
     "name": "Compile/System/Physical",
     "paths": "FormalRV/Compile/System/Physical/**",
     "status": "active",
     "level": "component",
-    "purpose": "Execution certificates for physical listings: native-address frames, guard assembly, physical instruments and channels, preparation plans, encoder Clifford words, decode scope. No build target imports it.",
+    "purpose": "Execution certificates for physical listings: native-address frames, guard assembly, physical instruments and channels, preparation plans, encoder Clifford words, decode scope.",
     "add_here": "Evidence for single listings only; new .qec -> .sysprog proofs go to SysPasses/.",
     "entry_points": "EncoderCodeContract"
   },
@@ -1818,24 +1809,6 @@
     "entry_points": ""
   },
   {
-    "name": "QParamSpecPPM/ErrorRows",
-    "paths": "FormalRV/QParamSpecPPM/ErrorRows/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "The emitted error column: emission, definitions, resolution, reflection, probability, input congruence.",
-    "add_here": "",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecPPM/Resources",
-    "paths": "FormalRV/QParamSpecPPM/Resources/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "The resource column: usage, expressions and soundness, authored/generated columns, BoundContract, retained-call resource execution.",
-    "add_here": "",
-    "entry_points": ""
-  },
-  {
     "name": "QParamSpecPPM/Capsules",
     "paths": "FormalRV/QParamSpecPPM/Capsules/**",
     "status": "active",
@@ -1886,33 +1859,6 @@
     "status": "active",
     "level": "component",
     "purpose": "Compilation packets after the resource scoper (runs, calls, branches, loops, measurement, readout, Rz) and the structural packet producer.",
-    "add_here": "",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecPPM/SpecTransport",
-    "paths": "FormalRV/QParamSpecPPM/SpecTransport/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Transport of a proved source spec to the emitted target row through a packet (exact, approximate, guarded, outcome, produced-spec endpoint).",
-    "add_here": "",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecPPM/Production",
-    "paths": "FormalRV/QParamSpecPPM/Production/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Legacy generated-draft frontend producer (Production*, Guarded*, Closed*, Backward*, Selected*); 6 live modules serve the Lean emitter's resource route; no new code.",
-    "add_here": "",
-    "entry_points": ""
-  },
-  {
-    "name": "QParamSpecPPM/RecursiveResources",
-    "paths": "FormalRV/QParamSpecPPM/RecursiveResources/**",
-    "status": "active",
-    "level": "component",
-    "purpose": "Resource functions and recursive/binary-recursive resource summaries (RecursiveResourceExpressions is imported by scripts/emitters/EmitQppmExamples.lean).",
     "add_here": "",
     "entry_points": ""
   },

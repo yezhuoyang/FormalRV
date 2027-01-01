@@ -73,9 +73,8 @@ qppm_file_def djQppm from "FormalRV/Examples/DJ/DJ.qppm"
 
 /-! ## §2 The `.qppm` spec is the `.prog` spec, column by column
 
-`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as text.  Text agreement is necessary
-and not sufficient — two texts can parse to different terms.  These are `rfl` against the two
-parses, so they hold at the level the obligation is actually read, and they are what lets
+Equal text would not be enough: two equal texts can parse to different terms.  These are `rfl` against
+the two parses, so they hold at the level the obligation is actually read, and they are what lets
 `djC_correct` be cited for the `.qppm` row at all. -/
 
 theorem dj_columns_transfer :

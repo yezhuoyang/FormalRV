@@ -4,7 +4,7 @@ let compile text =
   let source = Qppm_parse.parse_file text in
   let result = Rules1.compile (Code.of_name "surface" 1) source in
   if result.refusals <> [] then failwith "port fixture contains a refused gadget";
-  (source, result.file)
+  result.file
 
 let rec measurements = function
   | Qec_ast.Stmt (MergeOp (target, _)) -> [ target ]
@@ -31,13 +31,7 @@ let reject name text expected =
         failwith ("unexpected refusal for " ^ name ^ ": " ^ reason)
 
 let () =
-  let input, output =
-    match Array.to_list Sys.argv with
-    | [ _; input; output ] -> (input, output)
-    | _ -> failwith "usage: port_overwrite <source.qppm> <output.lean>"
-  in
-  let source_text = Artifact_io.read_file input in
-  let source, target = compile source_text in
+  let target = compile (Artifact_io.read_file "../fixtures/translation/PortOverwrite.qppm") in
   (match measurements target.body with
   | [ a; b ] ->
       check_ports a;
@@ -93,8 +87,4 @@ let () =
     \    prepare |Y+> -> ancilla[i]\n\
     \  measure Z ancilla[i] -> c[1]\n"
     "program body: source ancilla anc[i]: runtime-guarded preparation";
-  Artifact_io.write_file output
-    (Lean_export.artifact_with_text ~source_text
-       ~namespace:"FormalRV.CompilerExportTests.PortOverwriteFixture" ~source ~target
-       ~qec_text:(Qec_print.render target) ());
   print_endline "prepared ports: actual CCZ partial overwrite, skipped guard and alias controls passed"

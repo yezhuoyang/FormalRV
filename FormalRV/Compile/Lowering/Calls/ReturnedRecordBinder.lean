@@ -7,7 +7,7 @@ This module proves the record-return substitution rule after renaming its bound 
 and `rename_index` rename the trip variable to a fresh name, `under_eq` shows the substitution is
 unchanged under a binder that no argument names, and `endpoint` and `endpoint_full` evaluate the
 returned endpoint. Caller actuals and the caller record base must remain outside the trip's scope.
-These conditions correspond to Rules1.protect_export_binder; the OCaml fresh-name search is
+These conditions correspond to Record_exports.protect_export_binder; the OCaml fresh-name search is
 regression tested separately.
 -/
 

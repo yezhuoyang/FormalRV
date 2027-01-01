@@ -1,8 +1,8 @@
 (* The pass-structured front end (docs/design/PROG_TO_QPPM_PASSES.md).
 
    1. P3–P6 compose on programs exercising every rule of every pass, and every
-      rotation IR is run-maximal.  (The text oracle is `prog_passes check`: the stored
-      artifacts, which Lean pins to its own pass chain.)
+      rotation IR is run-maximal.  (`stored_programs.ml` compares the compiled text with the
+      stored files, which Lean pins to its own pass chain.)
    2. The allocation contract (P6) holds on the ground unfolding at several
       parameter points, including a loop whose per-trip footprint depends on an
       outer binder; and it fails on a hand-broken allocation (anti-vacuity).

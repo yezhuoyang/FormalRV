@@ -73,9 +73,8 @@ let wrap source =
     | None -> ()
     | Some v -> refuse ("program requirement reads a non-runtime scalar: " ^ v)
   in
-  (* BoundContract.DataEndBound fixes a program's logical contract width to
-     its parsed QPPM q+c headers. This is not physical capacity, nor a claim
-     that q+c is the minimal width of the earlier .prog record embedding. *)
+  (* `dim` is the q + c of the program's header: neither the physical capacity nor the least width that
+     the records need. *)
   let dimension =
     if not (List.exists reads_dimension clauses) then None
     else begin

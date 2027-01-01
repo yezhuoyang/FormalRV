@@ -23,12 +23,6 @@ let () =
     let write name text = Artifact_io.write_file (Filename.concat Sys.argv.(2) name) text in
     write "nested.qppm" source;
     write "nested.qec"
-      (Qec_print.render target ^ "\n" ^ Qec_print.counts_pretty (Qec_print.count_file target) ^ "\n");
-    write "Source.lean"
-      ("import FormalRV.QParamQEC.Syntax\n\nnamespace FormalRV.Examples.AutomaticRenaming\n"
-     ^ "def originalSource : FormalRV.QParamQEC.Syntax.SourceFile :=\n  " ^ Lean_export.serialize_source input
-     ^ "\n\ndef renamedSource : FormalRV.QParamQEC.Syntax.SourceFile :=\n  "
-      ^ Lean_export.serialize_source (Qppm_hygiene.normalize input)
-      ^ "\nend FormalRV.Examples.AutomaticRenaming\n")
+      (Qec_print.render target ^ "\n" ^ Qec_print.counts_pretty (Qec_print.count_file target) ^ "\n")
   end;
   print_endline "compiled renaming: a loop bounded by a parameter of its binder's name compiles in a gadget"

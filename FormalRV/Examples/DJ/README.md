@@ -283,9 +283,7 @@ What Lean proves about the compiled files:
 | `DJ.qppm` means `DJ.prog`, at `n = 2`, `a = 1` | `dj_artifact_means_source` ([GroundEndpoint.lean](GroundEndpoint.lean)), `dj_branches_mean_source` ([LinkedMeanings.lean](LinkedMeanings.lean)) |
 | [DJ.qec](DJ.qec) means `DJ.prog` and records the mask with probability 1, at `n = 2`, `a = 1` | `dj_qec_means_source`, `dj_qec_records_mask` ([CompiledMeansSource.lean](CompiledMeansSource.lean)) |
 
-These statements are about ideal operations. The resource row of `DJ.qppm` lacks the fields `ancilla`, `record`,
-`parity` and `embedding`, which the full reader of such rows
-([AuthoredResourceColumn.lean](../../QParamSpecPPM/Resources/AuthoredResourceColumn.lean)) requires.
+These statements are about ideal operations.
 
 ## The physical listing
 

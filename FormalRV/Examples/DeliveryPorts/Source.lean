@@ -3,9 +3,9 @@ import FormalRV.QParamQEC.Syntax
 /-!
 # Typed QEC inputs of the delivery-port examples
 
-This module holds, as data, the exact typed QEC inputs of the delivery-port examples exported by
-`compiler/test/logical_delivery_extents.ml`: `tSource` for a T delivery and `cczSource` for a CCZ
-delivery, as `FormalRV.QParamQEC.Syntax.File` values.
+This module holds, as data, the typed QEC inputs of the delivery-port examples as the compiler wrote
+them: `tSource` for a T delivery and `cczSource` for a CCZ delivery, as
+`FormalRV.QParamQEC.Syntax.File` values.
 -/
 
 namespace FormalRV.Examples.DeliveryPorts

@@ -4,7 +4,8 @@ import FormalRV.Compile.Passes.Desugar
 # L4 — instruction selection, QPPM core → VQEC, as inference rules
 
 Design: `docs/design/QPPM_TO_QEC_PASSES.md` §2.1, §3.2.  OCaml twin:
-`compiler/lib/qppm_to_qec/lower_ir.ml` (VQEC) and `compiler/lib/qppm_to_qec/lower_select.ml`
+`compiler/lib/qppm_to_qec/lowering/lower_ir.ml` (VQEC) and
+`compiler/lib/qppm_to_qec/lowering/lower_select.ml`
 (single-code files; the multi-code layout path is not covered here).
 
 VQEC keeps the control skeleton and turns every leaf into a protocol request whose data
@@ -36,7 +37,7 @@ open FormalRV.PPM.Prog (PKind)
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.QEC.Semantics.CanonicalSurgery (sourceBranch)
 
-/-- The data base formal a call passes to its callee (`Qec_ast.data_base_formal`). -/
+/-- The data base formal a call passes to its callee (`Qec_shift.data_base_formal`). -/
 def rvDatabase : String := "rv_database"
 
 /-! ## §1. VQEC -/

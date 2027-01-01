@@ -127,9 +127,8 @@ theorem eval_var_cons (v w : String) (h : (w == v) = false) (x : Nat) (env : Var
   simp [nexpr_eval, h]
 
 /-- the inlined `mzDescending` cell — `measure ⨾ when c[…]: X`.  This is `mzDescCost`'s per-trip
-    vector reproved as a leaf: the artifact inlines the callee (for the `firstUnwrittenRead` reason
-    its own comment gives), so §6b's `mzDescending_elab_cost` — which is about a `.call` — cannot be
-    spent here.  Same numbers, different subject. -/
+    vector reproved as a leaf: the artifact inlines the callee, so §6b's `mzDescending_elab_cost` —
+    which is about a `.call` — cannot be spent here.  Same numbers, different subject. -/
 theorem cost_elab_mz_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e1 e2 e3 e4 : GExpr) :
     (elabAt gGadgets aenv (f + 3) env
         (Circ.seq (Circ.measure e1 e2) (Circ.cif e3 (Circ.X e4)))).costN? 0 lenv aenv

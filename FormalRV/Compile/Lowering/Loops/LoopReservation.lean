@@ -9,7 +9,7 @@ slot only after `atMostOne` checks that the actual natural trip count (`actual`)
 (`singleton`); a guard-looking binder is a hint, not evidence. `atMostOne_sound`, `singleton_bound`,
 `covers`, `iteration_room` and `later_allocation_separated` prove that the reserved extent covers
 every iteration and keeps later allocations separate; the same admitted extent is consumed by
-totals, R2 allocation and SSA probing. `name_only_reservation_collides`, `three_trips_preserved` and
+totals and by the allocation. `name_only_reservation_collides`, `three_trips_preserved` and
 `zero_modulus_not_boolean` are concrete checks of the rule.
 -/
 

@@ -4,7 +4,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # A unit's declared span bounds its execution (checker C6, spans)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Sysc_keep.c6_span`, `c6_spans`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Declared_spans.c6_span`, `c6_spans`.
 
 A unit at one parameter point, as the listing times it: an operation at its start time with its
 duration; a loop of `n` trips every `per`; a loop with a declared trip clock, trip `k` starting

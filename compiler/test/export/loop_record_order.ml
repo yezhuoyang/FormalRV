@@ -44,7 +44,7 @@ let check_selection name expected text =
   | [ band ] when (Gexpr.fold band.lo, Gexpr.fold band.hi) = expected -> ()
   | _ -> failwith ("incorrect loop last writer: " ^ name)
 
-let controls () =
+let () =
   register_read "crossed loop output" "1" crossed;
   register_read "symbolic escaping read" "j" ("params j\n" ^ loop "c" "i+1" "j");
   register_read "callee loop output" "1"
@@ -69,18 +69,3 @@ let controls () =
     \  when c[1]:\n\
     \    frame X data[0]\n";
   print_endline "loop record order: 3 register reads and 4 exact latest-writer controls passed"
-
-let () =
-  match Array.to_list Sys.argv with
-  | [ _ ] -> controls ()
-  | [ _; "--export"; output ] ->
-      controls ();
-      let source_text = loop "c" "i" "1" in
-      let source = Qppm_parse.parse_file source_text in
-      let target = (compile source_text).file in
-      Artifact_io.write_file output
-        (Lean_export.artifact_with_text ~source_text
-           ~namespace:"FormalRV.CompilerExportTests.LoopRecordOrderFixture" ~source ~target
-           ~qec_text:(Qec_print.render target) ());
-      print_endline "exported actual same-trip loop record overwrite"
-  | _ -> failwith "usage: loop_record_order [--export <output.lean>]"

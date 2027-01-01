@@ -16,7 +16,7 @@
   conditional_indices descending_resources descending_return duplicate_gadgets
   power_associativity record_alias recursive_contract_tests recursive_dispatch recursive_layout
   recursive_multiplicity recursive_record_context scoped_recursive_choices scoped_runtime_guards
-  staged_refusal_report transfer_protocol)
+  staged_refusal_report stored_audits transfer_protocol)
  (libraries formalrv_compile meaning qppm_statevector stage_reduce str sys_statevector test_support unix))
 
 (test
@@ -225,3 +225,10 @@
  (deps (universe))
  (action (run %{exe:../../tools/r1_corpus_oracle.exe} ../../test/fixtures --chain --lowerings-only
    --opt synth-rotations --opt loops-from-zero --opt wires-in-range)))
+
+(test
+ (name stored_audits)
+ (modules stored_audits)
+ (deps (universe))
+ (libraries formalrv_compile test_support unix)
+ (action (run %{test} %{exe:../../bin/prepare_qec.exe})))

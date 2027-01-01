@@ -79,7 +79,7 @@ def fanSurgery (fixed : LTarget) (m : MergedBlock) (rounds : IdxExpr) (syndrome 
   .seq (.seq (.seq (.stmt (.alloc .phys m.manc)) (.stmt (.prepPlus m.manc)))
     (.stmt (.alloc .phys m.mcheckAnc))) inner
 
-/-- **The printed fan block** (`Lower_alloc.fan_block`): `|+⟩` on `x`, the surgery of `Z_c Z_x`,
+/-- **The printed fan block** (`Alloc_blocks.fan_block`): `|+⟩` on `x`, the surgery of `Z_c Z_x`,
 the printed fan surgery on `[X_x]` (its merge carrying `fan`, its extraction the range), the readout
 of `Z_x`, the frame `Z_c` on the second surgery's outcome, and for every member of the range where
 the mask is set (the guard loop `gname`) the frames `X_t(v)` on the first surgery's outcome and on

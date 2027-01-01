@@ -522,8 +522,8 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
   -- `release_ancilla` is a system-layer instruction and has no `.qec` spelling.  The `.qec`
   --   states what is allocated and what is done with it; when the qubits stop being live is the
-  --   VM layer's question, and R2 derives it there from the magic injection it is already
-  --   lowering.  Keeping it out of this language lets `LogicalAncilla` stay a purely logical
+  --   VM layer's question, and the compiler derives it there from the magic injection that it
+  --   lowers.  Keeping it out of this language lets `LogicalAncilla` stay a purely logical
   --   declaration.
   else if l == "free" || l.startsWith "release_ancilla" then
     .error s!"line {ln}: `free`/`release_ancilla` is not part of this language — `alloc` is a flat declaration and the `anc:` header states the total.  Liveness is stated at the SYSTEM layer, where `release_ancilla count=N ancilla[b]` is an instruction.  Remove it."

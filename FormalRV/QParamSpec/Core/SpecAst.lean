@@ -6,9 +6,7 @@ import FormalRV.QParam.GateLang
 This module defines the proposition layer of the spec language as data, the spec-side twin of
 `Circ`: comparisons `CmpOp`, propositions `SProp` built by the parser, and the one interpreter
 `SProp.holds`. It adds scope functions (`SProp.freeVars`, `SProp.arrSyms`) so that a misspelled
-variable is not read as `0`, capture-avoiding substitution `SProp.substE` for expanding `define`
-calls, the declaration of a spec block `SpecDecl`, and `define` declarations (`DefBody`,
-`DefineDecl`).
+variable is not read as `0`, and the declaration of a spec block, `SpecDecl`.
 
 ## Design
 
@@ -28,12 +26,11 @@ faithful to the grammar only on the fragment that uses neither: a `requires` tha
 divides is a claim about ℕ-monus or floor, and closing that gap is a numeric-tower change, not a
 proposition-layer change.
 
-## `define` is a macro
+## `define`
 
-The parser expands a non-recursive `define` at each call site (`QParamSpec/Parser.lean` §1c), so
-`SProp` gains no constructor, `holdsIn` and `ToExpr` are untouched, and the reflected datum is the
-fully expanded proposition, which keeps consumers' `Iff.rfl` pins working. A recursive `define`
-(`f(0,…)` / `f(k+1,…)`) cannot be expanded this way and is refused by name (`specDefineRecursive`).
+`SProp` has no constructor for the call of a declared function. A clause that calls one is read by
+the program's own specification language (`FormalRV/QParamSpec/QParam/QParamAst.lean`), and the
+parser refuses it here.
 
 ## §0.1 Rules for extending the language
 
@@ -114,8 +111,7 @@ abbrev dimVar : String := "dim"
 
 /-! ## §3 The one interpreter
 
-Modelled on `FormalRV/QParamSpec/Parser.lean`'s shipped `underBinders`/`WireObligation.holds`: a
-structurally recursive `def … : Prop` with the recursive argument last, so the environment may
+A structurally recursive `def … : Prop` with the recursive argument last, so the environment may
 grow under a binder.  It is deliberately not `partial` — a `partial def` is kernel-opaque and
 nothing would reduce.
 
@@ -182,52 +178,6 @@ def SProp.arrSyms : SProp → List String
   | .not p          => arrSyms p
   | .allLt _ b p | .exLt _ b p => b.arrSyms ++ arrSyms p
 
-/-! ## §4b Substitution — what a `define` call expands to
-
-**This is the whole of `define`.**  A call `f(e₁, …, eₖ)` becomes `body[xᵢ ↦ eᵢ]`, computed
-here and at parse time.  `GExpr.subst` already does the arithmetic half (`GateLang.lean`) and it is
-unconditionally capture-free, because `GExpr` has no binders.  `SProp` does — `allLt`/`exLt` — so
-this function has to be capture-avoiding, and that is the only reason it is not one line per
-constructor.
-
-The capture is real and it is silent.  `define Order(a, r, N) = … ∀ s < r . …` called as
-`Order(2, s, 15)` from inside a `∀ s < n .` at the call site would, under a naive substitution,
-put the CALLER's `s` under the BODY's `∀ s` and make the clause say something else — a spec that
-is readable, self-consistent and wrong, which is precisely the failure mode `GRAMMAR.md` §5
-warns about.  The binder is α-renamed instead (`freshName`), so no input is refused for it. -/
-
-/-- A name not in `avoid`, obtained by priming.  Fuelled, not `partial`: a `partial def` is
-    kernel-opaque, and this runs inside the parser whose output the kernel later sees. -/
-def freshName : Nat → List String → String → String
-  | 0,        _,     v => v
-  | fuel + 1, avoid, v => if avoid.contains v then freshName fuel avoid (v ++ "'") else v
-
-/-- **Capture-avoiding substitution of `GExpr`s for variables.**  `σ` is looked up by name;
-    a binder shadows an entry of `σ`, and is α-renamed when an entry's value would be captured. -/
-def SProp.substE (σ : List (String × GExpr)) : SProp → SProp
-  | .tt         => .tt
-  | .ff         => .ff
-  | .cmp op l r => .cmp op (l.subst σ) (r.subst σ)
-  | .and l r    => .and (substE σ l) (substE σ r)
-  | .or  l r    => .or  (substE σ l) (substE σ r)
-  | .not p      => .not (substE σ p)
-  | .imp l r    => .imp (substE σ l) (substE σ r)
-  | .iff l r    => .iff (substE σ l) (substE σ r)
-  | .allLt v b p =>
-      let σ'   := σ.filter (fun q => q.1 != v)
-      let rng  := σ'.flatMap (fun q => q.2.freeVars [])
-      if rng.contains v then
-        let v' := freshName (rng.length + (p.freeVars []).length + 1) (rng ++ p.freeVars []) v
-        .allLt v' (b.subst σ) (substE ((v, GExpr.var v') :: σ') p)
-      else .allLt v (b.subst σ) (substE σ' p)
-  | .exLt v b p =>
-      let σ'   := σ.filter (fun q => q.1 != v)
-      let rng  := σ'.flatMap (fun q => q.2.freeVars [])
-      if rng.contains v then
-        let v' := freshName (rng.length + (p.freeVars []).length + 1) (rng ++ p.freeVars []) v
-        .exLt v' (b.subst σ) (substE ((v, GExpr.var v') :: σ') p)
-      else .exLt v (b.subst σ) (substE σ' p)
-
 /-! ## §5 A whole `spec` block -/
 
 /-- **A `spec <unit>:` block.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §7 mandates five lines;
@@ -259,51 +209,6 @@ structure SpecDecl where
       `SProp` has no form for.  The names are what the scope check needs, so the names are what is
       kept. -/
   binders  : List String := []
-  deriving Repr, DecidableEq, Inhabited
-
-/-! ## §5b A `define` declaration — `FormalRV/QParamSpec/QParam/GRAMMAR.md` §5
-
-**A `define` is a macro and its body is already-parsed data.**  `define f(x, …) = e` is stored
-here as its formals and its body; a call is expanded by `SProp.substE` / `GExpr.subst` (§4b) at
-parse time, so nothing downstream of the parser ever sees a `define` — not `holdsIn`, not `ToExpr`,
-not a proof.  That is the design ruling, and its two consequences are the reason for it: `SProp`
-gains no constructor (§0.1 rule 1) and the reflected proposition is the expanded one, so a
-consumer's `Iff.rfl` against hand-written conjuncts keeps working.
-
-**A body is arithmetic *or* A proposition, and which one is part of the declaration.**
-`GRAMMAR.md` §5 gives both in one list — `carryIdx(i) = 3·i + 2` next to
-`Order(a, r, N) = 0 < r ∧ …` — and they are not interchangeable: an arithmetic body may only be
-called where a number is admissible and a propositional one only where a proposition is.  The
-parser refuses the cross (`Err.specDefineKind`) instead of coercing, because there is no coercion
-that would not be an invention.
-
-`DefBody` is not a second proposition type.  It is a two-way tag over the two types that already
-exist; `scripts/checks/check_spec_one_home.py` bans a second `SProp`/`SExpr` and this is neither. -/
-
-/-- The right-hand side of a `define`: arithmetic (`GExpr`) or a proposition (`SProp`). -/
-inductive DefBody where
-  | expr (e : GExpr)
-  | prop (p : SProp)
-  deriving Repr, DecidableEq, Inhabited
-
-/-- Free names of a body, given the names already bound (its formals). -/
-def DefBody.freeVars (bound : List String) : DefBody → List String
-  | .expr e => e.freeVars bound
-  | .prop p => p.freeVars bound
-
-/-- Array parameters a body reads. -/
-def DefBody.arrSyms : DefBody → List String
-  | .expr e => e.arrSyms
-  | .prop p => p.arrSyms
-
-/-- **One `define` declaration.**  `formals` are stored verbatim, including a formal that is not
-    an identifier: `define f(0, a) = …` and `define f(k+1, a) = …` are §5's recursive shape, which
-    parse-time expansion cannot implement, and storing the formal as written is what lets
-    `checkFile` refuse it by name rather than mis-parse it into something plausible. -/
-structure DefineDecl where
-  name    : String
-  formals : List String
-  body    : DefBody
   deriving Repr, DecidableEq, Inhabited
 
 end FormalRV.QParamSpec.Core

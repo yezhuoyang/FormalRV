@@ -9,13 +9,7 @@ let rec trace = function
   | _ -> []
 
 let () =
-  let input, output =
-    match Array.to_list Sys.argv with
-    | [ _; input; output ] -> (input, output)
-    | _ -> failwith "usage: local_sequence <source.qppm> <output.lean>"
-  in
-  let source_text = Artifact_io.read_file input in
-  let source = Qppm_parse.parse_file source_text in
+  let source = Qppm_parse.parse_file (Artifact_io.read_file "../fixtures/translation/LocalSequence.qppm") in
   let result = Rules1.compile (Code.of_name "surface" 1) source in
   if result.refusals <> [] then failwith "local sequence unexpectedly refused";
   let open Gexpr in
@@ -29,8 +23,4 @@ let () =
          ("selector", [ Lit 4; Lit 6 ]);
        ]
   then failwith "local sequence lost partial overwrite, register separation or latest record";
-  Artifact_io.write_file output
-    (Lean_export.artifact_with_text ~source_text
-       ~namespace:"FormalRV.CompilerExportTests.LocalSequenceFixture" ~source ~target:result.file
-       ~qec_text:(Qec_print.render result.file) ());
   print_endline "local sequence: partial preparation overwrite and latest record selectors passed"

@@ -530,3 +530,22 @@ let artifact ?files ?(compact = false) ~namespace ~source_text ~source ~target ~
            then "artifact_data " ^ line
            else line)
     |> String.concat "\n"
+
+(* The Lean file and the `.qec` text of a `.qppm` text. [files] are the paths of the two programs, which the
+   Lean file reads again. *)
+let compiled ~files ~compact ~namespace source_text =
+  let source = Qppm_parse.parse_file source_text in
+  let name, d = Option.value source.Qppm_ast.code_decl ~default:("surface", 3) in
+  let code = Code.resolve ~declared:source.codes_decl name d in
+  let roots = ref [] in
+  let result = Rules1.compile ~plans:(fun owner p -> roots := (owner, p) :: !roots) code source in
+  if
+    result.refusals <> [] || result.unresolved <> [] || result.drops.anc_unprepared <> 0
+    || Qec_ast.drops_lost result.drops <> 0
+  then failwith "lowering has refusals, unresolved producers, unprepared ports or lost operations";
+  let qec_text =
+    Qec_print.render result.file ^ "\n" ^ Qec_print.counts_pretty (Qec_print.count_file result.file) ^ "\n"
+  in
+  ( artifact ~files ~compact ~namespace ~source_text ~source ~target:result.file ~roots:(List.rev !roots)
+      ~qec_text (),
+    qec_text )

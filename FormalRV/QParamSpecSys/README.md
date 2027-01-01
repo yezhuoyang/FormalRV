@@ -54,7 +54,7 @@ namespace can differ from the folder after the move into subject folders
 | `Core/` | The spec language over a parsed listing (`Spec`, with `Spec/Cost`, `Spec/Invariants`, `Spec/ResourceLine`, `Spec/Verdict`), schedule laws (`Laws`), makespan lower bounds (`Bounds`, `BoundsProofs`), the parallelism model (`Schedule`), machine units, named resource clauses, occupancy, pool embedding, stable sorting | Listing-level counts and laws that need no execution semantics |
 | `Execution/` | The allocation ledger `Lifetimes` and the routing and record interpreter `Protocol`, with framing, interleaving and readiness rules | Facts about one interpreter run |
 | `Machine/` | Machine declarations and service bounds (`MachineContract`), complete-round decoder batching, decoder input time, and machine times that grow with the code distance (`DistanceScaling`) | Machine declarations, rate arithmetic, batch timing |
-| `Materialize/` | Expansion of system syntax at one scalar witness (`Materialize`), its determinism, parameter scope, indexed schedules, symbolic index equality, last use | Source-to-operation-list expansion and lexical scope facts |
+| `Materialize/` | Expansion of system syntax at one scalar witness (`Materialize`), its determinism, parameter scope, indexed schedules, symbolic index equality | Source-to-operation-list expansion and lexical scope facts |
 | `Certificate/` | The strict certificate (`VerifiedResources`, `ScheduledResources`, `StructuredResources`, `HeaderTiming`), whole-program bounds (`ProgramResourceBounds`), exact observations of an admitted text (`TextResourceAudit`), authored and parametric resource specs, factory admission, pool realization, reflection | What the whole-file certificate checks |
 | `Composition/` | Sequencing, renaming and relocation of one certified execution | Generic composition before calls or services |
 | `SSA/` | Write uniqueness of protocol runs, whole traces and nested frames; retirement of released names | Identity-uniqueness proofs over traces |
@@ -88,18 +88,14 @@ machine's fields are in [MachineSpectable.md](../../MachineSpectable.md).
 ## Check
 
 ```
-LEAN_NUM_THREADS=2 lake build FormalRV.QParamSpecSys.Tests.MachineUnitsTests FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
+LEAN_NUM_THREADS=2 lake build FormalRV.Targets.Examples
 lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
 lake env lean FormalRV/QParamSpecSys/Core/Laws.lean
 lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
-LEAN_NUM_THREADS=2 lake build FormalRV.Targets.Examples
 ```
 
-The first four commands are the steps of `.github/workflows/lean.yml` for this folder; the
-last builds the example suites that use the certificate commands. A listing is not a Lean import, so a
-module that reads one is re-checked after an edit with `lake env lean`, not `lake build`. Of the 114 modules here,
-the default target builds 22, `FormalRV.Targets.All` builds most of the rest through the examples and
-audits, and four are outside every target (`docs/codemap/outside_targets.txt`): the two `Tests` modules
-above, which CI builds by name, `Materialize/IndexEquality` and `Materialize/LastUse`. Before moving or
-renaming a module, run `python3 scripts/codemap/codemap.py dependents <path>`: scripts and CI name
+The first command builds the tests of this folder and the example suites that use the certificate
+commands. A listing is not a Lean import, so a module that reads one is checked again after an edit with
+`lake env lean`, not `lake build`; the other commands do that, as `.github/workflows/lean.yml` does. Before
+moving or renaming a module, run `python3 scripts/codemap/codemap.py dependents <path>`: scripts and CI name
 modules by string.

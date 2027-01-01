@@ -41,18 +41,14 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-cd compiler
-mkdir -p _scratch/calls
-dune exec test/export/declaration_calls.exe -- --export _scratch/calls
+(cd compiler && dune build @test/export/runtest-declaration_calls)
 ```
 
 - [`declaration_calls.cases`](../../../ftq_vm/ocaml/test/cases/declaration_calls.cases) validates the table. It
   refuses a missing argument (`ARITY`), a header with 13 addresses (`REGISTER_BOUNDS`) and two calls with
   overlapping addresses (`DOUBLE_ALLOCATION`).
-- [`declaration_calls.ml`](../../../compiler/test/export/declaration_calls.ml) tests the substitution and its errors,
-  and writes `Bindings.lean` into the scratch folder.
+- [`declaration_calls.ml`](../../../compiler/test/export/declaration_calls.ml) tests the substitution and its errors.
 - [DeclarationCall.lean](../../Compile/Lowering/Calls/DeclarationCall.lean) proves that the substituted
   declaration has the same value for the caller as the declaration of the gadget with its parameters bound
   (`instantiated_eval`). A bound that holds inside the gadget therefore holds for the caller (`covers_local`).
-  That a gadget keeps to its own declaration must be proved separately. [`Bindings.lean`](Bindings.lean) holds
-  the compiler's values as Lean data.
+  That a gadget keeps to its own declaration must be proved separately.

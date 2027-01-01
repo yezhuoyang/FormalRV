@@ -4,7 +4,7 @@ import Mathlib.Tactic
 /-!
 # An index expression that never decreases in a loop index (checker C6, spans: trip fits)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Sysc_keep.nondecreasing`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8.  OCaml: `Trip_order.nondecreasing`.
 
 The span check compares the end of every trip of a loop with the loop's step.  When the end
 depends on the loop index `v` through a table (a rotation's synthesised length), the prover

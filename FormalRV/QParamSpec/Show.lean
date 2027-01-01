@@ -15,7 +15,7 @@ namespace FormalRV.QParamSpec.Show
 
 open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.ProgParser (MapDef GadgetDecl ProgFile)
-open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl)
+open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -183,13 +183,10 @@ partial def renderSProp (ctx : Nat) (p : SProp) : String :=
 def renderSpec (s : SpecDecl) : List String :=
   ["spec " ++ s.unit ++ ":", "  requires  " ++ renderSProp 6 s.requires]
 
-/-! ### `define` declarations and the round trip
+/-! ### Whole files and the round trip
 
-`parseFile` skips every `define` line, so `ProgFile.defines` is empty and `renderFile` prints none.
-A call to a `define` in a `requires` is stored as a placeholder. `roundTrips` therefore compares the
-program, the gadgets and the `specs`, and says nothing about `define`s.
-`FormalRV/QParamSpec/QParam/QParamParser.lean` reads them, and
-`FormalRV/QParamSpec/ParserCheck.lean` §15 tests both readers. -/
+`parseFile` passes over the `define`s, which `FormalRV/QParamSpec/QParam/QParamParser.lean` reads,
+so `renderFile` prints none, and `roundTrips` says nothing about them. -/
 
 /-- A whole file, header first.  `header` is the free-form comment block at the top. -/
 def renderFile (hdr : List String) (f : ProgFile) : String :=

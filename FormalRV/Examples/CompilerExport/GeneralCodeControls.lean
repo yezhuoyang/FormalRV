@@ -27,7 +27,7 @@ open CodeRankCertificate
 set_option Elab.async false
 set_option maxRecDepth 20000
 
-artifact_text_def sourceBytes from "compiler/test/fixtures/translation/ArtifactGeneralCode.qppm"
+artifact_text_def sourceBytes from "compiler/examples/checked_general_code.qppm"
 artifact_text_def targetBytes from "compiler/test/fixtures/translation/ArtifactGeneralCode.qec"
 
 theorem source_bytes_fresh : some sourceBytes = GeneralCode.sourceText := by rfl

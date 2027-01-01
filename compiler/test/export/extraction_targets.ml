@@ -53,45 +53,6 @@ let input =
 
 let check label ok = if not ok then failwith ("extraction targets: " ^ label)
 
-(* Lay out this exported data at delimiter boundaries, respecting Lean indentation. *)
-let wrap_data text =
-  let buffer = Buffer.create (String.length text) in
-  Buffer.add_string buffer "  ";
-  let column = ref 2 and depth = ref 0 and quoted = ref false and escaped = ref false in
-  let newline extra =
-    let indent = (2 * !depth) + 4 + extra in
-    Buffer.add_char buffer '\n';
-    Buffer.add_string buffer (String.make indent ' ');
-    column := indent
-  in
-  let add ch =
-    Buffer.add_char buffer ch;
-    incr column
-  in
-  String.iter
-    (fun ch ->
-      if not !quoted then
-        match ch with
-        | '(' | '[' | '{' ->
-            add ch;
-            incr depth;
-            newline 0
-        | ')' | ']' | '}' ->
-            decr depth;
-            newline 0;
-            add ch
-        | ',' ->
-            add ch;
-            newline 0
-        | ' ' when !column >= 78 -> newline 2
-        | _ -> add ch
-      else add ch;
-      if !escaped then escaped := false
-      else if !quoted && ch = '\\' then escaped := true
-      else if ch = '"' then quoted := not !quoted)
-    text;
-  Buffer.contents buffer
-
 let () =
   let open Qec_extraction_targets in
   let parent =
@@ -125,12 +86,4 @@ let () =
   in
   check "an encoded ancilla is extracted by its own helper, no data block is"
     (calls (Sys_statevector.compile input).body = [ "surfaceRoundLogicalAncilla" ]);
-  if Array.length Sys.argv = 2 then
-    Artifact_io.write_file
-      (Filename.concat Sys.argv.(1) "Source.lean")
-      ("import FormalRV.QParamQEC.Syntax\n\nnamespace FormalRV.Examples.ExtractionTargets\n"
-     ^ "-- Exact compiler input data, including extraction metadata absent from surface syntax.\n"
-     ^ "def source : FormalRV.QParamQEC.Syntax.File :=\n"
-      ^ wrap_data (Lean_export.serialize_target input)
-      ^ "\nend FormalRV.Examples.ExtractionTargets\n");
   print_endline "extraction targets: resolver controls and the compiled helper passed"

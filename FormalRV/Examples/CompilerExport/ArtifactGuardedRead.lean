@@ -20,7 +20,7 @@ set_option Elab.async false
 set_option maxRecDepth 20000
 
 artifact_text_def sourceBytes
-  from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qppm"
+  from "compiler/examples/checked_guarded_overwrite.qppm"
 artifact_text_def targetBytes from "compiler/test/fixtures/translation/ArtifactGuardedOverwrite.qec"
 
 theorem source_read : ArtifactRead.source sourceBytes = some Parsed.GuardedOverwrite.source := by

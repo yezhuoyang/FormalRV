@@ -181,14 +181,17 @@ the design documents say which. The results for papers are in the [paper audits]
 ## Tests
 
 `test/X` tests `lib/X`, and the tests of one module are called `<module>_tests.ml`. Three folders serve all of them: `support` (what tests share), `meaning` (what a program does
-to a quantum state, before and after compilation) and `fuzz` (random programs). From `compiler/`:
+to a quantum state, before and after compilation, and whether its `resource` rows hold) and `fuzz` (random programs). From `compiler/`:
 
 ```sh
 dune test                                                 # the suite that CI runs
 dune build @test/qppm_to_qec/runtest                      # one folder
-dune build @test/qppm_to_qec/runtest-surgery_semantics    # one test by name
+dune build @test/qppm_to_qec/runtest-surgery_semantics    # one test by name (dune 3.20)
 dune exec test/fuzz/fuzz.exe -- --count 2000              # random programs
 ```
+
+[CheckRandomPrograms](../scripts/lean_checks/CheckRandomPrograms.lean) compiles random programs with the rules in Lean
+and compares the result with the output of this compiler.
 
 The circuit tests compare small generated channels with independent ideal calculations and check deliberate
 corruptions. They do not prove fault tolerance at arbitrary size.

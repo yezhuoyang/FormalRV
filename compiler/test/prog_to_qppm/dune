@@ -3,7 +3,7 @@
   call_compilation corner_cases fault_locations_tests loop_allocation noise_emission outcome_emission
   pass_pipeline quantum_emission trace_norm_emission)
  (modules :standard \
-  alicebob_reduce and_form rewriting_tests)
+  alicebob_reduce and_form rewriting_tests stored_programs)
  (libraries formalrv_compile meaning qppm_statevector))
 
 (test
@@ -23,3 +23,12 @@
  (modules alicebob_reduce)
  (deps (universe))
  (libraries formalrv_compile qppm_statevector test_support))
+
+(test
+ (name stored_programs)
+ (modules stored_programs)
+ (deps (universe))
+ (libraries formalrv_compile test_support unix)
+ (action
+  (run %{test} %{exe:../../analysis/system_sensitivity/prepare_mapped_qppm.exe}
+   %{exe:../../analysis/system_sensitivity/prepare_beverland_psspc.exe})))

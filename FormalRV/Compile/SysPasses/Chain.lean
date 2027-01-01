@@ -6,8 +6,8 @@ import FormalRV.Compile.SysPasses.Spans
 /-!
 # What the staged checkers prove together, at one parameter point
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8 and §7.  OCaml: `Sysc.compile_shared`
-(K4–K6 after each pass, C5 after P5), `Sysc.listing_report` (L1–L3, C6).
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8 and §7.  OCaml: `Sysc.compile_once`
+(K4–K6 after each pass, C5 after P5), `Listing_report.listing_report` (L1–L3, C6).
 
 Each checker has its own model and its own soundness theorem (`Census.census_eq`,
 `Census.census_keeps`, `Order.check_sound`, `Spans.within_span`, `Allocation.bands_disjoint`).
@@ -298,7 +298,7 @@ theorem unit_resource_sound (A : Keep.Prog α) (u : Unit α) (demand : (α → B
 /-! ## The dependence link for a loop (C6 within a trip, C6 trips across trips)
 
 C6 dependences check each scope in program order (`Order.check_sound` for one trip's events),
-and the cross-trip check (F32, F34–F36, `Sysc_keep.c6_trips`) compares trip k with trip k + d.
+and the cross-trip check (F32, F34–F36, `Trip_order.c6_trips`) compares trip k with trip k + d.
 Together they order the loop's whole trace. -/
 
 /-- The order a dependence needs. -/

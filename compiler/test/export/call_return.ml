@@ -31,18 +31,8 @@ let check (target : Qec_ast.qec_file) =
   | _ -> failwith "nested gadget declarations changed"
 
 let () =
-  let input, output =
-    match Array.to_list Sys.argv with
-    | [ _; input; output ] -> (input, output)
-    | _ -> failwith "usage: call_return <source.qppm> <output.lean>"
-  in
-  let source_text = Artifact_io.read_file input in
-  let source = Qppm_parse.parse_file source_text in
+  let source = Qppm_parse.parse_file (Artifact_io.read_file "../fixtures/translation/CallReturn.qppm") in
   let result = Rules1.compile (Code.of_name "surface" 1) source in
   if result.refusals <> [] then failwith "call-return fixture contains a refused gadget";
-  let target = result.file in
-  check target;
-  Artifact_io.write_file output
-    (Lean_export.artifact_with_text ~source_text ~namespace:"FormalRV.CompilerExportTests.CallReturnFixture"
-       ~source ~target ~qec_text:(Qec_print.render target) ());
+  check result.file;
   print_endline "call return: nested preparation and record exports compiled"

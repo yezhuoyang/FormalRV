@@ -144,7 +144,7 @@ So the whole transport is the agreement of two circuits under `Circ.toBaseCom`, 
 
 | piece | status |
 |---|---|
-| (a) the dictionary — the product of the symbolic rotations is the gate | `gateRots_denote_applyNat`; `CheckGateDictionaryBridge` |
+| (a) the dictionary — the product of the symbolic rotations is the gate | `gateRots_denote_applyNat`; `DictBridge` |
 | (b1) the correction algebra — two independent `when`s = the parity `.correct` | `QuarterRotAlgebra.lean`, axiom-clean |
 | (b2) the channel identity — the 4-branch gadget is `exp(∓iπP/4)` | at the `Z` and `X` axes; the multi-factor axis (`Z⊗X`, i.e. every `CX`) is numeric-only |
 | (c) composition along the gadget chain | open |

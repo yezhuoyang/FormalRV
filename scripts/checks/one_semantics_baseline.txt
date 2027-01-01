@@ -47,8 +47,6 @@ FormalRV.QParamSpec.Basis.AncillaFreshness::PZ                                 t
 FormalRV.QParamSpec.QParam.QParamMeaning::specTriple                                  triple            triple of a `SpecBlock` (96 user files); restate as `Triple (· = ρin) C post`
 FormalRV.QParamSpecPPM.Certificates.ExactRunComposition::PreservesLater        triple
 FormalRV.QParamSpecPPM.Certificates.PendingApproximation::PendingBound         triple            relation between two commands, not a triple
-FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::approxSpecTriple           triple            second copy of `approxSpecTriple`, same text (2 user files, outside every build target): delete
-FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved::conditions                 triple
 FormalRV.QParamSpecPPM.Semantics.ApproximateSpec::approxSpecTriple             triple            approximate triple (14 user files); give it one unfolding lemma to `Triple`
 FormalRV.QParamSpecPPM.Semantics.Approximation::ApproxLowersUpToJunkOn         triple            relation between two commands, not a triple
 FormalRV.QParamSpecPPM.Semantics.CleanLowering::LowersUpToJunkOn               triple            relation between two commands, not a triple
@@ -89,8 +87,6 @@ FormalRV.Descent.Passes.Noise.NoiseCount::reqCountL                     cost:QPa
 FormalRV.Descent.Passes.Noise.NoiseCount::reqCountT                     cost:QParamPPMAST tied by `resolve_count`, `rsv_count`
 FormalRV.Descent.Passes.Noise.NoiseRender::CountKind.gcount             cost:QParamPPMAST
 FormalRV.Descent.Passes.Budget.RequestCount::countOf                     cost:QParamPPMAST
-FormalRV.QParamSpecPPM.Resources.ResourceUsage::costAt            cost:QParamPPMAST outside every build target
-FormalRV.QParamSpecPPM.ScopedPackets.TargetSequenceCut::count     cost:QParamPPMAST
 
 # cost of SysProg
 FormalRV.QParamSpecSys.Core.Spec.Cost::costOf                         cost:SysProg      HOME candidate

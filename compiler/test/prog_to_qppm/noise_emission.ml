@@ -77,8 +77,11 @@ let () =
     = "if (T[a] // 2^j % 2) = 1 then 1 else 0");
   check "a derived gadget's count function is named by its direction prefixes"
     (lin L (Call ("!rev!g", [], MapId)) = "NL_rev_g()"
-    && lin T (Call ("!ctl!!rev!g", [ Var "k" ], MapId)) = "NT_ctl_rev_g(k)");
+    && lin T (Call ("!ctl!!rev!g", [ Var "k" ], MapId)) = "NT_ctl_rev_g(k)"
+    && lin L (Call ("!rev!!at12!g", [], MapId)) = "NL_rev_at12_g()");
   refuses "a gadget name that is not an identifier" (fun () -> lin L (Call ("g-h", [], MapId)));
+  refuses "two gadgets with one count function" (fun () ->
+      String.concat "\n" (Noise_count.noise_block meas [ ("!rev!g", [], meas); ("rev_g", [], meas) ]));
   check "a record parity is classical: no logical measurement, no preparation"
     (let par = ParityC ("v", Lit 1, site (Lit 0), PIsZero (Lit 0), site (Lit 1)) in
      lin L par = "0" && lin T par = "0");
@@ -139,6 +142,10 @@ let () =
     && Prog.starts_with "        faults " (List.nth with_faults 7)
     && Prog.starts_with "        NL_g(k)" (List.nth with_faults 10));
   check "a row with no outcome states no fault-free bound" (Progc.fault_obligations "none" = []);
+  check "an equation keeps its lower bound"
+    (Progc.fault_obligations
+       (clause "outcomes" (noisy (fun () -> Progc.spec_lines Ppmc.zero_counts (row "Pr[ c[0,1) = 0 ] = 1"))))
+    = Noise_count.fault_lines "Pr[ c[0,1) = 0 ]" "1");
   let refused name outcome =
     try
       ignore (Progc.fault_obligations outcome);
@@ -147,7 +154,7 @@ let () =
   in
   refused "an upper bound"
     (clause "outcomes" (noisy (fun () -> Progc.spec_lines approx (row "Pr[ c[0,1) = 0 ] ≤ 1/4"))));
-  refused "a conjunction" ("Pr[ c[0,1) = 0 ]  ≥  1/2 - " ^ l ^ " ∧ Pr[ c[0,1) = 1 ]  ≥  1/4 - " ^ l);
+  refused "two lower bounds" ("Pr[ c[0,1) = 0 ]  ≥  1/2 - " ^ l ^ " ∧ Pr[ c[0,1) = 1 ]  ≥  1/4 - " ^ l);
   refused "an outcome without its logical-error term" "Pr[ c[0,1) = 0 ]  ≥  1/2";
   print_endline
     "noise emission: counts, noise block, separate logical-error term, fault-free obligations and refusals \

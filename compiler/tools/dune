@@ -1,8 +1,8 @@
 ; Tools of the compiler; each file's header gives its command line.  test/qppm_to_qec runs r1_corpus_oracle on
-; the examples and the fixtures; the fixture generator and the staged-listing replay are run by hand.
-(executables
- (names artifact_export_tests r1_corpus_oracle)
- (modules artifact_export_tests r1_corpus_oracle)
+; the examples and the fixtures; the staged-listing replay is run by hand.
+(executable
+ (name r1_corpus_oracle)
+ (modules r1_corpus_oracle)
  (libraries formalrv_compile unix))
 
 ; The staged listing checks of a large listing recurse deeply: flexlink's 2 GiB stack reserve on Windows

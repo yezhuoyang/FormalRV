@@ -1,7 +1,7 @@
 (* Normalize existing non-affine MGen placements by source inlining. No syntax
    extension and no change to production progc. Affine-only files are returned
    unchanged. Table placements and recursive mapped closures are refused
-   explicitly. Production callers must first use Progc.elaborate to
+   explicitly. Production callers must first use Progc.elaborate ~keep_placements:true to
    resolve reversed declarations and gadget-local record bases. An opt-in entry plan
    admits only named, bounded, decreasing literal recursion under retained source
    equalities; generic declarations remain unchanged.

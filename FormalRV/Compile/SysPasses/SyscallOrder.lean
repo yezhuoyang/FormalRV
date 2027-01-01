@@ -21,7 +21,7 @@ Interference, one direction (`Interferes a b`: running `a` may change what `b` s
   group change touching `b`'s licensing route, or a call (which ends every route) while `b`
   is a gate or a route.
 
-The scheduler's dependences (`sysc_schedule.ml`: shared qubits, a gate reading its route's
+The scheduler's dependences (`Dependences`: shared qubits, a gate reading its route's
 qubits, a route/request/release writing its qubits) include every interfering pair.
 -/
 

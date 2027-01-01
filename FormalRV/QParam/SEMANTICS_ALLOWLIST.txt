@@ -63,7 +63,6 @@ FormalRV.Descent.Passes.Kernel::compileK                                        
 FormalRV.Descent.Passes.CczLeaf.Level::compileKW                                          RECORDED          # to the `.qppm` syntax, through the pass chain with the window option
 FormalRV.QParamSpecPPM.Surface.PPMCompileNorm::compilePPM                                 RECORDED          # to the `.qppm` syntax
 FormalRV.QParamPPM.Denote::Circ.denoteP                                                   RECORDED          # to `PSt`, the value state of the `.qppm` layer
-FormalRV.QParamSpecPPM.Production.ProductionCompile::At.raw                               RECORDED          # to the `.qppm` syntax
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::target                             RECORDED          # to the `.qppm` syntax
 FormalRV.Descent.CoherentPPM.Events::lowerIn                                              RECORDED          # to `PPMProg`, beside `lower`
 FormalRV.Descent.Passes.Ground.GroundParity::leafCom                                      RECORDED          # to `BaseCom`
@@ -71,8 +70,4 @@ FormalRV.Descent.Passes.Ground.GroundSource::cellCom                            
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::command                            RECORDED          # to `BaseCom`
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::junk                               RECORDED          # to `DensityMat`
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRun::runFactor                          RECORDED          # to `ℝ`
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::ideal                         RECORDED          # to `BaseCom`
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical                      RECORDED          # to `BaseCom`
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap                   RECORDED          # to `DensityMat`
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp                   RECORDED          # to `ℝ`
 FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore::sourceCommand                  RECORDED          # to `BaseCom`

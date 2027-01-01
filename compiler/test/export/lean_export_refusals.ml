@@ -8,23 +8,6 @@ open Lean_export_mutations
 let qec_text target =
   Qec_print.render target ^ "\n" ^ Qec_print.counts_pretty (Qec_print.count_file target) ^ "\n"
 
-let write path content =
-  let ch = open_out_bin path in
-  Fun.protect ~finally:(fun () -> close_out ch) (fun () -> output_string ch content)
-
-let read_file path =
-  let ch = open_in_bin path in
-  Fun.protect ~finally:(fun () -> close_in ch) (fun () -> really_input_string ch (in_channel_length ch))
-
-let parsed_example name =
-  let path =
-    match List.find_opt Sys.file_exists [ "examples/" ^ name; "../../examples/" ^ name ] with
-    | Some path -> path
-    | None -> fail "the parsed fixture examples/%s is unavailable" name
-  in
-  let text = read_file path in
-  (text, Qppm_parse.parse_file text)
-
 let check_source_only () =
   let source = joint_source in
   let target = compile source in

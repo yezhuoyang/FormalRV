@@ -126,6 +126,9 @@ The OCaml tests of these stages run with `dune build @test/FOLDER/runtest-NAME` 
 - There is no theorem about R1 for all inputs. Each statement is about one accepted file.
 - The plan certificate is structural and about resources. It is not a proof of quantum equivalence.
 - An index order that the checker cannot decide stays an obligation, or the file is refused.
+- In a loop, the compiler keeps a port from before the loop when the body does not prepare that port. The checker does
+  not know this rule and refuses the plan. So `Examples/ResourceComposition/Loop.lean` holds the plan of an older
+  compiler, where such a port is uncertain.
 - A plan is exported for one code only: R1 refuses to export a plan for a layout with several codes.
 - The widths in a `.qec` file bound addresses. They say nothing about time, gates, decoders or factories:
   those are counted in the `.sysprog` stage.

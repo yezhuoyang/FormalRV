@@ -107,7 +107,7 @@ def declared (f : QppmFile) (k : String) : Option String :=
 /-- Evaluate a declared key's expression at `env`. -/
 def declaredAt (f : QppmFile) (env : VarEnv) (k : String) : Option Nat :=
   (declared f k).bind (fun t =>
-    match Parser.parseExpr t with
+    match FormalRV.QParamSpec.ProgParser.parseExpr t with
     | .ok e => some (e.eval env [])
     | .error _ => none)
 

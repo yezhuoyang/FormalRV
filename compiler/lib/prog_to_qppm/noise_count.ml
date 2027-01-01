@@ -90,19 +90,12 @@ let rec sidx (e : gexpr) : sx =
 
 type kind = L | T
 
-(** A derived gadget's name spelled as an identifier: the direction markers `!rev!` and `!ctl!` become the
-    prefixes `rev_` and `ctl_` (`NoiseRender.countName`). *)
+(** A derived gadget's name spelled as an identifier: each marker `!m!` becomes the prefix `m_`, so
+    `!rev!!at0!g` is `rev_at0_g`. Lean's `NoiseRender.countName` spells `!rev!` and `!ctl!`, the markers of
+    the programs that it certifies, and leaves any other. *)
 let ident_of (n : string) : string =
-  let strip p n =
-    if Prog.starts_with p n then Some (String.sub n (String.length p) (String.length n - String.length p))
-    else None
-  in
-  let rec go n =
-    match strip "!rev!" n with
-    | Some r -> "rev_" ^ go r
-    | None -> ( match strip "!ctl!" n with Some r -> "ctl_" ^ go r | None -> n)
-  in
-  go n
+  let rec go = function "" :: marker :: rest -> marker ^ "_" ^ go rest | parts -> String.concat "!" parts in
+  go (String.split_on_char '!' n)
 
 let fname (k : kind) (n : string) : string =
   let n = ident_of n in
@@ -178,6 +171,18 @@ let cont = "        "
 
 (** One line per gadget and count, `NL_g(params) = …`, each on one line. *)
 let count_lines (gs : (string * string list * ast) list) : string list =
+  let spelled = Hashtbl.create 32 in
+  List.iter
+    (fun (n, _, _) ->
+      let name = ident_of n in
+      (match Hashtbl.find_opt spelled name with
+      | Some other ->
+          raise
+            (Refused
+               (Printf.sprintf "the gadgets `%s` and `%s` share the count function `NL_%s`" other n name))
+      | None -> ());
+      Hashtbl.add spelled name n)
+    gs;
   List.concat_map
     (fun (n, ps, body) ->
       List.map

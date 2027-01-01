@@ -205,7 +205,6 @@ outcomes_shape                     4
 output_basis                       2
 output_covers                      2
 output_no_record                   2
-outputs_match                      2
 parameter_scope                    4
 piS_help                           2
 piS_off                            2

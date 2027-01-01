@@ -31,7 +31,7 @@ The comparison is at one parameter environment: the loops of both files are expa
 commands make no claim. The theorem that follows them is what the kernel checks.
 
 ```
-artifact_text_def measurementSource from "compiler/test/fixtures/translation/ArtifactMeasurement.qppm"
+artifact_text_def measurementSource from "compiler/examples/checked_measurement.qppm"
 artifact_text_def measurementTarget from "compiler/test/fixtures/translation/ArtifactMeasurement.qec"
 ```
 
@@ -69,14 +69,13 @@ missing loop, and an unprinted parent list.
 [ArtifactGuardedRead](../Examples/CompilerExport/ArtifactGuardedRead.lean) reads a pair with a guard.
 
 ```sh
-(cd compiler && dune exec ./tools/artifact_export_tests.exe -- --check ..)
+(cd compiler && dune exec test/export/lean_export_tests.exe -- --check ../FormalRV/Examples/CompilerExport)
 lake env lean FormalRV/Examples/CompilerExport/ArtifactControls.lean
 ```
 
-The first command compiles seven sources of [compiler/examples](../../compiler/examples/README.md) again and
-compares the results with the stored files. `--write` replaces the stored files. `ArtifactControls` is
-outside the build targets ([list](../../docs/codemap/outside_targets.txt)), so the second command is its only
-check.
+The first command compiles the sources again and compares the results with the stored files, as `dune runtest`
+does. Without `--check` it replaces the stored files. The second command reads the stored files again, which
+`lake build` does only after a change of the module.
 
 ## Limits
 

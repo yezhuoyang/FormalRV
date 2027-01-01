@@ -295,9 +295,9 @@ when ⊕ v < n . (c[e] ∧ P):         one gate, where an odd number of the sele
 - The placement of a call is mandatory. The identity is written `@ id()`, with `map id()(i) = i` declared.
 - The condition `P` of an `if` depends on parameters, formals and loop variables, which are known once loops are
   unrolled. It compares two numbers (`=`, `≠`, `<`, `≤`, `>`, `≥`) or reads a bit, `(e >> k) % 2 = 1` or
-  `(e >> k) % 2 = 0`, and may have `not` before it. Lean's reader takes the comparisons `e = 0` and `e ≠ 0` only.
+  `(e >> k) % 2 = 0`, and may have `not` before it.
 - Under `when ⊕ v < n . (c[e] ∧ P):` stands a single `X`, `Z`, `CX` or `CZ`. `P` selects the slots; it has the form
-  of an `if` condition and reads no record.
+  of an `if` condition that is not negated, and reads no record.
 - A block under `ctrl` contains no measurement and no `when`, and does not use the control wire. It may contain calls
   and other `ctrl` blocks. The compiler takes scratch wires for them where it needs any, above the wires of the program,
   and gives them back in `|0⟩`.
@@ -352,8 +352,7 @@ record slots are passed through (§9.6).
   program needs `W + K ≤ dim`.
 - A gadget that uses records takes their base as a formal, `measure e ↦ c[cb + i]`, and the caller passes it. This is
   also how one gadget reads what another has written.
-- A slot is written by one measurement. The slots of a unit may be written in any order; Lean's reader asks for the
-  slot `0`, or the base, first.
+- A slot is written by one measurement. The slots of a unit may be written in any order.
 
 ```
 use <file>                      before every declaration; relative to this file, else to the repository
@@ -390,6 +389,9 @@ The message names the file and the line.
 Two wires that are equal only for some parameters are not refused. The compiler reports that they must differ, and
 `requires` has to imply it. The same holds for a wire that is outside its register only for some parameters, which the
 compiler does not report.
+
+Lean's reader refuses one thing more: `uncompute` of a gadget that contains an `Rz`, because the inverse of an `Rz` is
+not a gate of its circuits.
 
 The compiler does not judge specifications. The Lean reader does, and refuses one without `requires`, a ket on records,
 an approximate `assumes`, a `given` that does not follow an exact `ensures`, an unknown line or resource key, and the

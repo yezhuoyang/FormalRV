@@ -18,7 +18,6 @@ FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation::denote            RECORDE
 FormalRV.QParamSpecPPM.Allocator.ScopedInterpretation::denoteExact       RECORDED
 FormalRV.QParamPPM.Synthesis::denote                                     RECORDED
 FormalRV.QParamPPM.ToCirc::toBaseComVia                                  RECORDED   # through the translation back to `Circ`
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::physical     RECORDED
 
 # Value semantics
 FormalRV.QParamPPM.Denote::QParamPPMAST.denote                           RECORDED   # to `PSt`
@@ -38,7 +37,6 @@ FormalRV.Compile.Validation.ValidatedAdaptive::denoteSource              RECORDE
 FormalRV.Compile.Validation.ValidatedAdaptive::denoteTarget              RECORDED
 FormalRV.Compile.Validation.ValidatedSequence::denoteSource              RECORDED
 FormalRV.Compile.Validation.ValidatedSequence::runSource                 RECORDED
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceMap  RECORDED
 
 # Real-valued
 FormalRV.Descent.Passes.Ground.GroundBudget::reqBudget                          BUDGET
@@ -47,4 +45,3 @@ FormalRV.Descent.Passes.Noise.LocatedNoise::locRate                            B
 FormalRV.Descent.Passes.Noise.LocatedNoise::locSum                             BUDGET
 FormalRV.Descent.Passes.Noise.LogicalNoise::leafRate                           BUDGET
 FormalRV.Descent.Passes.Noise.LogicalNoise::noiseFactor                        BUDGET
-FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunLoops::resourceAmp  RECORDED

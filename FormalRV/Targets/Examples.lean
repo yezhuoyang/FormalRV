@@ -178,7 +178,7 @@ import FormalRV.Examples.ResourceComposition.ParameterGap
 import FormalRV.Examples.ResourceComposition.Coefficients
 import FormalRV.Examples.ResourceComposition.RepeatedSummary
 import FormalRV.Examples.ResourceComposition.TableReader
-import FormalRV.Examples.LocalGadgetScaling.ClockOutputs
+import FormalRV.Examples.LocalGadgetScaling.IndexCancellation
 import FormalRV.Examples.GuardReservation.Audit
 import FormalRV.Examples.LocalProtocols.Audit
 import FormalRV.Examples.CompilerExport.PassesGeneralCode
@@ -197,6 +197,10 @@ import FormalRV.Examples.CompilerExport.PassesSourceRegisterCertified
 import FormalRV.Examples.CompilerExport.PassesKernelSupport
 import FormalRV.Examples.CompilerExport.SurfaceCodeReceipt
 import FormalRV.Examples.CodePhases.ReaderPrinter
+import FormalRV.Examples.CompilerExport.ArtifactControls
+import FormalRV.Examples.FanOut.ReaderProd
+import FormalRV.QParamSpecSys.Tests.MachineUnitsTests
+import FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
 
 /-!
 # Build target `FormalRV.Targets.Examples`
