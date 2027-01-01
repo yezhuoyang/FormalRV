@@ -12,9 +12,11 @@ on:
 permissions:
   contents: read
 
+# A new commit of a pull request ends the run of the last one.  On `main` every run goes to its end, and none waits
+# for another: a run tests only the areas that its own push touched.  Builds of Lean queue up in lean.yml.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   changes:
@@ -55,6 +57,10 @@ jobs:
   docs:
     needs: changes
     if: needs.changes.outputs.docs == 'true'
+    # Of two runs on `main`, the older one does not deploy its pages over the newer ones.
+    concurrency:
+      group: docs-${{ github.ref }}
+      cancel-in-progress: true
     uses: ./.github/workflows/docs.yml
 
   lean:
@@ -62,8 +68,10 @@ jobs:
     if: needs.changes.outputs.lean == 'true'
     uses: ./.github/workflows/lean.yml
 
+  # Not on `main`, where a build of Lean gives its place to a newer one.  Everywhere else it must run: GitHub takes a
+  # check that was skipped for one that passed.
   gate:
-    if: always()
+    if: always() && github.ref != 'refs/heads/main'
     needs: [changes, style, compiler, vm, python, docs, lean]
     runs-on: ubuntu-latest
     steps:
