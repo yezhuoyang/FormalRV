@@ -7,7 +7,7 @@ let resources (r : Recursive_contract.resources) = record
    "logical",idx r.logical;"records",idx (if r.source = Gexpr.Lit 0 then r.records
      else failwith "Lean export: host-input source cells (mask=input) have no Lean form yet")]
 
-let record_export (e : Rules1.cexport) = record
+let record_export (e : Lowering_context.cexport) = record
   ["source",idx e.esrc;"register",source_creg e.esrc_reg;
    "maybeWritten",boolean e.emaybe_written;"isOpaque",boolean e.eopaque;
    "unsupportedEscape",option string e.eunsupported_escape;
@@ -15,7 +15,7 @@ let record_export (e : Rules1.cexport) = record
    "band",band e.eband;"depth",nat e.edepth]
 
 let port_export = function
-  | Rules1.PreparedPort (source,patch,depth) -> node "prepared" [idx source;idx patch;nat depth]
+  | Lowering_context.PreparedPort (source,patch,depth) -> node "prepared" [idx source;idx patch;nat depth]
   | UncertainPort (source,reason) -> node "uncertain" [option idx source;string reason]
 
 let losses (d : Qec_ast.drops) = record
@@ -28,7 +28,7 @@ let losses (d : Qec_ast.drops) = record
 
 let unshared _ doc = doc
 
-let state ?(share=unshared) (s : Rules1.plan_state) = record
+let state ?(share=unshared) (s : Gadget_table.plan_state) = record
   ["resources",share "Resources" (resources s.resources);
    "recordSlots",list (fun (name,selector) ->
      share "(String × FormalRV.QParamQEC.Syntax.CSel)"
@@ -46,7 +46,7 @@ let report (r : Recursive_contract.report) =
       row r.local.physical r.solved.physical;row r.local.logical r.solved.logical;
       row r.local.records r.solved.records]]
 
-let callee ?(share=unshared) ?(body=target_prog) (c : Rules1.lowered) = record
+let callee ?(share=unshared) ?(body=target_prog) (c : Gadget_table.lowered) = record
   ["name",string c.lname;"formals",list string (Call_summary.formals c.lsummary);"body",body c.lbody;
    "losses",losses c.ldrops;
    "widths",share "Resources" (resources (Call_summary.widths c.lsummary));
@@ -54,7 +54,7 @@ let callee ?(share=unshared) ?(body=target_prog) (c : Rules1.lowered) = record
    "ports",list (fun p -> share "PortExport" (port_export p)) c.lamap;
    "selfRank",option string c.lself_rank;"recursion",option report c.lrecursion]
 
-let rec plan (p : Rules1.lowering_plan) = node "node"
+let rec plan (p : Gadget_table.lowering_plan) = node "node"
   [record ["source",source_prog p.source_node;"target",target_prog p.target_node;
     "before",state p.before;"after",state p.after;
     "serialBefore",nat p.serial_before;"serialAfter",nat p.serial_after;
@@ -83,7 +83,7 @@ let plans_document ?(share_metadata=false) ~compact roots =
       (target_prog_layer shared_target p) in
     let metadata_share = if share_metadata then share else unshared in
     let callee_body = if share_metadata then shared_target else target_prog in
-    let rec compact_plan (p : Rules1.lowering_plan) = share "Plan" (node "node"
+    let rec compact_plan (p : Gadget_table.lowering_plan) = share "Plan" (node "node"
       [record ["source",shared_source p.source_node;
         "target",shared_target p.target_node;
         "before",share "State" (state ~share:metadata_share p.before);

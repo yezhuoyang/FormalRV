@@ -239,7 +239,7 @@ let rec calls (b : ast) : (string * expr list) list =
    as one item (its cat `seam-layer`, its trips `seam-rounds`). *)
 let rec fan_bounds (b : ast) : expr list =
   match b with
-  | ForRange (v, lo, hi, Ite (_, body, Nop)) when Rules1.fanout_target v body <> None -> [ lo; hi ]
+  | ForRange (v, lo, hi, Ite (_, body, Nop)) when Fused_fanout.fanout_target v body <> None -> [ lo; hi ]
   | App (x, y) | Ite (_, x, y) -> fan_bounds x @ fan_bounds y
   | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> fan_bounds x
   | _ -> []
@@ -503,7 +503,7 @@ let apply (file : qppm_file) : qppm_file * string list =
        `subst_idx` refuses as outside the index language; only then the whole-language substitution, which
        gives the same expression wherever `subst_idx` succeeds *)
     and subst_body v e x = map_exprs (fun a -> fold (match subst_idx [ (v, e) ] a with
-        | r -> r | exception Gexpr.Refused _ -> Stream_z.subst_g [ (v, e) ] a)) x in
+        | r -> r | exception Gexpr.Refused _ -> Stream_accesses.subst_g [ (v, e) ] a)) x in
     let gadgets = List.map (fun g -> current_formals := g.gparams; { g with gbody = body [] g.gbody }) file.gadgets in
     current_formals := [];
     let prog_body = Option.map (body []) file.prog_body in

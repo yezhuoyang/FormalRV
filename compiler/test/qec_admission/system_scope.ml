@@ -45,17 +45,17 @@ let () =
      "record length",mk (DecodeSyndrome(Lit 1))
        ~reads:[{rreg=CSyn;rbase=Lit 0;rlen=Var "missing"}];
      "start time",mk Route ~at:(Var "missing")];
-  (match Sys_ast.render (file (h (Var "invented"))) with
+  (match Sys_render.render (file (h (Var "invented"))) with
    | _ -> failwith "printer invented a parameter"
    | exception Invalid_argument _ -> ());
   (* The same shared object is bound at its first use and free at its second.
      A printer cache keyed only by the expression would hide the escaped name. *)
   let shared=Add(Var "i",Lit 1) in
-  (match Sys_ast.render (file (Seq(ForRange("i",Lit 0,Lit 1,Lit 1,h shared),h shared))) with
+  (match Sys_render.render (file (Seq(ForRange("i",Lit 0,Lit 1,Lit 1,h shared),h shared))) with
    | _ -> failwith "printer cache hid an escaped binder"
    | exception Invalid_argument _ -> ());
   let private_expr=Add(Var "private",Lit 1) in
-  (match Sys_ast.render {(file (h private_expr)) with
+  (match Sys_render.render {(file (h private_expr)) with
       gadgets=[{g with gformals=["private"];gbody=h private_expr}]} with
    | _ -> failwith "printer cache leaked gadget formals into the program"
    | exception Invalid_argument _ -> ());
@@ -65,31 +65,31 @@ let () =
   List.iter (fun a -> List.iter (fun b -> List.iter (fun expression ->
     let source={(file (Op(mk (Gate1q "H") ~at:expression
       ~sites:[site_at RData expression]))) with params=["x";"y"]} in
-    assert (Sys_ast.render source=Sys_ast.render_with_current_cache source))
+    assert (Sys_render.render source=Sys_render.render_with_current_cache source))
     [Add(a,b);Sub(a,b);Mul(a,b);Add(Add(a,b),a)]) expressions) expressions;
   (* The compact DAG denotes over 68 billion tree nodes but prints one term. *)
   let rec doubling n = if n=0 then Var "x" else
     let child=doubling(n-1) in Add(child,child) in
   let huge=doubling 35 in
   let source expression={(file (Op(mk (Gate1q "H") ~at:expression))) with params=["x"]} in
-  assert (Sys_ast.render (source huge)=Sys_ast.render (source (Mul(Var "x",Lit (1 lsl 35)))));
+  assert (Sys_render.render (source huge)=Sys_render.render (source (Mul(Var "x",Lit (1 lsl 35)))));
   assert (not !fold_cache_enabled);
   assert (!physical_fold_memo = None && !render_normalizer = None);
-  (match Sys_ast.render (source (Add(Lit max_int,Lit 1))) with
+  (match Sys_render.render (source (Add(Lit max_int,Lit 1))) with
    | _ -> failwith "printer swallowed arithmetic overflow"
    | exception Gexpr.Refused _ -> ());
   assert (not !fold_cache_enabled);
   assert (!physical_fold_memo = None && !render_normalizer = None);
   with_physical_fold_cache (fun () ->
     let previous = !physical_fold_memo in
-    ignore(Sys_ast.render (source huge));
+    ignore(Sys_render.render (source huge));
     assert (!physical_fold_memo == previous));
   let normalize=shared_normalizer () in
   List.iter (fun a -> List.iter (fun b ->
     let term=Add(Mul(a,Lit 2),Add(b,a)) in
     assert (normalize term = norm_tree term)) expressions) expressions;
   with_fold_cache (fun () ->
-    ignore(Sys_ast.render (source (Var "x")));
+    ignore(Sys_render.render (source (Var "x")));
     assert !fold_cache_enabled);
   print_endline "system printer: 484 byte comparisons, 35-level sharing, scope and exception controls passed";
   print_endline "system scope: 3 positive and 23 negative structural/printing controls passed"

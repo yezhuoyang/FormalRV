@@ -234,10 +234,10 @@ port block gets a window over several blocks.
 Conditions:
 
 - A unit gets windows only when each of its operands and loop bounds is a literal once its loops are written
-  out, with `rv_database` read as 0 (`Surgery_windows_pass.formal_operand`). The comparison with the serial
+  out, with `rv_database` read as 0 (`Window_units.formal_operand`). The comparison with the serial
   stage refuses any other unit, so a window there could not be checked.
 - A window that also measures residual rows is built only when no statement of the file names a residual label
-  (`Surgery_windows_pass.residual_idle`). `prepare_qec --wires-per-block N` gives such a layout: a data block
+  (`Window_shapes.residual_idle`). `prepare_qec --wires-per-block N` gives such a layout: a data block
   holds `N` wires, on its labels `0 .. N - 1`. Otherwise the window is refused with the label that was found.
 
 **Runs of blocks.** With `--opt window-runs`, windows that repeat block after block with shifted trips and

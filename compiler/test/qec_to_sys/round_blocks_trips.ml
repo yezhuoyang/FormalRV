@@ -56,9 +56,9 @@ let () =
   let m = Sysc_machine.of_text machine in
   let out = Sysc.compile ~maintain:true ~keep_ir:false ~opts:[ "local-rounds" ] ~machine:m ~spec_text q in
   let code = List.hd q.Qec_ast.codes in
-  let judge (f : sys_file) = Sysc_listing.round_blocks ~machine:m ~code q f in
-  let held (b : Sysc_listing.round_block_counts) = b.Sysc_listing.rb_unproved = [] && b.Sysc_listing.rb_held = 1 in
-  let file = out.Sysc.file in
+  let judge (f : sys_file) = Round_blocks.round_blocks ~machine:m ~code q f in
+  let held (b : Round_blocks.round_block_counts) = b.Round_blocks.rb_unproved = [] && b.Round_blocks.rb_held = 1 in
+  let file = out.Compile_output.file in
   check "as compiled (a trip's block at 33*i + n), the round call is on a held block" (held (judge file));
   let period = ref 0 in
   let same_block per =
@@ -75,7 +75,7 @@ let () =
   check "one trip's period less 2100 ns (the block is given back 2000 ns before the trip ends): not proved"
     (not (held (judge (same_block (Some (!period - 2100))))));
   check "at half the period: not proved" (not (held (judge (same_block (Some (!period / 2))))));
-  (* The kept judgement (Sysc_listing.round_blocks_or_kept).  The compile judges the listing before
+  (* The kept judgement (Round_blocks.round_blocks_or_kept).  The compile judges the listing before
      its contract block is derived and keeps that judgement for the finished listing when both read
      the same: kept for a listing that differs only in what L2b does not read, made again for one
      that differs in the addresses of a round call or in a period. *)
@@ -83,9 +83,9 @@ let () =
     let rec go i = i + n <= String.length l && (String.sub l i n = s || go (i + 1)) in go 0 in
   check "the compile kept its early judgement of this listing, and its report says so"
     (List.exists (fun l -> has l "L2 round blocks: 1 calls"
-                           && has l "judged before the contract block was derived") out.Sysc.report);
-  let reads g = Sysc_listing.round_blocks_reads ~machine:m ~code q g in
-  let again ?kept g = Sysc_listing.round_blocks_or_kept ?kept ~machine:m ~code q g in
+                           && has l "judged before the contract block was derived") out.Compile_output.report);
+  let reads g = Round_blocks.round_blocks_reads ~machine:m ~code q g in
+  let again ?kept g = Round_blocks.round_blocks_or_kept ?kept ~machine:m ~code q g in
   let b = judge file in
   (match reads file with
    | None -> check "the listing has a digest" false

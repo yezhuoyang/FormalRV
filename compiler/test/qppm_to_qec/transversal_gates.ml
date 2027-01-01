@@ -202,12 +202,12 @@ spec program:
   check "a LogicalAncilla block prints as its address"
     (Qec_print.stmt_lines "LogicData" tv = [ "transversal CX LogicData[0] LogicalAncilla[2]" ]);
   check "a block bound inside the shifted body moves; the data block stays"
-    (match Qec_ast.shift_lanc (Gexpr.Var "b") 0 (Qec_ast.Stmt tv) with
+    (match Qec_shift.shift_lanc (Gexpr.Var "b") 0 (Qec_ast.Stmt tv) with
      | Qec_ast.Stmt (Qec_ast.Transversal { tblocks = [ d; l ]; _ }) ->
          Gexpr.fold d.Qec_ast.patch = Gexpr.Lit 0 && Gexpr.fold l.Qec_ast.patch = Gexpr.fold (Gexpr.Add (Gexpr.Var "b", Gexpr.Lit 2))
      | _ -> false);
-  check "a block bound outside the shifted body stays" (Qec_ast.shift_lanc (Gexpr.Var "b") 1 (Qec_ast.Stmt tv) = Qec_ast.Stmt tv);
-  (* The CCZ-state protocol through transversal gates (Rules1.transversal_ccz), on all 8 outcome
+  check "a block bound outside the shifted body stays" (Qec_shift.shift_lanc (Gexpr.Var "b") 1 (Qec_ast.Stmt tv) = Qec_ast.Stmt tv);
+  (* The CCZ-state protocol through transversal gates (Transversal_rules.transversal_ccz), on all 8 outcome
      branches, as a statevector on the logical qubits: data a b c (0-2) with references (3-5), the
      CCZ state on x y z (6-8).  Each port: CX(a -> x) (XCX(t, z) for the Toffoli target), Z readout;
      then the corrections of the surgery protocol. *)
@@ -254,12 +254,12 @@ spec program:
     List.iter (fun f -> f := true) flags;
     Optional_passes.transversal_gates.cell := on;
     Sysc_transversal.reset ();
-    let qec, _, _ = Rules1.lower_in (Rules1.ctx_of_code (Code.with_builtin_tgates (Code.rotated_surface 3))) [] [] 0 src in
+    let qec, _, _ = Statement_lowering.lower_in (Lowering_context.ctx_of_code (Code.with_builtin_tgates (Code.rotated_surface 3))) [] [] 0 src in
     List.iter (fun f -> f := false) flags;
     Optional_passes.transversal_gates.cell := false;
     qec in
   let ccz_src, _, _ = Ppmc.rots_to_ppm_from (Gexpr.Lit 0) (Gexpr.Lit 0) (Ppmc.ccz_rots_sym (Gexpr.Lit 0) (Gexpr.Lit 1) (Gexpr.Lit 2)) in
-  let q = lower_r1 [ Rules1.fuse_ccz_enabled ] true ccz_src in
+  let q = lower_r1 [ Fused_ccz.fuse_ccz_enabled ] true ccz_src in
   let count f p = List.length (List.filter f (stmts p)) in
   check "the CCZ core: three ports by transversal CX, three CZ corrections by transversal CZ"
     (tv_gates q = [ "CX LogicData LogicalAncilla"; "CX LogicData LogicalAncilla"; "CX LogicData LogicalAncilla"
@@ -268,13 +268,13 @@ spec program:
     (count (function Qec_ast.MeasLogical (f, _) -> f.Qec_ast.lfam = "LogicalAncilla" && f.Qec_ast.lkind = Qppm_ast.Z | _ -> false) q = 3
      && count (function Qec_ast.MergeOp _ -> true | _ -> false) q = 0);
   check "one CCZ state" (count (function Qec_ast.Magic (Qec_ast.MCczState, _, _) -> true | _ -> false) q = 1);
-  check "without the option the CCZ core is surgery" (tv_gates (lower_r1 [ Rules1.fuse_ccz_enabled ] false ccz_src) = []);
-  let tof = lower_r1 [ Rules1.fuse_toffoli_enabled; Rules1.dead_port_read ] true
+  check "without the option the CCZ core is surgery" (tv_gates (lower_r1 [ Fused_ccz.fuse_ccz_enabled ] false ccz_src) = []);
+  let tof = lower_r1 [ Fused_toffoli.fuse_toffoli_enabled; Measurement_lowering.dead_port_read ] true
       (Passes.to_ppm (Prog.CCCX (Gexpr.Lit 0, Gexpr.Lit 1, Gexpr.Lit 2))) in
   check "the Toffoli: XCX on its target port, CX on the others, CX and CZ corrections"
     (tv_gates tof = [ "CX LogicData LogicData"; "CX LogicData LogicData"; "CX LogicData LogicalAncilla"
                     ; "CX LogicData LogicalAncilla"; "CZ LogicData LogicData"; "XCX LogicData LogicalAncilla" ]);
-  (* The port coupling (Rules1.transversal_port_window), state-independent: on a random real state
+  (* The port coupling (Transversal_rules.transversal_port_window), state-independent: on a random real state
      of a (qubit 0), a reference (1) and the port x (2), for every pair of outcomes m, s, the surgery
      pair M(P_a Z_x) -> m, M(X_x) -> s and the frame P_a^s leave on a and the reference what U, then
      M(Z_x) -> m leaves (U = CX(a -> x) for P = Z, XCX(a, x) = H_a CX(a -> x) H_a for P = X), up to
@@ -311,7 +311,7 @@ spec program:
   check "an X port coupling is XCX and the Z readout" (coupling_holds ~x_axis:true ());
   check "and without the frame P_a^s it is not" (not (coupling_holds ~drop_frame:true ~x_axis:false ()));
   (* a fused CX pair: one transversal CX per target *)
-  let pair = lower_r1 [ Rules1.fuse_cx_pair_enabled ] true
+  let pair = lower_r1 [ Fused_two_qubit.fuse_cx_pair_enabled ] true
       (Passes.to_ppm (Prog.CSeq (Prog.CCXg (Gexpr.Lit 0, Gexpr.Lit 1), Prog.CCXg (Gexpr.Lit 0, Gexpr.Lit 2)))) in
   check "a fused CX pair is one transversal CX per target"
     (tv_gates pair = [ "CX LogicData LogicData"; "CX LogicData LogicData" ]
@@ -387,7 +387,7 @@ spec program:
      && count (function Qec_ast.MergeOp _ -> true | _ -> false) auto_on = 0);
   check "without the option it is surgery"
     (tv_gates (lower_r1 [] true autoccz_src) = []);
-  (* `transversal-ghz`, on a state vector: the protocol of Rules1.lower_fanout_ghz with two members equals
+  (* `transversal-ghz`, on a state vector: the protocol of Transversal_rules.lower_fanout_ghz with two members equals
      CX(c -> t_0) CX(c -> t_1) on every outcome, and without the prefix frame or the Z frame it does not *)
   let ghz_fanout ~x_frames ~z_frame =
     (* bits: c 0; t0 1; t1 2; g0 3; g1 4; p0 5; p1 6 *)
@@ -436,16 +436,16 @@ spec program:
   (* `transversal-layers`: two blocks of one gate are apart, inside the blocks only *)
   let declared_blocks () =
     let open Gexpr in
-    Sysc_lin.reset_apart ();
-    check "no block is declared at first" (not (Sysc_lin.has_apart ()));
-    Sysc_lin.declare_apart (Mul (Lit 9, Var "a")) (Mul (Lit 9, Var "b")) 9;
-    check "a declaration is seen" (Sysc_lin.has_apart ());
-    let sa, _ = Sysc_lin.split (Mul (Lit 9, Var "a")) and sb, _ = Sysc_lin.split (Mul (Lit 9, Var "b")) in
-    let apart = Sysc_lin.declared_apart in
+    Address_separation.reset_apart ();
+    check "no block is declared at first" (not (Address_separation.has_apart ()));
+    Address_separation.declare_apart (Mul (Lit 9, Var "a")) (Mul (Lit 9, Var "b")) 9;
+    check "a declaration is seen" (Address_separation.has_apart ());
+    let sa, _ = Linear_terms.split (Mul (Lit 9, Var "a")) and sb, _ = Linear_terms.split (Mul (Lit 9, Var "b")) in
+    let apart = Address_separation.declared_apart in
     check "qubits of the two blocks are apart" (apart sa 0 1 sb 8 9 && apart sb 3 4 sa 0 9);
     check "a qubit past a block is not" (not (apart sa 9 10 sb 0 1) && not (apart sa 0 1 sb 8 10));
     check "another signature is not" (not (apart sa 0 1 "9*c" 0 1));
-    Sysc_lin.reset_apart ();
-    check "a reset forgets the blocks" (not (apart sa 0 1 sb 0 1) && not (Sysc_lin.has_apart ())) in
+    Address_separation.reset_apart ();
+    check "a reset forgets the blocks" (not (apart sa 0 1 sb 0 1) && not (Address_separation.has_apart ())) in
   declared_blocks ();
   Printf.printf "ok   transversal gates: %d checks (CX on surface d=3,5 and Steane, CZ on Steane; H̄, CZ and XCX through H̄ on surface d=3,5,7; Steane S̄† and XCX; refusals; LogicalAncilla blocks; the CCZ and Toffoli protocols on every branch; the port coupling on every outcome; the statement's text; the lowerings of CX, CZ, a CX pair, CCZ, Toffoli, quarter rotations, a T injection and nondestructive measurements with, without and refused)\n" !checked

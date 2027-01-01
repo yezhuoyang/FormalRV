@@ -152,7 +152,7 @@ let tail_block (toks : token list) =
       let b = List.rev b in
       (List.rev before, c, block_targets c b)
 
-(* The block of control [c] with the CNOT onto [drop] taken out, written as `Rules1.match_fused` reads it.
+(* The block of control [c] with the CNOT onto [drop] taken out, written as `Fused_two_qubit.match_fused` reads it.
    The rotations left over give their ancillas and records to the Z_c rotation it needs. *)
 let without (c : gexpr) (block : token list) (drop : gexpr) : token list =
   let targets = block_targets c block in

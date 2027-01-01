@@ -185,7 +185,7 @@ let pending_guarded () =
      passes the program parameter *)
   let renamed = List.map (fun p -> if List.mem p [ "w3"; "addrBase"; "ppBase"; "helpBase" ] then "qecP_" ^ p else p) params in
   let sub = List.map2 (fun p q -> (p, Var q)) params renamed in
-  let window = { gname = "guardWindow"; gparams = renamed; gbody = map_exprs (Stream_z.subst_g sub) (program false) } in
+  let window = { gname = "guardWindow"; gparams = renamed; gbody = map_exprs (Stream_accesses.subst_g sub) (program false) } in
   let outer = { gname = "guardOuter"; gparams = []
               ; gbody = Call ("guardWindow", List.map (fun p -> Var p) params, MapId) } in
   let host = { f with gadgets = f.gadgets @ [ window; outer ] } in
@@ -250,7 +250,7 @@ let fixups () =
       when Phase_grid.same_expr qubit (Add (Mul (Lit 3, Var "i"), Lit 2)) -> [ read; cnd ]
     | _ :: rest -> from_read rest
     | [] -> failwith "phase tables: no fix-up in the adder" in
-  let fix = List.map (map_exprs (Stream_z.subst_g [ ("i", Lit 1); ("cb", Lit 600) ]))
+  let fix = List.map (map_exprs (Stream_accesses.subst_g [ ("i", Lit 1); ("cb", Lit 600) ]))
       (from_read (Phase_grid.list_of (gadget f "gidneyMeasInteriorRev").gbody)) in
   let params = (gadget f "gUnloop3Step").gparams in
   let host = { f with gadgets = f.gadgets @ [ { gname = "fixWindow"; gparams = params; gbody = seq_all (fix @ [ grid ]) } ] } in

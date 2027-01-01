@@ -1,4 +1,4 @@
-(* Hook-safe round ladders (Sysc_expand.hook_safe).
+(* Hook-safe round ladders (Expand_checks.hook_safe).
 
    A fault on a check's ancilla after two gates of a weight-4 face spreads the check's Pauli onto the
    two data qubits the ladder reaches last.  Along the logical of that Pauli such hooks halve the
@@ -42,8 +42,8 @@ let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 100000
 let compile opts =
   Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine ~spec_text (Qec_text_input.parse qec)
 
-let helper (out : Sysc.output) : Sys_ast.gadget =
-  match List.find_opt (fun (g : Sys_ast.gadget) -> Sysc_expand.is_round_helper g.Sys_ast.gname) out.Sysc.file.Sys_ast.gadgets with
+let helper (out : Compile_output.output) : Sys_ast.gadget =
+  match List.find_opt (fun (g : Sys_ast.gadget) -> Expand_env.is_round_helper g.Sys_ast.gname) out.Compile_output.file.Sys_ast.gadgets with
   | Some g -> g
   | None -> Printf.printf "FAIL hook order: no round helper in the listing\n"; exit 1
 
@@ -72,7 +72,7 @@ let ladders (g : Sys_ast.gadget) : (char * int list) list =
     | _ -> ()) (ops g.Sys_ast.gbody);
   Hashtbl.fold (fun _ (p, l) acc -> (p, List.map snd (List.sort compare l)) :: acc) per []
 
-let hook_safe_round label (out : Sysc.output) =
+let hook_safe_round label (out : Compile_output.output) =
   let ls = ladders (helper out) in
   check (label ^ ": every check has a ladder") (List.length ls = checks);
   let faces = List.filter (fun (_, l) -> List.length l = 4) ls in
@@ -82,7 +82,7 @@ let hook_safe_round label (out : Sysc.output) =
     let ok = if p = 'Z' then a mod d = b mod d else a / d = b / d in
     check (Printf.sprintf "%s: the %c face ending on %d, %d takes last two sites across its logical" label p a b) ok) faces;
   let c2 = List.find_opt (fun l ->
-      let n = String.length "C2 templates" in String.length l >= n && String.sub l 0 n = "C2 templates") out.Sysc.report in
+      let n = String.length "C2 templates" in String.length l >= n && String.sub l 0 n = "C2 templates") out.Compile_output.report in
   check (label ^ ": C2 accepts the round") (c2 <> None)
 
 let () =
@@ -102,5 +102,5 @@ let () =
   check "a bent logical has no direction" (Code.logical_direction bent ~w:d Code.PZ = None);
   check "its Z faces keep their declared order"
     (List.for_all (fun ((h' : Code.oper), set) -> Code.uniform_kind h' <> Some Code.PZ || not set)
-       (Sysc_expand.hook_safe bent bent.Code.stabs));
+       (Expand_checks.hook_safe bent bent.Code.stabs));
   print_endline (Printf.sprintf "hook order: d = %d rounds, sequential and layered, end every face across its logical; C2 accepts them" d)

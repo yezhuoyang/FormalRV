@@ -51,12 +51,12 @@ let () =
   let a pad = Add (rb3 pad, Mul (Lit 37, Add (Var "t", Mul (w, q)))) in
   let y = Add (Lit 22236, Add (cb, Mul (Lit 84876, w))) in
   let exact_with pad =
-    let fact = Sysc_lin.fsub (Sysc_lin.form_of (Add (rb3 pad, Lit 61732)))
-        (Sysc_lin.form_of (Add (cb, Lit 1358016))) in
-    let bound = Sysc_lin.fsub ([], 14) (Sysc_lin.form_of w) in
-    let p16 = Sysc_lin.fsub (Sysc_lin.form_of p) ([], 16) in
-    Sysc_lin.with_facts ~ge:[ fact; bound; p16 ] (fun () ->
-      let t, _ = Sysc_lin.exact (Sub (a pad, y)) in
+    let fact = Linear_facts.fsub (Linear_bounds.form_of (Add (rb3 pad, Lit 61732)))
+        (Linear_bounds.form_of (Add (cb, Lit 1358016))) in
+    let bound = Linear_facts.fsub ([], 14) (Linear_bounds.form_of w) in
+    let p16 = Linear_facts.fsub (Linear_bounds.form_of p) ([], 16) in
+    Linear_bounds.with_facts ~ge:[ fact; bound; p16 ] (fun () ->
+      let t, _ = Exact_forms.exact (Sub (a pad, y)) in
       not (List.exists (fun (n, _) -> String.contains n '-') t)) in
   let monus = Mul (Sub (q, Lit 1), Lit 15) and plain = Mul (q, Lit 15) in
   check "RB3 without a truncated subtraction: the cb-relative read is exact" (exact_with plain);
@@ -72,30 +72,30 @@ let () =
    the option off keep the room *)
 let () =
   let open Formalrv_compile in
-  Sysc_schedule.unit_share := 1; Sysc_schedule.share_units := None;
-  check "unit-share off: the room" (Sysc_schedule.share_budget "lane" (Some 1600) = Some 1600);
-  Sysc_schedule.unit_share := 16;
-  check "unit-share=16, no roots: every unit gets 1/16" (Sysc_schedule.share_budget "lane" (Some 1600) = Some 100);
+  Service_load.unit_share := 1; Service_load.share_units := None;
+  check "unit-share off: the room" (Service_load.share_budget "lane" (Some 1600) = Some 1600);
+  Service_load.unit_share := 16;
+  check "unit-share=16, no roots: every unit gets 1/16" (Service_load.share_budget "lane" (Some 1600) = Some 100);
   let t = Hashtbl.create 4 in Hashtbl.replace t "lane" ();
-  Sysc_schedule.share_units := Some t;
-  check "unit-share=16, a root: 1/16" (Sysc_schedule.share_budget "lane" (Some 1600) = Some 100);
-  check "unit-share=16, not a root: the room" (Sysc_schedule.share_budget "parent" (Some 1600) = Some 1600);
-  check "no budget stays none" (Sysc_schedule.share_budget "lane" None = None);
-  Sysc_schedule.unit_share := 1; Sysc_schedule.share_units := None
+  Service_load.share_units := Some t;
+  check "unit-share=16, a root: 1/16" (Service_load.share_budget "lane" (Some 1600) = Some 100);
+  check "unit-share=16, not a root: the room" (Service_load.share_budget "parent" (Some 1600) = Some 1600);
+  check "no budget stays none" (Service_load.share_budget "lane" None = None);
+  Service_load.unit_share := 1; Service_load.share_units := None
 
 let () =
   let n = Var "n" and x = Var "S" in
   let b = Add (Add (x, Mul (Lit 3, Sub (Sub (n, Lit 1), Sub (n, Lit 2)))), Lit 4) in
   let e = Add (Add (x, Mul (Lit 3, Sub (n, Lit 1))), Lit 5) in
-  let entry len = { Sysc_schedule.fspace = "data"; fbase = b; flen = len; fwrite = true;
+  let entry len = { Footprints.fspace = "data"; fbase = b; flen = len; fwrite = true;
                     fopen = false; fguard = [] } in
-  let hull f = match Sysc_schedule.hull_over "n" (Lit 21) (Lit 33) f with
-    | Some h -> (match Sysc_lin.split h.Sysc_schedule.fbase, fold h.Sysc_schedule.flen with
+  let hull f = match Footprints.hull_over "n" (Lit 21) (Lit 33) f with
+    | Some h -> (match Linear_terms.split h.Footprints.fbase, fold h.Footprints.flen with
         | ("1*S", lo), Lit w -> Some (lo, w) | _ -> None)
     | None -> None in
-  let both f = Sysc_schedule.split_hulls := false; let off = hull f in
-    Sysc_schedule.split_hulls := true; let on = hull f in
-    Sysc_schedule.split_hulls := false; (off, on) in
+  let both f = Footprints.split_hulls := false; let off = hull f in
+    Footprints.split_hulls := true; let on = hull f in
+    Footprints.split_hulls := false; (off, on) in
   let off, on = both (entry (Sub (e, b))) in
   check "split-hulls off: 130 wide" (off = Some (4, 130));
   check "split-hulls on: [S + 4, S + 98)" (on = Some (4, 94));

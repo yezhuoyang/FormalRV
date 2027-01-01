@@ -82,14 +82,14 @@ let compile ~mode text =
   let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' text)) in
   let f = Qec_text_input.parse text in
-  Sysc_expand.explicit_maintenance := (mode = `Explicit);
-  Fun.protect ~finally:(fun () -> Sysc_expand.explicit_maintenance := false) @@ fun () ->
+  Expand_maintenance.explicit_maintenance := (mode = `Explicit);
+  Fun.protect ~finally:(fun () -> Expand_maintenance.explicit_maintenance := false) @@ fun () ->
   let out = Sysc.compile ~maintain:(mode = `Background) ~keep_ir:false ~opts:[]
       ~machine:(Sysc_machine.of_text machine_text) ~spec_text f in
-  (out, Sys_ast.render out.Sysc.file)
+  (out, Sys_render.render out.Compile_output.file)
 
-let report_has (out : Sysc.output) needle = List.exists (fun l -> has l needle) out.Sysc.report
-let accepted what (out : Sysc.output) =
+let report_has (out : Compile_output.output) needle = List.exists (fun l -> has l needle) out.Compile_output.report
+let accepted what (out : Compile_output.output) =
   check (what ^ ": C2 accepts every helper against its own code")
     (report_has out "match the declared codes `Surface`, `YokedSurface2D_d3_w4`");
   check (what ^ ": C4 accepts") (report_has out "C4 system calls:");
@@ -166,7 +166,7 @@ let () =
   and s_in = gadget_span ex ("surfaceRound__" ^ yoked_name ^ "__inner")
   and s_out = gadget_span ex ("surfaceRound__" ^ yoked_name ^ "__outer") in
   List.iter (fun (h, s) -> check ("the pre-P2 span of " ^ h ^ " is its emitted span")
-      (Hashtbl.find_opt Sysc_expand.helper_spans h = Some s))
+      (Hashtbl.find_opt Expand_maintenance.helper_spans h = Some s))
     [ "surfaceRound__Surface", s_hot; "surfaceRound__" ^ yoked_name, s_full;
       "surfaceRound__" ^ yoked_name ^ "__inner", s_in; "surfaceRound__" ^ yoked_name ^ "__outer", s_out ];
   let ceil_div a b = (a + b - 1) / b in
@@ -252,14 +252,14 @@ let () =
   let out, nones = compile ~mode:`None sym in
   accepted "symbolic, none" out;
   (* the layout's unproved obligations reach the staged compiler as `requires` facts, read like
-     every carried precondition (Sysc_expand.unit_requires, then Sysc_lin.facts_of_requires) *)
-  (match Hashtbl.find_opt Sysc_expand.unit_requires "coldpair" with
+     every carried precondition (Expand_env.unit_requires, then Linear_bounds.facts_of_requires) *)
+  (match Hashtbl.find_opt Expand_env.unit_requires "coldpair" with
    | Some r ->
        Printf.printf "symbolic: coldpair requires %s (the staged compiler's facts)\n" (Requires.to_string r);
        let texts = List.map Requires.clause_text r in
        check "symbolic: the nonempty families are coldpair's `requires` facts"
          (List.mem "0 < hot" texts && List.mem "hot < hot + 2*m" texts);
-       check "symbolic: they are read as facts" (List.length (fst (Sysc_lin.facts_of_requires r)) = 2)
+       check "symbolic: they are read as facts" (List.length (fst (Linear_bounds.facts_of_requires r)) = 2)
    | None -> failwith "multi-code sys: the symbolic layout's obligations were not carried into coldpair");
   let w = data_width nones in
   Printf.printf "symbolic: data register %s\n" w;

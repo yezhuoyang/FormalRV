@@ -1,6 +1,7 @@
 open Formalrv_compile
 open Gexpr
 open Qec_ast
+open Qec_shift
 
 let read path =
   let channel = open_in_bin path in

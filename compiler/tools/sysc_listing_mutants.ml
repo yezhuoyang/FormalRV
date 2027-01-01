@@ -17,7 +17,7 @@
    L1r refuses when no other route in the scope covers the gate); K6 (Sysc_keep), which
    compares the listing with the allocated program, does, except for requests.  Their
    verdicts are printed and do not fail the control.
-   `--spans` instead plants faults for the span check (C6, `Sysc_keep.c6_spans`): an operation
+   `--spans` instead plants faults for the span check (C6, `Declared_spans.c6_spans`): an operation
    or a call delayed by its unit's declared span, and a call of a self-recursive unit that
    passes its span plus one.  Each must be refused.
    `--fan` instead plants the faults of the fan-out ladders (`--opt fan-ladders`, design 4.6b):
@@ -37,9 +37,9 @@
    `C6 trips unverified` (C6 refuses a definite conflict only; design 4.6a, `fuse-fanout` over shared blocks).
    A member loop with inline ladders (a family of one-block members) gets one member more and
    its mask dropped; each must be refused.
-   `--routes` instead plants faults for the route rule (`local-rounds`, Sysc_expand.local_rounds):
+   `--routes` instead plants faults for the route rule (`local-rounds`, Expand_checks.local_rounds):
    in the listing, every route dropped (at most N per unit; in a round helper of a code that is
-   not one planar patch, Sysc_expand.planar_patch, its routes stay required), in a round helper
+   not one planar patch, Expand_checks.planar_patch, its routes stay required), in a round helper
    a two-qubit gate moved out of its patch extraction (its block operand to `dbase + n`, or its
    ancilla operand to an ancilla the helper does not request), and a call of a round helper of a
    planar-patch code whose block argument is shifted by +1, by +n/2, by -1 and onto the residue
@@ -47,7 +47,7 @@
    blocks; L2b), and by +n or to just past the end of the range or family that holds it (with
    K6 dropped these are tallied apart: such a window may be another block, which only K6
    sees).  Only calls of a helper whose listing body uses the exemption
-   (Sysc_listing.uses_exemption), and not calls inside a loop of no trip (they never run).
+   (Round_blocks.uses_exemption), and not calls inside a loop of no trip (they never run).
    For a logical-ancilla round call on a block the unit requests as a patch: an extra release
    of the block right after its request (with fresh nodes; sharing the nodes of the block's
    own release; inside a loop of one trip; inside a dispatch arm that always runs), a release
@@ -160,7 +160,7 @@ let is_decode (o : S.op) = match o.S.kind with
 (* Does the body hold work the .qec demands (a call, a decode, a magic request)? *)
 let rec demanded (p : S.prog) : bool = match p with
   | S.Skip -> false
-  | S.Call (n, _, _) -> not (Sysc_expand.is_derived_helper n)
+  | S.Call (n, _, _) -> not (Expand_env.is_derived_helper n)
   | S.Op o -> is_decode o || (match o.S.kind with S.RequestMagic _ -> true | _ -> false)
   | S.Seq (a, b) -> demanded a || demanded b
   | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> demanded b
@@ -171,7 +171,7 @@ let demand_faults (node : S.prog) : (string * S.prog) list =
   (* the node run only when a record bit is set: demanded work moved under a guard *)
   let guarded = ("moved under a guard", S.Guard ([ { S.rreg = S.CRec; rbase = Lit 0; rlen = Lit 1 } ], node)) in
   match node with
-  | S.Call (n, _, _) when not (Sysc_expand.is_derived_helper n) -> [ ("call dropped", S.Skip); guarded ]
+  | S.Call (n, _, _) when not (Expand_env.is_derived_helper n) -> [ ("call dropped", S.Skip); guarded ]
   | S.ForRange (v, lo, hi, per, b) when demanded b && fold (Sub (hi, lo)) <> Lit 0 ->
       [ ("loop one trip short", S.ForRange (v, lo, fold (Sub (hi, Lit 1)), per, b)) ]
   | S.Op o when is_decode o ->
@@ -193,7 +193,7 @@ let record_faults (node : S.prog) : (string * S.prog) list =
     when List.exists (fun (w : S.rec_band) -> w.S.rreg = S.CSyn) o.S.writes ->
       [ ("syndrome measurement dropped", S.Skip)
       ; ("syndrome outcome written one bit further", S.Op { o with S.writes = List.map further o.S.writes }) ]
-  | S.Call (n, args, at) when Sysc_expand.is_round_helper n ->
+  | S.Call (n, args, at) when Expand_env.is_round_helper n ->
       (match args with
        | [ d; a; c ] -> [ ("round writes its syndrome one bit further", S.Call (n, [ d; a; fold (Add (c, Lit 1)) ], at)) ]
        | _ -> [])
@@ -258,10 +258,10 @@ let () =
         Canon_emit.enable ();
         let ic = open_in_bin path in
         let (checked, file, tables, explicit) :
-          Sysc.listing_inputs * S.sys_file * (string * int array) list * bool = Marshal.from_channel ic in
+          Listing_report.listing_inputs * S.sys_file * (string * int array) list * bool = Marshal.from_channel ic in
         close_in ic;
         List.iter (fun (k, v) -> S.register_table k v) tables;
-        Sysc_expand.explicit_maintenance := explicit;
+        Expand_maintenance.explicit_maintenance := explicit;
         Gexpr.tight_division := true;
         (checked, file)
     | None ->
@@ -277,7 +277,7 @@ let () =
         let spec_text = Artifact_io.read_file (need "--system-spec") in
         let maintain = match get "--maintenance" with
           | None | Some "background" -> true | Some "none" -> false
-          | Some "explicit" -> Sysc_expand.explicit_maintenance := true; false
+          | Some "explicit" -> Expand_maintenance.explicit_maintenance := true; false
           | Some m -> failwith ("--maintenance: " ^ m) in
         let opts = match get "--opt" with
           | None -> [] | Some s -> List.filter (( <> ) "") (String.split_on_char ',' s) in
@@ -285,21 +285,21 @@ let () =
         (* `--point FILE`: the parameter point, as `qec_sys_staged --point` reads it *)
         (match get "--point" with
          | Some path ->
-             Sysc.point := Some (List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
+             Parameter_point.point := Some (List.filter_map (fun l -> match String.split_on_char '=' (String.trim l) with
                | [ k; v ] -> Option.map (fun n -> (String.trim k, n)) (int_of_string_opt (String.trim v))
                | _ -> None) (String.split_on_char (Char.chr 10) (Artifact_io.read_file path)))
          | None -> ());
         let out = try Sysc.compile ~maintain ~keep_ir ~opts ~listing_checks:false ~machine ~spec_text input
           with Sysc_ir.Refused m -> Printf.eprintf "compilation refused: %s\n" m; exit 2 in
-        vsc_kept := out.Sysc.vsc;
-        (out.Sysc.checked, out.Sysc.file) in
+        vsc_kept := out.Compile_output.vsc;
+        (out.Compile_output.checked, out.Compile_output.file) in
   (* `--no-k6`: the listing checks alone, so that a fault K6 would catch shows what L1-L3 see *)
-  let checked = if List.mem "--no-k6" args then { checked with Sysc.lasc = [] } else checked in
+  let checked = if List.mem "--no-k6" args then { checked with Listing_report.lasc = [] } else checked in
   (* the durations the dependence check of K6 needs (C6, first part) *)
-  Sysc_keep.c6_durations := Some (Sysc_keep.durations_of checked.Sysc.lmachine);
+  Scope_order.c6_durations := Some (Scope_order.durations_of checked.Listing_report.lmachine);
   let run (f : S.sys_file) : string option =
-    try Sysc_keep.c6_report.Sysc_keep.c6_open <- [];
-        ignore (Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked f)); None
+    try Kept_schedule.c6_report.Scope_order.c6_open <- [];
+        ignore (Gexpr.with_physical_fold_cache (fun () -> Listing_report.listing_report checked f)); None
     with Sysc_ir.Refused m -> Some m in
   (match run file with
    | Some m -> Printf.printf "the clean listing is refused: %s\n" m; exit 1
@@ -315,7 +315,7 @@ let () =
     let nodes = Array.of_list (nodes_of body) in
     let info = node_info body in
     let arm = Array.map fst info in
-    let helper = Sysc_expand.is_local_helper name in
+    let helper = Expand_env.is_local_helper name in
     (* per fault kind, at most `limit` sites, spread over the unit *)
     let sites : (string * bool, (int * S.prog) list) Hashtbl.t = Hashtbl.create 32 in
     let note gap k (fault, repl) =
@@ -365,7 +365,7 @@ let () =
               incr accepted;
               Printf.printf "ACCEPTED: %s, node %d (%s): %s\n" name k
                 (match nodes.(k) with
-                 | S.Op o -> S.op_line o
+                 | S.Op o -> Sys_lines.op_line o
                  | S.Call (n, _, _) -> "call " ^ n
                  | S.ForRange (v, _, hi, _, _) -> Printf.sprintf "for %s < %s" v (pp hi)
                  | _ -> "?") key;
@@ -414,8 +414,8 @@ let () =
   if List.mem "--family" args then begin
     let total = ref 0 and accepted = ref 0 in
     let report (f : S.sys_file) =
-      try Sysc_keep.c6_report.Sysc_keep.c6_open <- [];
-          `Lines (Gexpr.with_physical_fold_cache (fun () -> Sysc.listing_report checked f))
+      try Kept_schedule.c6_report.Scope_order.c6_open <- [];
+          `Lines (Gexpr.with_physical_fold_cache (fun () -> Listing_report.listing_report checked f))
       with Sysc_ir.Refused m -> `Refused m in
     let try_ ?(listed = "") what mutant =
       incr total;
@@ -427,7 +427,7 @@ let () =
                                     && String.sub l 0 (String.length listed) = listed) lines in
           if hits <> [] then Printf.printf "listed    %s: %s\n%!" what (List.hd hits)
           else begin incr accepted; Printf.printf "ACCEPTED  %s\n%!" what end in
-    let is_dispatch n = Sysc_expand.is_dispatch_helper n && not (Sysc_expand.has_prefix Sysc_expand.frame_prefix n) in
+    let is_dispatch n = Expand_env.is_dispatch_helper n && not (Expand_env.has_prefix Expand_env.frame_prefix n) in
     let rec calls_dispatch (p : S.prog) = match p with
       | S.Call (n, _, _) -> is_dispatch n
       | S.Seq (a, b) -> calls_dispatch a || calls_dispatch b
@@ -435,7 +435,7 @@ let () =
       | S.Case (_, arms) -> List.exists (fun (_, b) -> calls_dispatch b) arms
       | _ -> false in
     let units = ("program", file.S.body) :: List.filter_map (fun (h : S.gadget) ->
-      if Sysc_expand.is_local_helper h.S.gname then None else Some (h.S.gname, h.S.gbody)) file.S.gadgets in
+      if Expand_env.is_local_helper h.S.gname then None else Some (h.S.gname, h.S.gbody)) file.S.gadgets in
     List.iter (fun (name, body) -> if wanted name then begin
       let nodes = Array.of_list (nodes_of body) in
       Array.iteri (fun k node -> match node with
@@ -471,9 +471,9 @@ let () =
   end;
   if List.mem "--fan" args then begin
     let total = ref 0 and accepted = ref 0 in
-    (* the arm rule itself (Sysc_templates.fan_arm), on operation lists independent of timing:
+    (* the arm rule itself (Dispatch_templates.fan_arm), on operation lists independent of timing:
        the correct arm is accepted, each fault refused *)
-    (let open Sysc_templates in
+    (let open Dispatch_templates in
      let row = [ (5, Code.PX); (6, Code.PX); (7, Code.PZ) ] in
      let good = [ FCopy (FCq, FCw 0); FCopy (FCw 0, FCw 1); FCtrl (FCw 0, (5, Code.PX)); FCtrl (FCw 1, (6, Code.PX));
                   FCtrl (FCw 1, (7, Code.PZ)); FCopy (FCw 0, FCw 1); FCopy (FCq, FCw 0) ] in
@@ -481,7 +481,7 @@ let () =
      let rec insert k y l = if k = 0 then y :: l else match l with [] -> [ y ] | x :: r -> x :: insert (k - 1) y r in
      let judge what ?(negative = false) ops expect =
        incr total;
-       let verdict = try ignore (fan_arm what row negative ops); true with Mismatch _ -> false in
+       let verdict = try ignore (fan_arm what row negative ops); true with Fragment_simulation.Mismatch _ -> false in
        if verdict = expect then Printf.printf "arm rule  %s: %s as expected
 " what (if expect then "accepted" else "refused")
        else begin incr accepted; Printf.printf "ARM RULE WRONG  %s: %s
@@ -507,13 +507,13 @@ let () =
        simulation of H cq; arm; measure cq in X must measure the signed row on the block, with no
        ancilla left entangled (C2's `simulate`/`against`); for each kind, row 0, the heaviest row
        and a negative row; and a control with the last unfan CNOT dropped *)
-    (let code = checked.Sysc.lcode in
+    (let code = checked.Listing_report.lcode in
      let open Sysc_ir in
      let key _ q = qubit_pretty q in
      let is_data k = String.length k > 4 && String.sub k 0 4 = "data" in
      let cq = QP (Var "cq") and cw i = QP (fold (Add (Var "cw", Lit i))) in
      List.iter (fun kind ->
-       let rows = List.init code.Code.k (fun j -> (j, Sysc_expand.factor_row code kind j)) in
+       let rows = List.init code.Code.k (fun j -> (j, Expand_operands.factor_row code kind j)) in
        let weight (_, r) = List.length r.Code.sites in
        let heaviest = List.fold_left (fun a r -> if weight r > weight a then r else a) (List.hd rows) rows in
        let picks = List.sort_uniq compare (fst (List.hd rows) :: fst heaviest
@@ -521,19 +521,19 @@ let () =
        List.iter (fun j ->
          let row = List.assoc j rows in
          let arm = List.map (function Op o -> o | _ -> assert false)
-             (items (Sysc_expand.fan_alt code kind ~port:false ~cq ~cw j)) in
-         let m = Sysc_expand.fan_size (List.length row.Code.sites) in
+             (items (Expand_ladders.fan_alt code kind ~port:false ~cq ~cw j)) in
+         let m = Expand_ladders.fan_size (List.length row.Code.sites) in
          let run_sim what arm expect =
            incr total;
            let ops = List.map (fun o -> (o, [])) ([ G1 ("H", cq) ] @ arm @ [ Meas (Sys_ast.BX, cq, BI ("out", Lit 0, Lit 1)) ]) in
            let verdict = try
-               let sim = Sysc_templates.simulate ~key ~is_data ops in
-               let out = match List.of_seq (Hashtbl.to_seq_values sim.Sysc_templates.outs) with [ o ] -> o | _ -> assert false in
-               Sysc_templates.against ~what sim
+               let sim = Fragment_simulation.simulate ~key ~is_data ops in
+               let out = match List.of_seq (Hashtbl.to_seq_values sim.Fragment_simulation.outs) with [ o ] -> o | _ -> assert false in
+               Fragment_simulation.against ~what sim
                  (List.map (fun (q, p) -> (qubit_pretty (QD (fold (Add (Var "dbase", Lit q)))), p)) row.Code.sites)
                  row.Code.negative out;
                true
-             with Sysc_templates.Mismatch _ -> false in
+             with Fragment_simulation.Mismatch _ -> false in
            if verdict = expect then Printf.printf "simulated %s: %s as expected
 %!" what (if expect then "controlled row" else "refused")
            else begin incr accepted; Printf.printf "SIMULATION WRONG  %s
@@ -552,7 +552,7 @@ let () =
       | Some m -> Printf.printf "refused   %s: %s\n%!" what (if String.length m > 150 then String.sub m 0 150 else m)
       | None -> incr accepted; Printf.printf "ACCEPTED  %s\n%!" what in
     let cell (st : S.site) = match st.S.sreg with
-      | S.RAnc | S.RAncPatch -> Sysc_listing.lit_diff st.S.sidx (Var "cw") | _ -> None in
+      | S.RAnc | S.RAncPatch -> Listing_walk.lit_diff st.S.sidx (Var "cw") | _ -> None in
     let is_cw st = cell st <> None in
     let ops_of b = List.filter_map (function S.Op o -> Some o | _ -> None) (nodes_of b) in
     let index_of b pred = (* the node index of the first operation satisfying pred *)
@@ -567,7 +567,7 @@ let () =
     let chunk (o : S.op) = match o.S.kind, o.S.sites with S.Gate2q _, [ a; b ] -> is_cw a && not (is_cw b) | _ -> false in
     let start b = List.fold_left (fun acc (o : S.op) -> match fold o.S.at with Lit t -> min acc t | _ -> acc) max_int (ops_of b) in
     List.iter (fun (g : S.gadget) ->
-      if Sysc_expand.has_prefix Sysc_expand.fan_prefix g.S.gname && wanted g.S.gname then
+      if Expand_env.has_prefix Expand_env.fan_prefix g.S.gname && wanted g.S.gname then
       match g.S.gbody with
       | S.Case (sel, arms) ->
           let fanned = List.filter (fun (_, b) -> List.exists copy (ops_of b)) arms in
@@ -608,12 +608,12 @@ let () =
       | _ -> ()) file.S.gadgets;
     (* the callers *)
     let callers = ("program", file.S.body) :: List.filter_map (fun (h : S.gadget) ->
-      if Sysc_expand.is_local_helper h.S.gname then None else Some (h.S.gname, h.S.gbody)) file.S.gadgets in
+      if Expand_env.is_local_helper h.S.gname then None else Some (h.S.gname, h.S.gbody)) file.S.gadgets in
     List.iter (fun (name, body) -> if wanted name then begin
       let nodes = Array.of_list (nodes_of body) in
       let fan_call = ref None in
       Array.iteri (fun k n -> match n, !fan_call with
-        | S.Call (c, [ _; _; _; _ ], _), None when Sysc_expand.has_prefix Sysc_expand.fan_prefix c -> fan_call := Some k
+        | S.Call (c, [ _; _; _; _ ], _), None when Expand_env.has_prefix Expand_env.fan_prefix c -> fan_call := Some k
         | _ -> ()) nodes;
       match !fan_call with
       | None -> ()
@@ -647,7 +647,7 @@ let () =
     exit (if !accepted = 0 && !total > 0 then 0 else 1)
   end;
   if List.mem "--routes" args then begin
-    let code = checked.Sysc.lcode in
+    let code = checked.Listing_report.lcode in
     let total = ref 0 and accepted = ref 0 in
     let reasons : (string, int) Hashtbl.t = Hashtbl.create 16 in
     let verdict what kind (r : string option) =
@@ -669,16 +669,16 @@ let () =
       if r = None then Printf.printf "block move accepted without K6: %s: %s\n%!" what kind;
       let a, t = Option.value ~default:(0, 0) (Hashtbl.find_opt blocks kind) in
       Hashtbl.replace blocks kind ((if r = None then a + 1 else a), t + 1) in
-    let size name = (Sysc_expand.helper_code code name).Code.n in
-    let where name = if Sysc_expand.is_round_helper name then "round helper"
-      else if Sysc_expand.is_local_helper name then "helper" else "authored unit" in
+    let size name = (Expand_env.helper_code code name).Code.n in
+    let where name = if Expand_env.is_round_helper name then "round helper"
+      else if Expand_env.is_local_helper name then "helper" else "authored unit" in
     (* the round helpers whose listing body uses the exemption (L2b reads their calls) *)
     let exempt_memo : (string, bool) Hashtbl.t = Hashtbl.create 8 in
     let exempt callee = match Hashtbl.find_opt exempt_memo callee with
       | Some r -> r
       | None ->
           let r = match List.find_opt (fun (g : S.gadget) -> g.S.gname = callee) file.S.gadgets with
-            | Some g -> Sysc_listing.uses_exemption ~machine:checked.Sysc.lmachine ~code file g
+            | Some g -> Round_blocks.uses_exemption ~machine:checked.Listing_report.lmachine ~code file g
             | None -> false in
           Hashtbl.replace exempt_memo callee r; r in
     (* the listing *)
@@ -690,13 +690,13 @@ let () =
       List.iter (fun i -> let k = rl.(i) in
         verdict (Printf.sprintf "%s node %d" name k) ("listing: route dropped (" ^ where name ^ ")")
           (run (with_body name (at_node k S.Skip body)))) (spread limit (Array.length rl));
-      if Sysc_expand.is_round_helper name && checked.Sysc.llocal_rounds then begin
+      if Expand_env.is_round_helper name && checked.Listing_report.llocal_rounds then begin
         let gl = Array.of_list (List.filter (fun k -> match nodes.(k) with
           | S.Op { S.kind = S.Gate2q _; _ } -> true | _ -> false) all) in
         List.iter (fun i -> let k = gl.(i) in
           match nodes.(k) with
           | S.Op o ->
-              let block (s : S.site) = Sysc_listing.lit_diff s.S.sidx (Var "dbase") <> None in
+              let block (s : S.site) = Listing_walk.lit_diff s.S.sidx (Var "dbase") <> None in
               let out_block = List.map (fun (s : S.site) ->
                 if block s then { s with S.sidx = fold (Add (Var "dbase", Lit (size name))) } else s) o.S.sites in
               let out_anc = List.map (fun (s : S.site) ->
@@ -711,10 +711,10 @@ let () =
       end;
       (* a call of a round helper that uses the exemption whose block argument does not name one
          block; a call inside a loop of no trip never runs and is skipped *)
-      if checked.Sysc.llocal_rounds then begin
+      if checked.Listing_report.llocal_rounds then begin
         let scopes = scopes_of body in
         let runs k = not (List.exists (fun (_, lo, hi, _) ->
-          match Sysc_listing.lit_diff hi lo with Some d -> d <= 0 | None -> false) scopes.(k)) in
+          match Listing_walk.lit_diff hi lo with Some d -> d <= 0 | None -> false) scopes.(k)) in
         let cl = Array.of_list (List.filter (fun k -> match nodes.(k) with
           | S.Call (callee, _ :: _, _) -> exempt callee && runs k
           | _ -> false) all) in
@@ -728,27 +728,27 @@ let () =
           let offset = ref (Lit 0) in
           List.filter_map (function
             | Qec_ast.FFam (ty, count, nm) when nm <> "LogicalAncilla" ->
-                (match List.find_opt (fun (c : Code.block) -> c.Code.name = ty) checked.Sysc.lqec.Qec_ast.codes with
+                (match List.find_opt (fun (c : Code.block) -> c.Code.name = ty) checked.Listing_report.lqec.Qec_ast.codes with
                  | Some c -> let base = !offset in offset := fold (Add (base, Mul (count, Lit c.Code.n)));
                      Some (base, fold (Mul (count, Lit c.Code.n)))
                  | None -> None)
-            | _ -> None) checked.Sysc.lqec.Qec_ast.prog_formals in
+            | _ -> None) checked.Listing_report.lqec.Qec_ast.prog_formals in
         List.iter (fun i -> let k = cl.(i) in
           match nodes.(k) with
           | S.Call (callee, b :: rest, at) ->
               let n = size callee in
               let b = fold b in
-              let port = match Sysc_expand.round_helper_info callee with Some h -> h.Sysc_expand.hport | None -> false in
+              let port = match Expand_env.round_helper_info callee with Some h -> h.Expand_env.hport | None -> false in
               let starts = if port then ranges else families in
               (* onto the residue of another range of the unit (a window over two blocks) *)
               let residues = List.sort_uniq compare (List.filter_map (fun (r, _) ->
-                match Sysc_listing.lit_diff r b with
+                match Listing_walk.lit_diff r b with
                 | Some d when ((d mod n) + n) mod n <> 0 -> Some (((d mod n) + n) mod n)
                 | _ -> None) starts) in
               (* just past the end of the range that holds the window: aligned, another block or
                  none (L2b refuses it unless it is a block of another held range or family) *)
               let past = List.sort_uniq compare (List.filter_map (fun (r, c) ->
-                match Sysc_listing.lit_diff b r, Sysc_listing.lit_diff (Add (r, c)) b with
+                match Listing_walk.lit_diff b r, Listing_walk.lit_diff (Add (r, c)) b with
                 | Some d, Some e when d >= 0 && e >= n -> Some (fold (Add (r, c)))
                 | _ -> None) starts) in
               List.iter (fun (strict, kind, b') -> if b' <> b then begin
@@ -765,7 +765,7 @@ let () =
               (* structural faults of a logical-ancilla round call on a block the unit requests
                  as a patch (the request: one tagged site, in a scope around the call) *)
               if port then begin
-                let reset = checked.Sysc.lmachine.Sysc_machine.reset_ns in
+                let reset = checked.Listing_report.lmachine.Sysc_machine.reset_ns in
                 let around j =
                   let a = scopes.(j) and c = scopes.(k) in
                   let la = List.length a and lc = List.length c in
@@ -773,7 +773,7 @@ let () =
                 let holder = List.find_opt (fun j -> match nodes.(j) with
                   | S.Op { S.kind = S.RequestAncilla c; S.sites = [ ({ S.spauli = Some _; _ } as s) ]; _ } ->
                       around j
-                      && (match Sysc_listing.lit_diff b s.S.sidx, Sysc_listing.lit_diff (Add (s.S.sidx, c)) (Add (b, Lit n)) with
+                      && (match Listing_walk.lit_diff b s.S.sidx, Listing_walk.lit_diff (Add (s.S.sidx, c)) (Add (b, Lit n)) with
                           | Some d, Some e -> d >= 0 && e >= 0 | _ -> false)
                   | _ -> false) all in
                 (match holder with
@@ -787,7 +787,7 @@ let () =
                           (* the block's own release (else the request's record), at the new time *)
                           let shared = match List.find_map (fun i -> match nodes.(i) with
                               | S.Op ({ S.kind = S.ReleaseAncilla c'; S.sites = [ s' ]; _ } as r)
-                                when Sysc_listing.lit_diff s'.S.sidx s.S.sidx = Some 0 && Sysc_listing.lit_diff c' c = Some 0 -> Some r
+                                when Listing_walk.lit_diff s'.S.sidx s.S.sidx = Some 0 && Listing_walk.lit_diff c' c = Some 0 -> Some r
                               | _ -> None) all with
                             | Some r -> S.Op { r with S.at = at' }
                             | None -> S.Op { o with S.kind = S.ReleaseAncilla c; S.at = at' } in
@@ -804,7 +804,7 @@ let () =
                              release after each call, so a later trip runs after an earlier one's release *)
                           (match scopes.(k) with
                            | (_, lo, hi, _) :: _ when List.length scopes.(k) > List.length scopes.(j)
-                                                      && (match Sysc_listing.lit_diff hi lo with Some d -> d >= 2 | None -> false) ->
+                                                      && (match Listing_walk.lit_diff hi lo with Some d -> d >= 2 | None -> false) ->
                                let span = match List.find_opt (fun (g : S.gadget) -> g.S.gname = callee) file.S.gadgets with
                                  | Some g -> g.S.gspan | None -> Lit 0 in
                                let late = S.Op (unshared (S.mk ~at:(fold (Add (at, span))) ~sites:[ plain ] (S.ReleaseAncilla c))) in
@@ -835,7 +835,7 @@ let () =
     (* C4 on the VSC *)
     (* the compile's own rule: none for a round helper that keeps its routes *)
     let c4 (u : Sysc_ir.unit_) =
-      let local_rounds = if checked.Sysc.llocal_rounds then Sysc_expand.c4_local_rounds code u.Sysc_ir.uname else None in
+      let local_rounds = if checked.Listing_report.llocal_rounds then Expand_checks.c4_local_rounds code u.Sysc_ir.uname else None in
       try Sysc_check.syscalls ?local_rounds u; None
       with Sysc_check.Violation m -> Some m in
     List.iter (fun (u : Sysc_ir.unit_) -> let name = u.Sysc_ir.uname in if wanted name then begin
@@ -851,7 +851,7 @@ let () =
       List.iter (fun i -> let k, _ = routes.(i) in
         verdict (Printf.sprintf "%s VSC op %d" name k) ("C4: route dropped (" ^ where name ^ ")")
           (c4 (replace k (fun _ -> Sysc_ir.Skip)))) (spread limit (Array.length routes));
-      if Sysc_expand.is_round_helper name && checked.Sysc.llocal_rounds then begin
+      if Expand_env.is_round_helper name && checked.Listing_report.llocal_rounds then begin
         let gates = pick (function Sysc_ir.G2 _ -> true | _ -> false) in
         let n = size name in
         let move f = function
@@ -877,20 +877,20 @@ let () =
     exit (if !accepted = 0 then 0 else 1)
   end;
   if List.mem "--spans" args then begin
-    let dur = Option.get !Sysc_keep.c6_durations in
+    let dur = Option.get !Scope_order.c6_durations in
     (* the open obligations, and the scopes not compared (a fault there escapes the check) *)
     let spans_run gs names =
-      let r = { Sysc_keep.span_proved = 0; span_not_compared = 0; span_open = [] } in
-      Sysc_keep.c6_spans ~dur ~only:names ~program:file.S.body r gs; r in
+      let r = { Declared_spans.span_proved = 0; span_not_compared = 0; span_open = [] } in
+      Declared_spans.c6_spans ~dur ~only:names ~program:file.S.body r gs; r in
     let base_nc = Hashtbl.create 16 in
     let spans_open gs names =
       let r = spans_run gs names in
       let key = String.concat "," names in
       let nc = match Hashtbl.find_opt base_nc key with
         | Some n -> n
-        | None -> let n = (spans_run file.S.gadgets names).Sysc_keep.span_not_compared in Hashtbl.replace base_nc key n; n in
-      if r.Sysc_keep.span_not_compared > nc then "a scope not compared" :: r.Sysc_keep.span_open
-      else r.Sysc_keep.span_open in
+        | None -> let n = (spans_run file.S.gadgets names).Declared_spans.span_not_compared in Hashtbl.replace base_nc key n; n in
+      if r.Declared_spans.span_not_compared > nc then "a scope not compared" :: r.Declared_spans.span_open
+      else r.Declared_spans.span_open in
     let names = List.filter wanted (List.map (fun (g : S.gadget) -> g.S.gname) file.S.gadgets) in
     (match spans_open file.S.gadgets names with
      | [] -> Printf.printf "clean listing: every span proved\n"
@@ -899,7 +899,7 @@ let () =
     List.iter (fun (g : S.gadget) -> if wanted g.S.gname then begin
       let nodes = Array.of_list (nodes_of g.S.gbody) in
       let recursive n = match List.find_opt (fun (h : S.gadget) -> h.S.gname = n) file.S.gadgets with
-        | Some h -> h.S.gformals <> [] && List.nth h.S.gformals (List.length h.S.gformals - 1) = Sysc_keep.span_formal
+        | Some h -> h.S.gformals <> [] && List.nth h.S.gformals (List.length h.S.gformals - 1) = Declared_spans.span_formal
         | None -> false in
       let faults = List.concat (List.mapi (fun k node -> match node with
         | S.Op o -> [ ("operation delayed by the span", k, S.Op { o with S.at = fold (Add (o.S.at, g.S.gspan)) }) ]

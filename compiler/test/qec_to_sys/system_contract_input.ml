@@ -35,7 +35,7 @@ let () =
       "code steane d=3\ngadget flip(q):\n  frame X q[q]\nprogram[q: 2, c: 0]:\n  flip(0)\n  flip(1)\n" in
   let qec = (Rules1.compile Code.steane program).file in
   let machine = Sysc_machine.of_text (Sys_statevector.machine_text (Sys_statevector.factories 7)) in
-  let listing spec_text = Sys_ast.render (Sysc.compile ~maintain:false ~machine ~spec_text qec).Sysc.file in
+  let listing spec_text = Sys_render.render (Sysc.compile ~maintain:false ~machine ~spec_text qec).Compile_output.file in
   let whole = listing specs in
   let blocks = System_contracts.parse specs in
   List.iter (fun d ->

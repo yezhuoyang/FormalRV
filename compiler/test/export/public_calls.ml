@@ -1,6 +1,7 @@
 open Formalrv_compile
 open Gexpr
 open Sys_ast
+open Sys_census
 
 let zero={t_data=Lit 0;t_anc=Lit 0;t_c=Lit 0;t_syn=Lit 0}
 let gadget name formals body={gname=name;gformals=formals;gspan=Lit 1;gtotals=zero;gbody=body}

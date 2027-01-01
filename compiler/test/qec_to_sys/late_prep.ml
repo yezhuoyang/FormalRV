@@ -17,6 +17,8 @@
    cell's start, 297 and 399 us, 150 us of which the cell waits for its magic state.) *)
 open Formalrv_compile
 open Sys_ast
+open Sys_lines
+open Sys_render
 
 let test = "late prep"
 let check label ok = if not ok then Pipeline_fixture.fail test label
@@ -43,7 +45,7 @@ let compile opts text =
   let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' text)) in
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
-     (Qec_text_input.parse text)).Sysc.file
+     (Qec_text_input.parse text)).Compile_output.file
 
 let lit (e : Gexpr.idx) : int =
   match Gexpr.fold e with Gexpr.Lit n -> n | e -> Pipeline_fixture.fail test ("not a number: " ^ Gexpr.pp e)

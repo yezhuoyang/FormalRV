@@ -1,4 +1,4 @@
-(* `software-frames` keeps a table update's targets live (Sysc_schedule.target_space).
+(* `software-frames` keeps a table update's targets live (Service_demand.target_space).
 
    On Pinnacle's `mxDescending__base_ed6a8f9`, under the composed recipe, the patch `ancilla[50022*j + rv_anc,
    ... + 253]` was released at 594,400 ns of its trip while the table updates of its qubits ran at 614,600 ns: a

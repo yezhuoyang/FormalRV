@@ -82,7 +82,7 @@ let rewrite_body pick (body : ast) : ast =
 
    `--opt synth-rotations` adds one item gadget per (axis shape, item code) (`Rotation_synthesis`),
    whose wire formals w0.. are the axis' wires.  Nothing in the program calls an item: the staged
-   compiler calls them from the word walk it builds for each rotation (`Sysc_expand`).  Under a
+   compiler calls them from the word walk it builds for each rotation (`Expand_rotations`).  Under a
    layout an item has no call site to place it, so its wire `w0` belongs to no family and the item
    cannot be lowered.  The items are implicit callees of every unit that holds a synthesized `ppmrot`,
    so they are cloned here per family of the rotation axes that use them:
@@ -92,7 +92,7 @@ let rewrite_body pick (body : ast) : ast =
    The copy has its source's parameters and body (a renaming of the library: ClonePass.eval_rename),
    and is lowered family-locally (`family_local`, read by `Lower_passes.select_gadget`): its wire w
    is block w / k, logical w mod k, of F, with no data base.  The staged compiler calls the copy of
-   the axis' family with each factor's family-local flat wire (`Sysc_expand.expand_synth_rotation`).
+   the axis' family with each factor's family-local flat wire (`Expand_rotations.expand_synth_rotation`).
    The source items are never called and are dropped.  A rotation whose axis lies in two families
    is refused (`Refused`): its word's items address one family's wires, and no family is defaulted.
    A file without item gadgets comes back physically unchanged. *)

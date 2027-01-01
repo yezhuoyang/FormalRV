@@ -5,7 +5,7 @@
 
    A level of a unary decoder copies disjoint wires: every trip of the inner loops touches its own.  The pass
    checks that on sample sizes and renames the loop binders so the System stage's scheduler may start their trips
-   together (`Sysc_expand.trips_independent`, prefix `partrip_`).  The check is on samples and the hint is unproved;
+   together (`Expand_checks.trips_independent`, prefix `partrip_`).  The check is on samples and the hint is unproved;
    as with every scheduling hint, the VM decides each overlap, so a wrong one is a refused listing and not a wrong
    figure.  A trip holding a factory state stays serial: that is the factories' budget to decide.
    Test: compiler/test/qppm_to_qec/phase_tables.ml. *)
@@ -98,7 +98,7 @@ let count = ref 0
 
 let renamed v body =
   let v' = prefix ^ v in
-  (v', map_exprs (Stream_z.subst_g [ (v, Var v') ]) body)
+  (v', map_exprs (Stream_accesses.subst_g [ (v, Var v') ]) body)
 
 (* A nest's innermost loops, from the last level the trips of which are disjoint. *)
 let rewrite_nest (g : gadget) (p : ast) : ast =
@@ -120,7 +120,7 @@ let rewrite_nest (g : gadget) (p : ast) : ast =
         let body', names =
           List.fold_left (fun (b, acc) (v, _, _) ->
               let v', b' = renamed v b in (b', (v, v') :: acc)) (body, []) inner in
-        let rename e = Stream_z.subst_g (List.map (fun (v, v') -> (v, Var v')) names) e in
+        let rename e = Stream_accesses.subst_g (List.map (fun (v, v') -> (v, Var v')) names) e in
         let loop = List.fold_right (fun (v, lo, hi) b ->
             ForRange (List.assoc v names, rename lo, rename hi, b)) inner body' in
         List.fold_right (fun (v, lo, hi) b -> ForRange (v, lo, hi, b)) keep loop

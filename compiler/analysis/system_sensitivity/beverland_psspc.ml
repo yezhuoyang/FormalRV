@@ -40,14 +40,14 @@ let external_ccz_axes ~distinct ~bounds signed_axes =
   let axes=List.map snd signed_axes in
   if List.length axes<>3 || List.exists(fun axis -> axis=[] ||
       List.exists(fun f->f.reg<>Q || f.sel<>None)axis) axes then
-    raise(Pbc_frame.Refused "external CCZ requires three nonempty unselected data axes");
-  let keys=Pbc_frame.sites ~distinct ~bounds axes in
-  List.iter(fun axis -> if List.length(List.sort_uniq compare(List.map Pbc_frame.site axis))
+    raise(Frame_quarters.Refused "external CCZ requires three nonempty unselected data axes");
+  let keys=Frame_quarters.sites ~distinct ~bounds axes in
+  List.iter(fun axis -> if List.length(List.sort_uniq compare(List.map Frame_quarters.site axis))
       <>List.length axis then
-    raise(Pbc_frame.Refused "external CCZ axis repeats a data wire")) axes;
-  let paulis=List.map(Pbc_frame.pauli keys)axes in
+    raise(Frame_quarters.Refused "external CCZ axis repeats a data wire")) axes;
+  let paulis=List.map(Frame_quarters.pauli keys)axes in
   List.iter(fun p -> List.iter(fun q -> if not(Surgery_algebra.commute p q)then
-    raise(Pbc_frame.Refused "external CCZ axes do not commute"))paulis)paulis;
+    raise(Frame_quarters.Refused "external CCZ axes do not commute"))paulis)paulis;
   let anc kind i={qubit=Lit i;kind;reg=Anc;sel=None}
   and m i=Ppmc.m_at (Lit 0) i in
   let plus=List.init 3 (fun i -> seq_all[
@@ -82,7 +82,7 @@ let external_ccz_axes ~distinct ~bounds signed_axes =
     match List.find_index ((=) f.qubit) formals with
     | Some i -> {f with reg=Anc;qubit=Lit i}
     | None -> invalid_arg "unexpected data operand in the shared Jones helper" in
-  let synthesis=Stream_z.map_stmt factor
+  let synthesis=Stream_windows.map_stmt factor
     (fun _->invalid_arg "unexpected unlowered measurement in the shared Jones helper") shifted in
   let release=List.mapi(fun i axis -> seq_all[
     MeasP([anc X i],m(9+i));Cond(m(9+i),FrameP axis)]) axes in
@@ -126,12 +126,12 @@ let delegate_ccz source =
       | FrameP fs -> plain fs
       | PrepMagic _ | Nop -> true
       | _ -> false in
-    let rec go n p=if n=0 then true else match Rules1.take_injection p with
+    let rec go n p=if n=0 then true else match Fused_ccz.take_injection p with
       | Some(axis,negative,rest) when List.for_all(fun f->f.reg=Q && f.kind=Z && f.sel=None)axis ->
           (* The existing recognizer consumes five injection items, plus the
              six-item negative correction. Check their private provenance too:
              its factor equality deliberately ignores runtime selectors. *)
-          (match Rules1.spine_take (if negative then 11 else 5) p with
+          (match Fused_two_qubit.spine_take (if negative then 11 else 5) p with
            | Some(items,_) -> List.for_all private_capsule items && go(n-1)rest
            | None -> false)
       | _ -> false in go 7 p in
@@ -140,7 +140,7 @@ let delegate_ccz source =
      body entries still normalize, including CondNot (not visited by flat). *)
   let rec walk p = spine (Passes.flat p)
   and spine p =
-    match Rules1.match_ccz p with
+    match Fused_ccz.match_ccz p with
     | Some(a,b,c,rest) when unselected_core p ->
         incr sites;Ppmc.app_s(Call(name,[a.qubit;b.qubit;c.qubit],MapId))(spine rest)
     | _ -> match p with
@@ -190,10 +190,10 @@ let transport_ccz ?(jones_synthesis=false) source =
     (* This validates concrete/justified symbolic separation and pairwise
        commutation before abstracting the support into distinct formals. *)
     ignore(external_ccz_axes ~distinct ~bounds signed_axes);
-    let keys=Pbc_frame.sites ~distinct ~bounds (List.map snd signed_axes) in
+    let keys=Frame_quarters.sites ~distinct ~bounds (List.map snd signed_axes) in
     let indexed=List.mapi(fun i key->key,i)keys in
     let shape=List.map(fun (negative,axis)->negative,List.map(fun f->
-      f.kind,List.assoc(Pbc_frame.site f)indexed)axis)signed_axes in
+      f.kind,List.assoc(Frame_quarters.site f)indexed)axis)signed_axes in
     let name=match List.find_opt(fun (key,_,_)->key=shape)!variants with
       | Some(_,name,_) -> name
       | None ->
@@ -215,8 +215,8 @@ let transport_ccz ?(jones_synthesis=false) source =
              input wires must be separated before replacing the actual circuit.
              The emitted memo intentionally does not contain this source name. *)
           let axes=List.map(fun qubit->[Ppmc.zq qubit])args in
-          if List.length(Pbc_frame.sites ~distinct ~bounds axes)<>3 then
-            raise(Pbc_frame.Refused "Jones source operands alias");
+          if List.length(Frame_quarters.sites ~distinct ~bounds axes)<>3 then
+            raise(Frame_quarters.Refused "Jones source operands alias");
           Some([false,[Z,0];false,[Z,1];false,[X,2]],name,3)
         end else List.find_opt(fun (_,candidate,arity)->
           candidate=name && arity=List.length args)!variants in
@@ -237,11 +237,11 @@ let transport_ccz ?(jones_synthesis=false) source =
       | Call(name,_,_) as p when jones_enabled && name=jones.gname ->
           (try match transport ~distinct ~bounds ~conjugate:(fun axis->false,axis) p with
            | Some p -> incr count;p | None -> p
-           with Pbc_frame.Refused _ -> p)
+           with Frame_quarters.Refused _ -> p)
       | App(a,b) -> App(walk distinct bounds a,walk distinct bounds b)
       | Ite(g,a,b) -> Ite(g,
-          walk distinct (Pbc_frame.branch_bounds bounds g true) a,
-          walk distinct (Pbc_frame.branch_bounds bounds g false) b)
+          walk distinct (Frame_choices.branch_bounds bounds g true) a,
+          walk distinct (Frame_choices.branch_bounds bounds g false) b)
       | ForRange(v,l,h,b) -> ForRange(v,l,h,loop distinct bounds v l h b)
       | ForRangeH(v,l,h,b) -> ForRangeH(v,l,h,loop distinct bounds v l h b)
       | ForRangeDown(v,h,b) -> ForRangeDown(v,h,loop distinct bounds v (Lit 0) h b)
@@ -250,7 +250,7 @@ let transport_ccz ?(jones_synthesis=false) source =
       | Embed(e,b) -> Embed(e,walk distinct bounds b)
       | p -> p
     and loop distinct bounds v l h b =
-      walk (Pbc_frame.unshadowed distinct v) (Pbc_frame.loop_bounds bounds v l h) b in
+      walk (Frame_choices.unshadowed distinct v) (Frame_choices.loop_bounds bounds v l h) b in
     let p=if jones_enabled then walk distinct bounds p else p in p,!count in
   transport,(fun ()->List.rev !generated),normalize
 
@@ -358,7 +358,7 @@ let delegate_synthesis ?(scoped_synthesis=false) source =
 
 type delegation = {
   delegated : qppm_file;
-  calls : Pbc_frame.rotation_calls;
+  calls : Frame_choices.rotation_calls;
   helpers : unit -> gadget list;
   delegated_sites : int;
 }
@@ -375,7 +375,7 @@ let delegate_t source =
       if Hashtbl.mem used name then go () else (Hashtbl.add used name ();name) in go () in
   let emit (r : rot_sym) =
     if r.rexp<>Lit 3 || not (List.for_all (fun f -> f.reg=Q && f.sel=None) r.raxis)
-      || r.raxis=[] then raise (Pbc_frame.Refused "external T helper requires an unselected, nonempty data axis");
+      || r.raxis=[] then raise (Frame_quarters.Refused "external T helper requires an unselected, nonempty data axis");
     let kinds=List.map (fun f -> f.kind) r.raxis in
     let key=r.rneg,kinds in
     let name,params = match List.find_opt (fun (key',_,_) -> key=key') !described with
@@ -398,7 +398,7 @@ let delegate_t source =
     | _ -> None in
   let rec walk p = spine (Passes.flat p)
   and spine p =
-    match Rules1.take_injection p with
+    match Fused_ccz.take_injection p with
     | Some(raxis,rneg,rest) when List.for_all (fun f -> f.reg=Q && f.sel=None) raxis ->
         incr sites;Ppmc.app_s (emit {raxis;rneg;rexp=Lit 3}) (spine rest)
     | _ -> match p with
@@ -418,8 +418,8 @@ let delegate_t source =
 type result = {
   source : qppm_file;
   transformed : qppm_file;
-  frame_report : Pbc_frame.report;
-  cumulative_frame_report : Pbc_frame.report;
+  frame_report : Frame_quarters.report;
+  cumulative_frame_report : Frame_quarters.report;
   frame_passes : (string * int) list;
   remaining : (string * int) list;
   delegated_sites : int;
@@ -443,13 +443,13 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
   let delegation=Compile_profile.stage "PSSPC.delegate_t" (fun () -> delegate_t diagonal) in
   let call_transport,ccz_helpers,normalize_jones=transport_ccz ~jones_synthesis delegation.delegated in
   let jones_sites=ref 0 in
-  let report=ref Pbc_frame.empty_report and remaining=ref [] and boundaries=ref [] in
-  let cumulative=ref Pbc_frame.empty_report and passes=ref [] in
+  let report=ref Frame_quarters.empty_report and remaining=ref [] and boundaries=ref [] in
+  let cumulative=ref Frame_quarters.empty_report and passes=ref [] in
   (* One body's frame pass; `frame-contracts` and `frame-entries` are Pbc_frame.across.  A copy ([copy]) is one
      pass from its entry frame, counted in no report. *)
   let body ~name ~copy ~crossing ~export ~initial p = Compile_profile.stage ("PSSPC.frame."^name) (fun () ->
     let clauses=Option.value ~default:[] (List.assoc_opt name preconditions) in
-    let distinct=Pbc_frame.distinct_from_requires clauses in
+    let distinct=Frame_quarters.distinct_from_requires clauses in
     let bounds=Code_layout.facts_of_requires clauses in
     let p,n=normalize_jones ~distinct ~bounds p in
     if not copy then jones_sites:= !jones_sites+n;
@@ -482,12 +482,12 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
         (* a later pass's exit frame is earlier in time than the frame already exported *)
         exported:= !exported @ piece;
         reduce next next_report next_count (accepted+1)
-          (Pbc_frame.combine events next_report))
+          (Frame_quarters.combine events next_report))
       else p,r,accepted,events in
     let p,r,accepted,events=reduce p r (Pbc_frame.data_quarters p) 1 r in
-    cumulative:=Pbc_frame.combine !cumulative events;
+    cumulative:=Frame_quarters.combine !cumulative events;
     passes:=(name,accepted)::!passes;
-    report:=Pbc_frame.combine !report r;
+    report:=Frame_quarters.combine !report r;
     if r.boundaries<>[] then boundaries:=(name,r.boundaries)::!boundaries;
     let count=Pbc_frame.data_quarters p in
     if count>0 then remaining:=(name,count)::!remaining;
@@ -496,7 +496,7 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
   let pass ~name ~copy ~crossing ~export ~initial p=
     (* each pass of the settle loop starts every count again *)
     if not copy && name=(match delegation.delegated.gadgets with g::_ -> g.gname | [] -> "program") then begin
-      report:=Pbc_frame.empty_report; remaining:=[]; boundaries:=[]; cumulative:=Pbc_frame.empty_report;
+      report:=Frame_quarters.empty_report; remaining:=[]; boundaries:=[]; cumulative:=Frame_quarters.empty_report;
       passes:=[]; jones_sites:=0 end;
     body ~name ~copy ~crossing ~export ~initial p in
   let crossed=Pbc_frame.across ~contracts:frame_contracts ~entries:frame_entries ~gadgets:delegation.delegated.gadgets ~pass
@@ -524,7 +524,7 @@ let transform ?(preconditions=[]) ?(scoped_synthesis=false) ?(data_axis_synthesi
    boundaries_by_body=List.rev !boundaries;
    remaining=List.rev !remaining;delegated_sites=delegation.delegated_sites;source_expansion=None;
    precondition_separations=List.filter_map (fun (name,clauses) ->
-     let n=List.length(Pbc_frame.distinct_from_requires clauses) in
+     let n=List.length(Frame_quarters.distinct_from_requires clauses) in
      if n=0 then None else Some(name,n)) preconditions}
 
 let remaining_quarters result = List.fold_left (fun n (_,k) -> n+k) 0 result.remaining

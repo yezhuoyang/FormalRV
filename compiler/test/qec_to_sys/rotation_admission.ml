@@ -37,7 +37,7 @@ let () =
   begin
     List.iter(fun(name,input) -> match lower input with
       | _ -> failwith("R1 accepted reversed "^name)
-      | exception Rules1.Refuse1 reason ->
+      | exception Lowering_context.Refuse1 reason ->
           if not (String.ends_with ~suffix:"workspace has reversed endpoints" reason) then
             failwith ("unexpected R1 refusal: " ^ reason)) bad_sources;
     List.iter(fun(name,input) -> if not (refused input) then

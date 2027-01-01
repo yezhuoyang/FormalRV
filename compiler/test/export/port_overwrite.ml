@@ -23,7 +23,7 @@ let check_ports target =
 let reject name text expected =
   match compile text with
   | _ -> failwith ("unsafe prepared-port lookup accepted: " ^ name)
-  | exception Rules1.Refuse1 reason ->
+  | exception Lowering_context.Refuse1 reason ->
       if not (String.starts_with ~prefix:expected reason)
       then failwith ("unexpected refusal for " ^ name ^ ": " ^ reason)
 
@@ -47,7 +47,7 @@ let () =
   chain "code surface d=1\ngadget g(n):\n  for 0 <= i < n:\n    prepare |CCZ> -> anc[37·i]\n    measure Z q[i] Z anc[37·i] -> m[3·i]\n    measure X anc[37·i+1] -> m[3·i+1]\n    measure X anc[i·37+2] -> m[3·i+2]\nprogram[q: 2, c: 8]:\n  g(2)\n";
   (match chain "params i, j\ncode surface d=1\nprogram[q: 1, c: 1]:\n  prepare |T> -> ancilla[i]\n  prepare |Y+> -> ancilla[j]\n  measure Z ancilla[i] -> c[0]\n" with
    | () -> failwith "unsafe prepared-port lookup accepted by the pass chain"
-   | exception Rules1.Refuse1 reason when String.starts_with ~prefix:"program body: source ancilla anc[i] may alias" reason -> ());
+   | exception Lowering_context.Refuse1 reason when String.starts_with ~prefix:"program body: source ancilla anc[i] may alias" reason -> ());
   reject "guarded overwrite needs outcome-dependent selection"
     "params i\ncode surface d=1\nprogram[q: 1, c: 2]:\n  prepare |T> -> ancilla[i]\n  measure Z data[0] -> c[0]\n  when c[0]:\n    prepare |Y+> -> ancilla[i]\n  measure Z ancilla[i] -> c[1]\n"
     "program body: source ancilla anc[i]: runtime-guarded preparation";

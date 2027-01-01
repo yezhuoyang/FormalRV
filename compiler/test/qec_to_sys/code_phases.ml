@@ -68,32 +68,32 @@ let () =
   check "a phase of an unphased code is refused"
     (refused "declares no check phase" (replace "    phase xs every 1 checks [0,3)\n    phase zs every 2*r + 1 checks [3,6)\n" "" text));
   (* the per-phase round helper and C2 *)
-  check "phase helper names" (Sysc_expand.is_round_helper "surfaceRound__zs"
-    && Sysc_expand.round_helper_kind "surfaceRoundLogicalAncilla__zs" = Some (true, Some "zs")
-    && Sysc_expand.round_helper_kind "surfaceRound" = Some (false, None)
-    && not (Sysc_expand.is_round_helper "surfaceRoundX"));
-  let u = Sysc_expand.round_helper ~phase:"zs" phased ~port:false in
+  check "phase helper names" (Expand_env.is_round_helper "surfaceRound__zs"
+    && Expand_env.round_helper_kind "surfaceRoundLogicalAncilla__zs" = Some (true, Some "zs")
+    && Expand_env.round_helper_kind "surfaceRound" = Some (false, None)
+    && not (Expand_env.is_round_helper "surfaceRoundX"));
+  let u = Round_helpers.round_helper ~phase:"zs" phased ~port:false in
   check "the phase helper's name" (u.Sysc_ir.uname = "surfaceRound__zs");
-  check "C2 matches the phase helper against its 3 checks" (Sysc_templates.check_helper phased u = 3);
+  check "C2 matches the phase helper against its 3 checks" (Round_templates.check_helper phased u = 3);
   check "C2 refuses it as another phase's helper"
-    (raises (fun () -> Sysc_templates.check_helper phased { u with Sysc_ir.uname = "surfaceRound__xs" }));
+    (raises (fun () -> Round_templates.check_helper phased { u with Sysc_ir.uname = "surfaceRound__xs" }));
   check "C2 refuses it as the all-checks helper"
-    (raises (fun () -> Sysc_templates.check_helper phased { u with Sysc_ir.uname = "surfaceRound" }));
+    (raises (fun () -> Round_templates.check_helper phased { u with Sysc_ir.uname = "surfaceRound" }));
   check "the all-checks helper still has 6 checks"
-    (Sysc_templates.check_helper phased (Sysc_expand.round_helper phased ~port:false) = 6);
+    (Round_templates.check_helper phased (Round_helpers.round_helper phased ~port:false) = 6);
   (* a staged compile of the phased extraction *)
   let machine = Sysc_machine.of_text
     "machine { qubits: 100 total, factories: 1 total, max_parallel_gates: 8 total, decoders: 4 total, classical_data_bandwidth: 1024 bits/us, qubit_routing_bandwidth: 16 qubits/us, ancilla_bandwidth: 64 qubits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }\n" in
   let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 100 total, runtime_min: 1 ns, runtime: 100000000 ns }\n" in
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[] ~machine ~spec_text f in
-  let sys = Sys_ast.render out.Sysc.file in
+  let sys = Sys_render.render out.Compile_output.file in
   check "the listing holds the phase helper" (has sys "gadget surfaceRound__zs[");
   check "the program calls only the phase helper"
     (has sys "call surfaceRound__zs(" && not (has sys "call surfaceRound("));
   check "the phase helper's derived contract is n + |phase| qubits"
     (has sys "spec surfaceRound__zs:\n  resource { qubits: 10 total");
   check "C2 checked the phase's 3 checks"
-    (List.exists (fun l -> has l "C2 templates: 3 helper checks") out.Sysc.report);
+    (List.exists (fun l -> has l "C2 templates: 3 helper checks") out.Compile_output.report);
   (* The yoked fixture (scripts/generators/make_yoked_code.py 3 4): a declared, well-formed phased code;
      `prepare_qec --codes-from` carries its phases; its program's two phase extractions
      compile through the staged compiler, C2 checking 128 inner and 14 outer checks. *)
@@ -115,10 +115,10 @@ let () =
              "decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns }\n" ]))
            (* the fixture's data register is 144 qubits: the program's limit is the machine's 1000 *)
            ~spec_text:"spec program:\n  resource { qubits_min: 1 total, qubits: 1000 total, runtime_min: 1 ns, runtime: 100000000 ns }\n" fx in
-       let sys = Sys_ast.render out.Sysc.file in
+       let sys = Sys_render.render out.Compile_output.file in
        check "the yoked listing holds both phase helpers"
          (has sys "gadget surfaceRound__inner[" && has sys "gadget surfaceRound__outer[");
        check "C2 checked 142 yoked checks"
-         (List.exists (fun l -> has l "C2 templates: 142 helper checks") out.Sysc.report)
+         (List.exists (fun l -> has l "C2 templates: 142 helper checks") out.Compile_output.report)
    | _ -> failwith "usage: code_phases FIXTURE.qec PREPARED.qec");
   print_endline "code phases: gate, text round trip, phase helpers, C2 match, staged compile and the yoked fixture passed"

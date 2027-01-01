@@ -1,6 +1,7 @@
 open Formalrv_compile
 open Gexpr
 open Qec_ast
+open Qec_shift
 
 let factor ?(family="LogicalAncilla") depth patch : lfactor =
   { lfam=family; patch; logical=Lit 0; lkind=Qppm_ast.Z; bound_depth=depth; lsel = None }
@@ -195,7 +196,7 @@ let check_repeated_imports () =
     let overwritten = text ^ "    prepare |T> -> ancilla[0]\n" in
     match lower code (Qppm_parse.parse_file overwritten) with
     | _ -> failwith "expected repeated may-overwrite imported-port refusal"
-    | exception Rules1.Refuse1 message ->
+    | exception Lowering_context.Refuse1 message ->
         if not (String.ends_with
           ~suffix:"loop-carried overwrite requires previous-iteration state selection" message) then
           failwith ("unexpected repeated imported-port refusal: " ^ message)

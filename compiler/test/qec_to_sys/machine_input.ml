@@ -29,7 +29,7 @@ let () =
     Machine_decl.require_complete (("gate1q", 0) :: List.remove_assoc "gate1q" fields));
   let m = Sysc_machine.of_text complete in
   if m.gate1q_ns <> 25 then failwith "the authored machine did not reach the compiler";
-  let block = String.concat "\n" (Sysc.machine_block m) in
+  let block = String.concat "\n" (Machine_text.machine_block m) in
   let has fragment =
     let n = String.length fragment in
     let rec go i = i + n <= String.length block &&
@@ -43,7 +43,7 @@ let () =
       (complete ^ " " ^ key ^ "=1000 ns"))) ["cycle"; "cycle_ns"; "factory_tiles"];
   if has "cycle_ns" || has "factory_tiles" then failwith "removed machine field emitted";
   let canonical = List.find (fun s -> String.starts_with ~prefix:"machine {" s)
-      (Sysc.machine_block m) in
+      (Machine_text.machine_block m) in
   let back = Machine_decl.required_of_text canonical in
   if List.sort compare back <> List.sort compare fields then failwith "canonical machine roundtrip";
   let reject_message source fragment =

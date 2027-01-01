@@ -62,14 +62,14 @@ let first_bindings (l : (string * 'a) list) : (string, 'a) Hashtbl.t =
 let defs_of (p : prog) : (string * gkind) list =
   fold_prog (fun acc -> function Def (g, _, k) -> (g, k) :: acc | _ -> acc) [] p
 
-(* `local_rounds` (the code of the file; Sysc_expand.local_rounds): in a round helper, a
+(* `local_rounds` (the code of the file; Expand_checks.local_rounds): in a round helper, a
    two-qubit gate whose operands both lie in the helper's own patch extraction needs no
    route.  The set is derived here from the helper's name (its code and register) and its
    own definitions, not from P4: a data qubit whose index is exactly `dbase + i` with
    0 <= i < n of the helper's code, in the helper's block register (`data`, or the port
    register of a logical-ancilla helper), or an element of a group the helper defines and
    requests itself (live, as every operand must be).  Only when every check the helper measures
-   is a face of one planar patch of its block (Sysc_expand.local_round, read from the code's
+   is a face of one planar patch of its block (Expand_checks.local_round, read from the code's
    declaration and the helper's phase here): any other helper keeps the route test on every
    gate.  And only when the helper's body has
    no route operation at all, read here: P4 gives a helper under the rule no route (all its
@@ -78,16 +78,16 @@ let defs_of (p : prog) : (string * gkind) list =
 let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
   let kinds = first_bindings (defs_of u.ubody) in
   let has_route = fold_prog (fun acc -> function Op (Route _) -> true | _ -> acc) false u.ubody in
-  let in_patch : qubit -> bool = match local_rounds, Sysc_expand.round_helper_info u.uname with
-    | Some code, Some k when not has_route && Sysc_expand.local_round code u.uname ->
-        let n = (Sysc_expand.helper_code code u.uname).Code.n in
-        let site e = match Sysc_lin.exact (Gexpr.fold e) with
+  let in_patch : qubit -> bool = match local_rounds, Expand_env.round_helper_info u.uname with
+    | Some code, Some k when not has_route && Expand_checks.local_round code u.uname ->
+        let n = (Expand_env.helper_code code u.uname).Code.n in
+        let site e = match Exact_forms.exact (Gexpr.fold e) with
           | [ ("dbase", 1) ], i -> i >= 0 && i < n
           | _ -> false in
         (function
           | QG (g, _) -> Hashtbl.find_opt kinds g = Some GPhys
-          | QD e -> not k.Sysc_expand.hport && site e
-          | QP e -> k.Sysc_expand.hport && site e
+          | QD e -> not k.Expand_env.hport && site e
+          | QP e -> k.Expand_env.hport && site e
           | QA _ -> false)
     | _ -> fun _ -> false in
   let records = fold_prog (fun acc -> function IDef (g, _, _) -> g :: acc | _ -> acc) [] u.ubody in
@@ -132,8 +132,8 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
         { st with routes = no_routes }
     | Call (name, args) ->
         List.iter (fun v ->
-          if Sysc_expand.is_base_var v && not (List.mem (Sysc_expand.group_of_base_var v) records) then
-            let g = Sysc_expand.group_of_base_var v in
+          if Expand_env.is_base_var v && not (List.mem (Expand_env.group_of_base_var v) records) then
+            let g = Expand_env.group_of_base_var v in
             match kind g with
             | GPhys -> if not (SS.mem g st.live_set) then
                 violation "%s: call `%s` reads group `%s` outside its lifetime" where name g
@@ -183,7 +183,7 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
 
 (* C4c: record frames (staged option `frame-order`)
 
-   What `Sysc_lin.frame_apart` rests on: in every run of a unit U of the `.qec` (a gadget, the
+   What `Address_separation.frame_apart` rests on: in every run of a unit U of the `.qec` (a gadget, the
    program), with `.qec` frame Q and extent X (`Sysc_expand.qec_extents`, its presences decided by
    U's carried preconditions, as U's body has them) and invented frame I, per register:
      (a) every record U names through its `.qec` frame formal lies in [Q, Q + X);
@@ -211,7 +211,7 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
    and, where the form is exactly linear in the binder with a coefficient c >= 0, with the value at
    the loop's upper bound less c (the route of C4b: no truncated subtraction is formed), the c
    summed into a slack.  A comparison is of polynomials with nonnegative coefficients
-   (`Sysc_lin.geq`), else by the linear prover under the unit's carried preconditions. *)
+   (`Polynomial_forms.geq`), else by the linear prover under the unit's carried preconditions. *)
 type record_frames =
   { rf_bands : int            (* `.qec` bands of the `.qec`'s units, inside their extents *)
   ; rf_frames : int           (* `.qec` frames handed to gadgets, inside the caller's extent *)
@@ -228,7 +228,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
   let by_name = Hashtbl.create 64 in
   List.iter (fun (u : unit_) -> Hashtbl.replace by_name u.uname u) units;
   let under : type a. string -> (unit -> a) -> a = fun name k -> match requires name with
-    | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne k
+    | Some r -> let ge, ne = Linear_bounds.facts_of_requires r in Linear_bounds.with_facts ~ge ~ne k
     | None -> k () in
   let extents = List.map (fun (name, (s, r)) -> (name, under name (fun () -> (decide s, decide r)))) extents in
   (* a unit the compiler added: no `.qec` extent, its record bands at its formals *)
@@ -245,10 +245,10 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
       | Gexpr.Lit _ | Gexpr.Var _ -> true
       | Gexpr.Add (a, b) -> linear_only a && linear_only b
       | Gexpr.Mul (Gexpr.Lit _, a) | Gexpr.Mul (a, Gexpr.Lit _) -> linear_only a
-      | Gexpr.Sub (a, b) when Sysc_lin.sub_is_exact a b -> linear_only a && linear_only b
+      | Gexpr.Sub (a, b) when Exact_forms.sub_is_exact a b -> linear_only a && linear_only b
       | x -> not (List.mem v (expr_vars x)) in
     if not (linear_only e) then None
-    else match (try Some (Sysc_lin.exact e) with _ -> None) with
+    else match (try Some (Exact_forms.exact e) with _ -> None) with
       | Some (terms, _) -> Some (match List.assoc_opt v terms with Some c -> c | None -> 0)
       | None -> None in
   (* innermost loop first: a bound of an inner range may read an outer binder.  [upper]: forms
@@ -288,8 +288,8 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
     match Hashtbl.find_opt memo key with
     | Some r -> r
     | None ->
-        let r = (try Sysc_lin.geq big small with _ -> false)
-                || (try Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of big) (Sysc_lin.form_of small)) with _ -> false) in
+        let r = (try Polynomial_forms.geq big small with _ -> false)
+                || (try Linear_bounds.provable_ge (Linear_facts.fsub (Linear_bounds.form_of big) (Linear_bounds.form_of small)) with _ -> false) in
         Hashtbl.replace memo key r; r in
   (* the end [tops] (forms and their slacks, any of which bounds it) at or below [limit] *)
   let inside (limit : Gexpr.idx) (tops : (Gexpr.idx * int) list) : bool =
@@ -338,7 +338,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
          | Some u ->
              let kinds = kinds_of u in
              let at_formal (e : Gexpr.idx) : (string * int) option =
-               match (try Some (Sysc_lin.exact (Gexpr.fold e)) with _ -> None) with
+               match (try Some (Exact_forms.exact (Gexpr.fold e)) with _ -> None) with
                | Some ([ (f, 1) ], c) when List.mem f u.uformals -> Some (f, c)
                | _ -> None in
              let closed e = List.for_all (fun v -> List.mem v u.uformals) (expr_vars e) in
@@ -394,7 +394,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
              and band loops (x : band) = match x with
                | BQ (k, lo, len) -> one loops k (band_pretty x) lo [ (Gexpr.Add (lo, len), 0) ]
                (* a round helper is built frame-local: its syndrome bits are at `cbase` plus the
-                  band's base (Sysc_schedule.round_frame) *)
+                  band's base (Footprints.round_frame) *)
                | BA (Syn, lo, len) when round_helper name ->
                    one loops Syn (band_pretty x) (Gexpr.Add (Gexpr.Var "cbase", lo))
                      [ (Gexpr.Add (Gexpr.Var "cbase", Gexpr.Add (lo, len)), 0) ]
@@ -483,8 +483,8 @@ let frame_cursors ~(formals : string -> string list option)
   let where = if u.uprogram then "program" else u.uname in
   let proved = ref 0 and hosted = ref 0 and unproved = ref [] in
   let geq (big : Gexpr.idx) (small : Gexpr.idx) =
-    (try Sysc_lin.geq big small with _ -> false)
-    || (try Sysc_lin.provable_ge (Sysc_lin.fsub (Sysc_lin.form_of big) (Sysc_lin.form_of small)) with _ -> false) in
+    (try Polynomial_forms.geq big small with _ -> false)
+    || (try Linear_bounds.provable_ge (Linear_facts.fsub (Linear_bounds.form_of big) (Linear_bounds.form_of small)) with _ -> false) in
   let rec go (p : prog) = match p with
     | Seq _ -> List.iter go (items p)
     | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> go b
@@ -516,7 +516,7 @@ let frame_cursors ~(formals : string -> string list option)
          | _ -> ())
     | Skip | Op _ | Def _ | IDef _ -> () in
   (match requires where with
-   | Some r -> let ge, ne = Sysc_lin.facts_of_requires r in Sysc_lin.with_facts ~ge ~ne (fun () -> go u.ubody)
+   | Some r -> let ge, ne = Linear_bounds.facts_of_requires r in Linear_bounds.with_facts ~ge ~ne (fun () -> go u.ubody)
    | None -> go u.ubody);
   (!proved, !hosted, List.rev !unproved)
 
@@ -537,7 +537,7 @@ let group_bounds (u : unit_) : string list =
       | Some e -> (match Gexpr.extremes ~v ~lo ~hi e with Some (_, h) -> Some (Gexpr.fold h) | None -> None))
       (Some e) loops in
   let nonneg (e : Gexpr.idx) =
-    let t, c = Sysc_lin.exact (Gexpr.fold e) in
+    let t, c = Exact_forms.exact (Gexpr.fold e) in
     c >= 0 && List.for_all (fun (v, k) -> k >= 0 && String.length v > 0 && v.[0] <> '(') t in
   (* One answer per (group, index, enclosing loops): expanded templates repeat
      the same element indices many times. *)
@@ -546,7 +546,7 @@ let group_bounds (u : unit_) : string list =
      in the binder v with coefficient c >= 0, then on a nonempty loop
      e(v) <= e(hi - 1) = e(hi) - c; with a negative coefficient e(v) <= e(lo).
      Summing the slacks, e + 1 <= w follows from e_k + 1 <= w + (sum of c),
-     checked as a polynomial inequality (Sysc_lin.geq).  No truncated
+     checked as a polynomial inequality (Polynomial_forms.geq).  No truncated
      subtraction is ever formed. *)
   let linear_route loops w e =
     let rec go e slack = function
@@ -554,13 +554,13 @@ let group_bounds (u : unit_) : string list =
       | (v, lo, hi) :: rest ->
           if not (List.mem v (expr_vars e)) then go e slack rest
           else
-            let t, _ = Sysc_lin.exact (Gexpr.fold e) in
-            (* v may occur only where Sysc_lin.exact reads the index linearly *)
+            let t, _ = Exact_forms.exact (Gexpr.fold e) in
+            (* v may occur only where Exact_forms.exact reads the index linearly *)
             let rec linear_only (x : Gexpr.idx) = match x with
               | Gexpr.Lit _ | Gexpr.Var _ -> true
               | Gexpr.Add (a, b) -> linear_only a && linear_only b
               | Gexpr.Mul (Gexpr.Lit _, a) | Gexpr.Mul (a, Gexpr.Lit _) -> linear_only a
-              | Gexpr.Sub (a, b) when Sysc_lin.sub_is_exact a b ->
+              | Gexpr.Sub (a, b) when Exact_forms.sub_is_exact a b ->
                   linear_only a && linear_only b
               | x -> not (List.mem v (expr_vars x)) in
             if not (linear_only (Gexpr.fold e)) then None
@@ -570,13 +570,13 @@ let group_bounds (u : unit_) : string list =
               else go (Gexpr.fold (Gexpr.subst_idx [ (v, lo) ] e)) slack rest in
     match go e 0 loops with
     | None -> false
-    | Some (ek, slack) -> Sysc_lin.geq (Gexpr.Add (w, Gexpr.Lit slack)) (Gexpr.Add (ek, Gexpr.Lit 1)) in
+    | Some (ek, slack) -> Polynomial_forms.geq (Gexpr.Add (w, Gexpr.Lit slack)) (Gexpr.Add (ek, Gexpr.Lit 1)) in
   (* A presence loop `for p < 1 - (1 - (A - B))` runs only when B < A: an index e <= B of a
      group of width w >= A is in bounds inside it. *)
   let guarded loops w e =
     List.exists (fun (_, lo, hi) -> match Gexpr.fold lo, Gexpr.fold hi with
       | Gexpr.Lit 0, Gexpr.Sub (Gexpr.Lit 1, Gexpr.Sub (Gexpr.Lit 1, Gexpr.Sub (a, b))) ->
-          Sysc_lin.geq b e && Sysc_lin.geq w a
+          Polynomial_forms.geq b e && Polynomial_forms.geq w a
       | _ -> false) loops in
   (* Blocked: an index s * W + t, s a loop index over [0, S), of a group of width S * W, is in
      bounds when t < W is: s * W + t <= (S - 1) * W + W - 1.  Also (s + c) * W + t in a group of
@@ -595,8 +595,8 @@ let group_bounds (u : unit_) : string list =
         | _ -> None in
       match pick with
       | Some (v, c, hi, bw) when not (List.mem v (expr_vars bw))
-                              && (Sysc_lin.equal (Gexpr.Mul (hi, bw)) w && c = 0
-                                  || Sysc_lin.geq w (Gexpr.Mul (Gexpr.Add (hi, Gexpr.Lit c), bw))) ->
+                              && (Polynomial_forms.equal (Gexpr.Mul (hi, bw)) w && c = 0
+                                  || Polynomial_forms.geq w (Gexpr.Mul (Gexpr.Add (hi, Gexpr.Lit c), bw))) ->
           let rest = List.filter (fun t -> t != term) ts in
           let t = List.fold_left (fun acc x -> Gexpr.Add (acc, x)) (Gexpr.Lit 0) rest in
           let inner = List.filter (fun (x, _, _) -> x <> v) loops in
@@ -611,7 +611,7 @@ let group_bounds (u : unit_) : string list =
       | _ -> None in
     match split, Gexpr.fold e with
     | Some (s, bw), Gexpr.Add (a, b) ->
-        let at x t = List.exists (fun c -> Sysc_lin.equal x (Gexpr.Mul (Gexpr.Lit c, bw))) (List.init (s - 1) (fun c -> c + 1))
+        let at x t = List.exists (fun c -> Polynomial_forms.equal x (Gexpr.Mul (Gexpr.Lit c, bw))) (List.init (s - 1) (fun c -> c + 1))
                      && proved loops bw t in
         at a b || at b a
     | _ -> false
@@ -631,7 +631,7 @@ let group_bounds (u : unit_) : string list =
         | h -> [ h ] in
       List.exists (function
         | Gexpr.Sub (big, c) ->
-            Sysc_lin.geq (Gexpr.Add (Gexpr.Var v, c)) e && Sysc_lin.geq w big
+            Polynomial_forms.geq (Gexpr.Add (Gexpr.Var v, c)) e && Polynomial_forms.geq w big
         | _ -> false) sides) loops
   and proved loops w e =
     linear_route loops w e || guarded loops w e || sub_bound loops w e || blocked loops w e
@@ -642,7 +642,7 @@ let group_bounds (u : unit_) : string list =
         match Gexpr.fold m, Gexpr.fold w with
         | Gexpr.Lit a, Gexpr.Lit b -> a + 1 <= b
         | _ -> nonneg (Gexpr.Sub (w, Gexpr.Add (m, Gexpr.Lit 1)))
-               && Sysc_lin.equal (Gexpr.Add (Gexpr.Sub (w, Gexpr.Add (m, Gexpr.Lit 1)), Gexpr.Add (m, Gexpr.Lit 1))) w in
+               && Polynomial_forms.equal (Gexpr.Add (Gexpr.Sub (w, Gexpr.Add (m, Gexpr.Lit 1)), Gexpr.Add (m, Gexpr.Lit 1))) w in
   let check ctx loops q = match q with
     | QG (g, e) -> (match Hashtbl.find_opt widths g with
         | None -> ()

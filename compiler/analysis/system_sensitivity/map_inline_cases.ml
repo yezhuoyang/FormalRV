@@ -19,10 +19,10 @@ let inner = gadget "inner" ["n";"rec"]
       CSeq(CMeasure(Add(Mul(Lit 3,v "i"),Lit 2),Add(v "rec",v "i")),
         CCif(Add(v "rec",v "i"),CX_(Mul(Lit 3,v "i")))))))
 let extract file args =
-  let options={Source_events.unitary_options with unitary_only=false} in
-  let out=Source_events.extract options ~arrays:(fun _ _ -> None) file
-    ~gadget:"mapped" ~arguments:(List.map (fun n -> Source_events.Value n) args) in
-  Array.map (fun (e:Source_events.event) -> e.gate,e.quantum,e.reads,e.writes) out.events
+  let options={Prog_events.unitary_options with unitary_only=false} in
+  let out=Prog_events.extract options ~arrays:(fun _ _ -> None) file
+    ~gadget:"mapped" ~arguments:(List.map (fun n -> Event_index.Value n) args) in
+  Array.map (fun (e:Prog_events.event) -> e.gate,e.quantum,e.reads,e.writes) out.events
 let refuses label f =
   match f () with _ -> failwith ("map-inline: did not refuse " ^ label)
   | exception Map_inline.Refused _ -> ()
@@ -76,7 +76,7 @@ let () =
       (fun p->Embed(Var "delegationOffset",p))] in
     let compare_shapes rotations delegate =
       let core,_,_=Ppmc.rots_to_ppm_from(Lit 0)(Lit 0)rotations in
-      let items=Rules1.flatten_items core in
+      let items=Measurement_lowering.flatten_items core in
       let left=List.fold_left(fun a b->App(a,b)) Nop items in
       List.iter(fun wrap->
         let source p={empty_file with prog_body=Some(wrap p)} in
@@ -200,11 +200,11 @@ let () =
   let entry_events file n =
     let p=List.hd file.fprograms in
     let wrapper=gadget "entry_events" ["fixed"] p.pbody in
-    let options={Source_events.unitary_options with unitary_only=false} in
-    let out=Source_events.extract options ~arrays:(fun _ _->None)
+    let options={Prog_events.unitary_options with unitary_only=false} in
+    let out=Prog_events.extract options ~arrays:(fun _ _->None)
       {file with fgadgets=wrapper::file.fgadgets} ~gadget:"entry_events"
-      ~arguments:[Source_events.Value n] in
-    Array.map(fun(e:Source_events.event)->e.gate,e.quantum,e.reads,e.writes)out.events in
+      ~arguments:[Event_index.Value n] in
+    Array.map(fun(e:Prog_events.event)->e.gate,e.quantum,e.reads,e.writes)out.events in
   for depth=0 to 5 do
     let expanded,r=Map_inline.apply ~entry_plan:(plan depth)
       ~preconditions:(requirements depth)entry_file in
@@ -417,11 +417,11 @@ let () =
     ["pnPhase";"powerProduct";"powerProductRelease"])pinnacle.fgadgets in
   let phase_file={pinnacle with fgadgets=leaves;fprograms=[]} in
   let rows file name arguments =
-    let result=Source_events.extract
-      {Source_events.unitary_options with unitary_only=false}
+    let result=Prog_events.extract
+      {Prog_events.unitary_options with unitary_only=false}
       ~arrays:(fun _ _->None)file ~gadget:name
-      ~arguments:(List.map(fun n->Source_events.Value n)arguments) in
-    Array.map(fun(e:Source_events.event)->e.gate,e.quantum,e.reads,e.writes)result.events in
+      ~arguments:(List.map(fun n->Event_index.Value n)arguments) in
+    Array.map(fun(e:Prog_events.event)->e.gate,e.quantum,e.reads,e.writes)result.events in
   let low=Div(v "w",Lit 2) and high=Sub(v "w",Div(v "w",Lit 2)) in
   let reference=gadget "phase_reference" ["w";"addr";"pp"]
     (CSeq(CCall("powerProduct",[low;v "addr";v "pp"],map_id),

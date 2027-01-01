@@ -12,7 +12,7 @@ let guard_tag = "runtime_guard_records"
    a plain sum: both sides of a product of two expressions with variables, and
    everything under a power, a quotient, a remainder, a table index, a
    comparison or a bounded sum. A cell moves with a placement only through
-   sums, differences and products by a number (Source_events.Moved), so these
+   sums, differences and products by a number (Event_index.Moved), so these
    are keyed by their values, like the variables that decide events. *)
 let rec rigid_vars (e : Gexpr.idx) : string list =
   let vars = Sysc_ir.expr_vars in

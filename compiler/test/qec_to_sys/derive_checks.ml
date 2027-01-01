@@ -58,21 +58,21 @@ let bandwidth5_machine = String.concat ""
   ; "decoder_latency_ns: 12000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }\n" ]
 
 let compile qec machine_text point =
-  Sysc.point := Some point;
+  Parameter_point.point := Some point;
   let machine = Sysc_machine.of_text machine_text in
   check "the machine text is the canonical one"
-    (machine_text = Sysc.canonical_machine ~inputs:(Sysc.machine_inputs machine_text) machine);
+    (machine_text = Machine_text.canonical_machine ~inputs:(Machine_text.machine_inputs machine_text) machine);
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "derive-contracts" ]
-      ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine ~spec_text:"" (Qec_text_input.parse qec) in
-  (out, Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file, out.Sysc.report)
+      ~machine_inputs:(Machine_text.machine_inputs machine_text) ~machine ~spec_text:"" (Qec_text_input.parse qec) in
+  (out, Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file, out.Compile_output.report)
 
 let switches v = Unix.putenv "SYSC_QUBITS_CHECK" v; Unix.putenv "SYSC_BOX_CHECK" v
 
 (* in the finished listing: the instances that share another's walk, the loops whose trips are alike *)
-let shared (out : Sysc.output) machine_text point : int * int =
-  let f = out.Sysc.file in
+let shared (out : Compile_output.output) machine_text point : int * int =
+  let f = out.Compile_output.file in
   let c = Q.make ~params:(List.map (fun (k, v) -> (k, Sysc_box.point v)) point) ~patch:None
-      ~hold:(Sysc.op_hold (Sysc_machine.of_text machine_text)) f.Sys_ast.gadgets in
+      ~hold:(Gadget_qubits.op_hold (Sysc_machine.of_text machine_text)) f.Sys_ast.gadgets in
   ignore (Q.derive c ~roots:[] ~footprint:(fun _ -> None) ~fixed:(fun _ -> None) ~data_register:None
             f.Sys_ast.gadgets f.Sys_ast.body);
   let instances = Hashtbl.fold (fun (name, box) _ n ->

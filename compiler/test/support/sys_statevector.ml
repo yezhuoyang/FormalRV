@@ -5,6 +5,7 @@
 open Formalrv_compile
 open Gexpr
 open Sys_ast
+open Sys_census
 
 module C = Complex
 
@@ -272,11 +273,11 @@ let factories n = List.map2 (fun name outputs -> Printf.sprintf
 
 (* The staged compiler's listing of a `.qec` program at a parameter point. *)
 let compile ?(opts = []) ?(point = []) ?machine (qec : Qec_ast.qec_file) =
-  Sysc.point := Some point;
+  Parameter_point.point := Some point;
   let text = match machine with
     | Some text -> text | None -> machine_text (factories (List.hd qec.codes).Code.n) in
-  (Sysc.compile ~maintain:false ~opts:("derive-contracts" :: opts) ~machine_inputs:(Sysc.machine_inputs text)
-     ~machine:(Sysc_machine.of_text text) ~spec_text:"" qec).Sysc.file
+  (Sysc.compile ~maintain:false ~opts:("derive-contracts" :: opts) ~machine_inputs:(Machine_text.machine_inputs text)
+     ~machine:(Sysc_machine.of_text text) ~spec_text:"" qec).Compile_output.file
 
 (* The message with which the staged compiler refuses the program. *)
 let refusal ?opts ?point ?machine qec = match compile ?opts ?point ?machine qec with

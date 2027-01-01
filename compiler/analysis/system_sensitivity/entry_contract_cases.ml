@@ -61,12 +61,12 @@ let compare_expansion label original wrapped entry =
   let bindings = match wrapped.body with
     | Qec_ast.Call (name,args) when name=entry ->
         (match Qec_call_arguments.project_identity entry_gadget.gformals args with
-         | Ok bindings -> List.map (fun (name,value) -> Sysc_expand.rename_formal name,value) bindings
+         | Ok bindings -> List.map (fun (name,value) -> Expand_env.rename_formal name,value) bindings
          | Error why -> failwith (label ^ ": entry ABI: " ^ why))
     | _ -> failwith (label ^ ": top-level entry must be exactly one unconditional call") in
   let expected = Sysc_ir.map_idx_prog Gexpr.fold (unit_named "program" original_ir).ubody in
   let actual = Sysc_ir.map_idx_prog Gexpr.fold
-      (Sysc_opt.subst_prog bindings (unit_named entry wrapped_ir).ubody) in
+      (Unit_rewrites.subst_prog bindings (unit_named entry wrapped_ir).ubody) in
   if actual <> expected then begin
     Printf.eprintf "%s: original expansion\n%s\nwrapped expansion\n%s\n%!" label
       (String.concat "\n" (Sysc_ir.prog_lines "  " expected))

@@ -172,11 +172,11 @@ let () =
     "  for 0 <= outer < 2:\n    for 0 <= inner < j:\n      measure Z data[0] -> c[outer+inner]\n      measure Z data[0] -> c[outer+inner+1]\n" ^ read "i")
     (List.filter (fun env -> List.assoc "j" env <= 2) values) 512;
   (* A loop export's binder is renamed before the caller's actuals are substituted. *)
-  let entry : Rules1.cexport =
+  let entry : Lowering_context.cexport =
     {esrc=Var "trip";esrc_reg=Qppm_ast.C;emaybe_written=false;eopaque=false;
      eunsupported_escape=None;ebnd=Some("trip",Lit 0,Lit 4);
      eband={lo=Var "trip";hi=Add(Var "trip",Lit 2)};edepth=1} in
-  let renamed=Rules1.protect_export_binder ["input",Var "trip"] (Lit 0) entry in
+  let renamed=Record_exports.protect_export_binder ["input",Var "trip"] (Lit 0) entry in
   (match renamed.ebnd with Some(name,_,_) -> check "capture-safe export binder"
       (name<>"trip" && renamed.esrc=Var name)
     | None -> failwith "lost producer binder");

@@ -50,18 +50,18 @@ let () =
       incr cases
     done done done
   done done done;
-  let entry : Rules1.cexport =
+  let entry : Lowering_context.cexport =
     {esrc=Var "i"; esrc_reg=Qppm_ast.C; emaybe_written=false; eopaque=false;
      eunsupported_escape=None; ebnd=Some("i",Var "i",Lit 5);
      eband={lo=Add(Var "rv_export0",Var "i");hi=Add(Var "i",Lit 2)};edepth=2} in
   let actuals = ["b",Var "i";"rv_export1",Lit 7] in
-  let renamed = Rules1.protect_export_binder actuals (Var "rv_export2") entry in
+  let renamed = Record_exports.protect_export_binder actuals (Var "rv_export2") entry in
   require "freshness includes template, actuals, formal keys and caller base"
     (renamed.ebnd = Some("rv_export3",Var "i",Lit 5));
   require "rename only the bound occurrences"
     (renamed.esrc = Var "rv_export3" &&
      renamed.eband.lo = Add(Var "rv_export0",Var "rv_export3"));
   require "noncapturing exports retain their syntax"
-    (Rules1.protect_export_binder [] (Lit 0) entry = entry);
+    (Record_exports.protect_export_binder [] (Lit 0) entry = entry);
   Printf.printf "call export capture: actual regression, %d placements and fresh-binder controls passed\n"
     !cases

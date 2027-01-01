@@ -29,12 +29,12 @@ let machine qubits = String.concat ""
   ; "pauli_frame_update_ns: 40 ns }\n" ]
 
 let compile qubits =
-  Sysc.point := Some [ ("n", 5) ];
+  Parameter_point.point := Some [ ("n", 5) ];
   let text = machine qubits in
   let m = Sysc_machine.of_text text in
   try
     ignore (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "derive-contracts" ]
-              ~machine_inputs:(Sysc.machine_inputs text) ~machine:m ~spec_text:"" (Qec_text_input.parse qec));
+              ~machine_inputs:(Machine_text.machine_inputs text) ~machine:m ~spec_text:"" (Qec_text_input.parse qec));
     None
   with Sysc_ir.Refused msg -> Some msg
 

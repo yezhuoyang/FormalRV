@@ -11,7 +11,7 @@ largest one. Take `i = 0, 1, 2, 3`:
 | `i % 3` | 0, 1, 2, 0 | 1 | 3 |
 
 The compiler bounds each index over the whole range of the loop, without running through the iterations
-([`totals_env`](../../../compiler/lib/syntax/sys_ast.ml)). It refuses an index that it cannot bound. The bound
+([`totals_env`](../../../compiler/lib/syntax/sys/sys_ast.ml)). It refuses an index that it cannot bound. The bound
 can be too large, and a loop that turns out to be empty can still add to it.
 
 ## The listings by hand

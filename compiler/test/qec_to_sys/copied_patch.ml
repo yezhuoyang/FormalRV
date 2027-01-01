@@ -1,7 +1,7 @@
 (* S11: an encoded block allocated in a copied loop body is still printed as a patch.
    `peel-first` and `presence-split` rename the groups of the copy they make (`<g>#peelN`,
    `<g>#splitN`).  P5 tags a request `patch` when P2 recorded its group as an encoded block
-   (`Sysc_expand.port_groups`), and reads a copy's group through `Sysc_ir.group_origin`: without
+   (`Expand_env.port_groups`), and reads a copy's group through `Sysc_ir.group_origin`: without
    that the copy's block was a plain request (Gidney2025's `gidneyCompare`: 10 of its 20 blocks),
    which the VM does not charge as a maintained block and the round-block check does not see as
    held.  Controls: a group P2 did not record is not tagged, copied or not; nothing is without
@@ -40,10 +40,10 @@ let () =
   check "the peeled copy's block is a renamed group"
     (List.exists (fun g -> g <> "p1" && group_origin g = "p1") defined && List.mem "p1" defined);
   let placed ~maintain ~recorded =
-    Sysc_expand.port_groups := (if recorded then [ ("u", "p1") ] else []);
+    Expand_env.port_groups := (if recorded then [ ("u", "p1") ] else []);
     let r = Sysc_alloc.file ~maintain ~qec_syn:(Lit 0) ~qec_rec:(Lit 0)
         [ { uname = "u"; uformals = [ "n" ]; ubody = peeled; uprogram = false } ] in
-    Sysc_expand.port_groups := [];
+    Expand_env.port_groups := [];
     flags (List.hd r.Sysc_alloc.aunits).ubody in
   let blocks l = List.filter (fun (n, _) -> n = "625") l and plain l = List.filter (fun (n, _) -> n = "7") l in
   let on = placed ~maintain:true ~recorded:true in

@@ -186,7 +186,7 @@ let () =
       with Sys_text_input.Parse_error (l, m) -> Printf.eprintf "sys_stim: %s:%d: %s\n" listing l m; exit 1 in
     let units = match rest with
       | [ "--units" ; names ] -> let l = String.split_on_char ',' names in fun n -> List.mem n l
-      | [] -> Sysc_expand.is_round_helper
+      | [] -> Expand_env.is_round_helper
       | _ -> usage () in
     let cs = Context_census.census ~env:parsed.file.witness parsed.file ~raw ~units in
     let interval = function

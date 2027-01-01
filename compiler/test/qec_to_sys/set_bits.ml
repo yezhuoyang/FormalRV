@@ -1,4 +1,4 @@
-(* `set-bits` (Sysc_schedule.selected_bit; off by default; Pinnacle F22).
+(* `set-bits` (Loop_clocks.selected_bit; off by default; Pinnacle F22).
 
    A table word written bit by bit, `for j < 8: if (T[0] >> j) % 2 = 1: CX(q[0], q[1 + j])`, at a point that gives
    T entry by entry.  Checked:
@@ -58,11 +58,11 @@ let spec_text =
 let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "route-rounds"; "local-rounds"; "colour-rounds";
                "pack-loops"; "adaptive-pitch"; "independent-trips"; "trip-clocks" ]
 let compile ~table text opts =
-  Sysc.point_tables := [ ("T", [| table |]) ];
-  Fun.protect ~finally:(fun () -> Sysc.point_tables := []) @@ fun () ->
+  Parameter_point.point_tables := [ ("T", [| table |]) ];
+  Fun.protect ~finally:(fun () -> Parameter_point.point_tables := []) @@ fun () ->
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse text) in
-  Sys_ast.render out.Sysc.file
+  Sys_render.render out.Compile_output.file
 
 let lines s = String.split_on_char '\n' s
 (* the loop over the word's bits, as printed *)
@@ -73,10 +73,10 @@ let () =
   let open Gexpr in
   let bit = Mod (Div (Arr ("T", Lit 0), Pow (Lit 2, Var "j")), Lit 2) in
   let upper = function Var "j" -> Some 7 | _ -> None in
-  let sel ?(upper = upper) e = Sysc_schedule.selected_bit ~upper e in
-  Hashtbl.replace Sysc_schedule.point_tables "T" [| 129 |];
+  let sel ?(upper = upper) e = Loop_clocks.selected_bit ~upper e in
+  Hashtbl.replace Loop_clocks.point_tables "T" [| 129 |];
   check "off: no selector is read through a bits table" (sel bit = None);
-  Sysc_schedule.set_bits := true;
+  Loop_clocks.set_bits := true;
   check "a bit of a point table: its bits table at the bit's index"
     (sel bit = Some (fold (Arr ("rvBits_T_8", Var "j"))));
   check "the bits table: entry k is bit k of T[0] = 129"
@@ -86,8 +86,8 @@ let () =
     (sel (Mod (Div (Arr ("U", Lit 0), Pow (Lit 2, Var "j")), Lit 2)) = None);
   check "a selector that is no bit test is left alone" (sel (Mod (Arr ("T", Lit 0), Lit 3)) = None);
   check "an index with no upper bound is left alone" (sel ~upper:(fun _ -> None) bit = None);
-  Sysc_schedule.set_bits := false;
-  Hashtbl.reset Sysc_schedule.point_tables
+  Loop_clocks.set_bits := false;
+  Hashtbl.reset Loop_clocks.point_tables
 
 (* the compiled write *)
 let () =

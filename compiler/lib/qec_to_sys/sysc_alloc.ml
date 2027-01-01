@@ -47,8 +47,8 @@ let tick r f x = let t0 = Unix.gettimeofday () in let y = f x in r := !r +. (Uni
    copy of their group's base each) *)
 let exact (e : idx) : idx =
   let e = tick t_fold fold_shared e in
-  let e = tick t_simp (Sysc_lin.simplify_exact ~fold:fold_shared) e in
-  tick t_norm (Sysc_lin.normalize ~limit:128 ~fold:fold_shared ~share:true) e
+  let e = tick t_simp (Polynomial_forms.simplify_exact ~fold:fold_shared) e in
+  tick t_norm (Polynomial_forms.normalize ~limit:128 ~fold:fold_shared ~share:true) e
 (* While a self-recursive unit is laid out, the presences of its rank (its step and
    base-case guards) stay exact: the recurrence W(r) >= A + k W(r-1) bounds the layout only
    if the guard not taken reserves nothing (a guard charged at its bound puts the base case
@@ -65,7 +65,7 @@ let zero = { w_anc = Lit 0; w_is = Lit 0; w_ic = Lit 0 }
 let wmax (a : idx) (b : idx) : idx =
   match fold a, fold b with
   | Lit x, Lit y -> Lit (max x y)
-  | x, y -> if Sysc_lin.geq x y then x else if Sysc_lin.geq y x then y else exact (Add (x, y))
+  | x, y -> if Polynomial_forms.geq x y then x else if Polynomial_forms.geq y x then y else exact (Add (x, y))
 let add a b = { w_anc = exact (Add (a.w_anc, b.w_anc)); w_is = exact (Add (a.w_is, b.w_is));
                 w_ic = exact (Add (a.w_ic, b.w_ic)) }
 let map f a = { w_anc = f a.w_anc; w_is = f a.w_is; w_ic = f a.w_ic }
@@ -154,7 +154,7 @@ let analyze_recursion (u : unit_) : recursion option =
       if k > 2 then refuse "gadget `%s`: %d self calls per level; only one or two are solved" u.uname k;
       let decreases f = List.for_all (fun (args, _) ->
         List.length args = List.length u.uformals &&
-        Sysc_lin.equal (List.assoc f (List.combine u.uformals args)) (Sub (Var f, Lit 1))) calls in
+        Polynomial_forms.equal (List.assoc f (List.combine u.uformals args)) (Sub (Var f, Lit 1))) calls in
       match List.find_opt decreases u.uformals with
       | None -> refuse "gadget `%s`: no formal decreases by one at every self call" u.uname
       | Some rank -> Some { rank; children = k }
@@ -168,7 +168,7 @@ let solve_recursion (t : table) (u : unit_) (r : recursion) : widths =
   let mentioned = List.concat_map expr_vars [ local.w_anc; local.w_is; local.w_ic ] in
   List.iter (fun (args, _) ->
     List.iter2 (fun f a ->
-      if List.mem f mentioned && not (Sysc_lin.equal a (Var f)) then
+      if List.mem f mentioned && not (Polynomial_forms.equal a (Var f)) then
         refuse "gadget `%s`: a self call changes `%s`, which its per-level width depends on" u.uname f)
       u.uformals args) (self_calls u);
   let levels = match r.children with
@@ -193,7 +193,7 @@ let base_of (pl : place) (g : string) : idx =
 
 let subst_bases (pl : place) (e : idx) : idx =
   let env = List.filter_map (fun v ->
-    if Sysc_expand.is_base_var v then Some (v, base_of pl (Sysc_expand.group_of_base_var v)) else None)
+    if Expand_env.is_base_var v then Some (v, base_of pl (Expand_env.group_of_base_var v)) else None)
     (expr_vars e) in
   if env = [] then e else fold_shared (subst_idx env e)
 
@@ -317,16 +317,16 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
   Hashtbl.reset recursions;
   let t = { widths_of = Hashtbl.create 16; formals_of = Hashtbl.create 16; framed = Hashtbl.create 16 } in
   List.iter (fun u ->
-    Hashtbl.replace t.framed u.uname (not u.uprogram && not (Sysc_expand.is_local_helper u.uname));
+    Hashtbl.replace t.framed u.uname (not u.uprogram && not (Expand_env.is_local_helper u.uname));
     Hashtbl.replace t.formals_of u.uname u.uformals) units;
   (* the encoded blocks P2 recorded, (unit, group), looked up once per request or release *)
   let ports = Hashtbl.create 1024 in
-  List.iter (fun k -> Hashtbl.replace ports k ()) !Sysc_expand.port_groups;
+  List.iter (fun k -> Hashtbl.replace ports k ()) !Expand_env.port_groups;
   let placed = List.map (fun u ->
-    let helper = Sysc_expand.is_local_helper u.uname in
+    let helper = Expand_env.is_local_helper u.uname in
     let pl = { t; kinds = Hashtbl.create 16; bases = Hashtbl.create 16
-             ; qsyn = (if List.mem Sysc_expand.qec_syn_frame u.uformals then Var Sysc_expand.qec_syn_frame else Lit 0)
-             ; qrec = (if List.mem Sysc_expand.qec_rec_frame u.uformals then Var Sysc_expand.qec_rec_frame else Lit 0)
+             ; qsyn = (if List.mem Expand_env.qec_syn_frame u.uformals then Var Expand_env.qec_syn_frame else Lit 0)
+             ; qrec = (if List.mem Expand_env.qec_rec_frame u.uformals then Var Expand_env.qec_rec_frame else Lit 0)
              ; local_helper = helper
              (* a copy of a loop body (`peel-first`, `presence-split`) holds renamed groups: an
                 encoded block of the copy is one too (S11: printed without `patch`, the VM does
@@ -376,7 +376,7 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
   { aunits = List.map fst placed; unit_widths = List.map snd placed }
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   t_simp := 0.0;

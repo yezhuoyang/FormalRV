@@ -1,5 +1,7 @@
 ; Decision procedures the stages share: linear forms, the prover of index equalities and inequalities,
 ; intervals, the stabilizer tableau, Pauli rows over GF(2), certificates of transversal gates.
+(include_subdirs unqualified)
+
 (library
  (name formalrv_algebra)
  (libraries formalrv_expr formalrv_syntax unix zarith)

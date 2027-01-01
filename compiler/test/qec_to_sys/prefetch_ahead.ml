@@ -111,15 +111,15 @@ module Str_subst = struct
 end
 let extra = ref []
 let compile ?(machine_text = machine_text) file =
-  Sysc.point := Some [ ("n", 6) ];
+  Parameter_point.point := Some [ ("n", 6) ];
   let machine = Sysc_machine.of_text machine_text in
   Sysc.compile ~maintain:false ~keep_ir:false ~opts:(base @ !extra)
-      ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine ~spec_text:""
+      ~machine_inputs:(Machine_text.machine_inputs machine_text) ~machine ~spec_text:""
       (Qec_text_input.parse (strip (Qec_print.render file)))
 let write path text = let oc = open_out_bin path in output_string oc text; close_out oc
 let fails = ref 0
 let check what ok = if ok then Printf.printf "ok   %s\n" what else (incr fails; Printf.printf "FAIL %s\n" what)
-let render (out : Sysc.output) = Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
+let render (out : Compile_output.output) = Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file
 (* compile, write the listing for the VM when asked, and give the program's runtime *)
 let run ?machine_text tag file =
   let out = match machine_text with Some m -> compile ~machine_text:m file | None -> compile file in

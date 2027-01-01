@@ -423,7 +423,7 @@ let extraction_round ~name g : Sysc_ir.unit_ =
   let instructions=List.mapi(fun j op ->
     let group="pinnacle_check_"^string_of_int j in
     [Def(group,Gexpr.Lit 1,GPhys);
-     Sysc_expand.check_circuit ~anc:(QG(group,Gexpr.Lit 0))
+     Expand_checks.check_circuit ~anc:(QG(group,Gexpr.Lit 0))
        ~dq:(fun i->QD(Gexpr.Lit i)) ~out:(BA(Syn,Gexpr.Lit j,Gexpr.Lit 1)) op]) checks |> List.concat in
   {uname=name;uformals=[];uprogram=true;ubody=seq_all instructions}
 
@@ -494,7 +494,7 @@ let seed_measurement ~name ~rounds g : Sysc_ir.unit_ =
   let check_body=List.mapi(fun j op ->
     let group="pinnacle_check_"^string_of_int j in
     seq_all[Def(group,Lit 1,GPhys);
-      Sysc_expand.check_circuit ~anc:(QG(group,Lit 0)) ~dq ~out:(syndrome j) op])checks |> seq_all in
+      Expand_checks.check_circuit ~anc:(QG(group,Lit 0)) ~dq ~out:(syndrome j) op])checks |> seq_all in
   let split=List.init edges(fun e->Op(Meas(Sys_ast.BZ,QG("pinnacle_edges",Lit e),
     BI("pinnacle_split",Lit e,Lit 1)))) in
   let corrections=List.mapi(fun e p ->
@@ -585,7 +585,7 @@ let check_seed_measurement ~rounds g (u : Sysc_ir.unit_) =
     done;
     let op=List.nth checks j in
     chunk,anc,List.map(fun(q,p)->dq q,p)op.Code.sites,op.negative)chunks in
-  let measured_rows=Sysc_templates.check_window {Sysc_expand.wc_unit=u.uname;wc_name="PinnacleSeed";
+  let measured_rows=Window_templates.check_window {Expand_windows.wc_unit=u.uname;wc_name="PinnacleSeed";
     wc_rows=rows;wc_layered=false} in
   let frame=split_frame g in
   check_split_frame g {frame with corrections=Array.to_list actual_corrections};
@@ -602,7 +602,7 @@ let schedule_physical_unit ~machine ~data_qubits u =
   let batch_limit=match Ancilla_prepare.capacity ~qubits_per_us:machine.Sysc_machine.ancilla_bw
       ~latency_ns:machine.Sysc_machine.reset_ns with
     | Ok n when n>0->n | _->invalid_arg "Pinnacle extraction preparation capacity" in
-  let ctx={Sysc_schedule.m=machine;spans=Hashtbl.create 1;formals=Hashtbl.create 1;
+  let ctx={Service_demand.m=machine;spans=Hashtbl.create 1;formals=Hashtbl.create 1;
            batch_limit;helper=false;counter=0} in
   Sysc_schedule.unit_ ctx ~budget:(Some(machine.Sysc_machine.qubits-data_qubits))
     (List.hd placed.Sysc_alloc.aunits)

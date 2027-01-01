@@ -21,7 +21,7 @@
 open Gexpr
 open Prog
 
-(* §1.  Names.  [!ctl!g] is the controlled twin of [g]. *)
+(* Names.  [!ctl!g] is the controlled twin of [g]. *)
 
 let ctl_prefix = "!ctl!"
 let ctl_name (n : string) : string = ctl_prefix ^ n
@@ -35,7 +35,7 @@ let cw_param = "__cw"
 
 let anc_param = "__anc"
 
-(* §2.  The slot table.
+(* The slot table.
 
    It cannot be a formula off the declared widths, and `FormalRV/Descent/CtrlGadget.lean` says
      why: a `.prog`'s `[q: …]` is a conservative bound and the bounds do not nest —
@@ -58,7 +58,7 @@ let slots (n : string) : ctl_slots =
     ever one layer to serve. *)
 let outer_anc : gexpr = Add (Add (Var "m", Mul (Lit 4, bits_e)), Lit 7)
 
-(* §3.  The gate spellings the controlled Hadamard needs.
+(* The gate spellings the controlled Hadamard needs.
 
    `Rz q k` is the *negative* standard rotation (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`): it puts
      `exp(-i·π/2^k)` on |1>, so `Rz q 0` is `Z`, `Rz q 1` is `S†`, `Rz q 2` is `T†`.
@@ -84,7 +84,7 @@ let ry_neg_c (q : gexpr) : circ =
 let ctrl_h (cw : gexpr) (q : gexpr) : circ =
   CSeq (CSeq (ry_neg_c q, CCtrl (cw, CRz (q, Lit 0))), ry_pos_c q)
 
-(* §4.  Map recognisers. *)
+(* Map recognisers. *)
 
 let is_id (m : mapx) : bool = m = map_id
 
@@ -99,7 +99,7 @@ let shift_offset_of (m : mapx) : gexpr option =
   | MGen (Add (e, Var v)) -> if v = idx_var then Some e else None
   | _ -> None
 
-(* §5.  The body rule — `ctrlOneG`. *)
+(* The body rule — `ctrlOneG`. *)
 
 let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
   match c with
@@ -159,7 +159,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
      refused because nesting is peeled bottom-up before this function sees it. *)
   | CMeasure _ | CCif _ | CCifPar _ | CCtrl _ | CEmbed _ -> None
 
-(* §6.  Structural predicates. *)
+(* Structural predicates. *)
 
 let rec has_ctrl (c : circ) : bool =
   match c with
@@ -199,7 +199,7 @@ let rec ctrl_callees (c : circ) : string list =
   | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) -> ctrl_callees b
   | _ -> []
 
-(* §7.  Twinning and its closure. *)
+(* Twinning and its closure. *)
 
 let twin (d : gadget_decl) : gadget_decl option =
   match ctrl_one (Var anc_param) (Var cw_param) d.dbody with
@@ -238,7 +238,7 @@ let rec ctl_close (genv : gadget_decl list) (fuel : int) (names : string list) :
             | None -> None
             | Some t -> ctl_close (t :: genv) (fuel - 1) (called_names d.dbody @ ns)))
 
-(* §8.  The top-level pass — `elimCtrlG`. *)
+(* The top-level pass — `elimCtrlG`. *)
 
 let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
   match c with
@@ -271,7 +271,7 @@ let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
   | CEmbed (o, b) -> if ctrl_ppm_ready b then Some (CEmbed (o, b)) else None
   | leaf -> Some leaf
 
-(* §9.  The driver, over a whole parsed `.prog`. *)
+(* The driver, over a whole parsed `.prog`. *)
 
 exception Refuse of string
 

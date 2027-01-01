@@ -85,7 +85,7 @@ together with phases or with several codes.
 ### P4. Streaming
 
 A table lookup uses its address qubits only as controls in the Z basis. Such a read does not need the stored
-qubit itself. The option `--opt stream-z` (`compiler/lib/qppm_passes/stream_z.ml`) rewrites it into
+qubit itself. The option `--opt stream-z` (`compiler/lib/qppm_passes/stream/stream_z.ml`) rewrites it into
 
 ```text
 split_z c -> h ;  the read with Z_c replaced by Z_h ;  erase_z_branch c <- h
@@ -189,7 +189,7 @@ distance under this schedule is not proved.
 | `code_phases.ml` | phases on a declaration, `phase=` on an extraction, and the refusals |
 | `phased_maintenance.ml` | the contract of each phase against its compiled round |
 | `merge_phase.ml` | merges that extract one phase, and the refusals |
-| `multicode_layout.ml`, `multicode_sys.ml` | symbolic layouts, and files with several codes down to `.sysprog` |
+| `layout/`, `multicode_sys.ml` | symbolic layouts, and files with several codes down to `.sysprog` |
 | `stream_z.ml` | windows, calls and moves that are rewritten, and reads that are kept with their reason |
 
 `FormalRV/Examples/CodePhases/ReaderPrinter.lean` checks the Lean reader and printer on codes with and without

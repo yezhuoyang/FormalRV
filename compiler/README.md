@@ -99,7 +99,7 @@ Optimizations are separate passes, off unless named. A pass changes cost only, e
   [`lib/qppm_to_qec/optional_passes.ml`](lib/qppm_to_qec/optional_passes.ml) defines. The `FORMALRV_*`
   environment variables that also select passes are deprecated, and the compiler reports each one it finds.
 - `qec_sys_staged --opt a,b` (comma-separated) selects scheduling and system options. They are listed in
-  `Sysc.optimizations` ([`lib/qec_to_sys/sysc.ml`](lib/qec_to_sys/sysc.ml)) and described in section 4.6a of
+  `Compile_options.optimizations` ([`lib/qec_to_sys/driver/compile_options.ml`](lib/qec_to_sys/driver/compile_options.ml)) and described in section 4.6a of
   [the design document](../docs/design/QEC_TO_SYS_PASSES.md). An unknown name is refused.
 
 For example, `fuse-hcxh` turns H·CX·H into one surgery CZ, `fuse-ccz` replaces seven π/8 injections by one CCZ

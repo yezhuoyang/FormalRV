@@ -1,5 +1,5 @@
 (* A clone-by-value copy's family members told apart by its source's distinctness clause
-   (`clone-requires`, Sysc_expand.members_injective), and `independent-decodes`.
+   (`clone-requires`, Expand_checks.members_injective), and `independent-decodes`.
 
    Beverland2022's lookup leaf writes the word's set bits as one family merge over
    `outBase + (pieceLen + 1)*((W - 1 - q)/gSep) + (W - 1 - q)%gSep`.  Its source `unaryQROMSegCoh` carries
@@ -44,21 +44,21 @@ let fan ?(hi = Var "W") p : Qec_ast.fan =
   ; ffactor = { lfam = "LogicData"; patch = p; logical = Lit 0; lkind = Qppm_ast.X; bound_depth = 0; lsel = None } }
 
 let injective ?(requires = clause) ?hi name p =
-  Hashtbl.reset Sysc_expand.unit_requires;
-  Hashtbl.replace Sysc_expand.unit_requires name (Requires.parse requires);
-  Sysc_expand.members_injective ~unit_name:name (fan ?hi p)
+  Hashtbl.reset Expand_env.unit_requires;
+  Hashtbl.replace Expand_env.unit_requires name (Requires.parse requires);
+  Expand_checks.members_injective ~unit_name:name (fan ?hi p)
 
 let () =
-  Sysc_expand.clone_requires := true;
+  Expand_checks.clone_requires := true;
   let g = fold (subst_idx [ ("m", index); ("posStride", Lit 1) ]
                   (Add (Var "posBase", Add (Mul (Var "segStride", Div (Var "m", Var "segLen")),
                                             Mul (Var "posStride", Mod (Var "m", Var "segLen")))))) in
-  let bound = Sysc_expand.bind_expression_formals (copy ()) (patch ()) g in
+  let bound = Expand_checks.bind_expression_formals (copy ()) (patch ()) g in
   let vars = Sysc_ir.expr_vars bound in
   check "the divisor and the coefficient are bound from the copy's patch"
     (not (List.mem "segLen" vars) && not (List.mem "segStride" vars) && List.mem "gSep" vars && List.mem "pieceLen" vars);
   check "a formal standing alone is left as it is" (List.mem "posBase" vars);
-  let wrong = Sysc_expand.bind_expression_formals (copy ~len:"123456" ()) (patch ()) g in
+  let wrong = Expand_checks.bind_expression_formals (copy ~len:"123456" ()) (patch ()) g in
   check "a wrong hash binds nothing it would expose" (List.mem "segLen" (Sysc_ir.expr_vars wrong) && List.mem "segStride" (Sysc_ir.expr_vars wrong));
   check "the members are distinct by the clause" (injective (copy ()) (patch ()));
   check "a wrong hash: not proved" (not (injective (copy ~len:"123456" ()) (patch ())));
@@ -67,9 +67,9 @@ let () =
   let wide = patch ~index:(index_of (Lit 16)) () in
   check "a copy of width 16 over its 16 members: distinct" (injective ~hi:(Lit 16) (copy ~width:"W_v16_" ()) wide);
   check "a copy whose name says width 8, over 16 members: not proved" (not (injective ~hi:(Lit 16) (copy ~width:"W_v8_" ()) wide));
-  Sysc_expand.clone_requires := false;
+  Expand_checks.clone_requires := false;
   check "the option off: not proved" (not (injective (copy ()) (patch ())));
-  Hashtbl.reset Sysc_expand.unit_requires
+  Hashtbl.reset Expand_env.unit_requires
 
 (* `independent-decodes` *)
 let machine_text = String.concat "" [
@@ -87,7 +87,7 @@ let listing opts =
   let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' (Qec_print.render r.Rules1.file))) in
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
-    (Qec_text_input.parse text)).Sysc.file
+    (Qec_text_input.parse text)).Compile_output.file
 
 (* the periods of the per-block decode loops (binder `rv_dec…`) *)
 let decode_periods (f : Sys_ast.sys_file) : idx list =
@@ -109,6 +109,6 @@ let () =
   check "with it they overlap: a period far below the decoder latency"
     (p_on <> [] && List.for_all (function Lit n -> n * 100 < 10000 | _ -> false) p_on);
   check "without parallel-decode the option changes nothing"
-    (Sys_ast.render (listing [ "pack-calls" ]) = Sys_ast.render (listing [ "pack-calls"; "independent-decodes" ]));
+    (Sys_render.render (listing [ "pack-calls" ]) = Sys_render.render (listing [ "pack-calls"; "independent-decodes" ]));
   if !fails > 0 then exit 1;
   print_endline "clone injective: copies' members told apart by the source's clause; independent decodes"

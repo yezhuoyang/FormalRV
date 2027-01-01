@@ -1,7 +1,11 @@
 open Formalrv_compile
 open Gexpr
 open Prog
-open Source_events
+open Event_index
+open Prog_events
+open Event_services
+open Ppm_events
+open Qec_events
 
 let require label condition = if not condition then failwith ("source events: " ^ label)
 let rejects label f = match f () with
@@ -258,8 +262,8 @@ let qec_cases () =
   let names=Hashtbl.create 8 and needs=ref [] in
   let placed body = qec_extract ~record_names:names ~cell_needs:needs ~unknown_tables:[] ~arrays:(fun _ _ -> None)
     ~classify:(fun ~template:_ _ -> 0) (file Skip)
-    ~segment:("run",["a",Known (Source_events.placed 0 1000);"b",Known (Source_events.placed 1 1000);
-      "r",Known (Source_events.rebased 1000);"k",Known (const 3)],body) ~gadget:"t" ~arguments:[] in
+    ~segment:("run",["a",Known (Event_index.placed 0 1000);"b",Known (Event_index.placed 1 1000);
+      "r",Known (Event_index.rebased 1000);"k",Known (const 3)],body) ~gadget:"t" ~arguments:[] in
   let cell_of (x : extraction) = Hashtbl.find_opt names x.events.(0).writes.(0) in
   let store i = Stmt (StoreSrc (Qppm_ast.C,i,SelSrc (Qppm_ast.C,Lit 0))) in
   require "a cell at a placement plus a number"

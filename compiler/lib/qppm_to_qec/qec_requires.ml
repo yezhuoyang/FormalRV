@@ -69,8 +69,8 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
   let placements = if placed then Requires.placement_binders source else [] in
   (* the placement variables of a spec, as the gadget's data base (when it has one) *)
   let placed_env (source_name : string) (ps : string list) (names : string list) : (string * Gexpr.idx) list =
-    if not (List.mem Qec_ast.data_base_formal names) then [] else
-    List.filter_map (fun v -> if List.mem v ps then None else Some (v, Gexpr.Var Qec_ast.data_base_formal))
+    if not (List.mem Qec_shift.data_base_formal names) then [] else
+    List.filter_map (fun v -> if List.mem v ps then None else Some (v, Gexpr.Var Qec_shift.data_base_formal))
       (Option.value ~default:[] (List.assoc_opt source_name placements)) in
   let global_env (ps : string list) : (string * Gexpr.idx) list =
     List.filter_map (fun (n, v) -> if List.mem n ps then None else Some (n, Gexpr.Lit v)) globals in

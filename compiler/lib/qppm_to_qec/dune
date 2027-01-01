@@ -1,5 +1,7 @@
 ; .qppm to .qec: the pass chain, the rule table R1, the surgery generators and the source analyses
 ; they run.
+(include_subdirs unqualified)
+
 (library
  (name formalrv_qppm_to_qec)
  (libraries formalrv_expr formalrv_syntax formalrv_algebra formalrv_inputs formalrv_qec_admission

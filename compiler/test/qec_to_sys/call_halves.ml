@@ -82,15 +82,15 @@ let rec calls : prog -> (string * int) list = function
   | Call (name, _, at) -> [ (name, match Gexpr.fold at with Gexpr.Lit n -> n | _ -> -1) ]
   | _ -> []
 
-let at o name = List.assoc name (calls o.Sysc.file.body)
+let at o name = List.assoc name (calls o.Compile_output.file.body)
 
 let () =
-  Sysc.point := Some [];
+  Parameter_point.point := Some [];
   let base = [ "derive-contracts"; "actual-services"; "pack-calls"; "pack-loops"; "pipeline-loops" ] in
   let text src wires = Pipeline_fixture.fresh_zero ~test (Pipeline_fixture.qec ~test ~wires src) in
   let h = text halves 22 in
   let serial = Pipeline_fixture.compile base h and split = Pipeline_fixture.compile (base @ [ "split-hulls" ]) h in
-  (match calls serial.Sysc.file.body, calls split.Sysc.file.body with
+  (match calls serial.Compile_output.file.body, calls split.Compile_output.file.body with
    | [ (_, 0); (_, t0) ], [ (_, 0); (_, t1) ] ->
        Printf.printf "power product halves: second call at %d ns without `split-hulls`, %d ns with it\n" t0 t1;
        check "without `split-hulls` the second half waits" (t0 > 0);
@@ -101,7 +101,7 @@ let () =
   let dyadic = base @ [ "split-hulls"; "dyadic-clocks"; "closed-spans" ] in
   let loose = Pipeline_fixture.compile dyadic h and exact = Pipeline_fixture.compile (dyadic @ [ "exact-clocks" ]) h in
   Pipeline_fixture.dump "halves exact" exact;
-  let span o = match calls o.Sysc.file.body with [ (_, 0); (_, 0) ] -> Pipeline_fixture.runtime o | _ -> check "two halves together" false; 0 in
+  let span o = match calls o.Compile_output.file.body with [ (_, 0); (_, 0) ] -> Pipeline_fixture.runtime o | _ -> check "two halves together" false; 0 in
   let l = span loose and e = span exact in
   Printf.printf "power product with dyadic level clocks: %d ns, with `exact-clocks` %d ns\n" l e;
   check "the exact clock has no idle tail" (e < l);

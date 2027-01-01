@@ -1,11 +1,11 @@
 (* The optional passes `fuse-cx` and `fuse-cz` on VQEC (docs/design/QPPM_TO_QEC_PASSES.md §8.11;
    Lean: FormalRV/Compile/Passes/Fuse/FusionAlgebra.lean for the identities).
 
-   R1's policy (`Rules1.fusable_cx`, `Rules1.match_fused`): at every node, the first seventeen
-   items of the node's statement spine (`Rules1.spine_take`) are ppmc's CX pattern -- three
+   R1's policy (`Fused_toffoli.fusable_cx`, `Fused_two_qubit.match_fused`): at every node, the first seventeen
+   items of the node's statement spine (`Fused_two_qubit.spine_take`) are ppmc's CX pattern -- three
    `|Y+>` quarter rotations R(Z_c X_t), R(Z_c), R(X_t), each a preparation, two measurements
    and its frames -- or the CZ pattern, R(Z_a), R(Z_b), R(Z_a Z_b).  The pattern becomes one
-   leaf, laid out as the lattice-surgery CNOT or CZ (`Rules1.lower_fused`); the rest of the
+   leaf, laid out as the lattice-surgery CNOT or CZ (`Fused_two_qubit.lower_fused`); the rest of the
    spine is visited again.  Otherwise the node's children are visited.  A window never crosses
    into a sibling that follows a left-nested subtree, exactly as R1's walk.
 
@@ -23,7 +23,7 @@ let enabled_cx () = !(Optional_passes.fuse_cx.cell)
 let enabled_pair () = !(Optional_passes.fuse_cx_pair.cell)
 let enabled_cz () = !(Optional_passes.fuse_cz.cell)
 
-(** `Rules1.spine_take` on VQEC: VQEC's `Seq` and `Skip` are the source's `App` and `Nop`. *)
+(** `Fused_two_qubit.spine_take` on VQEC: VQEC's `Seq` and `Skip` are the source's `App` and `Nop`. *)
 let rec spine_take k (p : prog) : (prog list * prog) option =
   if k = 0 then Some ([], p) else
   match p with
@@ -59,7 +59,7 @@ let separated (x : Qppm_ast.csite) (y : Qppm_ast.csite) : bool =
   let positive = function Lit n -> n > 0 | _ -> false in
   let kx = key (of_gexpr x.cidx) and ky = key (of_gexpr y.cidx) in
   x.creg <> y.creg
-  || (match Rules1.const_diff kx ky with Some c -> c <> 0 | None -> false)
+  || (match Measurement_lowering.const_diff kx ky with Some c -> c <> 0 | None -> false)
   || positive (fold (Sub (kx, ky))) || positive (fold (Sub (ky, kx)))
 
 let rec distinct = function
@@ -617,7 +617,7 @@ let enabled_row () = !(Optional_passes.record_fanout.cell)
 let match_row ~(family_ok : string -> bool) ~(one_logical : bool) (v : string) (lo : idx) (hi : idx)
     (b : prog) (src : Qppm_ast.ast) : leaf option =
   if not one_logical then None else
-  match Rules1.record_row v src with
+  match Transversal_rules.record_row v src with
   | None -> None
   | Some (sparity, _, _) ->
       let rec items = function Seq (x, y) -> items x @ items y | Skip -> [] | x -> [ x ] in

@@ -3,7 +3,7 @@
 
    Under the VM's mode a trip in flight is charged what its body still holds at its age: the tail
    of its level.  The scheduler reads a trip's tail from the changes of its live ancillas
-   (`Sysc_schedule.tail_of_events`), sums it over the trips in flight at a period
+   (`Packed_items.tail_of_events`), sums it over the trips in flight at a period
    (`tail_sum`), and counts a call by its callee's tail instead of a box (`call_events`).
    Checked here, on the bodies of the VM's own cases (`ftq_vm/ocaml/test/cases/tail_of_a_trip.cases`),
    so that the two sides are seen to agree on them:
@@ -22,7 +22,7 @@ let check label ok = if not ok then (Printf.printf "FAIL memory tails: %s\n" lab
 let show steps = String.concat " " (List.map (fun (t, u) -> Printf.sprintf "%d:%d" t u) steps)
 
 let () =
-  let module T = Sysc_schedule in
+  let module T = Packed_items in
   (* the cell of the VM's cases *)
   let cell = T.tail_of_events [ (0, 100); (0, 10); (3000, -100); (10000, -10) ] in
   check ("the cell's tail is 110, 10 from 3,000 ns, 0 from 10,000 ns (" ^ show cell ^ ")")

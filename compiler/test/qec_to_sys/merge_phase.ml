@@ -106,9 +106,9 @@ let () =
     (refused "none of whose parents' codes declares check phases"
        (replace_all phased "Z[Cold[0][1]] Z[Hot[1][0]]" "Z[Hot[0][0]] Z[Hot[1][0]]"));
   (* the staged compiler *)
-  let calls (out : Sysc.output) name = count (Sys_ast.render out.Sysc.file) ("call " ^ name ^ "(") in
+  let calls (out : Compile_output.output) name = count (Sys_render.render out.Compile_output.file) ("call " ^ name ^ "(") in
   let p = compile plain and q = compile phased in
-  if Array.length Sys.argv > 2 then print_endline (Sys_ast.render q.Sysc.file);
+  if Array.length Sys.argv > 2 then print_endline (Sys_render.render q.Compile_output.file);
   check "without the phase the merge's rounds call the yoked block's whole helper"
     (calls p "surfaceRound__YokedSurface2D_d3_w4" >= 1 && calls p "surfaceRound__YokedSurface2D_d3_w4__inner" = 0);
   check "with it they call the inner helper of the yoked block and the whole helper of the surface patch"

@@ -90,7 +90,7 @@ let window_file ?(decode = true) ?(drounds = 2) ?syn_rows ?(between = []) ?(wnam
 let compile ?(opts = []) text =
   match Sysc.compile ~maintain:true ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
           (Qec_text_input.parse text) with
-  | out -> Ok (Sys_ast.render out.Sysc.file, out.Sysc.report)
+  | out -> Ok (Sys_render.render out.Compile_output.file, out.Compile_output.report)
   | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)
 
 let rows_of (parts : Qec_ast.surgery_part list) =
@@ -186,17 +186,17 @@ let crossing () =
   let row j (h : Code.oper) = (Skip, a j, List.map (fun (i, p) -> (d i, p)) h.Code.sites, false) in
   let xx = { Code.negative = false; sites = [ (0, Code.PX); (1, Code.PX) ] }
   and zz = { Code.negative = false; sites = [ (0, Code.PZ); (1, Code.PZ) ] } in
-  let c = { Sysc_expand.wc_unit = "crossing"; wc_name = "W"; wc_rows = [ row 0 xx; row 1 zz ]; wc_layered = true } in
+  let c = { Expand_windows.wc_unit = "crossing"; wc_name = "W"; wc_rows = [ row 0 xx; row 1 zz ]; wc_layered = true } in
   let body gates = seq_all (Def ("sw", Gexpr.Lit 2, GPhys) :: Op (G1 ("H", a 0)) :: List.map (fun g -> Op g) gates
                              @ [ Op (Meas (Sys_ast.BX, a 0, BQ (Syn, Gexpr.Lit 0, Gexpr.Lit 1)));
                                  Op (Meas (Sys_ast.BZ, a 1, BQ (Syn, Gexpr.Lit 1, Gexpr.Lit 1))) ]) in
   let x0 i = G2 ("CNOT", a 0, d i) and z1 i = G2 ("CNOT", d i, a 1) in
-  (match Sysc_templates.check_window ~body:(body [ x0 0; z1 0; z1 1; x0 1 ]) c with
+  (match Window_templates.check_window ~body:(body [ x0 0; z1 0; z1 1; x0 1 ]) c with
    | _ -> check "a layered window whose rows' gates cross is refused" false
-   | exception Sysc_templates.Mismatch m -> check "a layered window whose rows' gates cross is refused" (has m "interleave in no order"));
-  (match Sysc_templates.check_window ~body:(body [ x0 0; x0 1; z1 0; z1 1 ]) c with
+   | exception Fragment_simulation.Mismatch m -> check "a layered window whose rows' gates cross is refused" (has m "interleave in no order"));
+  (match Window_templates.check_window ~body:(body [ x0 0; x0 1; z1 0; z1 1 ]) c with
    | n -> check "a layered window whose rows keep one order is accepted" (n = 2)
-   | exception Sysc_templates.Mismatch m -> check ("a layered window whose rows keep one order is accepted (" ^ m ^ ")") false)
+   | exception Fragment_simulation.Mismatch m -> check ("a layered window whose rows keep one order is accepted (" ^ m ^ ")") false)
 
 let layered = [ "layered-windows"; "route-rounds"; "parallel-decode" ]
 
@@ -244,7 +244,7 @@ let graph_window () =
   let body = (List.find (fun u -> u.uname = "surgeryWindow") expanded.Sysc_expand.units).ubody in
   let frames = List.filter_map (function Frame (reads, sites) -> Some (reads, sites) | _ -> None) (ops_of body) in
   let want = Array.to_list (Array.mapi (fun edge (row : Code.oper) ->
-      let sites = List.map (fun (q, p) -> (QD (Lit q), Sysc_expand.paxis_of p)) row.Code.sites in
+      let sites = List.map (fun (q, p) -> (QD (Lit q), Expand_operands.paxis_of p)) row.Code.sites in
       if sites = [] then None else Some ([ BQ (Rec, Lit (1 + edge), Lit 1) ], sites)) g.gd_recovery)
       |> List.filter_map Fun.id in
   check "split emits exactly the certified edge-conditioned physical recoveries" (frames = want);
@@ -259,7 +259,7 @@ let graph_window () =
       | For (v, Lit 0, Lit 2, b) ->
           fold_prog (fun acc -> function
               | Call (name, _ :: _ :: base :: _) when has name "_graph" ->
-                  (List.for_all (fun r -> fold (subst_idx [ v, Lit r; Sysc_expand.qec_syn_frame, Lit 0 ] base)
+                  (List.for_all (fun r -> fold (subst_idx [ v, Lit r; Expand_env.qec_syn_frame, Lit 0 ] base)
                       = Lit (r * rows)) [ 0; 1 ]) :: acc
               | _ -> acc) acc b
       | _ -> acc) [] body in

@@ -30,30 +30,15 @@ jobs:
       - uses: actions/checkout@v7
       - name: Duplication (a new copy fails)
         run: python3 scripts/check_duplication.py
-      - name: Every test of the compiler runs, and has a name of its own
+      - name: OCaml, for the guards that need no build
         if: ${{ !cancelled() }}
-        run: |
-          for dune in $(git ls-files 'compiler/test/*/dune' ':!compiler/test/fuzz' ':!compiler/test/meaning' ':!compiler/test/support'); do
-            folder=$(dirname "${dune#compiler/}")
-            grep -qE "folders:.*${folder}[ }]" .github/workflows/compiler.yml || { echo "::error::$folder is in no part"; bad=1; }
-          done
-          for name in $(git ls-files 'compiler/lib/*/*.ml' 'compiler/test/*/*.ml' | sed 's#.*/##' | sort | uniq -d); do
-            echo "::error::the tests of $name are ${name%.ml}_tests.ml: a neighbour would take $name for the module"; bad=1
-          done
-          test -z "${bad:-}"
-      # Checkers are moving from Python to OCaml (docs/design/PYTHON_TO_OCAML_MIGRATION.md): outside the
-      # published package the number of Python files only shrinks.
-      - name: Python budget
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml
+      - name: The length of a file, the folders of the tests, the number of Python files
         if: ${{ !cancelled() }}
-        run: |
-          n=$(git ls-files '*.py' ':!python/' | wc -l); b=$(cat docs/design/python_budget.txt)
-          echo "tracked Python files: $n (budget $b)"
-          test "$n" -le "$b"
+        run: ocaml compiler/tools/source_layout.ml
       - name: Import rules of docs/reference/ARCHITECTURE.md
         if: ${{ !cancelled() }}
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml
-          ocaml compiler/tools/import_rules.ml
+        run: ocaml compiler/tools/import_rules.ml
       - name: System ledger (every module of FormalRV/System is accounted for)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_system_ledger.py

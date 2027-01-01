@@ -1,6 +1,7 @@
 open Formalrv_compile
 open Gexpr
 open Sys_ast
+open Sys_census
 
 let failures=ref []
 let check name ok = if not ok then failures:=name :: !failures

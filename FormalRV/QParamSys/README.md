@@ -52,7 +52,7 @@ final `measure`, `pauli_frame_update` and the `release_ancilla` calls.
 | [TableMaxRoundTrip.lean](TableMaxRoundTrip.lean) | Commas inside table maxima and brackets inside table reads do not split fields. |
 
 A syntax change touches [System/SysProg.lean](../System/SysProg.lean), its OCaml mirror
-`compiler/lib/syntax/sys_ast.ml` and the reader here, and adds a case to `RoundTrip.lean`.
+`compiler/lib/syntax/sys/sys_ast.ml` and the reader here, and adds a case to `RoundTrip.lean`.
 
 ## Entry points
 

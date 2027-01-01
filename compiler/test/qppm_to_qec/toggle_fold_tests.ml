@@ -58,8 +58,8 @@ let () =
   let body l = seq_all l in
   let file b = { empty_file with gadgets = [ { gname = "g"; gparams = []; gbody = body b } ] } in
   let folded b = snd (Toggle_fold.apply (file b)) in
-  check "matcher: the CNOT idiom" (Rules1.match_fused (cx 0 1 0 0) <> None);
-  check "matcher: the X read" (Rules1.match_reset_read (h_read 1 3 6) <> None);
+  check "matcher: the CNOT idiom" (Fused_two_qubit.match_fused (cx 0 1 0 0) <> None);
+  check "matcher: the X read" (Measurement_lowering.match_reset_read (h_read 1 3 6) <> None);
   check "the window folds" (folded (cx 0 1 0 0 @ h_read 1 3 6) = 1);
   check "a read of another wire does not" (folded (cx 0 1 0 0 @ h_read 2 3 6) = 0);
   check "a CNOT alone does not" (folded (cx 0 1 0 0) = 0);

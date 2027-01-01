@@ -132,7 +132,7 @@ services of both would be added. The last region keeps the horizon, because the 
 steps.
 
 The compiler keeps the enclosing step long enough for this (`ledger_lead` in
-`compiler/lib/qec_to_sys/sysc_schedule.ml`). A listing whose enclosing step is too short is refused with
+`compiler/lib/qec_to_sys/schedule/footprints.ml`). A listing whose enclosing step is too short is refused with
 `STEP_FIT`.
 
 | Fixture in `ftq_vm/ocaml/test/fixtures` | Shows | Verdict |

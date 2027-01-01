@@ -80,7 +80,7 @@ include geometric patch splitting, yoke checks or paper-specific noise analysis.
 From `compiler/`:
 
 ```powershell
-dune exec test/qppm_to_qec/multicode_layout.exe
+dune build @test/qppm_to_qec/layout/runtest
 dune exec test/qppm_to_qec/transfer_protocol.exe -- examples/multicode/transfer.qppm
 dune exec test/qppm_to_qec/surgery_semantics.exe
 ```

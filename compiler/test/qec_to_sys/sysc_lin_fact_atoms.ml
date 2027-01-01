@@ -25,10 +25,10 @@ let atom s = match Requires.parse_atom s with Some a -> a | None -> failwith ("u
 
 (* under the requires and the existence fact; with or without the product rules *)
 let holds ?(rule = true) ?(req = requires) (goal : string) : bool =
-  let ge, ne = Sysc_lin.facts_of_requires (Requires.parse (req ^ " \xe2\x88\xa7 " ^ exists)) in
-  Sysc_lin.with_facts ~ge ~ne (fun () ->
-    if rule then Sysc_lin.with_fact_atoms (fun () -> Sysc_lin.known_atom (atom goal))
-    else Sysc_lin.known_atom (atom goal))
+  let ge, ne = Linear_bounds.facts_of_requires (Requires.parse (req ^ " \xe2\x88\xa7 " ^ exists)) in
+  Linear_bounds.with_facts ~ge ~ne (fun () ->
+    if rule then Linear_bounds.with_fact_atoms (fun () -> Conditional_facts.known_atom (atom goal))
+    else Conditional_facts.known_atom (atom goal))
 
 (* trip w's piece ends at or below trip q's (q = w + (e + 1)) *)
 let a_a = "w*pieceLen + runBase + pieceLen \xe2\x89\xa4 (w + (e + 1))*pieceLen + runBase"
@@ -48,13 +48,13 @@ let check name want got =
 let big prefix = Gexpr.(List.fold_left (fun acc i -> Add (acc, Var (Printf.sprintf "%s%d" prefix i)))
     (Var (prefix ^ "0")) (List.init 19 (fun i -> i + 1)))
 let product () = Gexpr.(Add (Mul (Mul (big "x", big "y"), Var "n"), Lit 3))
-let key e = Sysc_lin.canon_key e
+let key e = Polynomial_forms.canon_key e
 
 (* the staged options of these rules (off unless named), switched with the memos cleared as a
    compile starts: `opaque-keys`, `presence-cap` (C5), `fact-contexts` (generations) *)
 let options ?(opaque = false) ?(contexts = false) ?(cap = false) ?(bounds = false) () =
   Sysc_lin.reset (); Sysc_keep.reset (); Sysc_prove.reset ();
-  Sysc_lin.opaque_keys := opaque; Sysc_lin.fact_contexts := contexts; Sysc_keep.presence_cap := cap;
+  Linear_facts.opaque_keys := opaque; Linear_facts.fact_contexts := contexts; Allocation_overlap.presence_cap := cap;
   Sysc_prove.atom_bounds := bounds
 
 let () =
@@ -72,10 +72,10 @@ let () =
       (Lit 1) (List.init 1500 Fun.id)) in
   options ();
   check "control: without `presence-cap` C5 keeps an oversized product" false
-    (Sysc_keep.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
+    (Allocation_overlap.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
   options ~cap:true ();
-  check "C5: an oversized presence product is read as present" true (Sysc_keep.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
-  check "C5: a small presence product is kept" true (Sysc_keep.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
+  check "C5: an oversized presence product is read as present" true (Allocation_overlap.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
+  check "C5: a small presence product is kept" true (Allocation_overlap.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
   (* C6 (under `empty-ranges`): a loop from max(5k, q) to min(5k + 5, q), written with presences as
      a residue split leaves it, never runs; from 5k to that minimum it may *)
   let pres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, x))) and npres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x)))) in
@@ -83,8 +83,8 @@ let () =
   let lo = Gexpr.(Add (Mul (Lit 5, Mul (Var "k", npres (Sub (q, k5)))), Mul (q, pres (Sub (q, k5))))) in
   let x0 = Gexpr.(Sub (q, Add (k5, Lit 5))) in
   let hi = Gexpr.(Add (Add (Mul (Lit 5, Mul (Var "k", pres x0)), Mul (q, npres x0)), Mul (Lit 5, pres x0))) in
-  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Sysc_keep.never_runs lo hi);
-  check "control: a loop from 5k to min(5k + 5, q) may run" false (Sysc_keep.never_runs k5 hi);
+  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Declared_spans.never_runs lo hi);
+  check "control: a loop from 5k to min(5k + 5, q) may run" false (Declared_spans.never_runs k5 hi);
   (* the product rules, with main's fact contexts and under `fact-contexts` *)
   List.iter (fun contexts ->
       options ~contexts ();
@@ -99,10 +99,10 @@ let () =
         (holds ~req:without_clause aq_bw);
       (* the rule is scoped: off again after `with_fact_atoms` *)
       check (c "control: the rule is off after its scope") false (holds ~rule:false aq_bw)) [ false; true ];
-  (* under `fact-contexts` a fact context keeps its generation (`Sysc_lin.context_gen`): the same
+  (* under `fact-contexts` a fact context keeps its generation (`Linear_bounds.context_gen`): the same
      facts entered again, and an enclosing context after an inner one, read the memo entries made
      there; other facts have their own, and every entry under the product rules is fresh *)
-  let gen ge = Sysc_lin.with_facts ~ge (fun () -> !Sysc_lin.facts_gen) in
+  let gen ge = Linear_bounds.with_facts ~ge (fun () -> !Linear_facts.facts_gen) in
   let f1 = [ ([ ("x", 1) ], -1) ] and f2 = [ ([ ("y", 1) ], -2) ] in
   options ();
   check "control: without `fact-contexts` each entry has its generation" false (gen f1 = gen f1);
@@ -110,9 +110,9 @@ let () =
   check "the same facts entered twice have one generation" true (gen f1 = gen f1);
   check "control: other facts have another generation" false (gen f1 = gen f2);
   check "the enclosing context has its generation again after an inner one" true
-    (Sysc_lin.with_facts ~ge:f1 (fun () ->
-       let g = !Sysc_lin.facts_gen in ignore (gen f2); g = !Sysc_lin.facts_gen));
-  let atoms () = Sysc_lin.with_fact_atoms (fun () -> !Sysc_lin.facts_gen) in
+    (Linear_bounds.with_facts ~ge:f1 (fun () ->
+       let g = !Linear_facts.facts_gen in ignore (gen f2); g = !Linear_facts.facts_gen));
+  let atoms () = Linear_bounds.with_fact_atoms (fun () -> !Linear_facts.facts_gen) in
   check "control: each entry under the product rules is fresh" false (atoms () = atoms ());
   (* `atom-bounds` (Sysc_prove): Beverland2022's powerProductRelease separates its trips only with
      2^(4 - q) <= 16: 44234*((2^(4 - q) - 1) - 1) + 663510*q + 42050 <= 663510*(q + 1), tight to 2184 ns *)

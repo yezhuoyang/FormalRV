@@ -9,7 +9,7 @@
    A context is a list of polynomials known to be nonnegative.  `p >= 0` holds in a context
    when p has no negative coefficient, or when p minus a nonnegative combination of the
    context's polynomials has none (a Farkas certificate over the monomials, found by
-   `Sysc_lin.farkas`; every monomial is a product of naturals, so it is nonnegative).
+   `Farkas_certificates.farkas`; every monomial is a product of naturals, so it is nonnegative).
 
    A goal that is not proved outright is split on one undecided truncated subtraction
    `a - b` of its expressions: the case a >= b + 1 and the case b >= a.  The two cases
@@ -49,7 +49,7 @@ let atom_expr : (string, idx) Hashtbl.t = Hashtbl.create 1024
 let monus_atoms : (string, poly * poly) Hashtbl.t = Hashtbl.create 256
 
 (* A context's memo of normal forms, by identity with bounded chains (Gexpr.BoundedIndexMemo, as
-   Sysc_lin.PhysMemo): a table hashed by `Hashtbl.hash`, which reads the first ten values of a node,
+   Exact_forms.PhysMemo): a table hashed by `Hashtbl.hash`, which reads the first ten values of a node,
    keeps similar expressions in one growing chain (IonQ's C5).  A miss computes the same form again. *)
 module Phys = struct
   type 'a t = 'a Gexpr.BoundedIndexMemo.t
@@ -60,7 +60,7 @@ module Phys = struct
     Gexpr.BoundedIndexMemo.add m e v
 end
 
-let form_of (p : poly) : Sysc_lin.form =
+let form_of (p : poly) : Linear_facts.form =
   Mono.fold (fun m c (t, k) -> if m = [] then (t, k + c) else ((String.concat "*" m, c) :: t, k)) p ([], 0)
 
 (* `zeros`: monomials the context forces to 0.  A fact `-(c1*m1 + ... + ck*mk) >= 0` with
@@ -70,7 +70,7 @@ let form_of (p : poly) : Sysc_lin.form =
    them all again: GidneyEkera2021's early round-block judgement, 1.6 million questions of 19
    facts). *)
 type ctx = { ge : poly list; zeros : string list list; values : (string * int) list; memo : poly Phys.t
-           ; forms : Sysc_lin.form list }
+           ; forms : Linear_facts.form list }
 let empty () = { ge = []; zeros = []; values = []; memo = Phys.create 256; forms = [] }
 (* A fact over integers: `g*(c1*m1 + ...) + k >= 0` gives `c1*m1 + ... + floor(k/g) >= 0`,
    every monomial being an integer. *)
@@ -166,7 +166,7 @@ let aux (c : ctx) (facts : (idx * idx) list) (a : idx) (b : idx) : bool =
    both ways. *)
 let use_monus_facts = ref true
 
-(* `atom-bounds` (off unless named; Sysc.compile_shared): an atom of the goal or the context whose
+(* `atom-bounds` (off unless named; Sysc.compile_once): an atom of the goal or the context whose
    expression has a literal interval over the naturals (Sysc_box.eval, every name in [0, inf)) gives
    its bounds as facts: `2^(4 -. q) <= 16`, so `(2^(4 -. q) -. 1) -. 1 <= 14`, and a table maximum is
    at most its table's largest value.  Beverland2022's powerProductRelease separates its trips only
@@ -214,7 +214,7 @@ let ge0 (c : ctx) (p : poly) : bool =
   nonneg p ||
   (* the context's facts and [more], in that order: the context's are read as kept (`forms`) *)
   (let certified more q = (c.ge <> [] || more <> [])
-       && (try Sysc_lin.farkas (c.forms @ List.map form_of more) (form_of q) with _ -> false) in
+       && (try Farkas_certificates.farkas (c.forms @ List.map form_of more) (form_of q) with _ -> false) in
    (* the atoms of the question and of the context: one table, read by each kind of fact below
       (each built its own, the same) *)
    let seen = atoms_of (p :: c.ge) in
@@ -462,13 +462,13 @@ and poly_uncached (c : ctx) (e : idx) : poly =
 
 (* `a / g` for a literal g >= 1: exact when g divides every coefficient, else an atom with
    its floor facts. *)
-(* with `exact-quotients` (Sysc_lin.exact_quotients): (g*Q + r)/g = Q + r/g, every coefficient of Q
+(* with `exact-quotients` (Exact_forms.exact_quotients): (g*Q + r)/g = Q + r/g, every coefficient of Q
    a multiple of g and r a natural *)
 and quotient (c : ctx) (a : idx) (g : int) (e : idx) : poly =
   let pa = poly c a in
   let r = Option.value ~default:0 (Mono.find_opt [] pa) in
   if Mono.for_all (fun _ k -> k mod g = 0) pa then Mono.map (fun k -> k / g) pa
-  else if !Sysc_lin.exact_quotients && r > 0 && Mono.for_all (fun m k -> m = [] || k mod g = 0) pa then
+  else if !Exact_forms.exact_quotients && r > 0 && Mono.for_all (fun m k -> m = [] || k mod g = 0) pa then
     padd (Mono.map (fun k -> k / g) (Mono.remove [] pa)) (pconst (r / g))
   else begin
     let k = "(" ^ pkey pa ^ " / " ^ string_of_int g ^ ")" in
@@ -728,7 +728,6 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
     let anti = List.concat_map (fun (x1, d1) -> List.filter_map (fun (x2, d2) ->
         if x1 = x2 && d1 <> d2 && ge ctx d1 d2 && ge ctx d2 (Lit 1)
         then Some (pair (Div (x2, d2), Div (x1, d1))) else None) divs) divs in
-    let c0 = empty () in
     let ctx' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx (self @ anti) in
     let mono = List.concat_map (fun (x1, d1) -> List.filter_map (fun (x2, d2) ->
         if d1 = d2 && x1 <> x2 && ge ctx' (abs x2) (abs x1)
@@ -738,7 +737,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
     let ge_plain c a b = strong := false;
       Fun.protect ~finally:(fun () -> strong := true) (fun () -> ge c a b) in
     let tables = List.concat_map (fun (t1, b1) -> List.filter_map (fun (t2, b2) ->
-        if t1 = t2 && b1 <> b2 && (Sysc_lin.geq (abs b2) (abs b1) || ge_plain ctx'' (abs b2) (abs b1))
+        if t1 = t2 && b1 <> b2 && (Polynomial_forms.geq (abs b2) (abs b1) || ge_plain ctx'' (abs b2) (abs b1))
         then Some (pair (TableMax (t2, b2), TableMax (t1, b1))) else None) tmaxs) tmaxs in
     self @ anti @ mono @ tables
   end
@@ -831,7 +830,7 @@ let rec simp_presence (e : idx) : idx =
     | e -> e)
 
 (* The same rules at every depth, in a sum's bound and body and under a quotient, a remainder, a
-   power and a table index too, each shared node once (`Sysc_listing.census_form`).  Pinnacle's
+   power and a table index too, each shared node once (`Work_demand.census_form`).  Pinnacle's
    listing writes a bit-count presence p = 1 - (1 - y) of pnLoop1's census as
    1 - ((p - 1) + (1 - (1 - (1 - y)))), which is p again.  A node is matched as rewritten, not
    folded (one fold at the end: folding each node walks its DAG again), and a node whose
@@ -872,7 +871,7 @@ let presence_count (w : string) (n : idx) (body : idx) : idx option =
   | Sub (Lit 1, Sub (Lit 1, Sub (x, b))) when not (mentions_var w x) && mentions_var w b ->
       let c = fold (subst_idx [ (w, Lit 0) ] b) in
       (* b is w + c exactly: its linear form has w with coefficient 1 and the rest is c's *)
-      let (tb, kb) = Sysc_lin.exact b and (tc, kc) = Sysc_lin.exact c in
+      let (tb, kb) = Exact_forms.exact b and (tc, kc) = Exact_forms.exact c in
       if kb = kc && List.sort compare tb = List.sort compare ((w, 1) :: tc) && not (mentions_var w c)
       then Some (fold (Sub (n, Sub (n, Sub (x, c))))) else None
   | _ -> None
@@ -905,7 +904,7 @@ let sum_range (v : string) (lo : idx) (hi : idx) (body : idx) : idx =
     | lo -> let w = v ^ "'" in sum w (fold (Sub (hi, lo))) (subst_idx [ (v, Add (lo, Var w)) ] body)
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   split_fuel := None;

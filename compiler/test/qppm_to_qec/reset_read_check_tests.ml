@@ -81,7 +81,7 @@ let () =
     Fun.protect ~finally:(fun () -> Optional_passes.reset_read.cell := false) (fun () ->
       let result=Qec_lowering.compile_with backend ?layout surface input in
       let selected=match backend with Qec_lowering.Chain -> List.length !Lower_fuse.reset_reads
-        | Qec_lowering.R1 _ -> !Rules1.reset_read_count in
+        | Qec_lowering.R1 _ -> !Measurement_lowering.reset_read_count in
       check (Printf.sprintf "reset-read is selected after source-register retry (%d selections)" selected)
         (selected>0);
       result) in
@@ -113,21 +113,21 @@ let () =
      && Qec_print.render chain_layout.file = Qec_print.render r1_layout.file);
   check "a correction body touching the reset wire is not fused"
     (verdicts (source ~formals:"i" ~other:"i" ~requires:None ~call:"g(2)" ()) = []);
-  let items=Rules1.flatten_items (List.hd parsed.Qppm_ast.gadgets).gbody in
+  let items=Measurement_lowering.flatten_items (List.hd parsed.Qppm_ast.gadgets).gbody in
   let measured=if transported then 0 else 15 in
   let selected=List.mapi (fun i p -> match p with
     | Qppm_ast.MeasP ([f], dst) when i=measured ->
         Qppm_ast.MeasP ([{f with sel=Some {creg=Qppm_ast.C;cidx=Gexpr.Lit 0}}],dst)
     | _ -> p) items in
   check "selected readout is not mistaken for an unconditional reset"
-    (Rules1.match_reset_read selected=None);
+    (Measurement_lowering.match_reset_read selected=None);
   let hmeasure=if transported then 3 else 1 in
   let selected_h=List.mapi (fun i p -> match p with
     | Qppm_ast.MeasP (f::fs,dst) when i=hmeasure ->
         Qppm_ast.MeasP ({f with sel=Some {creg=Qppm_ast.C;cidx=Gexpr.Lit 0}}::fs,dst)
     | _ -> p) items in
   check "selected H factor is not mistaken for the generated private capsule"
-    (Rules1.match_reset_read selected_h=None);
+    (Measurement_lowering.match_reset_read selected_h=None);
   let guard=if transported then 1 else 16 in
   let private_read=List.mapi (fun i p -> match p with
     | Qppm_ast.Cond (s,b) when i=guard ->
@@ -136,14 +136,14 @@ let () =
             Qppm_ast.FrameP [{reg=Qppm_ast.Q;kind=Qppm_ast.Z;qubit=Gexpr.Lit 7;sel=None}]),b))
     | _ -> p) items in
   check "a retained body cannot read a removed private H outcome"
-    (Rules1.match_reset_read private_read=None)
+    (Measurement_lowering.match_reset_read private_read=None)
   ) [false;true];
   Optional_passes.reset_read_transported.cell := false;
   (* without the option the transported orientation is not a reset read, as before it *)
-  let transported_items = Rules1.flatten_items (List.hd (Qppm_parse.parse_file
+  let transported_items = Measurement_lowering.flatten_items (List.hd (Qppm_parse.parse_file
     (source ~transported:true ~formals:"i" ~other:"i+1" ~requires:None ~call:"g(2)" ())).Qppm_ast.gadgets).gbody in
   check "without reset-read-transported the transported orientation is left as it is"
-    (Rules1.match_reset_read transported_items = None);
+    (Measurement_lowering.match_reset_read transported_items = None);
   (* operands a layout placed on a family of 98 logical qubits a block: wire w is (w / 98, w mod 98), so two
      wires a constant apart are two qubits; two wires not ordered, or blocks of two sizes, are reported *)
   let placed ?(k = 98) (w : Gexpr.idx) : Qec_ast.lfactor =

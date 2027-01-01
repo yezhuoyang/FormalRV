@@ -109,9 +109,9 @@ let minus (ta, ca) (tb, cb) =
   let coeff t x = Option.value ~default:0 (List.assoc_opt x t) in
   (List.filter_map (fun x -> let k = coeff ta x - coeff tb x in if k = 0 then None else Some (x, k)) names, ca - cb)
 
-(* x - base as a (possibly negative) literal, over their linear forms (Sysc_lin.exact) *)
+(* x - base as a (possibly negative) literal, over their linear forms (Exact_forms.exact) *)
 let offset base x =
-  match minus (Sysc_lin.exact (fold x)) (Sysc_lin.exact (fold base)) with
+  match minus (Exact_forms.exact (fold x)) (Exact_forms.exact (fold base)) with
   | [], k -> Some k
   | _ -> None
 
@@ -158,7 +158,7 @@ let apart (v, vlo, vhi) (fr : leaf) (f : lfactor) (l : leaf) (extra : (string * 
   (let rename = List.map (fun (w, lo, hi) -> (w, w ^ "'", lo, hi)) ((v, vlo, vhi) :: l.binders @ extra) in
    let ranges = ((v, vlo, vhi) :: fr.binders) @ List.map (fun (_, w', lo, hi) -> (w', lo, hi)) rename in
    let gpatch = fold (subst_idx (List.map (fun (w, w', _, _) -> (w, Var w')) rename) g.patch) in
-   match extent ranges (minus (Sysc_lin.exact gpatch) (Sysc_lin.exact f.patch)) with
+   match extent ranges (minus (Exact_forms.exact gpatch) (Exact_forms.exact f.patch)) with
    | Some (lo, hi) -> lo > 0 || hi < 0
    | None -> false)
 

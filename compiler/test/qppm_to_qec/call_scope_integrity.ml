@@ -6,7 +6,7 @@ let captured = source "params n\ncode surface d=1\ngadget leaf():\n  frame X dat
 let rejected name input =
   match Rules1.compile (Code.of_name "surface" 1) input with
   | _ -> failwith ("captured call accepted: " ^ name)
-  | exception Rules1.Refuse1 reason ->
+  | exception Lowering_context.Refuse1 reason ->
       if not (String.starts_with ~prefix:"call scope:" reason) then failwith reason
 
 let () =
@@ -23,7 +23,7 @@ let () =
   end else if Array.length Sys.argv > 1 && Sys.argv.(1) = "--reproduce" then
     (match Rules1.compile (Code.of_name "surface" 1) captured with
      | _ -> print_endline "implicit callee capture: ACCEPTED by R1"
-     | exception Rules1.Refuse1 reason -> print_endline ("implicit callee capture: REFUSED " ^ reason))
+     | exception Lowering_context.Refuse1 reason -> print_endline ("implicit callee capture: REFUSED " ^ reason))
   else begin
     rejected "direct" captured;
     let transitive = source "params n\ncode surface d=1\ngadget leaf():\n  frame X data[n]\ngadget bridge():\n  leaf()\ngadget outer(n):\n  bridge()\nprogram[q: 2, c: 0]:\n  outer(1)\n" in

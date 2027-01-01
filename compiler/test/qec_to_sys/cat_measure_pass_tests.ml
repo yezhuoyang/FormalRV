@@ -318,7 +318,7 @@ let block_frames () =
           ^ "spec factory:\n  resource { output_qubits: 6 total, workspace_qubits: 100 total, latency: 1000 ns, gates: 10 total, decoders: 1 total, classical_data_bandwidth: 10 bits/us, qubit_routing_bandwidth: 6 qubits/us }\n"
           ^ (if premise then
             "spec premise.clifford_frame:\n  resource { latency: 1000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }\n  source \"test: a block's Clifford frame tracked at run time\"\n" else "") in
-        Fun.protect ~finally:(fun () -> Sysc_expand.premises := []) (fun () ->
+        Fun.protect ~finally:(fun () -> Expand_premise.premises := []) (fun () ->
             match Sysc.compile ~maintain:true ~keep_ir:false ~opts:(if premise then [ "premise=clifford_frame" ] else [])
                     ~machine:(Sysc_machine.of_text machine)
                     ~spec_text:"spec program:\n  resource { qubits_min: 1 total, qubits: 1000000 total, runtime_min: 1 ns, runtime: 100000000000000 ns }\n"
@@ -327,7 +327,7 @@ let block_frames () =
             | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)) in
       (match staged true with
        | Ok out -> check "block frames: the staged compiler lowers a Clifford frame to the premise clifford_frame"
-                     (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+                     (List.exists (fun l -> has l "C4 system calls:") out.Compile_output.report)
        | Error m -> check ("block frames: the staged compiler lowers a Clifford frame to the premise clifford_frame (" ^ m ^ ")") false);
       (match staged false with
        | Error m -> check "block frames: without the premise the staged compiler refuses a Clifford frame" (has m "premise clifford_frame")
@@ -437,7 +437,7 @@ let trip_arms () =
       (match Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text
                (Qec_text_input.parse text) with
        | out -> check "trip arms: the staged compiler lowers the output"
-                  (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+                  (List.exists (fun l -> has l "C4 system calls:") out.Compile_output.report)
        | exception e -> check ("trip arms: the staged compiler lowers the output (" ^ (match e with Failure m -> m | e -> Printexc.to_string e) ^ ")") false)
 
 (* A wire written with an exact quotient, `(6·k + 3)/3 = 2·k + 1`, is the other wire plus one: the
@@ -503,7 +503,7 @@ let () =
        (match Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text
                 (Qec_text_input.parse text) with
         | out -> check "the staged compiler lowers the output"
-                   (List.exists (fun l -> has l "C4 system calls:") out.Sysc.report)
+                   (List.exists (fun l -> has l "C4 system calls:") out.Compile_output.report)
         | exception e -> check ("the staged compiler lowers the output (" ^ (match e with Failure m -> m | e -> Printexc.to_string e) ^ ")") false));
   (* 4 *)
   (match lower [ "  measure Z q[0] Z q[2] Z q[4] -> c[0]" ] with

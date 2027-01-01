@@ -1,4 +1,4 @@
-(* A compile pass is a function of its arguments: Sysc.compile_shared starts every pass from the counters,
+(* A compile pass is a function of its arguments: Sysc.compile_once starts every pass from the counters,
    tables and memos of a fresh process (each module's `reset`).  So
 
    - the pass `local-rounds` runs after a helper keeps its routes is the compile `keep-routes` names: the
@@ -40,7 +40,7 @@ let spec_text = String.concat ""
 let compile (opts : string list) : string * string list =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse qec) in
-  (Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file, out.Sysc.report)
+  (Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file, out.Compile_output.report)
 
 let routed_prefix = "L2 round blocks, routed: `surfaceRoundLogicalAncilla`"
 let starts_with p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
@@ -60,12 +60,12 @@ let () =
   let taken = ref 0 in
   let v x = Gexpr.Var x in
   check "a name nobody mentions is taken as it is"
-    (Sysc_listing.made_name taken "rv_l2bw7" [ v "n"; Gexpr.Add (v "rv_l2bw70", Gexpr.Lit 1) ] = "rv_l2bw7" && !taken = 0);
+    (Call_scopes.made_name taken "rv_l2bw7" [ v "n"; Gexpr.Add (v "rv_l2bw70", Gexpr.Lit 1) ] = "rv_l2bw7" && !taken = 0);
   check "a name already mentioned gives way to the next one that is new, and is counted"
-    (Sysc_listing.made_name taken "rv_l2bw7" [ Gexpr.Mul (v "rv_l2bw7", v "n") ] = "rv_l2bw7_2" && !taken = 1
-     && Sysc_listing.made_name taken "rv_l2bw7" [ v "rv_l2bw7"; v "rv_l2bw7_2" ] = "rv_l2bw7_3" && !taken = 2);
+    (Call_scopes.made_name taken "rv_l2bw7" [ Gexpr.Mul (v "rv_l2bw7", v "n") ] = "rv_l2bw7_2" && !taken = 1
+     && Call_scopes.made_name taken "rv_l2bw7" [ v "rv_l2bw7"; v "rv_l2bw7_2" ] = "rv_l2bw7_3" && !taken = 2);
   check "a sum's own binder is not a mention"
-    (Sysc_listing.made_name taken "rv_l2bstep3" [ Gexpr.Sum ("rv_l2bstep3", v "n", v "rv_l2bstep3") ] = "rv_l2bstep3" && !taken = 2);
+    (Call_scopes.made_name taken "rv_l2bstep3" [ Gexpr.Sum ("rv_l2bstep3", v "n", v "rv_l2bstep3") ] = "rv_l2bstep3" && !taken = 2);
   (* whatever was compiled before *)
   let again, again_report = compile [ "local-rounds" ] in
   check "a second compile in the process gives the same listing" (again = two);
@@ -85,13 +85,13 @@ let () =
   check "the first peeled loop of a pass is `rv_peel1`" (peeled () = "rv_peel1");
   check "the next is `rv_peel2`" (peeled () = "rv_peel2");
   check "a sum's binder counts on"
-    (Sysc_schedule.fresh_sum "rv_trip" = "rv_trip1" && Sysc_schedule.fresh_sum "rv_trip" = "rv_trip2");
+    (Service_demand.fresh_sum "rv_trip" = "rv_trip1" && Service_demand.fresh_sum "rv_trip" = "rv_trip2");
   check "a listing check's binder counts on"
-    (Sysc_listing.fresh_binder () = "rv_l3_1" && Sysc_listing.fresh_binder () = "rv_l3_2");
+    (Record_discipline.fresh_binder () = "rv_l3_1" && Record_discipline.fresh_binder () = "rv_l3_2");
   Sysc.reset_pass_state ();
   check "a pass starts the peeled loops at `rv_peel1` again" (peeled () = "rv_peel1");
-  check "and the sums' binders" (Sysc_schedule.fresh_sum "rv_trip" = "rv_trip1");
-  check "and the listing checks' binders" (Sysc_listing.fresh_binder () = "rv_l3_1");
+  check "and the sums' binders" (Service_demand.fresh_sum "rv_trip" = "rv_trip1");
+  check "and the listing checks' binders" (Record_discipline.fresh_binder () = "rv_l3_1");
   print_endline
     "pass state: two local-rounds passes equal the keep-routes pass (listing and report); a compile does not \
      depend on the compiles before it; the name counters restart with a pass"

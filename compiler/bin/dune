@@ -26,7 +26,6 @@
 (executable
  (name export_lean)
  (modules export_lean)
- (flags (:standard -w -a))
  (libraries formalrv_compile))
 
 (executable

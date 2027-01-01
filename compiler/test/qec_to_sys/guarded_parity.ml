@@ -7,7 +7,7 @@ open Sysc_ir
 
 let fails = ref 0
 let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
-let raises f = try ignore (f ()); false with Sysc_templates.Mismatch _ -> true
+let raises f = try ignore (f ()); false with Fragment_simulation.Mismatch _ -> true
 
 let key _ (q : qubit) = match q with
   | QD e -> "d:" ^ Gexpr.pp e
@@ -25,17 +25,17 @@ let fragment ~mask ~(guard_on : band) =
   Hashtbl.replace guards 0 [ guard_on ];
   let ops =
     [ (Parity ("v", Gexpr.Lit 2, mask, [ BS (Qppm_ast.C, Gexpr.Var "v") ], rec_ 0, Gexpr.Lit 2), [])
-    ; (G1 ("X", q), [ (Sysc_templates.guard_name, 0) ])
+    ; (G1 ("X", q), [ (Fragment_simulation.guard_name, 0) ])
     ; (Meas (Sys_ast.BZ, q, rec_ 1), []) ] in
   (ops, Hashtbl.find guards)
 
 let outcome ~source ~mask =
   let ops, guards = fragment ~mask ~guard_on:(rec_ 0) in
-  let sim = Sysc_templates.simulate ~key ~is_data ~source ~guards ops in
-  Hashtbl.find sim.Sysc_templates.outs (Sysc_templates.bkey [] (rec_ 1))
+  let sim = Fragment_simulation.simulate ~key ~is_data ~source ~guards ops in
+  Hashtbl.find sim.Fragment_simulation.outs (Fragment_simulation.bkey [] (rec_ 1))
 
 let () =
-  let src_is l k = List.mem k (List.map (fun i -> Sysc_templates.bkey [] (src i)) l) in
+  let src_is l k = List.mem k (List.map (fun i -> Fragment_simulation.bkey [] (src i)) l) in
   (* src = (1, 0), mask 1: p = 1, X runs, outcome 1 *)
   check "guard taken when the parity of the source cells is 1"
     (outcome ~source:(src_is [ 0 ]) ~mask:(Gexpr.Lit 1) = Sysc_stab.aconst true);
@@ -51,17 +51,17 @@ let () =
     (raises (fun () ->
        let guards = Hashtbl.create 1 in
        Hashtbl.replace guards 0 [ rec_ 5 ];
-       Sysc_templates.simulate ~key ~is_data ~source:(fun _ -> true) ~guards:(Hashtbl.find guards)
+       Fragment_simulation.simulate ~key ~is_data ~source:(fun _ -> true) ~guards:(Hashtbl.find guards)
          [ (G1 ("H", QG ("m", Gexpr.Lit 0)), []); (Meas (Sys_ast.BZ, QG ("m", Gexpr.Lit 0), rec_ 5), [])
-         ; (G1 ("X", q), [ (Sysc_templates.guard_name, 0) ]) ]));
+         ; (G1 ("X", q), [ (Fragment_simulation.guard_name, 0) ]) ]));
   (* a parity over two bands *)
   check "a parity over two bands is refused"
     (raises (fun () ->
-       Sysc_templates.simulate ~key ~is_data ~source:(fun _ -> true)
+       Fragment_simulation.simulate ~key ~is_data ~source:(fun _ -> true)
          [ (Parity ("v", Gexpr.Lit 1, Gexpr.Lit 1, [ src 0; src 1 ], rec_ 0, Gexpr.Lit 2), []) ]));
   (* a source cell without a source function, as before *)
   check "a source cell without source values is refused"
     (raises (fun () ->
-       Sysc_templates.simulate ~key ~is_data
+       Fragment_simulation.simulate ~key ~is_data
          [ (Parity ("v", Gexpr.Lit 1, Gexpr.Lit 1, [ src 0 ], rec_ 0, Gexpr.Lit 1), []) ]));
   if !fails > 0 then exit 1

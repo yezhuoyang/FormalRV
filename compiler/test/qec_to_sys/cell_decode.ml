@@ -30,6 +30,7 @@
      writes; the decoded bits equal the `.qec`'s demand). *)
 open Formalrv_compile
 open Sys_ast
+open Sys_render
 
 let check label ok = if not ok then (Printf.printf "FAIL cell decode: %s\n" label; exit 1)
 
@@ -101,7 +102,7 @@ let windows (f : sys_file) : (int * int) list =
   go 1 f.body
 (* the span of the one round helper whose name ends with [suffix] *)
 let round_span (f : sys_file) (suffix : string) : int =
-  match List.filter (fun (g : gadget) -> Sysc_expand.is_round_helper g.gname && String.ends_with ~suffix g.gname)
+  match List.filter (fun (g : gadget) -> Expand_env.is_round_helper g.gname && String.ends_with ~suffix g.gname)
           f.gadgets with
   | [ g ] -> lit "a round helper's span" g.gspan
   | gs -> Printf.printf "FAIL cell decode: %d round helpers named *%s\n" (List.length gs) suffix; exit 1
@@ -148,35 +149,35 @@ let () =
   let phased = prepare ~phase:true codes and whole = prepare ~phase:false codes in
   let base = [ "route-rounds"; "colour-rounds"; "parallel-decode" ] in
   let one = compile base phased and cells = compile (base @ [ "cell-decode" ]) phased in
-  if Array.length Sys.argv > 2 then print_endline (render cells.Sysc.file);
-  check "without the option the merge's syndrome is one job of 1,632 bits" (decodes one.Sysc.file = [ (1, [ 1632 ]) ]);
+  if Array.length Sys.argv > 2 then print_endline (render cells.Compile_output.file);
+  check "without the option the merge's syndrome is one job of 1,632 bits" (decodes one.Compile_output.file = [ (1, [ 1632 ]) ]);
   check "with it: 16 jobs of 12 bands of 8 bits for the block, one job of 96 bits for the patch"
-    (decodes cells.Sysc.file = [ (16, List.init 12 (fun _ -> 8)); (1, [ 96 ]) ]);
-  check "the same bits are decoded" (bits (decodes cells.Sysc.file) = 1632 && bits (decodes one.Sysc.file) = 1632);
+    (decodes cells.Compile_output.file = [ (16, List.init 12 (fun _ -> 8)); (1, [ 96 ]) ]);
+  check "the same bits are decoded" (bits (decodes cells.Compile_output.file) = 1632 && bits (decodes one.Compile_output.file) = 1632);
   (* where it does not apply *)
   check "the option alone, without `parallel-decode`, changes nothing"
-    (render (compile [ "route-rounds"; "colour-rounds"; "cell-decode" ] phased).Sysc.file
-     = render (compile [ "route-rounds"; "colour-rounds" ] phased).Sysc.file);
+    (render (compile [ "route-rounds"; "colour-rounds"; "cell-decode" ] phased).Compile_output.file
+     = render (compile [ "route-rounds"; "colour-rounds" ] phased).Compile_output.file);
   check "a merge that extracts every check of the block has no cells: nothing changes"
-    (render (compile (base @ [ "cell-decode" ]) whole).Sysc.file = render (compile base whole).Sysc.file);
+    (render (compile (base @ [ "cell-decode" ]) whole).Compile_output.file = render (compile base whole).Compile_output.file);
   (* the trips of the cells' loop, overlapping *)
   let piped = compile (base @ [ "pipeline-loops"; "cell-decode" ]) phased in
-  let period, hold = cell_loop piped.Sysc.file (Sysc_machine.of_text machine_text) in
+  let period, hold = cell_loop piped.Compile_output.file (Sysc_machine.of_text machine_text) in
   check (Printf.sprintf "a cell's job (%d ns) outlasts the loop's 16 trips (%d ns apart)" hold period)
     (period > 0 && hold > 16 * period);
-  let trips = List.filter (fun l -> has l "C6 trips:") piped.Sysc.report in
+  let trips = List.filter (fun l -> has l "C6 trips:") piped.Compile_output.report in
   check (Printf.sprintf "the trip-order check proves the cells' loop (%s)" (String.concat " | " trips))
     (trips <> [] && List.for_all (fun l -> has l ", 0 not proved, 0 overlapping loops unverified") trips);
   (* a streamed job's window *)
   let phased5 = prepare ~hot:5 ~phase:true codes in
   let serial = [ "parallel-decode"; "stream-decodes" ] in
   let own = compile (serial @ [ "cell-decode" ]) phased5 and shortest = compile serial phased5 in
-  let block = round_span own.Sysc.file "__inner" and patch = round_span own.Sysc.file "__Surface" in
+  let block = round_span own.Compile_output.file "__inner" and patch = round_span own.Compile_output.file "__Surface" in
   check (Printf.sprintf "the block's round and the patch's differ (%d ns, %d ns)" block patch) (block <> patch);
   check "without the option the one job states the window of the shortest round"
-    (windows shortest.Sysc.file = [ (1, min block patch) ]);
+    (windows shortest.Compile_output.file = [ (1, min block patch) ]);
   check "with it each job states the window of its own block's rounds"
-    (windows own.Sysc.file = [ (16, block); (1, patch) ]);
+    (windows own.Compile_output.file = [ (16, block); (1, patch) ]);
   Printf.printf
     "cell decode: the inner phase of the yoked block has cells of 8 checks; with the option the merge's decode is \
      16 jobs of the block's cells and one of the patch, the same 1,632 bits; a streamed job states the window of \

@@ -115,7 +115,7 @@ A cut into units must not lose a dependency. Three rules see to this:
 - **Everything cut out from under a guard waits for the guard's records.** The guard becomes a unit of its
   own. A unit under the guard that writes a record the guard reads is refused (`Longest_path.guard_writes`).
 - **A gadget that calls itself.** Each call has its own frame of records. A record used on both sides of the
-  inner call, at least once as a write, is refused (`Longest_path.check_frames`). The gadget must then stay
+  inner call, at least once as a write, is refused (`Frame_checks.check_frames`). The gadget must then stay
   one unit.
 
 Other refusals are a decode of outcomes that an earlier unit wrote, and a logical ancilla that is allocated in

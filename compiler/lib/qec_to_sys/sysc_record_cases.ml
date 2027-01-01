@@ -9,7 +9,7 @@
    span the longer arm's, where two guards in a row take the sum.  Each arm keeps its guard, so the band is read,
    decoded and ordered exactly as before; the case only says the arms exclude each other, which the band's two
    parities make so.  The selector is a fresh name `rv_rcase<n>` the scheduler cannot evaluate; the listing prints
-   it as `case record <the arms' band>:` (`Sys_ast.record_case`).  `case-rotations`' tree is made of such pairs. *)
+   it as `case record <the arms' band>:` (`Sys_lines.record_case`).  `case-rotations`' tree is made of such pairs. *)
 open Sysc_ir
 
 let count = ref 0

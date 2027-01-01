@@ -110,9 +110,9 @@ let items (p : prog) : prog list =
 let seq_all ps = List.fold_left seq Skip ps
 
 (* The group a copy was made of.  A pass that copies a loop body renames the copy's groups by a
-   suffix that starts with `#` (`Sysc_opt.rename_groups`: `<g>#peelN`, `<g>#splitN`), since a
+   suffix that starts with `#` (`Unit_rewrites.rename_groups`: `<g>#peelN`, `<g>#splitN`), since a
    group is defined once per unit; a name P2 invents is `<stem><n>` and holds no `#`.  What P2
-   recorded of a group by its name (that it is an encoded block: `Sysc_expand.port_groups`) is
+   recorded of a group by its name (that it is an encoded block: `Expand_env.port_groups`) is
    read of a copy through this, or the copy would lose it. *)
 let group_origin (g : string) : string =
   match String.index_opt g '#' with Some i -> String.sub g 0 i | None -> g
@@ -391,7 +391,7 @@ let timed_hook (name : string) (f : unit -> 'a) : 'a =
   end
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Hashtbl.reset vars_memo;

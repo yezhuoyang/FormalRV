@@ -16,7 +16,7 @@ open Gexpr
 open Prog
 open Ppmc
 
-(* §1.  Files. *)
+(* Files. *)
 
 let read_file (p : string) : string =
   (* a program stage may be a source folder: its listed members joined (Program_source) *)
@@ -36,7 +36,7 @@ let write_file (p : string) (s : string) : unit =
 
 let load_prog (path : string) : string = Prog_load.text_of (Prog_load.lines path)
 
-(* §2.  The location table — `SourceSpecs.srcOf` / `dstOf`.
+(* The location table — `SourceSpecs.srcOf` / `dstOf`.
 
    They are duals and must stay duals.  With only `dstOf` right, the emitter is
    able to write to the right place and unable to read. *)
@@ -132,7 +132,7 @@ let corpus_units =
   ; "LookupLegacy"; "MeasAdderLegacy"; "ShorLegacy"; "Pauli"; "PauliSeq"; "PauliLoop"
   ; "PauliCond"; "PauliCall" ]
 
-(* §3.  §9.6 surface → physical: `resolveRecArgs`. *)
+(* §9.6 surface → physical: `resolveRecArgs`. *)
 
 (* The record-base formal of a gadget is P1's sort `rec`.  It is not guessed here,
    and there is no silent fallback to "no record base" when a gadget's record
@@ -158,7 +158,7 @@ let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ
             args)
     c
 
-(* §4.  `#rec` — the record base, resolved per unit. *)
+(* `#rec` — the record base, resolved per unit. *)
 
 let drop_rec_base_e (e : gexpr) : gexpr =
   match e with Add (Var v, x) when v = rec_base_var -> x | _ -> e
@@ -204,7 +204,7 @@ let resolve_rec_args (f : prog_file) : prog_file =
     fprograms =
       List.map (fun d -> { d with pbody = rebase_rec_args rb d.pqubits d.pbody }) f.fprograms }
 
-(* §5.  The memo, to a fixpoint — `buildMemo`. *)
+(* The memo, to a fixpoint — `buildMemo`. *)
 
 type ppm_gadget = { qname : string; qparams : string list; qbody : Qppm_ast.ast }
 
@@ -252,7 +252,7 @@ let recursive_gadgets (gs : ppm_gadget list) : string list =
   let closed = go (min (List.length gs) 8) direct in
   List.filter_map (fun (n, cs) -> if List.mem n cs then Some n else None) closed
 
-(* §6.  The artifact. *)
+(* The artifact. *)
 
 let within_suffix = "  within ||.|| <= "
 let probability_suffix = "  within probability <= "
@@ -713,7 +713,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   in
   Artifact_io.without_comments (String.concat "\n" (hdr @ gs_txt @ prog_txt @ spec_txt) ^ "\n")
 
-(* §7.  The compiler, end to end. *)
+(* The compiler, end to end. *)
 
 (** P2 — the source-to-source elaboration: controls and placements, record bases, record
     arguments, then reversal.  [reserved_slots]: the source keeps the scratch wires of its

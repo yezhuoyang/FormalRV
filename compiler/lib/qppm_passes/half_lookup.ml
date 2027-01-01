@@ -58,7 +58,7 @@ let and_template (g : gadget) : gadget option =
                    let sv = Add (Var s, Var pp) in
                    let wires =
                      [ (Add (sv, Pow (Lit 2, Var i)), Var "t"); (sv, Var "x"); (Add (Var addr, Var i), Var "y") ] in
-                   let fix e = Stream_z.subst_g [ (s, Lit 1); (i, Lit 1); (k, Lit 2) ] e in
+                   let fix e = Stream_accesses.subst_g [ (s, Lit 1); (i, Lit 1); (k, Lit 2) ] e in
                    (try Some { gname = and_name; gparams = [ "x"; "y"; "t" ]; gbody = recast wires fix cell }
                     with Failure _ -> None)
                | _ -> None)
@@ -73,7 +73,7 @@ let release_template (g : gadget) : gadget option =
       let sv = Add (Var s, Var pp) in
       let wires = [ (Add (sv, Pow (Lit 2, t)), Var "t"); (sv, Var "x")
                   ; (Pending_release.address_bit addr k i, Var "y") ] in
-      let fix e = Stream_z.subst_g [ (s, Lit 1); (i, Lit 0); (k, Lit 1) ] e in
+      let fix e = Stream_accesses.subst_g [ (s, Lit 1); (i, Lit 0); (k, Lit 1) ] e in
       (try
          let body = recast wires fix wire in
          Some { gname = release_name; gparams = [ "x"; "y"; "t"; cb ]; gbody = body }
@@ -159,7 +159,7 @@ let strip_release (cell : gadget) : gadget option =
       when guard.creg = site.creg && same guard.cidx site.cidx ->
         (match List.rev (list_of body) with
          | (FrameP [ { reg = Q; kind = X; _ } ] as frame) :: front
-           when (match Rules1.match_fused (List.rev front) with Some (Rules1.FusedCZ, _, _) -> true | _ -> false) ->
+           when (match Fused_two_qubit.match_fused (List.rev front) with Some (Fused_two_qubit.FusedCZ, _, _) -> true | _ -> false) ->
              Some (read :: Cond (guard, frame) :: rest)
          | _ -> None)
     | x :: rest -> Option.map (fun t -> x :: t) (strip rest)

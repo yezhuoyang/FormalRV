@@ -56,7 +56,7 @@ The second rule keeps the summary of a gadget valid: a call cannot reserve a dec
 ## The compiler
 
 `qec_sys_staged --opt stream-decodes` emits the streamed form for each decode of a literal syndrome band over
-a literal number of rounds (`compiler/lib/qec_to_sys/sysc_schedule.ml`).
+a literal number of rounds (`compiler/lib/qec_to_sys/schedule/service_demand.ml`).
 
 | Option | Effect |
 |---|---|
@@ -76,7 +76,7 @@ decoders than it needs.
 **The schedule.** The compiler computes duration and decoders with the same formulas as the VM
 (`Sysc_machine.streamed_decode`). It reserves the decoders from the start of the window, and moves the decode
 later if the machine has too few. With `derive-contracts` it also counts, for a window that opens before its
-statement, what the earlier statements still hold (`Sysc_schedule.window_holds`), so that the contract of a
+statement, what the earlier statements still hold (`Packed_items.window_holds`), so that the contract of a
 gadget states the number of decoders that the VM measures.
 
 ## Why a too short window is safe

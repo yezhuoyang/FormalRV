@@ -1,4 +1,4 @@
-(* `Sysc_listing.listing_census` on the loops `call-ranges` prints: consecutive ranges of one
+(* `Work_census.listing_census` on the loops `call-ranges` prints: consecutive ranges of one
    loop, meeting at bounds min(H, literal), are counted as the loop (`range_pair`), whichever way
    the sequence nests, so that the listing's count has the form of the demand's one sum.
 
@@ -16,7 +16,7 @@ let clip b = fold (Sub (n, Sub (n, Lit b)))                       (* min n b *)
 let call g = S.Call (g, [ Var "p" ], Lit 0)
 let range ?(v = "p") ?(body = call "g") lo hi = S.ForRange (v, lo, hi, Lit 0, body)
 
-let census p = Sysc_listing.listing_census ~invented:(fun _ _ -> false) p
+let census p = Work_census.listing_census ~invented:(fun _ _ -> false) p
 let count key p = Option.value ~default:(Lit 0) (List.assoc_opt key (census p))
 
 (* equal at every sampled valuation, both ways *)

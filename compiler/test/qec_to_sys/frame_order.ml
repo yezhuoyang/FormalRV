@@ -13,7 +13,7 @@
    - the option shortens `grid` and leaves the round helper as it was;
    - the report states what C4c proved: the unit's bands, the frame handed to `grid`, the round
      helper's outcomes through `cbase`, the invented frames handed on;
-   - the rule (Sysc_lin.frame_apart) answers only once the check has passed, only for one form in
+   - the rule (Address_separation.frame_apart) answers only once the check has passed, only for one form in
      the `.qec` frame and one in the invented frame of the same register, and not for a form that
      reads both;
    - controls on the check with units written out: a band that ends above its unit's extent, a
@@ -60,8 +60,8 @@ let compile opts text =
     (Qec_text_input.parse text)
 
 (* a gadget's span at k = 1 *)
-let span (out : Sysc.output) (name : string) : int =
-  match List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = name) out.Sysc.file.Sys_ast.gadgets with
+let span (out : Compile_output.output) (name : string) : int =
+  match List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = name) out.Compile_output.file.Sys_ast.gadgets with
   | Some g -> (match fold (subst_idx [ ("k", Lit 1) ] g.Sys_ast.gspan) with
                | Lit n -> n
                | e -> Printf.printf "FAIL frame order: the span of `%s` is not a number at k = 1: %s\n" name (pp e); exit 1)
@@ -71,11 +71,11 @@ let span (out : Sysc.output) (name : string) : int =
 let read b = Op (Frame ([ b ], []))
 let gadget name formals body = { uname = name; uformals = formals; ubody = body; uprogram = false }
 let program body = { uname = "program"; uformals = []; ubody = body; uprogram = true }
-let qsyn = Sysc_expand.qec_syn_frame and qrec = Sysc_expand.qec_rec_frame
+let qsyn = Expand_env.qec_syn_frame and qrec = Expand_env.qec_rec_frame
 let frames ?(requires = fun _ -> None) extents units =
-  Sysc_check.record_frames ~extents ~requires ~decide:(fun e -> Sysc_opt.decide_presences e)
-    ~round_helper:Sysc_expand.is_round_helper
-    ~base_var:(fun v -> if Sysc_expand.is_base_var v then Some (Sysc_expand.group_of_base_var v) else None)
+  Sysc_check.record_frames ~extents ~requires ~decide:(fun e -> Unit_rewrites.decide_presences e)
+    ~round_helper:Expand_env.is_round_helper
+    ~base_var:(fun v -> if Expand_env.is_base_var v then Some (Expand_env.group_of_base_var v) else None)
     ~syn_frame:qsyn ~rec_frame:qrec units
 (* [want]: the unit bands, the frames handed on, the bands through a formal, the bands in a group *)
 let proved label want (r : Sysc_check.record_frames) =
@@ -96,7 +96,7 @@ let () =
   check (Printf.sprintf "the option shortens `grid` (%d ns with it, %d without, at k = 1)" (span ordered "grid") (span plain "grid"))
     (span ordered "grid" < span plain "grid");
   check "the round helper is as it was" (span ordered "surfaceRound" = span plain "surfaceRound");
-  let line (out : Sysc.output) = List.find_opt (fun l -> has l "C4 record frames") out.Sysc.report in
+  let line (out : Compile_output.output) = List.find_opt (fun l -> has l "C4 record frames") out.Compile_output.report in
   check "without the option the report has no record-frame line" (line plain = None);
   (match line ordered with
    | Some l ->
@@ -106,20 +106,20 @@ let () =
    | None -> check "the report has the record-frame line" false);
   (* a compile leaves the rule as its last pass set it; `reset`, which starts every pass, turns it off *)
   Sysc_lin.reset ();
-  let sig_of e = (Sysc_lin.span_of e (Lit 1)).Sysc_lin.sig_ in
+  let sig_of e = (Linear_terms.span_of e (Lit 1)).Linear_terms.sig_ in
   let in_qec = sig_of (Add (Var qrec, Mul (Var "k", Var "i")))
   and invented = sig_of (Add (Var Sysc_alloc.frame_ic, Mul (Var "i", Lit 3)))
   and both = sig_of (Add (Var qrec, Var Sysc_alloc.frame_ic))
   and other = sig_of (Add (Var Sysc_alloc.frame_is, Lit 0)) in
-  check "the rule answers nothing before the check has passed" (not (Sysc_lin.frame_apart in_qec invented));
-  Sysc_lin.frame_atoms := [ (qrec, Sysc_alloc.frame_ic); (qsyn, Sysc_alloc.frame_is) ];
-  check "a `.qec` record and an invented record are apart" (Sysc_lin.frame_apart in_qec invented && Sysc_lin.frame_apart invented in_qec);
-  check "they are separated at any offsets" (Sysc_lin.separated in_qec 0 100 invented 0 100);
-  check "a form that reads both frames is not judged" (not (Sysc_lin.frame_apart both invented) && not (Sysc_lin.frame_apart in_qec both));
-  check "the two registers are not compared" (not (Sysc_lin.frame_apart in_qec other));
-  check "a form is not apart from itself" (not (Sysc_lin.frame_apart in_qec in_qec));
+  check "the rule answers nothing before the check has passed" (not (Address_separation.frame_apart in_qec invented));
+  Address_separation.frame_atoms := [ (qrec, Sysc_alloc.frame_ic); (qsyn, Sysc_alloc.frame_is) ];
+  check "a `.qec` record and an invented record are apart" (Address_separation.frame_apart in_qec invented && Address_separation.frame_apart invented in_qec);
+  check "they are separated at any offsets" (Address_separation.separated in_qec 0 100 invented 0 100);
+  check "a form that reads both frames is not judged" (not (Address_separation.frame_apart both invented) && not (Address_separation.frame_apart in_qec both));
+  check "the two registers are not compared" (not (Address_separation.frame_apart in_qec other));
+  check "a form is not apart from itself" (not (Address_separation.frame_apart in_qec in_qec));
   Sysc_lin.reset ();
-  check "`reset` turns the rule off" (not (Sysc_lin.frame_apart in_qec invented));
+  check "`reset` turns the rule off" (not (Address_separation.frame_apart in_qec invented));
   (* ---- the check, unit by unit ---- *)
   let k = Var "k" and i = Var "i" in
   let ext_g = (Lit 9, Mul (k, Lit 2)) in
@@ -141,7 +141,7 @@ let () =
     (frames extents [ h; g (Call ("h", [ Add (Var qsyn, Lit 5) ])); call_g 0 ]);
   refused "the same one cell further" "is not proved inside the unit's extent"
     (frames extents [ h; g (Call ("h", [ Add (Var qsyn, Lit 6) ])); call_g 0 ]);
-  let base = Var (Sysc_expand.base_var "o1") in
+  let base = Var (Expand_env.base_var "o1") in
   proved "a helper's band in an invented group of its register" (0, 2, 0, 1)
     (frames extents [ h; g (Seq (IDef ("o1", Lit 8, Syn), Call ("h", [ base ]))); call_g 0 ]);
   refused "a helper's syndrome band in an invented group of the record register" "of another register"
@@ -165,7 +165,7 @@ let () =
   (* a compiler-added unit that hosts a gadget's `.qec` frame in a group of its own *)
   let host at = gadget "w" []
       (Seq (IDef ("o1", Lit 9, Syn), Seq (IDef ("o2", Lit 8, Rec),
-         Call ("g", [ Lit 4; Add (Var (Sysc_expand.base_var "o1"), Lit at); Var (Sysc_expand.base_var "o2") ])))) in
+         Call ("g", [ Lit 4; Add (Var (Expand_env.base_var "o1"), Lit at); Var (Expand_env.base_var "o2") ])))) in
   proved "a gadget's frames hosted in a compiler-added unit's groups" (0, 0, 0, 2)
     (frames extents [ g Skip; host 0; program (Call ("w", [])) ]);
   (* after allocation: an invented frame handed on below the caller's *)

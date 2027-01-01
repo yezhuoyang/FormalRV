@@ -2,6 +2,7 @@
 open Formalrv_compile
 open Gexpr
 open Sys_ast
+open Sys_census
 
 let check name ok=if not ok then failwith("public frames: " ^ name)
 let zero={t_data=Lit 0;t_anc=Lit 0;t_c=Lit 0;t_syn=Lit 0}

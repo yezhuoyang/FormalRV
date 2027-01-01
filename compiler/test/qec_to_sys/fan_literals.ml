@@ -85,7 +85,7 @@ let compile ?(kinds = [ `Mixed ]) (opts : string list) : (string * string list, 
   let qec = qec_of kinds in
   match Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine) ~spec_text
           (Qec_text_input.parse qec) with
-  | out -> Ok (Sys_ast.render out.Sysc.file, out.Sysc.report)
+  | out -> Ok (Sys_render.render out.Compile_output.file, out.Compile_output.report)
   | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e)
 
 (* the declared span of gadget g, from its header line *)
@@ -136,9 +136,9 @@ let () =
       (* the C2 shapes of a mixed and an all-literal merge of one product, in one compile *)
       (match compile ~kinds:[ `Mixed; `Literal ] [ "fan-ladders"; "fan-literals" ] with
        | Ok _ ->
-           let keys = List.filter_map (fun (c : Sysc_expand.merge_cert) ->
-             if c.Sysc_expand.mc_unit = "g" then Some (Sysc_templates.merge_shape c, c.Sysc_expand.mc_build) else None)
-             !Sysc_expand.merge_certs in
+           let keys = List.filter_map (fun (c : Expand_env.merge_cert) ->
+             if c.Expand_env.mc_unit = "g" then Some (Merge_templates.merge_shape c, c.Expand_env.mc_build) else None)
+             !Expand_env.merge_certs in
            (match keys with
             | [ (k1, b1); (k2, b2) ] ->
                 let product k = String.sub k 0 (String.rindex k '|') in

@@ -22,7 +22,7 @@ let () =
     let name,d = match source.Qppm_ast.code_decl with Some pair -> pair | None -> "surface",3 in
     let code = Code.resolve ~declared:source.Qppm_ast.codes_decl name d in
     let result = try Rules1.compile code source with
-      | Rules1.Refuse1 why -> failwith ("bound export: " ^ path ^ ": " ^ why) in
+      | Lowering_context.Refuse1 why -> failwith ("bound export: " ^ path ^ ": " ^ why) in
     if result.refusals <> [] || result.unresolved <> [] then
       failwith ("bound export: incomplete lowering for required source " ^ path);
     List.map (fun bound -> path,bound) result.Rules1.bounds) selected in
@@ -37,7 +37,7 @@ let () =
   Buffer.add_string buf "def obligations : List (String × String × IdxExpr × IdxExpr × IdxExpr × IdxExpr) := [\n";
   List.iteri (fun i (path,b) ->
     if i > 0 then Buffer.add_string buf ",\n";
-    let doc = Lean_export.tuple [Lean_export.string (Filename.basename path ^ ":" ^ b.Rules1.register);
+    let doc = Lean_export.tuple [Lean_export.string (Filename.basename path ^ ":" ^ b.Gadget_table.register);
       Lean_export.string b.binder;Lean_export.idx b.lower;Lean_export.idx b.upper;
       Lean_export.idx b.demand;Lean_export.idx b.ceiling] in
     Buffer.add_string buf ("  " ^ Lean_export.render doc)) entries;

@@ -8,7 +8,7 @@ let compile source =
 let rejected name prefix source =
   match compile source with
   | _ -> failwith ("unsafe loop accepted: " ^ name)
-  | exception Rules1.Refuse1 reason ->
+  | exception Lowering_context.Refuse1 reason ->
       if not (String.starts_with ~prefix reason) then
         failwith ("unexpected refusal for " ^ name ^ ": " ^ reason)
 

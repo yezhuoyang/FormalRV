@@ -62,7 +62,7 @@ A counter module imports only `Core`, other `Resource` modules and the leaf IR i
   and bound; a new paper follows [HIERARCHICAL_RUNTIME.md](../../docs/design/HIERARCHICAL_RUNTIME.md).
 - The OCaml checker of record for whole programs is
   `compiler/analysis/system_sensitivity/hierarchical_runtime/` (`export_hierarchy.exe --hrs both|pin`);
-  `Runtime/Schedule.lean` is the reference for its `source_events.ml` check.
+  `Runtime/Schedule.lean` is the reference for its check of a schedule (`unit_schedule.ml`).
 - `HasResourceCount` and the per-IR counters above.
 
 ## Check

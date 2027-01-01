@@ -9,7 +9,7 @@
      when, for, fordown, if, call: R1's last-writer discipline, with every band replaced by the
      definition it would name (`Lift`, `At`, `Rename`, `Via`).
 
-   The rules are R1's resolution (`Rules1.match_export`, `lift_exports`, `of_csite`,
+   The rules are R1's resolution (`Record_exports.match_export`, `lift_exports`, `of_csite`,
    `anc_lookup`, `loop_entry`, `lift_loop_anc`), which never read a band: a band is only payload
    the lookup carries.  Two differences are invisible in the output:
 
@@ -22,7 +22,6 @@
 open Gexpr
 module L = Lower_ssa
 module V = Lower_ir
-module R = Rules1
 
 (** Resolution state.  A sub-context is a copy ([{ st with ... }]); what flows back to the
     enclosing context is written back explicitly, as in R1. *)
@@ -48,7 +47,7 @@ let fresh_binder () = let n = !renamed in incr renamed; Printf.sprintf "rv_expor
 
 let attempt f = match f () with
   | x -> Ok x
-  | exception (R.Refuse1 _ as e) -> Error e
+  | exception (Lowering_context.Refuse1 _ as e) -> Error e
   | exception (Gexpr.Refused _ as e) -> Error e
 
 (* Records *)
@@ -56,7 +55,7 @@ let attempt f = match f () with
 (** R-Measure's binding: the slot now holds leaf [l]'s value (R1 [bind_slot]).  A slot that
     does not convert binds nothing; S7 raises its refusal where R1 binds. *)
 let bind (st : state) (s : Qppm_ast.csite) (d : L.def) : L.slot =
-  match attempt (fun () -> (R.slot_key s, fold (of_gexpr s.cidx))) with
+  match attempt (fun () -> (Record_exports.slot_key s, fold (of_gexpr s.cidx))) with
   | Error e -> Error e
   | Ok (key, esrc) ->
       st.slots <- (key, d) :: st.slots;
@@ -119,11 +118,11 @@ let selector (binders : (string * idx * idx) list) (reg : Qppm_ast.creg) (read :
   | Some (v, lo, hi) -> (
       let at k = n (subst_idx [ (v, k) ] e.esrc) in
       let s0 = at (Lit 0) in
-      match R.export_step v e.esrc with
+      match Record_exports.export_step v e.esrc with
       | Some st ->
           let kv = fold (Div (fold (Sub (read, s0)), Lit st)) in
           let checked candidate =
-            if at candidate = n read && R.idx_in_range binders candidate lo hi
+            if at candidate = n read && Record_exports.idx_in_range binders candidate lo hi
             then Some candidate else None in
           let selected = match checked kv with
             | Some _ as found -> found
@@ -166,7 +165,7 @@ let of_csite (st : state) (s : Qppm_ast.csite) : L.read =
   match List.find_map (fun e -> match_export st s.creg read e) st.exports with
   | Some r -> r
   | None -> (
-      match List.assoc_opt (R.slot_key s) st.slots with
+      match List.assoc_opt (Record_exports.slot_key s) st.slots with
       | Some d -> L.Def d
       | None ->
           if List.mem s.creg st.kept then L.Src (s.creg, read)
@@ -197,7 +196,7 @@ let lift_exports ?unsupported ?(last = false) (st : state) (sub : state) l v lo 
      | Some (inner, lower, upper) ->
          inner <> v && not (mentions v lower) && not (mentions v upper)) in
   let final_iteration = (unsupported = None || last) &&
-    R.idx_in_range st.binders lo lo hi &&
+    Record_exports.idx_in_range st.binders lo lo hi &&
     List.for_all fixed_footprint fresh in
   let range_binders = (v, lo, hi) :: st.binders in
   let multiple_trips = match fold (Sub (hi, lo)) with Lit n -> n > 1 | _ -> true in
@@ -233,7 +232,7 @@ let lift_exports ?unsupported ?(last = false) (st : state) (sub : state) l v lo 
             (match unsupported, e.eunsupported_escape, e.ebnd with
              | Some why, _, _ | _, Some why, _ -> Some why
              | _, _, Some _ -> Some "nested loop output has no single-trip export"
-             | _, _, None -> if R.export_step v e.esrc = None then
+             | _, _, None -> if Record_exports.export_step v e.esrc = None then
                  Some "constant or non-affine source slot" else None)
         ; ebnd = (match e.ebnd with Some _ -> e.ebnd | None -> Some (v, lo, hi))
         ; eouter = (match e.ebnd with Some _ -> (v, lo, hi) :: e.eouter | None -> e.eouter) })
@@ -267,7 +266,7 @@ let port_lookup (st : state) (e : idx) : (L.pdef, exn) result =
     positive (fold (Sub (x, y))) || positive (fold (Sub (y, x)))
     || (let (a, k), (b, l) = split x, split y in
         k <> l && (try Index_equivalence.equal a b with Refused _ -> false)) in
-  let refuse fmt = Printf.ksprintf (fun s -> Error (R.Refuse1 s)) fmt in
+  let refuse fmt = Printf.ksprintf (fun s -> Error (Lowering_context.Refuse1 s)) fmt in
   let rec lookup = function
     | [] ->
         refuse "source ancilla anc[%s] has no prepared logical port in this scope; importing a caller's preparation requires an explicit port binding" (pp e)
@@ -284,7 +283,7 @@ let port_lookup (st : state) (e : idx) : (L.pdef, exn) result =
 
 (** One operand, in R1 [of_factor]'s order: the record selector, then the port. *)
 let operand (st : state) : V.operand -> L.operand = function
-  | V.Bad m -> L.Bad (L.Fail (R.Refuse1 m))
+  | V.Bad m -> L.Bad (L.Fail (Lowering_context.Refuse1 m))
   | V.Data (f, sel) ->
       (match Option.map (of_csite st) sel with
        | Some ((L.Need _ | L.Fail _) as r) -> L.Bad r
@@ -292,7 +291,7 @@ let operand (st : state) : V.operand -> L.operand = function
   | V.Unmapped (m, sel) ->
       (match Option.map (of_csite st) sel with
        | Some ((L.Need _ | L.Fail _) as r) -> L.Bad r
-       | _ -> L.Bad (L.Fail (R.Refuse1 m)))
+       | _ -> L.Bad (L.Fail (Lowering_context.Refuse1 m)))
   | V.Port (e, kind, sel) ->
       (match Option.map (of_csite st) sel with
        | Some ((L.Need _ | L.Fail _) as r) -> L.Bad r
@@ -371,7 +370,7 @@ let call (st : state) ~(find : string -> callee option) ~(declared : string list
   match find name with
   | Some g ->
       if List.length args <> List.length g.parameters then
-        L.Stop (R.Refuse1 (Printf.sprintf
+        L.Stop (Lowering_context.Refuse1 (Printf.sprintf
           "call `%s`: call interface: %d actual arguments for %d source formals"
           name (List.length args) (List.length g.parameters)))
       else
@@ -385,14 +384,14 @@ let call (st : state) ~(find : string -> callee option) ~(declared : string list
         g.ports @ st.ports;
       L.Call { label = k; name; args; data_base }
   | None ->
-      let refuse fmt = Printf.ksprintf (fun s -> L.Stop (R.Refuse1 s)) fmt in
+      let refuse fmt = Printf.ksprintf (fun s -> L.Stop (Lowering_context.Refuse1 s)) fmt in
       if List.mem name declared then
-        match R.failure_of name with
-        | Some why -> refuse "%s" (R.refused_callee name why)
+        match Gadget_table.failure_of name with
+        | Some why -> refuse "%s" (Lowering_context.refused_callee name why)
         | None ->
-            refuse "%s" (R.cyclic_gadget name)
+            refuse "%s" (Lowering_context.cyclic_gadget name)
       else
-        refuse "%s" (R.undeclared_gadget name)
+        refuse "%s" (Lowering_context.undeclared_gadget name)
 
 (* Complementary arms *)
 
@@ -424,7 +423,7 @@ let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
   match p with
   | V.Skip -> L.Skip
   | V.Dead -> L.Dead
-  | V.Stop m -> L.Stop (R.Refuse1 m)
+  | V.Stop m -> L.Stop (Lowering_context.Refuse1 m)
   | V.Seq (a, b) ->                                                          (* R-Seq *)
       let a' = go st a in
       let b' = go st b in
@@ -496,7 +495,7 @@ let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
 
 and leaf_rule (st : state) : V.leaf -> L.prog = function
   | V.Refused { message; after } ->
-      L.Leaf (L.Refused (R.Refuse1 message, operands st after))
+      L.Leaf (L.Refused (Lowering_context.Refuse1 message, operands st after))
   | V.Measure { operands = ops; dst; commuting; mixed } ->                   (* R-Measure *)
       let ops = operands st ops in
       let l = label st in
@@ -558,7 +557,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
       | Error e -> L.Leaf (L.Refused (e, []))
       | Ok n' ->
       if List.exists (fun (b, _, _) -> String.equal b v) st.binders then
-        L.Leaf (L.Refused (R.Refuse1 (Printf.sprintf
+        L.Leaf (L.Refused (Lowering_context.Refuse1 (Printf.sprintf
           "record-parity binder `%s` shadows an enclosing loop binder" v), []))
       else
       let scoped = { st with binders = (v, Lit 0, n') :: st.binders } in
@@ -572,7 +571,7 @@ and leaf_rule (st : state) : V.leaf -> L.prog = function
 
 (** R1 [compact_record_exports] / [compact_port_exports]: a gadget's summary keeps only the
     latest definite writer of each literal slot; with `rank-copies`, the latest writer, definite or
-    not (`R.shadowing_writer`). *)
+    not (`Gadget_lowering.shadowing_writer`). *)
 let compact_exports (exports : L.export list) : L.export list =
   let covered = Hashtbl.create 16 in
   List.filter (fun (e : L.export) ->
@@ -580,7 +579,7 @@ let compact_exports (exports : L.export list) : L.export list =
     | Lit n when e.ebnd = None && not e.eopaque && e.eunsupported_escape = None ->
         let key = e.esrc_reg, n in
         if Hashtbl.mem covered key then false else (
-          if R.shadowing_writer e.emaybe_written then Hashtbl.replace covered key ();
+          if Gadget_lowering.shadowing_writer e.emaybe_written then Hashtbl.replace covered key ();
           true)
     | _ -> true) exports
 

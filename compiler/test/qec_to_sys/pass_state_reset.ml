@@ -1,15 +1,15 @@
 (* A staged compile pass starts from fresh module state.
 
-   Sysc.compile_shared calls every sysc module's `reset` first thing (Sysc.reset_pass_state), so a
+   Sysc.compile_once calls every module's `reset` first thing (Sysc.reset_pass_state), so a
    pass is a function of its arguments: the pass `local-rounds` runs after a helper keeps its routes
    is the compile `keep-routes` names, byte for byte (pass_state.ml).  That holds only while every
    counter, table and memo a module keeps at module level is restored by its `reset`.
 
-   This test reads the sysc*.ml sources (lib/qec_to_sys, and the ones lib/algebra and lib/syntax hold)
-   and fails when a module-level `ref`, table or array is neither named in its module's `reset` nor
-   listed below with the reason it is kept.
+   This test reads the sources of lib/qec_to_sys and lib/algebra, folders inside them included, and
+   lib/syntax/sysc_ir.ml, and fails when a module-level `ref`, table or array is neither named in its module's `reset` nor listed
+   below with the reason it is kept.
 
-     pass_state_reset DIR...   (DIR: a folder with sysc*.ml sources)
+     pass_state_reset PATH...   (a folder of sources, or one source)
 
    A source-text rule: a state item is a binding of a line that starts with `let ` (and its `and`
    bindings on that line) to `ref`, `Hashtbl.create`, `M.create`, `Array.make`, `Queue.create`,
@@ -18,29 +18,36 @@
 
 (* module-level state a pass keeps, and why *)
 let kept : (string * (string * string) list) list =
-  [ ("sysc.ml", [ ("point", "the caller sets it before a compile")
-                ; ("point_tables", "the caller sets it before a compile")
-                ; ("point_texts", "the caller sets it before a compile")
-                ; ("checkpoint_inputs", "the caller sets it before a compile") ])
-  ; ("sysc_expand.ml",
-     [ ("explicit_maintenance", "the caller sets it before a compile")
-     ; ("round_room", "a hook the driver assigns every pass")
-     ; ("extractor_merge", "a hook wired at start-up")
+  [ ("parameter_point.ml",
+     [ ("point", "the caller sets it before a compile")
+     ; ("point_tables", "the caller sets it before a compile")
+     ; ("point_texts", "the caller sets it before a compile") ])
+  ; ("checkpoints.ml", [ ("inputs", "the caller sets it before a compile") ])
+  ; ("expand_checks.ml", [ ("round_room", "a hook the driver assigns every pass") ])
+  ; ("expand_maintenance.ml", [ ("explicit_maintenance", "the caller sets it before a compile") ])
+  ; ("expand_merge.ml",
+     [ ("extractor_merge", "a hook wired at start-up")
      ; ("extractor_extract", "a hook wired at start-up")
      ; ("extractor_split", "a hook wired at start-up") ])
-  ; ("sysc_lin.ml",
-     [ ("split_ref", "a hook wired at start-up")
-     ; ("lemmas_ref", "a hook wired at start-up")
-     ; ("monus_forms", "a hook wired at start-up")
-     ; ("facts_gen", "stamps memo entries: it never repeats (main's rule moves it on, `fact-contexts` names a context by it)")
-     ; ("gen_count", "the last generation given out: one given out after a reset is new")
-     ; ("cert_seen", "the certificate export writes each certificate once per process") ])
+  ; ("farkas_certificates.ml", [ ("cert_seen", "the certificate export writes each certificate once per process") ])
+  ; ("linear_bounds.ml",
+     [ ("monus_forms", "a hook wired at start-up")
+     ; ("gen_count", "the last generation given out: one given out after a reset is new") ])
+  ; ("linear_facts.ml",
+     [ ("facts_gen", "stamps memo entries: it never repeats (main's rule moves it on, `fact-contexts` names a context by it)")
+     ; ("lemmas_ref", "a hook wired at start-up") ])
+  ; ("linear_terms.ml", [ ("split_ref", "a hook wired at start-up") ])
   ; ("sysc_prove.ml",
      [ ("aux_ge", "a hook wired at start-up")
      ; ("sum_bodies_equal", "a hook wired at start-up") ])
   ; ("sysc_machine.ml", [ ("factory_holds", "an option flag the driver assigns every pass")
                         ; ("factory_supply", "an option flag the driver assigns every pass") ])
-  ; ("sysc_schedule.ml", [ ("peak_box", "a hook wired at start-up") ]) ]
+  ; ("packed_items.ml", [ ("peak_box", "a hook wired at start-up") ])
+  ; ("point_instances.ml", [ ("environments", "the driver assigns it before the schedule") ])
+  ; ("split_parities.ml", [ ("count", "the driver clears it before the rewrite") ])
+  ; ("table_numbers.ml",
+     [ ("enabled", "an option flag the driver assigns every pass")
+     ; ("largest", "an entry is used only for the very array it was made from") ]) ]
 
 let state = Str.regexp
   "\\(^let\\|\\band\\)[ \t]+\\([a-zA-Z_0-9']+\\)\\([ \t]*:[^=]*\\)?[ \t]*=[ \t]*\
@@ -118,16 +125,17 @@ let () =
   if stale <> [ "control.ml: `zz` is listed as kept but is not module-level state of the file" ] then
     fail "a kept name that is no item is reported";
   (* the compiler's modules *)
-  let dirs = match Array.to_list Sys.argv with
-    | _ :: (_ :: _ as dirs) -> dirs
-    | _ -> prerr_endline "usage: pass_state_reset DIR..."; exit 2 in
-  let where = String.concat ", " dirs in
+  let paths = match Array.to_list Sys.argv with
+    | _ :: (_ :: _ as paths) -> paths
+    | _ -> prerr_endline "usage: pass_state_reset PATH..."; exit 2 in
+  let where = String.concat ", " paths in
   (* (file name, path), by file name *)
-  let files = List.sort compare (List.concat_map (fun dir ->
-      List.filter_map (fun f ->
-          if starts_with "sysc" f && Filename.check_suffix f ".ml" then Some (f, Filename.concat dir f) else None)
-        (Array.to_list (Sys.readdir dir))) dirs) in
-  if files = [] then fail ("no sysc*.ml in " ^ where);
+  let rec sources path =
+    if Sys.is_directory path then
+      List.concat_map (fun f -> sources (Filename.concat path f)) (Array.to_list (Sys.readdir path))
+    else if Filename.check_suffix path ".ml" then [ (Filename.basename path, path) ] else [] in
+  let files = List.sort compare (List.concat_map sources paths) in
+  if files = [] then fail ("no .ml file in " ^ where);
   let total = ref 0 and missing = ref [] and stale = ref [] in
   List.iter (fun (f, path) ->
       let n, m, s = judge ~kept:(Option.value ~default:[] (List.assoc_opt f kept)) f (read path) in
@@ -135,6 +143,6 @@ let () =
   List.iter (fun (f, _) -> if not (List.mem_assoc f files) then
       stale := !stale @ [ Printf.sprintf "%s: a file with kept items that is not in %s" f where ]) kept;
   List.iter print_endline (!missing @ !stale);
-  Printf.printf "pass state: %d module-level state items in sysc*.ml (%d files), %d not reset, %d stale entries\n"
+  Printf.printf "pass state: %d module-level state items in %d files, %d not reset, %d stale entries\n"
     !total (List.length files) (List.length !missing) (List.length !stale);
   if !missing <> [] || !stale <> [] then exit 1

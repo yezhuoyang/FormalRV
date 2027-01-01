@@ -242,9 +242,9 @@ let staged ?(gadgets = []) text =
   let f = Qec_text_input.parse text in
   let out = Sysc.compile ~maintain:true ~keep_ir:false ~opts:[] ~machine:(Sysc_machine.of_text machine_text) ~spec_text f in
   List.iter (fun needle -> check ("the staged compiler accepts: " ^ needle)
-    (List.exists (fun l -> has l needle) out.Sysc.report))
+    (List.exists (fun l -> has l needle) out.Compile_output.report))
     [ "match the declared codes `Surface`, `YokedSurface2D_d3_w4`"; "C4 system calls:"; "C6 capacity:" ];
-  Sys_ast.render out.Sysc.file
+  Sys_render.render out.Compile_output.file
 
 let replace_first text old by =
   let n = String.length old in
@@ -266,7 +266,7 @@ let () =
   check "the attribute changes no family" (layout_of yoked layout_text = layout_of yoked plain);
   (* ---- the straight program: one window, two kept candidates ---- *)
   let file, r = run yoked straight in
-  let log = r.Stream_z.log in
+  let log = r.Stream_accesses.log in
   List.iter (fun l -> print_endline ("  log: " ^ l)) log;
   check "one window rewritten, two candidates kept" (r.rewritten = 1 && r.kept = 2);
   check "the window is logged with its records"
@@ -441,7 +441,7 @@ let () =
   (* the straddling call is refused by the layout as it stands ... *)
   (match lower yoked ~layout:call_layout (parse yoked src) with
    | _ -> failwith "stream-z: the straddling call was lowered without the pass"
-   | exception (Rules1.Refuse1 m) ->
+   | exception (Lowering_context.Refuse1 m) ->
        check "the layout refuses the straddling call" (has m "cannot establish a single code family")
    | exception (Code_layout.Invalid m) ->
        check "the layout refuses the straddling call" (has m "cannot establish a single code family"));
@@ -460,7 +460,7 @@ let () =
        (String.split_on_char '\n' cqec)) in
    let out = Sysc.compile ~maintain:true ~keep_ir:false ~opts:[ "local-rounds"; "site-blocks" ] ~machine:(Sysc_machine.of_text machine_text)
        ~spec_text:(spec_text ^ gadget_spec "cx") (Qec_text_input.parse text) in
-   let l2 = List.filter (fun l -> has l "L2 round blocks") out.Sysc.report in
+   let l2 = List.filter (fun l -> has l "L2 round blocks") out.Compile_output.report in
    check "the moved call's rounds are proved local"
      (List.exists (fun l -> has l "5 data calls inside a data family's extent" && has l "0 not proved") l2);
    check "no round helper keeps its routes" (not (List.exists (fun l -> has l "keeps every route") l2)));
@@ -564,7 +564,7 @@ Hot2 surface d=3 wires=[9, 13)
   check "the cascade is called shifted into Hot2, its bases relative to it" (has (render gl1.gbody) "cxCascade(3, 1, 20, 1, 4) @ shift(20)");
   (match lower yoked ~layout:g25_layout (parse yoked g25_src) with
    | _ -> failwith "stream-z: the Gidney-shaped straddle was lowered without the pass"
-   | exception (Rules1.Refuse1 m) -> check "the layout refuses the Gidney-shaped straddle" (has m "cannot establish a single code family")
+   | exception (Lowering_context.Refuse1 m) -> check "the layout refuses the Gidney-shaped straddle" (has m "cannot establish a single code family")
    | exception (Code_layout.Invalid m) -> check "the layout refuses the Gidney-shaped straddle" (has m "cannot establish a single code family"));
   ignore (staged ~gadgets:[ "cxCascade"; "gLoop1" ] (lower yoked ~layout:g25_layout gfile));
   (* the same call with the cold wire read as X by the callee (an extra frame) stays refused *)

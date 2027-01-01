@@ -7,7 +7,7 @@
 
    - A later measurement of P is measured as F† P F, which depends on the records of the elements that
      anticommute with it: one measurement whose factors the record selects (`Z q[e]^m[r]`, present when r is 1),
-     with a sign carried by a guarded Pauli on both sides (Q (I ± P) Q = I ∓ P, as `Pbc_frame.signed_measure`),
+     with a sign carried by a guarded Pauli on both sides (Q (I ± P) Q = I ∓ P, as `Frame_quarters.signed_measure`),
      where the two cases differ only by factors on qubits the other leaves alone; otherwise the two cases as
      `when m[r]` and `when !m[r]` measurements of the same record.
    - A later Pauli frame, guarded or not, is conjugated the same way; its sign is a global phase.
@@ -28,7 +28,7 @@ let enabled () = !(Optional_passes.record_frames.cell)
 exception Boundary
 
 (* one element: a quarter, applied when [cond] is 1 (always when None) *)
-type element = { q : Pbc_frame.quarter; cond : csite option }
+type element = { q : Frame_quarters.quarter; cond : csite option }
 
 (* the cases of a conjugated Pauli: a leaf (negative, factors) or a branch on a record *)
 type tree = Leaf of bool * pfactor list | Branch of csite * tree * tree
@@ -40,10 +40,10 @@ type report = { mutable absorbed : int; mutable conjugated : int; mutable select
 
 let rep = { absorbed = 0; conjugated = 0; selected = 0; branched = 0; flushed = 0; signed = 0 }
 
-let conj ~distinct ~bounds (q : Pbc_frame.quarter) (neg, fs) =
-  match Pbc_frame.conjugate ~distinct ~bounds [ q ] fs with
+let conj ~distinct ~bounds (q : Frame_quarters.quarter) (neg, fs) =
+  match Frame_quarters.conjugate ~distinct ~bounds [ q ] fs with
   | n, fs' -> (neg <> n, fs')
-  | exception Pbc_frame.Refused _ -> raise Boundary
+  | exception Frame_quarters.Refused _ -> raise Boundary
 
 (* F† P F, newest element first *)
 let conjugate ~distinct ~bounds (frame : element list) (fs : pfactor list) : tree =
@@ -67,7 +67,7 @@ let anti (fs : pfactor list) = match fs with
 (* the measurement of a tree into [dst] *)
 let rec measure (t : tree) (dst : csite) : ast =
   match t with
-  | Leaf (n, fs) -> if n then rep.signed <- rep.signed + 1; Pbc_frame.signed_measure n fs dst
+  | Leaf (n, fs) -> if n then rep.signed <- rep.signed + 1; Frame_quarters.signed_measure n fs dst
   | Branch (r, Leaf (n1, p1), Leaf (false, p0))
     (* one product whose extra factors the record selects: every factor of the r = 0 case kept with its letter,
        the r = 1 case's others on qubits the r = 0 case does not name *)
@@ -100,11 +100,11 @@ let rec frame_of (t : tree) : ast = match t with
 let rec items = function App (a, b) -> items a @ items b | Nop -> [] | p -> [ p ]
 
 (* the quarters of a guarded body, when it is quarters only *)
-let rec quarters (p : ast) : Pbc_frame.quarter list option =
+let rec quarters (p : ast) : Frame_quarters.quarter list option =
   match items p with
   | [] -> Some []
   | _ ->
-      match Pbc_frame.take_quarter p with
+      match Frame_quarters.take_quarter p with
       | Some (q, rest) -> Option.map (fun qs -> q :: qs) (quarters rest)
       | None -> None
 
@@ -124,8 +124,8 @@ let rewrite ~distinct ~bounds (body : ast) : ast =
     if !frame <> [] then begin
       rep.flushed <- rep.flushed + 1;
       List.iter (fun e -> emit (match e.cond with
-          | None -> e.q.Pbc_frame.original
-          | Some r -> Cond (r, e.q.Pbc_frame.original))) (List.rev !frame);
+          | None -> e.q.Frame_quarters.original
+          | Some r -> Cond (r, e.q.Frame_quarters.original))) (List.rev !frame);
       frame := []
     end in
   let rec go (p : ast) = match items p with
@@ -133,7 +133,7 @@ let rewrite ~distinct ~bounds (body : ast) : ast =
     | x :: rest ->
         let rest = seq_all rest in
         (* an unconditional quarter joins a frame that is already open; otherwise it is `clifford-frames`' *)
-        (match (if !frame = [] then None else Pbc_frame.take_quarter p) with
+        (match (if !frame = [] then None else Frame_quarters.take_quarter p) with
          | Some (q, tail) -> rep.absorbed <- rep.absorbed + 1; frame := { q; cond = None } :: !frame; go tail
          | None ->
              (match x with
@@ -174,12 +174,12 @@ let apply ~(source : string) (file : qppm_file) : result =
   let refused = ref [] in
   let gadgets = List.map (fun (g : gadget) ->
       let clauses = Option.value ~default:[] (List.assoc_opt g.gname pre) in
-      let distinct = Pbc_frame.distinct_from_requires clauses and bounds = Code_layout.facts_of_requires clauses in
+      let distinct = Frame_quarters.distinct_from_requires clauses and bounds = Code_layout.facts_of_requires clauses in
       (* A body that measures or frames a data qubit in Y is left alone.  With one, the state vector disagrees
          with a conjugated read followed later by a Y read of the same qubit, and with `Pbc_frame`'s stage 1 on a
          Y read (compiler/test/qppm_passes/record_frames_tests.ml); the cause is not known. *)
       match rewrite ~distinct ~bounds g.gbody with
       | b -> { g with gbody = b }
-      | exception (Pbc_frame.Refused why | Failure why) -> refused := (g.gname, why) :: !refused; g) file.gadgets in
+      | exception (Frame_quarters.Refused why | Failure why) -> refused := (g.gname, why) :: !refused; g) file.gadgets in
   { file = { file with gadgets }; absorbed = rep.absorbed; conjugated = rep.conjugated; selected = rep.selected;
     branched = rep.branched; flushed = rep.flushed; signed = rep.signed; refused = List.rev !refused }

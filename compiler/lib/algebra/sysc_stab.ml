@@ -269,7 +269,7 @@ let sign_of (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff 
 (* A finished tableau read by qubit
 
    The template checker compares a finished simulation with its specification stabilizer by
-   stabilizer (`Sysc_templates.against`): hundreds of thousands of `sign_of` queries in a CainXu2026
+   stabilizer (`Fragment_simulation.against`): hundreds of thousands of `sign_of` queries in a CainXu2026
    compile, each testing every one of thousands of rows against a Pauli, a bit at a time per site
    (64% of C2's time).  The rows' bits by qubit answer the same question for every row at once: row
    r anticommutes with p exactly when the XOR over p's qubits q of (x_r[q] and z_p[q]) xor

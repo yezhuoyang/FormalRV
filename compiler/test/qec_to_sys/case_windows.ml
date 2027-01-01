@@ -14,7 +14,7 @@
    (Gidney2025's lookup: its table entries are `case` arms on one shared word; GidneyEkera2021's phase
    grid cells are cases on different blocks.) *)
 open Formalrv_compile
-open Sys_ast
+open Sys_render
 
 let test = "case windows"
 let check label ok = if not ok then Pipeline_fixture.fail test label
@@ -44,8 +44,8 @@ let as_choice (text : string) : string =
 let () =
   let base = [ "pack-calls"; "pack-loops"; "pipeline-loops" ] in
   let on = base @ [ "case-windows" ] in
-  let trips o = Pipeline_fixture.trips ~test o.Sysc.file in
-  let in_order o = List.exists (fun l -> has l "C6 trips:" && has l " 0 not proved, 0 overlapping loops unverified") o.Sysc.report in
+  let trips o = Pipeline_fixture.trips ~test o.Compile_output.file in
+  let in_order o = List.exists (fun l -> has l "C6 trips:" && has l " 0 not proved, 0 overlapping loops unverified") o.Compile_output.report in
   let text ~shared = as_choice (Pipeline_fixture.fresh_zero ~test (Pipeline_fixture.qec ~test ~wires:5 (src ~shared))) in
   let run name ~shared =
     let t = text ~shared in
@@ -57,7 +57,7 @@ let () =
     check (name ^ ": every pair of two trips on a common cell is proved in order") (in_order win);
     let without opt =
       let o = List.filter (fun x -> x <> opt) in
-      render (Pipeline_fixture.compile (o on) t).Sysc.file = render (Pipeline_fixture.compile (o base) t).Sysc.file in
+      render (Pipeline_fixture.compile (o on) t).Compile_output.file = render (Pipeline_fixture.compile (o base) t).Compile_output.file in
     check (name ^ ": nothing changes without `pack-loops`") (without "pack-loops");
     check (name ^ ": nothing changes without `pipeline-loops`") (without "pipeline-loops");
     (p0, p1, rest0, rest1) in

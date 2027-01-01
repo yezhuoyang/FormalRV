@@ -25,7 +25,7 @@ open Gexpr
 open Prog
 open Qppm_ast
 
-(* §1.  The four leaf recipes, as symbolic rotations. *)
+(* The four leaf recipes, as symbolic rotations. *)
 
 let zq q : pfactor = { qubit = q; kind = Z; reg = Q; sel = None }
 let xq q : pfactor = { qubit = q; kind = X; reg = Q; sel = None }
@@ -64,7 +64,7 @@ let ccz_rots_sym a b c : rot_sym list =
   ; { rneg = true; rexp = Lit 3; raxis = [ zq b; zq c ] }
   ; { rneg = false; rexp = Lit 3; raxis = [ zq a; zq b; zq c ] } ]
 
-(* §2.  The commutation decision — `PauliAlgebra`, three-valued. *)
+(* The commutation decision — `PauliAlgebra`, three-valued. *)
 
 type dwires = (gexpr * gexpr) list
 
@@ -105,7 +105,7 @@ let commutes_d (d : dwires) (p : pfactor list) (q : pfactor list) : bool option 
     anticommute, and this decision spends `true` on authorising a reorder. *)
 let commutes_d_exact (d : dwires) p q : bool = commutes_d d p q = Some true
 
-(* §3.  The Clifford merge — `RotMerge`. *)
+(* The Clifford merge — `RotMerge`. *)
 
 let mergeable_at (d : int) (r : rot_sym) : bool =
   closed_e r.rexp && eval0 r.rexp = d && d >= 1
@@ -149,7 +149,7 @@ let merge_rots_at_depth dist d rs = merge_rots_aux dist d (List.length rs) rs
 let merge_cliffords (dist : dwires) (rs : rot_sym list) : rot_sym list =
   merge_rots_at_depth dist 1 (merge_rots_at_depth dist 2 rs)
 
-(* §4.  Rotation → PPM. *)
+(* Rotation → PPM. *)
 
 (** **A measurement record is a resource, and it is SSA like every other one.**
 
@@ -462,7 +462,7 @@ let rots_to_ppm_from (base : gexpr) (mbase : gexpr) (rs : rot_sym list) : ast * 
   in
   (seq_all blocks, used, mused)
 
-(* §5.  Leaf tables shared by the passes (`Pass_dict`, `Pass_alloc`).  The
+(* Leaf tables shared by the passes (`Pass_dict`, `Pass_alloc`).  The
    traversal itself is `Passes.to_ppm`. *)
 
 (** `.app` that does not manufacture `Nop` noise. *)
@@ -497,7 +497,7 @@ let to_map_expr : mapx -> map_expr = function
   | MGen (Add (Var v, a)) when v = idx_var && not (mentions_e v a) -> MapShift a
   | MGen _ | MTable _ -> raise (Refuse "a placement that is not a shift has no PPM image")
 
-(* §6.  The resource count — `countsWith`, with a memo. *)
+(* The resource count — `countsWith`, with a memo. *)
 
 (** **`ceil` — whether this count is the number or a ceiling over it.**
 
@@ -656,7 +656,7 @@ and loop_counts (m : memo) (p : ast) (lo : gexpr) (hi : gexpr) (b : ast) : count
      PauliCond, whose `Lit 1` body never reaches `bound_over_e` at all. *)
   { meas; frame; magic_t; synth_eps; ceil = c.ceil || b1 || b2 || b3 || b4 }
 
-(* §7.  The printer — `Render.lean`, line for line. *)
+(* The printer — `Render.lean`, line for line. *)
 
 let kind_letter = function X -> "X" | Y -> "Y" | Z -> "Z"
 

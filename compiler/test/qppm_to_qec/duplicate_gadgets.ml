@@ -26,10 +26,10 @@ let () =
     let file = {source with gadgets} in
     (match Rules1.compile code file with
      | _ -> failwith "duplicate gadgets: AST compiler accepted conflicting definitions"
-     | exception Rules1.Refuse1 reason -> diagnostic reason);
-    (match Rules1.lower_env_of (Rules1.ctx_of_code code) gadgets with
+     | exception Lowering_context.Refuse1 reason -> diagnostic reason);
+    (match Gadget_lowering.lower_env_of (Lowering_context.ctx_of_code code) gadgets with
      | _ -> failwith "duplicate gadgets: environment lowerer accepted conflicting definitions"
-     | exception Rules1.Refuse1 reason -> diagnostic reason))
+     | exception Lowering_context.Refuse1 reason -> diagnostic reason))
     [[first;second;helper];[second;first;helper];[first;helper;first]];
   List.iter (fun gadgets ->
     let result = Rules1.compile code {source with gadgets} in

@@ -1,5 +1,5 @@
 (* Not the VM: a program that prints a stored file whatever it is asked, for the test of the point
-   check's level 3 (machine_point_tests.ml).  It prints the file POINT_TEST_REPLAY names, and
+   check's level 3 (rerun_cases.ml).  It prints the file POINT_TEST_REPLAY names, and
    writes its arguments, its environment and its working directory to the file POINT_TEST_LOG
    names. *)
 let () =

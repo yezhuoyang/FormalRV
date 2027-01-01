@@ -21,18 +21,18 @@ let () =
     assert(print_shared expression=pp expression)
   done;
   List.iter(fun expression->assert(print_shared expression=pp expression))atoms;
-  Sys_ast.with_render_cache(fun ()->
+  Sys_render.with_render_cache(fun ()->
     let normalizer= !(Sys_ast.render_normalizer) and printer= !(Sys_ast.render_printer) in
     let expression=Add(Var "x",Lit 9) in
     let expected=Sys_ast.pp(Sys_ast.fold_pr expression) in
     for n=0 to 50 do
-      Sys_ast.with_render_cache(fun ()->
+      Sys_render.with_render_cache(fun ()->
         assert(Sys_ast.pp(Sys_ast.fold_pr(Add(expression,Lit n)))=
           pp(Add(Var "x",Lit(9+n)))));
       assert(!(Sys_ast.render_normalizer)==normalizer);
       assert(!(Sys_ast.render_printer)==printer)
     done;
-    (try Sys_ast.with_render_cache(fun ()->raise Exit) with Exit->());
+    (try Sys_render.with_render_cache(fun ()->raise Exit) with Exit->());
     assert(!(Sys_ast.render_normalizer)==normalizer);
     assert(!(Sys_ast.render_printer)==printer);
     assert(Sys_ast.pp(Sys_ast.fold_pr expression)=expected));

@@ -34,7 +34,7 @@ let groups_used (p : prog) : string list =
   let seen = Hashtbl.create 16 and out = ref [] in
   let add g = if not (Hashtbl.mem seen g) then (Hashtbl.add seen g (); out := g :: !out) in
   let add_exprs es = List.iter (fun e -> List.iter (fun v ->
-    if Sysc_expand.is_base_var v then add (Sysc_expand.group_of_base_var v)) (expr_vars e)) es in
+    if Expand_env.is_base_var v then add (Expand_env.group_of_base_var v)) (expr_vars e)) es in
   let rec go = function
     | Skip | Def _ | IDef _ -> ()
     | Op o -> List.iter (fun q -> match group_of q with Some g -> add g | None -> ()) (op_qubits o)
@@ -85,15 +85,15 @@ let rec lifetimes (kinds : (string, gkind) Hashtbl.t) (p : prog) : prog =
     List.iter (fun r -> out := r :: !out) after.(i)) arr;
   seq_all (List.rev !out)
 
-(* `local-rounds` (Sysc_expand.local_rounds): the qubits of a round helper's own patch
+(* `local-rounds` (Expand_checks.local_rounds): the qubits of a round helper's own patch
    extraction, the data qubits `dbase + i` (i < n of the helper's code) in its block
    register and the check ancillas it requests itself.  None for any other unit, and for a
    round helper with a check that is not a face of one planar patch of its block
-   (Sysc_expand.local_round): there every two-qubit gate is routed. *)
+   (Expand_checks.local_round): there every two-qubit gate is routed. *)
 let patch_local ~(code : Code.block) (u : unit_) : (qubit -> bool) option =
-  match Sysc_expand.round_helper_kind u.uname with
-  | Some (port, _) when Sysc_expand.patch_local_helper code u.uname ->
-      let n = (Sysc_expand.helper_code code u.uname).Code.n in
+  match Expand_env.round_helper_kind u.uname with
+  | Some (port, _) when Expand_checks.patch_local_helper code u.uname ->
+      let n = (Expand_env.helper_code code u.uname).Code.n in
       let own = Hashtbl.create 64 in
       ignore (fold_prog (fun () -> function Def (g, _, GPhys) -> Hashtbl.replace own g () | _ -> ()) () u.ubody);
       let site e = match Gexpr.fold (Gexpr.Sub (e, Gexpr.Var "dbase")) with
@@ -187,7 +187,7 @@ let route_limit (m : Sysc_machine.t) : int =
       qubits_per_us latency_ns
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
-   from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
+   from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   Hashtbl.reset key_memo

@@ -6,8 +6,8 @@ let () =
   let factor i kind : Qppm_ast.pfactor =
     {reg=Qppm_ast.Q;qubit=Gexpr.Lit i;kind; sel = None } in
   let input=[factor 0 Qppm_ast.X;factor 1 Qppm_ast.Y;factor 2 Qppm_ast.Z] in
-  let ctx=Rules1.ctx_of_code code in
-  let output,ledger=Rules1.lower_measp ctx input {creg=Qppm_ast.M;cidx=Gexpr.Lit 0} in
+  let ctx=Lowering_context.ctx_of_code code in
+  let output,ledger=Measurement_lowering.lower_measp ctx input {creg=Qppm_ast.M;cidx=Gexpr.Lit 0} in
   let rec statements = function
     | Skip | Call _ -> [] | Stmt s -> [s]
     | Seq(a,b) -> statements a @ statements b
@@ -25,8 +25,8 @@ let () =
      {drops_zero with cond_flattened=1};{drops_zero with magic_site_erased=1};
      {drops_zero with y_prep_unfreed=1};{drops_zero with prep_state_erased=1};
      {drops_zero with rot_detail=1};{drops_zero with frame_p=1};{drops_zero with frame_c=1}];
-  (match Rules1.lower_measp (Rules1.ctx_of_code code)
+  (match Measurement_lowering.lower_measp (Lowering_context.ctx_of_code code)
     [factor 0 Qppm_ast.X;factor 0 Qppm_ast.Z] {creg=Qppm_ast.M;cidx=Gexpr.Lit 0} with
-   | exception Rules1.Refuse1 _ -> ()
+   | exception Lowering_context.Refuse1 _ -> ()
    | _ -> failwith "noncommuting alias accepted");
   print_endline "Lowering ledger: mixed XYZ retained, aliases refused, nine loss controls passed"

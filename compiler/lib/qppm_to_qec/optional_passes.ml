@@ -9,7 +9,7 @@
    the ones set, and `prepare_qec` reports them.
 
    `autoccz` makes the CCZ and Toffoli fusions consume an AutoCCZ state when the code has positive
-   uniform logical X and Z representatives at k = 1 (`Rules1.lower_autoccz`); otherwise they keep
+   uniform logical X and Z representatives at k = 1 (`Ccz_lowering.lower_autoccz`); otherwise they keep
    the plain CCZ state (§8.5). *)
 
 type t = {

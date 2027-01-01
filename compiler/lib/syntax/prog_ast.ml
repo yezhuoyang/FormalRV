@@ -11,7 +11,7 @@ exception Perr of string
 
 let err fmt = Printf.ksprintf (fun s -> raise (Perr s)) fmt
 
-(* §0.  String helpers, matching Lean's `String` API where it matters. *)
+(* String helpers, matching Lean's `String` API where it matters. *)
 
 let is_space c = c = ' ' || c = '\t' || c = '\n' || c = '\r'
 
@@ -58,7 +58,7 @@ let replace (a : string) (b : string) (s : string) : string =
 let contains_sub (sub : string) (s : string) : bool =
   List.length (split_on sub s) > 1
 
-(* §1.  `GExpr` printing — `GExpr.prettyP`, arm for arm. *)
+(* `GExpr` printing — `GExpr.prettyP`, arm for arm. *)
 
 let is_add_sub = function Add _ | Sub _ -> true | _ -> false
 
@@ -107,7 +107,7 @@ let pred_of = function
   | PIsZero e -> pretty e ^ " = 0"
   | PNonzero e -> pretty e ^ " != 0"
 
-(* §2.  `GExpr` evaluation and the closedness test. *)
+(* `GExpr` evaluation and the closedness test. *)
 
 (** Closed **under the binders in scope**.  A `sum(v, lo, hi, e)` binds `v`, so
     an occurrence of `v` inside `e` is not an open name and does not make the
@@ -209,7 +209,7 @@ let rec fold_e (e : gexpr) : gexpr =
       | x, y -> if x==a && y==b then e else Mul (x, y))
   | e -> e
 
-(* §2b.  Bounding a `GExpr` over its loop binder.
+(* Bounding a `GExpr` over its loop binder.
 
    The mirror of `Gexpr.extremes`/`Gexpr.bound_over` for the index expressions of `.prog`.  A loop rule needs
    the largest footprint of its body over the trips: the footprint at trip zero can be nothing where the inner
@@ -301,7 +301,7 @@ let bound_over_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) : gexpr o
   else Option.map (fun (_, h) -> fold_e h) (extremes_e ~v ~lo ~hi e)
 
 
-(* §3.  The circuit.  `GateLang.Circ`, arm for arm. *)
+(* The circuit.  `GateLang.Circ`, arm for arm. *)
 
 (** The reserved local index of a wire map — `GateLang.idxVar`. *)
 let idx_var = "#i"
@@ -363,7 +363,7 @@ let callee_of (nm : string) : string =
 let call_rev (n : string) (args : gexpr list) (m : mapx) : circ =
   CCall (rev_prefix ^ n, args, m)
 
-(* §4.  The file. *)
+(* The file. *)
 
 type mapdef = { mname : string; mparams : string list; mbody : mapx }
 

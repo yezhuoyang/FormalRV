@@ -1,4 +1,4 @@
-(* The uniform fix-up of a CCZ teleport (Rules1.uniform_fused, `--opt uniform-fixups`), checked exactly on the
+(* The uniform fix-up of a CCZ teleport (Fused_ccz.uniform_fused, `--opt uniform-fixups`), checked exactly on the
    stabilizer simulator with symbolic outcomes (Sysc_stab: one run covers every measurement branch).
 
    A CX or CZ fix-up selected by a record m runs its two data measurements whether or not it is needed, on two fresh
@@ -100,13 +100,13 @@ let () =
     let open Gexpr in
     let body = Prog.CSeq (Prog.CH (Lit 2), Prog.CSeq (Prog.CCXg (Lit 1, Lit 2), Prog.CSeq (Prog.CH (Lit 2), Prog.CX_ (Lit 0)))) in
     let circ = Prog.CSeq (Prog.CH (Lit 0), Prog.CSeq (Prog.CMeasure (Lit 0, Lit 0), Prog.CCif (Lit 0, body))) in
-    Rules1.uniform_fixups := uniform;
-    Rules1.fuse_cx_enabled := true; Rules1.fuse_cz_enabled := true; Rules1.fuse_hcxh_enabled := true;
-    Rules1.fused_hcxh_count := 0;
-    let qec, _, _ = Rules1.lower_in (Rules1.ctx_of_code trivial) [] [] 0 (Passes.to_ppm circ) in
-    Rules1.uniform_fixups := false;
-    Rules1.fuse_cx_enabled := false; Rules1.fuse_cz_enabled := false; Rules1.fuse_hcxh_enabled := false;
-    check "the guarded H.CX.H is one fused CZ" (!Rules1.fused_hcxh_count = 1);
+    Fused_ccz.uniform_fixups := uniform;
+    Fused_two_qubit.fuse_cx_enabled := true; Fused_two_qubit.fuse_cz_enabled := true; Fused_two_qubit.fuse_hcxh_enabled := true;
+    Fused_two_qubit.fused_hcxh_count := 0;
+    let qec, _, _ = Statement_lowering.lower_in (Lowering_context.ctx_of_code trivial) [] [] 0 (Passes.to_ppm circ) in
+    Fused_ccz.uniform_fixups := false;
+    Fused_two_qubit.fuse_cx_enabled := false; Fused_two_qubit.fuse_cz_enabled := false; Fused_two_qubit.fuse_hcxh_enabled := false;
+    check "the guarded H.CX.H is one fused CZ" (!Fused_two_qubit.fused_hcxh_count = 1);
     let rec count inside = function
       | Qec_ast.Stmt (Qec_ast.MergeOp (t, _)) ->
           if inside && List.exists (fun (f : Qec_ast.lfactor) -> f.lfam <> "LogicalAncilla") t then 1 else 0

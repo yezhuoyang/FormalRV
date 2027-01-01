@@ -10,7 +10,7 @@ let accepted text =
 let refused_source source =
   match Rules1.compile (Code.rotated_surface 1) source with
   | _ -> failwith "R1 returned a file with an undeclared scalar"
-  | exception Rules1.Refuse1 message ->
+  | exception Lowering_context.Refuse1 message ->
       require "specific undeclared-input diagnostic"
         (let needle = "unbound source scalar" in
          let rec contains i = i + String.length needle <= String.length message &&

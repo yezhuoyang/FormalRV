@@ -79,7 +79,7 @@ let () =
   let compile ?model opts =
     match Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text (machine model)) ~spec_text
             (Qec_text_input.parse qec) with
-    | out -> Ok (Sys_ast.render out.Sysc.file)
+    | out -> Ok (Sys_render.render out.Compile_output.file)
     | exception e -> Error (match e with Failure m -> m | e -> Printexc.to_string e) in
   (match compile [] with
    | Ok l -> check "no model: the listing's machine block has none" (not (has l "decoder_latency_model"))
@@ -93,9 +93,9 @@ let () =
    | Ok l -> check "stream-decodes prints the streamed decode with its window" (has l "streamed  window_ns=")
    | Error e -> check ("stream-decodes: compiled (" ^ e ^ ")") false);
   (* F82: a streamed decode's window opens before its statement, over what was placed before it
-     (Sysc_schedule.window_holds): GE2021's `cPrepMasked` places a batch decode that ends 1,080 ns
+     (Packed_items.window_holds): GE2021's `cPrepMasked` places a batch decode that ends 1,080 ns
      before a loop of cell decodes whose windows open 29,025 ns before it *)
-  let module S = Sysc_schedule in
+  let module S = Packed_items in
   let open Gexpr in
   let h f t d = { S.h_from = f; S.h_to = t; S.h_dec = d } in
   let at = Lit 100_000 and x = Var "x" in

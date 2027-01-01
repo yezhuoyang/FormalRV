@@ -5,7 +5,7 @@
        becomes
      grid over (a, b) guarded by T1 xor T2
 
-   Sound because each cell is one CZ, proved so by the lowering's own matcher (`Rules1.match_fused`):
+   Sound because each cell is one CZ, proved so by the lowering's own matcher (`Fused_two_qubit.match_fused`):
    CZ^x CZ^y = CZ^(x xor y).  Nothing else in the two grids is kept apart: the second grid's ancillas and
    records go with its gates, and a later read of one of those records is refused by the lowering.
    Test: compiler/test/qppm_to_qec/phase_tables.ml. *)
@@ -17,7 +17,7 @@ let count = ref 0
 
 let merged (g1 : Phase_grid.t) (g2 : Phase_grid.t) =
   let open Phase_grid in
-  let rename e = Stream_z.subst_g [ (g2.row, Gexpr.Var g1.row); (g2.col, Gexpr.Var g1.col) ] e in
+  let rename e = Stream_accesses.subst_g [ (g2.row, Gexpr.Var g1.row); (g2.col, Gexpr.Var g1.col) ] e in
   let same_wire (x : pfactor) (y : pfactor) = same_expr x.qubit (rename y.qubit) in
   if same_expr g1.row_lo g2.row_lo && same_expr g1.row_hi g2.row_hi
      && same_expr g1.col_lo g2.col_lo && same_expr g1.col_hi g2.col_hi

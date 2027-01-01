@@ -11,24 +11,24 @@ let () =
     (match Rules1.compile ~plans:(fun _ _ -> incr callbacks) ~fam:family Code.steane
       (Qppm_parse.parse_file text) with
      | _ -> failwith "call summary: family/formal collision emitted"
-     | exception Rules1.Refuse1 _ -> require "refused before lowering" (!callbacks=0)))
+     | exception Lowering_context.Refuse1 _ -> require "refused before lowering" (!callbacks=0)))
     ["LogicData","LogicData";"LogicData","LogicalAncilla";"width","width"];
   List.iter (fun name ->
     refused(fun () -> Call_summary.signature ~parameters:[name]
       ~data_family:"Data" ~logical_family:"Magic"))
-    [Qec_ast.data_base_formal;Qec_ast.anc_base_formal;Qec_ast.lanc_base_formal;
-     Qec_ast.syn_base_formal;Qec_ast.rec_base_formal;"Data";"Magic"];
+    [Qec_shift.data_base_formal;Qec_shift.anc_base_formal;Qec_shift.lanc_base_formal;
+     Qec_shift.syn_base_formal;Qec_shift.rec_base_formal;"Data";"Magic"];
   refused(fun () -> Call_summary.signature ~parameters:[]
     ~data_family:"Same" ~logical_family:"Same");
   refused(fun () -> Call_summary.signature ~parameters:[]
-    ~data_family:Qec_ast.data_base_formal ~logical_family:"Magic");
+    ~data_family:Qec_shift.data_base_formal ~logical_family:"Magic");
   let signature=Call_summary.signature ~parameters:["u";"v"]
     ~data_family:"Data" ~logical_family:"Magic" in
   let widths:Resource_frame.t={syndrome=Mul(Var "u",Lit 2);physical=Add(Var "v",Lit 3);
     logical=Add(Var "u",Var "v");records=Mul(Var "v",Lit 5);source=Lit 0} in
   let summary=Call_summary.create signature widths in
-  let hidden=[Qec_ast.data_base_formal;Qec_ast.anc_base_formal;
-    Qec_ast.lanc_base_formal;Qec_ast.syn_base_formal;Qec_ast.rec_base_formal] in
+  let hidden=[Qec_shift.data_base_formal;Qec_shift.anc_base_formal;
+    Qec_shift.lanc_base_formal;Qec_shift.syn_base_formal;Qec_shift.rec_base_formal] in
   List.iter (fun name ->
     List.iter (fun expression ->
       List.iter (fun resources -> refused(fun () -> Call_summary.create signature resources))
@@ -36,7 +36,7 @@ let () =
          {widths with logical=expression};{widths with records=expression;source=Lit 0}])
       [Var name;Add(Lit 1,Var name);Arr("cost",Var name);TableMax("cost",Var name)]) hidden;
   (* Table identifiers are not scalar placement variables. *)
-  ignore(Call_summary.create signature {widths with physical=Arr(Qec_ast.anc_base_formal,Var "u")});
+  ignore(Call_summary.create signature {widths with physical=Arr(Qec_shift.anc_base_formal,Var "u")});
   let start:Resource_frame.t={syndrome=Lit 11;physical=Lit 13;logical=Lit 17;records=Lit 19;source=Lit 0} in
   let invoke actuals=Call_summary.instantiate ~actuals ~data_base:(Lit 23) ~start
     ~data_family:"CallerData" ~logical_family:"CallerMagic" ~self_rank:None summary in

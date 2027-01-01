@@ -157,8 +157,8 @@ let hrs mode spec_path root report_path cert_path =
   let extra=spec.specialize in
   let overrides,(point,arrays,unknown_tables)=spec_inputs root spec in
   let lp=match mode with
-    | "generate" | "both" -> Longest_path.create `Generate
-    | "check" -> let lp=Longest_path.create `Check in Longest_path.load lp cert_path; lp
+    | "generate" | "both" -> Unit_forms.create `Generate
+    | "check" -> let lp=Unit_forms.create `Check in Longest_path.load lp cert_path; lp
     | m -> refuse ("unknown --hrs mode "^m) in
   lp.marks_key <- List.mem "marks" spec.walk;
   (* FORMALRV_HRS_CHECK_BESIDE=1: `both` checks in a second domain beside the
@@ -291,7 +291,7 @@ let hrs mode spec_path root report_path cert_path =
         Printf.eprintf "%s %s %s: NOT_ESTABLISHED: %s\n%!" mode paper layer_name m;
         exit 2 in
   (* One report: [mode] is generate or check; [lp] the walk's state. *)
-  let report ?(extra=[]) ~mode ~path ~ticks ~local_ticks ~(lp:Longest_path.t) ~engine ~seconds () =
+  let report ?(extra=[]) ~mode ~path ~ticks ~local_ticks ~(lp:Unit_forms.t) ~engine ~seconds () =
     let runtime_ns=Q.mul services.tick_ns (Q.of_int ticks) in
     let detail=`Assoc["longest_path_ticks",`Int ticks;"coverage",coverage;"engine",engine] in
     let within=Q.leq runtime_ns spec.bound_ns in
@@ -333,12 +333,12 @@ let hrs mode spec_path root report_path cert_path =
             Longest_path.load checker cert_path;
             checker,checked,["check_beside_generation",`Bool true]
         | None ->
-            let checker=Longest_path.checker_of lp in
+            let checker=Frame_checks.checker_of lp in
             Longest_path.load checker cert_path;
             let checked=Longest_path.run checker r.plan in
             checker,checked,["walk_cpu_seconds",`Float (Sys.time ()-.t0)] in
       if ticks<>r.ticks then refuse (Printf.sprintf "the checked certificate takes %d ticks, the generated %d" ticks r.ticks);
-      let _,local_ticks=Longest_path.split_local counts in
+      let _,local_ticks=Unit_forms.split_local counts in
       if not (Z.equal local_ticks r.local_ticks) then refuse "the checked certificate gives other local-wire lifetimes";
       report ~mode:"check" ~path:report_path ~ticks ~local_ticks ~lp:checker
         ~engine:(Layer_runtime.summary checker walk) ~seconds:(Sys.time ()-.started)
@@ -638,7 +638,7 @@ let () =
           let index=Hashtbl.create 64 in
           Array.iteri (fun k c -> Hashtbl.replace index c k) f.globals;
           let b=Array.make (Array.length f.globals) 0 in
-          Array.iteri (fun i (e:Source_events.event) -> Array.iter (fun q ->
+          Array.iteri (fun i (e:Prog_events.event) -> Array.iter (fun q ->
             match Hashtbl.find_opt index q with Some k -> b.(k)<-b.(k)+f.dur.(i) | None -> ()) e.quantum) f.events;
           Hashtbl.add form_busy id b; b in
     let add acc k v = Hashtbl.replace acc k (Z.add v (Option.value ~default:Z.zero (Hashtbl.find_opt acc k))) in
@@ -679,9 +679,9 @@ let () =
     List.iteri (fun i (l,v) -> if i < 12 then Printf.printf "  %s: %s\n" l (Z.to_string v)) forms;
     (* D_max, the longest any form takes alone: shared calls and loop bodies
        are memoized only once their wires are past it *)
-    let alone=Hashtbl.fold (fun _ (f : Longest_path.form) acc ->
+    let alone=Hashtbl.fold (fun _ (f : Unit_forms.form) acc ->
       let z=Array.make f.nrecords 0 in
-      let _,_,_,_,latest,_=Longest_path.schedule f ~entry:(Array.make (Array.length f.globals) 0) ~seed_w:z ~seed_a:z ~given:None in
+      let _,_,_,_,latest,_=Unit_schedule.schedule f ~entry:(Array.make (Array.length f.globals) 0) ~seed_w:z ~seed_a:z ~given:None in
       (f.label,latest,Array.length f.events)::acc) s.s_forms [] |> List.sort (fun (_,a,_) (_,b,_) -> compare b a) in
     Printf.printf "the longest forms alone (ticks, events):\n";
     List.iteri (fun i (l,t,n) -> if i < 6 then Printf.printf "  %s: %d, %d\n" l t n) alone;
@@ -704,7 +704,7 @@ let () =
     let (p : Layer_runtime.planned)=Marshal.from_channel ch in
     close_in ch;
     let label iid = match Hashtbl.find_opt s.s_instances iid with
-      | Some (i : Longest_path.instance) ->
+      | Some (i : Unit_forms.instance) ->
           let f=Hashtbl.find s.s_forms i.form in Printf.sprintf "%s (%d program wires)" f.label (Array.length i.wires)
       | None -> "unknown instance" in
     let rec first (n : Layer_walk.execution_plan) = match n with

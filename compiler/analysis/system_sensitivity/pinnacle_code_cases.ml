@@ -109,7 +109,7 @@ let () =
     let out=Sysc.compile ~maintain:false ~keep_ir:false ~opts:[]
       ~machine:(Sysc_machine.of_text compiler_fixture_machine) ~spec_text qec in
     require "actual sparse provider physical rows pass the existing C2 checker"
-      (List.exists(fun line->String.starts_with ~prefix:"C2 surgery windows: 283 emitted rows" line)out.Sysc.report);
+      (List.exists(fun line->String.starts_with ~prefix:"C2 surgery windows: 283 emitted rows" line)out.Compile_output.report);
     List.iter print_endline log;
     Printf.printf "Pinnacle GB254: 28 exact X/Z providers roundtrip; actual Z0 reaches production QEC/System with 283 C2 rows; fixture machine only, no full-paper VM verdict\n%!"
   end;
@@ -182,21 +182,21 @@ let () =
          Printf.sprintf "\nspec factory_y:\n  resource { output_qubits: %d total, workspace_qubits: 2 total, latency: 500 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 8 bits/us, qubit_routing_bandwidth: 2 qubits/us }\n" code.n
          else "") in
        if cascade then Printf.printf "Fixture-only Y service: %d output qubits, workspace=2, latency=500ns, gates=1, decoders=1, classical=8bits/us, routing=2qubits/us; these are regression inputs, not published Pinnacle services.\n%!" code.n;
-       let old_point= !Sysc.point in
-       let out=Fun.protect ~finally:(fun()->Sysc.point:=old_point)(fun()->
-         Sysc.point:=Some(if cascade then [] else ["read",28]);
+       let old_point= !Parameter_point.point in
+       let out=Fun.protect ~finally:(fun()->Parameter_point.point:=old_point)(fun()->
+         Parameter_point.point:=Some(if cascade then [] else ["read",28]);
          Sysc.compile ~maintain:false ~keep_ir:false ~opts:["derive-contracts"]
            ~machine:(Sysc_machine.of_text machine_text) ~spec_text:"" qec) in
-       List.iter print_endline out.Sysc.report;
+       List.iter print_endline out.Compile_output.report;
        require "actual helper graph rows pass C2"
          (List.exists(fun line->String.starts_with
-           ~prefix:(if cascade then "C2 surgery windows: 283 emitted rows" else "C2 surgery windows: 3962 emitted rows") line)out.Sysc.report);
+           ~prefix:(if cascade then "C2 surgery windows: 283 emitted rows" else "C2 surgery windows: 3962 emitted rows") line)out.Compile_output.report);
        (match Array.to_list Sys.argv |> List.find_index ((=) "--emit-readout-sys") with
         | None -> ()
         | Some at ->
             if at+1 >= Array.length Sys.argv then invalid_arg "--emit-readout-sys needs a scratch output path";
             let path=Sys.argv.(at+1) in
-            let listing=Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file in
+            let listing=Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file in
             Artifact_io.write_file path listing;
             Printf.printf "Fixture readout System listing: %s, %d bytes, MD5 %s.\n%!"
               path (String.length listing) (Digest.to_hex(Digest.string listing)));

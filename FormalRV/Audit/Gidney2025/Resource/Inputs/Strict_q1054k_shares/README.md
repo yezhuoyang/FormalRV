@@ -82,7 +82,7 @@ The compile ran with `FORMALRV_HEAP_BUDGET_MB=1600` (on 2026-11-02: 280 s, 2.55 
   compositional bound over called instances (288,807,644), above the machine; the VM's peak, 1,053,667, is
   checked against the machine's 1,054,000.
 - **Rounds inside a patch are unrouted** (our decision 2026-10-04), decided per round helper on tiles
-  (`Sysc_expand.local_round`, commit `14263282`): the yoked block's inner phase is local, its outer phase is
+  (`Expand_checks.local_round`, commit `14263282`): the yoked block's inner phase is local, its outer phase is
   routed. The listing's check L2b did not prove that `gQftStage__Cold` names one block in its call of the inner
   helper (`(rv_database + base + k)/194*34969`), so the compile keeps the inner rounds routed, within the share
   below.

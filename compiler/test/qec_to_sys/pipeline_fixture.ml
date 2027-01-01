@@ -3,6 +3,7 @@
    surface patches, the staged compile, and the period of the program's loop over `t`. *)
 open Formalrv_compile
 open Sys_ast
+open Sys_render
 
 let fail (test : string) (label : string) = Printf.printf "FAIL %s: %s\n" test label; exit 1
 
@@ -42,14 +43,14 @@ let fresh_zero ~(test : string) (text : string) : string =
   if !found = 0 then fail test "the .qec prepares no fresh |Y+> ancilla";
   out
 
-let compile (opts : string list) (text : string) : Sysc.output =
+let compile (opts : string list) (text : string) : Compile_output.output =
   let text = String.concat "\n" (List.filter (fun l -> not (String.starts_with ~prefix:"resource {" (String.trim l)))
       (String.split_on_char '\n' text)) in
   Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine_text) ~spec_text
     (Qec_text_input.parse text)
 
 (* the program's runtime, from its printed contract *)
-let runtime (o : Sysc.output) : int =
+let runtime (o : Compile_output.output) : int =
   let rec find = function
     | l :: c :: _ when String.length l >= 13 && String.sub l 0 13 = "spec program:" ->
         let key = "runtime: " in
@@ -63,15 +64,15 @@ let runtime (o : Sysc.output) : int =
         at 0
     | _ :: r -> find r
     | [] -> failwith "no program contract" in
-  find (String.split_on_char '\n' (render o.Sysc.file))
+  find (String.split_on_char '\n' (render o.Compile_output.file))
 
 (* with FORMALRV_TEST_LISTINGS=<dir>: the listing, for a run of the VM by hand *)
-let dump (name : string) (o : Sysc.output) =
+let dump (name : string) (o : Compile_output.output) =
   match Sys.getenv_opt "FORMALRV_TEST_LISTINGS" with
   | None -> ()
   | Some dir ->
       let oc = open_out_bin (Filename.concat dir (String.map (fun c -> if c = ' ' then '_' else c) name ^ ".sysprog")) in
-      output_string oc (render o.Sysc.file); close_out oc
+      output_string oc (render o.Compile_output.file); close_out oc
 
 (* the period of the program's loop over `t`, and the listing with that period replaced by 0 *)
 let trips ~(test : string) (f : sys_file) : int * string =

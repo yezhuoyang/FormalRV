@@ -24,7 +24,7 @@
    `Shape_copies`' do: without them the carried `requires` cannot tell a level's control from its
    address bit (`reset-read` at GidneyEkera2021's paper point).  A copy's lowered summary would
    double per level, since each node calls the level below twice; with the pass on, a summary keeps
-   only the newest writer of a literal record slot (`Rules1.shadowing_writer`).
+   only the newest writer of a literal record slot (`Gadget_lowering.shadowing_writer`).
 
    Soundness: substituting the value every caller passes and taking the branch a literal decides.
    A call whose rank is not a number at the point keeps the source gadget, which is kept then. *)

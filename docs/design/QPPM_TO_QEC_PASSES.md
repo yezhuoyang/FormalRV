@@ -381,13 +381,13 @@ and then `dead-port-read`. A pattern that does not match is left.
 | `parallel-toffoli` | Marks independent fused Toffolis as parallel | R1 only | `optional_passes` |
 | `uniform-fixups` | Runs the data measurements of a CZ fix-up whether or not it is needed | R1 only; with `fuse-ccz` or `fuse-toffoli` | `surgery_windows` |
 | `pipeline-carry` | Turns a loop that carries one block into teleported trips (`lib/qppm_to_qec/spacelike_pass.ml`) | R1 only | `spacelike_trips` |
-| `site-bounds` | Proves more facts about the wires at a call site (`site_facts.ml`) | With a layout | `multicode_layout` |
+| `site-bounds` | Proves more facts about the wires at a call site (`site_facts.ml`) | With a layout | `layout/site_facts_tests` |
 | `family-extents` | Prints the upper end of a placed gadget's footprint as a `requires` clause | With a layout | `family_extents` |
 | `merge-phase` | A merge extracts only the check phase of period one of a block that declares phases | With a layout | `merge_phase` |
 | `placed-requires` | Carries a specification's placement variable as `rv_database` | With `--requires` | `placed_requires` |
 | `specialize-requires` | Reads a specialized parameter as its value in a carried clause | With `--requires` and `--specialize` | `specialize_requires` |
 
-#### Surgery windows (`surgery_windows_pass.ml`)
+#### Surgery windows (`windows/`)
 
 These options measure several products of a loop in one merged code. The construction and its certificates are
 in [CANONICAL_LP_SURGERY.md](CANONICAL_LP_SURGERY.md). Every window is checked by `Qec_surgery_certificate`,
@@ -420,7 +420,7 @@ does not qualify stays serial. All of them except `merge-windows`, `literal-fami
 `Qec_lowering` chooses the lowering. The chain compiles every program unless an option that only R1 implements
 is selected (`r1_only`: `ccz-twist`, `autoccz`, `batch`, `parallel-toffoli`, `uniform-fixups`,
 `pipeline-carry`, `transversal-gates`, `transversal-s`, `transversal-autoccz`, `transversal-ghz`). R1
-(`rules1.ml`) is one recursive walk that does all jobs at once. It has file-by-file validators in Lean
+(`rules/`) is one recursive walk that does all jobs at once. It has file-by-file validators in Lean
 ([PASS_ARCHITECTURE.md](../../FormalRV/Compile/PASS_ARCHITECTURE.md)), but no soundness theorem for all
 inputs.
 

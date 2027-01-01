@@ -38,7 +38,7 @@ let spec_text = String.concat ""
 let compile opts gates state =
   match Sysc.compile ~maintain:true ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text (machine gates)) ~spec_text
           (Qec_text_input.parse (qec state)) with
-  | out -> Ok (Sys_ast.render out.Sysc.file)
+  | out -> Ok (Sys_render.render out.Compile_output.file)
   | exception Sysc_ir.Refused m -> Error m
 
 let contains (sub : string) (s : string) : bool =

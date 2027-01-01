@@ -71,10 +71,10 @@ let refused machine opts =
   | exception Machine_decl.Bad _ -> true
 
 let () =
-  let off = (compile declared []).Sysc.file in
+  let off = (compile declared []).Compile_output.file in
   check "off: no premise operation" (premises off = []);
   check "off: the merge measures its two blocks" (count (Measure BX) off + count (Measure BZ) off > 0);
-  let on = (compile declared [ "premise=bridged_measure" ]).Sysc.file in
+  let on = (compile declared [ "premise=bridged_measure" ]).Compile_output.file in
   (match premises on with
    | [ o ] ->
        check "on: one premise, named" (o.kind = Premise "bridged_measure");
@@ -85,13 +85,13 @@ let () =
       | DecodeSyndrome _ | DecodeSyndromeInput _ -> true | _ -> false) (all_ops on));
   check "on: fewer measurements than off (the merge's are replaced)"
     (count (Measure BX) on + count (Measure BZ) on < count (Measure BX) off + count (Measure BZ) off);
-  let text = Sys_ast.render on in
+  let text = Sys_render.render on in
   let has s = let n = String.length s in
     let rec go i = i + n <= String.length text && (String.sub text i n = s || go (i + 1)) in go 0 in
   check "the listing prints the premise back" (has "spec premise.bridged_measure:");
   check "the listing prints its source" (has "source \"test paper, line 1: the construction in one cycle\"");
   check "the listing prints the operation" (has "premise  name=bridged_measure");
-  let both = (compile declared [ "premise=bridged_measure"; "premise=one_round_prep" ]).Sysc.file in
+  let both = (compile declared [ "premise=bridged_measure"; "premise=one_round_prep" ]).Compile_output.file in
   check "one_round_prep: the fresh block's preparation is one premise"
     (List.length (premises both) = 2
      && List.exists (fun o -> o.kind = Premise "one_round_prep" && o.writes = []) (premises both));
@@ -110,7 +110,7 @@ let () =
   check "attribution: all granted (2 ms: 75%)" (has_t "| 2.000 ms | 9 | 75.0% |");
   check "attribution: the audited figure is the one without" (has_t "| ours, audited | none | 5.000 ms | 10 |  |");
   Sysc_expand.reset ();
-  check "reset: no premise selected" (!Sysc_expand.premises = []);
+  check "reset: no premise selected" (!Expand_premise.premises = []);
   if !fails > 0 then exit 1
 
 (* Two factors on one block: surely (the same patch) and by the call's values (formals x, y), on a code of two
@@ -136,7 +136,7 @@ let qec2 (formals : string) (tgt : string) (call : string) = String.concat "\n"
 
 let compile2 text opts =
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text (declared ^ premise "in_block_measure" 900))
-     ~spec_text (Qec_text_input.parse text)).Sysc.file
+     ~spec_text (Qec_text_input.parse text)).Compile_output.file
 
 let rec cases : prog -> (int * prog) list list = function
   | Case (_, arms) -> arms :: List.concat_map (fun (_, b) -> cases b) arms
@@ -209,11 +209,11 @@ let () =
       (String.split_on_char '\n' qec)) in
   let compile_t text opts =
     (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text declared) ~spec_text
-       (Qec_text_input.parse text)).Sysc.file in
+       (Qec_text_input.parse text)).Compile_output.file in
   check "@CODE: the merge's own code, the premise as without" (List.length (premises (compile_t with_other [ "premise=bridged_measure@Surface" ])) = 1);
   check "@CODE: another code of the program, the merge is ours" (premises (compile_t with_other [ "premise=bridged_measure@Other" ]) = []);
   check "@CODE: the restricted compile without the premise equals the plain one"
-    (Sys_ast.render (compile_t with_other [ "premise=bridged_measure@Other" ]) = Sys_ast.render (compile_t with_other []));
+    (Sys_render.render (compile_t with_other [ "premise=bridged_measure@Other" ]) = Sys_render.render (compile_t with_other []));
   check "@CODE: a name that is no code of the program is refused"
     (match compile_t with_other [ "premise=bridged_measure@Yoked" ] with _ -> false | exception Sysc_ir.Refused _ -> true);
   if !fails > 0 then exit 1
@@ -223,7 +223,7 @@ let () =
    does not have, for a name that is a lowering's own, and for a premise the machine does not declare. *)
 let () =
   let m = declared ^ premise "pair_op" 2500 in
-  let on = (compile m [ "premise=pair_op:pair" ]).Sysc.file in
+  let on = (compile m [ "premise=pair_op:pair" ]).Compile_output.file in
   let body_premises = List.filter (fun o -> match o.kind with Premise _ -> true | _ -> false) (ops on.body) in
   (match body_premises with
    | [ o ] ->
@@ -240,8 +240,8 @@ let () =
       | Case (_, arms) -> List.concat_map (fun (_, b) -> go b) arms | _ -> [] in go on.body in
   check "call: the program no longer calls the gadget" (not (List.mem "pair" calls));
   check "call: off, the listing is the plain one"
-    (Sys_ast.render (compile m []).Sysc.file = Sys_ast.render (compile declared []).Sysc.file
-     || (compile m []).Sysc.file.body = (compile declared []).Sysc.file.body);
+    (Sys_render.render (compile m []).Compile_output.file = Sys_render.render (compile declared []).Compile_output.file
+     || (compile m []).Compile_output.file.body = (compile declared []).Compile_output.file.body);
   check "call: a gadget the program does not have is refused" (refused m [ "premise=pair_op:nothere" ]);
   check "call: a name that is a lowering's own is refused" (refused (m ^ premise "in_block_measure" 9) [ "premise=in_block_measure:pair" ]);
   check "call: a premise the machine does not declare is refused" (refused declared [ "premise=pair_op:pair" ]);
@@ -275,7 +275,7 @@ let () =
   let program_spec = "spec program:\n  resource { qubits_min: 1 total, qubits: 400 total, runtime_min: 1 ns, runtime: 100000000 ns }\n" in
   let compile_t opts =
     (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text m) ~spec_text:program_spec
-       (Qec_text_input.parse text)).Sysc.file in
+       (Qec_text_input.parse text)).Compile_output.file in
   match compile_t [], compile_t [ "premise=pipelined_round" ] with
   | off, on ->
       let rounds f = List.filter (fun o -> o.kind = Premise "pipelined_round") (all_ops f) in
@@ -306,7 +306,7 @@ let () =
             ; "  extract LogicData[1][0] rounds=1 using ancilla[134,142) -> syndrome[120,128)"
             ; "  decode rounds=1 syndrome[112,120)"; "  decode rounds=1 syndrome[120,128)"; "" ] in
       let on2 = (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "premise=pipelined_round" ]
-                   ~machine:(Sysc_machine.of_text m) ~spec_text:program_spec (Qec_text_input.parse text2)).Sysc.file in
+                   ~machine:(Sysc_machine.of_text m) ~spec_text:program_spec (Qec_text_input.parse text2)).Compile_output.file in
       check "pipelined_round: both blocks' rounds after a data-data CX"
         (List.length (rounds on2) = List.length (rounds on) + 2);
       check "pipelined_round: each on data and ancilla (measure) qubits, writing nothing"
@@ -352,7 +352,7 @@ let () =
      classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }\n\
      spec program:\n  resource { qubits_min: 1 total, qubits: 32 total, runtime_min: 1 ns, runtime: 1000000 ns }\n" in
   let compile_t k mach opts = (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text mach)
-                                 ~spec_text:spec (Qec_text_input.parse (text k))).Sysc.file in
+                                 ~spec_text:spec (Qec_text_input.parse (text k))).Compile_output.file in
   let fix f = List.filter (fun o -> match o.kind with Premise n -> String.length n >= 14 && String.sub n 0 14 = "expected_fixup" | _ -> false) (all_ops f) in
   (match compile_t 3 m [] with
    | exception (Sysc_ir.Refused msg) -> check ("expected_fixup: the fixture compiles without the premise (" ^ msg ^ ")") false
@@ -383,13 +383,13 @@ let () =
    2,500 ns are 8 bits/us. *)
 let () =
   let m = Sysc_machine.of_text (declared ^ premise "pair_op" 2500) in
-  let ctx = { Sysc_schedule.m; spans = Hashtbl.create 1; formals = Hashtbl.create 1; batch_limit = 1; helper = false; counter = 0 } in
-  let f = Sysc_schedule.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [ Sysc_ir.BQ (Sysc_ir.Rec, Gexpr.Lit 0, Gexpr.Lit 20) ])) in
+  let ctx = { Service_demand.m; spans = Hashtbl.create 1; formals = Hashtbl.create 1; batch_limit = 1; helper = false; counter = 0 } in
+  let f = Service_demand.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [ Sysc_ir.BQ (Sysc_ir.Rec, Gexpr.Lit 0, Gexpr.Lit 20) ])) in
   check "premise demand: its records' traffic is classical bandwidth (20 bits over 2.5 us: 8 bits/us)"
-    (match f.Sysc_schedule.demand with Some d -> d.(3) = 8 | None -> false);
-  let g = Sysc_schedule.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [])) in
+    (match f.Service_demand.demand with Some d -> d.(3) = 8 | None -> false);
+  let g = Service_demand.facts ctx (Sysc_ir.Premise ("pair_op", [ Sysc_ir.QD (Gexpr.Lit 0) ], [])) in
   check "premise demand: no records, the declared classical bandwidth only (0)"
-    (match g.Sysc_schedule.demand with Some d -> d.(3) = 0 | None -> false);
+    (match g.Service_demand.demand with Some d -> d.(3) = 0 | None -> false);
   if !fails > 0 then exit 1
 
 (* The `call` kind takes a loop whose bound is no number at the call but has a literal bound by its shape (a presence
@@ -407,7 +407,7 @@ let () =
      classical_data_bandwidth: 64 bits/us, qubit_routing_bandwidth: 5 qubits/us, ancilla_bandwidth: 4 qubits/us }\n\
      spec program:\n  resource { qubits_min: 1 total, qubits: 32 total, runtime_min: 1 ns, runtime: 1000000 ns }\n" in
   match (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "premise=op:opg" ]
-           ~machine:(Sysc_machine.of_text (declared ^ premise "op" 2500)) ~spec_text:spec (Qec_text_input.parse text)).Sysc.file with
+           ~machine:(Sysc_machine.of_text (declared ^ premise "op" 2500)) ~spec_text:spec (Qec_text_input.parse text)).Compile_output.file with
   | f ->
       let width (s : site) = match s.shi with
         | Some h -> (match Gexpr.fold (Gexpr.Sub (h, s.sidx)) with Gexpr.Lit w -> w + 1 | _ -> -1) | None -> 1 in
@@ -424,7 +424,7 @@ let () =
       (Str.global_replace (Str.regexp_string "  pair(n,") "  pair__W_v2(n," qec) in
   let spec = Str.global_replace (Str.regexp_string "spec pair:") "spec pair__W_v2:" spec_text in
   match (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[ "premise=pair_op:pair" ]
-           ~machine:(Sysc_machine.of_text (declared ^ premise "pair_op" 2500)) ~spec_text:spec (Qec_text_input.parse copies)).Sysc.file with
+           ~machine:(Sysc_machine.of_text (declared ^ premise "pair_op" 2500)) ~spec_text:spec (Qec_text_input.parse copies)).Compile_output.file with
   | f -> check "call: a program with only copies of the gadget, the copies' calls are the premise"
            (List.exists (fun o -> o.kind = Premise "pair_op") (ops f.body)); if !fails > 0 then exit 1
   | exception Sysc_ir.Refused m -> check ("call: a program with only copies of the gadget (" ^ m ^ ")") false; exit 1
@@ -435,10 +435,10 @@ let () =
 let () =
   let open Gexpr in
   let addr k = Mul (Sub (Add (Var "rv_database", Lit k), Lit 1280), Lit 625) in
-  check "span: (rv_database + 63 - 1280)*625 over (rv_database - 1280)*625 is 63*625" (Sysc_expand.span (addr 63) (addr 0) = Some 39375);
-  check "span: two addresses in different variables have none" (Sysc_expand.span (Var "a") (Var "b") = None);
+  check "span: (rv_database + 63 - 1280)*625 over (rv_database - 1280)*625 is 63*625" (Expand_premise.span (addr 63) (addr 0) = Some 39375);
+  check "span: two addresses in different variables have none" (Expand_premise.span (Var "a") (Var "b") = None);
   Sys_ast.register_table "rvTestLayers" [| 0; 1; 1; 2; 2 |];
-  check "tables: a read at a literal index is its entry" (fold (Sysc_expand.tables_in (Arr ("rvTestLayers", Lit 3))) = Lit 2);
+  check "tables: a read at a literal index is its entry" (fold (Expand_premise.tables_in (Arr ("rvTestLayers", Lit 3))) = Lit 2);
   check "tables: the shape bound of a read at any index is the table's largest entry"
-    (Sysc_expand.upper_literal (Arr ("rvTestLayers", Var "k")) = Some 2);
+    (Expand_premise.upper_literal (Arr ("rvTestLayers", Var "k")) = Some 2);
   if !fails > 0 then exit 1

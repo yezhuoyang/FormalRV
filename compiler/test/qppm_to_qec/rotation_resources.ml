@@ -17,8 +17,8 @@ let () =
   check "classical header covers exact service band" (value alone.prog_c = 4);
   check "totals retain reserved endpoints" (alone.ftotals.t_anc = Lit 2 &&
     alone.ftotals.t_bits = Lit 4);
-  let shifted = Qec_ast.shift_anc (Lit 10) alone.body
-    |> Qec_ast.shift_rec (Lit 20) 0 in
+  let shifted = Qec_shift.shift_anc (Lit 10) alone.body
+    |> Qec_shift.shift_rec (Lit 20) 0 in
   (match shifted with
    | Qec_ast.Stmt (Qec_ast.PpmRot r) ->
      check "ancilla rebasing retains both endpoints"

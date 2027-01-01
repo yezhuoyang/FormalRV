@@ -111,7 +111,7 @@ let () =
   let qec = Qec_print.render target in
   check "the .qec repeats the mixed rows" (contains qec "stab    X[0]Z[1]Z[2]X[3]" && contains qec "FiveQubit [[5,1,3]]:");
   let sys = Sys_statevector.compile target in
-  let listing = Sys_ast.render sys in
+  let listing = Sys_render.render sys in
   check "the listing extracts a mixed row with CNOT and CZ" (contains listing "CZ" && contains listing "CNOT");
   check "the listing has no CY for an X/Z-only code" (not (contains listing "CY"));
 
@@ -128,7 +128,7 @@ let () =
           (String.split_on_char '\n' qec2)) ^ "\n\nprogram[q: 1, c: 1]:\n  measure Z q[0] -> c[0]\n")))) in
   check "the printed codes section re-reads to the same declaration" (round.Qppm_ast.codes_decl = [ signed ]);
   let sys2 = Sys_statevector.compile target2 in
-  let listing2 = Sys_ast.render sys2 in
+  let listing2 = Sys_render.render sys2 in
   check "a Y check extracts with CY" (contains listing2 "CY");
 
   let factor : Qec_ast.lfactor = { lfam = "LogicData"; patch = Lit 0; logical = Lit 0; lkind = Qppm_ast.Z; bound_depth = 0; lsel = None } in

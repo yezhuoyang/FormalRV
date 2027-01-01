@@ -3,7 +3,7 @@
 [Compiler proofs](README.md) · [Native plans](NativePlan/README.md) ·
 [The pass chain](../../docs/design/QPPM_TO_QEC_PASSES.md)
 
-R1 (`compiler/lib/qppm_to_qec/rules1.ml`) lowers a `.qppm` file to `.qec` in one walk over the source.
+R1 (`compiler/lib/qppm_to_qec/rules/rules1.ml`) lowers a `.qppm` file to `.qec` in one walk over the source.
 `prepare_qec` uses the [proved pass chain](Passes/README.md) instead and falls back to R1 for the optional
 passes that only R1 implements (`r1_only` in `compiler/lib/qppm_to_qec/qec_lowering.ml`). R1 is not proved
 correct. It is checked file by file: it exports the plan that it followed, and Lean checks that plan against

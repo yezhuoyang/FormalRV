@@ -45,7 +45,7 @@ stored as a stage folder ([PROGRAM_STAGE_FOLDERS.md](../../docs/design/PROGRAM_S
 
 | File | What it holds |
 |---|---|
-| [Syntax.lean](Syntax.lean) | The executable syntax, the image of `compiler/lib/syntax/qec_ast.ml`: bands and logical factors, record selectors, `Stmt`, `Prog`, `Gadget`, code declarations (`CodeBlock`, `CodeOper`), noise declarations, `File` and `SourceFile`. |
+| [Syntax.lean](Syntax.lean) | The executable syntax, the image of `compiler/lib/syntax/qec/qec_ast.ml`: bands and logical factors, record selectors, `Stmt`, `Prog`, `Gadget`, code declarations (`CodeBlock`, `CodeOper`), noise declarations, `File` and `SourceFile`. |
 | [IdxExpr.lean](IdxExpr.lean), [IdxRead.lean](IdxRead.lean), [OfGExpr.lean](OfGExpr.lean), [TableMax.lean](TableMax.lean) | Index expressions (an `abbrev` of the shared `NExpr`), their reader, the translation of source parameter expressions, and the table maximum with its laws. |
 | [Layout.lean](Layout.lean), [CodeRegistry.lean](CodeRegistry.lean), [ResourceModel.lean](ResourceModel.lean) | The `codes:` declaration and its addresses `family[block][logical]`, the registry of lifted-product codes too large to write inline, and the physical resource model (patch qubits, checks and CNOTs per round). |
 | [Parser.lean](Parser.lean), [ParserProgram.lean](ParserProgram.lean), [FromQec.lean](FromQec.lean) | Reader of `codes:` lines and of the `program[...]` section into a flat statement list, and the command `qec_def name from "f.qec"` that defines a constant as the parse of a file. |

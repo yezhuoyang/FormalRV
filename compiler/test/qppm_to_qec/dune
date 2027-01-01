@@ -13,7 +13,7 @@
   transversal_cx_chain transversal_gates uniform_fixups)
  (modules :standard \
   binder_scope call_export_capture call_loop_guard carry_fold_tests check_requires_tool
-  conditional_indices descending_resources descending_return duplicate_gadgets multicode_layout
+  conditional_indices descending_resources descending_return duplicate_gadgets
   power_associativity record_alias recursive_contract_tests recursive_dispatch recursive_layout
   recursive_multiplicity recursive_record_context scoped_recursive_choices scoped_runtime_guards
   staged_refusal_report transfer_protocol)
@@ -118,15 +118,6 @@
  (modules conditional_indices)
  (deps ../fixtures/translation/ConditionalIndices.qppm ../fixtures/translation/ConditionalRotation.qppm)
  (libraries formalrv_compile))
-
-(test
- (name multicode_layout)
- (modules multicode_layout)
- (deps ../fixtures/yoked/YokedSurface2D_d3_w4.qec
-       ../../examples/multicode/measurement.qppm ../../examples/multicode/measurement.layout
-       ../../examples/multicode/transfer.qppm ../../examples/multicode/transfer.layout
-       ../../examples/multicode/streaming.qppm)
- (libraries formalrv_compile sys_statevector))
 
 (test
  (name transfer_protocol)

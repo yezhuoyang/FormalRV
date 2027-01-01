@@ -25,7 +25,7 @@ let () =
   check "original implicit capture remains a refusal" (Option.is_some (Qppm_call_scope.check captured));
   (match Rules1.compile (Code.of_name "surface" 1) captured with
    | _ -> failwith "automatic renaming hid an implicit call capture"
-   | exception Rules1.Refuse1 reason ->
+   | exception Lowering_context.Refuse1 reason ->
        check "capture checked before renaming" (String.starts_with ~prefix:"call scope:" reason));
   let sum = Sum("qecLoop1",Lit 2,Add(Var "i",Var "qecLoop1")) in
   let summed = {f with prog_body=Some(ForRange("i",Lit 0,Lit 1,

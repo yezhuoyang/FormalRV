@@ -88,7 +88,7 @@ let () =
   let fam = seq_all [ loop "i" (v "n") (s_gate (v "b" +: v "i") (Lit 100 +: slot "i" 3) (Lit 200 +: slot "i" 6));
                       loop "j" (v "n") (MeasP ([ q ~k:X (v "b" +: v "j") ], m (Lit 900 +: v "j"))) ] in
   let out, r = rewrite ~bounds fam in
-  check "S family: one family, the X reads read Y" (r.Pbc_frame.families = 1 && reads Y out && not (reads X out));
+  check "S family: one family, the X reads read Y" (r.Frame_quarters.families = 1 && reads Y out && not (reads X out));
   List.iter (fun n -> same_meaning ~values:[ ("n", n); ("b", 1) ] (Printf.sprintf "S family, X reads, n = %d" n)
                         (n + 1) (band 900 n) fam out) [ 1; 2; 3 ];
   (* H gates: Z reads become X reads *)

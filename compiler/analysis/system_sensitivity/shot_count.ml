@@ -512,10 +512,10 @@ let qec_t_split ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_a
 
 (* The register: every block of every family but LogicalAncilla, by code. *)
 let register ~point (file : Qec_ast.qec_file) =
-  let env=List.map (fun (k,v) -> k,Source_events.Known (Source_events.const v)) point in
+  let env=List.map (fun (k,v) -> k,Event_index.Known (Event_index.const v)) point in
   List.fold_left (fun acc (f : Qec_ast.formal) -> match f with
     | FFam (code,size,name) when name<>"LogicalAncilla" ->
-        let n=(Source_events.symbolic ~arrays:(fun _ _ -> None) ~unknown:[] env size).base in
+        let n=(Event_index.symbolic ~arrays:(fun _ _ -> None) ~unknown:[] env size).base in
         let prev=Option.value ~default:0 (List.assoc_opt code acc) in
         (code,prev+n) :: List.remove_assoc code acc
     | _ -> acc) [] file.prog_formals |> List.rev

@@ -9,6 +9,7 @@
    (Gidney2025's adder cell: 24,336 qubits held 490 us for a state delivered after 150 us.) *)
 open Formalrv_compile
 open Sys_ast
+open Sys_render
 
 let check label ok = if not ok then (Printf.printf "FAIL prompt releases: %s\n" label; exit 1)
 
@@ -31,7 +32,7 @@ let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 64 tot
 
 let compile (opts : string list) : sys_file =
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts ~machine:(Sysc_machine.of_text machine) ~spec_text
-     (Qec_text_input.parse qec)).Sysc.file
+     (Qec_text_input.parse qec)).Compile_output.file
 
 let lit (e : Gexpr.idx) : int =
   match Gexpr.fold e with Gexpr.Lit n -> n | _ -> Printf.printf "FAIL prompt releases: a number is not a literal\n"; exit 1
@@ -91,7 +92,7 @@ let () =
   check "without `late-items` the option changes nothing"
     (render (compile [ "pack-loops"; "prompt-releases" ]) = render plain);
   let kinds = under_negated false (Sysc.compile ~maintain:false ~keep_ir:false ~opts:[]
-      ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse negated)).Sysc.file.body in
+      ~machine:(Sysc_machine.of_text machine) ~spec_text (Qec_text_input.parse negated)).Compile_output.file.body in
   check "a magic request in a negated guard compiles, and every request is inside the guard"
     (List.exists (fun (k, _) -> match k with RequestMagic _ -> true | _ -> false) kinds
      && List.for_all (fun (k, inside) -> match k with RequestMagic _ -> inside | _ -> true) kinds);

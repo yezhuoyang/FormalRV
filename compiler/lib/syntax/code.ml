@@ -191,7 +191,7 @@ let merged_type_name (code : block) arity =
 (** How many logical qubits one block of this family holds.  The A5 addressing
     rule turns on this being 1: at k = 1 the inverse of the flat map is the
     identity and no division is needed.  At k > 1 it is refused by name — see
-    `Rules1.band_resolve`. *)
+    `Lowering_context.band_resolve`. *)
 let logical_per_block (b : block) : int = b.k
 
 (** The check count is read off the declared stabilisers, not computed from d.
@@ -239,14 +239,14 @@ let two_thirds_codes = lazy (match Sys.getenv_opt "FORMALRV_SURGERY_TWO_THIRDS" 
 let rounds (b : block) : int =
   if List.mem (String.lowercase_ascii b.name) (Lazy.force two_thirds_codes) then (2 * b.d + 2) / 3 else b.d
 
-(** Syndrome bits one extraction of this block writes.             [A8c]
+(** Syndrome bits one extraction of this block writes.
       width = rounds x checkCount
     exact, not a bound.  The band allocator (Rules1) lays these end to end and
       never overlaps them — that is A8d. Machine overflow must be refused before
       this count becomes an index literal; it can otherwise wrap to zero. *)
 let syndrome_width (b : block) : int = Gexpr.checked_mul (rounds b) (check_count b)
 
-(* §2.  The rotated surface code — the default the corpus uses. *)
+(* The rotated surface code — the default the corpus uses. *)
 
 (** Rotated surface patch of odd distance [d]: d^2 data qubits, one logical,
     d^2 - 1 checks.  Supplied as a constructor, not baked in: a user who
@@ -367,7 +367,7 @@ let two_qubit_surface (d : int) : block =
              uniform PZ (List.init (d + 1) (fun x -> at x (d - 1)))]
   ; phases = []; tgates = [] }
 
-(* §3.  A6c — the declared code is checked, not assumed. *)
+(* A6c — the declared code is checked, not assumed. *)
 
 type wf_report = { wf_ok : bool; wf_notes : string list }
 
@@ -646,7 +646,7 @@ let logical_row (b : block) (k : pauli) (j : int) : oper option =
 let logical_basis (k : pauli) : pauli option =
   match k with PZ -> Some PZ | PX -> Some PX | PY -> None
 
-(* §6.  A non-surface code, so "general qLDPC" is demonstrated, not claimed.
+(* A non-surface code, so "general qLDPC" is demonstrated, not claimed.
 
    The seam construction is meant for a general qLDPC code, not just the surface
    code.  It reads only the stabiliser list, the logical
@@ -732,7 +732,7 @@ let five_qubit : block =
   ; log_x = [ oper_of_word "XXXXX" ]
   ; log_z = [ oper_of_word "ZZZZZ" ]; phases = []; tgates = [] }
 
-(* §3b.  The two Cain–Xu lifted-product codes.               [brief §3.2]
+(* The two Cain–Xu lifted-product codes.               [brief §3.2]
 
    `Code_lp` carries their check matrices and logical basis as data (see that
    module's header for where every number comes from and how it is cross-checked).
@@ -874,7 +874,7 @@ let resolve ?(declared : block list = []) (nm : string) (d : int) : block =
        on the border keeps the points inside the grid), each qubit at most once;
      - no two checks have the same face of the same tile, so each check's measure qubit has a
        face of its own, at distance one from every data qubit it couples to.
-   `local-rounds` (Sysc_expand.local_round), hook-safe ladders and lattice surgery read it.  Such a
+   `local-rounds` (Expand_checks.local_round), hook-safe ladders and lattice surgery read it.  Such a
    round's two-qubit gates are each between a measure qubit and a data qubit of its own
    face (C2 holds every gate of a round helper to its check's template): the native
    nearest-neighbour couplers of one patch, which by design are not routed.  A check

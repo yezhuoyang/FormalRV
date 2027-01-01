@@ -26,8 +26,8 @@ let pred_exprs = function
 
 (* The offset of a translation placement, or None. *)
 let value_or_withheld = function
-  | Some n -> Source_events.Value n
-  | None -> Source_events.Withheld_argument
+  | Some n -> Event_index.Value n
+  | None -> Event_index.Withheld_argument
 
 let translation (m : Prog.mapx) =
   let index e = e=Gexpr.Var Prog.idx_var and free e = not (Prog.mentions_e Prog.idx_var e) in
@@ -98,7 +98,7 @@ let rec has_loop (p : Prog.circ) = match p with
 
 (* A unit: the gadget extracted at offset 0, then moved by [shift] wires.
    [probe]: the unit of a guard, one event on no wire that reads its records. *)
-type unit_call = { label : string; gadget : string; arguments : Source_events.argument list; shift : int;
+type unit_call = { label : string; gadget : string; arguments : Event_index.argument list; shift : int;
   probe : bool }
 
 let offset_of name = function
@@ -110,9 +110,9 @@ type plan = { plan : execution_plan; unit_gadgets : string list; segments : Prog
   interpreted : Layer_walk.result }
 
 (* Records and guards are planned as in Qec_plan.plan: a variable that only
-   places records is a placement of its unit ([Source_events.Placed], with its
+   places records is a placement of its unit ([Event_index.Placed], with its
    value at the call given to [register]), unless the unit is in
-   [fixed_cells]; every other record base is [Source_events.Rebased]; a guard
+   [fixed_cells]; every other record base is [Event_index.Rebased]; a guard
    around a call or a walked loop is an envelope whose first part is the
    guard's own unit, charged as [Unit_keys.guard_tag]. *)
 let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]) ?(no_relocate=[])
@@ -248,10 +248,10 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]
       segments:=g :: !segments;
       Computed_placed (List.map (fun v -> Gexpr.Var v) known,List.map (fun v -> Gexpr.Var v) placed,fun values placement ->
         let shift,values=offset_of name values in
-        let arguments=Source_events.Value 0 :: List.map value_or_withheld values
-          @ List.map (fun _ -> Source_events.Withheld_argument) hidden
-          @ List.mapi (fun j _ -> Source_events.Placed (j,record_base)) placed
-          @ List.map (fun _ -> Source_events.Rebased record_base) rebased in
+        let arguments=Event_index.Value 0 :: List.map value_or_withheld values
+          @ List.map (fun _ -> Event_index.Withheld_argument) hidden
+          @ List.mapi (fun j _ -> Event_index.Placed (j,record_base)) placed
+          @ List.map (fun _ -> Event_index.Rebased record_base) rebased in
         let charges=register {label=name;gadget=name;arguments;shift;probe=guard} placement in
         if guard then as_guard charges else charges) in
     let rec go acc run = function
@@ -301,18 +301,18 @@ let plan ?(decompose=[]) ?(split=[]) ?(on_segments=fun _ -> ()) ?(fixed_cells=[]
             let next=ref 0 in
             let values=Some 0 :: List.tl values in
             let env=List.map2 (fun v n -> v,match n with
-              | Some n -> Source_events.Known (Source_events.const n)
-              | None -> Source_events.Hidden) vars values in
-            let eval a = (Source_events.symbolic ~arrays ~unknown:unknown_tables env a).base in
+              | Some n -> Event_index.Known (Event_index.const n)
+              | None -> Event_index.Hidden) vars values in
+            let eval a = (Event_index.symbolic ~arrays ~unknown:unknown_tables env a).base in
             let arguments=List.map (fun (f,a) ->
               if keyed f && avail a then
                 (match eval a with
-                | v -> Source_events.Value v
-                | exception Source_events.Withheld _ -> Source_events.Withheld_argument
-                | exception Gexpr.Refused m when Source_events.beyond_machine m -> Source_events.Withheld_argument)
-              else if keyed f then Source_events.Withheld_argument
-              else if places n f then (let j= !next in incr next; Source_events.Placed (j,record_base))
-              else Source_events.Rebased record_base) pairs
+                | v -> Event_index.Value v
+                | exception Event_index.Withheld _ -> Event_index.Withheld_argument
+                | exception Gexpr.Refused m when Event_index.beyond_machine m -> Event_index.Withheld_argument)
+              else if keyed f then Event_index.Withheld_argument
+              else if places n f then (let j= !next in incr next; Event_index.Placed (j,record_base))
+              else Event_index.Rebased record_base) pairs
               @ List.map value_or_withheld values in
             register {label=n;gadget=wrapper;arguments;shift;probe=false} placed)
       | _ -> fail "unexpected structural node" in

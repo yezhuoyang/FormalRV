@@ -1,4 +1,4 @@
-(* `frame-widths` (Sysc_expand.frame_widths; off by default): a frame helper reads a record band of the width its
+(* `frame-widths` (Expand_ladders.frame_widths; off by default): a frame helper reads a record band of the width its
    caller has, a number, in place of a band whose width is the formal `n0`.
 
    A gadget that measures four wires and updates the frame of each wire on its outcome, on the toy canonical
@@ -39,8 +39,8 @@ let qec =
       @ [ ""; "program[LogicData: 1, c: 0, ancilla: 0] (Toy[1] LogicData):"; "  skip"; "" ])) in
   let source = { source with Qppm_ast.codes_decl = source.Qppm_ast.codes_decl @ catalog.Qec_ast.codes } in
   let declared = Code.resolve ~declared:source.Qppm_ast.codes_decl "Toy" 4 in
-  Rules1.wires_per_block := Some 20;
-  Fun.protect ~finally:(fun () -> Rules1.wires_per_block := None) @@ fun () ->
+  Lowering_context.wires_per_block := Some 20;
+  Fun.protect ~finally:(fun () -> Lowering_context.wires_per_block := None) @@ fun () ->
   Qec_print.render (Qec_lowering.compile_with (Qec_lowering.R1 "test") declared source).Rules1.file
 
 let machine = String.concat "" [
@@ -56,8 +56,8 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
                "pack-loops"; "adaptive-pitch"; "independent-trips"; "fan-ladders"; "seam-layer"; "actual-services" ]
 let compile_file opts =
   (Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
-     (Qec_text_input.parse qec)).Sysc.file
-let compile opts = Sys_ast.render (compile_file opts)
+     (Qec_text_input.parse qec)).Compile_output.file
+let compile opts = Sys_render.render (compile_file opts)
 
 let lines s = String.split_on_char '\n' s
 (* the start times of the program's calls of the gadget, in order *)
@@ -94,9 +94,9 @@ let () =
       | p -> p in
     let planted f = { file with Sys_ast.gadgets = List.map (fun (g : Sys_ast.gadget) ->
         if g.Sys_ast.gname = helper then { g with Sys_ast.gbody = map_reads f g.Sys_ast.gbody } else g) file.Sys_ast.gadgets } in
-    let checked file = match Sysc_listing.templates ~only:[ helper ] ~machine:(Sysc_machine.of_text machine) ~code:toy file with
-      | exception Sysc_listing.Refusal m -> Some m
-      | t -> if t.Sysc_listing.alternatives > 0 then None else Some "no alternative was checked" in
+    let checked file = match Helper_check.templates ~only:[ helper ] ~machine:(Sysc_machine.of_text machine) ~code:toy file with
+      | exception Listing_walk.Refusal m -> Some m
+      | t -> if t.Helper_check.alternatives > 0 then None else Some "no alternative was checked" in
     check "the listing's check reads every alternative of the helper of a width" (checked file = None);
     let refused what f =
       check what (match checked (planted f) with Some m -> has "is not the band the caller passes" m | None -> false) in

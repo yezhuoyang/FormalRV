@@ -33,12 +33,12 @@ let () =
   let wide=seq_all(List.init 20000(fun n->Op(mk(Gate1q "H") ~at:(Add(!expression,Lit n))))) in
   Sys_scope.validate{(source wide)with params=["local"];gadgets=[]};
   rejects(fun()->Sys_scope.validate{(source wide)with gadgets=[]});
-  ignore(Sys_ast.render(source Skip));
-  rejects_render(fun()->Sys_ast.render(source op));
-  ignore(Sys_ast.render(source scoped));
-  rejects_render(fun()->Sys_ast.render(source(Seq(scoped,op))));
-  ignore(Sys_ast.render{(source wide)with params=["local"];gadgets=[]});
-  rejects_render(fun()->Sys_ast.render{(source wide)with gadgets=[]});
+  ignore(Sys_render.render(source Skip));
+  rejects_render(fun()->Sys_render.render(source op));
+  ignore(Sys_render.render(source scoped));
+  rejects_render(fun()->Sys_render.render(source(Seq(scoped,op))));
+  ignore(Sys_render.render{(source wide)with params=["local"];gadgets=[]});
+  rejects_render(fun()->Sys_render.render{(source wide)with gadgets=[]});
   assert(!(Sys_ast.render_printer)=None);
   print_endline "system scope cache: shared depth-32 expressions, 20000 offsets, changed scopes, empty bodies, file isolation and negative literals passed";
   if Array.length Sys.argv=2 then begin

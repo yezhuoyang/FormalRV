@@ -10,7 +10,7 @@
      H q; M(Z_q) -> r; when r: frame X q; when r: frame X q
 
    The two frames cancel, so this is the same program.  The first pair is what `reset-read` asks for
-   (`Rules1.match_reset_read`, `Lower_fuse.match_reset`), so the three quarter rotations and the Z merge become a
+   (`Measurement_lowering.match_reset_read`, `Lower_fuse.match_reset`), so the three quarter rotations and the Z merge become a
    transversal X read and a reset, and the second frame gives the wire the read value back in software.  This is
    the readout of a register known elsewhere, as Gidney 2025 prices it (G25 F25: the Fourier readout's H, every
    readout without its own correction).  A window that already opens a guard on its record is left alone: that
@@ -32,7 +32,7 @@ let count = ref 0
 let window (items : ast list) =
   match Toggle_fold.split_at 16 items with
   | Some (read, rest) ->
-      (match Rules1.match_reset_read (read @ [ (match List.nth read 15 with
+      (match Measurement_lowering.match_reset_read (read @ [ (match List.nth read 15 with
          | MeasP ([ z ], r) -> Cond (r, FrameP [ { z with kind = X } ])
          | Meas (q, dst) -> Cond ({ creg = C; cidx = dst }, FrameP [ { qubit = q; kind = X; reg = Q; sel = None } ])
          | _ -> Nop) ]) with

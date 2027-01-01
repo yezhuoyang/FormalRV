@@ -64,7 +64,7 @@ let render ?(chain = use_chain) path =
   txt ^ "\n" ^ Qec_print.counts_pretty cnt ^ "\n"
 
 let msg_of = function
-  | Rules1.Refuse1 m | Gexpr.Refused m | Qppm_parse.Parse_error m | Failure m -> m
+  | Lowering_context.Refuse1 m | Gexpr.Refused m | Qppm_parse.Parse_error m | Failure m -> m
   | e -> Printexc.to_string e
 
 (** The first VQEC construct of a body that no Lean L5 rule covers yet. *)

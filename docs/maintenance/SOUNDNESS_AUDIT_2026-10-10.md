@@ -374,7 +374,7 @@ example. Open: the GE2021 gap report's program ends and idle verdicts, Cain–Xu
 
 ## S11. Copied loop bodies lose the `patch` tag (reported by formalrv-e1, 2026-10-11)
 
-`Sysc_alloc` prints a request as `patch` when its group is in `Sysc_expand.port_groups` under the unit's name
+`Sysc_alloc` prints a request as `patch` when its group is in `Expand_env.port_groups` under the unit's name
 (`sysc_alloc.ml:312`). The passes `peel-first` and `presence-split` (`sysc_opt.ml:369, 396`) copy a loop body and rename the
 copy's groups (`<g>#peelN`, `<g>#splitN`); the renamed names are not in `port_groups`, so an encoded block allocated in the copy
 is printed as a plain `request_ancilla count=625`. At the current Gidney2025 point (listing `e6f8a2ca`) 10 of the 100 requests of

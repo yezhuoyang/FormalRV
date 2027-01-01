@@ -20,7 +20,7 @@ exception Parse_error of string
 
 let fail fmt = Printf.ksprintf (fun s -> raise (Parse_error s)) fmt
 
-(* §0.  Small string helpers. *)
+(* Small string helpers. *)
 
 let is_space c = c = ' ' || c = '\t' || c = '\r'
 
@@ -87,7 +87,7 @@ let split_last_top (ops : string list) (s : string) : (string * string * string)
   done;
   !best
 
-(* §1.  The arithmetic.  `·`/`*` mul, `//` div, ` mod ` mod, `^` pow,
+(* The arithmetic.  `·`/`*` mul, `//` div, ` mod ` mod, `^` pow,
    `name[e]` array read, `if x < y then a else b` conditional. *)
 
 let rec parse_expr (s : string) : gexpr =
@@ -188,7 +188,7 @@ and parse_atom (s : string) : gexpr =
         s
     else Var s
 
-(* §2.  Predicates.  `e = 0`, `e != 0`, `(e >> k) %% 2 = 1`. *)
+(* Predicates.  `e = 0`, `e != 0`, `(e >> k) %% 2 = 1`. *)
 
 let rec parse_pred (s : string) : gpred * bool =
   let s = trim s in
@@ -219,7 +219,7 @@ let rec parse_pred (s : string) : gpred * bool =
   else if ends_with "= 0" s then (PIsZero (parse_expr (drop_r 3 s)), false)
   else fail "unparseable predicate `%s`" s
 
-(* §3.  Pauli products.  `Z q[0] X anc[1]` — juxtaposed factors. *)
+(* Pauli products.  `Z q[0] X anc[1]` — juxtaposed factors. *)
 
 (** Cut before each Pauli letter.  The register is required: the bare `Z[0]`
     spelling is refused, not accepted alongside — one concept, one spelling. *)
@@ -298,9 +298,9 @@ let rec parse_factor (s : string) : pfactor =
 
 let parse_pauli (s : string) : pfactor list = List.map parse_factor (split_factors s)
 
-(* §4.  Classical slots. *)
+(* Classical slots. *)
 
-(* §5.  Layout.  `#` to end of line is a comment; indent is significant. *)
+(* Layout.  `#` to end of line is a comment; indent is significant. *)
 
 let clean (l : string) : string =
   match String.index_opt l '#' with
@@ -321,7 +321,7 @@ let layout (src : string) : line list =
          let c = clean raw in
          if c = "" then None else Some { ln = i; ind = indent_of raw; txt = c })
 
-(* §6.  The statement reader. *)
+(* The statement reader. *)
 
 let rec parse_stmt (l : line) (rest : line list) : ast * line list =
   let t = l.txt in
@@ -593,7 +593,7 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
       let more, rest' = parse_block ind rest in
       (s :: more, rest')
 
-(* §7.  The file. *)
+(* The file. *)
 
 (** A `codes:` block in a source: the user's own code declarations, in exactly
         the `.qec` `codes:` grammar — `<Name> [[n,k,d]]:` then `stab <row>`,

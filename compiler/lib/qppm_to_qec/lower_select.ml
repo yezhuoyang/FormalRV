@@ -37,7 +37,7 @@ end)
 
 type env =
   { code : Code.block
-  ; data : Rules1.band_map                    (* data family, k logical qubits per block *)
+  ; data : Lowering_context.band_map                    (* data family, k logical qubits per block *)
   ; layout : Code_layout.t option
   ; wire_off : idx                            (* the folded offset of enclosing `embed`s *)
   ; zero_off : bool                           (* the unfolded offset is a syntactic zero (zero_b) *)
@@ -47,7 +47,7 @@ type env =
   ; resolution_cache : (string * idx * idx) Resolutions.t }
 
 let message = function
-  | Rules1.Refuse1 m | Gexpr.Refused m -> Some m
+  | Lowering_context.Refuse1 m | Gexpr.Refused m -> Some m
   | _ -> None
 
 (* Run a conversion, recording a refusal instead of raising it. *)
@@ -55,7 +55,7 @@ let attempt f = match f () with
   | x -> Ok x
   | exception e -> (match message e with Some m -> Error m | None -> raise e)
 
-(** The operand map ⟦·⟧_Σ on one factor.  Mirrors `Rules1.of_factor`'s data arm: the wire
+(** The operand map ⟦·⟧_Σ on one factor.  Mirrors `Operand_lowering.of_factor`'s data arm: the wire
     offset is added to the flat index before it is split into block and logical index. *)
 let operand (s : env) (f : pfactor) : V.operand =
   (* Query the same unit-local memo before reconstructing and folding the
@@ -81,14 +81,14 @@ let operand (s : env) (f : pfactor) : V.operand =
       let resolved = attempt (fun () ->
         match s.layout with
         | None ->
-            let blk, log = Rules1.band_resolve s.data (preg_pretty f.reg) e in
+            let blk, log = Lowering_context.band_resolve s.data (preg_pretty f.reg) e in
             (s.data.fam, blk, log)
         | Some layout ->
             (try match s.placement with
                (* S-Placed: a gadget placed in one family maps every wire by that family *)
                | Data_footprint.Placed family -> Code_layout.place family e
                | _ -> Code_layout.resolve layout ~binders:s.binders e
-             with Code_layout.Invalid m -> raise (Rules1.Refuse1 m))) in
+             with Code_layout.Invalid m -> raise (Lowering_context.Refuse1 m))) in
       match resolved with
       | Error m -> V.Unmapped (m, f.sel)
       | Ok resolved ->
@@ -200,17 +200,17 @@ let rec select (s : env) (p : ast) : V.prog =
         | Error m -> V.Stop m
         | Ok actuals -> V.Call (nm, actuals, s.wire_off))
   | MeasP (pl, dst) -> (                                                    (* S-Meas *)
-      match attempt (fun () -> Rules1.check_pauli_factors "measurement" pl) with
+      match attempt (fun () -> Measurement_lowering.check_pauli_factors "measurement" pl) with
       | Error m -> refused m
       | Ok commuting ->
           V.Leaf (V.Measure { operands = operands s pl; dst; commuting
-                            ; mixed = Rules1.is_mixed_axis pl }))
+                            ; mixed = Operand_lowering.is_mixed_axis pl }))
   | PrepMagic (species, dst) -> (                                           (* S-Prep *)
       match attempt (fun () -> of_gexpr dst) with
       | Error m -> refused m
       | Ok slot -> V.Leaf (V.Prepare { species; slot }))
   | PpmRot r -> (                                                           (* S-Rot *)
-      match attempt (fun () -> Rules1.check_pauli_factors "rotation" r.paxis) with
+      match attempt (fun () -> Measurement_lowering.check_pauli_factors "rotation" r.paxis) with
       | Error m -> refused m
       | Ok commuting ->
           let axis = operands s r.paxis in
@@ -220,7 +220,7 @@ let rec select (s : env) (p : ast) : V.prog =
             let c_lo = of_gexpr r.c_lo and c_hi = of_gexpr r.c_hi in
             (match Qec_rotation_resources.bands { lo = anc_lo; hi = anc_hi }
                      { lo = c_lo; hi = c_hi } with
-             | Ok () -> () | Error m -> raise (Rules1.Refuse1 m));
+             | Ok () -> () | Error m -> raise (Lowering_context.Refuse1 m));
             (magic, anc_lo, anc_hi, c_lo, c_hi, of_gexpr r.pexp)) in
           match scalars with
           | Error m -> refused ~after:axis m

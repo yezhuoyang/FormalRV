@@ -1,7 +1,7 @@
 (* P1 admit: establish the input invariants A1-A5 (design 4.1) on the .qec AST
    before any physical circuit exists.  The program itself is unchanged except
    for one proved desugaring: a Pauli frame conditioned on a negated selector is
-   the XOR of positive frames (Qec_ast.expand_negated_frames_file). *)
+   the XOR of positive frames (Qec_totals.expand_negated_frames_file). *)
 
 open Sysc_ir
 
@@ -94,7 +94,7 @@ let admit_multi (f : Qec_ast.qec_file) : admitted =
   ; families = Some fs; layout_obligations }
 
 let admit (f : Qec_ast.qec_file) : admitted =
-  let f = Qec_ast.expand_negated_frames_file f in
+  let f = Qec_totals.expand_negated_frames_file f in
   if Qec_families.is_multi f then admit_multi f else
   let code = match f.Qec_ast.codes with
     | [ c ] -> c

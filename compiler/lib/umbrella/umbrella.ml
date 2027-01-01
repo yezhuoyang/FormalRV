@@ -1,11 +1,11 @@
-(* umbrella FOLDER/FILE.ml...: for every argument, the line `module File = Formalrv_FOLDER.File`,
-   in the order of the module names.
+(* umbrella LAYER/.../FILE.ml...: for every argument, the line `module File = Formalrv_LAYER.File`,
+   in the order of the module names.  A layer may have folders of its own.
 
    The output is `formalrv_compile.ml`: a program that opens `Formalrv_compile` sees every module of the
    compiler under its own name, whichever layer library holds it. *)
 
 let alias path =
-  let layer = Filename.basename (Filename.dirname path) in
+  let layer = List.hd (String.split_on_char '/' (String.map (function '\\' -> '/' | c -> c) path)) in
   let name = String.capitalize_ascii (Filename.chop_suffix (Filename.basename path) ".ml") in
   (name, layer)
 

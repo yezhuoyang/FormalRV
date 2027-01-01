@@ -68,6 +68,6 @@ let () =
     Printf.printf "Exported %d actual recursion reports to %s; run Lean to check them.\n"
       (List.length result.recursion_contracts) output
   with
-  | Qppm_parse.Parse_error why | Rules1.Refuse1 why | Gexpr.Refused why
+  | Qppm_parse.Parse_error why | Lowering_context.Refuse1 why | Gexpr.Refused why
   | Lean_export.Refused why | Failure why ->
       prerr_endline ("Recursion export refused: " ^ why); exit 1

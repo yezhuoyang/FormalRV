@@ -7,27 +7,27 @@
    CainXu2026 F11 ("Cliffords are pushed to the end and turn later measurements into heavier products"): the
    frame here is per gadget and flushed at its boundaries, which is the part the paper's construction needs from
    the compiler; a frame across calls and loops is stage 2 of the design note and not built.  `Pbc_frame` is
-   checked by its own cases (analysis/system_sensitivity/beverland_psspc_cases.ml); this pass adds the state
+   checked by its own cases (analysis/system_sensitivity/beverland_psspc_test); this pass adds the state
    vector on CainXu2026's gadgets (compiler/test/qppm_passes/clifford_frames_tests.ml).  Not proved in Lean as a traversal
    (FrameConjugation.lean proves the identities). *)
 open Qppm_ast
 
 let enabled () = !(Optional_passes.clifford_frames.cell) || !(Optional_passes.frame_families.cell)
 
-type result = { file : qppm_file; report : Pbc_frame.report; refused : (string * string) list;
+type result = { file : qppm_file; report : Frame_quarters.report; refused : (string * string) list;
                 exports : (string * int) list; copies : (string * string) list }
 
 let apply ~(source : string) (file : qppm_file) : result =
   let families = !(Optional_passes.frame_families.cell) in
   let contracts = !(Optional_passes.frame_contracts.cell) and entries = !(Optional_passes.frame_entries.cell) in
   let pre = Requires.of_qppm_text source in
-  let report = ref Pbc_frame.empty_report and refused = ref [] in
+  let report = ref Frame_quarters.empty_report and refused = ref [] in
   let first = match file.gadgets with g :: _ -> g.gname | [] -> "program" in
   (* one body's pass; `frame-contracts` and `frame-entries` are Pbc_frame.across, as in the PSSPC generator *)
   let pass ~name ~copy ~(crossing : Pbc_frame.crossing option) ~export ~initial body =
-    if (not copy) && name = first then (report := Pbc_frame.empty_report; refused := []);
+    if (not copy) && name = first then (report := Frame_quarters.empty_report; refused := []);
     let clauses = Option.value ~default:[] (List.assoc_opt name pre) in
-    let distinct = Pbc_frame.distinct_from_requires clauses in
+    let distinct = Frame_quarters.distinct_from_requires clauses in
     let bounds = Code_layout.facts_of_requires clauses in
     let import = Option.map (fun (c : Pbc_frame.crossing) -> c.import) crossing
     and entry = Option.map (fun (c : Pbc_frame.crossing) -> c.entry) crossing in
@@ -36,8 +36,8 @@ let apply ~(source : string) (file : qppm_file) : result =
     let discard_final_quantum = contracts && name = "program" in
     match Pbc_frame.apply_generated ~distinct ~bounds ~families ~discard_final_quantum
             ?import ?entry ?export ~initial body with
-    | body, r -> if not copy then report := Pbc_frame.combine !report r; body
-    | exception Pbc_frame.Refused why when not copy -> refused := (name, why) :: !refused; body in
+    | body, r -> if not copy then report := Frame_quarters.combine !report r; body
+    | exception Frame_quarters.Refused why when not copy -> refused := (name, why) :: !refused; body in
   let crossed = Pbc_frame.across ~contracts ~entries ~gadgets:file.gadgets ~pass
       (List.map (fun (g : gadget) -> g.gname, g.gbody) file.gadgets
        @ (if contracts then Option.fold ~none:[] ~some:(fun b -> [ ("program", b) ]) file.prog_body else [])) in

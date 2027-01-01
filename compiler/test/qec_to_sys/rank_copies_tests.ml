@@ -216,7 +216,7 @@ let () =
     [ "code surface d=3"; "gadget g(x):"; "  measure Z q[x] -> m[0]"; ""; "program[q: 1, c: 1]:"; "  g(0) @ id()"; "" ]) in
   let same, _ = Shape_copies.apply nop in
   check "no loop bound in a formal: unchanged" (same == nop);
-  Sysc.point := Some [];
+  Parameter_point.point := Some [];
   let base = [ "derive-contracts"; "actual-services"; "pack-calls"; "pack-loops"; "pipeline-loops"; "split-hulls" ] in
   let rec_ = Pipeline_fixture.compile base (lower parsed) in
   let plain_copies = Pipeline_fixture.compile base (lower copied) in

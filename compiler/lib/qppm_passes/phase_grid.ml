@@ -32,8 +32,8 @@ let of_ast = function
        | [ ParityC (binder, count, source, mask, dest); Cond (s, body) ]
          when s.creg = dest.creg && same_expr s.cidx dest.cidx ->
            let body = list_of body in
-           (match Rules1.match_fused body with
-            | Some (Rules1.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->
+           (match Fused_two_qubit.match_fused body with
+            | Some (Fused_two_qubit.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->
                 Some { row; row_lo; row_hi; col; col_lo; col_hi; binder; count; source; mask; dest; body; a; b }
             | _ -> None)
        | _ -> None)
@@ -54,7 +54,7 @@ let widen g ~binder ~count ~(source : csite) ~mask =
   if g.source.creg <> source.creg then None else begin
     let here = Var g.binder in
     let second = [ (binder, Sub (here, g.count)) ] in
-    let pick first next = IfLt (here, g.count, first, Stream_z.subst_g second next) in
+    let pick first next = IfLt (here, g.count, first, Stream_accesses.subst_g second next) in
     Some { g with
            count = Add (g.count, count)
          ; source = { g.source with cidx = pick g.source.cidx source.cidx }

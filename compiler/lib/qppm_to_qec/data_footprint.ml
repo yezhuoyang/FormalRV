@@ -453,7 +453,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
         | Site (h, _, _, _) when h <> name && Hashtbl.mem tb.gadgets h -> Some h
         | _ -> None) (events (Lower_desugar.desugar g.gbody))) in
   let reached = Hashtbl.create 16 in
-  let rec close root via name =
+  let rec close root name =
     List.iter (fun h ->
       if not (Hashtbl.mem reached h) then begin
         Hashtbl.replace reached h ();
@@ -466,10 +466,10 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
           Hashtbl.replace modes root (Refused m);
           if name <> root then Hashtbl.replace modes name (Refused m) in
         match footprint tb h with
-        | Known [] -> Hashtbl.replace modes h Free; close root h h
+        | Known [] -> Hashtbl.replace modes h Free; close root h
         | Known ts -> disagree (String.concat ", " (List.map Code_layout.pp_term ts))
         | Unknown m -> disagree ("unbounded (" ^ m ^ ")")
       end) (callees name) in
-  List.iter (fun name -> Hashtbl.replace reached name (); close name name name)
+  List.iter (fun name -> Hashtbl.replace reached name (); close name name)
     (List.filter_map (fun g -> if mode g.gname = Free then Some g.gname else None) gs);
   mode

@@ -1,10 +1,11 @@
 open Gexpr
 open Qec_ast
+open Qec_shift
 
 exception Refused of string
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
 
-(* `source`: the gadget has the optional source-frame base `rv_srcbase` (Qec_ast.src_base_formal), placed
+(* `source`: the gadget has the optional source-frame base `rv_srcbase` (Qec_shift.src_base_formal), placed
    right after its source formals so the seven standard roles keep their positions from the end. *)
 type signature = { parameters : string list; data_family : string; logical_family : string; source : bool }
 type role = SourceBase | DataBase | PhysicalBase | LogicalBase | SyndromeBase | RecordBase

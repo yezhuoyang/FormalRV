@@ -59,7 +59,7 @@ let () =
     if List.mem "--canonical-machine" args then begin
       (match get "--machine" with
        | Some m -> let text = Artifact_io.read_file m in
-           print_string (Sysc.canonical_machine ~inputs:(Sysc.machine_inputs text) (Sysc_machine.of_text text))
+           print_string (Machine_text.canonical_machine ~inputs:(Machine_text.machine_inputs text) (Sysc_machine.of_text text))
        | None -> failwith "--machine is required");
       exit 0
     end;
@@ -108,16 +108,16 @@ let () =
     let spec_text = match spec_path with Some path -> Artifact_io.read_file path | None -> "" in
     (* `derive-contracts`: the listing's machine member is the machine input byte for byte *)
     let lf text = String.concat "" (String.split_on_char (Char.chr 13) text) in
-    let machine_inputs = Sysc.machine_inputs machine_text in
-    if derive && lf machine_text <> Sysc.canonical_machine ~inputs:machine_inputs machine then begin
-      Printf.eprintf "staged compilation refused: `derive-contracts` prints the machine input itself, which must be in canonical form; the canonical text of %s is:%s%s" machine_path (String.make 1 (Char.chr 10)) (Sysc.canonical_machine ~inputs:machine_inputs machine);
+    let machine_inputs = Machine_text.machine_inputs machine_text in
+    if derive && lf machine_text <> Machine_text.canonical_machine ~inputs:machine_inputs machine then begin
+      Printf.eprintf "staged compilation refused: `derive-contracts` prints the machine input itself, which must be in canonical form; the canonical text of %s is:%s%s" machine_path (String.make 1 (Char.chr 10)) (Machine_text.canonical_machine ~inputs:machine_inputs machine);
       exit 1
     end;
     (* background: the VM's maintenance service; explicit: rounds on idle blocks during each
        extraction, for machines without that service; none: no maintenance *)
     let maintain = match get "--maintenance" with
       | None | Some "background" -> true | Some "none" -> false
-      | Some "explicit" -> Sysc_expand.explicit_maintenance := true; false
+      | Some "explicit" -> Expand_maintenance.explicit_maintenance := true; false
       | Some m -> failwith ("--maintenance must be background, explicit or none, not " ^ m) in
     let keep_ir = get "--dump" <> None || get "--lean-syscalls" <> None in
     (* --point FILE: a parameter point (`name=value` lines, the VM's execution inputs); the
@@ -138,10 +138,10 @@ let () =
            | Some m -> raise (Sysc_ir.Refused (Printf.sprintf
                "the program states `%s=%d` (its `witness` line) and the point `%s=%d`" k n k m)))
            input.Qec_ast.witness in
-         Sysc.point := Some (given @ stated);
-         Sysc.point_texts := entries;
+         Parameter_point.point := Some (given @ stated);
+         Parameter_point.point_texts := entries;
          (* a table given entry by entry, `T=[a, b, ...]` (`set-bits`); a bounded table is not one *)
-         Sysc.point_tables := List.filter_map (fun (k, v) ->
+         Parameter_point.point_tables := List.filter_map (fun (k, v) ->
            if String.length v >= 2 && v.[0] = '[' && v.[String.length v - 1] = ']' then
              let cells = List.map (fun c -> int_of_string_opt (String.trim c))
                  (String.split_on_char ',' (String.sub v 1 (String.length v - 2))) in
@@ -163,7 +163,7 @@ let () =
      | None -> ());
     (* the inputs' digests: the key of the P6 checkpoints (SYSC_P6_CACHE) *)
     (let digest p = try Digest.to_hex (Digest.string (Artifact_io.read_file p)) with _ -> "-" in
-     Sysc.checkpoint_inputs := String.concat " "
+     Checkpoints.inputs := String.concat " "
          [ digest source; Digest.to_hex (Digest.string machine_text);
            (match get "--point" with Some p -> digest p | None -> "-");
            (match get "--budgets" with Some p -> digest p | None -> "-");
@@ -173,15 +173,15 @@ let () =
     (match get "--dump" with
      | Some dir ->
          Artifact_io.write_dumps dir
-           (List.map (fun (d : Sysc.stage_dump) -> (d.Sysc.stage, d.Sysc.text)) out.Sysc.dumps)
+           (List.map (fun (d : Stage_trace.stage_dump) -> (d.Stage_trace.stage, d.Stage_trace.text)) out.Compile_output.dumps)
      | None -> ());
-    let text = Sysc.timed "P7 render" (fun () -> Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file) in
+    let text = Stage_trace.timed "P7 render" (fun () -> Sys_render.render ?layout:out.Compile_output.layout out.Compile_output.file) in
     (* keeps the target's form: a stage folder is rewritten as a folder, a file stays a file *)
     Artifact_io.write_file target text;
     List.iter (fun l -> Printf.printf "%s
-" l) out.Sysc.report;
+" l) out.Compile_output.report;
     (* --report FILE (`derive-contracts`): the inputs, the listing and every derived value *)
-    (match get "--report", out.Sysc.contracts with
+    (match get "--report", out.Compile_output.contracts with
      | Some path, Some c ->
          let md5 x = Digest.to_hex (Digest.string x) in
          let q x = "\"" ^ x ^ "\"" in
@@ -197,24 +197,24 @@ let () =
            ; "machine_md5", q (md5 machine_text)
            ; "point_md5", file_md5 (get "--point")
            ; "budgets_md5", file_md5 (get "--budgets")
-           ; "budgets_checked", string_of_int c.Sysc.c_budgets
+           ; "budgets_checked", string_of_int c.Compile_output.c_budgets
            ; "listing_md5", q (md5 text)
-           ; "program", ints c.Sysc.c_program
-           ; "unreached", arr (List.map q c.Sysc.c_unreached)
+           ; "program", ints c.Compile_output.c_program
+           ; "unreached", arr (List.map q c.Compile_output.c_unreached)
            ; "capacity_fallback", arr (List.map (fun (u, sv, what) ->
-               obj [ "unit", q u; "service", q sv; "operation", q what ]) c.Sysc.c_fallback)
-           ; "qubits_at_machine", arr (List.map (fun (u, _) -> q u) c.Sysc.c_at_machine)
-           ; "qubits_at_machine_why", obj (List.map (fun (u, why) -> (u, q why)) c.Sysc.c_at_machine)
-           ; "qubits_rule", q c.Sysc.c_qubits_rule
-           ; "qubits_per_instance", obj (List.map (fun (u, _, w) -> (u, string_of_int w)) c.Sysc.c_per_instance)
+               obj [ "unit", q u; "service", q sv; "operation", q what ]) c.Compile_output.c_fallback)
+           ; "qubits_at_machine", arr (List.map (fun (u, _) -> q u) c.Compile_output.c_at_machine)
+           ; "qubits_at_machine_why", obj (List.map (fun (u, why) -> (u, q why)) c.Compile_output.c_at_machine)
+           ; "qubits_rule", q c.Compile_output.c_qubits_rule
+           ; "qubits_per_instance", obj (List.map (fun (u, _, w) -> (u, string_of_int w)) c.Compile_output.c_per_instance)
            ; "required_machine_inputs", arr (List.map (fun b ->
-               q (String.concat " " (List.map String.trim (String.split_on_char (Char.chr 10) b)))) c.Sysc.c_required_inputs)
-           ; "round_room", (match c.Sysc.c_round_room with Some r -> string_of_int r | None -> "null")
+               q (String.concat " " (List.map String.trim (String.split_on_char (Char.chr 10) b)))) c.Compile_output.c_required_inputs)
+           ; "round_room", (match c.Compile_output.c_round_room with Some r -> string_of_int r | None -> "null")
            ; "root_precheck", obj (List.map (fun (sv, x, cap, exact, basis) ->
                (sv, obj [ "program_plus_maintenance", string_of_int x; "capacity", string_of_int cap
-                        ; "exact", (if exact then "true" else "false"); "made_of", q basis ])) c.Sysc.c_root)
+                        ; "exact", (if exact then "true" else "false"); "made_of", q basis ])) c.Compile_output.c_root)
            ; "contracts", "{" ^ nl ^ String.concat ("," ^ nl) (List.map (fun (g, vs) ->
-               "  " ^ q g ^ ": " ^ ints vs) c.Sysc.c_gadgets) ^ nl ^ "}" ] in
+               "  " ^ q g ^ ": " ^ ints vs) c.Compile_output.c_gadgets) ^ nl ^ "}" ] in
          let oc = open_out_bin path in output_string oc (doc ^ nl); close_out oc
      | _ -> ());
     (match get "--lean-syscalls" with
@@ -222,7 +222,7 @@ let () =
          let doc = Printf.sprintf "Translation validation of the system calls of `%s` (generated by qec_sys_staged)."
              (Filename.basename source) in
          let oc = open_out_bin path in
-         output_string oc (Sysc_lean.export_file ~module_doc:doc out.Sysc.vsc); close_out oc
+         output_string oc (Sysc_lean.export_file ~module_doc:doc out.Compile_output.vsc); close_out oc
      | None -> ());
     Printf.printf "Compiled %s -> %s (staged). VM admission and Lean certification are separate checks.\n" source target
   with

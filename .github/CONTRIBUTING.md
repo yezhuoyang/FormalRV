@@ -70,6 +70,7 @@ A change comes with a test that fails without it. The tests of each area:
 | a headline theorem | its statement in [FormalRVChallenge](../FormalRVChallenge/README.md), then `lake comparator --config <its file>` on Linux | |
 | a Lean definition or lemma | `python3 scripts/check_duplication.py` (a minute, no Lean build) | |
 | imports across folders | `ocaml compiler/tools/import_rules.ml` | |
+| a file that grows, or a new folder of tests | `ocaml compiler/tools/source_layout.ml` | |
 | the layout of an audit | `python3 scripts/check_audit_layout.py` | |
 
 ## Pull requests

@@ -1,6 +1,6 @@
 (* The .sysprog reader: text in, the existing `Sys_ast` types out.
 
-   It reads exactly what `Sys_ast.render` prints (`op_line`, `prog_lines`, the gadget and
+   It reads exactly what `Sys_render.render` prints (`op_line`, `prog_lines`, the gadget and
    program headers) and the hand-written dialect of the older examples (a gadget header with no
    register bracket, `program:`).  No second AST: a body is a `Sys_ast.prog`, so every consumer
    of the compiler's listings can consume a printed one.
@@ -8,8 +8,8 @@
    What is and is not recovered from the text:
    - a gadget's register bracket is the exported one (`gadget_totals_for_export`, bases
      included) and its body is the exported body (`gadget_body_for_export`, bases explicit);
-     re-rendering a parsed file with `Sys_ast.render` would add those bases a second time.
-     `Sys_ast.prog_lines` of a parsed body reprints the body's lines.
+     re-rendering a parsed file with `Sys_render.render` would add those bases a second time.
+     `Sys_lines.prog_lines` of a parsed body reprints the body's lines.
    - `consumes` is not printed, so it is empty; `mhdr` is empty (the `#` header is gone).
    - a streamed decode is read as `DecodeSyndromeStreamed`.
    - a request's `patch` flag is read back as an axis on its one site (`op_line` prints the flag
@@ -20,6 +20,7 @@
 
 open Gexpr
 open Sys_ast
+open Sys_render
 
 exception Parse_error of int * string
 
@@ -262,7 +263,7 @@ let of_spine = function [] -> Lit 0 | x :: xs -> List.fold_left (fun a b -> Add 
 (* `band_endpoints` prints `lo = base + (1 - len)` and `hi = base + len - 1`, folded (the `1 - len`
    vanishes where the folder sees `len >= 1`).  Recover a `(base, len)` whose endpoints have the
    parsed values; the reprint is the printer's spelling of them. *)
-let invert_band rreg lo_s hi_s =
+let invert_band lo_s hi_s =
   let lo = expr lo_s and hi = expr hi_s in
   (* the endpoints `band_endpoints` prints, before folding: base + (1 - len), base + len - 1 *)
   let fits (base, len) =
@@ -310,7 +311,7 @@ let band s =
   match find_top ":" inner with
   | None -> { rreg; rbase = expr inner; rlen = Lit 1 }
   | Some i ->
-      let rbase, rlen = invert_band rreg (String.sub inner 0 i) (drop (i + 1) inner) in
+      let rbase, rlen = invert_band (String.sub inner 0 i) (drop (i + 1) inner) in
       { rreg; rbase; rlen }
 
 let bands s = if trim s = "" then [] else List.map band (split_top ", " s)

@@ -23,7 +23,7 @@ let rec deliveries = function
 let refusal name text =
   match compile text with
   | _ -> failwith ("accepted invalid record consumer: " ^ name)
-  | exception Rules1.Refuse1 _ -> ()
+  | exception Lowering_context.Refuse1 _ -> ()
 
 (* A read whose latest write is not static names its cell of the source record register,
    which every write of the register stores. *)
@@ -144,7 +144,7 @@ let () =
   let bounds = [Lit 0; Lit 1; Lit 2; Var "n"; Add (Var "n", Lit 1);
     Sub (Var "n", Lit 1); Add (Sub (Var "n", Lit 2), Lit 1)] in
   List.iter (fun lower -> List.iter (fun upper -> List.iter (fun chosen ->
-    if Rules1.idx_in_range [] chosen lower upper then
+    if Record_exports.idx_in_range [] chosen lower upper then
       for n = 0 to 8 do
         let eval = idx_eval (fun _ -> n) in
         if not (eval lower <= eval chosen && eval chosen < eval upper) then

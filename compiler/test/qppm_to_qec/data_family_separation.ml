@@ -10,7 +10,7 @@ let () =
   let code = Code.of_name "surface" 1 in
   (match Rules1.compile ~fam:"LogicalAncilla" code source with
    | _ -> failwith "data and magic-state families silently alias"
-   | exception Rules1.Refuse1 _ -> ());
+   | exception Lowering_context.Refuse1 _ -> ());
   List.iter (fun family ->
     let result = Rules1.compile ~fam:family code source in
     if result.refusals <> [] || result.unresolved <> [] then

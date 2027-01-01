@@ -1,4 +1,4 @@
-(* `seam-layer` and `seam-rounds` (Sysc_expand.expand_merge, Sysc_seam_rounds; off by default).
+(* `seam-layer` and `seam-rounds` (Expand_merge.expand_merge, Sysc_seam_rounds; off by default).
 
    A table word's fan-out, `for j < W: if (T[0] >> j) % 2 = 1: CX(q[0], q[1 + j])`, fused by `fuse-fanout` into two
    merges, and one merge of two data qubits.  Checked:
@@ -63,7 +63,7 @@ let recipe = [ "pack-calls"; "pipeline-loops"; "cat-checks"; "layered-rounds"; "
 let compile text opts =
   let out = Sysc.compile ~maintain:false ~keep_ir:false ~opts:(recipe @ opts) ~machine:(Sysc_machine.of_text machine) ~spec_text
       (Qec_text_input.parse text) in
-  Sys_ast.render out.Sysc.file
+  Sys_render.render out.Compile_output.file
 
 let lines s = String.split_on_char '\n' s
 (* the literal periods of the loops over r trips of the program body *)

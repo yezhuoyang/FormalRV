@@ -77,7 +77,7 @@ let () =
         (Sysc_ir.ops_of physical.ubody));
     require "symbolic result variables are explicit unit formals"
       (physical.uformals=["record_base";"vertex"]);
-    let bound=Sysc_opt.subst_prog ["record_base",Gexpr.Lit 11;"vertex",Gexpr.Lit 7]physical.ubody in
+    let bound=Unit_rewrites.subst_prog ["record_base",Gexpr.Lit 11;"vertex",Gexpr.Lit 7]physical.ubody in
     require "helper argument named vertex does not capture the parity-family binder"
       (List.exists(function
         | Sysc_ir.Parity("vertex",_,_,[Sysc_ir.BI(_,e,_)],Sysc_ir.BS(M,Gexpr.Lit 18),_)->
@@ -356,7 +356,7 @@ let () =
     require "actual caller scalars remain symbolic formals"
       (List.for_all(fun p->List.mem p top.uformals)["f";"pnAcc";"pnRead";"pnTop";"physicalBase"]);
     for q=0 to 3*c.k-1 do
-      let grounded=Sysc_opt.subst_prog [binder,Lit q;"pnAcc",Lit 0;"pnRead",Lit 137;
+      let grounded=Unit_rewrites.subst_prog [binder,Lit q;"pnAcc",Lit 0;"pnRead",Lit 137;
         "pnTop",Lit 100;"physicalBase",Lit 103]trip in
       match grounded with
       | Sysc_ir.Seq(Sysc_ir.Call(_, [Lit residue;Lit base;Lit destination]),

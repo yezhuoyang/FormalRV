@@ -34,8 +34,8 @@ let factor_text (f : Qec_ast.lfactor) : string =
 
 (* a >= b under the facts in force, or by the polynomial prover with [pairs] (x >= y) as context *)
 let at_least (pairs : (idx * idx) list) (a : idx) (b : idx) : bool =
-  let form e = Sysc_lin.exact (fold e) in
-  Sysc_lin.provable_ge (Sysc_lin.fsub (form a) (form b))
+  let form e = Exact_forms.exact (fold e) in
+  Linear_bounds.provable_ge (Linear_facts.fsub (form a) (form b))
   || (try Sysc_prove.geq a b with _ -> false)
   || (pairs <> []
       && (try
@@ -56,23 +56,23 @@ let in_context ~(requires : Requires.t) ~(fixed : (string * int) list) ~(loops :
     (k : (idx -> idx -> bool) -> 'a) : 'a =
   let ranges = List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops
                @ List.concat_map (fun (n, k) -> [ (Var n, Lit k); (Lit k, Var n) ]) fixed in
-  let ge0, ne0 = Sysc_lin.facts_of_requires requires in
-  let form e = Sysc_lin.exact (fold e) in
-  let facts pairs = List.map (fun (x, y) -> Sysc_lin.fsub (form x) (form y)) pairs in
-  Sysc_lin.without_facts @@ fun () ->
-  Sysc_lin.with_facts ~ge:ge0 ~ne:ne0 @@ fun () ->
-  Sysc_lin.with_facts ~ge:(facts ranges) @@ fun () ->
-  let q0 = !Sysc_lin.quantified in
-  Sysc_lin.quantified := Sysc_lin.quantified_of requires;
-  Fun.protect ~finally:(fun () -> Sysc_lin.quantified := q0) @@ fun () ->
+  let ge0, ne0 = Linear_bounds.facts_of_requires requires in
+  let form e = Exact_forms.exact (fold e) in
+  let facts pairs = List.map (fun (x, y) -> Linear_facts.fsub (form x) (form y)) pairs in
+  Linear_bounds.without_facts @@ fun () ->
+  Linear_bounds.with_facts ~ge:ge0 ~ne:ne0 @@ fun () ->
+  Linear_bounds.with_facts ~ge:(facts ranges) @@ fun () ->
+  let q0 = !Conditional_facts.quantified in
+  Conditional_facts.quantified := Conditional_facts.quantified_of requires;
+  Fun.protect ~finally:(fun () -> Conditional_facts.quantified := q0) @@ fun () ->
   let terms = Lit 0 :: List.concat_map (fun (v, _, _) -> [ Var v; Add (Var v, Lit 1) ]) loops in
-  let qg, qn = Sysc_lin.instances terms in
-  Sysc_lin.with_facts ~ge:qg ~ne:qn @@ fun () ->
+  let qg, qn = Conditional_facts.instances terms in
+  Linear_bounds.with_facts ~ge:qg ~ne:qn @@ fun () ->
   k (fun (a : idx) (b : idx) ->
     let ones = List.map (fun p -> (p, Lit 1)) (List.sort_uniq compare (powers (fold a) @ powers (fold b))) in
-    let pairs = Sysc_lin.ge_pairs requires @ ranges @ ones in
-    Sysc_lin.with_facts ~ge:(facts ones) @@ fun () ->
-    Sysc_lin.known_distinct a b
+    let pairs = Linear_bounds.ge_pairs requires @ ranges @ ones in
+    Linear_bounds.with_facts ~ge:(facts ones) @@ fun () ->
+    Conditional_facts.known_distinct a b
     || at_least pairs a (fold (Add (b, Lit 1))) || at_least pairs b (fold (Add (a, Lit 1))))
 
 (* The wire of an operand a layout placed on a family of k logical qubits a block: the layout's map is
