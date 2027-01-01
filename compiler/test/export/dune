@@ -15,7 +15,7 @@
  (name lean_export_tests)
  (modules lean_export_audits lean_export_checks lean_export_mutations lean_export_refusals lean_export_sources
   lean_export_tests)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (executables
  (names bound_walk_export index_cancellation)
@@ -105,8 +105,8 @@
 
 (rule
  (alias runtest)
- (deps ../../examples/memory.qppm ../../examples/checked_measurement.qppm ../../examples/checked_loop.qppm)
- (action (run %{exe:lean_export_tests.exe} --check-exporter)))
+ (deps (universe))
+ (action (run %{exe:lean_export_tests.exe} --check ../../../../../FormalRV/Examples/CompilerExport)))
 
 (rule
  (alias runtest)

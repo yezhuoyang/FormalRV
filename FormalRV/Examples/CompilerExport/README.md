@@ -56,7 +56,7 @@ lake build FormalRV.Examples.CompilerExport.ArtifactGapQuantum
 
 | Files | Subject |
 |---|---|
-| [`AllFixtures.lean`](AllFixtures.lean), [`manifest.tsv`](manifest.tsv) | 28 compiled programs and 34 altered copies of them, with 134 `#verify_clean` checks |
+| [`AllFixtures.lean`](AllFixtures.lean) | 28 compiled programs and 34 altered copies of them, with 134 `#verify_clean` checks |
 | `Artifact*` | Programs that Lean reads from the text of the `.qppm` and `.qec` files, so that the exporter need not be trusted |
 | `GeneralCode*` | A program on the `[[5,1,3]]` code, which has checks of mixed X and Z type: its encoder, its logical operators and its codespace |
 | `Parametric*`, `CorpusParametric*`, `LoopGap*`, `GuardedLoop*` | Loops, calls and rotations for every trip count, not for one value |
@@ -99,16 +99,14 @@ From the repository root:
 lake build FormalRV.Examples.CompilerExport.AllFixtures
 lake build FormalRV.Targets.Examples
 cd compiler
-dune runtest
-mkdir -p _scratch/export
-dune exec test/export/lean_export_tests.exe -- --aggregate-only _scratch/export
+dune build @test/export/runtest
+dune exec test/export/lean_export_tests.exe -- ../FormalRV/Examples/CompilerExport
 ```
 
-`FormalRV.Targets.Examples` builds most modules of this folder and takes long. `dune runtest` tests the
-exporters. The last command writes `AllFixtures.lean` and `manifest.tsv` into a scratch folder. Compare them
-with the stored files before you replace anything; the current compiler prints another total number of qubits
-for some programs. The manifest lists which programs are original and which are altered. It is not a list of
-proof results.
+`FormalRV.Targets.Examples` builds the modules of this folder and takes long. The tests of the exporters fail when
+`AllFixtures.lean`, `InjectionAxisFixtures.lean`, `RotationFixtures.lean`, `ParametricFixtures.lean` or
+`CorpusParametricFixtures.lean` is not what the compiler writes today. The last command writes these files again;
+build the folder in Lean afterwards.
 
 ## Limits
 

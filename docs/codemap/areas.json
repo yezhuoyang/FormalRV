@@ -714,9 +714,9 @@
     "name": "CompilerExport",
     "paths": "FormalRV/Examples/CompilerExport/",
     "status": "generated",
-    "purpose": "Output directory of the OCaml test suite's Lean exporters plus hand-written checks over them. 271 modules, 142 .qec members, 3 manifests. Generated files: *Fixture(s).lean (about 72; header 'Generated from the actual OCaml source and target ASTs'), ArtifactParsedFixtures.lean. Generators: compiler/tools/artifact_export_tests.ml (it hardcodes the path), lean_export_tests.ml, compact_plan.ml, generate_parsed_artifacts.lean, run by dune runtest.",
+    "purpose": "Output directory of the OCaml test suite's Lean exporters plus hand-written checks over them. 271 modules, 142 .qec members. Generated files: *Fixture(s).lean (about 72; header 'Generated from the actual OCaml source and target ASTs'), ArtifactParsedFixtures.lean. Generators: compiler/tools/artifact_export_tests.ml (it hardcodes the path), lean_export_tests.ml, compact_plan.ml, generate_parsed_artifacts.lean, run by dune runtest.",
     "add_here": "",
-    "entry_points": "CompilerExport/AllFixtures.lean (9 importers), manifest.tsv, ParametricManifest.tsv, CorpusParametricManifest.tsv",
+    "entry_points": "CompilerExport/AllFixtures.lean; compiler/test/export/lean_export_tests.ml writes and compares the five *Fixtures.lean files with several programs",
     "level": "component"
   },
   {

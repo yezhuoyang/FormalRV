@@ -1,7 +1,10 @@
-(* Translation-validation fixtures are serialized from the actual Rules1 result.
-   Mutations change that result after compilation; no duplicate lowering is used
-   to manufacture a supposedly correct target. The Lean checker decides which
-   exported programs its currently formalized acceptance predicate supports. *)
+(* Compiled programs as Lean definitions, for the checks in FormalRV/Examples/CompilerExport.
+
+     lean_export_tests FOLDER          writes the files of `outputs` into the folder
+     lean_export_tests --check FOLDER  compares them with the files there
+
+   Every target is what Rules1 makes of its source. An altered copy changes this result after the compile, so no second
+   lowering is used to make a target that looks correct. Lean decides which pairs it accepts. *)
 
 open Formalrv_compile
 open Gexpr
@@ -11,164 +14,134 @@ open Lean_export_refusals
 open Lean_export_checks
 open Lean_export_audits
 
+type source = { name : string; text : string option; program : Qppm_ast.qppm_file }
+
+let in_memory = List.map (fun (name, program) -> { name; text = None; program })
+
+let in_file (name, path) =
+  let text = Artifact_io.read_file (Test_support.repo path) in
+  { name; text = Some text; program = Qppm_parse.parse_file text }
+
+type output = {
+  file : string;
+  verified : bool;  (** the pairs come with the `#verify_clean` checks of `Lean_export_checks` *)
+  characters : bool;  (** the compiled text also comes as a list of characters, which the kernel reads *)
+  sources : source list;
+  altered : (string * Qppm_ast.qppm_file * (Qec_ast.qec_file -> Qec_ast.qec_file)) list;
+}
+
+let plain file sources altered = { file; verified = false; characters = false; sources; altered }
+
+let outputs =
+  [
+    {
+      (plain "AllFixtures.lean"
+         (in_memory positive_sources
+         @ List.map in_file
+             [
+               ("ParsedMemory", "compiler/examples/memory.qppm");
+               ("ParsedMeasurement", "compiler/examples/checked_measurement.qppm");
+               ("ParsedLoop", "compiler/examples/checked_loop.qppm");
+             ])
+         negative_sources)
+      with
+      verified = true;
+    };
+    plain "InjectionAxisFixtures.lean" (in_memory injection_audit_sources) injection_audit_mutations;
+    plain "RotationFixtures.lean" (in_memory rotation_audit_sources) rotation_audit_mutations;
+    {
+      (plain "ParametricFixtures.lean" (in_memory parametric_audit_sources) parametric_audit_mutations) with
+      characters = true;
+    };
+    {
+      (plain "CorpusParametricFixtures.lean"
+         (List.map in_file
+            [
+              ("CorpusLoopMerge", "FormalRV/Examples/QParamPPM/LoopMerge.qppm");
+              ("CorpusGadgetLoop", "FormalRV/Examples/QParamPPM/GadgetLoop.qppm");
+            ])
+         [])
+      with
+      characters = true;
+    };
+  ]
+
+let checker_modules =
+  [ "TranslationValidation"; "ValidationTraversal"; "ValidatedAdaptive"; "ValidatedSequence" ]
+  |> List.map (( ^ ) "FormalRV.Compile.Validation.")
+
+let character_list text =
+  String.to_seq text |> List.of_seq |> List.map (Printf.sprintf "%C") |> String.concat ", "
+
+(* One pair of a source and a target, without the `import` lines. *)
+let artifact output name ?source_text source target =
+  let namespace = "FormalRV.CompilerExportTests." ^ name and qec_text = qec_text target in
+  let inside body = Printf.sprintf "\nnamespace %s\n%s\nend %s\n" namespace body namespace in
+  let text =
+    Lean_export.artifact_with_text
+      ~imports:(if output.verified then checker_modules else [])
+      ~namespace ?source_text ~source ~target ~qec_text ()
+    ^ (if output.characters then
+         inside ("def qecChars : String :=\n  String.ofList [" ^ character_list qec_text ^ "]")
+       else "")
+    ^
+    if output.verified then
+      inside
+        (String.concat "\n"
+           [
+             local_helpers;
+             validation name;
+             whole_validation name;
+             adaptive_validation name;
+             sequence_validation name;
+           ])
+    else ""
+  in
+  String.split_on_char '\n' text
+  |> List.filter (fun line -> not (String.starts_with ~prefix:"import " line))
+  |> List.map (fun line -> line ^ "\n")
+  |> String.concat ""
+
+let text output =
+  let imports = "FormalRV.QParamQEC.Syntax" :: (if output.verified then checker_modules else []) in
+  let original { name; text; program } = artifact output name ?source_text:text program (compile program) in
+  let altered (name, program, alter) =
+    let original = compile program in
+    let target = alter original in
+    if target = original then fail "the change %s did not change the compiled program" name;
+    artifact output name program target
+  in
+  String.concat ""
+    (List.map (Printf.sprintf "import %s\n") imports
+    @ List.map original output.sources @ List.map altered output.altered)
+
+let check_aliased_injections () =
+  List.iter
+    (fun negative ->
+      let source = injection_axis_source negative [ factor (Lit 0) Qppm_ast.X; z (Lit 0) ] in
+      match Rules1.compile surface source with
+      | _ -> fail "R1 accepted aliased X/Z injection factors"
+      | exception Lowering_context.Refuse1 _ -> ())
+    [ false; true ]
+
 let () =
-  let audit = Array.length Sys.argv > 1 && Sys.argv.(1) = "--injection-audit" in
-  let rotation_audit = Array.length Sys.argv > 1 && Sys.argv.(1) = "--rotation-audit" in
-  let parametric_audit = Array.length Sys.argv > 1 && Sys.argv.(1) = "--parametric-audit" in
-  let corpus_audit = Array.length Sys.argv > 1 && Sys.argv.(1) = "--corpus-parametric-audit" in
-  let separate = audit || rotation_audit || parametric_audit || corpus_audit in
-  let output, include_checks, individual =
+  let check, folder =
     match Array.to_list Sys.argv with
-    | [ _; "--check-exporter" ] -> (None, true, false)
-    | [ _; "--syntax-only"; dir ] when Sys.file_exists dir && Sys.is_directory dir -> (Some dir, false, true)
-    | [ _; "--corpus-parametric-audit"; dir ] when Sys.file_exists dir && Sys.is_directory dir ->
-        (Some dir, false, false)
-    | [ _; "--parametric-audit"; dir ] when Sys.file_exists dir && Sys.is_directory dir ->
-        (Some dir, false, false)
-    | [ _; "--rotation-audit"; dir ] when Sys.file_exists dir && Sys.is_directory dir ->
-        (Some dir, false, false)
-    | [ _; "--injection-audit"; dir ] when Sys.file_exists dir && Sys.is_directory dir ->
-        (Some dir, false, false)
-    | [ _; "--aggregate-only"; dir ] when Sys.file_exists dir && Sys.is_directory dir ->
-        (Some dir, true, false)
-    | [ _; dir ] when Sys.file_exists dir && Sys.is_directory dir -> (Some dir, true, true)
-    | _ ->
-        fail
-          "usage: lean_export_tests [--syntax-only | --aggregate-only] <existing-output-directory> | \
-           --check-exporter"
+    | [ _; folder ] when folder <> "--check" -> (false, folder)
+    | [ _; "--check"; folder ] -> (true, folder)
+    | _ -> fail "usage: lean_export_tests [--check] FOLDER"
   in
   check_refusals ();
   check_source_only ();
-  if audit then
-    List.iter
-      (fun negative ->
-        let source = injection_axis_source negative [ factor (Lit 0) Qppm_ast.X; z (Lit 0) ] in
-        match Rules1.compile surface source with
-        | _ -> fail "R1 accepted aliased X/Z injection factors"
-        | exception Lowering_context.Refuse1 _ -> ())
-      [ false; true ];
-  let manifest = Buffer.create 1024 in
-  let aggregate = Buffer.create 65536 in
-  Buffer.add_string aggregate "import FormalRV.QParamQEC.Syntax\n";
-  if include_checks then
-    Buffer.add_string aggregate
-      "import FormalRV.Compile.Validation.TranslationValidation\n\
-       import FormalRV.Compile.Validation.ValidationTraversal\n\
-       import FormalRV.Compile.Validation.ValidatedAdaptive\n\
-       import FormalRV.Compile.Validation.ValidatedSequence\n";
-  let emit ?source_text valid name source target =
-    let namespace = "FormalRV.CompilerExportTests." ^ name in
-    let artifact =
-      Lean_export.artifact_with_text
-        ~imports:
-          (if include_checks then
-             [
-               "FormalRV.Compile.Validation.TranslationValidation";
-               "FormalRV.Compile.Validation.ValidationTraversal";
-               "FormalRV.Compile.Validation.ValidatedAdaptive";
-               "FormalRV.Compile.Validation.ValidatedSequence";
-             ]
-           else [])
-        ~namespace ?source_text ~source ~target ~qec_text:(qec_text target) ()
-    in
-    let artifact =
-      if parametric_audit || corpus_audit then
-        let chars =
-          qec_text target |> String.to_seq |> List.of_seq
-          |> List.map (Printf.sprintf "%C")
-          |> String.concat ", "
-        in
-        artifact ^ "\nnamespace " ^ namespace ^ "\ndef qecChars : String :=\n  String.ofList [" ^ chars
-        ^ "]\nend " ^ namespace ^ "\n"
-      else artifact
-    in
-    let artifact =
-      if include_checks then
-        artifact ^ "\nnamespace " ^ namespace ^ "\n" ^ local_helpers ^ "\n" ^ validation name ^ "\n"
-        ^ whole_validation name ^ "\n" ^ adaptive_validation name ^ "\n" ^ sequence_validation name ^ "\nend "
-        ^ namespace ^ "\n"
-      else artifact
-    in
-    if individual then Option.iter (fun dir -> write (Filename.concat dir (name ^ ".lean")) artifact) output;
-    String.split_on_char '\n' artifact
-    |> List.iter (fun line ->
-           if not (String.length line >= 7 && String.sub line 0 7 = "import ") then (
-             Buffer.add_string aggregate line;
-             Buffer.add_char aggregate '\n'));
-    Buffer.add_string manifest (Printf.sprintf "%s\t%s\n" name (if valid then "original" else "mutated"))
+  check_aliased_injections ();
+  let old =
+    List.filter
+      (fun output ->
+        let path = Filename.concat folder output.file and text = text output in
+        if not check then Artifact_io.write_file path text;
+        check && Artifact_io.read_file path <> text)
+      outputs
   in
-  let originals =
-    if corpus_audit then []
-    else if audit then injection_audit_sources
-    else if rotation_audit then rotation_audit_sources
-    else if parametric_audit then parametric_audit_sources
-    else positive_sources
-  in
-  let mutations =
-    if corpus_audit then []
-    else if audit then injection_audit_mutations
-    else if rotation_audit then rotation_audit_mutations
-    else if parametric_audit then parametric_audit_mutations
-    else negative_sources
-  in
-  List.iter (fun (name, source) -> emit true name source (compile source)) originals;
-  if corpus_audit then
-    List.iter
-      (fun (name, relative) ->
-        let path =
-          match
-            List.find_opt Sys.file_exists
-              [ "../../FormalRV/Examples/" ^ relative; "FormalRV/Examples/" ^ relative ]
-          with
-          | Some path -> path
-          | None -> fail "corpus fixture %s is unavailable" relative
-        in
-        let source_text = Artifact_io.read_file path in
-        let source = Qppm_parse.parse_file source_text in
-        emit ~source_text true name source (compile source))
-      [ ("CorpusLoopMerge", "QParamPPM/LoopMerge.qppm"); ("CorpusGadgetLoop", "QParamPPM/GadgetLoop.qppm") ];
-
-  List.iter
-    (fun (name, path) ->
-      let source_text, source = parsed_example path in
-      emit ~source_text true name source (compile source))
-    (if separate then []
-     else
-       [
-         ("ParsedMemory", "memory.qppm");
-         ("ParsedMeasurement", "checked_measurement.qppm");
-         ("ParsedLoop", "checked_loop.qppm");
-       ]);
-  List.iter
-    (fun (name, source, mutate) ->
-      let original = compile source in
-      let target = mutate original in
-      if target = original then fail "mutation %s did not change actual compiled output" name;
-      emit false name source target)
-    mutations;
-  Option.iter
-    (fun dir ->
-      write
-        (Filename.concat dir
-           (if corpus_audit then "CorpusParametricManifest.tsv"
-            else if parametric_audit then "ParametricManifest.tsv"
-            else "manifest.tsv"))
-        (Buffer.contents manifest))
-    output;
-  Option.iter
-    (fun dir ->
-      write
-        (Filename.concat dir
-           (if corpus_audit then "CorpusParametricFixtures.lean"
-            else if audit then "InjectionAxisFixtures.lean"
-            else if rotation_audit then "RotationFixtures.lean"
-            else if parametric_audit then "ParametricFixtures.lean"
-            else "AllFixtures.lean"))
-        (Buffer.contents aggregate))
-    output;
-  Printf.printf
-    "serialized %d original compiler ASTs and %d target mutations; 10 parser/R1/export refusal controls \
-     passed; Lean acceptance is checked separately\n"
-    (List.length originals + if corpus_audit then 2 else if separate then 0 else 3)
-    (List.length mutations);
-  if audit then Printf.printf "2 aliased mixed-axis injection refusals passed\n"
+  List.iter (fun output -> Printf.printf "%s is not what the compiler writes today\n" output.file) old;
+  if old <> [] then fail "run lean_export_tests without --check";
+  Printf.printf "%d files with compiled programs for Lean\n" (List.length outputs)
