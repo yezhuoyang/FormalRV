@@ -3,6 +3,11 @@ name: Compiler
 
 on:
   workflow_call:
+    inputs:
+      newest:
+        description: The newest versions of the OCaml packages instead of the fixed ones
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/ocaml
+        with:
+          newest: ${{ inputs.newest }}
       - uses: ./.github/actions/normaliser
       - run: |
           set --
@@ -50,6 +57,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/ocaml
+        with:
+          newest: ${{ inputs.newest }}
       - uses: ./.github/actions/normaliser
       - name: Install the two packages
         run: |
