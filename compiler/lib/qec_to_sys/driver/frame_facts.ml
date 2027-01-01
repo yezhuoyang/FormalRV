@@ -89,7 +89,7 @@ let check_cursors (records : records) (al : Sysc_alloc.result) : int * int =
         [ (Expand_env.qec_rec_frame, Sysc_alloc.frame_ic); (Expand_env.qec_syn_frame, Sysc_alloc.frame_is) ];
       counts
 
-(* the window round units' frame facts (Expand_windows.window_unit), each proved at every call as
+(* the window round units' frame facts (Window_slots.window_unit), each proved at every call as
    placed (after C4c, whose rule can show an invented band above a `.qec` one); then P6 and C6
    read them.  Without them P6 serialized every row touching the window
    band against every check qubit (LP24 window0, 1.09 ms a round).  A port block's order against
@@ -105,7 +105,7 @@ let window_units (al : Sysc_alloc.result) : unit =
     | For (v, lo, hi, b) -> walk caller ((Var v, lo) :: (hi, fold (Add (Var v, Lit 1))) :: ranges) b
     | Guard (_, b) | GuardNot (_, b) -> walk caller ranges b
     | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
-    | Call (name, args) when Expand_windows.is_window_unit name ->
+    | Call (name, args) when Window_slots.is_window_unit name ->
         let callee =
           match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
           | Some c -> c
@@ -123,7 +123,7 @@ let window_units (al : Sysc_alloc.result) : unit =
   in
   List.iter (fun (u : unit_) -> walk u.uname [] u.ubody) al.Sysc_alloc.aunits;
   Hashtbl.iter
-    (fun name (wu : Expand_windows.window_unit) ->
+    (fun name (wu : Window_slots.window_unit) ->
       let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
       let holds (a, b, k) =
         List.for_all
@@ -148,29 +148,28 @@ let window_units (al : Sysc_alloc.result) : unit =
       let facts =
         (Sysc_alloc.frame_anc, "wtop", Lit 0)
         ::
-        (if wu.Expand_windows.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Expand_windows.wu_n) ]
-         else [])
-        @ wu.Expand_windows.wu_facts
+        (if wu.Window_slots.wu_port then [ (Sysc_alloc.frame_anc, "dbase", Lit wu.Window_slots.wu_n) ] else [])
+        @ wu.Window_slots.wu_facts
       in
-      let optional = List.filter holds wu.Expand_windows.wu_optional in
+      let optional = List.filter holds wu.Window_slots.wu_optional in
       List.iter
         (fun ((a, b, k) as fact) ->
           if not (holds fact) then
             refuse "allocator (P5): a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k))
         facts;
       let order =
-        if not wu.Expand_windows.wu_port then []
+        if not wu.Window_slots.wu_port then []
         else
           let above = [ ("dbase", "wtop", Lit 0) ]
           and below =
-            ("pbase", "dbase", Lit wu.Expand_windows.wu_n)
+            ("pbase", "dbase", Lit wu.Window_slots.wu_n)
             ::
-            (if wu.Expand_windows.wu_bqbase <> None then [ ("bqbase", "dbase", Lit wu.Expand_windows.wu_n) ]
+            (if wu.Window_slots.wu_bqbase <> None then [ ("bqbase", "dbase", Lit wu.Window_slots.wu_n) ]
              else
-               List.init wu.Expand_windows.wu_bridges (fun j ->
-                   (Expand_windows.bq_formal j, "dbase", Lit wu.Expand_windows.wu_n)))
+               List.init wu.Window_slots.wu_bridges (fun j ->
+                   (Window_slots.bq_formal j, "dbase", Lit wu.Window_slots.wu_n)))
           in
           if List.for_all holds above then above else if List.for_all holds below then below else []
       in
       Hashtbl.replace Pipelining.frame_facts name (facts @ optional @ order))
-    Expand_windows.window_units
+    Window_slots.window_units

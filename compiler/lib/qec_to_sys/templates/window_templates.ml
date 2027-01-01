@@ -3,7 +3,7 @@
 open Sysc_ir
 open Fragment_simulation
 
-(* A surgery window's rows, as emitted (Expand_windows.extract_window): each row's circuit, simulated
+(* A surgery window's rows, as emitted (Extract_windows.extract_window): each row's circuit, simulated
    alone with every qubit but its check qubit carrying data, measures exactly its signed row (the
    data of the bound blocks and the window band; mixed letters take `check_circuit`'s general
    path).  Returns the rows checked.  The rows are prepared in order (their names evaluated), then
@@ -14,9 +14,9 @@ open Fragment_simulation
    r' of another Pauli on a common qubit (operations of one Pauli on a qubit commute); with no cycle
    the body is the rows' circuits one after another in a topological order, up to commuting
    operations, and each row's circuit is its operations in body order. *)
-let window_rows_of_body (c : Expand_windows.window_cert) (body : prog) : prog array =
-  let what = Printf.sprintf "%s: window `%s`" c.Expand_windows.wc_unit c.Expand_windows.wc_name in
-  let rows = Array.of_list c.Expand_windows.wc_rows in
+let window_rows_of_body (c : Window_slots.window_cert) (body : prog) : prog array =
+  let what = Printf.sprintf "%s: window `%s`" c.Window_slots.wc_unit c.Window_slots.wc_name in
+  let rows = Array.of_list c.Window_slots.wc_rows in
   let n = Array.length rows in
   let owner = Hashtbl.create ((2 * n) + 1) in
   Array.iteri (fun j (_, anc, _, _) -> Hashtbl.replace owner (raw_key [] anc) j) rows;
@@ -86,22 +86,20 @@ let window_rows_of_body (c : Expand_windows.window_cert) (body : prog) : prog ar
     mismatch "%s: the rows' operations interleave in no order of the rows (non-commuting gates cross)" what;
   Array.map (fun l -> seq_all (List.rev l)) per
 
-let check_window ?(body : prog option) (c : Expand_windows.window_cert) : int =
+let check_window ?(body : prog option) (c : Window_slots.window_cert) : int =
   let rows =
     match body with
-    | None -> c.Expand_windows.wc_rows
+    | None -> c.Window_slots.wc_rows
     | Some b ->
         let chunks = window_rows_of_body c b in
         List.mapi
           (fun j (_, anc, sites, negative) -> (chunks.(j), anc, sites, negative))
-          c.Expand_windows.wc_rows
+          c.Window_slots.wc_rows
   in
   let rec prep j = function
     | [] -> []
     | (chunk, anc, sites, negative) :: rest -> (
-        let what =
-          Printf.sprintf "%s: window `%s` row %d" c.Expand_windows.wc_unit c.Expand_windows.wc_name j
-        in
+        let what = Printf.sprintf "%s: window `%s` row %d" c.Window_slots.wc_unit c.Window_slots.wc_name j in
         (* every qubit but the check qubit carries data: a gate on a qubit outside the row shows *)
         match
           let anc = raw_key [] anc in
@@ -129,7 +127,7 @@ let check_window ?(body : prog option) (c : Expand_windows.window_cert) : int =
                mismatch "%s: the circuit touches %d of the row's %d qubits" what (List.length sim.data) nsites;
              against ~what sim (match obs with Ok o -> o | Error e -> raise e) negative out)
        checked);
-  List.length c.Expand_windows.wc_rows
+  List.length c.Window_slots.wc_rows
 
 (* A round unit of products under selectors ([guards]: the rows under a record, with the record): its rows with
    every such row measured, with none, and at four draws.  The one operation under a row's record is the H that
@@ -137,7 +135,7 @@ let check_window ?(body : prog option) (c : Expand_windows.window_cert) : int =
    check qubit, fresh in |0>, as the control of every gate of the row (CNOT, CY or CZ from it) with no other
    gate on it before its readout, so that the row acts on nothing; the other rows are checked as a window's
    rows are. *)
-let check_masked_window (guards : (int * band) list) (body : prog) (c : Expand_windows.window_cert) : int =
+let check_masked_window (guards : (int * band) list) (body : prog) (c : Window_slots.window_cert) : int =
   let rows = Array.of_list guards in
   let ng = Array.length rows in
   let index = Hashtbl.create 64 in
@@ -148,14 +146,14 @@ let check_masked_window (guards : (int * band) list) (body : prog) (c : Expand_w
         match Hashtbl.find_opt index b with
         | Some g -> if value.(g) then op else Skip
         | None ->
-            mismatch "%s: a preparation under a record that is no selector of the unit"
-              c.Expand_windows.wc_unit)
+            mismatch "%s: a preparation under a record that is no selector of the unit" c.Window_slots.wc_unit
+        )
     | Guard _ | GuardNot _ | Cases _ | Call _ | For _ ->
         mismatch "%s: a guard that is not one H under one record, a loop, a call or a case"
-          c.Expand_windows.wc_unit
+          c.Window_slots.wc_unit
     | it -> it
   in
-  let certs = Array.of_list c.Expand_windows.wc_rows in
+  let certs = Array.of_list c.Window_slots.wc_rows in
   let st = Random.State.make [| 20261114 |] in
   let valuations =
     Array.make ng true :: Array.make ng false
@@ -178,7 +176,7 @@ let check_masked_window (guards : (int * band) list) (body : prog) (c : Expand_w
                   mismatch
                     "%s: window `%s` row %d, its record 0: an operation that is not a gate controlled by its \
                      check qubit or its readout"
-                    c.Expand_windows.wc_unit c.Expand_windows.wc_name j)
+                    c.Window_slots.wc_unit c.Window_slots.wc_name j)
             (Sysc_ir.items chunks.(j)))
         off;
       let on =
@@ -186,10 +184,10 @@ let check_masked_window (guards : (int * band) list) (body : prog) (c : Expand_w
           (fun j _ -> not (List.mem j off))
           (List.mapi
              (fun j (_, anc, sites, negative) -> (chunks.(j), anc, sites, negative))
-             c.Expand_windows.wc_rows)
+             c.Window_slots.wc_rows)
       in
-      ignore (check_window { c with Expand_windows.wc_rows = on; wc_layered = false });
-      a + List.length c.Expand_windows.wc_rows)
+      ignore (check_window { c with Window_slots.wc_rows = on; wc_layered = false });
+      a + List.length c.Window_slots.wc_rows)
     0 valuations
 
 let window_rows = ref 0

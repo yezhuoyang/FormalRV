@@ -106,8 +106,8 @@ let () =
   let lo = Gexpr.(Add (Mul (Lit 5, Mul (Var "k", npres (Sub (q, k5)))), Mul (q, pres (Sub (q, k5))))) in
   let x0 = Gexpr.(Sub (q, Add (k5, Lit 5))) in
   let hi = Gexpr.(Add (Add (Mul (Lit 5, Mul (Var "k", pres x0)), Mul (q, npres x0)), Mul (Lit 5, pres x0))) in
-  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Declared_spans.never_runs lo hi);
-  check "control: a loop from 5k to min(5k + 5, q) may run" false (Declared_spans.never_runs k5 hi);
+  check "C6: a loop from max(5k, q) to min(5k + 5, q) never runs" true (Presence_bounds.never_runs lo hi);
+  check "control: a loop from 5k to min(5k + 5, q) may run" false (Presence_bounds.never_runs k5 hi);
   (* the product rules, with main's fact contexts and under `fact-contexts` *)
   List.iter
     (fun contexts ->

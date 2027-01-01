@@ -6,6 +6,6 @@
 
 (test
  (name ionq_source_cases)
- (modules ionq_source_cases)
+ (modules ionq_fields ionq_inplace ionq_point ionq_regression ionq_source_cases ionq_statistics)
  (libraries ionq_source formalrv_compile zarith)
  (deps (universe)))

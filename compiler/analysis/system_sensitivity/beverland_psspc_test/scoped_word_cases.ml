@@ -8,7 +8,7 @@ open Psspc_checks
 let () =
   List.iter
     (fun negative ->
-      let word = Beverland_psspc.scoped_word ~negative (Var "depth") in
+      let word = Psspc_synthesis.scoped_word ~negative (Var "depth") in
       let binder, upper, arms =
         match word with
         | ForRange (v, Lit 0, upper, body) -> (v, upper, Measurement_lowering.flatten_items body)
@@ -55,7 +55,7 @@ let () =
             c_hi = Lit 4;
           }
       in
-      let recipe = Beverland_psspc.external_synthesis ~scoped_synthesis:true request in
+      let recipe = Psspc_synthesis.external_synthesis ~scoped_synthesis:true request in
       let text =
         "params depth\nprogram[q: 1, c: 0]:\n" ^ String.concat "\n" (Ppmc.render_body 2 recipe) ^ "\n"
       in

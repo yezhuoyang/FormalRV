@@ -1,5 +1,4 @@
 open Formalrv_compile
-module P = Pinnacle_pauli
 
 let strings xs = `List (List.map (fun s -> `String s) xs)
 let expression e = `String (Prog.pretty e)
@@ -18,14 +17,15 @@ let factor (f : Qppm_ast.pfactor) =
 
 let counts xs = `Assoc (List.map (fun (k, n) -> (k, `Int n)) xs)
 
-let source_frontier path text file (frontier : P.measurement_frontier) =
+let source_frontier path text file (frontier : Pinnacle_symbolic.measurement_frontier) =
   let count requirement =
     List.fold_left
-      (fun n (s : P.measurement_site) -> n + if List.mem requirement s.requirements then 1 else 0)
+      (fun n (s : Pinnacle_symbolic.measurement_site) ->
+        n + if List.mem requirement s.requirements then 1 else 0)
       0 frontier.measurements
   in
   let requirements =
-    List.concat_map (fun (s : P.measurement_site) -> s.requirements) frontier.measurements
+    List.concat_map (fun (s : Pinnacle_symbolic.measurement_site) -> s.requirements) frontier.measurements
     |> List.sort_uniq compare
   in
   let measured = List.length frontier.measurements in
@@ -64,14 +64,15 @@ let source_frontier path text file (frontier : P.measurement_frontier) =
                    ( "measp_sites",
                      `Int
                        (List.fold_left
-                          (fun n (s : P.measurement_site) -> n + if s.owner = g.gname then 1 else 0)
+                          (fun n (s : Pinnacle_symbolic.measurement_site) ->
+                            n + if s.owner = g.gname then 1 else 0)
                           0 frontier.measurements) );
                  ])
              file.gadgets) );
       ( "measurements",
         `List
           (List.map
-             (fun (s : P.measurement_site) ->
+             (fun (s : Pinnacle_symbolic.measurement_site) ->
                `Assoc
                  [
                    ("unit", `String s.owner);
@@ -85,7 +86,7 @@ let source_frontier path text file (frontier : P.measurement_frontier) =
       ( "calls",
         `List
           (List.map
-             (fun (c : P.call_site) ->
+             (fun (c : Pinnacle_symbolic.call_site) ->
                `Assoc
                  [
                    ("caller", `String c.caller);
@@ -125,7 +126,7 @@ let source_jones_contract path text file =
     | Some g -> g
     | None -> invalid_arg "Pinnacle source has no Jones helper"
   in
-  let contract = P.jones_preloaded_contract g in
+  let contract = Pinnacle_jones.jones_preloaded_contract g in
   `Assoc
     [
       ("program", `String path);
@@ -147,7 +148,7 @@ let source_jones_contract path text file =
             "Every Anc use is dominated by source preparation";
             "Every supplied T reset is unconditional and the first use of its distinct source cell";
           ] );
-      ("physical_emitter", `String "Pinnacle_pauli.lower_jones_call");
+      ("physical_emitter", `String "Pinnacle_jones.lower_jones_call");
       ( "required_entry_conditions",
         strings
           [
@@ -174,11 +175,11 @@ let source_jones_contract path text file =
            verdict." );
     ]
 
-let source_readout path text (frontier : P.measurement_frontier) =
+let source_readout path text (frontier : Pinnacle_symbolic.measurement_frontier) =
   let site =
     match
       List.find_opt
-        (fun (s : P.measurement_site) ->
+        (fun (s : Pinnacle_symbolic.measurement_site) ->
           s.owner = "gQftStage" && s.factors <> []
           && List.for_all (fun (f : Qppm_ast.pfactor) -> f.reg = Qppm_ast.Q && f.sel = None) s.factors)
         frontier.measurements
@@ -190,8 +191,8 @@ let source_readout path text (frontier : P.measurement_frontier) =
   let bindings = [ ("base", 7); ("k", 0) ] in
   let grounded = List.fold_left (fun p (v, n) -> Grid_layers.subst_ast v (Gexpr.Lit n) p) source bindings in
   let t, unit_, rows =
-    Pinnacle_pauli.lower_measp ~name:"PinnacleReadoutMeasurement" ~rounds:26 ~logical_base:7 ~physical_base:0
-      ~blocks:1 (Pinnacle.code 24) grounded
+    Pinnacle_symbolic.lower_measp ~name:"PinnacleReadoutMeasurement" ~rounds:26 ~logical_base:7
+      ~physical_base:0 ~blocks:1 (Pinnacle.code 24) grounded
   in
   `Assoc
     [
@@ -213,11 +214,15 @@ let source_readout path text (frontier : P.measurement_frontier) =
       ("physical_unit", `String (Sysc_ir.unit_pretty unit_));
     ]
 
-let source_symbolic_contract path text file (frontier : P.measurement_frontier) =
+let source_symbolic_contract path text file (frontier : Pinnacle_symbolic.measurement_frontier) =
   let call =
-    List.find (fun (s : P.call_site) -> s.caller = "program" && s.callee = "mzDescending") frontier.calls
+    List.find
+      (fun (s : Pinnacle_symbolic.call_site) -> s.caller = "program" && s.callee = "mzDescending")
+      frontier.calls
   in
-  let body = P.bind_symbolic_call file (Qppm_ast.Call (call.callee, call.arguments, call.map)) in
+  let body =
+    Pinnacle_symbolic.bind_symbolic_call file (Qppm_ast.Call (call.callee, call.arguments, call.map))
+  in
   let census = Qppm_ast.census Qppm_ast.census_zero body in
   `Assoc
     [
@@ -231,7 +236,7 @@ let source_symbolic_contract path text file (frontier : P.measurement_frontier) 
         counts
           [ ("measurements", census.c_measp); ("frames", census.c_framep); ("record_guards", census.c_cond) ]
       );
-      ("physical_emitter", `String "Pinnacle_pauli.bind_symbolic_call / lower_symbolic_data");
+      ("physical_emitter", `String "Pinnacle_symbolic.bind_symbolic_call / lower_symbolic_data");
       ( "lowering",
         strings
           [
@@ -282,7 +287,7 @@ let () =
       let path = Sys.argv.(2) in
       let text = Artifact_io.read_file path in
       let file = Qppm_parse.parse_file text in
-      let frontier = P.measurement_frontier file in
+      let frontier = Pinnacle_symbolic.measurement_frontier file in
       ( source_frontier path text file frontier,
         source_readout path text frontier,
         source_jones_contract path text file,
@@ -297,7 +302,7 @@ let () =
         let logical = { Code.negative = true; sites = [ (0, Code.PY); (c.k / 2, Code.PY) ] } in
         let t = Pinnacle_pauli.make c logical in
         let unit_, rows =
-          Pinnacle_pauli.measurement ~name:("PinnacleGB" ^ string_of_int c.n ^ "MixedPauli") ~rounds:2 t
+          Pinnacle_placement.measurement ~name:("PinnacleGB" ^ string_of_int c.n ^ "MixedPauli") ~rounds:2 t
         in
         `Assoc
           [

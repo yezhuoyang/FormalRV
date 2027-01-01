@@ -97,16 +97,16 @@ let () =
      %!";
   if Array.exists (( = ) "--providers") Sys.argv then begin
     let family = Pinnacle.code 16 in
-    let catalog, providers = Pinnacle_pauli.declared_seed_catalog family in
+    let catalog, providers = Pinnacle_seeds.declared_seed_catalog family in
     let codes, declarations = Qec_text_input.parse_catalog catalog in
     require "actual GB254 catalog has all declared single X/Z providers"
       (List.length providers = 28 && List.length declarations = 56);
     let code = List.hd codes in
     let w, g =
-      Pinnacle_pauli.declared_seed_provider ~name:"PinnacleGB254SeedZ0" family ~axis:Qppm_ast.Z ~logical:0
+      Pinnacle_seeds.declared_seed_provider ~name:"PinnacleGB254SeedZ0" family ~axis:Qppm_ast.Z ~logical:0
     in
     let graph =
-      match Qec_surgery_certificate.graph_of_part codes w.part with
+      match Surgery_parts.graph_of_part codes w.part with
       | Some graph -> graph
       | None -> failwith "actual sparse graph provider was not admitted"
     in
@@ -180,9 +180,9 @@ let () =
       let source_path = Sys.argv.(at + 1) in
       let source_text = Artifact_io.read_file source_path in
       let source = Qppm_parse.parse_file source_text in
-      let frontier = Pinnacle_pauli.measurement_frontier source in
+      let frontier = Pinnacle_symbolic.measurement_frontier source in
       require "diagnostic helper is called by the actual source"
-        (List.exists (fun (s : Pinnacle_pauli.call_site) -> s.callee = helper) frontier.calls);
+        (List.exists (fun (s : Pinnacle_symbolic.call_site) -> s.callee = helper) frontier.calls);
       let actual = Option.get (Qppm_ast.find_gadget source helper) in
       require "actual helper retains its source formals"
         (actual.gparams

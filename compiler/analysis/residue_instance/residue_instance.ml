@@ -347,18 +347,8 @@ let inputs_lines ?lanes p ~n ~g ~h ~ehd ~primes ~arrays =
 
 (* key=value lines of an inputs file (the VM's format: one binding per line). *)
 let read_inputs path =
-  let ic = open_in path in
-  let rec go acc =
-    match input_line ic with
-    | line -> (
-        match String.index_opt line '=' with
-        | Some i -> go ((String.sub line 0 i, String.sub line (i + 1) (String.length line - i - 1)) :: acc)
-        | None -> go acc)
-    | exception End_of_file ->
-        close_in ic;
-        List.rev acc
-  in
-  go []
+  let open Formalrv_compile in
+  List.map (fun (e : Point_file.entry) -> (e.name, e.value)) (Point_file.read path)
 
 let parse_int_list s =
   let s = String.trim s in

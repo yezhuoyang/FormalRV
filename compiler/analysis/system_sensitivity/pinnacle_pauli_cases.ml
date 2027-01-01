@@ -1,5 +1,4 @@
 open Formalrv_compile
-module P = Pinnacle_pauli
 module C = Pinnacle_code
 
 let require label ok = if not ok then failwith label
@@ -32,21 +31,23 @@ let () =
       in
       List.iteri
         (fun i logical ->
-          let t = P.make c logical in
-          P.check t;
+          let t = Pinnacle_pauli.make c logical in
+          Pinnacle_pauli.check t;
           let components = List.length t.components in
           require "paper same-block gadget and bridge footprint"
             (t.gadget.physical_qubits = (2 * c.n) + (components * c.gadget) + ((components - 1) * c.bridge));
           require "at most four cyclic gadgets" (components <= 4);
           let bad = { t with logical = { logical with negative = not logical.negative } } in
-          rejects "wrong logical parity sign rejected" (fun () -> P.check bad);
+          rejects "wrong logical parity sign rejected" (fun () -> Pinnacle_pauli.check bad);
           let bad = { t with gadget = { t.gadget with gauge_checks = List.tl t.gadget.gauge_checks } } in
-          rejects "missing cycle check rejected" (fun () -> P.check bad);
+          rejects "missing cycle check rejected" (fun () -> Pinnacle_pauli.check bad);
           let changed_code = { t.gadget.code with log_x = List.rev t.gadget.code.log_x } in
           rejects "logical packing corruption rejected" (fun () ->
-              P.check { t with gadget = { t.gadget with code = changed_code } });
+              Pinnacle_pauli.check { t with gadget = { t.gadget with code = changed_code } });
           if i = 2 then begin
-            let unit_, checked = P.measurement ~name:("GB" ^ string_of_int c.n ^ "MixedPauli") ~rounds:2 t in
+            let unit_, checked =
+              Pinnacle_placement.measurement ~name:("GB" ^ string_of_int c.n ^ "MixedPauli") ~rounds:2 t
+            in
             require "C2 checked every physical row"
               (checked
               = List.length t.gadget.parent_checks + List.length t.gadget.vertex_checks
@@ -54,7 +55,8 @@ let () =
             require "full emitted physical protocol" (List.length (Sysc_ir.ops_of unit_.ubody) > 0);
             let changed = Array.copy t.contraction in
             changed.(0) <- (changed.(0) + 1) mod Array.length t.gadget.vertices;
-            rejects "wrong contraction rejected" (fun () -> P.check { t with contraction = changed })
+            rejects "wrong contraction rejected" (fun () ->
+                Pinnacle_pauli.check { t with contraction = changed })
           end;
           Printf.printf
             "GB%d arbitrary Pauli %d: %d seed gadgets, %d merged vertices, %d edges, %d physical qubits; \
@@ -64,14 +66,15 @@ let () =
             t.gadget.physical_qubits)
         logicals;
       let packed =
-        P.make_packed ~blocks:2 c { Code.negative = false; sites = [ (0, Code.PY); (c.k, Code.PY) ] }
+        Pinnacle_pauli.make_packed ~blocks:2 c
+          { Code.negative = false; sites = [ (0, Code.PY); (c.k, Code.PY) ] }
       in
-      P.check packed;
+      Pinnacle_pauli.check packed;
       require "adjacent packed blocks retain all logical spectators" (packed.gadget.code.k = 2 * c.k);
       require "cross-block footprint uses one chain bridge per adjacent gadget"
         (packed.gadget.physical_qubits = (4 * c.n) + (4 * c.gadget) + (3 * c.bridge));
       let width = if distance = 24 then 26 else distance in
-      let bounds = P.chain_cut_bounds ~width ~components:4 in
+      let bounds = Pinnacle_pauli.chain_cut_bounds ~width ~components:4 in
       require "full expansion one is not incorrectly claimed for a four-component chain"
         (bounds.(2 * width) = width);
       require "the distance-thresholded bound covers the middle chain cut" (bounds.(2 * width) >= distance);
@@ -81,7 +84,8 @@ let () =
       in
       let source = Option.get parsed.prog_body in
       let t, unit_, _ =
-        P.lower_measp ~name:"MappedMixedPauli" ~rounds:2 ~logical_base:7 ~physical_base:103 ~blocks:1 c source
+        Pinnacle_symbolic.lower_measp ~name:"MappedMixedPauli" ~rounds:2 ~logical_base:7 ~physical_base:103
+          ~blocks:1 c source
       in
       let physical = Sysc_ir.ops_of unit_.ubody |> List.concat_map Sysc_ir.op_qubits in
       let canonical = C.seed_measurement ~name:"CanonicalMixedPauli" ~rounds:2 t.gadget in
@@ -110,11 +114,14 @@ let () =
             destination )
       in
       let placement =
-        [ { P.register = Q; index = 7; logical = 0 }; { P.register = Anc; index = 7; logical = h } ]
+        [
+          { Pinnacle_placement.register = Q; index = 7; logical = 0 };
+          { Pinnacle_placement.register = Anc; index = 7; logical = h };
+        ]
       in
       let placed, physical, _ =
-        P.lower_measp_placed ~name:"ExplicitEnginePlacement" ~rounds:2 ~physical_base:103 ~blocks:1 ~placement
-          c mixed
+        Pinnacle_placement.lower_measp_placed ~name:"ExplicitEnginePlacement" ~rounds:2 ~physical_base:103
+          ~blocks:1 ~placement c mixed
       in
       require "Q and Anc with equal indices remain distinct source cells"
         (placed.logical = { Code.negative = false; sites = [ (0, Code.PY); (h, Code.PY) ] });
@@ -139,19 +146,25 @@ let () =
         = List.concat_map Sysc_ir.op_qubits (Sysc_ir.ops_of unit_.ubody));
       let lower placement ast =
         ignore
-          (P.lower_measp_placed ~name:"RejectedPlacement" ~rounds:2 ~physical_base:103 ~blocks:1 ~placement c
-             ast)
+          (Pinnacle_placement.lower_measp_placed ~name:"RejectedPlacement" ~rounds:2 ~physical_base:103
+             ~blocks:1 ~placement c ast)
       in
       rejects "missing engine placement fails closed" (fun () -> lower [ List.hd placement ] mixed);
       rejects "two source registers cannot alias one physical logical slot" (fun () ->
           lower
-            [ { P.register = Q; index = 7; logical = 0 }; { P.register = Anc; index = 7; logical = 0 } ]
+            [
+              { Pinnacle_placement.register = Q; index = 7; logical = 0 };
+              { Pinnacle_placement.register = Anc; index = 7; logical = 0 };
+            ]
             mixed);
       rejects "duplicate placement source keys fail closed" (fun () ->
           lower (List.hd placement :: placement) mixed);
       rejects "placement outside the declared block fails closed" (fun () ->
           lower
-            [ { P.register = Q; index = 7; logical = 0 }; { P.register = Anc; index = 7; logical = c.k } ]
+            [
+              { Pinnacle_placement.register = Q; index = 7; logical = 0 };
+              { Pinnacle_placement.register = Anc; index = 7; logical = c.k };
+            ]
             mixed);
       rejects "record-selected factors are not silently measured unconditionally" (fun () ->
           lower placement
@@ -167,27 +180,29 @@ let () =
            false
          with Gexpr.Refused _ -> true);
       let y, prepared, _ =
-        P.lower_yplus_placed ~name:"ResidentYPlus" ~rounds:2 ~physical_base:103 ~blocks:1 ~placement c
+        Pinnacle_placement.lower_yplus_placed ~name:"ResidentYPlus" ~rounds:2 ~physical_base:103 ~blocks:1
+          ~placement c
           (PrepMagic (YPlus, Gexpr.Lit 7))
       in
       let expected_correction = List.nth y.gadget.code.log_x h in
       require "in-block Y preparation ends with a private-outcome logical correction"
         (match List.rev (Sysc_ir.ops_of prepared.ubody) with
         | Sysc_ir.Frame ([ Sysc_ir.BI ("pinnacle_result", Gexpr.Lit 0, Gexpr.Lit 1) ], sites) :: _ ->
-            sites = P.physical_sites ~physical_base:103 expected_correction
+            sites = Pinnacle_placement.physical_sites ~physical_base:103 expected_correction
         | _ -> false);
       rejects "Y preparation cannot use a commuting correction" (fun () ->
-          P.check_yplus_correction y.gadget.code ~logical:h (Code.uniform Code.PY []));
+          Pinnacle_placement.check_yplus_correction y.gadget.code ~logical:h (Code.uniform Code.PY []));
       let bad_spectator =
-        P.oper_of_pauli y.gadget.code.n
-          (P.logical_target y.gadget.code { Code.negative = false; sites = [ (h, Code.PX); (0, Code.PZ) ] })
+        Pinnacle_pauli.oper_of_pauli y.gadget.code.n
+          (Pinnacle_pauli.logical_target y.gadget.code
+             { Code.negative = false; sites = [ (h, Code.PX); (0, Code.PZ) ] })
       in
       rejects "Y correction must not change another encoded logical qubit" (fun () ->
-          P.check_yplus_correction y.gadget.code ~logical:h bad_spectator);
-      let crop = [ { P.register = Q; index = 4; logical = c.k + 2 } ] in
+          Pinnacle_placement.check_yplus_correction y.gadget.code ~logical:h bad_spectator);
+      let crop = [ { Pinnacle_placement.register = Q; index = 4; logical = c.k + 2 } ] in
       let _, cropped, _ =
-        P.lower_measp_placed ~name:"CroppedMiddleBlock" ~rounds:2 ~physical_base:103 ~blocks:3 ~placement:crop
-          c
+        Pinnacle_placement.lower_measp_placed ~name:"CroppedMiddleBlock" ~rounds:2 ~physical_base:103
+          ~blocks:3 ~placement:crop c
           (MeasP ([ { qubit = Gexpr.Lit 4; kind = Z; reg = Q; sel = None } ], { creg = C; cidx = Gexpr.Lit 0 }))
       in
       require "single active middle block leaves outer allocated blocks untouched"
@@ -196,11 +211,12 @@ let () =
            (List.concat_map Sysc_ir.op_qubits (Sysc_ir.ops_of cropped.ubody)));
       rejects "active-span cropping cannot bridge an inactive interior block" (fun () ->
           ignore
-            (P.lower_measp_placed ~name:"GapMustRemainExplicit" ~rounds:2 ~physical_base:103 ~blocks:3
+            (Pinnacle_placement.lower_measp_placed ~name:"GapMustRemainExplicit" ~rounds:2 ~physical_base:103
+               ~blocks:3
                ~placement:
                  [
-                   { P.register = Q; index = 4; logical = 0 };
-                   { P.register = Anc; index = 7; logical = 2 * c.k };
+                   { Pinnacle_placement.register = Q; index = 4; logical = 0 };
+                   { Pinnacle_placement.register = Anc; index = 7; logical = 2 * c.k };
                  ]
                c
                (MeasP
@@ -226,10 +242,12 @@ let () =
         | Some g -> g
         | None -> failwith "actual source has no cxCascade"
       in
-      let frontier = P.measurement_frontier { file with gadgets = [ cascade ]; prog_body = None } in
+      let frontier =
+        Pinnacle_symbolic.measurement_frontier { file with gadgets = [ cascade ]; prog_body = None }
+      in
       let products =
         List.filter_map
-          (fun (site : P.measurement_site) ->
+          (fun (site : Pinnacle_symbolic.measurement_site) ->
             match site.factors with
             | [ a; b ] when a.reg = Qppm_ast.Q && b.reg = Qppm_ast.Anc && a.sel = None && b.sel = None ->
                 Some (site, a.kind, b.kind)
@@ -239,16 +257,16 @@ let () =
       require "actual cxCascade has exactly the positive ZZ and XZ two-factor product shapes"
         (List.map (fun (_, a, b) -> (a, b)) products = [ (Qppm_ast.Z, Qppm_ast.Z); (Qppm_ast.X, Qppm_ast.Z) ]);
       let family = Pinnacle.code 16 in
-      let code = P.packed_code ~blocks:1 family in
+      let code = Pinnacle_pauli.packed_code ~blocks:1 family in
       let refused label f =
         require label
           (try
              f ();
              false
-           with Qec_surgery_certificate.Invalid _ -> true)
+           with Surgery_parts.Invalid _ -> true)
       in
       List.iteri
-        (fun index ((site : P.measurement_site), la, ra) ->
+        (fun index ((site : Pinnacle_symbolic.measurement_site), la, ra) ->
           (* These labels exercise two declared seed rows, including the opposite
          logical sector. They are not a placement of the source's symbolic
          operands or an assertion about physical family adjacency. *)
@@ -256,7 +274,9 @@ let () =
           let name =
             Printf.sprintf "PinnacleGB254Pair%s%s" (Qppm_ast.pkind_pretty la) (Qppm_ast.pkind_pretty ra)
           in
-          let window, g = P.declared_seed_pair_provider ~name family ~left:(la, li) ~right:(ra, ri) in
+          let window, g =
+            Pinnacle_seeds.declared_seed_pair_provider ~name family ~left:(la, li) ~right:(ra, ri)
+          in
           let open Qec_ast in
           let parts = window.Surgery_generator.parts and system = window.bsystem in
           require "two-slot provider retains two original-code parts"
@@ -278,11 +298,11 @@ let () =
           let codes, reread = Qec_text_input.parse_catalog catalog in
           require "two-slot catalog roundtrip retains original code, slots, products and masks"
             (codes = [ code ] && reread = declarations);
-          let views = List.map (fun p -> (p.pname, Qec_surgery_certificate.check_part codes p)) parts in
-          ignore (Qec_surgery_certificate.check_system views system);
+          let views = List.map (fun p -> (p.pname, Surgery_parts.check_part codes p)) parts in
+          ignore (Surgery_system.check_system views system);
           refused "without bridges the joint provider incorrectly measures both halves" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    {
                      system with
                      sbridges = 0;
@@ -290,7 +310,7 @@ let () =
                    }));
           refused "duplicate bridge endpoint is rejected" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    {
                      system with
                      srows =
@@ -322,18 +342,18 @@ let () =
           in
           refused "corrupted cross-slot bridge readout mask is rejected" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    {
                      system with
                      srows = List.map (fun row -> if row = frame_row then damaged else row) system.srows;
                    }));
           refused "cross-slot logical frame coverage is required" (fun () ->
               ignore
-                (Qec_surgery_certificate.check_system views
+                (Surgery_system.check_system views
                    { system with srows = List.filter (function SrBy _ -> false | _ -> true) system.srows }));
           refused "catalog construction does not enable the unsupported two-slot cycle protocol" (fun () ->
               ignore
-                (Qec_surgery_certificate.select_graph_protocol ~codes ~parts ~system
+                (Surgery_parts.select_graph_protocol ~codes ~parts ~system
                    ~check_rows:
                      (List.length g.parent_checks + List.length g.vertex_checks + List.length g.gauge_checks)
                    ()));
@@ -379,7 +399,7 @@ let () =
       prog_body = Some (Call ("reachable", [ Lit 23 ], MapId));
     }
   in
-  let frontier = P.measurement_frontier file in
+  let frontier = Pinnacle_symbolic.measurement_frontier file in
   require "inventory covers every declaration, not one representative call"
     (List.length frontier.measurements = 3 && List.length frontier.calls = 2);
   require "inventory matches existing independent AST census"
@@ -395,12 +415,16 @@ let () =
     = [ "symbolic-logical-operands"; "record-selected-factors"; "ancilla-engine-placement-not-supplied" ]);
   require "call map and actual arguments retained"
     (List.exists
-       (fun (c : P.call_site) -> c.callee = "leaf" && c.arguments = [ Var "i" ] && c.map = MapShift (Lit 9))
+       (fun (c : Pinnacle_symbolic.call_site) ->
+         c.callee = "leaf" && c.arguments = [ Var "i" ] && c.map = MapShift (Lit 9))
        frontier.calls);
-  let missing = P.measurement_frontier { file with prog_body = Some (Call ("absent", [], MapId)) } in
+  let missing =
+    Pinnacle_symbolic.measurement_frontier { file with prog_body = Some (Call ("absent", [], MapId)) }
+  in
   require "missing reachable callee is explicit" (missing.missing_callees = [ "absent" ]);
   rejects "duplicate source definitions cannot produce a misleading inventory" (fun () ->
-      ignore (P.measurement_frontier { file with gadgets = List.hd file.gadgets :: file.gadgets }));
+      ignore
+        (Pinnacle_symbolic.measurement_frontier { file with gadgets = List.hd file.gadgets :: file.gadgets }));
   Printf.printf
     "Whole-stage measurement frontier: source controls, call graph, selectors, record registers and missing \
      dependencies passed\n\
@@ -417,7 +441,7 @@ let () =
       let text = Artifact_io.read_file path in
       let file = Qppm_parse.parse_file text in
       let g = Option.get (Qppm_ast.find_gadget file Jones_toffoli.helper_name) in
-      let contract = P.jones_preloaded_contract g in
+      let contract = Pinnacle_jones.jones_preloaded_contract g in
       require "actual Jones helper preparation and record counts"
         (contract.y_preparations = 32
         && contract.t_inputs = [ 4; 10; 16; 22 ]
@@ -433,7 +457,7 @@ let () =
       require "preloaded T specifically refuses a conditionally executed source reset"
         (try
            ignore
-             (P.jones_preloaded_contract
+             (Pinnacle_jones.jones_preloaded_contract
                 {
                   g with
                   gbody =
@@ -445,10 +469,13 @@ let () =
          with Invalid_argument reason ->
            reason = "Pinnacle preloaded T requires an unconditional first-use preparation");
       rejects "preloaded T does not erase prior source use" (fun () ->
-          ignore (P.jones_preloaded_contract { g with gbody = App (PrepMagic (YPlus, Gexpr.Lit 4), g.gbody) }));
+          ignore
+            (Pinnacle_jones.jones_preloaded_contract
+               { g with gbody = App (PrepMagic (YPlus, Gexpr.Lit 4), g.gbody) }));
       rejects "private source records cannot be captured from the caller" (fun () ->
           ignore
-            (P.jones_preloaded_contract { g with gbody = Cond ({ creg = C; cidx = Gexpr.Lit 0 }, g.gbody) }));
+            (Pinnacle_jones.jones_preloaded_contract
+               { g with gbody = Cond ({ creg = C; cidx = Gexpr.Lit 0 }, g.gbody) }));
       Printf.printf
         "Actual Jones source contract: preparation dominance, unique private records and \
          conditional/prior-use T refusal controls passed\n\
@@ -462,16 +489,17 @@ let () =
         let core = List.init 4 (fun i -> c.k + i) in
         let available = List.init (3 * c.k) Fun.id |> List.filter (fun q -> not (List.mem q core)) in
         let placement =
-          List.mapi (fun i index -> { P.register = Q; index; logical = c.k + i }) data
-          @ [ { P.register = Anc; index = 0; logical = c.k + 3 } ]
-          @ List.init 35 (fun i -> { P.register = Anc; index = i + 1; logical = List.nth available i })
+          List.mapi (fun i index -> { Pinnacle_placement.register = Q; index; logical = c.k + i }) data
+          @ [ { Pinnacle_placement.register = Anc; index = 0; logical = c.k + 3 } ]
+          @ List.init 35 (fun i ->
+                { Pinnacle_placement.register = Anc; index = i + 1; logical = List.nth available i })
         in
         let call =
           Call (Jones_toffoli.helper_name, List.map (fun i -> Gexpr.Lit (i - 9)) data, MapShift (Gexpr.Lit 9))
         in
         let lower preloaded_t =
-          P.lower_jones_call ~name:"ParsedJonesPhysical" ~rounds:(c.distance + 2) ~physical_base:103 ~blocks:3
-            ~placement ~preloaded_t c file call
+          Pinnacle_jones.lower_jones_call ~name:"ParsedJonesPhysical" ~rounds:(c.distance + 2)
+            ~physical_base:103 ~blocks:3 ~placement ~preloaded_t c file call
         in
         rejects "every original T preparation needs an explicit input" (fun () ->
             ignore (lower [ 4; 10; 16 ]));
@@ -562,16 +590,18 @@ let () =
     in
     let text = Artifact_io.read_file source in
     let file = Qppm_parse.parse_file text in
-    let frontier = P.measurement_frontier file in
+    let frontier = Pinnacle_symbolic.measurement_frontier file in
     let call =
-      List.find (fun (s : P.call_site) -> s.caller = "program" && s.callee = "mzDescending") frontier.calls
+      List.find
+        (fun (s : Pinnacle_symbolic.call_site) -> s.caller = "program" && s.callee = "mzDescending")
+        frontier.calls
     in
-    let body = P.bind_symbolic_call file (Call (call.callee, call.arguments, call.map)) in
+    let body = Pinnacle_symbolic.bind_symbolic_call file (Call (call.callee, call.arguments, call.map)) in
     let c = Pinnacle.code 16 in
-    let code = P.packed_code ~blocks:1 c in
+    let code = Pinnacle_pauli.packed_code ~blocks:1 c in
     let binding =
       {
-        P.layout =
+        Pinnacle_symbolic.layout =
           {
             Code_layout.name = "Processing";
             code;
@@ -586,7 +616,7 @@ let () =
     in
     let requires = List.concat_map Requires.parse [ "1 <= pnTop"; "1 <= f"; "pnAcc + f <= pnTop" ] in
     let lower ?(families = [ binding ]) ?(requires = requires) body =
-      P.lower_symbolic_data ~name:"ActualMZDescending" ~rounds:2 ~families ~requires body
+      Pinnacle_symbolic.lower_symbolic_data ~name:"ActualMZDescending" ~rounds:2 ~families ~requires body
     in
     Printf.printf
       "Actual retained mzDescending call: compiling symbolic GB%d loop with explicit family contract...\n%!"
@@ -691,7 +721,9 @@ let () =
     rejects "loop variables cannot capture the supplied physical base" (fun () ->
         ignore (lower ~families:[ { binding with physical_base = Var binder } ] body));
     rejects "call arguments cannot be captured by a source loop binder" (fun () ->
-        ignore (P.bind_symbolic_call file (Call ("mzDescending", [ Lit 3; Var binder; Lit 1; Lit 0 ], MapId))));
+        ignore
+          (Pinnacle_symbolic.bind_symbolic_call file
+             (Call ("mzDescending", [ Lit 3; Var binder; Lit 1; Lit 0 ], MapId))));
     let factor = { qubit = Var "pnAcc"; kind = Z; reg = Q; sel = None } in
     let dst = { creg = C; cidx = Var "pnRead" } in
     rejects "selected operands remain explicit unsupported obligations" (fun () ->

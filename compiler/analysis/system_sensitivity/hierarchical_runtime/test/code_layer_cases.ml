@@ -358,7 +358,7 @@ let () =
             id
       in
       [
-        { Layer_walk.tag = Unit_keys.id_tag; count = Gexpr.Lit id };
+        { Walk_costs.tag = Unit_keys.id_tag; count = Gexpr.Lit id };
         {
           tag = "qec_toffoli_requests";
           count = Gexpr.Lit (if key = Qec_plan.Unit_gadget "tof" then 1 else 0);

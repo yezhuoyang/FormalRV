@@ -54,7 +54,7 @@ let replace old next text =
 let refused text =
   match Qec_text_input.parse text with
   | _ -> failwith "malformed QEC text was accepted"
-  | exception Qec_text_input.Error _ -> ()
+  | exception Qec_text_operands.Error _ -> ()
 
 let () =
   List.iter

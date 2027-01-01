@@ -71,7 +71,7 @@ let check_extractor_unit (units : unit_ list) (c : Expand_extractor.ext_cert) : 
     mismatch "%s: a guard in the unit of a slot of fixed factors" u.uname;
   let cert (value : bool array) =
     {
-      Expand_windows.wc_unit = u.uname;
+      Window_slots.wc_unit = u.uname;
       wc_name = "extractor";
       wc_layered = true;
       wc_rows =
@@ -376,7 +376,7 @@ let check_extractor_merge (m : Expand_extractor.ext_emitted) : unit =
                   else run := false)
             bands;
           if !run then exec ?cond:!c sub body
-      | Call (name, args) when Hashtbl.mem Expand_windows.extractor_unit_records name ->
+      | Call (name, args) when Hashtbl.mem Window_slots.extractor_unit_records name ->
           let u = Hashtbl.find Expand_env.dispatch_units name in
           let bind = List.combine u.uformals (List.map (close sub) args) in
           let c =

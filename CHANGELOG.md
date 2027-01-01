@@ -77,6 +77,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - A program that the compiler refuses gets a message that names the statement and the reason.
 - The compiler refuses a wire or a record slot that is outside the declared register at every size, and a record
   slot that is written twice. Before, only the resource VM refused the first, and nothing refused the second.
+- `--point FILE` refuses a line that is not `NAME=VALUE` and a name that is given twice, and reads a value with a comment
+  behind it, as the resource VM does. Before, the compiler passed over such lines in silence.
 
 ### Fixed
 

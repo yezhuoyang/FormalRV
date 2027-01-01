@@ -24,7 +24,7 @@ let replace old next text =
 let parse_refused label diagnostic text =
   match Qec_text_input.parse text with
   | _ -> failwith (label ^ " unexpectedly parsed; review the capability report")
-  | exception Qec_text_input.Error message -> check (label ^ ": " ^ message) (contains message diagnostic)
+  | exception Qec_text_operands.Error message -> check (label ^ ": " ^ message) (contains message diagnostic)
 
 let compiles label file = check label (Sys_statevector.refusal file = None)
 

@@ -208,7 +208,7 @@ decode ...
 P.. = split W -> c[..)
 ```
 
-(`Expand_windows.open_window`, `extract_window`, `decode_window`, `split_window`). One round unit
+(`Open_windows.open_window`, `extract_window`, `decode_window`, `split_window`). One round unit
 `surgeryRound_..` is made per shape of the window's slots, and `Window_templates.check_window` checks it against
 the merged code. The generators and their certificates are described in
 [CANONICAL_LP_SURGERY.md](CANONICAL_LP_SURGERY.md). A window whose products run under selectors is checked
@@ -790,7 +790,7 @@ made without them.
 
 `sysc_listing_mutants` plants one fault at a time and expects a refusal: dropped, moved or overlapped
 operations by default, and with `--fan`, `--family`, `--clocks`, `--spans` and `--routes` the faults of those
-features.
+features. The test `listing_mutant_tests` runs every mode on small programs.
 
 ## Tests
 

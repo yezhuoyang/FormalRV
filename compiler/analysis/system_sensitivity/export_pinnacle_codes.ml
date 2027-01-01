@@ -117,7 +117,7 @@ let export_gadgets path blocks =
 let () =
   if Array.length Sys.argv = 4 && Sys.argv.(1) = "--sparse-providers" then begin
     let family = Pinnacle.code (int_of_string Sys.argv.(2)) in
-    let text, providers = Pinnacle_pauli.declared_seed_catalog ~blocks:(Pinnacle_code.all ()) family in
+    let text, providers = Pinnacle_seeds.declared_seed_catalog ~blocks:(Pinnacle_code.all ()) family in
     Artifact_io.write_file Sys.argv.(3) text;
     Printf.printf
       "Wrote %d exact declared X/Z sparse providers for GB%d; full-source coverage and machine admission \

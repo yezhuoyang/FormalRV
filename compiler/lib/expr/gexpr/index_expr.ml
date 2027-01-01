@@ -197,6 +197,14 @@ let idx_eval_z ?(max_bits = 1_000_000) ?(limit = 1_000_000) env e =
   in
   idx_eval_with arithmetic (fun name -> checked (env name)) e
 
+(* The terms of a sum, and the sum of terms. *)
+
+let rec summands : idx -> idx list = function Add (a, b) -> summands a @ summands b | e -> [ e ]
+
+let add_all : idx list -> idx = function
+  | [] -> Lit 0
+  | e :: es -> List.fold_left (fun sum e -> Add (sum, e)) e es
+
 (* Iverson brackets, built from lit/add/sub/mul alone.
 
    ltI x y = 1 - (1 - (y - x)).  Under monus `1 - k` is in {0,1} always, so

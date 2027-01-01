@@ -286,11 +286,11 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
           ( (match reg with Qec_ast.CSyn -> "decoded:syndrome" | Qec_ast.CRec -> "decoded:c"),
             fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo)) );
         ]
-    (* a surgery window's rounds: per round one call of each slot's round unit (Expand_windows.extract_window) *)
+    (* a surgery window's rounds: per round one call of each slot's round unit (Extract_windows.extract_window) *)
     | Qec_ast.ExtractSurgery (w, rounds, _, _) ->
         List.map
           (fun (u, slots) -> (call_key u, fold (Mul (rounds, Lit slots))))
-          (Option.value ~default:[] (Hashtbl.find_opt Expand_windows.window_calls (e.dunit, w)))
+          (Option.value ~default:[] (Hashtbl.find_opt Window_slots.window_calls (e.dunit, w)))
     (* a surgery window's split decodes its readout band (Expand_windows.split_window) *)
     | Qec_ast.SplitSurgery (_, _, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
     (* a fresh |Y+> is one factory request (Expand_states.request_state), with no rounds *)
@@ -720,7 +720,7 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
             prof "L2" g.S.gname (fun () -> unit_ g.S.gname x.Qec_ast.gformals x.Qec_ast.gbody g.S.gbody)
       | None ->
           (* a window's round unit is checked by C2 row by row and counted by its caller's demand *)
-          if not (Expand_env.is_local_helper g.S.gname || Expand_windows.is_window_unit g.S.gname) then
+          if not (Expand_env.is_local_helper g.S.gname || Window_slots.is_window_unit g.S.gname) then
             unchecked := g.S.gname :: !unchecked)
     f.S.gadgets;
   List.iter

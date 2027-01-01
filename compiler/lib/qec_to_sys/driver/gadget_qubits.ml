@@ -52,7 +52,7 @@ let rec qubits_contracts ?(region = false) ~(machine : Sysc_machine.t) ~(patch :
     (program : Sys_ast.prog) : qubits_contracts =
   let machine_qubits = machine.Sysc_machine.qubits in
   let c =
-    Sysc_qubits.make ~region ~premise_workspace:(premise_workspace machine) ~params ~patch
+    Qubit_scopes.make ~region ~premise_workspace:(premise_workspace machine) ~params ~patch
       ~hold:(op_hold machine) gadgets
   in
   let d = Sysc_qubits.derive c ~roots ~footprint ~fixed:helper ~data_register gadgets program in
@@ -121,5 +121,5 @@ let root_services ~(machine : Sysc_machine.t) ~(params : Sysc_box.env)
     | _ -> None
   in
   Sysc_qubits.root_peaks
-    (Sysc_qubits.make ~params ~patch:None ~hold:(op_hold machine) gadgets)
+    (Qubit_scopes.make ~params ~patch:None ~hold:(op_hold machine) gadgets)
     ~services:6 ~callee ~own program

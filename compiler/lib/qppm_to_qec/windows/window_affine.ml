@@ -1,6 +1,7 @@
 (* Surgery windows, indices that are affine in a loop variable, and when two trips meet. *)
 
 open Gexpr
+open Integers
 
 let enabled () = !(Optional_passes.surgery_windows.cell) || !(Optional_passes.merge_windows.cell)
 
@@ -121,12 +122,6 @@ let affine ~range v e =
           | _ -> None)
 
 (* Two trips on one operand *)
-
-let floor_div a b =
-  let q = a / b and r = a mod b in
-  if r <> 0 && r < 0 <> (b < 0) then q - 1 else q
-
-let ceil_div a b = -(floor_div (-a) b)
 
 let rec egcd a b =
   if b = 0 then (abs a, (if a < 0 then -1 else 1), 0)

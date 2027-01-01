@@ -391,7 +391,7 @@ let gadget_read =
      transversally, as it is without a layout"
 
 (* Whether a fused gadget reads its own block x out transversally (R1 `lower_fused` and
-   `rv_readout`, the chain's `Lower_alloc.readout_block`; Lean `LayoutRules.fusedBlock`, whose
+   `rv_readout`, the chain's `Alloc_blocks.readout_block`; Lean `LayoutRules.fusedBlock`, whose
    readout is `readoutBlock`): without a family layout always, and under a layout with
    `gadget-read`.  x is prepared by the gadget (|+>), measured last and never used again; under a
    layout it is a `LogicalAncilla` block of the ancilla code, as a port is (`dead-port-read`), so

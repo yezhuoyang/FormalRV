@@ -379,7 +379,7 @@ let op_footprint ?(fr = no_frame) (o : op) : fp list option =
             match family_members n with
             | Some ks -> List.map (fun k -> Some (b false (band_at v k x))) ks
             | None -> (
-                match if !Expand_windows.layered_windows then table_hull v n x else None with
+                match if !Window_slots.layered_windows then table_hull v n x else None with
                 | Some h -> [ Some (b false h) ]
                 | None -> [ hull_over v (Lit 0) n (b false x) ]))
           bs

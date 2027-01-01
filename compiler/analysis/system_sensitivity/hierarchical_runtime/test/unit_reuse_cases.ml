@@ -52,7 +52,7 @@ let () =
         [ ev "g" [| 0 |]; ev ~reads:[| 1 |] "slow" [| 99 |]; ev ~writes:[| 1 |] "w" [| 99 |] ]
         [ 1; 10; 0 ]
     in
-    path lp (Layer_walk.Plan_repeat (Z.of_int n, charge u))
+    path lp (Walk_costs.Plan_repeat (Z.of_int n, charge u))
   in
   let off = frame_limited false 1000 and on = frame_limited true 1000 in
   check
@@ -78,21 +78,21 @@ let () =
   let lp = Unit_forms.create `Generate in
   let s = unit lp [ ev "g" [| 0 |]; ev "h" [| 1 |] ] [ 3; 2 ] in
   check "10^9 repetitions skipped exactly"
-    (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000, charge s)) = 3_000_000_000);
+    (path lp (Walk_costs.Plan_repeat (Z.of_int 1_000_000_000, charge s)) = 3_000_000_000);
   (* Wires that drift apart (3 and 1 ticks an iteration) recur only once the
      lagging one is held at the lag distance: found after a start-up. *)
   let lp = Unit_forms.create `Generate in
   let s = unit lp [ ev "g" [| 0 |] ] [ 3 ] and r = unit lp [ ev "h" [| 1 |] ] [ 1 ] in
   check "10^9 repetitions of a drifting body skipped exactly"
-    (path lp (Layer_walk.Plan_repeat (Z.of_int 1_000_000_000, seq [ charge s; charge r ])) = 3_000_000_000
+    (path lp (Walk_costs.Plan_repeat (Z.of_int 1_000_000_000, seq [ charge s; charge r ])) = 3_000_000_000
     && lp.applied < 1000);
   let lp = Unit_forms.create `Generate in
   let s = unit lp [ ev "g" [| 0 |] ] [ 3 ] in
-  let shared = Layer_walk.Plan_shared (1, seq [ charge s; charge s ]) in
+  let shared = Walk_costs.Plan_shared (1, seq [ charge s; charge s ]) in
   check "a shared plan reused from each entry: 12" (path lp (seq [ shared; shared ]) = 12);
   let lp = Unit_forms.create `Generate in
   let s = unit lp [ ev "g" [| 0 |] ] [ 3 ] in
-  let shared = Layer_walk.Plan_shared (1, seq [ charge s; charge s ]) in
+  let shared = Walk_costs.Plan_shared (1, seq [ charge s; charge s ]) in
   let t = path lp (seq [ shared; shared; shared ]) in
   check
     (Printf.sprintf

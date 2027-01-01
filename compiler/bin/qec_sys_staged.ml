@@ -168,17 +168,9 @@ let () =
        rotation walks its word whatever the table declares (F83). *)
     (match get "--point" with
     | Some path -> (
-        let entries =
-          List.filter_map
-            (fun l ->
-              match String.split_on_char '=' (String.trim l) with
-              | [ k; v ] -> Some (String.trim k, String.trim v)
-              | _ -> None)
-            (String.split_on_char (Char.chr 10) (Artifact_io.read_file path))
-        in
-        let given =
-          List.filter_map (fun (k, v) -> Option.map (fun n -> (k, n)) (int_of_string_opt v)) entries
-        in
+        let point = Point_file.read path in
+        let given = Point_file.numbers point in
+        let entries = List.map (fun (e : Point_file.entry) -> (e.name, e.value)) point in
         (* the values that the program itself states (`witness n=4`) belong to the point *)
         let stated =
           List.filter

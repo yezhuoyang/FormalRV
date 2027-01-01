@@ -344,9 +344,10 @@ let guessed v lo hi (x, y) : (expr * bool) option =
       if List.exists (fun w -> w <> v && coeff w <> 0) names || coeff v = 0 then None
       else
         let c = coeff v in
-        let fdiv a k = if a >= 0 then a / k else -((-a + k - 1) / k) in
         (* 0 < c·v + d: v >= ⌈(1 − d)/c⌉ when c > 0, v <= ⌊(d − 1)/(−c)⌋ when c < 0 *)
-        let t, below = if c > 0 then (-fdiv (d - 1) c, false) else (fdiv (d - 1) (-c) + 1, true) in
+        let t, below =
+          if c > 0 then (-Integers.floor_div (d - 1) c, false) else (Integers.floor_div (d - 1) (-c) + 1, true)
+        in
         let g e = of_gexpr e in
         let trips plo phi =
           [
@@ -495,8 +496,6 @@ let rebuild (xs : (string * int) list) (c : int) : expr =
   and neg = List.map (fun (v, k) -> (v, -k)) (List.filter (fun (_, k) -> k < 0) xs) in
   if neg = [] && c >= 0 then sum pos c else Sub (sum pos (max 0 c), sum neg (max 0 (-c)))
 
-let floor_div a k = if a >= 0 then a / k else -((-a + k - 1) / k)
-
 (* `(k·m + c) mod k = c mod k` and `(k·m + c) / k = m + ⌊c / k⌋` over the integers, m a sum of names
    with integer coefficients and k·m + c a natural: the choice of a lane's register by
    `(3·i + 1) mod 3` is the number 1 *)
@@ -519,12 +518,12 @@ let rec simplify ?(floors = []) ?(ceilings = []) (e : expr) : expr =
   match e with
   | Mod (a, Lit k) when k > 0 -> (
       match terms floors ceilings a with
-      | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs -> Lit (c - (k * floor_div c k))
+      | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs -> Lit (c - (k * Integers.floor_div c k))
       | _ -> ( match multiples k a with Some (_, c) -> Lit (c mod k) | None -> e))
   | Div (a, Lit k) when k > 0 -> (
       match terms floors ceilings a with
       | Some (xs, c) when List.for_all (fun (_, m) -> m mod k = 0) xs ->
-          rebuild (List.map (fun (v, m) -> (v, m / k)) xs) (floor_div c k)
+          rebuild (List.map (fun (v, m) -> (v, m / k)) xs) (Integers.floor_div c k)
       | _ -> (
           match multiples k a with
           | Some (xs, c) ->

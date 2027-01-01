@@ -34,7 +34,7 @@ let () =
       Unit_forms.register (Unit_forms.create `Generate) ~label:"x" ~durations:[| -1 |]
         ~is_local:(fun _ -> false)
         [| ev "a" [| 0 |] |]);
-  check "the empty stage takes no time" (path (Unit_forms.create `Generate) Layer_walk.Plan_empty = 0)
+  check "the empty stage takes no time" (path (Unit_forms.create `Generate) Walk_costs.Plan_empty = 0)
 
 let () =
   (* Written specifications: absent fields, units, limits. *)

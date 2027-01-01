@@ -50,7 +50,7 @@
    first trip and fresh at each trip, so the records of a stage do not grow
    with the trips. That is exact when no cell of another trip is a cell
    anything else names, which the layer checks before the walk
-   (Layer_runtime.verify_cells); a loop that fails is planned as any other,
+   (Source_cells.verify_cells); a loop that fails is planned as any other,
    every cell named by its own index.
 
    Guards. A unit cut out from under a runtime guard is under the guard's
@@ -82,7 +82,7 @@ open Frame_checks
    service counts. A shared call's result is reused for every entry with the
    same relative frontier on its wires and records; a repeated body skips
    whole cycles once its relative frontier recurs. *)
-let walk lp (plan : Layer_walk.execution_plan) =
+let walk lp (plan : Walk_costs.execution_plan) =
   let st =
     {
       frontier = Array.make 4096 0;
@@ -121,10 +121,10 @@ let walk lp (plan : Layer_walk.execution_plan) =
     match Hashtbl.find_opt lp.scopes (loop_scope id) with Some s -> enter_scope st s | None -> ()
   in
   (* The loops whose trip a plan opens first. *)
-  let opened (p : Layer_walk.execution_plan) =
+  let opened (p : Walk_costs.execution_plan) =
     match p with
     | Plan_charges cs | Plan_seq (Plan_charges cs, _) ->
-        List.filter_map (fun (tag, n) -> if tag = Layer_walk.trip_tag then Some (Z.to_int n) else None) cs
+        List.filter_map (fun (tag, n) -> if tag = Walk_costs.trip_tag then Some (Z.to_int n) else None) cs
     | _ -> []
   in
   (* The wires and records of a shared call or a loop body, once per node.
@@ -136,7 +136,7 @@ let walk lp (plan : Layer_walk.execution_plan) =
   let contents_budget =
     match Sys.getenv_opt "FORMALRV_HRS_CONTENTS_INTS" with Some v -> int_of_string v | None -> 200_000_000
   in
-  let contents (p : Layer_walk.execution_plan) =
+  let contents (p : Walk_costs.execution_plan) =
     let c =
       match p with
       | Plan_shared (id, b) -> shared_contents lp shared id b
@@ -380,7 +380,7 @@ let walk lp (plan : Layer_walk.execution_plan) =
     st.makespan <- imax st.makespan (rel_make + base);
     add_zcounts st delta
   in
-  let rec go (p : Layer_walk.execution_plan) =
+  let rec go (p : Walk_costs.execution_plan) =
     match p with
     | Plan_empty -> ()
     | Plan_charges cs ->
@@ -391,7 +391,7 @@ let walk lp (plan : Layer_walk.execution_plan) =
               apply ~floor lp st (Z.to_int n);
               written_under floor
             end
-            else if tag = Layer_walk.trip_tag then enter_loop (Z.to_int n))
+            else if tag = Walk_costs.trip_tag then enter_loop (Z.to_int n))
           cs
     | Plan_seq (a, b) ->
         go a;
@@ -555,7 +555,7 @@ let walk lp (plan : Layer_walk.execution_plan) =
    through once for each set of guard records around it; a loop's body once,
    at any of its trips (a frame record of a relocated loop stands for the
    cell of every trip, so a write of it at another trip is refused too). *)
-let guard_writes lp (plan : Layer_walk.execution_plan) =
+let guard_writes lp (plan : Walk_costs.execution_plan) =
   let form_writes = Hashtbl.create 64 and written = Hashtbl.create 1024 in
   let writes_of_form fid =
     match Hashtbl.find_opt form_writes fid with
@@ -609,7 +609,7 @@ let guard_writes lp (plan : Layer_walk.execution_plan) =
       || (cell && id = lp.program_all)
   in
   let hits = Hashtbl.create 16 and looked = Hashtbl.create 64 and scanned = Hashtbl.create 64 in
-  let rec under ((gs, reads) as g) (p : Layer_walk.execution_plan) =
+  let rec under ((gs, reads) as g) (p : Walk_costs.execution_plan) =
     match p with
     | Plan_empty -> ()
     | Plan_charges cs ->
@@ -635,7 +635,7 @@ let guard_writes lp (plan : Layer_walk.execution_plan) =
           Hashtbl.add looked (id, gs) ();
           under g b)
   in
-  let rec scan (p : Layer_walk.execution_plan) =
+  let rec scan (p : Walk_costs.execution_plan) =
     match p with
     | Plan_envelope (Plan_charges cs, b) when List.exists (fun (tag, _) -> tag = guard_tag) cs ->
         let gs = guard_ids cs in
@@ -675,7 +675,7 @@ let guard_writes_text lp hits =
    that calls itself would lose a dependency of its frame ([check_frames];
    generation and check both come through here), then walk it; a generator
    asked to be checked beside ([beside]) is checked as it walks. *)
-let run lp (plan : Layer_walk.execution_plan) =
+let run lp (plan : Walk_costs.execution_plan) =
   let guards () =
     if lp.guard_writes then
       match guard_writes lp plan with

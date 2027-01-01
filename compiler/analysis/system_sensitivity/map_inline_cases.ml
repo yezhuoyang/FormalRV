@@ -120,11 +120,11 @@ let () =
             (a.gadgets = b.gadgets && a.prog_body = b.prog_body))
         wrappers
     in
-    compare_shapes (Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 2)) Beverland_psspc.delegate_ccz;
+    compare_shapes (Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 2)) Psspc_magic_states.delegate_ccz;
     compare_shapes
       [ { rneg = false; rexp = Lit 3; raxis = [ Ppmc.zq (Lit 0) ] } ]
       (fun source ->
-        let r = Beverland_psspc.delegate_t source in
+        let r = Psspc_synthesis.delegate_t source in
         (r.delegated, r.delegated_sites))
   in
   let original = { empty_prog_file with fgadgets = [ mapped; inner ] } in

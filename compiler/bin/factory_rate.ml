@@ -15,7 +15,7 @@ let () =
       let r =
         Factory_rate.evaluate
           ~machine:(Sysc_machine.of_text (Artifact_io.read_file m))
-          ~point:(Factory_rate.read_point p) (Artifact_io.read_file listing)
+          ~point:(Point_file.read_numbers p) (Artifact_io.read_file listing)
       in
       print_endline (Factory_rate.render r);
       exit (if r.Factory_rate.verdict = "PASS" then 0 else 1)

@@ -62,7 +62,7 @@ pull request, and the tests of each area that the change touches (`.github/chang
 
 | Script | Writes |
 |---|---|
-| `generators/gen_clifford_t_words.py` | `compiler/lib/qppm_to_qec/clifford_t_words.ml`, from `FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean` |
+| `generators/gen_clifford_t_words.py` | `compiler/lib/qppm_to_qec/rotations/clifford_t_words.ml`, from `FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean` |
 | `cliffordt/gencerts.py` | The Lean word certificates `CliffordTCerts.lean` |
 | `generators/gen_lp24_orbit_basis.py` | `FormalRV/QEC/Codes/LiftedProduct/LP24BasisImport.lean`, from `generators/lp24_orbit_zseeds.json` |
 | `validation/find_logicals.py` | Logical bases of CSS codes as Lean import files (`QEC/Codes/LiftedProduct/*BasisImport.lean`), from the matrices `emitters/DumpCodeMatrices.lean` prints |

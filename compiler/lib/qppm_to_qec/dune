@@ -1,5 +1,11 @@
-; .qppm to .qec: the pass chain, the rule table R1, the surgery generators and the source analyses
-; they run.
+; .qppm to .qec, entered by `Qec_lowering`.  A folder holds one subject:
+;   source      facts of the source: admission, effects, calls and their contracts, the sites of a gadget
+;   lowering    the verified pass chain: desugar, select, resolve, allocate, with the fusions
+;   rules       the older rule table R1
+;   rotations   rotations as Clifford+T words
+;   surgery     surgeries on canonical codes, merged codes, trips that run side by side
+;   windows     several products in one surgery window
+;   qec_passes  optional rewrites of the lowered program
 (include_subdirs unqualified)
 
 (library

@@ -120,9 +120,9 @@ let () =
   let y = Lp_canonical.symmetry ~name:"sigma" ~code:"C36" c36 in
   check "C36: the shift is a declared symmetry (A-Y1)"
     (try
-       Qec_surgery_certificate.check_symmetry [ b36 ] y;
+       Surgery_parts.check_symmetry [ b36 ] y;
        true
-     with Qec_surgery_certificate.Invalid m ->
+     with Surgery_parts.Invalid m ->
        print_endline m;
        false);
 

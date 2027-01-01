@@ -81,7 +81,7 @@ let crossing_text ?record ?(statements = fun (_ : string) -> ([] : string list))
 
 (* The calls checked and the gadgets they are calls of; Frame_crossed for a
    plan that is refused. *)
-let check_frames lp (plan : Layer_walk.execution_plan) =
+let check_frames lp (plan : Walk_costs.execution_plan) =
   let checked = ref 0 and gadgets = ref [] in
   if Hashtbl.length lp.scopes > 0 then begin
     let name_of = Hashtbl.create 16 in
@@ -145,7 +145,7 @@ let check_frames lp (plan : Layer_walk.execution_plan) =
     let union a b = List.fold_left (fun acc s -> if List.mem s acc then acc else s :: acc) a b in
     (* per call: the frame it starts afresh, and the frames started afresh inside it *)
     let known = Hashtbl.create 1024 in
-    let rec inside (p : Layer_walk.execution_plan) =
+    let rec inside (p : Walk_costs.execution_plan) =
       match p with
       | Plan_empty | Plan_charges _ -> []
       | Plan_seq (a, b) | Plan_envelope (a, b) -> union (inside a) (inside b)
@@ -225,7 +225,7 @@ let check_frames lp (plan : Layer_walk.execution_plan) =
         (* what comes under a guard after the fresh start reads the guard's records *)
         List.iter (List.iter use) !guards
       in
-      let rec go (p : Layer_walk.execution_plan) =
+      let rec go (p : Walk_costs.execution_plan) =
         match p with
         | Plan_empty -> ()
         | Plan_charges cs ->

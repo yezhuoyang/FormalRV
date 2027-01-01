@@ -518,7 +518,7 @@ let json r e ~attempt_ns =
 (* Counts *)
 
 let total work tag = Option.value ~default:Z.zero (List.assoc_opt tag work)
-let counted tag count = { Layer_walk.tag; count }
+let counted tag count = { Walk_costs.tag; count }
 
 (* The printed counts of a .qppm at the point: N_L and N_T by the leaf rule
    that prints them, the CCZ-type part of N_T, its plain |T> part (the |T>
@@ -545,7 +545,7 @@ let printed_counts ?free_table_indices ~point ~arrays ~unknown_tables (file : Qp
   in
   let profile =
     {
-      Layer_walk.name = "printed noise counts";
+      Walk_costs.name = "printed noise counts";
       prices = [ ("N_L", Q.zero); ("N_T", Q.zero); ("CCZ", Q.zero); ("T_plain", Q.zero); ("R", Q.zero) ];
       ppm_leaf = leaf;
       qec_leaf = (fun _ _ _ -> fail "a .qppm has no QEC statement");
@@ -631,7 +631,7 @@ let qec_counts ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_as
   in
   let profile =
     {
-      Layer_walk.name = "requested states";
+      Walk_costs.name = "requested states";
       prices = [ ("CCZ", Q.zero); ("T", Q.zero); ("Y", Q.zero) ];
       ppm_leaf = (fun _ -> fail "a .qec has no PPM leaf");
       qec_leaf = leaf;
@@ -699,7 +699,7 @@ let qec_context_counts ?free_table_indices ~point ~arrays ~unknown_tables (file 
   in
   let profile =
     {
-      Layer_walk.name = "context volumes";
+      Walk_costs.name = "context volumes";
       prices = List.map (fun t -> (t, Q.zero)) tags;
       ppm_leaf = (fun _ -> fail "a .qec has no PPM leaf");
       qec_leaf = leaf;
@@ -724,7 +724,7 @@ let qec_t_split ?free_table_indices ~point ~arrays ~unknown_tables (file : Qec_a
   in
   let profile =
     {
-      Layer_walk.name = "requested |T> states";
+      Walk_costs.name = "requested |T> states";
       prices = [ ("T", Q.zero); ("R", Q.zero) ];
       ppm_leaf = (fun _ -> fail "a .qec has no PPM leaf");
       qec_leaf = leaf;

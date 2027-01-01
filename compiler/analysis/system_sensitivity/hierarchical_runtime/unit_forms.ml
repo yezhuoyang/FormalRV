@@ -308,7 +308,7 @@ let wmark_of lp st id = if live lp st id then st.wmark.(id) else 0
 let own_amark lp st id = if live lp st id then st.amark.(id) else 0
 
 (* A program cell: a record of the program, or a cell of a relocated loop's
-   frame (Layer_runtime.cell_record), which stands for the program cell of its
+   frame (Source_cells.cell_record), which stands for the program cell of its
    trip. Program_all reads every program cell, so its marks join those of both:
    a relocated loop then needs no walking trip by trip to be exact under a wide
    parity (`walk wide-parities`). *)

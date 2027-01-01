@@ -130,11 +130,11 @@ let () =
   check "a sum's binder counts on"
     (Service_demand.fresh_sum "rv_trip" = "rv_trip1" && Service_demand.fresh_sum "rv_trip" = "rv_trip2");
   check "a listing check's binder counts on"
-    (Record_discipline.fresh_binder () = "rv_l3_1" && Record_discipline.fresh_binder () = "rv_l3_2");
+    (Record_items.fresh_binder () = "rv_l3_1" && Record_items.fresh_binder () = "rv_l3_2");
   Sysc.reset_pass_state ();
   check "a pass starts the peeled loops at `rv_peel1` again" (peeled () = "rv_peel1");
   check "and the sums' binders" (Service_demand.fresh_sum "rv_trip" = "rv_trip1");
-  check "and the listing checks' binders" (Record_discipline.fresh_binder () = "rv_l3_1");
+  check "and the listing checks' binders" (Record_items.fresh_binder () = "rv_l3_1");
   print_endline
     "pass state: two local-rounds passes equal the keep-routes pass (listing and report); a compile does not \
      depend on the compiles before it; the name counters restart with a pass"

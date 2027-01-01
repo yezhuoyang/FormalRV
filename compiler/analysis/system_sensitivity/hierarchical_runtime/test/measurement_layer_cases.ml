@@ -851,7 +851,7 @@ let () =
          ~unknown_tables:[] ~timed:[] file
          ~register:(fun _ (c : Qppm_plan.unit_call) _ ->
            calls := c.arguments :: !calls;
-           [ { Layer_walk.tag = Unit_keys.id_tag; count = Gexpr.Lit 1 } ]));
+           [ { Walk_costs.tag = Unit_keys.id_tag; count = Gexpr.Lit 1 } ]));
     List.length (List.sort_uniq compare !calls)
   in
   check (Printf.sprintf "a run is one unit (got %d)" (units 0)) (units 0 = 1);
@@ -907,7 +907,7 @@ let () =
        ~unknown_tables:[] ~timed:[] file
        ~register:(fun key (c : Qppm_plan.unit_call) _ ->
          shifts := (key, c.shift) :: !shifts;
-         [ { Layer_walk.tag = Unit_keys.id_tag; count = Gexpr.Lit 1 } ]));
+         [ { Walk_costs.tag = Unit_keys.id_tag; count = Gexpr.Lit 1 } ]));
   check "a shifted walked call moves its units"
     (List.sort compare !shifts
     = List.sort compare

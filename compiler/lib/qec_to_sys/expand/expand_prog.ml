@@ -9,6 +9,8 @@ open Expand_checks
 open Round_helpers
 open Expand_merge
 open Expand_states
+open Window_slots
+open Window_parities
 open Expand_windows
 open Expand_stmt
 open Expand_premise

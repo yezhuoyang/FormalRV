@@ -1,0 +1,9 @@
+; The program `prepare_qec` (`formalrv qec`): its options and the order in which one compile runs the optional
+; rewrites, the lowering and the checks.
+(library
+ (name formalrv_prepare_qec)
+ (libraries formalrv_expr formalrv_syntax formalrv_algebra formalrv_inputs formalrv_qec_admission
+  formalrv_prog_to_qppm formalrv_qppm_to_qec formalrv_qppm_passes)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_algebra -open Formalrv_inputs
+  -open Formalrv_qec_admission -open Formalrv_prog_to_qppm -open Formalrv_qppm_to_qec
+  -open Formalrv_qppm_passes)))

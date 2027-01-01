@@ -23,7 +23,7 @@ let () =
                 c_hi = Lit 9;
               }
           in
-          let recipe = Beverland_psspc.external_synthesis request in
+          let recipe = Psspc_synthesis.external_synthesis request in
           let items = Measurement_lowering.flatten_items recipe in
           let synth = { qubit = Lit 0; kind = Z; reg = Anc; sel = None } in
           let head = List.filteri (fun i _ -> i < 8) items in
@@ -114,7 +114,7 @@ let () =
               prog_body = Some (seq_all [ request; request ]);
             }
           in
-          let transformed, n = Beverland_psspc.delegate_synthesis source in
+          let transformed, n = Psspc_synthesis.delegate_synthesis source in
           check "two symbolic sites share one scoped helper declaration"
             (n = 2 && List.length transformed.gadgets = 1);
           let r1 = Rules1.compile (Code.of_name "surface" 3) transformed in
@@ -134,7 +134,7 @@ let () =
                      [ MeasP ([ factor Z 0 ], control); Cond (control, request); CondNot (control, request) ]);
             }
           in
-          let translated, _ = Beverland_psspc.delegate_synthesis source in
+          let translated, _ = Psspc_synthesis.delegate_synthesis source in
           check "external source measurement guard retains its C record around private helpers"
             (match Option.map Measurement_lowering.flatten_items translated.prog_body with
             | Some [ MeasP (_, dst); Cond (a, Call _); CondNot (b, Call _) ] ->

@@ -42,7 +42,7 @@
    above the other (`Address_separation.geq_by`).  Two times are ordered by their constants when their symbolic
    parts are one, else by `Polynomial_forms.geq`.  An end that reads a count written as a minimum with an arm
    that is a number (a callee's loop of `min(6, m - 6j)` trips, `[x >= 1]*a + [x = 0]*b` with
-   `x = b - a`, the identity proved by `Declared_spans.min_arms`) has a second end with the minimum taken at
+   `x = b - a`, the identity proved by `Presence_bounds.min_arms`) has a second end with the minimum taken at
    that number, where the end grows with it ([raised]); a refusal that still stands names the bound.
 
    Refused as undecided, never accepted: times the provers do not order; supports not shown apart
@@ -337,7 +337,7 @@ let keyed (e : idx) : idx * (string * int) =
   (e, Linear_terms.split e)
 
 (* An end that reads a count written as a minimum.  `[x >= 1]*a + [x = 0]*b` with `x = b - a` is the
-   lesser of a and b (Declared_spans.min_arms proves the identity, under the facts in force), so it is at most
+   lesser of a and b (Presence_bounds.min_arms proves the identity, under the facts in force), so it is at most
    an arm that is a number.  [raised e]: [e] with each such minimum taken at that number where [e] grows
    with it (a sum, a product, the left of a truncated subtraction, the dividend of a division by a
    positive number: all over the naturals), and the minima taken; None when [e] holds none.  A minimum
@@ -347,7 +347,7 @@ let raised (e : idx) : (idx * string) option =
   let rec up e =
     let minimum =
       match e with
-      | Add _ | Mul _ | Sub (Lit 1, _) -> ( try Declared_spans.min_arms e with _ -> None)
+      | Add _ | Mul _ | Sub (Lit 1, _) -> ( try Presence_bounds.min_arms e with _ -> None)
       | _ -> None
     in
     match minimum with

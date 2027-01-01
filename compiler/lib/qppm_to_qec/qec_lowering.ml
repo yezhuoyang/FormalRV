@@ -87,7 +87,7 @@ let compile_with (l : lowering) ?layout code source =
   match l with
   | Chain ->
       Lower_fuse.reset_counts ();
-      Lower_alloc.reset_covers ();
+      Alloc_state.reset_covers ();
       Lower_passes.compile ?layout code source
   | R1 _ -> Rules1.compile ?layout code source
 

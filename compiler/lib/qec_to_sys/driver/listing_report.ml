@@ -41,7 +41,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
   (* the callees' footprints, for a loop of calls as one item *)
   Scope_order.c6_gadgets := file.Sys_ast.gadgets;
   Hashtbl.reset Scope_order.c6_footprints;
-  Hashtbl.reset Trip_order.serial_fits;
+  Hashtbl.reset Serial_loops.fits;
   let rep = Kept_schedule.c6_report in
   rep.Scope_order.ordered <- 0;
   rep.Scope_order.not_compared <- 0;
@@ -66,15 +66,15 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
           if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   K6+C6 %-22s %8.2f s\n%!" u.uname dt)
     i.lasc;
   (* C6, spans: every unit ends within its declared span (design 4.8) *)
-  let sr = { Declared_spans.span_proved = 0; span_not_compared = 0; span_open = [] } in
+  let sr = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
   Declared_spans.c6_spans ~dur ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
-  (match List.rev sr.Declared_spans.span_open with
+  (match List.rev sr.Presence_bounds.span_open with
   | x :: rest when not report_only ->
       refuse "C6 (declared spans) refused: %s%s" x
         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
   | _ -> ());
   (* C6, dependences between the trips of a loop (F32): from the listing alone *)
-  let tr = { Trip_order.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
+  let tr = Trip_order.report () in
   List.iter
     (fun (g : Sys_ast.gadget) ->
       let t0 = Unix.gettimeofday () in
@@ -83,7 +83,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
       if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C6 trips %-22s %8.2f s\n%!" g.Sys_ast.gname dt)
     file.Sys_ast.gadgets;
   Trip_order.c6_trips ~dur tr "program" file.Sys_ast.body;
-  (match List.rev tr.Trip_order.trip_open with
+  (match List.rev tr.Trip_order.conflicts with
   | x :: rest when not report_only ->
       refuse "C6 (dependences between trips) refused: %s%s" x
         (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
@@ -95,12 +95,12 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
       Printf.sprintf
         "C6 trips: %d trip pairs examined (apart in cells or in order in time unless listed), %d loops not \
          compared, %d not proved, %d overlapping loops unverified"
-        tr.Trip_order.trip_pairs tr.Trip_order.trip_not_compared
-        (List.length tr.Trip_order.trip_open)
-        (List.length tr.Trip_order.trip_unverified);
+        tr.Trip_order.pairs tr.Trip_order.not_compared
+        (List.length tr.Trip_order.conflicts)
+        (List.length tr.Trip_order.unverified);
     ]
     (* every overlapping loop the check could not compare: an open obligation, listed in full *)
-    @ List.map (fun m -> "C6 trips unverified: " ^ m) (List.rev tr.Trip_order.trip_unverified)
+    @ List.map (fun m -> "C6 trips unverified: " ^ m) (List.rev tr.Trip_order.unverified)
     @ (if i.lasc = [] then []
        else
          [
@@ -112,18 +112,18 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
         Printf.sprintf
           "C6 spans: %d ends proved within their unit's declared span%s, %d scopes not compared, %d not \
            proved"
-          sr.Declared_spans.span_proved
+          sr.Presence_bounds.span_proved
           (if !Allocation_overlap.c6_point_proved = 0 then ""
            else
              Printf.sprintf " (%d of them at the parameter point only, `point-checks`)"
                !Allocation_overlap.c6_point_proved)
-          sr.Declared_spans.span_not_compared
-          (List.length sr.Declared_spans.span_open);
+          sr.Presence_bounds.span_not_compared
+          (List.length sr.Presence_bounds.span_open);
       ]
     (* report-only mode lists up to 400, as L3 does: the open obligations a prover change is judged on *)
     @ List.filteri
         (fun k _ -> k < if report_only then 400 else 12)
-        (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Declared_spans.span_open))
+        (List.map (fun m -> "C6 span not proved: " ^ m) (List.rev sr.Presence_bounds.span_open))
   in
   (* the round helpers' names are read with the file's codes (a replayed dump has not run P2) *)
   Expand_env.file_codes := if Qec_families.is_multi i.lqec then i.lqec.Qec_ast.codes else [];
@@ -266,29 +266,29 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
            refuse "L3 (record discipline) refused: %s: %s%s" what x
              (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
      in
-     fail "a decode band is not tiled exactly by writes" r.Record_discipline.untiled;
-     fail "syndrome bits are written and read by no decode" r.Record_discipline.undecoded;
-     fail "a decode is not proved to start after its writes" r.Record_discipline.order_open;
+     fail "a decode band is not tiled exactly by writes" r.Record_items.untiled;
+     fail "syndrome bits are written and read by no decode" r.Record_items.undecoded;
+     fail "a decode is not proved to start after its writes" r.Record_items.order_open;
      (* a unit whose own decodes and syndrome writes stay unmatched: refused like an untiled
         decode at the top (its records are not handed to callers, which would only grow them) *)
-     fail "a unit leaves its own decodes and syndrome writes unmatched" r.Record_discipline.unmatched_units;
+     fail "a unit leaves its own decodes and syndrome writes unmatched" r.Record_items.unmatched_units;
      [
        Printf.sprintf
          "L3 record discipline: %d decode bands tiled exactly by writes; the decode starts after its writes: \
           %d proved, %d open; %d decode bands not tiled, %d syndrome writes not decoded, %d units leave \
           records to their callers"
-         r.Record_discipline.tiled r.Record_discipline.order_proved
-         (List.length r.Record_discipline.order_open)
-         (List.length r.Record_discipline.untiled)
-         (List.length r.Record_discipline.undecoded)
-         (List.length r.Record_discipline.open_units);
+         r.Record_items.tiled r.Record_items.order_proved
+         (List.length r.Record_items.order_open)
+         (List.length r.Record_items.untiled)
+         (List.length r.Record_items.undecoded)
+         (List.length r.Record_items.open_units);
      ]
-     @ some "NOT TILED" r.Record_discipline.untiled
-     @ some "NOT DECODED" r.Record_discipline.undecoded
-     @ some "order open" r.Record_discipline.order_open
-     @ some "open unit" r.Record_discipline.open_units
+     @ some "NOT TILED" r.Record_items.untiled
+     @ some "NOT DECODED" r.Record_items.undecoded
+     @ some "order open" r.Record_items.order_open
+     @ some "open unit" r.Record_items.open_units
      (* every unit whose own records stay unmatched (refused above), listed in full *)
-     @ (match r.Record_discipline.unmatched_units with
+     @ (match r.Record_items.unmatched_units with
        | [] -> []
        | l ->
            Printf.sprintf
@@ -297,7 +297,7 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
              (List.length l)
            :: List.map (fun m -> "L3 unmatched unit: " ^ m) (List.rev l))
      @
-     match r.Record_discipline.masked_units with
+     match r.Record_items.masked_units with
      | [] -> []
      | l ->
          [

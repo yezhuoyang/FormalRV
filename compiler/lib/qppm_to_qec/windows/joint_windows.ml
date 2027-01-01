@@ -7,6 +7,7 @@ open Window_operands
 open Window_groups
 open Window_shapes
 open Window_plan
+open Window_ports
 open Window_rewrite
 
 (* `joint-windows`: two loops of a unit side by side *)

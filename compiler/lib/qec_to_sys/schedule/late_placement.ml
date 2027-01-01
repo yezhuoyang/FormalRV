@@ -29,7 +29,7 @@ let move_capacity ctx =
   | _ -> capacity_of ctx.m
 
 let is_round_unit n =
-  Expand_env.is_round_helper n || Expand_windows.is_window_unit n || Expand_lattice.is_lattice_unit n
+  Expand_env.is_round_helper n || Window_slots.is_window_unit n || Lattice_templates.is_lattice_unit n
 
 (* `late-prep`: the rounds that follow a preparation (`Expand_maintenance.reencode`), on a block that
    is no data block *)

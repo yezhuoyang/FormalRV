@@ -18,9 +18,9 @@ let canonical ?pivots nm =
 
 let admitted code pt =
   try
-    ignore (Qec_surgery_certificate.check_part [ code ] pt);
+    ignore (Surgery_parts.check_part [ code ] pt);
     None
-  with Qec_surgery_certificate.Invalid m -> Some m
+  with Surgery_parts.Invalid m -> Some m
 
 let refused_with code pt word =
   let has s sub =
@@ -106,24 +106,26 @@ let () =
   (* the [[468, 36, 20]] code: the three rows of the paper's table for it, at m = gamma_A = 4 and t = 5 *)
   let c36 = canonical ~pivots:[ 0; 1 ] "C36" in
   let b36 = Lp_canonical.block ~name:"LP36" ~d:20 c36 in
-  let window ?(layers = 4) ?(copies = 5) products = Lp_surgery.build ~name:"W" ~layers ~copies b36 products in
+  let window ?(layers = 4) ?(copies = 5) products =
+    Lp_merged_codes.build ~name:"W" ~layers ~copies b36 products
+  in
   List.iter
     (fun (what, products, v, e, c) ->
       let w = window products in
-      let r = Lp_surgery.certify ~d:20 c36 b36 w.Lp_surgery.part in
+      let r = Lp_surgery.certify ~d:20 c36 b36 w.Lp_merged_codes.part in
       check
         (Printf.sprintf "C36 %s: %d vertex checks, %d ancilla qubits, %d flux checks (the paper's table)" what
            v e c)
         (r.Lp_surgery.vertex_checks = v && r.Lp_surgery.ancilla_qubits = e && r.Lp_surgery.flux_checks = c);
       check
         (Printf.sprintf "C36 %s: admitted by the surgery certificate" what)
-        (admitted b36 w.Lp_surgery.part = None);
+        (admitted b36 w.Lp_merged_codes.part = None);
       check (Printf.sprintf "C36 %s: every obligation holds" what) (Lp_surgery.all_hold r);
       (* the printed rows read back as the same part *)
       let text =
         String.concat "\n"
           (("codes:" :: Qec_print.code_lines b36)
-          @ Qec_print.surgery_decl_lines (SPart w.Lp_surgery.part)
+          @ Qec_print.surgery_decl_lines (SPart w.Lp_merged_codes.part)
           @ [ ""; "program[LogicData: 1, c: 0, ancilla: 0] (LP36[1] LogicData):"; "  skip"; "" ])
       in
       let back =
@@ -131,7 +133,7 @@ let () =
       in
       check
         (Printf.sprintf "C36 %s: the part prints and parses to itself" what)
-        (back = Some w.Lp_surgery.part))
+        (back = Some w.Lp_merged_codes.part))
     [
       ("36 single-body Z", List.init 36 (fun i -> [ z i ]), 432, 612, 216);
       ("18 ZZ pairs", List.init 18 (fun i -> [ z (2 * i); z ((2 * i) + 1) ]), 432, 972, 774);
@@ -140,15 +142,15 @@ let () =
   (* a three-body product and single bodies together *)
   let w3 = window [ [ z 0; z 7; x 9 ]; [ x 1 ]; [ z 2 ] ] in
   check "C36 Z0 Z7 X9, X1, Z2: admitted, obligations hold"
-    (admitted b36 w3.Lp_surgery.part = None
-    && Lp_surgery.all_hold (Lp_surgery.certify ~d:20 c36 b36 w3.Lp_surgery.part));
+    (admitted b36 w3.Lp_merged_codes.part = None
+    && Lp_surgery.all_hold (Lp_surgery.certify ~d:20 c36 b36 w3.Lp_merged_codes.part));
 
   (* controls on the generator *)
   let refuses products =
     try
       ignore (window products);
       false
-    with Lp_surgery.Refused _ -> true
+    with Lp_merged_codes.Refused _ -> true
   in
   check "a label in two products is refused" (refuses [ [ z 0; z 1 ]; [ x 1 ] ]);
   check "a Y factor is refused" (refuses [ [ (Qppm_ast.Y, 0) ] ]);
@@ -156,7 +158,7 @@ let () =
 
   (* controls on the certificate and the obligations: one altered row each *)
   let pairs = window (List.init 18 (fun i -> [ z (2 * i); z ((2 * i) + 1) ])) in
-  let pt = pairs.Lp_surgery.part in
+  let pt = pairs.Lp_merged_codes.part in
   let alter f = { pt with prows = f pt.prows } in
   let certify p = Lp_surgery.certify ~d:20 c36 b36 p in
   let rec drop_first pred = function
@@ -212,13 +214,16 @@ let () =
   check "a missing frame row is refused" (refused_with b36 no_by "frame rows incomplete");
   let thin = window ~layers:3 (List.init 36 (fun i -> [ z i ])) in
   check "three layers (below gamma_A = 4): admitted, the theorem's hypothesis fails"
-    (admitted b36 thin.Lp_surgery.part = None && not (Lp_surgery.all_hold (certify thin.Lp_surgery.part)));
+    (admitted b36 thin.Lp_merged_codes.part = None
+    && not (Lp_surgery.all_hold (certify thin.Lp_merged_codes.part)));
   let few = window ~copies:4 (List.init 18 (fun i -> [ z (2 * i); z ((2 * i) + 1) ])) in
   check "four parallel copies (m t = 16 < d = 20): admitted, the theorem's hypothesis fails"
-    (admitted b36 few.Lp_surgery.part = None && not (Lp_surgery.all_hold (certify few.Lp_surgery.part)));
+    (admitted b36 few.Lp_merged_codes.part = None
+    && not (Lp_surgery.all_hold (certify few.Lp_merged_codes.part)));
   let flat = window ~layers:1 ~copies:1 (List.init 36 (fun i -> [ z i ])) in
   check "the unthickened skeleton: admitted, not distance preserving by the theorem"
-    (admitted b36 flat.Lp_surgery.part = None && not (Lp_surgery.all_hold (certify flat.Lp_surgery.part)));
+    (admitted b36 flat.Lp_merged_codes.part = None
+    && not (Lp_surgery.all_hold (certify flat.Lp_merged_codes.part)));
 
   (* the paper's toy code [[100, 26, 4]] (monomial seed, least syndrome weight 2): the merged code of a window
      thickened to m = d / 2 = 2 layers has no logical operator of weight below 4, by exhaustion *)
@@ -237,12 +242,12 @@ let () =
     (no_light_logical ~n:100 ~d:4 hz hx && no_light_logical ~n:100 ~d:4 hx hz);
   List.iter
     (fun (what, products, copies) ->
-      let w = Lp_surgery.build ~kc:20 ~name:"T" ~layers:2 ~copies bt products in
-      let r = Lp_surgery.certify ~d:4 toy bt w.Lp_surgery.part in
+      let w = Lp_merged_codes.build ~kc:20 ~name:"T" ~layers:2 ~copies bt products in
+      let r = Lp_surgery.certify ~d:4 toy bt w.Lp_merged_codes.part in
       check
         (Printf.sprintf "toy %s: admitted, obligations hold (least syndrome weight 2, m = 2)" what)
-        (admitted bt w.Lp_surgery.part = None && Lp_surgery.all_hold r);
-      let n, zs, xs = merged_css bt w.Lp_surgery.part in
+        (admitted bt w.Lp_merged_codes.part = None && Lp_surgery.all_hold r);
+      let n, zs, xs = merged_css bt w.Lp_merged_codes.part in
       check
         (Printf.sprintf
            "toy %s: the merged code on %d qubits has no logical operator of weight below 4 (exhaustive)" what
@@ -254,22 +259,22 @@ let () =
       ("Z1 Z6 Z11", [ [ z 1; z 6; z 11 ] ], 2);
     ];
   (* the same window without thickening has a lighter logical operator: the search separates the two *)
-  let w1 = Lp_surgery.build ~kc:20 ~name:"T1" ~layers:1 ~copies:1 bt [ [ z 0; z 4 ] ] in
-  let n1, zs1, xs1 = merged_css bt w1.Lp_surgery.part in
+  let w1 = Lp_merged_codes.build ~kc:20 ~name:"T1" ~layers:1 ~copies:1 bt [ [ z 0; z 4 ] ] in
+  let n1, zs1, xs1 = merged_css bt w1.Lp_merged_codes.part in
   check "toy Z0 Z4 without thickening: a logical operator of weight below 4 exists"
     (not (no_light_logical ~n:n1 ~d:4 zs1 xs1 && no_light_logical ~n:n1 ~d:4 xs1 zs1));
 
   (* ---- windows over several blocks: a factor on a data block times a factor on the product's own port block ---- *)
-  let sys_admitted code (st : Lp_surgery.star) =
+  let sys_admitted code (st : Lp_merged_codes.star) =
     try
       let views =
         List.map
-          (fun (p : surgery_part) -> (p.pname, Qec_surgery_certificate.check_part [ code ] p))
-          st.Lp_surgery.parts
+          (fun (p : surgery_part) -> (p.pname, Surgery_parts.check_part [ code ] p))
+          st.Lp_merged_codes.parts
       in
-      ignore (Qec_surgery_certificate.check_system views st.Lp_surgery.ssystem);
+      ignore (Surgery_system.check_system views st.Lp_merged_codes.ssystem);
       None
-    with Qec_surgery_certificate.Invalid m -> Some m
+    with Surgery_parts.Invalid m -> Some m
   in
   let whole code can ~d slots st =
     let jc, jp = Lp_surgery.joint (Array.make slots code) st in
@@ -277,27 +282,28 @@ let () =
   in
   (* the three legs of one Toffoli: Z, Z and X of three data labels, each with Z of a port block's label 0 *)
   let legs = [ (z 0, z 0); (z 1, z 0); (x 2, z 0) ] in
-  let star = Lp_surgery.build_star ~kc:36 ~port_kc:36 ~name:"S" ~layers:4 ~copies:5 b36 b36 legs in
+  let star = Lp_merged_codes.build_star ~kc:36 ~port_kc:36 ~name:"S" ~layers:4 ~copies:5 b36 b36 legs in
   let _, _, rs = whole b36 c36 ~d:20 4 star in
   check "C36 star of three products: its parts and its system are admitted" (sys_admitted b36 star = None);
   check
     "C36 star of three products: every obligation of the whole window holds; the four blocks keep 4 * 36 - 3 \
      logical qubits"
-    (Lp_surgery.all_hold rs && rs.Lp_surgery.merged_logicals = 141 && star.Lp_surgery.sextra = []);
+    (Lp_surgery.all_hold rs && rs.Lp_surgery.merged_logicals = 141 && star.Lp_merged_codes.sextra = []);
   let text =
     String.concat "\n"
       (("codes:" :: Qec_print.code_lines b36)
-      @ List.concat_map (fun p -> Qec_print.surgery_decl_lines (SPart p)) star.Lp_surgery.parts
-      @ Qec_print.surgery_decl_lines (SSystem star.Lp_surgery.ssystem)
+      @ List.concat_map (fun p -> Qec_print.surgery_decl_lines (SPart p)) star.Lp_merged_codes.parts
+      @ Qec_print.surgery_decl_lines (SSystem star.Lp_merged_codes.ssystem)
       @ [ ""; "program[LogicData: 1, c: 0, ancilla: 0] (LP36[1] LogicData):"; "  skip"; "" ])
   in
   check "C36 star: the system with its flux rows prints and parses to itself"
     (List.find_map (function SSystem y -> Some y | _ -> None) (Qec_text_input.parse text).fsurgery
-    = Some star.Lp_surgery.ssystem);
+    = Some star.Lp_merged_codes.ssystem);
   let salter f =
     {
       star with
-      Lp_surgery.ssystem = { star.Lp_surgery.ssystem with srows = f star.Lp_surgery.ssystem.srows };
+      Lp_merged_codes.ssystem =
+        { star.Lp_merged_codes.ssystem with srows = f star.Lp_merged_codes.ssystem.srows };
     }
   in
   let is_bridge_face = function SrFlux (_, [], [ _; _; _; _ ]) -> true | _ -> false in
@@ -325,28 +331,31 @@ let () =
               ( o,
                 [],
                 List.sort_uniq compare
-                  (List.map (fun v -> if v = 0 then star.Lp_surgery.bridges - 1 else v) [ a; b; c; d ]) )
+                  (List.map (fun v -> if v = 0 then star.Lp_merged_codes.bridges - 1 else v) [ a; b; c; d ])
+              )
         | r -> r))
   in
   check "C36 star, a flux row on another bridge qubit is refused by the system certificate (A-S2)"
     (sys_admitted b36 wrong_bridge <> None);
   let no_frame = salter (drop_first (function SrBy _ -> true | _ -> false)) in
   check "C36 star, a missing frame row across slots is refused" (sys_admitted b36 no_frame <> None);
-  let few = Lp_surgery.build_star ~kc:36 ~port_kc:36 ~name:"S4" ~layers:4 ~copies:4 b36 b36 legs in
+  let few = Lp_merged_codes.build_star ~kc:36 ~port_kc:36 ~name:"S4" ~layers:4 ~copies:4 b36 b36 legs in
   let _, _, r4 = whole b36 c36 ~d:20 4 few in
   check "C36 star with four bridge copies (m t = 16 < d = 20): admitted, the theorem's hypothesis fails"
     (sys_admitted b36 few = None && not (Lp_surgery.all_hold r4));
   (* on a code with residual pairs each slot's window also measures the residual rows on its column: the system
      lists them as products of that slot alone *)
-  let ts = Lp_surgery.build_star ~kc:20 ~port_kc:20 ~name:"TS" ~layers:2 ~copies:2 bt bt [ (z 0, z 0) ] in
+  let ts =
+    Lp_merged_codes.build_star ~kc:20 ~port_kc:20 ~name:"TS" ~layers:2 ~copies:2 bt bt [ (z 0, z 0) ]
+  in
   let tjc, tjp, tr = whole bt toy ~d:4 2 ts in
-  let nres = List.length ts.Lp_surgery.sextra in
+  let nres = List.length ts.Lp_merged_codes.sextra in
   check "toy star Z0 * Z0: each slot also measures residual rows, listed as products of the system"
     (nres > 0
-    && ts.Lp_surgery.ssystem.smeasures = 1 + nres
-    && List.for_all (fun (_, (_, s)) -> s >= 20) ts.Lp_surgery.sextra
-    && List.exists (fun (sl, _) -> sl = 0) ts.Lp_surgery.sextra
-    && List.exists (fun (sl, _) -> sl = 1) ts.Lp_surgery.sextra);
+    && ts.Lp_merged_codes.ssystem.smeasures = 1 + nres
+    && List.for_all (fun (_, (_, s)) -> s >= 20) ts.Lp_merged_codes.sextra
+    && List.exists (fun (sl, _) -> sl = 0) ts.Lp_merged_codes.sextra
+    && List.exists (fun (sl, _) -> sl = 1) ts.Lp_merged_codes.sextra);
   check "toy star Z0 * Z0: admitted, every obligation of the whole window holds"
     (sys_admitted bt ts = None
     && Lp_surgery.all_hold tr
@@ -361,12 +370,14 @@ let () =
   let unlisted =
     {
       ts with
-      Lp_surgery.ssystem =
+      Lp_merged_codes.ssystem =
         {
-          ts.Lp_surgery.ssystem with
+          ts.Lp_merged_codes.ssystem with
           smeasures = nres;
           srows =
-            drop_first (function SrProduct (j, [ _ ]) -> j = nres | _ -> false) ts.Lp_surgery.ssystem.srows;
+            drop_first
+              (function SrProduct (j, [ _ ]) -> j = nres | _ -> false)
+              ts.Lp_merged_codes.ssystem.srows;
         };
     }
   in
@@ -376,38 +387,38 @@ let () =
   (* ---- a port block with the factors of several products: the ancillas of three fix-ups in one block and a
      fourth product's in a second ---- *)
   let shared = [ (z 4, (0, z 0)); (z 9, (0, z 1)); (x 17, (0, z 2)); (z 30, (1, z 0)) ] in
-  let ports = Lp_surgery.build_ports ~kc:36 ~port_kc:36 ~name:"M" ~layers:2 ~copies:2 b36 b36 shared in
+  let ports = Lp_merged_codes.build_ports ~kc:36 ~port_kc:36 ~name:"M" ~layers:2 ~copies:2 b36 b36 shared in
   let _, _, rp = whole b36 c36 ~d:20 3 ports in
   check
     "C36, four products with two port blocks: three parts (the data's, one port block's three labels, the \
      other's one), admitted"
-    (List.length ports.Lp_surgery.parts = 3 && sys_admitted b36 ports = None);
+    (List.length ports.Lp_merged_codes.parts = 3 && sys_admitted b36 ports = None);
   check
     "C36, four products with two port blocks: the three blocks keep 3 * 36 - 4 logical qubits, no logical \
      operator on the ancilla"
     (rp.Lp_surgery.merged_logicals = 104
     && holds rp "no logical operator on the ancilla"
-    && ports.Lp_surgery.sextra = []);
+    && ports.Lp_merged_codes.sextra = []);
   check
     "C36, four products with two port blocks: product 2 is the third factor of port block 0, product 3 the \
      first of port block 1"
-    (List.mem (SrProduct (2, [ (0, 2); (1, 2) ])) ports.Lp_surgery.ssystem.srows
-    && List.mem (SrProduct (3, [ (0, 3); (2, 0) ])) ports.Lp_surgery.ssystem.srows);
-  let flat = Lp_surgery.build_ports ~kc:36 ~port_kc:36 ~name:"M1" ~layers:1 ~copies:1 b36 b36 shared in
+    (List.mem (SrProduct (2, [ (0, 2); (1, 2) ])) ports.Lp_merged_codes.ssystem.srows
+    && List.mem (SrProduct (3, [ (0, 3); (2, 0) ])) ports.Lp_merged_codes.ssystem.srows);
+  let flat = Lp_merged_codes.build_ports ~kc:36 ~port_kc:36 ~name:"M1" ~layers:1 ~copies:1 b36 b36 shared in
   check "C36, four products with two port blocks, unthickened: four bridge qubits, no flux row, admitted"
-    (flat.Lp_surgery.bridges = 4
-    && (not (List.exists (function SrFlux _ -> true | _ -> false) flat.Lp_surgery.ssystem.srows))
+    (flat.Lp_merged_codes.bridges = 4
+    && (not (List.exists (function SrFlux _ -> true | _ -> false) flat.Lp_merged_codes.ssystem.srows))
     && sys_admitted b36 flat = None);
   let crossed =
     {
       flat with
-      Lp_surgery.ssystem =
+      Lp_merged_codes.ssystem =
         {
-          flat.Lp_surgery.ssystem with
+          flat.Lp_merged_codes.ssystem with
           srows =
             List.map
               (function SrProduct (2, [ d; (1, 2) ]) -> SrProduct (2, [ d; (1, 1) ]) | r -> r)
-              flat.Lp_surgery.ssystem.srows;
+              flat.Lp_merged_codes.ssystem.srows;
         };
     }
   in
@@ -415,11 +426,11 @@ let () =
     (sys_admitted b36 crossed <> None);
   check "a port label in two products is refused"
     (match
-       Lp_surgery.build_ports ~kc:36 ~port_kc:36 ~name:"M2" ~layers:1 ~copies:1 b36 b36
+       Lp_merged_codes.build_ports ~kc:36 ~port_kc:36 ~name:"M2" ~layers:1 ~copies:1 b36 b36
          [ (z 4, (0, z 0)); (z 9, (0, z 0)) ]
      with
     | _ -> false
-    | exception Lp_surgery.Refused _ -> true);
+    | exception Lp_merged_codes.Refused _ -> true);
 
   if !failures > 0 then (
     Printf.printf "%d failure(s)\n" !failures;

@@ -5,7 +5,7 @@ open Unit_forms
 
 (* Plans are DAGs: a node is identified physically. *)
 module Node_key = Hashtbl.Make (struct
-  type t = Layer_walk.execution_plan
+  type t = Walk_costs.execution_plan
 
   let equal = ( == )
   let hash = Hashtbl.hash
@@ -143,10 +143,10 @@ type contents_cache = { calls : (int, int array * int array) Hashtbl.t; mutable 
 
 let new_contents_cache () = { calls = Hashtbl.create 256; ints = 0 }
 
-let rec plan_contents lp shared (p : Layer_walk.execution_plan) =
+let rec plan_contents lp shared (p : Walk_costs.execution_plan) =
   let wires = Hashtbl.create 64 and recs = Hashtbl.create 64 in
   let seen_inst = Hashtbl.create 64 and seen_shared = Hashtbl.create 16 in
-  let rec go (p : Layer_walk.execution_plan) =
+  let rec go (p : Walk_costs.execution_plan) =
     match p with
     | Plan_empty -> ()
     | Plan_charges cs ->
@@ -216,7 +216,7 @@ and shared_contents lp shared id b =
 
 (* The frames a call opens: those of the records its body's own units touch
    (a record of a gadget's frame is touched only by units of its calls). *)
-let body_scopes lp inst_scopes (p : Layer_walk.execution_plan) =
+let body_scopes lp inst_scopes (p : Walk_costs.execution_plan) =
   let of_inst iid =
     match Hashtbl.find_opt inst_scopes iid with
     | Some l -> l
@@ -230,7 +230,7 @@ let body_scopes lp inst_scopes (p : Layer_walk.execution_plan) =
         Hashtbl.add inst_scopes iid !l;
         !l
   in
-  let rec go acc (p : Layer_walk.execution_plan) =
+  let rec go acc (p : Walk_costs.execution_plan) =
     match p with
     | Plan_empty | Plan_shared _ -> acc
     | Plan_charges cs ->

@@ -32,7 +32,7 @@ let () =
   let m = unit lp [ ev ~writes:[| 9 |] "m" [| 0 |] ] [ 0 ] in
   let cheap = unit lp [ ev ~reads:[| 9 |] "cheap" [| 1 |] ] [ 1 ]
   and costly = unit lp [ ev ~reads:[| 9 |] "costly" [| 2 |] ] [ 100 ] in
-  let v = path lp (seq [ charge m; Layer_walk.Plan_envelope (charge cheap, charge costly) ]) in
+  let v = path lp (seq [ charge m; Walk_costs.Plan_envelope (charge cheap, charge costly) ]) in
   check (Printf.sprintf "the worse alternative counts: 100, not 1 (got %d)" v) (v = 100);
 
   (* A record read in a later unit waits for its writer (its write mark). *)
@@ -75,9 +75,9 @@ let () =
   and b = unit lp ~record_id:framed [ ev ~writes:[| 5 |] "measure" [| 1 |] ] [ 10 ]
   and c = unit lp ~record_id:framed [ ev ~reads:[| 5 |] "guard" [| 2 |] ] [ 1 ] in
   check "two calls of a gadget have their own frames: 10, not 20"
-    (path lp (seq [ Layer_walk.Plan_shared (1, charge a); Layer_walk.Plan_shared (2, charge b) ]) = 10);
+    (path lp (seq [ Walk_costs.Plan_shared (1, charge a); Walk_costs.Plan_shared (2, charge b) ]) = 10);
   check "one call's units are ordered by its frame: 11"
-    (path lp (Layer_walk.Plan_shared (3, seq [ charge a; charge c ])) = 11);
+    (path lp (Walk_costs.Plan_shared (3, seq [ charge a; charge c ])) = 11);
 
   (* A run of consecutive records of a frame is one record: a read of one of
      them waits for the run's last write, and another call's run is its own. *)
@@ -93,9 +93,9 @@ let () =
       [ 10; 1 ]
   and r = unit lp ~record_id:run [ ev ~reads:[| 3 |] "guard" [| 2 |] ] [ 1 ] in
   check "a read of a run's record waits for the run: 11"
-    (path lp (Layer_walk.Plan_shared (1, seq [ charge w; charge r ])) = 11);
+    (path lp (Walk_costs.Plan_shared (1, seq [ charge w; charge r ])) = 11);
   check "another call's run is its own: 10"
-    (path lp (seq [ Layer_walk.Plan_shared (2, charge w); Layer_walk.Plan_shared (3, charge r) ]) = 10);
+    (path lp (seq [ Walk_costs.Plan_shared (2, charge w); Walk_costs.Plan_shared (3, charge r) ]) = 10);
 
   (* A gadget that calls itself. The call starts the gadget's frame afresh, so a plan in
      which the outer call uses a record of the frame on both sides of it, one use a write, is
@@ -120,13 +120,13 @@ let () =
   and w6 = unit lp ~record_id:framed [ ev ~writes:[| 6 |] "measure" [| 1 |] ] [ 3 ]
   and r6 = unit lp ~record_id:framed [ ev ~reads:[| 6 |] "guard" [| 3 |] ] [ 1 ]
   and plain = unit lp [ ev "g" [| 4 |] ] [ 5 ] in
-  let inner k = Layer_walk.Plan_shared (k, seq [ charge w6; charge r6 ]) in
+  let inner k = Walk_costs.Plan_shared (k, seq [ charge w6; charge r6 ]) in
   crossed "a record written before the gadget's call of itself and read after it" (fun () ->
-      path lp (Layer_walk.Plan_shared (10, seq [ charge w5; inner 11; charge r5 ])));
+      path lp (Walk_costs.Plan_shared (10, seq [ charge w5; inner 11; charge r5 ])));
   crossed ~first:false ~second:true "a record read before the call and written after it" (fun () ->
-      path lp (Layer_walk.Plan_shared (12, seq [ charge r5; inner 13; charge w5 ])));
+      path lp (Walk_costs.Plan_shared (12, seq [ charge r5; inner 13; charge w5 ])));
   crossed ~second:true "a record written on both sides of the call" (fun () ->
-      path lp (Layer_walk.Plan_shared (14, seq [ charge w5; inner 15; charge w5 ])));
+      path lp (Walk_costs.Plan_shared (14, seq [ charge w5; inner 15; charge w5 ])));
   (* the checker refuses the plan as the generator does, before it reads a certificate *)
   let checker = Unit_forms.create `Check in
   let cw = unit checker ~record_id:framed [ ev ~writes:[| 5 |] "measure" [| 0 |] ] [ 10 ]
@@ -134,29 +134,29 @@ let () =
   and cx = unit checker ~record_id:framed [ ev ~writes:[| 6 |] "measure" [| 1 |] ] [ 3 ] in
   crossed "a record written before the call and read after it, in the checker" (fun () ->
       path checker
-        (Layer_walk.Plan_shared (1, seq [ charge cw; Layer_walk.Plan_shared (2, charge cx); charge cr ])));
+        (Walk_costs.Plan_shared (1, seq [ charge cw; Walk_costs.Plan_shared (2, charge cx); charge cr ])));
   check "each record on one side of the call: 11"
-    (path lp (Layer_walk.Plan_shared (16, seq [ charge w5; charge r5; inner 17; charge w6; charge r6 ])) = 11);
+    (path lp (Walk_costs.Plan_shared (16, seq [ charge w5; charge r5; inner 17; charge w6; charge r6 ])) = 11);
   check "a call inside that uses no record of the frame: 11"
     (path lp
-       (Layer_walk.Plan_shared (18, seq [ charge w5; Layer_walk.Plan_shared (19, charge plain); charge r5 ]))
+       (Walk_costs.Plan_shared (18, seq [ charge w5; Walk_costs.Plan_shared (19, charge plain); charge r5 ]))
     = 11);
   (* the gadget's call of itself inside a call of another gadget *)
   let other r = if r = 7 then Unit_forms.Frame ("Y", 7) else Unit_forms.Program r in
   let y = unit lp ~record_id:other [ ev ~writes:[| 7 |] "measure" [| 5 |] ] [ 2 ] in
   crossed "the call of the gadget itself inside a call of another gadget" (fun () ->
       path lp
-        (Layer_walk.Plan_shared
-           (20, seq [ charge w5; Layer_walk.Plan_shared (21, seq [ charge y; inner 22 ]); charge r5 ])));
+        (Walk_costs.Plan_shared
+           (20, seq [ charge w5; Walk_costs.Plan_shared (21, seq [ charge y; inner 22 ]); charge r5 ])));
   (* a guard on a record of the frame, around the call or after it: what is under the guard
      reads the record *)
-  let guard iid = Layer_walk.Plan_charges [ (Unit_keys.guard_tag, Z.of_int iid) ] in
+  let guard iid = Walk_costs.Plan_charges [ (Unit_keys.guard_tag, Z.of_int iid) ] in
   crossed "a guard around the call on a record written before it" (fun () ->
-      path lp (Layer_walk.Plan_shared (23, seq [ charge w5; Layer_walk.Plan_envelope (guard g5, inner 24) ])));
+      path lp (Walk_costs.Plan_shared (23, seq [ charge w5; Walk_costs.Plan_envelope (guard g5, inner 24) ])));
   crossed "a guard after the call on a record written before it" (fun () ->
       path lp
-        (Layer_walk.Plan_shared
-           (25, seq [ charge w5; inner 26; Layer_walk.Plan_envelope (guard g5, charge plain) ])));
+        (Walk_costs.Plan_shared
+           (25, seq [ charge w5; inner 26; Walk_costs.Plan_envelope (guard g5, charge plain) ])));
   (* two runs of one register that meet are one record to the walk *)
   let lp = Unit_forms.create `Generate in
   let run r =
@@ -177,11 +177,11 @@ let () =
       [ ev ~writes:[| 4 |] "measure" [| 3 |]; ev ~reads:[| 4 |] "guard" [| 3 |] ]
       [ 1; 1 ]
   and x = unit lp ~record_id:run [ ev ~writes:[| 5 |] "measure" [| 4 |] ] [ 1 ] in
-  let inner k = Layer_walk.Plan_shared (k, charge x) in
+  let inner k = Walk_costs.Plan_shared (k, charge x) in
   crossed "a run written before the call and a run that meets it read after" (fun () ->
-      path lp (Layer_walk.Plan_shared (1, seq [ charge w; inner 2; charge r ])));
+      path lp (Walk_costs.Plan_shared (1, seq [ charge w; inner 2; charge r ])));
   check "a run beside it after the call: 11"
-    (path lp (Layer_walk.Plan_shared (3, seq [ charge w; charge r; inner 4; charge beside ])) = 11);
+    (path lp (Walk_costs.Plan_shared (3, seq [ charge w; charge r; inner 4; charge beside ])) = 11);
   (* bands: only a write before the call and a read after it; in a loop the read of the
      third trip comes after the second trip's call, and the first trip's write before it *)
   let lp = Unit_forms.create `Generate in
@@ -197,19 +197,19 @@ let () =
   and r = unit lp ~record_id:band [ ev ~reads:[| 2 |] "frame" [| 1 |] ] [ 1 ]
   and w' = unit lp ~record_id:band [ ev ~writes:[| 3 |] "merge" [| 2 |] ] [ 3 ]
   and r' = unit lp ~record_id:band [ ev ~reads:[| 4 |] "frame" [| 3 |] ] [ 1 ] in
-  let inner k = Layer_walk.Plan_shared (k, seq [ charge w'; charge r' ]) in
+  let inner k = Walk_costs.Plan_shared (k, seq [ charge w'; charge r' ]) in
   crossed "the bits of a band written before the call and read after it" (fun () ->
-      path lp (Layer_walk.Plan_shared (1, seq [ charge w; inner 2; charge r ])));
+      path lp (Walk_costs.Plan_shared (1, seq [ charge w; inner 2; charge r ])));
   check "a band read before the call and written after it: 10"
-    (path lp (Layer_walk.Plan_shared (3, seq [ charge r; inner 4; charge w ])) = 10);
+    (path lp (Walk_costs.Plan_shared (3, seq [ charge r; inner 4; charge w ])) = 10);
   let trip k = seq [ charge r; inner k; charge w ] in
-  let two = path lp (Layer_walk.Plan_shared (5, Layer_walk.Plan_repeat (Z.of_int 2, trip 6))) in
+  let two = path lp (Walk_costs.Plan_shared (5, Walk_costs.Plan_repeat (Z.of_int 2, trip 6))) in
   check
     (Printf.sprintf
        "two trips of read, call, write: each read follows its write with no call between: 20 (got %d)" two)
     (two = 20);
   crossed "three trips of read, call, write" (fun () ->
-      path lp (Layer_walk.Plan_shared (7, Layer_walk.Plan_repeat (Z.of_int 3, trip 8))));
+      path lp (Walk_costs.Plan_shared (7, Walk_costs.Plan_repeat (Z.of_int 3, trip 8))));
 
   (* Past the shared memo's budget the tables of the deepest calls go first: a
      call repeated around many distinct inner calls whose entries fill the memo
@@ -218,9 +218,9 @@ let () =
      call's entry each time it is added, and every call would be walked anew. *)
   let lp = Unit_forms.create `Generate in
   let inner =
-    List.init 60 (fun k -> Layer_walk.Plan_shared (k + 1, charge (unit lp [ ev "g" [| 0; 1 |] ] [ 5 ])))
+    List.init 60 (fun k -> Walk_costs.Plan_shared (k + 1, charge (unit lp [ ev "g" [| 0; 1 |] ] [ 5 ])))
   in
-  let outer = Layer_walk.Plan_shared (1000, seq inner) in
+  let outer = Walk_costs.Plan_shared (1000, seq inner) in
   Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "242";
   let t = path lp (seq (List.init 8 (fun _ -> outer))) in
   Unix.putenv "FORMALRV_HRS_SHARED_MEMO_INTS" "100000000";
@@ -242,7 +242,7 @@ let () =
   let w = unit lp [ ev ~writes:[| 1 |] "measure" [| 0 |] ] [ 5 ]
   and g = unit lp [ ev ~reads:[| 1 |] "guard" [| 1 |] ] [ 3 ] in
   check "10^9 guarded repetitions skipped exactly"
-    (path lp (seq [ charge w; Layer_walk.Plan_repeat (Z.of_int 1_000_000_000, charge g) ]) = 3_000_000_005);
+    (path lp (seq [ charge w; Walk_costs.Plan_repeat (Z.of_int 1_000_000_000, charge g) ]) = 3_000_000_005);
 
   (* Bands: a write is a fresh value and waits for nothing; a read waits for
      every write of the bits it reads in earlier units of the same call. *)
@@ -263,20 +263,20 @@ let () =
   and e = unit lp ~record_id:band [ ev ~reads:[| 4 |] "frame" [| 4 |] ] [ 1 ]
   and f = unit lp ~record_id:band [ ev ~reads:[| 5 |] "frame" [| 5 |] ] [ 1 ] in
   check "a read of part of a band waits for its write: 11"
-    (path lp (Layer_walk.Plan_shared (1, seq [ charge a; charge b ])) = 11);
+    (path lp (Walk_costs.Plan_shared (1, seq [ charge a; charge b ])) = 11);
   check "writes of two bands overlap: 10"
-    (path lp (Layer_walk.Plan_shared (2, seq [ charge a; charge c ])) = 10);
+    (path lp (Walk_costs.Plan_shared (2, seq [ charge a; charge c ])) = 10);
   check "a read waits for every earlier writer of its bits: 11"
-    (path lp (Layer_walk.Plan_shared (3, seq [ charge a; charge d; charge e ])) = 11);
+    (path lp (Walk_costs.Plan_shared (3, seq [ charge a; charge d; charge e ])) = 11);
   check "bits never written order nothing: 10"
-    (path lp (Layer_walk.Plan_shared (4, seq [ charge a; charge f ])) = 10);
+    (path lp (Walk_costs.Plan_shared (4, seq [ charge a; charge f ])) = 10);
   check "another call's bands are its own: 10"
-    (path lp (seq [ Layer_walk.Plan_shared (5, charge a); Layer_walk.Plan_shared (6, charge e) ]) = 10);
+    (path lp (seq [ Walk_costs.Plan_shared (5, charge a); Walk_costs.Plan_shared (6, charge e) ]) = 10);
   let g = unit lp ~record_id:band [ ev ~reads:[| 2 |] "frame" [| 1 |] ] [ 3 ] in
   let w = unit lp ~record_id:band [ ev ~writes:[| 1 |] "merge" [| 0 |] ] [ 5 ] in
   check "10^9 band reads after a write skipped exactly"
     (path lp
-       (Layer_walk.Plan_shared (7, seq [ charge w; Layer_walk.Plan_repeat (Z.of_int 1_000_000_000, charge g) ]))
+       (Walk_costs.Plan_shared (7, seq [ charge w; Walk_costs.Plan_repeat (Z.of_int 1_000_000_000, charge g) ]))
     = 3_000_000_005)
 
 let () =

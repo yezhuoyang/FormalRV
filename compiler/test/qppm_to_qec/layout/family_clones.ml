@@ -117,7 +117,7 @@ let () =
   | _ -> failwith "multi-code layout: a Free gadget reaching a gadget with data wires was not refused");
   (* L4 selection itself: a Free unit refuses a call to a non-Free gadget *)
   let free_env =
-    Lower_passes.selection_env
+    Lower_gadget.selection_env
       ~placements:(fun _ -> Data_footprint.Global)
       ~placement:Data_footprint.Free
       { (Lowering_context.ctx_of_code surface) with Lowering_context.layout = Some lit_two }

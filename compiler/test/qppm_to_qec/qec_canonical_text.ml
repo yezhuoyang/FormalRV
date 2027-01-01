@@ -16,7 +16,7 @@ let replace old next text =
 
 let refused text =
   match Qec_text_input.parse text with
-  | exception Qec_text_input.Error _ -> ()
+  | exception Qec_text_operands.Error _ -> ()
   | _ -> failwith "malformed canonical input accepted"
 
 let source =
@@ -57,9 +57,9 @@ let () =
   in
   for _ = 1 to 1000 do
     let e = term 3 in
-    check "target index round trip" (Qec_text_input.expr (Gexpr.pp e) = e)
+    check "target index round trip" (Qec_text_operands.expr (Gexpr.pp e) = e)
   done;
-  check "power associativity" (Qec_text_input.expr "2^3^2" = Pow (Lit 2, Pow (Lit 3, Lit 2)));
+  check "power associativity" (Qec_text_operands.expr "2^3^2" = Pow (Lit 2, Pow (Lit 3, Lit 2)));
   List.iter
     (fun text ->
       match Resource_expr.parse text with

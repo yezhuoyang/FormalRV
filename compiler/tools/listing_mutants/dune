@@ -1,0 +1,5 @@
+; The mutation controls of the listing checks, a module for each mode; `tools/sysc_listing_mutants` runs them on an
+; example, `test/qec_to_sys/listing_mutant_tests` on small programs.
+(library
+ (name listing_mutants)
+ (libraries formalrv_compile))

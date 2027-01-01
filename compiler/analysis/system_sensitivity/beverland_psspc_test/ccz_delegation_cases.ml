@@ -10,7 +10,7 @@ let rotations = Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 2)
 
 let () =
   let translated, sites =
-    Beverland_psspc.delegate_ccz
+    Psspc_magic_states.delegate_ccz
       (source (seq_all [ core (rotations @ rotations); MeasP ([ factor Z 0 ], { creg = C; cidx = Lit 0 }) ]))
   in
   check "repeated seven-T cores share one external four-T helper"
@@ -38,7 +38,7 @@ let () =
             else r)
           rotations
       in
-      let result, n = Beverland_psspc.delegate_ccz (source (core mutant)) in
+      let result, n = Psspc_magic_states.delegate_ccz (source (core mutant)) in
       check "CCZ recognition refuses changed pair Pauli, register or selector" (n = 0 && result.gadgets = []))
     [
       (fun f -> { f with kind = X });
@@ -60,17 +60,21 @@ let () =
   in
   List.iter
     (fun mutant ->
-      let _, n = Beverland_psspc.delegate_ccz (source mutant) in
+      let _, n = Psspc_magic_states.delegate_ccz (source mutant) in
       check "CCZ delegation refuses correction-only selectors and public outcome records" (n = 0))
     [ selected_correction (core rotations); public_records (core rotations) ];
-  let _, n = Beverland_psspc.delegate_ccz (source (core (Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 1)))) in
+  let _, n = Psspc_magic_states.delegate_ccz (source (core (Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 1)))) in
   check "CCZ recognizer refuses aliased source operands" (n = 0);
   check "external CCZ helper name collision is refused without replacing user code"
-    (match Beverland_psspc.delegate_ccz translated with exception Invalid_argument _ -> true | _ -> false);
+    (match Psspc_magic_states.delegate_ccz translated with
+    | exception Invalid_argument _ -> true
+    | _ -> false);
   List.iter
     (fun source ->
       check "external CCZ cannot capture an unresolved source call"
-        (match Beverland_psspc.delegate_ccz source with exception Invalid_argument _ -> true | _ -> false))
+        (match Psspc_magic_states.delegate_ccz source with
+        | exception Invalid_argument _ -> true
+        | _ -> false))
     [
       source (seq_all [ core rotations; Call ("psspcExternalCCZ", [ Lit 0; Lit 1; Lit 2 ], MapId) ]);
       {
@@ -88,7 +92,7 @@ let () =
   let malformed =
     { translated with gadgets = List.map (fun g -> { g with gbody = Nop }) translated.gadgets }
   in
-  let transport, _, _ = Beverland_psspc.transport_ccz malformed in
+  let transport, _, _ = Psspc_magic_states.transport_ccz malformed in
   check "CCZ transport requires the exact generated helper body"
     (transport ~distinct:[] ~bounds:[]
        ~conjugate:(fun axis -> (false, axis))

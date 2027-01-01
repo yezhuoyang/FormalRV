@@ -62,19 +62,18 @@ let check ~(code : Code.block) (units : unit_ list) : report =
         List.fold_left
           (fun a c ->
             let body =
-              if not c.Expand_windows.wc_layered then None
+              if not c.Window_slots.wc_layered then None
               else
-                match List.find_opt (fun (u : unit_) -> u.uname = c.Expand_windows.wc_unit) units with
+                match List.find_opt (fun (u : unit_) -> u.uname = c.Window_slots.wc_unit) units with
                 | Some u -> Some u.ubody
-                | None ->
-                    mismatch "%s: the window's round unit is not among the units" c.Expand_windows.wc_unit
+                | None -> mismatch "%s: the window's round unit is not among the units" c.Window_slots.wc_unit
             in
-            match (body, Hashtbl.find_opt Expand_windows.window_unit_guards c.Expand_windows.wc_unit) with
+            match (body, Hashtbl.find_opt Window_slots.window_unit_guards c.Window_slots.wc_unit) with
             | Some b, Some guards -> a + check_masked_window guards b c
             | None, Some _ ->
-                mismatch "%s: products under selectors outside `layered-windows`" c.Expand_windows.wc_unit
+                mismatch "%s: products under selectors outside `layered-windows`" c.Window_slots.wc_unit
             | _, None -> a + check_window ?body c)
-          0 !Expand_windows.window_certs);
+          0 !Window_slots.window_certs);
   extractor_rows :=
     Sysc_ir.timed_hook "C2 extractor units" (fun () ->
         List.fold_left (fun a c -> a + check_extractor_unit units c) 0 !Expand_extractor.extractor_certs);

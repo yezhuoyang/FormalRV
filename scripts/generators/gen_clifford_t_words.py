@@ -1,11 +1,11 @@
-"""Generate compiler/lib/qppm_to_qec/clifford_t_words.ml from FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean.
+"""Generate compiler/lib/qppm_to_qec/rotations/clifford_t_words.ml from FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean.
 
 The Lean file holds the kernel-checked Clifford+T words `cert e neg` for rotations by +-pi/2^e,
 4 <= e <= 32, as item codes `8*ax + 2*k + neg` (ax 0 = P, 1 = Q, 2 = Y; k = 1 Pauli, 2 pi/4,
 3 pi/8).  The OCaml module carries the same codes, so the compiler lowers a synthesized rotation
 to exactly the word `ctPolicy` certifies.
 
-Usage: python scripts/generators/gen_clifford_t_words.py [OUTPUT]   (default: compiler/lib/qppm_to_qec/clifford_t_words.ml)
+Usage: python scripts/generators/gen_clifford_t_words.py [OUTPUT]   (default: compiler/lib/qppm_to_qec/rotations/clifford_t_words.ml)
 """
 import hashlib
 import pathlib
@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean"
-TARGET = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "compiler/lib/qppm_to_qec/clifford_t_words.ml"
+TARGET = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "compiler/lib/qppm_to_qec/rotations/clifford_t_words.ml"
 
 text = SOURCE.read_text(encoding="utf-8")
 words = {}

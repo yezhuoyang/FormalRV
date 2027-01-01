@@ -32,7 +32,7 @@ let () =
   let jaxes = [ (false, [ factor Z 0 ]); (false, [ factor Z 1 ]); (false, [ factor X 2 ]) ] in
   check "exact Jones identity call externalizes as Z-control/Z-control/X-target"
     (jt.jones_sites = 1 && name <> jones.gname
-    && actual = Beverland_psspc.external_ccz_axes ~distinct:[] ~bounds:[] jaxes
+    && actual = Psspc_magic_states.external_ccz_axes ~distinct:[] ~bounds:[] jaxes
     && (Ppmc.fold_counts (Ppmc.counts_with [] actual)).magic_t = Lit 4);
   check "Jones externalization is opt-in"
     (Option.map Passes.flat (Beverland_psspc.transform (jsource (jcall js MapId))).transformed.prog_body
@@ -60,7 +60,7 @@ let () =
       jsource (jcall [ Lit 0; Lit 1 ] MapId);
       jsource (jcall js (MapShift (Lit 1)));
     ];
-  let _, _, normalize = Beverland_psspc.transport_ccz ~jones_synthesis:true (jsource Nop) in
+  let _, _, normalize = Psspc_magic_states.transport_ccz ~jones_synthesis:true (jsource Nop) in
   let shadow = ForRange ("a", Lit 0, Lit 2, jcall [ Var "a"; Var "b"; Lit 3 ] MapId) in
   let shadow', n =
     normalize ~distinct:[ (Var "a", Var "b"); (Var "a", Lit 3); (Var "b", Lit 3) ] ~bounds:[] shadow

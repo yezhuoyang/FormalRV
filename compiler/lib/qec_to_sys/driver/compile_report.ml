@@ -33,7 +33,7 @@ let templates ({ code; families; f; _ } : t) (c2 : Merge_checks.report) : string
           (String.concat ", " (List.map (fun (c : Code.block) -> "`" ^ c.Code.name ^ "`") f.Qec_ast.codes)));
     (Printf.sprintf "C2 surgery windows: %d emitted rows of %d round units measure their signed merged rows"
        !Window_templates.window_rows
-       (List.length !Expand_windows.window_certs)
+       (List.length !Window_slots.window_certs)
     ^
     if !Expand_extractor.extractor_certs = [] then ""
     else

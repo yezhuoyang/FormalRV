@@ -63,21 +63,19 @@ let totals ({ data_width; adm; code; families; f; _ } as job : t) (records : Fra
             t_syn = fold (Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is));
           }
         end
-        else if Expand_windows.is_window_unit u.uname then begin
-          (* a surgery window's round unit (Expand_windows.window_unit): its check qubits in its frame, its
+        else if Window_slots.is_window_unit u.uname then begin
+          (* a surgery window's round unit (Window_slots.window_unit): its check qubits in its frame, its
          window-band qubits below `wtop`, a data block of the program's register or an encoded
          ancilla block at `dbase`, outcomes at `cbase`; the absolute ancilla ends are summed (a bound) *)
           let w = widths u.uname in
-          let wu = Hashtbl.find Expand_windows.window_units u.uname in
-          let port =
-            if wu.Expand_windows.wu_port then Add (Var "dbase", Lit wu.Expand_windows.wu_n) else Lit 0
-          in
-          (* an extractor's round unit also names records through its formals (Expand_windows.extractor_unit_records) *)
+          let wu = Hashtbl.find Window_slots.window_units u.uname in
+          let port = if wu.Window_slots.wu_port then Add (Var "dbase", Lit wu.Window_slots.wu_n) else Lit 0 in
+          (* an extractor's round unit also names records through its formals (Window_slots.extractor_unit_records) *)
           let named =
             List.fold_left
               (fun acc (f, k) -> Add (acc, Add (Var f, Lit k)))
               (Lit 0)
-              (Option.value ~default:[] (Hashtbl.find_opt Expand_windows.extractor_unit_records u.uname))
+              (Option.value ~default:[] (Hashtbl.find_opt Window_slots.extractor_unit_records u.uname))
           in
           {
             Sys_ast.t_data = data_width;
@@ -86,8 +84,8 @@ let totals ({ data_width; adm; code; families; f; _ } as job : t) (records : Fra
             t_syn =
               fold
                 (Add
-                   ( (match wu.Expand_windows.wu_bands with
-                     | [] -> Add (Var "cbase", Lit wu.Expand_windows.wu_rows)
+                   ( (match wu.Window_slots.wu_bands with
+                     | [] -> Add (Var "cbase", Lit wu.Window_slots.wu_rows)
                      (* a lattice unit's bands, summed (a bound) *)
                      | bands -> List.fold_left (fun acc (f, k) -> Add (acc, Add (Var f, Lit k))) (Lit 0) bands),
                      Add (Var Sysc_alloc.frame_is, w.Sysc_alloc.w_is) ));

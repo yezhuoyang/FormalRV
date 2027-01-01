@@ -43,9 +43,11 @@ let () =
   let zero = { S.t_data = Lit 0; t_anc = Lit 0; t_c = Lit 0; t_syn = Lit 0 } in
   let op at = S.Op (S.mk ~at ~sites:[ S.site_at S.RAnc (Lit 0) ] (S.Gate1q "H")) in
   let spans (g : S.gadget) =
-    let r = { K.span_proved = 0; span_not_compared = 0; span_open = [] } in
+    let r = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
     K.c6_spans ~dur:(fun _ -> Lit 10) r [ g ];
-    (r.K.span_proved, r.K.span_not_compared, List.length r.K.span_open)
+    ( r.Presence_bounds.span_proved,
+      r.Presence_bounds.span_not_compared,
+      List.length r.Presence_bounds.span_open )
   in
   let unit_ span body =
     { S.gname = "g"; gformals = [ "n"; "d" ]; gspan = span; gbody = S.seq_all body; gtotals = zero }

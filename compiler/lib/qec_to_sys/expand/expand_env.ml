@@ -211,7 +211,7 @@ let port_group_n : (string, int) Hashtbl.t = Hashtbl.create 8
 let cover_groups : (string * string option * string) list ref = ref []
 let unverified : string list ref = ref []
 
-(* A round unit of a lattice merge (`lattice-surgery`, Expand_lattice.expand_lattice_merge): its name, rows a
+(* A round unit of a lattice merge (`lattice-surgery`, Lattice_merges.expand_lattice_merge): its name, rows a
    round, the rows of the product among them, and its bridge sites as offsets from its segment's first
    ancilla qubit (the strip's first, on a strip). *)
 type ltemplate = {

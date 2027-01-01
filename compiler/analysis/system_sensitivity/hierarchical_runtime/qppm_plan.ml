@@ -24,6 +24,8 @@
    passes its caller's plus its shift, and every unit inside is extracted in
    place and moved by it. *)
 open Formalrv_compile
+open Walk_costs
+open Contract_nodes
 open Layer_walk
 
 let fail s = invalid_arg ("qppm plan: " ^ s)
@@ -464,7 +466,7 @@ exception Unit_too_large of string
 type plan = {
   plan : execution_plan;
   unit_gadgets : string list;
-  interpreted : Layer_walk.result;
+  interpreted : Walk_costs.result;
   segments : Qppm_ast.gadget list;
 }
 
@@ -479,7 +481,7 @@ type plan = {
    records are one record, so their record sites place nothing. *)
 let plan ?(decompose = []) ?(split = []) ?(on_segments = fun _ -> ()) ?(fixed_cells = []) ?(no_relocate = [])
     ?(one_record = SS.empty) ~point ~arrays ~unknown_tables ~(timed : string list) (file : Qppm_ast.qppm_file)
-    ~(register : unit_key -> unit_call -> Layer_walk.placement -> Layer_walk.charge list) =
+    ~(register : unit_key -> unit_call -> Contract_nodes.placement -> Walk_costs.charge list) =
   let open Qppm_ast in
   let gadgets = Hashtbl.create 64 in
   List.iter (fun (g : gadget) -> Hashtbl.replace gadgets g.gname g) file.gadgets;
@@ -653,7 +655,7 @@ let plan ?(decompose = []) ?(split = []) ?(on_segments = fun _ -> ()) ?(fixed_ce
   done;
   let as_guard cs =
     List.map
-      (fun (c : Layer_walk.charge) ->
+      (fun (c : Walk_costs.charge) ->
         if c.tag = Unit_keys.id_tag then { c with tag = Unit_keys.guard_tag } else c)
       cs
   in
