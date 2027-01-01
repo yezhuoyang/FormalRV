@@ -114,15 +114,13 @@ let qubits ({ machine; data_width; background_measure; _ } as job : t) : string 
                 match Parameter_point.value pt background_measure with
                 | Some bm -> bm
                 | None ->
-                    refuse
-                      "C6 (machine qubits): the measure qubits %s of the maintained blocks do not evaluate \
-                       at the given point"
+                    refuse "the measure qubits %s of the maintained blocks do not evaluate at the given point"
                       (pp background_measure)
               in
               if dw + bm > q then
                 refuse
-                  "C6 (machine qubits) refused: at the parameter point the data register %s is %d qubits and \
-                   the measure qubits of its maintained blocks %d, together above the machine's %d"
+                  "the program needs more qubits than the machine has: at the given point %s = %d for its \
+                   data and %d to measure the checks of its blocks, and the machine has %d"
                   (pp (fold data_width))
                   dw bm q;
               Printf.sprintf

@@ -291,12 +291,12 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
               Array.iteri
                 (fun i x ->
                   if x > 0 && cap.(i) < max_int && k * x > cap.(i) then
-                    refuse "C6: %s load %d of %d independent trips exceeds the machine's %d"
-                      M.service_names.(i) (k * x) k cap.(i))
+                    refuse "%s load %d of %d independent trips exceeds the machine's %d" M.service_names.(i)
+                      (k * x) k cap.(i))
                 d;
               (match room with
               | Some r when k * priv > r ->
-                  refuse "C6: %d private ancillas of %d independent trips exceed the room %d" (k * priv) k r
+                  refuse "%d private ancillas of %d independent trips exceed the room %d" (k * priv) k r
               | _ -> ());
               incr c6_checked;
               Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (k * x)) d;

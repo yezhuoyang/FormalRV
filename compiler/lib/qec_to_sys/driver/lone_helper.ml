@@ -64,7 +64,7 @@ let compile ({ code; _ } as job : t) (answers : answers) ~(budget : unit_ -> int
   let checks =
     checked_once answers.c2 u (fun u ->
         try Round_templates.check_helper code u
-        with Fragment_simulation.Mismatch m -> refuse "C2 (templates) refused: %s" m)
+        with Fragment_simulation.Mismatch m -> own_check "C2 (templates)" "%s" m)
   in
   let helper = placed job answers u in
   let body, span = Sysc_schedule.unit_ ctx ~budget:(budget helper) helper in

@@ -9,8 +9,8 @@ let check_storage ({ data_width; background_measure; machine; _ } as job : t) : 
   match (eval_at_point job data_width, eval_at_point job background_measure) with
   | Some dw, Some bm when dw + bm > machine.Sysc_machine.qubits ->
       refuse
-        "C6 (machine qubits) refused: the data register (%d qubits) and the measure qubits of its maintained \
-         blocks (%d) are %d qubits, above the machine's %d, before any ancilla is requested"
+        "the program needs more qubits than the machine has: %d for its data and %d to measure the checks of \
+         its blocks, %d together and before any ancilla, and the machine has %d"
         dw bm (dw + bm) machine.Sysc_machine.qubits
   | _ -> ()
 

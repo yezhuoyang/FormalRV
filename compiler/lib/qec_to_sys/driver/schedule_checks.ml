@@ -30,7 +30,8 @@ let idle_cadence (scheduled : (unit_ * (Sys_ast.prog * idx)) list) : int =
   let cadence_checked = ref 0 in
   List.iter
     (fun (c : Expand_maintenance.cadence_cert) ->
-      let what = Printf.sprintf "C6 (idle cadence) refused: in `%s`" c.Expand_maintenance.cc_unit in
+      let refuse fmt = own_check "C6 (idle cadence)" fmt in
+      let what = Printf.sprintf "in `%s`" c.Expand_maintenance.cc_unit in
       let body =
         match
           List.find_opt

@@ -119,8 +119,7 @@ let c6_segment (cap : int array) ~(budget : (int * int) option) (ops : (int * in
           let load = started t - ended t in
           if load > cap.(i) then begin
             let msg =
-              Printf.sprintf "C6: %s load %d at t=%d exceeds the machine's %d" M.service_names.(i) load t
-                cap.(i)
+              Printf.sprintf "%s load %d at t=%d exceeds the machine's %d" M.service_names.(i) load t cap.(i)
             in
             last_over := Some (i, load - cap.(i), msg);
             refuse "%s" msg
@@ -136,7 +135,9 @@ let c6_segment (cap : int array) ~(budget : (int * int) option) (ops : (int * in
       List.iter
         (fun (t, dl) ->
           if dl > 0 && l0 + live t > b then
-            refuse "C6: %d live ancillas at t=%d exceed the budget %d" (l0 + live t) t b)
+            refuse "%d live ancillas at t=%d exceed the %d that the machine and the contract leave"
+              (l0 + live t)
+              t b)
         deltas);
   incr c6_checked
 

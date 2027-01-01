@@ -138,8 +138,8 @@ let solve_report (contract : t) (cost : resources) : report =
         (fun formal actual ->
           if List.exists (mentions formal) local && actual <> Var formal then
             refuse
-              "gadget `%s`: recursive call changes cost parameter `%s`; stationary resource recurrence is \
-               invalid"
+              "gadget `%s` calls itself with another `%s`, and the cost of one level depends on it: only the \
+               depth may change from one call to the next"
               contract.name formal)
         contract.formals args)
     contract.actuals;

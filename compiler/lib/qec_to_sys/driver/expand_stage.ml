@@ -17,7 +17,7 @@ let units ({ code; machine; families; adm; f; _ } : t) : unit_ list =
 let check ({ code; _ } : t) (units : unit_ list) : Merge_checks.report =
   let c2 =
     try timed "C2 templates" (fun () -> Sysc_templates.check ~code units)
-    with Fragment_simulation.Mismatch m -> refuse "C2 (templates) refused: %s" m
+    with Fragment_simulation.Mismatch m -> own_check "C2 (templates)" "%s" m
   in
   (* C2's verdict as soon as it is known: a long compile may end before the report *)
   Printf.eprintf
