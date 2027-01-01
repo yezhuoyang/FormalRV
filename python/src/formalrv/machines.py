@@ -5,7 +5,7 @@ machine for blocks of 25, with more qubits and higher data rates."""
 
 from __future__ import annotations
 
-from dataclasses import fields, replace
+from dataclasses import replace
 
 from .machine import Factory, Machine
 
@@ -37,26 +37,22 @@ EXAMPLE = Machine(
 )
 
 
-PER_BLOCK = {  # what grows with the number of qubits in a block
-    "qubits",
-    "output_qubits",
-    "workspace_qubits",
-    "classical_data_bandwidth",
-    "qubit_routing_bandwidth",
-    "ancilla_bandwidth",
-}
+QUBITS = ("qubits", "output_qubits", "workspace_qubits")
+RATES = ("classical_data_bandwidth", "qubit_routing_bandwidth", "ancilla_bandwidth")
 
 
 def example(block: int) -> Machine:
     """`EXAMPLE` for a code with `block` data qubits: 25 for the surface code at distance 5.
 
-    Its qubits and its data rates grow with the block; its latencies stay.
+    Its qubits and its data rates grow with the block; its latencies stay.  A block of fewer than
+    nine qubits has the data rates of `EXAMPLE`.
     """
 
     def grown(record, **others):
-        names = {one.name for one in fields(record)} & PER_BLOCK
-        sizes = {name: -(-getattr(record, name) * block // 9) for name in names}
-        return replace(record, **sizes, **others)
+        for names, size in ((QUBITS, block), (RATES, max(block, 9))):
+            kept = [name for name in names if hasattr(record, name)]
+            others |= {name: -(-getattr(record, name) * size // 9) for name in kept}
+        return replace(record, **others)
 
     return grown(EXAMPLE, factory=grown(EXAMPLE_FACTORY))
 
