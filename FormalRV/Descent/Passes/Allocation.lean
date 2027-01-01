@@ -492,9 +492,13 @@ def Cursor.trip (σ : Cursor) (v : String) (lo Wa Wm : GExpr) : Cursor :=
 def Cursor.after (σ : Cursor) (lo hi Wa Wm : GExpr) : Cursor :=
   ⟨.add σ.anc (.mul (.sub hi lo) Wa), .add σ.recd (.mul (.sub hi lo) Wm)⟩
 
-/-- Both arms of a branch start at `σ`; the continuation starts past both: `σx + (σy − σ)`. -/
-def Cursor.join (σ σx σy : Cursor) : Cursor :=
-  ⟨.add σx.anc (.sub σy.anc σ.anc), .add σx.recd (.sub σy.recd σ.recd)⟩
+/-- Both arms of a branch start at `σ`; the continuation starts past both: `σx + (σy − σ)`.  After
+an empty arm it starts where the other one ends.  The value is the same (`Cursor.join_eval`), and the
+bound of it over a loop is smaller: `c − c` is bounded by the range of `c`, not by 0. -/
+def Cursor.join (σ : Cursor) (x y : TmplIR) (σx σy : Cursor) : Cursor :=
+  if x.isEmpty then σy
+  else if y.isEmpty then σx
+  else ⟨.add σx.anc (.sub σy.anc σ.anc), .add σx.recd (.sub σy.recd σ.recd)⟩
 
 /-- A loop's pitch for resource `ρ`. -/
 def pitch (ρ : Res) (Wa Wm : GExpr) : GExpr :=
@@ -541,7 +545,7 @@ inductive Alloc : Cursor → Block → TmplIR → QParamPPMAST → Cursor → Pr
   | ite {σ σ₁ σx σy σ' : Cursor} {pend : Block} {blk Tx Ty T : QParamPPMAST} {p : GPred}
       {x y rest : TmplIR}
       (hb : blockAt σ pend = (blk, σ₁)) (hx : Alloc σ₁ [] x Tx σx) (hy : Alloc σ₁ [] y Ty σy)
-      (h : Alloc (σ₁.join σx σy) [] rest T σ') :
+      (h : Alloc (σ₁.join x y σx σy) [] rest T σ') :
       Alloc σ pend (.ite p x y :: rest) (.app blk (.app (.ite p Tx Ty) T)) σ'
   /-- A loop: trip `v` at `σ₁ + (v − lo)·W`.  The one semantic premise, `fit`, says each trip's
   own exit stays inside its slot of width `W`; binder hygiene makes the slots well defined. -/
@@ -567,6 +571,34 @@ theorem Fits.append₃ {L₁ L₂ L₃ : List Nat} {a b c d : Nat} (h₁ : Fits 
     (h₃ : Fits L₃ c d) (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d) :
     Fits (L₁ ++ (L₂ ++ L₃)) a d :=
   Fits.append h₁ (Fits.append h₂ h₃ hbc hcd) hab (le_trans hbc hcd)
+
+/-- An empty body ends where it starts. -/
+theorem Alloc.nil_eval {σ σ' : Cursor} {T : QParamPPMAST} (h : Alloc σ [] [] T σ') (ρ : Res)
+    (aenv : ArrEnv) (env : VarEnv) : (σ'.get ρ).eval env aenv = (σ.get ρ).eval env aenv := by
+  cases h with
+  | done hb =>
+      obtain rfl := congrArg Prod.snd hb
+      cases ρ <;>
+        simp [blockAt, Cursor.get, Block.demand, FormalRV.Core.Symbolic.NExpr.eval]
+
+/-- The continuation of a branch starts at `σx + (σy − σ)`. -/
+theorem Cursor.join_eval {σ σx σy : Cursor} {x y : TmplIR} {Tx Ty : QParamPPMAST}
+    (hx : Alloc σ [] x Tx σx) (hy : Alloc σ [] y Ty σy) (ρ : Res) (aenv : ArrEnv) (env : VarEnv)
+    (hle : (σ.get ρ).eval env aenv ≤ (σy.get ρ).eval env aenv) :
+    ((σ.join x y σx σy).get ρ).eval env aenv =
+      (σx.get ρ).eval env aenv + ((σy.get ρ).eval env aenv - (σ.get ρ).eval env aenv) := by
+  unfold Cursor.join
+  split
+  · rename_i h
+    obtain rfl := List.isEmpty_iff.1 h
+    have := hx.nil_eval ρ aenv env
+    omega
+  · split
+    · rename_i h
+      obtain rfl := List.isEmpty_iff.1 h
+      have := hy.nil_eval ρ aenv env
+      omega
+    · cases ρ <;> simp [Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **The allocation theorem.**  In every execution, the ancilla sites a P6-allocated program
 prepares — and the outcome records it writes — are pairwise distinct and lie in `[⟦σ⟧, ⟦σ'⟧)`;
@@ -631,16 +663,13 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
       refine ⟨?_, le_trans hB.2 (le_trans hP.2 (le_trans hTb' hT'))⟩
       simpa [claims, List.append_assoc] using
         Fits.append₃ hB.1 hPB hT hB.2 (le_trans hP.2 hTb') hT'
-  | @ite σ σ₁ σx σy σ' pend blk Tx Ty T p x y rest hb _ _ _ ihx ihy ih =>
+  | @ite σ σ₁ σx σy σ' pend blk Tx Ty T p x y rest hb hx hy _ ihx ihy ih =>
       intro env
       have hB := blockAt_fits' (ρ := ρ) (aenv := aenv) (env := env) hb
       obtain ⟨hX, hX'⟩ := ihx env
       obtain ⟨hY, hY'⟩ := ihy env
       obtain ⟨hT, hT'⟩ := ih env
-      have hj : ((σ₁.join σx σy).get ρ).eval env aenv =
-          (σx.get ρ).eval env aenv + ((σy.get ρ).eval env aenv - (σ₁.get ρ).eval env aenv) := by
-        cases ρ <;> simp [Cursor.join, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
-      rw [hj] at hT hT'
+      rw [Cursor.join_eval hx hy ρ aenv env hY'] at hT hT'
       have hbr : Fits (if p.eval env aenv then claims ρ aenv Tx env else claims ρ aenv Ty env)
           ((σ₁.get ρ).eval env aenv)
           ((σx.get ρ).eval env aenv + ((σy.get ρ).eval env aenv - (σ₁.get ρ).eval env aenv)) := by

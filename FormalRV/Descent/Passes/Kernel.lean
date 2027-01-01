@@ -44,7 +44,7 @@ def allocI : Cursor → Item Block → Option (QParamPPMAST × Cursor)
         (.app (.parityC v n s p (mAt σ.recd 0)) (.cond (mAt σ.recd 0) r.1), r.2)
   | σ, .ite p x y =>
       match allocL σ [] x, allocL σ [] y with
-      | some rx, some ry => some (.ite p rx.1 ry.1, σ.join rx.2 ry.2)
+      | some rx, some ry => some (.ite p rx.1 ry.1, σ.join x y rx.2 ry.2)
       | _, _ => none
   | σ, .loop κ v lo hi b =>
       match allocL origin [] b with

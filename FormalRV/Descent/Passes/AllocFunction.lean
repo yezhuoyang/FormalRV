@@ -67,7 +67,7 @@ def alloc : Cursor → Block → TmplIR → Option (QParamPPMAST × Cursor)
   | σ, pend, .ite p x y :: rest =>
       match alloc (blockAt σ pend).2 [] x, alloc (blockAt σ pend).2 [] y with
       | some rx, some ry =>
-          (alloc ((blockAt σ pend).2.join rx.2 ry.2) [] rest).map fun r =>
+          (alloc ((blockAt σ pend).2.join x y rx.2 ry.2) [] rest).map fun r =>
             (.app (blockAt σ pend).1 (.app (.ite p rx.1 ry.1) r.1), r.2)
       | _, _ => none
   | σ, pend, .loop κ v lo hi b :: rest =>
@@ -90,11 +90,6 @@ def alloc : Cursor → Block → TmplIR → Option (QParamPPMAST × Cursor)
 theorem blockAt_exit_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (ts : Block) :
     ((blockAt σ ts).2.get ρ).eval env aenv = (σ.get ρ).eval env aenv + Block.demand ts ρ := by
   cases ρ <;> simp [blockAt, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
-
-theorem join_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ σx σy : Cursor) :
-    ((σ.join σx σy).get ρ).eval env aenv =
-      (σx.get ρ).eval env aenv + ((σy.get ρ).eval env aenv - (σ.get ρ).eval env aenv) := by
-  cases ρ <;> simp [Cursor.join, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem after_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (lo hi Wa Wm : GExpr) :
     ((σ.after lo hi Wa Wm).get ρ).eval env aenv =
@@ -225,9 +220,15 @@ theorem alloc_shift : ∀ (V : TmplIR) (σa σb : Cursor) (pend : Block) (Ta Tb 
         have hx := alloc_shift x _ _ [] _ _ xa.2 xb.2 hxa hxb ρ aenv env
         have hy := alloc_shift y _ _ [] _ _ ya.2 yb.2 hya hyb ρ aenv env
         have hr := alloc_shift rest _ _ [] _ _ _ _ hra hrb ρ aenv env
-        rw [join_eval, join_eval] at hr
-        simp only [blockAt_exit_eval] at hx hy hr
-        omega
+        simp only [blockAt_exit_eval] at hx hy
+        unfold Cursor.join at hr
+        split at hr
+        · omega
+        · split at hr
+          · omega
+          · cases ρ <;>
+              simp only [Cursor.get, FormalRV.Core.Symbolic.NExpr.eval] at hx hy hr ⊢ <;>
+              simp only [blockAt, FormalRV.Core.Symbolic.NExpr.eval] at hx hy hr ⊢ <;> omega
   | .loop κ v lo hi b :: rest, σa, σb, pend, Ta, Tb, σa', σb', ha, hb, ρ, aenv, env => by
       simp only [alloc] at ha hb
       cases hf : alloc origin [] b with

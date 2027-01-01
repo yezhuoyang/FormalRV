@@ -9,10 +9,11 @@ import FormalRV.Descent.Passes.Printed
 every pair this check asks that Lean's readers take both files, and that the rules in Lean
 (`compileK`) give the same `.qppm`: then a theorem about the rules is about the compiled file.
 
-Three constructs have no rule in `compileK`, and the units that use them are counted and not
+Four constructs have no rule in `compileK`, and the units that use them are counted and not
 compared: a call under `ctrl` and a placement that is no shift, for which the compiler makes a copy
-of the gadget (`!ctl!g`, `!at0!g`), and a loop variable that hides another name, which it renames
-(`__v`). One construct has no `Circ`: the inverse of a gadget with an `Rz`.
+of the gadget (`!ctl!g`, `!at0!g`), a gate with many controls, for which it adds a wire to the
+program, and a loop variable that hides another name, which it renames (`__v`). One construct has
+no `Circ`: the inverse of a gadget with an `Rz`.
 
 Run: lake build nexpr_canon
      dune exec --root compiler test/fuzz/fuzz.exe -- --count 300 --write DIR
@@ -66,6 +67,11 @@ def compareUnit (name : String) (source : Circ) (target : QParamPPMAST) : Verdic
     else if usesNewName target then .noRule
     else .fault s!"`{name}`: the rules in Lean give another .qppm"
 
+/-- Did the compiler add wires to the program?  Then every record has another number, because the
+records are numbered from the last wire on. -/
+def takesMoreWires (source target : GExpr) : Bool :=
+  GExpr.canonOrSelf source != GExpr.canonOrSelf target
+
 /-- Compare the main program and every gadget, the inverses included. -/
 def compareFiles (source target : String) : List Verdict :=
   match FormalRV.QParamSpec.ProgParser.parseFile source, Parser.parseFile target with
@@ -80,7 +86,9 @@ def compareFiles (source target : String) : List Verdict :=
       let bodyOf (name : String) : Option Circ :=
         let body (n : String) := (f.env.find? (·.name == n)).map (·.body)
         if isRev name then (body (dropRev name)).map Circ.reverse else body name
-      compareUnit "program" f.prog g.prog :: g.gadgets.map fun gadget =>
+      let program :=
+        if takesMoreWires f.qubits g.qubits then .noRule else compareUnit "program" f.prog g.prog
+      program :: g.gadgets.map fun gadget =>
         match bodyOf gadget.name with
         | some source => compareUnit gadget.name source gadget.body
         | none =>
