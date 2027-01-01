@@ -51,11 +51,10 @@ pull request, and the tests of each area that the change touches (`.github/chang
 | `regenerate_paper_listings.py` | Compile fresh paper `.sysprog` listings with the current compiler (a candidate, not a result) |
 | `checks/check_perf_equivalence.py` | Same verdicts and listings before and after a VM or compiler speed change |
 | `checks/invalidate_stale_program_reads.py` | Lean modules whose build is older than a program file they read |
-| `artifact_checks/` | Every expression of a stage artifact is canonical; a `codes:` catalog is valid over GF(2) |
 | `validation/check_qec_resource_model.py` | The large-matrix half of `FormalRV/QParamQEC/ResourceModel.lean` |
 | `machine_admission/` | Static admission of a machine point (`admission.py`) and the schedule's span (`span_expr.py`), with tests on toy fixtures |
 | `vm_audits/` | Paper-input audits that the Python tests in `ftq_vm/` import |
-| [`cliffordt/`](cliffordt/README.md), [`noise/`](noise/README.md) | Clifford+T word certificates and their independent checks; the logical-noise counts of a `.qppm` |
+| [`cliffordt/`](cliffordt/README.md) | Clifford+T word certificates and their independent checks |
 | `download_arxiv_latex_sources.sh` | Fetch the audited papers' arXiv sources into `Library/`, which is not tracked |
 
 ## Generators of tracked files
