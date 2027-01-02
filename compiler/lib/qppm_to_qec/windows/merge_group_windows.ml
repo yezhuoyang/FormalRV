@@ -16,7 +16,7 @@ open Window_ports
    product [rounds] times through a cat state and then extracts the merged block; the window runs [rounds] rounds
    of the merged code (kept, deformed and new checks, Surgery_generator) in place of both, and its one-bit record is
    the product. One slot per distinct (family, block) in the factors' order: one slot is a part
-   (Surgery_generator.build), several a bridged or star system (Surgery_generator.generate_system). A read of the
+   (Surgery_generator.build), several a bridged or star system (Surgery_system_generator.generate_system). A read of the
    merge's outcome band (its last two record bits) anywhere in the unit reads the window's bit instead; a group
    whose other record bits are read, or whose records are not literal, stays serial. Bands come from the unit's
    tail as in the orbit mode. Not trusted: Qec_surgery_certificate checks every window. *)
@@ -164,7 +164,7 @@ let gshape (env : genv) (slots : (Code.block * (Qppm_ast.pkind * int) list) list
                 }
             | _ ->
                 let w =
-                  Surgery_generator.generate_system ~name codes
+                  Surgery_system_generator.generate_system ~name codes
                     [ List.concat (List.mapi (fun j (_, h) -> List.map (fun (l, i) -> (j, l, i)) h) slots) ]
                 in
                 let parts =

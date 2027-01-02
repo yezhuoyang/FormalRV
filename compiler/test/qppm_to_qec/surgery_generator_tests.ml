@@ -166,7 +166,7 @@ let windows_of_one_block () =
 
 (* bridged systems: products across bound blocks; slot s is bound to LogicData[s] *)
 (* the part bound to each slot (slots may share a part: `slot lo..hi PART`) *)
-let slot_parts (w : Surgery_generator.system_window) =
+let slot_parts (w : Surgery_system_generator.system_window) =
   Array.of_list
     (List.concat_map
        (function
@@ -175,7 +175,7 @@ let slot_parts (w : Surgery_generator.system_window) =
          | _ -> [])
        w.bsystem.srows)
 
-let sys_file ?(gadget = false) cn ns (w : Surgery_generator.system_window)
+let sys_file ?(gadget = false) cn ns (w : Surgery_system_generator.system_window)
     (products : (int * Qppm_ast.pkind * int) list list) =
   let decl =
     String.concat "\n"
@@ -212,7 +212,7 @@ let check_sys label cn ns w products =
 (* An oracle that does not share the certificate's argument: the whole merged group on every qubit (data of all
    slots, then each part's ancilla, then the bridges), exactness checked on bits, and the frame checked by
    enumerating every operator in the label span (2^(2k x slots) subsets) that commutes with the products. *)
-let oracle_codes (cs : Code.block array) (w : Surgery_generator.system_window)
+let oracle_codes (cs : Code.block array) (w : Surgery_system_generator.system_window)
     (products : (int * Qppm_ast.pkind * int) list list) =
   let open Surgery_algebra in
   let nslots = Array.length cs in
@@ -400,7 +400,7 @@ let bridged_windows () =
   List.iteri
     (fun i (cn, ns, products) ->
       let w =
-        Surgery_generator.generate_system ~name:(Printf.sprintf "Br%d" i)
+        Surgery_system_generator.generate_system ~name:(Printf.sprintf "Br%d" i)
           (List.init ns (fun _ -> code cn))
           products
       in
@@ -514,7 +514,7 @@ let k = il.k
 
 let sh =
   {
-    Surgery_generator.perm = Array.init il.n (fun q -> Qec_ast.sym_cyc 3 q 1);
+    Part_shift.perm = Array.init il.n (fun q -> Qec_ast.sym_cyc 3 q 1);
     order = 3;
     label =
       Array.init (2 * k) (fun j ->
@@ -594,7 +594,7 @@ let steane = code "Steane"
 let st_codes =
   String.concat "\n" (il_text :: List.filteri (fun i _ -> i >= 8) (String.split_on_char '\n' code_text))
 
-let star_file ~gadget (w : Surgery_generator.system_window) (hub : (Qppm_ast.pkind * int) list) =
+let star_file ~gadget (w : Surgery_system_generator.system_window) (hub : (Qppm_ast.pkind * int) list) =
   let t = List.length hub in
   let decl =
     String.concat "\n"
@@ -660,7 +660,7 @@ let star_windows () =
       let products = List.mapi (fun j (l, x) -> [ (0, l, x); (j + 1, Qppm_ast.Z, 0) ]) hub in
       let cs = Array.init (t + 1) (fun s -> if s = 0 then il else steane) in
       let w =
-        Surgery_generator.generate_system
+        Surgery_system_generator.generate_system
           ~shift:(fun s -> if s = 0 then Some sh else None)
           ~name:(Printf.sprintf "St%d" i) (Array.to_list cs) products
       in

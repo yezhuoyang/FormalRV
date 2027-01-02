@@ -201,4 +201,4 @@ let declared_seed_pair_provider ~name family ~left:(la, li) ~right:(ra, ri) =
   (* Reuse the ordinary serializer and declarations reader; never publish the
      packed algebra code as a replacement for the two participating slots. *)
   ignore (C.checked_catalog ~surgery:(List.map (fun p -> SPart p) parts @ [ SSystem bsystem ]) [ code ]);
-  ({ Surgery_generator.parts; bsystem }, g)
+  ({ Surgery_system_generator.parts; bsystem }, g)

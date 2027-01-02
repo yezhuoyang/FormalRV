@@ -39,7 +39,7 @@ type env = {
   code : Code.block;
   port_code : Code.block option;
   orbits : Surgery_windows.orbits;
-  shift : Surgery_generator.shift;
+  shift : Part_shift.t;
   data : string;
   wires : int;
       (* wires a data block holds (Lowering_context.data_per_block): the code's k unless laid out narrower *)
@@ -254,7 +254,7 @@ let shape_of env letter labels (port : (Qppm_ast.pkind * int) option) : shape =
             in
             let t = List.length labels in
             let w =
-              Surgery_generator.generate_system
+              Surgery_system_generator.generate_system
                 ~shift:(fun s -> if s = 0 then Some env.shift else None)
                 ~name
                 (env.code :: List.init t (fun _ -> pc))

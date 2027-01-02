@@ -278,7 +278,7 @@ let () =
             Pinnacle_seeds.declared_seed_pair_provider ~name family ~left:(la, li) ~right:(ra, ri)
           in
           let open Qec_ast in
-          let parts = window.Surgery_generator.parts and system = window.bsystem in
+          let parts = window.Surgery_system_generator.parts and system = window.bsystem in
           require "two-slot provider retains two original-code parts"
             (List.length parts = 2 && List.for_all (fun p -> p.pcode = code.name) parts);
           require "GB254 matching retains all part edges and global cycles"

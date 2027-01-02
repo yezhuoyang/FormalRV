@@ -11,7 +11,7 @@ let gadget_report (g : Pinnacle_code.seed_gadget) =
   let ps p =
     Code.oper_of_word
       (String.init g.code.n (fun q ->
-           match Surgery_generator.letter_at p q with
+           match Surgery_algebra.letter_at p q with
            | None -> 'I'
            | Some Qppm_ast.X -> 'X'
            | Some Qppm_ast.Y -> 'Y'
