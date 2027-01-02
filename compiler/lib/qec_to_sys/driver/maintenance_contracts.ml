@@ -5,11 +5,18 @@
 open Gexpr
 open Sysc_ir
 
+(** What the VM charges for one maintained block of a code: the base contract's load and every phase's. *)
+type load = {
+  code_name : string;
+  block_qubits : int;
+  services : int array;
+  measure_qubits : int;
+  data_blocks : idx option; (* the code's data blocks, in a file of several codes *)
+}
+
 type t = {
   texts : string list;
-      (* per maintained code, its block size, the load and the measure qubits the VM charges for one block (the base
-     contract's and every phase's), and its data blocks *)
-  loads : (string * int * int array * int * idx option) list;
+  loads : load list; (* per maintained code *)
   units : (unit_ * (Sys_ast.prog * idx)) list (* the round helpers compiled only for a contract *);
   checks : int; (* C2's checks of them *)
 }
@@ -195,7 +202,8 @@ let of_code ({ machine; derive; one_basis; _ } : Compile_job.t) ctx ~load ?block
                    ^ round_body (helper ph)))
              phases
   in
-  (texts, (c.Code.name, c.Code.n, fst !noted, snd !noted, blocks))
+  let services, measure_qubits = !noted in
+  (texts, { code_name = c.Code.name; block_qubits = c.Code.n; services; measure_qubits; data_blocks = blocks })
 
 let derive ({ maintain; families; code; machine; _ } as job : Compile_job.t) ~keep ~alone ctx boxes scheduled
     : t =
