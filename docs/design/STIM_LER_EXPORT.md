@@ -245,7 +245,7 @@ listing.
   interval.
 - **Merges and readouts.** `sys_stim program` runs them between a preparation and a readout. A destructive
   logical readout is compiled to a readout of every qubit of the block, not only of the logical operator's
-  support (`rest_of_block` in `expand_extract.ml`). With the support alone, one readout error would flip the
+  support (`rest_of_block` in `block_readout.ml`). With the support alone, one readout error would flip the
   logical outcome and no check would see it.
 - **Reaching the target distance.** `sys_stim fit` reads sinter's CSV. Each point gets a rate per round and a
   one-sided Clopper-Pearson upper bound (confidence 0.999 unless stated). Two extrapolations follow: a fit
@@ -278,7 +278,7 @@ schedule keeps the paper's rate under the paper's own rule.
 A fault on a check's ancilla between two of its gates spreads the check's Pauli to the data qubits that the
 ladder has still to reach. When the last two data qubits of a weight-4 check lie along a logical operator of
 the same Pauli, such hooks build that logical from half as many faults. The compiler therefore orders each
-weight-4 face so that its last two sites lie across that logical (`hook_safe` in `expand_checks.ml`). It reads
+weight-4 face so that its last two sites lie across that logical (`Hook_safe.ladders`). It reads
 the tiles and the directions from the code's declaration; a check of another shape keeps its declared order.
 Under `layered-rounds` the two pairs of a face stay apart, and either may go first.
 

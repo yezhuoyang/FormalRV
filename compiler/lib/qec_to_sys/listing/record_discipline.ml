@@ -69,7 +69,7 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
         let w, r = prof "L3" g.S.gname (fun () -> attempt g.S.gname body) in
         let w = l3t "merge_adjacent" (fun () -> merge_adjacent w) in
         (* a callee's leftover `c` writes are not followed: no caller decodes them (an extractor's round unit
-           writes its vertex and flux rows to a record band its caller decodes: Expand_extractor.extractor_unit) *)
+           writes its vertex and flux rows to a record band its caller decodes: Extractor_round_unit) *)
         let w =
           if Expand_env.is_round_helper g.S.gname || Hashtbl.mem Window_slots.extractor_unit_records g.S.gname
           then w

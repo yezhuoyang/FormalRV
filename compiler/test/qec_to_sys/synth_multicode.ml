@@ -86,7 +86,7 @@ let prepare ?layout yoked surface text =
   let src = synth { (Qppm_parse.parse_file text) with Qppm_ast.codes_decl = yoked } in
   let r = Qec_lowering.compile_with Qec_lowering.Chain ?layout surface src in
   check "the program lowers without refusals or drops"
-    (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0);
+    (r.Rules1.refusals = [] && Drops.lost r.Rules1.drops = 0);
   Qec_print.render r.Rules1.file
 
 let staged text =

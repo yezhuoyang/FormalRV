@@ -5,11 +5,24 @@ open Formalrv_compile
 (* A unit: the call of a gadget, or a run of statements with its number. *)
 type unit_key = Unit_gadget of string | Unit_segment of int
 
+let is_run = function Unit_segment _ -> true | Unit_gadget _ -> false
+
 (* A unit with too many events for one event list: a gadget, or a run named `owner#number`. *)
 exception Unit_too_large of string
 
 (* The program's own statements, as the owner of runs. *)
 let program_name = "program"
+
+(* The label of a run: its owner and its number. *)
+let run_label owner number = Printf.sprintf "%s#%d" owner number
+let is_run_label label = String.contains label '#'
+
+(* The gadget a label belongs to: the owner of a run, or the gadget itself. *)
+let unit_of_label label =
+  match String.index_opt label '#' with Some i -> String.sub label 0 i | None -> label
+
+(* The gadget in whose frame the unit runs, when that is not its own. *)
+let owner unit label = if is_run unit then Some (unit_of_label label) else None
 
 (* A run that only moves its data: the positions of its data from the lowest
    one, and the value of every other expression. *)

@@ -44,14 +44,8 @@ let check what ok =
     Printf.printf "FAIL %s\n" what)
   else Printf.printf "ok   %s\n" what
 
-let rec stmts = function
-  | Qec_ast.Seq (a, b) -> stmts a @ stmts b
-  | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> stmts b
-  | Qec_ast.Skip -> []
-  | p -> [ p ]
-
 let magics p =
-  List.length (List.filter (function Qec_ast.Stmt (Qec_ast.Magic _) -> true | _ -> false) (stmts p))
+  List.length (List.filter (function Qec_ast.Magic _ -> true | _ -> false) (Qec_ast.statements p))
 
 let () =
   Optional_passes.prefetch_magic.cell := true;

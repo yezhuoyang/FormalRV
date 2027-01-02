@@ -120,10 +120,6 @@ let nest ~(value : idx -> int option) (k : string) (lo : idx) (hi : idx) (body :
 
 let rec apply ~value (p : prog) : prog =
   match p with
-  | Seq _ -> seq_all (List.rev (List.rev_map (apply ~value) (items p)))
   | For (k, lo, hi, body) -> (
       match nest ~value k lo hi body with Some q -> q | None -> For (k, lo, hi, apply ~value body))
-  | Guard (bs, body) -> Guard (bs, apply ~value body)
-  | GuardNot (bs, body) -> GuardNot (bs, apply ~value body)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, apply ~value a)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies (apply ~value) p

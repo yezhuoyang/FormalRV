@@ -30,7 +30,7 @@ let () =
     (fun callee ->
       let result = Rules1.compile (Code.of_name "surface" 1) (source ~callee ~too_wide:false) in
       require "accepted producer and descending consumer"
-        (result.refusals = [] && result.unresolved = [] && Qec_ast.drops_lost result.drops = 0);
+        (result.refusals = [] && result.unresolved = [] && Drops.lost result.drops = 0);
       for n = 0 to 32 do
         let actual = selectors (fun name -> if name = "n" then n else 0) result.file.body in
         let expected =

@@ -52,10 +52,10 @@ let () =
     (not (Sysc_prove.with_split_fuel 0 (fun () -> Sysc_prove.geq (fst goal) (snd goal))));
   check "the fuel is restored after the cut" (!Sysc_prove.split_fuel = None);
   (* a demand of 0 is met by any listing; equal only where the listing folds to 0 *)
-  check "a census against a demand of 0 is more" (Work_demand.zero_demand listing (Lit 0) = Some `More);
+  check "a census against a demand of 0 is more" (Demand_terms.zero_demand listing (Lit 0) = Some `More);
   check "a listing that folds to 0 equals a demand of 0"
-    (Work_demand.zero_demand (Mul (Lit 0, Var "W")) (Mul (Var "W", Lit 0)) = Some `Equal);
-  check "control: a demand that is not 0 is left to the proof" (Work_demand.zero_demand listing demand = None);
+    (Demand_terms.zero_demand (Mul (Lit 0, Var "W")) (Mul (Var "W", Lit 0)) = Some `Equal);
+  check "control: a demand that is not 0 is left to the proof" (Demand_terms.zero_demand listing demand = None);
   (* `census-forms`: pnLoop1's listing form of a presence p = 1 - (1 - y) under a sum,
      1 - ((p - 1) + (1 - (1 - (1 - y)))), is p; the shallow rules do not enter the sum *)
   let y = Sub (Var "pop", Lit 1) in
@@ -73,21 +73,22 @@ let () =
   let x = Mod (Var "pop", Lit 14) in
   let body lits = Mul (p, List.fold_right (fun k a -> Add (Lit k, a)) lits x) in
   check "census form: the listing's body is the demand's"
-    (Work_demand.census_form
+    (Demand_terms.census_form
        (under (Mul (listed, List.fold_right (fun k a -> Add (Lit k, a)) [ 121; 33; 29 ] x)))
-    = Work_demand.census_form (under (body [ 183 ])));
+    = Demand_terms.census_form (under (body [ 183 ])));
   check "control: other literals stay apart"
-    (Work_demand.census_form (under (body [ 121; 33; 28 ])) <> Work_demand.census_form (under (body [ 183 ])));
+    (Demand_terms.census_form (under (body [ 121; 33; 28 ]))
+    <> Demand_terms.census_form (under (body [ 183 ])));
   (* the summands both share cancel, W1*(a + b + S) against W1*a + W1*(b) + W1*S *)
   let s = under (body [ 183 ]) and a = Mul (Var "D", Lit 183) and b = Mul (Sub (Var "D", Lit 2), Lit 427) in
   let l = Mul (Var "W1", Add (Add (a, b), s))
   and d = Add (Add (Mul (Var "W1", a), Mul (Var "W1", b)), Mul (Var "W1", s)) in
-  check "the shared summands cancel to nothing" (Work_demand.cancel_common l d = (Lit 0, Lit 0));
-  (match Work_demand.cancel_common (Add (l, Var "e")) d with
+  check "the shared summands cancel to nothing" (Demand_terms.cancel_common l d = (Lit 0, Lit 0));
+  (match Demand_terms.cancel_common (Add (l, Var "e")) d with
   | Var "e", Lit 0 -> ()
   | _ -> check "a summand of one side only stays" false);
   check "control: a summand of another factor does not cancel"
-    (Work_demand.cancel_common l (Add (Add (Mul (Var "W1", a), Mul (Var "W1", b)), Mul (Var "W2", s)))
+    (Demand_terms.cancel_common l (Add (Add (Mul (Var "W1", a), Mul (Var "W1", b)), Mul (Var "W2", s)))
     <> (Lit 0, Lit 0));
   (* a replay's budget per unit: a passed deadline stops the normal form; none set, nothing stops *)
   let big =

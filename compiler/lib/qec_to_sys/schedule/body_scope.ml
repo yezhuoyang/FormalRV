@@ -10,7 +10,6 @@ open Footprints
 open Packed_items
 open Loop_windows
 open Conflicts
-open Pipelining
 
 type t = {
   ctx : ctx;

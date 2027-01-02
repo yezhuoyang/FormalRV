@@ -65,7 +65,7 @@ let run ?(guard = false) c ~owner ~scope statements =
   let body = Qppm_exprs.body ~one_record ~unknown_tables:c.v.unknown_tables p in
   let r = Unit_variables.run c.v ~owner ~scope body in
   let id = List.length c.made + 1 in
-  let name = Printf.sprintf "%s#%d" owner id in
+  let name = Unit_keys.run_label owner id in
   let names = Unit_variables.run_names r in
   c.made <- { gname = name; gparams = names; gbody = p } :: c.made;
   let data = Qppm_exprs.qubit_exprs p in

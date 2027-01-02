@@ -39,7 +39,6 @@ let unsupported fmt = Printf.ksprintf (fun s -> raise (Unsupported s)) fmt
 
 (* Keys: what a statement touches. *)
 
-let lit e = match fold e with Lit n -> Some n | _ -> None
 let key_idx e = pp (fold e)
 
 (* A key is a name (a block, a merged region) or an interval of one register
@@ -108,7 +107,7 @@ let rec sel_keys = function
 
 (* A selector indexed by a parity's binder: one key set per value. *)
 let binder_sel_keys v n sel =
-  match (lit n, sel) with
+  match (literal n, sel) with
   | Some n, SelBits (r, band, d) ->
       List.concat
         (List.init n (fun i ->
@@ -172,8 +171,6 @@ type unit_ = {
   index : int;
 }
 
-let rec flatten = function Skip -> [] | Seq (a, b) -> flatten a @ flatten b | p -> [ p ]
-
 (* Right-nested, as R1 emits: a read then a reset is Seq (read, Seq (reset, _)). *)
 let rec seq_of = function [] -> Skip | [ p ] -> p | p :: ps -> Seq (p, seq_of ps)
 
@@ -203,10 +200,10 @@ let frames_of_guard sels body =
   List.map
     (function
       | Stmt (CondFrame (inner, t)) -> Some (sels @ inner, t) | Stmt (Frame t) -> Some (sels, t) | _ -> None)
-    (flatten body)
+    (items body)
 
 let units_of ~(hoisted : prog -> bool) (p : prog) : unit_ list =
-  let items = pair_up (flatten p) in
+  let items = pair_up (items p) in
   let out = ref [] and cur = ref None and n = ref 0 and cur_resets = ref [] in
   let push ?(kind = Quantum None) ?(resets = []) stmts =
     incr n;
@@ -376,7 +373,7 @@ let anticommute (a : ltarget) (b : ltarget) =
 type value = VBit of csel | VXor of value list | VAnd of value list
 
 let band_within (inner : band) (outer : band) =
-  match (lit inner.lo, lit inner.hi, lit outer.lo, lit outer.hi) with
+  match (literal inner.lo, literal inner.hi, literal outer.lo, literal outer.hi) with
   | Some a, Some b, Some c, Some d -> c <= a && b <= d && a < b
   | _ -> fold inner.lo = fold outer.lo && fold inner.hi = fold outer.hi
 
@@ -641,9 +638,9 @@ let rewrite_exporting ~(hoisted : prog -> bool) ~(fresh_bits : int) ?(binder = "
         List.fold_left
           (fun m s ->
             let rec hi = function
-              | Stmt (MergeOp (_, Some mb)) -> ( match lit mb.mout.hi with Some h -> h | None -> 0)
+              | Stmt (MergeOp (_, Some mb)) -> ( match literal mb.mout.hi with Some h -> h | None -> 0)
               | Stmt (MeasLogical (_, b) | ParityRec (_, _, _, _, b) | Decode (_, Some (CRec, b))) -> (
-                  match lit b.hi with Some h -> h | None -> 0)
+                  match literal b.hi with Some h -> h | None -> 0)
               | Seq (a, c) -> max (hi a) (hi c)
               | Guard (_, c) -> hi c
               | _ -> 0

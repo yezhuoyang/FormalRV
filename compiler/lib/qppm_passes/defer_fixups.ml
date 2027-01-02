@@ -30,34 +30,32 @@ let exact env e = match Pending_release.range env e with lo, Some hi when lo = h
    What stays under the guard: the Pauli frames, which cost nothing. *)
 let fixup = function
   | MeasP ([ { reg = Q; kind = Z; qubit = t; _ } ], site) :: Cond (guard, body) :: rest
-    when guard.creg = site.creg && Phase_grid.same_expr guard.cidx site.cidx -> (
+    when guard.creg = site.creg && Gexpr.same_index guard.cidx site.cidx -> (
       let x_on = function FrameP [ { reg = Q; kind = X; qubit; _ } ] -> Some qubit | _ -> None in
-      let items = Phase_grid.list_of body in
-      let items, reset =
-        match List.rev items with
-        | last :: front when match x_on last with Some q -> Phase_grid.same_expr q t | None -> false ->
+      let parts = items body in
+      let parts, reset =
+        match List.rev parts with
+        | last :: front when match x_on last with Some q -> Gexpr.same_index q t | None -> false ->
             (List.rev front, [ last ])
-        | _ -> (items, [])
+        | _ -> (parts, [])
       in
       let core, conj =
-        match items with
+        match parts with
         | first :: more -> (
             match (x_on first, List.rev more) with
-            | Some w, last :: mid
-              when match x_on last with Some w' -> Phase_grid.same_expr w w' | None -> false ->
+            | Some w, last :: mid when match x_on last with Some w' -> Gexpr.same_index w w' | None -> false
+              ->
                 (List.rev mid, Some w)
-            | _ -> (items, None))
-        | [] -> (items, None)
+            | _ -> (parts, None))
+        | [] -> (parts, None)
       in
       match Fused_two_qubit.match_fused core with
       | Some (Fused_two_qubit.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->
           let other =
             match conj with
             | None -> Some []
-            | Some w when Phase_grid.same_expr w b.qubit ->
-                Some [ FrameP [ { a with kind = Z; sel = None } ] ]
-            | Some w when Phase_grid.same_expr w a.qubit ->
-                Some [ FrameP [ { b with kind = Z; sel = None } ] ]
+            | Some w when Gexpr.same_index w b.qubit -> Some [ FrameP [ { a with kind = Z; sel = None } ] ]
+            | Some w when Gexpr.same_index w a.qubit -> Some [ FrameP [ { b with kind = Z; sel = None } ] ]
             | Some _ -> None
           in
           Option.map
@@ -156,6 +154,6 @@ let apply ~(point : (string * int) list) (f : qppm_file) : qppm_file * report =
                   go (cnd :: read :: before) rest))
       | x :: rest -> go (x :: before) rest
     in
-    { g with gbody = seq_all (go [] (Phase_grid.list_of g.gbody)) }
+    { g with gbody = seq_all (go [] (items g.gbody)) }
   in
   ({ f with gadgets = List.map rewrite f.gadgets }, rep)

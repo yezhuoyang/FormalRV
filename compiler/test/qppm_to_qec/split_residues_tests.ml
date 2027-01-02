@@ -93,7 +93,7 @@ let () =
          ])
   in
   let copied, _ = Split_residues.apply closed in
-  let kept, dropped = Split_residues.close_after ~before:closed copied in
+  let kept, dropped = Superseded_gadgets.drop ~before:closed copied in
   let kept_names = List.map (fun g -> g.gname) kept.gadgets in
   check "after the copies, the original every call of which goes to a copy is left out"
     (dropped = [ "choose" ]);
@@ -122,11 +122,11 @@ let () =
          ])
   in
   let copied, _ = Split_residues.apply orphaned in
-  let kept, dropped = Split_residues.close_after ~before:orphaned copied in
+  let kept, dropped = Superseded_gadgets.drop ~before:orphaned copied in
   let kept_names = List.map (fun g -> g.gname) kept.gadgets in
   check "a gadget no call names keeps the gadget it calls"
     (dropped = [] && List.mem "orphan" kept_names && List.mem "choose" kept_names);
-  let closed_first, _ = Split_residues.close_after ~before:source rewritten in
+  let closed_first, _ = Superseded_gadgets.drop ~before:source rewritten in
   for n = 0 to 7 do
     check
       (Printf.sprintf "the first program, closed after its copies: same trace at n = %d" n)
@@ -153,7 +153,7 @@ let () =
     (List.exists (fun l -> contains l "unrolled by 2 in order") dlog);
   check "descending index: same trace" (run [] descending = run [] dsplit);
   check "descending index: every call goes to a copy (a residue or, in the tail, a literal)"
-    (let cs = Split_residues.calls (Option.get dsplit.prog_body) in
+    (let cs = Qppm_ast.calls (Option.get dsplit.prog_body) in
      cs <> []
      && List.for_all (fun (name, _) -> name <> "choose") cs
      && List.exists (fun (name, _) -> contains name "m_v") cs
@@ -333,18 +333,18 @@ let () =
                 "";
               ])
       in
-      let rel = Split_residues.relevance guarded in
+      let rel = Relevant_formals.of_file guarded in
       List.iter
         (fun (g, p) ->
           check
             ("negative guard address/bound relevance " ^ g ^ "." ^ p)
-            (List.mem 0 (List.assoc p (Hashtbl.find rel g))))
+            (List.mem Relevant_formals.Address (List.assoc p (Hashtbl.find rel.Relevant_formals.marks g))))
         [ ("leaf", "a"); ("span", "b"); ("span", "width") ];
       let rewritten, _ = Split_residues.apply guarded in
       check "negative guards read the same records"
         (run [ ("n", 2); ("base", 2) ] guarded = run [ ("n", 2); ("base", 2) ] rewritten);
       let span =
-        match Split_residues.calls (Option.get rewritten.prog_body) with
+        match Qppm_ast.calls (Option.get rewritten.prog_body) with
         | [ (name, [ Lit 2; Lit 2 ]) ] when name <> "span" -> Option.get (find_gadget rewritten name)
         | _ ->
             check "negative-guard caller specializes" false;
@@ -352,7 +352,7 @@ let () =
       in
       check "negative outer guard survives loop specialization"
         (match span.gbody with CondNot ({ creg = C; cidx = Lit 0 }, _) -> true | _ -> false);
-      let leaves = Split_residues.calls span.gbody in
+      let leaves = Qppm_ast.calls span.gbody in
       check "negative guard retains two ordered nested calls" (List.length leaves = 2);
       List.iter2
         (fun (name, args) wire ->
@@ -410,9 +410,9 @@ let () =
             check "negative window fixture" false;
             Nop
       in
-      let sites = Split_residues.window_sites window.gbody in
+      let sites = Relevant_formals.window_sites window.gbody in
       check "negative guards preserve window candidates, addresses and enclosing bounds"
-        (sites = Split_residues.window_sites positive
+        (sites = Relevant_formals.window_sites positive
         && List.mem (Var "k") sites
         && List.mem (Add (Var "b", Var "i")) sites));
   (* window copies: a short descending loop whose variable reaches a window's address is unrolled in its own
@@ -422,13 +422,13 @@ let () =
   Fun.protect
     ~finally:(fun () ->
       List.iter (fun ((o : Optional_passes.t), v) -> o.cell := v) wsaved;
-      Split_residues.point := [];
-      Split_residues.orbits := None;
-      Split_residues.pins := [])
+      Residue_copies.point := [];
+      Residue_copies.orbits := None;
+      Copy_pins.made := [])
     (fun () ->
       List.iter (fun (o : Optional_passes.t) -> o.cell := true) wopts;
-      Split_residues.point := [ ("n", 1) ];
-      Split_residues.orbits := Some { Surgery_windows.k = 36; ell = 36; nfree = 1 };
+      Residue_copies.point := [ ("n", 1) ];
+      Residue_copies.orbits := Some { Surgery_windows.k = 36; ell = 36; nfree = 1 };
       let levels =
         parse
           (String.concat "\n"
@@ -461,7 +461,7 @@ let () =
               && String.sub g.gname 0 (String.length name + 2) = name ^ "__")
             copied.gadgets
         with
-        | Some g -> List.map (fun (callee, _) -> callee) (Split_residues.calls g.gbody)
+        | Some g -> List.map (fun (callee, _) -> callee) (Qppm_ast.calls g.gbody)
         | None -> []
       in
       let level_of callee = List.find_opt (fun v -> contains callee (Printf.sprintf "s_v%d" v)) [ 0; 1; 2 ] in
@@ -469,7 +469,7 @@ let () =
         (List.map level_of (order "down") = [ Some 2; Some 1; Some 0 ]);
       check "window copies: the copy of the ascending gadget calls them from the bottom up"
         (List.map level_of (order "up") = [ Some 0; Some 1; Some 2 ]));
-  (* the pins of a window copy (Split_residues.attach_pins) name the copy's formals as R1 lowered them: a formal
+  (* the pins of a window copy (Copy_pins.attach) name the copy's formals as R1 lowered them: a formal
      that shadows a program parameter is renamed by the hygiene (`m` -> `qecParamN`), and a pin written with the
      source name would state a fact about the parameter (in CainXu, `numMults = 3029` read as the
      parameter, 606) *)
@@ -493,7 +493,7 @@ let () =
   in
   check "the shadowing formal is renamed" (renamed <> "m");
   let pinned, dropped =
-    Split_residues.attach_pins ~source:shadow ~normalized [ ("leaf", [ ("m", 2); ("gone", 5) ]) ] lowered
+    Copy_pins.attach ~source:shadow ~normalized [ ("leaf", [ ("m", 2); ("gone", 5) ]) ] lowered
   in
   let leaf = List.find (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = "leaf") pinned.Qec_ast.gadgets in
   let pins =
@@ -508,7 +508,7 @@ let () =
   check "no pin names the program parameter" (not (List.mem_assoc "m" pins));
   check "a pin on a formal the gadget does not have is reported" (dropped = [ ("leaf", "gone = 5") ]);
   check "a copy with pins that was not lowered is refused"
-    (match Split_residues.attach_pins ~source:shadow ~normalized [ ("nope", [ ("m", 1) ]) ] lowered with
+    (match Copy_pins.attach ~source:shadow ~normalized [ ("nope", [ ("m", 1) ]) ] lowered with
     | _ -> false
     | exception Failure _ -> true);
   print_endline "split residues: window-copy pins name the lowered formals";

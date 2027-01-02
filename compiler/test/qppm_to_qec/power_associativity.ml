@@ -33,7 +33,7 @@ let () =
   let source = Qppm_parse.parse_file input in
   let result = Rules1.compile (Code.of_name "surface" 1) source in
   require "compilation has no refused or lost operations"
-    (result.refusals = [] && result.unresolved = [] && Qec_ast.drops_lost result.drops = 0);
+    (result.refusals = [] && result.unresolved = [] && Drops.lost result.drops = 0);
   (match result.file.body with
   | Qec_ast.ForRange (_, lo, hi, _) ->
       require "retained loop has 512 iterations"

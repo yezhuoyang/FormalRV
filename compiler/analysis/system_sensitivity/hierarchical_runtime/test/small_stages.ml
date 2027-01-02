@@ -76,7 +76,7 @@ let runtime ?(timed = []) ?(loop_runs = false) ?(decompose = []) ?(shared_calls 
     ?(wide_inputs = false) ?(wide_parity = false) ?(unknown_tables = []) file =
   let lp = Unit_forms.create `Generate in
   lp.marks_key <- marks;
-  (Layer_runtime.qec ~lp ~services ~timed ~loop_runs ~decompose ~shared_calls ~wide_inputs
+  (Qec_runtime.run ~lp ~services ~timed ~loop_runs ~decompose ~shared_calls ~wide_inputs
      ?wide_parity:(if wide_parity then Some 2 else None)
      ~point:[]
      ~arrays:(fun _ _ -> None)
@@ -88,7 +88,7 @@ let runtime ?(timed = []) ?(loop_runs = false) ?(decompose = []) ?(shared_calls 
 let forms_and_placements ?(wide_parity = false) file =
   let lp = Unit_forms.create `Generate in
   ignore
-    (Layer_runtime.qec ~lp ~services ~timed:[]
+    (Qec_runtime.run ~lp ~services ~timed:[]
        ?wide_parity:(if wide_parity then Some 2 else None)
        ~point:[]
        ~arrays:(fun _ _ -> None)

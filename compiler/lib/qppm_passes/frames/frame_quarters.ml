@@ -111,11 +111,8 @@ let sites ?(distinct = []) ?(bounds = []) axes =
               else if
                 not
                   (Ppmc.known_distinct distinct a b
-                  ||
-                  try
-                    Nat_inequality.le ~hyps:bounds ~monus:true (Add (a, Lit 1)) b
-                    || Nat_inequality.le ~hyps:bounds ~monus:true (Add (b, Lit 1)) a
-                  with Gexpr.Refused _ -> false)
+                  || Nat_inequality.le ~hyps:bounds ~monus:true (Add (a, Lit 1)) b
+                  || Nat_inequality.le ~hyps:bounds ~monus:true (Add (b, Lit 1)) a)
               then refuse "symbolic wire separation is unresolved")
           rest;
         check rest
@@ -194,7 +191,7 @@ let family_bases fv (group : quarter list) =
 type member = In of gexpr | Out | Unknown
 
 let member ~bounds b lo hi g =
-  let le a c = try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ -> false in
+  let le = Nat_inequality.le ~hyps:bounds ~monus:true in
   let low = Add (b, lo) and high = Add (b, hi) in
   if le low g && le (Add (g, Lit 1)) high then In (canonical (Sub (g, b)))
   else if le (Add (g, Lit 1)) low || le high g then Out
@@ -235,7 +232,7 @@ let conjugate_family ~distinct ~bounds fv flo fhi group (negative, fs) =
             | Unknown -> raise (Split (Range (x.qubit, b, flo, fhi))))
           bases)
     fs;
-  let le a c = try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ -> false in
+  let le = Nat_inequality.le ~hyps:bounds ~monus:true in
   List.iteri
     (fun i (t, _, _) ->
       List.iteri

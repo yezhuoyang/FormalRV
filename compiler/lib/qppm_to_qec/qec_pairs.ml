@@ -1,6 +1,6 @@
 (* S-ACCX routing pairs in an emitted `.qec`, put in the shape the staged `.sysprog` compiler takes.
    Both `.qppm -> .qec` lowerings apply it: R1 (`Rules1`) to every lowered unit, the pass chain
-   (`Lower_passes.assemble`) to every gadget and the program body.  It lives here
+   (`Lower_passes.compile_prepared`) to every gadget and the program body.  It lives here
    so that the two share one copy. *)
 
 open Qec_ast
@@ -12,7 +12,6 @@ open Qec_ast
    the channel is the same; it is the shape R1's own |AutoCCZ> lowering emits and the staged
    `.sysprog` complementary-readout rule takes.  A program with no such pair is returned unchanged. *)
 let split_qec_pairs (p : prog) : prog =
-  let rec flat = function Seq (a, b) -> flat a @ flat b | Skip -> [] | x -> [ x ] in
   let rec reads acc = function
     | Stmt (MeasLogical (f, bd)) :: Stmt (Decode (r, Some (rg, bd'))) :: rest when bd = bd' ->
         reads ((f, [ Stmt (MeasLogical (f, bd)); Stmt (Decode (r, Some (rg, bd'))) ]) :: acc) rest
@@ -21,7 +20,7 @@ let split_qec_pairs (p : prog) : prog =
   let frame = function Stmt (CondFrame _) -> true | _ -> false in
   let same_port (a : lfactor) (b : lfactor) = { a with lkind = b.lkind } = b in
   let split s s' b1 b2 =
-    let r1, f1 = reads [] (flat b1) and r2, f2 = reads [] (flat b2) in
+    let r1, f1 = reads [] (items b1) and r2, f2 = reads [] (items b2) in
     if
       r1 <> []
       && List.length r1 = List.length r2
@@ -47,9 +46,9 @@ let split_qec_pairs (p : prog) : prog =
     | x :: rest -> descend x :: go rest
     | [] -> []
   and descend = function
-    | Guard (sl, b) -> Guard (sl, seq_all (go (flat b)))
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, seq_all (go (flat b)))
+    | Guard (sl, b) -> Guard (sl, seq_all (go (items b)))
+    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, seq_all (go (items b)))
     | x -> x
   in
-  let q = seq_all (go (flat p)) in
+  let q = seq_all (go (items p)) in
   if !changed then q else p

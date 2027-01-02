@@ -24,7 +24,6 @@ open Qec_ast
 open Gexpr
 
 let enabled () = !(Optional_passes.factory_ancillas.cell)
-let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
 let rebuild = function [] -> Skip | x :: r -> List.fold_left (fun a b -> Seq (a, b)) x r
 let logical_fam = areg_pretty ALogical
 let same (a : idx) (b : idx) = Gexpr.fold a = Gexpr.fold b
@@ -63,31 +62,21 @@ let names_block (p : idx) (s : stmt) : bool =
   | StoreSrc _ -> false
   | _ -> false
 
-let rec prog_names_block (p : idx) (q : prog) : bool =
-  match q with
-  | Skip -> false
-  | Stmt s -> names_block p s
-  | Seq (a, b) -> prog_names_block p a || prog_names_block p b
-  | ForRange (_, _, _, b) | Guard (_, b) -> prog_names_block p b
-  (* a callee's blocks sit at its own base, past the caller's *)
-  | Call _ -> false
+(* a callee's blocks sit at its own base, past the caller's *)
+let prog_names_block (p : idx) (q : prog) : bool = List.exists (names_block p) (statements q)
 
-(* the factors of the body that name block [k]: all on logical 0, or [None] *)
-let rec uses_of (k : idx) (q : prog) : lfactor list option =
-  match q with
-  | Skip | Call _ -> Some []
-  | Stmt s ->
-      let fs = List.filter (fun (f : lfactor) -> f.lfam = logical_fam && same f.patch k) (factors s) in
-      let other_names =
-        match s with
-        | Surgery s -> s.bfam <> None
-        | Alloc (ALogical, _) | PrepState (_, PFresh _) | Magic (_, _, Some _) -> names_block k s
-        | _ -> false
-      in
-      if other_names || List.exists (fun (f : lfactor) -> not (same f.logical (Lit 0))) fs then None
-      else Some fs
-  | Seq (a, b) -> ( match (uses_of k a, uses_of k b) with Some x, Some y -> Some (x @ y) | _ -> None)
-  | ForRange (_, _, _, b) | Guard (_, b) -> uses_of k b
+(* whether the body names block [k] by factors on its logical 0 alone *)
+let on_label_zero (k : idx) (q : prog) : bool =
+  let statement s =
+    (match s with
+    | Surgery s -> s.bfam = None
+    | Alloc (ALogical, _) | PrepState (_, PFresh _) | Magic (_, _, Some _) -> not (names_block k s)
+    | _ -> true)
+    && List.for_all
+         (fun (f : lfactor) -> f.lfam <> logical_fam || (not (same f.patch k)) || same f.logical (Lit 0))
+         (factors s)
+  in
+  List.for_all statement (statements q)
 
 (* the body with block [k]'s factors and surgery blocks read as block [p] *)
 let rename (k : idx) (p : lfactor) (q : prog) : prog =
@@ -139,14 +128,7 @@ let rename (k : idx) (p : lfactor) (q : prog) : prog =
           }
     | x -> x
   in
-  let rec go = function
-    | Skip -> Skip
-    | Stmt s -> Stmt (st s)
-    | Seq (a, b) -> Seq (go a, go b)
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
-    | Guard (s, b) -> Guard (s, go b)
-    | Call _ as c -> c
-  in
+  let rec go = function Stmt s -> Stmt (st s) | p -> map_bodies go p in
   go q
 
 (* the blocks of a magic state's band, when its width is a literal *)
@@ -159,7 +141,7 @@ let count = ref 0
 
 (* one scope: [magic] the blocks a magic state was delivered to, [free] those already read in X, with the
    selector of the outcome *)
-let rec scope (items : prog list) : prog list =
+let rec scope (parts : prog list) : prog list =
   let magic = ref [] and free = ref [] and pending = ref None in
   let forget p = free := List.filter (fun ((f : lfactor), _) -> not (same f.patch p)) !free in
   let touch (q : prog) =
@@ -186,13 +168,13 @@ let rec scope (items : prog list) : prog list =
         q
     | Guard (sels, body) -> (
         let body' =
-          match flatten body with
+          match items body with
           | Stmt (Alloc (ALogical, b)) :: Stmt (PrepState (PSPlus, PFresh b')) :: rest
             when same b.lo b'.lo && same b.hi b'.hi && Gexpr.fold (Sub (b.hi, b.lo)) = Lit 1 -> (
               let rest = rebuild rest in
               touch rest;
-              match (!free, uses_of b.lo rest) with
-              | (p, sel) :: _, Some _ ->
+              match !free with
+              | (p, sel) :: _ when on_label_zero b.lo rest ->
                   incr count;
                   forget p.patch;
                   Some
@@ -212,9 +194,9 @@ let rec scope (items : prog list) : prog list =
         touch q;
         q
   in
-  List.map step items
+  List.map step parts
 
-and rewrite (p : prog) : prog = rebuild (scope (flatten p))
+and rewrite (p : prog) : prog = rebuild (scope (items p))
 
 (* the file, and the number of fix-ups that took a freed block *)
 let apply (f : qec_file) : qec_file * int =

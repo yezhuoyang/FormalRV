@@ -25,7 +25,7 @@ let flush ({ ctx; budget; out; base; seg; live; shadow; sym_open; restore; segme
     let placement = Early_placement.place_all segment items in
     Late_placement.run segment items placement;
     let placed = Array.map2 (fun emit t -> emit t) placement.emit_at placement.start in
-    Array.iteri (fun i v -> unit_peaks.(i) <- max unit_peaks.(i) v) (segment_peaks ());
+    raise_unit_peaks (segment_peaks ());
     note_peak (Option.map (fun l -> l + IM.fold (fun _ v acc -> max acc v) !live_profile 0) live0);
     if !derive_contracts then Segment_contract.derive segment;
     let held = Segment_contract.held_loads segment in
@@ -70,7 +70,7 @@ let barrier ({ out; base; patch; barriers; _ } as scope : t) ?(ledger = false) ?
   (* F82: the statement's decoders over its span (a loop records its own, `loop_at`) *)
   if tracks_holds () && own > 0 then holds := { h_from = start; h_to = !base; h_dec = own } :: !holds;
   if !derive_contracts && !win_depth = 1 then begin
-    (match (lit start, !first_block) with
+    (match (literal start, !first_block) with
     | Some b, None -> first_block := Some b
     | Some b, Some f -> first_block := Some (min f b)
     | None, _ -> ());

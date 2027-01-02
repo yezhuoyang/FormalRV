@@ -26,13 +26,12 @@ let requests () = !(Optional_passes.prefetch_requests.cell)
 let any_enabled () = enabled () || requests ()
 
 (* the statements of a body in order (sequencing flattened) *)
-let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
 let rebuild = function [] -> Skip | x :: r -> List.fold_left (fun a b -> Seq (a, b)) x r
 let same a b = fold (Sub (a, b)) = Lit 0 && fold (Sub (b, a)) = Lit 0
 
 (* A candidate: (kind, band, the body without the alloc and the magic). *)
 let leading (g : gadget) : (magic_kind * band * prog) option =
-  let items = flatten g.gbody in
+  let items = items g.gbody in
   let rec split acc = function
     | (Stmt (Alloc _) as a) :: rest -> split (a :: acc) rest
     | Stmt (Magic (k, count, Some b)) :: rest when fold count = Lit 1 ->
@@ -78,7 +77,7 @@ let candidate (g : gadget) : (magic_kind * band * prog) option =
        which the pipeliner reads off the callee (the delivery shape gives a longer pitch) *)
     | Some c -> if enabled () then Some c else None
     | None when requests () ->
-        Option.map (fun (k, b, rest) -> (k, b, rebuild rest)) (split_request (flatten g.gbody))
+        Option.map (fun (k, b, rest) -> (k, b, rebuild rest)) (split_request (items g.gbody))
     | None -> None
 
 (* the logical-ancilla base argument of a call *)
@@ -99,10 +98,7 @@ let rec deliver (table : (string * (formal list * magic_kind * band)) list) (p :
           | Some base ->
               let band = { lo = fold (Add (base, b.lo)); hi = fold (Add (base, b.hi)) } in
               rebuild [ Stmt (Alloc (ALogical, band)); Stmt (Magic (k, Lit 1, Some band)); p ]))
-  | Seq (a, b) -> Seq (deliver table a, deliver table b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, deliver table b)
-  | Guard (sels, b) -> Guard (sels, deliver table b)
-  | Skip | Stmt _ -> p
+  | p -> map_bodies (deliver table) p
 
 (* `prefetch-requests`: a delivery moves up its straight-line block, past the statements since the block's last call.
    Its band is fresh (`split_request`), so they do not touch it; the schedule then lets the request overlap them. *)
@@ -125,17 +121,8 @@ let rec hoist (table : (string * (formal list * magic_kind * band)) list) (p : p
         | x :: rest -> up (hoist table x :: acc) rest
         | [] -> List.rev acc
       in
-      rebuild (up [] (flatten p))
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, hoist table b)
-  | Guard (sels, b) -> Guard (sels, hoist table b)
-  | Skip | Stmt _ | Call _ -> p
-
-(* the names a program calls (`Call` statements) *)
-let rec called acc = function
-  | Call (name, _) -> name :: acc
-  | Seq (a, b) -> called (called acc a) b
-  | ForRange (_, _, _, b) | Guard (_, b) -> called acc b
-  | Skip | Stmt _ -> acc
+      rebuild (up [] (items p))
+  | p -> map_bodies (hoist table) p
 
 let rewrite (f : qec_file) (chosen : string list) : qec_file =
   let cands =
@@ -184,13 +171,13 @@ let apply (f : qec_file) : qec_file * (string * string) list =
   (* only a gadget the .qec itself calls: a gadget invoked otherwise (the rotation items, which the
      staged compiler's word walk calls; Expand_rotations `synthItem`) would lose its request with no
      delivery in its place, and the validator sees no call to check *)
-  let calls = List.fold_left (fun acc g -> called acc g.gbody) (called [] f.body) f.gadgets in
+  let called = List.map fst (List.concat_map calls (f.body :: List.map (fun g -> g.gbody) f.gadgets)) in
   let all =
     List.filter_map
       (fun g ->
         if
           candidate g <> None
-          && List.mem g.gname calls
+          && List.mem g.gname called
           && not (String.length g.gname >= 9 && String.sub g.gname 0 9 = "synthItem")
         then Some g.gname
         else None)

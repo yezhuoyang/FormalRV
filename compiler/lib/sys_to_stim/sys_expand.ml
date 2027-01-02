@@ -382,8 +382,7 @@ let finish ctx =
               s
         in
         Hashtbl.replace slot_of i s;
-        Hashtbl.replace slot_names s
-          (Hashtbl.find ctx.inst_name i :: Option.value ~default:[] (Hashtbl.find_opt slot_names s));
+        Table_lists.add slot_names s (Hashtbl.find ctx.inst_name i);
         s
   in
   let placed = Hashtbl.create 4096 in

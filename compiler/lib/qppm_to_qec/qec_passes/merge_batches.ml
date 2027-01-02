@@ -20,7 +20,6 @@ let enabled () = !(Optional_passes.merge_batches.cell)
 
 type surgery = { target : ltarget; merged : merged_blk; rounds : idx; site : extract_site }
 
-let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
 let rebuild = function [] -> Skip | x :: r -> List.fold_left (fun a b -> Seq (a, b)) x r
 
 (* one complete surgery at the head of a statement list, in the canonical order *)
@@ -168,20 +167,18 @@ let rec rewrite ~protocol ~requires ~(count : int ref) ~loops (p : prog) : prog 
             | x :: rest -> go (x :: acc) rest
             | [] -> List.rev acc))
   in
-  rebuild (go [] (flatten p))
+  rebuild (go [] (items p))
 
 (* the batch templates the file now uses, and only the product templates it still uses *)
 let declarations ~base (f : qec_file) : (string * string * int) list =
   let batches = Hashtbl.create 4 and merges = Hashtbl.create 8 in
-  let rec scan = function
-    | Skip | Call _ -> ()
-    | Stmt (MergeBatch (ts, Some _)) -> Hashtbl.replace batches (List.length ts) ()
-    | Stmt (MergeOp (_, Some m)) -> Hashtbl.replace merges m.mty ()
-    | Stmt _ -> ()
-    | Seq (a, b) ->
-        scan a;
-        scan b
-    | ForRange (_, _, _, b) | Guard (_, b) -> scan b
+  let scan body =
+    List.iter
+      (function
+        | MergeBatch (ts, Some _) -> Hashtbl.replace batches (List.length ts) ()
+        | MergeOp (_, Some m) -> Hashtbl.replace merges m.mty ()
+        | _ -> ())
+      (statements body)
   in
   scan f.body;
   List.iter (fun g -> scan g.gbody) f.gadgets;

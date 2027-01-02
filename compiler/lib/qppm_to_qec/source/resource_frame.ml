@@ -23,6 +23,7 @@ let advance ~(start : t) (widths : t) : t =
   }
 
 let scale n a = map (fun width -> Mul (n, width)) a
+let zero : t = { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 }
 
 type loop = { body : Qec_ast.prog; at : t; finish : t }
 

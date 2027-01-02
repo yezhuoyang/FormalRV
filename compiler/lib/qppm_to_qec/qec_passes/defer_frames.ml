@@ -21,7 +21,6 @@ open Qec_ast
 open Gexpr
 
 let enabled () = !(Optional_passes.defer_frames.cell)
-let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
 let rebuild = function [] -> Skip | x :: r -> List.fold_left (fun a b -> Seq (a, b)) x r
 
 (* what a statement does to logical blocks: Pauli factors it applies or measures, blocks it may change in any way
@@ -266,7 +265,7 @@ let rec split_body (moved : prog -> bool) (p : prog) : prog * prog * bool =
   match p with
   | Skip -> (Skip, Skip, false)
   | Seq _ ->
-      let parts = List.map (split_body moved) (flatten p) in
+      let parts = List.map (split_body moved) (items p) in
       ( rebuild (List.filter (fun x -> x <> Skip) (List.map (fun (a, _, _) -> a) parts)),
         rebuild (List.filter (fun x -> x <> Skip) (List.map (fun (_, b, _) -> b) parts)),
         List.exists (fun (_, _, m) -> m) parts )
@@ -303,9 +302,6 @@ let count = ref 0
 
 let rec rewrite (p : prog) : prog =
   match p with
-  | Skip | Stmt _ | Call _ -> p
-  | Seq (a, b) -> Seq (rewrite a, rewrite b)
-  | Guard (s, b) -> Guard (s, rewrite b)
   | ForRange (v, lo, hi, b) -> (
       let b = rewrite b in
       match defer_loop v lo hi b with
@@ -313,6 +309,7 @@ let rec rewrite (p : prog) : prog =
           incr count;
           Seq (main, tail)
       | None -> ForRange (v, lo, hi, b))
+  | p -> map_bodies rewrite p
 
 (* the file, and the number of loops whose frames moved *)
 let apply (f : qec_file) : qec_file * int =

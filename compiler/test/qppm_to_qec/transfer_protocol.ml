@@ -23,7 +23,7 @@ let compile_case source_text layout_text =
   let aux = Code.resolve ~declared:source.codes_decl selected distance in
   let lowered = Rules1.compile ~layout aux source in
   check "no operation or preparation dropped"
-    (lowered.refusals = [] && lowered.unresolved = [] && Qec_ast.drops_lost lowered.drops = 0);
+    (lowered.refusals = [] && lowered.unresolved = [] && Drops.lost lowered.drops = 0);
   let qec = Qec_text_input.parse (Qec_print.render lowered.file) in
   check "both data families retain physical storage"
     ((Sys_statevector.compile qec).Sys_ast.ftotals.t_data

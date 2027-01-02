@@ -112,10 +112,7 @@ let lower_pass ?plans (c : ctx) (declared : string list) (gs : Qppm_ast.gadget l
                 let stub =
                   recursive_stub plan ~data_family:gc.q_band.fam ~ancilla_family:gc.lanc_band.fam effects
                 in
-                let zero : Recursive_contract.resources =
-                  { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 }
-                in
-                let a0 = a @ [ stub zero ] in
+                let a0 = a @ [ stub Resource_frame.zero ] in
                 let probe =
                   {
                     gc with

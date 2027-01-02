@@ -527,7 +527,7 @@ let register ?(record_id = fun r -> Program r) ?positions lp ~label ~(durations 
       | Local -> ()
       | Run _ as x ->
           let id = intern lp x in
-          Hashtbl.replace groups id (c :: Option.value ~default:[] (Hashtbl.find_opt groups id))
+          Formalrv_compile.Table_lists.add groups id c
       | x -> one := (c, intern lp x) :: !one)
     record_pairs;
   let one = List.sort compare !one in
@@ -559,7 +559,7 @@ let register ?(record_id = fun r -> Program r) ?positions lp ~label ~(durations 
     if single.(i) = single.(i - 1) then fail ("two records of a unit of " ^ label ^ " are named alike")
   done;
   let digest = Digest.string (Marshal.to_string (label, canon, globals, named, runs) []) in
-  let same = Option.value ~default:[] (Hashtbl.find_opt lp.digests digest) in
+  let same = Formalrv_compile.Table_lists.find lp.digests digest in
   let form =
     match
       List.find_opt

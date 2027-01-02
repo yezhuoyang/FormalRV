@@ -1,0 +1,6 @@
+; The runtime of a stage at each layer: its units extracted by the language's own rules and priced by the
+; stage's services. What the three layers share is in layer_prices, unit_table, stage_plan and stage_walk.
+(library
+ (name runtime_layers)
+ (wrapped false)
+ (libraries hierarchical_runtime runtime_plans finite_service_sensitivity formalrv_compile zarith yojson))

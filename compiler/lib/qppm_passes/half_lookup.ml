@@ -21,8 +21,7 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.half_lookup.cell)
-let same = Phase_grid.same_expr
-let list_of = Phase_grid.list_of
+let same = Gexpr.same_index
 let and_name = "halfLookupAnd"
 let release_name = "halfLookupRelease"
 
@@ -54,7 +53,7 @@ let and_template (g : gadget) : gadget option =
       List.find_map
         (function
           | ForRange (i, Lit 1, _, inner) -> (
-              match List.rev (list_of inner) with
+              match List.rev (items inner) with
               | ForRange (s, Lit 1, _, cell) :: _ -> (
                   let sv = Add (Var s, Var pp) in
                   let wires =
@@ -67,12 +66,12 @@ let and_template (g : gadget) : gadget option =
                   with Failure _ -> None)
               | _ -> None)
           | _ -> None)
-        (list_of g.gbody)
+        (items g.gbody)
   | _ -> None
 
 (* The release of one wire inside the release gadget, as a gadget of its three wires and its slot. *)
 let release_template (g : gadget) : gadget option =
-  match (g.gparams, list_of g.gbody) with
+  match (g.gparams, items g.gbody) with
   | [ k; addr; pp; cb ], ForRange (i, Lit 0, _, ForRange (s, Lit 1, _, wire)) :: _ -> (
       let t = Sub (Var k, Add (Var i, Lit 1)) in
       let sv = Add (Var s, Var pp) in
@@ -92,7 +91,7 @@ let count = ref 0
 
 (* The lookup's parts, when a gadget is one. *)
 let lookup_parts (g : gadget) =
-  match list_of g.gbody with
+  match items g.gbody with
   | [
    Call (product, [ a; addr; pp ], MapId);
    ForRange (s, Lit 0, entries, ForRange (j, Lit 0, width, Ite (pred, write, Nop)));
@@ -184,7 +183,7 @@ let strip_release (cell : gadget) : gadget option =
   let rec strip = function
     | (MeasP ([ { reg = Q; _ } ], site) as read) :: Cond (guard, body) :: rest
       when guard.creg = site.creg && same guard.cidx site.cidx -> (
-        match List.rev (list_of body) with
+        match List.rev (items body) with
         | (FrameP [ { reg = Q; kind = X; _ } ] as frame) :: front
           when match Fused_two_qubit.match_fused (List.rev front) with
                | Some (Fused_two_qubit.FusedCZ, _, _) -> true
@@ -196,7 +195,7 @@ let strip_release (cell : gadget) : gadget option =
   in
   Option.map
     (fun items -> { cell with gname = pending_of_release; gbody = seq_all items })
-    (strip (list_of cell.gbody))
+    (strip (items cell.gbody))
 
 let apply_pending ~(point : (string * int) list) (f : qppm_file) : qppm_file * int =
   Pending_release.count := 0;

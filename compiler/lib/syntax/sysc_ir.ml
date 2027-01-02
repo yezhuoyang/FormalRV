@@ -145,33 +145,55 @@ type unit_ = {
    of a large code): every traversal walks a sequence's statements iteratively. *)
 (* Substitution of index variables in every expression of a program.  A loop binder
    (or a parity family binder) shadows the substitution of its own name. *)
+let map_qubit (s : idx -> idx) : qubit -> qubit = function
+  | QD e -> QD (s e)
+  | QG (g, e) -> QG (g, s e)
+  | QA e -> QA (s e)
+  | QP e -> QP (s e)
+
+let map_band (s : idx -> idx) : band -> band = function
+  | BQ (k, lo, n) -> BQ (k, s lo, s n)
+  | BI (g, lo, n) -> BI (g, s lo, s n)
+  | BS (r, i) -> BS (r, s i)
+  | BA (k, lo, n) -> BA (k, s lo, s n)
+
+(** The bits of a band. *)
+let band_len : band -> idx = function BQ (_, _, n) | BI (_, _, n) | BA (_, _, n) -> n | BS _ -> Lit 1
+
+(** [o] with its qubits through [q], its bands through [b] and its other index expressions through [s]. *)
+let map_op ~(s : idx -> idx) ~(q : qubit -> qubit) ~(b : band -> band) (o : op) : op =
+  match o with
+  | G1 (g, x) -> G1 (g, q x)
+  | G2 (g, x, y) -> G2 (g, q x, q y)
+  | Meas (bs, x, r) -> Meas (bs, q x, b r)
+  | Decode (r, bs, h) -> Decode (s r, List.map b bs, h)
+  | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
+  | Parity (v, n, mask, bs, d, bits) -> Parity (v, s n, s mask, List.map b bs, b d, s bits)
+  | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
+  | Rotate (neg, e, mg, r, bits, sites) ->
+      Rotate (neg, s e, s mg, s r, s bits, List.map (fun (x, a) -> (q x, a)) sites)
+  | Req _ | Rel _ -> o
+  | Route qs -> Route (List.map q qs)
+  | ReqA (x, n, pt) -> ReqA (s x, s n, pt)
+  | RelA (x, n, pt) -> RelA (s x, s n, pt)
+  | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
+
+(** [p] with [f] applied to each body directly inside it: the statements of a sequence, the body of a loop or
+    a guard, the arms of a dispatch. *)
+let map_bodies (f : prog -> prog) (p : prog) : prog =
+  match p with
+  | Seq _ -> seq_all (List.rev (List.rev_map f (items p)))
+  | For (v, lo, hi, body) -> For (v, lo, hi, f body)
+  | Guard (bs, body) -> Guard (bs, f body)
+  | GuardNot (bs, body) -> GuardNot (bs, f body)
+  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, f a)) arms)
+  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+
 let rec map_idx_prog (s : idx -> idx) (p : prog) : prog =
-  let q = function QD e -> QD (s e) | QG (g, e) -> QG (g, s e) | QA e -> QA (s e) | QP e -> QP (s e) in
-  let b = function
-    | BQ (k, lo, n) -> BQ (k, s lo, s n)
-    | BI (g, lo, n) -> BI (g, s lo, s n)
-    | BS (r, i) -> BS (r, s i)
-    | BA (k, lo, n) -> BA (k, s lo, s n)
-  in
-  let op = function
-    | G1 (g, x) -> G1 (g, q x)
-    | G2 (g, x, y) -> G2 (g, q x, q y)
-    | Meas (bs, x, r) -> Meas (bs, q x, b r)
-    | Decode (r, bs, h) -> Decode (s r, List.map b bs, h)
-    | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
-    | Parity (v, n, mask, bs, d, bits) -> Parity (v, s n, s mask, List.map b bs, b d, s bits)
-    | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
-    | Rotate (neg, e, mg, r, bits, sites) ->
-        Rotate (neg, s e, s mg, s r, s bits, List.map (fun (x, a) -> (q x, a)) sites)
-    | (Req _ | Rel _) as o -> o
-    | Route qs -> Route (List.map q qs)
-    | ReqA (x, n, pt) -> ReqA (s x, s n, pt)
-    | RelA (x, n, pt) -> RelA (s x, s n, pt)
-    | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
-  in
+  let b = map_band s in
   match p with
   | Skip -> Skip
-  | Op o -> Op (op o)
+  | Op o -> Op (map_op ~s ~q:(map_qubit s) ~b o)
   | Seq _ -> seq_all (List.rev (List.rev_map (map_idx_prog s) (items p)))
   | For (v, lo, hi, body) -> For (v, s lo, s hi, map_idx_prog s body)
   | Guard (bs, body) -> Guard (List.map b bs, map_idx_prog s body)
@@ -204,6 +226,12 @@ let op_qubits : op -> qubit list = function
 let op_reads : op -> band list = function
   | Decode (_, bs, _) | Frame (bs, _) -> bs
   | Parity (_, _, _, bs, _, _) -> bs
+  | _ -> []
+
+let op_writes : op -> band list = function
+  | Meas (_, _, outcome) -> [ outcome ]
+  | Parity (_, _, _, _, written, _) -> [ written ]
+  | Premise (_, _, written) -> written
   | _ -> []
 
 let group_of = function QG (g, _) -> Some g | QD _ | QA _ | QP _ -> None

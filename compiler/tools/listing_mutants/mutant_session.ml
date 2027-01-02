@@ -14,7 +14,7 @@ type t = {
 
 let session ?(vsc = []) ?(limit = 3) ?only ?(verbose = false) checked file =
   (* the durations the dependence check of K6 needs (C6, first part) *)
-  Scope_order.c6_durations := Some (Scope_order.durations_of checked.Listing_report.lmachine);
+  Operation_durations.charged := Some (Operation_durations.on_machine checked.Listing_report.lmachine);
   { checked; file; vsc; limit; only; verbose }
 
 (* `--no-k6`: the listing checks alone, so that a fault K6 would catch shows what L1 to L3 see *)
@@ -24,7 +24,7 @@ let wanted session name = match session.only with None -> true | Some names -> L
 
 (* the lines the listing checks print, or their refusal *)
 let report session file =
-  Kept_schedule.c6_report.Scope_order.c6_open <- [];
+  Order_report.current.violations <- [];
   match Gexpr.with_physical_fold_cache (fun () -> Listing_report.listing_report session.checked file) with
   | lines -> Ok lines
   | exception Sysc_ir.Refused m -> Error m

@@ -22,7 +22,7 @@ let () =
          ])
   in
   let walk ?(timed = []) ?(decompose = []) lines =
-    (Layer_runtime.qppm ~lp:(Unit_forms.create `Generate) ~services ~timed ~decompose ~point:[]
+    (Qppm_runtime.run ~lp:(Unit_forms.create `Generate) ~services ~timed ~decompose ~point:[]
        ~arrays:(fun _ _ -> None)
        ~unknown_tables:[]
        (Qppm_parse.parse_file (String.concat "\n" (lines @ [ "" ]))))
@@ -61,7 +61,7 @@ let () =
      unit reads that record too, as when the records are read one by one: what is under
      the parity's outcome waits for the measurement. *)
   let wide lines =
-    (Layer_runtime.qppm ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~wide_parity:2 ~point:[]
+    (Qppm_runtime.run ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~wide_parity:2 ~point:[]
        ~arrays:(fun _ _ -> None)
        ~unknown_tables:[]
        (Qppm_parse.parse_file (String.concat "\n" (lines @ [ "" ]))))
@@ -149,7 +149,7 @@ let () =
   (* Review cases, round 3: the PPM layer *)
   let r3_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
   let r3_wide ?(timed = []) ?(decompose = []) lines =
-    (Layer_runtime.qppm ~lp:(Unit_forms.create `Generate) ~services ~timed ~decompose ~wide_parity:2 ~point:[]
+    (Qppm_runtime.run ~lp:(Unit_forms.create `Generate) ~services ~timed ~decompose ~wide_parity:2 ~point:[]
        ~arrays:(fun _ _ -> None)
        ~unknown_tables:[]
        (Qppm_parse.parse_file (String.concat "\n" (lines @ [ "" ]))))
@@ -258,7 +258,7 @@ let () =
   let r3_digest ?(timed = []) lines =
     let lp = Unit_forms.create `Generate in
     let r =
-      Layer_runtime.qppm ~lp ~services ~timed ~point:[]
+      Qppm_runtime.run ~lp ~services ~timed ~point:[]
         ~arrays:(fun _ _ -> None)
         ~unknown_tables:[]
         (Qppm_parse.parse_file (String.concat "\n" (lines @ [ "" ])))
@@ -284,7 +284,7 @@ let () =
   let r4_ppm ?(timed = []) ~pin lines =
     let lp = Unit_forms.create `Generate in
     lp.marks_key <- pin;
-    (Layer_runtime.qppm ~lp ~services ~timed
+    (Qppm_runtime.run ~lp ~services ~timed
        ?wide_parity:(if pin then Some 2 else None)
        ~free_table_indices:pin ~point:[]
        ~arrays:(fun _ _ -> None)
@@ -527,7 +527,7 @@ let () =
   let walk ?(decompose = []) ?one_record ?one_record_skip ?one_record_keep_cut ?(guard_rule = true) lines =
     let lp = Unit_forms.create `Generate in
     lp.guard_writes <- guard_rule;
-    (Layer_runtime.qppm ~lp ~services ~timed:[] ~decompose ?one_record ?one_record_skip ?one_record_keep_cut
+    (Qppm_runtime.run ~lp ~services ~timed:[] ~decompose ?one_record ?one_record_skip ?one_record_keep_cut
        ~point:[]
        ~arrays:(fun _ _ -> None)
        ~unknown_tables:[]

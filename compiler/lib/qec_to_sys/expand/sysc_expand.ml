@@ -25,18 +25,15 @@ open Expand_maintenance
 open Expand_rotations
 open Window_slots
 open Window_parities
-open Expand_extractor
-open Expand_stmt
 open Expand_prog
 
 (* Files *)
 
-let rec names_of_prog acc = function
-  | Qec_ast.Skip | Qec_ast.Stmt _ -> acc
-  | Qec_ast.Seq (a, b) -> names_of_prog (names_of_prog acc a) b
-  | Qec_ast.ForRange (v, _, _, b) -> names_of_prog (v :: acc) b
-  | Qec_ast.Guard (_, b) -> names_of_prog acc b
-  | Qec_ast.Call (n, _) -> n :: acc
+let names_of_prog : string list -> Qec_ast.prog -> string list =
+  Qec_ast.fold_prog (fun acc -> function
+    | Qec_ast.ForRange (v, _, _, _) -> v :: acc
+    | Call (n, _) -> n :: acc
+    | _ -> acc)
 
 type expanded = {
   units : unit_ list (* helpers first, then gadgets in declaration order, then program *);
@@ -62,83 +59,37 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   Hashtbl.reset deformed_checks;
   Hashtbl.reset logical_products;
   Hashtbl.reset table_by_content;
-  Hashtbl.reset extractor_merges;
-  extractor_certs := [];
-  extractor_emitted := [];
+  Extractor_records.merges := [];
+  Extractor_records.certificates := [];
   Hashtbl.reset extractor_unit_records;
-  Hashtbl.reset extractor_tables;
+  Code_extractor.reset ();
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter
     (fun (g : Qec_ast.gadget) -> if g.grequires <> [] then Hashtbl.replace unit_requires g.gname g.grequires)
     f.gadgets;
-  Hashtbl.reset magic_inputs;
-  List.iter
-    (fun (g : Qec_ast.gadget) ->
-      if g.Qec_ast.gmagic_in <> [] then Hashtbl.replace magic_inputs g.gname g.Qec_ast.gmagic_in)
-    f.gadgets;
+  Magic_inputs.note_gadgets f.gadgets;
   walk_requests := [];
   let qec_gadgets = List.map (fun (g : Qec_ast.gadget) -> (g.gname, g.gformals)) f.gadgets in
   let helpers = ref [] in
-  (* a unit's data family is the whole register, from block 0 also in a gadget that a call shifts; where no
-     call does, the base formal is 0 *)
   let unshifted = Surgery_windows_pass.db_zero f in
   let one ~program name formals body =
     let reserved =
       names_of_prog (List.map (function Qec_ast.FIdx v | Qec_ast.FFam (_, _, v) -> v) formals) body
     in
     let e =
-      {
-        code;
-        machine;
-        data_family;
-        unit_name = name;
-        program;
-        reserved;
-        formals = Qec_call_arguments.scalar_names formals;
-        counter = 0;
-        anc = [];
-        port = [];
-        port_bands = [];
-        loops = [];
-        seam = None;
-        helpers = [];
-        qec_gadgets;
-        pending = [];
-        held = [];
-        data_count =
-          List.find_map (function Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals;
-        data_base =
-          (if unshifted && List.mem Qec_shift.data_base_formal (Qec_call_arguments.scalar_names formals) then
-             Var Qec_shift.data_base_formal
-           else Lit 0);
-        families;
-        family_counts =
-          (if families = None then []
-           else
-             List.filter_map
-               (function Qec_ast.FFam (_, c, v) when v <> "LogicalAncilla" -> Some (v, c) | _ -> None)
-               formals);
-      }
+      Expand_env.of_unit ~code ~machine ~data_family ~families ~qec_gadgets ~unshifted ~program ~reserved name
+        formals
     in
-    enter_magic_inputs e name;
+    Magic_inputs.enter e name;
     let b = expand_prog e body in
     let b = seq (seq b (release_held e)) (flush_pending e) in
-    let clauses = match Hashtbl.find_opt magic_inputs name with Some c -> c | None -> [] in
-    (* the clause blocks' qubits become absolute, and their base address (passed to the round
-       helpers) the address formal *)
-    let b =
-      if clauses = [] then b
-      else
-        let subs = List.mapi (fun i _ -> (base_var (magic_in_group i), Var (magic_in_formal i))) clauses in
-        Sysc_ir.map_idx_prog (fun x -> fold (subst_idx subs x)) (rewrite_magic_in b)
-    in
+    let b = Magic_inputs.leave name b in
     List.iter (fun h -> if not (List.mem h !helpers) then helpers := !helpers @ [ h ]) e.helpers;
     {
       uname = name;
       uformals =
-        List.map rename_formal (Qec_call_arguments.scalar_names formals)
-        @ List.mapi (fun i _ -> magic_in_formal i) clauses;
+        List.map rename_formal (Qec_call_arguments.scalar_names formals) @ Magic_inputs.formals_of name;
       ubody = b;
       uprogram = program;
     }
@@ -454,15 +405,17 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
 let reset () =
   Expand_checks.reset ();
   Expand_env.reset ();
-  Expand_extractor.reset ();
+  Extractor_records.reset ();
+  Code_extractor.reset ();
   Expand_ladders.reset ();
-  Lattice_templates.reset ();
+  Lattice_choice.reset ();
+  Lattice_unit.reset ();
   Expand_maintenance.reset ();
   Expand_operands.reset ();
   Expand_premise.reset ();
   Joined_runs.reset ();
+  Magic_inputs.reset ();
   Expand_rotations.reset ();
   Expand_states.reset ();
-  Expand_stmt.reset ();
   Window_slots.reset ();
   Window_parities.reset ()

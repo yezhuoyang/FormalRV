@@ -61,7 +61,7 @@ let lay_out (c : ctx) (lg : lenv) ~pitch ~trip ~trips body =
     ~depth:c.depth body
 
 (* The loop, and what each trip takes, for the plan *)
-type loop = (prog * drops * int) * Recursive_contract.resources
+type loop = (prog * Drops.t * int) * Recursive_contract.resources
 
 (* `for lo <= v < hi`.  What the trips export moves with the bands that it names: [lift_exports] keeps the
    binder and its range beside it, so that a later reader can solve for the trip. *)

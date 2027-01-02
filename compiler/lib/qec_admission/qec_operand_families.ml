@@ -43,49 +43,43 @@ let validate (file : qec_file) =
     | Error message -> raise (Invalid (where ^ ": " ^ message))
   in
   let inspect where data body =
-    let rec walk = function
-      | [] -> ()
-      | (Skip | Call _) :: rest -> walk rest
-      | Seq (a, b) :: rest -> walk (a :: b :: rest)
-      | (ForRange (_, _, _, b) | Guard (_, b)) :: rest -> walk (b :: rest)
-      | Stmt s :: rest ->
+    let statement s =
+      List.iter
+        (fun f ->
+          if f.lfam <> data && not (is_lanc f.lfam) then
+            raise
+              (Invalid
+                 (Printf.sprintf
+                    "%s: unknown operand family `%s`; this unit has data family `%s` and LogicalAncilla" where
+                    f.lfam data)))
+        (factors s);
+      (* the bound blocks of a surgery window name families too *)
+      match s with
+      | Surgery x ->
           List.iter
-            (fun f ->
-              if f.lfam <> data && not (is_lanc f.lfam) then
+            (fun ((fam : string), _) ->
+              if fam <> data && fam <> "LogicalAncilla" then
                 raise
                   (Invalid
                      (Printf.sprintf
-                        "%s: unknown operand family `%s`; this unit has data family `%s` and LogicalAncilla"
-                        where f.lfam data)))
-            (factors s);
-          (* the bound blocks of a surgery window name families too *)
-          (match s with
-          | Surgery x ->
-              List.iter
-                (fun ((fam : string), _) ->
-                  if fam <> data && fam <> "LogicalAncilla" then
-                    raise
-                      (Invalid
-                         (Printf.sprintf
-                            "%s: surgery `%s` binds a block of unknown family `%s`; this unit has data \
-                             family `%s` and LogicalAncilla"
-                            where x.wname fam data)))
-                (x.blocks @ match x.bfam with Some (_, _, _, f, i) -> [ (f, i) ] | None -> [])
-          | CatMeasure x ->
-              List.iter
-                (fun (fam, _) ->
-                  if fam <> data && fam <> "LogicalAncilla" then
-                    raise
-                      (Invalid
-                         (Printf.sprintf
-                            "%s: catmeasure `%s` measures a block of unknown family `%s`; this unit has data \
-                             family `%s` and LogicalAncilla"
-                            where x.cmname fam data)))
-                x.cmblocks
-          | _ -> ());
-          walk rest
+                        "%s: surgery `%s` binds a block of unknown family `%s`; this unit has data family \
+                         `%s` and LogicalAncilla"
+                        where x.wname fam data)))
+            (x.blocks @ match x.bfam with Some (_, _, _, f, i) -> [ (f, i) ] | None -> [])
+      | CatMeasure x ->
+          List.iter
+            (fun (fam, _) ->
+              if fam <> data && fam <> "LogicalAncilla" then
+                raise
+                  (Invalid
+                     (Printf.sprintf
+                        "%s: catmeasure `%s` measures a block of unknown family `%s`; this unit has data \
+                         family `%s` and LogicalAncilla"
+                        where x.cmname fam data)))
+            x.cmblocks
+      | _ -> ()
     in
-    walk [ body ]
+    List.iter statement (statements body)
   in
   try
     (* The canonical data register is implicit in legacy AST headers without family formals.

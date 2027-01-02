@@ -11,7 +11,7 @@ type lowered = {
   lname : string;
   lsummary : Call_summary.t;
   lbody : prog;
-  ldrops : drops;
+  ldrops : Drops.t;
       (** The outcomes this gadget produces, in its own names. A caller instantiates them with the call's
           arguments and its own record base, so a later read in the caller resolves to the band the callee
           actually wrote. Invisible to the artifact: `lowered` is a private OCaml record; nothing in
@@ -42,7 +42,7 @@ let recursive_stub (contract : Recursive_contract.t) ~data_family ~ancilla_famil
            (Gexpr.fold widths.source <> Gexpr.Lit 0))
         widths;
     lbody = Skip;
-    ldrops = drops_zero;
+    ldrops = Drops.zero;
     lself_rank = Some (Recursive_contract.rank contract);
     lrecursion = None;
     lcmap =
@@ -99,7 +99,7 @@ type lowering_plan = {
   after : plan_state;
   serial_before : int;
   serial_after : int;
-  losses : drops;
+  losses : Drops.t;
   children : lowering_plan list;
   loop_pitch : Recursive_contract.resources option;
   callee : lowered option;
@@ -129,6 +129,34 @@ let failed : (string, string) Hashtbl.t = Hashtbl.create 16
 
 let note_failure (nm : string) (why : string) : unit = Hashtbl.replace failed nm why
 let failure_of (nm : string) : string option = Hashtbl.find_opt failed nm
+
+(** The gadgets that are not [lowered], each with its reason. [lower] lowers a gadget again, against the final
+    environment and in a context of its own: a refused gadget would leave the cursors of the program part way
+    through it. The reason of a caller quotes that of its callee, which during the lowering may have been a
+    temporary one, so the reasons are noted and derived again until they settle. *)
+let refusals ~(name : 'g -> string) ~(lowered : string -> bool) ~(lower : 'g -> unit) (gadgets : 'g list) :
+    (string * string) list =
+  let reason g =
+    if lowered (name g) then None
+    else
+      match lower g with
+      | () -> Some (name g, "not reached by the fixpoint (internal)")
+      | exception (Refuse1 why | Gexpr.Refused why) -> Some (name g, why)
+  in
+  let derive () = List.filter_map reason gadgets in
+  let rec settle found fuel =
+    if fuel <= 0 then found
+    else begin
+      List.iter (fun (name, why) -> note_failure name why) found;
+      let again =
+        Compile_profile.stage
+          (Printf.sprintf "qec settle round, %d refused, fuel %d" (List.length found) fuel)
+          derive
+      in
+      if again = found then found else settle again (fuel - 1)
+    end
+  in
+  settle (derive ()) (List.length gadgets + 1)
 
 (* The walk.  Structurally recursive; no fuel, no `partial`.
 

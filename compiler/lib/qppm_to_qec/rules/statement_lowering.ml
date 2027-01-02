@@ -11,10 +11,10 @@ open Gadget_table
 (* A statement by its own row.  [lower] lowers the statements inside it.  With [fuse], a loop or a guard whose
    body matches a pattern lowers as one operation.  A loop also gives the resources of a trip. *)
 let by_kind ~(lower : lower) ~(fuse : bool) (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast)
-    : (prog * drops * int) * Recursive_contract.resources option =
+    : (prog * Drops.t * int) * Recursive_contract.resources option =
   let loop (lowered, pitch) = (lowered, Some pitch) in
   let plain lowered = (lowered, None) in
-  let leaf ?(drops = drops_zero) program = plain (program, drops, n) in
+  let leaf ?(drops = Drops.zero) program = plain (program, drops, n) in
   let measurement factors dst =
     let program, drops = lower_measp c factors dst in
     leaf ~drops program
@@ -24,7 +24,7 @@ let by_kind ~(lower : lower) ~(fuse : bool) (c : ctx) (declared : string list) (
   | App (a, b) ->
       let pa, da, n = lower c n a in
       let pb, db, n = lower c n b in
-      plain (mk_seq pa pb, drops_add da db, n)
+      plain (mk_seq pa pb, Drops.add da db, n)
   | ForRange (v, lo, hi, body) -> (
       match if fuse then Fanout_loops.lower ~lower c n v lo hi body else None with
       | Some fan -> plain fan
@@ -78,7 +78,7 @@ let by_kind ~(lower : lower) ~(fuse : bool) (c : ctx) (declared : string list) (
    its own row, and [capture] receives the plan of the whole subtree once that has succeeded: a failed probe
    leaves no partial plan with the caller.  The body of a callee is not part of it. *)
 let rec lower_in ?capture (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) :
-    prog * drops * int =
+    prog * Drops.t * int =
   match capture with
   | None -> lower_fused_in c declared lg n p
   | Some emit ->
@@ -101,14 +101,14 @@ let rec lower_in ?capture (c : ctx) (declared : string list) (lg : lenv) (n : in
         };
       (target, losses, next)
 
-and lower_fused_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) : prog * drops * int =
+and lower_fused_in (c : ctx) (declared : string list) (lg : lenv) (n : int) (p : ast) : prog * Drops.t * int =
   let lower c n p = lower_fused_in c declared lg n p in
   match Fused_runs.at_head c p with
   | None -> fst (by_kind ~lower ~fuse:true c declared lg n p)
   | Some run ->
       let before, drops_before, n =
-        match run.before with Some p -> lower c n p | None -> (Skip, drops_zero, n)
+        match run.before with Some p -> lower c n p | None -> (Skip, Drops.zero, n)
       in
       let operation = run.operation () in
       let rest, drops, n = lower c n run.rest in
-      (mk_seq before (mk_seq operation rest), drops_add drops_before drops, n)
+      (mk_seq before (mk_seq operation rest), Drops.add drops_before drops, n)

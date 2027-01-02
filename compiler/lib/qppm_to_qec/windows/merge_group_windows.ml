@@ -195,7 +195,7 @@ let gslots codes (t : ltarget) =
   let rec go acc = function
     | [] -> Some acc
     | (f : lfactor) :: rest -> (
-        match (List.assoc_opt f.lfam codes, lit f.logical) with
+        match (List.assoc_opt f.lfam codes, number f.logical) with
         | Some code, Some l
           when f.lsel = None && List.mem f.lkind [ Qppm_ast.X; Qppm_ast.Z ] && l >= 0 && l < code.Code.k ->
             let rec add = function
@@ -241,7 +241,7 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
   let reads = reads_in [] body in
   let read_range ((b : band), binders) =
     let ib = List.map (fun (u, l, h) -> (u, (l, h))) binders in
-    match (Code_layout.interval ib b.lo, Code_layout.interval ib (fold_ (Sub (b.hi, Lit 1)))) with
+    match (Code_layout.interval ib b.lo, Code_layout.interval ib (folded (Sub (b.hi, Lit 1)))) with
     | Some (x, _), Some (_, y) -> Some (x, y)
     | _ -> None
   in
@@ -249,8 +249,8 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
   let serial_note why = env.glog <- Printf.sprintf "%s: a merge stays serial: %s" env.gunit why :: env.glog in
   let one (g : group) : prog list =
     match g.merge with
-    | Some (t, m, rounds) when m.mfan = None && lit rounds <> None -> (
-        match (lit m.mout.lo, lit m.mout.hi, gslots codes t) with
+    | Some (t, m, rounds) when m.mfan = None && number rounds <> None -> (
+        match (number m.mout.lo, number m.mout.hi, gslots codes t) with
         | Some ml, Some mh, Some slots when mh - ml >= 2 -> (
             let out = { lo = Lit (mh - 2); hi = Lit mh } in
             let reads_ok =
@@ -278,7 +278,7 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
                   let wname = Printf.sprintf "%s_%d" sh.sys env.gcount in
                   let sanc = take cur `P sh.anc in
                   let chk = take cur `P sh.rows in
-                  let syn = take cur `S (Option.get (lit rounds) * sh.rows) in
+                  let syn = take cur `S (Option.get (number rounds) * sh.rows) in
                   let sout = take cur `R 1 in
                   let rd = take cur `R sh.anc in
                   let target = List.map (fun (f : lfactor) -> { f with bound_depth = 0; lsel = None }) t in
@@ -295,7 +295,7 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
             g.items)
     | _ -> g.items
   in
-  let rewritten = seq (List.concat_map one (groups (flatten body))) in
+  let rewritten = seq (List.concat_map one (groups (items body))) in
   if !moved = [] then begin
     cur.phys <- start.phys;
     cur.syn <- start.syn;
@@ -342,7 +342,7 @@ let native_graph_lowerer ~catalog:(codes, declarations) lower =
           match List.assoc_opt f.lfam p.codes with
           | Some code when has_authored_graph env code.name ->
               let choices =
-                match fold_ f.logical with
+                match folded f.logical with
                 | Lit j when f.lfam = "LogicalAncilla" && j >= 0 && j < code.Code.k ->
                     Some (false, [ (j, gshape env [ (code, [ (f.lkind, j) ]) ]) ])
                 | Mod (_, Lit k) when f.lfam <> "LogicalAncilla" && source_store && k = code.Code.k && k > 1
@@ -358,7 +358,7 @@ let native_graph_lowerer ~catalog:(codes, declarations) lower =
                   if declared <> Some code then
                     failwith "native graph readout: native code differs from its provider catalog";
                   let rounds =
-                    match lit p.rounds with
+                    match number p.rounds with
                     | Some n when n > 0 -> n
                     | _ -> failwith "native graph readout: rounds must be a positive literal"
                   in
@@ -376,7 +376,7 @@ let native_graph_lowerer ~catalog:(codes, declarations) lower =
                   let name = block_name ^ "NativeGraph" ^ string_of_int id in
                   let output (start : Resource_frame.t) = Local_plan.band start.records (Lit 1) in
                   let binding ~(start : Resource_frame.t) ~depth =
-                    if source_store then SelSrc (dst.creg, fold_ (of_gexpr dst.cidx))
+                    if source_store then SelSrc (dst.creg, folded (of_gexpr dst.cidx))
                     else SelBits (CRec, output start, depth)
                   in
                   let body ~(start : Resource_frame.t) ~depth =
@@ -392,7 +392,8 @@ let native_graph_lowerer ~catalog:(codes, declarations) lower =
                       let store =
                         if source_store then
                           [
-                            Stmt (StoreSrc (dst.creg, fold_ (of_gexpr dst.cidx), SelBits (CRec, sout, depth)));
+                            Stmt
+                              (StoreSrc (dst.creg, folded (of_gexpr dst.cidx), SelBits (CRec, sout, depth)));
                           ]
                         else []
                       in
@@ -410,7 +411,7 @@ let native_graph_lowerer ~catalog:(codes, declarations) lower =
                         ForRange
                           ( "rv_nativeGraphChoice" ^ string_of_int id ^ "_" ^ string_of_int j,
                             Lit 0,
-                            fold_ (idx_equal f.logical (Lit j)),
+                            folded (idx_equal f.logical (Lit j)),
                             body )
                     in
                     seq (List.map branch ss)
@@ -424,21 +425,17 @@ let native_graph_lowerer ~catalog:(codes, declarations) lower =
     (* Native lowering may retry as it discovers kept source registers. Count
        only the selected bodies that survive in the final emitted file. *)
     let sites = Hashtbl.create 16 and fixed = Hashtbl.create 16 and arms = ref 0 in
-    let rec count = function
-      | Stmt (Surgery s) -> (
+    let count = function
+      | Surgery s -> (
           match Hashtbl.find_opt emitted s.wname with
           | Some (id, dispatch) ->
               Hashtbl.replace sites id ();
               if dispatch then incr arms else Hashtbl.replace fixed id ()
           | None -> ())
-      | Seq (a, b) ->
-          count a;
-          count b
-      | ForRange (_, _, _, b) | Guard (_, b) -> count b
       | _ -> ()
     in
-    count lowered.Rules1.file.body;
-    List.iter (fun (g : gadget) -> count g.gbody) lowered.file.gadgets;
+    List.iter count (statements lowered.Rules1.file.body);
+    List.iter (fun (g : gadget) -> List.iter count (statements g.gbody)) lowered.file.gadgets;
     ( lowered,
       [
         Printf.sprintf

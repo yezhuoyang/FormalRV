@@ -50,7 +50,7 @@
    first trip and fresh at each trip, so the records of a stage do not grow
    with the trips. That is exact when no cell of another trip is a cell
    anything else names, which the layer checks before the walk
-   (Source_cells.verify_cells); a loop that fails is planned as any other,
+   (Loop_cells.shared); a loop that fails is planned as any other,
    every cell named by its own index.
 
    Guards. A unit cut out from under a runtime guard waits for the guard's

@@ -43,7 +43,7 @@ let run session =
   let check gs names =
     let r = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
     Declared_spans.c6_spans
-      ~dur:(Scope_order.durations_of session.checked.Listing_report.lmachine)
+      ~dur:(Operation_durations.on_machine session.checked.Listing_report.lmachine)
       ~only:names ~program:session.file.S.body r gs;
     r
   in

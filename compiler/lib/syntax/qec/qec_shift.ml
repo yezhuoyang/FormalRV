@@ -103,10 +103,7 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
     | x -> x
   in
   match p with
-  | Skip -> Skip
   | Stmt x -> Stmt (map_factor_sels (selm CSyn) (st x))
-  | Seq (a, c) -> Seq (shift_syn base above a, shift_syn base above c)
-  | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_syn base above body)
   (* A guard is a scope, not a statement: its selector moves with the register
      the guard reads, exactly as `CondFrame`'s does, and its body is shifted like
      any other block. *)
@@ -127,6 +124,7 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
           <LogicData>, <LogicalAncilla>
      counted from the end: 0 LogicalAncilla, 1 LogicData, 2 rec, 3 syn, 4 lanc, 5 anc. *)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 3 args (fun e -> Add (base, e)))
+  | p -> map_bodies (shift_syn base above) p
 
 (** Add [base] to every physical ancilla band — corridors and the merge chain. Two registers, two shifts: a
     logical-ancilla band must not move with a corridor, or a gadget's T-port lands wherever its routing
@@ -146,14 +144,11 @@ let rec shift_anc (base : idx) (p : prog) : prog =
     | x -> x
   in
   match p with
-  | Skip -> Skip
   | Stmt x -> Stmt (st x)
-  | Seq (a, c) -> Seq (shift_anc base a, shift_anc base c)
-  | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_anc base body)
-  | Guard (sel, body) -> Guard (sel, shift_anc base body)
   (* Positional convention (stated in `shift_syn`): the physical ancilla base
      is 5 from the end. *)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 5 args (fun e -> Add (base, e)))
+  | p -> map_bodies (shift_anc base) p
 
 (* Add [base] to every logical ancilla band — encoded ancilla blocks and the magic
     destination that names one — and to every `LogicalAncilla` factor whose patch
@@ -264,14 +259,11 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
     | x -> x
   in
   match p with
-  | Skip -> Skip
   | Stmt x -> Stmt (st x)
-  | Seq (a, c) -> Seq (shift_lanc base above a, shift_lanc base above c)
-  | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_lanc base above body)
-  | Guard (sel, body) -> Guard (sel, shift_lanc base above body)
   (* one further from the end than the physical base: the convention is
      `…, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, <registers>` *)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 4 args (fun e -> Add (base, e)))
+  | p -> map_bodies (shift_lanc base above) p
 
 (* The synthetic formals every gadget gains.  No source line can write one:
     they carry the reserved prefix below. *)
@@ -369,12 +361,10 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
     | x -> x
   in
   match p with
-  | Skip -> Skip
   | Stmt x -> Stmt (map_factor_sels (selm CRec) (st x))
-  | Seq (a, c) -> Seq (shift_rec base above a, shift_rec base above c)
-  | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_rec base above body)
   | Guard (sel, body) -> Guard (selm CRec sel, shift_rec base above body)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 2 args (fun e -> Add (base, e)))
+  | p -> map_bodies (shift_rec base above) p
 
 (** Add [base] to every source-frame address the program names: a `mask=input` family's cell base, and the
     `rv_srcbase` argument of a call to a gadget that has one ([has_source]). That argument stands right after
@@ -388,10 +378,6 @@ let rec shift_src ~(has_source : string -> bool) (base : idx) (p : prog) : prog 
     | x -> x
   in
   match p with
-  | Skip -> Skip
   | Stmt x -> Stmt (st x)
-  | Seq (a, c) -> Seq (shift_src ~has_source base a, shift_src ~has_source base c)
-  | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_src ~has_source base body)
-  | Guard (sel, body) -> Guard (sel, shift_src ~has_source base body)
   | Call (nm, args) when has_source nm -> Call (nm, shift_nth_from_end 7 args (fun e -> Add (base, e)))
-  | Call _ -> p
+  | p -> map_bodies (shift_src ~has_source base) p

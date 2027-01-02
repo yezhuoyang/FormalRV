@@ -35,31 +35,12 @@ let enabled () = !(Optional_passes.rank_copies.cell)
 let point : (string * int) list ref = ref []
 let max_rank = 16
 
-let rec iter_calls (f : string -> expr list -> unit) : ast -> unit = function
-  | Call (nm, args, _) -> f nm args
-  | App (a, b) | Ite (_, a, b) ->
-      iter_calls f a;
-      iter_calls f b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      iter_calls f b
-  | _ -> ()
+let iter_calls (f : string -> expr list -> unit) (p : ast) : unit =
+  List.iter (fun (name, args) -> f name args) (calls p)
 
 let rec map_calls (f : string -> expr list -> map_expr -> ast) : ast -> ast = function
   | Call (nm, args, m) -> f nm args m
-  | App (a, b) -> App (map_calls f a, map_calls f b)
-  | Ite (p, a, b) -> Ite (p, map_calls f a, map_calls f b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, map_calls f b)
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, map_calls f b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, map_calls f b)
-  | Cond (c, b) -> Cond (c, map_calls f b)
-  | CondNot (c, b) -> CondNot (c, map_calls f b)
-  | Embed (o, b) -> Embed (o, map_calls f b)
-  | x -> x
+  | p -> map_bodies (map_calls f) p
 
 (* the branch a literal decides *)
 let rec decide : ast -> ast = function
@@ -69,14 +50,7 @@ let rec decide : ast -> ast = function
       | PIsZero e -> ( match Gexpr.fold e with Lit 0 -> a | Lit _ -> b | _ -> Ite (p, a, b))
       | PNonzero e -> ( match Gexpr.fold e with Lit 0 -> b | Lit _ -> a | _ -> Ite (p, a, b))
       | PTestBit _ -> Ite (p, a, b))
-  | App (a, b) -> App (decide a, decide b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, decide b)
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, decide b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, decide b)
-  | Cond (c, b) -> Cond (c, decide b)
-  | CondNot (c, b) -> CondNot (c, decide b)
-  | Embed (o, b) -> Embed (o, decide b)
-  | x -> x
+  | p -> map_bodies decide p
 
 let index_of (x : string) (l : string list) : int option =
   let rec go i = function [] -> None | y :: r -> if y = x then Some i else go (i + 1) r in
@@ -116,7 +90,7 @@ let apply (file : qppm_file) : qppm_file * string list =
     let value_env name =
       List.filter_map
         (fun f -> match Hashtbl.find_opt single (name, f) with Some (Some v) -> Some (f, Lit v) | _ -> None)
-        (Option.value ~default:[] (Hashtbl.find_opt formals name))
+        (Table_lists.find formals name)
     in
     let eval env e =
       match Gexpr.fold (subst_idx env e) with Lit n -> Some n | _ -> None | exception _ -> None

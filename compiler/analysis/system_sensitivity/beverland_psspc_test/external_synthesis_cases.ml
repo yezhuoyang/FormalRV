@@ -24,15 +24,15 @@ let () =
               }
           in
           let recipe = Psspc_synthesis.external_synthesis request in
-          let items = Measurement_lowering.flatten_items recipe in
+          let parts = items recipe in
           let synth = { qubit = Lit 0; kind = Z; reg = Anc; sel = None } in
-          let head = List.filteri (fun i _ -> i < 8) items in
+          let head = List.filteri (fun i _ -> i < 8) parts in
           check "symbolic helper prepares plus and measures the data parity"
             (List.hd head = PrepMagic (YPlus, Lit 0)
             && Fused_ccz.quarter_items [ synth ] true (List.filteri (fun i _ -> i > 0 && i < 7) head)
             && List.nth head 7 = MeasP ([ factor Z 0; synth ], Ppmc.m_at (Lit 0) 2));
           let sign0, sign1 =
-            match List.filteri (fun i _ -> i >= 8) items with
+            match List.filteri (fun i _ -> i >= 8) parts with
             | [ CondNot (z, PpmRot a); Cond (o, PpmRot b); MeasP ([ x ], dst); Cond (last, FrameP [ data ]) ]
               when z = o
                    && z = Ppmc.m_at (Lit 0) 2
@@ -136,7 +136,7 @@ let () =
           in
           let translated, _ = Psspc_synthesis.delegate_synthesis source in
           check "external source measurement guard retains its C record around private helpers"
-            (match Option.map Measurement_lowering.flatten_items translated.prog_body with
+            (match Option.map items translated.prog_body with
             | Some [ MeasP (_, dst); Cond (a, Call _); CondNot (b, Call _) ] ->
                 dst = control && a = control && b = control
             | _ -> false);

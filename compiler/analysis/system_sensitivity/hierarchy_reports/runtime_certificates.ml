@@ -9,7 +9,7 @@
 open Walk_costs
 open Runtime_run
 
-let finding (result : Layer_runtime.result) ~walk ~coverage ~engine =
+let finding (result : Stage_walk.result) ~walk ~coverage ~engine =
   { Runtime_report.ticks = result.ticks; local_ticks = result.local_ticks; walk; coverage; engine }
 
 (* The check of a generated certificate beside its generation: every certificate the check took must be the
@@ -34,7 +34,7 @@ let checked_after run plan =
   (checker, checked, [ ("walk_cpu_seconds", `Float (Sys.time () -. started)) ])
 
 (* `both`: the certificate is stored, then checked, and the report is the check's. *)
-let store_and_check run ~path ~seconds ~coverage (generated : Layer_runtime.result) =
+let store_and_check run ~path ~seconds ~coverage (generated : Stage_walk.result) =
   Longest_path.save run.walk run.certificate;
   let runtime = time run (Z.of_int generated.ticks) in
   Printf.eprintf "%s: %s ns (%.6f h)\n%!"
@@ -58,7 +58,7 @@ let store_and_check run ~path ~seconds ~coverage (generated : Layer_runtime.resu
       ("engine", generated.json);
     ]
   in
-  let engine = Layer_runtime.summary checker walked in
+  let engine = Stage_walk.summary checker walked in
   Runtime_report.write run ~path ~mode:"check" ~seconds:(Runtime_run.seconds run)
     ~extra:[ ("generation", `Assoc generation) ]
     (finding generated ~walk:checker ~coverage ~engine)

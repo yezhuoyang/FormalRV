@@ -16,7 +16,6 @@
 open Qppm_ast
 
 let enabled () = !(Optional_passes.toggle_fold.cell)
-let key e = Gexpr.norm (Gexpr.fold (Gexpr.of_gexpr e))
 
 (* The first [k] items and the rest, when there are that many. *)
 let rec split_at k l =
@@ -36,7 +35,9 @@ let fold_head (items : ast list) : (ast list * ast list) option =
           Option.bind (split_at 17 after) (fun (read, rest) ->
               match Measurement_lowering.match_reset_read read with
               | Some (q, _, _, _)
-                when q.reg = Q && key q.qubit = key targ.qubit && key ctrl.qubit <> key targ.qubit ->
+                when q.reg = Q
+                     && Gexpr.normal_form q.qubit = Gexpr.normal_form targ.qubit
+                     && Gexpr.normal_form ctrl.qubit <> Gexpr.normal_form targ.qubit ->
                   Option.bind (last_and_front read) (function
                     | front, Cond (s, body) ->
                         let frame = FrameP [ { ctrl with kind = Z; sel = None } ] in
@@ -45,10 +46,9 @@ let fold_head (items : ast list) : (ast list * ast list) option =
               | _ -> None)
       | _ -> None)
 
-let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 let count = ref 0
 
-let rec rewrite (p : ast) : ast = seq_all (block (list_of p))
+let rec rewrite (p : ast) : ast = seq_all (block (items p))
 
 and block (items : ast list) : ast list =
   match fold_head items with

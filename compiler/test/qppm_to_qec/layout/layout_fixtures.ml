@@ -18,13 +18,6 @@ let source_text =
 let layout_text = "Memory steane d=3 wires=[0,2)\nProcessor surface d=5 wires=[2,3)\n"
 let source = Qppm_parse.parse_file source_text
 let layout = Code_layout.parse ~declared:[] layout_text
-
-let rec statements = function
-  | Skip | Call _ -> []
-  | Stmt s -> [ s ]
-  | Seq (a, b) -> statements a @ statements b
-  | ForRange (_, _, _, b) | Guard (_, b) -> statements b
-
 let read_file = Artifact_io.read_file
 let contains = Test_support.contains
 
@@ -42,7 +35,7 @@ let refused_with name sub f =
   | Some m -> failwith ("multi-code layout: " ^ name ^ ": unexpected refusal: " ^ m)
   | None -> failwith ("multi-code layout: " ^ name ^ ": accepted")
 
-let compiles_whole (r : Rules1.result) = r.refusals = [] && r.unresolved = [] && drops_lost r.drops = 0
+let compiles_whole (r : Rules1.result) = r.refusals = [] && r.unresolved = [] && Drops.lost r.drops = 0
 
 (* the P1 yoked fixture (k = 2) and the surface code of distance 3 *)
 let yoked = (Qec_text_input.parse (read_file "../../fixtures/yoked/YokedSurface2D_d3_w4.qec")).codes

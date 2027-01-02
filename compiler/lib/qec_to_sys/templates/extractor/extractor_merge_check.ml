@@ -1,4 +1,4 @@
-(* A merge as emitted (`ext_emitted`), run on a stabilizer state at four patterns of its source cells: its first
+(* A merge as emitted (`Extractor_records.merge`), run on a stabilizer state at four patterns of its source cells: its first
    slots when it has more than four. The statements are run as written: the guards' parities on the source cells,
    one round (each call measuring its unit's rows at the operands the call passes, connected by the cells the call
    names), the round's outcome parity, the readout of the edges, the corrections under their records and cells.
@@ -17,7 +17,7 @@ module Slots = Extractor_slots
 let check_outcome (r : Run.t) pattern =
   let slots = r.slots in
   let outcome =
-    match Hashtbl.find_opt r.measured (Extractor_names.outcome slots.merge.xm_out) with
+    match Hashtbl.find_opt r.measured (Extractor_names.outcome slots.merge.outcome) with
     | Some a -> a
     | None -> mismatch "%s: the first round writes no outcome" slots.what
   in
@@ -96,16 +96,16 @@ let check_stabilizers (r : Run.t) first connected pattern =
 
 let check_pattern (slots : Slots.t) pattern =
   let { run = r; selected; first } : Extractor_start.t = Extractor_start.prepare slots pattern in
-  Run.run r [] slots.emitted.xe_open;
-  Run.run r [] slots.emitted.xe_rounds;
+  Run.run r [] slots.merge.opening;
+  Run.run r [] slots.merge.extraction;
   check_outcome r pattern;
-  Run.run r [] slots.emitted.xe_split;
+  Run.run r [] slots.merge.readout;
   let connected = Array.map (Lp_extractor.guard_values slots.extractor) selected in
   check_conjugates r connected pattern;
   check_stabilizers r first connected pattern
 
 (* Gives whether the merge was run at its first slots alone. *)
-let check (emitted : Expand_extractor.ext_emitted) : bool =
-  let slots = Slots.of_emitted emitted in
+let check (merge : Extractor_records.merge) : bool =
+  let slots = Slots.of_merge merge in
   List.iter (check_pattern slots) Extractor_start.patterns;
   not (Slots.all_run slots)

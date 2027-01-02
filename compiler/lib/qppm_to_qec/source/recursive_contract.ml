@@ -64,32 +64,18 @@ let child_count (g : Qppm_ast.gadget) : int =
   go g.Qppm_ast.gbody
 
 let infer_rank (g : Qppm_ast.gadget) : string option =
-  let rec scan (a : Qppm_ast.ast) : string option =
-    match a with
-    | Qppm_ast.Call (nm, args, _) when String.equal nm g.Qppm_ast.gname ->
-        (* the formal whose argument is `formal - 1` *)
-        let n = min (List.length g.Qppm_ast.gparams) (List.length args) in
-        let rec go i =
-          if i >= n then None
-          else
-            let fml = List.nth g.Qppm_ast.gparams i in
-            match fold (of_gexpr (List.nth args i)) with
-            | Sub (Var v, Lit 1) when String.equal v fml -> Some fml
-            | _ -> go (i + 1)
-        in
-        go 0
-    | Qppm_ast.App (x, y) -> ( match scan x with Some r -> Some r | None -> scan y)
-    | Qppm_ast.Ite (_, x, y) -> ( match scan x with Some r -> Some r | None -> scan y)
-    | Qppm_ast.ForRange (_, _, _, b)
-    | Qppm_ast.ForRangeH (_, _, _, b)
-    | Qppm_ast.ForRangeDown (_, _, b)
-    | Qppm_ast.Embed (_, b)
-    | Qppm_ast.Cond (_, b)
-    | Qppm_ast.CondNot (_, b) ->
-        scan b
+  (* the formal whose argument is `formal - 1` *)
+  let rec lowered formals args =
+    match (formals, args) with
+    | formal :: formals, arg :: args -> (
+        match fold (of_gexpr arg) with
+        | Sub (Var v, Lit 1) when String.equal v formal -> Some formal
+        | _ -> lowered formals args)
     | _ -> None
   in
-  scan g.Qppm_ast.gbody
+  List.find_map
+    (fun (name, args) -> if String.equal name g.Qppm_ast.gname then lowered g.Qppm_ast.gparams args else None)
+    (Qppm_ast.calls g.Qppm_ast.gbody)
 
 let analyze (g : gadget) : t option =
   match infer_rank g with

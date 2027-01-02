@@ -59,55 +59,47 @@ let validate_families ?code_for_family ?(on_unproved_extent = fun message -> Err
     in
     let inspect where formals body =
       let visible = scope where formals in
-      let rec walk = function
-        | [] -> ()
-        | (Skip | Stmt _) :: rest -> walk rest
-        | Seq (a, b) :: rest -> walk (a :: b :: rest)
-        | (ForRange (_, _, _, body) | Guard (_, body)) :: rest -> walk (body :: rest)
-        | Call (name, args) :: rest ->
-            let fs =
-              match Hashtbl.find_opt declarations name with
-              | Some fs -> fs
-              | None -> reject where ("unknown QEC gadget `" ^ name ^ "`")
-            in
-            let bindings =
-              match project_identity fs args with
-              | Error message -> reject (where ^ "/call " ^ name) message
-              | Ok bindings -> bindings
-            in
-            List.iter
-              (function
-                | FIdx _ -> ()
-                | FFam (_, required, family) -> (
-                    match List.assoc_opt family visible with
-                    | None ->
-                        reject
-                          (where ^ "/call " ^ name)
-                          ("family `" ^ family ^ "` is not declared in the caller scope")
-                    | Some available -> (
-                        let demand = Gexpr.subst_idx bindings required in
-                        (* A declaration is a call boundary, including unused portions.
+      let call (name, args) =
+        let fs =
+          match Hashtbl.find_opt declarations name with
+          | Some fs -> fs
+          | None -> reject where ("unknown QEC gadget `" ^ name ^ "`")
+        in
+        let bindings =
+          match project_identity fs args with
+          | Error message -> reject (where ^ "/call " ^ name) message
+          | Ok bindings -> bindings
+        in
+        List.iter
+          (function
+            | FIdx _ -> ()
+            | FFam (_, required, family) -> (
+                match List.assoc_opt family visible with
+                | None ->
+                    reject
+                      (where ^ "/call " ^ name)
+                      ("family `" ^ family ^ "` is not declared in the caller scope")
+                | Some available -> (
+                    let demand = Gexpr.subst_idx bindings required in
+                    (* A declaration is a call boundary, including unused portions.
                      Check all valuations, not just the file's execution witness.
                      Unresolved inequalities remain explicit refusal obligations. *)
-                        let difference = Gexpr.fold (Gexpr.Sub (demand, available)) in
-                        if difference <> Gexpr.Lit 0 then
-                          let message =
-                            Printf.sprintf
-                              "family `%s` requires %s blocks, but the caller declares %s; cannot prove the \
-                               required extent fits for every parameter value"
-                              family (Gexpr.pp demand) (Gexpr.pp available)
-                          in
-                          match
-                            match difference with
-                            | Gexpr.Lit _ -> Error message
-                            | _ -> on_unproved_extent message
-                          with
-                          | Ok () -> ()
-                          | Error message -> reject (where ^ "/call " ^ name) message)))
-              fs;
-            walk rest
+                    let difference = Gexpr.fold (Gexpr.Sub (demand, available)) in
+                    if difference <> Gexpr.Lit 0 then
+                      let message =
+                        Printf.sprintf
+                          "family `%s` requires %s blocks, but the caller declares %s; cannot prove the \
+                           required extent fits for every parameter value"
+                          family (Gexpr.pp demand) (Gexpr.pp available)
+                      in
+                      match
+                        match difference with Gexpr.Lit _ -> Error message | _ -> on_unproved_extent message
+                      with
+                      | Ok () -> ()
+                      | Error message -> reject (where ^ "/call " ^ name) message)))
+          fs
       in
-      walk [ body ]
+      List.iter call (calls body)
     in
     List.iter (fun g -> inspect ("QEC gadget " ^ g.gname) g.gformals g.gbody) file.gadgets;
     inspect "QEC program" file.prog_formals file.body;

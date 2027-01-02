@@ -7,7 +7,7 @@ module L = Lower_ssa
 type callee = {
   summary : Call_summary.t;
   self_rank : string option;
-  drops : drops;
+  drops : Drops.t;
   band_of : L.def -> band * int;
   patch_of : L.pdef -> idx * int;
       (** What allocation needs from a lowered callee: its summary, and its own definitions' bands and blocks

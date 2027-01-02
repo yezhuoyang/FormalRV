@@ -17,7 +17,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
         match w with
         | RB b ->
             let k = (b.reg, canon b.lo) in
-            Hashtbl.replace index k (i :: Option.value ~default:[] (Hashtbl.find_opt index k))
+            Table_lists.add index k i
         | RF _ -> ())
       pool;
     let symbolic =
@@ -89,9 +89,7 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
       l3t "next_write" @@ fun () ->
       match
         l3t "nw index" (fun () ->
-            List.find_opt
-              (fun i -> not used.(i))
-              (Option.value ~default:[] (Hashtbl.find_opt index (reg, canon at))))
+            List.find_opt (fun i -> not used.(i)) (Table_lists.find index (reg, canon at)))
       with
       | Some i -> Some i
       | None -> (
@@ -419,7 +417,7 @@ let fuse_families (ws : ritem list) : ritem list =
       | RF f ->
           let k = (canon f.flo, canon f.fhi) in
           if not (Hashtbl.mem groups k) then order := k :: !order;
-          Hashtbl.replace groups k (f :: Option.value ~default:[] (Hashtbl.find_opt groups k))
+          Table_lists.add groups k f
       | RB _ -> ())
     fams;
   let fused =

@@ -621,11 +621,13 @@ let extraction_round ~name g : Sysc_ir.unit_ =
         let group = "pinnacle_check_" ^ string_of_int j in
         [
           Def (group, Gexpr.Lit 1, GPhys);
-          Expand_checks.check_circuit
-            ~anc:(QG (group, Gexpr.Lit 0))
-            ~dq:(fun i -> QD (Gexpr.Lit i))
-            ~out:(BA (Syn, Gexpr.Lit j, Gexpr.Lit 1))
-            op;
+          Check_circuit.(
+            whole
+              (of_check
+                 ~anc:(QG (group, Gexpr.Lit 0))
+                 ~dq:(fun i -> QD (Gexpr.Lit i))
+                 ~out:(BA (Syn, Gexpr.Lit j, Gexpr.Lit 1))
+                 op));
         ])
       checks
     |> List.concat
@@ -722,7 +724,7 @@ let seed_measurement ~name ~rounds g : Sysc_ir.unit_ =
         seq_all
           [
             Def (group, Lit 1, GPhys);
-            Expand_checks.check_circuit ~anc:(QG (group, Lit 0)) ~dq ~out:(syndrome j) op;
+            Check_circuit.(whole (of_check ~anc:(QG (group, Lit 0)) ~dq ~out:(syndrome j) op));
           ])
       checks
     |> seq_all

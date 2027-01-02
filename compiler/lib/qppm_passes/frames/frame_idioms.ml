@@ -23,11 +23,11 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
     | Some ([ (MeasP ([ target ], outcome) as measured); (Cond (guard, correction) as corrected) ], tail)
       when target.reg = Q && target.kind = X && target.sel = None && same_record outcome guard -> (
         match Fused_two_qubit.spine_take 17 tail with
-        | Some (items, rest) -> (
-            match Fused_two_qubit.match_fused items with
+        | Some (parts, rest) -> (
+            match Fused_two_qubit.match_fused parts with
             | Some (Fused_two_qubit.FusedCX, control, cx_target)
               when site target = site cx_target && site target <> site control -> (
-                let records = List.filter_map (function MeasP (_, dst) -> Some dst | _ -> None) items in
+                let records = List.filter_map (function MeasP (_, dst) -> Some dst | _ -> None) parts in
                 if
                   List.length records <> 6
                   || not
@@ -43,7 +43,7 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
                         | Cond (_, FrameP fs) -> unselected fs
                         | PrepMagic _ -> true
                         | _ -> false)
-                      items
+                      parts
                   in
                   if not plain then None
                   else
@@ -71,7 +71,7 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
                       || not (List.for_all (untouched []) outside)
                     then None
                     else
-                      match List.rev (Measurement_lowering.flatten_items correction) with
+                      match List.rev (items correction) with
                       | FrameP fs :: prefix -> (
                           let on_target, others = List.partition (fun f -> site f = site target) fs in
                           if on_target <> [ { target with kind = Z } ] || not (unselected fs) then None
@@ -94,18 +94,7 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
   with Refused _ | Gexpr.Refused _ -> None
 
 (* A body that holds a quarter gadget, the shape [take_quarter] reads. *)
-let rec holds_quarter = function
-  | PrepMagic (YPlus, _) -> true
-  | App (a, b) -> holds_quarter a || holds_quarter b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      holds_quarter b
-  | Ite (_, a, b) -> holds_quarter a || holds_quarter b
-  | _ -> false
+let holds_quarter = exists (function PrepMagic (YPlus, _) -> true | _ -> false)
 
 (* [unroll] > 0 (frame-unroll, C-frame of the feature closure): a loop of literal bounds
    whose trip count is at most [unroll] and whose body holds a quarter is written out trip by trip, each
@@ -139,10 +128,9 @@ let piecewise head =
   | ForRange (v, lo, hi, body) -> (
       match (canonical lo, canonical hi) with
       | Lit a, Lit z when z - a > 1 && z - a <= 4096 -> (
-          let key e = try Some (Gexpr.norm (Gexpr.fold (Gexpr.of_gexpr e))) with Gexpr.Refused _ -> None in
           let affine w =
             let base = canonical (Grid_layers.subst v (Lit 0) w) in
-            match (key (Add (base, Var v)), key w) with Some x, Some y -> x = y | _ -> false
+            Gexpr.same_index (Add (base, Var v)) w
           in
           let rec wires = function
             | App (x, y) | Ite (_, x, y) -> wires x @ wires y
@@ -254,11 +242,6 @@ let map_quarter ~wire ~index q =
       sel = Option.map (fun (c : csite) -> { c with cidx = index c.cidx }) f.sel;
     }
   in
-  let pred = function
-    | PIsZero e -> PIsZero (index e)
-    | PNonzero e -> PNonzero (index e)
-    | PTestBit (a, b) -> PTestBit (index a, index b)
-  in
   {
     q with
     rotation = { q.rotation with raxis = List.map factor q.rotation.raxis };
@@ -266,7 +249,7 @@ let map_quarter ~wire ~index q =
       (match q.ctx with
       | Plain -> Plain
       | Fam f -> Fam { f with flo = index f.flo; fhi = index f.fhi }
-      | Sel ({ sel = Index g; _ } as x) -> Sel { x with sel = Index (pred g) }
+      | Sel ({ sel = Index g; _ } as x) -> Sel { x with sel = Index (map_pred index g) }
       | Sel ({ sel = Record c; _ } as x) -> Sel { x with sel = Record { c with cidx = index c.cidx } });
   }
 
@@ -283,26 +266,14 @@ let rewrites_selector bounds frame p =
   else
     let apart (a : csite) (b : csite) =
       a.creg <> b.creg
-      ||
-      try
-        Nat_inequality.le ~hyps:bounds ~monus:true (Add (a.cidx, Lit 1)) b.cidx
-        || Nat_inequality.le ~hyps:bounds ~monus:true (Add (b.cidx, Lit 1)) a.cidx
-      with Gexpr.Refused _ -> false
+      || Nat_inequality.le ~hyps:bounds ~monus:true (Add (a.cidx, Lit 1)) b.cidx
+      || Nat_inequality.le ~hyps:bounds ~monus:true (Add (b.cidx, Lit 1)) a.cidx
     in
-    let rec writes = function
-      | Nop | PrepMagic _ | FrameP _ | FrameC _ | Rot _ | Gate _ -> []
-      | App (a, b) | Ite (_, a, b) -> writes a @ writes b
-      | Cond (_, a)
-      | CondNot (_, a)
-      | ForRange (_, _, _, a)
-      | ForRangeH (_, _, _, a)
-      | ForRangeDown (_, _, a)
-      | Embed (_, a) ->
-          writes a
-      | MeasP (_, d) | ParityC (_, _, _, _, d) -> [ Some d ]
-      | Meas (_, c) -> [ Some { creg = C; cidx = c } ]
-      | PpmRot _ | Call _ -> [ None ]
-    in
-    List.exists
-      (function None -> true | Some d -> List.exists (fun c -> not (apart c d)) selectors)
-      (writes p)
+    let may_write d = List.exists (fun c -> not (apart c d)) selectors in
+    exists
+      (function
+        | MeasP (_, d) | ParityC (_, _, _, _, d) -> may_write d
+        | Meas (_, c) -> may_write { creg = C; cidx = c }
+        | PpmRot _ | Call _ -> true
+        | _ -> false)
+      p

@@ -59,6 +59,4 @@ let () =
     &&
     match Passes.flat out with
     | App (MeasP ([ { kind = Y; _ } ], _), _) | App (App (_, MeasP ([ { kind = Y; _ } ], _)), _) -> true
-    | p ->
-        Measurement_lowering.flatten_items p
-        |> List.exists (function MeasP ([ { kind = Y; _ } ], _) -> true | _ -> false))
+    | p -> items p |> List.exists (function MeasP ([ { kind = Y; _ } ], _) -> true | _ -> false))

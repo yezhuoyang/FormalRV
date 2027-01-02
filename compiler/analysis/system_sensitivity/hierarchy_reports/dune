@@ -2,5 +2,5 @@
 ; plan, the states an artifact asks for, and the expected attempts of a paper's rows.
 (library
  (name hierarchy_reports)
- (libraries finite_service_sensitivity formalrv_compile hierarchical_runtime zarith yojson)
+ (libraries finite_service_sensitivity formalrv_compile runtime_plans hierarchical_runtime runtime_layers zarith yojson)
  (flags (:standard -open Formalrv_compile)))

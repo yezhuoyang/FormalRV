@@ -18,8 +18,8 @@ let reset () =
 (* The fresh block of a preparation that the next layer covers, or (`merge-prep`) the next surgery merges: the
    rounds of that surgery are its rounds. *)
 let taken_up_by rest : Qec_ast.pdest -> Qec_ast.band option = function
-  | PFresh b when covers_next b rest || (!merge_prep && merged_next b rest) -> Some b
-  | PFreshOf (_, b) when covers_next b rest -> Some b
+  | PFresh b when Next_statement.covers b rest || (!merge_prep && Next_statement.merges b rest) -> Some b
+  | PFreshOf (_, b) when Next_statement.covers b rest -> Some b
   | _ -> None
 
 let preparation_before_merge : Statement_run.t =
@@ -52,9 +52,9 @@ let graph_split : Statement_run.t =
           if name <> split_name || (not (lit_eq out.lo w.w_out.lo)) || not (lit_eq out.hi w.w_out.hi) then
             refuse "%s: graph window `%s` requires its own adjacent outcome decode and split" e.unit_name name;
           let pre = settled e in
-          let outcome = Expand_windows.decode_window ~joint_split:true e rounds name w in
+          let outcome = Decode_windows.decode_window ~joint_split:true e rounds name w in
           let outcome = seq outcome (expand_stmt e decode_outcome) in
-          Some ([ pre; Expand_windows.split_window ~graph_outcome:outcome e name readout ], rest)
+          Some ([ pre; Split_windows.split_window ~graph_outcome:outcome e name readout ], rest)
       | _ -> None)
   | _ -> None
 
@@ -112,8 +112,8 @@ let residue_cases : Statement_run.t =
     (fun (selector, arms, rest) ->
       let pre = settled e in
       let alternative (value, body) =
-        let saved = snapshot e in
-        (value, Fun.protect ~finally:(fun () -> restore e saved) (fun () -> settled_after e (expand e body)))
+        let saved = scope e in
+        (value, Fun.protect ~finally:(fun () -> back_to e saved) (fun () -> settled_after e (expand e body)))
       in
       ([ pre; Cases (selector, List.map alternative arms) ], rest))
-    (surgery_residue_dispatch e items)
+    (Residue_dispatch.recover e items)

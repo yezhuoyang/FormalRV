@@ -128,19 +128,11 @@ let build_memo (gs : ppm_gadget list) : memo =
   let rec go k seed = if k <= 0 then seed else go (k - 1) (memo_pass gs seed) in
   go n []
 
-let rec callees_of : Qppm_ast.ast -> string list = function
-  | Call (nm, _, _) -> [ nm ]
-  | App (a, b) -> callees_of a @ callees_of b
-  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> callees_of b
-  | Ite (_, x, y) -> callees_of x @ callees_of y
-  | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) -> callees_of b
-  | _ -> []
-
 (** `memoGaps` cannot find these. After the fixpoint a recursive gadget is in the memo — put there by an
     earlier pass — so no call looks unresolved. What the memo holds for it is a bounded unrolling. Recursion
     has to be found in the call graph. *)
 let recursive_gadgets (gs : ppm_gadget list) : string list =
-  let direct = List.map (fun g -> (g.qname, erase_dups (callees_of g.qbody))) gs in
+  let direct = List.map (fun g -> (g.qname, erase_dups (List.map fst (Qppm_ast.calls g.qbody)))) gs in
   let step m =
     List.map
       (fun (n, cs) ->

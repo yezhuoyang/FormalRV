@@ -18,16 +18,6 @@ let rec desugar (p : ast) : ast =
       MeasP ([ { reg = Q; kind = Z; qubit = q; sel = None } ], { creg = C; cidx = c })
   | ForRangeH (v, lo, hi, b) -> ForRange (v, lo, hi, desugar b) (* D-ForH *)
   | Call (g, args, MapShift e) -> Embed (e, Call (g, args, MapId)) (* D-Place *)
-  | Nop
-  | Call (_, _, MapId)
-  | MeasP _ | ParityC _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _ ->
-      p
-  | App (a, b) -> App (desugar a, desugar b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, desugar b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, desugar b)
-  | Ite (c, a, b) -> Ite (c, desugar a, desugar b)
-  | Cond (s, b) -> Cond (s, desugar b)
-  | CondNot (s, b) -> CondNot (s, desugar b)
-  | Embed (e, b) -> Embed (e, desugar b)
+  | p -> map_bodies desugar p
 
 let gadget (g : gadget) : gadget = { g with gbody = desugar g.gbody }

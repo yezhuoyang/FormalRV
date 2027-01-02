@@ -3,6 +3,8 @@
     namespace. *)
 type t = Recursive_contract.resources
 
+val zero : t
+
 type loop = { body : Qec_ast.prog; at : t; finish : t }
 
 (** Advance each coordinate by its corresponding requirement, without substitution or protocol selection.

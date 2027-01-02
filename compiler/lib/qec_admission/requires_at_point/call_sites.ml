@@ -29,8 +29,7 @@ type t = {
   memo : (string * string list, locals list option) Hashtbl.t; (* of [values] *)
 }
 
-let of_gadget (t : t) (gadget : string) : site list =
-  Option.value ~default:[] (Hashtbl.find_opt t.sites gadget)
+let of_gadget (t : t) (gadget : string) : site list = Table_lists.find t.sites gadget
 
 let of_file (point : Point_values.t) (file : qec_file) : t =
   let t = { point; file; sites = Hashtbl.create 64; memo = Hashtbl.create 64 } in

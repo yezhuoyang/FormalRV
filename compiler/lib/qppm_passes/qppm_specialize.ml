@@ -158,18 +158,6 @@ let apply ?(bindings = []) ?(calls_only = false) source =
      This reaches window widths through retained wrappers without expanding their
      quantum bodies or treating a VM witness as a universal source assumption. *)
     let specialized_calls = ref [] in
-    let rec calls = function
-      | Call (name, args, _) -> [ (name, args) ]
-      | App (a, b) | Ite (_, a, b) -> calls a @ calls b
-      | ForRange (_, _, _, b)
-      | ForRangeH (_, _, _, b)
-      | ForRangeDown (_, _, b)
-      | Cond (_, b)
-      | CondNot (_, b)
-      | Embed (_, b) ->
-          calls b
-      | _ -> []
-    in
     let constant e =
       try match fold (of_gexpr e) with Lit n when n >= 0 -> Some n | _ -> None
       with Gexpr.Refused _ -> None
@@ -213,15 +201,7 @@ let apply ?(bindings = []) ?(calls_only = false) source =
         in
         let rec rewrite = function
           | Call (name, args, placement) -> Call (name, keep name args, placement)
-          | App (a, b) -> App (rewrite a, rewrite b)
-          | Ite (p, a, b) -> Ite (p, rewrite a, rewrite b)
-          | ForRange (v, l, h, b) -> ForRange (v, l, h, rewrite b)
-          | ForRangeH (v, l, h, b) -> ForRangeH (v, l, h, rewrite b)
-          | ForRangeDown (v, h, b) -> ForRangeDown (v, h, rewrite b)
-          | Cond (s, b) -> Cond (s, rewrite b)
-          | CondNot (s, b) -> CondNot (s, rewrite b)
-          | Embed (e, b) -> Embed (e, rewrite b)
-          | p -> p
+          | p -> map_bodies rewrite p
         in
         let gadgets =
           List.map

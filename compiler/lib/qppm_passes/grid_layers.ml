@@ -36,15 +36,7 @@ let enabled () = !(Optional_passes.grid_layers.cell)
 
 (* Expressions. *)
 
-let rec mentions v = function
-  | Var x -> String.equal x v
-  | Lit _ -> false
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-      mentions v a || mentions v b
-  | Arr (_, e) | TableMax (_, e) -> mentions v e
-  | IfLt (a, b, c, d) -> mentions v a || mentions v b || mentions v c || mentions v d
-  | RecBand (a, b, c) -> mentions v a || mentions v b || mentions v c
-  | Sum (x, n, e) -> mentions v n || ((not (String.equal x v)) && mentions v e)
+let mentions = Prog.mentions_e
 
 let rec subst v r e =
   let s = subst v r in
@@ -52,11 +44,6 @@ let rec subst v r e =
   | Var x when String.equal x v -> r
   | Sum (x, n, body) -> Sum (x, s n, if String.equal x v then body else s body)
   | _ -> map_children s e
-
-let subst_pred v r = function
-  | PIsZero e -> PIsZero (subst v r e)
-  | PNonzero e -> PNonzero (subst v r e)
-  | PTestBit (a, b) -> PTestBit (subst v r a, subst v r b)
 
 let subst_site v r (c : csite) = { c with cidx = subst v r c.cidx }
 
@@ -72,7 +59,7 @@ let rec subst_ast v r p =
   | ForRange (x, lo, hi, b) -> ForRange (x, s lo, s hi, under x b)
   | ForRangeH (x, lo, hi, b) -> ForRangeH (x, s lo, s hi, under x b)
   | ForRangeDown (x, hi, b) -> ForRangeDown (x, s hi, under x b)
-  | Ite (pr, a, b) -> Ite (subst_pred v r pr, sa a, sa b)
+  | Ite (pr, a, b) -> Ite (map_pred (subst v r) pr, sa a, sa b)
   | Cond (c, b) -> Cond (subst_site v r c, sa b)
   | CondNot (c, b) -> CondNot (subst_site v r c, sa b)
   | Embed (e, b) -> Embed (s e, sa b)
@@ -81,7 +68,7 @@ let rec subst_ast v r p =
   | MeasP (fs, c) -> MeasP (List.map (subst_factor v r) fs, subst_site v r c)
   | ParityC (x, n, src, mask, dst) ->
       if String.equal x v then ParityC (x, s n, src, mask, subst_site v r dst)
-      else ParityC (x, s n, subst_site v r src, subst_pred v r mask, subst_site v r dst)
+      else ParityC (x, s n, subst_site v r src, map_pred (subst v r) mask, subst_site v r dst)
   | Meas (q, d) -> Meas (s q, s d)
   | PrepMagic (sp, e) -> PrepMagic (sp, s e)
   | PpmRot x ->

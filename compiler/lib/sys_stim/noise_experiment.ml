@@ -160,7 +160,7 @@ let check_detectors (given : Command_line.t) (s : Noisy_circuit.summary) =
 
 (* Stim qubit k: the qubits of the listing that it stood for, in order (the slot of a released qubit is used again). *)
 let stim_qubits (expanded : Sys_expand.result) : string =
-  let names slot = Option.value ~default:[] (Hashtbl.find_opt expanded.slot_names slot) in
+  let names slot = Table_lists.find expanded.slot_names slot in
   let qubit (register, index) = Printf.sprintf "%s[%d]" register index in
   list (List.init expanded.slots (fun k -> quoted (String.concat " " (List.map qubit (names k)))))
 

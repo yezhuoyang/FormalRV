@@ -7,7 +7,6 @@ open Expand_operands
 open Expand_ladders
 open Expand_checks
 open Expand_maintenance
-open Expand_extract
 
 (* A runtime if/else (negated selectors, design 4.2)
 
@@ -26,8 +25,7 @@ open Expand_extract
      gets the P support's outcomes and band b the Q support's; the band of the branch not taken
      holds outcomes whose readers are guarded out.  Both decodes run. *)
 let readout_of (p : Qec_ast.prog) : (Qec_ast.lfactor * Qec_ast.band * bool) option =
-  let rec flat = function Qec_ast.Seq (a, b) -> flat a @ flat b | Qec_ast.Skip -> [] | x -> [ x ] in
-  match flat p with
+  match Qec_ast.items p with
   | [ Qec_ast.Stmt (Qec_ast.MeasLogical (f, b)) ] -> Some (f, b, false)
   | [ Qec_ast.Stmt (Qec_ast.MeasLogical (f, b)); Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, d))) ]
     when fold d.Qec_ast.lo = fold b.Qec_ast.lo && fold d.Qec_ast.hi = fold b.Qec_ast.hi ->
@@ -88,15 +86,8 @@ let expand_readout_pair (e : env) (s : Qec_ast.csel) ((fa, ba, da) : Qec_ast.lfa
   seq_all
     ([ Op (Frame ([ sel_band e s ], [])); flip ]
     @ reads fa sa ba @ reads fb sb bb
-    @ rest_of_block e fa e.code basis_b union
+    @ Block_readout.rest_of_block e fa e.code basis_b union
     @ if da || db then [ decode ba; decode bb ] else [])
-
-(* A guard whose body is Pauli frames only. *)
-let rec frames_only = function
-  | Qec_ast.Seq (a, b) -> frames_only a && frames_only b
-  | Qec_ast.Skip | Qec_ast.Stmt (Qec_ast.Frame _ | Qec_ast.CondFrame _) -> true
-  | Qec_ast.Guard (_, b) -> frames_only b
-  | _ -> false
 
 (* `when sels: frames` with a negated selector in `sels`: the frames without it, then again
    under the positive selector. *)
@@ -270,16 +261,13 @@ let expand_cover_fan (e : env) (gate : string) (cover : Qec_ast.lfactor) (fn : Q
       List.iteri
         (fun k label ->
           let mask = fold (subst_idx [ (fn.Qec_ast.fbinder, Lit (lo + k)) ] fn.Qec_ast.fmask) in
-          List.iter
-            (fun q ->
-              Hashtbl.replace holders q (mask :: Option.value ~default:[] (Hashtbl.find_opt holders q)))
-            (cover_sites dcode Qppm_ast.X label))
+          List.iter (fun q -> Table_lists.add holders q mask) (cover_sites dcode Qppm_ast.X label))
         labels;
       seq_all
         (List.map
            (fun (i, q) ->
              let present =
-               match List.rev (Option.value ~default:[] (Hashtbl.find_opt holders q)) with
+               match List.rev (Table_lists.find holders q) with
                | [] -> Lit 0
                | [ m ] -> m
                | m :: ms -> Mod (List.fold_left (fun a b -> Add (a, b)) m ms, Lit 2)

@@ -45,7 +45,6 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.interleave_carry.cell)
-let rec items = function App (a, b) -> items a @ items b | Nop -> [] | p -> [ p ]
 let same a b = try fold (of_gexpr a) = fold (of_gexpr b) with Refused _ -> false
 
 (* the body of a call's gadget with its formals bound to the call's arguments *)
@@ -167,13 +166,6 @@ let shift (da : gexpr) (dm : gexpr) (p : ast) : ast =
     | p -> p
   in
   go p
-
-let rec binders = function
-  | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> v :: binders b
-  | App (a, b) | Ite (_, a, b) -> binders a @ binders b
-  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> binders b
-  | ParityC (v, _, _, _, _) -> [ v ]
-  | _ -> []
 
 (* the pair gadgets written for the gadget being rewritten, and the pair gadget of two level gadgets *)
 let pairs : gadget list ref = ref []

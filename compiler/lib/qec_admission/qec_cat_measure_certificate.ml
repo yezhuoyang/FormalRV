@@ -89,8 +89,6 @@ let check_decl (codes : Code.block list) (d : cat_decl) : Code.block =
 let check_together ~(where : string) (rows : cat_row list) : unit =
   match C.check_disjoint (List.map oper_of_row rows) with Ok () -> () | Error m -> invalid "%s: %s" where m
 
-let literal (x : Gexpr.idx) : int option = match Gexpr.fold x with Gexpr.Lit n -> Some n | _ -> None
-
 (* the part of a product on a block: its factors there, the block named as the statement names it *)
 let on_block ((fam, patch) : string * Gexpr.idx) (f : lfactor) =
   f.lfam = fam && Gexpr.fold f.patch = Gexpr.fold patch
@@ -155,7 +153,7 @@ let check_statement ~(unit_name : string) (codes : Code.block list) (decls : cat
                 | part -> (
                     let lits =
                       List.map
-                        (fun (f : lfactor) -> Option.map (fun j -> (f.lkind, j)) (literal f.logical))
+                        (fun (f : lfactor) -> Option.map (fun j -> (f.lkind, j)) (Gexpr.literal f.logical))
                         part
                     in
                     if List.exists Option.is_none lits then None
@@ -183,7 +181,7 @@ let check_statement ~(unit_name : string) (codes : Code.block list) (decls : cat
             + if List.length bs = 2 then 2 * c.cmstitch else 0)
           0 c.cmproducts
       in
-      let width (b : band) = literal (Gexpr.Sub (b.hi, b.lo)) in
+      let width (b : band) = Gexpr.literal (Gexpr.Sub (b.hi, b.lo)) in
       (match width c.cmanc with
       | Some w when w <> room ->
           invalid "%s: the ancilla band holds %d qubits; the cat states of its %d products take %d" where w
@@ -251,10 +249,8 @@ let check_sequence ~(unit_name : string) (check : stmt -> (band * ltarget) list)
   in
   go items
 
-let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
-
 let rec walk ~unit_name (check : stmt -> (band * ltarget) list) (p : prog) : unit =
-  let items = flatten p in
+  let items = items p in
   check_sequence ~unit_name check items;
   List.iter (function ForRange (_, _, _, b) | Guard (_, b) -> walk ~unit_name check b | _ -> ()) items
 

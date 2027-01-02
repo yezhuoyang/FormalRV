@@ -67,23 +67,11 @@ let refusal (text : string) : string option =
   | _ -> None
   | exception Cat_cells.Refused why -> Some why
 
-let rec deep = function
-  | App (a, b) -> deep a @ deep b
-  | Cond (_, b)
-  | CondNot (_, b)
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Embed (_, b) ->
-      deep b
-  | Ite (_, a, b) -> deep a @ deep b
-  | l -> [ l ]
-
 let prepares species (f : qppm_file) =
   List.length
     (List.filter
        (function PrepMagic (k, _) -> k = species | _ -> false)
-       (List.concat_map (fun (_, b) -> deep b) (units f)))
+       (List.concat_map (fun (_, b) -> statements b) (units f)))
 
 let replace_first = Test_support.replace
 

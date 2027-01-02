@@ -28,13 +28,13 @@ let block_base (x : Rounds.t) (fan : Qec_ast.fan) at =
   let patch = fold (subst_idx [ (fan.fbinder, at) ] fan.ffactor.patch) in
   block_base x.env { fan.ffactor with patch; logical = Lit 0 }
 
-let own_checks (x : Rounds.t) fan (members : lmember) =
+let own_checks (x : Rounds.t) fan (members : Lattice_records.member_units) =
   let e = x.env in
   let v = fresh e "rv_fan" in
   independent e fan v;
   let member = fold (Sub (Var v, fan.flo)) in
   let call =
-    Lattice_templates.lattice_call x.merge members.m_own ~dbase:(block_base x fan (Var v))
+    Lattice_unit.call x.merge members.own ~dbase:(block_base x fan (Var v))
       ~seg:(fold (Add (Lit x.target.fixed, member)))
       ~cbase:(Rounds.declared x (fold (Add (x.target.parents, member))))
   in
@@ -42,23 +42,23 @@ let own_checks (x : Rounds.t) fan (members : lmember) =
 
 (* The members of one parity that are read, or that are not: each writes its rows, and their parity to its cell of
    [parities]. *)
-let faces (x : Rounds.t) fan (members : lmember) ~parities ~read parity =
+let faces (x : Rounds.t) fan (members : Lattice_records.member_units) ~parities ~read parity =
   let e = x.env in
   let j = fresh e "rv_pair" in
   independent e fan j;
   let member = fold (Add (Mul (Lit 2, Var j), Lit parity)) in
   let at = fold (Add (fan.flo, member)) in
   let region, unit_ =
-    if read then (Rounds.Read parity, members.m_read) else (Rounds.Unread parity, members.m_unread)
+    if read then (Rounds.Read parity, members.read) else (Rounds.Unread parity, members.unread)
   in
   let first = Rounds.member_offset x region parity unit_ (Var j) in
   let call =
-    Lattice_templates.lattice_call x.merge unit_
+    Lattice_unit.call x.merge unit_
       ~dbase:(if read then block_base x fan at else Lit 0)
       ~seg:(fold (Add (Lit x.target.fixed, member)))
       ~cbase:(Rounds.absolute x first)
   in
-  let read_rows = Lit (List.length unit_.tprod) in
+  let read_rows = Lit (List.length unit_.product) in
   let count = fold (Add (Rounds.count x 0, Rounds.count x 1)) in
   let cell = BI (parities, fold (Add (Mul (x.round, count), Rounds.rank x parity (Var j))), Lit 1) in
   let bit =
@@ -68,13 +68,13 @@ let faces (x : Rounds.t) fan (members : lmember) ~parities ~read parity =
 
 (* The calls of a round, and the part of the product that the members give. *)
 let expand (x : Rounds.t) ~parities : prog list * (band -> prog) list =
-  match (x.merge.lfan, x.merge.lmember) with
+  match (x.merge.fan, x.merge.units.members) with
   | Some fan, Some members ->
       let leads unit_ =
         let rows = Rounds.invented_product unit_ in
         rows = List.init (List.length rows) Fun.id
       in
-      if not (leads members.m_read && leads members.m_unread) then
+      if not (leads members.read && leads members.unread) then
         refuse "%s: a member's lattice units do not lead with the product's rows" x.env.unit_name;
       let own = own_checks x fan members in
       (* the loops are numbered from the last *)

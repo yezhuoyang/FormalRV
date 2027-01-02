@@ -14,18 +14,14 @@ let bands anc bits =
   match ordered_band "ancilla" anc with Error _ as error -> error | Ok () -> ordered_band "record" bits
 
 let validate ~code file =
-  let rec scan = function
-    | Skip | Call _ -> Ok ()
-    | Seq (a, b) -> ( match scan a with Ok () -> scan b | Error _ as e -> e)
-    | ForRange (_, _, _, body) | Guard (_, body) -> scan body
-    | Stmt (PpmRot r) ->
+  let statement = function
+    | PpmRot r ->
         if fold r.rrounds <> Lit (Code.rounds code) then
           Error "rotation extraction rounds must equal the declared code rounds"
         else bands r.ranc r.rbits
-    | Stmt _ -> Ok ()
+    | _ -> Ok ()
   in
-  let rec gadgets = function
-    | [] -> scan file.body
-    | g :: rest -> ( match scan g.gbody with Ok () -> gadgets rest | Error _ as e -> e)
-  in
-  gadgets file.gadgets
+  let bodies = List.map (fun g -> g.gbody) file.gadgets @ [ file.body ] in
+  List.fold_left
+    (fun valid s -> Result.bind valid (fun () -> statement s))
+    (Ok ()) (List.concat_map statements bodies)

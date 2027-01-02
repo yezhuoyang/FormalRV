@@ -292,11 +292,7 @@ let logical_direction (code : block) ~(w : int) (p : pauli) : [ `Row | `Col ] op
     List.concat_map
       (fun (l : oper) ->
         let tiles = Hashtbl.create 8 in
-        List.iter
-          (fun i ->
-            Hashtbl.replace tiles (i / area)
-              ((i mod area) :: Option.value ~default:[] (Hashtbl.find_opt tiles (i / area))))
-          (support l);
+        List.iter (fun i -> Table_lists.add tiles (i / area) (i mod area)) (support l);
         Hashtbl.fold
           (fun _ pts acc ->
             if List.length pts < 2 then acc

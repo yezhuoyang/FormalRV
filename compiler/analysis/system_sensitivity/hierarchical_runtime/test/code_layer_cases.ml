@@ -104,7 +104,7 @@ let () =
          ])
   in
   let r =
-    Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
+    Qec_runtime.run ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None)
       ~unknown_tables:[] file
   in
@@ -157,7 +157,7 @@ let () =
       ]
   in
   let r =
-    Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
+    Qec_runtime.run ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None)
       ~unknown_tables:[] { file with body = surgery }
   in
@@ -221,9 +221,7 @@ let () =
   let qwalk rule =
     let lp = Unit_forms.create `Generate in
     lp.guard_writes <- rule;
-    (Layer_runtime.qec ~lp ~services ~timed:[] ~point:[]
-       ~arrays:(fun _ _ -> None)
-       ~unknown_tables:[] band_file)
+    (Qec_runtime.run ~lp ~services ~timed:[] ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] band_file)
       .ticks
   in
   (match qwalk true with
@@ -242,7 +240,7 @@ let () =
         (String.starts_with ~prefix:want m && Test_support.contains m "band [1, 3)"));
   Printf.printf "GUARD-RULE QEC band: without the rule %d\n%!" (qwalk false);
   refuses "an extract of a surgery that is not open" (fun () ->
-      Layer_runtime.qec ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
+      Qec_runtime.run ~lp:(Unit_forms.create `Generate) ~services ~timed:[] ~point:[]
         ~arrays:(fun _ _ -> None)
         ~unknown_tables:[]
         { file with body = Stmt (ExtractSurgery ("W", Gexpr.Lit 10, b 1 2, b 20 30)) })

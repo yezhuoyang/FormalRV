@@ -120,7 +120,6 @@ let shift_all ~bits ~la ~anc ~syn (p : prog) : prog =
   let p = if bits = 0 then p else shift_rec (Lit bits) (-1) p in
   p
 
-let rec flatten = function Skip -> [] | Seq (a, b) -> flatten a @ flatten b | p -> [ p ]
 let seq_of = Spacelike.seq_of
 
 (* Templates cloned from the box. *)
@@ -128,7 +127,7 @@ let seq_of = Spacelike.seq_of
 (* The first two-factor merge group: corridor allocation, preparation, check
    allocation, merge, rounds, decodes, split. *)
 let merge2_template (box : prog) : prog list =
-  let items = flatten box in
+  let items = items box in
   let rec find acc = function
     | [] -> unsupported "the box has no two-factor merge to clone"
     | (Stmt (MergeOp ([ _; _ ], Some _)) as m) :: rest ->
@@ -154,7 +153,7 @@ let read_template (box : prog) : prog list =
     | (Stmt (MeasLogical _) as m) :: (Stmt (Decode (_, Some (CRec, _))) as d) :: _ -> [ m; d ]
     | _ :: rest -> find rest
   in
-  find (flatten box)
+  find (items box)
 
 let counter = ref 0
 
@@ -178,7 +177,7 @@ let merge2 template ~bits ~anc ~syn (f1 : lfactor) (f2 : lfactor) : prog list =
                    } ))
       | Stmt (Split (Some _)) -> Stmt (Split (Some { sblk = rename; yields = [ f1; f2 ] }))
       | s -> s)
-    (flatten g)
+    (items g)
 
 let read template ~bits (f : lfactor) : prog list =
   List.map
@@ -225,7 +224,7 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
     match merge2_template box with
     | _ -> false
     | exception Unsupported _ ->
-        List.exists (function Stmt (Transversal { tgate = "CX"; _ }) -> true | _ -> false) (flatten box)
+        List.exists (function Stmt (Transversal { tgate = "CX"; _ }) -> true | _ -> false) (items box)
   in
   let m2 = if transversal then [] else merge2_template box and rd = read_template box in
   let depth = 0 in
@@ -240,10 +239,6 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
   let to_b (f : lfactor) = if is_data_at a f then la ib f.lkind else f in
   let rec map_factors p =
     match p with
-    | Skip | Call _ -> p
-    | Seq (x, y) -> Seq (map_factors x, map_factors y)
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, map_factors b)
-    | Guard (s, b) -> Guard (s, map_factors b)
     | Stmt s ->
         Stmt
           (match s with
@@ -271,6 +266,7 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
           | PrepState (s, PLogical f) -> PrepState (s, PLogical (to_b f))
           | Transversal t -> Transversal { t with tblocks = List.map to_b t.tblocks }
           | x -> x)
+    | p -> map_bodies map_factors p
   in
   let box' = map_factors box' in
   (* Cursors after the box. *)
@@ -292,7 +288,7 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
         | _ :: rest -> find rest
         | [] -> unsupported "the box has no extraction of a data block to clone"
       in
-      find (flatten box)
+      find (items box)
   in
   let r_ext = extents (seq_of round_template) in
   let merge f1 f2 =
@@ -345,7 +341,7 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
             | Stmt (Extract (r, Some si)) ->
                 Stmt (Extract (r, Some { si with eblk = { si.eblk with blk = a } }))
             | x -> x)
-          (flatten g)
+          (items g)
       in
       let cx x y = Stmt (Transversal { tgate = "CX"; tblocks = [ x; y ] }) in
       let blk i = block_factor ~depth lanc (Lit i) and cb = block_factor data_fam a in
@@ -419,8 +415,8 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
     end
   in
   (* The specification: teleport C into B, the box on B, teleport B back into C. *)
-  let program = seq_of (imports_stmts @ bell @ out @ flatten box' @ back) in
-  let box_items = flatten box' and out_items = out in
+  let program = seq_of (imports_stmts @ bell @ out @ items box' @ back) in
+  let box_items = items box' and out_items = out in
   let hoisted p = List.memq p box_items in
   let barrier p = match bell with first :: _ -> p == first | [] -> false in
   let is_cin (f : lfactor) = f.lfam = data_fam && fold f.patch = fold cin in

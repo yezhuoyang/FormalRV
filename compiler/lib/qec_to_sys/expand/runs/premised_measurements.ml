@@ -80,9 +80,9 @@ let joint_measurement : Statement_run.t =
         | Some (f, distinct) ->
             (* the call's values decide whether f's block is another factor's: one arm each *)
             let arm factors =
-              let saved = Expand_stmt.snapshot e in
+              let saved = scope e in
               Fun.protect
-                ~finally:(fun () -> Expand_stmt.restore e saved)
+                ~finally:(fun () -> back_to e saved)
                 (fun () -> seq (measure factors) (flush_pending e))
             in
             Cases (distinct, [ (1, arm (sure @ [ f ])); (0, arm sure) ])

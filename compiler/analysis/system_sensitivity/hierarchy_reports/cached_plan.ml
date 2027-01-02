@@ -1,11 +1,11 @@
 (* The plan `export_hierarchy` keeps beside a certificate (CERT.plan), and what its figures share. *)
 
 (** The units of a cached plan and the plan; the key it was stored under is not asked for. *)
-let read path : Longest_path.snapshot * Layer_runtime.planned =
+let read path : Longest_path.snapshot * Stage_plan.t =
   In_channel.with_open_bin path (fun channel ->
       let (_ : string) = Marshal.from_channel channel in
       let (units : Longest_path.snapshot) = Marshal.from_channel channel in
-      let (planned : Layer_runtime.planned) = Marshal.from_channel channel in
+      let (planned : Stage_plan.t) = Marshal.from_channel channel in
       (units, planned))
 
 (** The units a leaf of the plan applies. *)

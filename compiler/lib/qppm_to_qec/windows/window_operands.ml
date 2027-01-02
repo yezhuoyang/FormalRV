@@ -48,7 +48,8 @@ let stmt_info ~(wire : lfactor -> idx option) (s : stmt) : ((reg * band) list * 
         ( bands
           @ List.filter_map
               (fun (fam, e) ->
-                if fam = "LogicalAncilla" then Some (RLanc, { lo = e; hi = fold_ (Add (e, Lit 1)) }) else None)
+                if fam = "LogicalAncilla" then Some (RLanc, { lo = e; hi = folded (Add (e, Lit 1)) })
+                else None)
               o,
           o ))
       ops
@@ -81,20 +82,14 @@ let stmt_info ~(wire : lfactor -> idx option) (s : stmt) : ((reg * band) list * 
       Some ([ (RC, b) ], [])
   | _ -> None
 
-let rec prog_reads (p : prog) : band list =
-  match p with
-  | Stmt (CondFrame (ss, _)) | Stmt (CondMerge (ss, _, _)) -> List.concat_map sel_bands ss
-  | Stmt (StoreSrc (_, _, s)) -> sel_bands s
-  | Stmt (MergeOp (t, _)) ->
-      List.concat_map (fun (f : lfactor) -> match f.lsel with Some sel -> sel_bands sel | None -> []) t
-  | Stmt (Split (Some sp)) ->
-      List.concat_map
-        (fun (f : lfactor) -> match f.lsel with Some sel -> sel_bands sel | None -> [])
-        sp.yields
-  | Seq (a, b) -> prog_reads a @ prog_reads b
-  | ForRange (_, _, _, b) -> prog_reads b
-  | Guard (ss, b) -> List.concat_map sel_bands ss @ prog_reads b
-  | _ -> []
+let prog_reads : prog -> band list =
+  let selectors = List.concat_map (fun (f : lfactor) -> Option.fold ~none:[] ~some:sel_bands f.lsel) in
+  collect (function
+    | Stmt (CondFrame (ss, _) | CondMerge (ss, _, _)) | Guard (ss, _) -> List.concat_map sel_bands ss
+    | Stmt (StoreSrc (_, _, s)) -> sel_bands s
+    | Stmt (MergeOp (t, _)) -> selectors t
+    | Stmt (Split (Some sp)) -> selectors sp.yields
+    | _ -> [])
 
 let same_band (a : band) (b : band) = same a.lo b.lo && same a.hi b.hi
 
@@ -118,13 +113,8 @@ let rec rewrite_reads (old : band -> bool) next depth (p : prog) : prog =
         | s -> s
       in
       Stmt (map_factor_sels selectors s)
-  | Seq (a, b) -> Seq (rewrite_reads old next depth a, rewrite_reads old next depth b)
-  | ForRange (x, l, h, b) -> ForRange (x, l, h, rewrite_reads old next depth b)
   | Guard (ss, b) -> Guard (List.map (rewrite_sel old next depth) ss, rewrite_reads old next depth b)
-  | p -> p
-
-let rec flatten (p : prog) : prog list =
-  match p with Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
+  | p -> map_bodies (rewrite_reads old next depth) p
 
 let seq items =
   match List.filter (fun p -> p <> Skip) items with
@@ -138,8 +128,8 @@ exception Unsupported
    that stays serial is its last two record bits) *)
 exception Unselectable
 
-let sb env (b : band) = { lo = fold_ (subst_idx env b.lo); hi = fold_ (subst_idx env b.hi) }
-let si env e = fold_ (subst_idx env e)
+let sb env (b : band) = { lo = folded (subst_idx env b.lo); hi = folded (subst_idx env b.hi) }
+let si env e = folded (subst_idx env e)
 
 let rec ssel env = function
   | SelBits (r, b, d) -> SelBits (r, sb env b, d)

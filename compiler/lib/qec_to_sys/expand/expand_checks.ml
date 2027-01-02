@@ -1,32 +1,9 @@
-(* P2 expand, the checks of a round: one check's circuit, how the checks are grouped, and the order of their ladders. *)
+(* P2 expand, how the checks of a round are grouped, and where a round may run without routes. *)
 
 open Gexpr
 open Sysc_ir
 open Expand_env
-open Expand_operands
 open Expand_ladders
-
-(* Templates *)
-
-(* One check of the declared code (design 4.2). *)
-let rec check_circuit ~(anc : qubit) ~(dq : int -> qubit) ~(out : band) (h : Code.oper) : prog =
-  let prep, ladder, meas = check_parts ~anc ~dq ~out h in
-  seq_all (prep @ ladder @ meas)
-
-and check_parts ~(anc : qubit) ~(dq : int -> qubit) ~(out : band) (h : Code.oper) :
-    prog list * prog list * prog list =
-  let kind = Code.uniform_kind h in
-  let general = h.Code.negative || not (kind = Some Code.PX || kind = Some Code.PZ) in
-  let read_x = general || kind = Some Code.PX in
-  let prep =
-    (if read_x then [ Op (G1 ("H", anc)) ] else []) @ if h.Code.negative then [ Op (G1 ("Z", anc)) ] else []
-  in
-  let ladder =
-    if general then List.map (fun (i, p) -> Op (G2 (ctrl_gate p, anc, dq i))) h.Code.sites
-    else if kind = Some Code.PX then List.map (fun i -> Op (G2 ("CNOT", anc, dq i))) (Code.support h)
-    else List.map (fun i -> Op (G2 ("CNOT", dq i, anc))) (Code.support h)
-  in
-  (prep, ladder, [ Op (Meas ((if read_x then Sys_ast.BX else Sys_ast.BZ), anc, out)) ])
 
 (* Optimization `colour-rounds` (off by default, design 4.6a): a round's checks are emitted
    colour by colour, a greedy colouring (largest degree first) of the graph in which two
@@ -80,7 +57,7 @@ let decode_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
    extraction gives every parent block, fixed or member, the same number of checks per round.
    Such a band is whole slots of that size, one per block, and its decode is cut into one job
    per slot as in a single-code file; a band of mixed codes stays one job.  Filled by
-   `expand_extract_multi`; L3 checks afterwards that every decode band is tiled by its writes. *)
+   `Extraction_layout`; L3 checks afterwards that every decode band is tiled by its writes. *)
 let uniform_syndrome : (string * string, int) Hashtbl.t = Hashtbl.create 64
 
 (* Optimization `cell-decode` (with `parallel-decode`; off unless named): the decode of an
@@ -183,6 +160,20 @@ let ensure_cat_table () =
 
 let family_conditions : string list ref = ref []
 
+(** [band] has the [required] width. A band may count its blocks with the presences of distinct blocks (`1 -
+    (1 - (a - b + (b - a)))`). Under the canonical product's `blocks=distinct` those are 1, so the band is
+    accepted when it then has the required width, and the assumption is reported. *)
+let require_distinct_width (e : env) ~(what : string) (label : string) (band : Qec_ast.band) (required : idx)
+    =
+  if not (lit_eq (width_of band) required) then
+    if lit_eq (fold (bound_all_presence (fold (width_of band)))) required then
+      family_conditions :=
+        Printf.sprintf
+          "%s: %s counts its blocks assuming they are distinct (the canonical product's `blocks=distinct`)"
+          e.unit_name what
+        :: !family_conditions
+    else require_width label band required
+
 (* The members of a family name different blocks.  Only then may they run together
    (`family_binders`, the cat); otherwise they run one after another, and P6 orders them by their
    accesses.  The number of families proved so is reported.  Proved in one of two ways:
@@ -197,7 +188,7 @@ let family_conditions : string list ref = ref []
      by exactly such a clause (finding F43: without this rule they run one after another). *)
 let families_proved = ref 0
 
-(* `clone-requires`: a clone-by-value copy (`Split_residues`, named `g__x_v1_y_v2048`) has its formals
+(* `clone-requires`: a clone-by-value copy (`Residue_copies`, named `g__x_v1_y_v2048`) has its formals
    substituted in its body while its carried `requires` still names them, so a clause about `x` says
    nothing about the body.  These are the literal values the copy's name records, for reading its clauses
    (Beverland2022 F20: without them its lookup leaf's targets are not told apart: no cat, one probe per
@@ -249,7 +240,7 @@ let clone_expression_formals (unit_name : string) : (string * string) list =
     in
     names (String.split_on_char '_' tail)
 
-(* Whether [c] is the expression a copy's name records as [hex] (`Split_residues.apply`'s `fact_name`). *)
+(* Whether [c] is the expression a copy's name records as [hex] (`Residue_facts.name`). *)
 let names_hash (hex : string) (c : idx) : bool =
   List.exists (fun e -> Printf.sprintf "%x" (Hashtbl.hash (pp e) land 0xffffff) = hex) [ c; fold c ]
 
@@ -535,19 +526,14 @@ let colour_order ?(checks : Code.oper list option) (code : Code.block) : int lis
   let n = Array.length stabs in
   let holders = Hashtbl.create 1024 in
   Array.iteri
-    (fun j (h : Code.oper) ->
-      List.iter
-        (fun q -> Hashtbl.replace holders q (j :: Option.value ~default:[] (Hashtbl.find_opt holders q)))
-        (Code.support h))
+    (fun j (h : Code.oper) -> List.iter (fun q -> Table_lists.add holders q j) (Code.support h))
     stabs;
   let nbrs =
     Array.init n (fun j ->
         List.sort_uniq compare
           (List.filter
              (fun k -> k <> j)
-             (List.concat_map
-                (fun q -> Option.value ~default:[] (Hashtbl.find_opt holders q))
-                (Code.support stabs.(j)))))
+             (List.concat_map (fun q -> Table_lists.find holders q) (Code.support stabs.(j)))))
   in
   let by_degree =
     List.stable_sort (fun a b -> compare (List.length nbrs.(b)) (List.length nbrs.(a))) (List.init n Fun.id)
@@ -599,7 +585,7 @@ let route_capacity = ref max_int
    sites) after the others and packed.  The heavy checks' ancillas are defined after the light
    checks' operations, so P4 gives the heavy gates a run of their own and one route over their
    qubits, which must fit one route; their ladders are emitted step by step, as `layered-rounds`
-   emits a whole round's (`layer_ladders`).  Without it P4 routes each heavy check's ladder on
+   emits a whole round's (`Layered_round`).  Without it P4 routes each heavy check's ladder on
    its own, and a qubit is in one live route at a time: two heavy checks that share a qubit run
    their whole ladders one after the other.  On every qubit the operations that do not commute
    keep the checks' definition order (the light checks, then the heavy ones in the layering's
@@ -669,122 +655,6 @@ let c4_local_rounds (code : Code.block) (name : string) : Code.block option =
 (* The file's code while `local-rounds` is on (set with it by `Sysc.compile`), for a pass that
    has no code at hand (P6's contract cap). *)
 let local_rounds_code : Code.block option ref = ref None
-
-(* Hook-safe ladders (docs/design/STIM_LER_EXPORT.md, "Hook order").  A
-   fault on a check's ancilla between two of its gates spreads the check's Pauli onto the data
-   qubits the ladder has still to reach (a hook).  After two gates of a weight-4 face that is a
-   pair of data qubits, and when the pair lies along a logical of the same Pauli, hooks build that
-   logical from half as many faults: the d = 27 rounds compiled in declared order measure 14
-   against Z̄ (Stim's shortest graph-like error), their Z checks laddering one row's two sites
-   last while Z̄ runs along a row.  A face's ladder therefore takes last two sites that lie across
-   its Pauli's logical: one column when that logical runs along a row of the tile, one row when it
-   runs along a column (the N and Z orders of a surface patch).
-   Read from the declaration alone, as `Code.faces_of_tiles` reads tiles: the tile width is one whose
-   faces the checks are, and the direction is where the code's declared logicals of the check's
-   Pauli meet a tile, in two or more sites of one row or of one column.  A check that is not a
-   weight-4 face, has mixed letters or a sign, or whose Pauli's logicals run in no single
-   direction keeps its declared order.  The gates of one check commute, so the order changes no
-   measured operator: C2 and L1 compare each check's simulated outcome and are unchanged. *)
-
-(* [checks] in hook-safe ladder order, each with whether its order was set here *)
-let hook_safe (code : Code.block) (checks : Code.oper list) : (Code.oper * bool) list =
-  match Code.face_width code.Code.n checks with
-  | None -> List.map (fun h -> (h, false)) checks
-  | Some w ->
-      let dir = function
-        | Code.PX -> Code.logical_direction code ~w Code.PX
-        | Code.PZ -> Code.logical_direction code ~w Code.PZ
-        | _ -> None
-      in
-      let dx = dir Code.PX and dz = dir Code.PZ in
-      List.map
-        (fun (h : Code.oper) ->
-          let d = match Code.uniform_kind h with Some Code.PX -> dx | Some Code.PZ -> dz | _ -> None in
-          match (d, Code.uniform_kind h) with
-          | Some d, Some p when (not h.Code.negative) && List.length h.Code.sites = 4 ->
-              let supp = List.sort compare (Code.support h) in
-              let base = List.hd supp / (w * w) * (w * w) in
-              let r x = (x - base) / w and c x = (x - base) mod w in
-              (* first the two sites of one column (logical along a row) or of one row *)
-              let key x = if d = `Row then (c x, r x) else (r x, c x) in
-              let ordered = List.sort (fun a b -> compare (key a) (key b)) supp in
-              ({ h with Code.sites = List.map (fun i -> (i, p)) ordered }, true)
-          | _ -> (h, false))
-        checks
-
-(* [split j]: the number of leading gates of check j's ladder that run before the rest (its
-   hook-safe first pair), or None when its gates may run in any order; either part of a split
-   ladder may go first, and the one that finishes sooner does.  The constraint costs steps: a
-   round is its checks one after another, so on a data qubit the gates of one Pauli wait for the
-   other's, and with every ladder split one step more (GE2021's machine, d = 27: 1,125 ns instead
-   of 1,075 ns; d = 5 unchanged, d = 7 25 ns).  Neither a uniform choice per Pauli (the textbook
-   schedules) nor reordering the last checks first removed it; the textbook four-step round
-   interleaves X and Z checks in no order of the checks, which C2 and L1 refuse. *)
-let layer_ladders ?(split : int -> int option = fun _ -> None) (stabs : Code.oper array)
-    (orders : int list list) (ladder : int -> (int * char * prog) list) : int list * (int * int * prog) list =
-  let run order =
-    let occupied = Hashtbl.create 4096 and last = Hashtbl.create 4096 in
-    let placed = ref [] and depth = ref 0 in
-    List.iter
-      (fun j ->
-        let lb (q, c, _) =
-          List.fold_left
-            (fun m c' ->
-              if c' = c then m else max m (Option.value ~default:0 (Hashtbl.find_opt last (q, c'))))
-            0 [ 'X'; 'Y'; 'Z' ]
-        in
-        let all = ladder j in
-        (* the steps a group order gets: each group after the one before, each gate at the least step
-         its data qubit and the check's ancilla have free (the gates of one check have distinct data
-         qubits, so only the ancilla's steps are tracked here) *)
-        let steps groups =
-          let taken = Hashtbl.create 8 in
-          List.rev
-            (snd
-               (List.fold_left
-                  (fun (floor, acc) group ->
-                    let gates = List.stable_sort (fun a b -> compare (lb a) (lb b)) group in
-                    List.fold_left
-                      (fun (top, acc) ((q, _, _) as g) ->
-                        let rec free t =
-                          if Hashtbl.mem taken t || Hashtbl.mem occupied (q, t) then free (t + 1) else t
-                        in
-                        let t = free (max (lb g) floor + 1) in
-                        Hashtbl.replace taken t ();
-                        (max top t, (t, g) :: acc))
-                      (floor, acc) gates)
-                  (0, []) groups))
-        in
-        let finish l = List.fold_left (fun m (t, _) -> max m t) 0 l in
-        (* a hook-safe ladder keeps its two pairs apart; either pair may go first *)
-        let chosen =
-          match split j with
-          | Some k ->
-              let a = List.filteri (fun i _ -> i < k) all and b = List.filteri (fun i _ -> i >= k) all in
-              let first = steps [ a; b ] and second = steps [ b; a ] in
-              if finish second < finish first then second else first
-          | None -> steps [ all ]
-        in
-        List.iter
-          (fun (t, (q, c, op)) ->
-            Hashtbl.replace occupied (q, t) ();
-            Hashtbl.replace last (q, c) (max t (Option.value ~default:0 (Hashtbl.find_opt last (q, c))));
-            depth := max !depth t;
-            placed := (t, j, op) :: !placed)
-          chosen)
-      order;
-    (!depth, List.rev !placed)
-  in
-  let best = ref None in
-  List.iter
-    (fun order ->
-      let d, placed = run order in
-      match !best with Some (d', _, _) when d' <= d -> () | _ -> best := Some (d, order, placed))
-    orders;
-  ignore stabs;
-  match !best with
-  | Some (_, order, placed) -> (order, List.stable_sort (fun (a, _, _) (b, _, _) -> compare a b) placed)
-  | None -> ([], [])
 
 let reset () =
   transversal_layers_ref := false;

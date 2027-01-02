@@ -148,17 +148,7 @@ let delegate_synthesis ?(scoped_synthesis = false) source =
             MapId )
     | p -> p
   in
-  let rec walk = function
-    | App (a, b) -> App (walk a, walk b)
-    | Cond (s, b) -> Cond (s, walk b)
-    | CondNot (s, b) -> CondNot (s, walk b)
-    | Ite (g, a, b) -> Ite (g, walk a, walk b)
-    | ForRange (v, l, h, b) -> ForRange (v, l, h, walk b)
-    | ForRangeH (v, l, h, b) -> ForRangeH (v, l, h, walk b)
-    | ForRangeDown (v, h, b) -> ForRangeDown (v, h, walk b)
-    | Embed (e, b) -> Embed (e, walk b)
-    | p -> emit p
-  in
+  let rec walk p = emit (map_bodies walk p) in
   let gadgets = List.map (fun g -> { g with gbody = walk g.gbody }) source.gadgets in
   let prog_body = Option.map walk source.prog_body in
   ({ source with gadgets = gadgets @ List.rev !generated; prog_body }, !sites)
@@ -229,17 +219,7 @@ let delegate_t source =
     | Some (raxis, rneg, rest) when List.for_all (fun f -> f.reg = Q && f.sel = None) raxis ->
         incr sites;
         Ppmc.app_s (emit { raxis; rneg; rexp = Lit 3 }) (spine rest)
-    | _ -> (
-        match p with
-        | App (a, b) -> App (walk a, spine b)
-        | Cond (s, b) -> Cond (s, walk b)
-        | CondNot (s, b) -> CondNot (s, walk b)
-        | Ite (g, a, b) -> Ite (g, walk a, walk b)
-        | ForRange (v, l, h, b) -> ForRange (v, l, h, walk b)
-        | ForRangeH (v, l, h, b) -> ForRangeH (v, l, h, walk b)
-        | ForRangeDown (v, h, b) -> ForRangeDown (v, h, walk b)
-        | Embed (e, b) -> Embed (e, walk b)
-        | p -> p)
+    | _ -> ( match p with App (a, b) -> App (walk a, spine b) | p -> map_bodies walk p)
   in
   let gadgets = List.map (fun g -> { g with gbody = walk g.gbody }) source.gadgets in
   let prog_body = Option.map walk source.prog_body in

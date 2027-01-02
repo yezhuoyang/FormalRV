@@ -22,10 +22,10 @@ let jobs (x : Rounds.t) : prog list =
     let strided = match fold rounds with Lit r when r >= 1 && r <= 256 -> Some r | _ -> None in
     if fold width = Lit 0 then None
     else
-      match (region, x.merge.lmember, strided) with
+      match (region, x.merge.units.members, strided) with
       | Read parity, Some m, Some r ->
-          Some (of_members x ~start ~rounds:r parity (Rounds.invented_rows m.m_read))
-      | Unread parity, Some m, Some r -> Some (of_members x ~start ~rounds:r parity m.m_unread.trows)
+          Some (of_members x ~start ~rounds:r parity (Rounds.invented_rows m.read))
+      | Unread parity, Some m, Some r -> Some (of_members x ~start ~rounds:r parity m.unread.rows)
       | _ -> Some (Op (Decode (rounds, [ BI (x.group, start, fold (Mul (rounds, width))) ], None)))
   in
   List.filter_map of_region x.regions

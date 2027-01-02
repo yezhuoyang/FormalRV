@@ -23,6 +23,9 @@ let fail s = invalid_arg ("qec plan: " ^ s)
    its value. *)
 let relative x = String.starts_with ~prefix:"rv_" x && x <> "rv_database"
 
+(* A run of statements: its name, its bindings and its statements. *)
+type segment = string * (string * Event_index.slot) list * prog
+
 (* [loop_runs] (`walk loop-runs`): a loop whose body makes no call joins the run
    around it, as the PPM planner's runs include loops: a lookup leaf's frame
    updates over the target register are then one unit, not one per bit. The
@@ -42,7 +45,7 @@ type planner = {
   register :
     Unit_keys.unit_key ->
     Event_index.slot list ->
-    (string * (string * Event_index.slot) list * prog) option ->
+    segment option ->
     (Unit_keys.relocation_key * int) option ->
     placement ->
     Walk_costs.charge list;
@@ -63,7 +66,7 @@ let run ?(guard = false) c ~owner ~scope statements =
   let r = Unit_variables.run c.v ~owner ~scope body in
   c.runs <- c.runs + 1;
   let id = c.runs in
-  let name = Printf.sprintf "%s#%d" owner id in
+  let name = Unit_keys.run_label owner id in
   let data = Qec_exprs.block_exprs p in
   let movable = body.binders = [] && data <> [] && Qec_exprs.extracts_own_merges p in
   let variables = List.map (fun x -> Gexpr.Var x) in
@@ -147,16 +150,3 @@ let plan ?(decompose = []) ?(loop_runs = false) ?(shared_calls = false) ?(fixed_
   let c = { v; arrays; loop_runs; register; units = ref Names.empty; runs = 0 } in
   Unit_plan.make ~layer:"QEC" ~tags:[ "qec_toffoli_requests" ] ~share_calls:shared_calls ~no_relocate ~point
     ~arrays ~units:c.units v ~convert:(fun ~owner p -> convert c ~owner ~scope:[] p)
-
-(* kind, code, phase and rounds of a QEC gate name `kind:CODE[/PHASE]:ROUNDS`. *)
-let gate_parts gate =
-  match String.split_on_char ':' gate with
-  | [ kind; cp; r ] ->
-      let code, phase =
-        match String.index_opt cp '/' with
-        | Some i -> (String.sub cp 0 i, Some (String.sub cp (i + 1) (String.length cp - i - 1)))
-        | None -> (cp, None)
-      in
-      (kind, code, phase, int_of_string r)
-  | [ kind; r ] -> (kind, "Surface", None, try int_of_string r with _ -> 0)
-  | _ -> (gate, "Surface", None, 0)

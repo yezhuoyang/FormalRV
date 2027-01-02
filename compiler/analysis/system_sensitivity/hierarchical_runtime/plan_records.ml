@@ -43,10 +43,7 @@ let drop_inert lp =
         incr unwritten))
     lp.record_index;
   let ranges = Hashtbl.create 16 in
-  let add dir s reg lo hi =
-    Hashtbl.replace ranges (dir, s, reg)
-      ((lo, hi) :: Option.value ~default:[] (Hashtbl.find_opt ranges (dir, s, reg)))
-  in
+  let add dir s reg lo hi = Formalrv_compile.Table_lists.add ranges (dir, s, reg) (lo, hi) in
   Hashtbl.iter
     (fun key _ ->
       match key with

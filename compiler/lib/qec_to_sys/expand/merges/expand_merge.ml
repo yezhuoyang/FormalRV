@@ -5,62 +5,19 @@ open Sysc_ir
 open Expand_env
 open Expand_operands
 
-(* `extractors`: the three statements of a family merge measured by its code's canonical extractor (the section
-   "the canonical extractor" of `Expand_extractor` sets them): the merge, when the option takes it; its
-   extraction; its split *)
-let extractor_merge : (env -> Qec_ast.ltarget -> Qec_ast.merged_blk -> prog option) ref =
-  ref (fun _ _ _ -> None)
-
-let extractor_extract : (env -> idx -> Qec_ast.extract_site -> prog option) ref = ref (fun _ _ _ -> None)
-let extractor_split : (env -> string option -> prog) ref = ref (fun _ _ -> Skip)
-
 (* the most rounds any code of the product needs (Qec_families.rounds, as R1 sizes the merge's bands) *)
 let rounds_of_product (e : env) target =
   if e.families = None then rounds_of e else Qec_families.rounds (code_of_family e) target
 
-(* The widths of the merge's bands, and its qubits and outcome bits *)
 let context (e : env) (target : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : Merge_round.t =
-  let rounds = rounds_of_product e target in
-  require_width "canonical surgery ancilla" m.manc (Lit 1);
-  require_width "canonical surgery check workspace" m.mcheck_anc (Lit (2 * rounds));
-  require_width "canonical surgery outcomes" m.mout (Lit (2 * rounds));
-  let helper_group, helper_offset = anc_group e m.manc and group, offset = anc_group e m.mcheck_anc in
-  let helper = QG (helper_group, helper_offset) in
-  let round = fresh e "rv_s" in
-  let in_round j = Add (Mul (Var round, Lit 2), Lit j) in
-  let check j = QG (group, fold (Add (offset, in_round j))) in
-  let outcome j = BQ (Rec, fold (Add (m.mout.lo, in_round j)), Lit 1) in
-  let c0 = check 0 and c1 = check 1 in
+  let bands = Merge_bands.read e m ~rounds:(rounds_of_product e target) in
   let members = Merge_round.members_of e target in
-  {
-    e;
-    merge = m;
-    rounds;
-    round;
-    helper;
-    c0;
-    c1;
-    outcome;
-    members;
-    fan_calls = ref None;
-    literal_fans = ref None;
-  }
+  { e; merge = m; bands; members; fan_calls = ref None; literal_fans = ref None }
 
 let canonical_merge (e : env) (target : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog =
   let c = context e target m in
   let ladders = Merge_round.ladders c in
-  let parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (c.rounds - 1)))), Lit 2) in
-  e.seam <-
-    Some
-      {
-        helper = c.helper;
-        parity;
-        target;
-        mname = Some m.mname;
-        fan = m.mfan;
-        more_helpers = [];
-        lattice = None;
-      };
+  Merge_bands.open_seam e target m ~helper:c.bands.helper ~rounds:c.bands.rounds;
   let check = First_check.choose c in
   let fixed = Spread_cats.fixed_of c in
   let loop, tail = First_check.rounds c fixed ladders check in
@@ -75,7 +32,7 @@ let canonical_merge (e : env) (target : Qec_ast.ltarget) (m : Qec_ast.merged_blk
 
 let expand_merge (e : env) (target : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog =
   if target = [] then refuse "canonical surgery requires a nonempty Pauli product";
-  match !extractor_merge e target m with Some p -> p | None -> canonical_merge e target m
+  match Extractor_opening.expand e target m with Some p -> p | None -> canonical_merge e target m
 
 (* A `mergebatch` (`Merge_batches`): each product is a merge on its own slice of the descriptor (helper i, checks
    and outcomes [i*w, (i+1)*w), w = 2r), each with its own certificate.  Returns the products' loops, for
