@@ -350,7 +350,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         let c = go b in
         if e.dseam != seam then e.dseam <- None;
         under_guard c
-    (* a `call` premise replaced this call (Expand_premise.lower_premise_calls): no call of it in the listing *)
+    (* a `call` premise replaced this call (Premise_calls.lower): no call of it in the listing *)
     | Qec_ast.Call (n, _) when Hashtbl.mem Expand_premise.premised (e.dunit, "call:" ^ n) -> []
     | Qec_ast.Call (n, _) -> [ (call_key n, Lit 1) ]
   in

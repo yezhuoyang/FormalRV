@@ -23,7 +23,6 @@
 190 compiler/lib/qec_admission/text/qec_text_input.ml parse
 305 compiler/lib/qec_to_sys/driver/contract_derivation.ml derive
 287 compiler/lib/qec_to_sys/driver/listing_report.ml listing_report
-259 compiler/lib/qec_to_sys/expand/expand_premise.ml lower_premise_calls
 154 compiler/lib/qec_to_sys/expand/sysc_expand.ml qec_extents
 363 compiler/lib/qec_to_sys/factory_rate.ml evaluate
 197 compiler/lib/qec_to_sys/listing/fan_helper_check.ml check_dispatch
