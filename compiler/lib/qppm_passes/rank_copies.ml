@@ -35,19 +35,8 @@ let enabled () = !(Optional_passes.rank_copies.cell)
 let point : (string * int) list ref = ref []
 let max_rank = 16
 
-let rec iter_calls (f : string -> expr list -> unit) : ast -> unit = function
-  | Call (nm, args, _) -> f nm args
-  | App (a, b) | Ite (_, a, b) ->
-      iter_calls f a;
-      iter_calls f b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      iter_calls f b
-  | _ -> ()
+let iter_calls (f : string -> expr list -> unit) (p : ast) : unit =
+  List.iter (fun (name, args) -> f name args) (calls p)
 
 let rec map_calls (f : string -> expr list -> map_expr -> ast) : ast -> ast = function
   | Call (nm, args, m) -> f nm args m

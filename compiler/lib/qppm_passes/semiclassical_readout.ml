@@ -74,18 +74,8 @@ let instantiate (f : qppm_file) name args =
 let is_zero e = same e (Lit 0)
 
 (* Every data factor of [p]. *)
-let rec factors = function
-  | App (a, b) | Ite (_, a, b) -> factors a @ factors b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      factors b
-  | MeasP (axis, _) | FrameP axis | FrameC axis -> axis
-  | PpmRot r -> r.paxis
-  | _ -> []
+let factors =
+  collect (function MeasP (axis, _) | FrameP axis | FrameC axis -> axis | PpmRot r -> r.paxis | _ -> [])
 
 let data_factors p = List.filter (fun (f : pfactor) -> f.reg = Q) (factors p)
 
@@ -223,25 +213,11 @@ let guarded (l : ladder) (r : readout) ~wire =
       | _ -> Some (by_control rot))
   | _ -> None
 
-let uses_locals p =
-  let hit = ref false in
-  let rec go = function
-    | App (a, b) | Ite (_, a, b) ->
-        go a;
-        go b
-    | ForRange (_, _, _, b)
-    | ForRangeH (_, _, _, b)
-    | ForRangeDown (_, _, b)
-    | Cond (_, b)
-    | CondNot (_, b)
-    | Embed (_, b) ->
-        go b
-    | PrepMagic _ | PpmRot _ | Call _ -> hit := true
-    | MeasP (axis, s) -> if s.creg = M || List.exists (fun (x : pfactor) -> x.reg = Anc) axis then hit := true
-    | _ -> ()
-  in
-  go p;
-  !hit
+let uses_locals =
+  exists (function
+    | PrepMagic _ | PpmRot _ | Call _ -> true
+    | MeasP (axis, s) -> s.creg = M || List.exists (fun (x : pfactor) -> x.reg = Anc) axis
+    | _ -> false)
 
 let free_names (p : ast) =
   let names = ref [] in
@@ -358,15 +334,7 @@ let bit_call (g : gadget) ~bit ~wire =
 
 (* Recycling. *)
 
-let rec mentions v = function
-  | Var x -> String.equal x v
-  | Lit _ -> false
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-      mentions v a || mentions v b
-  | Arr (_, a) | TableMax (_, a) -> mentions v a
-  | IfLt (a, b, c, d) -> mentions v a || mentions v b || mentions v c || mentions v d
-  | RecBand (a, b, c) -> mentions v a || mentions v b || mentions v c
-  | Sum (_, a, b) -> mentions v a || mentions v b
+let mentions = Prog.mentions_e
 
 (* The coefficient of [v] in a linear [e]; [None] when it is not linear in [v]. *)
 let rec coefficient v e =

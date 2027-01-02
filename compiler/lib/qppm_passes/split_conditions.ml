@@ -41,7 +41,7 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.split_conditions.cell)
-let mentions = Split_residues.mentions
+let mentions = Prog.mentions_e
 
 let substitute_all (env : (string * expr) list) (e : expr) : expr =
   let rec go e =
@@ -50,15 +50,6 @@ let substitute_all (env : (string * expr) list) (e : expr) : expr =
     | _ -> map_children go e
   in
   go e
-
-(* the binders a body introduces *)
-let rec binders (p : ast) : string list =
-  match p with
-  | App (a, b) | Ite (_, a, b) -> binders a @ binders b
-  | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> v :: binders b
-  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> binders b
-  | ParityC (v, _, _, _, _) -> [ v ]
-  | _ -> []
 
 (* the conditions `x < y` of the conditionals in an expression (not inside a bounded sum) *)
 let rec conditions_of (e : expr) : (expr * expr) list =
@@ -632,20 +623,9 @@ let unroll_residues (f : qppm_file) : qppm_file * string list =
 (* Loops split where a wire meets a family boundary *)
 
 (* the data wires of a body's statements (an ancilla's index is in no family of the layout) *)
-let rec wires (p : ast) : expr list =
+let wires : ast -> expr list =
   let data fs = List.filter_map (fun f -> if f.reg = Q then Some f.qubit else None) fs in
-  match p with
-  | App (a, b) | Ite (_, a, b) -> wires a @ wires b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      wires b
-  | MeasP (fs, _) | FrameP fs | FrameC fs -> data fs
-  | PpmRot r -> data r.paxis
-  | _ -> []
+  collect (function MeasP (fs, _) | FrameP fs | FrameC fs -> data fs | PpmRot r -> data r.paxis | _ -> [])
 
 (* A loop of literal bounds whose wire k·v + c (k, c numbers) passes a boundary B of the layout's
    families between two trips is split at the first trip at or past B, ⌈(B − c)/k⌉: a range of a

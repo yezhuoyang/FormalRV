@@ -6,17 +6,7 @@ module Gadgets = Map.Make (String)
    witnesses plus explicit actuals. A free callee scalar must therefore never
    rely on an inherited local. Compute a conservative transitive footprint,
    including uncalled gadgets, guarded bodies and zero-trip loops. *)
-let rec callees = function
-  | Call (name, _, _) -> Names.singleton name
-  | App (a, b) | Ite (_, a, b) -> Names.union (callees a) (callees b)
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      callees b
-  | _ -> Names.empty
+let callees (p : ast) : Names.t = Names.of_list (List.map fst (calls p))
 
 (** Name closure shared by source projection and placement contexts. The caller supplies its edges: source
     projection keeps every syntactic call, whereas placement uses only the events supported by its existing

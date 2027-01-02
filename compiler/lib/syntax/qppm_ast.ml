@@ -117,6 +117,47 @@ let map_bodies (f : ast -> ast) (p : ast) : ast =
   | Rot _ ->
       p
 
+(** [f] over [p] and every body inside it, outermost first and in the order of the text; a call is not
+    entered. *)
+let rec fold_prog (f : 'a -> ast -> 'a) (acc : 'a) (p : ast) : 'a =
+  let acc = f acc p in
+  match p with
+  | App (a, b) | Ite (_, a, b) -> fold_prog f (fold_prog f acc a) b
+  | ForRange (_, _, _, b)
+  | ForRangeH (_, _, _, b)
+  | ForRangeDown (_, _, b)
+  | Cond (_, b)
+  | CondNot (_, b)
+  | Embed (_, b) ->
+      fold_prog f acc b
+  | Nop | Call _ | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _
+  | Rot _ ->
+      acc
+
+(** What [f] reads of [p] and of every body inside it, in the order of the text. *)
+let collect (f : ast -> 'a list) (p : ast) : 'a list =
+  List.rev (fold_prog (fun acc p -> List.rev_append (f p) acc) [] p)
+
+(** Whether [p] or a body inside it is as [test] asks. *)
+let exists (test : ast -> bool) (p : ast) : bool = fold_prog (fun found p -> found || test p) false p
+
+(** The statements of [p] without the sequences, loops, tests, guards and placements around them. *)
+let statements : ast -> ast list =
+  collect (function
+    | Nop | App _ | Ite _ | ForRange _ | ForRangeH _ | ForRangeDown _ | Cond _ | CondNot _ | Embed _ -> []
+    | p -> [ p ])
+
+(** The calls of [p], each with its arguments. *)
+let calls : ast -> (string * gexpr list) list =
+  collect (function Call (name, args, _) -> [ (name, args) ] | _ -> [])
+
+(** The names that [p] binds: of its loops and of its parity statements. *)
+let binders : ast -> string list =
+  collect (function
+    | ForRange (v, _, _, _) | ForRangeH (v, _, _, _) | ForRangeDown (v, _, _) | ParityC (v, _, _, _, _) ->
+        [ v ]
+    | _ -> [])
+
 (* The file. *)
 
 type gadget = { gname : string; gparams : string list; gbody : ast }

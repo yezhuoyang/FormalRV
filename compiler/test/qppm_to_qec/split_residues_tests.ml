@@ -153,7 +153,7 @@ let () =
     (List.exists (fun l -> contains l "unrolled by 2 in order") dlog);
   check "descending index: same trace" (run [] descending = run [] dsplit);
   check "descending index: every call goes to a copy (a residue or, in the tail, a literal)"
-    (let cs = Split_residues.calls (Option.get dsplit.prog_body) in
+    (let cs = Qppm_ast.calls (Option.get dsplit.prog_body) in
      cs <> []
      && List.for_all (fun (name, _) -> name <> "choose") cs
      && List.exists (fun (name, _) -> contains name "m_v") cs
@@ -344,7 +344,7 @@ let () =
       check "negative guards read the same records"
         (run [ ("n", 2); ("base", 2) ] guarded = run [ ("n", 2); ("base", 2) ] rewritten);
       let span =
-        match Split_residues.calls (Option.get rewritten.prog_body) with
+        match Qppm_ast.calls (Option.get rewritten.prog_body) with
         | [ (name, [ Lit 2; Lit 2 ]) ] when name <> "span" -> Option.get (find_gadget rewritten name)
         | _ ->
             check "negative-guard caller specializes" false;
@@ -352,7 +352,7 @@ let () =
       in
       check "negative outer guard survives loop specialization"
         (match span.gbody with CondNot ({ creg = C; cidx = Lit 0 }, _) -> true | _ -> false);
-      let leaves = Split_residues.calls span.gbody in
+      let leaves = Qppm_ast.calls span.gbody in
       check "negative guard retains two ordered nested calls" (List.length leaves = 2);
       List.iter2
         (fun (name, args) wire ->
@@ -461,7 +461,7 @@ let () =
               && String.sub g.gname 0 (String.length name + 2) = name ^ "__")
             copied.gadgets
         with
-        | Some g -> List.map (fun (callee, _) -> callee) (Split_residues.calls g.gbody)
+        | Some g -> List.map (fun (callee, _) -> callee) (Qppm_ast.calls g.gbody)
         | None -> []
       in
       let level_of callee = List.find_opt (fun v -> contains callee (Printf.sprintf "s_v%d" v)) [ 0; 1; 2 ] in

@@ -94,18 +94,7 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
   with Refused _ | Gexpr.Refused _ -> None
 
 (* A body that holds a quarter gadget, the shape [take_quarter] reads. *)
-let rec holds_quarter = function
-  | PrepMagic (YPlus, _) -> true
-  | App (a, b) -> holds_quarter a || holds_quarter b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      holds_quarter b
-  | Ite (_, a, b) -> holds_quarter a || holds_quarter b
-  | _ -> false
+let holds_quarter = exists (function PrepMagic (YPlus, _) -> true | _ -> false)
 
 (* [unroll] > 0 (frame-unroll, C-frame of the feature closure): a loop of literal bounds
    whose trip count is at most [unroll] and whose body holds a quarter is written out trip by trip, each
@@ -289,20 +278,11 @@ let rewrites_selector bounds frame p =
         || Nat_inequality.le ~hyps:bounds ~monus:true (Add (b.cidx, Lit 1)) a.cidx
       with Gexpr.Refused _ -> false
     in
-    let rec writes = function
-      | Nop | PrepMagic _ | FrameP _ | FrameC _ | Rot _ | Gate _ -> []
-      | App (a, b) | Ite (_, a, b) -> writes a @ writes b
-      | Cond (_, a)
-      | CondNot (_, a)
-      | ForRange (_, _, _, a)
-      | ForRangeH (_, _, _, a)
-      | ForRangeDown (_, _, a)
-      | Embed (_, a) ->
-          writes a
-      | MeasP (_, d) | ParityC (_, _, _, _, d) -> [ Some d ]
-      | Meas (_, c) -> [ Some { creg = C; cidx = c } ]
-      | PpmRot _ | Call _ -> [ None ]
-    in
-    List.exists
-      (function None -> true | Some d -> List.exists (fun c -> not (apart c d)) selectors)
-      (writes p)
+    let may_write d = List.exists (fun c -> not (apart c d)) selectors in
+    exists
+      (function
+        | MeasP (_, d) | ParityC (_, _, _, _, d) -> may_write d
+        | Meas (_, c) -> may_write { creg = C; cidx = c }
+        | PpmRot _ | Call _ -> true
+        | _ -> false)
+      p

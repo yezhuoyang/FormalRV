@@ -29,16 +29,7 @@ let unsupported fmt = Printf.ksprintf (fun s -> raise (Unsupported s)) fmt
 let max_depth = 32
 
 let fold = Prog.fold_e
-
-let rec mentions v = function
-  | Var x -> String.equal x v
-  | Lit _ -> false
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-      mentions v a || mentions v b
-  | Arr (_, a) | TableMax (_, a) -> mentions v a
-  | IfLt (a, b, c, d) -> mentions v a || mentions v b || mentions v c || mentions v d
-  | RecBand (a, b, c) -> mentions v a || mentions v b || mentions v c
-  | Sum (w, bd, b) -> mentions v bd || ((not (String.equal w v)) && mentions v b)
+let mentions = Prog.mentions_e
 
 (* The certified blocks. *)
 
@@ -154,36 +145,30 @@ let enabled () = !(Optional_passes.synth_rotations.cell)
 
 type report = { mutable requests : int; mutable shapes : int; mutable items : int }
 
-let rec requests (acc : (bool * pkind list) list) (p : ast) : (bool * pkind list) list =
-  match p with
-  | App (a, b) | Ite (_, a, b) -> requests (requests acc a) b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      requests acc b
-  | PpmRot r ->
-      (match fold r.pexp with
-      | Lit depth when depth > last_depth ->
-          unsupported "a rotation by pi/2^%d is too fine: the finest is pi/2^%d" depth last_depth
-      | _ -> ());
-      List.iter
-        (fun (f : pfactor) ->
-          if f.reg <> Q then unsupported "a synthesized rotation about an ancilla factor has no private block";
-          if f.sel <> None then
-            unsupported "a synthesized rotation about a record-selected factor is not supported")
-        r.paxis;
-      (r.pneg, List.map (fun (f : pfactor) -> f.kind) r.paxis) :: acc
-  | _ -> acc
+(* The rotations of a body: the sign and the letters of each. *)
+let requests : ast -> (bool * pkind list) list =
+  collect (function
+    | PpmRot r ->
+        (match fold r.pexp with
+        | Lit depth when depth > last_depth ->
+            unsupported "a rotation by pi/2^%d is too fine: the finest is pi/2^%d" depth last_depth
+        | _ -> ());
+        List.iter
+          (fun (f : pfactor) ->
+            if f.reg <> Q then
+              unsupported "a synthesized rotation about an ancilla factor has no private block";
+            if f.sel <> None then
+              unsupported "a synthesized rotation about a record-selected factor is not supported")
+          r.paxis;
+        [ (r.pneg, List.map (fun (f : pfactor) -> f.kind) r.paxis) ]
+    | _ -> [])
 
 (** The pass: the file carries every item gadget its requests' words use, first, so they are lowered before
     any caller. Requests are unchanged. *)
 let apply (file : qppm_file) : qppm_file * report =
   let found =
-    List.concat_map (fun g -> requests [] g.gbody) file.gadgets
-    @ Option.fold ~none:[] ~some:(requests []) file.prog_body
+    List.concat_map (fun g -> requests g.gbody) file.gadgets
+    @ Option.fold ~none:[] ~some:requests file.prog_body
   in
   let variants = List.sort_uniq compare (List.filter (fun (_, kinds) -> kinds <> []) found) in
   let taken = List.map (fun g -> g.gname) file.gadgets in

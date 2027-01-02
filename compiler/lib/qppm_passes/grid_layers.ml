@@ -36,15 +36,7 @@ let enabled () = !(Optional_passes.grid_layers.cell)
 
 (* Expressions. *)
 
-let rec mentions v = function
-  | Var x -> String.equal x v
-  | Lit _ -> false
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-      mentions v a || mentions v b
-  | Arr (_, e) | TableMax (_, e) -> mentions v e
-  | IfLt (a, b, c, d) -> mentions v a || mentions v b || mentions v c || mentions v d
-  | RecBand (a, b, c) -> mentions v a || mentions v b || mentions v c
-  | Sum (x, n, e) -> mentions v n || ((not (String.equal x v)) && mentions v e)
+let mentions = Prog.mentions_e
 
 let rec subst v r e =
   let s = subst v r in
