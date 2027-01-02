@@ -158,6 +158,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - Python: `Qec` and `Sys` write the sizes of `param` into the source, so a loop may end at one. They and `Qppm` no longer
   have statements that their language lacks; some of those were left out of the source in silence.
 - Python: a `.sysprog` without resources, or with a size that has no value, is told what to write.
+- A `.qec` whose extraction has both a block range and a check phase (`over FAM[..) phase=NAME`) reads back after it
+  is printed. Before, the printer wrote the two in an order that the reader refuses.
 
 ### Removed
 

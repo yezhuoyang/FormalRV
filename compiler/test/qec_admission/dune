@@ -4,7 +4,7 @@
   qec_family_scope qec_operand_families_tests qec_scalar_scope_tests qec_text_input_tests record_parity_text
   surgery_certificate surgery_syntax sys_scope_cache sys_scope_collision system_scope)
  (modules :standard \
-  cover_gates)
+  cover_gates every_statement)
  (libraries formalrv_compile str sys_statevector test_support))
 
 (test
@@ -12,3 +12,9 @@
  (modules cover_gates)
  (deps (universe))
  (libraries formalrv_compile test_support))
+
+(test
+ (name every_statement)
+ (modules every_statement)
+ (deps ../fixtures/every_statement.qec)
+ (libraries formalrv_compile))
