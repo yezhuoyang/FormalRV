@@ -322,9 +322,7 @@ let rec admit (file : qec_file) =
       match home with
       | None -> []
       | Some g -> (
-          match List.find_opt (fun (x : gadget) -> x.gname = g) file.gadgets with
-          | Some x -> Code_layout.facts_of_requires x.grequires
-          | None -> [])
+          match find_gadget file g with Some x -> Code_layout.facts_of_requires x.grequires | None -> [])
     in
     Code_layout.with_facts (Code_layout.facts_of_unit home @ carried) (fun () -> walk [] body)
   in

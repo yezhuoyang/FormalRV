@@ -5,6 +5,8 @@ module S = Sys_ast
 module M = Sysc_machine
 open Listing_walk
 
+let lit_diff = Exact_forms.lit_diff
+
 (* L1b: representative helpers *)
 
 (* an index's literal offset from a formal, read as written where it is `f` or `f + c` (a helper

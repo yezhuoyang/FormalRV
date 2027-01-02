@@ -24,7 +24,7 @@ type scope = {
   loops : (string * idx * idx * idx) list array;
 }
 
-let trips (_, lo, hi, _) = Listing_walk.lit_diff hi lo
+let trips (_, lo, hi, _) = Exact_forms.lit_diff hi lo
 
 let runs scope k =
   not (List.exists (fun l -> match trips l with Some d -> d <= 0 | None -> false) scope.loops.(k))
@@ -73,12 +73,12 @@ let data_families session =
 (* the block argument [b] of a round on [n] qubits, moved: (can only K6 see it?, the move, the argument) *)
 let moved_blocks ~n ~ranges b =
   let onto_residue (start, _) =
-    match Listing_walk.lit_diff start b with
+    match Exact_forms.lit_diff start b with
     | Some d when ((d mod n) + n) mod n <> 0 -> Some (((d mod n) + n) mod n)
     | _ -> None
   and past_the_end (start, count) =
     let end_ = Add (start, count) in
-    match (Listing_walk.lit_diff b start, Listing_walk.lit_diff end_ b) with
+    match (Exact_forms.lit_diff b start, Exact_forms.lit_diff end_ b) with
     | Some d, Some e when d >= 0 && e >= n -> Some (fold end_)
     | _ -> None
   in
@@ -105,7 +105,7 @@ let patch_request scope k ~n b =
     | j, S.Op ({ S.kind = S.RequestAncilla c; S.sites = [ ({ S.spauli = Some _; _ } as s) ]; _ } as o)
       when encloses j -> (
         match
-          (Listing_walk.lit_diff b s.S.sidx, Listing_walk.lit_diff (Add (s.S.sidx, c)) (Add (b, Lit n)))
+          (Exact_forms.lit_diff b s.S.sidx, Exact_forms.lit_diff (Add (s.S.sidx, c)) (Add (b, Lit n)))
         with
         | Some d, Some e when d >= 0 && e >= 0 -> Some (j, o, s, c)
         | _ -> None)
@@ -133,7 +133,7 @@ let mutate_patch session tally scope k callee ~at (j, (o : S.op), (s : S.site), 
   let own_release =
     find_node scope (function
       | _, S.Op ({ S.kind = S.ReleaseAncilla c'; S.sites = [ s' ]; _ } as r)
-        when Listing_walk.lit_diff s'.S.sidx s.S.sidx = Some 0 && Listing_walk.lit_diff c' c = Some 0 ->
+        when Exact_forms.lit_diff s'.S.sidx s.S.sidx = Some 0 && Exact_forms.lit_diff c' c = Some 0 ->
           Some r
       | _ -> None)
   in

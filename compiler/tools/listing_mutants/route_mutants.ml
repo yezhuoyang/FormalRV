@@ -37,7 +37,7 @@ let mutate_listing session tally name body =
   if Expand_env.is_round_helper name && local_rounds session then
     List.iter
       (fun (k, (o : S.op)) ->
-        let in_block (s : S.site) = Listing_walk.lit_diff s.S.sidx (Var "dbase") <> None in
+        let in_block (s : S.site) = Exact_forms.lit_diff s.S.sidx (Var "dbase") <> None in
         (* a site list the move leaves as it was is no mutant *)
         let move kind f =
           let sites = List.map f o.S.sites in

@@ -149,7 +149,7 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
               (fun (st : S.site) ->
                 let n =
                   match st.S.shi with
-                  | Some h -> Option.map (fun d -> d + 1) (Listing_walk.lit_diff h st.S.sidx)
+                  | Some h -> Option.map (fun d -> d + 1) (Exact_forms.lit_diff h st.S.sidx)
                   | None -> Some 1
                 in
                 note (match st.S.sreg with S.RData -> "data" | _ -> "ancilla") st.S.sidx n)
@@ -277,7 +277,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
         (* literal times (every time of a helper's arm) are compared as numbers: a helper has
            millions of operations, and a linear form per comparison would be most of K6's time there *)
         let diff (x : idx) (y : idx) : int option =
-          match (x, y) with Lit a, Lit b -> Some (a - b) | _ -> Listing_walk.lit_diff x y
+          match (x, y) with Lit a, Lit b -> Some (a - b) | _ -> Exact_forms.lit_diff x y
         in
         let add_end (l : idx list) (e : idx) : idx list =
           if List.exists (fun x -> match diff x e with Some d -> d >= 0 | None -> false) l then l
@@ -299,7 +299,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
             let k, c = key sp (form s.S.sidx) in
             let n =
               match s.S.shi with
-              | Some h -> ( match Listing_walk.lit_diff h s.S.sidx with Some d -> d + 1 | None -> 1)
+              | Some h -> ( match Exact_forms.lit_diff h s.S.sidx with Some d -> d + 1 | None -> 1)
               | None -> 1
             in
             (k, c, c + n, true)

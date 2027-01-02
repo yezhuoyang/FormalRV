@@ -880,6 +880,17 @@ type qec_file = {
   ftotals : totals;
 }
 
+let find_gadget (f : qec_file) (name : string) : gadget option =
+  List.find_opt (fun (g : gadget) -> String.equal g.gname name) f.gadgets
+
+(** The scalar formals of a gadget with a call's arguments, position by position, as far as both lists go: for
+    a reader of calls that are checked elsewhere (`Qec_call_arguments`). *)
+let rec scalar_arguments (formals : formal list) (args : idx list) : (string * idx) list =
+  match (formals, args) with
+  | FIdx name :: fs, x :: xs -> (name, x) :: scalar_arguments fs xs
+  | FFam _ :: fs, _ :: xs -> scalar_arguments fs xs
+  | _ -> []
+
 (** The source record register cells a file reads: its body, then each gadget. *)
 let file_source_reads (f : qec_file) : (Qppm_ast.creg * idx) list =
   source_reads f.body @ List.concat_map (fun g -> source_reads g.gbody) f.gadgets

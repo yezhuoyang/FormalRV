@@ -343,6 +343,11 @@ let rec split_impl (e : idx) : string * int =
 
 let () = split_ref := split_impl
 
+(* `a - b` when it is one literal at every valuation. *)
+let lit_diff (a : idx) (b : idx) : int option =
+  let ta, ca = exact (fold a) and tb, cb = exact (fold b) in
+  if List.sort compare ta = List.sort compare tb then Some (ca - cb) else None
+
 let reset () =
   exact_quotients := false;
   PhysMemo.reset exact_memo;

@@ -1,7 +1,6 @@
 (* The ancillas an operation, or a call, may give back, as the round-block check (L2b) reads them from the listing. *)
 
 open Gexpr
-open Listing_walk
 open Block_env
 open Unit_facts
 module S = Sys_ast
@@ -29,7 +28,7 @@ let gives_back (o : S.op) : range list =
             (s.S.sidx, count)
             ::
             (match s.S.shi with
-            | Some h when lit_diff (Add (h, Lit 1)) (Add (s.S.sidx, count)) <> Some 0 ->
+            | Some h when Exact_forms.lit_diff (Add (h, Lit 1)) (Add (s.S.sidx, count)) <> Some 0 ->
                 [ (s.S.sidx, width s) ]
             | _ -> []))
         o.S.sites
@@ -120,7 +119,7 @@ and summarize env stack name =
         match
           List.find_map
             (fun fm ->
-              match (lit_diff lo (Var fm), lit_diff hi (Var fm)) with
+              match (Exact_forms.lit_diff lo (Var fm), Exact_forms.lit_diff hi (Var fm)) with
               | Some a, Some z -> Some (fm, a, z)
               | _ -> None)
             formals

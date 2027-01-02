@@ -1036,11 +1036,11 @@
   },
   {
     "name": ".qec AST, printer, text reader, admission checks",
-    "paths": "compiler/lib/syntax/qec/**, compiler/lib/syntax/qec_print.ml, compiler/lib/qec_admission/{text,certificate}/**, compiler/lib/qec_admission/{qec_families,qec_operand_families,qec_call_arguments,qec_data_capacity,qec_global_capacity,qec_extraction_targets,qec_rotation_resources,qec_scalar_scope,qec_split_binding,qec_surgery_completion,qec_surgery_preparation,qec_magic_in}.ml, compiler/lib/algebra/surgery_algebra.ml, compiler/lib/qppm_to_qec/qec_blocks.ml",
+    "paths": "compiler/lib/syntax/qec/**, compiler/lib/syntax/qec_print.ml, compiler/lib/qec_admission/{text,certificate,requires_at_point}/**, compiler/lib/qec_admission/{qec_families,qec_operand_families,qec_call_arguments,qec_data_capacity,qec_global_capacity,qec_extraction_targets,qec_rotation_resources,qec_scalar_scope,qec_split_binding,qec_surgery_completion,qec_surgery_preparation,qec_magic_in}.ml, compiler/lib/algebra/surgery_algebra.ml, compiler/lib/qppm_to_qec/qec_blocks.ml",
     "status": "core",
     "purpose": "Qec_ast mirrors QParamQEC/Syntax.lean; Qec_print = artifact text; Qec_text_input = strict .qec reader used by qec_sys_staged. The small qec_* modules are per-invariant admission checks shared by R1 and Sysc_admit. Qec_blocks is used by Spacelike_pass. Qec_text_input.parse_catalog reads strict declaration-only catalogs with codes and surgery entries. Surgery_algebra owns grouped deformations, graph recovery, centralizer frames and Pauli conversion; Pinnacle reuses these rather than defining copies. The certificate of surgeries is in certificate/: part/ has one module for each condition on a part (Part_rows, Part_commutation, Part_products, Part_frames; Surgery_parts.check_part runs them), system/ the same for a system (Surgery_system.check_system). Graph_protocol.of_part and select validate the one-slot positive connected graph slice and its cycles/recovery. Exact baseline extraction width preserves legacy behavior; exact baseline-plus-cycle width selects the graph protocol. Qec_shift.map_factor_sels traverses selected factors in fan merges, extraction parents, logical preparations, rotations and ordinary/family surgery products, keeping record relocation shared.",
     "add_here": "",
-    "entry_points": "Qec_text_input, Qec_print, Qec_ast; test/qec_admission/surgery_certificate.exe --qec FILE (shared surgery admission on an artifact)",
+    "entry_points": "Qec_text_input, Qec_print, Qec_ast; test/qec_admission/surgery_certificate.exe --qec FILE (shared surgery admission on an artifact); bin/check_qec_requires (Requires_at_point: every carried precondition at one concrete point)",
     "level": "component"
   },
   {

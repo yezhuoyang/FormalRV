@@ -70,13 +70,17 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
   let latency = Lit machine.M.route_ns in
   let checked = ref 0 in
   let unit_ name (body : S.prog) =
-    let proved a b = (match lit_diff a b with Some d -> d >= 0 | None -> false) || Sysc_prove.geq a b in
+    let proved a b =
+      (match Exact_forms.lit_diff a b with Some d -> d >= 0 | None -> false) || Sysc_prove.geq a b
+    in
     (* does route site s cover the gate operand (reg, index)? *)
     let covers (s : S.site) (q : qubit) =
       reg_name name s.S.sreg = q.reg
       &&
       match s.S.shi with
-      | None -> lit_diff s.S.sidx q.index = Some 0 || (proved s.S.sidx q.index && proved q.index s.S.sidx)
+      | None ->
+          Exact_forms.lit_diff s.S.sidx q.index = Some 0
+          || (proved s.S.sidx q.index && proved q.index s.S.sidx)
       | Some h -> proved q.index s.S.sidx && proved h q.index
     in
     let rec scope (p : S.prog) =

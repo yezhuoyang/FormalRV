@@ -15,7 +15,7 @@ type unit_reading = { unit_name : string; pre : (idx * idx) list; dur : S.op -> 
 let at_most_one (lo : idx) (hi : idx) : bool =
   match (fold lo, fold hi) with
   | Lit 0, Mod (_, Lit (1 | 2)) -> true
-  | _ -> ( match Listing_walk.lit_diff hi lo with Some k -> k <= 1 | None -> false)
+  | _ -> ( match Exact_forms.lit_diff hi lo with Some k -> k <= 1 | None -> false)
 
 (* the span that a call of `n` charges, None for a callee that the listing does not hold *)
 let call_span (n : string) (args : idx list) : (S.gadget * (string * idx) list * idx) option =

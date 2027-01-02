@@ -43,7 +43,7 @@ let validate (file : qec_file) =
           walk (b :: rest)
       | Call (name, args) :: rest ->
           let g =
-            match List.find_opt (fun g -> g.gname = name) file.gadgets with
+            match find_gadget file name with
             | Some g -> g
             | None -> reject where ("unknown gadget `" ^ name ^ "`")
           in

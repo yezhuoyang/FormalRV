@@ -201,7 +201,7 @@ let of_site (r : reader) (inner : string list) (st : S.site) : access =
     match st.S.shi with
     | None -> 1
     | Some h -> (
-        match Listing_walk.lit_diff h st.S.sidx with
+        match Exact_forms.lit_diff h st.S.sidx with
         | Some d -> d + 1
         | None ->
             fail r (Printf.sprintf "a symbolic length `%s - %s`" (pp h) (pp st.S.sidx));
@@ -218,7 +218,7 @@ let of_records (r : reader) (inner : string list) (writes : bool) (bd : S.rec_ba
   in
   let len = fold bd.S.rlen in
   (* a length written hi + 1 - lo: its literal difference *)
-  match match len with Lit n -> Some n | Sub (a, b) -> Listing_walk.lit_diff a b | _ -> None with
+  match match len with Lit n -> Some n | Sub (a, b) -> Exact_forms.lit_diff a b | _ -> None with
   | Some n -> access_at r inner space bd.S.rbase n writes
   | None ->
       fail r (Printf.sprintf "a symbolic length `%s`" (pp len));

@@ -46,15 +46,12 @@ let in_context ~(requires : Requires.t) ~(fixed : (string * int) list) ~(loops :
     List.concat_map (fun (v, lo, hi) -> [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]) loops
     @ List.concat_map (fun (n, k) -> [ (Var n, Lit k); (Lit k, Var n) ]) fixed
   in
-  let ge0, ne0 = Linear_bounds.facts_of_requires requires in
   let form e = Exact_forms.exact (fold e) in
   let facts pairs = List.map (fun (x, y) -> Linear_facts.fsub (form x) (form y)) pairs in
   Linear_bounds.without_facts @@ fun () ->
-  Linear_bounds.with_facts ~ge:ge0 ~ne:ne0 @@ fun () ->
+  Linear_bounds.under_requires (Some requires) @@ fun () ->
   Linear_bounds.with_facts ~ge:(facts ranges) @@ fun () ->
-  let q0 = !Conditional_facts.quantified in
-  Conditional_facts.quantified := Conditional_facts.quantified_of requires;
-  Fun.protect ~finally:(fun () -> Conditional_facts.quantified := q0) @@ fun () ->
+  Conditional_facts.with_quantified (Conditional_facts.quantified_of requires) @@ fun () ->
   let terms = Lit 0 :: List.concat_map (fun (v, _, _) -> [ Var v; Add (Var v, Lit 1) ]) loops in
   let qg, qn = Conditional_facts.instances terms in
   Linear_bounds.with_facts ~ge:qg ~ne:qn @@ fun () ->

@@ -7,6 +7,12 @@ open Linear_bounds
 (* The quantified and conditional clauses of the unit being scheduled. *)
 let quantified : Requires.clause list ref = ref []
 
+(* [k] with [clauses] as the quantified and conditional clauses, and no other *)
+let with_quantified (clauses : Requires.clause list) (k : unit -> 'a) : 'a =
+  let before = !quantified in
+  quantified := clauses;
+  Fun.protect ~finally:(fun () -> quantified := before) k
+
 let quantified_of (r : Requires.t) : Requires.clause list =
   List.filter
     (fun (c : Requires.clause) ->

@@ -20,7 +20,7 @@ let strip_common (a : idx) (b : idx) : idx * idx =
 (* a >= b: a literal difference, the linear prover under the unit's facts, the polynomial prover
    with `context`, pairs x >= y *)
 let proved_directly ~(context : (idx * idx) list) (a : idx) (b : idx) : bool =
-  match Listing_walk.lit_diff a b with
+  match Exact_forms.lit_diff a b with
   | Some k -> k >= 0
   | None -> Either_prover.at_least ~form:exact_of context a b
 

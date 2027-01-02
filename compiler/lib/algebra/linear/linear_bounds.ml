@@ -392,18 +392,19 @@ let under_requires (requires : Requires.t option) (k : unit -> 'a) : 'a =
       let ge, ne = facts_of_requires r in
       with_facts ~ge ~ne k
 
+(* a comparison as pairs `a >= b`; none for `<>` *)
+let ge_pairs_of_atom ({ lhs; rel; rhs } : Requires.atom) : (idx * idx) list =
+  match rel with
+  | Lt -> [ (rhs, Add (lhs, Lit 1)) ]
+  | Le -> [ (rhs, lhs) ]
+  | Eq -> [ (rhs, lhs); (lhs, rhs) ]
+  | Ne -> []
+
 (* the unconditional comparisons of a precondition, `a >= b` *)
 let ge_pairs (r : Requires.t) : (idx * idx) list =
   List.concat_map
-    (fun (cl : Requires.clause) ->
-      match cl with
-      | { Requires.qvars = []; premise = []; disj = [ a ] } -> (
-          match a.Requires.rel with
-          | Requires.Lt -> [ (a.Requires.rhs, Add (a.Requires.lhs, Lit 1)) ]
-          | Requires.Le -> [ (a.Requires.rhs, a.Requires.lhs) ]
-          | Requires.Eq -> [ (a.Requires.rhs, a.Requires.lhs); (a.Requires.lhs, a.Requires.rhs) ]
-          | Requires.Ne -> [])
-      | _ -> [])
+    (fun (c : Requires.clause) ->
+      match c with { qvars = []; premise = []; disj = [ a ] } -> ge_pairs_of_atom a | _ -> [])
     r
 
 let reset () =

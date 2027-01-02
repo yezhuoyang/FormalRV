@@ -187,7 +187,7 @@ let sites_count (ss : S.site list) : int =
       match s.S.shi with
       | None -> acc + 1
       | Some h -> (
-          match Listing_walk.lit_diff h s.S.sidx with
+          match Exact_forms.lit_diff h s.S.sidx with
           | Some d -> acc + d + 1
           | None -> (
               match canonical_width h s.S.sidx with
@@ -301,7 +301,7 @@ let batch (p : S.prog) : (string * idx * idx * idx) option =
 (* Is the batch loop the request of `count` qubits at `base`? *)
 let batch_of (base : idx) (count : idx) ((v, trips, amount, first) : string * idx * idx * idx) : bool =
   let at k e = fold (subst_idx [ (v, Lit k) ] e) in
-  match Listing_walk.lit_diff (at 1 first) (at 0 first) with
+  match Exact_forms.lit_diff (at 1 first) (at 0 first) with
   | Some l when l >= 1 ->
       let step = Mul (Var v, Lit l) in
       same first (Add (base, step))

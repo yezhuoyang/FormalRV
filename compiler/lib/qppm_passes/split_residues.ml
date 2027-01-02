@@ -332,7 +332,7 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
   let rec window_loops g loops (b : ast) =
     match b with
     | Call (callee, args, _) -> (
-        match List.find_opt (fun c -> c.gname = callee) file.gadgets with
+        match find_gadget file callee with
         | None -> ()
         | Some c ->
             List.iteri
@@ -367,7 +367,7 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
       (fun g ->
         List.iter
           (fun (callee, args) ->
-            match List.find_opt (fun c -> c.gname = callee) file.gadgets with
+            match find_gadget file callee with
             | None -> ()
             | Some c ->
                 List.iteri
