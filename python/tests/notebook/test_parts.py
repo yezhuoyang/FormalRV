@@ -347,6 +347,10 @@ def test_only_who_has_the_token_is_heard(opened):
     for wrong in (f"{opened.port} wrong", f"{opened.port} ", f"{address}x"):
         with pytest.raises(ConnectionError, match="does not listen any more"):
             link.ask(wrong, "echo", {})
+    # a long request too: the answer must not be lost with what the server did not read
+    for _ in range(10):
+        with pytest.raises(ConnectionError, match="does not listen any more"):
+            link.ask(f"{opened.port} wrong", "echo", {"text": "x" * 3_000_000})
     opened.link.renew()  # the next question
     with pytest.raises(ConnectionError):
         link.ask(address, "echo", {})

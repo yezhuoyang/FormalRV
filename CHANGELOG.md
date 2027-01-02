@@ -109,6 +109,7 @@ Changes since revision `93a7ef66f`, which the paper cites.
   than `pi/2^64`, which the resource VM refused with the name of an internal table.
 - Compiler: the names of a `params` line stand on that line. The compiler took more names from the next line, which Lean
   did not read.
+- Python: an agent whose question has ended is told so. On Windows it sometimes read `WinError 10053` instead.
 - Python: an unknown name is answered with one suggestion, where newer versions of Python added a second one.
 - Python: an interrupt ends a compile or a Lean check at once, on Windows too. There, Lean stayed in memory for ever when
   the kernel was restarted during a check; now it ends.
