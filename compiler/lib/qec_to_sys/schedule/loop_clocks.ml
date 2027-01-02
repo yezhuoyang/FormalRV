@@ -271,22 +271,11 @@ let rec dyadic_clock ?(keep = !exact_clocks) (v : string) (lo : idx) (hi : idx) 
   | None -> None
   | Some (step, total) ->
       (* step >= trip span on lo <= v <= hi - 1, with the dyadic facts *)
-      let c0 = Sysc_prove.empty () in
-      let pv = Sysc_prove.poly c0 (Var v) in
-      let ctx =
-        Sysc_prove.extend
-          (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)))
-          (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1))
-      in
+      let ctx = Sysc_prove.context (Sysc_prove.in_range v lo hi) in
       let equal a b = try Sysc_prove.equal ~ctx a b with _ -> false in
       let facts = dyadic_facts ~equal [ step; trip ] in
       let abs = dyadic_abstract (step :: trip :: List.concat_map (fun (x, y) -> [ x; y ]) facts) in
-      let ctx =
-        List.fold_left
-          (fun c (x, y) ->
-            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 (abs x)) (Sysc_prove.poly c0 (abs y))))
-          ctx facts
-      in
+      let ctx = Sysc_prove.assume ctx (List.map (fun (x, y) -> (abs x, abs y)) facts) in
       let fits () =
         try
           Sysc_prove.geq ~ctx (abs step) (abs trip)
@@ -294,12 +283,7 @@ let rec dyadic_clock ?(keep = !exact_clocks) (v : string) (lo : idx) (hi : idx) 
         with _ -> false
       in
       (* the facts on powers of two are the prover's strong ones *)
-      let ok =
-        fits ()
-        ||
-        (Sysc_prove.strong := true;
-         Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) fits)
-      in
+      let ok = fits () || Sysc_prove.with_strong fits in
       if ok && !kept <> [] then
         (* the sum of a step with a subtraction does not telescope: the loop lasts the sum itself *)
         let w = fresh_sum "rv_trip" in

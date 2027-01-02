@@ -211,10 +211,7 @@ let () =
           Add (Mul (Sub (r, Lit 1), TableMax ("testLen", Add (r, Lit 2))), Arr ("testLen", Add (r, Lit 1))) ))
   in
   let stride = Gexpr.(Add (Lit 26512, Mul (Lit 90389379, TableMax ("testLen", Lit 2049)))) in
-  let strong k =
-    Sysc_prove.strong := true;
-    Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k
-  in
+  let strong = Sysc_prove.with_strong in
   options ();
   check "control: without `atom-bounds` the word walk is not within the stride" false
     (strong (fun () -> Sysc_prove.geq stride walk));

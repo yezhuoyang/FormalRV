@@ -46,6 +46,11 @@ let tmax_atoms : (string, string * poly) Hashtbl.t = Hashtbl.create 64
    sets it for a second attempt). *)
 let strong = ref false
 
+let with_strong (f : unit -> 'a) : 'a =
+  let saved = !strong in
+  strong := true;
+  Fun.protect ~finally:(fun () -> strong := saved) f
+
 (* `pow_products`, with `strong`: a fact times `2^e - 1` is a fact too, for a power of two the
    goal reads (it is at least 1).  The products of two facts are formed for at most 12 facts;
    this one is formed wherever a fact times an atom is.  Set by the round-block check (L2b) for

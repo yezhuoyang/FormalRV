@@ -29,15 +29,13 @@ let proves ?(tables = true) (facts : (idx * idx) list) (big : idx) (small : idx)
   let big = abs big and small = abs small in
   Sysc_prove.geq ~ctx:c big small
   ||
-  (Sysc_prove.strong := true;
-   Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:c big small))
+  Sysc_prove.with_strong (fun () -> Sysc_prove.geq ~ctx:c big small)
 
 let without (facts : (idx * idx) list) (big : idx) (small : idx) : bool =
   let c = read c0 facts in
   Sysc_prove.geq ~ctx:c big small
   ||
-  (Sysc_prove.strong := true;
-   Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) (fun () -> Sysc_prove.geq ~ctx:c big small))
+  Sysc_prove.with_strong (fun () -> Sysc_prove.geq ~ctx:c big small)
 
 let n = Var "n"
 and s = Var "s"

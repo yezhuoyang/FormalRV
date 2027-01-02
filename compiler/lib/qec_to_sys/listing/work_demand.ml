@@ -536,13 +536,7 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       | None -> k None
       | Some r ->
           let ge, ne = Linear_bounds.facts_of_requires r in
-          let c0 = Sysc_prove.empty () in
-          let ctx =
-            List.fold_left
-              (fun c (x, y) ->
-                Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-              c0 (Linear_bounds.ge_pairs r)
-          in
+          let ctx = Sysc_prove.context (Linear_bounds.ge_pairs r) in
           (* the same preconditions for the second proof of a demand split (`Presence_split.split_sums`) *)
           let saved = !Presence_split.split_pre in
           Presence_split.split_pre := Linear_bounds.ge_pairs r;

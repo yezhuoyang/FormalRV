@@ -199,6 +199,23 @@ let equal ?depth ?ctx (a : idx) (b : idx) : bool =
   if r && ctx = None then control "=" ( = ) a b;
   r
 
+(* The context with more facts `a >= b`, each read in the empty context: a truncated subtraction of one fact
+   is not resolved by another. *)
+let assume (c : ctx) (facts : (idx * idx) list) : ctx =
+  let c0 = empty () in
+  List.fold_left (fun c (a, b) -> extend c (psub (poly c0 a) (poly c0 b))) c facts
+
+(* The same, each fact read in the context of the ones before it. *)
+let assume_in_turn (c : ctx) (facts : (idx * idx) list) : ctx =
+  List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) c facts
+
+(* The context of these facts alone. *)
+let context (facts : (idx * idx) list) : ctx = assume (empty ()) facts
+
+(* `lo <= v <= hi - 1`, as facts *)
+let in_range (v : string) (lo : idx) (hi : idx) : (idx * idx) list =
+  [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]
+
 (* The context restricted to the facts over the goal's atoms only: fewer facts, so that the
    strong products (capped at 24 linear facts) still form when a unit carries many requires.
    Dropping facts only weakens the context.  `~touching:true` keeps the facts that name at least
@@ -273,9 +290,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
   let tmaxs = if tables then !tmaxs else [] in
   if (divs = [] && tmaxs = []) || List.length divs > 12 || List.length tmaxs > 12 then []
   else begin
-    let saved = !strong in
-    strong := true;
-    Fun.protect ~finally:(fun () -> strong := saved) @@ fun () ->
+    with_strong @@ fun () ->
     let ge c a b = try geq ~depth:4 ~ctx:c a b with _ -> false in
     let pair (a, b) = (abs a, abs b) in
     let self = List.concat_map (fun (x, d) -> [ pair (x, Div (x, d)); pair (x, Mul (d, Div (x, d))) ]) divs in
@@ -290,7 +305,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
             divs)
         divs
     in
-    let ctx' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx (self @ anti) in
+    let ctx' = assume_in_turn ctx (self @ anti) in
     let mono =
       List.concat_map
         (fun (x1, d1) ->
@@ -302,7 +317,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
             divs)
         divs
     in
-    let ctx'' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx' mono in
+    let ctx'' = assume_in_turn ctx' mono in
     (* (bounds are compared without the strong facts: linear in practice, and many pairs) *)
     let ge_plain c a b =
       strong := false;

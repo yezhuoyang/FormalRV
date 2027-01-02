@@ -133,14 +133,7 @@ let window_units (al : Sysc_alloc.result) : unit =
               | Some x -> x
               | None -> refuse "the call of `%s` in `%s` passes no `%s`" name caller f
             in
-            let c0 = Sysc_prove.empty () in
-            let ctx =
-              List.fold_left
-                (fun c (x, y) ->
-                  Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-                c0 ranges
-            in
-            Sysc_prove.geq ~ctx ~retry:true (arg a) (fold (Add (arg b, k)))
+            Sysc_prove.geq ~ctx:(Sysc_prove.context ranges) ~retry:true (arg a) (fold (Add (arg b, k)))
             || Address_separation.frame_above (arg a) (arg b))
           calls
       in
