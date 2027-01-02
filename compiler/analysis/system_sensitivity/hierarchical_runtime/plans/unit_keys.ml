@@ -1,6 +1,27 @@
-(* What the plans of every layer share: the charge that names a unit
-   instance, and the variables that key a unit's memo. *)
+(* What the plans of every layer share: the names of units, the charge that
+   names a unit instance, and the variables that key a unit's memo. *)
 open Formalrv_compile
+
+(* A unit: the call of a gadget, or a run of statements with its number. *)
+type unit_key = Unit_gadget of string | Unit_segment of int
+
+(* A unit with too many events for one event list: a gadget, or a run named `owner#number`. *)
+exception Unit_too_large of string
+
+(* The program's own statements, as the owner of runs. *)
+let program_name = "program"
+
+(* A run that only moves its data: the positions of its data from the lowest
+   one, and the value of every other expression. *)
+type relocation_key = int list * Event_index.slot list
+
+(* The base of every name that decides no event and no wire: a source cell's
+   place and a record-only offset. It is above the constants that data
+   addresses subtract (the hot register's 1,280) and small enough that products
+   of record offsets stay in range. A record offset that still truncates can
+   only merge record identities within one unit, which adds dependencies and
+   never removes one (Lean: FormalRV.Resource.Runtime.valid_of_rename). *)
+let record_base = 1 lsl 16
 
 (* The charge tag whose count is the instance id of a registered unit. *)
 let id_tag = "runtime_unit_id"
@@ -26,16 +47,18 @@ let rec rigid_vars (e : Gexpr.idx) : string list =
   | IfLt (a, b, c, d) -> vars a @ vars b @ rigid_vars c @ rigid_vars d
   | RecBand (a, b, c) -> vars a @ vars b @ vars c
 
+(* The direct subexpressions of [e], the bound and the body of a sum among them. *)
+let parts (e : Gexpr.idx) : Gexpr.idx list =
+  match e with
+  | IfLt (a, b, c, d) -> [ a; b; c; d ]
+  | Sum (_, a, b) -> [ a; b ]
+  | RecBand (a, b, c) -> [ a; b; c ]
+  | e -> Gexpr.children e
+
 let rec idx_mentions_tables tables (e : Gexpr.idx) =
   match e with
-  | Gexpr.Arr (n, a) -> List.mem n tables || idx_mentions_tables tables a
-  | TableMax (n, a) -> List.mem n tables || idx_mentions_tables tables a
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-      idx_mentions_tables tables a || idx_mentions_tables tables b
-  | IfLt (a, b, c, d) -> List.exists (idx_mentions_tables tables) [ a; b; c; d ]
-  | Sum (_, a, b) -> idx_mentions_tables tables a || idx_mentions_tables tables b
-  | RecBand (a, b, c) -> List.exists (idx_mentions_tables tables) [ a; b; c ]
-  | Lit _ | Var _ -> false
+  | Arr (n, a) | TableMax (n, a) -> List.mem n tables || idx_mentions_tables tables a
+  | e -> List.exists (idx_mentions_tables tables) (parts e)
 
 (* The variables of [e] outside reads of unavailable tables. The extractor
    bounds such a read by the table's range and never evaluates its index, so

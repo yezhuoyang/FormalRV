@@ -1,0 +1,6 @@
+; The whole-program plan of a stage: which parts of it are one unit, and under which key an equal unit is found
+; again. One planner for each language; what they share is in unit_keys, formal_roles, unit_variables and unit_plan.
+(library
+ (name runtime_plans)
+ (wrapped false)
+ (libraries finite_service_sensitivity formalrv_compile zarith))

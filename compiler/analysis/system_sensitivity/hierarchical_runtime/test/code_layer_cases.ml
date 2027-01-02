@@ -356,7 +356,7 @@ let () =
         { Walk_costs.tag = Unit_keys.id_tag; count = Gexpr.Lit id };
         {
           tag = "qec_toffoli_requests";
-          count = Gexpr.Lit (if key = Qec_plan.Unit_gadget "tof" then 1 else 0);
+          count = Gexpr.Lit (if key = Unit_keys.Unit_gadget "tof" then 1 else 0);
         };
       ]
     in
@@ -371,9 +371,9 @@ let () =
       (List.assoc_opt "qec_toffoli_requests" plan.interpreted.totals.work = Some (Z.of_int 3));
     let keys = Hashtbl.fold (fun (k, _) _ acc -> k :: acc) registered [] in
     check "QEC plan: one unit per data block"
-      (List.length (List.filter (( = ) (Qec_plan.Unit_gadget "tof")) keys) = 3);
+      (List.length (List.filter (( = ) (Unit_keys.Unit_gadget "tof")) keys) = 3);
     check "QEC plan: loose program statements are a segment"
-      (List.exists (function Qec_plan.Unit_segment _ -> true | _ -> false) keys);
+      (List.exists (function Unit_keys.Unit_segment _ -> true | _ -> false) keys);
     (* A gadget addressing its blocks from its data base is keyed by that base:
      called at data base 5 it names the program's block 5, the block a program
      statement names as LogicData[5]. *)
@@ -405,7 +405,7 @@ let () =
     check "QEC plan: a unit is keyed by its data base"
       (Hashtbl.fold
          (fun (k, slots) _ acc ->
-           acc || (k = Qec_plan.Unit_gadget "far" && List.mem (Event_index.Known (Event_index.const 5)) slots))
+           acc || (k = Unit_keys.Unit_gadget "far" && List.mem (Event_index.Known (Event_index.const 5)) slots))
          registered false)
   end;
   (* An index into an unavailable table is never evaluated, so it keys nothing. *)
@@ -418,7 +418,7 @@ let () =
   (* A variable in the bound of a known table's maximum is never bound to the
      relocation base; an unknown table's read is withheld unevaluated. *)
   let e = Gexpr.Add (Gexpr.Var "r", Gexpr.TableMax ("S", Gexpr.Add (Gexpr.Var "n", Gexpr.Lit 2))) in
-  check "known table bound" (Qec_plan.table_vars [] e = [ "n" ]);
-  check "unknown table bound" (Qec_plan.table_vars [ "S" ] e = [])
+  check "known table bound" (Qec_exprs.table_vars [] e = [ "n" ]);
+  check "unknown table bound" (Qec_exprs.table_vars [ "S" ] e = [])
 
 let () = finish "code layer"
