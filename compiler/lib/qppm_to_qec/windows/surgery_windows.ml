@@ -186,14 +186,13 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ())
   let by_name = Hashtbl.create 64 in
   List.iter (fun g -> Hashtbl.replace by_name g.gname g) file.gadgets;
   let memo = Hashtbl.create 64 and active = Hashtbl.create 8 in
-  let lit e = match try fold e with Refused _ -> e with Lit n -> Some n | _ -> None in
   let pred_value env p =
     let s e = subst_idx env e in
     match p with
-    | PIsZero e -> Option.map (fun n -> n = 0) (lit (s e))
-    | PNonzero e -> Option.map (fun n -> n <> 0) (lit (s e))
+    | PIsZero e -> Option.map (fun n -> n = 0) (number (s e))
+    | PNonzero e -> Option.map (fun n -> n <> 0) (number (s e))
     | PTestBit (e, k) -> (
-        match (lit (s e), lit (s k)) with Some x, Some k -> Some ((x lsr k) land 1 = 1) | _ -> None)
+        match (number (s e), number (s k)) with Some x, Some k -> Some ((x lsr k) land 1 = 1) | _ -> None)
   in
   let data_factor fs =
     match List.filter (fun (f : pfactor) -> f.reg = Q) fs with [ f ] -> Some f | _ -> None
@@ -212,9 +211,8 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ())
     let e = fold (subst_idx env e) in
     if not (linear v e) then None
     else
-      match
-        (lit (subst_idx [ (v, Lit 0) ] e), lit (subst_idx [ (v, Lit 1) ] e), lit (subst_idx [ (v, Lit 2) ] e))
-      with
+      let at trip = number (subst_idx [ (v, Lit trip) ] e) in
+      match (at 0, at 1, at 2) with
       | Some c, Some c1, Some c2 when c1 - c = c2 - c1 -> Some (c, c1 - c)
       | _ -> None
   in
@@ -279,7 +277,7 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ())
         match Hashtbl.find_opt by_name callee with
         | None -> zero
         | Some c ->
-            let vals = List.map (fun a -> lit (subst_idx env a)) args in
+            let vals = List.map (fun a -> number (subst_idx env a)) args in
             let known =
               List.filter_map
                 (fun (x, v) -> Option.map (fun n -> (x, n)) v)
@@ -317,7 +315,7 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ())
             | None -> { zero with products = 1 }))
     | _ -> zero
   and for_loop env v lo hi x =
-    match (lit (subst_idx env lo), lit (subst_idx env hi)) with
+    match (number (subst_idx env lo), number (subst_idx env hi)) with
     | Some lo, Some hi when hi <= lo -> zero
     | Some lo, Some hi ->
         let env' = List.remove_assoc v env in

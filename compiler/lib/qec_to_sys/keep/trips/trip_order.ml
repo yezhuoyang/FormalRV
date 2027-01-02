@@ -95,9 +95,7 @@ let same_cells_within (l : Trip_cells.loop) (dmax : int) (a : access) (b : acces
     else Integers.floor_div (b.first - a.past) (-c) + 1
   in
   let d = max 1 least in
-  match (Trip_cells.literal l.lo, Trip_cells.literal l.hi) with
-  | Some lo, Some hi -> d <= dmax && hi - lo >= d + 1
-  | _ -> false
+  match (literal l.lo, literal l.hi) with Some lo, Some hi -> d <= dmax && hi - lo >= d + 1 | _ -> false
 
 (* Literal times and period: for each pair, the distances where the later trip starts before the
    earlier one's item ends (1 .. dmax), and whether the cells meet there. *)
@@ -109,7 +107,7 @@ let compare_literal (t : trips) (period : int) ((starts, ends) : int array * int
     let dmax = if gap <= 0 then 0 else Integers.floor_div (gap - 1) period in
     (* no further than the loop's trips reach: two trips of a loop of n are at most n - 1 apart, and
        at a greater distance the cells of two rows may coincide *)
-    match (Trip_cells.literal l.lo, Trip_cells.literal l.hi) with
+    match (literal l.lo, literal l.hi) with
     | Some lo, Some hi -> min dmax (hi - lo - 1)
     | _ -> dmax
   in
@@ -149,7 +147,7 @@ let next_trip_conflict (t : trips) : bool =
   let l = t.loop in
   let v = l.v in
   let two_trips =
-    match (Trip_cells.literal l.lo, Trip_cells.literal l.hi) with
+    match (literal l.lo, literal l.hi) with
     | Some lo, Some hi -> hi - lo >= 2
     | _ -> proved_ge ~context:l.unit_reading.pre l.hi (Add (l.lo, Lit 2))
   in

@@ -112,7 +112,7 @@ let independent_loop ({ ctx; _ } as scope : t) v lo hi (body : prog) (trip : idx
     in
     if most < 2 || entries > most_entries || not (Disjoint_trips.proved { v; lo; hi } cells) then None
     else
-      let bound = match lit trips with Some n -> Some n | None -> upper trips in
+      let bound = match literal trips with Some n -> Some n | None -> upper trips in
       let k, period =
         match bound with
         | Some n when n <= most -> (n, Lit 0)

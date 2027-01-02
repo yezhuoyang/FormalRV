@@ -17,10 +17,11 @@ let count = ref 0
 let merged (g1 : Phase_grid.t) (g2 : Phase_grid.t) =
   let open Phase_grid in
   let rename e = Stream_accesses.subst_g [ (g2.row, Gexpr.Var g1.row); (g2.col, Gexpr.Var g1.col) ] e in
-  let same_wire (x : pfactor) (y : pfactor) = same_expr x.qubit (rename y.qubit) in
+  let same_wire (x : pfactor) (y : pfactor) = Gexpr.same_index x.qubit (rename y.qubit) in
   if
-    same_expr g1.row_lo g2.row_lo && same_expr g1.row_hi g2.row_hi && same_expr g1.col_lo g2.col_lo
-    && same_expr g1.col_hi g2.col_hi && same_wire g1.a g2.a && same_wire g1.b g2.b
+    Gexpr.same_index g1.row_lo g2.row_lo && Gexpr.same_index g1.row_hi g2.row_hi
+    && Gexpr.same_index g1.col_lo g2.col_lo && Gexpr.same_index g1.col_hi g2.col_hi && same_wire g1.a g2.a
+    && same_wire g1.b g2.b
   then
     let source = { g2.source with cidx = rename g2.source.cidx } in
     let mask =

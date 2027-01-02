@@ -37,7 +37,6 @@ let rec unit_affine = function
   | _ -> false
 
 let rec minuend = function Sub (x, _) -> minuend x | e -> e
-let folded e = try fold e with Refused _ -> e
 
 (** A formal that is no wire base but scales one (`pnR + k*w3`), or that the gadget passes on (`j` of
     `pnReverseRound`), is below the range its callers pass: `k + 1 <= W3b`. The bound proposed is that of the

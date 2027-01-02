@@ -41,8 +41,6 @@ open Qppm_ast
 let enabled () = !(Optional_passes.semiclassical_readout.cell)
 let recycle_enabled () = !(Optional_passes.recycle_exponent.cell)
 let drop_copies_enabled () = !(Optional_passes.drop_read_copies.cell)
-let key e = norm (fold (of_gexpr e))
-let same a b = match (key a, key b) with x, y -> x = y | exception Refused _ -> false
 let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 let fresh_count = ref 0
 let binder_prefix = "scLoop"
@@ -71,7 +69,7 @@ let instantiate (f : qppm_file) name args =
       if List.length g.gparams <> List.length args then None
       else Some (subst (List.combine g.gparams args) (freshen g.gbody)))
 
-let is_zero e = same e (Lit 0)
+let is_zero e = same_index e (Lit 0)
 
 (* Every data factor of [p]. *)
 let factors =
@@ -88,7 +86,7 @@ let rec clifford_only = function
 
 let only_wire t items =
   List.for_all
-    (fun p -> clifford_only p && List.for_all (fun (f : pfactor) -> same f.qubit t) (data_factors p))
+    (fun p -> clifford_only p && List.for_all (fun (f : pfactor) -> same_index f.qubit t) (data_factors p))
     items
 
 (* One trip of the ladder. *)
@@ -106,10 +104,10 @@ type ladder = {
 
 let trip_of p n items =
   match items with
-  | ForRange (u, lo, hi, rots) :: hadamard when same hi (Var p) -> (
+  | ForRange (u, lo, hi, rots) :: hadamard when same_index hi (Var p) -> (
       match list_of rots with
       | [ PpmRot a; PpmRot b; PpmRot c ]
-        when a.pneg && b.pneg && (not c.pneg) && same a.pexp b.pexp && same a.pexp c.pexp -> (
+        when a.pneg && b.pneg && (not c.pneg) && same_index a.pexp b.pexp && same_index a.pexp c.pexp -> (
           match (a.paxis, b.paxis, c.paxis) with
           | ( [ { kind = Z; reg = Q; sel = None; qubit = ctl } ],
               [ { kind = Z; reg = Q; sel = None; qubit = tgt } ],
@@ -117,8 +115,8 @@ let trip_of p n items =
                 { kind = Z; reg = Q; sel = None; qubit = ctl' };
                 { kind = Z; reg = Q; sel = None; qubit = tgt' };
               ] )
-            when same ctl ctl' && same tgt tgt'
-                 && same (Prog.subst_e [ (u, Var p) ] ctl) tgt
+            when same_index ctl ctl' && same_index tgt tgt'
+                 && same_index (Prog.subst_e [ (u, Var p) ] ctl) tgt
                  && only_wire tgt hadamard ->
               Some { p; n; u; lo; ctl; tgt; depth = a.pexp; rot = PpmRot b; hadamard }
           | _ -> None)
@@ -133,7 +131,7 @@ let ladder_of (f : qppm_file) name args =
           | [ Call (read, rargs, MapId) ] ->
               Option.bind (instantiate f read rargs) (fun rbody ->
                   match list_of rbody with
-                  | [ ForRange (i, z', w, step) ] when is_zero z' && same w (Lit 1) ->
+                  | [ ForRange (i, z', w, step) ] when is_zero z' && same_index w (Lit 1) ->
                       trip_of p n (list_of (subst [ (i, Lit 0) ] step))
                   | _ -> None)
           | items -> trip_of p n items)
@@ -145,11 +143,11 @@ type readout = { g : string; wire : gexpr; record : gexpr; rest : ast list }
 let readout_of (f : qppm_file) name args (l : ladder) =
   Option.bind (instantiate f name args) (fun body ->
       match list_of body with
-      | [ ForRange (g, z, n, inner) ] when is_zero z && same n l.n -> (
+      | [ ForRange (g, z, n, inner) ] when is_zero z && same_index n l.n -> (
           match list_of inner with
           | MeasP ([ { kind = Z; reg = Q; sel = None; qubit = wire } ], { creg = C; cidx = record }) :: rest
-            when same (Prog.subst_e [ (g, Var l.p) ] wire) l.tgt
-                 && same (Prog.subst_e [ (g, Var l.u) ] wire) l.ctl ->
+            when same_index (Prog.subst_e [ (g, Var l.p) ] wire) l.tgt
+                 && same_index (Prog.subst_e [ (g, Var l.u) ] wire) l.ctl ->
               Some { g; wire; record; rest }
           | _ -> None)
       | _ -> None)
@@ -160,17 +158,20 @@ let resets (r : readout) =
     List.exists
       (function
         | FrameP axis ->
-            List.exists (fun (x : pfactor) -> x.kind = X && x.reg = Q && same x.qubit r.wire) axis
+            List.exists (fun (x : pfactor) -> x.kind = X && x.reg = Q && same_index x.qubit r.wire) axis
         | _ -> false)
       (list_of p)
   in
   List.exists
-    (function Cond ({ creg = C; cidx }, b) -> same cidx r.record && frames_x b | _ -> false)
+    (function Cond ({ creg = C; cidx }, b) -> same_index cidx r.record && frames_x b | _ -> false)
     r.rest
 
 (* tSynth[E] and its like, one depth shallower. *)
 let shallower depth e =
-  match e with Arr (t, i) when same i depth -> Some (Arr (t, Sub (i, Lit 1))) | Lit 0 -> Some e | _ -> None
+  match e with
+  | Arr (t, i) when same_index i depth -> Some (Arr (t, Sub (i, Lit 1)))
+  | Lit 0 -> Some e
+  | _ -> None
 
 (* E = top - v, for a depth written with truncated subtractions. *)
 let rec descending v = function
@@ -209,7 +210,7 @@ let guarded (l : ladder) (r : readout) ~wire =
         PpmRot { b with pexp; pmagic = at b.pmagic; anc_hi = at b.anc_hi; c_hi = at b.c_hi; paxis = axis }
       in
       match descending l.u l.depth with
-      | Some top when same top (Add (Var l.p, Lit 2)) -> Some (by_distance rot)
+      | Some top when same_index top (Add (Var l.p, Lit 2)) -> Some (by_distance rot)
       | _ -> Some (by_control rot))
   | _ -> None
 
@@ -262,14 +263,14 @@ let closed (f : qppm_file) ~keep name body =
 (* The readout's guard with only its frames on the wire read; [None] when it touches no other wire. *)
 let without_copies (r : readout) =
   let others =
-    List.exists (fun (x : pfactor) -> not (same x.qubit r.wire)) (List.concat_map data_factors r.rest)
+    List.exists (fun (x : pfactor) -> not (same_index x.qubit r.wire)) (List.concat_map data_factors r.rest)
   in
   if not others then None
   else
     let frames (b : ast) =
       List.filter
         (function
-          | FrameP axis -> List.for_all (fun (x : pfactor) -> x.reg = Q && same x.qubit r.wire) axis
+          | FrameP axis -> List.for_all (fun (x : pfactor) -> x.reg = Q && same_index x.qubit r.wire) axis
           | _ -> false)
         (list_of b)
     in
@@ -279,7 +280,8 @@ let without_copies (r : readout) =
         rest =
           List.map
             (function
-              | Cond (({ creg = C; cidx } as s), b) when same cidx r.record -> Cond (s, seq_all (frames b))
+              | Cond (({ creg = C; cidx } as s), b) when same_index cidx r.record ->
+                  Cond (s, seq_all (frames b))
               | x -> x)
             r.rest;
       }
@@ -288,12 +290,12 @@ let without_copies (r : readout) =
 let copy_names (r : readout) =
   List.concat_map
     (fun (x : pfactor) ->
-      if same x.qubit r.wire then [] else List.filter (fun n -> n <> r.g) (free_names (FrameP [ x ])))
+      if same_index x.qubit r.wire then [] else List.filter (fun n -> n <> r.g) (free_names (FrameP [ x ])))
     (List.concat_map data_factors r.rest)
 
 (* [p] with the data factors on wire [tgt] moved to wire [wire]. *)
 let rec on_wire tgt wire p =
-  let factor (x : pfactor) = if x.reg = Q && same x.qubit tgt then { x with qubit = wire } else x in
+  let factor (x : pfactor) = if x.reg = Q && same_index x.qubit tgt then { x with qubit = wire } else x in
   let go = on_wire tgt wire in
   match p with
   | MeasP (axis, s) -> MeasP (List.map factor axis, s)
@@ -423,7 +425,7 @@ let multiplications_of (f : qppm_file) name args ~base =
                   else
                     let pairs = List.combine g.gparams margs in
                     Option.bind
-                      (List.find_opt (fun (_, a) -> same a base) pairs)
+                      (List.find_opt (fun (_, a) -> same_index a base) pairs)
                       (fun (base_formal, _) ->
                         let reaching =
                           List.concat
@@ -452,7 +454,7 @@ let hadamards_of (f : qppm_file) name args =
           | [] -> None
           | x :: _ -> (
               match coefficient i x.qubit with
-              | Some c when same c (Lit 1) && only_wire x.qubit (list_of inner) ->
+              | Some c when same_index c (Lit 1) && only_wire x.qubit (list_of inner) ->
                   Some (Prog.subst_e [ (i, Lit 0) ] x.qubit, n)
               | _ -> None))
       | _ -> None)
@@ -498,10 +500,10 @@ let rewrite_items (f : qppm_file) ~recycle (rep : report) (items : ast list) =
               let rec find acc = function
                 | Call (h, hargs, MapId) :: rest -> (
                     match hadamards_of f h hargs with
-                    | Some (e, n) when same e base && same n l.n -> Some (h, List.rev rest, acc)
+                    | Some (e, n) when same_index e base && same_index n l.n -> Some (h, List.rev rest, acc)
                     | _ -> None)
                 | (FrameP axis as x) :: rest
-                  when List.for_all (fun (a : pfactor) -> a.reg = Q && not (same a.qubit base)) axis ->
+                  when List.for_all (fun (a : pfactor) -> a.reg = Q && not (same_index a.qubit base)) axis ->
                     find (x :: acc) rest
                 | _ -> None
               in

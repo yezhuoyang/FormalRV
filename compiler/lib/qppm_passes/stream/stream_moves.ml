@@ -54,7 +54,7 @@ let rel_wire loops (binders : (string * gexpr * gexpr) list) a c =
 let monotone_in (l : loop) c =
   mentions l.v c
   &&
-  let c2 = fold (subst_g [ (l.v, Add (Var l.v, Lit 1)) ] c) in
+  let c2 = folded (subst_g [ (l.v, Add (Var l.v, Lit 1)) ] c) in
   let hyps = [ (l.lo, Var l.v); (Add (Var l.v, Lit 2), l.hi) ] @ !Code_layout.facts in
   try
     Nat_inequality.le ~hyps ~monus:true (Add (c, Lit 1)) c2
@@ -70,12 +70,12 @@ type move_plan = { mfirst : int; mlast : int; mfam : string; mwire : gexpr }
 let rewrite_span st ~home loops ~(cold : gexpr) ~(scratch : scratch) (s : ast) : ast =
   let mentions_any_binder _ = false in
   let same_wire binders w = rel_wire loops binders w cold = `Same in
-  let slo = fold scratch.slo in
+  let slo = folded scratch.slo in
   let rec rw binders p =
     match p with
     | App (a, b) -> App (rw binders a, rw binders b)
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, rw ((v, fold lo, fold hi) :: binders) b)
-    | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, rw ((v, Lit 0, fold hi) :: binders) b)
+    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, rw ((v, folded lo, folded hi) :: binders) b)
+    | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, rw ((v, Lit 0, folded hi) :: binders) b)
     | ForRangeH _ -> stop "a headfirst loop in the span"
     | Ite (c, a, b) -> Ite (c, rw binders a, rw binders b)
     | Cond (c, b) -> Cond (c, rw binders b)
@@ -91,9 +91,11 @@ let rewrite_span st ~home loops ~(cold : gexpr) ~(scratch : scratch) (s : ast) :
             let inst (a : access) =
               {
                 a with
-                wire = fold (subst_g env a.wire);
+                wire = folded (subst_g env a.wire);
                 binders =
-                  List.map (fun (v, lo, hi) -> (v, fold (subst_g env lo), fold (subst_g env hi))) a.binders;
+                  List.map
+                    (fun (v, lo, hi) -> (v, folded (subst_g env lo), folded (subst_g env hi)))
+                    a.binders;
               }
             in
             let rels =
@@ -123,7 +125,7 @@ let rewrite_span st ~home loops ~(cold : gexpr) ~(scratch : scratch) (s : ast) :
               if bases = [] then stop "no base formal of `%s` carries its cold wire" h;
               let zero = List.map (fun q -> (q, Lit 0)) bases in
               let w0s =
-                List.sort_uniq compare (List.map (fun (a, _, _) -> fold (subst_g zero a.wire)) touching)
+                List.sort_uniq compare (List.map (fun (a, _, _) -> folded (subst_g zero a.wire)) touching)
               in
               let w0 =
                 match w0s with
@@ -135,7 +137,7 @@ let rewrite_span st ~home loops ~(cold : gexpr) ~(scratch : scratch) (s : ast) :
               let args' =
                 List.map (fun q -> if List.mem_assoc q zero then Lit 0 else List.assoc q env) g.gparams
               in
-              Call (h, args', MapShift (fold (Sub (slo, w0))))
+              Call (h, args', MapShift (folded (Sub (slo, w0))))
             end
         | _ -> p)
     | Call (_, _, MapShift _) -> p
@@ -196,7 +198,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
       stmts
   in
   let cold_of (a : access) =
-    match family_of st (a.binders @ binders_of loops) (fold a.wire) with
+    match family_of st (a.binders @ binders_of loops) (folded a.wire) with
     | Ok name when is_cold st name -> `Cold name
     | Ok _ -> `Hot
     | Error _ -> `Unknown
@@ -215,7 +217,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
               match cold_of a with
               | `Cold name
                 when a.kind <> Z && not (List.exists (fun (v, _, _) -> mentions v a.wire) a.binders) ->
-                  let k = (name, fold a.wire) in
+                  let k = (name, folded a.wire) in
                   if
                     not
                       (List.exists (fun (n', w') -> n' = name && rel_wire loops [] w' (snd k) = `Same) !keys)
@@ -247,7 +249,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                     match cold_of a with
                     | `Hot -> ()
                     | `Cold _ | `Unknown -> (
-                        match rel_wire loops a.binders (fold a.wire) cold with
+                        match rel_wire loops a.binders (folded a.wire) cold with
                         | `Same -> touching.(i) <- true
                         | `Diff -> ()
                         | `Unk ->
@@ -283,7 +285,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                   | None | Some [] -> keep "no scratch range"
                   | Some (sc :: _) -> (
                       let delta =
-                        fold
+                        folded
                           (List.find (fun f -> f.Code_layout.name = sc.sfam.Code_layout.name) st.fs)
                             .Code_layout.lo
                       in
@@ -309,8 +311,8 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                                   let env = List.combine g.gparams args in
                                   match last_stmt g.gbody with
                                   | MeasP ([ f ], _) ->
-                                      z_of_cold [] { f with qubit = fold (subst_g env f.qubit) }
-                                  | Meas (q, _) -> rel_wire loops [] (fold (subst_g env q)) cold = `Same
+                                      z_of_cold [] { f with qubit = folded (subst_g env f.qubit) }
+                                  | Meas (q, _) -> rel_wire loops [] (folded (subst_g env q)) cold = `Same
                                   | _ -> false)
                               | _ -> false)
                           | _ -> false
@@ -325,7 +327,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                                     match cold_of a with
                                     | `Hot -> ()
                                     | _ ->
-                                        if rel_wire loops a.binders (fold a.wire) cold <> `Diff then
+                                        if rel_wire loops a.binders (folded a.wire) cold <> `Diff then
                                           ok := false)
                                   l
                             | None -> ok := false
@@ -337,7 +339,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                         let per = if consumed then 3 else 6 in
                         let count, trip = trips loops in
                         let base = idx (Add (st.next, Mul (Lit per, trip))) in
-                        let scratch = fold sc.slo in
+                        let scratch = folded sc.slo in
                         let move_out =
                           seq_all
                             [

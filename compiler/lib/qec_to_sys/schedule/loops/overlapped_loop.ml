@@ -2,7 +2,6 @@
 
 open Gexpr
 open Sysc_ir
-open Service_demand
 open Loop_windows
 
 (* A bound of the trip count free of the enclosing loops' indices, innermost first *)
@@ -24,7 +23,7 @@ let adaptive (charge : Flight_charge.t) (v : string) (trips : idx) (pitch : int)
   else
     Option.bind (count_over_enclosing trips) @@ fun bound ->
     (* a literal bound: presences at most 1, `x % m` at most m - 1, `a - b` at most a *)
-    match if lit bound = None then upper bound else lit bound with
+    match if literal bound = None then upper bound else literal bound with
     | Some k when k <= most -> Some (Lit 0, Flight_charge.together charge k)
     | Some _ -> None
     | None ->

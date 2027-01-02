@@ -37,7 +37,7 @@ let pending_name n = n ^ "__pending"
 type shape = { k : string; addr : string; pp : string; level : string; sub : string; slot : gexpr }
 (* the record of wire sub + 2^(k - (level + 1)), in the formals, level and sub *)
 
-let same = Phase_grid.same_expr
+let same = Gexpr.same_index
 
 (* addr[k - (level + 1)], as the gadget writes it: the sum first, since truncated subtraction does not associate. *)
 let address_bit addr k level = Sub (Add (Var addr, Var k), Add (Var level, Lit 1))
