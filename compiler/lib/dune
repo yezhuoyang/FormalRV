@@ -34,7 +34,7 @@
   (glob_files_rec algebra/*.ml)
   (glob_files inputs/*.ml)
   (glob_files_rec qec_admission/*.ml)
-  (glob_files prog_to_qppm/*.ml)
+  (glob_files_rec prog_to_qppm/*.ml)
   (glob_files_rec qppm_to_qec/*.ml)
   (glob_files_rec qppm_passes/*.ml)
   (glob_files prepare_qec/*.ml)

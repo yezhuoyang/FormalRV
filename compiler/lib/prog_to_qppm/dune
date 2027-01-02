@@ -1,4 +1,6 @@
 ; .prog to .qppm.
+(include_subdirs unqualified)
+
 (library
  (name formalrv_prog_to_qppm)
  (libraries formalrv_expr formalrv_syntax)

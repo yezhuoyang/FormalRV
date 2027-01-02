@@ -23,7 +23,7 @@ type result = {
   ccz_sites : int;
   jones_sites : int;
   boundaries_by_body : (string * (string * int) list) list;
-  source_expansion : (Map_inline.entry_plan * Map_inline.report) option;
+  source_expansion : (Entry_plan.t * Map_inline.report) option;
   frame_exports : (string * int) list;
       (* `frame-contracts`: gadgets exporting their exit frame, its quarters *)
   frame_copies : (string * string) list; (* `frame-entries`: each copy and the gadget it conjugates *)
@@ -247,7 +247,7 @@ let compile ?(scoped_synthesis = false) ?(data_axis_synthesis = false) ?(ccz_syn
     if not expand_qrom then (file, source_lines, canonical, Requires.of_qppm_text generated, None)
     else begin
       let plan =
-        Map_inline.
+        Entry_plan.
           {
             entry = program.pname;
             bindings = [ ("wExp", 5); ("wMul", 5) ];
