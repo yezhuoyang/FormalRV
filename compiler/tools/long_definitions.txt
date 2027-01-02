@@ -66,8 +66,6 @@
 244 compiler/lib/qec_to_sys/schedule/schedule_body.ml schedule
 153 compiler/lib/qec_to_sys/schedule/service_demand.ml facts
 246 compiler/lib/qec_to_sys/schedule/sysc_schedule.ml unit_
-195 compiler/lib/qec_to_sys/sysc_check.ml group_bounds
-369 compiler/lib/qec_to_sys/sysc_check.ml record_frames
 165 compiler/lib/qec_to_sys/templates/fragment_simulation.ml prepare
 159 compiler/lib/qec_to_sys/templates/round_templates.ml check_helper
 202 compiler/lib/qppm_passes/compact_layout.ml apply

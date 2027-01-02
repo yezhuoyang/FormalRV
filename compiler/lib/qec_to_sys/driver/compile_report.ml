@@ -8,7 +8,7 @@ open Compile_job
 type verdicts = {
   c2 : Merge_checks.report;
   units_checked : int; (* C4 *)
-  record_frames : Sysc_check.record_frames option (* C4c, before the allocation *);
+  record_frames : Frame_extents.t option (* C4c, before the allocation *);
   cursors : int * int (* and after it *);
   bounds : string list (* C4: the group bounds not proved *);
   kept : int; (* K4, K5, K6 *)
@@ -238,8 +238,7 @@ let lines ({ adm; routed; _ } as job : t) (scheduled : (unit_ * (Sys_ast.prog * 
              inside an invented group; %d invented frames handed on lie at or above their caller's, %d of \
              them above a `.qec` frame the caller hosts: a `.qec` record and an invented record of one run \
              share no cell"
-            r.Sysc_check.rf_bands r.Sysc_check.rf_frames r.Sysc_check.rf_through r.Sysc_check.rf_hosted
-            (fst v.cursors) (snd v.cursors);
+            r.bands r.frames r.through r.hosted (fst v.cursors) (snd v.cursors);
         ])
   @ [
       Printf.sprintf

@@ -63,10 +63,10 @@ The output name must end in `.sysprog`; a stage folder is written as a folder
 | P4 | Insert requests, releases and routes (4.4) | VSC | `Sysc_syscall.unit_` | |
 | C4 | Judge the system calls | | `Sysc_check.syscalls` | `Syscall`, `SyscallOrder` |
 | K4 | P4 only added system calls | | `Kept_addresses.k4` | `Keep` |
-| C4b | Every element index lies inside its group | | `Sysc_check.group_bounds` | hypothesis of `Allocation` |
+| C4b | Every element index lies inside its group | | `Group_bounds.unproved` | hypothesis of `Allocation` |
 | P5 | Choose ancilla addresses and record bands (4.5) | ASC | `Sysc_alloc.file` | `Layout` |
 | K5 | P5 only renamed addresses | | `Sysc_keep` | `Keep` |
-| C4c | Record frames of `.qec` and invented records stay apart (`frame-order`) | | `Sysc_check.record_frames` | none |
+| C4c | Record frames of `.qec` and invented records stay apart (`frame-order`) | | `Frame_extents.check`, `Frame_cursors.check` | none |
 | C5 | Live ancilla allocations never overlap | | `Allocation_overlap.check` | `Allocation` |
 | P6 | Choose start times and loop periods (4.6) | TSC | `Sysc_schedule.unit_` | `Reorder` |
 | K6 | P6 kept the operations | | `Kept_schedule.k6` | `Keep` |

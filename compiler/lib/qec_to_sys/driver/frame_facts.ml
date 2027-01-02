@@ -7,7 +7,7 @@ open Compile_job
 
 type records = {
   extents : (string * (idx * idx)) list (* each unit's `.qec` record extents: syndrome, c *);
-  checked : Sysc_check.record_frames option (* `frame-order` *);
+  checked : Frame_extents.t option (* `frame-order` *);
 }
 
 (* the program's `.qec` record extents *)
@@ -32,7 +32,7 @@ let records (job : t) (vsc : unit_ list) : records =
       Some
         (timed "C4 record frames" (fun () ->
              let r =
-               Sysc_check.record_frames ~extents
+               Frame_extents.check ~extents
                  ~requires:(Hashtbl.find_opt Expand_env.unit_requires)
                  ~decide:(fun e -> Unit_rewrites.decide_presences e)
                  ~round_helper:Expand_env.is_round_helper
@@ -40,7 +40,7 @@ let records (job : t) (vsc : unit_ list) : records =
                    if Expand_env.is_base_var v then Some (Expand_env.group_of_base_var v) else None)
                  ~syn_frame:Expand_env.qec_syn_frame ~rec_frame:Expand_env.qec_rec_frame vsc
              in
-             refuse_unproved r.Sysc_check.rf_unproved;
+             refuse_unproved r.unproved;
              r))
   in
   (* each unit's invented frames lie above its `.qec` frames' extents (P6's frame facts) *)
@@ -75,11 +75,11 @@ let check_cursors (records : records) (al : Sysc_alloc.result) : int * int =
               if u.uprogram then (qec_syn, qec_rec) else (Var Sysc_alloc.frame_is, Var Sysc_alloc.frame_ic)
             in
             let k, hk, bad =
-              Sysc_check.frame_cursors ~formals:unit_formals ~extents:r.Sysc_check.rf_extents
+              Frame_cursors.check ~formals:unit_formals ~extents:r.extents
                 ~requires:(Hashtbl.find_opt Expand_env.unit_requires)
                 ~syn_frame:Expand_env.qec_syn_frame ~rec_frame:Expand_env.qec_rec_frame
                 ~inv_syn:Sysc_alloc.frame_is ~inv_rec:Sysc_alloc.frame_ic ~bases
-                ~program_hosts:r.Sysc_check.rf_program_hosts u
+                ~program_hosts:r.program_hosts u
             in
             refuse_unproved bad;
             (n + k, h + hk))
