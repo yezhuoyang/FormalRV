@@ -16,18 +16,10 @@ let check name ok =
     Printf.eprintf "FAIL %s\n" name;
     exit 1)
 
-let rec find_root dir =
-  if Sys.file_exists (Filename.concat dir "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs")
-  then dir ^ "/"
-  else
-    let parent = Filename.dirname dir in
-    if parent = dir then failwith "pinnacle tables: repository root not found" else find_root parent
-
-let root = find_root (Sys.getcwd ())
-
 let n =
   let kv =
-    Residue_instance.read_inputs (root ^ "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs")
+    Residue_instance.read_inputs
+      (Test_support.repo "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs")
   in
   Z.of_string (String.trim (List.assoc "modN" kv))
 
@@ -130,7 +122,8 @@ let () =
   check "the small point tiles its stride" (layout_errors small = []);
   let assumed =
     point_of_inputs
-      (Residue_instance.read_inputs (root ^ "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs"))
+      (Residue_instance.read_inputs
+         (Test_support.repo "FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs"))
   in
   check "Pinnacle's assumed point tiles its stride" (layout_errors assumed = []);
   check "Pinnacle's T extent is the bound the inputs state" (extent assumed = 1603017344);

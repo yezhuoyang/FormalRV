@@ -82,7 +82,7 @@
 (test
  (name map_inline_cases)
  (modules map_inline_cases)
- (libraries finite_service_sensitivity formalrv_compile)
+ (libraries finite_service_sensitivity formalrv_compile test_support)
  (deps (universe)))
 
 (executable

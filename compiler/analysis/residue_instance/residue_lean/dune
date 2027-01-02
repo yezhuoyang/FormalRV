@@ -1,0 +1,5 @@
+; The Lean witness of a residue system: a module for each kind of generated file.
+(library
+ (name residue_lean)
+ (wrapped false)
+ (libraries residue_instance zarith))

@@ -2047,7 +2047,7 @@
     "paths": "compiler/analysis/residue_instance/**",
     "status": "active",
     "purpose": "gen_residue_instance computes an instance of Gidney 2025's approximate residue arithmetic at a parameter point: Lucas-certified primes in (2^(ell-1), 2^ell], window-clean, largest first until prod >= N^W1 with slack (optionally a multiple of K primes for lanes), then a double-swap search (independent worker processes) for 2^f*|prod bmod N| < N; writes the VM's inputs (with --lanes K, the prime-lane program's record top and table bounds) and certs.txt.",
-    "add_here": "A new residue-system condition goes in residue_instance.ml with a case in residue_instance_cases.ml; the Lean emission in emit_residue_lean.ml. A Pinnacle table region or certificate class goes in pinnacle_tables.ml with a check in pinnacle_tables_cases.ml.",
+    "add_here": "A new residue-system condition goes in residue_instance.ml with a case in residue_instance_cases.ml; the Lean emission in residue_lean/ (a module for each kind of generated file), and residue_lean_cases.ml compares the stored witnesses with it. A Pinnacle table region or certificate class goes in pinnacle_tables.ml with a check in pinnacle_tables_cases.ml.",
     "entry_points": "gen_residue_instance POINT WITNESS.inputs OUT_DIR [--workers K --worker W] [--slack BITS] [--multiple K] [--lanes K] [--apply-swap OUT1 OUT2 IN1 IN2]; emit_residue_lean CERTS POINT WITNESS ROOT NAME [--chunk N] [--source TOOL]; dune test analysis/residue_instance",
     "level": "component"
   },
