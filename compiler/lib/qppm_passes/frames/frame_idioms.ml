@@ -128,10 +128,9 @@ let piecewise head =
   | ForRange (v, lo, hi, body) -> (
       match (canonical lo, canonical hi) with
       | Lit a, Lit z when z - a > 1 && z - a <= 4096 -> (
-          let key e = try Some (Gexpr.norm (Gexpr.fold (Gexpr.of_gexpr e))) with Gexpr.Refused _ -> None in
           let affine w =
             let base = canonical (Grid_layers.subst v (Lit 0) w) in
-            match (key (Add (base, Var v)), key w) with Some x, Some y -> x = y | _ -> false
+            Gexpr.same_index (Add (base, Var v)) w
           in
           let rec wires = function
             | App (x, y) | Ite (_, x, y) -> wires x @ wires y
@@ -243,11 +242,6 @@ let map_quarter ~wire ~index q =
       sel = Option.map (fun (c : csite) -> { c with cidx = index c.cidx }) f.sel;
     }
   in
-  let pred = function
-    | PIsZero e -> PIsZero (index e)
-    | PNonzero e -> PNonzero (index e)
-    | PTestBit (a, b) -> PTestBit (index a, index b)
-  in
   {
     q with
     rotation = { q.rotation with raxis = List.map factor q.rotation.raxis };
@@ -255,7 +249,7 @@ let map_quarter ~wire ~index q =
       (match q.ctx with
       | Plain -> Plain
       | Fam f -> Fam { f with flo = index f.flo; fhi = index f.fhi }
-      | Sel ({ sel = Index g; _ } as x) -> Sel { x with sel = Index (pred g) }
+      | Sel ({ sel = Index g; _ } as x) -> Sel { x with sel = Index (map_pred index g) }
       | Sel ({ sel = Record c; _ } as x) -> Sel { x with sel = Record { c with cidx = index c.cidx } });
   }
 
@@ -272,11 +266,8 @@ let rewrites_selector bounds frame p =
   else
     let apart (a : csite) (b : csite) =
       a.creg <> b.creg
-      ||
-      try
-        Nat_inequality.le ~hyps:bounds ~monus:true (Add (a.cidx, Lit 1)) b.cidx
-        || Nat_inequality.le ~hyps:bounds ~monus:true (Add (b.cidx, Lit 1)) a.cidx
-      with Gexpr.Refused _ -> false
+      || Nat_inequality.le ~hyps:bounds ~monus:true (Add (a.cidx, Lit 1)) b.cidx
+      || Nat_inequality.le ~hyps:bounds ~monus:true (Add (b.cidx, Lit 1)) a.cidx
     in
     let may_write d = List.exists (fun c -> not (apart c d)) selectors in
     exists

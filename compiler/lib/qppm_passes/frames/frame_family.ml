@@ -13,11 +13,10 @@ let keep why = raise (Kept why)
 
 (* The factor's wire is b + v on the data register, v with coefficient one. *)
 let is_affine v (f : pfactor) =
-  let key e = try Some (Gexpr.norm (Gexpr.fold (Gexpr.of_gexpr e))) with Gexpr.Refused _ -> None in
   f.reg = Q && f.sel = None && Prog.mentions_e v f.qubit
   &&
   let base = canonical (Grid_layers.subst v (Lit 0) f.qubit) in
-  match (key (Add (base, Var v)), key f.qubit) with Some x, Some y -> x = y | _ -> false
+  Gexpr.same_index (Add (base, Var v)) f.qubit
 
 (* The Pauli factors that a trip's other operations read, each with the facts where it stands. *)
 let rec factors_read v bounds = function
@@ -39,7 +38,7 @@ and factors_in_loop v bounds w lo hi b =
 
 (* The trips' frames commute with each other: every axis is Z, or no wire belongs to two trips. *)
 let trips_commute bounds ~diagonal ~span bases =
-  let le a b = try Nat_inequality.le ~hyps:bounds ~monus:true a b with Gexpr.Refused _ -> false in
+  let le = Nat_inequality.le ~hyps:bounds ~monus:true in
   let apart a b = a = b || le (Add (a, span)) b || le (Add (b, span)) a in
   diagonal || List.for_all (fun a -> List.for_all (apart a) bases) bases
 

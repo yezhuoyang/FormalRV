@@ -86,13 +86,13 @@ let independence ~wire v lo hi (items : prog list) : string option =
                      one such store per register, with a literal a <> 0, writes a cell of its own each trip *)
                   let others = List.filter (fun x -> x <> v) (free_vars e) in
                   match
-                    affine ~range:(lo, hi) v (fold_ (subst_idx (List.map (fun x -> (x, Lit 0)) others) e))
+                    affine ~range:(lo, hi) v (folded (subst_idx (List.map (fun x -> (x, Lit 0)) others) e))
                   with
                   | Some (a, _) when a <> 0 -> (
                       match Hashtbl.find_opt sources fam with
-                      | Some e' when e' <> fold_ e ->
+                      | Some e' when e' <> folded e ->
                           fail (Printf.sprintf "two stores into the source register %s" fam)
-                      | _ -> Hashtbl.replace sources fam (fold_ e))
+                      | _ -> Hashtbl.replace sources fam (folded e))
                   | _ ->
                       fail
                         (Printf.sprintf "source cell %s[%s] is not a distinct cell per trip of %s" fam
@@ -203,7 +203,7 @@ let group_touches ~wire v lo hi (gs : group list) : (touch list list, string) re
     | Some _ -> fail "a factor selected by a record"
     | None ->
         if f.lfam = "LogicalAncilla" then begin
-          band RLanc { lo = f.patch; hi = fold_ (Add (f.patch, Lit 1)) };
+          band RLanc { lo = f.patch; hi = folded (Add (f.patch, Lit 1)) };
           match affine ~range:(lo, hi) v f.patch with
           | Some form -> Hashtbl.replace ports form ()
           | None ->
@@ -217,11 +217,11 @@ let group_touches ~wire v lo hi (gs : group list) : (touch list list, string) re
         List.iter (fun (rg, b) -> band rg b) (sel_reads sel);
         reads_of [ sel ];
         let others = List.filter (fun x -> x <> v) (free_vars i) in
-        match affine ~range:(lo, hi) v (fold_ (subst_idx (List.map (fun x -> (x, Lit 0)) others) i)) with
+        match affine ~range:(lo, hi) v (folded (subst_idx (List.map (fun x -> (x, Lit 0)) others) i)) with
         | Some (a, _) when a <> 0 -> (
             match Hashtbl.find_opt stores r with
             | Some i' when not (same i' i) -> fail "two stores into one source register"
-            | _ -> Hashtbl.replace stores r (fold_ i))
+            | _ -> Hashtbl.replace stores r (folded i))
         | _ -> fail "a store into a source cell that is not its trip's own")
     | StoreSrc _ -> fail "a store into a source register"
     | MergeOp (t, Some m) -> (
@@ -233,7 +233,7 @@ let group_touches ~wire v lo hi (gs : group list) : (touch list list, string) re
         | Some fn when fn.frec <> None -> fail "a family selected by records"
         | Some fn -> (
             if fn.finput || fn.fsrc <> None then family_sources := true;
-            match (lit fn.flo, lit fn.fhi) with
+            match (number fn.flo, number fn.fhi) with
             | Some _, Some _ -> factor ~pauli:true ((fn.fbinder, (fn.flo, fn.fhi)) :: inner) fn.ffactor
             | _ -> fail "a family over a range that is not a literal"))
     | Extract (_, Some e) -> (
@@ -268,7 +268,7 @@ let group_touches ~wire v lo hi (gs : group list) : (touch list list, string) re
           walk inner b)
         else fail "a guard on a seam"
     | ForRange (w, l, h, b) -> (
-        match (lit l, lit h, fold_ h) with
+        match (number l, number h, folded h) with
         | Some _, Some _, _ -> walk ((w, (l, h)) :: inner) b
         | Some 0, None, Mod (_, Lit 2) -> walk ((w, (Lit 0, Lit 1)) :: inner) b
         | _ -> fail "a loop inside whose bounds are not literals")
@@ -382,7 +382,7 @@ let group_effects ~wire v lo hi (g : group) : effects option =
           match affine ~range:(lo, hi) v f.patch with
           | Some form ->
               e.eacts <-
-                { afam = f.lfam; aform = form; awidth = 1; alabel = lit f.logical; aletter = letter }
+                { afam = f.lfam; aform = form; awidth = 1; alabel = number f.logical; aletter = letter }
                 :: e.eacts
           | None -> ok := false
         else

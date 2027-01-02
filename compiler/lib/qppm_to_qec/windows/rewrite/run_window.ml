@@ -26,19 +26,19 @@ let write (c : t) (windows : win array) i m copies : prog =
       ~outcomes:(outcomes c first last) (List.map2 sized members shapes)
   in
   (* the trip w.wr1 + tper s + v of copy s *)
-  let trip (w : win) = fold_ (Add (Add (Var c.v, Mul (Lit tper, Var binder)), Lit w.wr1)) in
+  let trip (w : win) = folded (Add (Add (Var c.v, Mul (Lit tper, Var binder)), Lit w.wr1)) in
   let port (w : win) ?selector (p : lfactor) =
     match affine ~range:(c.lo, c.hi) c.v p.patch with
     | None -> failwith "surgery-windows: a port block is not affine in its trip"
     | Some (a, b) ->
         let in_copy = Add (Mul (Lit a, Var c.v), Mul (Lit (a * tper), Var binder)) in
-        placed p ?selector ~patch:(fold_ (Add (in_copy, Lit ((a * w.wr1) + b)))) ~logical:p.logical ()
+        placed p ?selector ~patch:(folded (Add (in_copy, Lit ((a * w.wr1) + b)))) ~logical:p.logical ()
   in
   let window ((w : win), shape) bands =
     let n = w.wr2 - w.wr1 + 1 and name = Window_statements.new_name c.env shape ~windows:copies in
-    let block = fold_ (Add (Mul (Lit q, Var binder), Lit w.wblk)) in
+    let block = folded (Add (Mul (Lit q, Var binder), Lit w.wblk)) in
     let selector = Option.map (fun form -> form (trip w)) (Window_selectors.over c.selectors first last) in
-    let logical = fold_ (Add (Mul (Lit c.mv.a, Var c.v), Lit (label0 w))) in
+    let logical = folded (Add (Mul (Lit c.mv.a, Var c.v), Lit (label0 w))) in
     let data = placed c.pr.dfac ?selector ~patch:block ~logical () in
     let port = Option.map (port w ?selector) c.pr.pfac in
     Window_statements.log c.env

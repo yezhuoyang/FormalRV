@@ -6,7 +6,6 @@ open Gexpr
 open Sysc_ir
 module S = Sys_ast
 module M = Sysc_machine
-open Service_demand
 open Service_load
 open Derived_contract
 open Footprints
@@ -68,7 +67,7 @@ let log_service_window ~base ~before ~after infos =
         lo := min !lo t;
         hi := max !hi (t + dur));
       (* a packed loop is a statement the VM may time by intervals, as a barrier is *)
-      match (it, lit base) with
+      match (it, literal base) with
       | SLoop _, Some b when dur > 0 ->
           first_block := Some (match !first_block with Some f -> min f (b + t) | None -> b + t)
       | _ -> ())
@@ -133,7 +132,7 @@ let held_loads { scope = { held_patches; _ }; infos; _ } =
           (fun (it, t) ->
             match it with
             | SOp (RelA (base, n, true), _) when not (opened base t) ->
-                Some (t, Option.map (fun k -> (k + block - 1) / block) (lit n))
+                Some (t, Option.map (fun k -> (k + block - 1) / block) (literal n))
             | _ -> None)
           xs
       in

@@ -31,13 +31,12 @@ let minus a b = plus a (scale Z.minus_one b)
    the monus is positive, so it is the difference: `l + c <= b`.  `Sub (b, c) <= 0` means
    `b <= c`.  Applied to a fixed point (nested monus) in a few rounds. *)
 let derived (hyps : (idx * idx) list) : (idx * idx) list =
-  let fold e = try fold e with Refused _ -> e in
   let step hs =
     List.filter_map
       (fun (l, r) ->
-        match (fold l, fold r) with
-        | Lit k, Sub (b, c) when k >= 1 -> Some (fold (Add (Lit k, c)), b)
-        | (Add (_, Lit k) as l), Sub (b, c) when k >= 1 -> Some (fold (Add (l, c)), b)
+        match (folded l, folded r) with
+        | Lit k, Sub (b, c) when k >= 1 -> Some (folded (Add (Lit k, c)), b)
+        | (Add (_, Lit k) as l), Sub (b, c) when k >= 1 -> Some (folded (Add (l, c)), b)
         | Sub (b, c), Lit 0 -> Some (b, c)
         | _ -> None)
       hs
@@ -272,7 +271,7 @@ let split_limit = 8
 let case_budget = 128
 
 (** [monus]: also case every monus of the goal (b <= a, or a < b), for callers that decide a bound under facts
-    (family membership). *)
+    (family membership). Total: false where the arithmetic leaves the integers. *)
 let le ?(hyps = []) ?(monus = false) left right =
   if try le_core ~hyps ~wide:monus left right with Refused _ -> false then true
   else

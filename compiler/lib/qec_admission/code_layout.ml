@@ -28,11 +28,7 @@ type t = family list
 exception Invalid of string
 
 let bad fmt = Printf.ksprintf (fun s -> raise (Invalid s)) fmt
-let literal_of e = match fold e with Lit n -> Some n | _ -> None
-
-let literal_range f =
-  match (literal_of f.lo, literal_of f.hi) with Some a, Some b -> Some (a, b) | _ -> None
-
+let literal_range f = match (literal f.lo, literal f.hi) with Some a, Some b -> Some (a, b) | _ -> None
 let is_literal fs = List.for_all (fun f -> literal_range f <> None) fs
 
 (** The `.qec` family whose blocks hold [f]'s wires: its lane, else [f] itself. *)
@@ -368,7 +364,7 @@ let validate fs =
        (fun finish f ->
          if (not (valid_name f.name)) || f.name = "LogicalAncilla" || Qppm_parse.starts_with "rv_" f.name then
            bad "layout: invalid or reserved family `%s`" f.name;
-         (match (literal_of finish, literal_range f) with
+         (match (literal finish, literal_range f) with
          | Some finish, Some (lo, hi) ->
              if lo <> finish || hi <= lo then
                bad "layout: ranges must be contiguous, ordered and disjoint (expected wire %d)" finish
@@ -565,7 +561,7 @@ let validate_width ?(params = []) fs width =
         (free_vars (free_vars [] f.lo) f.hi))
     fs;
   let last = (List.hd (List.rev fs)).hi in
-  match (width, literal_of last) with
+  match (width, literal last) with
   | Some e, Some n when fold (of_gexpr e) = Lit n -> ()
   | Some e, None when try same (of_gexpr e) last with Refused _ -> false -> ()
   | _ -> bad "layout: program logical width must equal the fixed mapping's complete wire range"
@@ -729,7 +725,7 @@ let decide_guards ~hyps (e : idx) : idx =
         r
   in
   let r = go e in
-  if r == e then e else try fold r with Refused _ -> r
+  if r == e then e else folded r
 
 let inside_by_facts ?(finite = false) fs ~binders wire =
   let env = ref [] and bound = ref [] in
@@ -788,17 +784,16 @@ let rec subst_cond (env : (string * idx) list) (e : idx) : idx =
 
 let by_trip_facts_rn ~binders (decide : hyps:(idx * idx) list -> rn:(idx -> idx) -> bool) =
   (* a bound with a conditional (IfLt) stays as it is: `Nat_inequality` splits it *)
-  let fold e = try fold e with Refused _ -> e in
   let env = ref [] and bound = ref [] in
   List.iter
     (fun (v, lo, hi) ->
-      let lo = fold (subst_cond !env lo) and hi = fold (subst_cond !env hi) in
+      let lo = folded (subst_cond !env lo) and hi = folded (subst_cond !env hi) in
       incr pf;
       let v' = Printf.sprintf "rv_pf%d" !pf in
       env := (v, Var v') :: !env;
       bound := !bound @ trip_facts lo v' hi)
     (List.rev binders);
-  let rn e = fold (subst_cond !env e) in
+  let rn e = folded (subst_cond !env e) in
   try decide ~hyps:(!bound @ !facts) ~rn with Refused _ -> false
 
 let by_trip_facts ~binders wire (decide : hyps:(idx * idx) list -> idx -> bool) =
