@@ -57,14 +57,14 @@ let templates ({ code; families; f; _ } : t) (c2 : Merge_checks.report) : string
       ((if !Family_templates.shared_instances = 0 then ""
         else Printf.sprintf ", %d of them with members sharing a block" !Family_templates.shared_instances)
       ^
-      if !Family_templates.truncated_families = 0 then ""
+      if !Family_contacts.truncated_families = 0 then ""
       else
         Printf.sprintf
           "; %d families of more than %d cat qubits simulated at their first members, the %d contacts of \
            their whole emissions read against the declared rows"
-          !Family_templates.truncated_families
+          !Family_contacts.truncated_families
           (Expand_checks.labelled_sim_cells ())
-          !Family_templates.contacts_read)
+          !Family_contacts.contacts_read)
       (if !Expand_checks.families_proved = 0 then ""
        else
          Printf.sprintf "; members proved distinct blocks %d times (the others run one after another)"
