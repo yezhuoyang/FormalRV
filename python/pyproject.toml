@@ -54,6 +54,9 @@ formalrv = ["py.typed", "bin/*", "web/**/*", "skill/**/*.md", "arguments/*", "no
 testpaths = ["tests"]
 pythonpath = ["src"]
 markers = ["browser: needs JupyterLab, Playwright and a browser"]
+# A test that hangs: after five minutes its stack is printed and its process ends, and the other tests go on.
+faulthandler_timeout = 300
+faulthandler_exit_on_timeout = true
 
 [tool.coverage.run]
 source = ["formalrv"]
