@@ -278,7 +278,7 @@ schedule keeps the paper's rate under the paper's own rule.
 A fault on a check's ancilla between two of its gates spreads the check's Pauli to the data qubits that the
 ladder has still to reach. When the last two data qubits of a weight-4 check lie along a logical operator of
 the same Pauli, such hooks build that logical from half as many faults. The compiler therefore orders each
-weight-4 face so that its last two sites lie across that logical (`hook_safe` in `expand_checks.ml`). It reads
+weight-4 face so that its last two sites lie across that logical (`Hook_safe.ladders`). It reads
 the tiles and the directions from the code's declaration; a check of another shape keeps its declared order.
 Under `layered-rounds` the two pairs of a face stay apart, and either may go first.
 

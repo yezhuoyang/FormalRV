@@ -64,18 +64,25 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
             | None -> QP (Var (bq_formal (i - sl.ws_n - u.wu_pancilla)))
         in
         let wk = "sw" in
+        let checks = Array.of_list (slot_rows_list sl) in
+        let circuits =
+          Array.mapi
+            (fun j h ->
+              Check_circuit.of_check
+                ~anc:(QG (wk, Lit j))
+                ~dq:qubit
+                ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1))
+                h)
+            checks
+        in
         let rows =
           List.mapi
             (fun j (h : Code.oper) ->
-              let chunk =
-                check_circuit
-                  ~anc:(QG (wk, Lit j))
-                  ~dq:qubit
-                  ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1))
-                  h
-              in
-              (chunk, QG (wk, Lit j), List.map (fun (i, p) -> (qubit i, p)) h.Code.sites, h.Code.negative))
-            (slot_rows_list sl)
+              ( Check_circuit.whole circuits.(j),
+                QG (wk, Lit j),
+                List.map (fun (i, p) -> (qubit i, p)) h.Code.sites,
+                h.Code.negative ))
+            (Array.to_list checks)
         in
         (* products under selectors: a new check that holds bridge site j is the information vertex of a factor
            of the product that bridge joins, and each of its gates runs under that product's record `gq<j>` *)
@@ -104,61 +111,18 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
         (* `layered-windows`: preparations, the ladders by step, measurements (the round helper's
            layered form; the candidate orders are its own, on the window's rows) *)
         let layered () =
-          let hs = Array.of_list (slot_rows_list sl) in
-          let parts =
-            Array.mapi
-              (fun j h ->
-                check_parts
-                  ~anc:(QG (wk, Lit j))
-                  ~dq:qubit
-                  ~out:(BQ (Syn, fold (Add (Var "cbase", Lit j)), Lit 1))
-                  h)
-              hs
-          in
-          let index = Hashtbl.create 1024 in
-          for i = 0 to sl.ws_n + u.wu_pancilla + u.wu_bridges - 1 do
-            Hashtbl.replace index (qubit i) i
-          done;
-          let site q =
-            match Hashtbl.find_opt index q with
-            | Some i -> i
-            | None ->
-                refuse "%s: a window round ladder names %s, outside its slot" sl.ws_unit (qubit_pretty q)
-          in
-          let ladder j =
-            let _, l, _ = parts.(j) in
-            List.map
-              (fun op ->
-                match op with
-                | Op (G2 (g, a, b)) when a = QG (wk, Lit j) ->
-                    (site b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'), op)
-                | Op (G2 (_, a, _)) -> (site a, 'Z', op)
-                | _ -> refuse "%s: a window round ladder holds a non-gate operation" sl.ws_unit)
-              l
-          in
-          let n = Array.length hs in
-          let support_key j = match Code.support hs.(j) with [] -> 0 | l -> List.fold_left min max_int l in
-          let by f = List.stable_sort (fun a b -> compare (f a) (f b)) (List.init n Fun.id) in
-          let candidates =
-            [
-              List.init n Fun.id;
-              List.rev (List.init n Fun.id);
-              by support_key;
-              by (fun j -> -support_key j);
-              by (fun j -> (Code.uniform_kind hs.(j) = Some Code.PZ, support_key j));
-              by (fun j -> (Code.uniform_kind hs.(j) = Some Code.PX, support_key j));
-            ]
-          in
-          (* A row under a record: its check qubit is the control of every gate of its ladder (`check_parts`:
-             a row with an X or a Y on a site, as a new check with its ancilla is), prepared by one H.  That H
-             alone is under the record: without it the check qubit stays |0>, every gate it controls is the
-             identity, and its readout is a bit of no row.  The ladders stay in the round's one run. *)
+          (* A row under a record: its check qubit is the control of every gate of its ladder (a row with an X or a Y on
+             a site, as a new check with its ancilla is), prepared by one H.  That H alone is under the record: without it
+             the check qubit stays |0>, every gate it controls is the identity, and its readout is a bit of no row.  The
+             ladders stay in the round's one run. *)
           let prep j =
-            let p, l, _ = parts.(j) in
-            match (List.assoc_opt j guards, p) with
-            | None, _ -> p
+            let circuit = circuits.(j) in
+            match (List.assoc_opt j guards, circuit.prep) with
+            | None, prep -> prep
             | Some g, (Op (G1 ("H", a)) as h) :: rest
-              when List.for_all (function Op (G2 (("CNOT" | "CY" | "CZ"), c, _)) -> c = a | _ -> false) l ->
+              when List.for_all
+                     (function Op (G2 (("CNOT" | "CY" | "CZ"), c, _)) -> c = a | _ -> false)
+                     (Check_circuit.gates circuit) ->
                 Guard ([ g ], h) :: rest
             | Some _, _ ->
                 refuse
@@ -166,14 +130,13 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
                    ladder"
                   e.unit_name wname j
           in
-          let order, placed = layer_ladders hs candidates ladder in
-          List.concat_map prep order
-          @ List.map (fun (_, _, op) -> op) placed
-          @ List.concat_map
-              (fun j ->
-                let _, _, m = parts.(j) in
-                m)
-              order
+          let declared = List.init (Array.length checks) Fun.id in
+          let order, gates =
+            Layered_round.place (Layered_round.orders checks ~given:declared declared) (fun j ->
+                circuits.(j).ladder)
+          in
+          List.concat_map prep order @ gates
+          @ List.concat_map (fun j -> circuits.(j).Check_circuit.read) order
         in
         let bqs = if u.wu_bqbase <> None then [ "bqbase" ] else List.init u.wu_bridges bq_formal in
         let gqs = if masked then List.init u.wu_bridges gq_formal else [] in

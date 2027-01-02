@@ -4,7 +4,6 @@ open Gexpr
 open Sysc_ir
 open Expand_env
 open Expand_operands
-open Expand_checks
 open Expand_maintenance
 open Window_slots
 
@@ -260,10 +259,13 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
       let f, off = band_of j in
       BQ (Syn, fold (Add (Var f, Lit off)), Lit 1)
     in
+    let circuits =
+      Array.mapi (fun j h -> Check_circuit.of_check ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(out j) h) rs
+    in
     let crows =
       List.mapi
         (fun j (h : Code.oper) ->
-          ( check_circuit ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(out j) h,
+          ( Check_circuit.whole circuits.(j),
             QG (wk, Lit j),
             List.map (fun (q, p) -> (qubit q, p)) h.Code.sites,
             h.Code.negative ))
@@ -273,60 +275,23 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
     (* one layered round, as the round helper's and `layered-windows`': the preparations, the ladders by
        step (a row of three or four keeps its last pair together, the hook it was ordered for), the
        measurements *)
-    let parts = Array.mapi (fun j h -> check_parts ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(out j) h) rs in
-    let index = Hashtbl.create 1024 in
-    for i = 0 to n + pc + nb - 1 do
-      Hashtbl.replace index (qubit i) i
-    done;
-    let site q =
-      match Hashtbl.find_opt index q with
-      | Some i -> i
-      | None -> refuse "%s: a lattice round ladder names %s, outside its unit" unit (qubit_pretty q)
-    in
-    let ladder j =
-      let _, l, _ = parts.(j) in
-      List.map
-        (fun op ->
-          match op with
-          | Op (G2 (g, a, b)) when a = QG (wk, Lit j) ->
-              (site b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'), op)
-          | Op (G2 (_, a, _)) -> (site a, 'Z', op)
-          | _ -> refuse "%s: a lattice round ladder holds a non-gate operation" unit)
-        l
-    in
     let last_pair j =
       let k = List.length rs.(j).Code.sites in
       if k >= 3 then Some (k - 2) else None
     in
-    let support_key j = match Code.support rs.(j) with [] -> 0 | l -> List.fold_left min max_int l in
-    let by f = List.stable_sort (fun a b -> compare (f a) (f b)) (List.init nr Fun.id) in
-    let candidates =
-      [
-        List.init nr Fun.id;
-        List.rev (List.init nr Fun.id);
-        by support_key;
-        by (fun j -> -support_key j);
-        by (fun j -> (Code.uniform_kind rs.(j) = Some Code.PZ, support_key j));
-        by (fun j -> (Code.uniform_kind rs.(j) = Some Code.PX, support_key j));
-      ]
+    let declared = List.init nr Fun.id in
+    let order, gates =
+      Layered_round.place ~split:last_pair (Layered_round.orders rs ~given:declared declared) (fun j ->
+          circuits.(j).ladder)
     in
-    let order, placed = layer_ladders ~split:last_pair rs candidates ladder in
     (* the measurements band by band, the block's own rows first: where no call shows the invented band
        above the declared one (the optional fact), P6 keeps the bands apart in time but still runs each
        band's measurements together *)
     let by_band = List.map (fun (f, _) -> List.filter (fun j -> fst (band_of j) = f) order) bands in
     let body =
-      List.concat_map
-        (fun j ->
-          let p, _, _ = parts.(j) in
-          p)
-        order
-      @ List.map (fun (_, _, op) -> op) placed
-      @ List.concat_map
-          (fun j ->
-            let _, _, m = parts.(j) in
-            m)
-          (List.concat by_band)
+      List.concat_map (fun j -> circuits.(j).Check_circuit.prep) order
+      @ gates
+      @ List.concat_map (fun j -> circuits.(j).Check_circuit.read) (List.concat by_band)
     in
     let bqs = List.init nb bq_formal in
     (* the frame facts every call establishes, which let P6 tell the unit's qubits apart: the part ancilla

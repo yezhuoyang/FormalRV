@@ -177,36 +177,20 @@ let extractor_unit (x : Lp_extractor.t) ~(port : bool) ~(baked : int list option
     let opers =
       Array.map (fun (r : Lp_extractor.row) -> { Code.negative = false; sites = r.Lp_extractor.sites }) rows
     in
-    let parts = Array.mapi (fun j h -> check_parts ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(out j) h) opers in
-    let index = Hashtbl.create 2048 in
-    for i = 0 to n + ne + nb - 1 do
-      Hashtbl.replace index (qubit i) i
-    done;
-    let site q =
-      match Hashtbl.find_opt index q with
-      | Some i -> i
-      | None -> refuse "%s: a ladder names %s, outside its slot" name (qubit_pretty q)
+    let circuits =
+      Array.mapi (fun j h -> Check_circuit.of_check ~anc:(QG (wk, Lit j)) ~dq:qubit ~out:(out j) h) opers
     in
-    (* a row's ladder: each gate with its site, the Pauli it applies there and its guard *)
+    (* a row's ladder, each gate with its guard *)
     let ladder j =
-      let _, l, _ = parts.(j) in
       List.map
-        (fun op ->
-          let i, c =
-            match op with
-            | Op (G2 (g, a, b)) when a = QG (wk, Lit j) ->
-                (site b, match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z')
-            | Op (G2 (_, a, _)) -> (site a, 'Z')
-            | _ -> refuse "%s: a ladder holds a non-gate operation" name
-          in
-          (i, c, op, List.assoc_opt i rows.(j).Lp_extractor.guarded))
-        l
+        (fun ((site, _, _) as gate) -> (gate, List.assoc_opt site rows.(j).Lp_extractor.guarded))
+        circuits.(j).ladder
     in
     (* A guard ends a route (P4, C4, the VM's protocol rule), so a gate under a guard is routed on its own and is
        kept out of the round's one run: the vertex checks' data gates come before the run and the deformed
        checks' edge gates after it.  The round is then its rows one after another with the vertex checks first:
        on a data site its vertex check precedes every check of the other letter, on an edge the two vertex
-       checks precede the flux rows and the deformed checks; the run's order (`layer_ladders`) places the
+       checks precede the flux rows and the deformed checks; the run's order (`Layered_round`) places the
        vertex checks first.  C2 reads the order from the body. *)
     let vertex_row j = j >= nbase && j < nbase + Array.length vertex in
     let guarded_of pred =
@@ -214,7 +198,7 @@ let extractor_unit (x : Lp_extractor.t) ~(port : bool) ~(baked : int list option
         (fun j ->
           if not (pred j) then []
           else
-            List.filter_map (fun (_, _, op, g) -> Option.map (fun g -> Guard ([ cell g ], op)) g) (ladder j))
+            List.filter_map (fun ((_, _, op), g) -> Option.map (fun g -> Guard ([ cell g ], op)) g) (ladder j))
         (List.init nrows Fun.id)
     in
     Array.iteri
@@ -223,42 +207,16 @@ let extractor_unit (x : Lp_extractor.t) ~(port : bool) ~(baked : int list option
           refuse "%s: a flux row under a guard" name)
       rows;
     let before = guarded_of vertex_row and after = guarded_of (fun j -> j < nbase) in
-    let free j =
-      List.filter_map (fun (i, c, op, g) -> if g = None then Some (i, c, op) else None) (ladder j)
-    in
-    let support_key j = match Code.support opers.(j) with [] -> 0 | l -> List.fold_left min max_int l in
+    let free j = List.filter_map (fun (gate, g) -> if g = None then Some gate else None) (ladder j) in
     let first = List.filter vertex_row (List.init nrows Fun.id)
     and rest = List.filter (fun j -> not (vertex_row j)) (List.init nrows Fun.id) in
-    let by f = List.stable_sort (fun a b -> compare (f a) (f b)) rest in
-    let candidates =
-      List.map
-        (fun l -> first @ l)
-        [
-          rest;
-          List.rev rest;
-          by support_key;
-          by (fun j -> -support_key j);
-          by (fun j -> (Code.uniform_kind opers.(j) = Some Code.PZ, support_key j));
-          by (fun j -> (Code.uniform_kind opers.(j) = Some Code.PX, support_key j));
-        ]
-    in
-    let order, placed = layer_ladders opers candidates free in
+    let orders = List.map (fun order -> first @ order) (Layered_round.orders opers ~given:rest rest) in
+    let order, gates = Layered_round.place orders free in
     let body =
       seq_all
-        (Def (wk, Lit nrows, GPhys)
-         :: List.concat_map
-              (fun j ->
-                let p, _, _ = parts.(j) in
-                p)
-              order
-        @ before
-        @ List.map (fun (_, _, op) -> op) placed
-        @ after
-        @ List.concat_map
-            (fun j ->
-              let _, _, m = parts.(j) in
-              m)
-            order)
+        ((Def (wk, Lit nrows, GPhys) :: List.concat_map (fun j -> circuits.(j).Check_circuit.prep) order)
+        @ before @ gates @ after
+        @ List.concat_map (fun j -> circuits.(j).Check_circuit.read) order)
     in
     let bqs = List.init nb bq_formal in
     Hashtbl.replace window_units name
