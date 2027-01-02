@@ -64,7 +64,7 @@ let without_database (file : Qec_ast.qec_file) : Qec_ast.qec_file =
 let lower (s : Lowered_rewrites.source) : Qec_lowering.lowering * Rules1.result =
   (* a carry pipeline needs more records for its trips, which R1 reserves *)
   (if Spacelike_pass.enabled () then
-     Statement_lowering.loop_record_need := fun p gadgets -> Spacelike_pass.record_need gadgets p);
+     Loop_lowering.loop_record_need := fun p gadgets -> Spacelike_pass.record_need gadgets p);
   let lowering = Qec_lowering.lowering_of ~layout:s.layout in
   tell "Lowering with %s" (Qec_lowering.describe ?layout:s.layout lowering);
   List.iter (tell "  (%s)") (open_proofs lowering s.file);

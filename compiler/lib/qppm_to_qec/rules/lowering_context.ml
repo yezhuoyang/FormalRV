@@ -265,3 +265,7 @@ let set_resource_cursors (c : ctx) (r : Resource_frame.t) =
   c.lanc_next <- r.logical;
   c.c_next <- r.records;
   c.src_next <- r.source
+
+(* The lowering of a statement inside another.  It takes the serial number of the next fresh name, and gives
+   the program, what it drops, and the next serial number. *)
+type lower = ctx -> int -> Qppm_ast.ast -> prog * drops * int
