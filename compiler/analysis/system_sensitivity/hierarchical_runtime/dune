@@ -4,5 +4,6 @@
  (modules
   frame_checks gap_floor guard_writes guards_around layer_runtime longest_path plan_contents plan_records plan_walk
   prog_plan qec_plan qppm_plan relative_frontier runtime_spec runtime_store runtime_units shared_results source_cells
-  unit_forms unit_keys unit_schedule)
+  unit_application unit_certificates unit_entry unit_finish unit_forms unit_keys unit_schedule walk_buffers
+  walk_progress)
  (libraries finite_service_sensitivity formalrv_compile zarith yojson str))

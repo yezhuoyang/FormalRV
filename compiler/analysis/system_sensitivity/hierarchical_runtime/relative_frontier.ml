@@ -7,7 +7,7 @@
 
 open Gap_floor
 open Unit_forms
-open Unit_schedule
+open Walk_buffers
 
 (* [equal] and [build] read the current state and buffers, so they are used before the walk goes on. *)
 type t = {
@@ -83,7 +83,7 @@ let read_marks lp st ~floor recs ~mw ~mx : int =
        let w, x = marks_of lp st id in
        mw.(i) <- w;
        mx.(i) <- x);
-    (* Program_all keys by the later of its marks, as in a unit's key ([apply]) *)
+    (* Program_all keys by the later of its marks, as in a unit's key (Unit_entry.keyed_access) *)
     if id = lp.program_all then mx.(i) <- imax mx.(i) mw.(i);
     if mx.(i) > floor then incr marked
   done;

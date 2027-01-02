@@ -5,7 +5,6 @@
 
 open Gap_floor
 open Unit_forms
-open Unit_schedule
 
 type t = {
   lp : Unit_forms.t;
@@ -69,7 +68,7 @@ let loops_opened (p : Walk_costs.execution_plan) : int list =
 let charge (t : t) (tag, n) : unit =
   if tag = Unit_keys.id_tag then begin
     let floor = Guards_around.floor t.guards in
-    apply ~floor t.lp t.st (Z.to_int n);
+    Unit_application.apply ~floor t.lp t.st (Z.to_int n);
     Guards_around.check_unwritten t.guards floor
   end
   else if tag = Walk_costs.trip_tag then enter_loop t (Z.to_int n)
@@ -81,7 +80,7 @@ let reuse (t : t) ~base wires recs (result : Shared_results.result) : unit =
   let lp = t.lp in
   lp.memo_hits <- lp.memo_hits + 1;
   lp.shared_hits <- lp.shared_hits + 1;
-  if lp.shared_hits land 1023 = 0 then progress lp;
+  if lp.shared_hits land 1023 = 0 then Walk_progress.report lp;
   let floor = Guards_around.floor t.guards in
   Shared_results.apply lp t.st ~base wires recs result;
   Guards_around.check_unwritten t.guards floor
