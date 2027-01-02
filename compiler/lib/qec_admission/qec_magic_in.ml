@@ -96,19 +96,14 @@ let lanc_ranges (s : stmt) : (idx * idx) list option =
   in
   try Some (List.concat_map of_line (Qec_print.stmt_lines "LogicData" s)) with Unread -> None
 
-let rec touches_prog = function
-  | Skip -> false
-  | Stmt s -> touches_lanc s
-  | Seq (a, b) -> touches_prog a || touches_prog b
-  | ForRange (_, _, _, b) | Guard (_, b) -> touches_prog b
-  | Call _ -> true
+let touches_prog : prog -> bool =
+  exists (function Stmt s -> touches_lanc s | Call _ -> true | Skip | Seq _ | ForRange _ | Guard _ -> false)
 
-let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
 let covers (a, b) (lo, hi) = le a lo && le hi b
 
 (* One straight-line block.  [avail]: delivered, unconsumed states (kind, [a,b)) in the caller's coordinates. *)
-let rec block clauses_of (avail : (magic_kind * (idx * idx)) list) (items : prog list) : unit =
-  match items with
+let rec block clauses_of (avail : (magic_kind * (idx * idx)) list) (parts : prog list) : unit =
+  match parts with
   | [] -> ()
   | Stmt (Magic (k, _, Some band)) :: rest -> block clauses_of ((k, (band.lo, band.hi)) :: avail) rest
   | Call (nm, args) :: rest ->
@@ -137,7 +132,7 @@ let rec block clauses_of (avail : (magic_kind * (idx * idx)) list) (items : prog
       ignore loop;
       block clauses_of [] rest
   | Guard (_, body) :: rest ->
-      block clauses_of [] (flatten body);
+      block clauses_of [] (items body);
       block clauses_of [] rest
   | Stmt s :: rest ->
       (* a delivered band stays delivered past a statement provably outside it *)
@@ -151,7 +146,7 @@ let rec block clauses_of (avail : (magic_kind * (idx * idx)) list) (items : prog
   | p :: rest -> if touches_prog p then block clauses_of [] rest else block clauses_of avail rest
 
 and loop_check clauses_of entry_avail v lo hi body =
-  let items = flatten body in
+  let items = items body in
   (* calls of clause gadgets inside this body whose band is not delivered within the body are the loop's *)
   let try_inside () =
     try
@@ -251,7 +246,7 @@ let validate (f : qec_file) : (unit, string) result =
       f.gadgets;
     (* every call delivers; a gadget's own clauses are available to its body at entry *)
     let own g = List.map (fun (k, (b : band)) -> (k, (b.lo, b.hi))) g.gmagic_in in
-    List.iter (fun g -> block clauses_of (own g) (flatten g.gbody)) f.gadgets;
-    block clauses_of [] (flatten f.body);
+    List.iter (fun g -> block clauses_of (own g) (items g.gbody)) f.gadgets;
+    block clauses_of [] (items f.body);
     Ok ()
   with Invalid m -> Error m

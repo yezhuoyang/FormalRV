@@ -45,7 +45,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Stmt s ->
       let pre = flush_pending e in
       seq pre (if e.held <> [] then expand_under_held e s else expand_stmt e s)
-  | Seq _ as p -> expand_list e [] (Qec_magic_in.flatten p)
+  | Seq _ as p -> expand_list e [] (Qec_ast.items p)
   | ForRange (v, lo, hi, body) ->
       let pre = settled e in
       let saved = scope e in
@@ -56,7 +56,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
       back_to e saved;
       seq pre (For (v, lo, hi, b))
   | Guard (sels, body)
-    when List.exists (function Qec_ast.SelNot _ -> true | _ -> false) sels && frames_only body ->
+    when List.exists (function Qec_ast.SelNot _ -> true | _ -> false) sels && Qec_ast.frames_only body ->
       expand_prog e (positive_frame_guards sels body)
   | Guard (sels, body) -> expand_guard e sels body
   | Call (name, args) ->

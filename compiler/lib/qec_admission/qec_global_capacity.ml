@@ -33,15 +33,10 @@ let validate (file : qec_file) =
       sizes
   in
   let inspect where body =
-    let rec walk = function
-      | [] -> ()
-      | (Skip | Stmt _) :: rest -> walk rest
-      | Seq (a, b) :: rest -> walk (a :: b :: rest)
-      | Guard (_, b) :: rest -> walk (b :: rest)
-      | ForRange (v, _, _, b) :: rest ->
-          check (where ^ "/loop " ^ v) [ (v, Lit 0) ];
-          walk (b :: rest)
-      | Call (name, args) :: rest ->
+    let visit () = function
+      | Skip | Stmt _ | Seq _ | Guard _ -> ()
+      | ForRange (v, _, _, _) -> check (where ^ "/loop " ^ v) [ (v, Lit 0) ]
+      | Call (name, args) ->
           let g =
             match find_gadget file name with
             | Some g -> g
@@ -52,10 +47,9 @@ let validate (file : qec_file) =
             | Ok bindings -> bindings
             | Error text -> reject where text
           in
-          check (where ^ "/call " ^ name) bindings;
-          walk rest
+          check (where ^ "/call " ^ name) bindings
     in
-    walk [ body ]
+    fold_prog visit () body
   in
   try
     List.iter (fun g -> inspect ("QEC gadget " ^ g.gname) g.gbody) file.gadgets;

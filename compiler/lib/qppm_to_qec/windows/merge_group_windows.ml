@@ -295,7 +295,7 @@ let gunit_rewrite (env : genv) codes (cur : cursor) (body : prog) : (prog * curs
             g.items)
     | _ -> g.items
   in
-  let rewritten = seq (List.concat_map one (groups (flatten body))) in
+  let rewritten = seq (List.concat_map one (groups (items body))) in
   if !moved = [] then begin
     cur.phys <- start.phys;
     cur.syn <- start.syn;
@@ -425,21 +425,17 @@ let native_graph_lowerer ~catalog:(codes, declarations) lower =
     (* Native lowering may retry as it discovers kept source registers. Count
        only the selected bodies that survive in the final emitted file. *)
     let sites = Hashtbl.create 16 and fixed = Hashtbl.create 16 and arms = ref 0 in
-    let rec count = function
-      | Stmt (Surgery s) -> (
+    let count = function
+      | Surgery s -> (
           match Hashtbl.find_opt emitted s.wname with
           | Some (id, dispatch) ->
               Hashtbl.replace sites id ();
               if dispatch then incr arms else Hashtbl.replace fixed id ()
           | None -> ())
-      | Seq (a, b) ->
-          count a;
-          count b
-      | ForRange (_, _, _, b) | Guard (_, b) -> count b
       | _ -> ()
     in
-    count lowered.Rules1.file.body;
-    List.iter (fun (g : gadget) -> count g.gbody) lowered.file.gadgets;
+    List.iter count (statements lowered.Rules1.file.body);
+    List.iter (fun (g : gadget) -> List.iter count (statements g.gbody)) lowered.file.gadgets;
     ( lowered,
       [
         Printf.sprintf

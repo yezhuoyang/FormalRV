@@ -25,8 +25,7 @@ open Expand_maintenance
      gets the P support's outcomes and band b the Q support's; the band of the branch not taken
      holds outcomes whose readers are guarded out.  Both decodes run. *)
 let readout_of (p : Qec_ast.prog) : (Qec_ast.lfactor * Qec_ast.band * bool) option =
-  let rec flat = function Qec_ast.Seq (a, b) -> flat a @ flat b | Qec_ast.Skip -> [] | x -> [ x ] in
-  match flat p with
+  match Qec_ast.items p with
   | [ Qec_ast.Stmt (Qec_ast.MeasLogical (f, b)) ] -> Some (f, b, false)
   | [ Qec_ast.Stmt (Qec_ast.MeasLogical (f, b)); Qec_ast.Stmt (Qec_ast.Decode (_, Some (Qec_ast.CRec, d))) ]
     when fold d.Qec_ast.lo = fold b.Qec_ast.lo && fold d.Qec_ast.hi = fold b.Qec_ast.hi ->
@@ -89,13 +88,6 @@ let expand_readout_pair (e : env) (s : Qec_ast.csel) ((fa, ba, da) : Qec_ast.lfa
     @ reads fa sa ba @ reads fb sb bb
     @ Block_readout.rest_of_block e fa e.code basis_b union
     @ if da || db then [ decode ba; decode bb ] else [])
-
-(* A guard whose body is Pauli frames only. *)
-let rec frames_only = function
-  | Qec_ast.Seq (a, b) -> frames_only a && frames_only b
-  | Qec_ast.Skip | Qec_ast.Stmt (Qec_ast.Frame _ | Qec_ast.CondFrame _) -> true
-  | Qec_ast.Guard (_, b) -> frames_only b
-  | _ -> false
 
 (* `when sels: frames` with a negated selector in `sels`: the frames without it, then again
    under the positive selector. *)

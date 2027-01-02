@@ -136,7 +136,7 @@ let () =
                 and at1 = Gexpr.fold (Gexpr.subst_idx [ ("rv_spacelike", Gexpr.Lit 1) ] lo) in
                 List.sort compare [ at0; at1 ] = List.sort compare [ Gexpr.Lit bit; Gexpr.Lit 0 ])
         | _ -> false)
-      (Spacelike.flatten p)
+      (Qec_ast.items p)
   in
   let with_cx =
     Spacelike.rewrite ~hoisted:(fun _ -> false) ~fresh_bits:10 ~defer_frames:true (prog ~with_cx:true)

@@ -6,12 +6,12 @@ open Window_affine
 open Window_operands
 
 (* the products under a selector that are not in a window *)
-let rec selected_merges (p : prog) : int =
-  match p with
-  | Stmt (MergeOp (t, _)) -> if List.exists (fun (f : lfactor) -> f.lsel <> None) t then 1 else 0
-  | Seq (a, b) -> selected_merges a + selected_merges b
-  | ForRange (_, _, _, b) | Guard (_, b) -> selected_merges b
-  | _ -> 0
+let selected_merges (p : prog) : int =
+  let selected = function
+    | MergeOp (t, _) -> List.exists (fun (f : lfactor) -> f.lsel <> None) t
+    | _ -> false
+  in
+  List.length (List.filter selected (statements p))
 
 (* one-trip loops become their body, loops of no trip vanish (a body this pass cannot substitute keeps its loop,
    and so does one with a product under a selector: such a product is measured in a window only, and a window is
@@ -85,7 +85,7 @@ let presence_interval v l h (b : prog) : prog option =
               if ones = List.init n (fun i -> a + i) then Some (a, a + n, g, inner) else None)
     | _ -> None
   in
-  let items = List.map interval (flatten b) in
+  let items = List.map interval (items b) in
   if items = [] || List.mem None items then None
   else
     let items = List.filter (fun (a, c, _, _) -> c > a) (List.filter_map Fun.id items) in
@@ -116,7 +116,7 @@ let rec unroll_levels (p : prog) : prog =
                    (List.map
                       (function
                         | ForRange (w, a, c, inner) -> ForRange (w, a, c, unroll_levels inner) | q -> q)
-                      (flatten q)))
+                      (items q)))
           | None when h - l >= 1 && h - l <= unroll_levels_max () && level_indexed v b -> (
               try seq (List.init (h - l) (fun i -> unroll_levels (unloop (sprog [ (v, Lit (l + i)) ] b))))
               with Unsupported -> ForRange (v, lo, hi, unroll_levels b))
@@ -179,7 +179,7 @@ let rec magic_chunks size (p : prog) : prog =
    reads an outcome of B (they are B's own records, which only B's frames read).  None when B holds anything else,
    or S is not one positive band of records that B does not write or one cell of the source register. *)
 let spread_guard (sel : csel) (body : prog) : prog option =
-  let items = flatten body in
+  let items = items body in
   let covers (b : band) e =
     match (number (folded (Sub (e, b.lo))), number (folded (Sub (b.hi, e)))) with
     | Some d, Some d' -> d' >= 1 && same (folded (Add (b.lo, Lit d))) e
@@ -261,7 +261,7 @@ let masked_fixups ?(only : int list option) (p : prog) : prog * int =
                            if match only with Some l -> List.mem k l | None -> true then q else g
                        | None -> g)
                    | q -> go q)
-                 (flatten b)) )
+                 (items b)) )
     | p -> p
   in
   let q = go p in

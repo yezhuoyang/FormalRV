@@ -46,10 +46,9 @@ let fold_head (items : ast list) : (ast list * ast list) option =
               | _ -> None)
       | _ -> None)
 
-let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 let count = ref 0
 
-let rec rewrite (p : ast) : ast = seq_all (block (list_of p))
+let rec rewrite (p : ast) : ast = seq_all (block (items p))
 
 and block (items : ast list) : ast list =
   match fold_head items with

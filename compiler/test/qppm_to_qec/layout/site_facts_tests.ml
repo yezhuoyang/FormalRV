@@ -59,7 +59,7 @@ let () =
   in
   check "bounded cross-bank loops retain each operand's actual family"
     (cascaded.Rules1.refusals = [] && cascaded.unresolved = []
-    && drops_lost cascaded.drops = 0
+    && Drops.lost cascaded.drops = 0
     && List.sort_uniq compare cascade_families = [ "Cold"; "Hot" ]);
   refused_with "endpoint candidates do not admit a span one wire past its family"
     "cannot establish a single code family" (fun () ->
@@ -220,7 +220,7 @@ let () =
       in
       check "a global bank span lowers without inventing a local base formal"
         (lowered.Rules1.refusals = [] && lowered.unresolved = []
-        && drops_lost lowered.drops = 0
+        && Drops.lost lowered.drops = 0
         && List.sort_uniq compare families = [ "Cold" ]);
       let invalid = global_src "" "  globalSpan(2) @ id()\n  globalSpan(3) @ id()\n" in
       Site_facts.compute facts_layout invalid;

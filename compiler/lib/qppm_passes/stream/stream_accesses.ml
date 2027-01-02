@@ -100,8 +100,6 @@ let rec factors = function
   | Cond (_, b) -> factors b
   | _ -> []
 
-let rec flatten = function Nop -> [] | App (a, b) -> flatten a @ flatten b | p -> [ p ]
-
 (* Every expression position of a statement tree, once each. *)
 let rec iter_exprs (f : gexpr -> unit) (p : ast) : unit =
   let factor (x : pfactor) =

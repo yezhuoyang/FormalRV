@@ -111,8 +111,6 @@ let rec frame_of (t : tree) : ast =
       let fa = frame_of a and fb = frame_of b in
       App ((if fa = Nop then Nop else Cond (r, fa)), if fb = Nop then Nop else CondNot (r, fb))
 
-let rec items = function App (a, b) -> items a @ items b | Nop -> [] | p -> [ p ]
-
 (* the quarters of a guarded body, when it is quarters only *)
 let rec quarters (p : ast) : Frame_quarters.quarter list option =
   match items p with

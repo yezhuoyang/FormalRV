@@ -1,19 +1,19 @@
 open Formalrv_compile
 
-let rec statements = function Qec_ast.Stmt s -> [ s ] | Seq (a, b) -> statements a @ statements b | _ -> []
-
 let check (target : Qec_ast.qec_file) =
   let selectors =
     List.filter_map
       (function
         | Qec_ast.CondFrame ([ SelBits (CRec, b, 0) ], _) -> Some (Gexpr.fold b.lo, Gexpr.fold b.hi)
         | _ -> None)
-      (statements target.body)
+      (Qec_ast.statements target.body)
   in
   if selectors <> [ (Gexpr.Lit 0, Lit 2); (Lit 2, Lit 4) ] then
     failwith "callee return shifted the old record or failed to rebase the new record";
   let merges =
-    List.filter_map (function Qec_ast.MergeOp (fs, _) -> Some fs | _ -> None) (statements target.body)
+    List.filter_map
+      (function Qec_ast.MergeOp (fs, _) -> Some fs | _ -> None)
+      (Qec_ast.statements target.body)
   in
   (match merges with
   | [ _; fs ]

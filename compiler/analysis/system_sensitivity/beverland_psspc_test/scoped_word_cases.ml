@@ -11,7 +11,7 @@ let () =
       let word = Psspc_synthesis.scoped_word ~negative (Var "depth") in
       let binder, upper, arms =
         match word with
-        | ForRange (v, Lit 0, upper, body) -> (v, upper, Measurement_lowering.flatten_items body)
+        | ForRange (v, Lit 0, upper, body) -> (v, upper, items body)
         | _ -> failwith "scoped synthesis must retain one ordered position loop"
       in
       let synth = { qubit = Lit 0; kind = Z; reg = Anc; sel = None } in

@@ -183,7 +183,7 @@ let apply (f : qppm_file) : qppm_file * int =
               (List.map
                  (function
                    | ForRange _ as nest -> ( try rewrite_nest g nest with Not_found -> nest) | x -> x)
-                 (Phase_grid.list_of g.gbody));
+                 (items g.gbody));
         })
       f.gadgets
   in

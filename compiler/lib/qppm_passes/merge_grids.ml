@@ -45,7 +45,7 @@ let rec block = function
       | _ -> inner x :: block (y :: rest))
   | l -> List.map inner l
 
-and rewrite p = seq_all (block (Phase_grid.list_of p))
+and rewrite p = seq_all (block (items p))
 and inner = function p -> map_bodies rewrite p
 
 (* The program with every such pair merged, and how many merges. *)

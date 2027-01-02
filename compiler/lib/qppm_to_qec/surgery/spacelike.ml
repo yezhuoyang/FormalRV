@@ -171,8 +171,6 @@ type unit_ = {
   index : int;
 }
 
-let rec flatten = function Skip -> [] | Seq (a, b) -> flatten a @ flatten b | p -> [ p ]
-
 (* Right-nested, as R1 emits: a read then a reset is Seq (read, Seq (reset, _)). *)
 let rec seq_of = function [] -> Skip | [ p ] -> p | p :: ps -> Seq (p, seq_of ps)
 
@@ -202,10 +200,10 @@ let frames_of_guard sels body =
   List.map
     (function
       | Stmt (CondFrame (inner, t)) -> Some (sels @ inner, t) | Stmt (Frame t) -> Some (sels, t) | _ -> None)
-    (flatten body)
+    (items body)
 
 let units_of ~(hoisted : prog -> bool) (p : prog) : unit_ list =
-  let items = pair_up (flatten p) in
+  let items = pair_up (items p) in
   let out = ref [] and cur = ref None and n = ref 0 and cur_resets = ref [] in
   let push ?(kind = Quantum None) ?(resets = []) stmts =
     incr n;

@@ -12,7 +12,7 @@ open Measurement_lowering
    so the family resolves through the same loop exports as a guard's record.  A slot that does not name the
    binder is one record, read in every trip.  A family that no statement of this unit writes is read from the
    source register, one cell for each trip. *)
-let record_parity (c : ctx) v count (source : csite) mask (dst : csite) : prog * drops =
+let record_parity (c : ctx) v count (source : csite) mask (dst : csite) : prog * Drops.t =
   let count = of_gexpr count in
   if List.exists (fun (binder, _, _) -> String.equal binder v) c.c_binders then
     refuse "record-parity binder `%s` shadows an enclosing loop binder" v;

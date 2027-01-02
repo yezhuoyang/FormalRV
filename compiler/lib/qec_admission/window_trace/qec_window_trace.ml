@@ -102,32 +102,20 @@ let database_zero (f : qec_file) : bool =
       List.iteri (fun i x -> if x = data_base_formal then Hashtbl.replace pos g.gname i) names)
     f.gadgets;
   let ok = ref true in
-  let rec walk inside (p : prog) =
-    match p with
-    | Call (n, args) -> (
-        match Hashtbl.find_opt pos n with
-        | Some i -> (
-            match Option.map fold (List.nth_opt args i) with
-            | Some (Lit 0) -> ()
-            | Some (Var v) when inside && v = data_base_formal -> ()
-            | _ -> ok := false)
-        | None -> ())
-    | Seq (a, b) ->
-        walk inside a;
-        walk inside b
-    | ForRange (_, _, _, b) | Guard (_, b) -> walk inside b
-    | Skip | Stmt _ -> ()
+  let check ~inside (n, args) =
+    match Hashtbl.find_opt pos n with
+    | Some i -> (
+        match Option.map fold (List.nth_opt args i) with
+        | Some (Lit 0) -> ()
+        | Some (Var v) when inside && v = data_base_formal -> ()
+        | _ -> ok := false)
+    | None -> ()
   in
-  walk false f.body;
-  List.iter (fun (g : gadget) -> walk true g.gbody) f.gadgets;
+  List.iter (check ~inside:false) (calls f.body);
+  List.iter (fun (g : gadget) -> List.iter (check ~inside:true) (calls g.gbody)) f.gadgets;
   !ok
 
-let rec has_window (p : prog) : bool =
-  match p with
-  | Stmt (Surgery _) -> true
-  | Seq (a, b) -> has_window a || has_window b
-  | ForRange (_, _, _, b) | Guard (_, b) -> has_window b
-  | Skip | Stmt _ | Call _ -> false
+let has_window : prog -> bool = exists (function Stmt (Surgery _) -> true | _ -> false)
 
 (* a serial operation on a residual label, or a windowed one outside a window's idle products *)
 let residual_operation ~(residual : (string * int) list) (r : run) : string option =

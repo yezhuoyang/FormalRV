@@ -776,51 +776,62 @@ let rec fold_prog (f : 'a -> prog -> 'a) (acc : 'a) (p : prog) : 'a =
   | ForRange (_, _, _, b) | Guard (_, b) -> fold_prog f acc b
   | Skip | Stmt _ | Call _ -> acc
 
+(** The parts of a sequence, in order; none for [Skip]. *)
+let items (p : prog) : prog list =
+  let rec go p rest = match p with Skip -> rest | Seq (a, b) -> go a (go b rest) | p -> p :: rest in
+  go p []
+
+(** What [f] gives for [p] and for every body inside it, in the order of the text. *)
+let collect (f : prog -> 'a list) (p : prog) : 'a list =
+  List.rev (fold_prog (fun acc p -> List.rev_append (f p) acc) [] p)
+
+let exists (test : prog -> bool) (p : prog) : bool = fold_prog (fun found p -> found || test p) false p
+
+(** The statements, those in a loop or under a guard too. *)
+let statements : prog -> stmt list = collect (function Stmt s -> [ s ] | _ -> [])
+
+(** Whether [p] is Pauli frames alone, under any guards. *)
+let frames_only (p : prog) : bool =
+  let other = function
+    | Stmt (Frame _ | CondFrame _) | Skip | Seq _ | Guard _ -> false
+    | Stmt _ | Call _ | ForRange _ -> true
+  in
+  not (exists other p)
+
+(** The gadgets called, with the arguments of each call. *)
+let calls : prog -> (string * idx list) list = collect (function Call (g, args) -> [ (g, args) ] | _ -> [])
+
 (** Syntax nodes — the size of the printed program, independent of every parameter. A `Call` is one node
     whatever the callee contains. *)
-let rec nodes : prog -> int = function
-  | Skip -> 1
-  | Stmt _ -> 1
-  | Seq (a, b) -> 1 + nodes a + nodes b
-  | ForRange (_, _, _, b) -> 1 + nodes b
-  | Guard (_, b) -> 1 + nodes b
-  | Call _ -> 1
+let nodes (p : prog) : int = fold_prog (fun n _ -> n + 1) 0 p
 
 (** The anti-vacuity companion for every cost column. A cost walk has no gadget environment, so it cannot
     price a Call — the body is deliberately not in the node. Every column therefore charges an unresolved call
     zero, and zero is what a dropped gadget, an undeclared callee and a silently-skipped constructor all look
     like. Quote this beside any number you report. *)
-let rec has_call : prog -> bool = function
-  | Skip | Stmt _ -> false
-  | Seq (a, b) -> has_call a || has_call b
-  | ForRange (_, _, _, b) | Guard (_, b) -> has_call b
-  | Call _ -> true
+let has_call : prog -> bool = exists (function Call _ -> true | _ -> false)
 
 (** The source record register cells a program reads, in order: the `source c[i]` selectors of its guards and
     of its selector-carrying statements. *)
 let source_cells (sels : csel list) : (Qppm_ast.creg * idx) list =
   List.filter_map (function SelSrc (r, i) | SelNot (SelSrc (r, i)) -> Some (r, i) | _ -> None) sels
 
-let rec source_reads : prog -> (Qppm_ast.creg * idx) list = function
-  | Skip | Call _ -> []
-  | Stmt (CondFrame (s, _) | CondMerge (s, _, _)) -> source_cells s
-  | Stmt (ParityRec (_, _, _, s, _)) -> source_cells s
-  | Stmt (StoreSrc (_, _, s)) -> source_cells [ s ]
-  | Stmt _ -> []
-  | Seq (a, b) -> source_reads a @ source_reads b
-  | ForRange (_, _, _, b) -> source_reads b
-  | Guard (s, b) -> source_cells s @ source_reads b
+let source_reads : prog -> (Qppm_ast.creg * idx) list =
+  collect (function
+    | Stmt (CondFrame (s, _) | CondMerge (s, _, _) | ParityRec (_, _, _, s, _)) | Guard (s, _) ->
+        source_cells s
+    | Stmt (StoreSrc (_, _, s)) -> source_cells [ s ]
+    | _ -> [])
 
 (** The covering blocks of a body's transversal statements over logical rows, in order; a call is not entered.
 *)
-let rec cover_layers : prog -> lfactor list = function
-  | Skip | Call _ -> []
-  | Stmt (Transversal t) -> (
-      match transversal_form t.tblocks with TCover c -> [ c.cover ] | TBlocks _ -> [])
-  | Stmt (TransversalFan x) -> [ x.ucover ]
-  | Stmt _ -> []
-  | Seq (a, b) -> cover_layers a @ cover_layers b
-  | ForRange (_, _, _, b) | Guard (_, b) -> cover_layers b
+let cover_layers (p : prog) : lfactor list =
+  let covers = function
+    | Transversal t -> ( match transversal_form t.tblocks with TCover c -> [ c.cover ] | TBlocks _ -> [])
+    | TransversalFan x -> [ x.ucover ]
+    | _ -> []
+  in
+  List.concat_map covers (statements p)
 
 (** Sequencing that absorbs `Skip`. Not cosmetic: `nodes` charges 1 for a Skip and 1 for each Seq, so a body
     that erased entirely would print as a tree of several hundred nodes of nothing — and "the body erased
@@ -912,81 +923,3 @@ let rec scalar_arguments (formals : formal list) (args : idx list) : (string * i
 (** The source record register cells a file reads: its body, then each gadget. *)
 let file_source_reads (f : qec_file) : (Qppm_ast.creg * idx) list =
   source_reads f.body @ List.concat_map (fun g -> source_reads g.gbody) f.gadgets
-
-(* The drop ledger.
-
-   A drop that is not counted is the defect.  Every rule either produces a
-   statement, or raises a named error, or increments a named field here.  There
-   is no fourth outcome and no catch-all arm anywhere in the walk.
-
-   The loss fields must be zero. Historical handled-case counters remain for
-   diagnostics and are distinguished by [drops_lost]; they are not losses. *)
-
-type drops = {
-  mixed_axis : int; (* handled mixed-axis merges; all factors retained *)
-  axis_erased : int; (* a 1-factor read: Extract carries no axis *)
-  outcome_slot : int; (* the destination slot of a `meas` *)
-  cond_merged : int; (* a `when` encoded exactly as a condMerge *)
-  cond_flattened : int; (* A9a — emitted unconditionally *)
-  magic_site_erased : int;
-  (* `magic` carries no destination *)
-  (* A merge factor naming an ancilla slot no `prepare` brought online.  Not a
-     dropped detail like the others - a defect in the source, surfaced here
-     because this is the record every run already prints. *)
-  anc_unprepared : int;
-  y_prep_unfreed : int;
-  (* a |Y+> alloc with no matching free *)
-  (* Must be 0 with `PrepState` — counts an arm that drops the species of a
-     logical preparation.  Kept as a column for the same reason `frame_p` is: a
-     drop that stops being counted is a drop nobody notices coming back. *)
-  prep_state_erased : int;
-  rot_detail : int; (* a ppmRot's angle, axis and synthesis band *)
-  frame_p : int; (* A4d — must be 0 with the Frame arm *)
-  frame_c : int;
-}
-
-let drops_zero =
-  {
-    mixed_axis = 0;
-    axis_erased = 0;
-    outcome_slot = 0;
-    cond_merged = 0;
-    cond_flattened = 0;
-    magic_site_erased = 0;
-    anc_unprepared = 0;
-    y_prep_unfreed = 0;
-    prep_state_erased = 0;
-    rot_detail = 0;
-    frame_p = 0;
-    frame_c = 0;
-  }
-
-let drops_add a b =
-  {
-    mixed_axis = a.mixed_axis + b.mixed_axis;
-    axis_erased = a.axis_erased + b.axis_erased;
-    outcome_slot = a.outcome_slot + b.outcome_slot;
-    cond_merged = a.cond_merged + b.cond_merged;
-    cond_flattened = a.cond_flattened + b.cond_flattened;
-    anc_unprepared = a.anc_unprepared + b.anc_unprepared;
-    magic_site_erased = a.magic_site_erased + b.magic_site_erased;
-    y_prep_unfreed = a.y_prep_unfreed + b.y_prep_unfreed;
-    prep_state_erased = a.prep_state_erased + b.prep_state_erased;
-    rot_detail = a.rot_detail + b.rot_detail;
-    frame_p = a.frame_p + b.frame_p;
-    frame_c = a.frame_c + b.frame_c;
-  }
-
-(** Information loss, excluding the handled-case counters [mixed_axis] and [cond_merged]. Mixed factors
-    survive in the canonical product target; known noncommuting aliases are refused by
-    [Measurement_lowering.check_pauli_factors]. *)
-let drops_lost (d : drops) : int =
-  d.axis_erased + d.outcome_slot + d.cond_flattened + d.magic_site_erased + d.y_prep_unfreed
-  + d.prep_state_erased + d.rot_detail + d.frame_p + d.frame_c
-
-let drops_report (d : drops) : string =
-  Printf.sprintf
-    "mixedAxis=%d axisErased=%d outcomeSlot=%d condMerged=%d condFlattened=%d magicSiteErased=%d \
-     ancUnprepared=%d yPrepUnfreed=%d prepStateErased=%d rotDetail=%d frameP=%d frameC=%d  (lost=%d)"
-    d.mixed_axis d.axis_erased d.outcome_slot d.cond_merged d.cond_flattened d.magic_site_erased
-    d.anc_unprepared d.y_prep_unfreed d.prep_state_erased d.rot_detail d.frame_p d.frame_c (drops_lost d)

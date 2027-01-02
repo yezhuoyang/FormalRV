@@ -41,7 +41,6 @@ open Qppm_ast
 let enabled () = !(Optional_passes.semiclassical_readout.cell)
 let recycle_enabled () = !(Optional_passes.recycle_exponent.cell)
 let drop_copies_enabled () = !(Optional_passes.drop_read_copies.cell)
-let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 let fresh_count = ref 0
 let binder_prefix = "scLoop"
 
@@ -102,10 +101,10 @@ type ladder = {
   hadamard : ast list;
 }
 
-let trip_of p n items =
-  match items with
+let trip_of p n trip =
+  match trip with
   | ForRange (u, lo, hi, rots) :: hadamard when same_index hi (Var p) -> (
-      match list_of rots with
+      match items rots with
       | [ PpmRot a; PpmRot b; PpmRot c ]
         when a.pneg && b.pneg && (not c.pneg) && same_index a.pexp b.pexp && same_index a.pexp c.pexp -> (
           match (a.paxis, b.paxis, c.paxis) with
@@ -125,16 +124,16 @@ let trip_of p n items =
 
 let ladder_of (f : qppm_file) name args =
   Option.bind (instantiate f name args) (fun body ->
-      match list_of body with
+      match items body with
       | [ ForRange (p, z, n, inner) ] when is_zero z -> (
-          match list_of inner with
+          match items inner with
           | [ Call (read, rargs, MapId) ] ->
               Option.bind (instantiate f read rargs) (fun rbody ->
-                  match list_of rbody with
+                  match items rbody with
                   | [ ForRange (i, z', w, step) ] when is_zero z' && same_index w (Lit 1) ->
-                      trip_of p n (list_of (subst [ (i, Lit 0) ] step))
+                      trip_of p n (items (subst [ (i, Lit 0) ] step))
                   | _ -> None)
-          | items -> trip_of p n items)
+          | trip -> trip_of p n trip)
       | _ -> None)
 
 (* The readout after the ladder: wire and record of bit g, and the rest of its trip. *)
@@ -142,9 +141,9 @@ type readout = { g : string; wire : gexpr; record : gexpr; rest : ast list }
 
 let readout_of (f : qppm_file) name args (l : ladder) =
   Option.bind (instantiate f name args) (fun body ->
-      match list_of body with
+      match items body with
       | [ ForRange (g, z, n, inner) ] when is_zero z && same_index n l.n -> (
-          match list_of inner with
+          match items inner with
           | MeasP ([ { kind = Z; reg = Q; sel = None; qubit = wire } ], { creg = C; cidx = record }) :: rest
             when same_index (Prog.subst_e [ (g, Var l.p) ] wire) l.tgt
                  && same_index (Prog.subst_e [ (g, Var l.u) ] wire) l.ctl ->
@@ -160,7 +159,7 @@ let resets (r : readout) =
         | FrameP axis ->
             List.exists (fun (x : pfactor) -> x.kind = X && x.reg = Q && same_index x.qubit r.wire) axis
         | _ -> false)
-      (list_of p)
+      (items p)
   in
   List.exists
     (function Cond ({ creg = C; cidx }, b) -> same_index cidx r.record && frames_x b | _ -> false)
@@ -272,7 +271,7 @@ let without_copies (r : readout) =
         (function
           | FrameP axis -> List.for_all (fun (x : pfactor) -> x.reg = Q && same_index x.qubit r.wire) axis
           | _ -> false)
-        (list_of b)
+        (items b)
     in
     Some
       {
@@ -416,9 +415,9 @@ type multiplications = {
 (* `for m < M: Mul(args)`: one argument is [base], and one is m itself, the only one moving a wire of that base. *)
 let multiplications_of (f : qppm_file) name args ~base =
   Option.bind (instantiate f name args) (fun body ->
-      match list_of body with
+      match items body with
       | [ ForRange (m, z, trips, inner) ] when is_zero z -> (
-          match list_of inner with
+          match items inner with
           | [ Call (mul, margs, MapId) ] ->
               Option.bind (find_gadget f mul) (fun g ->
                   if List.length g.gparams <> List.length margs then None
@@ -448,13 +447,13 @@ let multiplications_of (f : qppm_file) name args ~base =
 (* `H(e, n)`: a Hadamard on each wire e + i, i < n. *)
 let hadamards_of (f : qppm_file) name args =
   Option.bind (instantiate f name args) (fun body ->
-      match list_of body with
+      match items body with
       | [ ForRange (i, z, n, inner) ] when is_zero z -> (
           match data_factors inner with
           | [] -> None
           | x :: _ -> (
               match coefficient i x.qubit with
-              | Some c when same_index c (Lit 1) && only_wire x.qubit (list_of inner) ->
+              | Some c when same_index c (Lit 1) && only_wire x.qubit (items inner) ->
                   Some (Prog.subst_e [ (i, Lit 0) ] x.qubit, n)
               | _ -> None))
       | _ -> None)
@@ -618,7 +617,7 @@ let apply (f : qppm_file) : qppm_file * report =
   let recycle = recycle_enabled () in
   let in_gadgets = ref f.gadgets and gone = ref [] in
   let body p =
-    let items, added, g = rewrite_items f ~recycle rep (list_of p) in
+    let items, added, g = rewrite_items f ~recycle rep (items p) in
     in_gadgets := !in_gadgets @ added;
     gone := g @ !gone;
     seq_all items

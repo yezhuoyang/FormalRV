@@ -99,22 +99,22 @@ let () =
   check "external CCZ uses exactly the three corrected data/synthesis couplings"
     (List.rev !couplings
     = List.init 3 (fun i -> ([ factor Z i; { qubit = Lit i; reg = Anc; kind = Z; sel = None } ], 6 + i)));
-  let items = Measurement_lowering.flatten_items recipe in
+  let parts = items recipe in
   let take n xs = List.filteri (fun i _ -> i < n) xs and drop n xs = List.filteri (fun i _ -> i >= n) xs in
   List.iteri
     (fun i axis ->
       let synth = { qubit = Lit i; reg = Anc; kind = Z; sel = None } in
       check "actual CCZ helper prepares each synthesis rail in plus"
-        (List.nth items (7 * i) = PrepMagic (YPlus, Lit i)
-        && Fused_ccz.quarter_items [ synth ] true (take 6 (drop ((7 * i) + 1) items)));
+        (List.nth parts (7 * i) = PrepMagic (YPlus, Lit i)
+        && Fused_ccz.quarter_items [ synth ] true (take 6 (drop ((7 * i) + 1) parts)));
       check "actual CCZ parity outcome corrects its own copied synthesis bit"
-        (take 2 (drop (21 + (2 * i)) items)
+        (take 2 (drop (21 + (2 * i)) parts)
         = [
             MeasP (axis @ [ synth ], Ppmc.m_at (Lit 0) (6 + i));
             Cond (Ppmc.m_at (Lit 0) (6 + i), FrameP [ { synth with kind = X } ]);
           ]);
       check "actual CCZ synthesis readout corrects the corresponding data bit"
-        (take 2 (drop (List.length items - 6 + (2 * i)) items)
+        (take 2 (drop (List.length parts - 6 + (2 * i)) parts)
         = [
             MeasP ([ { synth with kind = X } ], Ppmc.m_at (Lit 0) (9 + i));
             Cond (Ppmc.m_at (Lit 0) (9 + i), FrameP axis);

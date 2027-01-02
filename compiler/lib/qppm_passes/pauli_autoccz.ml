@@ -15,14 +15,13 @@ open Qppm_ast
 open Gexpr
 
 let enabled () = !(Optional_passes.pauli_autoccz.cell)
-let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 
 (* A rotation helper: its axis on its formals, and its direction. *)
 type helper = { formals : string list; axis : pfactor list; sign : int }
 
 let helper_of (g : gadget) : helper option =
   let anc0 (f : pfactor) k = f.reg = Anc && f.kind = k && as_literal f.qubit = Some 0 in
-  match list_of g.gbody with
+  match items g.gbody with
   | [
    PrepMagic (YPlus, _);
    PrepMagic (YPlus, _);
@@ -196,7 +195,7 @@ let rewrite_file (f : qppm_file) : qppm_file * int =
     in
     (formals, Ppmc.auto_ccz_axes ~neg (Lit 0) (Lit 0) (axis a) (axis b) (axis c))
   in
-  let rec walk (p : ast) : ast = seq_all (block (list_of p))
+  let rec walk (p : ast) : ast = seq_all (block (items p))
   and block items =
     match take_window items with
     | Some (w, rest) -> (

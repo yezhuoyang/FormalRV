@@ -10,12 +10,12 @@ type unit_ = {
   name : string;
   summary : Call_summary.t;
   body : prog;
-  drops : drops;
+  drops : Drops.t;
   recursion : Recursive_contract.report option;
 }
 
 (** The program: its body, what it dropped and its cursors at the end. *)
-type program = { text : prog; lost : drops; finish : Resource_frame.t }
+type program = { text : prog; lost : Drops.t; finish : Resource_frame.t }
 
 (* The data blocks: the declared logical width rounded up to whole blocks. *)
 let data_blocks (p : Admitted_program.t) : idx =
@@ -104,7 +104,7 @@ let admitted ~(layout : bool) (file : qec_file) : qec_file =
     the covering blocks laid out on the way. *)
 let assemble (p : Admitted_program.t) ?(covers = []) ~(refusals : (string * string) list) (units : unit_ list)
     (body : program) : result =
-  let drops = List.fold_left (fun sum (u : unit_) -> drops_add sum u.drops) body.lost units in
+  let drops = List.fold_left (fun sum (u : unit_) -> Drops.add sum u.drops) body.lost units in
   let file = file p ~covers units body in
   let file =
     match p.layout with

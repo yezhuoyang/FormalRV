@@ -280,7 +280,7 @@ let lower yoked ?(layout = layout_text) (file : qppm_file) =
   let code = Code.resolve ~declared:yoked "surface" 3 in
   let r = Qec_lowering.compile_with Qec_lowering.Chain ~layout:lay code file in
   check "the lowering has no refusal and drops nothing"
-    (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0 && r.Rules1.unresolved = []);
+    (r.Rules1.refusals = [] && Drops.lost r.Rules1.drops = 0 && r.Rules1.unresolved = []);
   let text = Qec_print.render r.Rules1.file in
   (* the printer does not fold the layout's `(wire - LO)` offsets, the reader does: the text must
      round trip from the second printing on (an existing property of symbolic layouts) *)

@@ -9,7 +9,7 @@ open Qec_ast
 (* The readout's factor and its window's name, when the arm is one surgery readout of one factor, from its ancillas
    to its split, and then at most the store of its outcome and the frame that reads it back. *)
 let readout (body : Qec_ast.prog) : (lfactor * string) option =
-  match Qec_magic_in.flatten body with
+  match Qec_ast.items body with
   | Stmt (Alloc (APhys, anc))
     :: Stmt (Surgery s)
     :: Stmt (Alloc (APhys, checks))
@@ -38,7 +38,7 @@ let readout (body : Qec_ast.prog) : (lfactor * string) option =
 let unread_index (v : string) (body : Qec_ast.prog) : bool =
   List.for_all
     (function Stmt s -> not (List.exists (Gexpr.mentions v) (Qec_scalar_scope.statement s)) | _ -> false)
-    (Qec_magic_in.flatten body)
+    (Qec_ast.items body)
 
 (** The selector, its arms in order, and the statements after them: [k] loops, loop j of one trip where
     `selector = j`, each the readout of logical qubit j of one block of a code of [k] logical qubits. *)

@@ -228,7 +228,7 @@ let () =
   let t = Spacelike_chain.trip ~box ~data_fam:data ~a:(Gexpr.Lit 0) ~cin:(Gexpr.Lit 2) ~imports:[] () in
   if Sys.getenv_opt "SPACELIKE_PRINT" = Some "1" then
     List.iter print_endline (Qec_print.prog_lines data 0 t.body);
-  let items = Spacelike.flatten t.body in
+  let items = Qec_ast.items t.body in
   let cxs =
     List.length (List.filter (function Stmt (Transversal { tgate = "CX"; _ }) -> true | _ -> false) items)
   in
@@ -258,10 +258,10 @@ let () =
     List.length
       (List.filter
          (function Stmt (Extract (_, Some si)) -> si.eblk.fam = lanc | _ -> false)
-         (Spacelike.flatten t.body))
+         (Qec_ast.items t.body))
   in
   check "a round on the carry block moves to the Bell half that holds it"
-    (rounds_on_b box = 0 && rounds_on_b (Spacelike.seq_of (Spacelike.flatten box @ round_on_a)) = 1);
+    (rounds_on_b box = 0 && rounds_on_b (Spacelike.seq_of (Qec_ast.items box @ round_on_a)) = 1);
   (* frames on cin leave the trip as exports: the next trip applies them to its carry block, this one's cin *)
   let exported st =
     List.iter

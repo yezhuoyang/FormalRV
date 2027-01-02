@@ -29,12 +29,11 @@ open Expand_prog
 
 (* Files *)
 
-let rec names_of_prog acc = function
-  | Qec_ast.Skip | Qec_ast.Stmt _ -> acc
-  | Qec_ast.Seq (a, b) -> names_of_prog (names_of_prog acc a) b
-  | Qec_ast.ForRange (v, _, _, b) -> names_of_prog (v :: acc) b
-  | Qec_ast.Guard (_, b) -> names_of_prog acc b
-  | Qec_ast.Call (n, _) -> n :: acc
+let names_of_prog : string list -> Qec_ast.prog -> string list =
+  Qec_ast.fold_prog (fun acc -> function
+    | Qec_ast.ForRange (v, _, _, _) -> v :: acc
+    | Call (n, _) -> n :: acc
+    | _ -> acc)
 
 type expanded = {
   units : unit_ list (* helpers first, then gadgets in declaration order, then program *);

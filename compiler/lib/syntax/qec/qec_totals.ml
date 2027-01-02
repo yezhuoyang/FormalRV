@@ -193,12 +193,6 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
 let is_negated = function SelNot _ -> true | _ -> false
 
 let expand_negated_frames (p : prog) : prog =
-  let rec frames_only = function
-    | Skip | Stmt (Frame _ | CondFrame _) -> true
-    | Seq (a, b) -> frames_only a && frames_only b
-    | Guard (_, b) -> frames_only b
-    | _ -> false
-  in
   let subsets l = List.fold_right (fun x acc -> acc @ List.map (fun s -> x :: s) acc) l [ [] ] in
   let expand sels make =
     let pos, negs = List.partition (fun s -> not (is_negated s)) sels in

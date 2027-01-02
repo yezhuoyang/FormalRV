@@ -13,7 +13,7 @@ let rec size (p : Gadget_table.lowering_plan) = 1 + List.fold_left (fun n p -> n
 
 let rec inspect (p : Gadget_table.lowering_plan) =
   List.iter inspect p.children;
-  require "lossless successful node" (T.drops_lost p.losses = 0);
+  require "lossless successful node" (Drops.lost p.losses = 0);
   let sources = List.map (fun (p : Gadget_table.lowering_plan) -> p.source_node) p.children in
   let expected =
     match p.source_node with
