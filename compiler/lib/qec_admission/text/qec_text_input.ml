@@ -64,6 +64,12 @@ let parse_catalog text =
           (codes, surgery))
   | _ -> bad "declarations-only catalog requires exactly one codes section"
 
+(* A census line `resource { ... }`, which the lowering prints, is no statement: [parse] refuses it. *)
+let without_resource_lines (text : string) : string =
+  String.split_on_char '\n' text
+  |> List.filter (fun line -> not (String.starts_with ~prefix:"resource {" (String.trim line)))
+  |> String.concat "\n"
+
 let parse text =
   let params = ref [] and witness = ref [] and codes = ref [] and gadgets = ref [] in
   let merged = ref [] in
