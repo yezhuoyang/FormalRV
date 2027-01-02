@@ -46,12 +46,10 @@ let run ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?loop_runs ?shared_ca
     ~timed ~point ~arrays ~unknown_tables (file : Formalrv_compile.Qec_ast.qec_file) =
   let prices = Layer_prices.make declared services in
   let globals = Unit_table.globals ~point ~unknown_tables file.params in
-  let events (names : Qec_units.names) segment gadget slots =
+  let events (names : Qec_units.names) =
     Qec_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000 ~intern_data:true
       ~data_names:names.data ~outside:names.outside ~record_names:names.records ~cell_needs:names.needs
-      ?segment
-      ?call_values:(if Option.is_none segment then Some slots else None)
-      ~globals ~unknown_tables ~arrays ~classify file ~gadget ~arguments:[]
+      ~globals ~unknown_tables ~arrays ~classify file
   in
   let units = Qec_units.create lp ~duration:(duration prices) ~events file in
   let plan ~decompose ~split:_ ~fixed_cells ~no_relocate =

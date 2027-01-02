@@ -391,7 +391,7 @@ let qec_cases () =
   let data q k =
     { lfam = "LogicData"; patch = Lit q; logical = Lit 0; lkind = k; bound_depth = 0; lsel = None }
   in
-  let anc a k = { (qec_logical_ancilla a) with lkind = k } in
+  let anc a k = { (Unit_scope.whole_block "LogicalAncilla" (Lit a)) with lkind = k } in
   let merge name t out =
     Stmt
       (MergeOp
@@ -462,7 +462,8 @@ let qec_cases () =
     qec_extract ~unknown_tables:[]
       ~arrays:(fun _ _ -> None)
       ~classify:(fun ~template _ -> if template then 1 else 0)
-      (file body) ~gadget:"t" ~arguments:[ Value 3 ]
+      (file body)
+      (Macro ("t", [ Value 3 ]))
   in
   let body =
     seq
@@ -527,26 +528,26 @@ let qec_cases () =
       ~arrays:(fun _ _ -> None)
       ~classify:(fun ~template:_ _ -> 0)
       (file Skip)
-      ~segment:
-        ( "run",
-          [
-            ("a", Known (Event_index.placed 0 1000));
-            ("b", Known (Event_index.placed 1 1000));
-            ("r", Known (Event_index.rebased 1000));
-            ("k", Known (const 3));
-          ],
-          body )
-      ~gadget:"t" ~arguments:[]
+      (Statements
+         ( "run",
+           [
+             ("a", Known (Event_index.placed 0 1000));
+             ("b", Known (Event_index.placed 1 1000));
+             ("r", Known (Event_index.rebased 1000));
+             ("k", Known (const 3));
+           ],
+           body ))
   in
   let cell_of (x : extraction) = Hashtbl.find_opt names x.events.(0).writes.(0) in
   let store i = Stmt (StoreSrc (Qppm_ast.C, i, SelSrc (Qppm_ast.C, Lit 0))) in
   require "a cell at a placement plus a number"
-    (cell_of (placed (store (Add (Var "a", Add (Var "k", Lit 30))))) = Some (Qec_cell (true, [ (0, 1) ], 33)));
+    (cell_of (placed (store (Add (Var "a", Add (Var "k", Lit 30)))))
+    = Some (Unit_records.Cell (true, [ (0, 1) ], 33)));
   require "a cell at a fixed index"
-    (cell_of (placed (store (Add (Var "k", Lit 30)))) = Some (Qec_source (true, false, 33)));
+    (cell_of (placed (store (Add (Var "k", Lit 30)))) = Some (Unit_records.Source (true, false, 33)));
   require "a cell at the difference of two placements, with its need"
     (cell_of (placed (store (Add (Add (Var "b", Lit 98), Sub (Var "a", Add (Var "b", Lit 98))))))
-     = Some (Qec_cell (true, [ (0, 1) ], 0))
+     = Some (Unit_records.Cell (true, [ (0, 1) ], 0))
     && !needs = [ ([ (0, 1); (1, -1) ], -98) ]);
   rejects "a cell at a product of placements" (fun () -> placed (store (Mul (Var "a", Var "b"))));
   rejects "a cell that reads a base of bands" (fun () -> placed (store (Add (Var "r", Lit 1))));
@@ -596,7 +597,8 @@ let qec_cases () =
     qec_extract ~unknown_tables:[]
       ~arrays:(fun _ _ -> None)
       ~classify:(fun ~template:_ _ -> 0)
-      (file bit) ~gadget:"t" ~arguments:[ Withheld_argument ]
+      (file bit)
+      (Macro ("t", [ Withheld_argument ]))
   in
   require "unavailable bit reserved" (Array.map (fun e -> e.gate) hidden.events = [| "readout:Surface:1" |]);
   rejects "unbounded unavailable loop" (fun () ->
@@ -604,12 +606,13 @@ let qec_cases () =
         ~arrays:(fun _ _ -> None)
         ~classify:(fun ~template:_ _ -> 0)
         (file (ForRange ("k", Lit 0, Var "q", Stmt (MeasLogical (data 0 X, b 0 1)))))
-        ~gadget:"t" ~arguments:[ Withheld_argument ]);
+        (Macro ("t", [ Withheld_argument ])));
   rejects "source arity" (fun () ->
       qec_extract ~unknown_tables:[]
         ~arrays:(fun _ _ -> None)
         ~classify:(fun ~template:_ _ -> 0)
-        (file Skip) ~gadget:"t" ~arguments:[]);
+        (file Skip)
+        (Macro ("t", [])));
   (* Covering statements (docs/design/COVER_ACCESS_PROPOSAL.md): a fresh block of a declared
      code laid over logical X rows of a block with several logical qubits. Blocks are whole
      wires, as the stage walk reads them: family Data, two blocks of six logical qubits. *)
@@ -669,7 +672,8 @@ let qec_cases () =
     qec_extract ~intern_data ~unknown_tables:[ "T" ]
       ~arrays:(fun _ _ -> None)
       ~classify:(fun ~template:_ gate -> rounds_of gate)
-      (toy body) ~gadget:"t" ~arguments:[ Value 3 ]
+      (toy body)
+      (Macro ("t", [ Value 3 ]))
   in
   let clock =
     {

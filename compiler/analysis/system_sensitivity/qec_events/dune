@@ -1,0 +1,5 @@
+; The timed events of one .qec unit.
+(library
+ (name qec_unit_events)
+ (wrapped false)
+ (libraries finite_service_sensitivity formalrv_compile))
