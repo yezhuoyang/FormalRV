@@ -78,13 +78,12 @@ let inside (w : walk) (p : place) (v : string) (lo : idx) (hi : idx) : place opt
   | Error (bound, outer) ->
       refuse w "the loop over %s in `%s` has the bound %s, which neither grows nor shrinks with %s" v
         p.unit_name (pp bound) outer
-  | Ok loop -> (
-      match Range.span loop.past loop.start with
-      | Some 0 -> None
-      | Some _ -> Some { p with values = (v, Var index) :: p.values; loops = p.loops @ [ loop ] }
-      | None ->
-          refuse w "the loop over %s in `%s` has %s trips, not a number at the call" v p.unit_name
-            (pp (Polynomial_forms.simplify (Sub (loop.past, loop.start)))))
+  | Ok loop when Range.never_runs loop -> None
+  | Ok loop ->
+      if Range.span loop.past loop.start = None then
+        refuse w "the loop over %s in `%s` has %s trips, not a number at the call" v p.unit_name
+          (pp (Polynomial_forms.simplify (Sub (loop.past, loop.start))));
+      Some { p with values = (v, Var index) :: p.values; loops = p.loops @ [ loop ] }
 
 (* A call with the same values in the same loops adds nothing. *)
 let call_key (p : place) (callee : string) (args : idx list) : string =

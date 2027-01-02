@@ -45,6 +45,26 @@ let records_of env bands =
   let cells = function BQ (Rec, first, count) -> cells (value env first) (value env count) | _ -> [] in
   List.sort_uniq compare (List.concat_map cells bands)
 
+(* The qubits and records of [body], every loop run trip by trip and every arm of a guard or a dispatch taken. *)
+let rec run units env (body : prog) : int list * int list =
+  let all parts = (List.concat_map fst parts, List.concat_map snd parts) in
+  match body with
+  | Seq _ -> all (List.map (run units env) (items body))
+  | For (v, lo, hi, b) ->
+      let lo = value env lo and hi = value env hi in
+      all (List.map (fun i -> run units ((v, i) :: env) b) (cells lo (max 0 (hi - lo))))
+  | Guard (_, b) | GuardNot (_, b) -> run units env b
+  | Cases (_, arms) -> all (List.map (fun (_, b) -> run units env b) arms)
+  | Call (name, base :: _) when name = round -> (cells (value env base) code.n, [])
+  | Call (name, args) ->
+      let u = List.find (fun u -> u.uname = name) units in
+      let env = List.map2 (fun f a -> (f, value env a)) u.uformals args in
+      let frame = Option.value ~default:0 (List.assoc_opt Expand_env.qec_rec_frame env) in
+      let data, records = run units env u.ubody in
+      (data, List.map (fun r -> r + frame) records)
+  | Op o -> (data_of env (op_qubits o), records_of env (op_writes o))
+  | Skip | Def _ | IDef _ -> ([], [])
+
 (* 1. Gadgets with a known footprint *)
 
 let holds what units ~data ~records =
@@ -110,7 +130,76 @@ let lowered_calls () =
   ok "a gadget that nothing runs keeps its call"
     (calls (List.find (fun u -> u.uname = "unused") units).ubody = [ "g" ])
 
-(* 3. Refusals *)
+(* 3. Random gadgets *)
+
+let state = Random.State.make [| 20270104 |]
+let below n = Random.State.int state n
+let any l = List.nth l (below (List.length l))
+
+let rec address names depth =
+  let leaf () = if names = [] || below 4 = 0 then Lit (below 30) else Var (any names) in
+  let inner () = address names (depth - 1) in
+  if depth = 0 then leaf ()
+  else
+    match below 8 with
+    | 0 | 1 -> Add (inner (), inner ())
+    | 2 -> Mul (Lit (1 + below 4), inner ())
+    | 3 -> Sub (inner (), Lit (below 9))
+    | 4 -> Sub (Lit (20 + below 20), inner ())
+    | 5 -> Div (inner (), Lit (1 + below 4))
+    | _ -> leaf ()
+
+let trips names =
+  let name () = if names = [] then Lit 3 else Var (any names) in
+  any
+    [
+      (fun () -> Lit (below 5));
+      (fun () -> Mod (name (), Lit 2));
+      (fun () -> Sub (Lit 1, Sub (Lit 1, name ())));
+      (fun () -> Arr (table, Lit (below 5)));
+    ]
+    ()
+
+(* [callees]: names with their numbers of values *)
+let rec body callees names depth =
+  let inner names = body callees names (depth - 1) in
+  match if depth = 0 then 4 + below 4 else below 8 with
+  | 0 -> seq (inner names) (inner names)
+  | 1 | 2 ->
+      let v = any [ "i"; "j"; "k" ] and start = if below 3 = 0 then address names 0 else Lit (below 3) in
+      loop v start (Add (start, trips names)) (inner (v :: names))
+  | 3 -> Guard ([ BQ (Rec, Lit 0, Lit 1) ], inner names)
+  | 4 when callees <> [] ->
+      let name, count = any callees in
+      Call (name, List.init count (fun _ -> address names 1))
+  | 5 -> Call (round, [ address names 1 ])
+  | 6 ->
+      let written = BQ (Rec, address names 1, Lit (1 + below 3)) in
+      Op (Parity ("p", Lit 2, Lit 1, [ BQ (Rec, Lit 0, Lit 1) ], written, Lit 1))
+  | _ -> read (address names 2)
+
+let covered = ref 0
+
+let covers_every_run () =
+  let h = gadget "h" [ "b"; Expand_env.qec_rec_frame ] (body [] [ "b" ] 2) in
+  let g = gadget "g" [ "a"; "b" ] (body [ ("h", 2) ] [ "a"; "b" ] 3) in
+  let args = [ Add (Lit (below 20), Var "t"); Lit (below 9) ] in
+  let units = [ h; g; program (loop "t" (Lit 0) (Lit 3) (Call ("g", args))) ] in
+  match lower units with
+  | exception Sysc_ir.Refused _ -> ()
+  | lowered ->
+      let sites, bands = List.hd (premises (program_of lowered).ubody) in
+      let inside found held = List.for_all (fun x -> List.mem x held) found in
+      List.iter
+        (fun t ->
+          let env = [ ("t", t) ] in
+          let data, records = run units env (Call ("g", args)) in
+          ok "a random gadget's qubits are held" (inside data (data_of env sites));
+          ok "a random gadget's records are written" (inside records (records_of env bands)))
+        [ 0; 1; 2 ];
+      incr covered
+
+(* 4. Refusals *)
 
 let refused words ?(others = []) ?(args = [ Lit 5 ]) body =
   let g = gadget "g" [ "a" ] body in
@@ -138,6 +227,11 @@ let refusals () =
 let () =
   known_footprints ();
   lowered_calls ();
+  Test_support.without_log (fun () ->
+      for _ = 1 to 20000 do
+        covers_every_run ()
+      done);
+  ok (Printf.sprintf "%d random gadgets have a footprint" !covered) (!covered > 10000);
   refusals ();
   if !failed > 0 then exit 1;
-  print_endline "premise calls: footprints, lowered calls and refusals as expected"
+  Printf.printf "premise calls: %d random gadgets run inside their footprints\n" !covered

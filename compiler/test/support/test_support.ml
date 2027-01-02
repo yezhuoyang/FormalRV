@@ -115,3 +115,16 @@ let resource listing name field =
   match number_after contract (Printf.sprintf " %s: " field) with
   | Some amount -> amount
   | None -> absent (Printf.sprintf "%s: " field)
+
+(* What [run] gives, with the lines that it writes to stderr dropped: a compiler's log over many random programs. *)
+let without_log (run : unit -> 'a) : 'a =
+  let stderr_now = Unix.dup Unix.stderr and nowhere = Unix.openfile Filename.null [ Unix.O_WRONLY ] 0 in
+  let restore () =
+    flush stderr;
+    Unix.dup2 stderr_now Unix.stderr;
+    Unix.close stderr_now;
+    Unix.close nowhere
+  in
+  flush stderr;
+  Unix.dup2 nowhere Unix.stderr;
+  Fun.protect ~finally:restore run
