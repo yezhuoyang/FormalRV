@@ -10,6 +10,15 @@ module Slots = Extractor_slots
 
 type operator = (int * Code.pauli) list (* on the qubits of the state *)
 
+(* The product of rows of one letter: a qubit in two of them cancels. *)
+let times (rows : operator list) : operator =
+  let sites = Hashtbl.create 64 in
+  let toggle (q, pauli) =
+    if Hashtbl.mem sites q then Hashtbl.remove sites q else Hashtbl.replace sites q pauli
+  in
+  List.iter (List.iter toggle) rows;
+  List.sort compare (List.of_seq (Hashtbl.to_seq sites))
+
 type t = {
   slots : Slots.t;
   state : T.t;

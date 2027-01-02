@@ -56,7 +56,7 @@ let check_conjugates (r : Run.t) connected pattern =
   | (_, _, first) :: rest ->
       List.iter
         (fun (s, i, sites) ->
-          if not (kept (first @ sites)) then
+          if not (kept (Run.times [ first; sites ])) then
             mismatch
               "%s: the product of two conjugates (logical %d of slot %d with the first) is not kept (pattern \
                %d)"
