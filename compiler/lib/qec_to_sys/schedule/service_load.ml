@@ -368,6 +368,11 @@ let last_peaks : (string, int array) Hashtbl.t = Hashtbl.create 8
    services an operation of symbolic demand (placed alone, unmeasured) may use. *)
 let unit_peaks : int array = Array.make M.n_services 0
 let unit_symbolic : bool array = Array.make M.n_services false
+
+(* The unit's peaks raised to those of [times] uses of [services] at once *)
+let raise_unit_peaks ?(times = 1) (services : int array) : unit =
+  Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) (times * x)) services
+
 let last_symbolic : (string, bool array) Hashtbl.t = Hashtbl.create 8
 
 (* A decode job of symbolic width still holds exactly one decoder, and its classical rate,

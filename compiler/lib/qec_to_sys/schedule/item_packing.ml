@@ -14,7 +14,7 @@ open Packed_items
 open Loop_windows
 open Loop_clocks
 open Conflicts
-open Pipelining
+open Scope_facts
 open Body_scope
 open Loop_schedule
 

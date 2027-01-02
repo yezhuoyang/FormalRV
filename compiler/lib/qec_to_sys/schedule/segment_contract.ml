@@ -13,7 +13,8 @@ open Footprints
 open Packed_items
 open Loop_windows
 open Conflicts
-open Pipelining
+open Trip_load
+open Patch_holds
 open Body_scope
 open Segment_state
 
@@ -98,7 +99,7 @@ let derive { scope = { base; patch; _ }; infos; _ } =
   let base = !base and infos = !infos in
   let item_flag = !busy_flag in
   segment_sweep := printed_sweep ~base infos;
-  let peaks = trip_peaks !segment_sweep in
+  let peaks = service_peaks !segment_sweep in
   raise_printed peaks;
   (* the reserved peaks stay at least the printed ones (a caller reserves a callee's) *)
   if tracks_holds () then unit_peaks.(2) <- max unit_peaks.(2) peaks.(2);
@@ -178,7 +179,7 @@ let combine_patch_loads { scope = { held_patches; _ }; infos; _ } held =
   in
   Array.iteri
     (fun i x -> patch_combined.(i) <- max patch_combined.(i) x)
-    (trip_peaks (held @ !segment_sweep @ extras))
+    (service_peaks (held @ !segment_sweep @ extras))
 
 (* the accesses of an item over [t, until), or each over its own window for a call that exports them ([own]) *)
 let log_accesses log ({ ctx; base; _ } : Body_scope.t) ~own it t dur until =

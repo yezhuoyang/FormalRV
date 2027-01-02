@@ -51,12 +51,9 @@
 232 compiler/lib/qec_to_sys/qubits/qubit_events.ml events
 214 compiler/lib/qec_to_sys/qubits/sysc_qubits.ml derive
 265 compiler/lib/qec_to_sys/schedule/conflicts.ml conflict_matrix
-195 compiler/lib/qec_to_sys/schedule/independent_loops.ml independent_loop
-306 compiler/lib/qec_to_sys/schedule/loop_schedule.ml loop_at_body
-366 compiler/lib/qec_to_sys/schedule/pipelining.ml pipeline
 244 compiler/lib/qec_to_sys/schedule/schedule_body.ml schedule
 153 compiler/lib/qec_to_sys/schedule/service_demand.ml facts
-246 compiler/lib/qec_to_sys/schedule/sysc_schedule.ml unit_
+240 compiler/lib/qec_to_sys/schedule/sysc_schedule.ml unit_
 165 compiler/lib/qec_to_sys/templates/fragment_simulation.ml prepare
 159 compiler/lib/qec_to_sys/templates/round_templates.ml check_helper
 202 compiler/lib/qppm_passes/compact_layout.ml apply

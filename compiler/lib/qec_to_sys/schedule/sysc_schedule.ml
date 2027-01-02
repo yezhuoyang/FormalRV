@@ -31,7 +31,7 @@ open Span_bounds
 open Footprints
 open Packed_items
 open Loop_windows
-open Pipelining
+open Scope_facts
 open Schedule_body
 
 let self_span = "rv_selfspan"
@@ -59,15 +59,9 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     | Some r -> requires_facts r
     | None -> ([], [])
   in
-  (Conditional_facts.quantified :=
-     match Hashtbl.find_opt Expand_env.unit_requires u.uname with
-     | Some r -> Conditional_facts.quantified_of r
-     | None -> []);
-  binders_in_scope := [];
-  Hashtbl.reset instantiated;
+  Scope_facts.enter u.uname;
   (* the frame facts' forms are taken under the precondition, as every address will be *)
   Linear_bounds.with_facts ~ge ~ne @@ fun () ->
-  current_frames := Option.value ~default:[] (Hashtbl.find_opt frame_facts u.uname);
   let frames = frames_now () in
   Linear_bounds.with_facts ~ge:frames @@ fun () ->
   (* A self-recursive unit: its span is the stationary per-level recurrence
@@ -175,7 +169,7 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     Hashtbl.replace peak_exact u.uname false
   end;
   (if !memory_tails then
-     match unit_tail ctx body with
+     match Ancilla_tails.unit_tail ctx body with
      | Some steps -> Hashtbl.replace live_tails u.uname steps
      | None -> Hashtbl.remove live_tails u.uname);
   (* `patch-loads`: the patches swept with the services, for this unit's contract and its callers *)
@@ -361,13 +355,7 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
   Hashtbl.reset clean_memo;
   PhysProg.reset summary_memo;
   Exact_forms.reset_memos ();
-  (Conditional_facts.quantified :=
-     match Hashtbl.find_opt Expand_env.unit_requires u.uname with
-     | Some r -> Conditional_facts.quantified_of r
-     | None -> []);
-  binders_in_scope := [];
-  Hashtbl.reset instantiated;
-  current_frames := Option.value ~default:[] (Hashtbl.find_opt frame_facts u.uname);
+  Scope_facts.enter u.uname;
   unit_contract := if u.uprogram then None else Hashtbl.find_opt contract_services u.uname;
   unit_derived := (not u.uprogram) && !unit_contract = None;
   let put t v = match v with Some x -> Hashtbl.replace t c.ck_name x | None -> Hashtbl.remove t c.ck_name in
@@ -437,6 +425,7 @@ let reset () =
   Loop_windows.reset ();
   Packed_items.reset ();
   Pipelining.reset ();
+  Scope_facts.reset ();
   Schedule_profile.reset ();
   Service_demand.reset ();
   Service_load.reset ();

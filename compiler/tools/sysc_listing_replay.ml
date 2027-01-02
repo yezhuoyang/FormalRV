@@ -120,10 +120,10 @@ let () =
           if g.Qec_ast.grequires <> [] then
             Hashtbl.replace Expand_env.unit_requires g.Qec_ast.gname g.Qec_ast.grequires)
         f.Qec_ast.gadgets;
-      Hashtbl.reset Pipelining.frame_facts;
+      Hashtbl.reset Scope_facts.frame_facts;
       List.iter
         (fun (name, (syn, rc)) ->
-          Hashtbl.replace Pipelining.frame_facts name
+          Hashtbl.replace Scope_facts.frame_facts name
             [
               (Sysc_alloc.frame_is, Expand_env.qec_syn_frame, syn);
               (Sysc_alloc.frame_ic, Expand_env.qec_rec_frame, rc);

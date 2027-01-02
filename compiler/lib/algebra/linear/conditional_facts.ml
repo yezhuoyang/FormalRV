@@ -46,7 +46,7 @@ let known_atom (a : Requires.atom) : bool =
    indices in scope): every assignment of terms to a clause's variables whose bounds hold
    (term < bound) and whose premise is known gives its conclusion as facts.  `seen` skips an
    assignment (the clause's position, its terms) instantiated already, and `note` is told of each one
-   instantiated here (`reuse-instances`, Pipelining.with_more_facts). *)
+   instantiated here (`reuse-instances`, Scope_facts.with_more_facts). *)
 let instances ?(seen = fun _ -> false) ?(note = fun _ -> ()) (terms : idx list) : form list * form list =
   let out_ge = ref [] and out_ne = ref [] in
   List.iteri
