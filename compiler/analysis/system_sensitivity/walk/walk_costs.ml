@@ -61,10 +61,6 @@ exception Refused of string
 
 let refuse s = raise (Refused s)
 
-let trace_phase label =
-  if Sys.getenv_opt "FORMALRV_LAYER_PROGRESS" = Some "1" then
-    Printf.eprintf "Layer phase: %s (CPU %.2fs)\n%!" label (Sys.time ())
-
 type parallel_rule = {
   probe_vars : binder:string -> Qppm_ast.ast -> string list;
   probe : env:(string * int) list -> binder:string -> lo:int -> hi:int -> body:Qppm_ast.ast -> int option;

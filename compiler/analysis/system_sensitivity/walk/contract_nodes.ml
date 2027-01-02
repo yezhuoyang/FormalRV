@@ -69,7 +69,8 @@ let norm e =
   try if conditional_count e then e else Gexpr.norm (Gexpr.fold (index_image e))
   with Gexpr.Refused s -> refuse ("cost expression: " ^ s)
 
-let charges xs = Charges (List.map (fun c -> { c with count = norm c.count }) xs)
+let normal_charges xs = List.map (fun c -> { c with count = norm c.count }) xs
+let charges xs = Charges (normal_charges xs)
 let par_name = Qppm_parse.ends_with "__par"
 
 (* `walk free-table-indices` (run ~free_table_indices): an index into an
