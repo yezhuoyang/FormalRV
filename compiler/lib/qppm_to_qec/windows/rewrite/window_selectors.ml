@@ -34,8 +34,8 @@ let one_bit (t : t) (mask : csel) : csel =
 
 (* The bit of trip [e] among the outcomes of a segment of the merge *)
 let bit (m : moved) (first, _, base, slope) (e : idx) : csel =
-  let at = fold_ (Add (base, Mul (Lit slope, Sub (e, Lit first)))) in
-  SelBits (CRec, { lo = at; hi = fold_ (Add (at, Lit 1)) }, m.depth)
+  let at = folded (Add (base, Mul (Lit slope, Sub (e, Lit first)))) in
+  SelBits (CRec, { lo = at; hi = folded (Add (at, Lit 1)) }, m.depth)
 
 (* One form for the trips r1 .. r2, when there is one: one window or run of the merge holds them all. *)
 let over (t : t) r1 r2 : (idx -> csel) option =

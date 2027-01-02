@@ -26,8 +26,6 @@ type loop = {
 let loop unit_reading v lo hi : loop =
   { unit_reading; v; lo; hi; hi_form = exact_of hi; proved = Hashtbl.create 64; blocks = Hashtbl.create 64 }
 
-let literal (e : idx) : int option = match fold e with Lit n -> Some n | _ -> None
-
 (* some trip index w with a < k w < b, lo <= w, and w <= hi - 1 - d when the loop's bound is a
    literal (the earlier trip of a pair at distance d; without a literal bound, no upper limit: a
    superset of the trips) *)

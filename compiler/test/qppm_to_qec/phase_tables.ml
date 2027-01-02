@@ -386,7 +386,7 @@ let fixups () =
   (* the fix-up of the adder's reverse cell i = 1: wires 3 and 4, its read wire 5 *)
   let rec from_read = function
     | (MeasP ([ { kind = Z; qubit; _ } ], _) as read) :: (Cond _ as cnd) :: _
-      when Phase_grid.same_expr qubit (Add (Mul (Lit 3, Var "i"), Lit 2)) ->
+      when Gexpr.same_index qubit (Add (Mul (Lit 3, Var "i"), Lit 2)) ->
         [ read; cnd ]
     | _ :: rest -> from_read rest
     | [] -> failwith "phase tables: no fix-up in the adder"

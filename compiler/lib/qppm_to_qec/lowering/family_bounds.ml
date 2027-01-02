@@ -34,7 +34,6 @@ let of_copies (gadgets : Qppm_ast.gadget list) =
         | None -> site g
   end
 
-let literal e = match fold e with Lit n -> Some n | _ -> None
 let data_base = Var Qec_shift.data_base_formal
 
 (* Calls [f] on each footprint term of each gadget that is placed in a family which [wanted] accepts. *)

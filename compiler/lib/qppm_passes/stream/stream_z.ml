@@ -174,7 +174,7 @@ and sequence ~mode st ~home where loops body : ast =
           | None, None ->
               let sc = List.hd (List.assoc fam st.scratch) in
               check_scratch st ~home sc;
-              let scratch = fold sc.slo in
+              let scratch = folded sc.slo in
               let count, trip = trips loops in
               let base = idx (Add (st.next, Mul (Lit 3, trip))) in
               let window = seq_all (Array.to_list (Array.sub stmts first leaves)) in
@@ -312,7 +312,7 @@ let scratch_untouched sm (file : qppm_file) (s : scratch) : (unit, string) resul
                           (fun (v, lo, hi) ->
                             ( v,
                               (if has_cond lo then Lit 0 else lo),
-                              if has_cond hi then fold (upper hi) else hi ))
+                              if has_cond hi then folded (upper hi) else hi ))
                           a.binders
                       in
                       (* path-sensitive: the binders kept as variables under their trip facts, a conditional
@@ -362,9 +362,9 @@ let shifted_targets (file : qppm_file) : string list =
     | Ite (_, a, b) ->
         walk shifted a;
         walk shifted b
-    | Embed (e, b) -> walk (shifted || fold e <> Lit 0) b
+    | Embed (e, b) -> walk (shifted || folded e <> Lit 0) b
     | Call (g, _, m) ->
-        let by_map = match m with MapId -> false | MapShift e -> fold e <> Lit 0 in
+        let by_map = match m with MapId -> false | MapShift e -> folded e <> Lit 0 in
         if (shifted || by_map) && not (List.mem g !out) then out := g :: !out
     | _ -> ()
   in
@@ -429,7 +429,7 @@ let apply ?(bindings = []) ~(layout : Code_layout.t option) ~(streams : (string 
                 (List.assoc sfam.name streams);
             (* the scratch endpoints follow `--specialize` like the layout's *)
             let env = List.map (fun (n, v) -> (n, Lit v)) bindings in
-            let bound e = if env = [] then fold e else fold (subst_idx env e) in
+            let bound e = if env = [] then folded e else folded (subst_idx env e) in
             (cold, { sfam; slo = bound slo; shi = bound shi; checked = false }))
           streams
       in
@@ -468,7 +468,7 @@ let apply ?(bindings = []) ~(layout : Code_layout.t option) ~(streams : (string 
       let bits =
         match file.prog_bits with
         | Some b ->
-            st.next <- fold b;
+            st.next <- folded b;
             Some b
         | None -> None
       in

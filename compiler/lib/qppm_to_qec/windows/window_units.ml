@@ -143,7 +143,7 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
     | Guard (_, b) -> plan_walk depth binders b
     | ForRange (v, lo, hi, b) -> (
         plan_walk (depth + 1) ((v, lo, hi) :: binders) b;
-        match (lit lo, lit hi) with
+        match (number lo, number hi) with
         | Some l, Some h -> (
             match plan_loop env depth v l h b with
             | Some pl -> plans := (b, (v, l, h, pl)) :: !plans
@@ -312,7 +312,7 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
               seq (pl.pre @ List.map (render b v l h pl) (pieces_of env v l h pl))
           | _ -> (
               let b = rw b in
-              match (lit lo, lit hi) with
+              match (number lo, number hi) with
               | Some l, Some h -> cut_reader v l h (flatten b) moved
               | _ -> ForRange (v, lo, hi, b)))
       | p -> map_bodies rw p

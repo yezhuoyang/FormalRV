@@ -10,8 +10,6 @@ let cap () =
 
 (* `window-completion`: the fewest real products a completed window takes *)
 let completion_min = 4
-let fold_ e = try fold e with Refused _ -> e
-let lit e = match fold_ e with Lit n -> Some n | _ -> None
 
 let rec free_vars e =
   match e with
@@ -22,13 +20,13 @@ let rec free_vars e =
 (* equal as expressions: structurally after folding, or as the same affine form in each of their variables (R1
    writes `r*4 + 2` where the pass builds `4*r + 2`) *)
 let same a b =
-  let a = fold_ a and b = fold_ b in
+  let a = folded a and b = folded b in
   a = b
   ||
   let vars = List.sort_uniq compare (free_vars a @ free_vars b) in
   vars <> []
   &&
-  let at env e = lit (subst_idx env e) in
+  let at env e = number (subst_idx env e) in
   let pts =
     [ List.map (fun v -> (v, Lit 0)) vars; List.map (fun v -> (v, Lit 1)) vars ]
     @ List.mapi (fun i _ -> List.mapi (fun j v -> (v, Lit (if i = j then 2 else 0))) vars) vars
@@ -64,23 +62,23 @@ let affine ~range v e =
     match x with
     | (Div (y, Lit m) | Mod (y, Lit m)) when m > 0 && linear v (strip y) && hi > lo -> (
         let y = strip y in
-        let at t = lit (subst_idx [ (v, Lit t) ] y) in
+        let at t = number (subst_idx [ (v, Lit t) ] y) in
         match (at lo, at (hi - 1)) with
         | Some a, Some b when a >= 0 && b >= 0 && a / m = b / m -> (
             let q = a / m in
-            match x with Div _ -> Lit q | _ -> fold_ (Sub (y, Lit (q * m))))
+            match x with Div _ -> Lit q | _ -> folded (Sub (y, Lit (q * m))))
         | _ -> x)
     | Add (a, b) -> Add (strip a, strip b)
     | Sub (a, b) -> Sub (strip a, strip b)
     | Mul (a, b) -> Mul (strip a, strip b)
     | x -> x
   in
-  let e = fold_ (strip (fold_ e)) in
+  let e = folded (strip (folded e)) in
   if not (linear v e) then None
   else
     match range with
     | lo, hi -> (
-        let at t x = lit (subst_idx [ (v, Lit t) ] x) in
+        let at t x = number (subst_idx [ (v, Lit t) ] x) in
         let rec no_trunc x =
           match x with
           | Sub (a, b) ->

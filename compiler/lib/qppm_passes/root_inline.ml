@@ -56,7 +56,7 @@ let apply_once (f : qppm_file) (inl : string list ref) (kept : (string * string)
         | Some v -> Error (Printf.sprintf "its binder %s would capture an argument" v)
         | None ->
             let env = List.combine g.gparams args in
-            let b = map_exprs (fun e -> Stream_accesses.fold (Prog.subst_e env e)) g.gbody in
+            let b = map_exprs (fun e -> Gexpr.folded (Prog.subst_e env e)) g.gbody in
             Ok (match map with MapId -> b | MapShift sh -> Embed (sh, b)))
   in
   let rec go = function

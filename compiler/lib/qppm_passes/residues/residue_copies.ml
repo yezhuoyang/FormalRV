@@ -83,7 +83,7 @@ let known_of (t : t) (s : scope) ~(hidden : string list) ~(settled : bool) (form
   let has mark = List.mem mark marks && of_parameters t s arg in
   let at_point =
     if has Relevant_formals.Window then
-      Stream_accesses.fold (Prog.subst_e (List.map (fun (x, n) -> (x, Lit n)) !point) arg)
+      Gexpr.folded (Prog.subst_e (List.map (fun (x, n) -> (x, Lit n)) !point) arg)
     else arg
   in
   match (arg, at_point) with

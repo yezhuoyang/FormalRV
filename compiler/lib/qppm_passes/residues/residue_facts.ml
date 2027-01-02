@@ -82,7 +82,7 @@ let rec residue (s : scope) (k : int) (e : expr) : int option =
         Option.map (fun p -> (n + p) mod k) (List.fold_left times (Some (modulo c)) factors)
     | _ -> sum
   in
-  Option.bind (poly_of ctx (fun _ -> false) (Stream_accesses.fold e)) (fun p -> Mono.fold plus p (Some 0))
+  Option.bind (poly_of ctx (fun _ -> false) (Gexpr.folded e)) (fun p -> Mono.fold plus p (Some 0))
 
 (* the facts put in, and the remainders that they decide as numbers *)
 let rec put_in (s : scope) (e : expr) : expr =
@@ -91,14 +91,14 @@ let rec put_in (s : scope) (e : expr) : expr =
       match List.assoc_opt v s.facts with Some (Number n) -> Lit n | Some (Parameters x) -> x | _ -> e)
   | Mod (a, b) -> (
       let a = put_in s a and b = put_in s b in
-      match Stream_accesses.fold b with
+      match Gexpr.folded b with
       | Lit k when decided_modulus k -> ( match residue s k a with Some r -> Lit r | None -> Mod (a, b))
       | _ -> Mod (a, b))
   | Sum (v, n, body) -> Sum (v, put_in s n, put_in { s with facts = List.remove_assoc v s.facts } body)
   | _ -> map_children (put_in s) e
 
 (** [e] with the facts put in. *)
-let simplified (s : scope) (e : expr) : expr = Stream_accesses.fold (put_in s e)
+let simplified (s : scope) (e : expr) : expr = folded (put_in s e)
 
 (** [e] with the facts put in, for the body of a copy. One that overflows with them (`2^2086` in a copy made
     at the paper's point) keeps the formals, which have the same values at every call of the copy. *)
