@@ -3,4 +3,5 @@
 (library
  (name runtime_layers)
  (wrapped false)
- (libraries hierarchical_runtime runtime_plans finite_service_sensitivity formalrv_compile zarith yojson))
+ (libraries hierarchical_runtime runtime_plans finite_service_sensitivity formalrv_compile qec_unit_events zarith
+  yojson))

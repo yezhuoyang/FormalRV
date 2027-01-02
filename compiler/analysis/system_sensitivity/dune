@@ -5,7 +5,7 @@
   alicebob_code alicebob_model beverland_psspc event_index event_services gap_attribution
   jacinto_model layer_program pinnacle pinnacle_code pinnacle_jones pinnacle_pauli
   pinnacle_placement pinnacle_seeds pinnacle_symbolic ppm_events prog_events psspc_magic_states
-  psspc_synthesis qec_events service_model shot_count source_branch verification_scope zhou_model)
+  psspc_synthesis service_model shot_count source_branch verification_scope zhou_model)
  (libraries contract_walk zarith yojson formalrv_compile))
 
 (executable
@@ -45,7 +45,7 @@
 (test
  (name source_events_cases)
  (modules source_events_cases)
- (libraries finite_service_sensitivity formalrv_compile))
+ (libraries finite_service_sensitivity formalrv_compile qec_unit_events))
 
 (test
  (name layer_walk_cases)
