@@ -11,7 +11,7 @@ open Expand_premise
 
 let report (name : string) ~(callee : string) ~(caller : string) sites bands (held : Address_range.range list)
     =
-  let pretty (base, low, high) = Printf.sprintf "data[%s + %d .. %d]" (pp base) low high in
+  let pretty (first, width) = Printf.sprintf "data[%s + 0 .. %d]" (pp first) width in
   Printf.eprintf
     "[sysc] premise %s: call of `%s` in `%s`: %d data qubits held (%s), %d record bands written\n%!" name
     callee caller (List.length sites)
@@ -26,12 +26,8 @@ let operation (program : Call_footprint.program) (name : string) ~(caller : stri
   let held = Address_range.joined found.data in
   if held = [] then
     refuse "premise call `%s`: the callee touches no data qubit, so the operation has no site" what;
-  let sites_of (base, low, high) =
-    List.init (high - low + 1) (fun i -> QD (fold (Add (base, Lit (low + i)))))
-  in
-  let band_of (base, low, high) =
-    BQ (Rec, Polynomial_forms.simplify (Sub (Add (base, Lit low), frame)), Lit (high - low + 1))
-  in
+  let sites_of (first, width) = List.init (width + 1) (fun i -> QD (fold (Add (first, Lit i)))) in
+  let band_of (first, width) = BQ (Rec, Polynomial_forms.simplify (Sub (first, frame)), Lit (width + 1)) in
   let sites = List.concat_map sites_of held in
   let bands = List.map band_of (Address_range.joined found.records) in
   premise_noted name;

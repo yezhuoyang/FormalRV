@@ -35,35 +35,57 @@ let extremes (loops : loop list) (e : idx) : (idx * idx, string) result =
   in
   go [] [] loops
 
-(* A sum of numbers times terms, and a number, where a truncated difference is taken as a true one. *)
-module Terms = Map.Make (String)
-
-let rec terms (e : idx) : int Terms.t * int =
-  let plus = Terms.union (fun _ p q -> Some (p + q)) in
+(* The terms of a sum with their factors, and its number. A truncated difference is one term. *)
+let rec sum (e : idx) : (idx * int) list * int =
   match fold e with
-  | Lit c -> (Terms.empty, c)
-  | Var v -> (Terms.singleton v 1, 0)
+  | Lit c -> ([], c)
   | Add (a, b) ->
-      let x, c = terms a and y, d = terms b in
-      (plus x y, c + d)
-  | Sub (a, b) ->
-      let x, c = terms a and y, d = terms b in
-      (plus x (Terms.map Int.neg y), c - d)
+      let x, c = sum a and y, d = sum b in
+      (x @ y, c + d)
   | Mul (Lit k, x) | Mul (x, Lit k) ->
-      let y, c = terms x in
-      (Terms.map (fun j -> k * j) y, k * c)
-  | x -> (Terms.singleton ("(" ^ pp x ^ ")") 1, 0)
+      let terms, c = sum x in
+      (List.map (fun (t, j) -> (t, k * j)) terms, k * c)
+  | t -> ([ (t, 1) ], 0)
 
-(** [high] less [low] as a number, when they differ by one with every truncated difference taken as a true one
-    (the addresses of several families, `(rv_database + k - 1280)*625`). A truncated difference grows by at
-    most what its minuend grows by, so the range of this width from the true [low] covers every value. *)
+let gathered (terms : (idx * int) list) : (idx * int) list =
+  let add terms (t, k) =
+    (t, k + Option.value ~default:0 (List.assoc_opt t terms)) :: List.remove_assoc t terms
+  in
+  List.filter (fun (_, k) -> k <> 0) (List.fold_left add [] terms)
+
+(* The least and the largest that [x] less [y] can be, as integers, whatever their variables are. [None]: their forms
+   do not say. Equal terms cancel; what is left are truncated differences, compared by their parts. *)
+let rec difference (x : idx) (y : idx) : (int * int) option =
+  let x, c = sum x and y, d = sum y in
+  let rec pair (least, largest) = function
+    | [] -> Some (least, largest)
+    | (t, k) :: rest ->
+        let partner (t', k') = if k' = -k then Option.map (fun b -> (t', b)) (of_truncated t t') else None in
+        Option.bind (List.find_map partner rest) (fun (t', (low, high)) ->
+            pair
+              (least + min (k * low) (k * high), largest + max (k * low) (k * high))
+              (List.remove_assoc t' rest))
+  in
+  pair (c - d, c - d) (gathered (x @ List.map (fun (t, k) -> (t, -k)) y))
+
+(* Of two terms, one of them a truncated difference at least: cut off at 0, two numbers are at most as far apart as
+   before, and on the same side of each other. *)
+and of_truncated (t : idx) (t' : idx) : (int * int) option =
+  let parts = function Sub (a, b) -> (a, b) | a -> (a, Lit 0) in
+  match (t, t') with
+  | Sub _, _ | _, Sub _ -> (
+      let (a, b), (a', b') = (parts t, parts t') in
+      match (difference a a', difference b b') with
+      | Some (low, high), Some (low', high') -> Some (min 0 (low - high'), max 0 (high - low'))
+      | _ -> None)
+  | _ -> None
+
+let difference (x : idx) (y : idx) = difference (Polynomial_forms.simplify x) (Polynomial_forms.simplify y)
+
+(** The most that [high] can be above [low], where that is a number (the addresses of several families,
+    `(rv_database + k - 1280)*625`). *)
 let span (high : idx) (low : idx) : int option =
-  match Polynomial_forms.simplify (Sub (high, low)) with
-  | Lit w -> Some w
-  | _ ->
-      let x, c = terms high and y, d = terms low in
-      let nonzero = Terms.filter (fun _ k -> k <> 0) in
-      if Terms.equal ( = ) (nonzero x) (nonzero y) && c >= d then Some (c - d) else None
+  match difference high low with Some (_, most) when most >= 0 -> Some most | _ -> None
 
 (* A literal bound of [e] from its form, whatever its variables: a truncated difference is at most its minuend, a
    remainder below its divisor, a table's entry at most its largest. *)
@@ -99,11 +121,15 @@ let of_loop (loops : loop list) ({ start; past; _ } as loop : loop) : (loop, idx
           | _ -> { loop with start; past })
         (extreme fst start)
 
-(** A range: its base, and the least and the largest number beside it. *)
-type range = idx * int * int
+(** Whether a loop has no trip, whatever its variables are. *)
+let never_runs (loop : loop) : bool = Polynomial_forms.simplify (Sub (loop.past, loop.start)) = Lit 0
 
-(** Ranges, one for the addresses that differ by a number alone. *)
-type set = (string, range) Hashtbl.t
+(** A range: its first address, and how far its last is beyond. *)
+type range = idx * int
+
+(** Ranges, one for the addresses that differ by a number alone: the address without its number, and the least
+    and the largest number. *)
+type set = (string, idx * int * int) Hashtbl.t
 
 let empty () : set = Hashtbl.create 16
 
@@ -119,19 +145,17 @@ let add (set : set) (low : idx) (width : int) : unit =
   in
   Hashtbl.replace set signature range
 
-(** The ranges of [set], those whose starts differ by a number (`span`) joined into one, so that no two ranges
-    of an operation overlap unseen. *)
+(** The ranges of [set]. Two are one where the start of the second is at or after the first's by at most a
+    number, so that no two ranges of an operation overlap unseen. *)
 let joined (set : set) : range list =
-  let join ranges ((base, low, high) : range) =
-    let start = Polynomial_forms.simplify (Add (base, Lit low)) and width = high - low in
-    let rec go = function
-      | [] -> [ (start, 0, width) ]
-      | (base, a, b) :: rest -> (
-          match (span start base, span base start) with
-          | Some d, _ -> (base, min a d, max b (d + width)) :: rest
-          | None, Some d -> (start, 0, max width (d + b)) :: rest
-          | None, None -> (base, a, b) :: go rest)
-    in
-    go ranges
+  let rec join (start, width) = function
+    | [] -> [ (start, width) ]
+    | (first, width') :: rest -> (
+        match difference start first with
+        | Some (least, most) when least >= 0 -> (first, max width' (most + width)) :: rest
+        | Some (least, most) when most <= 0 -> (start, max width (width' - least)) :: rest
+        | _ -> (first, width') :: join (start, width) rest)
   in
-  List.sort compare (List.of_seq (Hashtbl.to_seq set)) |> List.map snd |> List.fold_left join []
+  let ranges = List.map snd (List.sort compare (List.of_seq (Hashtbl.to_seq set))) in
+  let range (base, low, high) = (Polynomial_forms.simplify (Add (base, Lit low)), high - low) in
+  List.fold_left (fun joined r -> join (range r) joined) [] ranges
