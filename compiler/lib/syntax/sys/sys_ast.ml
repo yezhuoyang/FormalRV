@@ -500,6 +500,20 @@ let declared_step (v : string) (per : idx) = mentions v per || clock_has_sum per
 
 let mk_seq a b = match (a, b) with Skip, x -> x | x, Skip -> x | x, y -> Seq (x, y)
 let seq_all ps = List.fold_left mk_seq Skip ps
+let site_indices (s : site) : idx list = s.sidx :: Option.to_list s.shi
+let band_indices (b : rec_band) : idx list = [ b.rbase; b.rlen ]
+
+(** The indices of an operation's kind, each with the name that is bound in it alone: the step of a parity. *)
+let kind_indices : opkind -> (string option * idx) list = function
+  | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate | PauliFrameTable | Premise _
+    ->
+      []
+  | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> [ (None, n) ]
+  | DecodeSyndromeInput (a, b) | IdleExtract (a, b) -> [ (None, a); (None, b) ]
+  | DecodeSyndromeStreamed (a, b, c) -> [ (None, a); (None, b); (None, c) ]
+  | PpmRotate r -> [ (None, r.pexp); (None, r.pmagic); (None, r.prounds); (None, r.pbits) ]
+  | ParityRecord (v, n, mask, bands, bits) ->
+      (None, n) :: (None, bits) :: List.map (fun e -> (Some v, e)) (mask :: List.concat_map band_indices bands)
 
 (* Map numeric fields without changing names, registers, ownership or control.
    Callers introducing private variables must establish capture freedom first. *)
