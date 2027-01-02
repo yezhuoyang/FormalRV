@@ -3,9 +3,6 @@
 176 compiler/analysis/system_sensitivity/export_attribution.ml ge2021
 227 compiler/analysis/system_sensitivity/export_attribution.ml gidney2025
 187 compiler/analysis/system_sensitivity/hierarchical_runtime/frame_checks.ml check_frames
-257 compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml qec
-172 compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml qppm
-160 compiler/analysis/system_sensitivity/hierarchical_runtime/source_cells.ml verify_cells
 163 compiler/analysis/system_sensitivity/pinnacle_symbolic.ml lower_symbolic_data
 220 compiler/analysis/system_sensitivity/ppm_events.ml ppm_extract
 194 compiler/analysis/system_sensitivity/ppm_events.ml template_stream

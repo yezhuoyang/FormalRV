@@ -228,6 +228,7 @@ let rec calls ?(scope = []) p : Formal_roles.call list =
   | ForRange (v, _, _, b) -> calls ~scope:(v :: scope) b
   | _ -> List.concat_map (calls ~scope) (subprograms p)
 
+let rec has_call = function Call _ -> true | p -> List.exists has_call (subprograms p)
 let rec has_loop = function ForRange _ -> true | p -> List.exists has_loop (subprograms p)
 
 let statements p =

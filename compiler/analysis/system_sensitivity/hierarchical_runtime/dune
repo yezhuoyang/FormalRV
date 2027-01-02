@@ -2,8 +2,8 @@
  (name hierarchical_runtime)
  (wrapped false)
  (modules
-  frame_checks gap_floor guard_writes guards_around layer_runtime longest_path plan_contents plan_records plan_walk
-  relative_frontier runtime_spec runtime_store runtime_units shared_results source_cells
+  frame_checks gap_floor guard_writes guards_around longest_path plan_contents plan_records plan_walk
+  relative_frontier runtime_spec runtime_store shared_results
   unit_application unit_certificates unit_entry unit_finish unit_forms unit_schedule walk_buffers
   walk_progress)
  (libraries runtime_plans finite_service_sensitivity formalrv_compile zarith yojson str))

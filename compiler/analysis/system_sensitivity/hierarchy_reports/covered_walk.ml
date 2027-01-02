@@ -61,8 +61,8 @@ let prog ?cache run =
       run.spec.timed
   in
   let result =
-    Layer_runtime.prog ?cache ?wide_parity:(wide_parity run) ~decompose:run.spec.decompose
-      ~split:run.spec.split ~lp:run.walk ~services:run.services ~macros ~point:run.point ~arrays:run.arrays
+    Prog_runtime.run ?cache ?wide_parity:(wide_parity run) ~decompose:run.spec.decompose ~split:run.spec.split
+      ~lp:run.walk ~services:run.services ~macros ~point:run.point ~arrays:run.arrays
       ~unknown_tables:run.unknown_tables
       (Stage_inputs.as_compiled (Prog.parse_file run.program_text))
   in
@@ -83,7 +83,7 @@ let prog ?cache run =
 
 let qppm ?cache run =
   let result =
-    Layer_runtime.qppm ?cache ?wide_parity:(wide_parity run)
+    Qppm_runtime.run ?cache ?wide_parity:(wide_parity run)
       ~free_table_indices:(walks run "free-table-indices") ?one_record:(Runtime_spec.one_record run.spec)
       ~decompose:run.spec.decompose ~split:run.spec.split ~lp:run.walk ~services:run.services
       ~timed:(List.map fst run.spec.timed) ~point:run.point ~arrays:run.arrays
@@ -118,7 +118,7 @@ let qec ?cache run =
   let census = source_toffolis run in
   let toffolis = qec_toffolis run ~census file in
   let result =
-    Layer_runtime.qec ?cache ?wide_parity:(wide_parity run) ~wide_inputs:(walks run "wide-inputs")
+    Qec_runtime.run ?cache ?wide_parity:(wide_parity run) ~wide_inputs:(walks run "wide-inputs")
       ~decompose:run.spec.decompose ~loop_runs:(walks run "loop-runs")
       ~shared_calls:(walks run "shared-calls") ~lp:run.walk ~services:run.services
       ~timed:(List.map fst run.spec.timed) ~point:run.point ~arrays:run.arrays
