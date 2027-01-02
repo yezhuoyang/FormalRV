@@ -11,12 +11,7 @@ type t = {
 }
 
 let calls (t : t) (gadget : string) : locals list = Table_lists.find t.instances gadget
-
-let rec callees : prog -> string list = function
-  | Skip | Stmt _ -> []
-  | Seq (a, b) -> callees a @ callees b
-  | ForRange (_, _, _, b) | Guard (_, b) -> callees b
-  | Call (n, _) -> [ n ]
+let callees (p : prog) : string list = List.map fst (Qec_ast.calls p)
 
 (* every gadget that a body may call, itself or through its callees *)
 let reach (file : qec_file) (p : prog) : string list =

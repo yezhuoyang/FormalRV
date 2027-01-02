@@ -25,7 +25,7 @@ let () =
   check "a copy has its source's requires facts" (Code_layout.origin_of "h__Cold" = "h");
   let r = Lower_passes.compile ~layout:clone_layout surface (clone_src "  h(1) @ id()\n  h(5) @ id()\n") in
   check "the cloned program lowers without drops"
-    (r.Rules1.refusals = [] && r.unresolved = [] && drops_lost r.drops = 0);
+    (r.Rules1.refusals = [] && r.unresolved = [] && Drops.lost r.drops = 0);
   let fam_of name =
     List.concat_map
       (fun (g : Qec_ast.gadget) ->
@@ -56,7 +56,7 @@ let () =
       (clone_src ~gadgets:(g_h ^ g_outer) "  outer(1) @ id()\n  outer(5) @ id()\n")
   in
   check "the chain lowers without drops"
-    (rc.Rules1.refusals = [] && rc.unresolved = [] && drops_lost rc.drops = 0);
+    (rc.Rules1.refusals = [] && rc.unresolved = [] && Drops.lost rc.drops = 0);
   (* a loop whose wires straddle two families inside one call is not cloned and is still refused *)
   let straddle, slog = cloned_of ~gadgets:g_pair "  span(2) @ id()\n" in
   check "a straddling call gets no clone (and a gadget whose operands each place themselves needs none)"
@@ -98,7 +98,7 @@ let () =
     (free_pl "h" = Data_footprint.Free);
   check "a gadget with data wires called unshifted stays Global" (free_pl "pair" = Data_footprint.Global);
   let free_r = Lower_passes.compile ~layout:lit_two surface free_src in
-  check "the Free closure compiles" (free_r.Rules1.refusals = [] && drops_lost free_r.Rules1.drops = 0);
+  check "the Free closure compiles" (free_r.Rules1.refusals = [] && Drops.lost free_r.Rules1.drops = 0);
   (* the composition disagrees with the callee's own footprint: a call skipped for its arity *)
   let odd =
     Qppm_parse.parse_file

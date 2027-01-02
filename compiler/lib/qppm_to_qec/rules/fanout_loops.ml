@@ -10,7 +10,7 @@ open Fused_fanout
 open Transversal_rules
 
 (* One parity bit for each trip, from [first] up, that copies the record the trip's guard reads. *)
-let copied_records (c : ctx) ~(first : idx) v lo hi (pred : gpred) (read : csite) : prog * drops =
+let copied_records (c : ctx) ~(first : idx) v lo hi (pred : gpred) (read : csite) : prog * Drops.t =
   let scoped = { c with c_binders = (v, of_gexpr lo, of_gexpr hi) :: c.c_binders } in
   let source, drops = of_csite scoped read in
   let bit = fold (Add (first, Sub (Var v, of_gexpr lo))) in
@@ -24,7 +24,7 @@ let copied_records (c : ctx) ~(first : idx) v lo hi (pred : gpred) (read : csite
 
 (* `record-fanout`: each trip computes the record that guards its CNOT.  The parities of all trips come first
    and select the targets of one fan-out. *)
-let of_records ~(lower : lower) (c : ctx) (n : int) v lo hi body : (prog * drops * int) option =
+let of_records ~(lower : lower) (c : ctx) (n : int) v lo hi body : (prog * Drops.t * int) option =
   match if !record_fanout_enabled && c.code.Code.k = 1 then record_row v body else None with
   | None -> None
   | Some (parity, control, target) ->
@@ -46,7 +46,7 @@ let of_records ~(lower : lower) (c : ctx) (n : int) v lo hi body : (prog * drops
 
 (* `fuse-fanout`: the trips whose parameter condition holds.  That the targets are distinct, and none the
    control, is required of the source and kept as an obligation. *)
-let of_condition (c : ctx) (n : int) v lo hi body : (prog * drops * int) option =
+let of_condition (c : ctx) (n : int) v lo hi body : (prog * Drops.t * int) option =
   match body with
   | Ite (pred, body, Nop) when !fuse_fanout_enabled -> (
       match fanout_target v body with
@@ -59,8 +59,8 @@ let of_condition (c : ctx) (n : int) v lo hi body : (prog * drops * int) option 
             | Some ghz -> ghz
             | None -> lower_fanout c v lo hi pred control target
           in
-          Some (fan, drops_zero, n))
+          Some (fan, Drops.zero, n))
   | _ -> None
 
-let lower ~(lower : lower) (c : ctx) (n : int) v lo hi body : (prog * drops * int) option =
+let lower ~(lower : lower) (c : ctx) (n : int) v lo hi body : (prog * Drops.t * int) option =
   match of_records ~lower c n v lo hi body with Some fan -> Some fan | None -> of_condition c n v lo hi body

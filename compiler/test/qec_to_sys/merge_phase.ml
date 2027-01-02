@@ -59,7 +59,7 @@ let prepare ~phase yoked =
   cell := phase;
   Fun.protect ~finally:(fun () -> cell := was) @@ fun () ->
   let r = Qec_lowering.compile_with Qec_lowering.Chain ~layout surface src in
-  check "the layout lowers without drops" (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0);
+  check "the layout lowers without drops" (r.Rules1.refusals = [] && Drops.lost r.Rules1.drops = 0);
   Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file
 
 let compile text =

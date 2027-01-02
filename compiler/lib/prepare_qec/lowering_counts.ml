@@ -65,8 +65,8 @@ let say_rules () =
 
 (* A gadget that is refused, an operation that is lost and a record without a writer each end the compile. *)
 let check_complete (lowered : Rules1.result) =
-  if Qec_ast.drops_lost lowered.drops <> 0 || lowered.drops.anc_unprepared <> 0 then
-    failwith ("incomplete lowering: " ^ Qec_ast.drops_report lowered.drops);
+  if Drops.lost lowered.drops <> 0 || lowered.drops.anc_unprepared <> 0 then
+    failwith ("incomplete lowering: " ^ Drops.report lowered.drops);
   if lowered.unresolved <> [] then failwith ("unresolved record producers: " ^ names lowered.unresolved)
 
 let check (lowering : Qec_lowering.lowering) (report : Qppm_specialize.report) (lowered : Rules1.result) =

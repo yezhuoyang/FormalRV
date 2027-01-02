@@ -11,7 +11,7 @@ type lowered = {
   lname : string;
   lsummary : Call_summary.t;
   lbody : prog;
-  ldrops : drops;
+  ldrops : Drops.t;
       (** The outcomes this gadget produces, in its own names. A caller instantiates them with the call's
           arguments and its own record base, so a later read in the caller resolves to the band the callee
           actually wrote. Invisible to the artifact: `lowered` is a private OCaml record; nothing in
@@ -42,7 +42,7 @@ let recursive_stub (contract : Recursive_contract.t) ~data_family ~ancilla_famil
            (Gexpr.fold widths.source <> Gexpr.Lit 0))
         widths;
     lbody = Skip;
-    ldrops = drops_zero;
+    ldrops = Drops.zero;
     lself_rank = Some (Recursive_contract.rank contract);
     lrecursion = None;
     lcmap =
@@ -99,7 +99,7 @@ type lowering_plan = {
   after : plan_state;
   serial_before : int;
   serial_after : int;
-  losses : drops;
+  losses : Drops.t;
   children : lowering_plan list;
   loop_pitch : Recursive_contract.resources option;
   callee : lowered option;

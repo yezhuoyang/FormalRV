@@ -244,7 +244,7 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
               | _ -> scan tl)
           | _ -> []
         in
-        scan (flatten body)
+        scan (items body)
       end
     in
     (* what stands for a window written alone: the joint window at the first loop's, nothing at the second's *)
@@ -313,7 +313,7 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
           | _ -> (
               let b = rw b in
               match (number lo, number hi) with
-              | Some l, Some h -> cut_reader v l h (flatten b) moved
+              | Some l, Some h -> cut_reader v l h (items b) moved
               | _ -> ForRange (v, lo, hi, b)))
       | p -> map_bodies rw p
     in
@@ -338,7 +338,7 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
           | x :: rest -> rw x :: tops rest
           | [] -> []
         in
-        seq (tops (flatten body))
+        seq (tops (items body))
     in
     Some
       ( out,

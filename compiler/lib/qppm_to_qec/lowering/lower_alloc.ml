@@ -33,15 +33,15 @@ let inside_loop loop run =
   Local_plan.loops_around := loop :: outer;
   Fun.protect ~finally:(fun () -> Local_plan.loops_around := outer) run
 
-let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
+let rec lower (st : state) (n : int) (p : L.prog) : prog * Drops.t * int =
   match p with
-  | L.Skip | L.Dead -> (Skip, drops_zero, n)
+  | L.Skip | L.Dead -> (Skip, Drops.zero, n)
   | L.Stop e -> raise e
   | L.Seq (a, b) ->
       (* A-Seq *)
       let pa, da, n1 = lower st n a in
       let pb, db, n2 = lower st n1 b in
-      (mk_seq pa pb, drops_add da db, n2)
+      (mk_seq pa pb, Drops.add da db, n2)
   | L.For { label; v; lo = lo'; hi = hi'; body } ->
       (* A-For *)
       let sub =
@@ -134,7 +134,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
           st.blk_next <- cy.blk_next;
           let gv = Printf.sprintf "rv_g%d" n in
           let ev = Printf.sprintf "rv_e%d" n in
-          (mk_seq (ForRange (gv, Lit 0, g, px)) (ForRange (ev, Lit 0, not_i g, py)), drops_add dx dy, n2))
+          (mk_seq (ForRange (gv, Lit 0, g, px)) (ForRange (ev, Lit 0, not_i g, py)), Drops.add dx dy, n2))
   | L.When (r, body) ->
       (* A-When *)
       let sel = selector st r in
@@ -172,11 +172,11 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
   | L.Leaf (L.CondFrame (r, ops)) ->
       (* A-Read *)
       let sel = selector st r in
-      (Stmt (CondFrame ([ sel ], List.map (operand st) ops)), drops_zero, n)
+      (Stmt (CondFrame ([ sel ], List.map (operand st) ops)), Drops.zero, n)
   | L.Leaf (L.CondFrameNot (r, ops)) ->
       (* A-ReadNot *)
       let sel = negate (selector st r) in
-      (Stmt (CondFrame ([ sel ], List.map (operand st) ops)), drops_zero, n)
+      (Stmt (CondFrame ([ sel ], List.map (operand st) ops)), Drops.zero, n)
   | L.Leaf (L.RowFan { ctrl; binder = v; lo; hi; targ; parity; copy }) ->
       (* A-RowFan *)
       (* R1's `record-fanout` rule: the parities from the record cursor, one bit a trip, then the
@@ -197,7 +197,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
                   Stmt
                     (ParityRec ("rv_rowbit", Lit 1, pred, [ sel ], { lo = bit; hi = fold (Add (bit, Lit 1)) }))
                 ),
-              drops_zero,
+              Drops.zero,
               n )
         | None, None -> assert false
       in
@@ -214,7 +214,7 @@ let rec lower (st : state) (n : int) (p : L.prog) : prog * drops * int =
       let q, d = leaf_rule st leaf in
       (q, d, n)
 
-and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
+and leaf_rule (st : state) (leaf : L.leaf) : prog * Drops.t =
   match leaf with
   | L.Refused (e, after) ->
       List.iter (fun o -> ignore (operand st o)) after;
@@ -227,11 +227,11 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       let body, bits = cover_measure st data cover rows in
       let slot = slot_or_raise slot in
       Hashtbl.replace st.tables.leaves label (bits, st.depth);
-      (store dst keep slot (SelBits (CRec, bits, st.depth)) body, drops_zero)
+      (store dst keep slot (SelBits (CRec, bits, st.depth)) body, Drops.zero)
   | L.Measure { label; operands; dst; slot; store = keep; commuting; mixed } ->
       (* A-Measure *)
       let tgt = List.map (operand st) operands in
-      let dr = if mixed then { drops_zero with mixed_axis = 1 } else drops_zero in
+      let dr = if mixed then { Drops.zero with Drops.mixed_axis = 1 } else Drops.zero in
       let protocol =
         match st.layout with
         | None -> Local_plan.measurement_protocol ~code:st.code ~commuting tgt
@@ -253,7 +253,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       let plan = Local_plan.preparation ~start:(cursors st) ~source:slot species in
       Hashtbl.replace st.tables.preps label (Local_plan.preparation_bindings plan, st.depth);
       set_cursors st (Local_plan.preparation_finish plan);
-      (Local_plan.preparation_body plan, drops_zero)
+      (Local_plan.preparation_body plan, Drops.zero)
   | L.Rotate r ->
       (* A-Rotate *)
       let axis = List.map (operand st) r.axis in
@@ -273,11 +273,11 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
                rbits = { lo = cl; hi = ch };
                rrounds = Lit (Code.rounds st.code);
              }),
-        drops_zero )
-  | L.Frame ops -> (Stmt (Frame (List.map (operand st) ops)), drops_zero) (* A-Frame *)
+        Drops.zero )
+  | L.Frame ops -> (Stmt (Frame (List.map (operand st) ops)), Drops.zero) (* A-Frame *)
   | L.BlockFrame (neg, ops) ->
       (* A-BlockFrame *)
-      (Stmt (CliffordFrame { cfneg = neg; cfaxis = List.map (operand st) ops }), drops_zero)
+      (Stmt (CliffordFrame { cfneg = neg; cfaxis = List.map (operand st) ops }), Drops.zero)
   | L.Readout { label; operand = op; dst; slot; store = keep; width = _; reset = true }
     when let f = operand st op in
          f.lkind = Qppm_ast.X
@@ -296,7 +296,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       ( store dst keep slot
           (SelBits (CRec, bits, st.depth))
           (seq_all [ body; mz; Stmt (CondFrame ([ z ], [ f ])) ]),
-        drops_zero )
+        Drops.zero )
   | L.Readout { label; operand = op; dst; slot; store = keep; width; reset } ->
       (* A-Readout *)
       let port = operand st op in
@@ -310,16 +310,16 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       ( store dst keep slot sel
           (seq_all
              ([ Stmt (MeasLogical (port, bits)) ] @ again @ [ Stmt (Decode (Lit 1, Some (CRec, bits))) ])),
-        drops_zero )
+        Drops.zero )
   | L.Fused { gate = _; ctrl; targs } -> (
       (* A-Fused *)
       let cf = operand st ctrl and tfs = List.map (operand st) targs in
       match transversal_cx st cf tfs with
-      | Some p -> (p, drops_zero) (* `transversal-cx` *)
+      | Some p -> (p, Drops.zero) (* `transversal-cx` *)
       | None -> (
           match if cf.lkind = Qppm_ast.Z && cf.lsel = None then coverable st tfs else None with
-          | Some (data, cover) -> (cover_fused st data cover cf tfs, drops_zero) (* `cover-gates`, L2 *)
-          | None -> (fused_block st cf tfs, drops_zero)))
+          | Some (data, cover) -> (cover_fused st data cover cf tfs, Drops.zero) (* `cover-gates`, L2 *)
+          | None -> (fused_block st cf tfs, Drops.zero)))
   | L.Ccz { za; zb; zc } ->
       (* A-Ccz *)
       (* R1 [lower_ccz]: |CCZ> on three fresh logical-ancilla blocks x y z; M(Z_a Z_x) -> ma,
@@ -370,7 +370,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
             Guard ([ ma ], Stmt (CondFrame ([ mc ], [ fb ])));
             Guard ([ mb ], Stmt (CondFrame ([ mc ], [ fa ])));
           ],
-        drops_zero )
+        Drops.zero )
   | L.Fan { ctrl; binder; lo; hi; mask; targ } -> (
       (* A-Fan *)
       let cf = operand st ctrl and tf = operand st targ in
@@ -391,8 +391,8 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
         else None
       with
       | Some (first, data, chain) ->
-          (cover_fan st data chain first cf fam, drops_zero) (* `cover-fanout`, D *)
-      | None -> (fan_block st cf binder lo hi mask tf, drops_zero))
+          (cover_fan st data chain first cf fam, Drops.zero) (* `cover-fanout`, D *)
+      | None -> (fan_block st cf binder lo hi mask tf, Drops.zero))
   | L.Had { targ } ->
       (* A-Had *)
       (* R1 [lower_h]: |+> on a fresh logical-ancilla block x; M(X_q Z_x) -> m1; M(Z_q) -> m2;
@@ -463,7 +463,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
             Stmt (CondFrame ([ m2 ], [ zq ]));
             Stmt (CondFrame ([ m3 ], [ zq ]));
           ],
-        drops_zero )
+        Drops.zero )
   | L.Parity { label; binder = v; count = n'; src; src_site; mask; dst; slot; store = keep } ->
       let sel = selector st src in
       (* A-Parity *)
@@ -486,7 +486,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       Hashtbl.replace st.tables.leaves label (bits, st.depth);
       let mask = match mask with Ok m -> m | Error e -> raise e in
       let bound = SelBits (CRec, bits, st.depth) in
-      (store dst keep slot bound (Stmt (ParityRec (v, n', mask, [ sel ], bits))), drops_zero)
+      (store dst keep slot bound (Stmt (ParityRec (v, n', mask, [ sel ], bits))), Drops.zero)
   | L.CondFrame _ | L.CondFrameNot _ | L.RowFan _ -> assert false (* handled in [lower] *)
 
 (** A unit's start: zero cursors in its own frame. *)

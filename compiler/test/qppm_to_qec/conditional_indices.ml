@@ -28,7 +28,7 @@ let () =
   let source = Qppm_parse.parse_file input in
   let result = Rules1.compile (Code.of_name "surface" 1) source in
   require "no refused or lost operations"
-    (result.refusals = [] && result.unresolved = [] && Qec_ast.drops_lost result.drops = 0);
+    (result.refusals = [] && result.unresolved = [] && Drops.lost result.drops = 0);
   let rotation =
     Qppm_parse.parse_file (Artifact_io.read_file "../fixtures/translation/ConditionalRotation.qppm")
   in
@@ -39,5 +39,5 @@ let () =
   | _ -> failwith "conditional rotation was not parsed");
   let result = Rules1.compile (Code.of_name "surface" 1) rotation in
   require "conditional rotation lowering"
-    (result.refusals = [] && result.unresolved = [] && Qec_ast.drops_lost result.drops = 0);
+    (result.refusals = [] && result.unresolved = [] && Drops.lost result.drops = 0);
   print_endline "conditional indices: identifier boundaries, arithmetic, and R1 compilation checked"

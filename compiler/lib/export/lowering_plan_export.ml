@@ -32,7 +32,7 @@ let port_export = function
       node "prepared" [ idx source; idx patch; nat depth ]
   | UncertainPort (source, reason) -> node "uncertain" [ option idx source; string reason ]
 
-let losses (d : Qec_ast.drops) =
+let losses (d : Drops.t) =
   record
     [
       ("mixedAxis", nat d.mixed_axis);
@@ -541,7 +541,7 @@ let compiled ~files ~compact ~namespace source_text =
   let result = Rules1.compile ~plans:(fun owner p -> roots := (owner, p) :: !roots) code source in
   if
     result.refusals <> [] || result.unresolved <> [] || result.drops.anc_unprepared <> 0
-    || Qec_ast.drops_lost result.drops <> 0
+    || Drops.lost result.drops <> 0
   then failwith "lowering has refusals, unresolved producers, unprepared ports or lost operations";
   let qec_text =
     Qec_print.render result.file ^ "\n" ^ Qec_print.counts_pretty (Qec_print.count_file result.file) ^ "\n"

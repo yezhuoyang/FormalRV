@@ -94,7 +94,7 @@ let () =
   let path_factors body =
     let r = Lower_passes.compile ~layout:path_layout surface (path_src body) in
     check "a path-sensitive loop lowers without drops"
-      (r.Rules1.refusals = [] && r.unresolved = [] && drops_lost r.drops = 0);
+      (r.Rules1.refusals = [] && r.unresolved = [] && Drops.lost r.drops = 0);
     List.concat_map
       (fun (g : Qec_ast.gadget) ->
         List.map

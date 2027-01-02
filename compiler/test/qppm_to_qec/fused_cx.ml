@@ -15,13 +15,7 @@ let with_rules rules f =
 let count name expected actual =
   if expected <> actual then fail "%s: expected %d, found %d" name expected actual
 
-let rec statements = function
-  | Qec_ast.Skip | Qec_ast.Call _ -> []
-  | Qec_ast.Stmt s -> [ s ]
-  | Qec_ast.Seq (a, b) -> statements a @ statements b
-  | Qec_ast.ForRange (_, _, _, p) | Qec_ast.Guard (_, p) -> statements p
-
-let number f (qec : Qec_ast.qec_file) = List.length (List.filter f (statements qec.body))
+let number f (qec : Qec_ast.qec_file) = List.length (List.filter f (Qec_ast.statements qec.body))
 let is_magic state = function Qec_ast.Magic (s, _, _) -> s = state | _ -> false
 
 let trivial : Code.block =
@@ -321,7 +315,7 @@ let fresh_record body =
         | Qec_ast.MergeOp (_, Some m) -> max last (hi m.mout)
         | Qec_ast.MeasLogical (_, b) | Qec_ast.ParityRec (_, _, _, _, b) -> max last (hi b)
         | _ -> last)
-      0 (statements body)
+      0 (Qec_ast.statements body)
 
 (* One box after a teleport of its carry: MAJ of (0, 1, 2) with wire 0 moved to wire 4 first. *)
 let check_box_ahead () =
@@ -331,7 +325,7 @@ let check_box_ahead () =
   | [ carry; box ] ->
       count "fused Toffolis" 1 !Fused_toffoli.fused_toffoli_count;
       let whole = Qec_ast.Seq (carry, box) in
-      let own = Spacelike.flatten box in
+      let own = Qec_ast.items box in
       let ahead =
         Spacelike.rewrite ~hoisted:(fun p -> List.memq p own) ~fresh_bits:(fresh_record whole) whole
       in
@@ -339,7 +333,7 @@ let check_box_ahead () =
         match
           List.find_index
             (function Qec_ast.MergeOp (t, _) -> List.exists target t | _ -> false)
-            (statements ahead)
+            (Qec_ast.statements ahead)
         with
         | Some i -> i
         | None -> fail "the rewritten trip has no %s" name
@@ -368,7 +362,7 @@ let check_two_boxes () =
   | [ _; out; second; _ ] as parts ->
       count "fused Toffolis" 2 !Fused_toffoli.fused_toffoli_count;
       let whole = Spacelike.seq_of parts in
-      let own = Spacelike.flatten second and bell = List.hd (Spacelike.flatten out) in
+      let own = Qec_ast.items second and bell = List.hd (Qec_ast.items out) in
       let ahead defer_frames =
         Spacelike.rewrite
           ~hoisted:(fun p -> List.memq p own)
@@ -380,7 +374,7 @@ let check_two_boxes () =
         not
           (List.exists
              (function Qec_ast.ParityRec (_, _, _, _ :: _ :: _, _) -> true | _ -> false)
-             (statements deferred))
+             (Qec_ast.statements deferred))
       then fail "the deferred frames use no product of records";
       let check name body =
         check_runs ~runs:3 ~spare:3 name (program 8 body) 5 [ meaning (circuit (maj 0 1 2 @ maj 2 3 4)) ]

@@ -56,7 +56,7 @@ let () =
     | _ -> false);
   let sym = Lower_passes.compile ~layout:sym_layout surface sym_src in
   check "the symbolic layout compiles without drops"
-    (sym.refusals = [] && drops_lost sym.drops = 0 && sym.unresolved = []);
+    (sym.refusals = [] && Drops.lost sym.drops = 0 && sym.unresolved = []);
   let sym_out = Qec_print.render sym.file in
   let sym_qec = Qec_text_input.parse sym_out in
   check "symbolic QEC text round trip" (Qec_print.render sym_qec = sym_out);

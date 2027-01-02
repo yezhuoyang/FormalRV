@@ -35,7 +35,7 @@ let qec ~(test : string) ~(wires : int) (source : string) : string =
   let layout = Code_layout.parse ~declared:[] (Printf.sprintf "Hot surface d=3 wires=[0, %d)\n" wires) in
   let surface = Code.resolve ~declared:[] "surface" 3 in
   let r = Qec_lowering.compile_with Qec_lowering.Chain ~layout surface src in
-  if not (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0) then
+  if not (r.Rules1.refusals = [] && Drops.lost r.Rules1.drops = 0) then
     fail test "the program lowers without drops";
   Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file
 

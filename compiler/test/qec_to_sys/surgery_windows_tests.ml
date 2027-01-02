@@ -206,12 +206,6 @@ let authored_graph_test () =
     (fun lowering ->
       let result, log = native_run ~source:selected_source lowering native_decls Fun.id in
       let reader = List.find (fun (g : gadget) -> g.gname = "readLater") result.file.gadgets in
-      let rec statements = function
-        | Stmt s -> [ s ]
-        | Seq (a, b) -> statements a @ statements b
-        | ForRange (_, _, _, b) | Guard (_, b) -> statements b
-        | _ -> []
-      in
       let ss = statements reader.gbody in
       check "selected Pauli reads the kept source cell across a graph producer call"
         (List.exists
@@ -260,12 +254,6 @@ let authored_graph_test () =
     (fun lowering ->
       let result, log = native_run ~source:private_source lowering native_decls Fun.id in
       let file = result.Rules1.file in
-      let rec statements = function
-        | Stmt s -> [ s ]
-        | Seq (a, b) -> statements a @ statements b
-        | ForRange (_, _, _, b) | Guard (_, b) -> statements b
-        | _ -> []
-      in
       let ss = List.concat_map (fun (g : gadget) -> statements g.gbody) file.gadgets in
       check "private logical-port readout selects one fixed graph without residue dispatch"
         (List.exists
@@ -358,7 +346,7 @@ let authored_graph_test () =
   in
   let shifted = shift_rec (Gexpr.Lit 30) 1 (shift_syn (Gexpr.Lit 20) 1 (shift_anc (Gexpr.Lit 10) body)) in
   let bshift n (b : band) = { lo = Gexpr.Add (Gexpr.Lit n, b.lo); hi = Gexpr.Add (Gexpr.Lit n, b.hi) } in
-  let items = Window_operands.flatten shifted in
+  let items = Qec_ast.items shifted in
   check "graph allocation and decoder bands relocate in their own namespaces"
     (List.exists
        (function Stmt (Surgery s) -> s.sanc = bshift 10 one && s.sout = bshift 30 one | _ -> false)
@@ -392,7 +380,7 @@ let authored_graph_test () =
     (fun depth ->
       let moved = shift_lanc (Gexpr.Lit 10) 1 (port_body depth) in
       let expected = if depth > 1 then Gexpr.Add (Gexpr.Lit 10, Gexpr.Lit 3) else Gexpr.Lit 3 in
-      let ss = Window_operands.flatten moved in
+      let ss = Qec_ast.items moved in
       check "logical-port surgery target, slot and split share the producer depth"
         (List.exists
            (function

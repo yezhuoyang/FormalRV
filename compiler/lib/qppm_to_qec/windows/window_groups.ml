@@ -469,13 +469,6 @@ let ordered_in_trip lo hi (x : effects option) (y : effects option) : bool =
 (* The groups of a trip by what they are: 1 a group that acts on a data wire and is not a frame update; 2 a group on
    fresh blocks and bands alone (their allocation, delivery and preparation, the measurements between them); 3
    frame updates. *)
-let rec frames_only (p : prog) : bool =
-  match p with
-  | Stmt (Frame _ | CondFrame _) | Skip -> true
-  | Seq (a, b) -> frames_only a && frames_only b
-  | Guard (_, b) -> frames_only b
-  | _ -> false
-
 let rec fresh_only (p : prog) : bool =
   match p with
   | Stmt (Alloc (ALogical, _) | Magic _ | PrepState (_, PFresh _)) | Skip -> true

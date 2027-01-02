@@ -354,12 +354,6 @@ let () =
   check "Toffoli with XCX on its target equals CCX on every branch" (protocol true);
   check "and without the frame Z_c^(ma mb) it does not" (not (protocol ~drop_frame:true false));
   (* the lowering: R1 with fuse-ccz / fuse-toffoli and transversal-gates *)
-  let rec stmts = function
-    | Qec_ast.Stmt s -> [ s ]
-    | Qec_ast.Seq (a, b) -> stmts a @ stmts b
-    | Qec_ast.Guard (_, p) | Qec_ast.ForRange (_, _, _, p) -> stmts p
-    | _ -> []
-  in
   let tv_gates p =
     List.sort compare
       (List.filter_map
@@ -368,7 +362,7 @@ let () =
                Some
                  (x.tgate ^ " " ^ String.concat " " (List.map (fun (f : Qec_ast.lfactor) -> f.lfam) x.tblocks))
            | _ -> None)
-         (stmts p))
+         (Qec_ast.statements p))
   in
   let lower_r1 flags on src =
     List.iter (fun f -> f := true) flags;
@@ -388,7 +382,7 @@ let () =
       (Ppmc.ccz_rots_sym (Gexpr.Lit 0) (Gexpr.Lit 1) (Gexpr.Lit 2))
   in
   let q = lower_r1 [ Fused_ccz.fuse_ccz_enabled ] true ccz_src in
-  let count f p = List.length (List.filter f (stmts p)) in
+  let count f p = List.length (List.filter f (Qec_ast.statements p)) in
   check "the CCZ core: three ports by transversal CX, three CZ corrections by transversal CZ"
     (tv_gates q
     = [

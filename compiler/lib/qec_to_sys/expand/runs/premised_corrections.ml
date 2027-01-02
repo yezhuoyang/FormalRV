@@ -28,19 +28,15 @@ let rec corrections (items : Qec_ast.prog list) =
           let run, after = corrections rest in
           (c :: run, after))
 
-let rec merge_factors : Qec_ast.prog -> Qec_ast.lfactor list = function
-  | Stmt (MergeOp (target, Some _)) -> target
-  | Seq (a, b) -> merge_factors a @ merge_factors b
-  | ForRange (_, _, _, b) | Guard (_, b) -> merge_factors b
-  | _ -> []
+let merge_factors : Qec_ast.prog -> Qec_ast.lfactor list =
+  Qec_ast.collect (function Stmt (MergeOp (target, Some _)) -> target | _ -> [])
 
 (* The records that a body writes: the outcomes of its merges and its logical readouts. *)
-let rec written : Qec_ast.prog -> band list = function
-  | Stmt (MergeOp (_, Some m)) -> [ qband m.mout ]
-  | Stmt (MeasLogical (_, b)) -> [ qband b ]
-  | Seq (a, b) -> written a @ written b
-  | ForRange (_, _, _, b) | Guard (_, b) -> written b
-  | _ -> []
+let written : Qec_ast.prog -> band list =
+  Qec_ast.collect (function
+    | Stmt (MergeOp (_, Some m)) -> [ qband m.mout ]
+    | Stmt (MeasLogical (_, b)) -> [ qband b ]
+    | _ -> [])
 
 (* One factor for each data block that the bodies merge. *)
 let data_blocks bodies : Qec_ast.lfactor list =

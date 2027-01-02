@@ -64,7 +64,7 @@ type lowered = {
   name : string;
   summary : Call_summary.t;
   body : prog;
-  drops : drops;
+  drops : Drops.t;
   exports : Lower_ssa.export list;
   ports : Lower_ssa.port_export list;
   recursion : Recursive_contract.report option;
@@ -99,7 +99,7 @@ let recursion_stub (c : Lowering_context.ctx) (plan : Recursive_contract.t) (wid
            ~logical_family:c.lanc_band.fam)
         widths;
     self_rank = Some (Recursive_contract.rank plan);
-    drops = drops_zero;
+    drops = Drops.zero;
     band_of = none;
     patch_of = none;
   }

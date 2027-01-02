@@ -49,9 +49,7 @@ let lower label lowering file =
   let r = Qec_lowering.compile_with lowering code file in
   check
     (label ^ ": lowering has no unresolved or lost operations")
-    (r.Rules1.refusals = [] && r.unresolved = []
-    && Qec_ast.drops_lost r.drops = 0
-    && r.drops.anc_unprepared = 0);
+    (r.Rules1.refusals = [] && r.unresolved = [] && Drops.lost r.drops = 0 && r.drops.anc_unprepared = 0);
   r.file
 
 let expanded (file : Qec_ast.qec_file) =
@@ -344,9 +342,7 @@ let () =
     (fun lowering ->
       let r = Qec_lowering.compile_with lowering code wrapped.file in
       check "actual QEC lowering succeeds"
-        (r.Rules1.refusals = [] && r.unresolved = []
-        && Qec_ast.drops_lost r.drops = 0
-        && r.drops.anc_unprepared = 0);
+        (r.Rules1.refusals = [] && r.unresolved = [] && Drops.lost r.drops = 0 && r.drops.anc_unprepared = 0);
       let file, _ = Qec_requires.attach ~source:wrapped.source r.file in
       let entry = List.find (fun (g : Qec_ast.gadget) -> g.gname = wrapped.entry) file.gadgets in
       let expected = List.assoc "program" (Requires.of_qppm_text source) in

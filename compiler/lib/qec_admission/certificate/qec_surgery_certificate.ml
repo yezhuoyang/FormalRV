@@ -141,14 +141,8 @@ let check_statements ?(syms = [])
     (systems : (string * (surgery_system * ((int * string) list * (int * (int * int) list) list))) list)
     (parts : (string * part_view) list) (body : prog) =
   let open_ = Hashtbl.create 4 and geom = Hashtbl.create 4 and extracted = Hashtbl.create 4 in
-  let rec walk = function
-    | Skip -> ()
-    | Seq (a, b) ->
-        walk a;
-        walk b
-    | ForRange (_, _, _, b) | Guard (_, b) -> walk b
-    | Call _ -> ()
-    | Stmt (Surgery x) ->
+  let statement = function
+    | Surgery x ->
         let sys, (slots, products) =
           match List.assoc_opt x.sys systems with
           | Some v -> v
@@ -288,7 +282,7 @@ let check_statements ?(syms = [])
         let slot_views = List.map (fun (_, p) -> List.assoc p parts) slots in
         Hashtbl.replace geom x.wname (x.sanc, rows, sys, slot_views);
         Hashtbl.replace open_ x.wname (Array.to_list xproducts, anc, `Open)
-    | Stmt (ExtractSurgery (w, rounds, using, syn)) -> (
+    | ExtractSurgery (w, rounds, using, syn) -> (
         match Hashtbl.find_opt open_ w with
         | Some (ps, anc, `Open) ->
             (* A-T3, extraction: one check qubit per merged row, disjoint from the window's ancilla band, and
@@ -319,7 +313,7 @@ let check_statements ?(syms = [])
             Hashtbl.replace extracted w (rounds, syn);
             Hashtbl.replace open_ w (ps, anc, `Extracted)
         | _ -> refuse "extract surgery `%s` without an open surgery of that name" w)
-    | Stmt (Decode (r, Some (CSyn, b))) ->
+    | Decode (r, Some (CSyn, b)) ->
         (* A-T4: the outcome parities read decoded values, so the window's syndrome band is decoded, over the
            extraction's rounds, between the extraction and the split *)
         let same a b = fold (Sub (a, b)) = Lit 0 && fold (Sub (b, a)) = Lit 0 in
@@ -334,7 +328,7 @@ let check_statements ?(syms = [])
                 Hashtbl.replace open_ w (ps, anc, `Decoded)
             | _ -> ())
           extracted
-    | Stmt (SplitSurgery (ps, pf, w, b)) -> (
+    | SplitSurgery (ps, pf, w, b) -> (
         let ps =
           try surgery_products ~products:ps ~pfam:pf with Refused m -> refuse "split of `%s`: %s" w m
         in
@@ -347,9 +341,9 @@ let check_statements ?(syms = [])
             Hashtbl.remove open_ w
         | Some (_, _, `Open) -> refuse "split of `%s` before its extraction" w
         | _ -> refuse "split of `%s` without an open surgery" w)
-    | Stmt _ -> ()
+    | _ -> ()
   in
-  walk body;
+  List.iter statement (statements body);
   Hashtbl.iter (fun w _ -> refuse "surgery `%s` is never split" w) open_
 
 let validate (f : qec_file) : (unit, string) result =

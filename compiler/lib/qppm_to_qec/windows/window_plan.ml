@@ -3,7 +3,6 @@
 open Gexpr
 open Qec_ast
 open Window_affine
-open Window_operands
 open Window_groups
 open Window_shapes
 
@@ -77,7 +76,7 @@ type plan = {
 }
 
 let plan_loop env depth v lo hi (body : prog) : plan option =
-  let items = flatten body in
+  let items = items body in
   let note m =
     if diag then
       env.log <- Printf.sprintf "no window: %s: loop %s in [%d,%d): %s" env.unit_name v lo hi m :: env.log

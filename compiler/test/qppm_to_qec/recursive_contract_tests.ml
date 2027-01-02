@@ -171,7 +171,7 @@ let () =
       in
       let result = Rules1.compile (Code.of_name "surface" 1) input in
       require "constant-span recursion has no lowering loss"
-        (result.refusals = [] && result.unresolved = [] && Qec_ast.drops_lost result.drops = 0);
+        (result.refusals = [] && result.unresolved = [] && Drops.lost result.drops = 0);
       match result.recursion_contracts with
       | [ report ] -> require "symbolic endpoints use their constant span" (report.children = children)
       | _ -> failwith "missing constant-span recursion report")

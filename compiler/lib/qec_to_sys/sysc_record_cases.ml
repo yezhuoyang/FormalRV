@@ -15,7 +15,6 @@ open Sysc_ir
 let count = ref 0
 let prefix = "rv_rcase"
 let reset () = count := 0
-let rec flat = function Seq (a, b) -> flat a @ flat b | Skip -> [] | p -> [ p ]
 let rebuild = function [] -> Skip | x :: r -> List.fold_left (fun a b -> Seq (a, b)) x r
 
 let rec apply (p : prog) : prog =
@@ -35,4 +34,4 @@ let rec apply (p : prog) : prog =
     | x :: rest -> map_bodies apply x :: go rest
     | [] -> []
   in
-  match p with Seq _ -> rebuild (go (flat p)) | _ -> ( match go [ p ] with [ x ] -> x | xs -> rebuild xs)
+  match p with Seq _ -> rebuild (go (items p)) | _ -> ( match go [ p ] with [ x ] -> x | xs -> rebuild xs)

@@ -30,7 +30,7 @@ let port_of_callee (c : ctx) bindings ~(ancillas : idx) (port : aexport) : aexpo
       PreparedPort (actual source, fold (Add (ancillas, actual patch)), c.depth)
   | UncertainPort (source, why) -> UncertainPort (Option.map actual source, why)
 
-let call_of (c : ctx) (callee : lowered) (name : string) (actuals : idx list) : prog * drops =
+let call_of (c : ctx) (callee : lowered) (name : string) (actuals : idx list) : prog * Drops.t =
   let invocation =
     try
       Call_summary.instantiate ~source_base:c.src_base ~actuals ~data_base:c.wire_off
@@ -48,7 +48,7 @@ let call_of (c : ctx) (callee : lowered) (name : string) (actuals : idx list) : 
 (* The inverse of a gadget is a gadget of its own, under its own name.  A gadget that did not lower gives its
    own reason. *)
 let lower (c : ctx) (declared : string list) (lg : lenv) (name : string) (arguments : Gexpr.expr list) :
-    prog * drops =
+    prog * Drops.t =
   if c.layout <> None && fold c.wire_off <> Lit 0 then
     refuse "mapped gadget calls require the fixed global wire layout; shifted calls need specialization";
   let actuals = List.map of_gexpr arguments in
