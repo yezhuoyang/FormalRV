@@ -262,7 +262,9 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
                        match (pa.per.(i), pb.per.(j)) with
                        | Some (pra, _, rounds, mva), Some (prb, _, _, mvb) -> (
                            match
-                             List.find_opt (fun (w' : win) -> w'.wblk = w.wblk) (singles_of env prb mvb)
+                             List.find_opt
+                               (fun (w' : win) -> w'.wblk = w.wblk)
+                               (Window_runs.singles_of env prb mvb)
                            with
                            | Some w' ->
                                let p = joint_one env cur rounds [ (pra, mva, w, va); (prb, mvb, w', vb) ] in
