@@ -58,7 +58,7 @@ observables, the distance search and the statistics.
 | Unrolling into timed operations | `sys_expand.ml` |
 | Noise profiles and their rates | `noise_profile.ml`, `pauli_lindblad.ml` |
 | Records, detectors, observables | `record_tracker.ml`, on the stabilizer simulator `Sysc_stab` |
-| Timeline, noise and Stim text | `noisy_circuit.ml` |
+| Timeline, noise and Stim text | `noisy_circuit.ml`, and a module for each part of the circuit in `circuit/` |
 | Experiments | `memory_harness.ml`, `program_harness.ml` |
 | Distance, contexts, rates | `dem_distance.ml`, `context_census.ml`, `ler_fit.ml` |
 
