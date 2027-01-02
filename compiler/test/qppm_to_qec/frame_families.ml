@@ -288,7 +288,7 @@ let () =
   let off', _ = Pbc_frame.apply_generated ~families:false fam in
   check "families off: the same rewrite" (off = off')
 
-(* ── across gadgets (Pbc_frame.across through the QPPM pass), T and CCZ under a frame, piecewise wires ── *)
+(* ── across gadgets (Frame_contracts.across through the QPPM pass), T and CCZ under a frame, piecewise wires ── *)
 
 let gadget name params body = { gname = name; gparams = params; gbody = body }
 

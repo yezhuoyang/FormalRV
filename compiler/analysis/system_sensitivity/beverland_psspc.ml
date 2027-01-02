@@ -41,7 +41,7 @@ let transform ?(preconditions = []) ?(scoped_synthesis = false) ?(data_axis_synt
   let jones_sites = ref 0 in
   let report = ref Frame_quarters.empty_report and remaining = ref [] and boundaries = ref [] in
   let cumulative = ref Frame_quarters.empty_report and passes = ref [] in
-  (* One body's frame pass; `frame-contracts` and `frame-entries` are Pbc_frame.across.  A copy ([copy]) is one
+  (* One body's frame pass; `frame-contracts` and `frame-entries` are Frame_contracts.across.  A copy ([copy]) is one
      pass from its entry frame, counted in no report. *)
   let body ~name ~copy ~crossing ~export ~initial p =
     Compile_profile.stage ("PSSPC.frame." ^ name) (fun () ->
@@ -57,7 +57,7 @@ let transform ?(preconditions = []) ?(scoped_synthesis = false) ?(data_axis_synt
             | None, _ ->
                 Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls ~call_transport
                   ~unroll:frame_unroll ~frame_loops ~families:frame_families p
-            | Some (c : Pbc_frame.crossing), Some _ ->
+            | Some (c : Frame_contracts.crossing), Some _ ->
                 Pbc_frame.apply_generated ~distinct ~bounds ~rotation_calls:delegation.calls ~call_transport
                   ~unroll:frame_unroll ~import:c.import ~export:piece ~entry:c.entry ~initial ~frame_loops
                   ~families:frame_families p
@@ -115,8 +115,8 @@ let transform ?(preconditions = []) ?(scoped_synthesis = false) ?(data_axis_synt
     body ~name ~copy ~crossing ~export ~initial p
   in
   let crossed =
-    Pbc_frame.across ~contracts:frame_contracts ~entries:frame_entries ~gadgets:delegation.delegated.gadgets
-      ~pass
+    Frame_contracts.across ~contracts:frame_contracts ~entries:frame_entries
+      ~gadgets:delegation.delegated.gadgets ~pass
       (List.map (fun g -> (g.gname, g.gbody)) delegation.delegated.gadgets
       @ Option.fold ~none:[] ~some:(fun b -> [ ("program", b) ]) delegation.delegated.prog_body)
   in
