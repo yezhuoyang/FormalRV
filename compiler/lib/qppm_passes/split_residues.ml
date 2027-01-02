@@ -157,16 +157,8 @@ let rec simp (facts : facts) (e : expr) : expr =
       | Lit k when k >= 2 && k <= max_modulus -> (
           match residue facts k a' with Some r -> Lit r | None -> Mod (a', b'))
       | _ -> Mod (a', b'))
-  | Add (a, b) -> Add (s a, s b)
-  | Sub (a, b) -> Sub (s a, s b)
-  | Mul (a, b) -> Mul (s a, s b)
-  | Pow (a, b) -> Pow (s a, s b)
-  | Div (a, b) -> Div (s a, s b)
-  | Arr (n, a) -> Arr (n, s a)
-  | TableMax (n, a) -> TableMax (n, s a)
-  | IfLt (a, b, c, d) -> IfLt (s a, s b, s c, s d)
-  | RecBand (a, b, c) -> RecBand (s a, s b, s c)
   | Sum (v, n, body) -> Sum (v, s n, simp (List.remove_assoc v facts) body)
+  | _ -> map_children s e
 
 (* substitute and fold; an expression the substitution makes overflow (a literal 2^2086 in a copy made at the
    paper point) keeps its formals: the facts hold at every call of the copy, so it is the same value *)

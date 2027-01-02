@@ -276,29 +276,13 @@ let rec canon_uncached (e : expr) : expr =
         let nm = Printf.sprintf "#sum%d" (List.length !sums) in
         sums := (nm, Sum (v, canon bd, canon b)) :: !sums;
         Var nm
-    | Add (a, b) -> Add (abstract a, abstract b)
-    | Sub (a, b) -> Sub (abstract a, abstract b)
-    | Mul (a, b) -> Mul (abstract a, abstract b)
-    | Pow (a, b) -> Pow (abstract a, abstract b)
-    | Div (a, b) -> Div (abstract a, abstract b)
-    | Mod (a, b) -> Mod (abstract a, abstract b)
-    | Arr (n, i) -> Arr (n, abstract i)
-    | TableMax (n, b) -> TableMax (n, abstract b)
-    | IfLt (x, y, a, b) -> IfLt (abstract x, abstract y, abstract a, abstract b)
-    | (Lit _ | Var _ | RecBand _) as x -> x
+    | RecBand _ as x -> x
+    | x -> map_children abstract x
   in
   let rec restore = function
     | Var nm when List.mem_assoc nm !sums -> List.assoc nm !sums
-    | Add (a, b) -> Add (restore a, restore b)
-    | Sub (a, b) -> Sub (restore a, restore b)
-    | Mul (a, b) -> Mul (restore a, restore b)
-    | Pow (a, b) -> Pow (restore a, restore b)
-    | Div (a, b) -> Div (restore a, restore b)
-    | Mod (a, b) -> Mod (restore a, restore b)
-    | Arr (n, i) -> Arr (n, restore i)
-    | TableMax (n, b) -> TableMax (n, restore b)
-    | IfLt (x, y, a, b) -> IfLt (restore x, restore y, restore a, restore b)
-    | (Lit _ | Var _ | Sum _ | RecBand _) as x -> x
+    | RecBand _ as x -> x
+    | x -> map_children restore x
   in
   match enc (abstract e) with
   | exception Refused _ -> e

@@ -783,17 +783,8 @@ let rec subst_cond (env : (string * idx) list) (e : idx) : idx =
   let go = subst_cond env in
   match e with
   | Var v -> ( match List.assoc_opt v env with Some r -> r | None -> e)
-  | Lit _ -> e
-  | Add (a, b) -> Add (go a, go b)
-  | Sub (a, b) -> Sub (go a, go b)
-  | Mul (a, b) -> Mul (go a, go b)
-  | Pow (a, b) -> Pow (go a, go b)
-  | Div (a, b) -> Div (go a, go b)
-  | Mod (a, b) -> Mod (go a, go b)
-  | Arr (n, x) -> Arr (n, go x)
-  | TableMax (n, x) -> TableMax (n, go x)
-  | IfLt (a, b, x, y) -> IfLt (go a, go b, go x, go y)
-  | RecBand _ | Sum _ -> e
+  | RecBand _ -> e
+  | _ -> map_children go e
 
 let by_trip_facts_rn ~binders (decide : hyps:(idx * idx) list -> rn:(idx -> idx) -> bool) =
   (* a bound with a conditional (IfLt) stays as it is: `Nat_inequality` splits it *)

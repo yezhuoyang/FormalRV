@@ -246,14 +246,7 @@ let quotient_abstract () : idx -> idx =
     | Div (a, (Lit _ as b)) -> Div (go a, b)
     | Div (Lit 0, _) -> Lit 0 (* 0/d = 0 (Lean `Nat.zero_div`) *)
     | Div _ -> Var (name e)
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | Pow (a, b) -> Pow (go a, go b)
-    | TableMax (t, b) -> TableMax (t, go b)
-    | Arr (t, j) -> Arr (t, go j)
-    | e -> e
+    | e -> map_children go e
   in
   fun e -> go (fold e)
 

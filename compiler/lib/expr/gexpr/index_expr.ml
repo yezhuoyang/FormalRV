@@ -58,6 +58,22 @@ let children : expr -> expr list = function
   | Arr (_, a) | TableMax (_, a) -> [ a ]
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) -> [ a; b ]
 
+(** [e] with [f] applied to each of its direct subexpressions. A bounded sum is returned as it is: its body is
+    under a binder, so a caller that enters it says so. *)
+let map_children (f : expr -> expr) (e : expr) : expr =
+  match e with
+  | Lit _ | Var _ | Sum _ -> e
+  | Arr (t, a) -> Arr (t, f a)
+  | TableMax (t, a) -> TableMax (t, f a)
+  | Add (a, b) -> Add (f a, f b)
+  | Sub (a, b) -> Sub (f a, f b)
+  | Mul (a, b) -> Mul (f a, f b)
+  | Pow (a, b) -> Pow (f a, f b)
+  | Div (a, b) -> Div (f a, f b)
+  | Mod (a, b) -> Mod (f a, f b)
+  | IfLt (x, y, a, b) -> IfLt (f x, f y, f a, f b)
+  | RecBand (lo, hi, stride) -> RecBand (f lo, f hi, f stride)
+
 (* Index arithmetic denotes naturals. Refuse a compile-time or witness calculation
    that cannot be represented; wrapping would change the circuit being emitted. *)
 let refuse_result x op y =
@@ -236,23 +252,12 @@ let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
 
 let rec of_gexpr (e : gexpr) : idx =
   match e with
-  | Var v -> Var v
-  | Lit n -> Lit n
-  | Add (a, b) -> Add (of_gexpr a, of_gexpr b)
-  | Sub (a, b) -> Sub (of_gexpr a, of_gexpr b)
-  | Mul (a, b) -> Mul (of_gexpr a, of_gexpr b)
-  | Pow (a, b) -> Pow (of_gexpr a, of_gexpr b)
   (* ifLt x y a b = [x<y]*a + (1-[x<y])*b. The guard appears twice;
      nested guards can therefore grow printed syntax exponentially. *)
   | IfLt (x, y, a, b) ->
       let x' = of_gexpr x and y' = of_gexpr y in
       let g = lt_i x' y' in
       Add (Mul (g, of_gexpr a), Mul (not_i (lt_i x' y'), of_gexpr b))
-  (* Division, remainder, and table reads preserve the expression structure. *)
-  | Div (a, b) -> Div (of_gexpr a, of_gexpr b)
-  | Mod (a, b) -> Mod (of_gexpr a, of_gexpr b)
-  | Arr (name, e) -> Arr (name, of_gexpr e)
-  | TableMax (name, e) -> TableMax (name, of_gexpr e)
   (* Runtime record bands and bounded resource sums have no index image.
      Neither may be replaced by zero or by an unjustified trip-count product. *)
   | RecBand (_, _, _) ->
@@ -266,6 +271,8 @@ let rec of_gexpr (e : gexpr) : idx =
          sum has no image in `IdxExpr` (lit|var|add|sub|mul|pow|div|mod|arr), and collapsing one to its body \
          or to `trips * body` is exactly the capture defect the arm exists to retire"
         v
+  (* Arithmetic and table reads keep their structure. *)
+  | _ -> map_children of_gexpr e
 
 and of_gpred (p : gpred) : idx =
   match p with

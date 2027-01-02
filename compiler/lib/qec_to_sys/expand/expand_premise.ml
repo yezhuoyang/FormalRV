@@ -189,23 +189,14 @@ let span (high : idx) (low : idx) : int option =
 
 (* [e] with every read of a listing table (`Sys_ast.listing_tables`, `rvCatLayers`) at a literal index as its value *)
 let rec tables_in (e : idx) : idx =
-  let r = tables_in in
   match e with
-  | Lit _ | Var _ -> e
-  | Add (a, b) -> Add (r a, r b)
-  | Sub (a, b) -> Sub (r a, r b)
-  | Mul (a, b) -> Mul (r a, r b)
-  | Pow (a, b) -> Pow (r a, r b)
-  | Div (a, b) -> Div (r a, r b)
-  | Mod (a, b) -> Mod (r a, r b)
   | Arr (n, i) -> (
-      let i = fold (r i) in
+      let i = fold (tables_in i) in
       match (i, Hashtbl.find_opt Sys_ast.listing_tables n) with
       | Lit k, Some tbl when k >= 0 && k < Array.length tbl -> Lit tbl.(k)
       | _ -> Arr (n, i))
-  | TableMax (n, b) -> TableMax (n, r b)
-  | IfLt (a, b, c, d) -> IfLt (r a, r b, r c, r d)
-  | RecBand _ | Sum _ -> e
+  | RecBand _ -> e
+  | _ -> map_children tables_in e
 
 (* a literal bound of [e] from its shape alone (a truncated difference is at most its minuend, a remainder below
    its divisor), whatever its variables: a presence loop's `1 - (…)` or `x % 2` *)

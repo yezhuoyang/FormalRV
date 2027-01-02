@@ -55,22 +55,13 @@ let apply ?(bindings = []) ?(calls_only = false) source =
     in
     let rec expr aliases = function
       | Var name as original -> Option.value ~default:original (List.assoc_opt name aliases)
-      | Lit _ as e -> e
-      | Add (a, b) -> Add (expr aliases a, expr aliases b)
-      | Sub (a, b) -> Sub (expr aliases a, expr aliases b)
-      | Mul (a, b) -> Mul (expr aliases a, expr aliases b)
-      | Div (a, b) -> Div (expr aliases a, expr aliases b)
-      | Mod (a, b) -> Mod (expr aliases a, expr aliases b)
-      | Pow (a, b) -> Pow (expr aliases a, expr aliases b)
       | Arr (name, index) ->
           if List.mem_assoc name globals then refuse "specialize: `%s` is used as a table" name;
           Arr (name, expr aliases index)
-      | IfLt (a, b, c, d) -> IfLt (expr aliases a, expr aliases b, expr aliases c, expr aliases d)
-      | RecBand (a, b, c) -> RecBand (expr aliases a, expr aliases b, expr aliases c)
       | Sum (name, hi, body) ->
           let renamed = fresh () in
           Sum (renamed, expr aliases hi, expr ((name, Var renamed) :: List.remove_assoc name aliases) body)
-      | TableMax (name, e) -> TableMax (name, expr aliases e)
+      | e -> map_children (expr aliases) e
     in
     let rec walk aliases p =
       let e = expr aliases in

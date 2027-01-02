@@ -181,17 +181,6 @@ let rec mentions_e (v : string) (e : gexpr) : bool =
 let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
   match e with
   | Var v -> ( match List.assoc_opt v s with Some x -> x | None -> e)
-  | Lit _ -> e
-  | Add (a, b) -> Add (subst_e s a, subst_e s b)
-  | Sub (a, b) -> Sub (subst_e s a, subst_e s b)
-  | Mul (a, b) -> Mul (subst_e s a, subst_e s b)
-  | Div (a, b) -> Div (subst_e s a, subst_e s b)
-  | Pow (a, b) -> Pow (subst_e s a, subst_e s b)
-  | Mod (a, b) -> Mod (subst_e s a, subst_e s b)
-  | Arr (n, i) -> Arr (n, subst_e s i)
-  | TableMax (n, i) -> TableMax (n, subst_e s i)
-  | IfLt (x, y, a, b) -> IfLt (subst_e s x, subst_e s y, subst_e s a, subst_e s b)
-  | RecBand (lo, hi, st) -> RecBand (subst_e s lo, subst_e s hi, subst_e s st)
   | Sum (v, bd, b) ->
       let inner = List.filter (fun (x, _) -> (not (String.equal x v)) && mentions_e x b) s in
       let read w = List.exists (fun (_, value) -> mentions_e w value) inner in
@@ -200,6 +189,7 @@ let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
         let w = fresh ("rv_" ^ v) in
         Sum (w, subst_e s bd, subst_e ((v, Var w) :: inner) b)
       else Sum (v, subst_e s bd, subst_e inner b)
+  | _ -> map_children (subst_e s) e
 
 (* Preserve unchanged immutable nodes: every P6 record address can then share
    its existing symbolic prefix. The rules and printed constructors are the
