@@ -27,7 +27,7 @@ open Qppm_ast
 module D = Data_footprint
 
 let table : (string, (idx * idx) list) Hashtbl.t = Hashtbl.create 16
-let facts_in table g = Option.value ~default:[] (Hashtbl.find_opt table g)
+let facts_in table g = Table_lists.find table g
 let facts_of (g : string) = facts_in table g
 
 (* `--opt site-bounds`: the candidates over ranges and last values, the calls that never run, the finite

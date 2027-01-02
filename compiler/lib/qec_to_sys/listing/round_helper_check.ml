@@ -111,9 +111,9 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
                   if c' <> c then
                     List.iter
                       (fun earlier -> if earlier <> owner then Hashtbl.replace before (earlier, owner) ())
-                      (Option.value ~default:[] (Hashtbl.find_opt seen (q.key, c'))))
+                      (Table_lists.find seen (q.key, c')))
                 [ 'X'; 'Y'; 'Z' ];
-              let l = Option.value ~default:[] (Hashtbl.find_opt seen (q.key, c)) in
+              let l = Table_lists.find seen (q.key, c) in
               if not (List.mem owner l) then Hashtbl.replace seen (q.key, c) (owner :: l)
             end)
           u.operands
@@ -131,7 +131,7 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
   Hashtbl.iter
     (fun (a, b) () ->
       Hashtbl.replace indeg b (1 + Hashtbl.find indeg b);
-      Hashtbl.replace succ a (b :: Option.value ~default:[] (Hashtbl.find_opt succ a)))
+      Table_lists.add succ a b)
     before;
   let ready = ref (List.filter (fun i -> Hashtbl.find indeg i = 0) ids) and done_ = ref 0 in
   while !ready <> [] do
@@ -143,7 +143,7 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
         let d = Hashtbl.find indeg b - 1 in
         Hashtbl.replace indeg b d;
         if d = 0 then ready := b :: !ready)
-      (Option.value ~default:[] (Hashtbl.find_opt succ i))
+      (Table_lists.find succ i)
   done;
   if !done_ <> List.length ids then
     refusal "%s: the checks' operations interleave in no order of the checks (non-commuting gates cross)" what;

@@ -48,9 +48,7 @@ let read_rounds unit_name check emitted =
     if Hashtbl.length found > 0 then check found;
     Hashtbl.reset found
   in
-  let contact cell site =
-    Hashtbl.replace found cell (site :: Option.value (Hashtbl.find_opt found cell) ~default:[])
-  in
+  let contact cell site = Table_lists.add found cell site in
   let rec walk ~top scope guard = function
     | Seq _ as p -> List.iter (walk ~top scope guard) (Sysc_ir.items p)
     | For (v, first, last, body) ->

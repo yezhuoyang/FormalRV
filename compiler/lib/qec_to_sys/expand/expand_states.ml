@@ -269,16 +269,13 @@ let expand_cover_fan (e : env) (gate : string) (cover : Qec_ast.lfactor) (fn : Q
       List.iteri
         (fun k label ->
           let mask = fold (subst_idx [ (fn.Qec_ast.fbinder, Lit (lo + k)) ] fn.Qec_ast.fmask) in
-          List.iter
-            (fun q ->
-              Hashtbl.replace holders q (mask :: Option.value ~default:[] (Hashtbl.find_opt holders q)))
-            (cover_sites dcode Qppm_ast.X label))
+          List.iter (fun q -> Table_lists.add holders q mask) (cover_sites dcode Qppm_ast.X label))
         labels;
       seq_all
         (List.map
            (fun (i, q) ->
              let present =
-               match List.rev (Option.value ~default:[] (Hashtbl.find_opt holders q)) with
+               match List.rev (Table_lists.find holders q) with
                | [] -> Lit 0
                | [ m ] -> m
                | m :: ms -> Mod (List.fold_left (fun a b -> Add (a, b)) m ms, Lit 2)

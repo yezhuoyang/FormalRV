@@ -207,9 +207,7 @@ let compare_bodies ?frame_bases ~(residual : (string * int) list) ~(name : strin
                     let ks = keys hs and kw = keys hw in
                     (* the runs of a resource in order, each run's operations sorted *)
                     let runs h k =
-                      List.rev_map
-                        (fun (l, items) -> (l, List.sort compare items))
-                        (Option.value ~default:[] (Hashtbl.find_opt h k))
+                      List.rev_map (fun (l, items) -> (l, List.sort compare items)) (Table_lists.find h k)
                     in
                     let differ =
                       List.find_map

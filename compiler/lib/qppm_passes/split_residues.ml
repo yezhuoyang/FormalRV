@@ -294,7 +294,7 @@ let rec fan_bounds (b : ast) : expr list =
 (* Relevance: (gadget, formal) -> moduli, a fixpoint over the call graph *)
 let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t =
   let rel = Hashtbl.create 32 in
-  let get g = Option.value ~default:[] (Hashtbl.find_opt rel g) in
+  let get g = Table_lists.find rel g in
   let add g x ks =
     let cur = get g in
     let old = Option.value ~default:[] (List.assoc_opt x cur) in
@@ -432,7 +432,7 @@ let apply (file : qppm_file) : qppm_file * string list =
       | _ -> f ()
     in
     let call_facts (env : facts) callee args : facts =
-      let relf = Option.value ~default:[] (Hashtbl.find_opt rel callee) in
+      let relf = Table_lists.find rel callee in
       match Hashtbl.find_opt by_name callee with
       | None -> []
       | Some c ->
@@ -548,7 +548,7 @@ let apply (file : qppm_file) : qppm_file * string list =
       List.sort_uniq compare
         (List.concat_map
            (fun (callee, args) ->
-             let relf = Option.value ~default:[] (Hashtbl.find_opt rel callee) in
+             let relf = Table_lists.find rel callee in
              match Hashtbl.find_opt by_name callee with
              | None -> []
              | Some c ->

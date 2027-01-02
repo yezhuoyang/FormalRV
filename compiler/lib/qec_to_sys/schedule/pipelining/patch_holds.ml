@@ -5,8 +5,6 @@ open Sysc_ir
 open Service_demand
 open Packed_items
 
-let add table key x = Hashtbl.replace table key (x :: Option.value ~default:[] (Hashtbl.find_opt table key))
-
 (* The times of the `patch` releases (or, [requests], requests) of each base among [xs], the base folded once, each list
    in the order of [xs] *)
 let release_times ?(requests = false) (xs : (item * int) list) : (idx, int list) Hashtbl.t =
@@ -14,8 +12,8 @@ let release_times ?(requests = false) (xs : (item * int) list) : (idx, int list)
   List.iter
     (fun (it, t) ->
       match it with
-      | SOp (ReqA (base, _, true), _) when requests -> add times (fold base) t
-      | SOp (RelA (base, _, true), _) when not requests -> add times (fold base) t
+      | SOp (ReqA (base, _, true), _) when requests -> Table_lists.add times (fold base) t
+      | SOp (RelA (base, _, true), _) when not requests -> Table_lists.add times (fold base) t
       | _ -> ())
     (List.rev xs);
   times
@@ -36,7 +34,7 @@ let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * 
             None
         | Some qubits ->
             let blocks = Integers.ceil_div qubits block in
-            let later = Option.value ~default:[] (Hashtbl.find_opt releases (fold base)) in
+            let later = Table_lists.find releases (fold base) in
             let until =
               match List.find_opt (fun u -> u >= t) later with
               | Some u -> u

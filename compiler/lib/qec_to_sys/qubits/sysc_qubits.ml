@@ -75,10 +75,7 @@ let derive (c : ctx) ~(roots : string list) ~(footprint : string -> Footprints.f
       | None -> ())
     roots;
   let boxes : (string, B.itv list list) Hashtbl.t = Hashtbl.create 64 in
-  Hashtbl.iter
-    (fun (name, box) _ ->
-      Hashtbl.replace boxes name (box :: Option.value ~default:[] (Hashtbl.find_opt boxes name)))
-    c.memo;
+  Hashtbl.iter (fun (name, box) _ -> Table_lists.add boxes name box) c.memo;
   (* 2. what the callers of a unit can lend it, callers first: what a caller holds when it
         calls, and what was lent to the caller.  A unit that calls itself lends each level
         what the levels above hold: its instances times what one level holds at the call. *)
@@ -91,7 +88,7 @@ let derive (c : ctx) ~(roots : string list) ~(footprint : string -> Footprints.f
       | Ok h ->
           List.iter
             (fun (callee, k) ->
-              let l = Option.value ~default:[] (Hashtbl.find_opt from_caller callee) in
+              let l = Table_lists.find from_caller callee in
               let k = max k (Option.value ~default:0 (List.assoc_opt name l)) in
               Hashtbl.replace from_caller callee ((name, k) :: List.remove_assoc name l))
             h.lends
@@ -102,7 +99,7 @@ let derive (c : ctx) ~(roots : string list) ~(footprint : string -> Footprints.f
     (fun (g : S.gadget) ->
       let name = g.S.gname in
       if Hashtbl.mem boxes name then begin
-        let callers = Option.value ~default:[] (Hashtbl.find_opt from_caller name) in
+        let callers = Table_lists.find from_caller name in
         let outside =
           List.fold_left
             (fun acc (caller, k) ->

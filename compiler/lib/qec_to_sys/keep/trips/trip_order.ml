@@ -70,9 +70,6 @@ type trips = {
   definite_only : bool;  (** an address was not read: only a definite conflict is listed *)
 }
 
-let add_to (h : ('k, 'a list) Hashtbl.t) (k : 'k) (a : 'a) : unit =
-  Hashtbl.replace h k (a :: Option.value ~default:[] (Hashtbl.find_opt h k))
-
 (* Each item's start and end from a base common to all of them; None when they differ in their
    symbolic terms or read the index. *)
 let relative_times (t : trips) : (int array * int array) option =
@@ -163,7 +160,7 @@ let next_trip_conflict (t : trips) : bool =
       (fun _ ->
         List.iter (fun (i, a) ->
             if a.exact && a.coef = 0 && a.sym_coef = None && a.patch = None && a.inner_coefs = [] then
-              add_to candidates a.key (i, a)))
+              Table_lists.add candidates a.key (i, a)))
       t.by_space;
     (* each item's end and next-trip start as linear forms, read once *)
     let form e =
@@ -265,7 +262,7 @@ let periodic rep (u : unit_reading) v lo hi per b : unit =
       Linear_bounds.with_facts ~ge:(two_run :: below_minuend) @@ fun () ->
       Linear_bounds.with_facts ~ge:(Own_facts.frame_forms u.unit_name) @@ fun () ->
       let by_space = Hashtbl.create 16 in
-      List.iteri (fun i it -> List.iter (fun a -> add_to by_space a.space (i, a)) it.accesses) items;
+      List.iteri (fun i it -> List.iter (fun a -> Table_lists.add by_space a.space (i, a)) it.accesses) items;
       compare_trips
         {
           rep;
@@ -304,6 +301,6 @@ let c6_trips ~(dur : S.op -> idx) (rep : report) (unit_name : string) (body : S.
     Linear_bounds.with_facts ~ge:(Own_facts.frame_forms unit_name) (fun () ->
         loops rep { unit_name; pre; dur } ~clocked body)
   in
-  let requires = Option.value ~default:[] (Hashtbl.find_opt Expand_env.unit_requires unit_name) in
+  let requires = Table_lists.find Expand_env.unit_requires unit_name in
   Conditional_facts.with_quantified (Conditional_facts.quantified_of requires) @@ fun () ->
   Linear_bounds.under_requires (Some requires) (framed (Linear_bounds.ge_pairs requires))

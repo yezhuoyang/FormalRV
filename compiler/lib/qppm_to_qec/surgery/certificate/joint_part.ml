@@ -63,9 +63,7 @@ let joint_code (slots : slot list) (ends : offsets) : Code.block =
 (* The bridge qubits on each new check, by slot and check. *)
 let bridges_on (system : surgery_system) : (int * int, int list) Hashtbl.t =
   let on = Hashtbl.create 64 in
-  let add bridge check =
-    Hashtbl.replace on check (bridge :: Option.value ~default:[] (Hashtbl.find_opt on check))
-  in
+  let add bridge check = Table_lists.add on check bridge in
   List.iter (function SrBridge (bridge, checks) -> List.iter (add bridge) checks | _ -> ()) system.srows;
   on
 
@@ -80,7 +78,7 @@ let joint_rows (slots : slot list) (ends : offsets) (system : surgery_system) : 
     List.mapi
       (fun check -> function
         | PrNew (negative, data, ancilla) ->
-            let bridges = Option.value ~default:[] (Hashtbl.find_opt on (i, check)) in
+            let bridges = Table_lists.find on (i, check) in
             PrNew
               ( negative,
                 Option.map (fun (letter, q) -> (letter, q + slot.at.data)) data,

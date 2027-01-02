@@ -40,7 +40,7 @@ let requires_of (env : t) (name : string) : facts =
    else
      List.concat_map
        (fun (x, v) -> [ (Var x, v); (v, Var x) ])
-       (Option.value ~default:[] (Hashtbl.find_opt (Lazy.force env.site_literals) name)))
+       (Table_lists.find (Lazy.force env.site_literals) name))
   @ List.concat_map
       (function { Requires.qvars = []; premise = []; disj = [ a ] } -> comparison a | _ -> [])
       (conjuncts env name)

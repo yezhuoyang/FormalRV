@@ -117,14 +117,13 @@ let window_units (al : Sysc_alloc.result) : unit =
             refuse "the call of `%s` in `%s` has %d arguments for %d formals" name caller (List.length args)
               (List.length callee.uformals)
         in
-        Hashtbl.replace unit_calls name
-          ((caller, bound, ranges) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
+        Table_lists.add unit_calls name (caller, bound, ranges)
     | _ -> ()
   in
   List.iter (fun (u : unit_) -> walk u.uname [] u.ubody) al.Sysc_alloc.aunits;
   Hashtbl.iter
     (fun name (wu : Window_slots.window_unit) ->
-      let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
+      let calls = Table_lists.find unit_calls name in
       let holds (a, b, k) =
         List.for_all
           (fun (caller, bound, ranges) ->

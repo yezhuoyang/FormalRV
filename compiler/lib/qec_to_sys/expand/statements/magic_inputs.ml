@@ -21,7 +21,7 @@ type clause = Qec_ast.magic_kind * Qec_ast.band
 (** The gadgets with clauses. *)
 let clauses : (string, clause list) Hashtbl.t = Hashtbl.create 8
 
-let clauses_of (gadget : string) : clause list = Option.value ~default:[] (Hashtbl.find_opt clauses gadget)
+let clauses_of (gadget : string) : clause list = Table_lists.find clauses gadget
 
 (** The clauses of a file's gadgets, in place of the last file's. *)
 let note_gadgets (gadgets : Qec_ast.gadget list) : unit =

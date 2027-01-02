@@ -10,8 +10,7 @@ type t = {
   unreached : (string, string) Hashtbl.t; (* a gadget whose calls are not all here, and why *)
 }
 
-let calls (t : t) (gadget : string) : locals list =
-  Option.value ~default:[] (Hashtbl.find_opt t.instances gadget)
+let calls (t : t) (gadget : string) : locals list = Table_lists.find t.instances gadget
 
 let rec callees : prog -> string list = function
   | Skip | Stmt _ -> []

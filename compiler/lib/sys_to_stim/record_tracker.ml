@@ -91,7 +91,7 @@ let in_span t ?(record = -1) (vs : int list) : bool =
         match Hashtbl.find_opt t.basis pivot with
         | Some row ->
             reduce (S.axor { S.c = false; vs } { S.c = false; vs = row }).vs
-              (Parity_sets.add combo (Option.value ~default:[] (Hashtbl.find_opt t.combo pivot)))
+              (Parity_sets.add combo (Table_lists.find t.combo pivot))
         | None ->
             Hashtbl.replace t.basis pivot vs;
             Hashtbl.replace t.combo pivot (Parity_sets.add combo (if record >= 0 then [ record ] else []));

@@ -43,7 +43,7 @@ let enter (name : string) : unit =
      | None -> []);
   binders_in_scope := [];
   Hashtbl.reset instantiated;
-  current_frames := Option.value ~default:[] (Hashtbl.find_opt frame_facts name)
+  current_frames := Table_lists.find frame_facts name
 
 (* [k] under the facts [ge] and the loop indices [terms]: first [ge], then the frame facts derived under them ([frames]),
    then the unit's quantified clauses at the indices in scope *)

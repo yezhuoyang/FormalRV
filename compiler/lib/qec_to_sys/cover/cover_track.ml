@@ -135,7 +135,7 @@ let listed (t : t) scope (o : S.op) =
           "%s: the schedule does not list the unit's operations in the unit's order (operation %d): the \
            check cannot place its covers"
           t.name t.ops;
-      List.iter (play t scope o) (Option.value ~default:[] (Hashtbl.find_opt r.ops t.ops)))
+      List.iter (play t scope o) (Table_lists.find r.ops t.ops))
     t.roles;
   t.ops <- t.ops + 1
 

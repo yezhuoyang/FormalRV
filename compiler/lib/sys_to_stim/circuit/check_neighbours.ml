@@ -24,7 +24,7 @@ let create () : t =
     neighbours = Hashtbl.create 1024;
   }
 
-let found table key = Option.value ~default:[] (Hashtbl.find_opt table key)
+let found table key = Table_lists.find table key
 let known (t : t) (role : int) : bool = Hashtbl.mem t.ladder role
 let ladder (t : t) (role : int) : name list = found t.ladder role
 

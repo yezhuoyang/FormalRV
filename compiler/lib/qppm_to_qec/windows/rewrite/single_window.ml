@@ -85,7 +85,7 @@ let write (c : t) (w : win) : prog =
   let shape = shape_of c.env c.pr.dfac.lkind order port in
   let name = Window_statements.new_name c.env shape ~windows:1 in
   let ports = if dummies = 0 then None else Some (Dummy_ports.take c w) in
-  let residuals = Option.value ~default:[] (Hashtbl.find_opt shape_extras shape.sys) in
+  let residuals = Table_lists.find shape_extras shape.sys in
   let bands =
     Window_statements.take_bands c.cur ~nrounds:c.nrounds shape
       ~outcomes:(outcomes c ~extra:(dummies + List.length residuals) w.wr1 w.wr2)
