@@ -188,6 +188,14 @@ let dyadic_abstract (es : idx list) : idx -> idx =
   List.iter (fun e -> ignore (go (fold e))) es;
   fun e -> go (fold e)
 
+(* For a comparison of [es]: the reading of an expression with its dyadic quotients named, the facts between those of
+   [es], and the context with the facts. *)
+let with_dyadic_facts ~(equal : idx -> idx -> bool) (ctx : Sysc_prove.ctx) (es : idx list) :
+    (idx -> idx) * (idx * idx) list * Sysc_prove.ctx =
+  let facts = dyadic_facts ~equal es in
+  let named = dyadic_abstract (es @ List.concat_map (fun (x, y) -> [ x; y ]) facts) in
+  (named, facts, Sysc_prove.assume ctx (List.map (fun (x, y) -> (named x, named y)) facts))
+
 (* The step and the closed-form total of a dyadic trip span, or None. *)
 let rec dyadic_clock ?(keep = !exact_clocks) (v : string) (lo : idx) (hi : idx) (trip : idx) :
     (idx * idx) option =
@@ -273,9 +281,7 @@ let rec dyadic_clock ?(keep = !exact_clocks) (v : string) (lo : idx) (hi : idx) 
       (* step >= trip span on lo <= v <= hi - 1, with the dyadic facts *)
       let ctx = Sysc_prove.context (Sysc_prove.in_range v lo hi) in
       let equal a b = try Sysc_prove.equal ~ctx a b with _ -> false in
-      let facts = dyadic_facts ~equal [ step; trip ] in
-      let abs = dyadic_abstract (step :: trip :: List.concat_map (fun (x, y) -> [ x; y ]) facts) in
-      let ctx = Sysc_prove.assume ctx (List.map (fun (x, y) -> (abs x, abs y)) facts) in
+      let abs, _, ctx = with_dyadic_facts ~equal ctx [ step; trip ] in
       let fits () =
         try
           Sysc_prove.geq ~ctx (abs step) (abs trip)
