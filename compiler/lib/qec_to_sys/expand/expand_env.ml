@@ -195,6 +195,10 @@ let merge_certs : merge_cert list ref = ref []
 (* Each gadget's carried precondition (`requires`, Qec_requires), for P6's disjointness facts. *)
 let unit_requires : (string, Requires.t) Hashtbl.t = Hashtbl.create 64
 
+(* [k] under the facts of the unit's carried precondition, which every call establishes *)
+let under_requires (unit_name : string) (k : unit -> 'a) : 'a =
+  Linear_bounds.under_requires (Hashtbl.find_opt unit_requires unit_name) k
+
 (* The representative helpers this file needs, by name. *)
 let dispatch_units : (string, unit_) Hashtbl.t = Hashtbl.create 8
 
