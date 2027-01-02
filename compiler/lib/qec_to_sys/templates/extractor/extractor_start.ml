@@ -88,24 +88,17 @@ let cells_left_out (slots : Slots.t) =
   done;
   cells
 
-(* The selected rows of every slot, where a qubit in two of them cancels. *)
+(* The product of the selected rows of every slot. *)
 let product (slots : Slots.t) qubits selected : Run.operator =
   let { code; letter; _ } : Lp_extractor.t = slots.extractor in
-  let sites = Hashtbl.create 64 in
-  let toggle (q, pauli) =
-    if Hashtbl.mem sites q then Hashtbl.remove sites q else Hashtbl.replace sites q pauli
+  let row s label on =
+    if on then Some (block_sites slots qubits s (Surgery_algebra.logical_row code letter label).sites)
+    else None
   in
-  Array.iteri
-    (fun s mask ->
-      Array.iteri
-        (fun label on ->
-          if on then
-            List.iter toggle
-              (block_sites slots qubits s (Surgery_algebra.logical_row code letter label).sites))
-        mask)
-    selected;
-  if not (Slots.all_run slots) then toggle (Hashtbl.find qubits (Slots.bridge slots (slots.run - 1)), Code.PX);
-  List.sort compare (List.of_seq (Hashtbl.to_seq sites))
+  let of_slot s mask = List.filter_map Fun.id (Array.to_list (Array.mapi (row s) mask)) in
+  let rows = List.concat (Array.to_list (Array.mapi of_slot selected)) in
+  let bridge () = (Hashtbl.find qubits (Slots.bridge slots (slots.run - 1)), Code.PX) in
+  Run.times (if Slots.all_run slots then rows else [ bridge () ] :: rows)
 
 let prepare (slots : Slots.t) pattern : t =
   let { code; letter; _ } : Lp_extractor.t = slots.extractor in
