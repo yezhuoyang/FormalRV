@@ -38,33 +38,25 @@ let rec spine_take k (p : prog) : (prog list * prog) option =
 
 let key (e : idx) : idx = norm (fold e)
 
-(** R1's `same` on the factors selection mapped: family, kind, block and logical index. R1 compares the source
-    factors' register, kind and qubit; selection maps equal qubits to equal factors. *)
-let same (f : Qec_ast.lfactor) (g : Qec_ast.lfactor) : bool =
-  String.equal f.lfam g.lfam && f.lkind = g.lkind
-  && key f.patch = key g.patch
-  && key f.logical = key g.logical
+let same_qubit (f : Qec_ast.lfactor) (g : Qec_ast.lfactor) : bool =
+  String.equal f.lfam g.lfam && key f.patch = key g.patch && key f.logical = key g.logical
 
-let data = function Data (f, _) -> Some f | _ -> None
-let port kind slot = function Port (e, k, _) -> k = kind && key e = key slot | _ -> false
+(** `Gate_patterns.same` on the factors that selection mapped: equal qubits are equal factors there. *)
+let same (f : Qec_ast.lfactor) (g : Qec_ast.lfactor) : bool = f.lkind = g.lkind && same_qubit f g
 
-let record (r : Qppm_ast.csite) (r' : Qppm_ast.csite) : bool =
-  r.creg = r'.creg && key (of_gexpr r.cidx) = key (of_gexpr r'.cidx)
+let same_record = Gate_patterns.same_record
+let distinct = Gate_patterns.distinct
 
-(** R1's `separated`: another register, or a nonzero constant difference, or a provably positive difference
-    either way. *)
-let separated (x : Qppm_ast.csite) (y : Qppm_ast.csite) : bool =
-  let positive = function Lit n -> n > 0 | _ -> false in
-  let kx = key (of_gexpr x.cidx) and ky = key (of_gexpr y.cidx) in
-  x.creg <> y.creg
-  || (match Measurement_lowering.const_diff kx ky with Some c -> c <> 0 | None -> false)
-  || positive (fold (Sub (kx, ky)))
-  || positive (fold (Sub (ky, kx)))
+(** An operand's data factor, and the letter of a port, when no record selects it: a selected one is a part of
+    no gate. *)
+let data = function Data (f, None) when f.Qec_ast.lsel = None -> Some f | _ -> None
 
-let rec distinct = function [] -> true | r :: rest -> List.for_all (separated r) rest && distinct rest
+let port kind slot = function Port (e, k, None) -> k = kind && key e = key slot | _ -> false
 
 let reads records selectors =
-  List.length records = List.length selectors && List.for_all2 record records selectors && distinct records
+  List.compare_lengths records selectors = 0
+  && List.for_all2 same_record records selectors
+  && distinct ~linear:true records
 
 (** R1's `match_fused` on the seventeen leaves, as VQEC. [None] when an item is not a leaf of the pattern, an
     operand is not mapped, or a condition fails. *)
@@ -166,18 +158,10 @@ let match_fused (items : prog list) : (gate * operand * operand * idx list * Qpp
 
 let enabled_hcxh () = !(Optional_passes.fuse_hcxh.cell)
 
-(** R1's `separated` in `match_hcxh`: another register, or a provably positive difference. *)
-let separated_h (x : Qppm_ast.csite) (y : Qppm_ast.csite) : bool =
-  let positive = function Lit n -> n > 0 | _ -> false in
-  let kx = key (of_gexpr x.cidx) and ky = key (of_gexpr y.cidx) in
-  x.creg <> y.creg || positive (fold (Sub (kx, ky))) || positive (fold (Sub (ky, kx)))
-
-let rec distinct_h = function [] -> true | r :: rest -> List.for_all (separated_h r) rest && distinct_h rest
-
 (** Lean's `sdistinct` (`LayoutRules.pdistinct`): another register, or index polynomials (a monus or other
     non-polynomial subterm an atom) where one lies at least one above the other at every point, `sepPoly`; it
-    covers `litDistinct` and `posConst`. `6·(j - 1) + 1` against `6·(j - 1)`, which `separated_h`'s folded
-    difference leaves open. *)
+    covers `litDistinct` and `posConst`. `6·(j - 1) + 1` against `6·(j - 1)`, which the folded difference of
+    `Gate_patterns.separated` leaves open. *)
 let separated_p (x : Qppm_ast.csite) (y : Qppm_ast.csite) : bool =
   x.creg <> y.creg
   ||
@@ -209,13 +193,8 @@ let h_block (items : prog list) : (Qec_ast.lfactor * idx list * Qppm_ast.csite l
       ] -> (
         match (data p, data p1, data p2) with
         | Some f, Some f1, Some f2
-          when f.lkind = kind && f1.lkind = kind && f2.lkind = kind
-               && key f1.patch = key f.patch
-               && key f1.logical = key f.logical
-               && key f2.patch = key f.patch
-               && key f2.logical = key f.logical
-               && String.equal f1.lfam f.lfam && String.equal f2.lfam f.lfam && port Qppm_ast.Z a za
-               && port Qppm_ast.X a xa && record r s && record r' s' ->
+          when f.lkind = kind && same f f1 && same f f2 && port Qppm_ast.Z a za && port Qppm_ast.X a xa
+               && same_record r s && same_record r' s' ->
             Some (f, a, [ r; r' ])
         | _ -> None)
     | _ -> None
@@ -227,21 +206,12 @@ let h_block (items : prog list) : (Qec_ast.lfactor * idx list * Qppm_ast.csite l
           rot Qppm_ast.X [ i5; i6; i7; i8; i9 ],
           rot Qppm_ast.Z [ i10; i11; i12; i13; i14 ] )
       with
-      | Some (z1, a0, ra), Some (x1, a1, rb), Some (z3, a2, rc)
-        when String.equal x1.lfam z1.lfam
-             && key x1.patch = key z1.patch
-             && key x1.logical = key z1.logical
-             && String.equal z3.lfam z1.lfam
-             && key z3.patch = key z1.patch
-             && key z3.logical = key z1.logical ->
+      | Some (z1, a0, ra), Some (x1, a1, rb), Some (z3, a2, rc) when same_qubit x1 z1 && same_qubit z3 z1 ->
           Some (z1, [ a0; a1; a2 ], ra @ rb @ rc)
       | _ -> None)
   | _ -> None
 
 let enabled_reset () = !(Optional_passes.reset_read.cell)
-
-let same_qubit (f : Qec_ast.lfactor) (g : Qec_ast.lfactor) : bool =
-  String.equal f.lfam g.lfam && key f.patch = key g.patch && key f.logical = key g.logical
 
 (** R1's `q_keys` on VQEC: the data qubits a guard body names, or [None] for a node the rule cannot see
     through (the rule is then not applied). *)
@@ -254,7 +224,7 @@ let rec body_qubits ?(record_ok = fun (_ : Qppm_ast.csite) -> true) (p : prog) :
           | Port (_, _, s) -> Option.fold ~none:true ~some:record_ok s
           | _ -> false)
         ops
-    then Some (List.filter_map data ops)
+    then Some (List.filter_map (function Data (f, _) -> Some f | _ -> None) ops)
     else None
   in
   match p with
@@ -301,36 +271,23 @@ let match_reset (items : prog list) : (Qec_ast.lfactor * Qppm_ast.csite * prog) 
         Option.map (fun (sc, body) -> (Qppm_ast.X, Qppm_ast.Z, h, meas, sc, body)) (guarded guard)
     | _ -> None
   in
-  let unselected = function
-    | Data (f, None) -> f.Qec_ast.lsel = None
-    | Port (_, _, None) -> true
-    | _ -> false
-  in
-  let plain = function
-    | Leaf (Prepare _) -> true
-    | Leaf (Measure { operands; _ }) | Leaf (CondFrame (_, operands)) -> List.for_all unselected operands
-    | _ -> false
-  in
   match orientation with
-  | Some
-      ( measured_kind,
-        correction_kind,
-        h,
-        Leaf (Measure { operands = [ (Data (zf, None) as z) ]; dst = rc; _ }),
-        sc,
-        body )
-    when zf.lsel = None && List.for_all plain h -> (
+  | Some (measured_kind, correction_kind, h, Leaf (Measure { operands = [ z ]; dst = rc; _ }), sc, body) -> (
       match (h_block h, data z) with
       | Some (q, _, hrecords), Some zf
-        when zf.lkind = measured_kind && same_qubit q zf && record rc sc
+        when zf.lkind = measured_kind && same_qubit q zf && same_record rc sc
              && List.for_all (fun r -> r.Qppm_ast.creg = Qppm_ast.M) hrecords
-             && distinct (hrecords @ [ rc ]) -> (
+             && distinct ~linear:true (hrecords @ [ rc ]) -> (
           match List.rev (flatten_spine body) with
-          | Leaf (Frame [ (Data (xf, None) as fx) ]) :: rest_rev when xf.lsel = None -> (
+          | Leaf (Frame [ fx ]) :: rest_rev -> (
               match data fx with
               | Some xf when xf.lkind = correction_kind && same_qubit q xf -> (
                   let body' = List.fold_right (fun x acc -> Seq (x, acc)) (List.rev rest_rev) Skip in
-                  match body_qubits ~record_ok:(fun r -> List.for_all (separated r) hrecords) body' with
+                  match
+                    body_qubits
+                      ~record_ok:(fun r -> List.for_all (Gate_patterns.separated ~linear:true r) hrecords)
+                      body'
+                  with
                   | Some named when not (List.exists (same_qubit q) named) -> Some (q, rc, body')
                   | _ -> None)
               | _ -> None)
@@ -355,10 +312,7 @@ let match_hcxh (items : prog list) : (operand * operand * idx list * Qppm_ast.cs
           | Some (t1, p1, r1), Some (CX, ctrl, targ, pc, rc), Some (t3, p3, r3) -> (
               match (data targ, targ) with
               | Some t2, Data (_, src) ->
-                  let same_qubit (f : Qec_ast.lfactor) (g : Qec_ast.lfactor) =
-                    String.equal f.lfam g.lfam && key f.patch = key g.patch && key f.logical = key g.logical
-                  in
-                  if same_qubit t2 t1 && same_qubit t3 t1 && distinct_h (r1 @ rc @ r3) then
+                  if same_qubit t2 t1 && same_qubit t3 t1 && distinct ~linear:false (r1 @ rc @ r3) then
                     Some (ctrl, Data ({ t1 with lkind = Qppm_ast.Z }, src), p1 @ pc @ p3, r1 @ rc @ r3)
                   else None
               | _ -> None)
@@ -380,7 +334,7 @@ let quarter (f : Qec_ast.lfactor) (items : prog list) : (idx * Qppm_ast.csite li
       match (data p, data p0, data p1) with
       | Some g, Some g0, Some g1
         when same f g && same f g0 && same f g1 && port Qppm_ast.Z a za && port Qppm_ast.X a xa
-             && record r0 s0 && record r1 s1 ->
+             && same_record r0 s0 && same_record r1 s1 ->
           Some (a, [ r0; r1 ])
       | _ -> None)
   | _ -> None
@@ -448,8 +402,8 @@ let match_fused_pair (items : prog list) :
              && port Qppm_ast.Z a0 za0 && port Qppm_ast.X a0 xa0 && port Qppm_ast.Z a1 za1
              && port Qppm_ast.X a1 xa1 && port Qppm_ast.Z a2 za2 && port Qppm_ast.X a2 xa2
              && port Qppm_ast.Z a3 za3 && port Qppm_ast.X a3 xa3
-             && List.for_all2 record records [ s0; s1; s2; s3; s4; s5; s6; s7 ]
-             && distinct_h records ->
+             && List.for_all2 same_record records [ s0; s1; s2; s3; s4; s5; s6; s7 ]
+             && distinct ~linear:false records ->
           Some (c1, t1, u1, [ a0; a1; a2; a3 ], records)
       | _ -> None)
   | _ -> None
@@ -475,7 +429,8 @@ let quarter_on (axis : operand list) (neg : bool) (items : prog list) : (idx * Q
         n >= 2
         && port Qppm_ast.Z a (List.nth fs (n - 1))
         && axis_eq (List.filteri (fun i _ -> i < n - 1) fs) axis
-        && port Qppm_ast.X a xa && record r0 s0 && record r1 s1 && axis_eq p0 axis && axis_eq p1 axis
+        && port Qppm_ast.X a xa && same_record r0 s0 && same_record r1 s1 && axis_eq p0 axis
+        && axis_eq p1 axis
         && match tail with [] -> not neg | [ Leaf (Frame p2) ] -> neg && axis_eq p2 axis | _ -> false
       then Some (a, [ r0; r1 ])
       else None
@@ -503,7 +458,7 @@ let take_injection (p : prog) : (operand list * bool * idx list * Qppm_ast.csite
         if
           not
             (port Qppm_ast.Z a (List.nth fs (n - 1))
-            && port Qppm_ast.X a xa && record m1 s1 && record m0 s0 && axis_eq p1 axis)
+            && port Qppm_ast.X a xa && same_record m1 s1 && same_record m0 s0 && axis_eq p1 axis)
         then None
         else
           match spine_take 5 body with
@@ -553,7 +508,7 @@ let match_ccz (p : prog) : (operand * operand * operand * idx list * Qppm_ast.cs
             && (not (same fa fb))
             && (not (same fa fc))
             && (not (same fb fc))
-            && distinct_h records
+            && distinct ~linear:false records
           then Some (a, b, c, p1 @ p2 @ p3 @ p4 @ p5 @ p6 @ p7, records, rest)
           else None
       | _ -> None)

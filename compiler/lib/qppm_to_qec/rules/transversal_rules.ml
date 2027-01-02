@@ -7,6 +7,7 @@ open Lowering_context
 open Record_exports
 open Operand_lowering
 open Measurement_lowering
+open Gate_patterns
 open Fused_two_qubit
 open Fused_ccz
 
@@ -55,9 +56,7 @@ let record_row (v : string) (body : ast) =
   let rec spine = function App (a, b) -> spine a @ spine b | Nop -> [] | x -> [ x ] in
   let row =
     match spine body with
-    | [ (ParityC (_, _, _, _, dst) as parity); Cond (s, gate) ]
-      when s.creg = dst.creg && norm (fold (of_gexpr s.cidx)) = norm (fold (of_gexpr dst.cidx)) ->
-        Some (parity, gate)
+    | [ (ParityC (_, _, _, _, dst) as parity); Cond (s, gate) ] when same_record s dst -> Some (parity, gate)
     (* a guard on an earlier record of its own, maybe only for some trips: `Ite` stands for a copy of it into the
        row's band *)
     | [ Cond (s, gate) ] -> Some (Ite (PNonzero (Lit 1), Cond (s, Nop), Nop), gate)
@@ -256,11 +255,6 @@ let transversal_ccz (c : ctx) ~(toffoli : bool) (fa : lfactor) (fb : lfactor) (f
 let transversal_port_window (c : ctx) (p : ast) : (prog * ast) option =
   if (not !(Optional_passes.transversal_gates.cell)) || c.code.Code.k <> 1 then None
   else
-    let key f = norm (fold (of_gexpr f.qubit)) in
-    let same f g = f.reg = g.reg && f.kind = g.kind && f.sel = None && g.sel = None && key f = key g in
-    let record (r : csite) (r' : csite) =
-      r.creg = r'.creg && norm (fold (of_gexpr r.cidx)) = norm (fold (of_gexpr r'.cidx))
-    in
     match spine_take 2 p with
     | Some ([ MeasP ([ f; a ], r0); MeasP ([ xa ], r1) ], rest)
       when f.reg = Q
@@ -269,7 +263,8 @@ let transversal_port_window (c : ctx) (p : ast) : (prog * ast) option =
            && same xa { a with kind = X } -> (
         let rec frames acc p =
           match spine_take 1 p with
-          | Some ([ Cond (s, FrameP [ g ]) ], rest') when record s r1 && same g f -> Some (List.rev acc, rest')
+          | Some ([ Cond (s, FrameP [ g ]) ], rest') when same_record s r1 && same g f ->
+              Some (List.rev acc, rest')
           | Some ([ ((Cond (_, FrameP _) | FrameP _) as item) ], rest') -> frames (item :: acc) rest'
           | _ -> None
         in
@@ -370,11 +365,6 @@ let transversal_autoccz_window (c : ctx) (p : ast) : (prog * ast) option =
     || c.code.Code.k <> 1
   then None
   else
-    let key f = norm (fold (of_gexpr f.qubit)) in
-    let same f g = f.reg = g.reg && f.kind = g.kind && f.sel = None && g.sel = None && key f = key g in
-    let same_record (r : csite) (r' : csite) =
-      r.creg = r'.creg && norm (fold (of_gexpr r.cidx)) = norm (fold (of_gexpr r'.cidx))
-    in
     match spine_take 6 p with
     | Some
         ( [

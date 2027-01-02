@@ -8,6 +8,7 @@ open Lowering_context
 open Record_exports
 open Operand_lowering
 open Measurement_lowering
+open Gate_patterns
 open Fused_two_qubit
 open Fused_ccz
 open Transversal_rules
@@ -26,7 +27,7 @@ let pattern (enabled : bool) (length : int) (matches : ast list -> 'a option) (p
 
 (* The qubits of a three-qubit gate are distinct, or that is an obligation. *)
 let note_distinct (factors : pfactor list) : unit =
-  let key f = norm (fold (of_gexpr f.qubit)) in
+  let key f = key f.qubit in
   let positive = function Lit n -> n > 0 | _ -> false in
   let separated f g = positive (fold (Sub (key f, key g))) || positive (fold (Sub (key g, key f))) in
   let rec distinct = function [] -> true | f :: rest -> List.for_all (separated f) rest && distinct rest in
