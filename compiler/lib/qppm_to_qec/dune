@@ -2,6 +2,7 @@
 ;   source      facts of the source: admission, effects, calls and their contracts, the sites of a gadget
 ;   lowering    the verified pass chain: desugar, select, resolve, allocate, with the fusions
 ;   rules       the older rule table R1
+;   assembly    the end of both lowerings: the file, its declarations and the checks it has to pass
 ;   rotations   rotations as Clifford+T words
 ;   surgery     surgeries on canonical codes, merged codes, trips that run side by side
 ;   windows     several products in one surgery window

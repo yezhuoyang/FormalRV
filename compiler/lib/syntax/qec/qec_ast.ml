@@ -767,6 +767,15 @@ let map_bodies (f : prog -> prog) (p : prog) : prog =
   | Guard (sels, body) -> Guard (sels, f body)
   | Skip | Stmt _ | Call _ -> p
 
+(** [f] over [p] and every body inside it, outermost first and in the order of the text; a call is not
+    entered. *)
+let rec fold_prog (f : 'a -> prog -> 'a) (acc : 'a) (p : prog) : 'a =
+  let acc = f acc p in
+  match p with
+  | Seq (a, b) -> fold_prog f (fold_prog f acc a) b
+  | ForRange (_, _, _, b) | Guard (_, b) -> fold_prog f acc b
+  | Skip | Stmt _ | Call _ -> acc
+
 (** Syntax nodes — the size of the printed program, independent of every parameter. A `Call` is one node
     whatever the callee contains. *)
 let rec nodes : prog -> int = function

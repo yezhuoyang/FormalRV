@@ -149,10 +149,7 @@ let lower_gadget (c : Lowering_context.ctx) (declared : string list) (a : lenv) 
       match recursion with
       | None -> (None, None)
       | Some plan ->
-          let zero : Recursive_contract.resources =
-            { syndrome = Lit 0; physical = Lit 0; logical = Lit 0; records = Lit 0; source = Lit 0 }
-          in
-          let probe = alloc_start c ~find:(find7 (Some (recursion_stub c plan zero))) in
+          let probe = alloc_start c ~find:(find7 (Some (recursion_stub c plan Resource_frame.zero))) in
           ignore
             (Compile_profile.stage ("qec recursive probe " ^ src.gname) (fun () ->
                  Lower_alloc.lower probe 0 r));
