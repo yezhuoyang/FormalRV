@@ -31,4 +31,6 @@ let dump (variable : string) (value : unit -> 'a) : unit =
       close_out oc)
     (Sys.getenv_opt variable)
 
+(* A value that [dump] wrote.  Marshal does not check its type: the caller states it. *)
+let read_dump (path : string) : 'a = In_channel.with_open_bin path Marshal.from_channel
 let listing_tables () = Hashtbl.fold (fun k v acc -> (k, v) :: acc) Sys_ast.listing_tables []

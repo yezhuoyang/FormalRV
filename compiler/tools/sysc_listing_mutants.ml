@@ -32,28 +32,16 @@ let value flag =
 
 let names text = List.filter (( <> ) "") (String.split_on_char ',' text)
 
-(* a listing written by SYSC_DUMP_LISTING, by a compiler built from the same sources *)
+(* a listing written by SYSC_DUMP_LISTING *)
 let dumped path =
-  let channel = open_in_bin path in
-  let (checked, file, tables, explicit) :
-      Listing_report.listing_inputs * Sys_ast.sys_file * (string * int array) list * bool =
-    Marshal.from_channel channel
-  in
-  close_in channel;
-  List.iter (fun (name, table) -> Sys_ast.register_table name table) tables;
-  Expand_maintenance.explicit_maintenance := explicit;
-  Gexpr.tight_division := true;
+  let checked, file = Listing_dump.read path in
   (checked, file, [])
 
 let compiled source =
   let need flag = match value flag with Some path -> Artifact_io.read_file path | None -> fail "%s" usage in
   let machine = Sysc_machine.of_text (need "--machine") and spec_text = need "--system-spec" in
   (* the listing is asked about, not its resource line *)
-  let input =
-    Artifact_io.read_file source |> String.split_on_char '\n'
-    |> List.filter (fun line -> not (String.starts_with ~prefix:"resource {" (String.trim line)))
-    |> String.concat "\n" |> Qec_text_input.parse
-  in
+  let input = Qec_text_input.(parse (without_resource_lines (Artifact_io.read_file source))) in
   let maintain =
     match Option.value ~default:"background" (value "--maintenance") with
     | "background" -> true
