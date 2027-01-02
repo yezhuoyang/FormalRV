@@ -737,7 +737,7 @@ let seed_measurement ~name ~rounds g : Sysc_ir.unit_ =
         let sites =
           List.filter_map
             (fun q ->
-              match Surgery_generator.letter_at p q with
+              match Surgery_algebra.letter_at p q with
               | None -> None
               | Some axis ->
                   Some

@@ -613,7 +613,7 @@ let () =
   List.iteri
     (fun i (cn, ns, products) ->
       let w =
-        Surgery_generator.generate_system ~name:(Printf.sprintf "Br%d" i)
+        Surgery_system_generator.generate_system ~name:(Printf.sprintf "Br%d" i)
           (List.init ns (fun _ -> code cn))
           products
       in

@@ -110,8 +110,6 @@
 360 compiler/lib/qppm_to_qec/surgery/lp_surgery.ml certify
 267 compiler/lib/qppm_to_qec/surgery/spacelike.ml rewrite_exporting
 240 compiler/lib/qppm_to_qec/surgery/spacelike_chain.ml trip
-414 compiler/lib/qppm_to_qec/surgery/surgery_generator.ml build_sym
-273 compiler/lib/qppm_to_qec/surgery/surgery_generator.ml generate_system
 172 compiler/lib/qppm_to_qec/windows/surgery_windows.ml census
 228 compiler/lib/qppm_to_qec/windows/window_plan.ml plan_loop
 220 compiler/lib/qppm_to_qec/windows/window_ports.ml hoist_ports

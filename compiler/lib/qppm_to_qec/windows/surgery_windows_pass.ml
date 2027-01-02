@@ -210,7 +210,7 @@ let make_env (file : qec_file) : (env, string) result =
           let k = code.k and m = y.yorder and stride = y.ystride in
           let shift =
             {
-              Surgery_generator.perm = Array.init code.n (fun q -> sym_cyc m q 1);
+              Part_shift.perm = Array.init code.n (fun q -> sym_cyc m q 1);
               order = m;
               label =
                 Array.init (2 * k) (fun j ->

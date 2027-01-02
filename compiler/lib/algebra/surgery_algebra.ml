@@ -71,6 +71,15 @@ let of_oper nq (o : Code.oper) =
   p
 
 let code_pauli = function Qppm_ast.X -> Code.PX | Qppm_ast.Y -> Code.PY | Qppm_ast.Z -> Code.PZ
+
+(* The letter of a Pauli string at a qubit. *)
+let letter_at p q =
+  match (get p.x q, get p.z q) with
+  | true, false -> Some Qppm_ast.X
+  | false, true -> Some Qppm_ast.Z
+  | true, true -> Some Qppm_ast.Y
+  | false, false -> None
+
 let equal p q = p.e = q.e && Bytes.equal p.x q.x && Bytes.equal p.z q.z
 
 let zero_on p lo hi =
