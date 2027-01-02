@@ -117,12 +117,7 @@ let rec relinear (e : idx) : idx =
         | Sub (a, b) -> fold (Sub (relinear a, relinear b))
         | Add (a, b) -> fold (Add (relinear a, relinear b))
         | Mul (a, b) -> fold (Mul (relinear a, relinear b))
-        | Div (a, b) -> Div (relinear a, relinear b)
-        | Mod (a, b) -> Mod (relinear a, relinear b)
-        | Pow (a, b) -> Pow (relinear a, relinear b)
-        | Arr (t, a) -> Arr (t, relinear a)
-        | TableMax (t, a) -> TableMax (t, relinear a)
-        | e -> e)
+        | e -> map_children relinear e)
 
 (* lo <= v <= hi - 1 as facts of Sysc_lin and as a context of Sysc_prove *)
 let range_facts (v : string) (lo : idx) (hi : idx) : Linear_facts.form list =

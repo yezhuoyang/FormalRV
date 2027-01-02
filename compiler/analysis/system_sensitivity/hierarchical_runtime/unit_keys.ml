@@ -44,17 +44,7 @@ let key_vars tables (e : Gexpr.idx) =
   let rec strip (e : Gexpr.idx) : Gexpr.idx =
     match e with
     | (Gexpr.Arr (n, _) | TableMax (n, _)) when List.mem n tables -> Lit 0
-    | Arr (n, a) -> Arr (n, strip a)
-    | TableMax (n, a) -> TableMax (n, strip a)
-    | Add (a, b) -> Add (strip a, strip b)
-    | Sub (a, b) -> Sub (strip a, strip b)
-    | Mul (a, b) -> Mul (strip a, strip b)
-    | Pow (a, b) -> Pow (strip a, strip b)
-    | Div (a, b) -> Div (strip a, strip b)
-    | Mod (a, b) -> Mod (strip a, strip b)
-    | IfLt (a, b, c, d) -> IfLt (strip a, strip b, strip c, strip d)
     | Sum (v, a, b) -> Sum (v, strip a, strip b)
-    | RecBand (a, b, c) -> RecBand (strip a, strip b, strip c)
-    | Lit _ | Var _ -> e
+    | _ -> Gexpr.map_children strip e
   in
   Sysc_ir.expr_vars (if idx_mentions_tables tables e then strip e else e)

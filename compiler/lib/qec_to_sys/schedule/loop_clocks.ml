@@ -178,12 +178,8 @@ let dyadic_abstract (es : idx list) : idx -> idx =
   let rec go (e : idx) : idx =
     match e with
     | Div (_, Pow (Lit 2, _)) -> Var (name e)
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Div (a, b) -> Div (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | e -> e
+    | Arr _ | TableMax _ | Pow _ -> e
+    | e -> map_children go e
   in
   List.iter (fun e -> ignore (go (fold e))) es;
   fun e -> go (fold e)

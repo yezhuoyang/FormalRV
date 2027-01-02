@@ -262,21 +262,8 @@ let rec replace_node (target : idx) (by : idx) (e : idx) : idx =
   else
     match e with
     | (IfLt _ | Sub _) when e = target -> by
-    | Lit _ | Var _ | RecBand _ | Sum _ -> e
-    | Add (a, b) -> Add (replace_node target by a, replace_node target by b)
-    | Sub (a, b) -> Sub (replace_node target by a, replace_node target by b)
-    | Mul (a, b) -> Mul (replace_node target by a, replace_node target by b)
-    | Pow (a, b) -> Pow (replace_node target by a, replace_node target by b)
-    | Div (a, b) -> Div (replace_node target by a, replace_node target by b)
-    | Mod (a, b) -> Mod (replace_node target by a, replace_node target by b)
-    | Arr (n, x) -> Arr (n, replace_node target by x)
-    | TableMax (n, x) -> TableMax (n, replace_node target by x)
-    | IfLt (a, b, x, y) ->
-        IfLt
-          ( replace_node target by a,
-            replace_node target by b,
-            replace_node target by x,
-            replace_node target by y )
+    | RecBand _ -> e
+    | _ -> map_children (replace_node target by) e
 
 let split_limit = 8
 

@@ -53,16 +53,7 @@ let rec monus_norm (e : idx) : idx =
         let m = min ka kb in
         if m = 0 then Sub (a, b) else sub (plus a' (ka - m)) (plus b' (kb - m))
   in
-  match e with
-  | Sub (a, b) -> sub (monus_norm a) (monus_norm b)
-  | Add (a, b) -> Add (monus_norm a, monus_norm b)
-  | Mul (a, b) -> Mul (monus_norm a, monus_norm b)
-  | Div (a, b) -> Div (monus_norm a, monus_norm b)
-  | Mod (a, b) -> Mod (monus_norm a, monus_norm b)
-  | Pow (a, b) -> Pow (monus_norm a, monus_norm b)
-  | Arr (t, i) -> Arr (t, monus_norm i)
-  | TableMax (t, i) -> TableMax (t, monus_norm i)
-  | e -> e
+  match e with Sub (a, b) -> sub (monus_norm a) (monus_norm b) | e -> map_children monus_norm e
 
 let magic_qkey (e : idx) : string = if !monus_keys then ck (fold (monus_norm (fold e))) else ck e
 

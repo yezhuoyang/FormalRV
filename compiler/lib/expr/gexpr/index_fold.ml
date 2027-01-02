@@ -388,15 +388,9 @@ let shared_normalizer () =
               | [], k -> Lit k
               | first :: rest, 0 -> List.fold_left add first rest
               | first :: rest, k -> add (List.fold_left add first rest) (intern (Lit k)))
-          | Sub (a, b) -> Sub (go a, go b)
-          | Mul (a, b) -> Mul (go a, go b)
-          | Pow (a, b) -> Pow (go a, go b)
-          | Div (a, b) -> Div (go a, go b)
-          | Mod (a, b) -> Mod (go a, go b)
-          | Arr (n, a) -> Arr (n, go a)
-          | TableMax (n, a) -> TableMax (n, go a)
           | Sum (w, a, b) -> Sum (w, go a, go b)
           | IfLt _ | RecBand _ -> no_index_image term
+          | _ -> map_children go term
         in
         let result = intern result in
         IndexNodes.add normalized term result;
@@ -471,15 +465,9 @@ let rec norm_tree (e : idx) : idx =
       | [], _ -> Lit k
       | t :: rest, 0 -> List.fold_left (fun a x -> Add (a, x)) t rest
       | t :: rest, _ -> Add (List.fold_left (fun a x -> Add (a, x)) t rest, Lit k))
-  | Sub (a, b) -> Sub (norm_tree a, norm_tree b)
-  | Mul (a, b) -> Mul (norm_tree a, norm_tree b)
-  | Pow (a, b) -> Pow (norm_tree a, norm_tree b)
-  | Div (a, b) -> Div (norm_tree a, norm_tree b)
-  | Mod (a, b) -> Mod (norm_tree a, norm_tree b)
-  | Arr (n, i) -> Arr (n, norm_tree i)
-  | TableMax (n, i) -> TableMax (n, norm_tree i)
   | Sum (w, a, b) -> Sum (w, norm_tree a, norm_tree b)
   | IfLt _ | RecBand _ -> no_index_image e
+  | _ -> map_children norm_tree e
 
 (* Sharing summaries are profitable inside a gadget-lowering cache scope. Keep the
    streaming tree path for small general parsing and release-analysis expressions. *)
@@ -505,18 +493,6 @@ let rec cancel_equal_addends left right =
 (** [e] with every occurrence of the subexpression [part] as [by], folded. *)
 let replace ~(part : idx) ~(by : idx) (e : idx) : idx =
   let rec go e =
-    if equal_shared e part then by
-    else
-      match e with
-      | Lit _ | Var _ | IfLt _ | RecBand _ -> e
-      | Add (a, b) -> Add (go a, go b)
-      | Sub (a, b) -> Sub (go a, go b)
-      | Mul (a, b) -> Mul (go a, go b)
-      | Pow (a, b) -> Pow (go a, go b)
-      | Div (a, b) -> Div (go a, go b)
-      | Mod (a, b) -> Mod (go a, go b)
-      | Arr (t, i) -> Arr (t, go i)
-      | TableMax (t, i) -> TableMax (t, go i)
-      | Sum _ -> e
+    if equal_shared e part then by else match e with IfLt _ | RecBand _ -> e | _ -> map_children go e
   in
   fold (go e)

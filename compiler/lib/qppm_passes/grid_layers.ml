@@ -50,18 +50,8 @@ let rec subst v r e =
   let s = subst v r in
   match e with
   | Var x when String.equal x v -> r
-  | Var _ | Lit _ -> e
-  | Add (a, b) -> Add (s a, s b)
-  | Sub (a, b) -> Sub (s a, s b)
-  | Mul (a, b) -> Mul (s a, s b)
-  | Pow (a, b) -> Pow (s a, s b)
-  | Div (a, b) -> Div (s a, s b)
-  | Mod (a, b) -> Mod (s a, s b)
-  | Arr (n, x) -> Arr (n, s x)
-  | TableMax (n, x) -> TableMax (n, s x)
-  | IfLt (a, b, c, d) -> IfLt (s a, s b, s c, s d)
-  | RecBand (a, b, c) -> RecBand (s a, s b, s c)
   | Sum (x, n, body) -> Sum (x, s n, if String.equal x v then body else s body)
+  | _ -> map_children s e
 
 let subst_pred v r = function
   | PIsZero e -> PIsZero (subst v r e)

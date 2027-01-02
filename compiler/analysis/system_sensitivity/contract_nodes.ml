@@ -80,14 +80,8 @@ let free_tables : string list ref = ref []
 let rec strip_free (e : Gexpr.idx) : Gexpr.idx =
   match e with
   | Arr (n, _) when List.mem n !free_tables -> Lit 0
-  | Add (a, b) -> Add (strip_free a, strip_free b)
-  | Sub (a, b) -> Sub (strip_free a, strip_free b)
-  | Mul (a, b) -> Mul (strip_free a, strip_free b)
-  | Pow (a, b) -> Pow (strip_free a, strip_free b)
-  | Div (a, b) -> Div (strip_free a, strip_free b)
-  | Mod (a, b) -> Mod (strip_free a, strip_free b)
-  | IfLt (a, b, c, d) -> IfLt (strip_free a, strip_free b, strip_free c, strip_free d)
-  | e -> e
+  | Arr _ | TableMax _ | RecBand _ -> e
+  | _ -> Gexpr.map_children strip_free e
 
 let vars e =
   let e = if !free_tables = [] then e else strip_free e in
