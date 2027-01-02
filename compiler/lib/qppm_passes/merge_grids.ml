@@ -45,16 +45,7 @@ let rec block = function
   | l -> List.map inner l
 
 and rewrite p = seq_all (block (Phase_grid.list_of p))
-
-and inner = function
-  | ForRange (v, a, b, p) -> ForRange (v, a, b, rewrite p)
-  | ForRangeH (v, a, b, p) -> ForRangeH (v, a, b, rewrite p)
-  | ForRangeDown (v, a, p) -> ForRangeDown (v, a, rewrite p)
-  | Ite (g, a, b) -> Ite (g, rewrite a, rewrite b)
-  | Cond (s, p) -> Cond (s, rewrite p)
-  | CondNot (s, p) -> CondNot (s, rewrite p)
-  | Embed (e, p) -> Embed (e, rewrite p)
-  | x -> x
+and inner = function p -> map_bodies rewrite p
 
 (* The program with every such pair merged, and how many merges. *)
 let apply (f : qppm_file) : qppm_file * int =

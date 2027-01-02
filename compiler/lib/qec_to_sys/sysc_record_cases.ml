@@ -32,14 +32,7 @@ let rec apply (p : prog) : prog =
     | Guard (bs, a) :: GuardNot (bs', b) :: rest when bs = bs' ->
         let sel = fresh () in
         Cases (sel, [ (1, Guard (bs, apply a)); (0, GuardNot (bs, apply b)) ]) :: go rest
-    | x :: rest -> one x :: go rest
+    | x :: rest -> map_bodies apply x :: go rest
     | [] -> []
   in
   match p with Seq _ -> rebuild (go (flat p)) | _ -> ( match go [ p ] with [ x ] -> x | xs -> rebuild xs)
-
-and one = function
-  | For (v, lo, hi, b) -> For (v, lo, hi, apply b)
-  | Guard (bs, b) -> Guard (bs, apply b)
-  | GuardNot (bs, b) -> GuardNot (bs, apply b)
-  | Cases (s, arms) -> Cases (s, List.map (fun (j, b) -> (j, apply b)) arms)
-  | x -> x

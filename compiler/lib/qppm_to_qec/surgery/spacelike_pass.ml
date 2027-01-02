@@ -392,9 +392,7 @@ let apply (f : qec_file) : qec_file =
                 body
               with Unsupported _ -> ForRange (v, lo, hi, walk where b))
           | None -> ForRange (v, lo, hi, walk where b))
-      | Seq (a, b) -> Seq (walk where a, walk where b)
-      | Guard (c, b) -> Guard (c, walk where b)
-      | p -> p
+      | p -> map_bodies (walk where) p
     in
     (* Generated gadgets go right before the gadget whose loop calls them (callees
      are lowered first); the program body's after every gadget. *)

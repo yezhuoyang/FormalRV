@@ -54,15 +54,7 @@ and block (items : ast list) : ast list =
       read @ [ Cond (r, FrameP [ x ]); Cond (r, FrameP [ x ]) ] @ block rest
   | None -> ( match items with [] -> [] | x :: rest -> inner x :: block rest)
 
-and inner = function
-  | ForRange (v, a, b, p) -> ForRange (v, a, b, rewrite p)
-  | ForRangeH (v, a, b, p) -> ForRangeH (v, a, b, rewrite p)
-  | ForRangeDown (v, a, p) -> ForRangeDown (v, a, rewrite p)
-  | Ite (g, a, b) -> Ite (g, rewrite a, rewrite b)
-  | Cond (s, p) -> Cond (s, rewrite p)
-  | CondNot (s, p) -> CondNot (s, rewrite p)
-  | Embed (e, p) -> Embed (e, rewrite p)
-  | x -> x
+and inner = function p -> map_bodies rewrite p
 
 (* The program with every such readout rewritten, and how many there were. *)
 let apply (f : qppm_file) : qppm_file * int =

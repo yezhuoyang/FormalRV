@@ -139,14 +139,7 @@ let rename (k : idx) (p : lfactor) (q : prog) : prog =
           }
     | x -> x
   in
-  let rec go = function
-    | Skip -> Skip
-    | Stmt s -> Stmt (st s)
-    | Seq (a, b) -> Seq (go a, go b)
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
-    | Guard (s, b) -> Guard (s, go b)
-    | Call _ as c -> c
-  in
+  let rec go = function Stmt s -> Stmt (st s) | p -> map_bodies go p in
   go q
 
 (* the blocks of a magic state's band, when its width is a literal *)

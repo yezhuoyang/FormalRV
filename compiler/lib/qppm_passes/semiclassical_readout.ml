@@ -54,7 +54,6 @@ let fresh () =
 let subst env p = map_exprs (Prog.subst_e env) p
 
 let rec freshen = function
-  | App (a, b) -> App (freshen a, freshen b)
   | ForRange (v, lo, hi, b) ->
       let w = fresh () in
       ForRange (w, lo, hi, subst [ (v, Var w) ] (freshen b))
@@ -64,11 +63,7 @@ let rec freshen = function
   | ForRangeDown (v, hi, b) ->
       let w = fresh () in
       ForRangeDown (w, hi, subst [ (v, Var w) ] (freshen b))
-  | Ite (g, a, b) -> Ite (g, freshen a, freshen b)
-  | Cond (s, b) -> Cond (s, freshen b)
-  | CondNot (s, b) -> CondNot (s, freshen b)
-  | Embed (e, b) -> Embed (e, freshen b)
-  | x -> x
+  | p -> map_bodies freshen p
 
 (* A gadget's body at a call: fresh binders, its formals replaced by the actuals. *)
 let instantiate (f : qppm_file) name args =
@@ -325,19 +320,11 @@ let rec on_wire tgt wire p =
   let factor (x : pfactor) = if x.reg = Q && same x.qubit tgt then { x with qubit = wire } else x in
   let go = on_wire tgt wire in
   match p with
-  | App (a, b) -> App (go a, go b)
-  | Ite (g, a, b) -> Ite (g, go a, go b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, go b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, go b)
-  | Cond (s, b) -> Cond (s, go b)
-  | CondNot (s, b) -> CondNot (s, go b)
-  | Embed (e, b) -> Embed (e, go b)
   | MeasP (axis, s) -> MeasP (List.map factor axis, s)
   | FrameP axis -> FrameP (List.map factor axis)
   | FrameC axis -> FrameC (List.map factor axis)
   | PpmRot r -> PpmRot { r with paxis = List.map factor r.paxis }
-  | x -> x
+  | p -> map_bodies go p
 
 (* The gadget of one bit: formals the bit's index and wire first. *)
 let bit_gadget (f : qppm_file) name (l : ladder) (r : readout) =

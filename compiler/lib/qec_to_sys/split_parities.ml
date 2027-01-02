@@ -53,9 +53,4 @@ let rec apply ~reads (p : prog) : prog =
       match term with
       | Some term when (not fits) && term <= reads && reads >= 2 -> steps (v, n, mask, bands, written) ~term
       | _ -> p)
-  | Seq _ -> seq_all (List.map go (items p))
-  | For (v, lo, hi, b) -> For (v, lo, hi, go b)
-  | Guard (bands, b) -> Guard (bands, go b)
-  | GuardNot (bands, b) -> GuardNot (bands, go b)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (k, b) -> (k, go b)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies go p

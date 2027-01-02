@@ -306,14 +306,10 @@ let rec split_sums (e : idx) : idx =
 
 let rec presence_split (p : prog) : prog =
   match p with
-  | Seq _ -> seq_all (List.rev (List.rev_map presence_split (items p)))
   | For (v, lo, hi, body) -> (
       let body = presence_split body in
       match split_at_presence v lo hi body with Some q -> q | None -> For (v, lo, hi, body))
-  | Guard (bs, body) -> Guard (bs, presence_split body)
-  | GuardNot (bs, body) -> GuardNot (bs, presence_split body)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, presence_split a)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies presence_split p
 
 and split_at_presence (v : string) (lo : idx) (hi : idx) (body : prog) : prog option =
   let mentions e = List.mem v (expr_vars e) in

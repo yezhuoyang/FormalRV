@@ -303,9 +303,6 @@ let count = ref 0
 
 let rec rewrite (p : prog) : prog =
   match p with
-  | Skip | Stmt _ | Call _ -> p
-  | Seq (a, b) -> Seq (rewrite a, rewrite b)
-  | Guard (s, b) -> Guard (s, rewrite b)
   | ForRange (v, lo, hi, b) -> (
       let b = rewrite b in
       match defer_loop v lo hi b with
@@ -313,6 +310,7 @@ let rec rewrite (p : prog) : prog =
           incr count;
           Seq (main, tail)
       | None -> ForRange (v, lo, hi, b))
+  | p -> map_bodies rewrite p
 
 (* the file, and the number of loops whose frames moved *)
 let apply (f : qec_file) : qec_file * int =

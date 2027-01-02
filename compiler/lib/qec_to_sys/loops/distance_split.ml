@@ -290,17 +290,13 @@ let cut_by_depth callee (v : string) (lo : idx) (hi : idx) (body : prog) : prog 
 
 let rec distance_loops (callee : string -> (string list * prog) option) (p : prog) : prog =
   match p with
-  | Seq _ -> seq_all (List.rev (List.rev_map (distance_loops callee) (items p)))
   | For (t, olo, ohi, obody) -> (
       let obody = distance_loops callee obody in
       match cut_by_distance callee t olo ohi obody with
       | Some q -> q
       | None -> (
           match cut_by_depth callee t olo ohi obody with Some q -> q | None -> For (t, olo, ohi, obody)))
-  | Guard (bs, body) -> Guard (bs, distance_loops callee body)
-  | GuardNot (bs, body) -> GuardNot (bs, distance_loops callee body)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, distance_loops callee a)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies (distance_loops callee) p
 
 and cut_by_distance callee (t : string) (olo : idx) (ohi : idx) (obody : prog) : prog option =
   let mentions x e = List.mem x (expr_vars e) in

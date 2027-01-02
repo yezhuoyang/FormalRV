@@ -98,17 +98,7 @@ let apply (f : qppm_file) : qppm_file * int =
         | Some (neg, x, k) ->
             incr count;
             Call (top_name neg, [ x; k; Add (width, k); Add (width, Lit (!levels + 1)) ], MapId)
-        | None -> (
-            match p with
-            | App (a, b) -> App (go a, go b)
-            | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
-            | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, go b)
-            | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, go b)
-            | Ite (c, a, b) -> Ite (c, go a, go b)
-            | Cond (s, b) -> Cond (s, go b)
-            | CondNot (s, b) -> CondNot (s, go b)
-            | Embed (e, b) -> Embed (e, go b)
-            | x -> x)
+        | None -> ( match p with p -> map_bodies go p)
       in
       let gadgets = List.map (fun (x : gadget) -> { x with gbody = go x.gbody }) f.gadgets in
       let body = go body in

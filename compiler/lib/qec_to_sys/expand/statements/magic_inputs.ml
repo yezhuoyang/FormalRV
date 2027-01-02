@@ -55,26 +55,7 @@ let enter (e : env) (gadget : string) : unit =
 (* QG("@rv_magicin<i>", o) -> QP(rv_magicin<i> + o), everywhere in a unit body *)
 let rec absolute_qubits (p : prog) : prog =
   let q = function QG (g, o) when is_group g -> QP (address g o) | x -> x in
-  let op = function
-    | G1 (g, x) -> G1 (g, q x)
-    | G2 (g, x, y) -> G2 (g, q x, q y)
-    | Meas (bs, x, r) -> Meas (bs, q x, r)
-    | Frame (bs, sites) -> Frame (bs, List.map (fun (x, a) -> (q x, a)) sites)
-    | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
-    | Rotate (neg, ex, mg, r, bits, sites) ->
-        Rotate (neg, ex, mg, r, bits, List.map (fun (x, a) -> (q x, a)) sites)
-    | Route qs -> Route (List.map q qs)
-    | Premise (n, qs, bs) -> Premise (n, List.map q qs, bs)
-    | o -> o
-  in
-  match p with
-  | Op o -> Op (op o)
-  | Seq _ -> seq_all (List.map absolute_qubits (items p))
-  | For (v, lo, hi, b) -> For (v, lo, hi, absolute_qubits b)
-  | Guard (bs, b) -> Guard (bs, absolute_qubits b)
-  | GuardNot (bs, b) -> GuardNot (bs, absolute_qubits b)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, b) -> (j, absolute_qubits b)) arms)
-  | Skip | Call _ | Def _ | IDef _ -> p
+  match p with Op o -> Op (map_op ~s:Fun.id ~q ~b:Fun.id o) | p -> map_bodies absolute_qubits p
 
 (** A gadget's expanded body with the clause blocks' qubits absolute, and their base address (passed to the
     round helpers) the address formal. *)

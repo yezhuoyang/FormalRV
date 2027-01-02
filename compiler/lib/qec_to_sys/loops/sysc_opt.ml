@@ -17,7 +17,6 @@ open Presence_split
 
 let rec peel_first (p : prog) : prog =
   match p with
-  | Seq _ -> seq_all (List.rev (List.rev_map peel_first (items p)))
   | For (v, lo, hi, body) ->
       let body = peel_first body in
       let inner = symbolic_loops body in
@@ -35,10 +34,7 @@ let rec peel_first (p : prog) : prog =
           ]
       end
       else For (v, lo, hi, body)
-  | Guard (bs, body) -> Guard (bs, peel_first body)
-  | GuardNot (bs, body) -> GuardNot (bs, peel_first body)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, peel_first a)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies peel_first p
 
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
    from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
