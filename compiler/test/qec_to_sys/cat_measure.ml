@@ -534,6 +534,41 @@ let () =
       check "a statement on two blocks is lowered; C4 and C6 hold"
         (List.exists (fun l -> has l "C4 system calls:") report
         && List.exists (fun l -> has l "C6 capacity:") report));
+  (* 7. two blocks of a loop that are one block at a trip *)
+  let on_blocks (a, b) ~first =
+    let lines =
+      [
+        "";
+        "program[LogicData: 8, c: 24, ancilla: 28] (SixTwoTwo[8] LogicData):";
+        Printf.sprintf "  for %d <= x < %d:" first (first + 2);
+        Printf.sprintf
+          "    Six+Six W1 = catmeasure X[LogicData[%s][0]] Z[LogicData[%s][1]] on LogicData[%s], \
+           LogicData[%s] stitch=2 with ancilla[0,20) rounds=3 -> c[2 * x,2 * x + 2) commuting=proved \
+           disjoint=proved"
+          a b a b;
+        "    decode rounds=3 c[2 * x,2 * x + 2)";
+        Printf.sprintf "    frame on c[2 * x + 1,2 * x + 2) X[LogicData[%s][0]]" a;
+        "";
+      ]
+    in
+    compile (String.concat "\n" (code_lines @ cat_lines @ lines))
+  in
+  let name (a, b) ~first = Printf.sprintf "blocks %s and %s from x = %d" a b first in
+  let meet blocks ~first =
+    check
+      (name blocks ~first ^ " are refused")
+      (match on_blocks blocks ~first with Error m -> has m "not shown to be different" | Ok _ -> false)
+  in
+  let differ blocks ~first =
+    check (name blocks ~first ^ " are lowered") (Result.is_ok (on_blocks blocks ~first))
+  in
+  meet ("0", "x") ~first:0;
+  meet ("x", "0") ~first:0;
+  meet ("1", "x") ~first:0;
+  meet ("x", "2 * x") ~first:0;
+  differ ("0", "x") ~first:1;
+  differ ("x", "x + 1") ~first:0;
+  differ ("x + 3", "x + 1") ~first:0;
   if !fails > 0 then (
     Printf.printf "%d FAILED\n" !fails;
     exit 1)

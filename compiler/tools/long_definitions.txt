@@ -44,8 +44,7 @@
 172 compiler/lib/qppm_passes/stream/stream_z.ml sequence
 275 compiler/lib/qppm_to_qec/lowering/lower_alloc.ml leaf_rule
 181 compiler/lib/qppm_to_qec/lowering/lower_alloc.ml lower
-323 compiler/lib/qppm_to_qec/qec_passes/cat_measure_pass.ml lowerer
-173 compiler/lib/qppm_to_qec/qec_passes/cat_measure_pass.ml shape_of
+317 compiler/lib/qppm_to_qec/qec_passes/cat_measure_pass.ml lowerer
 154 compiler/lib/qppm_to_qec/qec_requires.ml attach
 210 compiler/lib/qppm_to_qec/rules/fused_fanout.ml lower_fanout
 151 compiler/lib/qppm_to_qec/rules/transversal_rules.ml lower_fanout_ghz
