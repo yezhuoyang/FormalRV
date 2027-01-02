@@ -1,6 +1,6 @@
 (tests
  (names
-  artifact_io_tests box_sums declared_steps heap_budget local_index_scaling normalization_sharing
+  artifact_io_tests box_sums declared_steps heap_budget index_text_cases local_index_scaling normalization_sharing
   packed_code_checks public_frames requires_defines spec_slicing sys_print)
  (modules :standard \
   external_codes_cli)
