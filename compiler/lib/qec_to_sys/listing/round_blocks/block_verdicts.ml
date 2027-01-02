@@ -2,7 +2,6 @@
    the helper's code. *)
 
 open Gexpr
-open Listing_walk
 open Call_scopes
 open Held_apart
 module S = Sys_ast
@@ -117,7 +116,7 @@ let requests_holding (w : window) : request list =
     match loop with
     | Loop (_, v, _, _, per) when enclosing around -> (
         let at_trip k = fold (subst_idx [ (v, Lit k) ] from) in
-        match lit_diff (at_trip 1) (at_trip 0) with
+        match Exact_forms.lit_diff (at_trip 1) (at_trip 0) with
         | Some l when l >= 1 -> (
             (* the batches of [r, r + count): trip v requests min(l, count - v*l) at r + v*l *)
             let first = at_trip 0

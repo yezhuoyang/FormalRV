@@ -1,7 +1,6 @@
 (* The goals `a >= b` of the round-block check (L2b), put to the prover in tiers: the cheap attempts first. *)
 
 open Gexpr
-open Listing_walk
 
 type goal = Sysc_prove.ctx * idx * idx (* a >= b, in a context *)
 type t = { none : Sysc_prove.ctx (* the context without facts, told from the others by identity *) }
@@ -42,7 +41,7 @@ let difference (p : t) (a : idx) (b : idx) =
 (* a - b a literal >= 0: as exact linear forms, or as the prover's normal forms in the empty
    context (which identify sums and products the printer spells differently) *)
 let lit_ge (p : t) (a : idx) (b : idx) : bool =
-  match lit_diff a b with
+  match Exact_forms.lit_diff a b with
   | Some d -> d >= 0
   | None ->
       let d = difference p a b in
@@ -139,7 +138,7 @@ let deep (p : t) (goals : Sysc_prove.ctx -> goal list) (ctx : Sysc_prove.ctx) (l
 let congruent (p : t) (ctx : Sysc_prove.ctx) (n : int) (a : idx) (b : idx) : bool =
   let a = fold a and b = fold b in
   let under c =
-    (match lit_diff a b with Some d -> d mod n = 0 | None -> false)
+    (match Exact_forms.lit_diff a b with Some d -> d mod n = 0 | None -> false)
     || Sysc_prove.prove ~depth:4 c (fun c ->
            let d = Sysc_prove.psub (Sysc_prove.poly c a) (Sysc_prove.poly c b) in
            (Sysc_prove.Mono.for_all (fun _ k -> k mod n = 0) d, [ d ]))
@@ -148,4 +147,5 @@ let congruent (p : t) (ctx : Sysc_prove.ctx) (n : int) (a : idx) (b : idx) : boo
 
 (* two expressions equal at every valuation: folded to one literal, or by the prover *)
 let same (a : idx) (b : idx) : bool =
-  (match lit_diff (fold a) (fold b) with Some d -> d = 0 | None -> false) || Sysc_prove.equal a b
+  (match Exact_forms.lit_diff (fold a) (fold b) with Some d -> d = 0 | None -> false)
+  || Sysc_prove.equal a b

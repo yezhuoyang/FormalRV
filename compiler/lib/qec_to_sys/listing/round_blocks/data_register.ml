@@ -25,7 +25,7 @@ let width (q : Qec_ast.qec_file) : idx =
 (* The listing's program header prints exactly that width (equal at every valuation). *)
 let header_prints_width (q : Qec_ast.qec_file) (f : S.sys_file) : bool =
   let w = fold f.S.ftotals.S.t_data and total = width q in
-  (match lit_diff w total with Some d -> d = 0 | None -> false) || Sysc_prove.equal w total
+  (match Exact_forms.lit_diff w total with Some d -> d = 0 | None -> false) || Sysc_prove.equal w total
 
 (* `div-blocks`: a block argument (x / m) * n, in a family of [count] blocks of size n at base 0, is
    one of its blocks when x < count * m: x / m < count, so its window [(x / m) * n, (x / m + 1) * n)

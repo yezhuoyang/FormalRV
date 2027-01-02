@@ -46,9 +46,7 @@ let reached_gadgets (f : Qppm_ast.qppm_file) (pb : Qppm_ast.ast) : (string, unit
   and visit g =
     if not (Hashtbl.mem reached g) then begin
       Hashtbl.replace reached g ();
-      match List.find_opt (fun (h : Qppm_ast.gadget) -> h.gname = g) f.gadgets with
-      | Some h -> calls h.gbody
-      | None -> ()
+      match Qppm_ast.find_gadget f g with Some h -> calls h.gbody | None -> ()
     end
   in
   calls pb;

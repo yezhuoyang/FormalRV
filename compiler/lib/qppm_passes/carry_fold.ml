@@ -213,9 +213,7 @@ type family = {
 }
 
 let gadget_of (f : qppm_file) name =
-  match List.find_opt (fun g -> g.gname = name) f.gadgets with
-  | Some g -> g
-  | None -> skip "no gadget %s" name
+  match find_gadget f name with Some g -> g | None -> skip "no gadget %s" name
 
 (* `for i < _: if i != 0 then interior(i) else first()` *)
 let prop_shape (g : gadget) =
@@ -227,7 +225,7 @@ let prop_shape (g : gadget) =
   | _ -> None
 
 let family_of (f : qppm_file) (g : gadget) : family option =
-  let try_get name = List.find_opt (fun h -> h.gname = name) f.gadgets in
+  let try_get = find_gadget f in
   let forward_of fwd =
     Option.bind (try_get fwd) (fun fg ->
         match List.filter_map call_of (list_of fg.gbody) with

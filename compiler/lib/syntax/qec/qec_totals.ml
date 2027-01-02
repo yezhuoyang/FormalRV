@@ -97,13 +97,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
             (* The callee's formals, bound to this call's arguments.  `gformals`
                and `args` are positionally aligned; only scalar formals can occur
                in an arithmetic total, regardless of the number of typed families. *)
-            let rec zip fs xs =
-              match (fs, xs) with
-              | FIdx f :: fs', x :: xs' -> (f, x) :: zip fs' xs'
-              | _ :: fs', _ :: xs' -> zip fs' xs'
-              | _ -> []
-            in
-            let cenv = zip g.gformals args in
+            let cenv = scalar_arguments g.gformals args in
             (* Resolve the scalar by formal name before erasing typed families.
                Their count can vary; a family identifier is never a record base. *)
             let bits =

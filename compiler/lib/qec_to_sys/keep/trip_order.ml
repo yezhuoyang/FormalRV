@@ -316,13 +316,6 @@ let c6_trips ~(dur : S.op -> idx) (rep : report) (unit_name : string) (body : S.
     Linear_bounds.with_facts ~ge:(frame_forms unit_name) (fun () ->
         loops rep { unit_name; pre; dur } ~clocked body)
   in
-  let q0 = !Conditional_facts.quantified in
-  Fun.protect ~finally:(fun () -> Conditional_facts.quantified := q0) @@ fun () ->
-  match Hashtbl.find_opt Expand_env.unit_requires unit_name with
-  | Some r ->
-      Conditional_facts.quantified := Conditional_facts.quantified_of r;
-      let ge, ne = Linear_bounds.facts_of_requires r in
-      Linear_bounds.with_facts ~ge ~ne (framed (Linear_bounds.ge_pairs r))
-  | None ->
-      Conditional_facts.quantified := [];
-      framed [] ()
+  let requires = Option.value ~default:[] (Hashtbl.find_opt Expand_env.unit_requires unit_name) in
+  Conditional_facts.with_quantified (Conditional_facts.quantified_of requires) @@ fun () ->
+  Linear_bounds.under_requires (Some requires) (framed (Linear_bounds.ge_pairs requires))

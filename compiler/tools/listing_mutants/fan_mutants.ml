@@ -12,7 +12,7 @@ module S = Sys_ast
 
 (* the workspace cell a site of an arm names *)
 let cell (site : S.site) =
-  match site.S.sreg with S.RAnc | S.RAncPatch -> Listing_walk.lit_diff site.S.sidx (Var "cw") | _ -> None
+  match site.S.sreg with S.RAnc | S.RAncPatch -> Exact_forms.lit_diff site.S.sidx (Var "cw") | _ -> None
 
 let in_workspace site = cell site <> None
 
@@ -91,7 +91,7 @@ let cells_used session helper =
 (* a request or release of the workspace at [cw], of [count] cells *)
 let narrowed ~count cw = function
   | S.Op ({ S.kind = (S.RequestAncilla _ | S.ReleaseAncilla _) as kind; S.sites = [ site ]; _ } as o)
-    when Listing_walk.lit_diff site.S.sidx cw = Some 0 ->
+    when Exact_forms.lit_diff site.S.sidx cw = Some 0 ->
       let kind =
         match kind with
         | S.RequestAncilla _ -> S.RequestAncilla (Lit count)

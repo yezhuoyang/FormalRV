@@ -941,10 +941,7 @@ let compare_files ~(serial : qec_file) ~(windowed : qec_file) : (verdict list, s
     let frame_bases = function `Serial -> serial_bases | `Windowed -> windowed_bases in
     let body name =
       if name = "program" then Some serial.body
-      else
-        Option.map
-          (fun (g : gadget) -> g.gbody)
-          (List.find_opt (fun (g : gadget) -> g.gname = name) serial.gadgets)
+      else Option.map (fun (g : gadget) -> g.gbody) (find_gadget serial name)
     in
     let one name w =
       match body name with

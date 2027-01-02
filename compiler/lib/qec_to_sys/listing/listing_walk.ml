@@ -8,11 +8,6 @@ exception Refusal of string
 
 let refusal fmt = Printf.ksprintf (fun s -> raise (Refusal s)) fmt
 
-(* `a - b` when it is one literal at every valuation. *)
-let lit_diff (a : idx) (b : idx) : int option =
-  let ta, ca = Exact_forms.exact (fold a) and tb, cb = Exact_forms.exact (fold b) in
-  if List.sort compare ta = List.sort compare tb then Some (ca - cb) else None
-
 (* A qubit is named as the listing prints it: the register's printed name and the index. *)
 let reg_name (what : string) : S.reg -> string = function
   | S.RData -> "data"
@@ -45,7 +40,7 @@ let site_qubits what (ss : S.site list) : qubit list =
       match s.S.shi with
       | None -> [ qubit_of what s.S.sreg s.S.sidx ]
       | Some h -> (
-          match lit_diff h s.S.sidx with
+          match Exact_forms.lit_diff h s.S.sidx with
           | Some d when d >= 0 ->
               List.init (d + 1) (fun i -> qubit_of what s.S.sreg (fold (Add (s.S.sidx, Lit i))))
           | _ -> refusal "%s: an operand range of symbolic width" what))

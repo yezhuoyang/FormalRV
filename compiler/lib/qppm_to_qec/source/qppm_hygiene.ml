@@ -42,7 +42,7 @@ let normalize (f : qppm_file) : qppm_file =
   let rec changed p =
     match p with
     | Call (name, args, _) -> (
-        match List.find_opt (fun g -> g.gname = name) f.gadgets with
+        match find_gadget f name with
         | Some g when List.length g.gparams = List.length args ->
             List.combine g.gparams args
             |> List.filter_map (fun (formal, arg) -> if arg = Var formal then None else Some formal)

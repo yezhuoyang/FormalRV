@@ -5,6 +5,8 @@ module S = Sys_ast
 module M = Sysc_machine
 open Listing_walk
 
+let lit_diff = Exact_forms.lit_diff
+
 (* L1a: round helpers *)
 
 (* The listing operation as the template simulator reads it. *)

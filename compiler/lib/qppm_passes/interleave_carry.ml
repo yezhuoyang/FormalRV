@@ -50,7 +50,7 @@ let same a b = try fold (of_gexpr a) = fold (of_gexpr b) with Refused _ -> false
 
 (* the body of a call's gadget with its formals bound to the call's arguments *)
 let bind (file : qppm_file) (name : string) (args : gexpr list) : ast option =
-  match List.find_opt (fun (g : gadget) -> g.gname = name) file.gadgets with
+  match find_gadget file name with
   | Some g when List.length g.gparams = List.length args ->
       let env = List.combine g.gparams args in
       Some (map_exprs (fun e -> subst_idx env e) g.gbody)
@@ -189,7 +189,7 @@ let pair_gadget (file : qppm_file) (lx : string) (ly : string) : string option =
   match Hashtbl.find_opt pair_of (lx, ly) with
   | Some name -> Some name
   | None -> (
-      let find n = List.find_opt (fun (g : gadget) -> g.gname = n) file.gadgets in
+      let find = find_gadget file in
       match (find lx, find ly) with
       | Some gx, Some gy -> (
           let formals tag (g : gadget) = List.map (fun v -> v ^ tag) g.gparams in
