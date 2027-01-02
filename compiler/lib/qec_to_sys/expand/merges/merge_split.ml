@@ -18,5 +18,5 @@ let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
     let r = fresh e "o" in
     [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, helper, BI (r, Lit 0, Lit 1))) ]
   in
-  let corrections = !Expand_merge.extractor_split e merge.mname in
+  let corrections = Extractor_readout.expand e merge.mname in
   seq (seq_all (List.concat_map read (merge.helper :: merge.more_helpers))) corrections

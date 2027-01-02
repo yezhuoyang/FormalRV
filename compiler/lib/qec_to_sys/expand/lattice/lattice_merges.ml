@@ -234,15 +234,5 @@ let expand_lattice_merge ?(folds : band list = []) (e : env) (t : Seam_surgery.t
       lraw = None;
     }
   in
-  e.seam <-
-    Some
-      {
-        helper = QG (gh, oh);
-        parity = BQ (Rec, fold (Add (m.mout.lo, Lit (2 * (r - 1)))), Lit 2);
-        target = tgt;
-        mname = Some m.mname;
-        fan = m.Qec_ast.mfan;
-        more_helpers = [];
-        lattice = Some l;
-      };
+  Merge_bands.open_seam e tgt m ~lattice:l ~helper:(QG (gh, oh)) ~rounds:r;
   seq_all (lattice_turn e l @ [ Def (g, size, GPhys) ])

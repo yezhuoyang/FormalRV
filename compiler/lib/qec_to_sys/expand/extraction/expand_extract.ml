@@ -127,7 +127,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
   let site =
     match site with Some site -> site | None -> refuse "an extraction must name its syndrome band"
   in
-  let by_extractor = if e.families = None then !Expand_merge.extractor_extract e rounds site else None in
+  let by_extractor = if e.families = None then Extractor_rounds.expand e rounds site else None in
   match by_extractor with
   | Some rounds -> rounds
   | None -> extract e site (Extraction_layout.read e rounds site)

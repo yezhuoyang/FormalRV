@@ -25,7 +25,6 @@ open Expand_maintenance
 open Expand_rotations
 open Window_slots
 open Window_parities
-open Expand_extractor
 open Expand_prog
 
 (* Files *)
@@ -61,11 +60,10 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   Hashtbl.reset deformed_checks;
   Hashtbl.reset logical_products;
   Hashtbl.reset table_by_content;
-  Hashtbl.reset extractor_merges;
-  extractor_certs := [];
-  extractor_emitted := [];
+  Extractor_records.merges := [];
+  Extractor_records.certificates := [];
   Hashtbl.reset extractor_unit_records;
-  Hashtbl.reset extractor_tables;
+  Code_extractor.reset ();
   cadence_certs := [];
   Hashtbl.reset unit_requires;
   List.iter
@@ -408,7 +406,8 @@ let walk_units (f : Qec_ast.qec_file) : unit_ list =
 let reset () =
   Expand_checks.reset ();
   Expand_env.reset ();
-  Expand_extractor.reset ();
+  Extractor_records.reset ();
+  Code_extractor.reset ();
   Expand_ladders.reset ();
   Lattice_templates.reset ();
   Expand_maintenance.reset ();

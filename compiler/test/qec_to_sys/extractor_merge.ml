@@ -1,4 +1,4 @@
-(* `extractors` (Sysc_expand, the section "the canonical extractor"; Lp_extractor; off by default): a word's fan-out
+(* `extractors` (`Extractor_records`; `Lp_extractor`; off by default): a word's fan-out
    from one control onto the set bits of a table's entry, measured by the merged code of the code's canonical
    extractor.
 

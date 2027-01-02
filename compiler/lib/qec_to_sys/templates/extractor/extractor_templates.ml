@@ -14,6 +14,6 @@ let reset () =
 let check_units units certificates =
   extractor_rows := List.fold_left (fun rows c -> rows + Extractor_unit_check.check units c) 0 certificates
 
-let check_merges emitted =
-  extractor_first_slots := List.length (List.filter Extractor_merge_check.check emitted);
-  extractor_merges := List.length emitted
+let check_merges merges =
+  extractor_first_slots := List.length (List.filter Extractor_merge_check.check merges);
+  extractor_merges := List.length merges

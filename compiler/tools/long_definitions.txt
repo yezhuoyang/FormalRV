@@ -23,12 +23,9 @@
 190 compiler/lib/qec_admission/text/qec_text_input.ml parse
 305 compiler/lib/qec_to_sys/driver/contract_derivation.ml derive
 287 compiler/lib/qec_to_sys/driver/listing_report.ml listing_report
-171 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_extract
-224 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_merge
-170 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_split
 169 compiler/lib/qec_to_sys/expand/lattice/expand_lattice.ml expand_lattice_split
 259 compiler/lib/qec_to_sys/expand/expand_premise.ml lower_premise_calls
-240 compiler/lib/qec_to_sys/expand/lattice/lattice_merges.ml expand_lattice_merge
+230 compiler/lib/qec_to_sys/expand/lattice/lattice_merges.ml expand_lattice_merge
 206 compiler/lib/qec_to_sys/expand/lattice/lattice_templates.ml lattice_template
 154 compiler/lib/qec_to_sys/expand/sysc_expand.ml qec_extents
 363 compiler/lib/qec_to_sys/factory_rate.ml evaluate
