@@ -79,27 +79,22 @@ let free_of t (a : S.aff) : S.aff =
 
 let fresh_since before (a : S.aff) = List.filter (fun v -> v >= before) a.vs
 
-let xor_lists a b =
-  let t = Hashtbl.create 16 in
-  List.iter (fun r -> Hashtbl.replace t r (not (Option.value ~default:false (Hashtbl.find_opt t r)))) (a @ b);
-  List.sort compare (Hashtbl.fold (fun r odd acc -> if odd then r :: acc else acc) t [])
-
 (* Insert record [m]'s expression into the span of the earlier ones; true when it was already in it, and then
    the records whose expressions cancel with it are its span detector. *)
 let in_span t ?(record = -1) (vs : int list) : bool =
   let rec reduce vs combo =
     match List.rev vs with
     | [] ->
-        if record >= 0 then Hashtbl.replace t.span_detectors record (xor_lists combo [ record ]);
+        if record >= 0 then Hashtbl.replace t.span_detectors record (Parity_sets.add combo [ record ]);
         true
     | pivot :: _ -> (
         match Hashtbl.find_opt t.basis pivot with
         | Some row ->
             reduce (S.axor { S.c = false; vs } { S.c = false; vs = row }).vs
-              (xor_lists combo (Option.value ~default:[] (Hashtbl.find_opt t.combo pivot)))
+              (Parity_sets.add combo (Option.value ~default:[] (Hashtbl.find_opt t.combo pivot)))
         | None ->
             Hashtbl.replace t.basis pivot vs;
-            Hashtbl.replace t.combo pivot (xor_lists combo (if record >= 0 then [ record ] else []));
+            Hashtbl.replace t.combo pivot (Parity_sets.add combo (if record >= 0 then [ record ] else []));
             false)
   in
   reduce vs []

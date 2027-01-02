@@ -46,6 +46,15 @@ type event =
 (* harness only: observable k's logical, flipped by a
                                                   hidden random bit in the noiseless simulation *)
 
+(* the qubits an event acts on *)
+let operands = function
+  | Gate1 (_, q) | Measure (_, q, _, _) | Reset q | Release q | Guarded (_, q, _, _) -> [ q ]
+  | Gate2 (_, a, b) -> [ a; b ]
+  | Route qs -> qs
+  | Parity _ | Classical _ | Inject _ | Frame _ -> []
+
+let pauli_name = function A.PaX -> "X" | A.PaY -> "Y" | A.PaZ -> "Z"
+
 type op = { ev : event; start : int; dur : int; seq : int; site : string }
 
 type result = {
@@ -139,11 +148,6 @@ let emit ctx ev start dur =
   ctx.seq <- ctx.seq + 1
 
 (* Cells xored with multiplicity: a cell named twice cancels. *)
-let xor_cells cs =
-  let t = Hashtbl.create 16 in
-  List.iter (fun c -> Hashtbl.replace t c (not (Option.value ~default:false (Hashtbl.find_opt t c)))) cs;
-  List.sort compare (Hashtbl.fold (fun c odd acc -> if odd then c :: acc else acc) t [])
-
 let duration ctx = function
   | A.Gate1q _ -> ctx.latency "gate1q_ns"
   | A.Gate2q _ -> ctx.latency "gate2q_ns"
@@ -221,7 +225,7 @@ let rec op ctx env offset ?guard (o : A.op) =
                  | _ -> unsupported "a record parity over a conjunction of bands is not linear"))
       in
       match List.concat_map (band_cells ctx env) o.writes with
-      | [ target ] -> emit ctx (Parity (target, xor_cells sources)) start dur
+      | [ target ] -> emit ctx (Parity (target, Parity_sets.odd sources)) start dur
       | cs -> unsupported "a record parity writes %d bits" (List.length cs))
   | None, A.PauliFrameUpdate ->
       let paulis =
@@ -233,7 +237,7 @@ let rec op ctx env offset ?guard (o : A.op) =
             List.map (fun n -> (p, slot ctx n)) (site_names ctx env s))
           o.sites
       in
-      let cells = xor_cells (List.concat_map (band_cells ctx env) (o.reads @ o.writes)) in
+      let cells = Parity_sets.odd (List.concat_map (band_cells ctx env) (o.reads @ o.writes)) in
       emit ctx (Frame (paulis, cells)) start dur
   | None, (A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
       emit ctx (Classical (A.opkind_pretty o.kind)) start dur
@@ -269,7 +273,7 @@ and body ctx env offset ?guard ?(path = "") ?(block = "") (p : A.prog) =
       if guard <> None then unsupported "nested guards";
       let cells =
         match bands with
-        | [ band ] -> xor_cells (band_cells ctx env band)
+        | [ band ] -> Parity_sets.odd (band_cells ctx env band)
         | _ -> unsupported "a guard over a conjunction of record bands is not a Pauli feedback"
       in
       let neg = match p with A.GuardNot _ -> true | _ -> false in
