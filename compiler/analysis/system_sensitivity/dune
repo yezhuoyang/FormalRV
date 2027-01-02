@@ -20,6 +20,13 @@
  (libraries test_support yojson)
  (action (run %{test} %{exe:export_hierarchy.exe})))
 
+(test
+ (name installed_report_cases)
+ (modules installed_report_cases)
+ (deps (universe))
+ (libraries formalrv_compile hierarchical_runtime hierarchy_reports test_support yojson)
+ (action (run %{test} %{exe:export_hierarchy.exe})))
+
 (executable
  (name export_curves)
  (modules export_curves)
