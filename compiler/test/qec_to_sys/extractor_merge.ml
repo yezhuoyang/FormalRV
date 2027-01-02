@@ -10,6 +10,7 @@
    - on: the merge's extraction calls a round unit a slot, the ancilla's with its row resolved and the members'
      with gates under guard cells; C2 reads the units and runs the merge as emitted; a wider word takes no longer;
    - a product over more than four blocks is run at its first three slots;
+   - two labels of the ancilla in the product, whose conjugate rows share qubits;
    - controls: a gate under the wrong guard cell, a guard cell flipped, the corrections left out: each refused. *)
 open Formalrv_compile
 
@@ -159,6 +160,15 @@ let compile text opts =
 let refused text opts = match compile text opts with exception e -> Some (Printexc.to_string e) | _ -> None
 let lines s = String.split_on_char '\n' s
 
+(* the X product and its split, with label 10 of the ancilla beside label 0 *)
+let with_second_label text =
+  let one = "X[LogicalAncilla[0][0]]" in
+  let two = one ^ " X[LogicalAncilla[0][10]]" in
+  Test_support.(
+    text
+    |> replace ("merged1 LogicDataMerged1 = merge " ^ one) ("merged2 LogicDataMerged1 = merge " ^ two)
+    |> replace ("  " ^ one ^ " = split") ("  " ^ two ^ " = split"))
+
 (* the span of the gadget, as its header states it *)
 let span listing =
   List.find_map
@@ -216,6 +226,10 @@ let () =
           (Printf.sprintf "60 more bits on three more blocks: the gadget takes %d ns, %d ns at 30 bits" b a)
           (b < a + (a / 20))
     | _ -> check "the gadget's span is stated" false);
+    (* two labels of the ancilla: the product of their conjugates is what the merge keeps *)
+    let _, report2 = compile (with_second_label w30) [ "extractors" ] in
+    check "two labels of one block, whose conjugate rows share qubits: C2 runs the merge as emitted"
+      (has "1 merges measured through an extractor" report2);
     (* controls *)
     let plant n = Unix.putenv "SYSC_EXTRACTOR_PLANT" (string_of_int n) in
     Fun.protect ~finally:(fun () -> plant 0) @@ fun () ->
