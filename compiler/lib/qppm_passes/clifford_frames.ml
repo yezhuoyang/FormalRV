@@ -29,16 +29,16 @@ let apply ~(source : string) (file : qppm_file) : result =
   let pre = Requires.of_qppm_text source in
   let report = ref Frame_quarters.empty_report and refused = ref [] in
   let first = match file.gadgets with g :: _ -> g.gname | [] -> "program" in
-  (* one body's pass; `frame-contracts` and `frame-entries` are Pbc_frame.across, as in the PSSPC generator *)
-  let pass ~name ~copy ~(crossing : Pbc_frame.crossing option) ~export ~initial body =
+  (* one body's pass; `frame-contracts` and `frame-entries` are Frame_contracts.across, as in the PSSPC generator *)
+  let pass ~name ~copy ~(crossing : Frame_contracts.crossing option) ~export ~initial body =
     if (not copy) && name = first then (
       report := Frame_quarters.empty_report;
       refused := []);
     let clauses = Option.value ~default:[] (List.assoc_opt name pre) in
     let distinct = Frame_quarters.distinct_from_requires clauses in
     let bounds = Code_layout.facts_of_requires clauses in
-    let import = Option.map (fun (c : Pbc_frame.crossing) -> c.import) crossing
-    and entry = Option.map (fun (c : Pbc_frame.crossing) -> c.entry) crossing in
+    let import = Option.map (fun (c : Frame_contracts.crossing) -> c.import) crossing
+    and entry = Option.map (fun (c : Frame_contracts.crossing) -> c.entry) crossing in
     (* with contracts the program keeps no final frame: it would act after the program's last operation and change
        no record, and materializing it would refuse every export it holds *)
     let discard_final_quantum = contracts && name = "program" in
@@ -54,7 +54,7 @@ let apply ~(source : string) (file : qppm_file) : result =
         body
   in
   let crossed =
-    Pbc_frame.across ~contracts ~entries ~gadgets:file.gadgets ~pass
+    Frame_contracts.across ~contracts ~entries ~gadgets:file.gadgets ~pass
       (List.map (fun (g : gadget) -> (g.gname, g.gbody)) file.gadgets
       @ if contracts then Option.fold ~none:[] ~some:(fun b -> [ ("program", b) ]) file.prog_body else [])
   in

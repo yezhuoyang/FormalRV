@@ -274,7 +274,7 @@ let frame_contracts =
   make "frame-contracts" "FORMALRV_FRAME_CONTRACTS" "QPPM"
     "with clifford-frames or frame-families: each gadget exports the frame it leaves and its callers carry \
      it, read through the call's arguments, instead of the gadget materializing it at its exit \
-     (Pbc_frame.across, shared with prepare_beverland_psspc)"
+     (Frame_contracts.across, shared with prepare_beverland_psspc)"
 
 let frame_entries =
   make "frame-entries" "FORMALRV_FRAME_ENTRIES" "QPPM"

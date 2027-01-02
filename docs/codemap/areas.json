@@ -1013,7 +1013,7 @@
     "status": "core",
     "purpose": "Qppm_ast and Qppm_parse mirror QParamPPM/Ast and Parser. Admission, scope, effects and hygiene are the S1 checks, shared by both lowering chains. Qppm_specialize, Grid_layers, Split_conditions, Toggle_fold, Cat_cells and the frame passes are optional .qppm -> .qppm rewrites, each registered in Optional_passes.",
     "add_here": "",
-    "entry_points": "Qppm_parse, Qppm_admission.prepare, Qppm_ast.map_exprs; Pbc_frame.transform; dune build @analysis/system_sensitivity/beverland_psspc_test/runtest",
+    "entry_points": "Qppm_parse, Qppm_admission.prepare, Qppm_ast.map_exprs; Pbc_frame.apply_generated, Frame_contracts.across; dune build @analysis/system_sensitivity/beverland_psspc_test/runtest",
     "level": "component"
   },
   {
