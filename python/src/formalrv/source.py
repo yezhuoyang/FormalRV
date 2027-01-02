@@ -94,7 +94,9 @@ def opens_block(
 class Source(Document):
     """One source file, built statement by statement."""
 
-    elsewhere: ClassVar[Mapping[str, str]] = {"for_": "loop", "repeat": "loop", "while_": "loop"}
+    elsewhere: ClassVar[Mapping[str, str]] = dict.fromkeys(
+        ("for_", "range", "repeat", "while_"), "loop"
+    )
     declares = "wires(q=...)"  # how a unit declares its registers
     at_most = "≤"
     at_least = "≥"

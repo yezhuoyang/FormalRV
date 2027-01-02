@@ -4,6 +4,7 @@ import copy
 import math
 import pickle
 import re
+import traceback
 
 import pytest
 
@@ -311,6 +312,7 @@ def test_a_record_that_nothing_has_written_is_noted(toolchain):
         (frv.Prog(), "hh", "a .prog program has no `hh`: did you mean `h`?"),
         (frv.Prog(), "cnot", "a .prog program has no `cnot`: write cx"),
         (frv.Prog(), "repeat", "a .prog program has no `repeat`: write loop"),
+        (frv.Prog(), "range", "a .prog program has no `range`: write loop"),
         (frv.Qppm(), "mesure", "a .qppm program has no `mesure`: did you mean `measure`?"),
         (Document("qec", ""), "compil", "a .qec program has no `compil`: did you mean `compile`?"),
         (frv.Qppm(), "xyz", "a .qppm program has no `xyz`"),
@@ -319,7 +321,8 @@ def test_a_record_that_nothing_has_written_is_noted(toolchain):
 def test_a_name_that_is_none(owner, name, message):
     with pytest.raises(AttributeError) as refused:
         getattr(owner, name)
-    assert str(refused.value) == message
+    shown = "".join(traceback.format_exception_only(refused.value))
+    assert shown == f"AttributeError: {message}\n"  # without a second guess by Python
 
 
 def test_a_program_can_be_copied():
