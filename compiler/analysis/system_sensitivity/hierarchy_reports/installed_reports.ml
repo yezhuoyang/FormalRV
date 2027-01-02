@@ -7,10 +7,10 @@ open Walk_costs
 open Report_files
 open Yojson.Safe.Util
 
+(* With `/` on every system: the path stands in the reports. *)
 let path_of stem layer =
-  Filename.concat
-    (Filename.concat (Filename.dirname (Filename.dirname stem)) "Reports/HierarchicalRuntime")
-    (Filename.basename stem ^ "." ^ layer ^ ".json")
+  let resource = Filename.dirname (Filename.dirname stem) in
+  Printf.sprintf "%s/Reports/HierarchicalRuntime/%s.%s.json" resource (Filename.basename stem) layer
 
 type stage = {
   spec_path : string;
@@ -36,8 +36,10 @@ let stage root stem layer =
       let report = Yojson.Safe.from_file path in
       if report |> member "status" |> to_string <> "ESTABLISHED" then
         Error (blocker report ~default:"the report is not established")
-      else if report |> member "program_md5" |> to_string <> lf_md5 program then
-        refuse (Filename.basename stem ^ "." ^ layer ^ ": the report was made for another program")
+      else if
+        report |> member "program_md5" |> to_string
+        <> Program_digest.of_stage spec.layer (Filename.concat root spec.program)
+      then refuse (Filename.basename stem ^ "." ^ layer ^ ": the report was made for another program")
       else Ok report
   in
   { spec_path; spec; report; program }

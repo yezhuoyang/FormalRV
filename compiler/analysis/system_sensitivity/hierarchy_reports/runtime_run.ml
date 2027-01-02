@@ -99,7 +99,7 @@ let read ~mode ~root ~spec_path ~certificate =
     walk;
     started;
     program_text;
-    program_md5 = Report_files.lf_md5 program_text;
+    program_md5 = Program_digest.of_stage spec.layer (Filename.concat root spec.program);
   }
 
 (* The plan cache beside the certificate, keyed by everything planning reads.
