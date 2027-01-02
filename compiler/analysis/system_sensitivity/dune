@@ -10,8 +10,15 @@
 
 (executable
  (name export_hierarchy)
- (modules attempt_budgets export_hierarchy hierarchy_inputs runtime_certificates)
- (libraries finite_service_sensitivity formalrv_compile hierarchical_runtime))
+ (modules export_hierarchy)
+ (libraries formalrv_compile hierarchy_reports zarith))
+
+(test
+ (name export_hierarchy_cases)
+ (modules export_hierarchy_cases)
+ (deps (universe))
+ (libraries test_support yojson)
+ (action (run %{test} %{exe:export_hierarchy.exe})))
 
 (executable
  (name export_curves)

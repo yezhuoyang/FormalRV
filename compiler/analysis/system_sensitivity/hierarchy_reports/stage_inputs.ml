@@ -1,15 +1,6 @@
-(* What a runtime report reads: a specification, its stage and the digests of both. *)
+(* What a written runtime specification names: the inputs of its stage, its paper and its source program. *)
 
-open Formalrv_compile
 open Walk_costs
-
-let text s = `String s
-let strings xs = `List (List.map text xs)
-
-(* Capture at process start, before a concurrent rebuild can replace the path
-   while a long-running stage is still using this executable image. *)
-let executable_digest = Digest.to_hex (Digest.file Sys.executable_name)
-let producing_executable_md5 () = executable_digest
 
 (* This is an analysis projection of the established execution-input syntax:
    native exact cells are retained, large scalars and universally bounded
@@ -52,23 +43,6 @@ let inputs ?(overrides = []) path =
   in
   (overrides @ List.filter (fun (k, _) -> not (List.mem_assoc k overrides)) !point, arrays, List.rev !omitted)
 
-(* The md5 of a text with carriage returns removed: the program a report was
-   made for, and a report a later step reads. A checkout's line endings change
-   neither, so the md5 is the same from every clone. *)
-let lf_md5 t = Digest.to_hex (Digest.string (String.concat "" (String.split_on_char '\r' t)))
-
-let fingerprint root path =
-  let content = Artifact_io.read_file (Filename.concat root path) in
-  `Assoc [ ("path", text path); ("joined_bytes_md5", text (Digest.to_hex (Digest.string content))) ]
-
-let save path data =
-  let channel = open_out_bin path in
-  Fun.protect
-    ~finally:(fun () -> close_out_noerr channel)
-    (fun () ->
-      Yojson.Safe.pretty_to_channel channel data;
-      output_char channel '\n')
-
 (* The inputs a file of `--specialize name=value` options fixes. *)
 let specialize_options path =
   let tokens =
@@ -96,46 +70,6 @@ let spec_inputs ?(reserve = true) root (spec : Runtime_spec.spec) =
   in
   (overrides, (point, arrays, unknown_tables @ reserved))
 
-(* Hierarchical runtime: a written runtime specification of one program stage
-   (Resource/Runtime/<stage>.runtime), checked against its services by a
-   start-time certificate of the whole stage. `--hrs generate` proposes the
-   certificate and writes it; `--hrs check` reads it, re-extracts every unit
-   from the stage and checks every schedule, and judges the written bound.
-   The rules checked are those of the Lean module FormalRV.Resource.Runtime. *)
-
-(* The paths under [paths] that differ from the revision a report names: the
-   build compiles the working tree, so these are part of what produced it. *)
-let uncommitted_sources root paths =
-  let out = Filename.temp_file "formalrv-uncommitted" ".txt" in
-  let code =
-    Sys.command
-      (Printf.sprintf "git -C %s diff --name-only HEAD -- %s > %s 2> %s" (Filename.quote root)
-         (String.concat " " (List.map Filename.quote paths))
-         (Filename.quote out) Filename.null)
-  in
-  let names =
-    if code <> 0 then [ "unknown: git diff failed" ]
-    else
-      List.filter
-        (fun l -> l <> "")
-        (List.map String.trim (String.split_on_char '\n' (Artifact_io.read_file out)))
-  in
-  (try Sys.remove out with _ -> ());
-  names
-
-(* The commit the root is at, by git itself: a worktree's .git is a file and a
-   branch's ref may be packed, neither of which a read of .git/HEAD follows. *)
-let git_head root =
-  let out = Filename.temp_file "formalrv-head" ".txt" in
-  let code =
-    Sys.command
-      (Printf.sprintf "git -C %s rev-parse HEAD > %s 2> %s" (Filename.quote root) (Filename.quote out)
-         Filename.null)
-  in
-  let head = if code <> 0 then "unknown" else String.trim (Artifact_io.read_file out) in
-  (try Sys.remove out with _ -> ());
-  head
-
 (* A source with control blocks (textbook Shor wraps its modular
    exponentiation in `ctrl j:`) is planned as the compiler elaborates it
    ([Progc.elaborate]: control elimination, whose soundness Lean proves for that
@@ -159,16 +93,3 @@ let paper_of (spec : Runtime_spec.spec) =
         | [] -> refuse ("no paper for program " ^ spec.program)
       in
       after (String.split_on_char '/' spec.program)
-
-(* The source Toffoli census: a Toffoli, a controlled CNOT or a doubly
-   controlled X counts once; a rotation is relaxed (synthesized below the
-   program layer). A controlled H has no Toffoli count, so it is refused. *)
-let census_leaf ~controls (p : Prog.circ) : Walk_costs.charge list =
-  let one tag = { Walk_costs.tag; count = Gexpr.Lit 1 } in
-  match p with
-  | Prog.CCCX _ -> [ one "uncovered_source_toffolis" ]
-  | Prog.CCXg _ when controls > 0 -> [ one "uncovered_source_toffolis" ]
-  | Prog.CX_ _ when controls > 1 -> [ one "uncovered_source_toffolis" ]
-  | Prog.CH _ when controls > 0 -> refuse "a controlled H has no Toffoli count"
-  | Prog.CRz _ -> [ one "relaxed_source_rotations" ]
-  | _ -> []
