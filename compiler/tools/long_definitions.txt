@@ -60,7 +60,6 @@
 162 compiler/lib/syntax/code/code_checks.ml check_wf
 203 compiler/lib/syntax/qec_print.ml stmt_lines
 189 compiler/lib/syntax/qppm_parse.ml parse_file
-298 compiler/lib/syntax/sys/sys_render.ml render_with_current_cache
 252 compiler/lib/sys_to_stim/program_harness.ml build
 578 compiler/tools/sysc_listing_replay.ml ()
 171 ftq_vm/ocaml/verdict_json.ml parse_json

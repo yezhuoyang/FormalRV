@@ -45,8 +45,7 @@ type t = {
   prefix_contexts : (string, Sysc_prove.ctx) Hashtbl.t;
 }
 
-let site_exprs (ss : S.site list) =
-  List.concat_map (fun (s : S.site) -> s.S.sidx :: Option.to_list s.S.shi) ss
+let site_exprs (ss : S.site list) = List.concat_map S.site_indices ss
 
 let read (env : Block_env.t) (name : string) (formals : string list) (body : S.prog) : t =
   let node = ref 0 in
