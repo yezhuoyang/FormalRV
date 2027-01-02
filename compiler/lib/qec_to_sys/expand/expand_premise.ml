@@ -27,10 +27,6 @@ let premise_kinds =
     "clifford_frame";
   ]
 
-(* `pipelined_round`'s round: one SE round, over the whole block (no member range, no phase) *)
-let one_plain_round (rounds : idx) (st : Qec_ast.extract_site) =
-  lit_eq rounds (Lit 1) && st.Qec_ast.erange = None && st.Qec_ast.ephase = None
-
 let premises : string list ref = ref []
 let premise_on (k : string) = List.mem k !premises
 
@@ -78,18 +74,6 @@ let () =
           premise_noted "clifford_frame";
           Op (Premise ("clifford_frame", premise_blocks e [ f ], []))
 
-(* The blocks a merge's factors name, decided as the merge's own lowering decides them (Qec_ast.distinct_block_slots:
-   a factor's block counts on its first occurrence, `first` 1 or 0 or an index expression of the call's values):
-   the factors surely first, and at most one whose block may or may not be an earlier factor's, with the 0/1
-   expression that says which.  None: two or more such factors, left to the compiler's own lowering. *)
-let premise_slots (tgt : Qec_ast.ltarget) : (Qec_ast.lfactor list * (Qec_ast.lfactor * idx) option) option =
-  let slots, _ = Qec_ast.distinct_block_slots tgt in
-  let sure = List.filter_map (fun (f, first, _) -> if fold first = Lit 1 then Some f else None) slots in
-  match List.filter (fun (_, first, _) -> match fold first with Lit (0 | 1) -> false | _ -> true) slots with
-  | [] -> Some (sure, None)
-  | [ (f, first, _) ] -> Some (sure, Some (f, fold first))
-  | _ -> None
-
 let qband (b : Qec_ast.band) : band = BQ (Rec, fold b.Qec_ast.lo, width_of b)
 
 (* `expected_fixup` (Jacinto2026's fix-ups after a CCZ injection): a guard whose body corrects by surgery (it
@@ -99,27 +83,6 @@ let rec first_merge_name : Qec_ast.prog -> string option = function
   | Qec_ast.Seq (a, b) -> ( match first_merge_name a with Some n -> Some n | None -> first_merge_name b)
   | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> first_merge_name b
   | _ -> None
-
-let rec merge_factors : Qec_ast.prog -> Qec_ast.lfactor list = function
-  | Qec_ast.Stmt (Qec_ast.MergeOp (tgt, Some _)) -> tgt
-  | Qec_ast.Seq (a, b) -> merge_factors a @ merge_factors b
-  | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> merge_factors b
-  | _ -> []
-
-let fixup_guard : Qec_ast.prog -> bool = function
-  | Qec_ast.Guard (sels, b) ->
-      sels <> []
-      && List.for_all (function Qec_ast.SelNot _ -> false | _ -> true) sels
-      && first_merge_name b <> None
-  | _ -> false
-
-(* the run of such guards at the head of [items], and what follows it *)
-let rec fixup_run (items : Qec_ast.prog list) : Qec_ast.prog list * Qec_ast.prog list =
-  match items with
-  | g :: rest when fixup_guard g ->
-      let run, after = fixup_run rest in
-      (g :: run, after)
-  | rest -> ([], rest)
 
 (* `premise=NAME:GADGET`, the `call` kind: each call of GADGET, or of a copy of it (a unit named GADGET or
    GADGET__…), becomes one `premise name=NAME` priced by `spec premise.NAME` (an operation the paper prices as a

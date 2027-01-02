@@ -330,6 +330,12 @@ let release_held ?(keep = fun (_ : held) -> false) (e : env) : prog =
   e.held <- stay;
   seq_all (List.map (fun h -> h.hemit h.htgt) out)
 
+(* All that was put off, written: before a loop, a guard, a call or a window. *)
+let settled (e : env) : prog = seq (release_held e) (flush_pending e)
+
+(* [body], then what it put off. *)
+let settled_after (e : env) (body : prog) : prog = seq (seq body (release_held e)) (flush_pending e)
+
 (* two logicals: the same one, two that commute as operators on distinct logicals, or not known (indices
    that may coincide) *)
 type logical_rel = LSame | LApart | LUnknown

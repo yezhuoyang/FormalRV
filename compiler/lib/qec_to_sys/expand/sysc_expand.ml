@@ -460,7 +460,7 @@ let reset () =
   Expand_maintenance.reset ();
   Expand_operands.reset ();
   Expand_premise.reset ();
-  Expand_prog.reset ();
+  Joined_runs.reset ();
   Expand_rotations.reset ();
   Expand_states.reset ();
   Expand_stmt.reset ();

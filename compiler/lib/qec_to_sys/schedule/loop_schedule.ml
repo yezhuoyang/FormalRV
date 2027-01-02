@@ -92,7 +92,7 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
   let piped =
     if
       ((not !pipeline_loops) && not (Hashtbl.mem Expand_checks.decode_binders v))
-      || Hashtbl.mem Expand_prog.seam_staggered v
+      || Hashtbl.mem Joined_runs.seam_staggered v
     then None
     else begin
       match (!last_body, (if clocked then None else lit (Lazy.force period_l)), inner_presence) with
