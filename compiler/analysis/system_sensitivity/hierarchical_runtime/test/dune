@@ -3,4 +3,4 @@
   measurement_layer_cases program_layer_cases relocated_loop_cases stage_input_cases stage_plan_cases
   unit_reuse_cases wide_input_cases wide_parity_cases)
  (libraries finite_service_sensitivity formalrv_compile runtime_plans hierarchical_runtime runtime_layers
-  test_support zarith))
+  qec_unit_events test_support zarith))

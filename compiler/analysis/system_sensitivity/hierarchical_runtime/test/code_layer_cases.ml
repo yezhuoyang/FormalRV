@@ -255,7 +255,7 @@ let () =
     let data q k =
       { lfam = "LogicData"; patch = q; logical = Gexpr.Lit 0; lkind = k; bound_depth = 0; lsel = None }
     in
-    let anc a k = { (Qec_events.qec_logical_ancilla a) with lkind = k } in
+    let anc a k = { (Unit_scope.whole_block "LogicalAncilla" (Lit a)) with lkind = k } in
     let merge name t out =
       Stmt
         (MergeOp
