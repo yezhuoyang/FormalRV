@@ -392,15 +392,6 @@ let check_fan_callers (what : string) (body : S.prog) : int =
       in
       (match List.assoc_opt (canon (fold cw)) live with
       | None ->
-          if Sys.getenv_opt "SYSC_FAN_DEBUG" <> None then begin
-            Printf.eprintf "[fan] call cw %s\n  canon %s\n" (pp (fold cw)) (pp (canon (fold cw)));
-            List.iter
-              (fun (b, k) ->
-                Printf.eprintf "  live %d: %s\n  diff %s\n" k (pp b)
-                  (match lit_diff b (fold cw) with Some d -> string_of_int d | None -> "none"))
-              live;
-            List.iter (fun b -> Printf.eprintf "  ws: %s\n" (pp b)) ws
-          end;
           refusal "%s: the workspace ancilla[%s] of a call of %s is not requested before it" what (pp cw) n
       | Some k when k < need ->
           refusal "%s: the workspace ancilla[%s] of %d cells is narrower than the %d cells %s uses" what

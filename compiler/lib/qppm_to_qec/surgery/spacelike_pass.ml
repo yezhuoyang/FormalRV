@@ -1,5 +1,5 @@
 (* Carry-teleport pipelining, a general `.qec` pass
-   (`--opt pipeline-carry` of prepare_qec; log with FORMALRV_PIPELINE_CARRY_LOG=1).
+   (`--opt pipeline-carry` of prepare_qec).
 
    It applies to every loop `for k in [0, n)`, in any gadget or the program body,
    whose trip calls one gadget B on every trip:
@@ -41,12 +41,6 @@ exception Unsupported of string
 
 let unsupported fmt = Printf.ksprintf (fun s -> raise (Unsupported s)) fmt
 let enabled () = !(Optional_passes.pipeline_carry.cell)
-
-let log fmt =
-  Printf.ksprintf
-    (fun s -> if Sys.getenv_opt "FORMALRV_PIPELINE_CARRY_LOG" = Some "1" then prerr_endline s)
-    fmt
-
 let formal_name = function FIdx v -> v | FFam (_, _, v) -> v
 
 (* The loop's per-trip coefficient of [k] in an argument. *)
@@ -245,29 +239,18 @@ let trip_records (pl : plan) =
    few).  None when the loop is not a pipelinable shape. *)
 let record_need (gadgets : gadget list) (p : prog) : int option =
   match shape_of p with
-  | None ->
-      (match p with
-      | ForRange (k, _, _, _) -> log "PIPELINE layout %s: not a pipelinable loop shape" k
-      | _ -> ());
-      None
+  | None -> None
   | Some sh -> (
       try
         let _, _, _, need = trip_records (plan_of gadgets sh) in
-        log "PIPELINE layout %s (box %s): a trip needs %d record bits" sh.k sh.box need;
         Some need
-      with Unsupported why | Spacelike.Unsupported why | Spacelike_chain.Unsupported why ->
-        log "PIPELINE layout %s (box %s): no reservation (%s)" sh.k sh.box why;
-        None)
+      with Unsupported _ | Spacelike.Unsupported _ | Spacelike_chain.Unsupported _ -> None)
 
 (* Rewrite one loop; the generated gadgets are named after the box (a reversed
    box `!rev!g` after `rev_g`) and numbered when a box is pipelined twice. *)
 let transform (f : qec_file) (taken : (string, unit) Hashtbl.t) (sh : shape) : prog * gadget list =
   let pl = plan_of f.gadgets sh in
-  let box = pl.pbox
-  and names = pl.pnames
-  and outgoing = pl.poutgoing
-  and incoming = pl.pincoming
-  and cin = pl.pcin in
+  let box = pl.pbox and names = pl.pnames and cin = pl.pcin in
   let pos nm =
     let rec go i = function
       | [] -> unsupported "the box has no formal %s" nm
@@ -386,10 +369,6 @@ let transform (f : qec_file) (taken : (string, unit) Hashtbl.t) (sh : shape) : p
                 last_call sp_at ) )
     | Some _ -> unsupported "special trip"
   in
-  log
-    "PIPELINE box %s: carry %s -> %s, stride %d, export slot %d, %d exported bits, first %d, later %d record \
-     bits; gadgets %s %s %s"
-    sh.box outgoing incoming s x e first.width later.width n_first n_later n_last;
   (body, generated)
 
 (* Every loop of every gadget and of the program body. *)
@@ -410,11 +389,8 @@ let apply (f : qec_file) : qec_file =
               try
                 let body, gs = transform f taken sh in
                 added := !added @ gs;
-                log "PIPELINE %s:%s pipelined" where v;
                 body
-              with Unsupported why ->
-                log "PIPELINE %s:%s kept (%s)" where v why;
-                ForRange (v, lo, hi, walk where b))
+              with Unsupported _ -> ForRange (v, lo, hi, walk where b))
           | None -> ForRange (v, lo, hi, walk where b))
       | Seq (a, b) -> Seq (walk where a, walk where b)
       | Guard (c, b) -> Guard (c, walk where b)

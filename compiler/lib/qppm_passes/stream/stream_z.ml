@@ -489,14 +489,11 @@ let apply ?(bindings = []) ~(layout : Code_layout.t option) ~(streams : (string 
               g
             end
             else begin
-              let t0 = Sys.time () in
               let b =
                 Code_layout.with_facts (Code_layout.facts_of_unit (Some g.gname)) (fun () ->
                     Hashtbl.reset st.memo;
                     scan ~mode st ~home:(Some g.gname) ("gadget " ^ g.gname) [] g.gbody)
               in
-              if Sys.getenv_opt "FORMALRV_STREAM_Z_TIMING" = Some "1" then
-                Printf.eprintf "stream-z: gadget %s scanned in %.1f s\n%!" g.gname (Sys.time () -. t0);
               if b == g.gbody then g else { g with gbody = b }
             end)
           file.gadgets

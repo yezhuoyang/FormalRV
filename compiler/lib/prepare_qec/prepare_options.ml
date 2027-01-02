@@ -31,24 +31,7 @@ let help () =
    Optional passes, off by default (docs/design/QPPM_TO_QEC_PASSES.md, 8.5):\n" ^ Optional_passes.describe ()
   ^ "\n"
 
-(* Options that are gone (docs/design/QPPM_TO_QEC_PASSES.md, 8.8): the source record register reads every record whose
-   latest writer a static lookup cannot name, without a bound on the candidates or an assumed contract. *)
-let refuse_retired (words : string list) =
-  List.iter
-    (fun option ->
-      if List.mem option words then
-        failwith
-          (option
-         ^ " is no longer an option: a read whose latest writer is ambiguous or runtime-guarded now reads \
-            the source record register, without an option"))
-    [ "--select-record-writers"; "--zero-on-skip" ]
-
-(* The environment variable of a pass still selects it, as a deprecated alias of `--opt`. *)
 let say_passes () =
-  List.iter
-    (fun (o : Optional_passes.t) ->
-      say "%s=1 is deprecated: it selects the optional pass %s; use --opt %s" o.alias o.name o.name)
-    (Optional_passes.aliases_in_use ());
   match Optional_passes.selected () with
   | [] -> ()
   | passes ->
@@ -58,7 +41,6 @@ let select_pass (name : string) =
   match Optional_passes.select name with Ok () -> () | Error message -> failwith message
 
 let parse (words : string list) : t =
-  refuse_retired words;
   let given =
     Command_line.parse words
       ~switches:[ "--r1"; "--requires"; "--entry-contract"; "--closed-program" ]

@@ -164,7 +164,7 @@ let target_trace (result : Rules1.result) env seed =
           | T.MTState -> 1
           | MCczState -> 3
           | MAutoCczState ->
-              failwith "replay: an AutoCCZ request (FORMALRV_AUTOCCZ) has no one-state source preparation"
+              failwith "replay: an AutoCCZ request (`autoccz`) has no one-state source preparation"
         in
         require "magic port count" (hi = lo + width);
         for block = lo to hi - 1 do

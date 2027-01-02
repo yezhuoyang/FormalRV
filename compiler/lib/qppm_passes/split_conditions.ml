@@ -833,26 +833,6 @@ let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : as
           let evaluated_points = List.concat_map snd evaluated in
           let changing = List.filter_map (fun (w, ps) -> if ps = [] then None else Some w) evaluated in
           let points = List.sort_uniq compare (linear_points @ evaluated_points) in
-          if points <> [] && Sys.getenv_opt "FORMALRV_SPLIT_TRACE" = Some "1" then begin
-            Printf.eprintf "split trace: loop %s in [%d, %d) cut at %s\n%!" v a h
-              (String.concat " " (List.map string_of_int points));
-            List.iter
-              (fun (w, ps) ->
-                if ps <> [] then
-                  let rec show = function
-                    | IfLt (x, y, t, e) ->
-                        Printf.sprintf "(if %s < %s then %s else %s)" (show x) (show y) (show t) (show e)
-                    | Add (x, y) -> "(" ^ show x ^ " + " ^ show y ^ ")"
-                    | Sub (x, y) -> "(" ^ show x ^ " - " ^ show y ^ ")"
-                    | Mul (x, y) -> show x ^ "*" ^ show y
-                    | Div (x, y) -> show x ^ "/" ^ show y
-                    | Mod (x, y) -> show x ^ "%" ^ show y
-                    | e -> ( try pp e with Refused _ -> "?")
-                  in
-                  Printf.eprintf "split trace:   %s changes family at %s\n%!" (show w)
-                    (String.concat " " (List.map string_of_int ps)))
-              evaluated
-          end;
           if points = [] then ForRange (v, lo, hi, b)
           else begin
             splits := !splits + List.length points;

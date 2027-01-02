@@ -585,10 +585,6 @@ let apply (file : qppm_file) : qppm_file * string list =
           (* unrolled by the least common multiple of the moduli, so that each copy's trip decides every
              residue its calls choose by (the GCD's groups: j mod 2 for the flag store, j mod 3 beside it) *)
           let k = common_modulus ks in
-          if Sys.getenv_opt "FORMALRV_SPLIT_TRACE" = Some "1" && k <> List.fold_left max 0 ks then
-            Printf.eprintf "split trace: loop over %s reaches moduli %s: by %d\n%!" v
-              (String.concat " " (List.map string_of_int ks))
-              k;
           let trips = match (lo, hi) with Lit a, Lit b -> Some (b - a) | _ -> None in
           if
             (List.mem 0 ks || List.mem window_k ks)

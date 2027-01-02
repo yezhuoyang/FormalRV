@@ -25,8 +25,6 @@ type t = {
       (* the side (below or above a window) an operation was last proved on, and the side of the attempt before *)
   side_of : (int * string, bool) Hashtbl.t;
   mutable side_last : bool;
-  mutable names_made : int; (* names made for loops, and how many of them were not new *)
-  names_taken : int ref;
   trace : bool;
 }
 
@@ -122,8 +120,6 @@ let create ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.s
     apart = Hashtbl.create 256;
     side_of = Hashtbl.create 256;
     side_last = false;
-    names_made = 0;
-    names_taken = ref 0;
     trace = Sys.getenv_opt "SYSC_L2B_TRACE" = Some "1";
   }
 

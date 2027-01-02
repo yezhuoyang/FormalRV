@@ -353,23 +353,18 @@ let check_statements ?(syms = [])
 let validate (f : qec_file) : (unit, string) result =
   try
     let syms = List.filter_map (function SSym y -> Some y | _ -> None) f.fsurgery in
-    List.iter (fun y -> timed ("symmetry " ^ y.yname) (fun () -> check_symmetry f.codes y)) syms;
+    List.iter (fun y -> check_symmetry f.codes y) syms;
     let parts =
       List.filter_map
-        (function
-          | SPart p -> Some (p.pname, timed ("part " ^ p.pname) (fun () -> check_part ~syms f.codes p))
-          | _ -> None)
+        (function SPart p -> Some (p.pname, check_part ~syms f.codes p) | _ -> None)
         f.fsurgery
     in
     let systems =
       List.filter_map
-        (function
-          | SSystem s -> Some (s.sname, (s, timed ("system " ^ s.sname) (fun () -> check_system parts s)))
-          | _ -> None)
+        (function SSystem s -> Some (s.sname, (s, check_system parts s)) | _ -> None)
         f.fsurgery
     in
-    timed "statements" (fun () ->
-        check_statements ~syms systems parts f.body;
-        List.iter (fun g -> check_statements ~syms systems parts g.gbody) f.gadgets);
+    check_statements ~syms systems parts f.body;
+    List.iter (fun g -> check_statements ~syms systems parts g.gbody) f.gadgets;
     Ok ()
   with Invalid m -> Error m

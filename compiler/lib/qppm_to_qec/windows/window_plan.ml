@@ -273,7 +273,7 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                                 let real = w.wr2 - w.wr1 + 1 in
                                 if
                                   real + List.length w.dummies <= env.cap
-                                  && (w.dummies = [] || real >= completion_min ())
+                                  && (w.dummies = [] || real >= completion_min)
                                 then Some w
                                 else None)
                               (Surgery_windows.completions o ~c:b ~a ~lo ~hi)

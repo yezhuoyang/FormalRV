@@ -1,4 +1,4 @@
-(* Rotation synthesis v2 (Rotation_synthesis, FORMALRV_SYNTH_ROTATIONS=1).
+(* Rotation synthesis v2 (Rotation_synthesis, `synth-rotations`).
 
    - The words: for every depth 0..40 and sign, `word e neg` is the certified policy's block,
      item by item (`block_rots` of an axis, mapped through `item_rot`); depth 0 and depths past

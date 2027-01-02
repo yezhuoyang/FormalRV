@@ -430,9 +430,6 @@ let timed_hook (name : string) (f : unit -> 'a) : 'a =
   if Sys.getenv_opt "SYSC_PROFILE" <> Some "1" then f ()
   else begin
     let t0 = Unix.gettimeofday () in
-    if Sys.getenv_opt "SYSC_TRACE" = Some "1" then
-      Printf.eprintf "[sysc]   > %s  heap %d MB\n%!" name
-        ((Gc.quick_stat ()).Gc.heap_words * (Sys.word_size / 8) / 1048576);
     let r = f () in
     Printf.eprintf "[sysc]   %-20s %8.2f s  heap %d MB\n%!" name
       (Unix.gettimeofday () -. t0)

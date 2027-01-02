@@ -53,10 +53,8 @@ let make ctx ~(budget : int option) ~(live0 : int option) ~schedule (base : idx)
     segments = ref [];
   }
 
-let request_sym { live; sym_open; _ } ?(what = "") ?size () =
-  if what <> "" && Sys.getenv_opt "SYSC_PEAK_TRACE" <> None then
-    Printf.eprintf "[peak] %s: a request of symbolic size %s\n%!" !current_unit what;
-  match match size with Some n when !bounded_peaks -> sym_term n | _ -> None with
+let request_sym { live; sym_open; _ } size =
+  match if !bounded_peaks then sym_term size else None with
   | Some t -> unit_sym_sizes := t :: !unit_sym_sizes
   | None ->
       incr sym_open;

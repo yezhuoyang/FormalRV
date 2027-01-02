@@ -323,31 +323,6 @@ let regime_points (callee : string -> (string list * prog) option) (env : string
           regime_spent := 0;
           let atoms = Array.of_list atoms in
           let at k = Array.map (regime_value (fun x -> if x = v then k else env x)) atoms in
-          (* SYSC_SPLIT_TRACE: how often each value changes or is read at too many trips *)
-          let tracing = Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None in
-          let changes = Array.make (Array.length atoms) 0 and many = Array.make (Array.length atoms) 0 in
-          let report (found : int) =
-            if tracing then begin
-              Printf.eprintf "[ranges]   %d values read the index, %d points, %d evaluations\n"
-                (Array.length atoms) found !regime_spent;
-              let order =
-                List.sort
-                  (fun a b -> compare (changes.(b) + many.(b)) (changes.(a) + many.(a)))
-                  (List.init (Array.length atoms) (fun j -> j))
-              in
-              List.iteri
-                (fun n j ->
-                  if n < 24 && changes.(j) + many.(j) > 0 then
-                    Printf.eprintf "[ranges]   changes %d, too many trips %d, under %d loops%s: %s\n"
-                      changes.(j) many.(j) (List.length atoms.(j).binders)
-                      (if atoms.(j).count then " (a trip count)" else "")
-                      (let t = pp atoms.(j).value in
-                       if String.length t > 160 then String.sub t 0 160 ^ "..." else t))
-                order;
-              prerr_string "";
-              flush stderr
-            end
-          in
           try
             (* at index k: `moved`, some value differs from index k - 1 (one read at too many
                  trips counts as differing); `turned`, one of the callee's own loops starts or
@@ -359,13 +334,10 @@ let regime_points (callee : string -> (string list * prog) option) (env : string
               Array.iteri
                 (fun j c ->
                   match (c, !prev.(j)) with
-                  | None, _ ->
-                      many.(j) <- many.(j) + 1;
-                      moved.(k) <- true
+                  | None, _ -> moved.(k) <- true
                   | _, None -> moved.(k) <- true
                   | Some x, Some y ->
                       if x <> y then begin
-                        changes.(j) <- changes.(j) + 1;
                         moved.(k) <- true;
                         if atoms.(j).count && atoms.(j).binders = [] then turned.(k) <- true
                       end)
@@ -385,11 +357,8 @@ let regime_points (callee : string -> (string list * prog) option) (env : string
               if turned.(k) || (moved.(k) && not moved.(k - 1)) || (moved.(k) && not moved.(k + 1)) then
                 points := k :: !points
             done;
-            report (List.length !points);
             if List.length !points > 1024 then [] else List.rev !points
-          with Regime_limit ->
-            report (-1);
-            []))
+          with Regime_limit -> []))
   | _ -> []
 
 (* Every loop among a unit's statements whose body is one call of a unit in `callees` (the units

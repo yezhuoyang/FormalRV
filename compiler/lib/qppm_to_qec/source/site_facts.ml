@@ -21,7 +21,7 @@
    Cost.  A site's proof of a candidate is made under the trip facts of the loops its actuals name
    alone and memoized by the gadget's source, so copies of one source share it; of the candidates
    bounding one expression by a family's limits the weakest is tried first, and when it fails the
-   group is done.  FORMALRV_SITE_FACTS_LOG=1 prints each gadget's time, =2 its phases. *)
+   group is done. *)
 open Gexpr
 open Qppm_ast
 module D = Data_footprint
@@ -154,7 +154,6 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
         in
         List.iter
           (fun (g : gadget) ->
-            let t0 = Sys.time () in
             (match Hashtbl.find_opt sites g.gname with
             | None | Some [] -> ()
             | Some ss ->
@@ -178,29 +177,16 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              One unbounded callee (a recursive lookup) makes the whole footprint
              unknown; its bounded part (`Data_footprint.bounded_part`) still
              proposes. *)
-                let mark what =
-                  if Sys.getenv_opt "FORMALRV_SITE_FACTS_LOG" = Some "2" then
-                    Printf.eprintf "site-facts time: %s %s %.2f s\n%!" g.gname what (Sys.time () -. t0)
-                in
                 let transitive =
                   if (not wide) || accesses <> [] then []
                   else
                     let bounded = D.bounded_part tb g.gname in
-                    (if Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then
-                       match D.footprint tb g.gname with
-                       | D.Unknown why ->
-                           Printf.eprintf
-                             "site-facts candidates: %s footprint unknown (%s); %d terms from its bounded part\n\
-                              %!"
-                             g.gname why (List.length bounded)
-                       | D.Known _ -> ());
                     List.filter_map
                       (fun term ->
                         try Some (term.Code_layout.tlo, Code_layout.plain term) with Refused _ -> None)
                       bounded
                 in
                 let wires = List.map fst accesses @ List.concat_map (fun (lo, hi) -> [ lo; hi ]) transitive in
-                mark (Printf.sprintf "transitive (%d terms)" (List.length transitive));
                 let endpoints =
                   List.filter_map
                     (fun (w, binders) ->
@@ -348,7 +334,6 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              boundary, `Split_conditions.part_calls`: the GCD flag store's j >= 36).  At a site, the
              actual's interval over the site's loops, the smaller arm's of a conditional, or for a formal
              of the caller its proved lower bound.  Proved at every site below. *)
-                mark (Printf.sprintf "scalars (%d)" (List.length scalars));
                 let lowers =
                   if not wide then []
                   else
@@ -431,7 +416,6 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                              b)
                          (wires @ List.map fst endpoints))
                   in
-                  mark (Printf.sprintf "lowers %d, relations %d" (List.length lowers) (List.length relations));
                   let candidates =
                     List.concat_map
                       (fun (f : Code_layout.family) ->
@@ -582,22 +566,6 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                                                 prove ~hyps (rn (value q actuals)) (rn (value p actuals)))
                                           with Refused _ -> false))
                                 in
-                                (* Diagnostics observe the existing failed decision; they add no
-                   facts and do not turn a refused bound into an assumption. *)
-                                if (not proved) && Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname
-                                then begin
-                                  let lo, hi = conclusion cand in
-                                  Printf.eprintf
-                                    "site-facts unresolved: %s candidate %s <= %s; caller=%s; actuals=[%s]; \
-                                     binders=[%s]\n\
-                                     %!"
-                                    g.gname (pp lo) (pp hi) (D.describe_context ctx)
-                                    (String.concat "; " (List.map pp actuals))
-                                    (String.concat "; "
-                                       (List.map
-                                          (fun (v, l, h) -> v ^ " in [" ^ pp l ^ "," ^ pp h ^ ")")
-                                          binders))
-                                end;
                                 proved
                               in
                               Hashtbl.replace proofs key proved;
@@ -629,7 +597,6 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                             | None -> (key, [ (cand, n) ]) :: !groups)
                       | None -> others := cand :: !others)
                     candidates;
-                  mark (Printf.sprintf "%d candidates, %d sites" (List.length candidates) (List.length ss));
                   (* The weakest of a group is tried first: when it fails every stronger one fails too (`e + 1
                <= 603` fails, so does `e + 1 <= 515`), one proof for a group of a layout's families *)
                   let strongest =
@@ -650,20 +617,9 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                       (List.rev !others)
                     @ strongest
                   in
-                  mark
-                    (Printf.sprintf "%d site proofs, %d held, %d facts kept" !tried !held (List.length kept));
-                  if Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then
-                    List.iter
-                      (fun (lo, hi) ->
-                        Printf.eprintf "site-facts kept: %s %s <= %s\n%!" g.gname (pp lo) (pp hi))
-                      kept;
                   if kept <> [] then Hashtbl.replace table g.gname kept
                 end);
-            Hashtbl.replace decided g.gname ();
-            if Sys.getenv_opt "FORMALRV_SITE_FACTS_LOG" = Some "1" then
-              Printf.eprintf "site-facts: %s %.2f s, %d facts\n%!" g.gname
-                (Sys.time () -. t0)
-                (List.length (facts_of g.gname)))
+            Hashtbl.replace decided g.gname ())
           ordered;
         Code_layout.site_facts := facts_of
       with _ ->

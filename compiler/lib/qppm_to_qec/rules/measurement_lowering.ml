@@ -49,7 +49,7 @@ let check_pauli_factors (operation : string) (p : pfactor list) : bool =
   check_axes p;
   !commuting
 
-(* Under FORMALRV_DEAD_PORT_READ=1: a one-factor X or Z measurement of a
+(* Under `dead-port-read`: a one-factor X or Z measurement of a
    prepared ancilla port is lowered as the destructive transversal readout of
    that block, and the port is marked consumed.  In ppmc's output every port is
    prepared once and read once, so this is its final use; any later reference is
@@ -99,7 +99,7 @@ let port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
 let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
   if not !dead_port_read then None else port_readout c f dst
 
-(* Under FORMALRV_RESET_READ=1, `reset`: ppmc's
+(* Under `reset-read`, `reset`: ppmc's
      R(Z_q) R(X_q) R(Z_q); measure Z q -> c; when c: [body; frame X q]
    (three |Y+> quarter rotations, each a port, M(P Z_y), M(X_y) and two
    conditional P frames, all with the same sign) is H, a Z readout and a flip to

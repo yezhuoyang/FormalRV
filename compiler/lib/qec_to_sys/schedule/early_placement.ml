@@ -110,7 +110,7 @@ let place_op ({ scope; routes; finish; infos; _ } as segment) (o, f) =
   | (ReqA _ | Magic _), Some n when n > 0 -> note_live t n
   | RelA (_, n, p), _ -> (
       match request_live n p with Some k -> note_live t (-k) | None -> release_sym scope)
-  | ReqA (_, n, _), None -> request_sym scope ~what:(pp n) ~size:n ()
+  | ReqA (_, n, _), None -> request_sym scope n
   | _ -> ());
   List.iter (fun a -> record a (t + hold)) acc;
   (match license with Some r -> Route_licences.credit routes r (t + hold) | None -> ());
@@ -130,8 +130,6 @@ let place_op ({ scope; routes; finish; infos; _ } as segment) (o, f) =
 let place_call ({ scope; routes; _ } as segment) (pk : packed) =
   let { ctx; budget; base; live; _ } = scope in
   if exact_peak_at ctx pk.pname pk.pargs = None then begin
-    if Sys.getenv_opt "SYSC_PEAK_TRACE" <> None && !unit_peak_exact then
-      Printf.eprintf "[peak] %s: inexact at the packed call of %s\n%!" !current_unit pk.pname;
     unit_peak_exact := false
   end;
   let acc = pk.pacc and dur = pk.pspan and d = pk.pdemand and n = pk.pslots in

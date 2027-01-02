@@ -169,11 +169,6 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
       judge_unit g.S.gname g.S.gformals g.S.gtotals.S.t_data (fun () -> Block_env.body_of env g))
     f.S.gadgets;
   judge_unit "program" [] f.S.ftotals.S.t_data (fun () -> f.S.body);
-  if Sys.getenv_opt "SYSC_L2B_STATS" = Some "1" then begin
-    Printf.eprintf "[l2b stats] names made for loops %d, not new where put %d\n%!" env.names_made
-      !(env.names_taken);
-    Block_goals.print_stats env.goals
-  end;
   {
     rb_data_extent = !data_extent;
     rb_data_aligned = !data_aligned;
@@ -225,9 +220,7 @@ let round_blocks_reads ~(machine : M.t) ~(code : Code.block) (q : Qec_ast.qec_fi
    judgement (a tool's) is never kept. *)
 let round_blocks_or_kept ?(kept : (Digest.t * round_block_counts) option) ~(machine : M.t)
     ~(code : Code.block) (q : Qec_ast.qec_file) (f : S.sys_file) : round_block_counts * [ `Kept | `Judged ] =
-  let diagnosis =
-    List.exists (fun v -> Sys.getenv_opt v = Some "1") [ "SYSC_L2B_ALL"; "SYSC_L2B_TRACE"; "SYSC_L2B_STATS" ]
-  in
+  let diagnosis = List.exists (fun v -> Sys.getenv_opt v = Some "1") [ "SYSC_L2B_ALL"; "SYSC_L2B_TRACE" ] in
   match kept with
   | Some (d, b) when (not diagnosis) && (not b.rb_partial) && round_blocks_reads ~machine ~code q f = Some d
     ->

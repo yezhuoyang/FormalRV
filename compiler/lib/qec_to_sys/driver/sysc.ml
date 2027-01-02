@@ -93,7 +93,6 @@ let compile_once ({ machine; keep_ir; derive; f; machine_inputs; listing_checks;
   let alone = Lone_helper.compile job (Lone_helper.no_answers ()) ~budget in
   Background_reserve.set job ~alone;
   Background_reserve.set_margin job;
-  Background_reserve.machine_check job;
   let schedule = Schedule_stage.run job ~keep ~budget checkpoints boxes ctx placed in
   let scheduled = schedule.Schedule_stage.units in
   Schedule_checks.runtimes job scheduled;
@@ -117,7 +116,7 @@ let compile_once ({ machine; keep_ir; derive; f; machine_inputs; listing_checks;
       ftotals = totals program;
     }
   in
-  let early = Round_block_verdicts.early job records (file []) in
+  let early = Round_block_verdicts.early job (file []) in
   let derived =
     if not derive then None
     else

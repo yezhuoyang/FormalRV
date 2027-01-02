@@ -8,7 +8,7 @@ open Operand_lowering
 open Measurement_lowering
 open Fused_two_qubit
 
-(* Opt-in CCZ-state fusion (FORMALRV_FUSE_CCZ=1), the paper's Toffoli method.
+(* Opt-in CCZ-state fusion (`fuse-ccz`), the paper's Toffoli method.
    ppmc lowers CCZ(a,b,c) to seven pi/8 injections on Z_a, Z_b, Z_c (positive),
    Z_aZ_b, Z_aZ_c, Z_bZ_c (negative) and Z_aZ_bZ_c (positive), each a |T> port
    with its conditional S correction.  The fused image teleports one CCZ state
@@ -131,7 +131,7 @@ let rv_surgery (c : ctx) (tgt : ltarget) =
   let _, sel = Local_plan.measurement_binding ~depth:c.depth plan in
   (Local_plan.measurement_body plan, sel)
 
-(* Under FORMALRV_QEC_BATCH=1; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B:
+(* Under `batch`; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B:
    commuting products measured as one `mergebatch`; returns the block and product i's outcome selector. *)
 let rv_batch (c : ctx) (products : ltarget list) =
   if c.layout <> None then refuse "a joint measurement batch with a family layout is not implemented";

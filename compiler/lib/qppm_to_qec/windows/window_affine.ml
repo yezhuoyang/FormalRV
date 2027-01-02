@@ -8,12 +8,8 @@ let enabled () = !(Optional_passes.surgery_windows.cell) || !(Optional_passes.me
 let cap () =
   match Option.bind (Sys.getenv_opt "FORMALRV_WINDOW_CAP") int_of_string_opt with Some n -> n | None -> 2048
 
-(* `window-completion`: the fewest real products a completed window takes (FORMALRV_COMPLETION_MIN, default 4) *)
-let completion_min () =
-  match Option.bind (Sys.getenv_opt "FORMALRV_COMPLETION_MIN") int_of_string_opt with
-  | Some n -> n
-  | None -> 4
-
+(* `window-completion`: the fewest real products a completed window takes *)
+let completion_min = 4
 let fold_ e = try fold e with Refused _ -> e
 let lit e = match fold_ e with Lit n -> Some n | _ -> None
 
