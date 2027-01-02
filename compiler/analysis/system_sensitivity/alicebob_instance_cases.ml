@@ -30,12 +30,6 @@ let witness_dir = "FormalRV/Shor/Witness/" ^ witness_name
 (* the swap of the installed instance (its README) *)
 let swap = [ 623269; 715259; 900671; 971357 ]
 
-let rec find_root dir =
-  if Sys.file_exists (Filename.concat dir base_inputs) then dir
-  else
-    let parent = Filename.dirname dir in
-    if parent = dir then failwith "alicebob instance: repository root not found" else find_root parent
-
 let read_file path =
   let ic = open_in_bin path in
   let s = really_input_string ic (in_channel_length ic) in
@@ -54,8 +48,7 @@ let () =
     | [ _; a; b ] -> (a, b)
     | _ -> failwith "usage: alicebob_instance_cases EXPORTER EMITTER"
   in
-  let root = find_root (Sys.getcwd ()) in
-  let at rel = Filename.concat root rel in
+  let at = Test_support.repo in
   let dir =
     let d = Filename.temp_file "alicebob_instance" "" in
     Sys.remove d;

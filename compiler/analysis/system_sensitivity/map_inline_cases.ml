@@ -596,14 +596,8 @@ let () =
     [ 0; 1; 3 ];
   (* The actual imported arithmetic is checked through the shared stage reader;
      this test checks placements and record wiring, not its semantic theorem. *)
-  let rec find_root dir =
-    if Sys.file_exists (Filename.concat dir "FormalRV/Audit/Gidney2025/Gidney2025.prog") then dir
-    else
-      let parent = Filename.dirname dir in
-      if parent = dir then failwith "cannot locate Gidney source" else find_root parent
-  in
   (* the program's `use` lines name repository paths: it is loaded from the repository root *)
-  Sys.chdir (find_root (Sys.getcwd ()));
+  Sys.chdir (Lazy.force Test_support.repository);
   let source = Progc.load_prog "FormalRV/Audit/Gidney2025/Gidney2025.prog" |> Prog.parse_file in
   let wrapper =
     gadget "mapped" [ "n"; "a"; "b"; "c"; "rec" ] (CCall ("gidneyAddNoCarry", [ v "n"; v "rec" ], bank_map))

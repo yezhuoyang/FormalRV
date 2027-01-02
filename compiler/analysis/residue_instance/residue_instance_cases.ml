@@ -37,12 +37,6 @@ let installed =
 
 let installed_inputs = "FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs"
 
-let rec find_root dir =
-  if Sys.file_exists (Filename.concat dir installed_inputs) then dir
-  else
-    let parent = Filename.dirname dir in
-    if parent = dir then failwith "residue instance: repository root not found" else find_root parent
-
 let fixed top =
   {
     m = 3033;
@@ -94,8 +88,7 @@ let check_scalars label path p ?lanes () =
   ps
 
 let () =
-  let root = find_root (Sys.getcwd ()) in
-  let kv = read_inputs (Filename.concat root installed_inputs) in
+  let kv = read_inputs (Test_support.repo installed_inputs) in
   let get k = String.trim (List.assoc k kv) in
   let geti k = int_of_string (get k) and getz k = Z.of_string (get k) in
   let n = getz "modN" and g = getz "baseG" and h = getz "baseH" in
@@ -135,9 +128,9 @@ let () =
   require "first h row" (Z.equal rows.(192).(1) h);
   require "last row's padding" (Z.equal rows.(213).(4) Z.one);
   (* Gidney2025Fixed's instance, for its two programs *)
-  let ps_fixed = check_scalars "Gidney2025Fixed" (Filename.concat root fixed_inputs) (fixed 3457) () in
+  let ps_fixed = check_scalars "Gidney2025Fixed" (Test_support.repo fixed_inputs) (fixed 3457) () in
   let ps_lanes =
-    check_scalars "Gidney2025FixedLanes" (Filename.concat root lanes_inputs) (fixed 8164) ~lanes:16 ()
+    check_scalars "Gidney2025FixedLanes" (Test_support.repo lanes_inputs) (fixed 8164) ~lanes:16 ()
   in
   require "the two programs share the residue system" (ps_fixed = ps_lanes);
   require "50,064 primes, 16 lanes of 3,129" (List.length ps_fixed = 50064 && 50064 mod 16 = 0);
