@@ -23,8 +23,8 @@ open Window_ports
 
 type genv = {
   gproviders :
-    (string * (Qppm_ast.pkind * int) list * Surgery_parts.graph_descriptor option Lazy.t * shape Lazy.t) list;
-  ggraphs : (surgery_part * Surgery_parts.graph_descriptor option Lazy.t) list;
+    (string * (Qppm_ast.pkind * int) list * Graph_protocol.descriptor option Lazy.t * shape Lazy.t) list;
+  ggraphs : (surgery_part * Graph_protocol.descriptor option Lazy.t) list;
   mutable gorder : string list;
   mutable gused : string list;
   mutable gcount : int;
@@ -36,7 +36,7 @@ type genv = {
 let genv_catalog codes declarations =
   let parts = List.filter_map (function SPart p -> Some p | _ -> None) declarations in
   let syms = List.filter_map (function SSym y -> Some y | _ -> None) declarations in
-  let graphs = List.map (fun p -> (p, lazy (Surgery_parts.graph_of_part ~syms codes p))) parts in
+  let graphs = List.map (fun p -> (p, lazy (Graph_protocol.of_part ~syms codes p))) parts in
   let providers =
     List.filter_map
       (function
@@ -71,7 +71,7 @@ let genv_catalog codes declarations =
                                     + Array.length graph.gd_cycles
                                   in
                                   (match
-                                     Surgery_parts.select_graph_protocol ~syms ~codes ~parts:[ p ] ~system:s
+                                     Graph_protocol.select ~syms ~codes ~parts:[ p ] ~system:s
                                        ~check_rows:rows ()
                                    with
                                   | Some _ -> ()

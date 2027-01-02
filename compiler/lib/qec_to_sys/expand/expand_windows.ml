@@ -150,7 +150,7 @@ let split_window ?graph_outcome (e : env) (wname : string) (b : Qec_ast.band) : 
                  List.map (fun (q, p) -> (block_qubit e x.ws_factor q, paxis_of p)) row.Code.sites
                in
                if sites = [] then Skip else Op (Frame ([ bit (x.ws_aoff + edge) ], sites)))
-             g.Surgery_parts.gd_recovery)
+             g.Graph_protocol.gd_recovery)
       in
       seq_all (reads @ [ joint_decode; outcomes ] @ recovery)
   | None ->

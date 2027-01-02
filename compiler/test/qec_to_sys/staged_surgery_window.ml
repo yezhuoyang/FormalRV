@@ -360,11 +360,11 @@ let graph_window () =
     }
   in
   let g =
-    match Surgery_parts.graph_of_part codes w.part with
+    match Graph_protocol.of_part codes w.part with
     | Some g -> g
     | None -> failwith "the generated Steane support is a connected graph"
   in
-  let cycles = Array.length g.Surgery_parts.gd_cycles in
+  let cycles = Array.length g.Graph_protocol.gd_cycles in
   let baseline = Array.length g.gd_base + Array.length g.gd_new in
   let rows = baseline + cycles in
   check "graph fixture has a nonzero cycle space" (cycles > 0);

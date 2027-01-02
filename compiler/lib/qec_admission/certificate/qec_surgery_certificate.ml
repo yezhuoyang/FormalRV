@@ -28,8 +28,8 @@
 open Qec_ast
 open Gexpr
 open Surgery_algebra
+open Surgery_refusal
 open Surgery_parts
-open Surgery_system
 
 (* A block index as a linear form: its constant, and its terms (an expression and its literal coefficient,
    sorted, none zero). Sums and products by a literal are multiplied out; any other expression (a variable, a
@@ -73,7 +73,7 @@ let switch_rows (parts : (string * part_view) list) (sys : surgery_system)
   let gives sl g =
     List.find_map
       (function PrGives (g', _, ops, ns, _) when g' = g -> Some (ops, ns) | _ -> None)
-      (view sl).part.prows
+      (view sl).rows.part.prows
   in
   let rows =
     Array.of_list
@@ -83,7 +83,7 @@ let switch_rows (parts : (string * part_view) list) (sys : surgery_system)
              (List.concat_map
                 (fun (sl, g) ->
                   let v = view sl in
-                  let k = v.code.Code.k and nnew = Array.length v.newsv in
+                  let k = v.rows.code.k and nnew = Array.length v.rows.news in
                   match gives sl g with
                   | None -> refuse "system `%s`: product %d names an undeclared gives" sys.sname j
                   | Some (ops, _) ->
@@ -91,7 +91,9 @@ let switch_rows (parts : (string * part_view) list) (sys : surgery_system)
                         (fun (_, li) ->
                           List.filter_map
                             (fun c ->
-                              if get v.f_row.(li) c || get v.f_row.(k + li) c then Some (sl, c) else None)
+                              if get v.declared_flips.(li) c || get v.declared_flips.(k + li) c then
+                                Some (sl, c)
+                              else None)
                             (List.init nnew Fun.id))
                         ops)
                 l))
@@ -122,7 +124,7 @@ let check_switch (parts : (string * part_view) list) (sys : surgery_system)
                             sys.sname i j)
                       ns
                 | _ -> ())
-              (view sl).part.prows)
+              (view sl).rows.part.prows)
           l)
     products;
   List.iter
@@ -210,7 +212,7 @@ let check_statements ?(syms = [])
                 let t = Hashtbl.create 64 in
                 List.iter
                   (function PrGives (g', _, ops, _, _) -> Hashtbl.replace t g' ops | _ -> ())
-                  (List.assoc pname parts).part.prows;
+                  (List.assoc pname parts).rows.part.prows;
                 Hashtbl.replace gives_of pname t;
                 t
           in
@@ -265,7 +267,7 @@ let check_statements ?(syms = [])
         end;
         (* A-T3 *)
         let anc =
-          List.fold_left (fun acc (_, p) -> acc + (List.assoc p parts).part.pancilla) sys.sbridges slots
+          List.fold_left (fun acc (_, p) -> acc + (List.assoc p parts).rows.part.pancilla) sys.sbridges slots
         in
         let width (b : band) = fold (Sub (b.hi, b.lo)) in
         if width x.sanc <> Lit anc then
@@ -277,9 +279,9 @@ let check_statements ?(syms = [])
         let rows =
           List.fold_left
             (fun acc (_, p) ->
-              let v = List.assoc p parts in
-              acc + List.length v.code.stabs + Array.length v.newsv
-              + List.length (List.filter (function PrFlux _ -> true | _ -> false) v.part.prows))
+              let { part; code; news; _ } : Part_rows.t = (List.assoc p parts).rows in
+              acc + List.length code.stabs + Array.length news
+              + List.length (List.filter (function PrFlux _ -> true | _ -> false) part.prows))
             0 slots
         in
         let rows = rows + List.length (List.filter (function SrFlux _ -> true | _ -> false) sys.srows) in
@@ -299,9 +301,9 @@ let check_statements ?(syms = [])
               match width using with
               | Lit rows ->
                   ignore
-                    (select_graph_protocol ~syms
-                       ~codes:(List.map (fun v -> v.code) slot_views)
-                       ~parts:(List.map (fun v -> v.part) slot_views)
+                    (Graph_protocol.select ~syms
+                       ~codes:(List.map (fun v -> v.rows.code) slot_views)
+                       ~parts:(List.map (fun v -> v.rows.part) slot_views)
                        ~system:sys ~check_rows:rows ());
                   rows
               | actual ->
@@ -361,7 +363,7 @@ let validate (f : qec_file) : (unit, string) result =
     in
     let systems =
       List.filter_map
-        (function SSystem s -> Some (s.sname, (s, check_system parts s)) | _ -> None)
+        (function SSystem s -> Some (s.sname, (s, Surgery_system.check_system parts s)) | _ -> None)
         f.fsurgery
     in
     check_statements ~syms systems parts f.body;

@@ -83,7 +83,7 @@ type window = {
   w_parts : int; (* the parts' ancilla; the bridges follow *)
   w_anc : int;
   mutable w_rows : int;
-  mutable w_graph : Surgery_parts.graph_descriptor option;
+  mutable w_graph : Graph_protocol.descriptor option;
   w_out : Qec_ast.band;
   w_targets : Qec_ast.ltarget list (* the statement's products, in outcome order *);
   mutable w_syn : (idx * Qec_ast.band) option (* extracted: rounds, syndrome band *);

@@ -93,8 +93,6 @@ let of_products (code : Code.block) (products : (Qppm_ast.pkind * int) list list
   let declared = Array.of_list (code.log_x @ code.log_z) in
   let rows = Array.map (of_oper n) declared in
   let flips = Array.map2 (fun p o -> bits_of size (anticommutes p o)) rows declared in
-  let classes = Array.init size (fun _ -> bv (2 * code.k)) in
-  Array.iteri (fun j f -> List.iter (fun i -> flip classes.(i) j) (ones size f)) flips;
   {
     code;
     products;
@@ -105,5 +103,5 @@ let of_products (code : Code.block) (products : (Qppm_ast.pkind * int) list list
     labels = Array.of_list (of_kind Qppm_ast.X @ of_kind Qppm_ast.Z);
     rows;
     flips;
-    classes;
+    classes = columns size flips;
   }

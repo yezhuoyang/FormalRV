@@ -353,7 +353,7 @@ let () =
                    { system with srows = List.filter (function SrBy _ -> false | _ -> true) system.srows }));
           refused "catalog construction does not enable the unsupported two-slot cycle protocol" (fun () ->
               ignore
-                (Surgery_parts.select_graph_protocol ~codes ~parts ~system
+                (Graph_protocol.select ~codes ~parts ~system
                    ~check_rows:
                      (List.length g.parent_checks + List.length g.vertex_checks + List.length g.gauge_checks)
                    ()));

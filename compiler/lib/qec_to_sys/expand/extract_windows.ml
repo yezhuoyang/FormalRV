@@ -27,14 +27,14 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   let parts = Array.to_list (Array.map (fun x -> x.ws_part) w.w_slots) in
   let codes = Array.to_list (Array.map (fun x -> factor_code e x.ws_factor) w.w_slots) in
   let graph =
-    try Surgery_parts.select_graph_protocol ~codes ~parts ~system:w.w_sys ~check_rows ()
+    try Graph_protocol.select ~codes ~parts ~system:w.w_sys ~check_rows ()
     with Surgery_parts.Invalid m -> refuse "%s: window `%s`: %s" e.unit_name wname m
   in
   (match graph with
   | None -> ()
   | Some g ->
       let x = w.w_slots.(0) in
-      let news = Array.append g.Surgery_parts.gd_new g.gd_cycles in
+      let news = Array.append g.Graph_protocol.gd_new g.gd_cycles in
       let unit = x.ws_unit ^ "_graph" in
       register_window_unit e wname x.ws_part ~n:x.ws_n ~base:g.gd_base ~news ~unit ~nb:0
         ~port:(is_port x.ws_factor);

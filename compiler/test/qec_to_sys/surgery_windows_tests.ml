@@ -70,7 +70,7 @@ let authored_graph_test () =
         (function Error why -> Printf.printf "authored graph admission: %s\n" why | Ok () -> ())
         [ a; b; c ];
       check "full authored graph QEC is admitted" false);
-  let graph = Option.get (Surgery_parts.graph_of_part codes w.part) in
+  let graph = Option.get (Graph_protocol.of_part codes w.part) in
   let shape = Merge_group_windows.gshape (Merge_group_windows.genv f) [ (code, [ (Qppm_ast.X, 0) ]) ] in
   check "provider reserves cycle rows in addition to base and vertex rows"
     (Array.length graph.gd_cycles = 1
