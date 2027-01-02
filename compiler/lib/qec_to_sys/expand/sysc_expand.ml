@@ -409,7 +409,8 @@ let reset () =
   Extractor_records.reset ();
   Code_extractor.reset ();
   Expand_ladders.reset ();
-  Lattice_templates.reset ();
+  Lattice_choice.reset ();
+  Lattice_unit.reset ();
   Expand_maintenance.reset ();
   Expand_operands.reset ();
   Expand_premise.reset ();

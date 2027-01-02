@@ -236,8 +236,8 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
             in
             [ (key, Lit 1) ]
         | None -> (
-            match Hashtbl.find_opt Lattice_templates.lattice_block_units n with
-            (* a lattice merge's round of blocks' own checks (Lattice_extraction.expand_lattice_extract): a round
+            match Hashtbl.find_opt Lattice_unit.block_units n with
+            (* a lattice merge's round of blocks' own checks (Lattice_extraction.expand): a round
                  of each block the unit measures *)
             | Some ports -> List.map (fun port -> (round_key ~port ~code:None ~phase:None, Lit 1)) ports
             | None -> if Expand_env.is_derived_helper n then [] else [ (call_key n, Lit 1) ]))

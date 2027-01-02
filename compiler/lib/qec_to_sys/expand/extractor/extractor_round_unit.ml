@@ -137,7 +137,7 @@ let register ~(unit_name : string) (x : Lp_extractor.t) (shape : shape) (rows : 
   let guards = if shape.fixed = None then [ ("gbase", Array.length x.guards) ] else [] in
   Hashtbl.replace Window_slots.extractor_unit_records unit_name (("xbase", count - rows.checks) :: guards);
   (* a call is a round of its block, for the listing's demand (L2), as a lattice unit's of its blocks *)
-  Hashtbl.replace Lattice_templates.lattice_block_units unit_name [ shape.port ];
+  Hashtbl.replace Lattice_unit.block_units unit_name [ shape.port ];
   let formals = [ "dbase"; "pbase"; "cbase"; "wtop" ] @ bridge_formals @ ("xbase" :: List.map fst guards) in
   Hashtbl.replace dispatch_units unit_name
     { uname = unit_name; uformals = formals; ubody = body; uprogram = false }
