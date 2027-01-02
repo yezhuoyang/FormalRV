@@ -213,8 +213,7 @@ let assume_in_turn (c : ctx) (facts : (idx * idx) list) : ctx =
 let context (facts : (idx * idx) list) : ctx = assume (empty ()) facts
 
 (* `lo <= v <= hi - 1`, as facts *)
-let in_range (v : string) (lo : idx) (hi : idx) : (idx * idx) list =
-  [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]
+let in_range (v : string) (lo : idx) (hi : idx) : (idx * idx) list = [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]
 
 (* The context restricted to the facts over the goal's atoms only: fewer facts, so that the
    strong products (capped at 24 linear facts) still form when a unit carries many requires.

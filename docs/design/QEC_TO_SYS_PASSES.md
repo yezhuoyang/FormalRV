@@ -67,7 +67,7 @@ The output name must end in `.sysprog`; a stage folder is written as a folder
 | P5 | Choose ancilla addresses and record bands (4.5) | ASC | `Sysc_alloc.file` | `Layout` |
 | K5 | P5 only renamed addresses | | `Sysc_keep` | `Keep` |
 | C4c | Record frames of `.qec` and invented records stay apart (`frame-order`) | | `Sysc_check.record_frames` | none |
-| C5 | Live ancilla allocations never overlap | | `Allocation_overlap.c5` | `Allocation` |
+| C5 | Live ancilla allocations never overlap | | `Allocation_overlap.check` | `Allocation` |
 | P6 | Choose start times and loop periods (4.6) | TSC | `Sysc_schedule.unit_` | `Reorder` |
 | K6 | P6 kept the operations | | `Kept_schedule.k6` | `Keep` |
 | C6 | Capacity, order, trips and spans (4.8) | | `Derived_contract.c6_segment`, `Scope_order.c6_order`, `c6_trips`, `c6_spans` | `Capacity`, `Order`, `Trips`, `Spans`, `Monotone` |
@@ -676,7 +676,7 @@ listing and the prover are described in 4.7, the operation checks in 4.8.
 | `Syscall`, `SyscallOrder` | `Sysc_check.syscalls` | `check_runs`, `check_unit_no_leak`, `time_order_runs` |
 | `Reorder` | `Sysc_schedule` | `run_time_order` |
 | `Capacity` | `Derived_contract.c6_segment` | `capOK_sound` |
-| `Layout`, `Allocation` | `Sysc_alloc`, `Allocation_overlap.c5` | `place_disjoint`, `place_within`, `bands_disjoint` |
+| `Layout`, `Allocation` | `Sysc_alloc`, `Allocation_overlap.check` | `place_disjoint`, `place_within`, `bands_disjoint` |
 | `Ladder` | `Sysc_templates` | `ctrl_list_prod`, `ctrl_neg`, `ctrl_conj`, `round_measures` |
 | `Keep` | `Kept_addresses.k4`, `k5`, `k6` | `keeps_ops` |
 | `Order`, `Trips`, `Spans`, `Monotone` | `Scope_order.c6_order`, `c6_trips`, `c6_spans`, `nondecreasing` | `check_sound`, `trips_ordered`, `within_span`, `nondecreasing_sound` |

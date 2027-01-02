@@ -26,7 +26,6 @@ let presence_split_refused = ref 0
 
 (* the unit's carried preconditions, as pairs (x, y) for x >= y: the second prover's context *)
 let split_pre : (idx * idx) list ref = ref []
-
 let pre_ctx () : Sysc_prove.ctx = Sysc_prove.context !split_pre
 
 (* `scaled-presences` (with `presence-split`): a presence of a scaled index c*v + k is split too *)

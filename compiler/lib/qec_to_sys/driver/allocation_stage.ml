@@ -43,29 +43,39 @@ type c5_inputs = {
   c5_units : unit_ list;
 }
 
-(* C5 on every unit (or those of SYSC_C5_UNITS); per-unit times under SYSC_PROFILE *)
-let run (i : c5_inputs) : Allocation_overlap.c5_report =
-  let c5 = { Allocation_overlap.separations = 0; c5_open = [] } in
-  let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
-  List.iter
-    (fun (u : unit_) ->
-      let t0 = Unix.gettimeofday () in
-      ignore
-        (Allocation_overlap.c5 ~helper_width:i.c5_helper_width
-           ~width_of:(fun n -> List.assoc_opt n i.c5_widths)
-           ~formals_of:(fun n ->
-             match List.find_opt (fun (x : unit_) -> x.uname = n) i.c5_units with
-             | Some x -> x.uformals
-             | None -> [])
-           ~framed:(fun n -> List.mem n i.c5_framed)
-           ?requires:(List.assoc_opt u.uname i.c5_requires)
-           c5 u);
-      let dt = Unix.gettimeofday () -. t0 in
-      if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C5 %-22s %8.2f s\n%!" u.uname dt)
-    i.c5_units;
-  c5
+(* The units that C5 checks: every one, or those of SYSC_C5_UNITS=a,b (development). *)
+let checked (units : unit_ list) : unit_ list =
+  match Sys.getenv_opt "SYSC_C5_UNITS" with
+  | Some names -> List.filter (fun u -> List.mem u.uname (String.split_on_char ',' names)) units
+  | None -> units
 
-let check ({ code; opts; _ } as job : t) (al : Sysc_alloc.result) : Allocation_overlap.c5_report =
+(* C5 on every unit; the time of each under SYSC_PROFILE.  SYSC_C5=off (a long paper compile): not run, and
+   reported as such. *)
+let run (i : c5_inputs) : Allocation_overlap.report =
+  if Sys.getenv_opt "SYSC_C5" = Some "off" then
+    { Allocation_overlap.separations = 0; unproved = [ "C5 was not run (SYSC_C5=off)" ] }
+  else begin
+    let report = { Allocation_overlap.separations = 0; unproved = [] } in
+    let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1" in
+    List.iter
+      (fun (u : unit_) ->
+        let t0 = Unix.gettimeofday () in
+        Allocation_overlap.check ~helper_width:i.c5_helper_width
+          ~width_of:(fun n -> List.assoc_opt n i.c5_widths)
+          ~formals_of:(fun n ->
+            match List.find_opt (fun (x : unit_) -> x.uname = n) i.c5_units with
+            | Some x -> x.uformals
+            | None -> [])
+          ~framed:(fun n -> List.mem n i.c5_framed)
+          ?requires:(List.assoc_opt u.uname i.c5_requires)
+          report u;
+        let dt = Unix.gettimeofday () -. t0 in
+        if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   C5 %-22s %8.2f s\n%!" u.uname dt)
+      (checked i.c5_units);
+    report
+  end
+
+let check ({ code; opts; _ } as job : t) (al : Sysc_alloc.result) : Allocation_overlap.report =
   let c5_in =
     {
       c5_helper_width = Code.check_count code;
@@ -96,12 +106,12 @@ let check ({ code; opts; _ } as job : t) (al : Sysc_alloc.result) : Allocation_o
       timed "C5 point boxes" (fun () ->
           Sysc_box.compute ~params:pt ~roots:(maintenance_roots job) al.Sysc_alloc.aunits)
     in
-    (Allocation_overlap.point_env := fun n -> Some (Sysc_box.env_of b n));
+    (Known_facts.point_env := fun n -> Some (Sysc_box.env_of b n));
     Point_instances.environments := Sysc_box.envs_of b;
     (* and L2's open entries, under each instance's environment *)
     Work_demand.l2_point_envs := Some (Sysc_box.envs_of b)
   end;
   let c5 = timed "C5 allocation" (fun () -> Sysc_prove.in_checks (fun () -> run c5_in)) in
   if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then
-    List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Allocation_overlap.c5_open);
+    List.iter (fun m -> Printf.eprintf "[c5] %s\n%!" m) (List.rev c5.Allocation_overlap.unproved);
   c5

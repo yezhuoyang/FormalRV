@@ -4,7 +4,7 @@
      P2 expand     Sysc_expand     templates over virtual qubits            C2 Sysc_templates.check
      P3 maintain   in P2 or P7     idle maintenance, explicit or background
      P4 syscalls   Sysc_syscall    requests, releases, routes               C4 Sysc_check.syscalls
-     P5 allocate   Sysc_alloc      ancilla indices, invented records        C5 Allocation_overlap.c5
+     P5 allocate   Sysc_alloc      ancilla indices, invented records        C5 Allocation_overlap
      P6 schedule   Sysc_schedule   times, periods, machine services         C6 capacity, dependences, spans
      P7 assemble   this module     headers, spans, machine and spec blocks
 

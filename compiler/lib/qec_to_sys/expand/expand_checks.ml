@@ -418,8 +418,7 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
     | Some r ->
         (* lo <= v <= hi - 1 and the unit's unconditional comparisons, for the second prover *)
         let ctx =
-          Sysc_prove.context
-            (Sysc_prove.in_range v fn.Qec_ast.flo fn.Qec_ast.fhi @ Linear_bounds.ge_pairs r)
+          Sysc_prove.context (Sysc_prove.in_range v fn.Qec_ast.flo fn.Qec_ast.fhi @ Linear_bounds.ge_pairs r)
         in
         let geq a b = try Sysc_prove.geq ~ctx a b with _ -> false in
         (* the arguments of the quotients and remainders of the patch, and v itself *)

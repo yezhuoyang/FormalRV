@@ -31,8 +31,8 @@ let h =
 (* the open obligations of g and h, with each unit's formals at [env] when given *)
 let open_of ?env () : int * int =
   Sysc_keep.reset ();
-  (match env with Some e -> Allocation_overlap.point_env := fun n -> List.assoc_opt n e | None -> ());
-  let rep = { Allocation_overlap.separations = 0; c5_open = [] } in
+  (match env with Some e -> Known_facts.point_env := fun n -> List.assoc_opt n e | None -> ());
+  let rep = { Allocation_overlap.separations = 0; unproved = [] } in
   let width_of = function
     | "g" -> Some (Var "k")
     | "h" -> Some (Add (Mul (Sub (Var "n", Lit 1), Var "k"), Var "m"))
@@ -40,12 +40,11 @@ let open_of ?env () : int * int =
   in
   let formals_of n = if n = "g" then g.uformals else h.uformals in
   List.iter
-    (fun u ->
-      ignore (Allocation_overlap.c5 ~helper_width:0 ~width_of ~formals_of ~framed:(fun _ -> true) rep u))
+    (fun u -> Allocation_overlap.check ~helper_width:0 ~width_of ~formals_of ~framed:(fun _ -> true) rep u)
     [ g; h ];
-  let proved_at = !Allocation_overlap.c5_point_proved in
+  let proved_at = !Allocation_overlap.proved_at_point in
   Sysc_keep.reset ();
-  (List.length rep.Allocation_overlap.c5_open, proved_at)
+  (List.length rep.Allocation_overlap.unproved, proved_at)
 
 let at k m =
   [

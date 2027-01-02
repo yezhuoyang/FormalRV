@@ -16,7 +16,7 @@ let replay_point (units : Sysc_ir.unit_ list) =
   | Some file ->
       let params = Point_file.read_numbers file in
       let b = Sysc_box.compute ~params ~roots:[] units in
-      (Allocation_overlap.point_env := fun n -> Some (Sysc_box.env_of b n));
+      (Known_facts.point_env := fun n -> Some (Sysc_box.env_of b n));
       Work_demand.l2_point_envs := Some (Sysc_box.envs_of b)
   | None -> ()
 
@@ -86,11 +86,11 @@ let () =
     let r = Gexpr.with_physical_fold_cache (fun () -> Allocation_stage.run i) in
     Printf.printf "C5 allocation: %d separations proved, %d not proved, %.1f s\n"
       r.Allocation_overlap.separations
-      (List.length r.Allocation_overlap.c5_open)
+      (List.length r.Allocation_overlap.unproved)
       (Unix.gettimeofday () -. t0);
-    if !Allocation_overlap.c5_point_proved > 0 then
-      Printf.printf "C5 at the parameter point: %d of those separations\n" !Allocation_overlap.c5_point_proved;
-    List.iter (fun m -> print_endline ("C5 not proved: " ^ m)) (List.rev r.Allocation_overlap.c5_open);
+    if !Allocation_overlap.proved_at_point > 0 then
+      Printf.printf "C5 at the parameter point: %d of those separations\n" !Allocation_overlap.proved_at_point;
+    List.iter (fun m -> print_endline ("C5 not proved: " ^ m)) (List.rev r.Allocation_overlap.unproved);
     exit 0
   end;
   (* SYSC_QEC=file: the units' carried preconditions and frame facts, from the `.qec` the
@@ -204,8 +204,8 @@ let () =
         sr.Presence_bounds.span_proved sr.Presence_bounds.span_not_compared
         (List.length sr.Presence_bounds.span_open)
         (Unix.gettimeofday () -. t0);
-      if !Allocation_overlap.c6_point_proved > 0 then
-        Printf.printf "C6 spans at the parameter point: %d of those\n" !Allocation_overlap.c6_point_proved;
+      if !Declared_spans.proved_at_point > 0 then
+        Printf.printf "C6 spans at the parameter point: %d of those\n" !Declared_spans.proved_at_point;
       List.iteri
         (fun i m -> if i < 400 then print_endline ("C6 SPAN DETAIL: " ^ m))
         (List.rev sr.Presence_bounds.span_open);
@@ -349,9 +349,8 @@ let () =
            sr.Presence_bounds.span_proved sr.Presence_bounds.span_not_compared
            (List.length sr.Presence_bounds.span_open)
            (Unix.gettimeofday () -. t0);
-         if !Allocation_overlap.c6_point_proved > 0 then
-           Printf.printf "C6 spans at the parameter point: %d of those\n%!"
-             !Allocation_overlap.c6_point_proved);
+         if !Declared_spans.proved_at_point > 0 then
+           Printf.printf "C6 spans at the parameter point: %d of those\n%!" !Declared_spans.proved_at_point);
         Scope_order.c6_gadgets := file.Sys_ast.gadgets;
         Hashtbl.reset Scope_order.c6_footprints;
         let tr = Trip_order.report () in
