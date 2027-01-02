@@ -73,6 +73,7 @@ A change comes with a test that fails without it. The tests of each area:
 | any OCaml file | `dune fmt --root compiler`, `dune fmt --root ftq_vm/ocaml`: they write the layout that CI expects | |
 | imports across folders | `ocaml compiler/tools/import_rules.ml` | |
 | a file that grows, or a new folder of tests | `ocaml compiler/tools/source_layout.ml` | |
+| a long OCaml function | `ocaml compiler/tools/definition_length.ml`; after a split, with `--lower` | |
 | the layout of an audit | `python3 scripts/check_audit_layout.py` | |
 
 ## Pull requests
