@@ -97,7 +97,7 @@ let table_cert (units : unit_ list) : unit_ list =
     = []
   then refuse "table-cert: the point gives no set-bit certificate (TcertBase, TcertWidth, Tpop, Tpos)";
   let env = List.map (fun (k, v) -> (k, Gexpr.Lit v)) scalars in
-  let value e = match Gexpr.fold (Gexpr.subst_env env e) with Gexpr.Lit n -> Some n | _ -> None in
+  let value e = Gexpr.literal (Gexpr.subst_env env e) in
   let units = on_bodies (Sysc_table_cert.apply ~value) units in
   Printf.eprintf "[sysc] table-cert: %d bit nests run their certified set bits, %d left as they were\n%!"
     !Sysc_table_cert.rewritten !Sysc_table_cert.left;

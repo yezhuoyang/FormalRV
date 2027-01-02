@@ -62,7 +62,7 @@ let schedule_loop (scope : t) ~(before : hold list) (at : idx) v lo hi body : sc
     && (not (Hashtbl.mem Joined_runs.seam_staggered v))
     && not clocked
   in
-  let found = if may_overlap then overlapping scope v lo hi ~span:(lit (Lazy.force widest)) else None in
+  let found = if may_overlap then overlapping scope v lo hi ~span:(literal (Lazy.force widest)) else None in
   (last_presence := match !last_body with 0, [ seg ] when single -> Some seg | _ -> None);
   let independent =
     if !independent_trips && found = None && not (clocked || single) then

@@ -73,7 +73,7 @@ let split e = !split_ref e
 
 let span_of (base : idx) (len : idx) : span =
   let s, c = split base in
-  { sig_ = s; lo = c; len = (match fold len with Lit n -> Some n | _ -> None) }
+  { sig_ = s; lo = c; len = literal len }
 
 let point (e : idx) : span =
   let s, c = split e in

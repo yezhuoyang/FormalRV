@@ -41,6 +41,10 @@ let rec merge_exclusive = function
   | x :: rest -> x :: merge_exclusive rest
   | [] -> []
 
+(* a literal upper bound of a width: presences at most 1, `x % m` at most m - 1 *)
+let literal_width (bits : idx) : int option =
+  match literal (bound_all_presence bits) with None -> upper (fold bits) | width -> width
+
 let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (p : prog) :
     S.prog * idx * int option =
   incr win_depth;
@@ -61,7 +65,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
           let present =
             match o with
             | Decode (_, bs, _) -> (
-                match lit (bits_of bs) with
+                match literal (bits_of bs) with
                 | Some _ -> None
                 | None -> Some (fold (Sub (Lit 1, Sub (Lit 1, bits_of bs)))))
             | _ -> None
@@ -81,11 +85,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               let pres e = Sub (Lit 1, Sub (Lit 1, e)) in
               let plain = { f with kind = S.DecodeSyndrome r; dur = M.decode_latency_idx m bits } in
               let v = fresh ctx "rv_present" in
-              (* a literal upper bound of the width: presences at most 1, `x % m` at most m - 1 *)
-              let width_bound =
-                match lit (bound_all_presence bits) with Some hi -> Some hi | None -> upper (fold bits)
-              in
-              match width_bound with
+              match literal_width bits with
               | Some hi when hi <= t ->
                   (* every width the band can have fits: the plain decode only *)
                   barrier
@@ -110,10 +110,11 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
               let v = fresh ctx "rv_present" in
               barrier (S.ForRange (v, Lit 0, pr, f.dur, emit o f !base), fold (Mul (pr, f.dur)))
           | None, _ -> (
-              match (o, f.demand, lit f.dur) with
-              | ReqA (b, n, false), _, _ when match lit n with Some k -> k > ctx.batch_limit | None -> true ->
+              match (o, f.demand, literal f.dur) with
+              | ReqA (b, n, false), _, _
+                when match literal n with Some k -> k > ctx.batch_limit | None -> true ->
                   flush ();
-                  (match (lit n, !live, budget) with
+                  (match (literal n, !live, budget) with
                   | Some k, Some l, Some bud when l + k > bud ->
                       refuse "a request of %d ancillas exceeds the live-qubit budget %d (%d already live)" k
                         bud l

@@ -25,8 +25,6 @@ let rec subst_g (env : (string * gexpr) list) (e : gexpr) : gexpr =
   | Sum (x, n, body) -> Sum (x, s n, subst_g (List.remove_assoc x env) body)
   | _ -> map_children s e
 
-let fold e = try Gexpr.fold e with Refused _ -> e
-
 (* Free variables, over the whole expression language (`Gexpr.mentions` and `Code_layout.free_vars`
    do not read inside a conditional). *)
 let rec free_vars_g (acc : string list) (e : gexpr) : string list =
@@ -192,7 +190,7 @@ let sums_of (gs : gadget list) =
   List.iter (fun g -> if not (Hashtbl.mem table g.gname) then Hashtbl.replace table g.gname g) gs;
   { table; memo = Hashtbl.create 16; bases = Hashtbl.create 16; gensym = 0 }
 
-let shift_by off e = if fold off = Lit 0 then fold e else fold (Add (off, e))
+let shift_by off e = if folded off = Lit 0 then folded e else folded (Add (off, e))
 
 (* Rename the binders of an access to fresh names (outermost first; inner ranges may mention
    outer binders). *)
@@ -203,10 +201,10 @@ let rename_binders sm (a : access) : access =
     (fun (v, lo, hi) ->
       sm.gensym <- sm.gensym + 1;
       let v' = Printf.sprintf "%s__%d" v sm.gensym in
-      renamed := (v', fold (subst_g !env lo), fold (subst_g !env hi)) :: !renamed;
+      renamed := (v', folded (subst_g !env lo), folded (subst_g !env hi)) :: !renamed;
       env := (v, Var v') :: !env)
     outer;
-  { a with wire = fold (subst_g !env a.wire); binders = !renamed }
+  { a with wire = folded (subst_g !env a.wire); binders = !renamed }
 
 (* The accesses of a body, in the body's own formals, its loops' binders innermost first. *)
 let rec collect sm stack off binders (p : ast) (out : access list ref) : unit =
@@ -254,7 +252,7 @@ let rec collect sm stack off binders (p : ast) (out : access list ref) : unit =
             {
               wire = shift_by off' (subst_g env a.wire);
               binders =
-                List.map (fun (v, lo, hi) -> (v, fold (subst_g env lo), fold (subst_g env hi))) a.binders
+                List.map (fun (v, lo, hi) -> (v, folded (subst_g env lo), folded (subst_g env hi))) a.binders
                 @ binders;
               kind = a.kind;
             }
@@ -283,7 +281,7 @@ let additive p e =
   let t = "rv_sz_t" in
   mentions p e
   &&
-  try Code_layout.same (fold (subst_g [ (p, Add (Var p, Var t)) ] e)) (fold (Add (e, Var t)))
+  try Code_layout.same (folded (subst_g [ (p, Add (Var p, Var t)) ] e)) (folded (Add (e, Var t)))
   with _ -> false
 
 (* A formal that occurs in g's body only as the additive base of data wires (directly, or as the

@@ -70,7 +70,7 @@ let barrier ({ out; base; patch; barriers; _ } as scope : t) ?(ledger = false) ?
   (* F82: the statement's decoders over its span (a loop records its own, `loop_at`) *)
   if tracks_holds () && own > 0 then holds := { h_from = start; h_to = !base; h_dec = own } :: !holds;
   if !derive_contracts && !win_depth = 1 then begin
-    (match (lit start, !first_block) with
+    (match (literal start, !first_block) with
     | Some b, None -> first_block := Some b
     | Some b, Some f -> first_block := Some (min f b)
     | None, _ -> ());

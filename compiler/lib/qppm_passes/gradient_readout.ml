@@ -28,7 +28,7 @@ let bits = ref 32
 let prep_name = "rvGradientPrep"
 let step_name = "rvGradientStep"
 let load_name = "rvGradientLoad"
-let same = Phase_grid.same_expr
+let same = Gexpr.same_index
 
 (* The site: `for 1 <= d < D: when c[E - d]: ppmrot(-pi/2^(d+1)) Z q[x] ...`, as (x, D, E). *)
 let site = function

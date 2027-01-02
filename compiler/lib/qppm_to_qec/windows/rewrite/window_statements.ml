@@ -2,7 +2,6 @@
 
 open Gexpr
 open Qec_ast
-open Window_affine
 open Window_shapes
 open Window_ports
 
@@ -76,8 +75,8 @@ let take_periodic cur ~nrounds ~copies ~binder ~trips ~(outcomes : unit -> band)
   let outs = outcomes () in
   let rds = take cur `R (copies * readouts) in
   let at (b : band) pitch offset width =
-    let first = Option.get (lit b.lo) + offset in
-    let from c = fold_ (Add (Mul (Lit pitch, Var binder), Lit c)) in
+    let first = Option.get (number b.lo) + offset in
+    let from c = folded (Add (Mul (Lit pitch, Var binder), Lit c)) in
     { lo = from first; hi = from (first + width) }
   in
   let next (cell, syndrome, readout) ((shape : shape), first, n) =
