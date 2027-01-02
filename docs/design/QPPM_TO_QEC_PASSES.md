@@ -312,10 +312,10 @@ These run before selection. The module has the name of the option unless the row
 | `rank-copies` | Turns a recursion of known rank into one gadget per level | Needs `--point`; refuses a self call that does not lower the rank | `rank_copies` |
 | `shape-copies` | Copies a gadget per value of a formal that a loop bound reads | Needs `--point`; refuses more than 256 copies; leaves a call whose value is not a number | `compose_interactions`, `rank_copies` |
 | `window-copies` | Copies a gadget for the values that its calls pass, where the surgery windows need them | Needs `--point` and a code from `--codes-from` with a `symmetry`, else refuses | `split_residues` |
-| `clone-by-value` | Copies a gadget per closed address expression, unrolls literal loops of at most 16 trips (`split_residues.ml`) | — | `split_residues` |
-| `clone-fan-widths` | Copies a gadget per literal fan-out width (`split_residues.ml`) | — | `seam_rounds` |
+| `clone-by-value` | Copies a gadget per closed address expression, unrolls literal loops of at most 16 trips (`residues/`) | — | `split_residues` |
+| `clone-fan-widths` | Copies a gadget per literal fan-out width (`residues/`) | — | `seam_rounds` |
 | `split-residues` | Turns a choice by `e mod k` into copies and unrolled loops | Refuses above the limits `FORMALRV_SPLIT_MAX_COPIES` and `FORMALRV_SPLIT_MAX_UNROLLED` | `split_residues` |
-| `literal-choices` | Takes the arm of a choice whose condition is a number (`split_residues.ml`) | With a pass that copies gadgets | `split_residues` |
+| `literal-choices` | Takes the arm of a choice whose condition is a number (`residues/`) | With a pass that copies gadgets | `split_residues` |
 | `split-conditions` | Splits a loop at the threshold of a conditional index | Leaves other conditions | `split_conditions` |
 | `loops-from-zero` | A loop that starts at another index, as `for i <= j < n`, or that counts down, counts up from zero | — | `qec/loops_and_wires` |
 | `wires-in-range` | Writes a wire that leaves the register only on trips that do not run, as in `for i < 4: if i < 3: q[i+1]`, modulo its greatest value plus one, and a difference such as `q[i-1-j]` without a part below zero; drops a loop or an arm that never runs | Needs numbers for the width and the loops, else leaves the file; leaves an index that needs more than 200,000 trips | `qec/loops_and_wires` |

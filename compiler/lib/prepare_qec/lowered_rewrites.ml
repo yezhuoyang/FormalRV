@@ -65,10 +65,10 @@ let carry_requires (s : source) ~quiet (file : Qec_ast.qec_file) =
 
 (* `window-copies`: the values of a copy at the point, as `requires x = v` under the names of the lowered gadget *)
 let carry_pins (s : source) ~quiet (file : Qec_ast.qec_file) =
-  if !Split_residues.pins = [] then file
+  if !Copy_pins.made = [] then file
   else begin
     let normalized = Qppm_admission.source (Qppm_admission.prepare s.file) in
-    let file, dropped = Split_residues.attach_pins ~source:s.file ~normalized !Split_residues.pins file in
+    let file, dropped = Copy_pins.attach ~source:s.file ~normalized !Copy_pins.made file in
     if not quiet then
       List.iter
         (fun (gadget, pin) ->

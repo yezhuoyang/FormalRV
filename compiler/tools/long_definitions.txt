@@ -40,7 +40,6 @@
 211 compiler/lib/qppm_passes/qppm_specialize.ml apply
 166 compiler/lib/qppm_passes/rank_copies.ml apply
 166 compiler/lib/qppm_passes/shape_copies.ml apply
-316 compiler/lib/qppm_passes/split_residues.ml apply
 242 compiler/lib/qppm_passes/stream/stream_moves.ml move_sequence
 224 compiler/lib/qppm_passes/stream/stream_windows.ml call_window
 172 compiler/lib/qppm_passes/stream/stream_z.ml sequence

@@ -6,11 +6,6 @@
 open Gexpr
 open Prog
 
-let predicate f = function
-  | PIsZero e -> PIsZero (f e)
-  | PNonzero e -> PNonzero (f e)
-  | PTestBit (a, b) -> PTestBit (f a, f b)
-
 let map_through f = function MGen e -> MGen (f e) | MTable es -> MTable (List.map f es)
 
 (** Does [v] occur free in the circuit? *)
@@ -70,7 +65,7 @@ let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
       (* the slot and the mask are in the scope of the binder too *)
       let scope = CSeq (CIte (p, CX_ k, CSkip), b) in
       let v, inner = enter s v scope in
-      CCifPar (v, e n, subst_e inner k, predicate (subst_e inner) p, subst_circ inner b)
+      CCifPar (v, e n, subst_e inner k, map_pred (subst_e inner) p, subst_circ inner b)
   | CEmbed (o, b) -> CEmbed (e o, subst_circ s b)
   | CForRange (v, lo, hi, b) ->
       let v, b = bound v b in
@@ -81,7 +76,7 @@ let rec subst_circ (s : (string * gexpr) list) (c : circ) : circ =
   | CForRangeDown (v, hi, b) ->
       let v, b = bound v b in
       CForRangeDown (v, e hi, b)
-  | CIte (p, a, b) -> CIte (predicate e p, subst_circ s a, subst_circ s b)
+  | CIte (p, a, b) -> CIte (map_pred e p, subst_circ s a, subst_circ s b)
   | CCall (name, args, m) ->
       let within = subst_e (List.filter (fun (v, _) -> v <> idx_var) s) in
       CCall (name, List.map e args, map_through within m)
