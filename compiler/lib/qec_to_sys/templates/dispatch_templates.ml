@@ -31,18 +31,7 @@ let declared_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : (int * 
       (List.sort compare r.Code.sites, r.Code.negative)
   | Qppm_ast.Y -> (
       let a = row Code.PX and b = row Code.PZ in
-      (* i X Z, site by site: X.Z = -iY, Z.X = iY, X.Y = iZ, ... with the phase counted in quarter turns *)
-      let mul p q =
-        match (p, q) with
-        | Code.PX, Code.PZ -> (Some Code.PY, 3)
-        | Code.PZ, Code.PX -> (Some Code.PY, 1)
-        | Code.PX, Code.PY -> (Some Code.PZ, 1)
-        | Code.PY, Code.PX -> (Some Code.PZ, 3)
-        | Code.PY, Code.PZ -> (Some Code.PX, 1)
-        | Code.PZ, Code.PY -> (Some Code.PX, 3)
-        | p, q when p = q -> (None, 0)
-        | _ -> (None, 0)
-      in
+      (* i X Z, site by site, with the phase counted in quarter turns *)
       let qs = List.sort_uniq compare (List.map fst a.Code.sites @ List.map fst b.Code.sites) in
       let phase = ref (1 + (if a.Code.negative then 2 else 0) + if b.Code.negative then 2 else 0) in
       let ta = Hashtbl.create 64 and tb = Hashtbl.create 64 in
@@ -54,7 +43,7 @@ let declared_row (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : (int * 
             match (Hashtbl.find_opt ta q, Hashtbl.find_opt tb q) with
             | Some p, None | None, Some p -> Some (q, p)
             | Some p, Some p' ->
-                let r, k = mul p p' in
+                let r, k = Pauli_products.times p p' in
                 phase := !phase + k;
                 Option.map (fun r -> (q, r)) r
             | None, None -> None)

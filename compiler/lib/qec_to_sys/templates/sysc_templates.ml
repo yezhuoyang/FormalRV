@@ -39,8 +39,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   let certs = !Expand_env.merge_certs in
   obligations := [];
   shared_instances := 0;
-  truncated_families := 0;
-  contacts_read := 0;
+  Family_contacts.reset ();
   Hashtbl.reset shape_memo;
   let merge_cases = Sysc_ir.timed_hook "C2 merges" (fun () -> check_merges code certs) in
   let family_cases =
@@ -111,6 +110,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
 let reset () =
   Dispatch_templates.reset ();
   Extractor_templates.reset ();
+  Family_contacts.reset ();
   Family_templates.reset ();
   Merge_templates.reset ();
   Window_templates.reset ()

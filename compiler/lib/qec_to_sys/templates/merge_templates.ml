@@ -214,34 +214,12 @@ let prepare_merge (code : Code.block) (c : Expand_env.merge_cert) :
     (* The declared product: the signed rows, multiplied site by site with the
        phase kept (X Z = -iY, Z X = iY, ...).  It is an observable only when the
        total phase is real. *)
-    let mul p q =
-      match (p, q) with
-      | Code.PX, Code.PZ -> (Some Code.PY, 3)
-      | Code.PZ, Code.PX -> (Some Code.PY, 1)
-      | Code.PX, Code.PY -> (Some Code.PZ, 1)
-      | Code.PY, Code.PX -> (Some Code.PZ, 3)
-      | Code.PY, Code.PZ -> (Some Code.PX, 1)
-      | Code.PZ, Code.PY -> (Some Code.PX, 3)
-      | _ -> (None, 0)
-    in
     let obs () =
-      let obs, phase =
-        List.fold_left2
-          (fun (acc, ph) ((_, f, j), (fc, _)) sites ->
-            let row = Expand_operands.factor_row fc f.Qec_ast.lkind j in
-            List.fold_left
-              (fun (acc, ph) (q, p) ->
-                let k = key [] q in
-                match List.assoc_opt k acc with
-                | None -> (acc @ [ (k, p) ], ph)
-                | Some p' ->
-                    let r, dph = mul p' p in
-                    let acc = List.remove_assoc k acc in
-                    ((match r with Some r -> acc @ [ (k, r) ] | None -> acc), ph + dph))
-              (acc, ph + if row.Code.negative then 2 else 0)
-              sites)
-          ([], 0) (List.combine c.mc_factors codes) c.mc_sites
+      let row ((_, f, j), (fc, _)) sites =
+        let row = Expand_operands.factor_row fc f.Qec_ast.lkind j in
+        (row.Code.negative, List.map (fun (q, p) -> (key [] q, p)) sites)
       in
+      let obs, phase = Pauli_products.product (List.map2 row (List.combine c.mc_factors codes) c.mc_sites) in
       let negative =
         match phase mod 4 with
         | 0 -> false
