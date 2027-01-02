@@ -31,7 +31,7 @@ let check ({ code; _ } : t) (units : unit_ list) : Merge_checks.report =
   Printf.eprintf "[sysc] C2 families: %d instances of emitted family merges\n%!" c2.Merge_checks.family_cases;
   if !Expand_checks.seam_rounds then
     Printf.eprintf "[sysc] seam-rounds: %d merges read their seam within their rounds\n%!"
-      !Expand_prog.seam_fused;
+      !Joined_runs.seam_fused;
   List.iter
     (fun k ->
       Printf.eprintf
