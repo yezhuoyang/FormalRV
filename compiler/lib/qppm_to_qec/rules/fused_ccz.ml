@@ -6,6 +6,7 @@ open Qec_ast
 open Lowering_context
 open Operand_lowering
 open Measurement_lowering
+open Gate_patterns
 open Fused_two_qubit
 
 (* Opt-in CCZ-state fusion (`fuse-ccz`), the paper's Toffoli method.
@@ -23,10 +24,6 @@ let fused_ccz_count = ref 0
 (* One quarter rotation as ppmc emits it: |Y+> port, M(P Z_port), M(X_port), two
    conditional frames, and for a negative rotation an unconditional frame. *)
 let quarter_items (axis : pfactor list) (neg : bool) (items : ast list) : bool =
-  let key e = norm (fold (of_gexpr e)) in
-  let same f g = f.reg = g.reg && f.kind = g.kind && key f.qubit = key g.qubit in
-  let axis_eq a b = List.length a = List.length b && List.for_all2 same a b in
-  let record r r' = r.creg = r'.creg && key r.cidx = key r'.cidx in
   match items with
   | PrepMagic (YPlus, a)
     :: MeasP (fs, r0)
@@ -36,21 +33,14 @@ let quarter_items (axis : pfactor list) (neg : bool) (items : ast list) : bool =
     :: tail -> (
       let n = List.length fs in
       n >= 2
-      && (let last = List.nth fs (n - 1) in
-          last.reg = Anc && last.kind = Z && key last.qubit = key a)
-      && axis_eq (List.filteri (fun i _ -> i < n - 1) fs) axis
-      && xa.reg = Anc && xa.kind = X
-      && key xa.qubit = key a
-      && record r0 s0 && record r1 s1 && axis_eq p0 axis && axis_eq p1 axis
-      && match tail with [] -> not neg | [ FrameP p2 ] -> neg && axis_eq p2 axis | _ -> false)
+      && port Z a (List.nth fs (n - 1))
+      && same_product (List.filteri (fun i _ -> i < n - 1) fs) axis
+      && port X a xa && same_record r0 s0 && same_record r1 s1 && same_product p0 axis && same_product p1 axis
+      && match tail with [] -> not neg | [ FrameP p2 ] -> neg && same_product p2 axis | _ -> false)
   | _ -> false
 
 (* One pi/8 injection as ppmc emits it.  Returns its axis, its sign and the rest. *)
 let take_injection (p : ast) : (pfactor list * bool * ast) option =
-  let key e = norm (fold (of_gexpr e)) in
-  let same f g = f.reg = g.reg && f.kind = g.kind && key f.qubit = key g.qubit in
-  let axis_eq a b = List.length a = List.length b && List.for_all2 same a b in
-  let record r r' = r.creg = r'.creg && key r.cidx = key r'.cidx in
   match spine_take 5 p with
   | Some
       ( [ PrepMagic (TState, a); MeasP (fs, m0); MeasP ([ xa ], m1); Cond (s1, FrameP p1); Cond (s0, body) ],
@@ -59,13 +49,9 @@ let take_injection (p : ast) : (pfactor list * bool * ast) option =
       if n < 2 then None
       else
         let axis = List.filteri (fun i _ -> i < n - 1) fs in
-        let last = List.nth fs (n - 1) in
         let head_ok =
-          last.reg = Anc && last.kind = Z
-          && key last.qubit = key a
-          && xa.reg = Anc && xa.kind = X
-          && key xa.qubit = key a
-          && record m1 s1 && record m0 s0 && axis_eq p1 axis
+          port Z a (List.nth fs (n - 1))
+          && port X a xa && same_record m1 s1 && same_record m0 s0 && same_product p1 axis
         in
         let correction_ok =
           match spine_take 5 body with Some (items, Nop) -> quarter_items axis false items | _ -> false
@@ -78,7 +64,7 @@ let take_injection (p : ast) : (pfactor list * bool * ast) option =
   | _ -> None
 
 let match_ccz (p : ast) : (pfactor * pfactor * pfactor * ast) option =
-  let key f = norm (fold (of_gexpr f.qubit)) in
+  let key f = key f.qubit in
   let rec take k p acc =
     if k = 0 then Some (List.rev acc, p)
     else
@@ -275,7 +261,7 @@ let uniform_fixups = Optional_passes.uniform_fixups.cell
    `match_hcxh`'s H_t CX(c,t) H_t, a CZ), then nothing but Pauli frames.  [count] records the fusion as
    `fusable_cx` and the H.CX.H rule do. *)
 let guard_fused_frames ?(count = false) (body : ast) : (pfactor * pfactor * pfactor list list) option =
-  let key f = norm (fold (of_gexpr f.qubit)) in
+  let key f = key f.qubit in
   let positive = function Lit n -> n > 0 | _ -> false in
   let rec frames acc = function
     | Nop -> Some (List.rev acc)

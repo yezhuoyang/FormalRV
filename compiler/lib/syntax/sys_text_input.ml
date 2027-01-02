@@ -20,7 +20,6 @@
 
 open Gexpr
 open Sys_ast
-open Sys_render
 
 exception Parse_error of int * string
 
@@ -47,10 +46,6 @@ let ends_with p s =
 
 let drop n s = if n >= String.length s then "" else String.sub s n (String.length s - n)
 let drop_r n s = if n >= String.length s then "" else String.sub s 0 (String.length s - n)
-
-let is_ident_char c =
-  (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' || c = '\''
-
 let opens c = c = '(' || c = '[' || c = '{'
 let closes c = c = ')' || c = ']' || c = '}'
 
@@ -93,96 +88,11 @@ let matching s i =
   in
   go i 0
 
-(* Expressions: the grammar `Gexpr.pp_prec` prints. *)
-
-let sigma = "\xce\xa3 "
-
-(* The top-level binary operators of [s] among [ops], left to right.  A `-` with no operand
-   before it is a sign, not an operator.  One pass, so a long sum is parsed in linear time. *)
-let top_operators ops s =
-  let n = String.length s in
-  let depth = ref 0 and found = ref [] in
-  for i = 0 to n - 1 do
-    let c = s.[i] in
-    if opens c then incr depth
-    else if closes c then decr depth
-    else if !depth = 0 && List.mem c ops then begin
-      let j = ref (i - 1) in
-      while !j >= 0 && s.[!j] = ' ' do
-        decr j
-      done;
-      if !j >= 0 && (is_ident_char s.[!j] || closes s.[!j]) then found := (i, c) :: !found
-    end
-  done;
-  List.rev !found
-
-(* Left-associated: `a - b + c` is `(a - b) + c`, as `Gexpr.pp_prec` prints it. *)
-let rec expr s =
-  let s = trim s in
-  if s = "" then fail "empty index expression";
-  match top_operators [ '+'; '-' ] s with
-  | [] -> term s
-  | ps -> fold_ops s ps term (fun op a b -> if op = '+' then Add (a, b) else Sub (a, b))
-
-and term s =
-  match top_operators [ '*'; '/'; '%' ] s with
-  | [] -> power s
-  | ps ->
-      fold_ops s ps power (fun op a b ->
-          match op with '*' -> Mul (a, b) | '/' -> Div (a, b) | _ -> Mod (a, b))
-
-and power s =
-  match find_top "^" s with Some i -> Pow (expr (String.sub s 0 i), expr (drop (i + 1) s)) | None -> atom s
-
-(* The segments between the operators at [positions], combined left to right. *)
-and fold_ops s positions operand combine =
-  let segs = ref [] and start = ref 0 in
-  List.iter
-    (fun (i, op) ->
-      segs := (op, String.sub s !start (i - !start)) :: !segs;
-      start := i + 1)
-    positions;
-  let last = String.sub s !start (String.length s - !start) in
-  match List.rev !segs with
-  | [] -> operand last
-  | (op0, first) :: rest ->
-      let v, pending =
-        List.fold_left (fun (v, op) (op', seg) -> (combine op v (operand seg), op')) (operand first, op0) rest
-      in
-      combine pending v (operand last)
-
-and atom s =
-  let s = trim s in
-  let n = String.length s in
-  if n = 0 then fail "empty index atom";
-  if s.[0] = '(' && matching s 0 = n - 1 then
-    let inner = trim (String.sub s 1 (n - 2)) in
-    if starts_with sigma inner then sum (drop (String.length sigma) inner) else expr inner
-  else if s.[0] = '-' && n > 1 && String.for_all (fun c -> c >= '0' && c <= '9') (drop 1 s) then
-    Lit (int_of_string s)
-  else if String.for_all (fun c -> c >= '0' && c <= '9') s then
-    match int_of_string_opt s with Some v -> Lit v | None -> fail "literal out of range: `%s`" s
-  else if starts_with "tablemax(" s && ends_with ")" s then
-    match split_top "," (String.sub s 9 (n - 10)) with
-    | [ nm; e ] -> TableMax (trim nm, expr e)
-    | _ -> fail "malformed `tablemax`: `%s`" s
-  else
-    match String.index_opt s '[' with
-    | Some k when ends_with "]" s && matching s k = n - 1 ->
-        let nm = String.sub s 0 k in
-        if nm = "" || not (String.for_all is_ident_char nm) then fail "malformed array read `%s`" s;
-        Arr (nm, expr (String.sub s (k + 1) (n - k - 2)))
-    | _ -> if String.for_all is_ident_char s then Var s else fail "unparseable index expression `%s`" s
-
-(* `w < n . body`, the inside of `(Σ w < n . body)`. *)
-and sum s =
-  match find_top " < " s with
-  | None -> fail "malformed sum `%s`" s
-  | Some i -> (
-      let w = trim (String.sub s 0 i) and rest = drop (i + 3) s in
-      match find_top " . " rest with
-      | None -> fail "malformed sum `%s`" s
-      | Some j -> Sum (w, expr (String.sub rest 0 j), expr (drop (j + 3) rest)))
+let expr (s : string) : idx =
+  try Index_text.read s
+  with Index_text.Refused why ->
+    let shown = if String.length s > 200 then String.sub s 0 200 ^ "..." else s in
+    fail "unreadable index expression `%s`: %s" shown why
 
 (* Sites and record bands. *)
 
@@ -240,15 +150,21 @@ let same_at_probes pairs =
     with _ -> false
 
 (* The linear form `c + Σ k·atom` of an index (where the band is non-empty, which the probe check
-   then confirms).  Non-linear subterms are atoms, keyed by
-   their printed text, in order of first appearance. *)
-let linear e =
-  let terms = ref [] and const = ref 0 in
-  let add_atom k a =
-    let key = pp a in
-    match List.assoc_opt key !terms with
-    | Some (k0, a0) -> terms := (key, (k0 + k, a0)) :: List.remove_assoc key !terms
-    | None -> terms := !terms @ [ (key, (k, a)) ]
+   then confirms).  Non-linear subterms are atoms, keyed by their printed text, in order of first
+   appearance, those that appear again before the others. *)
+type term = { place : int; factor : int; atom : idx }
+
+let linear e : int * (string * term) list =
+  let terms = Hashtbl.create 16 and const = ref 0 and first = ref 0 and last = ref 0 in
+  let add_atom k atom =
+    let key = pp atom in
+    match Hashtbl.find_opt terms key with
+    | Some t ->
+        decr first;
+        Hashtbl.replace terms key { t with place = !first; factor = t.factor + k }
+    | None ->
+        incr last;
+        Hashtbl.replace terms key { place = !last; factor = k; atom }
   in
   (* `-` is read as subtraction only on the endpoint's own additive spine and before a literal;
      below a scaling it is monus, and `(b - c) + (c - b)` there is |b - c|, an atom. *)
@@ -268,13 +184,13 @@ let linear e =
     | a -> add_atom k a
   and is_sub = function Sub _ -> true | _ -> false in
   go true 1 e;
-  (!const, List.map snd !terms)
+  (!const, List.sort (fun (_, a) (_, b) -> compare a.place b.place) (List.of_seq (Hashtbl.to_seq terms)))
 
 let of_linear (c, terms) =
-  let terms = List.filter (fun (k, _) -> k <> 0) terms in
-  if List.exists (fun (k, _) -> k < 0) terms then None
+  let terms = List.filter (fun t -> t.factor <> 0) terms in
+  if List.exists (fun t -> t.factor < 0) terms then None
   else
-    let term (k, a) = if k = 1 then a else Mul (Lit k, a) in
+    let term t = if t.factor = 1 then t.atom else Mul (Lit t.factor, t.atom) in
     let body =
       match terms with
       | [] -> None
@@ -285,7 +201,10 @@ let of_linear (c, terms) =
     | Some b -> Some (if c > 0 then Add (b, Lit c) else if c < 0 then Sub (b, Lit (-c)) else b)
 
 (* The additive terms of an `Add` spine, left to right. *)
-let rec spine = function Add (a, b) -> spine a @ [ b ] | e -> [ e ]
+let spine e =
+  let rec go e after = match e with Add (a, b) -> go a (b :: after) | e -> e :: after in
+  go e []
+
 let of_spine = function [] -> Lit 0 | x :: xs -> List.fold_left (fun a b -> Add (a, b)) x xs
 
 (* `band_endpoints` prints `lo = base + (1 - len)` and `hi = base + len - 1`, folded (the `1 - len`
@@ -309,17 +228,15 @@ let invert_band lo_s hi_s =
   in
   let solved () =
     let c_hi, t_hi = linear hi and c_lo, t_lo = linear lo in
-    let neg = List.map (fun (k, a) -> (-k, a)) t_lo in
-    let merged =
-      List.fold_left
-        (fun acc (k, a) ->
-          let key = pp a in
-          match List.partition (fun (_, a') -> pp a' = key) acc with
-          | [ (k0, a0) ], rest -> rest @ [ (k0 + k, a0) ]
-          | _ -> acc @ [ (k, a) ])
-        t_hi neg
+    (* hi - lo: the terms of `hi` alone, then those of `lo` *)
+    let of_lo = Hashtbl.of_seq (List.to_seq t_lo) and of_hi = Hashtbl.of_seq (List.to_seq t_hi) in
+    let alone = List.filter (fun (key, _) -> not (Hashtbl.mem of_lo key)) t_hi in
+    let less (key, t) =
+      match Hashtbl.find_opt of_hi key with
+      | Some h -> { h with factor = h.factor - t.factor }
+      | None -> { t with factor = -t.factor }
     in
-    match of_linear (c_hi + 1 - c_lo, merged) with
+    match of_linear (c_hi + 1 - c_lo, List.map snd alone @ List.map less t_lo) with
     | Some len when fits (lo, len) -> Some (lo, len)
     | _ -> None
   in
@@ -512,7 +429,7 @@ let parse_op (line : string) : prog =
                   pbits = eparam "bits";
                 }
           | g when List.mem g two_qubit -> Gate2q g
-          | g when g <> "" && String.for_all is_ident_char g -> (
+          | g when g <> "" && String.for_all Index_text.is_name_char g -> (
               match sts with [ { shi = None; _ }; { shi = None; _ } ] -> Gate2q g | _ -> Gate1q g)
           | g -> fail "unknown instruction `%s`" g
         in
@@ -707,123 +624,120 @@ let lines_of text =
     (String.split_on_char '\n' text)
 
 let parse (text : string) : t =
-  with_render_cache (fun () ->
-      let mblock = ref [] and sblock = ref [] and params = ref [] and witness = ref [] in
-      let tables = ref [] and machine = ref [] and gadgets = ref [] and directives = ref [] in
-      let body = ref None and ftotals = ref zero_totals in
-      let rec indented acc = function
-        | l :: tl when l.ind > 0 -> indented (l :: acc) tl
-        | ls -> (List.rev acc, ls)
-      in
-      let rec top = function
-        | [] -> ()
-        | l :: tl ->
-            current_line := l.no;
-            let t = l.text in
-            if l.ind > 0 then fail "indented line outside a block: `%s`" t
-            else if starts_with "resource {" t || starts_with "resource{" t then top tl
-            else if starts_with "machine" t && String.contains t '{' then begin
-              let rec gather acc ls text =
-                if String.contains text '}' then (List.rev acc, ls, text)
+  let mblock = ref [] and sblock = ref [] and params = ref [] and witness = ref [] in
+  let tables = ref [] and machine = ref [] and gadgets = ref [] and directives = ref [] in
+  let body = ref None and ftotals = ref zero_totals in
+  let rec indented acc = function
+    | l :: tl when l.ind > 0 -> indented (l :: acc) tl
+    | ls -> (List.rev acc, ls)
+  in
+  let rec top = function
+    | [] -> ()
+    | l :: tl ->
+        current_line := l.no;
+        let t = l.text in
+        if l.ind > 0 then fail "indented line outside a block: `%s`" t
+        else if starts_with "resource {" t || starts_with "resource{" t then top tl
+        else if starts_with "machine" t && String.contains t '{' then begin
+          let rec gather acc ls text =
+            if String.contains text '}' then (List.rev acc, ls, text)
+            else
+              match ls with
+              | x :: xs -> gather (x :: acc) xs (text ^ " " ^ x.text)
+              | [] -> fail "unterminated machine block"
+          in
+          let more, tl, joined = gather [] tl t in
+          mblock := !mblock @ List.map (fun x -> x.raw) (l :: more);
+          let a = String.index joined '{' and b = String.rindex joined '}' in
+          machine := !machine @ key_values (String.sub joined (a + 1) (b - a - 1));
+          top tl
+        end
+        else if starts_with "spec " t then begin
+          let inner, tl = indented [] tl in
+          sblock := !sblock @ (l.raw :: List.map (fun x -> x.raw) inner);
+          top tl
+        end
+        else if starts_with "params " t then begin
+          params := !params @ List.map trim (String.split_on_char ',' (drop 7 t));
+          top tl
+        end
+        else if starts_with "table " t then begin
+          (match find_top " = " t with
+          | Some i ->
+              let nm = trim (String.sub t 6 (i - 6)) and v = trim (drop (i + 3) t) in
+              if not (starts_with "[" v && ends_with "]" v) then fail "malformed table `%s`" nm;
+              let inner = trim (String.sub v 1 (String.length v - 2)) in
+              let entries =
+                if inner = "" then [||]
                 else
-                  match ls with
-                  | x :: xs -> gather (x :: acc) xs (text ^ " " ^ x.text)
-                  | [] -> fail "unterminated machine block"
+                  Array.of_list (List.map (fun x -> int_of_string (trim x)) (String.split_on_char ',' inner))
               in
-              let more, tl, joined = gather [] tl t in
-              mblock := !mblock @ List.map (fun x -> x.raw) (l :: more);
-              let a = String.index joined '{' and b = String.rindex joined '}' in
-              machine := !machine @ key_values (String.sub joined (a + 1) (b - a - 1));
-              top tl
-            end
-            else if starts_with "spec " t then begin
-              let inner, tl = indented [] tl in
-              sblock := !sblock @ (l.raw :: List.map (fun x -> x.raw) inner);
-              top tl
-            end
-            else if starts_with "params " t then begin
-              params := !params @ List.map trim (String.split_on_char ',' (drop 7 t));
-              top tl
-            end
-            else if starts_with "table " t then begin
-              (match find_top " = " t with
-              | Some i ->
-                  let nm = trim (String.sub t 6 (i - 6)) and v = trim (drop (i + 3) t) in
-                  if not (starts_with "[" v && ends_with "]" v) then fail "malformed table `%s`" nm;
-                  let inner = trim (String.sub v 1 (String.length v - 2)) in
-                  let entries =
-                    if inner = "" then [||]
-                    else
-                      Array.of_list
-                        (List.map (fun x -> int_of_string (trim x)) (String.split_on_char ',' inner))
-                  in
-                  tables := !tables @ [ (nm, entries) ]
-              | None -> fail "malformed table line");
-              top tl
-            end
-            else if starts_with "witness " t then begin
-              witness :=
-                !witness
-                @ List.map
-                    (fun kv ->
-                      match String.split_on_char '=' (trim kv) with
-                      | [ k; v ] -> (trim k, int_of_string (trim v))
-                      | _ -> fail "malformed witness `%s`" kv)
-                    (String.split_on_char ',' (drop 8 t));
-              top tl
-            end
-            else if starts_with "gadget " t then begin
-              let gname, gtotals, gformals, gspan = parse_gadget_header t in
-              let gbody, tl = block 1 tl in
-              gadgets := { gname; gformals; gspan; gbody; gtotals } :: !gadgets;
-              top tl
-            end
-            else if starts_with "program" t && ends_with ":" t then begin
-              if !body <> None then fail "a second program";
-              let head = trim (drop_r 1 (drop 7 t)) in
-              if head <> "" then begin
-                if not (starts_with "[" head && ends_with "]" head) then fail "malformed program header";
-                ftotals := totals (String.sub head 1 (String.length head - 2))
-              end;
-              let b, tl = block 1 tl in
-              body := Some b;
-              top tl
-            end
-            else if
-              (t.[0] = '@'
-              || starts_with "for " t || starts_with "when " t || starts_with "case " t || t = "skip")
-              && !body = None
-            then begin
-              (* the older dialect: the program's statements at column 0, with no `program:` header *)
-              let b, tl = block 0 (l :: tl) in
-              body := Some b;
-              top tl
-            end
-            else if
-              String.for_all (fun c -> (c >= 'a' && c <= 'z') || c = '_' || c = ' ') t
-              || starts_with "maintenance explicit " t
-            then begin
-              directives := !directives @ [ t ];
-              top tl
-            end
-            else fail "unknown top-level line `%s`" t
-      in
-      top (lines_of text);
+              tables := !tables @ [ (nm, entries) ]
+          | None -> fail "malformed table line");
+          top tl
+        end
+        else if starts_with "witness " t then begin
+          witness :=
+            !witness
+            @ List.map
+                (fun kv ->
+                  match String.split_on_char '=' (trim kv) with
+                  | [ k; v ] -> (trim k, int_of_string (trim v))
+                  | _ -> fail "malformed witness `%s`" kv)
+                (String.split_on_char ',' (drop 8 t));
+          top tl
+        end
+        else if starts_with "gadget " t then begin
+          let gname, gtotals, gformals, gspan = parse_gadget_header t in
+          let gbody, tl = block 1 tl in
+          gadgets := { gname; gformals; gspan; gbody; gtotals } :: !gadgets;
+          top tl
+        end
+        else if starts_with "program" t && ends_with ":" t then begin
+          if !body <> None then fail "a second program";
+          let head = trim (drop_r 1 (drop 7 t)) in
+          if head <> "" then begin
+            if not (starts_with "[" head && ends_with "]" head) then fail "malformed program header";
+            ftotals := totals (String.sub head 1 (String.length head - 2))
+          end;
+          let b, tl = block 1 tl in
+          body := Some b;
+          top tl
+        end
+        else if
+          (t.[0] = '@' || starts_with "for " t || starts_with "when " t || starts_with "case " t || t = "skip")
+          && !body = None
+        then begin
+          (* the older dialect: the program's statements at column 0, with no `program:` header *)
+          let b, tl = block 0 (l :: tl) in
+          body := Some b;
+          top tl
+        end
+        else if
+          String.for_all (fun c -> (c >= 'a' && c <= 'z') || c = '_' || c = ' ') t
+          || starts_with "maintenance explicit " t
+        then begin
+          directives := !directives @ [ t ];
+          top tl
+        end
+        else fail "unknown top-level line `%s`" t
+  in
+  top (lines_of text);
+  {
+    file =
       {
-        file =
-          {
-            mhdr = [];
-            mblock = !mblock;
-            sblock = !sblock;
-            params = !params;
-            witness = !witness;
-            gadgets = List.rev !gadgets;
-            body = Option.value ~default:Skip !body;
-            ftotals = !ftotals;
-          };
-        machine = !machine;
-        tables = !tables;
-        directives = !directives;
-      })
+        mhdr = [];
+        mblock = !mblock;
+        sblock = !sblock;
+        params = !params;
+        witness = !witness;
+        gadgets = List.rev !gadgets;
+        body = Option.value ~default:Skip !body;
+        ftotals = !ftotals;
+      };
+    machine = !machine;
+    tables = !tables;
+    directives = !directives;
+  }
 
 let read (path : string) : t = parse (Artifact_io.read_file path)

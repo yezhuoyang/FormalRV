@@ -142,10 +142,7 @@ let compile_once ({ machine; keep_ir; derive; f; machine_inputs; listing_checks;
       ~placed:schedule.Schedule_stage.placed
   in
   let blocks = Round_block_verdicts.final job early file in
-  (* SYSC_DUMP_LISTING=path: the listing and what its checkers read, for
-     `tools/sysc_listing_replay` (a paper listing takes minutes to compile and seconds to check) *)
-  dump "SYSC_DUMP_LISTING" (fun () ->
-      (checked, file, listing_tables (), !Expand_maintenance.explicit_maintenance));
+  Listing_dump.save checked file;
   (* SYSC_LISTING_CHECKS=off (development): the checks of the finished listing are not run; the
      listing is final before them, so the text written is the same (Pinnacle's report-only span
      checks run for hours on one gadget while the VM waits for the file) *)

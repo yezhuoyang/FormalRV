@@ -1,0 +1,23 @@
+# Packages of the runner's Ubuntu. A mirror that stalls has stopped a job at its time limit, so a download that
+# takes more than 90 seconds is given up and asked for again. The package lists of the runner's image usually
+# serve; they are fetched anew only when a download with them fails.
+name: Ubuntu packages
+description: Install Ubuntu packages, with a time limit and retries for the download
+inputs:
+  packages:
+    description: The names of the packages, separated by spaces
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        apt() { sudo timeout "$1" apt-get -q -o Acquire::Retries=3 -o Acquire::http::Timeout=20 "${@:2}"; }
+        for attempt in 1 2 3; do
+          apt 90 install --yes --no-install-recommends --download-only $PACKAGES && break
+          echo "download $attempt failed; fetching the package lists"
+          apt 90 update || true
+        done
+        apt 300 install --yes --no-install-recommends --no-download $PACKAGES
+      env:
+        PACKAGES: ${{ inputs.packages }}

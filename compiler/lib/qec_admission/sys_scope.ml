@@ -44,20 +44,8 @@ let unique where names =
    list handles long sequence spines without using the OCaml call stack. *)
 let mentions_name name body =
   let index = mention_test name in
-  let band b = index b.rbase || index b.rlen in
-  let site s = index s.sidx || Option.fold ~none:false ~some:index s.shi in
-  let kind = function
-    | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate | PauliFrameTable
-    | Premise _ ->
-        false
-    | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> index n
-    | DecodeSyndromeInput (n, input) -> index n || index input
-    | DecodeSyndromeStreamed (n, b, w) -> index n || index b || index w
-    | IdleExtract (n, r) -> index n || index r
-    | PpmRotate r -> List.exists index [ r.pexp; r.pmagic; r.prounds; r.pbits ]
-    | ParityRecord (v, n, m, bd, bits) ->
-        v = name || List.exists index ([ n; m; bits ] @ List.concat_map (fun b -> [ b.rbase; b.rlen ]) bd)
-  in
+  let band b = List.exists index (band_indices b) and site s = List.exists index (site_indices s) in
+  let kind k = List.exists (fun (binder, e) -> binder = Some name || index e) (kind_indices k) in
   let rec walk = function
     | [] -> false
     | Skip :: rest -> walk rest
@@ -113,10 +101,7 @@ let validate (file : sys_file) =
       (fun name -> if not (Names.mem name scope) then reject where "unbound parameter `%s`" name)
       (required where expression)
   in
-  let band where scope b =
-    expr where scope b.rbase;
-    expr where scope b.rlen
-  in
+  let band where scope b = List.iter (expr where scope) (band_indices b) in
   let totals where scope t =
     (* This existing library marker is an unresolved width obligation, never an
        executable parameter. It is permitted only as an entire register bound. *)
@@ -149,37 +134,18 @@ let validate (file : sys_file) =
               reject where "call `%s` has %d arguments, expected %d" name (List.length args)
                 (List.length g.gformals));
         List.iter (expr (where ^ "/call " ^ name) scope) (at :: args)
-    | Op op -> (
+    | Op op ->
         let index = expr where scope in
         index op.at;
-        List.iter
-          (fun site ->
-            index site.sidx;
-            Option.iter index site.shi)
-          (op.sites @ op.work @ op.consumes);
+        List.iter (fun site -> List.iter index (site_indices site)) (op.sites @ op.work @ op.consumes);
         List.iter (band where scope) (op.reads @ op.writes);
-        match op.kind with
-        | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate | PauliFrameTable
-        | Premise _ ->
-            ()
-        | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> index n
-        | DecodeSyndromeInput (n, input) ->
-            index n;
-            index input
-        | DecodeSyndromeStreamed (n, b, w) ->
-            index n;
-            index b;
-            index w
-        | IdleExtract (n, r) ->
-            index n;
-            index r
-        | PpmRotate r -> List.iter index [ r.pexp; r.pmagic; r.prounds; r.pbits ]
-        | ParityRecord (v, n, m, bd, bits) ->
-            index n;
-            index bits;
-            if Names.mem v scope then reject where "parity binder `%s` shadows an active parameter" v;
-            List.iter (expr where (Names.add v scope)) (m :: List.concat_map (fun b -> [ b.rbase; b.rlen ]) bd)
-        )
+        List.iter
+          (function
+            | None, e -> index e
+            | Some v, _ when Names.mem v scope ->
+                reject where "parity binder `%s` shadows an active parameter" v
+            | Some v, e -> expr where (Names.add v scope) e)
+          (kind_indices op.kind)
   in
   List.iter
     (fun gadget ->

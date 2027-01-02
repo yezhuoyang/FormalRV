@@ -47,6 +47,18 @@ let () =
         \  outer(1)\n"
     in
     rejected "transitive" transitive;
+    let selecting =
+      source
+        "params n\n\
+         code surface d=1\n\
+         gadget leaf():\n\
+        \  frame X data[0]^c[n]\n\
+         gadget outer(n):\n\
+        \  leaf()\n\
+         program[q: 2, c: 2]:\n\
+        \  outer(1)\n"
+    in
+    rejected "the record that selects a factor" selecting;
     let empty =
       source
         "params n\n\

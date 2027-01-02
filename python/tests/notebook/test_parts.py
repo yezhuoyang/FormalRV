@@ -7,7 +7,9 @@ import json
 import os
 import signal
 import socket
+import struct
 import sys
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -347,11 +349,41 @@ def test_only_who_has_the_token_is_heard(opened):
     for wrong in (f"{opened.port} wrong", f"{opened.port} ", f"{address}x"):
         with pytest.raises(ConnectionError, match="does not listen any more"):
             link.ask(wrong, "echo", {})
+    # a long request too: the answer must not be lost with what the server did not read
+    for _ in range(10):
+        with pytest.raises(ConnectionError, match="does not listen any more"):
+            link.ask(f"{opened.port} wrong", "echo", {"text": "x" * 3_000_000})
     opened.link.renew()  # the next question
     with pytest.raises(ConnectionError):
         link.ask(address, "echo", {})
     assert len(opened.calls) == before
     assert opened.link.server.server_address[0] == "127.0.0.1"
+
+
+def test_a_stopped_agent_leaves_no_traceback(capfd):
+    asked, gone = threading.Event(), threading.Event()
+
+    def answer(tool, arguments):
+        asked.set()
+        gone.wait(10)
+        return {"text": "x" * 3_000_000}
+
+    made = link.Link(answer)
+    body = '{"tool": "echo", "arguments": {}}'
+    head = f"POST / HTTP/1.1\r\nAuthorization: Bearer {made.token}\r\nContent-Length: {len(body)}"
+    agent = socket.create_connection(("127.0.0.1", made.server.server_port))
+    agent.sendall(f"{head}\r\n\r\n{body}".encode())
+    assert asked.wait(10)
+    # as the system does for a process that is killed: the connection is reset
+    at_once = struct.pack("hh" if WINDOWS else "ii", 1, 0)
+    agent.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, at_once)
+    agent.close()
+    gone.set()
+    for thread in threading.enumerate():
+        if "process_request_thread" in thread.name:
+            thread.join(10)
+    made.close()
+    assert capfd.readouterr() == ("", "")
 
 
 def test_only_requests_are_answered(opened):

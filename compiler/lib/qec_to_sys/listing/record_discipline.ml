@@ -32,280 +32,254 @@ open Helper_check
 open Record_items
 open Record_rewrites
 
-type unit_records = { uw : ritem list; ur : ritem list }
+(* the writes and the decode reads that a body leaves over *)
+type left = ritem list * ritem list
+
+let some_syndrome : ritem list -> bool = List.exists has_syndrome
+let without_syndrome : ritem list -> ritem list = List.filter (fun x -> not (has_syndrome x))
+
+(* every syndrome record is written and decoded inside the body *)
+let closed ((w, r) : left) : bool = not (some_syndrome w || some_syndrome r)
+
+(* syndrome records are left on both sides: the body did not match inside itself *)
+let unmatched ((w, r) : left) : bool = some_syndrome w && some_syndrome r
+
+type state = {
+  machine : M.t;
+  file : S.sys_file;
+  total : records;
+  mutable current : records; (* the statistics of the attempt in progress *)
+  summaries : (string, left) Hashtbl.t;
+  active : (string, unit) Hashtbl.t; (* the units whose summary is being made *)
+}
+
+let no_records () : records =
+  {
+    tiled = 0;
+    order_proved = 0;
+    order_open = [];
+    untiled = [];
+    undecoded = [];
+    open_units = [];
+    masked_units = [];
+    unmatched_units = [];
+  }
+
+let absorb (total : records) (a : records) : unit =
+  total.tiled <- total.tiled + a.tiled;
+  total.order_proved <- total.order_proved + a.order_proved;
+  total.order_open <- a.order_open @ total.order_open
+
+(* [run] with its statistics counted in [local] *)
+let counting (st : state) (local : records) (run : unit -> 'a) : 'a =
+  let saved = st.current in
+  st.current <- local;
+  Fun.protect ~finally:(fun () -> st.current <- saved) run
+
+(* the records that an operation writes, and those it decodes *)
+let of_operation (machine : M.t) (o : S.op) : left =
+  let band time origin (r : S.rec_band) =
+    let item reg = Some (RB { reg; lo = r.S.rbase; len = r.S.rlen; time = Some time; origin }) in
+    match r.S.rreg with S.CSyn -> item "syndrome" | S.CRec -> item "c" | S.CSrc _ -> None
+  in
+  let written duration origin =
+    List.filter_map (band (fold (Add (o.S.at, Lit duration))) origin) o.S.writes
+  in
+  match o.S.kind with
+  | S.Measure _ -> (written machine.M.measure_ns "a measurement", [])
+  | S.ParityRecord _ -> (written machine.M.frame_ns "a record parity", [])
+  | S.Premise n -> (written (Premise_decl.field (M.premise machine n) "latency") "a premise", [])
+  | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ ->
+      ([], List.filter_map (band o.S.at "a decode") o.S.reads)
+  | _ -> ([], [])
+
+(* what a call leaves over: the callee's, at the call's arguments and time *)
+let of_call (g : S.gadget) (args : idx list) (at : idx) ((w, r) : left) : left =
+  let bind = List.combine g.S.gformals args in
+  let sub e = fold (subst_idx bind e) in
+  let item (it : ritem) =
+    match map_item ~time:(fun t -> fold (Add (at, sub t))) sub it with
+    | RB b -> RB { b with origin = "a call of " ^ g.S.gname }
+    | RF _ as x -> x
+  in
+  let w = List.map item w in
+  (w, List.map item r)
+
+(* in an arm of a dispatch: there when the selector names the arm *)
+let of_arm (sel : idx) (arm : int) : ritem list -> ritem list =
+  let here = Qec_ast.idx_equal sel (Lit arm) in
+  List.map (function RB x -> RB { x with len = fold (Mul (here, x.len)) } | RF _ as x -> x)
+
+(* What a unit hands to its callers.  One that did not match inside itself is refused
+   (Listing_report.listing_report), and its syndrome records are not handed up: they would only grow there, call
+   by call. *)
+let handed_up (total : records) (name : string) ((w, r) as left : left) : left =
+  let helper = Expand_env.is_round_helper name in
+  let text (w, r) =
+    let items l = String.concat " | " (List.map item_text l) in
+    Printf.sprintf "%s: writes %s; decode reads %s" name (items w) (items r)
+  in
+  let failed = (not helper) && unmatched left in
+  if failed then total.unmatched_units <- text left :: total.unmatched_units;
+  let ((w, r) as left) = if failed then (without_syndrome w, without_syndrome r) else left in
+  if (w <> [] || r <> []) && not helper then total.open_units <- text left :: total.open_units;
+  left
+
+(* The 0/1 indicators that the indices of a body read and that are fixed in it (`1 - y`, y reading no index the body
+   binds: a pair of qubits that straddles a block, a presence), those of equal value together: equal canonical keys,
+   else equal by the prover. *)
+let indicator_groups (p : S.prog) : idx list list =
+  let bound = S.binders p in
+  let exprs = ref [] in
+  ignore
+    (S.map_indices
+       (fun e ->
+         exprs := e :: !exprs;
+         e)
+       p);
+  let fixed =
+    List.filter (fun i -> not (List.exists (fun v -> Gexpr.mentions v i) bound)) (indicators !exprs)
+  in
+  (* the groups, the latest first, each with a member and its key *)
+  let add groups i =
+    let key = canon i in
+    let same (member, key', _) = key' = key || try Sysc_prove.equal member i with _ -> false in
+    match List.find_opt same groups with
+    | None -> (i, key, [ i ]) :: groups
+    | Some ((member, key, members) as found) ->
+        List.map (fun g -> if g == found then (member, key, i :: members) else g) groups
+  in
+  List.rev_map (fun (_, _, members) -> members) (List.fold_left add [] fixed)
+
+let rec unit_ (st : state) (g : S.gadget) : left =
+  let name = g.S.gname in
+  match Hashtbl.find_opt st.summaries name with
+  | Some left -> left
+  | None ->
+      Hashtbl.replace st.active name ();
+      let body = Sys_census.gadget_body_for_export ~gadgets:st.file.S.gadgets g in
+      let w, r = prof "L3" name (fun () -> attempt st name body) in
+      let w = l3t "merge_adjacent" (fun () -> merge_adjacent w) in
+      (* a callee's leftover `c` writes are not followed: no caller decodes them (an extractor's round unit
+         writes its vertex and flux rows to a record band its caller decodes: Extractor_round_unit) *)
+      let w =
+        if Expand_env.is_round_helper name || Hashtbl.mem Window_slots.extractor_unit_records name then w
+        else List.filter has_syndrome w
+      in
+      Hashtbl.remove st.active name;
+      let left = handed_up st.total name (w, r) in
+      Hashtbl.replace st.summaries name left;
+      left
+
+(* A unit body: matched exactly, or, when syndrome records stay unmatched, again with 0/1-trip writes taken as
+   present. *)
+and attempt (st : state) (name : string) (body : S.prog) : left =
+  let run masked =
+    let was = !masked_slots and local = no_records () in
+    masked_slots := masked;
+    let left =
+      Fun.protect
+        ~finally:(fun () -> masked_slots := was)
+        (fun () -> counting st local (fun () -> scope st name body))
+    in
+    (local, left)
+  in
+  let exact, left = run false in
+  let masked = if closed left then None else Some (run true) in
+  match masked with
+  | Some (local, left) when closed left ->
+      absorb st.total local;
+      st.total.masked_units <- name :: st.total.masked_units;
+      left
+  | _ ->
+      absorb st.total exact;
+      left
+
+(* A body.  One that does not match inside itself is tried again by its indicators: at every valuation of its free
+   indices each is 0 or 1, so its records match when they do in every assignment of 0 or 1 to the groups (at most 4,
+   16 cases), each substituted everywhere in the body.  Its other leftovers are kept as they are.  A case that does
+   not match leaves the body as it was (refused by the caller's check when it stays open). *)
+and scope (st : state) (name : string) (p : S.prog) : left =
+  let ((w, r) as left) = matched st name p in
+  if not (unmatched left) then left
+  else
+    let groups = indicator_groups p in
+    let k = List.length groups in
+    let all_cases () = List.for_all (case_matches st name p groups) (List.init (1 lsl k) Fun.id) in
+    if k > 0 && k <= 4 && all_cases () then (without_syndrome w, without_syndrome r) else left
+
+(* the body with the indicators of group g at bit g of [mask] *)
+and case_matches (st : state) (name : string) (p : S.prog) (groups : idx list list) (mask : int) : bool =
+  let values = List.concat (List.mapi (fun g -> List.map (fun i -> (i, (mask lsr g) land 1))) groups) in
+  let case = unroll_small (S.map_indices (fun e -> fold (put_indicators values (fold e))) p) in
+  let local = no_records () in
+  let left = counting st local (fun () -> matched st name case) in
+  (* a case's open orders (a decode not proved after its writes) are the body's *)
+  st.current.order_open <-
+    List.map (fun m -> Printf.sprintf "%s (indicator case %d)" m mask) local.order_open
+    @ st.current.order_open;
+  closed left
+
+(* the leftover writes and decode reads of a body, after matching inside it *)
+and matched (st : state) (name : string) (p : S.prog) : left =
+  let ws = ref [] and rs = ref [] in
+  let add (w, r) =
+    ws := List.rev_append w !ws;
+    rs := List.rev_append r !rs
+  in
+  let rec go : S.prog -> unit = function
+    | S.Skip -> ()
+    | S.Seq (a, b) ->
+        go a;
+        go b
+    | S.Op o ->
+        let w, r = of_operation st.machine o in
+        ws := w @ !ws;
+        rs := r @ !rs
+    | S.ForRange (v, lo, hi, per, b) ->
+        let w, r = scope st name b in
+        let per = if S.declared_step v per || List.mem v (Sysc_ir.expr_vars per) then None else Some per in
+        l3t "lift_loop" (fun () ->
+            let w = lift_loop ~write:true v lo hi per w in
+            add (w, lift_loop ~write:false v lo hi per r))
+    | S.Guard (_, b) | S.GuardNot (_, b) -> add (scope st name b)
+    | S.Case (sel, arms) ->
+        List.iter
+          (fun (j, b) ->
+            let w, r = scope st name b in
+            let w = of_arm sel j w in
+            add (w, of_arm sel j r))
+          arms
+    | S.Call (n, _, _) when Hashtbl.mem st.active n -> () (* a self call: closed if this unit is *)
+    | S.Call (n, args, at) -> (
+        match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) st.file.S.gadgets with
+        | None -> refusal "%s calls `%s`, which the listing does not define" name n
+        | Some g -> (
+            match unit_ st g with
+            | [], [] -> ()
+            | left ->
+                if List.length g.S.gformals <> List.length args then
+                  refusal "%s calls `%s` with %d arguments for %d formals" name n (List.length args)
+                    (List.length g.S.gformals);
+                l3t "call inst" (fun () -> add (of_call g args at left))))
+  in
+  go p;
+  let fused = l3t "fuse_families" (fun () -> fuse_families (List.rev !ws)) in
+  l3t "cancel" (fun () -> cancel st.current name fused (List.rev !rs))
 
 let records ?only ~(machine : M.t) (f : S.sys_file) : records =
-  let fresh () =
-    {
-      tiled = 0;
-      order_proved = 0;
-      order_open = [];
-      untiled = [];
-      undecoded = [];
-      open_units = [];
-      masked_units = [];
-      unmatched_units = [];
-    }
+  let total = no_records () in
+  let st =
+    { machine; file = f; total; current = total; summaries = Hashtbl.create 64; active = Hashtbl.create 8 }
   in
-  let st = fresh () in
-  (* the statistics of the attempt in progress *)
-  let cur = ref st in
-  let absorb (a : records) =
-    st.tiled <- st.tiled + a.tiled;
-    st.order_proved <- st.order_proved + a.order_proved;
-    st.order_open <- a.order_open @ st.order_open
-  in
-  let summaries : (string, unit_records) Hashtbl.t = Hashtbl.create 64 in
-  let active : (string, unit) Hashtbl.t = Hashtbl.create 8 in
-  let reg_of (r : S.rec_band) : string option =
-    match r.S.rreg with S.CSyn -> Some "syndrome" | S.CRec -> Some "c" | S.CSrc _ -> None
-  in
-  let rec unit_ (g : S.gadget) : unit_records =
-    match Hashtbl.find_opt summaries g.S.gname with
-    | Some s -> s
-    | None ->
-        Hashtbl.replace active g.S.gname ();
-        let body = Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g in
-        let w, r = prof "L3" g.S.gname (fun () -> attempt g.S.gname body) in
-        let w = l3t "merge_adjacent" (fun () -> merge_adjacent w) in
-        (* a callee's leftover `c` writes are not followed: no caller decodes them (an extractor's round unit
-           writes its vertex and flux rows to a record band its caller decodes: Extractor_round_unit) *)
-        let w =
-          if Expand_env.is_round_helper g.S.gname || Hashtbl.mem Window_slots.extractor_unit_records g.S.gname
-          then w
-          else List.filter has_syndrome w
-        in
-        Hashtbl.remove active g.S.gname;
-        (* A unit that leaves both decode reads and writes of syndrome records unmatched failed
-           to match inside itself: it is refused (Listing_report.listing_report), and its syndrome records
-           are not handed to its callers (they would only grow there, call by call). *)
-        let unmatched =
-          (not (Expand_env.is_round_helper g.S.gname))
-          && List.exists has_syndrome w && List.exists has_syndrome r
-        in
-        if unmatched then
-          st.unmatched_units <-
-            Printf.sprintf "%s: writes %s; decode reads %s" g.S.gname
-              (String.concat " | " (List.map item_text w))
-              (String.concat " | " (List.map item_text r))
-            :: st.unmatched_units;
-        let w = if unmatched then List.filter (fun x -> not (has_syndrome x)) w else w
-        and r = if unmatched then List.filter (fun x -> not (has_syndrome x)) r else r in
-        if (w <> [] || r <> []) && not (Expand_env.is_round_helper g.S.gname) then
-          st.open_units <-
-            Printf.sprintf "%s: writes %s; decode reads %s" g.S.gname
-              (String.concat " | " (List.map item_text w))
-              (String.concat " | " (List.map item_text r))
-            :: st.open_units;
-        let s = { uw = w; ur = r } in
-        Hashtbl.replace summaries g.S.gname s;
-        s
-  (* A unit body: matched exactly, or, when syndrome records stay unmatched, again with
-     0/1-trip writes taken as present. *)
-  and attempt (name : string) (body : S.prog) : ritem list * ritem list =
-    let run masked =
-      let saved = !cur and was = !masked_slots in
-      let local = fresh () in
-      cur := local;
-      masked_slots := masked;
-      let res =
-        Fun.protect
-          ~finally:(fun () ->
-            cur := saved;
-            masked_slots := was)
-          (fun () -> scope name body)
-      in
-      (local, res)
-    in
-    let closed (w, r) = (not (List.exists has_syndrome w)) && not (List.exists has_syndrome r) in
-    let a, res = run false in
-    if closed res then (
-      absorb a;
-      res)
-    else begin
-      let a', res' = run true in
-      if closed res' then (
-        absorb a';
-        st.masked_units <- name :: st.masked_units;
-        res')
-      else (
-        absorb a;
-        res)
-    end
-  (* A body that leaves both decode reads and syndrome writes unmatched, whose index
-     expressions read 0/1 indicators fixed in the body (`1 - y`, y reading no index the body
-     binds: a pair of qubits that straddles a block, a presence): at every valuation of the
-     body's free indices each indicator is 0 or 1.  The indicators are grouped by value (equal
-     canonical keys, else equal by the prover), and the body's records match when they do in
-     every assignment of 0 or 1 to the groups (at most 4, 16 cases), each substituted
-     everywhere in the body.  Its other leftovers are kept as they are.  A case that does not
-     match leaves the body as it was (refused by the caller's check when it stays open). *)
-  and scope (name : string) (p : S.prog) : ritem list * ritem list =
-    let res = scope_once name p in
-    let local_failure (w, r) = List.exists has_syndrome w && List.exists has_syndrome r in
-    let closed (w, r) = (not (List.exists has_syndrome w)) && not (List.exists has_syndrome r) in
-    if not (local_failure res) then res
-    else begin
-      let bound = ref [] in
-      let rec binders (q : S.prog) =
-        match q with
-        | S.Seq (a, b) ->
-            binders a;
-            binders b
-        | S.ForRange (v, _, _, _, b) ->
-            bound := v :: !bound;
-            binders b
-        | S.Guard (_, b) | S.GuardNot (_, b) -> binders b
-        | S.Case (_, arms) -> List.iter (fun (_, b) -> binders b) arms
-        | _ -> ()
-      in
-      binders p;
-      let exprs = ref [] in
-      ignore
-        (S.map_indices
-           (fun e ->
-             exprs := e :: !exprs;
-             e)
-           p);
-      let inds =
-        List.filter (fun i -> not (List.exists (fun v -> Gexpr.mentions v i) !bound)) (indicators !exprs)
-      in
-      (* groups of equal value: the same canonical key, else proved equal *)
-      let groups = ref [] in
-      List.iter
-        (fun i ->
-          let ci = canon i in
-          match
-            List.find_opt
-              (fun (rep, crep, _) -> crep = ci || try Sysc_prove.equal rep i with _ -> false)
-              !groups
-          with
-          | Some (rep, crep, members) ->
-              groups :=
-                List.map (fun ((r', _, _) as g) -> if r' == rep then (rep, crep, i :: members) else g) !groups
-          | None -> groups := (i, ci, [ i ]) :: !groups)
-        inds;
-      let groups = List.rev !groups in
-      let k = List.length groups in
-      if k = 0 || k > 4 then res
-      else begin
-        let saved = !cur in
-        let all =
-          List.for_all
-            (fun mask ->
-              let assign =
-                List.concat
-                  (List.mapi
-                     (fun g (_, _, members) -> List.map (fun i -> (i, (mask lsr g) land 1)) members)
-                     groups)
-              in
-              let q = unroll_small (S.map_indices (fun e -> fold (put_indicators assign (fold e))) p) in
-              let local = fresh () in
-              cur := local;
-              let r = Fun.protect ~finally:(fun () -> cur := saved) (fun () -> scope_once name q) in
-              (* a case's open orders (a decode not proved after its writes) are the body's *)
-              saved.order_open <-
-                List.map (fun m -> Printf.sprintf "%s (indicator case %d)" m mask) local.order_open
-                @ saved.order_open;
-              closed r)
-            (List.init (1 lsl k) Fun.id)
-        in
-        if all then
-          ( List.filter (fun x -> not (has_syndrome x)) (fst res),
-            List.filter (fun x -> not (has_syndrome x)) (snd res) )
-        else res
-      end
-    end
-  (* the leftover writes and decode reads of a body, after matching inside it *)
-  and scope_once (name : string) (p : S.prog) : ritem list * ritem list =
-    let ws = ref [] and rs = ref [] in
-    let rec go (p : S.prog) =
-      match p with
-      | S.Skip -> ()
-      | S.Seq (a, b) ->
-          go a;
-          go b
-      | S.Op o -> (
-          let band time origin (r : S.rec_band) =
-            match reg_of r with
-            | Some reg -> Some (RB { reg; lo = r.S.rbase; len = r.S.rlen; time = Some time; origin })
-            | None -> None
-          in
-          match o.S.kind with
-          | S.Measure _ ->
-              ws :=
-                List.filter_map
-                  (band (fold (Add (o.S.at, Lit machine.M.measure_ns))) "a measurement")
-                  o.S.writes
-                @ !ws
-          | S.ParityRecord _ ->
-              ws :=
-                List.filter_map
-                  (band (fold (Add (o.S.at, Lit machine.M.frame_ns))) "a record parity")
-                  o.S.writes
-                @ !ws
-          | S.Premise n ->
-              let latency = Premise_decl.field (M.premise machine n) "latency" in
-              ws := List.filter_map (band (fold (Add (o.S.at, Lit latency))) "a premise") o.S.writes @ !ws
-          | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ ->
-              rs := List.filter_map (band o.S.at "a decode") o.S.reads @ !rs
-          | _ -> ())
-      | S.ForRange (v, lo, hi, per, b) ->
-          let w, r = scope name b in
-          let per = if S.declared_step v per || List.mem v (Sysc_ir.expr_vars per) then None else Some per in
-          l3t "lift_loop" (fun () ->
-              ws := List.rev_append (lift_loop ~write:true v lo hi per w) !ws;
-              rs := List.rev_append (lift_loop ~write:false v lo hi per r) !rs)
-      | S.Guard (_, b) | S.GuardNot (_, b) ->
-          let w, r = scope name b in
-          ws := List.rev_append w !ws;
-          rs := List.rev_append r !rs
-      | S.Case (sel, arms) ->
-          List.iter
-            (fun (j, b) ->
-              let w, r = scope name b in
-              let here = Qec_ast.idx_equal sel (Lit j) in
-              let scale =
-                List.map (function RB x -> RB { x with len = fold (Mul (here, x.len)) } | RF _ as x -> x)
-              in
-              ws := List.rev_append (scale w) !ws;
-              rs := List.rev_append (scale r) !rs)
-            arms
-      | S.Call (n, args, at) -> (
-          if Hashtbl.mem active n then () (* a self call: closed if this unit is (checked at its end) *)
-          else
-            match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) f.S.gadgets with
-            | None -> refusal "%s calls `%s`, which the listing does not define" name n
-            | Some g ->
-                let s = unit_ g in
-                if s.uw <> [] || s.ur <> [] then begin
-                  if List.length g.S.gformals <> List.length args then
-                    refusal "%s calls `%s` with %d arguments for %d formals" name n (List.length args)
-                      (List.length g.S.gformals);
-                  let bind = List.combine g.S.gformals args in
-                  let sub e = fold (subst_idx bind e) in
-                  let inst (it : ritem) =
-                    match map_item ~time:(fun t -> fold (Add (at, sub t))) sub it with
-                    | RB b -> RB { b with origin = "a call of " ^ n }
-                    | RF _ as x -> x
-                  in
-                  l3t "call inst" (fun () ->
-                      ws := List.rev_append (List.map inst s.uw) !ws;
-                      rs := List.rev_append (List.map inst s.ur) !rs)
-                end)
-    in
-    go p;
-    let fused = l3t "fuse_families" (fun () -> fuse_families (List.rev !ws)) in
-    l3t "cancel" (fun () -> cancel !cur name fused (List.rev !rs))
-  in
-  List.iter (fun (g : S.gadget) -> if selected only g.S.gname then ignore (unit_ g)) f.S.gadgets;
+  List.iter (fun (g : S.gadget) -> if selected only g.S.gname then ignore (unit_ st g)) f.S.gadgets;
   if Sys.getenv_opt "SYSC_PROFILE" = Some "1" then
     Hashtbl.iter (fun k v -> Printf.eprintf "[sysc]   L3 step %-20s %8.2f s\n%!" k v) l3_clock;
   if selected only "program" then begin
-    let w, r = prof "L3" "program" (fun () -> attempt "program" f.S.body) in
-    List.iter (fun i -> st.untiled <- ("program: " ^ item_text i) :: st.untiled) r;
+    let w, r = prof "L3" "program" (fun () -> attempt st "program" f.S.body) in
+    List.iter (fun i -> total.untiled <- ("program: " ^ item_text i) :: total.untiled) r;
     List.iter
-      (fun i -> if has_syndrome i then st.undecoded <- ("program: " ^ item_text i) :: st.undecoded)
+      (fun i -> if has_syndrome i then total.undecoded <- ("program: " ^ item_text i) :: total.undecoded)
       (merge_adjacent w)
   end;
-  st
+  total

@@ -1,5 +1,6 @@
 (* The rewrites that copy gadgets and unroll loops change no statement: random programs run the same statements, with
-   the same indices in the same order, before and after each of them (`Statements`). *)
+   the same indices in the same order, before and after each of them (`Statements`).  Half of the programs use a few
+   names again and again: a loop hides another loop or a formal, a formal hides a parameter. *)
 open Formalrv_compile
 open Gexpr
 open Qppm_ast
@@ -24,9 +25,10 @@ let rec index scope depth =
 let expr scope = index scope (below 3)
 let small scope = Mod (expr scope, Lit 7)
 let bound scope = match below 4 with 0 | 1 -> Lit (below 7) | 2 -> Var (pick scope) | _ -> small scope
-let data scope = { reg = Q; kind = pick [ X; Z ]; qubit = expr scope; sel = None }
-let anc scope = { reg = Anc; kind = Z; qubit = expr scope; sel = None }
 let record scope = { creg = pick [ C; M ]; cidx = expr scope }
+let selected_by scope = if below 6 = 0 then Some (record scope) else None
+let data scope = { reg = Q; kind = pick [ X; Z ]; qubit = expr scope; sel = selected_by scope }
+let anc scope = { reg = Anc; kind = Z; qubit = expr scope; sel = None }
 
 let test scope =
   match below 3 with
@@ -48,12 +50,21 @@ let leaf callees scope =
       let args = List.init formals (fun i -> if name = "r" && i = 0 then small scope else expr scope) in
       Call (name, args, placement scope)
 
+let params = [ "n"; "base" ]
+let few_names = [ "a"; "b"; "n"; "base"; "i" ]
+let hiding = ref false
 let loops = ref 0
 
-(* each loop has a variable of its own *)
+(* the variable of a loop: its own, or one of a few *)
 let variable () =
   incr loops;
-  Printf.sprintf "i%d" !loops
+  if !hiding then pick few_names else Printf.sprintf "i%d" !loops
+
+let rec distinct n names =
+  if n = 0 then []
+  else
+    let x = pick names in
+    x :: distinct (n - 1) (List.filter (( <> ) x) names)
 
 (* a loop over a product that a surgery window may take, and a fan-out *)
 let window scope v =
@@ -83,8 +94,6 @@ let rec body callees scope depth =
       | 1 -> ForRangeH (v, Lit (below 2), bound scope, inside (v :: scope))
       | _ -> ForRange (v, bound scope, bound scope, inside (v :: scope)))
 
-let params = [ "n"; "base" ]
-
 (* `r(d, x)` calls itself twice at d - 1 *)
 let recursive =
   let call = Call ("r", [ Sub (Var "d", Lit 1); Add (Var "x", Lit 2) ], MapId) in
@@ -100,7 +109,7 @@ let program ~recursion =
   loops := 0;
   let gadget gadgets i =
     let callees = List.map (fun g -> (g.gname, List.length g.gparams)) gadgets in
-    let gparams = List.filteri (fun k _ -> k <= below 3) [ "a"; "b"; "c" ] in
+    let gparams = distinct (1 + below 3) (if !hiding then few_names else [ "a"; "b"; "c" ]) in
     { gname = Printf.sprintf "g%d" i; gparams; gbody = body callees (gparams @ params) (2 + below 3) }
     :: gadgets
   in
@@ -126,27 +135,26 @@ type rewrite = {
   name : string;
   options : Optional_passes.t list;
   at_point : bool;  (** the result is the program at [point] alone *)
-  recursion : bool;  (** it ends on a gadget that calls itself *)
   run : qppm_file -> qppm_file;
 }
 
 let rewrites =
-  let everywhere ?(recursion = true) name options run = { name; options; at_point = false; recursion; run } in
-  let at_point ?(recursion = true) name options run = { name; options; at_point = true; recursion; run } in
+  let everywhere name options run = { name; options; at_point = false; run } in
+  let at_point name options run = { name; options; at_point = true; run } in
   let residues f = fst (Split_residues.apply f) in
   let at_numbers f = fst (Qppm_specialize.apply ~bindings:point f) in
   Optional_passes.
     [
-      everywhere ~recursion:false "split-residues" [ split_residues ] residues;
-      everywhere ~recursion:false "clone-by-value"
-        [ split_residues; clone_by_value; literal_choices ]
-        residues;
-      at_point ~recursion:false "window-copies" [ window_copies; clone_fan_widths ] residues;
+      everywhere "split-residues" [ split_residues ] residues;
+      everywhere "clone-by-value" [ split_residues; clone_by_value; literal_choices ] residues;
+      at_point "window-copies" [ window_copies; clone_fan_widths ] residues;
       everywhere "split-conditions, loops" [ split_conditions ] (fun f ->
           fst (Split_conditions.unroll_residues f));
       everywhere "split-conditions" [ split_conditions ] (fun f -> fst (Split_conditions.apply f));
       at_point "rank-copies" [ rank_copies ] (fun f -> fst (Rank_copies.apply f));
       at_point "shape-copies" [ shape_copies ] (fun f -> fst (Shape_copies.apply f));
+      everywhere "distinct variables" [] Qppm_hygiene.distinct_variables;
+      everywhere "distinct names" [] Qppm_hygiene.normalize;
       everywhere "loops-from-zero" [ loops_from_zero ] (fun f -> fst (Loops_from_zero.apply f));
       everywhere "root-inline" [ root_inline ] (fun f -> fst (Root_inline.apply f));
       everywhere "constants in calls" [] (fun f -> fst (Qppm_specialize.apply ~calls_only:true f));
@@ -167,21 +175,24 @@ let () =
   Shape_copies.point := point;
   let changed = Hashtbl.create 16 in
   for i = 1 to 2_000 do
-    let recursion = i mod 4 = 0 in
-    let source = program ~recursion in
-    let statements = List.map (fun params -> (params, Statements.run ~params source)) points in
+    hiding := i mod 2 = 1;
+    let written = program ~recursion:(i mod 4 = 0) in
+    let statements = List.map (fun params -> (params, Statements.run ~params written)) points in
+    (* the rewrites take a program in which no loop hides a name (`Prepare`) *)
+    let source = Qppm_hygiene.distinct_variables written in
     let check r =
-      match selected r source with
-      | exception (Gexpr.Refused _ | Residue_copies.Refused _) -> ()
+      match selected r (if r.name = "distinct variables" then written else source) with
+      | exception Qppm_specialize.Refused _ -> ()
       | rewritten ->
-          if rewritten <> source then Table_lists.add changed r.name ();
+          if rewritten <> written then Table_lists.add changed r.name ();
           List.iter
             (fun (params, before) ->
               if ((not r.at_point) || params == point) && Statements.run ~params rewritten <> before then
                 failwith (Printf.sprintf "kept statements: %s changes program %d" r.name i))
             statements
     in
-    List.iter (fun r -> if r.recursion || not recursion then check r) rewrites
+    (* a call that a loop could capture is refused *)
+    if Qppm_call_scope.check written = None then List.iter check rewrites
   done;
   List.iter
     (fun r ->

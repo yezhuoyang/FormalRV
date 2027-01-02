@@ -1054,7 +1054,7 @@
   },
   {
     "name": ".qec->.sysprog staged compiler (P1-P6, new chain)",
-    "paths": "compiler/lib/qec_to_sys/**, compiler/tools/{sysc_listing_mutants,sysc_listing_replay}.ml, compiler/tools/listing_mutants/**, compiler/lib/syntax/sysc_ir.ml, compiler/lib/algebra/linear/**, compiler/lib/algebra/prover/**, compiler/lib/algebra/{sysc_box,sysc_stab,sysc_transversal}.ml",
+    "paths": "compiler/lib/qec_to_sys/**, compiler/tools/{sysc_listing_mutants,sysc_listing_replay}.ml, compiler/tools/listing_mutants/**, compiler/tools/listing_replay/**, compiler/lib/syntax/sysc_ir.ml, compiler/lib/algebra/linear/**, compiler/lib/algebra/prover/**, compiler/lib/algebra/{sysc_box,sysc_stab,sysc_transversal}.ml",
     "status": "active",
     "purpose": "docs/design/QEC_TO_SYS_PASSES.md: admission (Sysc_admit, P1), expansion to templates over virtual qubits (Sysc_expand, P2) with stabilizer translation validation (Sysc_templates, Sysc_stab, C2), system calls (Sysc_syscall, P4), allocation (Sysc_alloc, P5), scheduling (Sysc_schedule, P6; clocks that are numbers, Table_numbers), parities that a listing can state (Record_parities on the .qec, Split_parities after P2), the stage checkers (folder checks: Sysc_check, the system-call rules; Group_bounds, every group within its block; Frame_extents and Frame_cursors, the rounds and the record a frame names; Sysc_keep), rendering (Sysc_listing) and the Lean export (Sysc_lean). One folder per phase in compiler/lib/qec_to_sys: driver (the order of the stages and their options), expand (P2), templates (C2), loops (loops split or unrolled before scheduling), schedule (P6), cover (covers alive together, after P6), keep (K4 to K6, the checks that a later stage keeps the operations; its folders: keep/order, operations of a scope that depend on each other; keep/trips, the trips of a loop; keep/spans, the declared spans), listing (the checks on the rendered listing; listing/round_blocks for the fresh blocks of rounds). compiler/lib/algebra/linear is the prover of linear inequalities.",
     "add_here": "Lattice surgery for canonical merges (`--opt lattice-surgery`): Expand_lattice, constructions in compiler/lib/qec_admission/seam_surgery.ml. A unit in the operations of a bias-preserving qubit (`--opt cat-gates`, after C2): Sysc_cat_gates, test compiler/test/qec_to_sys/cat_gates.ml; the gates a listing's text names: compiler/lib/qec_to_sys/gate_alphabet.ml, tool compiler/bin/gate_alphabet.ml.",
@@ -1063,7 +1063,7 @@
   },
   {
     "name": ".sysprog AST and system-layer helpers",
-    "paths": "compiler/lib/syntax/sys/**, compiler/lib/syntax/sys_text_input.ml, compiler/lib/qec_admission/sys_scope.ml, compiler/lib/qec_to_sys/{ancilla_prepare,decode_batch,factory_rate}.ml",
+    "paths": "compiler/lib/syntax/sys/**, compiler/lib/syntax/sys_text_input.ml, compiler/lib/qec_admission/sys_scope.ml, compiler/lib/qec_to_sys/{ancilla_prepare,decode_batch}.ml, compiler/lib/qec_to_sys/factory_rate/**",
     "status": "core",
     "purpose": "Sys_ast = .sysprog AST + printer (mirrors System/SysProg.lean); Sys_text_input = .sysprog text reader into Sys_ast (stage folders through Artifact_io), checked by a line-level round trip against the printer; Sys_scope = structural admission; Decode_batch/Ancilla_prepare = bandwidth batching rules.",
     "add_here": "",
@@ -1922,7 +1922,7 @@
     "status": "active",
     "level": "component",
     "purpose": "Sensitivity tools on exact programs: walk/ (layer_walk: the cost of a program from the contracts of its statements) and layer_program traverse the source contracts, source_events expands a unit into ordered events, shot_count evaluates the expected number of runs.",
-    "add_here": "Extend these OCaml models and their dune cases for finite-service sensitivity, gap attribution or new source event kinds (prog_events.ml, ppm_events.ml, qec_events.ml). Layer runtimes go in hierarchical_runtime/, never here. Unknown/bounded inputs are not replaced with witnesses; paper artifacts remain read-only. verification_scope.ml keeps only `digest`, which prepare_beverland_psspc names.",
+    "add_here": "Extend these OCaml models and their dune cases for finite-service sensitivity, gap attribution or new source event kinds (prog_events.ml, ppm_events.ml; for .qec the folder qec_events/: statement_events.ml and joint_events.ml). Layer runtimes go in hierarchical_runtime/, never here. Unknown/bounded inputs are not replaced with witnesses; paper artifacts remain read-only. verification_scope.ml keeps only `digest`, which prepare_beverland_psspc names.",
     "entry_points": "service_model.ml; gap_attribution.ml; walk/layer_walk.ml; layer_program.ml; prog_events.ml; event_services.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.exe -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.exe -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.exe -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
   },
   {

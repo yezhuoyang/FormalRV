@@ -257,27 +257,12 @@ let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string lis
     note b.S.rlen
   in
   let kind = function
-    | S.Gate1q _ | S.Gate2q _ | S.Measure _ | S.Route | S.RequestMagic _ | S.PauliFrameUpdate
-    | S.PauliFrameTable | S.Premise _ ->
-        ()
-    | S.DecodeSyndrome n | S.RequestAncilla n | S.ReleaseAncilla n -> note n
-    | S.DecodeSyndromeInput (a, b) | S.IdleExtract (a, b) ->
-        note a;
-        note b
-    | S.DecodeSyndromeStreamed (a, b, w) ->
-        note a;
-        note b;
-        note w
     | S.ParityRecord (_, n, mask, bands, bits) ->
         note n;
         note mask;
         note bits;
         List.iter band bands
-    | S.PpmRotate { pneg = _; pexp; pmagic; prounds; pbits } ->
-        note pexp;
-        note pmagic;
-        note prounds;
-        note pbits
+    | k -> List.iter (fun (_, e) -> note e) (S.kind_indices k)
   in
   let rec go (work : S.prog list) =
     match work with
@@ -295,11 +280,7 @@ let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string lis
         List.iter band o.S.reads;
         go rest
     | (S.Guard (bands, body) | S.GuardNot (bands, body)) :: rest ->
-        List.iter
-          (fun (b : S.rec_band) ->
-            note b.S.rbase;
-            note b.S.rlen)
-          bands;
+        List.iter (fun b -> List.iter note (S.band_indices b)) bands;
         go (body :: rest)
     | S.ForRange (v, lo, hi, per, body) :: rest ->
         (* a name a loop binds again counts as read *)

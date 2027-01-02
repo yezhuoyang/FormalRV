@@ -314,7 +314,7 @@ These run before selection. The module has the name of the option unless the row
 | `window-copies` | Copies a gadget for the values that its calls pass, where the surgery windows need them | Needs `--point` and a code from `--codes-from` with a `symmetry`, else refuses | `split_residues` |
 | `clone-by-value` | Copies a gadget per closed address expression, unrolls literal loops of at most 16 trips (`residues/`) | — | `split_residues` |
 | `clone-fan-widths` | Copies a gadget per literal fan-out width (`residues/`) | — | `seam_rounds` |
-| `split-residues` | Turns a choice by `e mod k` into copies and unrolled loops | Refuses above the limits `FORMALRV_SPLIT_MAX_COPIES` and `FORMALRV_SPLIT_MAX_UNROLLED` | `split_residues` |
+| `split-residues` | Turns a choice by `e mod k` into copies and unrolled loops | Refuses above the limits `FORMALRV_SPLIT_MAX_COPIES` and `FORMALRV_SPLIT_MAX_UNROLLED`; a recursive gadget is first tried again without copies for the values it computes | `split_residues` |
 | `literal-choices` | Takes the arm of a choice whose condition is a number (`residues/`) | With a pass that copies gadgets | `split_residues` |
 | `split-conditions` | Splits a loop at the threshold of a conditional index | Leaves other conditions | `split_conditions` |
 | `loops-from-zero` | A loop that starts at another index, as `for i <= j < n`, or that counts down, counts up from zero | — | `qec/loops_and_wires` |

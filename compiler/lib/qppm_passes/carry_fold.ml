@@ -38,6 +38,7 @@ let same_factors a b =
        a b
 
 let same_record a b = a.creg = b.creg && same a.cidx b.cidx
+let on_port anc kind = { qubit = anc; kind; reg = Anc; sel = None }
 
 let rec tokens : ast list -> token list = function
   | (PrepMagic (YPlus, a) as i0)
@@ -48,23 +49,22 @@ let rec tokens : ast list -> token list = function
     :: rest -> (
       match List.rev fs with
       | za :: rev_p
-        when za.reg = Anc && za.kind = Z && same za.qubit a && xa.reg = Anc && xa.kind = X && same xa.qubit a
+        when same_factors [ za; xa ] [ on_port a Z; on_port a X ]
              && List.for_all (fun f -> f.reg = Q) rev_p
              && same_factors (List.rev rev_p) f1
              && same_factors (List.rev rev_p) f2
              && same_record s r && same_record s' r' ->
           R { p = List.rev rev_p; anc = a; r; r' } :: tokens rest
       | _ -> O i0 :: O i1 :: O i2 :: O i3 :: O i4 :: tokens rest)
-  | FrameP fs :: rest -> F fs :: tokens rest
+  | FrameP fs :: rest when List.for_all (fun f -> f.sel = None) fs -> F fs :: tokens rest
   | x :: rest -> O x :: tokens rest
   | [] -> []
 
 let items_of_rot { p; anc; r; r' } =
-  let a k = { qubit = anc; kind = k; reg = Anc; sel = None } in
   [
     PrepMagic (YPlus, anc);
-    MeasP (p @ [ a Z ], r);
-    MeasP ([ a X ], r');
+    MeasP (p @ [ on_port anc Z ], r);
+    MeasP ([ on_port anc X ], r');
     Cond (r, FrameP p);
     Cond (r', FrameP p);
   ]
@@ -348,21 +348,16 @@ let far_from (pending : cnot list) (p : ast) =
             pending)
       fs
   in
-  let rec walk = function
-    | App (a, b) ->
-        walk a;
-        walk b
-    | ForRange (_, _, _, q) | ForRangeH (_, _, _, q) | ForRangeDown (_, _, q) | Cond (_, q) | CondNot (_, q)
-      ->
-        walk q
-    | Ite (_, a, b) ->
-        walk a;
-        walk b
-    | MeasP (fs, _) | FrameP fs | FrameC fs -> touches fs
-    | Meas (q, _) -> touches [ { qubit = q; kind = Z; reg = Q; sel = None } ]
-    | _ -> ()
-  in
-  walk p
+  if exists (function Embed _ -> true | _ -> false) p then skip "an item whose wires are shifted";
+  List.iter
+    (function
+      | MeasP (fs, _) | FrameP fs | FrameC fs -> touches fs
+      | Meas (q, _) -> touches [ { qubit = q; kind = Z; reg = Q; sel = None } ]
+      | PpmRot r -> touches r.paxis
+      | Rot r -> touches r.raxis
+      | PrepMagic _ | ParityC _ -> ()
+      | _ -> skip "an item whose wires are not read here: a call or a gate")
+    (statements p)
 
 let renamed names (p : ast) =
   let rec go = function

@@ -13,6 +13,7 @@ import json
 import secrets
 import socket
 import socketserver
+import sys
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -31,6 +32,11 @@ class _Server(ThreadingHTTPServer):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         socketserver.TCPServer.server_bind(self)  # without looking up the name of the computer
         self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        """An agent that is stopped does not wait for its answer: the user reads nothing of it."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
 
 
 class Link:
@@ -80,14 +86,16 @@ class Link:
     def _reply(
         self, request: BaseHTTPRequestHandler, answer: Callable[..., dict[str, Any]]
     ) -> tuple[int, dict[str, Any]]:
+        # Read first, whoever asks: closing a connection with unread bytes resets it, and then the
+        # other end can lose the answer.
+        size = request.headers.get("Content-Length", "")
+        known = size.isdecimal() and int(size) <= LARGEST
+        body = request.rfile.read(int(size)) if known else b""
         given = request.headers.get("Authorization", "").encode()
         if not self.token or not secrets.compare_digest(given, f"Bearer {self.token}".encode()):
             return 403, {"error": "wrong token"}
         try:
-            size = int(request.headers.get("Content-Length", ""))
-            if not 0 <= size <= LARGEST:
-                raise ValueError("too long")
-            asked = json.loads(request.rfile.read(size))
+            asked = json.loads(body)
             tool, arguments = str(asked["tool"]), dict(asked["arguments"])
         except (ValueError, KeyError, TypeError):
             return 400, {"error": "this is no request"}

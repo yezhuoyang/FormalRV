@@ -14,7 +14,7 @@ open Layer_messages
 type names = {
   data : (int, Block_wires.block) Hashtbl.t;
   outside : (int, unit) Hashtbl.t;
-  records : (int, Qec_events.qec_record_name) Hashtbl.t;
+  records : (int, Unit_records.name) Hashtbl.t;
   needs : Event_index.form list ref;
 }
 
@@ -22,8 +22,7 @@ type t = {
   table : (Unit_keys.unit_key, Event_index.slot list) Unit_table.t;
   blocks : Block_wires.t;
   duration : string -> int;
-  events : names -> Qec_plan.segment option -> string -> Event_index.slot list -> Prog_events.extraction;
-      (** the events of a run of statements, or of a gadget with the values of its formals *)
+  events : names -> Qec_events.unit_ -> Prog_events.extraction;
   composite : (string, unit) Hashtbl.t;  (** the gadgets with calls inside *)
   large : (string, int) Hashtbl.t;  (** how often each was extracted above [composite_limit] *)
   bodies : (string, Qec_ast.prog) Hashtbl.t;  (** the statements of each run, for a refusal that names it *)
@@ -64,18 +63,18 @@ let check_size t gadget events =
 let record_id names ~owner ~data r : Unit_forms.record_id =
   let register = function Qec_ast.CSyn -> 0 | Qec_ast.CRec -> 1 in
   match Hashtbl.find_opt names.records r with
-  | Some (Qec_events.Qec_frame w) -> if w land 1 = 0 then Wire_frame (data w) else Local
-  | Some (Qec_band_read (reg, lo, hi)) -> Band_read (Option.get owner, register reg, lo, hi)
-  | Some (Qec_band_write (reg, lo, hi)) -> Band_write (Option.get owner, register reg, lo, hi)
-  | Some Qec_all_sources -> Program_all
-  | Some (Qec_source _ | Qec_cell _) | None -> Local
+  | Some (Unit_records.Frame w) -> if w land 1 = 0 then Wire_frame (data w) else Local
+  | Some (Band_read (reg, lo, hi)) -> Band_read (Option.get owner, register reg, lo, hi)
+  | Some (Band_write (reg, lo, hi)) -> Band_write (Option.get owner, register reg, lo, hi)
+  | Some All_sources -> Program_all
+  | Some (Source _ | Cell _) | None -> Local
 
 (* The source cell of a record: its register and whether it is origin-relative, and its form. *)
 let cell names r =
   match Hashtbl.find_opt names.records r with
-  | Some (Qec_events.Qec_source (c, origin, index)) ->
+  | Some (Unit_records.Source (c, origin, index)) ->
       Some (((if c then 1 else 0) + if origin then 2 else 0), ([], index))
-  | Some (Qec_cell (c, coefficients, zero)) -> Some ((if c then 1 else 0), (coefficients, zero))
+  | Some (Cell (c, coefficients, zero)) -> Some ((if c then 1 else 0), (coefficients, zero))
   | _ -> None
 
 (* Extract the unit and register it. A run of statements too large for one event list is refused as the
@@ -84,15 +83,16 @@ let register t unit slots segment placement =
   let names =
     { data = Hashtbl.create 64; outside = Hashtbl.create 16; records = Hashtbl.create 64; needs = ref [] }
   in
-  let label, limit =
+  let label, limit, statements =
     match (unit, segment) with
-    | _, Some (name, _, body) ->
+    | _, Some (name, bindings, body) ->
         Hashtbl.replace t.bodies name body;
-        (name, None)
-    | Unit_keys.Unit_gadget gadget, None -> (gadget, Some "source events: QEC event limit exceeded")
+        (name, None, Qec_events.Statements (name, bindings, body))
+    | Unit_keys.Unit_gadget gadget, None ->
+        (gadget, Some "source events: QEC event limit exceeded", Call (gadget, slots))
     | Unit_segment _, None -> fail "segment unit without its statements"
   in
-  let x = Unit_table.extract t.table ~label ?limit (fun () -> t.events names segment label slots) in
+  let x = Unit_table.extract t.table ~label ?limit (fun () -> t.events names statements) in
   let count = Array.length x.events in
   if not (Unit_keys.is_run unit) then check_size t label count;
   if Hashtbl.length names.outside > 0 then

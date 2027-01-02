@@ -24,6 +24,10 @@
    `Surgery_windows` finds windows of whole orbits there.  Short loops are unrolled as above, descending ones too.
    The copy is right at the point alone, which its pins say (`Copy_pins`).
 
+   Recursion.  A gadget that calls itself may pass another value at every turn (`x + 2`), and so ask for a copy
+   without end.  Where the copies exceed their limit the pass starts again, and such a gadget then takes a value only
+   from an argument that is a formal passed on or reads none; residues it takes as before.
+
    Soundness: unrolling a loop in order, putting in for a formal what every caller passes, and reducing `e mod k` by
    residues that hold at every call of the copy are identities of the program; a window copy is one under its pins.
    A program without such a formal comes back unchanged. *)
@@ -140,9 +144,20 @@ let apply (file : qppm_file) : qppm_file * string list =
   let relevant = Relevant_formals.of_file file in
   if Relevant_formals.none relevant then (file, [])
   else
-    let t = { copies = Residue_copies.create file relevant; unrolled = 0; groups = 0 } in
-    let write facts g = body t { facts; ranges = []; local = g.gparams } g.gbody in
-    let gadgets = List.map (fun g -> { g with gbody = write [] g }) file.gadgets in
-    let prog_body = Option.map (body t { facts = []; ranges = []; local = [] }) file.prog_body in
-    let copies = Residue_copies.write_all t.copies write in
-    ({ file with gadgets = gadgets @ copies; prog_body }, List.rev t.copies.log)
+    let rewrite ~settled () =
+      let t = { copies = Residue_copies.create ~settled file relevant; unrolled = 0; groups = 0 } in
+      if settled <> [] then
+        Residue_copies.say t.copies
+          "past a limit at first: no copy for a value that %s computes at a call of itself"
+          (String.concat ", " settled);
+      let write facts g = body t { facts; ranges = []; local = g.gparams } g.gbody in
+      let gadgets = List.map (fun g -> { g with gbody = write [] g }) file.gadgets in
+      let prog_body = Option.map (body t { facts = []; ranges = []; local = [] }) file.prog_body in
+      let copies = Residue_copies.write_all t.copies write in
+      ({ file with gadgets = gadgets @ copies; prog_body }, List.rev t.copies.log)
+    in
+    let all = rewrite ~settled:[] in
+    match Residue_copies.recursive file with
+    | [] -> all ()
+    (* a recursion that computes an argument at each turn asks for a copy at each turn *)
+    | settled -> Residue_copies.or_else all (rewrite ~settled)

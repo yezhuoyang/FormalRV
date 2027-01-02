@@ -3,6 +3,7 @@
 open Gexpr
 open Qppm_ast
 open Measurement_lowering
+open Gate_patterns
 open Fused_two_qubit
 open Fused_ccz
 
@@ -34,8 +35,6 @@ let negative_quarter (f : pfactor) (items : ast list) : ast =
   List.fold_right (fun x acc -> App (x, acc)) (List.map item items @ [ FrameP [ f ] ]) Nop
 
 let match_toffoli (p : ast) : (pfactor * pfactor * pfactor * ast option * ast option * ast) option =
-  let key f = norm (fold (of_gexpr f.qubit)) in
-  let same f g = f.reg = g.reg && f.kind = g.kind && key f = key g in
   let core (t : pfactor) p =
     let xt = { t with kind = X } in
     match take_quarter xt p with
@@ -44,7 +43,7 @@ let match_toffoli (p : ast) : (pfactor * pfactor * pfactor * ast option * ast op
         match spine_take 1 p with
         | Some ([ FrameP [ f ] ], p) when same f t -> (
             match match_ccz p with
-            | Some (a, b, c, p) when key c = key t ->
+            | Some (a, b, c, p) when key c.qubit = key t.qubit ->
                 Option.map (fun (second, p) -> (a, b, first, second, p)) (take_quarter xt p)
             | _ -> None)
         | _ -> None)
@@ -71,7 +70,7 @@ let fusable_cx p =
     match spine_take 17 p with
     | None -> None
     | Some (items, rest) -> (
-        let key f = norm (fold (of_gexpr f.qubit)) in
+        let key f = key f.qubit in
         let positive = function Lit n -> n > 0 | _ -> false in
         match match_fused items with
         | Some (FusedCX, ctrl, targ) when !fuse_cx_enabled ->
