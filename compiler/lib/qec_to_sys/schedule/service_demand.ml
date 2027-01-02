@@ -386,8 +386,7 @@ let facts (ctx : ctx) (o : op) : facts =
       let bits =
         List.fold_left
           (fun acc b ->
-            let w = match b with BQ (_, _, n) | BI (_, _, n) | BA (_, _, n) -> n | BS _ -> Lit 1 in
-            match fold w with
+            match fold (band_len b) with
             | Lit k -> acc + k
             | w -> refuse "premise `%s` writes a record band of width %s, not a number" name (pp w))
           0 bs

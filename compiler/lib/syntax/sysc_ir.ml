@@ -145,14 +145,18 @@ type unit_ = {
    of a large code): every traversal walks a sequence's statements iteratively. *)
 (* Substitution of index variables in every expression of a program.  A loop binder
    (or a parity family binder) shadows the substitution of its own name. *)
+let map_band (s : idx -> idx) : band -> band = function
+  | BQ (k, lo, n) -> BQ (k, s lo, s n)
+  | BI (g, lo, n) -> BI (g, s lo, s n)
+  | BS (r, i) -> BS (r, s i)
+  | BA (k, lo, n) -> BA (k, s lo, s n)
+
+(** The bits of a band. *)
+let band_len : band -> idx = function BQ (_, _, n) | BI (_, _, n) | BA (_, _, n) -> n | BS _ -> Lit 1
+
 let rec map_idx_prog (s : idx -> idx) (p : prog) : prog =
   let q = function QD e -> QD (s e) | QG (g, e) -> QG (g, s e) | QA e -> QA (s e) | QP e -> QP (s e) in
-  let b = function
-    | BQ (k, lo, n) -> BQ (k, s lo, s n)
-    | BI (g, lo, n) -> BI (g, s lo, s n)
-    | BS (r, i) -> BS (r, s i)
-    | BA (k, lo, n) -> BA (k, s lo, s n)
-  in
+  let b = map_band s in
   let op = function
     | G1 (g, x) -> G1 (g, q x)
     | G2 (g, x, y) -> G2 (g, q x, q y)

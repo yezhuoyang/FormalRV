@@ -14,7 +14,7 @@ let count = ref 0
 (** The records that one operation reads beside the one that it writes. *)
 let reads (m : Sysc_machine.t) : int = Sysc_machine.(m.classical_bw * m.frame_ns / 1000) - 1
 
-let width = function BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> fold len | BS _ -> Lit 1
+let width (b : band) : idx = fold (band_len b)
 
 let steps (v, n, mask, bands, written) ~term : prog =
   incr count;

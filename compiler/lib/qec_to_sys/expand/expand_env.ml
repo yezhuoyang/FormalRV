@@ -417,6 +417,24 @@ let require_width label (b : Qec_ast.band) (w : idx) =
   if not (lit_eq (width_of b) w) then
     refuse "%s must declare exactly %s entries, got [%s,%s)" label (pp w) (pp b.Qec_ast.lo) (pp b.Qec_ast.hi)
 
+(* What a loop trip or a guard body may not change for what follows it. *)
+type scope = {
+  s_anc : (string * (string * idx * idx)) list;
+  s_port : (string * (string * idx)) list;
+  s_port_bands : (idx * int * string) list;
+  s_seam : seam option;
+}
+
+let scope (e : env) : scope = { s_anc = e.anc; s_port = e.port; s_port_bands = e.port_bands; s_seam = e.seam }
+
+(** Back to [s]: a loop trip or a guard body may not export its groups; a seam changed inside it is unknown
+    afterwards. *)
+let back_to (e : env) (s : scope) : unit =
+  e.anc <- s.s_anc;
+  e.port <- s.s_port;
+  e.port_bands <- s.s_port_bands;
+  if e.seam != s.s_seam then e.seam <- None
+
 let reset () =
   file_codes := [];
   merge_certs := [];
