@@ -13,9 +13,12 @@ runs:
     - uses: ocaml/setup-ocaml@v3
       with:
         ocaml-compiler: "5.3"
+    - if: runner.os == 'Linux'
+      uses: ./.github/actions/ubuntu-packages
+      with:
+        packages: libgmp-dev
     - shell: bash
       run: |
-        if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y libgmp-dev; fi
         if [ "$RUNNER_OS" = macOS ]; then brew list gmp > /dev/null 2>&1 || brew install gmp; fi
         if [ "$NEWEST" = true ]; then
           opam install --yes dune zarith yojson

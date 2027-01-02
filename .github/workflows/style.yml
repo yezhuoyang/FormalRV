@@ -41,8 +41,10 @@ jobs:
         run: |
           opam install --yes ocamlformat.${{ steps.version.outputs.version }}
           install -D "$(opam var bin)/ocamlformat" ~/.local/bin/ocamlformat
+      - uses: ./.github/actions/ubuntu-packages
+        with:
+          packages: ocaml ocaml-dune
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml ocaml-dune
           export PATH="$HOME/.local/bin:$PATH"
           /usr/bin/dune build --root compiler @fmt
           /usr/bin/dune build --root ftq_vm/ocaml @fmt
@@ -60,7 +62,9 @@ jobs:
         run: python3 scripts/check_duplication.py
       - name: OCaml, for the guards that need no build
         if: ${{ !cancelled() }}
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml
+        uses: ./.github/actions/ubuntu-packages
+        with:
+          packages: ocaml
       - name: The length of a file, the folders of the tests, the number of Python files
         if: ${{ !cancelled() }}
         run: ocaml compiler/tools/source_layout.ml
