@@ -54,6 +54,9 @@ edit one, bring the part you touch in line.
 - A file holds one subject. It has at most 1,000 lines (Lean: 1,500); a stage that needs more is a folder with one
   file per step, as `compiler/lib/qec_to_sys/schedule/`. `ocaml compiler/tools/source_layout.ml` checks this in CI and
   names the files that are still longer.
+- An OCaml definition has at most 150 lines. `ocaml compiler/tools/definition_length.ml` checks this in CI;
+  `compiler/tools/long_definitions.txt` lists the longer ones, which must not grow. After a split, run it with
+  `--lower`.
 - `compiler/lib/<stage>/` holds the library, `compiler/bin/` the executables, `compiler/test/` the tests that
   `dune test` runs, and `compiler/tools/` the guards of the sources, generators and replays.
 - `ftq_vm/ocaml/resource_vm.ml` and `ftq_vm/ocaml/symsum.ml` are pinned by hash in every stored VM verdict

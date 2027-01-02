@@ -64,6 +64,9 @@ jobs:
       - name: The length of a file, the folders of the tests, the number of Python files
         if: ${{ !cancelled() }}
         run: ocaml compiler/tools/source_layout.ml
+      - name: The length of an OCaml definition
+        if: ${{ !cancelled() }}
+        run: ocaml compiler/tools/definition_length.ml
       - name: Import rules of docs/reference/ARCHITECTURE.md
         if: ${{ !cancelled() }}
         run: ocaml compiler/tools/import_rules.ml
