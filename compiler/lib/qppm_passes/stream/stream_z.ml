@@ -356,7 +356,9 @@ let shifted_targets (file : qppm_file) : string list =
     | App (a, b) ->
         walk shifted a;
         walk shifted b
-    | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) -> walk shifted b
+    | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | CondNot (_, b)
+      ->
+        walk shifted b
     | Ite (_, a, b) ->
         walk shifted a;
         walk shifted b

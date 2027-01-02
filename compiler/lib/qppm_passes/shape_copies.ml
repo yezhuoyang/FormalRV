@@ -135,7 +135,7 @@ let apply (file : qppm_file) : qppm_file * string list =
           (n, values @ Option.value ~default:[] (List.assoc_opt g.gname !Code_layout.clone_values))
           :: !Code_layout.clone_values;
         let body = Rank_copies.decide (map_exprs (fun e -> Gexpr.fold (subst_idx sub e)) g.gbody) in
-        let body = rewrite (sub @ env0) body in
+        let body = rewrite (sub @ Rank_copies.in_body_of g env0) body in
         Hashtbl.replace source_of n g.gname;
         made := { g with gname = n; gbody = body } :: !made;
         log :=
@@ -145,45 +145,31 @@ let apply (file : qppm_file) : qppm_file * string list =
         n
   in
   let prog_body = Option.map (rewrite env0) file.prog_body in
-  (* a gadget reached without values: its own calls may still be numbers *)
-  let reached = Hashtbl.create 16 in
-  let rec reach b =
+  (* the gadgets that the calls of a body reach *)
+  let rec reach found b =
     Rank_copies.iter_calls
       (fun nm _ ->
-        if not (Hashtbl.mem reached nm) then begin
-          Hashtbl.replace reached nm ();
-          match Hashtbl.find_opt by_name nm with Some g -> reach g.gbody | None -> ()
+        if not (Hashtbl.mem found nm) then begin
+          Hashtbl.replace found nm ();
+          Option.iter (fun g -> reach found g.gbody) (Hashtbl.find_opt by_name nm)
         end)
       b
   in
-  Option.iter reach prog_body;
+  let reached = Hashtbl.create 16 and called = Hashtbl.create 16 in
+  Option.iter (reach reached) prog_body;
   (* a gadget the source program never calls is a root of its own (rotation synthesis's `synthItem*`, which
      the System compiler names, not a call): it stays; only a gadget the copies replaced is dropped *)
-  let called = Hashtbl.create 16 in
-  let rec reach0 b =
-    Rank_copies.iter_calls
-      (fun nm _ ->
-        if not (Hashtbl.mem called nm) then begin
-          Hashtbl.replace called nm ();
-          match Hashtbl.find_opt by_name nm with Some g -> reach0 g.gbody | None -> ()
-        end)
-      b
-  in
-  Option.iter reach0 file.prog_body;
+  Option.iter (reach called) file.prog_body;
   let live (g : gadget) = Hashtbl.mem reached g.gname || not (Hashtbl.mem called g.gname) in
-  let kept =
-    List.filter_map
-      (fun g -> if live g then Some { g with gbody = rewrite env0 g.gbody } else None)
-      file.gadgets
+  (* a gadget reached without values: its own calls may still be numbers *)
+  let kept () =
+    List.filter live file.gadgets
+    |> List.map (fun g -> { g with gbody = rewrite (Rank_copies.in_body_of g env0) g.gbody })
   in
   (* the rewrite of a kept gadget can ask for more copies, which reach further gadgets *)
-  List.iter (fun g -> reach g.gbody) !made;
-  List.iter (fun g -> reach g.gbody) kept;
-  let kept =
-    List.filter_map
-      (fun g -> if live g then Some { g with gbody = rewrite env0 g.gbody } else None)
-      file.gadgets
-  in
+  let first = kept () in
+  List.iter (fun g -> reach reached g.gbody) (!made @ first);
+  let kept = kept () in
   if !made = [] then (file, [])
   else begin
     (* a file lists callees first: a copy where its source stood; a copy made while another was made

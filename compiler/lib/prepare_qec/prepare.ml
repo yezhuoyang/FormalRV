@@ -36,6 +36,11 @@ let read_source (options : Prepare_options.t) (text : string) =
   if options.entry_contract then entry_contract text
   else ({ Source_rewrites.contract = text; file = Qppm_parse.parse_file text }, None)
 
+(* The rewrites put one expression into another, so no loop may hide a name there. (A formal may have a parameter's
+   name: a copy of its gadget minds that.) *)
+let distinct_variables (program : Source_rewrites.program) =
+  { program with file = Qppm_hygiene.distinct_variables program.file }
+
 let say_specialized (report : Qppm_specialize.report) =
   List.iter
     (fun (name, value) ->
@@ -63,6 +68,7 @@ let compile (options : Prepare_options.t) =
   let target_before = Artifact_io.read_optional options.target in
   tell "Reading complete QPPM source %s" options.source;
   let program, entry = read_source options before in
+  let program = distinct_variables program in
   (* the source as it is written *)
   let program = Source_rewrites.(run_selected [ cat_cells ] program) in
   let file, report = Qppm_specialize.apply ~bindings:options.bindings program.file in

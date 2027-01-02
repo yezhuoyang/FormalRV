@@ -206,7 +206,7 @@ let ssa (names : string list) : bool =
                     List.iter e (Prog_check.pred_exprs p);
                     scalars x;
                     scalars y
-                | Qppm_ast.Cond (c, b) ->
+                | Qppm_ast.Cond (c, b) | Qppm_ast.CondNot (c, b) ->
                     e c.cidx;
                     scalars b
                 | Qppm_ast.Embed (o, b) ->

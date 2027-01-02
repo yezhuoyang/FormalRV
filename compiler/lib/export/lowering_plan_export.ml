@@ -235,12 +235,11 @@ let native_plan_data ~namespace ~source ~target ~roots =
   ^ "\n\n" ^ definitions ^ "artifact_data noncomputable def plans : List (Option String × Plan) := " ^ plans
   ^ "\n\nend " ^ namespace ^ "\n"
 
-let rec loop_binders = function
-  | Qppm_ast.ForRange (v, _, _, b) | Qppm_ast.ForRangeH (v, _, _, b) | Qppm_ast.ForRangeDown (v, _, b) ->
-      v :: loop_binders b
-  | Qppm_ast.App (a, b) | Qppm_ast.Ite (_, a, b) -> loop_binders a @ loop_binders b
-  | Qppm_ast.Cond (_, b) | Qppm_ast.Embed (_, b) -> loop_binders b
-  | _ -> []
+let loop_binders =
+  Qppm_ast.collect (function
+    | Qppm_ast.ForRange (v, _, _, _) | Qppm_ast.ForRangeH (v, _, _, _) | Qppm_ast.ForRangeDown (v, _, _) ->
+        [ v ]
+    | _ -> [])
 
 let file_loop_binders (f : Qppm_ast.qppm_file) =
   List.concat_map (fun (g : Qppm_ast.gadget) -> loop_binders g.gbody) f.gadgets
