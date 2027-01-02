@@ -291,7 +291,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
         List.map
           (fun (u, slots) -> (call_key u, fold (Mul (rounds, Lit slots))))
           (Option.value ~default:[] (Hashtbl.find_opt Window_slots.window_calls (e.dunit, w)))
-    (* a surgery window's split decodes its readout band (Expand_windows.split_window) *)
+    (* a surgery window's split decodes its readout band (Split_windows.split_window) *)
     | Qec_ast.SplitSurgery (_, _, _, b) -> [ ("decoded:c", fold (Sub (b.Qec_ast.hi, b.Qec_ast.lo))) ]
     (* a fresh |Y+> is one factory request (Expand_states.request_state), with no rounds *)
     | Qec_ast.PrepState (Qec_ast.PSYPlus, Qec_ast.PFresh _) -> [ (magic_key 3, Lit 1) ]

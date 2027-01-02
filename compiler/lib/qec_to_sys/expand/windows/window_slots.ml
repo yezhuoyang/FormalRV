@@ -52,6 +52,7 @@ let slot_row (x : window_slot) (i : int) : Code.oper =
   if i < nb then x.ws_base.(i) else x.ws_news.(i - nb)
 
 let slot_rows_list (x : window_slot) : Code.oper list = Array.to_list x.ws_base @ Array.to_list x.ws_news
+let window_slot_rows (x : window_slot) : int = Array.length x.ws_base + Array.length x.ws_news
 
 (* Optimization `layered-windows` (off by default): a window's round unit runs its rows as one
    layered round, as `layered-rounds` runs a round helper's: every row's preparation, then the

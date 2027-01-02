@@ -348,6 +348,11 @@ let lit_diff (a : idx) (b : idx) : int option =
   let ta, ca = exact (fold a) and tb, cb = exact (fold b) in
   if List.sort compare ta = List.sort compare tb then Some (ca - cb) else None
 
+(* b - a, when their forms differ by a literal *)
+let distance (a : idx) (b : idx) : int option =
+  let ta, ca = exact (fold a) and tb, cb = exact (fold b) in
+  if List.sort compare ta = List.sort compare tb then Some (cb - ca) else None
+
 let reset () =
   exact_quotients := false;
   PhysMemo.reset exact_memo;

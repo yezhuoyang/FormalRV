@@ -16,7 +16,8 @@ open Window_slots
 open Open_windows
 open Extract_windows
 open Window_parities
-open Expand_windows
+open Decode_windows
+open Split_windows
 open Lattice_templates
 open Lattice_merges
 open Lattice_extraction

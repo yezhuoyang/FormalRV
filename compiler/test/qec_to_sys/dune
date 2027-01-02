@@ -11,7 +11,7 @@
   machine_input memory_tails merge_batches_tests merge_maintenance one_basis pass_state patch_maintenance
   prefetch_ahead premise_layer presence_census profile_ranges program_point_budget prompt_releases
   qubits_shared range_census rank_copies_tests record_cases record_fanout record_parities_tests
-  rotation_admission round_blocks_trips scope_order_cases seam_rounds set_bits shifted_maintenance software_frames
+  rotation_admission round_blocks_trips round_layouts scope_order_cases seam_rounds set_bits shifted_maintenance software_frames
   split_parities_tests staged_surgery_window surgery_rounds surgery_windows_tests sysc_lane_options
   sysc_lin_fact_atoms table_cert table_numbers_tests table_slots transversal_s trip_check_cases wide_loops
   window_group_cases window_trace_cases)
