@@ -78,9 +78,7 @@ let () =
   check "noncommuting equal quarters retain distinct original private capsules"
     (Passes.flat retained = Passes.flat h);
   let boundary_program = seq_all [ h; Call ("opaqueFrameBoundary", [], MapId) ] in
-  let left =
-    List.fold_left (fun a b -> App (a, b)) Nop (Measurement_lowering.flatten_items boundary_program)
-  in
+  let left = List.fold_left (fun a b -> App (a, b)) Nop (items boundary_program) in
   let control = { creg = C; cidx = Lit 9 } in
   List.iter
     (fun wrap ->

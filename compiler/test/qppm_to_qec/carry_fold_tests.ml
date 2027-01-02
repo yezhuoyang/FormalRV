@@ -76,9 +76,7 @@ let () =
   agree "gidneyCompare" [ 3; 0 ] 12 (abs 3 @ [ 11 ]);
   (* the cell with its CNOTs dropped and no images is another program *)
   let unimaged =
-    let prefix, _, _ =
-      Carry_fold.tail_block (Carry_fold.tokens (Carry_fold.list_of (body f "gidneyInterior")))
-    in
+    let prefix, _, _ = Carry_fold.tail_block (Carry_fold.tokens (items (body f "gidneyInterior"))) in
     {
       folded with
       gadgets =
@@ -128,12 +126,12 @@ let () =
   in
   let rf = Qppm_parse.parse_file g in
   check "read-frames: the window as written does not reset"
-    (Measurement_lowering.match_reset_read (Carry_fold.list_of (List.hd rf.gadgets).gbody) = None);
+    (Measurement_lowering.match_reset_read (items (List.hd rf.gadgets).gbody) = None);
   let rf', n = Read_frames.apply rf in
   check "read-frames: one readout" (n = 1);
-  let items = Carry_fold.list_of (List.hd rf'.gadgets).gbody in
+  let parts = items (List.hd rf'.gadgets).gbody in
   check "read-frames: reset-read takes the first frame"
-    (Measurement_lowering.match_reset_read (List.filteri (fun k _ -> k < 17) items) <> None);
+    (Measurement_lowering.match_reset_read (List.filteri (fun k _ -> k < 17) parts) <> None);
   let st0 = input 1 [ 0 ] in
   let a = copy st0 and b = copy st0 in
   run rf a "r" [ 0 ];

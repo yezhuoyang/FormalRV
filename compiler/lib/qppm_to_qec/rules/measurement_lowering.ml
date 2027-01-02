@@ -153,11 +153,6 @@ let reset_read_code (c : ctx) (family : unit -> string) : Code.block option =
       try Some (Code_layout.code_for fs ~ancilla:c.code (family ()))
       with Refuse1 _ | Code_layout.Invalid _ | Gexpr.Refused _ -> None)
 
-let rec flatten_items = function
-  | App (a, rest) -> flatten_items a @ flatten_items rest
-  | Nop -> []
-  | x -> [ x ]
-
 (* Exact polynomial expansion over atoms; a monomial is its sorted atom list. *)
 let rec poly_of (e : Gexpr.expr) : (string list * int) list =
   let add a b =
@@ -192,7 +187,7 @@ let const_diff (a : Gexpr.expr) (b : Gexpr.expr) : int option =
   in
   match d with [] -> Some 0 | [ ([], c) ] -> Some c | _ -> None
 
-let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option =
+let match_reset_read (window : ast list) : (pfactor * csite * csite * ast) option =
   let key e = norm (fold (of_gexpr e)) in
   let same_q f g = f.reg = g.reg && key f.qubit = key g.qubit in
   let port k a f = f.reg = Anc && f.kind = k && f.sel = None && key f.qubit = key a in
@@ -223,7 +218,7 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
     | _ -> None
   in
   let orientation =
-    match items with
+    match window with
     | [
      i0;
      i1;
@@ -270,7 +265,7 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
           measured )
       with
       | Some (z1, ra), Some (x1, rb), Some (z3, rc3), Some (zm, rc) -> (
-          let parts = List.rev (flatten_items body) in
+          let parts = List.rev (Qppm_ast.items body) in
           match parts with
           | FrameP [ fx ] :: rest_rev
             when fx.kind = correction_kind && fx.sel = None

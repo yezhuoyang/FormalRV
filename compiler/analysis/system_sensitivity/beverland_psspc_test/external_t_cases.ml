@@ -42,16 +42,16 @@ let () =
       let costs = Ppmc.fold_counts (Ppmc.counts_with [] recipe) in
       check "external synthesis consumes exactly one T state" (costs.magic_t = Lit 1);
       check "external synthesis executes no data quarter" (Pbc_frame.data_quarters recipe = 0);
-      let items = Measurement_lowering.flatten_items recipe in
+      let parts = items recipe in
       let take n xs = List.filteri (fun i _ -> i < n) xs in
       let drop n xs = List.filteri (fun i _ -> i >= n) xs in
       let synthesis = { qubit = Lit 0; kind = Z; reg = Anc; sel = None } in
       check "Sdag prepares the synthesis plus state"
-        (Fused_ccz.quarter_items [ synthesis ] true (take 6 (drop 1 items)));
-      let injected = Fused_ccz.take_injection (seq_all (drop 8 items)) in
+        (Fused_ccz.quarter_items [ synthesis ] true (take 6 (drop 1 parts)));
+      let injected = Fused_ccz.take_injection (seq_all (drop 8 parts)) in
       let rest =
         match injected with
-        | Some ([ f ], false, rest) when f = synthesis -> Measurement_lowering.flatten_items rest
+        | Some ([ f ], false, rest) when f = synthesis -> items rest
         | _ -> failwith "external T capsule is absent or has wrong sign"
       in
       let correction_when, has_final_pauli =
@@ -60,13 +60,13 @@ let () =
           when site = Ppmc.m_at (Lit 0) 2
                && read.reg = Anc && read.kind = X && dst = site'
                && data = factor Z 0
-               && Fused_ccz.quarter_items [ synthesis ] true (Measurement_lowering.flatten_items body) ->
+               && Fused_ccz.quarter_items [ synthesis ] true (items body) ->
             (true, true)
         | CondNot (site, body) :: MeasP ([ read ], dst) :: [ Cond (site', FrameP [ data ]) ]
           when site = Ppmc.m_at (Lit 0) 2
                && read.reg = Anc && read.kind = X && dst = site'
                && data = factor Z 0
-               && Fused_ccz.quarter_items [ synthesis ] true (Measurement_lowering.flatten_items body) ->
+               && Fused_ccz.quarter_items [ synthesis ] true (items body) ->
             (false, true)
         | _ -> failwith "external phase-kickback instrument is malformed"
       in

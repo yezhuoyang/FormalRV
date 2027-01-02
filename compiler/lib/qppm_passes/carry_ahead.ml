@@ -130,8 +130,6 @@ let relation (r : range) (seps : sep list) (a : expr) (b : expr) : [ `Same | `Ap
 
 (* The gadget's shape: T, then CNOT blocks *)
 
-let rec items = function App (a, b) -> items a @ items b | Nop -> [] | x -> [ x ]
-
 (* T and the tail's CNOTs and tokens, in program order *)
 let split_tail (g : gadget) : ast list * Cnot_conj.cnot list * ast list =
   (* The blocks are found on a copy whose wire formals are far-apart numbers, so the block reader
