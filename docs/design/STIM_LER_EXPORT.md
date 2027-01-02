@@ -245,7 +245,7 @@ listing.
   interval.
 - **Merges and readouts.** `sys_stim program` runs them between a preparation and a readout. A destructive
   logical readout is compiled to a readout of every qubit of the block, not only of the logical operator's
-  support (`rest_of_block` in `expand_extract.ml`). With the support alone, one readout error would flip the
+  support (`rest_of_block` in `block_readout.ml`). With the support alone, one readout error would flip the
   logical outcome and no check would see it.
 - **Reaching the target distance.** `sys_stim fit` reads sinter's CSV. Each point gets a rate per round and a
   one-sided Clopper-Pearson upper bound (confidence 0.999 unless stated). Two extrapolations follow: a fit

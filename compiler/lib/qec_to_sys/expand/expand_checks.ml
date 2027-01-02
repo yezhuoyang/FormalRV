@@ -57,7 +57,7 @@ let decode_binders : (string, unit) Hashtbl.t = Hashtbl.create 8
    extraction gives every parent block, fixed or member, the same number of checks per round.
    Such a band is whole slots of that size, one per block, and its decode is cut into one job
    per slot as in a single-code file; a band of mixed codes stays one job.  Filled by
-   `expand_extract_multi`; L3 checks afterwards that every decode band is tiled by its writes. *)
+   `Extraction_layout`; L3 checks afterwards that every decode band is tiled by its writes. *)
 let uniform_syndrome : (string * string, int) Hashtbl.t = Hashtbl.create 64
 
 (* Optimization `cell-decode` (with `parallel-decode`; off unless named): the decode of an
@@ -159,6 +159,20 @@ let ensure_cat_table () =
     Sys_ast.register_table cat_pow_table (Array.init 41 (fun l -> 1 lsl l))
 
 let family_conditions : string list ref = ref []
+
+(** [band] has the [required] width. A band may count its blocks with the presences of distinct blocks (`1 -
+    (1 - (a - b + (b - a)))`). Under the canonical product's `blocks=distinct` those are 1, so the band is
+    accepted when it then has the required width, and the assumption is reported. *)
+let require_distinct_width (e : env) ~(what : string) (label : string) (band : Qec_ast.band) (required : idx)
+    =
+  if not (lit_eq (width_of band) required) then
+    if lit_eq (fold (bound_all_presence (fold (width_of band)))) required then
+      family_conditions :=
+        Printf.sprintf
+          "%s: %s counts its blocks assuming they are distinct (the canonical product's `blocks=distinct`)"
+          e.unit_name what
+        :: !family_conditions
+    else require_width label band required
 
 (* The members of a family name different blocks.  Only then may they run together
    (`family_binders`, the cat); otherwise they run one after another, and P6 orders them by their

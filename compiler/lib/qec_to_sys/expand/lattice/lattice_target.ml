@@ -21,19 +21,10 @@ let slot (e : env) t (f : Qec_ast.lfactor) =
   | Some (_, presence, before) -> (presence, before)
   | None -> refuse "%s: a lattice merge's extraction does not cover block %s" e.unit_name (pp (fold f.patch))
 
-(* The declared band counts a block whose presence is that of a distinct block as 1 under the canonical product's
-   `blocks=distinct` (as the canonical extraction accepts it, with the assumption reported). *)
 let check_band (e : env) t =
   let required = fold (Mul (Add (Lit t.fixed, t.members), Mul (t.rounds, Lit t.rows))) in
-  if not (lit_eq (width_of t.band) required) then
-    if lit_eq (fold (Sysc_ir.bound_all_presence (fold (width_of t.band)))) required then
-      Expand_checks.family_conditions :=
-        Printf.sprintf
-          "%s: a lattice extraction band counts its blocks assuming they are distinct (the canonical \
-           product's `blocks=distinct`)"
-          e.unit_name
-        :: !Expand_checks.family_conditions
-    else require_width "lattice extraction syndrome band" t.band required
+  Expand_checks.require_distinct_width e ~what:"a lattice extraction band" "lattice extraction syndrome band"
+    t.band required
 
 let read (e : env) (l : lattice) (rounds : idx) (site : Qec_ast.extract_site option) : t =
   let declared =

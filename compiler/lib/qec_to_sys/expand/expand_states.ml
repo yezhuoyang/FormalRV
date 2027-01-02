@@ -7,7 +7,6 @@ open Expand_operands
 open Expand_ladders
 open Expand_checks
 open Expand_maintenance
-open Expand_extract
 
 (* A runtime if/else (negated selectors, design 4.2)
 
@@ -88,7 +87,7 @@ let expand_readout_pair (e : env) (s : Qec_ast.csel) ((fa, ba, da) : Qec_ast.lfa
   seq_all
     ([ Op (Frame ([ sel_band e s ], [])); flip ]
     @ reads fa sa ba @ reads fb sb bb
-    @ rest_of_block e fa e.code basis_b union
+    @ Block_readout.rest_of_block e fa e.code basis_b union
     @ if da || db then [ decode ba; decode bb ] else [])
 
 (* A guard whose body is Pauli frames only. *)

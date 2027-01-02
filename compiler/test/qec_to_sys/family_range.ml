@@ -1,4 +1,4 @@
-(* The check behind `over FAM[PLO, PHI)` (Expand_extract.range_covers): the block range holds every
+(* The check behind `over FAM[PLO, PHI)` (Member_range.covers): the block range holds every
    member's block.
 
    A family over the wires `rv_database + b + v`, 0 <= v < n, on blocks of k wires.  The base is a
@@ -29,7 +29,7 @@ let fan ~(base : int) (hi : idx) : Qec_ast.fan =
     frec = None;
   }
 
-let covers fn plo phi = Expand_extract.range_covers ~unit_name:"family_range" fn plo phi
+let covers fn first past = Member_range.covers ~unit_name:"family_range" fn ~first ~past
 
 let () =
   let plo b = Div (Add (Var "rv_database", Lit b), Lit 36) in

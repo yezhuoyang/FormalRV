@@ -322,7 +322,7 @@ let rec only_frames : prog -> bool = function
    start. Moved late, a qubit whose work is done waits unmeasured (a lattice split's strip, a merge's
    helper, a block's rest of readout), which costs idle noise and saves nothing: the qubit stays allocated
    until its release either way. A loop of measurements only (a block's rest of readout, one loop per run
-   of qubits, Expand_extract.rest_of_block) stays too. A round helper's or a merge round unit's own check
+   of qubits, Block_readout.rest_of_block) stays too. A round helper's or a merge round unit's own check
    measurements still move: their place is the round's layout, which the calls' overlap depends on
    (Zhou2025's merged rounds lose their overlap, 1.2 to 1.5 ms a round, when they stay). *)
 let early_readouts = ref false
