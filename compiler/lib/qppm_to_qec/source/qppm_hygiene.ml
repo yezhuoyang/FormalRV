@@ -22,145 +22,165 @@ let rec names p =
   | ForRangeDown (v, hi, b) -> v :: (expr_names hi @ names b)
   | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> names b
   | Call (name, _, _) -> [ name ]
+  | ParityC (v, _, read, mask, _) -> (
+      (v :: expr_names read.cidx)
+      @
+      match mask with
+      | PIsZero e | PNonzero e -> expr_names e
+      | PTestBit (e, k) -> expr_names e @ expr_names k)
   | _ -> []
 
-let normalize (f : qppm_file) : qppm_file =
-  (* Register dimensions and whole-program resource ceilings live in the global
-     scope. A positional gadget argument must not overwrite that scope when the
-     staged compiler emits maintenance. Protect every ambient scalar, including implicit reads,
-     before effects, recursion summaries, or allocation expressions are built. *)
-  let ambient =
-    List.sort_uniq String.compare
-      (f.params
-      @ List.concat_map (Qppm_scope.expr []) (Option.to_list f.prog_qubits @ Option.to_list f.prog_bits)
-      @ List.concat_map (fun g -> Qppm_scope.free g.gparams g.gbody) f.gadgets
-      @ Option.fold ~none:[] ~some:(Qppm_scope.free []) f.prog_body)
+(* Register dimensions and whole-program resource ceilings live in the global scope. A positional gadget argument must
+   not overwrite that scope when the staged compiler emits maintenance. Protect every ambient scalar, including
+   implicit reads, before effects, recursion summaries, or allocation expressions are built. *)
+let ambient (f : qppm_file) : string list =
+  List.sort_uniq String.compare
+    (f.params
+    @ List.concat_map (Qppm_scope.expr []) (Option.to_list f.prog_qubits @ Option.to_list f.prog_bits)
+    @ List.concat_map (fun g -> Qppm_scope.free g.gparams g.gbody) f.gadgets
+    @ Option.fold ~none:[] ~some:(Qppm_scope.free []) f.prog_body)
+
+(* names that the program does not have, each with the prefix that is asked for *)
+let fresh_names (f : qppm_file) : string -> string =
+  let used =
+    ref
+      (Names.of_list
+         (f.params
+         @ List.concat_map expr_names (Option.to_list f.prog_qubits @ Option.to_list f.prog_bits)
+         @ List.concat_map (fun g -> (g.gname :: g.gparams) @ names g.gbody) f.gadgets
+         @ Option.fold ~none:[] ~some:names f.prog_body
+         @ Option.fold ~none:[] ~some:(List.map fst) f.witness_decl))
   in
+  let cursor = ref 0 in
+  let rec fresh prefix =
+    let name = prefix ^ string_of_int !cursor in
+    incr cursor;
+    if Names.mem name !used then fresh prefix
+    else (
+      used := Names.add name !used;
+      name)
+  in
+  fresh
+
+(* While a program is rewritten, a loop over a name `i` that is already taken is over `i#0`, which no source can name
+   (`distinct_variables`). At the end it is over `i` again, or over a new name (`normalize`). *)
+let set_apart (v : string) (number : int) : string = Printf.sprintf "%s#%d" v number
+
+let as_written (v : string) : string =
+  let digit c = c >= '0' && c <= '9' in
+  let without_number part =
+    let rec from i = if i < String.length part && digit part.[i] then from (i + 1) else i in
+    let i = from 0 in
+    String.sub part i (String.length part - i)
+  in
+  match String.split_on_char '#' v with
+  | [] -> v
+  | first :: rest -> String.concat "" (first :: List.map without_number rest)
+
+(* [p] with its names by [aliases]; [own scope v] is the name of a loop or a parity over [v] where the names of [scope]
+   are taken *)
+let rec renamed own scope aliases (p : ast) : ast =
+  let e = Prog.subst_e aliases in
+  let inside = renamed own scope aliases in
+  let site f (s : csite) = { s with cidx = f s.cidx } in
+  let bind v =
+    let v' = own scope v in
+    (v', (v, Var v') :: List.remove_assoc v aliases)
+  in
+  let under v b =
+    let v', aliases = bind v in
+    (v', renamed own (Names.add v' scope) aliases b)
+  in
+  match p with
+  | App (a, b) -> App (inside a, inside b)
+  | ForRange (v, lo, hi, b) ->
+      let v', b = under v b in
+      ForRange (v', e lo, e hi, b)
+  | ForRangeH (v, lo, hi, b) ->
+      let v', b = under v b in
+      ForRangeH (v', e lo, e hi, b)
+  | ForRangeDown (v, hi, b) ->
+      let v', b = under v b in
+      ForRangeDown (v', e hi, b)
+  | Ite (c, a, b) -> Ite (map_pred e c, inside a, inside b)
+  | Cond (s, b) -> Cond (site e s, inside b)
+  | CondNot (s, b) -> CondNot (site e s, inside b)
+  | Embed (offset, b) -> Embed (e offset, inside b)
+  | ParityC (v, n, read, mask, written) ->
+      let v', aliases = bind v in
+      let under = Prog.subst_e aliases in
+      ParityC (v', e n, site under read, map_pred under mask, site e written)
+  | Nop | Call _ | MeasP _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _ ->
+      map_exprs e p
+
+(* the body [p] of a unit, whose formals are given with their new names *)
+let in_unit own ambient (formals : (string * string) list) (p : ast) : ast =
+  let old, names = List.split formals in
+  let scope = Names.of_list (names @ ambient @ Qppm_scope.free old p) in
+  renamed own scope (List.map (fun (v, v') -> (v, Var v')) formals) p
+
+(** [f] where no loop or parity hides a name: one that does has a name of its own, until `normalize`. The
+    formals keep theirs. A program with a call that a caller's loop could capture (`Qppm_call_scope`) stays as
+    it is: it is refused, and with new names it would not be. *)
+let distinct_variables (f : qppm_file) : qppm_file =
+  if Qppm_scope.check f = None || Qppm_call_scope.check f <> None then f
+  else
+    let loops = ref 0 in
+    let own scope v =
+      if Names.mem v scope then (
+        incr loops;
+        set_apart v (!loops - 1))
+      else v
+    in
+    let in_unit = in_unit own (ambient f) in
+    let body g = in_unit (List.map (fun v -> (v, v)) g.gparams) g.gbody in
+    {
+      f with
+      gadgets = List.map (fun g -> { g with gbody = body g }) f.gadgets;
+      prog_body = Option.map (in_unit []) f.prog_body;
+    }
+
+(** [f] where no loop or parity hides a name, and no formal a parameter of the program that it does not stand
+    for. *)
+let normalize (f : qppm_file) : qppm_file =
+  let ambient = ambient f in
   (* Identity actuals already preserve a global value. Keep their public spelling
      to avoid changing otherwise safe artifacts; a nonidentity binding anywhere
      requires that name to be separated in every gadget that binds it. *)
-  let rec changed p =
-    match p with
-    | Call (name, args, _) -> (
-        match find_gadget f name with
-        | Some g when List.length g.gparams = List.length args ->
-            List.combine g.gparams args
-            |> List.filter_map (fun (formal, arg) -> if arg = Var formal then None else Some formal)
-        | _ -> [])
-    | App (a, b) | Ite (_, a, b) -> changed a @ changed b
-    | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> v :: changed b
-    | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> changed b
-    | _ -> []
+  let changed =
+    collect (function
+      | Call (name, args, _) -> (
+          match find_gadget f name with
+          | Some g when List.length g.gparams = List.length args ->
+              List.combine g.gparams args
+              |> List.filter_map (fun (formal, arg) -> if arg = Var formal then None else Some formal)
+          | _ -> [])
+      | ForRange (v, _, _, _) | ForRangeH (v, _, _, _) | ForRangeDown (v, _, _) -> [ as_written v ]
+      | _ -> [])
   in
   let changes =
     List.concat_map (fun g -> changed g.gbody) f.gadgets @ Option.fold ~none:[] ~some:changed f.prog_body
   in
   let conflicts = List.filter (fun name -> List.mem name changes) ambient in
-  let shadowed =
-    List.exists (fun g -> List.exists (fun name -> List.mem name conflicts) g.gparams) f.gadgets
-  in
-  if (not shadowed) && Qppm_scope.check f = None then f
+  let conflicting = List.exists (fun name -> List.mem name conflicts) in
+  let apart = List.exists (fun v -> as_written v <> v) in
+  if
+    (not (List.exists (fun g -> conflicting g.gparams || apart (binders g.gbody)) f.gadgets))
+    && (not (Option.fold ~none:false ~some:(fun p -> apart (binders p)) f.prog_body))
+    && Qppm_scope.check f = None
+  then f
   else
-    let used =
-      ref
-        (Names.of_list
-           (f.params
-           @ List.concat_map expr_names (Option.to_list f.prog_qubits @ Option.to_list f.prog_bits)
-           @ List.concat_map (fun g -> (g.gname :: g.gparams) @ names g.gbody) f.gadgets
-           @ Option.fold ~none:[] ~some:names f.prog_body
-           @ Option.fold ~none:[] ~some:(List.map fst) f.witness_decl))
+    let fresh = fresh_names f in
+    let own scope v =
+      let v = as_written v in
+      if Names.mem v scope then fresh "qecLoop" else v
     in
-    let cursor = ref 0 in
-    let rec fresh prefix =
-      let name = prefix ^ string_of_int !cursor in
-      incr cursor;
-      if Names.mem name !used then fresh prefix
-      else (
-        used := Names.add name !used;
-        name)
-    in
-    let rec walk scope aliases p =
-      let e = Prog.subst_e aliases in
-      let factors = List.map (fun factor -> { factor with qubit = e factor.qubit }) in
-      let site s = { s with cidx = e s.cidx } in
-      let under v b =
-        let v' = if Names.mem v scope then fresh "qecLoop" else v in
-        let aliases' = (v, Var v') :: List.remove_assoc v aliases in
-        (v', walk (Names.add v' scope) aliases' b)
-      in
-      match p with
-      | Nop -> Nop
-      | App (a, b) -> App (walk scope aliases a, walk scope aliases b)
-      | ForRange (v, lo, hi, b) ->
-          let v', b' = under v b in
-          ForRange (v', e lo, e hi, b')
-      | ForRangeH (v, lo, hi, b) ->
-          let v', b' = under v b in
-          ForRangeH (v', e lo, e hi, b')
-      | ForRangeDown (v, hi, b) ->
-          let v', b' = under v b in
-          ForRangeDown (v', e hi, b')
-      | Ite (pred, a, b) ->
-          let pred' =
-            match pred with
-            | PIsZero x -> PIsZero (e x)
-            | PNonzero x -> PNonzero (e x)
-            | PTestBit (x, y) -> PTestBit (e x, e y)
-          in
-          Ite (pred', walk scope aliases a, walk scope aliases b)
-      | Cond (s, b) -> Cond (site s, walk scope aliases b)
-      | CondNot (s, b) -> CondNot (site s, walk scope aliases b)
-      | Embed (off, b) -> Embed (e off, walk scope aliases b)
-      | Call (name, args, placement) ->
-          Call
-            (name, List.map e args, match placement with MapId -> MapId | MapShift off -> MapShift (e off))
-      | MeasP (fs, s) -> MeasP (factors fs, site s)
-      | ParityC (v, n, src, pred, dst) ->
-          let v' = if Names.mem v scope then fresh "qecLoop" else v in
-          let e' = Prog.subst_e ((v, Var v') :: List.remove_assoc v aliases) in
-          let pred' =
-            match pred with
-            | PIsZero x -> PIsZero (e' x)
-            | PNonzero x -> PNonzero (e' x)
-            | PTestBit (x, y) -> PTestBit (e' x, e' y)
-          in
-          ParityC (v', e n, { src with cidx = e' src.cidx }, pred', site dst)
-      | Meas (q, c) -> Meas (e q, e c)
-      | PrepMagic (species, dst) -> PrepMagic (species, e dst)
-      | PpmRot r ->
-          PpmRot
-            {
-              r with
-              paxis = factors r.paxis;
-              pexp = e r.pexp;
-              pmagic = e r.pmagic;
-              anc_lo = e r.anc_lo;
-              anc_hi = e r.anc_hi;
-              c_lo = e r.c_lo;
-              c_hi = e r.c_hi;
-            }
-      | FrameP fs -> FrameP (factors fs)
-      | FrameC fs -> FrameC (factors fs)
-      | Gate g ->
-          Gate
-            (match g with
-            | GateX q -> GateX (e q)
-            | GateCX (a, b) -> GateCX (e a, e b)
-            | GateCCX (a, b, c) -> GateCCX (e a, e b, e c))
-      | Rot r -> Rot { r with rexp = e r.rexp; raxis = factors r.raxis }
-    in
-    let unit params p = walk (Names.of_list (params @ Qppm_scope.free [] p)) [] p in
+    let in_unit = in_unit own ambient in
     let gadget g =
-      let aliases =
-        List.map
-          (fun name -> (name, Var (if List.mem name conflicts then fresh "qecParam" else name)))
-          g.gparams
-      in
-      let params = List.map (function _, Var name -> name | _ -> assert false) aliases in
-      let scope = Names.of_list (params @ ambient @ Qppm_scope.free g.gparams g.gbody) in
-      { g with gparams = params; gbody = walk scope aliases g.gbody }
+      let gparams = List.map (fun v -> if List.mem v conflicts then fresh "qecParam" else v) g.gparams in
+      { g with gparams; gbody = in_unit (List.combine g.gparams gparams) g.gbody }
     in
-    { f with gadgets = List.map gadget f.gadgets; prog_body = Option.map (unit ambient) f.prog_body }
+    { f with gadgets = List.map gadget f.gadgets; prog_body = Option.map (in_unit []) f.prog_body }
 
 (* Keep diagnostics in the user's vocabulary. Only complete quoted identifiers
    are translated; neither arbitrary substrings nor emitted syntax are rewritten. *)

@@ -36,6 +36,8 @@ let () =
       \    leaf()\n"
   in
   check "original implicit capture remains a refusal" (Option.is_some (Qppm_call_scope.check captured));
+  check "and the early renaming does not hide it"
+    (Option.is_some (Qppm_call_scope.check (Qppm_hygiene.distinct_variables captured)));
   (match Rules1.compile (Code.of_name "surface" 1) captured with
   | _ -> failwith "automatic renaming hid an implicit call capture"
   | exception Lowering_context.Refuse1 reason ->

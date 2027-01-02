@@ -51,7 +51,7 @@ let check_reserved_names (f : qppm_file) : unit =
         expr a;
         expr b
   in
-  let factors fs = List.iter (fun (f : pfactor) -> expr f.qubit) fs in
+  let factors = List.iter (fun f -> List.iter expr (Qppm_scope.of_factor f)) in
   let rec body = function
     | Nop -> ()
     | App (a, b) ->
