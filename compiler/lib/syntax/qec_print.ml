@@ -236,8 +236,8 @@ let stmt_lines (fam : string) (s : stmt) : string list =
   | Extract (r, Some st) ->
       [
         Printf.sprintf "extract %s%s%s rounds=%s%s -> syndrome%s" (fmt_saddr st.eblk)
-          (match st.ephase with None -> "" | Some p -> " phase=" ^ p)
           (match st.erange with None -> "" | Some (f, b) -> " over " ^ f ^ fmt_band b)
+          (match st.ephase with None -> "" | Some p -> " phase=" ^ p)
           (pp (fold_pr r))
           (match st.eanc with None -> "" | Some b -> " using ancilla" ^ fmt_band b)
           (fmt_band st.edst);
