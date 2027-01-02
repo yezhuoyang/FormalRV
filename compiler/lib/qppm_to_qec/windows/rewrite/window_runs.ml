@@ -5,7 +5,6 @@
    are one loop over the copies. *)
 
 open Integers
-open Window_affine
 open Window_shapes
 open Window_plan
 open Qec_ast
@@ -24,7 +23,7 @@ let runs_of env (pr : product) (mv : moved) : runs =
   let k = env.wires and windows = Array.of_list mv.ws in
   let count = Array.length windows in
   let q = mv.a / gcd mv.a k and tper = k / gcd mv.a k in
-  let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (lit p.logical))) pr.pfac in
+  let port = Option.map (fun (p : lfactor) -> (p.lkind, Option.get (Gexpr.number p.logical))) pr.pfac in
   let label0 (w : win) = mv.b + (mv.a * w.wr1) - (k * w.wblk) in
   let shape (w : win) =
     shape_of env pr.dfac.lkind (List.init (w.wr2 - w.wr1 + 1) (fun t -> label0 w + (mv.a * t))) port

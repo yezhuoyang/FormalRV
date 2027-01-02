@@ -55,7 +55,7 @@ type t = {
   mutable groups : int;  (** loops unrolled by a modulus: they number the names of the new loops *)
 }
 
-let put v e = map_exprs (fun x -> Stream_accesses.(fold (subst_g [ (v, e) ] x)))
+let put v e = map_exprs (fun x -> Gexpr.folded (Stream_accesses.subst_g [ (v, e) ] x))
 
 (* what the variable [v] of a loop over [b] reaches *)
 let reached (t : t) v b : Relevant_formals.mark list = Relevant_formals.reached t.copies.relevant v b
@@ -115,7 +115,7 @@ and unrolled t s v b ~order numbers =
 and by_modulus t s v ~k lo hi b =
   t.groups <- t.groups + 1;
   let group = Printf.sprintf "%s__u%d" v t.groups and rest = Printf.sprintf "%s__t%d" v t.groups in
-  let fold = Stream_accesses.fold in
+  let fold = Gexpr.folded in
   let span = fold (Sub (hi, lo)) in
   let groups = fold (Div (span, Lit k)) in
   let s = in_loop v s in

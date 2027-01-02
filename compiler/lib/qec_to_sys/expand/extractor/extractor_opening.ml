@@ -18,8 +18,6 @@ type product = {
   fixed : (Qec_ast.lfactor * int) list;  (** the factors outside the family, with their labels *)
 }
 
-let literal (i : idx) : int option = match fold i with Lit n -> Some n | _ -> None
-
 (* A labelled factor on an encoded ancilla *)
 let fixed_factor letter (f : Qec_ast.lfactor) : (Qec_ast.lfactor * int) option =
   if f.lkind = letter && f.lsel = None && is_port f then

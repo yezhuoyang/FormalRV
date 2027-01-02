@@ -2,7 +2,6 @@
 
 open Gexpr
 open Qec_ast
-open Window_affine
 open Window_shapes
 open Window_plan
 open Window_ports
@@ -48,7 +47,7 @@ let create env cur v lo hi ~joined ~moved ((pr : product), (_ : merged_blk), rou
     pr;
     mv;
     rounds;
-    nrounds = Option.get (lit rounds);
+    nrounds = Option.get (number rounds);
     selectors = Window_selectors.create v lo hi ~moved pr mv;
     runs;
     all_outcomes = trip_outcomes cur ~joined lo hi pr mv runs;
@@ -58,7 +57,7 @@ let create env cur v lo hi ~joined ~moved ((pr : product), (_ : merged_blk), rou
 let outcomes (c : t) ?(extra = 0) r1 r2 () : band =
   match c.all_outcomes with
   | Some all when extra = 0 ->
-      let bit r = fold_ (Add (all.lo, Lit (r - c.lo))) in
+      let bit r = folded (Add (all.lo, Lit (r - c.lo))) in
       { lo = bit r1; hi = bit (r2 + 1) }
   | _ -> take c.cur `R (r2 - r1 + 1 + extra)
 

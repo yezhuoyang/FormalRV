@@ -14,7 +14,7 @@
 206 compiler/lib/export/lowering_plan_export.ml artifact
 241 compiler/lib/inputs/lp_canonical.ml residual
 188 compiler/lib/prog_to_qppm/gadget_copy.ml apply
-215 compiler/lib/qec_admission/certificate/qec_surgery_certificate.ml check_statements
+209 compiler/lib/qec_admission/certificate/qec_surgery_certificate.ml check_statements
 267 compiler/lib/qec_admission/qec_families.ml admit
 160 compiler/lib/qec_admission/seam_surgery.ml build
 211 compiler/lib/qec_admission/seam_surgery.ml bus
@@ -31,9 +31,8 @@
 232 compiler/lib/qec_to_sys/qubits/qubit_events.ml events
 211 compiler/lib/qec_to_sys/qubits/sysc_qubits.ml derive
 265 compiler/lib/qec_to_sys/schedule/conflicts.ml conflict_matrix
-244 compiler/lib/qec_to_sys/schedule/schedule_body.ml schedule
-152 compiler/lib/qec_to_sys/schedule/service_demand.ml facts
-240 compiler/lib/qec_to_sys/schedule/sysc_schedule.ml unit_
+241 compiler/lib/qec_to_sys/schedule/schedule_body.ml schedule
+237 compiler/lib/qec_to_sys/schedule/sysc_schedule.ml unit_
 165 compiler/lib/qec_to_sys/templates/fragment_simulation.ml prepare
 159 compiler/lib/qec_to_sys/templates/round_templates.ml check_helper
 200 compiler/lib/qppm_passes/compact_layout.ml apply
@@ -54,7 +53,7 @@
 266 compiler/lib/qppm_to_qec/surgery/lp_extractor.ml build
 267 compiler/lib/qppm_to_qec/surgery/spacelike.ml rewrite_exporting
 237 compiler/lib/qppm_to_qec/surgery/spacelike_chain.ml trip
-172 compiler/lib/qppm_to_qec/windows/surgery_windows.ml census
+170 compiler/lib/qppm_to_qec/windows/surgery_windows.ml census
 228 compiler/lib/qppm_to_qec/windows/window_plan.ml plan_loop
 220 compiler/lib/qppm_to_qec/windows/window_ports.ml hoist_ports
 216 compiler/lib/qppm_to_qec/windows/window_units.ml unit_body

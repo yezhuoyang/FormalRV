@@ -1,7 +1,6 @@
 (* The pitch at which the trips of a loop overlap. *)
 
 open Gexpr
-open Service_demand
 open Span_bounds
 open Loop_windows
 open Conflicts
@@ -85,7 +84,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
       report_slow v items span pairs @@ fun () ->
       if closed_form then 1 else settle (least_pitch pairs ~free ~items span)
     in
-    let flight = Flight_limits.make ctx ~budget ~count:(lit (count_bound lo hi)) seg span in
+    let flight = Flight_limits.make ctx ~budget ~count:(literal (count_bound lo hi)) seg span in
     let pitch = Flight_limits.widen flight first and serial = Flight_limits.serial flight in
     let found =
       if closed_form then if serial pitch then None else Some pitch

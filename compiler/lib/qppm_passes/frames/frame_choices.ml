@@ -32,7 +32,7 @@ let branch_bounds bounds predicate positive =
 let prune_dead = ref false
 
 let decided bounds predicate =
-  let le a c = try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ -> false in
+  let le = Nat_inequality.le ~hyps:bounds ~monus:true in
   if not !prune_dead then None
   else
     match predicate with

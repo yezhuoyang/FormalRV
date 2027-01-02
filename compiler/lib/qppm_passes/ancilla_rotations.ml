@@ -29,7 +29,7 @@ open Qppm_ast
 let enabled () = !(Optional_passes.ancilla_rotations.cell)
 let levels = ref 32
 let top_name neg = if neg then "rvAncRotTopN" else "rvAncRotTopP"
-let same = Phase_grid.same_expr
+let same = Gexpr.same_index
 
 (* `ppmrot(±pi/2^k) Z q[x] with tSynth[k] magic states anc[0,synthAnc[k]) c[0,synthBits[k])`, as (neg, x, k) *)
 let site = function

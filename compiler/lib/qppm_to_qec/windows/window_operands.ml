@@ -48,7 +48,8 @@ let stmt_info ~(wire : lfactor -> idx option) (s : stmt) : ((reg * band) list * 
         ( bands
           @ List.filter_map
               (fun (fam, e) ->
-                if fam = "LogicalAncilla" then Some (RLanc, { lo = e; hi = fold_ (Add (e, Lit 1)) }) else None)
+                if fam = "LogicalAncilla" then Some (RLanc, { lo = e; hi = folded (Add (e, Lit 1)) })
+                else None)
               o,
           o ))
       ops
@@ -127,8 +128,8 @@ exception Unsupported
    that stays serial is its last two record bits) *)
 exception Unselectable
 
-let sb env (b : band) = { lo = fold_ (subst_idx env b.lo); hi = fold_ (subst_idx env b.hi) }
-let si env e = fold_ (subst_idx env e)
+let sb env (b : band) = { lo = folded (subst_idx env b.lo); hi = folded (subst_idx env b.hi) }
+let si env e = folded (subst_idx env e)
 
 let rec ssel env = function
   | SelBits (r, b, d) -> SelBits (r, sb env b, d)

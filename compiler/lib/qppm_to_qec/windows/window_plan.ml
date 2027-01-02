@@ -53,7 +53,7 @@ let interval_of (sh : shared) (r : int) : int =
   let rec go i = if i + 1 >= Array.length sh.cuts - 1 || r < sh.cuts.(i + 1) then i else go (i + 1) in
   go 0
 
-let shared_block (sh : shared) (i : int) : idx = fold_ (Add (sh.sblocks.lo, Lit i))
+let shared_block (sh : shared) (i : int) : idx = folded (Add (sh.sblocks.lo, Lit i))
 
 type product = {
   dfac : lfactor;
@@ -141,14 +141,14 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
         match g.merge with
         | Some (t, m, rounds)
           when m.mfan = None
-               && lit rounds <> None
+               && number rounds <> None
                && !(Optional_passes.masked_fixups.cell)
                && !(Optional_passes.lp_windows.cell) -> (
             match List.partition (fun (f : lfactor) -> f.lfam = env.data) t with
             | [ d ], [ p ]
               when List.mem d.lkind Surgery_windows.window_letters
                    && p.lfam = "LogicalAncilla" && env.port_code <> None
-                   && lit p.logical <> None
+                   && number p.logical <> None
                    && d.lsel = p.lsel
                    && (match d.lsel with
                       | None | Some (SelBits (CRec, _, _) | SelSrc _) -> true
@@ -163,7 +163,7 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                     let apart (f : lfactor) =
                       match wire f with
                       | Some w when affine ~range:(lo, hi) v w = Some (0, b) ->
-                          Some (fold_ (Add (Mul (Lit (hi + 1), Var v), Lit b)))
+                          Some (folded (Add (Mul (Lit (hi + 1), Var v), Lit b)))
                       | w -> w
                     in
                     if independent ~wire:apart v lo hi g.items then
@@ -189,7 +189,7 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
           (fun g ->
             match g.merge with
             | Some _ when one_wire g <> None -> one_wire g
-            | Some (t, m, rounds) when m.mfan = None && lit rounds <> None && at_once g -> (
+            | Some (t, m, rounds) when m.mfan = None && number rounds <> None && at_once g -> (
                 let datas, others = List.partition (fun (f : lfactor) -> f.lfam = env.data) t in
                 let prod =
                   match (datas, others) with
@@ -202,12 +202,12 @@ let plan_loop env depth v lo hi (body : prog) : plan option =
                     when !(Optional_passes.shared_ports.cell) && !(Optional_passes.lp_windows.cell)
                          && p.lfam = "LogicalAncilla" && env.port_code <> None && p.lsel = None
                          && List.mem p.lkind Surgery_windows.window_letters
-                         && lit p.logical = Some 0 ->
+                         && number p.logical = Some 0 ->
                       Some { dfac = p; pfac = None; mask = None; shared = None; sread = true; serial = false }
                   | [ d ], [ p ]
                     when List.mem d.lkind Surgery_windows.window_letters
                          && p.lfam = "LogicalAncilla" && env.port_code <> None
-                         && lit p.logical <> None
+                         && number p.logical <> None
                          && (match affine ~range:(lo, hi) v p.patch with
                             | Some (pa, _) -> pa > 0
                             | None -> false)

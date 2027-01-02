@@ -53,7 +53,6 @@ let stitch_pairs () =
   | _ -> 4
 
 let refuse fmt = Printf.ksprintf (fun s -> failwith ("cat-measure: " ^ s)) fmt
-let fold_ e = try fold e with Refused _ -> e
 let same_name a b = String.lowercase_ascii a = String.lowercase_ascii b
 let key (product : (Qppm_ast.pkind * int) list) = List.sort compare product
 let band lo width = Local_plan.band lo (Lit width)
@@ -88,7 +87,7 @@ let by_trips (target : ltarget) : ((string * int) list * placed list) list optio
     let ranges =
       List.map
         (fun (v, lo, hi) ->
-          match (fold_ lo, fold_ hi) with Lit a, Lit b when a < b -> Some (v, a, b) | _ -> None)
+          match (folded lo, folded hi) with Lit a, Lit b when a < b -> Some (v, a, b) | _ -> None)
         named
     in
     if named = [] || List.mem None ranges then None
@@ -102,7 +101,7 @@ let by_trips (target : ltarget) : ((string * int) list * placed list) list optio
               List.concat_map (fun env -> List.init (b - a) (fun i -> (v, a + i) :: env)) (assignments rest)
         in
         let place env (f : lfactor) =
-          let sub e = fold_ (subst_idx (List.map (fun (v, k) -> (v, Lit k)) env) e) in
+          let sub e = folded (subst_idx (List.map (fun (v, k) -> (v, Lit k)) env) e) in
           match (sub f.patch, sub f.logical) with
           | (Lit _ as patch), Lit at ->
               Some { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }
@@ -149,11 +148,11 @@ let rec affine (e : idx) : (int * (string * int) list) option =
    expression's subtractions truncate (the layout placed both wires in their families' ranges at every
    trip, Code_layout.resolve). *)
 let difference (a : idx) (b : idx) : int option =
-  match (fold_ (Sub (a, b)), fold_ (Sub (b, a))) with
+  match (folded (Sub (a, b)), folded (Sub (b, a))) with
   | Lit c, Lit 0 -> Some c
   | Lit 0, Lit c -> Some (-c)
   | _ -> (
-      match (affine (fold_ a), affine (fold_ b)) with
+      match (affine (folded a), affine (folded b)) with
       | Some (c, xs), Some (d, ys) when List.sort compare xs = List.sort compare ys -> Some (c - d)
       | _ -> None)
 
@@ -162,21 +161,21 @@ let blocks_of placed =
   List.fold_left (fun acc x -> if List.mem x.block acc then acc else acc @ [ x.block ]) [] placed
 
 let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shape =
-  let literal (f : lfactor) = match fold_ f.logical with Lit j -> Some j | _ -> None in
+  let literal (f : lfactor) = match folded f.logical with Lit j -> Some j | _ -> None in
   (* a data wire's place (`Code_layout.place`): logical qubit `s + e mod n` of block `e / n`, n the
      family's wires a block and s its slot in its lane *)
   let wire (f : lfactor) =
-    let m, s = match fold_ f.logical with Add (Lit s, m) | Add (m, Lit s) -> (m, s) | m -> (m, 0) in
-    match (m, fold_ f.patch) with
-    | Mod (e, Lit n), Div (e', Lit n') when n = n' && s + n <= k_of f.lfam && fold_ e = fold_ e' ->
-        (fold_ e, n, s)
+    let m, s = match folded f.logical with Add (Lit s, m) | Add (m, Lit s) -> (m, s) | m -> (m, 0) in
+    match (m, folded f.patch) with
+    | Mod (e, Lit n), Div (e', Lit n') when n = n' && s + n <= k_of f.lfam && folded e = folded e' ->
+        (folded e, n, s)
     | _ ->
         refuse
           "%s: the logical qubit `%s` of block %s[%s] is neither a number nor `s + e mod n` on block `e / n`"
           where
-          (pp (fold_ f.logical))
+          (pp (folded f.logical))
           f.lfam
-          (pp (fold_ f.patch))
+          (pp (folded f.patch))
   in
   List.iter
     (fun (f : lfactor) -> if f.lsel <> None then refuse "%s: a factor under a record selector" where)
@@ -208,12 +207,12 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
           List.map
             (fun ((f : lfactor), o) ->
               match o with
-              | `At at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
+              | `At at -> { factor = f; block = (f.lfam, folded f.patch); at }
               | `Off (c, s) ->
                   let q = Integers.floor_div (j + c) n in
                   let at = s + j + c - (q * n) in
                   let patch =
-                    fold_
+                    folded
                       (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (-q)))
                   in
                   { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at })
@@ -256,7 +255,7 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
                let chosen = List.combine classes js in
                let place (f : lfactor) =
                  match literal f with
-                 | Some at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
+                 | Some at -> { factor = f; block = (f.lfam, folded f.patch); at }
                  | None ->
                      let (base, n, _, members), j =
                        List.find (fun ((_, _, _, ms), _) -> List.exists (fun (g, _, _) -> g == f) ms) chosen
@@ -265,7 +264,7 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
                      let q = Integers.floor_div (j + c) n in
                      let at = s + j + c - (q * n) in
                      let patch =
-                       fold_
+                       folded
                          (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (-q)))
                      in
                      { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }
@@ -323,7 +322,7 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
   | None ->
       Fixed
         (List.map
-           (fun f -> { factor = f; block = (f.lfam, fold_ f.patch); at = Option.get (literal f) })
+           (fun f -> { factor = f; block = (f.lfam, folded f.patch); at = Option.get (literal f) })
            target)
   | Some first -> (
       (* by residues of one wire where the others are that wire plus numbers; else trip by trip; else
@@ -532,15 +531,15 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list))
       let outcome (start : Resource_frame.t) = band start.records 1 in
       let binding ~(start : Resource_frame.t) ~depth =
         match store with
-        | Some dst -> SelSrc (dst.Qppm_ast.creg, fold_ (of_gexpr dst.Qppm_ast.cidx))
+        | Some dst -> SelSrc (dst.Qppm_ast.creg, folded (of_gexpr dst.Qppm_ast.cidx))
         | None -> SelBits (CRec, outcome start, depth)
       in
       let body ~(start : Resource_frame.t) ~depth =
-        let bit off = SelBits (CRec, band (fold_ (Add (start.records, Lit off))) 1, depth) in
+        let bit off = SelBits (CRec, band (folded (Add (start.records, Lit off))) 1, depth) in
         (* one statement with its records at [off], its decode and the frame update of its stitch *)
         let emit name role (sp : stmt_plan) off =
           Hashtbl.replace made name role;
-          let out = band (fold_ (Add (start.records, Lit off))) (stmt_bits sp) in
+          let out = band (folded (Add (start.records, Lit off))) (stmt_bits sp) in
           let factors = List.map (fun x -> { x.factor with lsel = None }) sp.placed in
           let statement =
             CatMeasure
@@ -587,7 +586,7 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list))
                   Stmt
                     (StoreSrc
                        ( dst.Qppm_ast.creg,
-                         fold_ (of_gexpr dst.Qppm_ast.cidx),
+                         folded (of_gexpr dst.Qppm_ast.cidx),
                          SelBits (CRec, outcome start, depth) ));
                 ]
             | None -> []
@@ -621,7 +620,7 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list))
                     if i = 0 then Printf.sprintf "rv_catChoice%d_%d" id j
                     else Printf.sprintf "rv_catChoice%d_%d_%d" id j i
                   in
-                  ForRange (binder, Lit 0, fold_ (idx_equal e (Lit k)), body))
+                  ForRange (binder, Lit 0, folded (idx_equal e (Lit k)), body))
                 (List.mapi (fun i x -> (i, x)) equations)
                 body
         in
@@ -649,12 +648,12 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list))
               List.iter
                 (fun (t : ltarget) ->
                   let part =
-                    List.filter (fun (f : lfactor) -> f.lfam = fam && fold_ f.patch = fold_ patch) t
+                    List.filter (fun (f : lfactor) -> f.lfam = fam && folded f.patch = folded patch) t
                   in
                   let product =
                     List.filter_map
                       (fun (f : lfactor) ->
-                        match fold_ f.logical with Lit j -> Some (f.lkind, j) | _ -> None)
+                        match folded f.logical with Lit j -> Some (f.lkind, j) | _ -> None)
                       part
                   in
                   if part <> [] && List.length product = List.length part then

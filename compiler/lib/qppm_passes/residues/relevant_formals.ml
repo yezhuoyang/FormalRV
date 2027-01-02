@@ -50,9 +50,7 @@ let rec moduli_of v (e : expr) : int list =
       let inside = List.concat_map (moduli_of v) (children e) in
       match e with
       | Mod (a, b) when Prog.mentions_e v a -> (
-          match Stream_accesses.fold b with
-          | Lit k when Residue_facts.decided_modulus k -> k :: inside
-          | _ -> inside)
+          match Gexpr.folded b with Lit k when Residue_facts.decided_modulus k -> k :: inside | _ -> inside)
       | _ -> inside)
 
 (* every expression of a body *)
