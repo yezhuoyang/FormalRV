@@ -45,11 +45,7 @@ let records file seed =
   Qppm_statevector.run st file point (Option.get file.prog_body);
   List.init 13 (fun i -> Hashtbl.find_opt st.Qppm_statevector.records (C, i))
 
-let rec calls = function
-  | App (a, b) -> calls a @ calls b
-  | Call (n, _, _) -> [ n ]
-  | Embed (_, b) -> calls b
-  | _ -> []
+let calls body = List.map fst (Qppm_ast.calls body)
 
 let () =
   check "off by default" (not (Root_inline.enabled ()));

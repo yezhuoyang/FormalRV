@@ -77,17 +77,8 @@ let () =
   in
   ignore (agree ~n:2 "two wires" two);
   (* no word is left on the data wire: every rotation of the rewritten program is on an added wire *)
-  let rec rots = function
-    | PpmRot { paxis; _ } -> List.map (fun (f : pfactor) -> f.qubit) paxis
-    | App (a, b) | Ite (_, a, b) -> rots a @ rots b
-    | ForRange (_, _, _, b)
-    | ForRangeH (_, _, _, b)
-    | ForRangeDown (_, _, b)
-    | Cond (_, b)
-    | CondNot (_, b)
-    | Embed (_, b) ->
-        rots b
-    | _ -> []
+  let rots =
+    collect (function PpmRot { paxis; _ } -> List.map (fun (f : pfactor) -> f.qubit) paxis | _ -> [])
   in
   check "the body has no rotation left" (rots (Option.get out.prog_body) = []);
   check "the words name the gadget's ancilla wire"

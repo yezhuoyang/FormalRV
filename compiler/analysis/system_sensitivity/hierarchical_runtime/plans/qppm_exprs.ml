@@ -16,14 +16,12 @@ let subprograms = function
   | Rot _ ->
       []
 
-(* [own] of each statement, a statement before the ones inside it. *)
-let rec gather own p = own p @ List.concat_map (gather own) (subprograms p)
 let of_predicate = function Gexpr.PIsZero e | PNonzero e -> [ e ] | PTestBit (a, b) -> [ a; b ]
 let of_placement = function MapShift e -> [ e ] | MapId -> []
 
 let exprs =
   let factor (f : pfactor) = f.qubit :: (match f.sel with Some s -> [ s.cidx ] | None -> []) in
-  gather (function
+  collect (function
     | Nop | App _ -> []
     | ForRange (_, lo, hi, _) | ForRangeH (_, lo, hi, _) -> [ lo; hi ]
     | ForRangeDown (_, e, _) | Embed (e, _) | PrepMagic (_, e) -> [ e ]
@@ -38,7 +36,7 @@ let exprs =
     | Gate _ | Rot _ -> invalid_arg "qppm plan: unlowered circuit primitive in an installed PPM program")
 
 let binders =
-  gather (function
+  collect (function
     | ForRange (v, _, _, _) | ForRangeH (v, _, _, _) | ForRangeDown (v, _, _) | ParityC (v, _, _, _, _) ->
         [ v ]
     | _ -> [])
@@ -50,7 +48,7 @@ let of_selector register (f : pfactor) = match f.sel with Some s -> of_site regi
    source-record sites. *)
 let data_exprs =
   let site = of_site M and factor (f : pfactor) = f.qubit :: of_selector M f in
-  gather (function
+  collect (function
     | Nop | App _ | Gate _ | Rot _ -> []
     | ForRange (_, lo, hi, _) | ForRangeH (_, lo, hi, _) -> [ lo; hi ]
     | ForRangeDown (_, e, _) | Embed (e, _) | PrepMagic (_, e) | Meas (e, _) -> [ e ]
@@ -65,7 +63,7 @@ let data_exprs =
 (* The indices of the source records a body names. *)
 let cell_exprs =
   let site = of_site C and factors = List.concat_map (of_selector C) in
-  gather (function
+  collect (function
     | Cond (s, _) | CondNot (s, _) -> site s
     | MeasP (fs, s) -> factors fs @ site s
     | ParityC (_, _, src, _, dst) -> site src @ site dst
@@ -78,7 +76,7 @@ let cell_exprs =
    unit moves (an `anc` site stays where it is). *)
 let qubit_exprs =
   let factors = List.concat_map (fun (f : pfactor) -> if f.reg = Q then [ f.qubit ] else []) in
-  gather (function
+  collect (function
     | MeasP (fs, _) | FrameP fs | FrameC fs -> factors fs
     | PpmRot r -> factors r.paxis
     | Meas (q, _) -> [ q ]
@@ -102,11 +100,8 @@ let rec calls ?(scope = []) p : Formal_roles.call list =
   | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> calls ~scope:(v :: scope) b
   | _ -> List.concat_map (calls ~scope) (subprograms p)
 
-let rec has_loop = function
-  | ForRange _ | ForRangeH _ | ForRangeDown _ -> true
-  | p -> List.exists has_loop (subprograms p)
-
-let rec has_embed = function Embed _ -> true | p -> List.exists has_embed (subprograms p)
+let has_loop = exists (function ForRange _ | ForRangeH _ | ForRangeDown _ -> true | _ -> false)
+let has_embed = exists (function Embed _ -> true | _ -> false)
 
 let statements p =
   let rec go before = function App (a, b) -> go (go before a) b | Nop -> before | p -> p :: before in

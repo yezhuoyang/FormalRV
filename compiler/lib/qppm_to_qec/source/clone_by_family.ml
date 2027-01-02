@@ -179,8 +179,8 @@ let synth_items ?prepared (fs : Code_layout.t) (file : qppm_file) : qppm_file * 
     let gs = file.gadgets in
     let declared = List.map (fun g -> g.gname) gs in
     let found =
-      List.concat_map (fun g -> Rotation_synthesis.requests [] g.gbody) gs
-      @ Option.fold ~none:[] ~some:(Rotation_synthesis.requests []) file.prog_body
+      List.concat_map (fun g -> Rotation_synthesis.requests g.gbody) gs
+      @ Option.fold ~none:[] ~some:Rotation_synthesis.requests file.prog_body
     in
     (* the item gadgets the file carries: the items of the requests' shapes and signs *)
     let items =
@@ -422,23 +422,9 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
         let file' = { file with gadgets = gadgets @ List.rev !made; prog_body } in
         (* a source no call refers to any more is dropped *)
         let used = Hashtbl.create 16 in
-        let rec calls p =
-          match p with
-          | App (a, b) | Ite (_, a, b) ->
-              calls a;
-              calls b
-          | ForRange (_, _, _, b)
-          | ForRangeH (_, _, _, b)
-          | ForRangeDown (_, _, b)
-          | Cond (_, b)
-          | CondNot (_, b)
-          | Embed (_, b) ->
-              calls b
-          | Call (g, _, _) -> Hashtbl.replace used g ()
-          | _ -> ()
-        in
-        List.iter (fun g -> calls g.gbody) file'.gadgets;
-        Option.iter calls file'.prog_body;
+        let use body = List.iter (fun (g, _) -> Hashtbl.replace used g ()) (calls body) in
+        List.iter (fun g -> use g.gbody) file'.gadgets;
+        Option.iter use file'.prog_body;
         let dropped = List.filter (fun n -> not (Hashtbl.mem used n)) cloned_sources in
         List.iter (fun n -> say "source %s is no longer called and is dropped" n) dropped;
         let file' =

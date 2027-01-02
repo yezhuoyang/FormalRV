@@ -31,47 +31,28 @@ let depth () =
 
 type report = { inlined : string list; kept : (string * string) list }
 
-let rec binders acc = function
-  | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> binders (v :: acc) b
-  | App (a, b) | Ite (_, a, b) -> binders (binders acc a) b
-  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> binders acc b
-  | ParityC (v, _, _, _, _) -> v :: acc
-  | _ -> acc
-
 (* a direct use of the frame's ancillas or scratch records *)
-let rec own_frame = function
-  | App (a, b) | Ite (_, a, b) -> own_frame a || own_frame b
-  | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Embed (_, b) -> own_frame b
-  | Cond (s, b) | CondNot (s, b) -> s.creg = M || own_frame b
-  | MeasP (axis, dst) -> dst.creg = M || List.exists (fun (f : pfactor) -> f.reg = Anc) axis
-  | ParityC (_, _, src, _, dst) -> src.creg = M || dst.creg = M
-  | FrameP axis | FrameC axis -> List.exists (fun (f : pfactor) -> f.reg = Anc) axis
-  | PpmRot r -> List.exists (fun (f : pfactor) -> f.reg = Anc) r.paxis
-  | PrepMagic _ | Meas _ -> true
-  | Nop | Call _ | Gate _ | Rot _ -> false
-
-let rec calls_self name = function
-  | Call (n, _, _) -> n = name
-  | App (a, b) | Ite (_, a, b) -> calls_self name a || calls_self name b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Embed (_, b)
-  | Cond (_, b)
-  | CondNot (_, b) ->
-      calls_self name b
-  | _ -> false
+let own_frame =
+  let ancilla = List.exists (fun (f : pfactor) -> f.reg = Anc) in
+  exists (function
+    | Cond (s, _) | CondNot (s, _) -> s.creg = M
+    | MeasP (axis, dst) -> dst.creg = M || ancilla axis
+    | ParityC (_, _, src, _, dst) -> src.creg = M || dst.creg = M
+    | FrameP axis | FrameC axis -> ancilla axis
+    | PpmRot r -> ancilla r.paxis
+    | PrepMagic _ | Meas _ -> true
+    | _ -> false)
 
 let apply_once (f : qppm_file) (inl : string list ref) (kept : (string * string) list ref) (body : ast) : ast
     =
   let inline name args map =
     match find_gadget f name with
     | None -> Error "no definition"
-    | Some g when calls_self name g.gbody -> Error "it calls itself"
+    | Some g when List.mem_assoc name (calls g.gbody) -> Error "it calls itself"
     | Some g when List.length g.gparams <> List.length args -> Error "its arguments do not match its formals"
     | Some g when own_frame g.gbody -> Error "its body names the frame's ancillas or scratch records"
     | Some g -> (
-        let bs = binders [] g.gbody in
+        let bs = binders g.gbody in
         match List.find_opt (fun v -> List.mem v g.gparams || List.exists (mentions v) args) bs with
         | Some v -> Error (Printf.sprintf "its binder %s would capture an argument" v)
         | None ->

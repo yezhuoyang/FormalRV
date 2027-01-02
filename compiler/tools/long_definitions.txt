@@ -37,7 +37,7 @@
 165 compiler/lib/qec_to_sys/templates/fragment_simulation.ml prepare
 159 compiler/lib/qec_to_sys/templates/round_templates.ml check_helper
 200 compiler/lib/qppm_passes/compact_layout.ml apply
-223 compiler/lib/qppm_passes/qppm_specialize.ml apply
+211 compiler/lib/qppm_passes/qppm_specialize.ml apply
 166 compiler/lib/qppm_passes/rank_copies.ml apply
 166 compiler/lib/qppm_passes/shape_copies.ml apply
 316 compiler/lib/qppm_passes/split_residues.ml apply
@@ -51,7 +51,6 @@
 154 compiler/lib/qppm_to_qec/qec_requires.ml attach
 210 compiler/lib/qppm_to_qec/rules/fused_fanout.ml lower_fanout
 151 compiler/lib/qppm_to_qec/rules/transversal_rules.ml lower_fanout_ghz
-158 compiler/lib/qppm_to_qec/source/clone_by_family.ml apply
 241 compiler/lib/qppm_to_qec/source/data_footprint.ml assign
 266 compiler/lib/qppm_to_qec/surgery/lp_extractor.ml build
 267 compiler/lib/qppm_to_qec/surgery/spacelike.ml rewrite_exporting

@@ -168,13 +168,6 @@ let shift (da : gexpr) (dm : gexpr) (p : ast) : ast =
   in
   go p
 
-let rec binders = function
-  | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> v :: binders b
-  | App (a, b) | Ite (_, a, b) -> binders a @ binders b
-  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> binders b
-  | ParityC (v, _, _, _, _) -> [ v ]
-  | _ -> []
-
 (* the pair gadgets written for the gadget being rewritten, and the pair gadget of two level gadgets *)
 let pairs : gadget list ref = ref []
 let pair_of : (string * string, string) Hashtbl.t = Hashtbl.create 4

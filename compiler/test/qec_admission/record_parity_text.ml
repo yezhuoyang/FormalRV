@@ -34,18 +34,7 @@ let source guard =
     ]
 
 let good = "when \xe2\x8a\x95 j < 3 . (c[j] \xe2\x88\xa7 (T[j] >> 0) % 2 = 1):"
-
-let rec has_parity = function
-  | Qppm_ast.ParityC _ -> true
-  | Qppm_ast.App (a, b) -> has_parity a || has_parity b
-  | Qppm_ast.ForRange (_, _, _, b)
-  | Qppm_ast.ForRangeH (_, _, _, b)
-  | Qppm_ast.ForRangeDown (_, _, b)
-  | Qppm_ast.Cond (_, b)
-  | Qppm_ast.Embed (_, b) ->
-      has_parity b
-  | Qppm_ast.Ite (_, a, b) -> has_parity a || has_parity b
-  | _ -> false
+let has_parity = Qppm_ast.exists (function Qppm_ast.ParityC _ -> true | _ -> false)
 
 let check_prog_to_qppm () =
   let qppm = with_prog (source good) Progc.compile_path in

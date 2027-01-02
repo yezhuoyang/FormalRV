@@ -166,15 +166,7 @@ let sfold (facts : facts) (e : expr) : expr =
   let e' = simp facts e in
   match Gexpr.fold e' with r -> r | exception Gexpr.Refused _ -> e
 
-let rec mentions v = function
-  | Var x -> String.equal x v
-  | Lit _ -> false
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-      mentions v a || mentions v b
-  | Arr (_, a) | TableMax (_, a) -> mentions v a
-  | IfLt (a, b, c, d) -> mentions v a || mentions v b || mentions v c || mentions v d
-  | RecBand (a, b, c) -> mentions v a || mentions v b || mentions v c
-  | Sum (w, n, b) -> mentions v n || ((not (String.equal w v)) && mentions v b)
+let mentions = Prog.mentions_e
 
 (* the moduli under which a variable occurs in a dividend *)
 let rec mod_sites v (e : expr) : int list =
@@ -190,24 +182,18 @@ let rec mod_sites v (e : expr) : int list =
   | Sum (w, n, b) -> mod_sites v n @ if String.equal w v then [] else mod_sites v b
 
 (* the data-qubit address expressions of a body: a `q` factor, a gate operand, a measured qubit, an offset *)
-let rec addr_exprs (b : ast) : expr list =
+let addr_exprs : ast -> expr list =
   let pf (f : pfactor) = if f.reg = Q then [ f.qubit ] else [] in
-  match b with
-  | Nop -> []
-  | App (a, c) -> addr_exprs a @ addr_exprs c
-  | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | CondNot (_, x) ->
-      addr_exprs x
-  | Ite (_, x, y) -> addr_exprs x @ addr_exprs y
-  | Embed (off, x) -> off :: addr_exprs x
-  | Call (_, _, MapShift e) -> [ e ]
-  | Call (_, _, MapId) -> []
-  | MeasP (fs, _) | FrameP fs | FrameC fs -> List.concat_map pf fs
-  | PpmRot r -> List.concat_map pf r.paxis
-  | Meas (q, _) -> [ q ]
-  | Gate (GateX a) -> [ a ]
-  | Gate (GateCX (a, c)) -> [ a; c ]
-  | Gate (GateCCX (a, c, d)) -> [ a; c; d ]
-  | ParityC _ | PrepMagic _ | Rot _ -> []
+  collect (function
+    | Embed (off, _) -> [ off ]
+    | Call (_, _, MapShift e) -> [ e ]
+    | MeasP (fs, _) | FrameP fs | FrameC fs -> List.concat_map pf fs
+    | PpmRot r -> List.concat_map pf r.paxis
+    | Meas (q, _) -> [ q ]
+    | Gate (GateX a) -> [ a ]
+    | Gate (GateCX (a, c)) -> [ a; c ]
+    | Gate (GateCCX (a, c, d)) -> [ a; c; d ]
+    | _ -> [])
 
 (* the expressions of a body that reach a window product inside a loop: its data address and the bounds of every
    loop around it (a measurement with exactly one data factor, of a letter in Surgery_windows.window_letters; the
@@ -261,35 +247,13 @@ let exprs_of (b : ast) : expr list =
        b);
   List.rev !acc
 
-let rec calls (b : ast) : (string * expr list) list =
-  match b with
-  | Call (nm, args, _) -> [ (nm, args) ]
-  | App (a, c) -> calls a @ calls c
-  | ForRange (_, _, _, x)
-  | ForRangeH (_, _, _, x)
-  | ForRangeDown (_, _, x)
-  | Cond (_, x)
-  | CondNot (_, x)
-  | Embed (_, x) ->
-      calls x
-  | Ite (_, x, y) -> calls x @ calls y
-  | _ -> []
-
 (* `clone-fan-widths`: the bounds of the fan-outs of a body, `for v in [lo, hi): if p: <one CX>`, which is what
    `fuse-fanout` fuses.  A fan-out of literal width is a family merge of literal size, which the scheduler can place
    as one item (its cat `seam-layer`, its trips `seam-rounds`). *)
-let rec fan_bounds (b : ast) : expr list =
-  match b with
-  | ForRange (v, lo, hi, Ite (_, body, Nop)) when Fused_fanout.fanout_target v body <> None -> [ lo; hi ]
-  | App (x, y) | Ite (_, x, y) -> fan_bounds x @ fan_bounds y
-  | ForRange (_, _, _, x)
-  | ForRangeH (_, _, _, x)
-  | ForRangeDown (_, _, x)
-  | Cond (_, x)
-  | CondNot (_, x)
-  | Embed (_, x) ->
-      fan_bounds x
-  | _ -> []
+let fan_bounds : ast -> expr list =
+  collect (function
+    | ForRange (v, lo, hi, Ite (_, body, Nop)) when Fused_fanout.fanout_target v body <> None -> [ lo; hi ]
+    | _ -> [])
 
 (* Relevance: (gadget, formal) -> moduli, a fixpoint over the call graph *)
 let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t =
