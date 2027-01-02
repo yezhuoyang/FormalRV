@@ -18,7 +18,6 @@
    - its body names an ancilla (`anc`) or a scratch record (`m`) directly: those are the frame's own, and two inlined
      bodies would share them.
    Test: compiler/test/qppm_passes/root_inline_tests.ml. *)
-open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.root_inline.cell)
@@ -53,11 +52,11 @@ let apply_once (f : qppm_file) (inl : string list ref) (kept : (string * string)
     | Some g when own_frame g.gbody -> Error "its body names the frame's ancillas or scratch records"
     | Some g -> (
         let bs = binders g.gbody in
-        match List.find_opt (fun v -> List.mem v g.gparams || List.exists (mentions v) args) bs with
+        match List.find_opt (fun v -> List.mem v g.gparams || List.exists (Prog.mentions_e v) args) bs with
         | Some v -> Error (Printf.sprintf "its binder %s would capture an argument" v)
         | None ->
             let env = List.combine g.gparams args in
-            let b = map_exprs (fun e -> fold (subst_env env e)) g.gbody in
+            let b = map_exprs (fun e -> Gexpr.folded (Prog.subst_e env e)) g.gbody in
             Ok (match map with MapId -> b | MapShift sh -> Embed (sh, b)))
   in
   let rec go = function
