@@ -131,14 +131,7 @@ let literal_families (file : qec_file) : qec_file * string list =
           Extract (r, Some { e with erange = Some (fam, { lo = z b.lo; hi = z b.hi }) })
       | s -> s
     in
-    let rec walk (p : prog) : prog =
-      match p with
-      | Stmt s -> Stmt (stmt s)
-      | Seq (a, b) -> Seq (walk a, walk b)
-      | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, walk b)
-      | Guard (ss, b) -> Guard (ss, walk b)
-      | p -> p
-    in
+    let rec walk (p : prog) : prog = match p with Stmt s -> Stmt (stmt s) | p -> map_bodies walk p in
     let file =
       {
         file with
@@ -165,11 +158,10 @@ let literal_base (file : qec_file) : qec_file * string list =
     let rec walk (p : prog) : prog =
       match p with
       | Stmt s -> ( try Stmt (sstmt env s) with Unsupported -> p)
-      | Seq (a, b) -> Seq (walk a, walk b)
       | ForRange (v, lo, hi, b) -> ForRange (v, si env lo, si env hi, walk b)
       | Guard (ss, b) -> Guard (List.map (ssel env) ss, walk b)
       | Call (c, args) -> Call (c, List.map (si env) args)
-      | p -> p
+      | p -> map_bodies walk p
     in
     let gadgets =
       List.map

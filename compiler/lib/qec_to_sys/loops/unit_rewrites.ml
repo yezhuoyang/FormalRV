@@ -53,17 +53,13 @@ let table_bit (e : idx) : bool =
 
 let rec table_presences (p : prog) : prog =
   match p with
-  | Seq _ -> seq_all (List.rev (List.rev_map table_presences (items p)))
   | For (v, lo, hi, body) ->
       let body = table_presences body in
       if fold lo = Lit 0 && table_bit (fold hi) then (
         incr table_slots;
         For (v, lo, Sub (Lit 1, Sub (Lit 1, hi)), body))
       else For (v, lo, hi, body)
-  | Guard (bs, body) -> Guard (bs, table_presences body)
-  | GuardNot (bs, body) -> GuardNot (bs, table_presences body)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, table_presences a)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies table_presences p
 
 let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
   if sub = [] then p
@@ -74,42 +70,16 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
      qubits at a shifted trip, each copy of the base folded and split anew) *)
     let memo = IndexNodes.create 64 in
     let s e = fold (subst_idx ~memo sub e) in
-    let q = function QD e -> QD (s e) | QG (g, e) -> QG (g, s e) | QA e -> QA (s e) | QP e -> QP (s e) in
-    let b = function
-      | BQ (k, lo, n) -> BQ (k, s lo, s n)
-      | BI (g, lo, n) -> BI (g, s lo, s n)
-      | BS (r, i) -> BS (r, s i)
-      | BA (k, lo, n) -> BA (k, s lo, s n)
-    in
-    let op = function
-      | G1 (g, x) -> G1 (g, q x)
-      | G2 (g, x, y) -> G2 (g, q x, q y)
-      | Meas (bs, x, r) -> Meas (bs, q x, b r)
-      | Decode (r, bs, h) -> Decode (s r, List.map b bs, h)
-      | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
-      | Parity (v, n, mask, bs, d, bits) ->
-          let inner = List.filter (fun (k, _) -> k <> v) sub in
-          let bi = function
-            | BQ (k, lo, len) -> BQ (k, fold (subst_idx inner lo), fold (subst_idx inner len))
-            | BI (g, lo, len) -> BI (g, fold (subst_idx inner lo), fold (subst_idx inner len))
-            | BS (r, i) -> BS (r, fold (subst_idx inner i))
-            | BA (k, lo, len) -> BA (k, fold (subst_idx inner lo), fold (subst_idx inner len))
-          in
-          Parity (v, s n, fold (subst_idx inner mask), List.map bi bs, b d, s bits)
-      | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
-      | Rotate (neg, e, mg, r, bits, sites) ->
-          Rotate (neg, s e, s mg, s r, s bits, List.map (fun (x, a) -> (q x, a)) sites)
-      | (Req _ | Rel _) as o -> o
-      | Route qs -> Route (List.map q qs)
-      | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
-      | ReqA (x, n, pt) -> ReqA (s x, s n, pt)
-      | RelA (x, n, pt) -> RelA (s x, s n, pt)
-    in
+    let b = map_band s in
+    let without v = List.filter (fun (k, _) -> k <> v) sub in
     match p with
     | Skip -> Skip
-    | Op o -> Op (op o)
+    | Op (Parity (v, n, mask, bs, d, bits)) ->
+        let inner e = fold (subst_idx (without v) e) in
+        Op (Parity (v, s n, inner mask, List.map (map_band inner) bs, b d, s bits))
+    | Op o -> Op (map_op ~s ~q:(map_qubit s) ~b o)
     | Seq _ -> seq_all (List.rev (List.rev_map (subst_prog sub) (items p)))
-    | For (v, lo, hi, body) -> For (v, s lo, s hi, subst_prog (List.filter (fun (k, _) -> k <> v) sub) body)
+    | For (v, lo, hi, body) -> For (v, s lo, s hi, subst_prog (without v) body)
     | Guard (bs, body) -> Guard (List.map b bs, subst_prog sub body)
     | GuardNot (bs, body) -> GuardNot (List.map b bs, subst_prog sub body)
     | Call (name, args) -> Call (name, List.map s args)
@@ -138,34 +108,9 @@ let rec rename_groups (f : string -> string) (p : prog) : prog =
     in
     if env = [] then e else fold (subst_idx env e)
   in
-  let q = function
-    | QG (g, e) -> QG (f g, base e)
-    | QD e -> QD (base e)
-    | QA e -> QA (base e)
-    | QP e -> QP (base e)
-  in
-  let b = function
-    | BI (g, lo, n) -> BI (f g, base lo, base n)
-    | BQ (k, lo, n) -> BQ (k, base lo, base n)
-    | BA (k, lo, n) -> BA (k, base lo, base n)
-    | BS (r, i) -> BS (r, base i)
-  in
-  let op = function
-    | G1 (g, x) -> G1 (g, q x)
-    | G2 (g, x, y) -> G2 (g, q x, q y)
-    | Meas (bs, x, r) -> Meas (bs, q x, b r)
-    | Decode (r, bs, h) -> Decode (r, List.map b bs, h)
-    | Frame (bs, sites) -> Frame (List.map b bs, List.map (fun (x, a) -> (q x, a)) sites)
-    | Parity (v, n, mask, bs, d, bits) -> Parity (v, n, mask, List.map b bs, b d, bits)
-    | Magic (k, out, work) -> Magic (k, List.map q out, List.map q work)
-    | Rotate (neg, e, mg, r, bits, sites) ->
-        Rotate (neg, e, mg, r, bits, List.map (fun (x, a) -> (q x, a)) sites)
-    | Req g -> Req (f g)
-    | Rel g -> Rel (f g)
-    | Route qs -> Route (List.map q qs)
-    | Premise (name, qs, bs) -> Premise (name, List.map q qs, List.map b bs)
-    | (ReqA _ | RelA _) as o -> o
-  in
+  let q = function QG (g, e) -> QG (f g, base e) | x -> map_qubit base x in
+  let b = function BI (g, lo, n) -> BI (f g, base lo, base n) | x -> map_band base x in
+  let op = function Req g -> Req (f g) | Rel g -> Rel (f g) | o -> map_op ~s:Fun.id ~q ~b o in
   match p with
   | Skip -> Skip
   | Op o -> Op (op o)
@@ -183,7 +128,6 @@ let defines (p : prog) : bool = fold_prog (fun acc -> function Def _ | IDef _ ->
 
 let rec unroll_small (p : prog) : prog =
   match p with
-  | Seq _ -> seq_all (List.rev (List.rev_map unroll_small (items p)))
   | For (v, lo, hi, body) -> (
       let body = unroll_small body in
       match fold (Sub (hi, lo)) with
@@ -191,10 +135,7 @@ let rec unroll_small (p : prog) : prog =
       | Lit n when n = 1 || (n <= unroll_limit && statements body <= unroll_body && not (defines body)) ->
           seq_all (List.init n (fun i -> subst_prog [ (v, fold (Add (lo, Lit i))) ] body))
       | _ -> For (v, lo, hi, body))
-  | Guard (bs, body) -> Guard (bs, unroll_small body)
-  | GuardNot (bs, body) -> GuardNot (bs, unroll_small body)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, unroll_small a)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies unroll_small p
 
 (* `empty-ranges`: a loop without a trip on any trip of the loops around it is dropped.  A loop of one trip is its body when it starts
    at an expression (a loop that counts down binds its index so) or when a bound inside reads its
@@ -209,7 +150,6 @@ let settled_loops (p : prog) : prog =
   (* [around]: the loops around a statement, the innermost first *)
   let rec go around p =
     match p with
-    | Seq _ -> seq_all (List.rev (List.rev_map (go around) (items p)))
     | For (v, lo, hi, body) -> (
         let trips = fold (Sub (hi, lo)) in
         let never_runs () =
@@ -221,10 +161,7 @@ let settled_loops (p : prog) : prog =
         | Lit _ -> For (v, lo, hi, go ((v, lo, hi) :: around) body)
         | _ when never_runs () -> Skip
         | _ -> For (v, lo, hi, go ((v, lo, hi) :: around) body))
-    | Guard (bs, body) -> Guard (bs, go around body)
-    | GuardNot (bs, body) -> GuardNot (bs, go around body)
-    | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, go around a)) arms)
-    | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+    | p -> map_bodies (go around) p
   in
   go [] p
 
@@ -262,14 +199,10 @@ let rec flat (x : idx) : idx =
 
 let rec monus_bounds (p : prog) : prog =
   match p with
-  | Seq _ -> seq_all (List.map monus_bounds (items p))
   | For (v, lo, hi, b) -> (
       let lo = fold (monus lo) and hi = fold (monus hi) in
       match fold (Sub (hi, lo)) with Lit 0 -> Skip | _ -> For (v, lo, hi, monus_bounds b))
-  | Guard (bs, b) -> Guard (bs, monus_bounds b)
-  | GuardNot (bs, b) -> GuardNot (bs, monus_bounds b)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, monus_bounds a)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies monus_bounds p
 
 let reset () =
   peel_counter := 0;

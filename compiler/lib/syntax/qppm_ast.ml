@@ -101,6 +101,22 @@ type ast =
 (** Right-nested sequencing. Mirrors `QParamPPMAST.seqAll`. *)
 let rec seq_all = function [] -> Nop | [ p ] -> p | p :: ps -> App (p, seq_all ps)
 
+(** [p] with [f] applied to each body directly inside it: both halves of a sequence, the body of a loop, a
+    guard or a placement, the two arms of a test. *)
+let map_bodies (f : ast -> ast) (p : ast) : ast =
+  match p with
+  | App (a, b) -> App (f a, f b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, f b)
+  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, f b)
+  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, f b)
+  | Ite (c, a, b) -> Ite (c, f a, f b)
+  | Cond (s, b) -> Cond (s, f b)
+  | CondNot (s, b) -> CondNot (s, f b)
+  | Embed (e, b) -> Embed (e, f b)
+  | Nop | Call _ | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _
+  | Rot _ ->
+      p
+
 (* The file. *)
 
 type gadget = { gname : string; gparams : string list; gbody : ast }

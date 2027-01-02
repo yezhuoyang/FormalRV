@@ -145,12 +145,7 @@ let rec map_lanc (f : idx -> idx option) (p : prog) : prog =
     | Transversal x -> Transversal { x with tblocks = t x.tblocks }
     | s -> s
   in
-  match p with
-  | Stmt s -> Stmt (st s)
-  | Seq (a, b) -> Seq (map_lanc f a, map_lanc f b)
-  | Guard (ss, b) -> Guard (ss, map_lanc f b)
-  | ForRange (x, lo, hi, b) -> ForRange (x, lo, hi, map_lanc f b)
-  | p -> p
+  match p with Stmt s -> Stmt (st s) | p -> map_bodies (map_lanc f) p
 
 let loop v l h items =
   match seq items with Skip -> Skip | b -> if h <= l then Skip else ForRange (v, Lit l, Lit h, b)

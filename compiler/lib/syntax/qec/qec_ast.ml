@@ -758,6 +758,15 @@ type prog =
           `CondFrame`/`CondMerge` already mean by carrying a list. *)
   | Guard of csel list * prog
 
+(** [p] with [f] applied to each body directly inside it: both halves of a sequence, the body of a loop or of
+    a guard. *)
+let map_bodies (f : prog -> prog) (p : prog) : prog =
+  match p with
+  | Seq (a, b) -> Seq (f a, f b)
+  | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, f body)
+  | Guard (sels, body) -> Guard (sels, f body)
+  | Skip | Stmt _ | Call _ -> p
+
 (** Syntax nodes — the size of the printed program, independent of every parameter. A `Call` is one node
     whatever the callee contains. *)
 let rec nodes : prog -> int = function

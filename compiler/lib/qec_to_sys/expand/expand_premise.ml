@@ -403,12 +403,7 @@ let lower_premise_calls ~(code : Code.block) ~(units : unit_ list) : unit_ list 
                 Op (Premise (name, sites, bands))
             | Some _, None -> refuse "premise call: `%s` (called in `%s`) is no unit" n caller.uname
             | None, _ -> p)
-        | Seq _ as p -> seq_all (List.map go (items p))
-        | For (v, lo, hi, b) -> For (v, lo, hi, go b)
-        | Guard (r, b) -> Guard (r, go b)
-        | GuardNot (r, b) -> GuardNot (r, go b)
-        | Cases (s, arms) -> Cases (s, List.map (fun (j, b) -> (j, go b)) arms)
-        | p -> p
+        | p -> map_bodies go p
       in
       { caller with ubody = go caller.ubody }
     in

@@ -229,16 +229,7 @@ let rewrite_file (f : qppm_file) : qppm_file * int =
         | _ -> None
     in
     go 7 items []
-  and inner = function
-    | ForRange (v, a, b, p) -> ForRange (v, a, b, walk p)
-    | ForRangeH (v, a, b, p) -> ForRangeH (v, a, b, walk p)
-    | ForRangeDown (v, a, p) -> ForRangeDown (v, a, walk p)
-    | Ite (g, a, b) -> Ite (g, walk a, walk b)
-    | Cond (s, p) -> Cond (s, walk p)
-    | CondNot (s, p) -> CondNot (s, walk p)
-    | Embed (e, p) -> Embed (e, walk p)
-    | x -> x
-  in
+  and inner = function p -> map_bodies walk p in
   let gadgets = List.map (fun (g : gadget) -> { g with gbody = walk g.gbody }) f.gadgets in
   let prog_body = Option.map walk f.prog_body in
   let added = List.map (fun m -> { gname = m.name; gparams = m.params; gbody = m.body }) !made in

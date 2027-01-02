@@ -213,15 +213,7 @@ let apply ?(bindings = []) ?(calls_only = false) source =
         in
         let rec rewrite = function
           | Call (name, args, placement) -> Call (name, keep name args, placement)
-          | App (a, b) -> App (rewrite a, rewrite b)
-          | Ite (p, a, b) -> Ite (p, rewrite a, rewrite b)
-          | ForRange (v, l, h, b) -> ForRange (v, l, h, rewrite b)
-          | ForRangeH (v, l, h, b) -> ForRangeH (v, l, h, rewrite b)
-          | ForRangeDown (v, h, b) -> ForRangeDown (v, h, rewrite b)
-          | Cond (s, b) -> Cond (s, rewrite b)
-          | CondNot (s, b) -> CondNot (s, rewrite b)
-          | Embed (e, b) -> Embed (e, rewrite b)
-          | p -> p
+          | p -> map_bodies rewrite p
         in
         let gadgets =
           List.map

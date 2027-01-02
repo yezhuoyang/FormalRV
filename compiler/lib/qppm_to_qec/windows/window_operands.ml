@@ -118,10 +118,8 @@ let rec rewrite_reads (old : band -> bool) next depth (p : prog) : prog =
         | s -> s
       in
       Stmt (map_factor_sels selectors s)
-  | Seq (a, b) -> Seq (rewrite_reads old next depth a, rewrite_reads old next depth b)
-  | ForRange (x, l, h, b) -> ForRange (x, l, h, rewrite_reads old next depth b)
   | Guard (ss, b) -> Guard (List.map (rewrite_sel old next depth) ss, rewrite_reads old next depth b)
-  | p -> p
+  | p -> map_bodies (rewrite_reads old next depth) p
 
 let rec flatten (p : prog) : prog list =
   match p with Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
