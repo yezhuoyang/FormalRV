@@ -20,7 +20,7 @@ let rec names p =
   | App (a, b) | Ite (_, a, b) -> names a @ names b
   | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) -> v :: (expr_names lo @ expr_names hi @ names b)
   | ForRangeDown (v, hi, b) -> v :: (expr_names hi @ names b)
-  | Cond (_, b) | Embed (_, b) -> names b
+  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> names b
   | Call (name, _, _) -> [ name ]
   | _ -> []
 
@@ -49,7 +49,7 @@ let normalize (f : qppm_file) : qppm_file =
         | _ -> [])
     | App (a, b) | Ite (_, a, b) -> changed a @ changed b
     | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> v :: changed b
-    | Cond (_, b) | Embed (_, b) -> changed b
+    | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> changed b
     | _ -> []
   in
   let changes =

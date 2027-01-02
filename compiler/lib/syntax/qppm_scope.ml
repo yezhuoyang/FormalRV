@@ -38,7 +38,7 @@ let rec free bound p =
   | App (a, b) | Ite (_, a, b) -> free bound a @ free bound b
   | ForRange (v, lo, hi, b) | ForRangeH (v, lo, hi, b) -> expr bound lo @ expr bound hi @ free (v :: bound) b
   | ForRangeDown (v, hi, b) -> expr bound hi @ free (v :: bound) b
-  | Cond (_, b) | Embed (_, b) -> free bound b
+  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> free bound b
   | ParityC (v, _, src, p, _) -> (
       let inner = v :: bound in
       expr inner src.cidx
@@ -50,7 +50,7 @@ let rec body scope = function
       if List.mem v scope then Some v else body (v :: scope) b
   | App (a, b) | Ite (_, a, b) -> (
       match body scope a with Some _ as failure -> failure | None -> body scope b)
-  | Cond (_, b) | Embed (_, b) -> body scope b
+  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> body scope b
   | ParityC (v, _, _, _, _) -> if List.mem v scope then Some v else None
   | _ -> None
 
