@@ -247,6 +247,9 @@ let refused =
     ("a tab", "program[q: 1]:\n\tX(0) #!\n", "tab");
     ("a line between two indentations", "program[q: 1]:\n    X(0)\n  X(0) #!\n", "indent");
     ("no colon", "program[q: 1] #!\n  X(0)\n", ":");
+    ( "parameters on a second line",
+      "params a,\n  b #!\nprogram[q: 1]:\n  X(0)\n",
+      "begin this line with `params` too" );
     ("an empty block", "program[q: 1]:\n  for 0 <= i < 1:\n  X(0)\n", "no statements");
     ("a program without statements", "program[q: 1]:\n", "no statements");
     ("an open parenthesis", "program[q: 1]:\n  X((0) #!\n", "never closed");

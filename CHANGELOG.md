@@ -105,6 +105,11 @@ Changes since revision `93a7ef66f`, which the paper cites.
 
 ### Fixed
 
+- Compiler: the code `surface` is refused above distance 201, where a compile did not end, and so is a rotation finer
+  than `pi/2^64`, which the resource VM refused with the name of an internal table.
+- Compiler: the names of a `params` line stand on that line. The compiler took more names from the next line, which Lean
+  did not read.
+- Python: an unknown name is answered with one suggestion, where newer versions of Python added a second one.
 - Python: an interrupt ends a compile or a Lean check at once, on Windows too. There, Lean stayed in memory for ever when
   the kernel was restarted during a check; now it ends.
 - The compiler accepts a program whose number of qubits is a sum with a size, such as `2*n + 1`.

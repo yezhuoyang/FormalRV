@@ -467,12 +467,18 @@ let parse_lines (lines : line list) : prog_file =
             if depth <= 0 then j + 1 else closing depth (j + 1)
         in
         let next = end_of_block (if word l = "machine" then closing 0 i else i + 1) in
-        let block () =
-          declaration (List.filter (fun l -> not (is_blank l)) (Array.to_list (Array.sub lines i (next - i))))
+        let written =
+          List.filter (fun l -> not (is_blank l)) (Array.to_list (Array.sub lines i (next - i)))
         in
+        let block () = declaration written in
         match word l with
         | "params" ->
             header ();
+            (* as Lean and the later layers read it *)
+            Option.iter
+              (fun l ->
+                fail l "the parameters of one `params` stand on its line: begin this line with `params` too")
+              (List.nth_opt written 1);
             let c = block () in
             skip c;
             let names =

@@ -129,6 +129,11 @@ let () =
   check "the declared code resolves before the registry"
     (Code.resolve ~declared:src.Qppm_ast.codes_decl "FiveQubit" 3 == List.hd src.Qppm_ast.codes_decl);
   check "the registry still resolves the built-in name" (Code.resolve "fivequbit" 3 = five);
+  (match Code.resolve "surface" 1000000 with
+  | exception Failure why ->
+      check "a distance without end is refused with the largest one"
+        (contains why "the largest distance is 201")
+  | _ -> fail "a distance without end was accepted");
   (match Code.resolve ~declared:src.Qppm_ast.codes_decl "FiveQubit" 5 with
   | _ -> fail "a distance disagreeing with the declared triple was accepted"
   | exception Failure _ -> incr checked);

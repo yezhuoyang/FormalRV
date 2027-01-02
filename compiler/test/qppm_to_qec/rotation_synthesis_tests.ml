@@ -97,9 +97,10 @@ let case name text =
       Printf.printf "%s: %d requests, %d axis shapes, %d item gadgets\n" name rep.requests rep.shapes
         rep.items
 
-let refused name text =
+let refused name reason text =
   match Rotation_synthesis.apply (Qppm_parse.parse_file text) with
-  | exception Rotation_synthesis.Unsupported m -> Printf.printf "%s refused: %s\n" name m
+  | exception Rotation_synthesis.Unsupported m ->
+      check (name ^ " refused: " ^ m) (Test_support.contains m reason)
   | _ -> check (name ^ " should be refused") false
 
 let () =
@@ -124,11 +125,15 @@ gadget g(n):
 program[q: n, c: 1]:
   g(n) @ id()
 |};
-  refused "ancilla factor"
+  refused "ancilla factor" "about an ancilla factor"
     {|program[q: 1, c: 1]:
   ppmrot(pi/2^5) Z anc[0] with 1 magic states anc[0,1) c[0,1)
 |};
-  refused "name clash"
+  refused "depth past the tables" "pi/2^65 is too fine: the finest is pi/2^64"
+    {|program[q: 1, c: 1]:
+  ppmrot(pi/2^65) Z q[0] with 1 magic states anc[0,1) c[0,1)
+|};
+  refused "name clash" "already declares a gadget named `synthItemZ6`"
     {|gadget synthItemZ6(w0):
   frame Z q[w0]
 program[q: 1, c: 1]:
