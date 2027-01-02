@@ -4,7 +4,6 @@ open Gexpr
 module S = Sys_ast
 open Canonical_keys
 open Operation_keys
-open Scope_order
 open Trip_proofs
 open Trip_times
 
@@ -163,7 +162,7 @@ let access_at (r : reader) (inner : string list) (space : string) (e : idx) (len
   let linear =
     {
       space;
-      key = space ^ ":" ^ String.concat "+" (List.map (fun (x, k) -> string_of_int k ^ "*" ^ x) rest);
+      key = Accessed_cells.name space rest;
       rest;
       coef = coef v;
       sym_coef;
@@ -196,26 +195,18 @@ let access_at (r : reader) (inner : string list) (space : string) (e : idx) (len
         { linear with exact = false }
 
 let of_site (r : reader) (inner : string list) (st : S.site) : access =
-  let space = match st.S.sreg with S.RData -> "data" | _ -> "ancilla" in
   let len =
-    match st.S.shi with
-    | None -> 1
-    | Some h -> (
-        match Exact_forms.lit_diff h st.S.sidx with
-        | Some d -> d + 1
-        | None ->
-            fail r (Printf.sprintf "a symbolic length `%s - %s`" (pp h) (pp st.S.sidx));
-            1)
+    match Accessed_cells.site_length st with
+    | Some n -> n
+    | None ->
+        let last = Option.value ~default:st.S.sidx st.S.shi in
+        fail r (Printf.sprintf "a symbolic length `%s - %s`" (pp last) (pp st.S.sidx));
+        1
   in
-  access_at r inner space st.S.sidx len true
+  access_at r inner (Accessed_cells.space_of_site st) st.S.sidx len true
 
 let of_records (r : reader) (inner : string list) (writes : bool) (bd : S.rec_band) : access =
-  let space =
-    match bd.S.rreg with
-    | S.CSyn -> "syndrome"
-    | S.CRec -> "c"
-    | S.CSrc r -> "source " ^ Qppm_ast.creg_pretty r
-  in
+  let space = Accessed_cells.space_of_records bd in
   let len = fold bd.S.rlen in
   (* a length written hi + 1 - lo: its literal difference *)
   match match len with Lit n -> Some n | Sub (a, b) -> Exact_forms.lit_diff a b | _ -> None with
@@ -225,11 +216,6 @@ let of_records (r : reader) (inner : string list) (writes : bool) (bd : S.rec_ba
       access_at r inner space bd.S.rbase 0 writes
 
 let of_op (r : reader) (inner : string list) (o : S.op) : item =
-  let writes_its_reads =
-    match o.S.kind with
-    | S.DecodeSyndrome _ | S.DecodeSyndromeInput _ | S.DecodeSyndromeStreamed _ -> true
-    | _ -> false
-  in
   {
     label = Sys_lines.op_line o;
     starts = fold o.S.at;
@@ -237,7 +223,7 @@ let of_op (r : reader) (inner : string list) (o : S.op) : item =
     accesses =
       List.map (of_site r inner) (S.held_sites o @ o.S.work)
       @ List.map (of_records r inner true) o.S.writes
-      @ List.map (of_records r inner writes_its_reads) o.S.reads;
+      @ List.map (of_records r inner (Accessed_cells.writes_its_reads o)) o.S.reads;
   }
 
 (* a call: from its time over the span it charges, on its callee's footprint (every entry written:
@@ -245,14 +231,14 @@ let of_op (r : reader) (inner : string list) (o : S.op) : item =
 let of_call (r : reader) (inner : string list) (n : string) (args : idx list) (at : idx) : item list =
   let footprint =
     Option.bind (call_span n args) (fun (g, bind, span) ->
-        Option.map (fun fps -> (fps, bind, span)) (footprint_of g))
+        Option.map (fun fps -> (fps, bind, span)) (Call_footprints.of_gadget g))
   in
   match footprint with
   | None ->
       fail r "a callee without a footprint";
       []
   | Some (fps, bind, span) ->
-      let cells (space, formal, first, past) =
+      let cells { Call_footprints.space; formal; first; past } =
         match List.assoc_opt formal bind with
         | Some base ->
             Some

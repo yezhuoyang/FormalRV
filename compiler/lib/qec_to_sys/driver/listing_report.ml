@@ -36,16 +36,12 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
         (Gexpr.pp (Data_register.width i.lqec))
   | exception Listing_walk.Refusal m -> own_check "L1 (listing header)" "%s" m);
   (* the operations' durations: C6's dependence check runs inside K6 *)
-  let dur = Scope_order.durations_of i.lmachine in
-  Scope_order.c6_durations := Some dur;
+  let dur = Operation_durations.on_machine i.lmachine in
+  Operation_durations.charged := Some dur;
   (* the callees' footprints, for a loop of calls as one item *)
-  Scope_order.c6_gadgets := file.Sys_ast.gadgets;
-  Hashtbl.reset Scope_order.c6_footprints;
+  Call_footprints.read_listing file.Sys_ast.gadgets;
   Hashtbl.reset Serial_loops.fits;
-  let rep = Kept_schedule.c6_report in
-  rep.Scope_order.ordered <- 0;
-  rep.Scope_order.not_compared <- 0;
-  rep.Scope_order.c6_open <- [];
+  Order_report.reset ();
   (* K6 again, on this listing, when the allocated units were kept *)
   List.iter
     (fun (u : unit_) ->
@@ -105,8 +101,8 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
        else
          [
            Printf.sprintf "C6 dependences (within scopes): %d orderings proved, %d not compared, %d violated"
-             rep.Scope_order.ordered rep.Scope_order.not_compared
-             (List.length rep.Scope_order.c6_open);
+             Order_report.current.ordered Order_report.current.not_compared
+             (List.length Order_report.current.violations);
          ])
     @ [
         Printf.sprintf

@@ -29,7 +29,7 @@
 211 compiler/lib/qec_admission/seam_surgery.ml bus
 190 compiler/lib/qec_admission/text/qec_text_input.ml parse
 305 compiler/lib/qec_to_sys/driver/contract_derivation.ml derive
-291 compiler/lib/qec_to_sys/driver/listing_report.ml listing_report
+287 compiler/lib/qec_to_sys/driver/listing_report.ml listing_report
 234 compiler/lib/qec_to_sys/expand/expand_extract.ml expand_extract
 228 compiler/lib/qec_to_sys/expand/expand_extract.ml expand_extract_multi
 171 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_extract
@@ -48,8 +48,6 @@
 166 compiler/lib/qec_to_sys/expand/round_helpers.ml round_helper
 154 compiler/lib/qec_to_sys/expand/sysc_expand.ml qec_extents
 363 compiler/lib/qec_to_sys/factory_rate.ml evaluate
-225 compiler/lib/qec_to_sys/keep/kept_schedule.ml k6_scope
-376 compiler/lib/qec_to_sys/keep/scope_order.ml c6_order
 197 compiler/lib/qec_to_sys/listing/fan_helper_check.ml check_dispatch
 170 compiler/lib/qec_to_sys/listing/fan_helper_check.ml check_fan_callers
 275 compiler/lib/qec_to_sys/listing/record_discipline.ml records
@@ -103,5 +101,5 @@
 189 compiler/lib/syntax/qppm_parse.ml parse_file
 298 compiler/lib/syntax/sys/sys_render.ml render_with_current_cache
 252 compiler/lib/sys_to_stim/program_harness.ml build
-584 compiler/tools/sysc_listing_replay.ml ()
+578 compiler/tools/sysc_listing_replay.ml ()
 171 ftq_vm/ocaml/verdict_json.ml parse_json

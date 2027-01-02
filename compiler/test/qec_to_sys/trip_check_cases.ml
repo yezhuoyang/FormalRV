@@ -24,12 +24,11 @@ let check label ok =
     exit 1)
 
 let machine = Sysc_machine.of_text Pipeline_fixture.machine_text
-let dur = Scope_order.durations_of machine
+let dur = Operation_durations.on_machine machine
 
 (* the check on one hand-written body; the units it may call are [gadgets] *)
 let trips ?(gadgets = []) (body : S.prog) : Trip_order.report =
-  Scope_order.c6_gadgets := gadgets;
-  Hashtbl.reset Scope_order.c6_footprints;
+  Call_footprints.read_listing gadgets;
   let rep = Trip_order.report () in
   Gexpr.with_physical_fold_cache (fun () -> Trip_order.c6_trips ~dur rep "cases" body);
   rep

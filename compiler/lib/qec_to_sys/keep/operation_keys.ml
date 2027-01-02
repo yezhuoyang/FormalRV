@@ -21,9 +21,12 @@ let bkey = function
 let axis = S.paxis_pretty
 let basis = S.basis_pretty
 
-let request_key (base : idx) (n : idx) : string =
-  let s = S.site_block S.RAnc base n in
-  "request:ancilla:" ^ ck s.S.sidx ^ ":" ^ (match s.S.shi with Some h -> ck h | None -> "") ^ "+" ^ ck n
+(* A block of [n] ancillas of a listing. *)
+let block_key (s : S.site) (n : idx) : string =
+  "ancilla:" ^ ck s.S.sidx ^ ":" ^ (match s.S.shi with Some h -> ck h | None -> "") ^ "+" ^ ck n
+
+let site_request_key (s : S.site) (n : idx) : string = "request:" ^ block_key s n
+let request_key (base : idx) (n : idx) : string = site_request_key (S.site_block S.RAnc base n) n
 
 (* `monus-keys`: a magic request's first qubit is keyed after rewriting truncated subtractions to one form,
    (a - b) - c = a - (b + c) and (x + m) - (y + n) = (x + (m - k)) - (y + (n - k)) with k = min(m, n), both exact
@@ -67,11 +70,7 @@ let asc_key (o : op) : string option =
   | Route qs -> Some ("route:" ^ String.concat "," (List.map qkey qs))
   | RelA (b, n, _) ->
       (* through the listing's own block operand (its endpoints encode an empty block) *)
-      let s = S.site_block S.RAnc b n in
-      Some
-        ("release:ancilla:" ^ ck s.S.sidx ^ ":"
-        ^ (match s.S.shi with Some h -> ck h | None -> "")
-        ^ "+" ^ ck n)
+      Some ("release:" ^ block_key (S.site_block S.RAnc b n) n)
   | Decode (r, bs, _) -> Some ("decode:" ^ ck r ^ ":" ^ String.concat "," (List.map bkey bs))
   | Frame (bs, ss) ->
       Some
@@ -227,11 +226,7 @@ let listing_key (o : S.op) : string option =
       | [ w ] -> Some ("m:" ^ basis b ^ ":" ^ site_key q ^ "->" ^ band_key w)
       | _ -> changed "a listing measurement writes %d bands" (List.length o.S.writes))
   | S.Route, qs -> Some ("route:" ^ String.concat "," (List.map site_key qs))
-  | S.ReleaseAncilla n, [ s ] ->
-      Some
-        ("release:ancilla:" ^ ck s.S.sidx ^ ":"
-        ^ (match s.S.shi with Some h -> ck h | None -> "")
-        ^ "+" ^ ck n)
+  | S.ReleaseAncilla n, [ s ] -> Some ("release:" ^ block_key s n)
   | (S.DecodeSyndrome r | S.DecodeSyndromeInput (r, _) | S.DecodeSyndromeStreamed (r, _, _)), [] ->
       Some ("decode:" ^ ck r ^ ":" ^ String.concat "," (List.map band_key o.S.reads))
   | (S.PauliFrameUpdate | S.PauliFrameTable), ss ->
@@ -310,6 +305,19 @@ let batch_of (base : idx) (count : idx) ((v, trips, amount, first) : string * id
   | _ -> false
 
 let presence (e : idx) : idx option = match fold e with Sub (Lit 1, Sub (Lit 1, x)) -> Some x | _ -> None
+
+(* Two loops from 0 over exclusive presences `[x >= 1]` and `[x = 0]`, which a listing may merge into one dispatch
+   on `[x >= 1]`: that presence, and the index and body of the loop over it, then of the other. *)
+let exclusive_presences (a : prog) (b : prog) : (idx * (string * prog) * (string * prog)) option =
+  match (a, b) with
+  | For (v1, lo1, hi1, body1), For (v2, lo2, hi2, body2) when fold lo1 = Lit 0 && fold lo2 = Lit 0 -> (
+      match (presence hi1, presence hi2) with
+      | Some x1, Some x2 when fold x1 = fold (Sub (Lit 1, x2)) -> Some (hi2, (v2, body2), (v1, body1))
+      | Some x1, Some x2 when fold x2 = fold (Sub (Lit 1, x1)) -> Some (hi1, (v1, body1), (v2, body2))
+      | _ -> None)
+  | _ -> None
+
+let at_trip_0 ((v, body) : string * prog) : prog = Unit_rewrites.subst_prog [ (v, Lit 0) ] body
 
 let call_key (n : string) (args : idx list) : string =
   "call:" ^ n ^ ":" ^ String.concat "," (List.map ck args)

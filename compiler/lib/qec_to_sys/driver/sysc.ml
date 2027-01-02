@@ -89,7 +89,7 @@ let compile_once ({ machine; keep_ir; derive; f; machine_inputs; listing_checks;
   Schedule_options.set job;
   Contract_profiles.set job placed;
   (* K6 below checks C6's dependences too, with the operations' durations on this machine *)
-  Scope_order.c6_durations := Some (Scope_order.durations_of machine);
+  Operation_durations.charged := Some (Operation_durations.on_machine machine);
   let alone = Lone_helper.compile job (Lone_helper.no_answers ()) ~budget in
   Background_reserve.set job ~alone;
   Background_reserve.set_margin job;
