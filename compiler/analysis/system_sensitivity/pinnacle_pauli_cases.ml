@@ -547,7 +547,7 @@ let () =
         Sysc.reset_pass_state ();
         let routed = Sysc_syscall.unit_ ~limit:2 u in
         Sysc_check.syscalls routed;
-        require "whole Jones physical groups satisfy existing C4 bounds" (Sysc_check.group_bounds routed = []);
+        require "whole Jones physical groups satisfy existing C4 bounds" (Group_bounds.unproved routed = []);
         let allocated = Sysc_alloc.file ~qec_syn:(Gexpr.Lit 0) ~qec_rec:(Gexpr.Lit 0) [ routed ] in
         let asc = List.hd allocated.aunits in
         require "P5 removes all virtual group definitions"
@@ -737,7 +737,7 @@ let () =
     List.iter
       (fun u ->
         Sysc_check.syscalls u;
-        require "symbolic component C4 group bounds" (Sysc_check.group_bounds u = []))
+        require "symbolic component C4 group bounds" (Group_bounds.unproved u = []))
       routed;
     let allocated = Sysc_alloc.file ~qec_syn:(Lit 0) ~qec_rec:(Lit 0) routed in
     require "P5 retains the actual full source loop"

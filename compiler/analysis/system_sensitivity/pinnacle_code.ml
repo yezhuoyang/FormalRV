@@ -909,7 +909,7 @@ let schedule_physical_unit ~machine ~data_qubits u =
 
   let routed = Sysc_syscall.unit_ ~limit:(Sysc_syscall.route_limit machine) u in
   Sysc_check.syscalls routed;
-  if Sysc_check.group_bounds routed <> [] then invalid_arg "Pinnacle extraction group bounds";
+  if Group_bounds.unproved routed <> [] then invalid_arg "Pinnacle extraction group bounds";
   let placed = Sysc_alloc.file ~qec_syn:(Gexpr.Lit 0) ~qec_rec:(Gexpr.Lit 0) [ routed ] in
   let batch_limit =
     match

@@ -1,4 +1,4 @@
-(* `frame-order` (staged option) and its check C4c (Sysc_check.record_frames, frame_cursors).
+(* `frame-order` (staged option) and its check C4c (Frame_extents, Frame_cursors).
 
    A unit's records are in two frames: the `.qec` frame (the records the `.qec` names) and the
    invented frame (the records the compiler adds: a merge's joint outcome, a split's).  P5 puts
@@ -103,26 +103,23 @@ let qsyn = Expand_env.qec_syn_frame
 and qrec = Expand_env.qec_rec_frame
 
 let frames ?(requires = fun _ -> None) extents units =
-  Sysc_check.record_frames ~extents ~requires
+  Frame_extents.check ~extents ~requires
     ~decide:(fun e -> Unit_rewrites.decide_presences e)
     ~round_helper:Expand_env.is_round_helper
     ~base_var:(fun v -> if Expand_env.is_base_var v then Some (Expand_env.group_of_base_var v) else None)
     ~syn_frame:qsyn ~rec_frame:qrec units
 
 (* [want]: the unit bands, the frames handed on, the bands through a formal, the bands in a group *)
-let proved label want (r : Sysc_check.record_frames) =
-  let bad = r.Sysc_check.rf_unproved in
-  let have =
-    (r.Sysc_check.rf_bands, r.Sysc_check.rf_frames, r.Sysc_check.rf_through, r.Sysc_check.rf_hosted)
-  in
+let proved label want (r : Frame_extents.t) =
+  let bad = r.unproved in
+  let have = (r.bands, r.frames, r.through, r.hosted) in
   check (Printf.sprintf "%s: proved (%s)" label (String.concat "; " bad)) (bad = []);
   check
-    (Printf.sprintf "%s: counts (have %d, %d, %d, %d)" label r.Sysc_check.rf_bands r.Sysc_check.rf_frames
-       r.Sysc_check.rf_through r.Sysc_check.rf_hosted)
+    (Printf.sprintf "%s: counts (have %d, %d, %d, %d)" label r.bands r.frames r.through r.hosted)
     (have = want)
 
-let refused label needle (r : Sysc_check.record_frames) =
-  let bad = r.Sysc_check.rf_unproved in
+let refused label needle (r : Frame_extents.t) =
+  let bad = r.unproved in
   check (label ^ ": refused") (bad <> []);
   check
     (Printf.sprintf "%s: the refusal names it (%s)" label (String.concat "; " bad))
@@ -229,7 +226,7 @@ let () =
     if name = "g" then Some [ "k"; qsyn; qrec; Sysc_alloc.frame_is; Sysc_alloc.frame_ic ] else None
   in
   let cursors ?(program_hosts = false) (u : unit_) =
-    Sysc_check.frame_cursors ~formals:fs ~extents
+    Frame_cursors.check ~formals:fs ~extents
       ~requires:(fun _ -> None)
       ~syn_frame:qsyn ~rec_frame:qrec ~inv_syn:Sysc_alloc.frame_is ~inv_rec:Sysc_alloc.frame_ic
       ~bases:(if u.uprogram then (Lit 9, Lit 8) else (Var Sysc_alloc.frame_is, Var Sysc_alloc.frame_ic))

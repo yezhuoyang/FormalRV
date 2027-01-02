@@ -43,7 +43,7 @@ let placed ({ maintain; _ } as job : t) (answers : answers) (u : unit_) : unit_ 
   let arg = if Syscall_stage.local_rounds job u = None then "" else "local rounds" in
   checked_once answers.c4 ~arg u (fun u ->
       Syscall_stage.check job u;
-      Syscall_stage.check_bounds (Sysc_check.group_bounds u));
+      Syscall_stage.check_bounds (Group_bounds.unproved u));
   (* P5 resets its table of self-recursive units; the program's are kept *)
   let saved = Hashtbl.copy Sysc_alloc.recursions in
   let placed =

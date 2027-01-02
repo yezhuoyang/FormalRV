@@ -31,7 +31,7 @@ let geq_by_memo ~(extra : form list) (sa : string) (ca : int) (sb : string) (cb 
       Hashtbl.replace geq_memo key x;
       x
 
-(* `frame-order` (staged option; the check is C4c, Sysc_check.record_frames and frame_cursors).
+(* `frame-order` (staged option; the check is C4c, Frame_extents and Frame_cursors).
    A unit's records are in two frames: the `.qec` frame (a record the `.qec` names, at the frame's
    formal plus the `.qec`'s own offset) and the invented frame (a record the compiler added, at the
    invented frame's formal plus a cursor).  P5 puts the program's invented frames at the extents of

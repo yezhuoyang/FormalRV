@@ -70,7 +70,7 @@ let compile_once ({ machine; keep_ir; derive; f; machine_inputs; listing_checks;
   let cover_roles = Syscall_stage.cover_roles job vsc and units_checked = List.length vsc in
   (* P2's helper table is not needed past C2 *)
   Hashtbl.reset Expand_env.dispatch_units;
-  let bounds = timed "C4 group bounds" (fun () -> List.concat_map Sysc_check.group_bounds vsc) in
+  let bounds = timed "C4 group bounds" (fun () -> List.concat_map Group_bounds.unproved vsc) in
   Syscall_stage.check_bounds bounds;
   let records = Frame_facts.records job vsc in
   let al = Allocation_stage.allocate job records vsc and checkpoints = Checkpoints.make job in
