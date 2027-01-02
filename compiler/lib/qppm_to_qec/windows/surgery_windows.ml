@@ -272,7 +272,7 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ())
                  ("condition "
                  ^ match p with PIsZero e | PNonzero e | PTestBit (e, _) -> pp (fold (subst_idx env e))))
               (add (body env loop x) (body env loop y)))
-    | Cond (_, x) | Embed (_, x) -> body env loop x
+    | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> body env loop x
     | ForRange (v, lo, hi, x) | ForRangeH (v, lo, hi, x) -> for_loop env v lo hi x
     | ForRangeDown (v, hi, x) -> for_loop env v (Lit 0) hi x
     | Call (callee, args, _) -> (
@@ -333,14 +333,9 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ())
         in
         List.fold_left (fun acc c -> add acc (child c)) own (children x)
     | _ -> unresolved ("loop over " ^ v ^ " with bounds not literal: " ^ pp (fold (subst_idx env hi)))
-  and own_part b =
-    match b with
+  and own_part = function
     | Call _ | ForRange _ | ForRangeH _ | ForRangeDown _ -> Nop
-    | App (x, y) -> App (own_part x, own_part y)
-    | Ite (p, x, y) -> Ite (p, own_part x, own_part y)
-    | Cond (c, x) -> Cond (c, own_part x)
-    | Embed (e, x) -> Embed (e, own_part x)
-    | leaf -> leaf
+    | b -> map_bodies own_part b
   and children b =
     match b with
     | Call _ | ForRange _ | ForRangeH _ | ForRangeDown _ -> [ b ]
@@ -348,6 +343,7 @@ let census ?complete ?only ?(on_unresolved : string -> unit = fun _ -> ())
     | Ite (p, x, y) ->
         List.map (fun c -> Ite (p, c, Nop)) (children x) @ List.map (fun c -> Ite (p, Nop, c)) (children y)
     | Cond (c, x) -> List.map (fun y -> Cond (c, y)) (children x)
+    | CondNot (c, x) -> List.map (fun y -> CondNot (c, y)) (children x)
     | Embed (e, x) -> List.map (fun y -> Embed (e, y)) (children x)
     | _ -> []
   in

@@ -163,17 +163,11 @@ let check_trip a b body =
   if List.exists (fun r -> List.exists (fun (w, _) -> w = r) t.written) t.foreign then
     fail "a trip reads a record of a register the grid writes, not its own";
   (* A parity step's family is read from a register the nest must not write. *)
-  let rec families = function
-    | App (x, y) | Ite (_, x, y) ->
-        families x;
-        families y
-    | Cond (_, x) -> families x
-    | ParityC (_, _, src, _, _) ->
-        if List.exists (fun (r, _) -> r = src.creg) t.written then
-          fail "a record parity reads a register the grid writes"
-    | _ -> ()
+  let reads_written = function
+    | ParityC (_, _, src, _, _) -> List.exists (fun (r, _) -> r = src.creg) t.written
+    | _ -> false
   in
-  families body
+  if exists reads_written body then fail "a record parity reads a register the grid writes"
 
 (* The rewrite. *)
 
@@ -216,14 +210,7 @@ let rec walk rep gname p =
       | exception Unsupported why ->
           rep.skipped <- (gname, why) :: rep.skipped;
           ForRange (a, lo_a, hi_a, ForRange (b, lo_b, hi_b, w body)))
-  | App (x, y) -> App (w x, w y)
-  | ForRange (v, lo, hi, x) -> ForRange (v, lo, hi, w x)
-  | ForRangeH (v, lo, hi, x) -> ForRangeH (v, lo, hi, w x)
-  | ForRangeDown (v, hi, x) -> ForRangeDown (v, hi, w x)
-  | Ite (pr, x, y) -> Ite (pr, w x, w y)
-  | Cond (c, x) -> Cond (c, w x)
-  | Embed (e, x) -> Embed (e, w x)
-  | _ -> p
+  | _ -> map_bodies w p
 
 let apply (f : qppm_file) : qppm_file * report =
   let rep = { grids = 0; skipped = [] } in

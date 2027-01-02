@@ -9,7 +9,7 @@
   record_traces recursive_replay recursive_stub refusal_messages requires_renames reset_read_check_tests
   reset_read_linear rotation_resources rotation_synthesis_tests scoped_parents semiclassical_readout_tests
   source_passes spacelike_bridge spacelike_transversal specialize_requires split_conditions_tests
-  split_residues_tests surgery_generator_tests surgery_semantics table_guard_release toggle_fold_tests
+  negated_guards_tests split_residues_tests surgery_generator_tests surgery_semantics table_guard_release toggle_fold_tests
   transversal_cx_chain transversal_gates uniform_fixups)
  (modules :standard \
   binder_scope call_export_capture call_loop_guard carry_fold_tests check_requires_tool
