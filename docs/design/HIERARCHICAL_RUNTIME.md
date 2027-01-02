@@ -113,7 +113,7 @@ A cut into units must not lose a dependency. Three rules see to this:
   named relative to the trip, after a check over the whole plan that no two names stand for the same record
   (`Source_cells.verify_cells`).
 - **Everything cut out from under a guard waits for the guard's records.** The guard becomes a unit of its
-  own. A unit under the guard that writes a record the guard reads is refused (`Longest_path.guard_writes`).
+  own. A unit under the guard that writes a record the guard reads is refused (`Guard_writes.find`).
 - **A gadget that calls itself.** Each call has its own frame of records. A record used on both sides of the
   inner call, at least once as a write, is refused (`Frame_checks.check_frames`). The gadget must then stay
   one unit.

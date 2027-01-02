@@ -1,15 +1,7 @@
-(* The longest path, a plan: records that order nothing, what a plan touches, and the frames of its calls. *)
+(* The longest path, a plan: the records that order nothing, and the frames of its calls. *)
 
 open Gap_floor
 open Unit_forms
-
-(* Plans are DAGs: a node is identified physically. *)
-module Node_key = Hashtbl.Make (struct
-  type t = Walk_costs.execution_plan
-
-  let equal = ( == )
-  let hash = Hashtbl.hash
-end)
 
 let iter_ids f (i : instance) =
   Array.iter f i.records;
@@ -132,87 +124,6 @@ let compact lp =
       | Some k when Array.exists not k -> Some { i with records = pick k i.records }
       | _ -> Some i)
     lp.instances
-
-(* The program wires and the records a plan touches, sorted, each instance
-   and each shared call read once (only shared calls are shared nodes). A
-   shared call contributes the records that outlive it: a record of the frame
-   of a gadget called inside dies with that call. [shared] holds, per shared
-   call, its wires and the records that outlive it, and [ints] counts the
-   entries' words, so that the walk can drop the table (a cache) past a budget. *)
-type contents_cache = { calls : (int, int array * int array) Hashtbl.t; mutable ints : int }
-
-let new_contents_cache () = { calls = Hashtbl.create 256; ints = 0 }
-
-let rec plan_contents lp shared (p : Walk_costs.execution_plan) =
-  let wires = Hashtbl.create 64 and recs = Hashtbl.create 64 in
-  let seen_inst = Hashtbl.create 64 and seen_shared = Hashtbl.create 16 in
-  let rec go (p : Walk_costs.execution_plan) =
-    match p with
-    | Plan_empty -> ()
-    | Plan_charges cs ->
-        List.iter
-          (fun (tag, n) ->
-            let iid = Z.to_int n in
-            if tag = Unit_keys.id_tag && not (Hashtbl.mem seen_inst iid) then begin
-              Hashtbl.add seen_inst iid ();
-              let inst = Hashtbl.find lp.instances iid in
-              Array.iter (fun w -> Hashtbl.replace wires w ()) inst.wires;
-              iter_ids (fun id -> if lp.record_kind.(id) <> k_dropped then Hashtbl.replace recs id ()) inst
-            end
-            else if tag = guard_tag then
-              (* the records of a guard are read by everything under it *)
-              iter_ids
-                (fun id -> if lp.record_kind.(id) <> k_dropped then Hashtbl.replace recs id ())
-                (Hashtbl.find lp.instances iid))
-          cs
-    | Plan_seq (a, b) | Plan_envelope (a, b) ->
-        go a;
-        go b
-    | Plan_repeat (_, b) -> go b
-    | Plan_shared (id, b) when not (Hashtbl.mem seen_shared id) ->
-        Hashtbl.add seen_shared id ();
-        let w, r = shared_contents lp shared id b in
-        Array.iter (fun x -> Hashtbl.replace wires x ()) w;
-        Array.iter (fun x -> Hashtbl.replace recs x ()) r
-    | Plan_shared _ -> ()
-    | Plan_parallel _ | Plan_parallel_repeat _ ->
-        fail "parallel plans are composed by their dependencies, not declared"
-  in
-  go p;
-  (* A body that touches a program cell moves Program_all's marks (its writes
-     raise them, its writes wait for them): Program_all is one of its records,
-     so a skipped cycle shifts it and a memoized result restores it. *)
-  if
-    lp.program_all >= 0
-    && lp.record_kind.(lp.program_all) <> k_dropped
-    && Hashtbl.fold (fun id () b -> b || program_cell lp id) recs false
-  then Hashtbl.replace recs lp.program_all ();
-  let sorted t =
-    let a = Array.of_seq (Hashtbl.to_seq_keys t) in
-    Array.sort Int.compare a;
-    a
-  in
-  (sorted wires, sorted recs)
-
-and shared_contents lp shared id b =
-  match Hashtbl.find_opt shared.calls id with
-  | Some s -> s
-  | None ->
-      let w, r = plan_contents lp shared b in
-      (* a cell of a relocated loop's frame lives to the end of its trip, past the call *)
-      let outlive =
-        List.filter
-          (fun x ->
-            let s = lp.record_scope.(x) in
-            s < 0 || Hashtbl.mem lp.loops s)
-          (Array.to_list r)
-      in
-      if List.exists (fun x -> lp.record_kind.(x) <> k_marks) outlive then
-        fail "a range outside a gadget's frame";
-      let s = (w, Array.of_list outlive) in
-      Hashtbl.add shared.calls id s;
-      shared.ints <- shared.ints + Array.length w + Array.length (snd s);
-      s
 
 (* The frames a call opens: those of the records its body's own units touch
    (a record of a gadget's frame is touched only by units of its calls). *)
