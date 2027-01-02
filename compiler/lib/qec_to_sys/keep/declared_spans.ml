@@ -27,7 +27,6 @@ open Canonical_keys
 open Operation_keys
 open Monotone
 open Serial_loops
-open Allocation_overlap
 open Presence_bounds
 
 let template_fit (v : string) (e : idx) (per : idx) (le_ : idx -> idx -> bool) : bool =
@@ -123,6 +122,9 @@ let closed_at_point (e : idx) (span : idx) : bool =
   in
   r
 
+(* the spans proved at the parameter point only (`Known_facts.point_env`) *)
+let proved_at_point = ref 0
+
 let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
     ?(at_call : string -> idx list -> Sysc_prove.ctx -> unit = fun _ _ _ -> ()) ?(check_ends = true)
     (rep : span_report) (name : string) (span : idx) (body : S.prog) : unit =
@@ -136,28 +138,23 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
   let arms_in : (idx * int) list ref = ref [] in
   (* the arms' facts as expressions `a >= b`, for `point-checks` *)
   let src : (idx * idx) list ref = ref [] in
-  let holds (k : unit -> bool) =
-    k ()
-    ||
-    (Sysc_prove.strong := true;
-     Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k)
-  in
+  let holds (k : unit -> bool) = k () || Sysc_prove.with_strong k in
   (* `point-checks`: [f sub c] with the unit's names of one value at the point replaced by [sub] and
      the arms' facts and [extra] rewritten by it in the context [c] (Sysc.compile_once sets the
      environments, as for C5) *)
-  let at_point = !point_env name in
+  let at_point = !Known_facts.point_env name in
   let with_point (extra : (idx * idx) list) (f : (idx -> idx) -> Sysc_prove.ctx -> bool) : bool =
     match at_point with
     | None -> false
     | Some env ->
-        let sub, ranged = point_subst env in
+        let sub, ranged = Known_facts.point_subst env in
         (* a value that leaves the native integers at the point (a long loop's count times its period) is not
            proved there, not a failed compile *)
         let r =
-          try f sub (ctx_of_facts (List.map (fun (a, b) -> (sub a, sub b)) (extra @ !src) @ ranged))
+          try f sub (Sysc_prove.context (List.map (fun (a, b) -> (sub a, sub b)) (extra @ !src) @ ranged))
           with Gexpr.Refused _ -> false
         in
-        if r then incr c6_point_proved;
+        if r then incr proved_at_point;
         r
   in
   (* the end by its value at every call, where the arms around it are taken *)
@@ -167,7 +164,7 @@ let c6_span ~(dur : S.op -> idx) ~(span_of : string -> idx list -> idx option)
       Point_instances.every name ~reads:(e :: span :: List.map fst arms) (fun values ->
           List.exists (fun (sel, n) -> at values sel <> n) arms || at values e <= at values span)
     in
-    if r then incr c6_point_proved;
+    if r then incr proved_at_point;
     r
   in
   let with_arm (sel : idx) (n : int) (k : unit -> 'a) : 'a =
@@ -828,12 +825,7 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
         Some (fold (Gexpr.subst_idx (List.combine g.S.gformals args) s))
     | _ -> None
   in
-  let holds (k : unit -> bool) =
-    k ()
-    ||
-    (Sysc_prove.strong := true;
-     Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k)
-  in
+  let holds (k : unit -> bool) = k () || Sysc_prove.with_strong k in
   (* the program has no declared span: only the span arguments of its calls are checked *)
   let program_unit =
     match program with
@@ -892,4 +884,6 @@ let c6_spans ~(dur : S.op -> idx) ?(only : string list option) ?(program : S.pro
     (List.map (fun (g : S.gadget) -> (g.S.gname, g.S.gspan, g.S.gbody)) gadgets
     @ List.map (fun (n, b) -> (n, Lit 0, b)) program_unit)
 
-let reset () = point_ends := false
+let reset () =
+  point_ends := false;
+  proved_at_point := 0

@@ -255,15 +255,9 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
 let range_covers ~(unit_name : string) (fn : Qec_ast.fan) (plo : idx) (phi : idx) : bool =
   let v = fn.Qec_ast.fbinder in
   let patch = fold fn.Qec_ast.ffactor.Qec_ast.patch in
-  let c0 = Sysc_prove.empty () in
   let ctx =
-    match Hashtbl.find_opt unit_requires unit_name with
-    | None -> c0
-    | Some r ->
-        List.fold_left
-          (fun c (x, y) ->
-            Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-          c0 (Linear_bounds.ge_pairs r)
+    Sysc_prove.context
+      (match Hashtbl.find_opt unit_requires unit_name with None -> [] | Some r -> Linear_bounds.ge_pairs r)
   in
   let geq a b = try Sysc_prove.geq ~ctx (fold a) (fold b) with _ -> false in
   (* upper bounds of a quotient of a sum: (a + b)/k <= a/k + b/k + 1 *)

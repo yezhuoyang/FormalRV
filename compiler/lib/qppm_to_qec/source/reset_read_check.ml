@@ -32,24 +32,6 @@ type verdict = { unit_name : string; read : string; proved : int; not_proved : s
 let factor_text (f : Qec_ast.lfactor) : string =
   Printf.sprintf "%s[%s][%s]" f.Qec_ast.lfam (pp (fold f.Qec_ast.patch)) (pp (fold f.Qec_ast.logical))
 
-(* a >= b under the facts in force, or by the polynomial prover with [pairs] (x >= y) as context *)
-let at_least (pairs : (idx * idx) list) (a : idx) (b : idx) : bool =
-  let form e = Exact_forms.exact (fold e) in
-  Linear_bounds.provable_ge (Linear_facts.fsub (form a) (form b))
-  || (try Sysc_prove.geq a b with _ -> false)
-  || pairs <> []
-     &&
-     try
-       let c0 = Sysc_prove.empty () in
-       let ctx =
-         List.fold_left
-           (fun cx (x, y) ->
-             Sysc_prove.extend cx (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-           c0 pairs
-       in
-       Sysc_prove.geq ~ctx a b
-     with _ -> false
-
 let rec powers (e : idx) : idx list =
   match e with
   | Pow (Lit k, x) when k >= 1 -> e :: powers x
@@ -83,8 +65,8 @@ let in_context ~(requires : Requires.t) ~(fixed : (string * int) list) ~(loops :
       let pairs = Linear_bounds.ge_pairs requires @ ranges @ ones in
       Linear_bounds.with_facts ~ge:(facts ones) @@ fun () ->
       Conditional_facts.known_distinct a b
-      || at_least pairs a (fold (Add (b, Lit 1)))
-      || at_least pairs b (fold (Add (a, Lit 1))))
+      || Either_prover.at_least pairs a (fold (Add (b, Lit 1)))
+      || Either_prover.at_least pairs b (fold (Add (a, Lit 1))))
 
 (* The wire of an operand a layout placed on a family of k logical qubits a block: the layout's map is
    w ↦ (w / k, w mod k) (`Code_layout.place`), which sends two wires to one qubit only if they are equal. *)

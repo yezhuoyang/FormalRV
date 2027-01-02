@@ -113,10 +113,10 @@ let listing_report ?(blocks : Round_blocks.round_block_counts option) ?(blocks_k
           "C6 spans: %d ends proved within their unit's declared span%s, %d scopes not compared, %d not \
            proved"
           sr.Presence_bounds.span_proved
-          (if !Allocation_overlap.c6_point_proved = 0 then ""
+          (if !Declared_spans.proved_at_point = 0 then ""
            else
              Printf.sprintf " (%d of them at the parameter point only, `point-checks`)"
-               !Allocation_overlap.c6_point_proved)
+               !Declared_spans.proved_at_point)
           sr.Presence_bounds.span_not_compared
           (List.length sr.Presence_bounds.span_open);
       ]

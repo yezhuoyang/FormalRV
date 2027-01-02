@@ -26,12 +26,7 @@ let presence_split_refused = ref 0
 
 (* the unit's carried preconditions, as pairs (x, y) for x >= y: the second prover's context *)
 let split_pre : (idx * idx) list ref = ref []
-
-let pre_ctx () : Sysc_prove.ctx =
-  let c0 = Sysc_prove.empty () in
-  List.fold_left
-    (fun c (x, y) -> Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-    c0 !split_pre
+let pre_ctx () : Sysc_prove.ctx = Sysc_prove.context !split_pre
 
 (* `scaled-presences` (with `presence-split`): a presence of a scaled index c*v + k is split too *)
 let scaled_presences = ref false
@@ -249,13 +244,6 @@ let range_decisions ?ceil (v : string) (lo' : idx) (hi' : idx) (apply : (idx -> 
   in
   let r = Linear_bounds.with_facts ~ge:facts (fun () -> apply (fun e -> if mentions e then dec e else e)) in
   (* the second proof, by Sysc_prove under the same range *)
-  let c0 = Sysc_prove.empty () in
-  let pv = Sysc_prove.poly c0 (Var v) in
-  let ctx =
-    Sysc_prove.extend
-      (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 lo')))
-      (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi') pv) (Sysc_prove.pconst 1))
-  in
   (* with the unit's preconditions and the same linear readings of a truncated bound *)
   let more =
     !split_pre
@@ -263,11 +251,7 @@ let range_decisions ?ceil (v : string) (lo' : idx) (hi' : idx) (apply : (idx -> 
     @ (match hi' with Sub (a, k) -> [ (a, Add (Add (Var v, k), Lit 1)) ] | _ -> [])
     @ ceil_pair
   in
-  let ctx =
-    List.fold_left
-      (fun c (x, y) -> Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-      ctx more
-  in
+  let ctx = Sysc_prove.context (Sysc_prove.in_range v lo' hi' @ more) in
   let agreed =
     List.for_all
       (fun d ->
