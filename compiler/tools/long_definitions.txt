@@ -30,8 +30,6 @@
 241 compiler/lib/inputs/lp_canonical.ml residual
 188 compiler/lib/prog_to_qppm/gadget_copy.ml apply
 215 compiler/lib/qec_admission/certificate/qec_surgery_certificate.ml check_statements
-375 compiler/lib/qec_admission/certificate/surgery_parts.ml check_part
-339 compiler/lib/qec_admission/certificate/surgery_system.ml check_system
 269 compiler/lib/qec_admission/qec_families.ml admit
 353 compiler/lib/qec_admission/qec_window_trace.ml enumerate
 192 compiler/lib/qec_admission/qec_window_trace.ml histories

@@ -10,24 +10,16 @@ open Part_support
    products of rows count (revision 3, E1). *)
 let independent (s : Part_support.t) ~ancilla (on_readout : solver) =
   let size = size s and labels = Array.length s.rows in
-  let basis = ref [] in
-  let reduced v =
-    let v = Bytes.copy v in
-    List.iter (fun (w, pivot) -> if get v pivot then xor_into v w) !basis;
-    v
-  in
+  let covered = echelon () in
   let row operator =
     let operator = ones labels operator in
     let flipped = bv size in
     List.iter (fun j -> xor_into flipped s.flips.(j)) operator;
-    let left = reduced flipped in
-    match ones size left with
-    | [] -> None
-    | pivot :: _ -> (
-        basis := !basis @ [ (left, pivot) ];
-        match on_readout.solve (ones size flipped) with
-        | Some z -> Some (PrBy (List.map (fun j -> s.labels.(j)) operator, ones ancilla z))
-        | None -> refuse "no frame row for a preserved operator (internal)")
+    if not (covered.add flipped) then None
+    else
+      match on_readout.solve (ones size flipped) with
+      | Some z -> Some (PrBy (List.map (fun j -> s.labels.(j)) operator, ones ancilla z))
+      | None -> refuse "no frame row for a preserved operator (internal)"
   in
   List.filter_map row (null_space labels (List.map (class_of s.rows) s.products))
 

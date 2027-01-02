@@ -174,6 +174,46 @@ let bits_of m l =
 let ones m b = List.filter (fun i -> get b i) (List.init m (fun i -> i))
 let dot a b = popcount_and a b land 1
 
+(* The first set bit at or after position [from]. *)
+let first_from (b : Bytes.t) from =
+  let size = 8 * Bytes.length b in
+  let rec go i =
+    if i >= size then None
+    else if i land 7 = 0 && Bytes.get b (i / 8) = '\000' then go (i + 8)
+    else if get b i then Some i
+    else go (i + 1)
+  in
+  go from
+
+let first_one b = first_from b 0
+
+(* The columns of a matrix of [m] columns, given by its rows. *)
+let columns m (rows : Bytes.t array) : Bytes.t array =
+  let columns = Array.init m (fun _ -> bv (Array.length rows)) in
+  Array.iteri (fun j row -> List.iter (fun i -> flip columns.(i) j) (ones m row)) rows;
+  columns
+
+(* A growing basis: [reduce] clears the leading bit of every kept vector; [add] keeps a vector that is
+   independent of them, and tells whether it is. *)
+type echelon = { reduce : Bytes.t -> Bytes.t; add : Bytes.t -> bool }
+
+let echelon () : echelon =
+  let basis = ref [] in
+  let reduce v =
+    let v = Bytes.copy v in
+    List.iter (fun (w, lead) -> if get v lead then xor_into v w) !basis;
+    v
+  in
+  let add v =
+    let v = reduce v in
+    match first_one v with
+    | Some lead ->
+        basis := !basis @ [ (v, lead) ];
+        true
+    | None -> false
+  in
+  { reduce; add }
+
 (* Reduced row echelon form with each row's combination of the input rows tracked. *)
 let rref m (rows : Bytes.t list) : (Bytes.t * Bytes.t * int) list * Bytes.t list =
   let nr = List.length rows in

@@ -106,7 +106,7 @@ let () =
       Pinnacle_seeds.declared_seed_provider ~name:"PinnacleGB254SeedZ0" family ~axis:Qppm_ast.Z ~logical:0
     in
     let graph =
-      match Surgery_parts.graph_of_part codes w.part with
+      match Graph_protocol.of_part codes w.part with
       | Some graph -> graph
       | None -> failwith "actual sparse graph provider was not admitted"
     in

@@ -216,8 +216,7 @@ let () =
     List.find_map (function Qec_ast.SSystem s -> Some s | _ -> None) file.fsurgery |> Option.get
   in
   let graph =
-    Surgery_parts.select_graph_protocol ~codes:file.codes ~parts:[ part ] ~system ~check_rows:5 ()
-    |> Option.get
+    Graph_protocol.select ~codes:file.codes ~parts:[ part ] ~system ~check_rows:5 () |> Option.get
   in
   require "all graph rows and edge recoveries retained"
     (Array.length graph.gd_base = 1
@@ -230,7 +229,7 @@ let () =
   require "physical tree recovery restores non-normalizer parent signs"
     (graph.gd_recovery = [| Code.uniform Code.PX [ 1 ]; Code.uniform Code.PX []; Code.uniform Code.PX [ 2 ] |]);
   require "legacy width does not select graph recovery"
-    (Surgery_parts.select_graph_protocol ~codes:file.codes ~parts:[ part ] ~system ~check_rows:4 () = None);
+    (Graph_protocol.select ~codes:file.codes ~parts:[ part ] ~system ~check_rows:4 () = None);
   let legacy =
     replace "using ancilla[3,8)" "using ancilla[3,7)" graph_text
     |> replace "syndrome[0,10)" "syndrome[0,8)"
@@ -246,7 +245,7 @@ let () =
     List.find_map (function Qec_ast.SPart p -> Some p | _ -> None) reversed.fsurgery |> Option.get
   in
   require "combined deformation order is irrelevant"
-    (Surgery_parts.graph_of_part reversed.codes reversed_part = Some graph);
+    (Graph_protocol.of_part reversed.codes reversed_part = Some graph);
   expect_refused "combined deformation cannot omit its second factor"
     (replace "    deform 0 Z[a.1]\n" "" graph_text);
   expect_refused "duplicate deformation pair"
