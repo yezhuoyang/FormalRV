@@ -348,21 +348,16 @@ let far_from (pending : cnot list) (p : ast) =
             pending)
       fs
   in
-  let rec walk = function
-    | App (a, b) ->
-        walk a;
-        walk b
-    | ForRange (_, _, _, q) | ForRangeH (_, _, _, q) | ForRangeDown (_, _, q) | Cond (_, q) | CondNot (_, q)
-      ->
-        walk q
-    | Ite (_, a, b) ->
-        walk a;
-        walk b
-    | MeasP (fs, _) | FrameP fs | FrameC fs -> touches fs
-    | Meas (q, _) -> touches [ { qubit = q; kind = Z; reg = Q; sel = None } ]
-    | _ -> ()
-  in
-  walk p
+  if exists (function Embed _ -> true | _ -> false) p then skip "an item whose wires are shifted";
+  List.iter
+    (function
+      | MeasP (fs, _) | FrameP fs | FrameC fs -> touches fs
+      | Meas (q, _) -> touches [ { qubit = q; kind = Z; reg = Q; sel = None } ]
+      | PpmRot r -> touches r.paxis
+      | Rot r -> touches r.raxis
+      | PrepMagic _ | ParityC _ -> ()
+      | _ -> skip "an item whose wires are not read here: a call or a gate")
+    (statements p)
 
 let renamed names (p : ast) =
   let rec go = function

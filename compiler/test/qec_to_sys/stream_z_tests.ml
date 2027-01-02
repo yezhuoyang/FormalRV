@@ -137,6 +137,8 @@ let rec eval ?(gadgets = []) ?(shift = 0) qubits env (p : ast) (bs : branch list
   | App (a, b) -> ev env b (ev env a bs)
   | Cond (c, b) ->
       List.concat_map (fun br -> if get br.records (ix c.cidx) then ev env b [ br ] else [ br ]) bs
+  | CondNot (c, b) ->
+      List.concat_map (fun br -> if get br.records (ix c.cidx) then [ br ] else ev env b [ br ]) bs
   | FrameP fs ->
       let m = pauli qubits (List.map fac fs) in
       List.map (fun br -> { br with rho = mmul m (mmul br.rho m) }) bs
@@ -510,6 +512,21 @@ let () =
         "gadget stage(a):\n  measure Y data[a] -> c[1]\n  measure Z data[a] -> c[2]\n",
         [ 1; 2 ],
         "consumed (no move back)" );
+      ( "a correction of the cold wire under a negated guard, between its reads",
+        3,
+        "  measure Z data[0] Z data[2] -> c[0]\n  when !c[0]:\n    frame X data[2]\n  stage(2) @ id()\n",
+        "gadget stage(a):\n  measure Y data[a] -> c[1]\n  measure Z data[a] -> c[2]\n",
+        [ 1; 2 ],
+        "consumed (no move back)" );
+      ( "a read of the cold wire under a negated guard, after the call that measures it",
+        3,
+        "  measure Z data[0] Z data[2] -> c[0]\n\
+        \  stage(2) @ id()\n\
+        \  when !c[0]:\n\
+        \    measure Z data[2] -> c[2]\n",
+        "gadget stage(a):\n  measure Y data[a] -> c[1]\n  measure Z data[a] -> c[2]\n",
+        [ 1 ],
+        "moved back" );
     ]
   in
   List.iter
