@@ -1,6 +1,6 @@
 (tests
  (names
-  affine_loop_records automatic_renaming call_placement_parse call_scope_integrity call_summary_pass
+  affine_loop_records automatic_renaming call_placement_parse call_scope_integrity call_summary_pass certificate_parts
   data_family_separation defer_frames_tests descending_record_read export_compaction factory_ancillas_tests
   frame_families fuse_cx_order fuse_fanout_chain fused_cx general_code index_overflow
   interleave_carry_tests lowering_ledger lp_extractor_tests lp_surgery_tests measurement_arithmetic
