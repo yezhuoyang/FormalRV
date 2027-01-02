@@ -74,6 +74,12 @@ let map_children (f : expr -> expr) (e : expr) : expr =
   | IfLt (x, y, a, b) -> IfLt (f x, f y, f a, f b)
   | RecBand (lo, hi, stride) -> RecBand (f lo, f hi, f stride)
 
+(** [p] with [f] applied to each of its expressions. *)
+let map_pred (f : expr -> expr) : gpred -> gpred = function
+  | PIsZero e -> PIsZero (f e)
+  | PNonzero e -> PNonzero (f e)
+  | PTestBit (e, k) -> PTestBit (f e, f k)
+
 (* Index arithmetic denotes naturals. Refuse a compile-time or witness calculation
    that cannot be represented; wrapping would change the circuit being emitted. *)
 let refuse_result x op y =

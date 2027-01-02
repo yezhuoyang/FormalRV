@@ -293,24 +293,19 @@ let rec map_exprs (f : gexpr -> gexpr) (p : ast) : ast =
   let pf (x : pfactor) = { x with qubit = f x.qubit } in
   let cs (s : csite) = { s with cidx = f s.cidx } in
   let mp = function MapId -> MapId | MapShift e -> MapShift (f e) in
-  let pr = function
-    | PIsZero e -> PIsZero (f e)
-    | PNonzero e -> PNonzero (f e)
-    | PTestBit (e, k) -> PTestBit (f e, f k)
-  in
   match p with
   | Nop -> Nop
   | App (a, b) -> App (map_exprs f a, map_exprs f b)
   | ForRange (v, lo, hi, b) -> ForRange (v, f lo, f hi, map_exprs f b)
   | ForRangeH (v, lo, hi, b) -> ForRangeH (v, f lo, f hi, map_exprs f b)
   | ForRangeDown (v, hi, b) -> ForRangeDown (v, f hi, map_exprs f b)
-  | Ite (p, x, y) -> Ite (pr p, map_exprs f x, map_exprs f y)
+  | Ite (p, x, y) -> Ite (map_pred f p, map_exprs f x, map_exprs f y)
   | Cond (c, b) -> Cond (cs c, map_exprs f b)
   | CondNot (c, b) -> CondNot (cs c, map_exprs f b)
   | Embed (off, b) -> Embed (f off, map_exprs f b)
   | Call (nm, args, m) -> Call (nm, List.map f args, mp m)
   | MeasP (axis, dst) -> MeasP (List.map pf axis, cs dst)
-  | ParityC (v, n, src, p, dst) -> ParityC (v, f n, cs src, pr p, cs dst)
+  | ParityC (v, n, src, p, dst) -> ParityC (v, f n, cs src, map_pred f p, cs dst)
   | Meas (q, c) -> Meas (f q, f c)
   | PrepMagic (sp, d) -> PrepMagic (sp, f d)
   | PpmRot r ->

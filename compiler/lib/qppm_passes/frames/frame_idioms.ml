@@ -243,11 +243,6 @@ let map_quarter ~wire ~index q =
       sel = Option.map (fun (c : csite) -> { c with cidx = index c.cidx }) f.sel;
     }
   in
-  let pred = function
-    | PIsZero e -> PIsZero (index e)
-    | PNonzero e -> PNonzero (index e)
-    | PTestBit (a, b) -> PTestBit (index a, index b)
-  in
   {
     q with
     rotation = { q.rotation with raxis = List.map factor q.rotation.raxis };
@@ -255,7 +250,7 @@ let map_quarter ~wire ~index q =
       (match q.ctx with
       | Plain -> Plain
       | Fam f -> Fam { f with flo = index f.flo; fhi = index f.fhi }
-      | Sel ({ sel = Index g; _ } as x) -> Sel { x with sel = Index (pred g) }
+      | Sel ({ sel = Index g; _ } as x) -> Sel { x with sel = Index (map_pred index g) }
       | Sel ({ sel = Record c; _ } as x) -> Sel { x with sel = Record { c with cidx = index c.cidx } });
   }
 
