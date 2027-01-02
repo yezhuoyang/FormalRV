@@ -9,11 +9,7 @@ let without_returns text = String.concat "" (String.split_on_char '\r' text)
 let canonical (machine : string) : string =
   Machine_text.canonical_machine ~inputs:(Machine_text.machine_inputs machine) (Sysc_machine.of_text machine)
 
-(* R1 prints a `resource { ... }` census line, which is no statement; the reader of .qec refuses it. *)
-let read_source (path : string) : string =
-  Artifact_io.read_file path |> String.split_on_char '\n'
-  |> List.filter (fun line -> not (String.starts_with ~prefix:"resource {" (String.trim line)))
-  |> String.concat "\n"
+let read_source (path : string) : string = Qec_text_input.without_resource_lines (Artifact_io.read_file path)
 
 let read_budgets (path : string) : (string * string * int) list =
   let budget line =

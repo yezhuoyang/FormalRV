@@ -43,6 +43,9 @@ type c5_inputs = {
   c5_units : unit_ list;
 }
 
+(* with the listing tables, and whether the maintenance is explicit *)
+type c5_dump = c5_inputs * (string * int array) list * bool
+
 (* The units that C5 checks: every one, or those of SYSC_C5_UNITS=a,b (development). *)
 let checked (units : unit_ list) : unit_ list =
   match Sys.getenv_opt "SYSC_C5_UNITS" with
@@ -92,7 +95,8 @@ let check ({ code; opts; _ } as job : t) (al : Sysc_alloc.result) : Allocation_o
     }
   in
   (* SYSC_C5_DUMP=path: what C5 reads, for `sysc_listing_replay` with SYSC_REPLAY_C5 *)
-  dump "SYSC_C5_DUMP" (fun () -> (c5_in, listing_tables (), !Expand_maintenance.explicit_maintenance));
+  dump "SYSC_C5_DUMP" (fun () : c5_dump ->
+      (c5_in, listing_tables (), !Expand_maintenance.explicit_maintenance));
   (* `point-checks`: C5's open obligations are decided at the parameter
      point, each unit at its formals over the instances called there (Sysc_box, as C1.2 below) *)
   if List.mem "point-checks" opts then begin

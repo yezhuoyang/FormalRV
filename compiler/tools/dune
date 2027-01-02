@@ -11,7 +11,7 @@
  (names sysc_listing_replay sysc_listing_mutants)
  (modules sysc_listing_replay sysc_listing_mutants)
  (link_flags (:include stack_flags.sexp))
- (libraries formalrv_compile listing_mutants unix threads.posix))
+ (libraries formalrv_compile listing_mutants listing_replay unix))
 
 ; The import rules of the Lean library, the layout of all sources and the length of OCaml definitions; CI runs the source files with `ocaml`.
 (executables
