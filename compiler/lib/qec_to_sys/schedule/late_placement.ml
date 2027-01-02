@@ -28,8 +28,7 @@ let move_capacity ctx =
       Array.mapi (fun k m -> min m (max unit_peaks.(k) seg.(k))) (capacity_of ctx.m)
   | _ -> capacity_of ctx.m
 
-let is_round_unit n =
-  Expand_env.is_round_helper n || Window_slots.is_window_unit n || Lattice_templates.is_lattice_unit n
+let is_round_unit n = Expand_env.is_round_helper n || Window_slots.is_window_unit n || Lattice_unit.is_unit n
 
 (* `late-prep`: the rounds that follow a preparation (`Expand_maintenance.reencode`), on a block that
    is no data block *)

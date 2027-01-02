@@ -26,7 +26,7 @@ let check_band (e : env) t =
   Expand_checks.require_distinct_width e ~what:"a lattice extraction band" "lattice extraction syndrome band"
     t.band required
 
-let read (e : env) (l : lattice) (rounds : idx) (site : Qec_ast.extract_site option) : t =
+let read (e : env) (l : Lattice_records.merge) (rounds : idx) (site : Qec_ast.extract_site option) : t =
   let declared =
     match site with Some st -> st | None -> refuse "an extraction must name its syndrome band"
   in
@@ -40,16 +40,16 @@ let read (e : env) (l : lattice) (rounds : idx) (site : Qec_ast.extract_site opt
     | Ok plan -> Qec_extraction_targets.slots plan
     | Error m -> refuse "%s" m
   in
-  let fixed = Array.length l.lfixed in
+  let fixed = Array.length l.fixed in
   if List.length slots <> fixed then
     refuse "%s: a lattice merge's extraction must cover its %d blocks" e.unit_name fixed;
   let t =
     {
       band = declared.edst;
       rounds;
-      rows = List.length l.lt.codes.(0).stabs;
+      rows = List.length l.construction.codes.(0).stabs;
       fixed;
-      members = (match l.lfan with Some fan -> fold (Sub (fan.fhi, fan.flo)) | None -> Lit 0);
+      members = (match l.fan with Some fan -> fold (Sub (fan.fhi, fan.flo)) | None -> Lit 0);
       parents;
       slots;
     }

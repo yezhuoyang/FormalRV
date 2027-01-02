@@ -10,10 +10,6 @@ open Expand_extract
 open Expand_states
 open Expand_rotations
 open Window_parities
-open Lattice_templates
-open Lattice_merges
-open Lattice_extraction
-open Expand_lattice
 
 let allocate (e : env) (kind : Qec_ast.areg) (b : Qec_ast.band) : prog =
   match kind with
@@ -30,10 +26,10 @@ let prepare_plus (e : env) (b : Qec_ast.band) : prog =
   For (v, Lit 0, width_of b, Op (G1 ("H", QG (g, fold (Add (off, Var v))))))
 
 let merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : prog =
-  match lattice_of e tgt m with
-  | Some (t, edge, turned) ->
-      let pre, folds = Held_frames.before_lattice_merge e tgt m.Qec_ast.mfan in
-      seq pre (expand_lattice_merge ~folds e t edge turned tgt m)
+  match Lattice_choice.construction e tgt m.Qec_ast.mfan with
+  | Some construction ->
+      let pre, folded = Held_frames.before_lattice_merge e tgt m.Qec_ast.mfan in
+      seq pre (Lattice_merges.expand e construction ~folded tgt m)
   | None -> seq (release_held e ~keep:(fun h -> meets h tgt = `Pass)) (expand_merge e tgt m)
 
 let decode (e : env) (rounds : idx) (reg : Qec_ast.creg) (b : Qec_ast.band) : prog =
@@ -63,11 +59,11 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | MergeOp (_, None) -> refuse "merge requires an explicit canonical-product descriptor"
   | Extract (rounds, site) -> (
       match e.seam with
-      | Some { lattice = Some l; _ } when l.lsyn = None -> expand_lattice_extract e l rounds site
+      | Some { lattice = Some l; _ } when l.syndrome = None -> Lattice_extraction.expand e l rounds site
       | _ -> expand_extract e rounds site)
   | Split site -> (
       match e.seam with
-      | Some { lattice = Some l; _ } -> expand_lattice_split e l site
+      | Some { lattice = Some l; _ } -> Lattice_split.expand e l site
       | _ -> Merge_split.expand_split e site)
   | Decode (_, None) -> refuse "decode requires an explicit record band"
   | Decode (rounds, Some (reg, b)) -> decode e rounds reg b

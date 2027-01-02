@@ -70,8 +70,8 @@ let expand (e : env) (rounds : idx) (reg : Qec_ast.creg) (b : Qec_ast.band) : pr
   let cells = if !cell_decode && !parallel_decode && k = Syn then by_cells e rounds b else None in
   let jobs = match cells with Some jobs -> jobs | None -> by_blocks e rounds k b in
   match e.seam with
-  | Some { lattice = Some l; _ } when l.lsyn <> None ->
+  | Some { lattice = Some l; _ } when l.syndrome <> None ->
       (* an open lattice merge's: held for its split *)
-      l.ldecodes <- l.ldecodes @ [ jobs ];
+      l.decodes <- l.decodes @ [ jobs ];
       Skip
   | _ -> jobs
