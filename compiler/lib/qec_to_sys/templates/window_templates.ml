@@ -56,9 +56,9 @@ let window_rows_of_body (c : Window_slots.window_cert) (body : prog) : prog arra
                   if cl' <> cl || cl = 'O' then
                     List.iter
                       (fun r' -> if r' <> r then Hashtbl.replace before (r', r) ())
-                      (Option.value ~default:[] (Hashtbl.find_opt seen (k, cl'))))
+                      (Table_lists.find seen (k, cl')))
                 [ 'X'; 'Y'; 'Z'; 'O' ];
-              let l = Option.value ~default:[] (Hashtbl.find_opt seen (k, cl)) in
+              let l = Table_lists.find seen (k, cl) in
               if not (List.mem r l) then Hashtbl.replace seen (k, cl) (r :: l))
             qs cls;
           per.(r) <- it :: per.(r)

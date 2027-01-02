@@ -186,7 +186,7 @@ let () =
       let partners : (string, string list) Hashtbl.t = Hashtbl.create 8 in
       let note q x =
         if Hashtbl.mem div_atoms q then begin
-          let l = Option.value ~default:[] (Hashtbl.find_opt partners q) in
+          let l = Table_lists.find partners q in
           Hashtbl.replace partners q (if x = "" || List.mem x l then l else x :: l)
         end
       in
@@ -262,10 +262,7 @@ let () =
       let products =
         List.concat_map
           (fun (qs', l) ->
-            let xs =
-              List.sort_uniq compare
-                (List.concat_map (fun q -> Option.value ~default:[] (Hashtbl.find_opt partners q)) qs')
-            in
+            let xs = List.sort_uniq compare (List.concat_map (fun q -> Table_lists.find partners q) qs') in
             let by_atoms = List.map (fun x -> times_atom x l) xs in
             let by_facts =
               List.filter_map

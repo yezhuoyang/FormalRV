@@ -167,7 +167,7 @@ let shift lp st wires recs (d : int) : unit =
       st.amark.(id) <- st.amark.(id) + d)
     else
       let key, lo, hi = range_of lp id in
-      Hashtbl.replace ranges key ((lo, hi) :: Option.value ~default:[] (Hashtbl.find_opt ranges key))
+      Formalrv_compile.Table_lists.add ranges key (lo, hi)
   in
   Array.iter shift_record recs;
   let join acc (lo, hi) =

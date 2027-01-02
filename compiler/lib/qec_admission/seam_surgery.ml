@@ -269,12 +269,7 @@ let build ?(b : Code.block option) (code : Code.block) (letter : Code.pauli) : t
       deformed;
     List.mapi
       (fun i (h : Code.oper) ->
-        {
-          h with
-          Code.sites =
-            List.map (fun (q, p) -> (q + off, p)) h.Code.sites
-            @ Option.value ~default:[] (Hashtbl.find_opt extra i);
-        })
+        { h with Code.sites = List.map (fun (q, p) -> (q + off, p)) h.Code.sites @ Table_lists.find extra i })
       c.Code.stabs
   in
   let da = boundary code uv_a (w - 1) o in

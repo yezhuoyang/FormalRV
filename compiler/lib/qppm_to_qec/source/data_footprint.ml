@@ -436,7 +436,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
   let step () =
     Compile_profile.stage "footprint-step" (fun () ->
         let reqs = Hashtbl.create 16 in
-        let require h r = Hashtbl.replace reqs h (r :: Option.value ~default:[] (Hashtbl.find_opt reqs h)) in
+        let require h r = Table_lists.add reqs h r in
         Compile_profile.stage "footprint-requirements" (fun () ->
             List.iter
               (fun (ctx, evs) ->
@@ -484,7 +484,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
         List.iter
           (fun g ->
             Compile_profile.stage ("footprint-classify " ^ g.gname) (fun () ->
-                let rs = List.rev (Option.value ~default:[] (Hashtbl.find_opt reqs g.gname)) in
+                let rs = List.rev (Table_lists.find reqs g.gname) in
                 let fails = List.filter_map (function Fail m -> Some m | _ -> None) rs in
                 let needs = List.filter_map (function Need (f, w) -> Some (f, w) | _ -> None) rs in
                 let next =

@@ -255,7 +255,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
             (fun e ->
               if kind e = `Pos then begin
                 let s = e.c_sp.Linear_terms.sig_ in
-                Hashtbl.replace t s (e :: Option.value ~default:[] (Hashtbl.find_opt t s))
+                Table_lists.add t s e
               end)
             l;
           t
@@ -323,7 +323,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
               List.iter
                 (fun (e : centry) ->
                   let key = (e.c_sp.Linear_terms.lo, Option.get e.c_sp.Linear_terms.len) in
-                  Hashtbl.replace d key (e :: Option.value ~default:[] (Hashtbl.find_opt d key)))
+                  Table_lists.add d key e)
                 l;
               (s, Hashtbl.fold (fun k es acc -> (k, es) :: acc) d []) :: acc)
             t []

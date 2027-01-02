@@ -36,10 +36,7 @@ let explicit_round (job : Compile_job.t) ctx boxes : string =
     with
     | Some helper ->
         Printf.sprintf "explicit %s(%s)" helper
-          (String.concat ", "
-             (List.map
-                (fun _ -> "0")
-                (Option.value ~default:[] (Hashtbl.find_opt ctx.Service_demand.formals helper))))
+          (String.concat ", " (List.map (fun _ -> "0") (Table_lists.find ctx.Service_demand.formals helper)))
     | None -> "none"
 
 (* the fields of the printed maintenance contracts that no body verifies: the VM requires
@@ -160,11 +157,7 @@ let derive
       Option.value ~default:(Sysc_machine.zero_services ())
         (Hashtbl.find_opt Derived_contract.printed_services name)
     in
-    let fb =
-      List.filter
-        (fun (i, _) -> i < 6)
-        (Option.value ~default:[] (Hashtbl.find_opt Derived_contract.printed_fallbacks name))
-    in
+    let fb = List.filter (fun (i, _) -> i < 6) (Table_lists.find Derived_contract.printed_fallbacks name) in
     List.iter (fun (i, what) -> fallback := (name, fst fields.(i), what) :: !fallback) fb;
     let blocks = patch_blocks name in
     let v =

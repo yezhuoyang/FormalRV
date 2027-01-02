@@ -50,7 +50,7 @@ let mutate ~gaps session tally gap_kinds name body =
         List.iter
           (fun (fault, repl, gap) ->
             let key = (operation ^ fault, gap) in
-            Hashtbl.replace sites key ((k, repl) :: Option.value ~default:[] (Hashtbl.find_opt sites key)))
+            Table_lists.add sites key (k, repl))
           (faults ~gaps ~helper ~arm nodes k))
     nodes;
   Hashtbl.iter

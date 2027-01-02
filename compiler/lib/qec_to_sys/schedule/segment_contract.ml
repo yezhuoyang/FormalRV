@@ -127,9 +127,7 @@ let held_loads { scope = { held_patches; _ }; infos; _ } =
       let own, symbolic, open_blocks = request_holds ~block ~load span xs in
       let timed t u b = if u > t && b > 0 then [ (t, u - t, Array.map (fun v -> v * b) load, 0) ] else [] in
       let requested = release_times ~requests:true xs in
-      let opened base t =
-        List.exists (fun u -> u <= t) (Option.value ~default:[] (Hashtbl.find_opt requested (fold base)))
-      in
+      let opened base t = List.exists (fun u -> u <= t) (Table_lists.find requested (fold base)) in
       let earlier =
         List.filter_map
           (fun (it, t) ->

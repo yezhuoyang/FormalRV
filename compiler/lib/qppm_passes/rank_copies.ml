@@ -101,7 +101,7 @@ let apply (file : qppm_file) : qppm_file * string list =
     let value_env name =
       List.filter_map
         (fun f -> match Hashtbl.find_opt single (name, f) with Some (Some v) -> Some (f, Lit v) | _ -> None)
-        (Option.value ~default:[] (Hashtbl.find_opt formals name))
+        (Table_lists.find formals name)
     in
     let eval env e =
       match Gexpr.fold (subst_idx env e) with Lit n -> Some n | _ -> None | exception _ -> None

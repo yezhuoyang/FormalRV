@@ -526,19 +526,14 @@ let colour_order ?(checks : Code.oper list option) (code : Code.block) : int lis
   let n = Array.length stabs in
   let holders = Hashtbl.create 1024 in
   Array.iteri
-    (fun j (h : Code.oper) ->
-      List.iter
-        (fun q -> Hashtbl.replace holders q (j :: Option.value ~default:[] (Hashtbl.find_opt holders q)))
-        (Code.support h))
+    (fun j (h : Code.oper) -> List.iter (fun q -> Table_lists.add holders q j) (Code.support h))
     stabs;
   let nbrs =
     Array.init n (fun j ->
         List.sort_uniq compare
           (List.filter
              (fun k -> k <> j)
-             (List.concat_map
-                (fun q -> Option.value ~default:[] (Hashtbl.find_opt holders q))
-                (Code.support stabs.(j)))))
+             (List.concat_map (fun q -> Table_lists.find holders q) (Code.support stabs.(j)))))
   in
   let by_degree =
     List.stable_sort (fun a b -> compare (List.length nbrs.(b)) (List.length nbrs.(a))) (List.init n Fun.id)

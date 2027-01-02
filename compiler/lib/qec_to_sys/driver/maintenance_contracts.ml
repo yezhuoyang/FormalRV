@@ -64,10 +64,7 @@ let of_code ({ machine; derive; one_basis; _ } : Compile_job.t) ctx ~load ?block
     if not derive then ""
     else
       Printf.sprintf "\n  round_body %s(%s)" helper
-        (String.concat ", "
-           (List.map
-              (fun _ -> "0")
-              (Option.value ~default:[] (Hashtbl.find_opt ctx.Service_demand.formals helper))))
+        (String.concat ", " (List.map (fun _ -> "0") (Table_lists.find ctx.Service_demand.formals helper)))
   in
   (* The syndrome history a decoder keeps for one maintained block, when the machine
      declares its window: |S| bits per round, S the checks of `spec maintenance` (a phased

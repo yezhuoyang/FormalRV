@@ -53,9 +53,7 @@ let bridges_of e ~wname (s : Qec_ast.surgery_system) : (int * int, int list) Has
     | Qec_ast.SrBridge (b, checks) ->
         if b < 0 || b >= s.sbridges then
           refuse "%s: window `%s`: bridge %d outside %d" e.unit_name wname b s.sbridges;
-        let join check =
-          Hashtbl.replace on check (b :: Option.value ~default:[] (Hashtbl.find_opt on check))
-        in
+        let join check = Table_lists.add on check b in
         List.iter join checks
     | _ -> ()
   in

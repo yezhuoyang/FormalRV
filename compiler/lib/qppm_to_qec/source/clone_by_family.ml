@@ -345,7 +345,7 @@ let apply (fs : Code_layout.t) (file : qppm_file) : qppm_file * string list =
                           (fun () -> site_family_of fs tb placements ctx ~callee:h ~actuals ~off ~binders)
                       with
                       | Some f ->
-                          let old = Option.value ~default:[] (Hashtbl.find_opt demand h) in
+                          let old = Table_lists.find demand h in
                           if
                             not
                               (List.exists (fun (g : Code_layout.family) -> g.name = f.Code_layout.name) old)

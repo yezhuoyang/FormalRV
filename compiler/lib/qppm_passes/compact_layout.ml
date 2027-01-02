@@ -353,9 +353,7 @@ let apply (f : qppm_file) : qppm_file * report =
                 if h.last < g.first then begin
                   let hl = h.new_lo and hh = h.new_lo + (h.hi - h.lo) in
                   let a = max g.new_lo hl and b = min (g.new_lo + width) hh in
-                  if a <= b then
-                    Hashtbl.replace resets g.first
-                      ((a, b) :: Option.value ~default:[] (Hashtbl.find_opt resets g.first))
+                  if a <= b then Table_lists.add resets g.first (a, b)
                 end)
               !placed;
             placed := g :: !placed
@@ -412,7 +410,7 @@ let apply (f : qppm_file) : qppm_file * report =
                     total := !total + count;
                     rep.resets <- rep.resets + count;
                     loop)
-                  (merge_ivs (Option.value ~default:[] (Hashtbl.find_opt resets s)))
+                  (merge_ivs (Table_lists.find resets s))
               in
               ahead @ [ map_exprs (Prog.subst_e sub) p ]
             in

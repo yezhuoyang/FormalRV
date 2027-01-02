@@ -173,7 +173,7 @@ let drop state marker =
 
 (* The exporting gadgets that left another frame than their callers read. *)
 let changed state =
-  let frame table name = Option.value ~default:[] (Hashtbl.find_opt table name) in
+  let frame table name = Table_lists.find table name in
   let view = List.map (fun q -> (q.rotation, q.ctx)) in
   Hashtbl.fold
     (fun name () acc ->

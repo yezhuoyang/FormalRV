@@ -219,7 +219,7 @@ let apply ?(keep_placements = false) (f : prog_file) : prog_file =
   let placements : (string, (form * bool) list) Hashtbl.t = Hashtbl.create 32 in
   let waiting = Queue.create () in
   let placement_number (copy : copy) =
-    let known = Option.value ~default:[] (Hashtbl.find_opt placements copy.gadget) in
+    let known = Table_lists.find placements copy.gadget in
     let key = (copy.form, copy.shifted) in
     match List.find_index (fun x -> x = key) known with
     | Some k -> k

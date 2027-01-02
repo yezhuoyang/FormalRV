@@ -138,7 +138,7 @@ and poly_uncached (c : ctx) (e : idx) : poly =
             (wc, body', pkey (poly c body'))
         in
         let key = "{sum " ^ w ^ " < " ^ nk ^ " . " ^ bk ^ "}" in
-        let known = Option.value ~default:[] (Hashtbl.find_opt sum_classes nk) in
+        let known = Table_lists.find sum_classes nk in
         match List.find_opt (fun (k, b0, w') -> k = key || (w' = w && !sum_bodies_equal b0 body)) known with
         | Some (k, _, _) -> atom k (Sum (w, n, body))
         | None ->

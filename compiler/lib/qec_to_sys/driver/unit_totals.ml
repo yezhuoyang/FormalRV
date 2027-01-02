@@ -75,7 +75,7 @@ let totals ({ data_width; adm; code; families; f; _ } as job : t) (records : Fra
             List.fold_left
               (fun acc (f, k) -> Add (acc, Add (Var f, Lit k)))
               (Lit 0)
-              (Option.value ~default:[] (Hashtbl.find_opt Window_slots.extractor_unit_records u.uname))
+              (Table_lists.find Window_slots.extractor_unit_records u.uname)
           in
           {
             Sys_ast.t_data = data_width;
@@ -102,7 +102,7 @@ let totals ({ data_width; adm; code; families; f; _ } as job : t) (records : Fra
             | Some w -> Add (Var "cw", Lit w)
             | None -> Lit 0
           in
-          let reads = Option.value ~default:[] (Hashtbl.find_opt helper_reads u.uname) in
+          let reads = Table_lists.find helper_reads u.uname in
           let ends k =
             List.fold_left
               (fun acc -> function BA (k', b, len) when k' = k -> fold (Add (acc, Add (b, len))) | _ -> acc)

@@ -29,7 +29,7 @@ let number (w : Window_parts.t) (slot : int) : t =
   in
   if Window_parts.thickened w.system then List.iter (fun b -> ignore (number b)) (increasing w.system slot);
   let on_check i _ =
-    let bridges = Option.value ~default:[] (Hashtbl.find_opt w.bridges (slot, i)) in
+    let bridges = Table_lists.find w.bridges (slot, i) in
     List.map number (List.sort_uniq compare bridges)
   in
   let on_new = List.mapi on_check (Window_parts.new_checks w.parts.(slot)) in
