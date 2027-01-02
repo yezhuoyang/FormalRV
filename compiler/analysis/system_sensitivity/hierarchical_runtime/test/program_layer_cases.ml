@@ -8,7 +8,7 @@ open Runtime_checks
 let () =
   let services = Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
   let walk macros lines =
-    (Layer_runtime.prog ~lp:(Unit_forms.create `Generate) ~services
+    (Prog_runtime.run ~lp:(Unit_forms.create `Generate) ~services
        ~macros:(List.map (fun m -> (m, "tof")) macros)
        ~point:[]
        ~arrays:(fun _ _ -> None)
@@ -64,7 +64,7 @@ let () =
   let run ?wide_parity ?(decompose = []) macros lines =
     let lp = Unit_forms.create `Generate in
     let r =
-      Layer_runtime.prog ~lp ?wide_parity ~decompose ~services
+      Prog_runtime.run ~lp ?wide_parity ~decompose ~services
         ~macros:(List.map (fun m -> (m, "tof")) macros)
         ~point:[]
         ~arrays:(fun _ _ -> None)
@@ -212,7 +212,7 @@ let () =
   let r5_run ?(decompose = []) macros lines =
     let lp = Unit_forms.create `Generate in
     let r =
-      Layer_runtime.prog ~lp ~decompose ~services
+      Prog_runtime.run ~lp ~decompose ~services
         ~macros:(List.map (fun m -> (m, "tof")) macros)
         ~point:[]
         ~arrays:(fun _ _ -> None)
@@ -340,7 +340,7 @@ let () =
       let w f =
         t (fun () ->
             let lp = Unit_forms.create `Generate in
-            (Layer_runtime.prog ~lp ~wide_parity:2 ~decompose ~services
+            (Prog_runtime.run ~lp ~wide_parity:2 ~decompose ~services
                ~macros:(List.map (fun m -> (m, "tof")) macros)
                ~point:[]
                ~arrays:(fun _ _ -> None)
@@ -379,7 +379,7 @@ let () =
        e)
     (e = 50);
   refuses "prog wide: a record of the sentinel's index" (fun () ->
-      (Layer_runtime.prog ~lp:(Unit_forms.create `Generate) ~wide_parity:2 ~decompose ~services
+      (Prog_runtime.run ~lp:(Unit_forms.create `Generate) ~wide_parity:2 ~decompose ~services
          ~macros:(List.map (fun m -> (m, "tof")) macros)
          ~point:[]
          ~arrays:(fun _ _ -> None)

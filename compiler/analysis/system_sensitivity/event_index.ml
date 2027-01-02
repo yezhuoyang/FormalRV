@@ -333,6 +333,12 @@ let moved_cell (t : cell_table option) what (v : value) =
   | Moved _, None -> refuse "%s moves with a record placement, and this extraction places none" (what ())
   | Unmovable, _ -> refuse "%s does not move with its record placement" (what ())
 
+(* The form of the cell an event names by [index]: a moved cell's, from [moved_base] on, or the index itself. *)
+let cell_form t ~moved_base index : form =
+  match if index >= moved_base then Hashtbl.find_opt t.cell_forms (index - moved_base) else None with
+  | Some form -> form
+  | None -> ([], index)
+
 (* Program records: a moved cell is [prog_moved_base + k]. *)
 let prog_moved_base = 1 lsl 60
 

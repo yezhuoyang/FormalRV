@@ -66,7 +66,7 @@ let make_gadget c name params body =
 let run ?(guard = false) c ~owner ~scope statements =
   let body = List.fold_left (fun a s -> if a = CSkip then s else CSeq (a, s)) CSkip statements in
   let r = Unit_variables.run c.v ~owner ~scope (Prog_exprs.body ~unknown_tables:c.v.unknown_tables body) in
-  let name = Printf.sprintf "%s#%d" owner (List.length c.made + 1) in
+  let name = Unit_keys.run_label owner (List.length c.made + 1) in
   make_gadget c name (offset_var :: Unit_variables.run_names r) body;
   let variables = List.map (fun x -> Gexpr.Var x) in
   Computed_placed
@@ -90,7 +90,7 @@ let wrapper c ~owner raw formals vars placement =
   | None ->
       let base = Printf.sprintf "%s@%s" owner raw in
       let name =
-        if Hashtbl.mem c.wrapper_names base then Printf.sprintf "%s#%d" base (Hashtbl.length c.wrappers)
+        if Hashtbl.mem c.wrapper_names base then Unit_keys.run_label base (Hashtbl.length c.wrappers)
         else base
       in
       Hashtbl.replace c.wrapper_names name ();
