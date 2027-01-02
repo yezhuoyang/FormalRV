@@ -265,7 +265,7 @@ let match_reset_read (window : ast list) : (pfactor * csite * csite * ast) optio
           measured )
       with
       | Some (z1, ra), Some (x1, rb), Some (z3, rc3), Some (zm, rc) -> (
-          let parts = List.rev (items body) in
+          let parts = List.rev (Qppm_ast.items body) in
           match parts with
           | FrameP [ fx ] :: rest_rev
             when fx.kind = correction_kind && fx.sel = None
