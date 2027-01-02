@@ -459,13 +459,20 @@ type prog =
           rotation is what needs it: one item class per position. *)
   | Case of idx * (int * prog) list
 
-let rec nodes : prog -> int = function
-  | Skip -> 1
-  | Op _ -> 1
-  | Seq (a, b) -> 1 + nodes a + nodes b
-  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> 1 + nodes b
-  | Case (_, arms) -> List.fold_left (fun n (_, b) -> n + nodes b) 1 arms
-  | Call _ -> 1
+(** [f] over every part of a program: each before the parts that it holds, those in their order. *)
+let rec fold_prog (f : 'a -> prog -> 'a) (acc : 'a) (p : prog) : 'a =
+  let acc = f acc p in
+  match p with
+  | Skip | Op _ | Call _ -> acc
+  | Seq (a, b) -> fold_prog f (fold_prog f acc a) b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> fold_prog f acc b
+  | Case (_, arms) -> List.fold_left (fun acc (_, b) -> fold_prog f acc b) acc arms
+
+let nodes : prog -> int = fold_prog (fun n _ -> n + 1) 0
+
+(** The names that the loops of a program bind. *)
+let binders (p : prog) : string list =
+  List.rev (fold_prog (fun acc p -> match p with ForRange (v, _, _, _, _) -> v :: acc | _ -> acc) [] p)
 
 let rec has_call : prog -> bool = function
   | Skip | Op _ -> false
