@@ -34,7 +34,7 @@ let system (request : Surgery_request.t) ~certificate_only ~admit parts (y : sur
   end
   else begin
     let joint_code, joint_part =
-      Lp_surgery.joint (Array.make slots code) { parts; ssystem = y; bridges = y.sbridges; sextra = [] }
+      Lp_surgery.joint (Array.make slots code) { parts; system = y; bridges = y.sbridges; extra = [] }
     in
     let report =
       Lp_surgery.certify ~blocks:slots ~d:request.distance request.canonical joint_code joint_part

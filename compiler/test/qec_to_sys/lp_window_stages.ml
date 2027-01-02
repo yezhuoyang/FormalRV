@@ -84,7 +84,7 @@ let lower_with ?(source = program) (code : Code.block) sym ~trips options =
         try
           let r, log = Surgery_windows_pass.lower_with_windows ~lower ~syms in
           Ok (Qec_print.render r.Rules1.file, log)
-        with Lp_merged_codes.Refused m -> Error m)
+        with Measured_products.Refused m -> Error m)
   in
   (serial, result)
 

@@ -47,7 +47,7 @@ let () =
       match command name (Surgery_request.read ~seed arguments) with
       | true -> ()
       | false -> exit 1
-      | exception (Lp_canonical.Refused m | Lp_merged_codes.Refused m | Failure m) ->
+      | exception (Lp_canonical.Refused m | Measured_products.Refused m | Failure m) ->
           prerr_endline ("lp_surgery: " ^ m);
           exit 1)
   | _ -> usage ()
