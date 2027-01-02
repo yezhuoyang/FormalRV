@@ -6,7 +6,7 @@ let run (request : Surgery_request.t) =
   let products = Surgery_products.of_window request in
   let name = Option.value ~default:"LPW" (Surgery_request.option request "--part") in
   let window =
-    Lp_merged_codes.build ~kc:labels ~name
+    Lp_block_window.build ~kc:labels ~name
       ~layers:(Surgery_request.integer request "--layers" ~default:1)
       ~copies:(Surgery_request.integer request "--copies" ~default:1)
       code products

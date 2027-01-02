@@ -3,7 +3,7 @@
    main-LP-intracolumn-hyerpgraph-surgery, Definition bridging-hypergraph-surgery, Definition
    length-m-thickening, Theorem formal-surgery-distance-preserving).
 
-   [build] reads everything from the declared code. A product is a list of X or Z logicals on distinct labels, no
+   A window (Lp_block_window) reads everything from the declared code. A product is a list of X or Z logicals on distinct labels, no
    label in two products. The skeleton hypergraph has
    - a vertex per data qubit in the support of a measured logical row, with that row's letter;
    - a core hyperedge per check that anticommutes with a vertex's letter (the classical code of the column or row,
@@ -23,16 +23,15 @@
    2 m >= d). The theorem itself and the input distance d are cited, not proved here; nothing about circuit
    noise is claimed.
 
-   Entry points: [build], [certify]. *)
+   Entry points: `Lp_block_window.build`, `Lp_port_window.build` (the windows), [certify]. *)
 
 open Qec_ast
 open Surgery_algebra
-open Lp_merged_codes
 
 (* The slots of a star as one part on one code: the blocks side by side, the parts' ancilla slot after slot and
    then the bridge qubits, every row with its indices moved. [certify] reads the obligations of the whole window
    from it. *)
-let joint (codes : Code.block array) (st : star) : Code.block * surgery_part =
+let joint (codes : Code.block array) (st : Lp_port_window.t) : Code.block * surgery_part =
   let slot_part = Array.make (Array.length codes) None in
   List.iter
     (function
@@ -41,8 +40,12 @@ let joint (codes : Code.block array) (st : star) : Code.block * surgery_part =
             slot_part.(i) <- List.find_opt (fun (p : surgery_part) -> p.pname = pn) st.parts
           done
       | _ -> ())
-    st.ssystem.srows;
-  let parts = Array.map (function Some p -> p | None -> refuse "joint: a slot without a part") slot_part in
+    st.system.srows;
+  let parts =
+    Array.map
+      (function Some p -> p | None -> Measured_products.refuse "joint: a slot without a part")
+      slot_part
+  in
   let ns = Array.length codes in
   let noff = Array.make (ns + 1) 0
   and aoff = Array.make (ns + 1) 0
@@ -86,7 +89,7 @@ let joint (codes : Code.block array) (st : star) : Code.block * surgery_part =
               Hashtbl.replace bridged key (b :: Option.value ~default:[] (Hashtbl.find_opt bridged key)))
             l
       | _ -> ())
-    st.ssystem.srows;
+    st.system.srows;
   let news =
     List.concat
       (List.init ns (fun i ->
@@ -126,7 +129,7 @@ let joint (codes : Code.block array) (st : star) : Code.block * surgery_part =
                    (List.sort compare
                       (List.map (fun x -> x + aoff.(o)) ancs @ List.map (fun b -> a_parts + b) bs)))
           | _ -> None)
-        st.ssystem.srows
+        st.system.srows
   in
   let gives_of i g =
     List.find_map
@@ -144,17 +147,17 @@ let joint (codes : Code.block array) (st : star) : Code.block * surgery_part =
                   | Some (o, n_) ->
                       ( ops @ List.map (fun (lt, sx) -> (lt, sx + koff.(i))) o,
                         ns_ @ List.map (fun x -> x + newoff.(i)) n_ )
-                  | None -> refuse "joint: product %d names an undeclared gives" j)
+                  | None -> Measured_products.refuse "joint: product %d names an undeclared gives" j)
                 ([], []) l
             in
             Some (PrGives (j, false, ops, ns_, []))
         | _ -> None)
-      st.ssystem.srows
+      st.system.srows
   in
-  let a = a_parts + st.ssystem.sbridges in
+  let a = a_parts + st.system.sbridges in
   ( code,
     {
-      pname = st.ssystem.sname;
+      pname = st.system.sname;
       pcode = "joint";
       psites = 0;
       pancilla = a;
@@ -331,7 +334,7 @@ let certify ?(blocks = 1) ~(d : int) (can : Lp_canonical.canonical) (code : Code
             (List.filter
                (fun i ->
                  let l, q = site i in
-                 match Code.letter_at stabs.(ci) q with Some pl -> pl <> letter_code l | None -> false)
+                 match Code.letter_at stabs.(ci) q with Some pl -> pl <> code_pauli l | None -> false)
                l0)
         in
         List.sort compare on.(x) = want)
@@ -344,7 +347,7 @@ let certify ?(blocks = 1) ~(d : int) (can : Lp_canonical.canonical) (code : Code
         List.for_all
           (fun ci ->
             match Code.letter_at stabs.(ci) q with
-            | Some pl when pl <> letter_code l -> List.exists (fun (c, _) -> c = ci) deforms
+            | Some pl when pl <> code_pauli l -> List.exists (fun (c, _) -> c = ci) deforms
             | _ -> true)
           (List.init (Array.length stabs) Fun.id))
       l0
@@ -497,7 +500,7 @@ let certify ?(blocks = 1) ~(d : int) (can : Lp_canonical.canonical) (code : Code
            {
              Code.negative = neg;
              sites =
-               (match st with Some (lt, q) -> [ (q, letter_code lt) ] | None -> [])
+               (match st with Some (lt, q) -> [ (q, code_pauli lt) ] | None -> [])
                @ List.map (fun x -> (n + x, Code.PX)) anc;
            })
          news)
