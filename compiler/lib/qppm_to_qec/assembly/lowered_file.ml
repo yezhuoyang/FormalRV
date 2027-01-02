@@ -4,7 +4,7 @@ type result = {
   file : Qec_ast.qec_file;
   recursion_contracts : Recursive_contract.report list;
   recursion_layouts : (Recursive_contract.report * Recursive_contract.resources) list;
-  drops : Qec_ast.drops;
+  drops : Drops.t;
   refusals : (string * string) list;  (** gadget name, reason *)
   pitched : string list;  (** loops laid out at a bound, not their width *)
   bounds : Gadget_table.bound_obligation list;

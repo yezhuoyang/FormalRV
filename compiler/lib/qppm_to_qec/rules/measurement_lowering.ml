@@ -298,13 +298,13 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
       | _ -> None)
   | _ -> None
 
-let lower_measp (c : ctx) (p : pfactor list) (dst : csite) : prog * drops =
+let lower_measp (c : ctx) (p : pfactor list) (dst : csite) : prog * Drops.t =
   match match p with [ f ] -> dead_port_readout c f dst | _ -> None with
-  | Some prog -> (prog, drops_zero)
+  | Some prog -> (prog, Drops.zero)
   | None ->
       let commuting = check_pauli_factors "measurement" p in
       let tgt = List.map (of_factor c) p in
-      let dr = if is_mixed_axis p then { drops_zero with mixed_axis = 1 } else drops_zero in
+      let dr = if is_mixed_axis p then { Drops.zero with Drops.mixed_axis = 1 } else Drops.zero in
       let protocol =
         match c.layout with
         | None -> Local_plan.measurement_protocol ~code:c.code ~commuting tgt

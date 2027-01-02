@@ -96,7 +96,7 @@ let prepare yoked src layout_text =
   check "a layout is lowered by the pass chain"
     (Qec_lowering.lowering_of ~layout:(Some layout) = Qec_lowering.Chain);
   let r = Qec_lowering.compile_with Qec_lowering.Chain ~layout surface src in
-  check "the layout lowers without drops" (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0);
+  check "the layout lowers without drops" (r.Rules1.refusals = [] && Drops.lost r.Rules1.drops = 0);
   Qec_print.render r.Rules1.file
 
 let compile ~mode text =

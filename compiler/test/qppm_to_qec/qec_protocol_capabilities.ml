@@ -60,12 +60,6 @@ let parity code kinds =
   check "homogeneous source accepted by R1" (generated.refusals = []);
   roundtrip generated.file
 
-let rec statements = function
-  | Skip | Call _ -> []
-  | Stmt s -> [ s ]
-  | Seq (a, b) -> statements a @ statements b
-  | ForRange (_, _, _, p) | Guard (_, p) -> statements p
-
 let rec map_statements f = function
   | Stmt s -> Stmt (f s)
   | Seq (a, b) -> Seq (map_statements f a, map_statements f b)

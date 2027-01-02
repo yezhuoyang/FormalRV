@@ -79,24 +79,19 @@ let db_zero (file : qec_file) : bool =
       Option.iter (fun i -> Hashtbl.replace pos g.gname i) (find 0 names))
     file.gadgets;
   let ok = ref true in
-  let rec walk inside (p : prog) =
-    match p with
-    | Call (n, args) -> (
-        match Hashtbl.find_opt pos n with
-        | Some i -> (
-            match List.nth_opt args i with
-            | Some (Lit 0) -> ()
-            | Some (Var "rv_database") when inside -> ()
-            | _ -> ok := false)
-        | None -> ())
-    | Seq (a, b) ->
-        walk inside a;
-        walk inside b
-    | ForRange (_, _, _, b) | Guard (_, b) -> walk inside b
-    | _ -> ()
+  let check ~inside (n, args) =
+    match Hashtbl.find_opt pos n with
+    | Some i -> (
+        match List.nth_opt args i with
+        | Some (Lit 0) -> ()
+        | Some (Var "rv_database") when inside -> ()
+        | _ -> ok := false)
+    | None -> ()
   in
-  walk false file.body;
-  List.iter (fun (g : gadget) -> walk (Hashtbl.mem pos g.gname) g.gbody) file.gadgets;
+  List.iter (check ~inside:false) (calls file.body);
+  List.iter
+    (fun (g : gadget) -> List.iter (check ~inside:(Hashtbl.mem pos g.gname)) (calls g.gbody))
+    file.gadgets;
   !ok
 
 (* `literal-families`: where rv_database is 0 (`db_zero`), a family merge's members and its extraction's block range

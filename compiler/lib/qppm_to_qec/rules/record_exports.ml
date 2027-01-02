@@ -360,15 +360,15 @@ let lift_exports ?unsupported ?last_value (c : ctx) (sub : ctx) (v : string) (lo
 
 let of_csite (c : ctx) (s : csite) =
   if Local_plan.uses_source_bindings () && List.mem s.creg !store_regs then
-    (SelSrc (s.creg, fold (of_gexpr s.cidx)), drops_zero)
+    (SelSrc (s.creg, fold (of_gexpr s.cidx)), Drops.zero)
   else
     (* Both local writes and imported call writes enter c_exports in chronological
      order. Prefer this last-writer map to an older local c_slots binding. *)
     match List.find_map (fun e -> match_export c s.creg (fold (of_gexpr s.cidx)) e) c.c_exports with
-    | Some sel -> (sel, drops_zero)
+    | Some sel -> (sel, Drops.zero)
     | None -> (
         match List.assoc_opt (slot_key s) c.c_slots with
-        | Some sel -> (sel, drops_zero)
+        | Some sel -> (sel, Drops.zero)
         | None ->
             (* A read with no writer in this unit before it.  A gadget is lowered once,
              independently of its call sites, and sees only its own records: its
@@ -378,7 +378,7 @@ let of_csite (c : ctx) (s : csite) =
              the raw source index `c[r, r+1)` of the gadget's own record frame would
              name bits no statement writes, and the artifact would drop the
              correction whenever the record is 1. *)
-            if List.mem s.creg !store_regs then (Qec_ast.SelSrc (s.creg, fold (of_gexpr s.cidx)), drops_zero)
+            if List.mem s.creg !store_regs then (Qec_ast.SelSrc (s.creg, fold (of_gexpr s.cidx)), Drops.zero)
             else begin
               if not (List.mem s.creg !store_wanted) then store_wanted := s.creg :: !store_wanted;
               refuse "%s[%s] is read but no statement of this unit writes it before the read; %s"
@@ -389,5 +389,5 @@ let of_csite (c : ctx) (s : csite) =
 
 (** The read of a conditional frame or runtime guard: the cell of a kept register, else the static lookup. *)
 let read_record (c : ctx) (s : csite) =
-  if List.mem s.creg !store_regs then (Qec_ast.SelSrc (s.creg, fold (of_gexpr s.cidx)), drops_zero)
+  if List.mem s.creg !store_regs then (Qec_ast.SelSrc (s.creg, fold (of_gexpr s.cidx)), Drops.zero)
   else of_csite c s

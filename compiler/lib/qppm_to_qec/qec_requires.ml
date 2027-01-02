@@ -235,18 +235,8 @@ let attach ?(fixed = fun (_ : string) -> ([] : (string * int) list)) ?(placed = 
    `check_qec_requires` decides it at the point. *)
 let drop_false_at_calls ~(point : (string * int) list) (f : Qec_ast.qec_file) :
     Qec_ast.qec_file * (string * string) list =
-  let calls = ref [] in
-  let rec walk (p : Qec_ast.prog) =
-    match p with
-    | Qec_ast.Skip | Qec_ast.Stmt _ -> ()
-    | Qec_ast.Seq (a, b) ->
-        walk a;
-        walk b
-    | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> walk b
-    | Qec_ast.Call (nm, args) -> calls := (nm, args) :: !calls
-  in
-  walk f.Qec_ast.body;
-  List.iter (fun (g : Qec_ast.gadget) -> walk g.Qec_ast.gbody) f.Qec_ast.gadgets;
+  let bodies = f.Qec_ast.body :: List.map (fun (g : Qec_ast.gadget) -> g.Qec_ast.gbody) f.Qec_ast.gadgets in
+  let calls = List.concat_map Qec_ast.calls bodies in
   let at_point v = match List.assoc_opt v point with Some n -> Z.of_int n | None -> raise Not_found in
   let value env e =
     Gexpr.idx_eval_z (fun v -> match List.assoc_opt v env with Some z -> z | None -> at_point v) e
@@ -292,7 +282,7 @@ let drop_false_at_calls ~(point : (string * int) list) (f : Qec_ast.qec_file) :
                              ->
                                None)
                            pairs))
-              !calls
+              calls
           in
           let keep c = not (List.exists (fun env -> false_at env c = Some true) envs) in
           let kept = List.filter keep g.Qec_ast.grequires in

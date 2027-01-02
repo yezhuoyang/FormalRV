@@ -95,7 +95,7 @@ let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
   in
   let text, lost =
     match source.prog_body with
-    | None -> (Skip, drops_zero)
+    | None -> (Skip, Drops.zero)
     | Some body -> (
         let capture = Option.map (fun emit -> emit None) plans in
         match lower_in ?capture c declared lg 0 body with

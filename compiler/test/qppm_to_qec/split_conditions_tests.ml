@@ -189,13 +189,7 @@ let () =
         List.sort_uniq compare
           (List.concat_map
              (fun s -> List.map (fun (f : Qec_ast.lfactor) -> f.lfam) (Qec_operand_families.factors s))
-             (let rec stmts = function
-                | Qec_ast.Stmt s -> [ s ]
-                | Seq (a, b) -> stmts a @ stmts b
-                | ForRange (_, _, _, b) | Guard (_, b) -> stmts b
-                | _ -> []
-              in
-              stmts r.Rules1.file.body))
+             (Qec_ast.statements r.Rules1.file.body))
       in
       check "after the split it is lowered, one loop in A and one in B"
         (r.Rules1.refusals = [] && fams = [ "A"; "B" ])

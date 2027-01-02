@@ -56,7 +56,7 @@ let () =
                 "Magic";
               ]);
         require "finite stub does not contain a body proof or solved report"
-          (stub.lbody = Qec_ast.Skip && stub.ldrops = Qec_ast.drops_zero && stub.lself_rank = Some "d"
+          (stub.lbody = Qec_ast.Skip && stub.ldrops = Drops.zero && stub.lself_rank = Some "d"
          && stub.lrecursion = None);
         require "four distinct resource widths retained" (Call_summary.widths stub.lsummary = widths);
         require "only written record namespaces are blocked"
@@ -98,7 +98,7 @@ let () =
         done;
         let result = Rules1.compile (Code.of_name "surface" 1) source in
         require "actual recursive body compiles without losses"
-          (result.refusals = [] && result.unresolved = [] && Qec_ast.drops_lost result.drops = 0);
+          (result.refusals = [] && result.unresolved = [] && Drops.lost result.drops = 0);
         let printed = Qec_print.render result.file in
         require "actual emitted recursive file round trip"
           (Qec_print.render (Qec_text_input.parse printed) = printed);

@@ -200,7 +200,10 @@ let project n state factors outcome =
 let norm2 v = Array.fold_left (fun acc a -> acc +. Complex.norm2 a) 0. v
 
 (* The statements of a lowered program body, in order (literal products, no loops). *)
-let rec flatten = function Qec_ast.Stmt s -> [ s ] | Qec_ast.Seq (a, b) -> flatten a @ flatten b | _ -> []
+let straight_line (p : Qec_ast.prog) : Qec_ast.stmt list =
+  List.map
+    (function Qec_ast.Stmt s -> s | _ -> failwith "a structure the control does not read")
+    (Qec_ast.items p)
 
 (* Every branch of the statements' outcomes at the logical level: (records, state). *)
 let interpret n (qubit : Qec_ast.lfactor -> int) (stmts : Qec_ast.stmt list) (state : Complex.t array) =
@@ -281,7 +284,7 @@ let relay_case what ~layout_text ~(blocks : int) product expect =
         | _ -> []
       in
       let direct = letters (String.split_on_char ' ' product) in
-      let stmts = flatten r.Rules1.file.Qec_ast.body in
+      let stmts = straight_line r.Rules1.file.Qec_ast.body in
       let zero q v =
         Array.for_all Fun.id (Array.mapi (fun x a -> (x lsr q) land 1 = 0 || Complex.norm a < 1e-9) v)
       in
@@ -507,17 +510,11 @@ let block_frames () =
         let r = sqrt (norm2 v) in
         Array.map (fun a -> Complex.div a { Complex.re = r; im = 0. }) v
       in
-      let rec flat = function
-        | Qec_ast.Seq (a, b) -> flat a @ flat b
-        | Qec_ast.Skip -> []
-        | Qec_ast.Stmt st -> [ st ]
-        | _ -> failwith "a structure the control does not read"
-      in
       (* the source on the four wires: amplitudes indexed by wire bits *)
       let cx c t v = Array.init 16 (fun x -> if (x lsr c) land 1 = 1 then v.(x lxor (1 lsl t)) else v.(x)) in
       let ok = ref true in
       let run (r : Rules1.result) seed =
-        let stmts = flat r.Rules1.file.Qec_ast.body in
+        let stmts = straight_line r.Rules1.file.Qec_ast.body in
         let last = List.length (List.filter (function Qec_ast.CatMeasure _ -> true | _ -> false) stmts) in
         let data = random_state 4 seed in
         let source = cx 1 2 (cx 0 1 data) in
@@ -687,7 +684,7 @@ let () =
   (match lower [ "  measure Z q[0] Z q[1] -> c[0]"; "  measure X q[1] X q[2] -> c[1]"; "  sweep(3, 2)" ] with
   | Error m -> check ("the program is lowered (" ^ m ^ ")") false
   | Ok (r, log) -> (
-      check "nothing is refused or dropped" (r.Rules1.refusals = [] && Qec_ast.drops_lost r.Rules1.drops = 0);
+      check "nothing is refused or dropped" (r.Rules1.refusals = [] && Drops.lost r.Rules1.drops = 0);
       let file = (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
       let text = Qec_print.render file in
       (match Sys.getenv_opt "CAT_MEASURE_DUMP" with

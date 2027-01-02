@@ -70,6 +70,6 @@ let () =
   check "record summary remains one slot" (List.length repeated.lcmap = 1);
   check "port summary remains one slot" (List.length repeated.lamap = 1);
   let result = Rules1.compile code input in
-  check "latest imported outcome still resolves" (result.refusals = [] && Qec_ast.drops_lost result.drops = 0);
+  check "latest imported outcome still resolves" (result.refusals = [] && Drops.lost result.drops = 0);
   print_endline
     "export compaction: latest writers, guarded/indexed/opaque barriers and 1000-call scaling passed"

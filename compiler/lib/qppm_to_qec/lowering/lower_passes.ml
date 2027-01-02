@@ -96,7 +96,7 @@ let compile_prepared (p : prepared_selection) : Lowered_file.result =
   let text, lost, finish =
     Compile_profile.stage "qec lower program body" (fun () ->
         match vbody with
-        | None -> (Skip, drops_zero, Resource_frame.zero)
+        | None -> (Skip, Drops.zero, Resource_frame.zero)
         | Some body -> (
             match lower_body c declared lg body with
             | lowered -> lowered

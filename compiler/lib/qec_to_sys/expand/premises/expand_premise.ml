@@ -74,11 +74,10 @@ let qband (b : Qec_ast.band) : band = BQ (Rec, fold b.Qec_ast.lo, width_of b)
 
 (* `expected_fixup` (Jacinto2026's fix-ups after a CCZ injection): a guard whose body corrects by surgery (it
    merges), its merge's name keying it for L2 *)
-let rec first_merge_name : Qec_ast.prog -> string option = function
-  | Qec_ast.Stmt (Qec_ast.MergeOp (_, Some m)) -> Some m.Qec_ast.mname
-  | Qec_ast.Seq (a, b) -> ( match first_merge_name a with Some n -> Some n | None -> first_merge_name b)
-  | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> first_merge_name b
-  | _ -> None
+let first_merge_name (p : Qec_ast.prog) : string option =
+  List.find_map
+    (function Qec_ast.MergeOp (_, Some m) -> Some m.Qec_ast.mname | _ -> None)
+    (Qec_ast.statements p)
 
 (* `premise=NAME:GADGET`: each call of GADGET, or of a copy of it (a unit named GADGET or GADGET__…), is the premise
    NAME (`Premise_calls`). *)

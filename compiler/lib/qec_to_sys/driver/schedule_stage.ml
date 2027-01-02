@@ -21,19 +21,12 @@ let only (units : unit_ array) =
       let by_name = Hashtbl.create 64 in
       Array.iter (fun (u : unit_) -> Hashtbl.replace by_name u.uname u) units;
       let need = Hashtbl.create 16 in
-      let rec calls (p : prog) =
-        match p with
-        | Call (n, _) -> visit n
-        | Seq (a, b) ->
-            calls a;
-            calls b
-        | For (_, _, _, b) | Guard (_, b) | GuardNot (_, b) -> calls b
-        | Cases (_, arms) -> List.iter (fun (_, b) -> calls b) arms
-        | _ -> ()
-      and visit n =
+      let rec visit n =
         if not (Hashtbl.mem need n) then begin
           Hashtbl.replace need n ();
-          match Hashtbl.find_opt by_name n with Some u -> calls u.ubody | None -> ()
+          match Hashtbl.find_opt by_name n with
+          | Some u -> fold_prog (fun () -> function Call (n, _) -> visit n | _ -> ()) () u.ubody
+          | None -> ()
         end
       in
       visit target;

@@ -116,8 +116,7 @@ let trials = ref 0
 let compare text values outcomes =
   let source = parse text in
   let result = compile text in
-  check "complete lowering"
-    (result.unresolved = [] && result.refusals = [] && Qec_ast.drops_lost result.drops = 0);
+  check "complete lowering" (result.unresolved = [] && result.refusals = [] && Drops.lost result.drops = 0);
   List.iter
     (fun env ->
       for bits = 0 to outcomes - 1 do

@@ -26,7 +26,7 @@ let data_width qec = (Sys_statevector.compile qec).Sys_ast.ftotals.t_data
 
 let () =
   let result = Rules1.compile ~layout Code.steane source in
-  check "no dropped operations" (result.refusals = [] && drops_lost result.drops = 0 && result.unresolved = []);
+  check "no dropped operations" (result.refusals = [] && Drops.lost result.drops = 0 && result.unresolved = []);
   let text = Qec_print.render result.file in
   let parsed = Qec_text_input.parse text in
   check "deterministic text roundtrip" (Qec_print.render parsed = text);

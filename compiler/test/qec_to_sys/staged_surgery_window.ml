@@ -496,7 +496,7 @@ let residue_dispatch () =
              (function
                | Stmt (ExtractSurgery (_, _, using, _)) as p -> [ Stmt (Alloc (APhys, using)); p ]
                | p -> [ p ])
-             (Qec_magic_in.flatten (List.hd f.gadgets).gbody)))
+             (Qec_ast.items (List.hd f.gadgets).gbody)))
       files
   in
   let choice j body = ForRange ("residueChoice" ^ string_of_int j, Lit 0, idx_equal selector (Lit j), body) in
@@ -562,10 +562,7 @@ let residue_dispatch () =
          List.nth arms 1;
        ]);
   let unbalanced =
-    seq
-      (List.filter
-         (function Stmt (SplitSurgery _) -> false | _ -> true)
-         (Qec_magic_in.flatten (List.hd bodies)))
+    seq (List.filter (function Stmt (SplitSurgery _) -> false | _ -> true) (Qec_ast.items (List.hd bodies)))
   in
   (match compile (Qec_print.render (file (seq [ choice 0 unbalanced; List.nth arms 1 ]))) with
   | Error _ -> check "unclosed surgery window remains refused" true

@@ -251,10 +251,8 @@ let check_sequence ~(unit_name : string) (check : stmt -> (band * ltarget) list)
   in
   go items
 
-let rec flatten = function Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
-
 let rec walk ~unit_name (check : stmt -> (band * ltarget) list) (p : prog) : unit =
-  let items = flatten p in
+  let items = items p in
   check_sequence ~unit_name check items;
   List.iter (function ForRange (_, _, _, b) | Guard (_, b) -> walk ~unit_name check b | _ -> ()) items
 
