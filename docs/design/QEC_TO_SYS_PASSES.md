@@ -730,7 +730,7 @@ with the name of a paper (for example "Pinnacle F22"); those are not in this tab
 | F59 | The live peak of a pipelined loop is `ceil(S / P)` times that of a trip. | `schedule/` |
 | F61 | Bases are also compared in the normal form of the printer. | `listing/` |
 | F62 | The pipeliner tests the bound of an overlap window before it asks the prover. | `schedule/` |
-| F63 | The width of a range of blocks does not depend on where the range is placed. | `expand_extract.ml` |
+| F63 | The width of a range of blocks does not depend on where the range is placed. | `extraction/member_range.ml` |
 | F64 | Order facts for quotients by symbolic divisors and for prefix maxima. | `Sysc_prove.order_facts`, `ProverFacts`, test `order_facts` |
 | F67 | A packed guard starts after the read of its selector. | test `guard_after_read` |
 | F68 | L2b compares block arguments that are products with powers of two, using the preconditions of the unit. | test `pow_products` |

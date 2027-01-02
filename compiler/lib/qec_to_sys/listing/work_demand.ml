@@ -156,7 +156,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
                   (* `over FAM[PLO, PHI)`: one round per block of the range, as the .qec states *)
                   [
                     ( rounds_key ?phase:(phase_of fn.Qec_ast.ffactor) fn.Qec_ast.ffactor,
-                      fold (Mul (rounds, Expand_extract.range_width b.Qec_ast.lo b.Qec_ast.hi)) );
+                      fold (Mul (rounds, Member_range.width b.Qec_ast.lo b.Qec_ast.hi)) );
                   ]
               | _ ->
                   [
@@ -203,7 +203,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
                     slots
                 in
                 (* the extraction's wall time per round, as the schedule runs it: every slot's
-                 round helper one after another (Expand_extract.expand_extract_multi) *)
+                 round helper one after another (Expand_extract.by_slot) *)
                 let helper_of (f : Qec_ast.lfactor) =
                   Expand_env.round_helper_name ?code:(tag (code_of f)) ~port:(Expand_operands.is_port f) phase
                 in

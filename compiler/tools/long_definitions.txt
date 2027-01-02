@@ -23,8 +23,6 @@
 190 compiler/lib/qec_admission/text/qec_text_input.ml parse
 305 compiler/lib/qec_to_sys/driver/contract_derivation.ml derive
 287 compiler/lib/qec_to_sys/driver/listing_report.ml listing_report
-234 compiler/lib/qec_to_sys/expand/expand_extract.ml expand_extract
-228 compiler/lib/qec_to_sys/expand/expand_extract.ml expand_extract_multi
 171 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_extract
 224 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_merge
 170 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_split

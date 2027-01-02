@@ -68,7 +68,7 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | Split site -> (
       match e.seam with
       | Some { lattice = Some l; _ } -> expand_lattice_split e l site
-      | _ -> expand_split e site)
+      | _ -> Merge_split.expand_split e site)
   | Decode (_, None) -> refuse "decode requires an explicit record band"
   | Decode (rounds, Some (reg, b)) -> decode e rounds reg b
   | Magic (k, count, dst) -> expand_magic e k count dst
@@ -77,7 +77,7 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | CondFrame (sels, tgt) -> conditional_frame e sels tgt
   | MeasLogical (f, b) ->
       let pre = Held_frames.before_readout e f in
-      seq pre (expand_measure e f b)
+      seq pre (Block_readout.expand_measure e f b)
   | Transversal { tgate; tblocks } -> expand_transversal e tgate tblocks
   | TransversalFan { ugate; ucover; ufan } -> expand_cover_fan e ugate ucover ufan
   | CatMeasure { cmcats; cmname; cmproducts; cmblocks; cmstitch; cmanc; cmrounds; cmout; cmvia; _ } ->
