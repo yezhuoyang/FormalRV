@@ -50,7 +50,6 @@ let pair (w : window) (span : idx) (held : request) (x : event) : pair =
   { w; span; held; x; shared; cown; oown; own_ids }
 
 let nothing (p : pair) = Lazy.force p.x.eranges = Some []
-let kind (p : pair) = Block_goals.kind p.w.u.env.goals
 
 (* the operation reads a binder of the call's own scopes that its own scopes do not bind: a free name the call's facts
    would capture *)
@@ -93,7 +92,6 @@ let space (p : pair) case (ctx : Sysc_prove.ctx Lazy.t) lean (on : idx -> idx) (
         let lo = on lo and len = on len in
         [ (c, lo, Add (b', Lit n)); (c, b', Add (lo, len)) ]
       in
-      let which = if case = "same" then "same" else "trip" in
       let quick range =
         let below = Option.value ~default:env.side_last (Hashtbl.find_opt env.side_of (p.x.eid, case)) in
         let gs = sides range (Lazy.force ctx) in
@@ -106,22 +104,18 @@ let space (p : pair) case (ctx : Sysc_prove.ctx Lazy.t) lean (on : idx -> idx) (
         | None -> false
       in
       let tried = key ^ "|quick" in
-      if
-        (not (Hashtbl.mem env.apart tried))
-        && kind p ("space quick " ^ which) (fun () -> List.for_all quick ranges)
-      then answer true
+      if (not (Hashtbl.mem env.apart tried)) && List.for_all quick ranges then answer true
       else begin
         (* the quick attempt failed: not tried again for this window *)
         Hashtbl.replace env.apart tried false;
         if not deeply then None
         else
           answer
-            (kind p ("space deep " ^ which) (fun () ->
-                 List.for_all
-                   (fun range ->
-                     Block_goals.deep goals (sides range) (Lazy.force ctx) lean
-                     || Block_goals.any_geq goals (sides range goals.none))
-                   ranges))
+            (List.for_all
+               (fun range ->
+                 Block_goals.deep goals (sides range) (Lazy.force ctx) lean
+                 || Block_goals.any_geq goals (sides range goals.none))
+               ranges)
       end
 
 let call_key (p : pair) = Printf.sprintf "c%d" p.w.call.cid
@@ -133,7 +127,7 @@ let in_same_trip (p : pair) : bool =
   let goals = env.goals in
   exclusive cown oown || nothing p
   ||
-  let names, renamed = rename env ~among:(expressions facts) oown in
+  let names, renamed = rename ~among:(expressions facts) oown in
   (* built when a goal is put to it: most operations are answered from `apart` or by the plain comparison of the bounded
      times *)
   let ctx = lazy (if renamed = [] then cctx else Block_goals.context goals (facts @ facts_of renamed)) in
@@ -172,17 +166,16 @@ let in_same_trip (p : pair) : bool =
      bounded times in the facts of the shared scopes alone (the ends read no other binder), space deeply, the bounded times
      in all the facts, and last the times themselves (their quick attempt held for no operation of either program and cost
      a search each). *)
-  kind p "time bounded, plain" (fun () ->
-      List.exists (fun (_, a, b) -> Block_goals.plain_ge goals a b) (bounded goals.none))
+  List.exists (fun (_, a, b) -> Block_goals.plain_ge goals a b) (bounded goals.none)
   ||
   match space p "same" ctx lean s b ~deeply:false with
   | Some true -> true
   | found ->
-      kind p "time bounded, quick" (fun () -> Block_goals.quick goals (bounded (prefix_context u shared)))
+      Block_goals.quick goals (bounded (prefix_context u shared))
       || (found = None && space p "same" ctx lean s b ~deeply:true = Some true)
-      || kind p "time bounded, deep" (fun () -> Block_goals.any_geq goals (bounded (Lazy.force ctx)))
-      || kind p "time quick" (fun () -> Block_goals.quick goals (time (Lazy.force ctx)))
-      || kind p "time deep" (fun () -> Block_goals.deep goals time (Lazy.force ctx) lean)
+      || Block_goals.any_geq goals (bounded (Lazy.force ctx))
+      || Block_goals.quick goals (time (Lazy.force ctx))
+      || Block_goals.deep goals time (Lazy.force ctx) lean
 
 (* The operation in a later or an earlier trip than the call's of a loop both are in: the loop's trip w for the earlier of
    the two, w + d (d >= 1) for the later; the scopes inside the loop are read at their own trips. *)
@@ -193,17 +186,16 @@ let in_other_trip (p : pair) (dir : [ `Later | `Earlier ]) lid v lo hi per : boo
   let request_inside = List.exists (is_loop_at lid) held.rframes in
   (* in sequence: the earlier one ends within its trip's step *)
   let in_sequence () =
-    kind p "trip in sequence" (fun () ->
-        match dir with
-        | `Later ->
-            within_trip u (call_key p) call.cframes lid (Add (call.at, span)) (Block_goals.lower goals x.eat)
-        | `Earlier -> (
-            request_inside
-            &&
-            match x.edur with
-            | Some d ->
-                within_trip u (event_key p) x.eframes lid (Add (x.eat, d)) (Block_goals.lower goals held.rat)
-            | None -> false))
+    match dir with
+    | `Later ->
+        within_trip u (call_key p) call.cframes lid (Add (call.at, span)) (Block_goals.lower goals x.eat)
+    | `Earlier -> (
+        request_inside
+        &&
+        match x.edur with
+        | Some d ->
+            within_trip u (event_key p) x.eframes lid (Add (x.eat, d)) (Block_goals.lower goals held.rat)
+        | None -> false)
   in
   (* `in_sequence ()` is already known to hold (the call, or the operation, was found to end within its trip's step for an
      operation before this one): the space attempt, which is put first below and costs a search when it fails, is not
@@ -219,8 +211,8 @@ let in_other_trip (p : pair) (dir : [ `Later | `Earlier ]) lid v lo hi per : boo
   let inner = List.tl here in
   (* the loop's two trips, new among the scopes and facts they join *)
   let around = expressions (facts_of outer @ requires) @ frame_exprs (here @ cown @ oown) in
-  let w = made env (Printf.sprintf "rv_l2bw%d" lid) around in
-  let d = made env (Printf.sprintf "rv_l2bd%d" lid) (Var w :: around) in
+  let w = made_name (Printf.sprintf "rv_l2bw%d" lid) around in
+  let d = made_name (Printf.sprintf "rv_l2bd%d" lid) (Var w :: around) in
   let later = Add (Var w, Var d) in
   let vc, vr = match dir with `Later -> (Var w, later) | `Earlier -> (later, Var w) in
   let at_trip trip =
@@ -234,7 +226,7 @@ let in_other_trip (p : pair) (dir : [ `Later | `Earlier ]) lid v lo hi per : boo
   let cin = List.map (at_trip vc) (inner @ cown) in
   let trips = [ (Var d, Lit 1); (Var w, lo); (hi, Add (later, Lit 1)) ] in
   let names, renamed =
-    rename env
+    rename
       ~among:(expressions (facts_of outer @ facts_of cin @ requires @ trips))
       (List.map (at_trip vr) (inner @ oown))
   in
@@ -282,9 +274,9 @@ let in_other_trip (p : pair) (dir : [ `Later | `Earlier ]) lid v lo hi per : boo
   | Some true -> true
   | found ->
       in_sequence ()
-      || kind p "trip time quick" (fun () -> Block_goals.quick goals (time (Lazy.force ctx)))
+      || Block_goals.quick goals (time (Lazy.force ctx))
       || (found = None && space p case ctx lean sr b' ~deeply:true = Some true)
-      || kind p "trip time deep" (fun () -> Block_goals.deep goals time (Lazy.force ctx) lean)
+      || Block_goals.deep goals time (Lazy.force ctx) lean
 
 let trace (p : pair) =
   let scope = function

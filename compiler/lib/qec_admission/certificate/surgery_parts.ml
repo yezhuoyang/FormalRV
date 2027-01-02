@@ -13,33 +13,6 @@ let anti_at (r : ps) (l : Qppm_ast.pkind) q =
   let x = get r.x q and z = get r.z q in
   match l with Qppm_ast.X -> z | Qppm_ast.Z -> x | Qppm_ast.Y -> x <> z
 
-(* FORMALRV_SURGERY_PROFILE=1: the CPU time of each check on stderr *)
-let timed what f =
-  if Sys.getenv_opt "FORMALRV_SURGERY_PROFILE" = None then f ()
-  else
-    let t = Sys.time () in
-    let r = f () in
-    Printf.eprintf "[surgery certificate] %s %.2f s\n%!" what (Sys.time () -. t);
-    r
-
-(* FORMALRV_SURGERY_PROFILE=1: time accumulated in named sub-steps, printed by [acc_report] *)
-let acc_on = Sys.getenv_opt "FORMALRV_SURGERY_PROFILE" <> None
-let acc_tbl : (string, float) Hashtbl.t = Hashtbl.create 16
-
-let acc what f =
-  if not acc_on then f ()
-  else
-    let t = Sys.time () in
-    let r = f () in
-    Hashtbl.replace acc_tbl what (Sys.time () -. t +. Option.value ~default:0. (Hashtbl.find_opt acc_tbl what));
-    r
-
-let acc_report what =
-  if acc_on then begin
-    Hashtbl.iter (fun k v -> Printf.eprintf "[surgery certificate]     %s: %s %.2f s\n%!" what k v) acc_tbl;
-    Hashtbl.reset acc_tbl
-  end
-
 (* One part against its code *)
 type part_view = {
   part : surgery_part;
@@ -319,7 +292,6 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
   let nnew = List.length new_rows in
   let new_a = Array.of_list new_rows and base_a = Array.of_list base in
   let gives =
-    acc "part: gives" @@ fun () ->
     List.filter_map
       (function
         | PrGives (g, neg, ops, ns, bs) ->
@@ -419,21 +391,17 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
     b
   in
   let lrows =
-    acc "part: logical rows" @@ fun () ->
     Array.of_list
       (List.map
          (fun li -> product_of_rows nq code [ li ])
          (List.init k (fun i -> (Qppm_ast.X, i)) @ List.init k (fun i -> (Qppm_ast.Z, i))))
   in
-  let f_row = acc "part: f rows" @@ fun () -> Array.map (fun r -> fbits (flipped r)) lrows in
+  let f_row = Array.map (fun r -> fbits (flipped r)) lrows in
   (* the classes of the gives' strings, from their declared factors (class_of) *)
   let gives_ops =
     List.filter_map (function PrGives (g, _, ops, _, _) -> Some (g, ops) | _ -> None) pt.prows
   in
-  let gcls =
-    acc "part: classes" @@ fun () ->
-    List.map (fun (g, _) -> (g, class_of code (List.assoc g gives_ops))) gives
-  in
+  let gcls = List.map (fun (g, _) -> (g, class_of code (List.assoc g gives_ops))) gives in
   let eqs = List.map snd gcls in
   let by_f = List.map (fun (ops, _) -> fbits (flipped (product_of_rows nq code ops))) bys in
   (* A-S4: the data-only part of the merged group, with the base checks, spans exactly the base checks and the
@@ -464,9 +432,7 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
       (null_space nnew anc_rows)
   in
   let prod_cls = eqs in
-  let r1, r2, r12 =
-    acc "part: ranks" @@ fun () -> (rank data_cls nl, rank prod_cls nl, rank (data_cls @ prod_cls) nl)
-  in
+  let r1, r2, r12 = (rank data_cls nl, rank prod_cls nl, rank (data_cls @ prod_cls) nl) in
   if r1 <> r12 || r2 <> r12 then
     refuse "part `%s`: not exact: the merged code measures %s than the declared products (ranks %d, %d, %d)"
       pt.pname
@@ -486,7 +452,7 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
       let v = reduce (Bytes.copy f) in
       match first_one v with Some c -> basis := !basis @ [ (v, c) ] | None -> ())
     by_f;
-  acc "part: completeness" @@ fun () ->
+
   List.iter
     (fun u ->
       let fv = Bytes.make ((nnew + 7) / 8) '\000' in
@@ -501,7 +467,6 @@ let check_part ?(syms : code_symmetry list = []) (codes : Code.block list) (pt :
                 (fun j -> if j < k then Printf.sprintf "X[%d]" j else Printf.sprintf "Z[%d]" (j - k))
                 (ones (2 * k) u))))
     (null_space (2 * k) eqs);
-  acc_report ("part " ^ pt.pname);
   {
     part = pt;
     code;

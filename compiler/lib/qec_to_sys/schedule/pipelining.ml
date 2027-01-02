@@ -292,14 +292,6 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     piped option =
   let arr = Array.of_list seg in
   let n = Array.length arr in
-  let ptrace =
-    match Sys.getenv_opt "SYSC_PIPE_TRACE" with
-    | Some n -> List.mem !current_unit (String.split_on_char '+' n)
-    | None -> false
-  in
-  if ptrace then
-    Printf.eprintf "[pipe] %s: loop %s: %d items, span %d, dl %d\n%!" !current_unit v n span
-      (List.fold_left (fun a x -> a + x.p_dl) 0 seg);
   if n = 0 || n > pipeline_items () || span <= 1 || List.fold_left (fun a x -> a + x.p_dl) 0 seg <> 0 then
     None
   else begin
@@ -429,30 +421,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                     (Lazy.force base_acc.(i))
                     (Lazy.force sh.(j))
                 then begin
-                  m := x.p_end - from.(j);
-                  if ptrace then begin
-                    let show (a : access) =
-                      Printf.sprintf "%s%s[%s%+d, len %s]"
-                        (if a.write then "w " else "r ")
-                        a.space a.sp.Linear_terms.sig_ a.sp.Linear_terms.lo
-                        (match a.sp.Linear_terms.len with Some n -> string_of_int n | None -> "?")
-                    in
-                    let found = ref 0 in
-                    List.iter
-                      (fun (a : access) ->
-                        List.iter
-                          (fun (b : access) ->
-                            if
-                              !found < 3 && a.space = b.space && (a.write || b.write)
-                              && Address_separation.may_overlap a.sp b.sp
-                            then begin
-                              incr found;
-                              Printf.eprintf "[pipe] %s: loop %s d=%d: item %d vs %d: %s  ~  %s\n%!"
-                                !current_unit v d i j (show a) (show b)
-                            end)
-                          (Lazy.force sh.(j)))
-                      (Lazy.force base_acc.(i))
-                  end
+                  m := x.p_end - from.(j)
                 end
               end
               else begin
@@ -486,30 +455,6 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
                               && Address_separation.may_overlap a.sp b.sp
                             then begin
                               m := xe - ys;
-                              if ptrace then begin
-                                let show (a : access) =
-                                  Printf.sprintf "%s%s[%s%+d, len %s]"
-                                    (if a.write then "w " else "r ")
-                                    a.space a.sp.Linear_terms.sig_ a.sp.Linear_terms.lo
-                                    (match a.sp.Linear_terms.len with
-                                    | Some n -> string_of_int n
-                                    | None -> "?")
-                                in
-                                let kind it =
-                                  match it with
-                                  | SCall pk -> "call " ^ pk.pname
-                                  | SLoop _ -> "loop"
-                                  | SOp _ -> "op"
-                                in
-                                Printf.eprintf
-                                  "[pipe] %s: loop %s d=%d: item %d vs %d (windowed, need %d): %s  ~  %s \
-                                   [%s, %d accesses, window %s; access %d]\n\
-                                   %!"
-                                  !current_unit v d i j !m (show a) (show b) (kind x.p_item)
-                                  (List.length (Lazy.force base_acc.(i)))
-                                  (match wx with Some w -> string_of_int (Array.length w) | None -> "none")
-                                  p
-                              end;
                               if !m >= cap then raise Capped
                             end
                           end)
@@ -706,10 +651,6 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
         if beyond p then None else Some p
       else fit None p
     in
-    if ptrace then
-      Printf.eprintf "[pipe] %s: loop %s: period %s (free %b, most %d)\n%!" !current_unit v
-        (match found with Some p -> string_of_int p | None -> "none")
-        all_free most;
     Option.map (fun p -> { pitch = p; free = all_free; most }) found
   end
 

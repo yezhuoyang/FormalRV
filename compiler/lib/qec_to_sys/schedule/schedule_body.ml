@@ -121,7 +121,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                       live := Some (l + k);
                       shadow := Option.map (( + ) k) !shadow
                   | Some k, None, _ -> shadow := Option.map (( + ) k) !shadow
-                  | None, _, _ -> request_sym scope ~what:(pp n) ~size:n ());
+                  | None, _, _ -> request_sym scope n);
                   note_peak !live;
                   if !derive_contracts then begin
                     (* the batches run one after another, each at most the batch limit *)
@@ -217,14 +217,6 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                 | _ -> None
               in
               if name = !current_unit || (exact_peak_at ctx name args = None && sym = None) then begin
-                if Sys.getenv_opt "SYSC_PEAK_TRACE" <> None && !unit_peak_exact then
-                  Printf.eprintf "[peak] %s: inexact at the call of %s(%s): expression %s, peak %s\n%!"
-                    !current_unit name
-                    (String.concat ", " (List.map pp args))
-                    (match peak_expr_at ctx name args with Some e -> pp e | None -> "none")
-                    (match Option.join (Hashtbl.find_opt live_peaks name) with
-                    | Some k -> string_of_int k
-                    | None -> "none");
                 unit_peak_exact := false
               end;
               (match (budget, !live, if name = !current_unit then None else exact_peak_at ctx name args) with

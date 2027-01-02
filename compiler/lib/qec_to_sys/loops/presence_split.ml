@@ -276,9 +276,6 @@ let range_decisions ?ceil (v : string) (lo' : idx) (hi' : idx) (apply : (idx -> 
           | `Pos x -> ( try Sysc_prove.geq ~ctx x (Lit 1) with _ -> false)
           | `Zero (a, b) -> ( try Sysc_prove.geq ~ctx b a with _ -> false)
         in
-        if (not ok) && Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
-          Printf.eprintf "[split]   not proved again: %s\n%!"
-            (match d with `Pos x -> pp x ^ " >= 1" | `Zero (a, b) -> pp b ^ " >= " ^ pp a);
         ok)
       !done_
   in
@@ -371,39 +368,15 @@ and split_at_presence (v : string) (lo : idx) (hi : idx) (body : prog) : prog op
           | sel -> Cases (sel, List.map (fun (j, a) -> (j, prune a)) arms))
       | p -> p
     in
-    (* SYSC_SPLIT_MUTATE=1 (a control of the census check): the cut one trip late, its presences
-       forced present below it and absent from it on, with no proof *)
-    let forced value =
-      let rec f (e : idx) : idx =
-        match e with
-        | Sub (Lit 1, Sub (Lit 1, x)) when mentions x -> Lit value
-        | Add (a, b) -> Add (f a, f b)
-        | Sub (a, b) -> Sub (f a, f b)
-        | Mul (a, b) -> Mul (f a, f b)
-        | e -> e
-      in
-      (map_idx_prog (fun e -> if mentions e then fold (f e) else e) body, 1, true)
-    in
-    let mutate = Sys.getenv_opt "SYSC_SPLIT_MUTATE" <> None in
-    let try_at ((b, ceil) as cand) =
+    let try_at ((_, ceil) as cand) =
       (* lo <= b <= hi: by Sysc_prove alone (a breakpoint `a - k` is a truncated subtraction,
          which it splits by cases); a ceiling not proved in range is clipped (`cut_point`) *)
-      let point = if mutate then Some (fold (Add (b, Lit 1))) else cut_point lo hi cand in
-      if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
-        Printf.eprintf "[split] loop %s in [%s, %s): breakpoint %s, in range %b\n%!" v (pp lo) (pp hi)
-          (pp (Option.value ~default:b point))
-          (point <> None);
+      let point = cut_point lo hi cand in
       match point with
       | None -> None
       | Some b ->
-          let b1, n1, ok1 =
-            if mutate then forced 1 else piece ?ceil:(Option.map (fun c -> (true, c)) ceil) lo b
-          and b2, n2, ok2 =
-            if mutate then forced 0 else piece ?ceil:(Option.map (fun c -> (false, c)) ceil) b hi
-          in
-          if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
-            Printf.eprintf "[split]   decided %d (second proof %b) below, %d (%b) from it on\n%!" n1 ok1 n2
-              ok2;
+          let b1, n1, ok1 = piece ?ceil:(Option.map (fun c -> (true, c)) ceil) lo b
+          and b2, n2, ok2 = piece ?ceil:(Option.map (fun c -> (false, c)) ceil) b hi in
           if n1 = 0 || n2 = 0 then None
           else if not (ok1 && ok2) then (
             incr presence_split_refused;

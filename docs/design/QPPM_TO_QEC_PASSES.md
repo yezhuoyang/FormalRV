@@ -45,7 +45,7 @@ compiles; it certifies neither meaning nor resources.
 - a recursion is outside the contract: at most two self calls, each at rank `r - 1`, in loops of constant count;
 - `reset-read` is selected and the condition on its records is not proved at some place;
 - the code is not well formed, or an input file changes while the command runs;
-- an option is unknown. `--select-record-writers` and `--zero-on-skip` are refused by name (§8.8).
+- an option is unknown.
 
 The printed output is parsed again before the command succeeds.
 
@@ -285,7 +285,6 @@ Every pass below is off unless `--opt NAME` selects it. The registry is
 fixed by `prepare_qec`, not by the command line. A pass meets a program part that it does not cover in one of
 two ways: it *refuses* (the command fails) or it *leaves* the part as it was and prints why.
 
-The older environment variables `FORMALRV_<NAME>` still select passes and are reported as deprecated.
 Three facts hold for all tables:
 
 - A pass changes cost and keeps the program's channel. The approximate ones are `synth-rotations`,
@@ -441,9 +440,6 @@ A guard or a branch can leave open which statement wrote a record last. The lowe
 program reads such a slot, the whole source register is kept: every write stores its outcome,
 `source c[i] <- c[lo,hi)`, and the read names the cell. This is sound for every run, because the cell holds the
 last value written. `keptRegs` in `Validate/Validate` computes the set of kept registers for the Lean check.
-
-The options `--select-record-writers` and `--zero-on-skip`, which answered such a read under an assumption, are
-refused.
 
 ### 8.10 `dead-port-read`
 

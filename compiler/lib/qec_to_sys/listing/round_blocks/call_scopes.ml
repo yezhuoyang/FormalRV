@@ -254,21 +254,19 @@ let offset_min frames =
     (Lit 0) frames
 
 (* A name L2b makes for a loop, new where it is put: [base], or the first of `base_2`, `base_3`,
-   ... that no expression of [among] mentions ([not_new] counts the times [base] was taken).  Two
+   ... that no expression of [among] mentions.  Two
    trips of a loop, or two statements' copies of one loop, under one name would be one variable
    to the prover, which would then prove them apart from nothing: the name is tested, not
    assumed. *)
-let made_name (not_new : int ref) (base : string) (among : idx list) : string =
+let made_name (base : string) (among : idx list) : string =
   let mentioned n = List.exists (fun e -> List.mem n (Sysc_ir.expr_vars e)) among in
   if not (mentioned base) then base
-  else begin
-    incr not_new;
+  else
     let rec next k =
       let n = Printf.sprintf "%s_%d" base k in
       if mentioned n then next (k + 1) else n
     in
     next 2
-  end
 
 (* The names L2b makes are numbered by the loop they stand for (its node in the unit, `Loop`):
    another statement's binder renamed apart `rv_l2br<node>_<binder>`, a loop's two trips
@@ -280,25 +278,19 @@ let made_name (not_new : int ref) (base : string) (among : idx list) : string =
    In one attempt a loop is renamed at most once (the call's own copy keeps the listing's
    binder) and has one pair of trips, and the listing has no name of these forms (B1), so the
    names are new where they are put: `made_name` tests that against the facts and scopes they
-   join and takes another name if not (`names_taken` counts it, printed with SYSC_L2B_STATS beside
-   the names made: 0 on every listing so far).  A count above 0 is not an error: the attempt
-   goes on under the other name, and the count shows a loop renamed twice in one attempt.  No
+   join and takes another name if not (no listing so far needs one).  No
    table here or in the prover is keyed by a made name with a value its facts decide: `apart`,
    `lates`, `prefix_ctxs` and `instance_memo` are keyed by nodes, a context's memo is its own,
    and the prover's atom tables are functions of their keys. *)
-let made (env : Block_env.t) base among =
-  env.names_made <- env.names_made + 1;
-  made_name env.names_taken base among
-
 (* another statement's own scopes, with their binders renamed apart from the call's; [among]:
    the expressions the renamed scopes join *)
-let rename (env : Block_env.t) ~(among : idx list) (frames : frame list) : (string * idx) list * frame list =
+let rename ~(among : idx list) (frames : frame list) : (string * idx) list * frame list =
   let among = among @ frame_exprs frames in
   List.fold_left
     (fun (names, acc) fr ->
       match fr with
       | Loop (i, v, lo, hi, per) ->
-          let v' = made env (Printf.sprintf "rv_l2br%d_%s" i v) (List.map snd names @ among) in
+          let v' = made_name (Printf.sprintf "rv_l2br%d_%s" i v) (List.map snd names @ among) in
           let s e = subst_idx names e in
           ((v, Var v') :: names, acc @ [ Loop (i, v', s lo, s hi, subst_idx ((v, Var v') :: names) per) ])
       | Arm (i, sel, k) -> (names, acc @ [ Arm (i, subst_idx names sel, k) ])

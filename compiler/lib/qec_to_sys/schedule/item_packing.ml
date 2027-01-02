@@ -57,10 +57,6 @@ let case_at (scope : t) (entry : idx) sel alts : S.prog * idx * int option =
   holds := !arm_holds @ entry_holds;
   let rank = List.exists (fun r -> List.mem r (expr_vars sel)) !exact_ranks in
   let bit = if rank then None else selected_bit ~upper:(fun k -> snd (Sysc_box.eval (loop_env ()) k)) sel in
-  if !set_bits && Sys.getenv_opt "SYSC_SETBITS_TRACE" <> None then
-    Printf.eprintf "[set-bits] case %s: %s, arms %s\n%!" (pp sel)
-      (match bit with Some b -> pp b | None -> "no point bit")
-      (String.concat "," (List.map (fun (j, _, sp) -> Printf.sprintf "%d:%s" j (pp sp)) arms));
   let span =
     match (rank, arms) with
     | true, [ (1, _, s1); (0, _, s0) ] | true, [ (0, _, s0); (1, _, s1) ] ->

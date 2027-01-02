@@ -47,7 +47,6 @@ let rec calls_spacelike_trip (p : prog) =
 
 let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   current_unit := u.uname;
-  current_unit_name := u.uname;
   (* `spacelike-trips`: fine footprints in a trip and in a unit that calls one (its loop's entries) *)
   spacelike_fine_now := !spacelike_trips && (is_spacelike_trip u.uname || calls_spacelike_trip u.ubody);
   Hashtbl.reset clean_memo;
@@ -175,13 +174,6 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     Hashtbl.replace live_peaks u.uname None;
     Hashtbl.replace peak_exact u.uname false
   end;
-  if Sys.getenv_opt "SYSC_PEAK_TRACE" <> None then
-    Printf.eprintf "[peak] %s: live peak %s%s\n%!" u.uname
-      (match (Hashtbl.find_opt live_peak_exprs u.uname, !unit_live_peak) with
-      | Some e, _ when !unit_sym_sizes <> [] -> pp e
-      | _, Some p -> string_of_int p
-      | _, None -> "unknown")
-      (if !unit_peak_exact then "" else " (inexact)");
   (if !memory_tails then
      match unit_tail ctx body with
      | Some steps -> Hashtbl.replace live_tails u.uname steps
@@ -242,24 +234,8 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
   end;
   if !pack_calls then begin
     let fr = if Expand_env.is_round_helper u.uname then round_frame else no_frame in
-    fp_why := None;
     Hashtbl.replace footprints u.uname
       (prof "footprint" (fun () -> Option.bind (summarize ~fr ctx.formals u.ubody) compress));
-    (match (Sys.getenv_opt "SYSC_FP_DUMP", Hashtbl.find_opt footprints u.uname) with
-    | Some n, Some (Some fps) when List.mem u.uname (String.split_on_char '+' n) ->
-        List.iter
-          (fun f ->
-            Printf.eprintf "[footprint] %s: %s %s[%s, +%s)%s\n%!" u.uname
-              (if f.fwrite then "w" else "r")
-              f.fspace (pp f.fbase) (pp f.flen)
-              (if f.fguard = [] then "" else " guarded"))
-          fps
-    | _ -> ());
-    if Sys.getenv_opt "SYSC_FP_TRACE" = Some "1" && Hashtbl.find_opt footprints u.uname = Some None then
-      Printf.eprintf "[footprint] %s: none: %s\n%!" u.uname
-        (match !fp_why with
-        | Some m -> m
-        | None -> "more entries than the limit, or an operation not summarized");
     if !derive_contracts then Hashtbl.replace contract_footprints u.uname (Hashtbl.find footprints u.uname);
     (* port windows: every logged time literal, the frame-local helpers excepted *)
     Hashtbl.remove windows u.uname;
@@ -272,13 +248,6 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
         in
         if List.length log = List.length !win_log then
           Hashtbl.replace windows u.uname (entry_windows fps span log)
-    | _ -> ());
-    (match Sys.getenv_opt "SYSC_PIPE_TRACE" with
-    | Some n when List.mem u.uname (String.split_on_char '+' n) ->
-        Printf.eprintf "[pipe] %s: port windows %s (win_ok %b, %d logged, literal finish %b)\n%!" u.uname
-          (if Hashtbl.mem windows u.uname then "kept" else "none")
-          !win_ok (List.length !win_log)
-          (lit finish <> None)
     | _ -> ());
     (* a compiler-introduced unit's profile is derived, as its contract is *)
     if
@@ -388,7 +357,6 @@ let restore_checkpoint ctx (u : unit_) (c : unit_checkpoint) : S.prog * idx =
   (* the unit's context as `unit_` leaves it for the checks after it (K6 reads the unit's
      quantified clauses and frame facts) *)
   current_unit := u.uname;
-  current_unit_name := u.uname;
   spacelike_fine_now := !spacelike_trips && (is_spacelike_trip u.uname || calls_spacelike_trip u.ubody);
   Hashtbl.reset clean_memo;
   PhysProg.reset summary_memo;

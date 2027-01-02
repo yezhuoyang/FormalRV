@@ -829,9 +829,7 @@ let outside_by_facts ~binders wire ~lo ~hi =
   by_trip_facts ~binders wire (fun ~hyps w ->
       prove_le ~hyps ~monus:true (Add (w, Lit 1)) lo || prove_le ~hyps ~monus:true hi w)
 
-let defaulted_wires = ref 0
-
-let resolve ?(allow_default = false) fs ~binders wire =
+let resolve fs ~binders wire =
   (* Direct resolution gets one last bounded proof attempt after the
      ordinary family search fails. Whole-footprint classification still uses
      [family_of]/[inside_term_by_facts] with its original proof policy. *)
@@ -865,39 +863,9 @@ let resolve ?(allow_default = false) fs ~binders wire =
       | Some f -> place f wire
       | None when range <> None ->
           bad "layout: wire expression %s crosses a family boundary or is out of range" (pp wire)
-      | None -> (
-          (* Under FORMALRV_LAYOUT_DEFAULT_FAMILY=NAME: a wire whose interval cannot be
-         established belongs to NAME. Sound only for inputs whose other families are
-         addressed by literal wires (the pbc_qppm processor slots); counted.  R1 only:
-         the pass chain never takes it ([allow_default] false). *)
-          match if allow_default then Sys.getenv_opt "FORMALRV_LAYOUT_DEFAULT_FAMILY" else None with
-          | Some name -> (
-              match List.find_opt (fun f -> f.name = name) fs with
-              | Some f ->
-                  incr defaulted_wires;
-                  place f wire
-              | None -> bad "layout: unknown default family %s" name)
-          | None ->
-              if Sys.getenv_opt "FORMALRV_LAYOUT_TRACE" = Some "1" then begin
-                Printf.eprintf "layout trace: %s under %d facts; binders %s\n%!" (pp wire)
-                  (List.length !facts)
-                  (String.concat ", "
-                     (List.map (fun (v, lo, hi) -> Printf.sprintf "%s in [%s, %s)" v (pp lo) (pp hi)) binders));
-                Printf.eprintf "layout trace:   from %s\n%!"
-                  (String.concat " < "
-                     (List.filteri
-                        (fun i _ -> i < 8)
-                        (String.split_on_char '\n'
-                           (Printexc.raw_backtrace_to_string (Printexc.get_callstack 12)))));
-                List.iter
-                  (fun (a, b) ->
-                    if List.length (free_vars [] a @ free_vars [] b) <= 3 then
-                      Printf.eprintf "layout trace:   fact %s <= %s\n%!" (pp a) (pp b))
-                  !facts
-              end;
-              bad
-                "layout: cannot establish a single code family for wire %s; use a fixed range or bounded loop"
-                (pp wire)))
+      | None ->
+          bad "layout: cannot establish a single code family for wire %s; use a fixed range or bounded loop"
+            (pp wire))
 
 let code_for fs ~ancilla family =
   if family = "LogicalAncilla" then ancilla

@@ -364,17 +364,13 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                 c6_note 2 t1;
                 None)
         in
-        let skip (why : unit -> string) =
-          rep.not_compared <- rep.not_compared + 1;
-          if Sys.getenv_opt "SYSC_C6_TRACE" = Some "1" then
-            Printf.eprintf "[c6] %s: not compared: %s\n%!" where (why ())
-        in
+        let skip () = rep.not_compared <- rep.not_compared + 1 in
         (* the ends of a call's footprint are approximate (the callee may be done with a cell
            earlier than the call ends), kept apart: a comparison that involves one and fails is
            not a violation *)
         let approx_cells : (string * int, idx list * idx list) Hashtbl.t = Hashtbl.create 64 in
         let check ?(approx = false) (what : string) (starts : idx list) (sig_, lo, hi, write) =
-          if hi - lo > 65536 then skip (fun () -> Printf.sprintf "`%s` on a band of %d cells" what (hi - lo))
+          if hi - lo > 65536 then skip ()
           else
             (* the cells of a band mostly hold the same ends: one comparison per (start, end) *)
             let seen : (idx * idx * bool option) list ref = ref [] in
@@ -402,18 +398,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                                 (pp (fold start))
                                 (pp (fold e))
                               :: rep.c6_open
-                        | Some false ->
-                            skip (fun () ->
-                                Printf.sprintf "`%s` at %s before an approximate end %s on %s[%d]" what
-                                  (pp (fold start))
-                                  (pp (fold e))
-                                  sig_ c)
-                        | None ->
-                            skip (fun () ->
-                                Printf.sprintf "`%s` at %s against an end %s on %s[%d]" what
-                                  (pp (fold start))
-                                  (pp (fold e))
-                                  sig_ c))
+                        | Some false (* an approximate end *) | None -> skip ())
                       starts)
                   (if write then w @ r else w)
               in
@@ -599,23 +584,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                                check ~approx "an operation of a loop or guard" [ st ] acc)
                              l;
                            List.iter (fun (acc, _, e, approx) -> record ~approx [ e ] acc) l
-                       | None ->
-                           let rec why (x : S.prog) =
-                             match x with
-                             | S.Call (n, _, _) -> Some ("a call of " ^ n)
-                             | S.Op o
-                               when List.exists
-                                      (fun v -> List.mem v (Sysc_ir.expr_vars o.S.at))
-                                      (match x with _ -> []) ->
-                                 None
-                             | S.Seq _ -> List.find_map why (s_items x)
-                             | S.ForRange (_, _, _, _, b) | S.Guard (_, b) | S.GuardNot (_, b) -> why b
-                             | S.Case (_, arms) -> List.find_map (fun (_, b) -> why b) arms
-                             | _ -> None
-                           in
-                           skip (fun () ->
-                               Printf.sprintf "a loop or guard whose extent is not read (%s)"
-                                 (match why x with Some w -> w | None -> "a time reads a binder")));
+                       | None -> skip () (* its extent is not read *));
                     match (it, x) with
                     | For (_, _, _, b), S.ForRange (_, _, _, _, lb)
                     | Guard (_, b), S.Guard (_, lb)
@@ -627,19 +596,10 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
                           (fun (j, b) ->
                             match List.assoc_opt j arms with
                             | Some lb -> scope b lb
-                            | None -> skip (fun () -> "a dispatch arm the listing does not have"))
+                            | None -> skip () (* an arm the listing does not have *))
                           alts
                     | _ -> ())
-                | None ->
-                    skip (fun () ->
-                        Printf.sprintf
-                          "a control statement of the program that the listing does not have in this scope \
-                           (%s)"
-                          (match it with
-                          | For (v, lo, hi, _) -> Printf.sprintf "for %s <= %s < %s" (pp lo) v (pp hi)
-                          | Guard _ | GuardNot _ -> "a guard"
-                          | Cases _ -> "a dispatch"
-                          | _ -> "?")))
+                | None -> skip () (* a control statement the listing does not have in this scope *))
             | _ -> ())
           its
       in

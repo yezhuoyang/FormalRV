@@ -96,8 +96,7 @@ Optimizations are separate passes, off unless named. A pass changes cost only, e
 
 - `prepare_qec --opt NAME` (repeatable, one name each) selects `.qppm` and `.qec` rewrites. `prepare_qec
   --help` prints the list, which
-  [`lib/qppm_to_qec/optional_passes.ml`](lib/qppm_to_qec/optional_passes.ml) defines. The `FORMALRV_*`
-  environment variables that also select passes are deprecated, and the compiler reports each one it finds.
+  [`lib/qppm_to_qec/optional_passes.ml`](lib/qppm_to_qec/optional_passes.ml) defines.
 - `qec_sys_staged --opt a,b` (comma-separated) selects scheduling and system options. They are listed in
   `Compile_options.optimizations` ([`lib/qec_to_sys/driver/compile_options.ml`](lib/qec_to_sys/driver/compile_options.ml)) and described in section 4.6a of
   [the design document](../docs/design/QEC_TO_SYS_PASSES.md). An unknown name is refused.

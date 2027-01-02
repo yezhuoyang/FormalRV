@@ -62,9 +62,8 @@ let same_count a b = fold a = fold b || Code_layout.same a b
 
 (* A block index below its family's extent: decided for literals, proved by Nat_inequality
    over the binders' symbolic extremes, else left to the program's `requires`
-   (Code_layout.obligations).  [allow_default] keeps the scratch default-family switch;
-   the pass chain passes false. *)
-let rec admit ?(allow_default = true) (file : qec_file) =
+   (Code_layout.obligations). *)
+let rec admit (file : qec_file) =
   let seen = Hashtbl.create 8 in
   List.iter
     (fun c ->
@@ -288,8 +287,6 @@ let rec admit ?(allow_default = true) (file : qec_file) =
                                    f.patch count
                                with _ -> false)) ->
                     ()
-                | _ when allow_default && Sys.getenv_opt "FORMALRV_LAYOUT_DEFAULT_FAMILY" = Some f.lfam ->
-                    incr Code_layout.defaulted_wires
                 | Some _, Lit _ ->
                     bad "QEC layout: block index %s is not within family %s%s" (pp f.patch) f.lfam
                       (context home binders)

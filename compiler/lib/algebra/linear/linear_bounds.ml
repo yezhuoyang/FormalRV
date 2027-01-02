@@ -189,8 +189,7 @@ let provable_ge ?(extra = []) (f : form) : bool =
    The key is the enclosing generation and the added facts, a few forms, not the whole context: hashing
    every context's facts at every entry and exit doubles K5 on Pinnacle (6,013 s against 3,046 s).  Under
    the product rules (`with_fact_atoms`) every entry and exit is fresh, since products register monus atoms
-   as they are met.  SYSC_REUSE_GENS=0: every entry and exit fresh. *)
-let reuse_gens = Sys.getenv_opt "SYSC_REUSE_GENS" <> Some "0"
+   as they are met. *)
 let gen_count = ref 0
 
 (* above every generation given out, by this rule or by the default one (`incr facts_gen`) *)
@@ -202,7 +201,7 @@ let context_gens : (int * int * form list * form list, int) Hashtbl.t = Hashtbl.
 
 (* the generation of the context `ge`, `ne` make on top of the one `parent` names (-1: no facts) *)
 let context_gen (parent : int) (ge : form list) (ne : form list) : int =
-  if (not reuse_gens) || !fact_atoms then fresh_gen ()
+  if !fact_atoms then fresh_gen ()
   else begin
     let k = (Hashtbl.hash_param 64 256 (parent, ge, ne), parent, ge, ne) in
     match Hashtbl.find_opt context_gens k with
@@ -216,7 +215,7 @@ let context_gen (parent : int) (ge : form list) (ne : form list) : int =
   end
 
 (* on exit: the enclosing context's own generation, `saved` *)
-let restore_gen (saved : int) = facts_gen := if (not reuse_gens) || !fact_atoms then fresh_gen () else saved
+let restore_gen (saved : int) = facts_gen := if !fact_atoms then fresh_gen () else saved
 
 (* `k` with the fact-times-atom rule on.  The fact generation is fresh on entry and moves again on
    exit, so no memo keyed by it (splits, separations, exact forms) carries an answer across the switch. *)

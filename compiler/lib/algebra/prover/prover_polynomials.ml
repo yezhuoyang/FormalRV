@@ -242,7 +242,6 @@ let pick_key (ps : poly list) : (string * (poly * poly)) option =
 
 let pick (ps : poly list) : (poly * poly) option = Option.map snd (pick_key ps)
 let splits = ref 0
-let tracing = ref false
 
 (* The case splits the goals under `with_split_fuel` may still take (None: the depth alone bounds
    the search).  A goal whose fuel has run out is not proved, as one at the depth limit. *)
@@ -264,5 +263,4 @@ let reset () =
   deadline := None;
   deadline_ticks := 0;
   Hashtbl.reset sum_classes;
-  splits := 0;
-  tracing := false
+  splits := 0

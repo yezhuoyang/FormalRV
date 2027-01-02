@@ -35,12 +35,6 @@ let rec cancel (st : records) (unit_name : string) (ws : ritem list) (rs : ritem
              || Sysc_prove.equal (Mul (Mul (d.len, w.len), Sub (ready, start))) (Lit 0) ->
           st.order_proved <- st.order_proved + 1
       | _ ->
-          (* SYSC_L3_ORDER_TRACE=1: the two clocks of an open order, in full *)
-          if Sys.getenv_opt "SYSC_L3_ORDER_TRACE" = Some "1" then
-            Printf.eprintf "[l3 order] %s: %s written by %s\n  decode starts %s\n  write ready  %s\n%!"
-              unit_name (band_text d) w.origin
-              (match d.time with Some t -> pp (fold t) | None -> "(no clock)")
-              (match w.time with Some t -> pp (fold t) | None -> "(no clock)");
           st.order_open <-
             Printf.sprintf "%s: %s decoded, written by %s" unit_name (band_text d) w.origin :: st.order_open
     in

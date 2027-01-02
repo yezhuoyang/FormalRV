@@ -67,9 +67,6 @@ type sim = { t : T.t; data : string list; outs : (string, T.aff) Hashtbl.t }
      (random) record is refused: the simulation does not branch. *)
 let guard_name = "?g"
 
-(* SYSC_C2_TRACE=1 (diagnostic): the size of each simulated fragment and the time of its comparison *)
-let c2_trace = Sys.getenv_opt "SYSC_C2_TRACE" = Some "1"
-
 (* [recycle]: a fresh qubit whose last operation measures it is reset to |0> after that measurement (an
    affine sign update: the measured qubit is in product with the rest) and its tableau index serves the next
    fresh qubit, so the tableau holds the data, their references and the fresh qubits live at once, not every
@@ -371,14 +368,6 @@ let run (p : plan) : sim =
           p.p_retires.(pos))
     p.p_steps;
   flush ();
-  if c2_trace then begin
-    let lens = Array.map (fun (r : T.row) -> List.length r.T.s.T.vs) t.T.rows in
-    Printf.eprintf
-      "[c2 sim] %d data, %d fresh qubits (tableau n = %d), %d ops, %d variables; sign lengths max %d, total %d\n\
-       %!"
-      nd (List.length p.p_fresh) t.T.n (Array.length p.p_steps) t.T.next_var (Array.fold_left max 0 lens)
-      (Array.fold_left ( + ) 0 lens)
-  end;
   { t; data = p.p_data; outs }
 
 let simulate ~(key : (string * int) list -> qubit -> string) ~(is_data : string -> bool) ?(plus = [])

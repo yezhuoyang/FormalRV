@@ -618,7 +618,6 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
                 | Code.PZ, Code.PY -> (Some Code.PX, 3)
                 | _ -> (None, 0)
               in
-              let t_obs = Unix.gettimeofday () in
               let obs, phase =
                 List.fold_left
                   (fun (acc, ph) ((row : Code.oper), sites) ->
@@ -659,9 +658,7 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
                   with e -> Error e
                 in
                 let negative = phase mod 4 = 2 in
-                items :=
-                  `Run (what, plan, [| last_key 0; last_key 1 |], obs, negative, shared, t1 -. t_obs)
-                  :: !items
+                items := `Run (what, plan, [| last_key 0; last_key 1 |], obs, negative, shared) :: !items
               end
             with
             | Gexpr.Refused _ -> items := `Refused :: !items
@@ -674,7 +671,7 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
       let results =
         Work_pool.map_results
           (function
-            | `Run (what, plan, lasts, obs, negative, _, _) ->
+            | `Run (what, plan, lasts, obs, negative, _) ->
                 let t1 = Unix.gettimeofday () in
                 let sim = run plan in
                 let t2 = Unix.gettimeofday () in
@@ -701,13 +698,8 @@ let family_instances (code : Code.block) (c : Expand_env.merge_cert) : int =
           match (item, res) with
           | `Refused, _ | `Run _, Error (Gexpr.Refused _) -> incr unevaluated
           | `Fail e, _ | `Run _, Error e -> raise e
-          | `Run (_, _, _, obs, _, shared, built), Ok (simulated, compared) ->
+          | `Run (_, _, _, _, _, shared), Ok (simulated, compared) ->
               t_run := !t_run +. simulated +. compared;
-              if c2_trace then
-                Printf.eprintf
-                  "[c2 fam] %s: observable %d sites, built in %.1f s; simulated in %.1f s; compared in %.1f s\n\
-                   %!"
-                  c.mc_unit (List.length obs) built simulated compared;
               incr checked;
               if shared then incr shared_instances)
         items results;
