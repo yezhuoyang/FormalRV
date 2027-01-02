@@ -21,7 +21,6 @@
 656 compiler/analysis/system_sensitivity/qec_events.ml qec_extract
 402 compiler/analysis/system_sensitivity/runtime_certificates.ml hrs
 218 compiler/bin/lp_canonical.ml ()
-441 compiler/bin/lp_surgery.ml ()
 156 compiler/lib/algebra/prover/prover_facts.ml ge0
 206 compiler/lib/export/lowering_plan_export.ml artifact
 241 compiler/lib/inputs/lp_canonical.ml residual

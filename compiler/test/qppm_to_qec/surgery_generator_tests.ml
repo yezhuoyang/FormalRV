@@ -43,38 +43,11 @@ let admit (f : Qec_ast.qec_file) =
 
 (* A window as a program: either the statements in the program body, or (~gadget:true) one gadget holding them
    and a program that calls it, so that the staged compiler sees a call (form asked for by its owner). *)
-let window_text ~gadget code_text code_name ns decl sys prods a t rows =
-  let body =
-    [
-      Printf.sprintf "alloc ancilla[0,%d)" a;
-      Printf.sprintf "%s W = surgery %s on %s with ancilla[0,%d) -> c[0,%d) commuting=proved distinct=proved"
-        sys prods
-        (String.concat ", " (List.init ns (fun s -> Printf.sprintf "LogicData[%d]" s)))
-        a t;
-      Printf.sprintf "extract surgery W rounds=2 using ancilla[%d,%d) -> syndrome[0,%d)" a (a + rows)
-        (2 * rows);
-      Printf.sprintf "decode rounds=2 syndrome[0,%d)" (2 * rows);
-      Printf.sprintf "decode rounds=2 c[0,%d)" t;
-      Printf.sprintf "%s = split W -> c[%d,%d)" prods t (t + a);
-    ]
+let window_text ~gadget code_text decl window =
+  let lines =
+    if gadget then Surgery_window_program.in_gadget window else Surgery_window_program.in_program window
   in
-  let indent l = List.map (fun s -> "  " ^ s) l in
-  let frame = Printf.sprintf "[LogicData: %d, c: %d, ancilla: %d]" ns (t + a) (a + rows) in
-  String.concat "\n"
-    ([ code_text; decl; "" ]
-    @ (if gadget then
-         Printf.sprintf
-           "gadget surgeryWindow%s(rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, \
-            rv_recbase, %s[%d] LogicData):"
-           frame code_name ns
-         :: indent body
-         @ [
-             "";
-             Printf.sprintf "program%s (%s[%d] LogicData):" frame code_name ns;
-             "  surgeryWindow(0, 0, 0, 0, 0, LogicData)";
-           ]
-       else Printf.sprintf "program%s (%s[%d] LogicData):" frame code_name ns :: indent body)
-    @ [ "" ])
+  String.concat "\n" ((code_text :: decl :: "" :: lines) @ [ "" ])
 
 (* [sym]: a code symmetry printed before the part; the part's and system's rows are then printed as families *)
 let file_for ?(gadget = false) ?(code_text = code_text) ?sym code_name (w : Surgery_generator.window)
@@ -86,13 +59,17 @@ let file_for ?(gadget = false) ?(code_text = code_text) ?sym code_name (w : Surg
       @ Qec_print.surgery_decl_lines ~syms (Qec_ast.SPart w.part)
       @ Qec_print.surgery_decl_lines ~syms (Qec_ast.SSystem w.system))
   in
-  let target ops =
-    String.concat " "
-      (List.map (fun (l, i) -> Printf.sprintf "%s[LogicData[0][%d]]" (Qppm_ast.pkind_pretty l) i) ops)
-  in
-  window_text ~gadget code_text code_name 1 decl w.system.sname
-    (String.concat " & " (List.map target products))
-    w.part.pancilla (List.length products) (rows_of_part w.part)
+  window_text ~gadget code_text decl
+    {
+      Surgery_window_program.code = code_name;
+      blocks = 1;
+      system = w.system.sname;
+      products = Surgery_window_program.products (List.map (List.map (fun (l, i) -> (0, l, i))) products);
+      measures = List.length products;
+      ancilla = w.part.pancilla;
+      rows = rows_of_part w.part;
+      rounds = 2;
+    }
 
 let codes =
   (Qec_text_input.parse
@@ -185,14 +162,17 @@ let sys_file ?(gadget = false) cn ns (w : Surgery_system_generator.system_window
   let a =
     Array.fold_left (fun acc (p : Qec_ast.surgery_part) -> acc + p.pancilla) w.bsystem.sbridges (slot_parts w)
   in
-  let target ops =
-    String.concat " "
-      (List.map (fun (s, l, i) -> Printf.sprintf "%s[LogicData[%d][%d]]" (Qppm_ast.pkind_pretty l) s i) ops)
-  in
-  window_text ~gadget code_text cn ns decl w.bsystem.sname
-    (String.concat " & " (List.map target products))
-    a (List.length products)
-    (Array.fold_left (fun acc p -> acc + rows_of_part p) 0 (slot_parts w))
+  window_text ~gadget code_text decl
+    {
+      Surgery_window_program.code = cn;
+      blocks = ns;
+      system = w.bsystem.sname;
+      products = Surgery_window_program.products products;
+      measures = List.length products;
+      ancilla = a;
+      rows = Array.fold_left (fun acc p -> acc + rows_of_part p) 0 (slot_parts w);
+      rounds = 2;
+    }
 
 let verdict_of text =
   match admit (Qec_text_input.parse text) with

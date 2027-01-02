@@ -124,22 +124,19 @@ let window_file ?(decode = true) ?(drounds = 2) ?syn_rows ?(between = []) ?(wnam
     @ between
     @ [ Printf.sprintf "%s = split %s -> c[%d,%d)" prods wname t (t + a) ]
   in
-  let frame = Printf.sprintf "[LogicData: %d, c: %d, ancilla: %d]" ns (t + a) (a + rows) in
-  String.concat "\n"
-    ([ code_text; decl; "" ]
-    @ [
-        Printf.sprintf
-          "gadget surgeryWindow%s(rv_database, rv_ancillabase, rv_logicalancillabase, rv_synbase, \
-           rv_recbase, %s[%d] LogicData):"
-          frame cn ns;
-      ]
-    @ List.map (fun l -> "  " ^ l) body
-    @ [
-        "";
-        Printf.sprintf "program%s (%s[%d] LogicData):" frame cn ns;
-        "  surgeryWindow(0, 0, 0, 0, 0, LogicData)";
-        "";
-      ])
+  let window =
+    {
+      Surgery_window_program.code = cn;
+      blocks = ns;
+      system = sys;
+      products = prods;
+      measures = t;
+      ancilla = a;
+      rows;
+      rounds = 2;
+    }
+  in
+  String.concat "\n" ((code_text :: decl :: "" :: Surgery_window_program.in_gadget ~body window) @ [ "" ])
 
 let compile ?(opts = []) text =
   match

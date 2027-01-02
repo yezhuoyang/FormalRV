@@ -1,0 +1,6 @@
+; The commands of `lp_surgery`, one module each, over the request they share, the products a window measures
+; and the JSON report.
+(library
+ (name lp_surgery_commands)
+ (libraries formalrv_compile)
+ (flags (:standard -open Formalrv_compile)))
