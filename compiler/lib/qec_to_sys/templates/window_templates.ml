@@ -5,7 +5,7 @@ open Fragment_simulation
 
 (* A surgery window's rows, as emitted (Extract_windows.extract_window): each row's circuit, simulated
    alone with every qubit but its check qubit carrying data, measures exactly its signed row (the
-   data of the bound blocks and the window band; mixed letters take `check_circuit`'s general
+   data of the bound blocks and the window band; mixed letters take `Check_circuit`'s general
    path).  Returns the rows checked.  The rows are prepared in order (their names evaluated), then
    simulated and compared in parallel (Work_pool); the first row that fails, in order, fails the check. *)
 (* `layered-windows`: the rows' circuits read from the round unit's body as emitted (its group of

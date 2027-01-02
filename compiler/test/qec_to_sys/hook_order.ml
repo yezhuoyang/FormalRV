@@ -1,4 +1,4 @@
-(* Hook-safe round ladders (Expand_checks.hook_safe).
+(* Hook-safe round ladders (Hook_safe.ladders).
 
    A fault on a check's ancilla after two gates of a weight-4 face spreads the check's Pauli onto the
    two data qubits the ladder reaches last.  Along the logical of that Pauli such hooks halve the
@@ -156,7 +156,7 @@ let () =
   check "its Z faces keep their declared order"
     (List.for_all
        (fun ((h' : Code.oper), set) -> Code.uniform_kind h' <> Some Code.PZ || not set)
-       (Expand_checks.hook_safe bent bent.Code.stabs));
+       (Hook_safe.ladders bent bent.Code.stabs));
   print_endline
     (Printf.sprintf
        "hook order: d = %d rounds, sequential and layered, end every face across its logical; C2 accepts them"

@@ -15,7 +15,7 @@ open Expand_checks
    its cycle rows follow the new checks, and its physical recovery replaces logical split frames.
 
    First form: the rounds are written in the unit (one fresh check qubit per row and round, as
-   `check_circuit` writes a check); the per-part helpers of form B' are the scale step.
+   `Check_circuit` writes a check); the per-part helpers of form B' are the scale step.
    - `extract surgery W rounds=r using U -> syndrome[S)`: round t's row i writes syndrome[S.lo + t*rows + i].
    - the decode of S: the decode, then product j's outcome record c[lo + j], the parity of the last round's
      rows its `gives` rows name (a record parity reads decoded bits only, so the outcomes follow the decode).
@@ -52,10 +52,11 @@ let slot_row (x : window_slot) (i : int) : Code.oper =
   if i < nb then x.ws_base.(i) else x.ws_news.(i - nb)
 
 let slot_rows_list (x : window_slot) : Code.oper list = Array.to_list x.ws_base @ Array.to_list x.ws_news
+let window_slot_rows (x : window_slot) : int = Array.length x.ws_base + Array.length x.ws_news
 
 (* Optimization `layered-windows` (off by default): a window's round unit runs its rows as one
    layered round, as `layered-rounds` runs a round helper's: every row's preparation, then the
-   rows' ladder gates by step (`layer_ladders`: a gate after every earlier-placed gate of another
+   rows' ladder gates by step (`Layered_round`: a gate after every earlier-placed gate of another
    Pauli on its qubit), then every measurement.  In row order, one check circuit after another, the
    rows of a patch wait row of faces after row of faces (a 25 x 25 part: 26 waves, 8.9 us a round).
    Each row keeps its own check qubit and outcome.  C2 (Window_templates.check_window) reads the

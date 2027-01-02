@@ -14,168 +14,50 @@ open Expand_checks
 let round_helper ?(phase : string option) (code : Code.block) ~(port : bool) : unit_ =
   let name = round_helper_name ?code:(code_tag code) ~port phase in
   let checks = Code.phase_checks code phase in
-  let safe = Array.of_list (hook_safe code checks) in
+  let safe = Array.of_list (Hook_safe.ladders code checks) in
   let stabs = Array.map fst safe in
+  let size = Array.length stabs in
   let split j = if snd safe.(j) then Some 2 else None in
-  let order = if !colour_rounds then colour_order ~checks code else List.init (Array.length stabs) Fun.id in
+  let order = if !colour_rounds then colour_order ~checks code else List.init size Fun.id in
   let dq i =
     let e = fold (Add (Var "dbase", Lit i)) in
     if port then QP e else QD e
   in
-  let grouped =
-    !route_rounds && match !round_room name with Some r -> r >= Array.length stabs | None -> true
+  let group j = "c" ^ string_of_int j in
+  let circuits =
+    Array.mapi
+      (fun j h -> Check_circuit.of_check ~anc:(QG (group j, Lit 0)) ~dq ~out:(BA (Syn, Lit j, Lit 1)) h)
+      stabs
   in
-  (* `heavy-route`: the heavy checks, in the round's order, when their qubits fit one route *)
-  let heavy =
-    if
-      (not (grouped && !heavy_route && !layered_rounds))
-      || code.Code.n + Array.length stabs <= !route_capacity
-    then []
-    else begin
-      let hs = List.filter (fun j -> List.length stabs.(j).Code.sites > heavy_weight) order in
-      let qubits = Hashtbl.create 1024 in
-      List.iter (fun j -> List.iter (fun i -> Hashtbl.replace qubits i ()) (Code.support stabs.(j))) hs;
-      if hs <> [] && Hashtbl.length qubits + List.length hs <= !route_capacity then hs else []
-    end
+  (* the checks [order] together: every check qubit prepared, the ladders' gates, every check qubit read *)
+  let round order gates =
+    List.map (fun j -> Def (group j, Lit 1, GPhys)) order
+    @ List.concat_map (fun j -> circuits.(j).Check_circuit.prep) order
+    @ gates
+    @ List.concat_map (fun j -> circuits.(j).Check_circuit.read) order
+  in
+  let in_turn order = round order (List.concat_map (fun j -> Check_circuit.gates circuits.(j)) order) in
+  let by_steps given rows =
+    let order, gates =
+      Layered_round.place ~split (Layered_round.orders stabs ~given rows) (fun j -> circuits.(j).ladder)
+    in
+    round order gates
+  in
+  let grouped = !route_rounds && match !round_room name with Some r -> r >= size | None -> true in
+  let heavy, light = List.partition (fun j -> List.length stabs.(j).Code.sites > heavy_weight) order in
+  (* `heavy-route`: the heavy checks' qubits fit one route *)
+  let heavy_fit () =
+    let qubits = List.sort_uniq compare (List.concat_map (fun j -> Code.support stabs.(j)) heavy) in
+    heavy <> [] && List.length qubits + List.length heavy <= !route_capacity
   in
   let body =
-    if heavy <> [] then begin
-      let anc j = QG ("c" ^ string_of_int j, Lit 0) in
-      let part j = check_parts ~anc:(anc j) ~dq ~out:(BA (Syn, Lit j, Lit 1)) stabs.(j) in
-      let is_heavy = Hashtbl.create 64 in
-      List.iter (fun j -> Hashtbl.replace is_heavy j (part j)) heavy;
-      let light =
-        List.map (fun j -> (j, part j)) (List.filter (fun j -> not (Hashtbl.mem is_heavy j)) order)
-      in
-      let data_index (q : qubit) =
-        match q with
-        | QD e | QP e -> ( match fold (Sub (e, Var "dbase")) with Lit i -> i | _ -> -1)
-        | _ -> -1
-      in
-      (* the Pauli each ladder gate applies to its data qubit *)
-      let ladder j =
-        let _, l, _ = Hashtbl.find is_heavy j in
-        List.map
-          (fun op ->
-            match op with
-            | Op (G2 (g, a, b)) when a = anc j ->
-                (data_index b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'), op)
-            | Op (G2 (_, a, _)) -> (data_index a, 'Z', op)
-            | _ -> refuse "a round ladder holds a non-gate operation")
-          l
-      in
-      let support_key j = match Code.support stabs.(j) with [] -> 0 | l -> List.fold_left min max_int l in
-      let by f = List.stable_sort (fun a b -> compare (f a) (f b)) heavy in
-      let candidates =
-        [
-          heavy;
-          List.rev heavy;
-          List.sort compare heavy;
-          by support_key;
-          by (fun j -> -support_key j);
-          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PZ, support_key j));
-          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PX, support_key j));
-        ]
-      in
-      let horder, placed = layer_ladders ~split stabs candidates ladder in
-      let of_heavy j = Hashtbl.find is_heavy j in
-      seq_all
-        (List.map (fun (j, _) -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) light
-        @ List.concat_map (fun (_, (p, _, _)) -> p) light
-        @ List.concat_map (fun (_, (_, l, _)) -> l) light
-        @ List.concat_map (fun (_, (_, _, m)) -> m) light
-        @ List.map (fun j -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) horder
-        @ List.concat_map
-            (fun j ->
-              let p, _, _ = of_heavy j in
-              p)
-            horder
-        @ List.map (fun (_, _, op) -> op) placed
-        @ List.concat_map
-            (fun j ->
-              let _, _, m = of_heavy j in
-              m)
-            horder)
-    end
-    else if grouped && !layered_rounds && code.Code.n + Array.length stabs <= !route_capacity then begin
-      let n = Array.length stabs in
-      let anc j = QG ("c" ^ string_of_int j, Lit 0) in
-      let parts =
-        Array.init n (fun j -> check_parts ~anc:(anc j) ~dq ~out:(BA (Syn, Lit j, Lit 1)) stabs.(j))
-      in
-      let data_index (q : qubit) =
-        match q with
-        | QD e | QP e -> ( match fold (Sub (e, Var "dbase")) with Lit i -> i | _ -> -1)
-        | _ -> -1
-      in
-      (* the Pauli each ladder gate applies to its data qubit *)
-      let ladder j =
-        let _, l, _ = parts.(j) in
-        List.map
-          (fun op ->
-            match op with
-            | Op (G2 (g, a, b)) when a = anc j ->
-                (data_index b, (match g with "CNOT" -> 'X' | "CY" -> 'Y' | _ -> 'Z'), op)
-            | Op (G2 (_, a, _)) -> (data_index a, 'Z', op)
-            | _ -> refuse "a round ladder holds a non-gate operation")
-          l
-      in
-      let support_key j = match Code.support stabs.(j) with [] -> 0 | l -> List.fold_left min max_int l in
-      let by f = List.stable_sort (fun a b -> compare (f a) (f b)) (List.init n Fun.id) in
-      let candidates =
-        [
-          order;
-          List.rev order;
-          List.init n Fun.id;
-          by support_key;
-          by (fun j -> -support_key j);
-          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PZ, support_key j));
-          by (fun j -> (Code.uniform_kind stabs.(j) = Some Code.PX, support_key j));
-        ]
-      in
-      let order, placed = layer_ladders ~split stabs candidates ladder in
-      seq_all
-        (List.map (fun j -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) order
-        @ List.concat_map
-            (fun j ->
-              let p, _, _ = parts.(j) in
-              p)
-            order
-        @ List.map (fun (_, _, op) -> op) placed
-        @ List.concat_map
-            (fun j ->
-              let _, _, m = parts.(j) in
-              m)
-            order)
-    end
-    else if grouped then begin
-      let parts =
-        List.map
-          (fun j ->
-            ( j,
-              check_parts ~anc:(QG ("c" ^ string_of_int j, Lit 0)) ~dq ~out:(BA (Syn, Lit j, Lit 1)) stabs.(j)
-            ))
-          order
-      in
-      seq_all
-        (List.map (fun (j, _) -> Def ("c" ^ string_of_int j, Lit 1, GPhys)) parts
-        @ List.concat_map (fun (_, (p, _, _)) -> p) parts
-        @ List.concat_map (fun (_, (_, l, _)) -> l) parts
-        @ List.concat_map (fun (_, (_, _, m)) -> m) parts)
-    end
-    else
-      seq_all
-        (List.map
-           (fun j ->
-             let h = stabs.(j) in
-             let a = "c" ^ string_of_int j in
-             seq_all
-               [
-                 Def (a, Lit 1, GPhys); check_circuit ~anc:(QG (a, Lit 0)) ~dq ~out:(BA (Syn, Lit j, Lit 1)) h;
-               ])
-           order)
+    if not grouped then List.concat_map (fun j -> in_turn [ j ]) order
+    else if not !layered_rounds then in_turn order
+    else if code.Code.n + size <= !route_capacity then by_steps order (List.init size Fun.id)
+    else if !heavy_route && heavy_fit () then in_turn light @ by_steps heavy heavy
+    else in_turn order
   in
-  { uname = name; uformals = [ "dbase"; "abase"; "cbase" ]; ubody = body; uprogram = false }
+  { uname = name; uformals = [ "dbase"; "abase"; "cbase" ]; ubody = seq_all body; uprogram = false }
 
 (* The round helper a name denotes: its register, its code (multi-code files; else [default]) and
    its phase. *)

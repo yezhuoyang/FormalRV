@@ -52,9 +52,9 @@ let graph_split : Statement_run.t =
           if name <> split_name || (not (lit_eq out.lo w.w_out.lo)) || not (lit_eq out.hi w.w_out.hi) then
             refuse "%s: graph window `%s` requires its own adjacent outcome decode and split" e.unit_name name;
           let pre = settled e in
-          let outcome = Expand_windows.decode_window ~joint_split:true e rounds name w in
+          let outcome = Decode_windows.decode_window ~joint_split:true e rounds name w in
           let outcome = seq outcome (expand_stmt e decode_outcome) in
-          Some ([ pre; Expand_windows.split_window ~graph_outcome:outcome e name readout ], rest)
+          Some ([ pre; Split_windows.split_window ~graph_outcome:outcome e name readout ], rest)
       | _ -> None)
   | _ -> None
 
