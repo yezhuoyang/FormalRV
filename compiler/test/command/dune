@@ -4,3 +4,9 @@
  (libraries unix test_support)
  (deps %{bin:formalrv-qppm} %{bin:formalrv-qec} %{bin:formalrv-sys} %{bin:formalrv-noise})
  (action (run %{test} %{bin:formalrv})))
+
+(test
+ (name lp_surgery_command)
+ (modules lp_surgery_command)
+ (libraries unix test_support)
+ (action (run %{test} %{exe:../../bin/lp_surgery.exe})))

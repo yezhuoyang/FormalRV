@@ -108,7 +108,7 @@
 (executable
  (name lp_surgery)
  (modules lp_surgery)
- (libraries formalrv_compile))
+ (libraries formalrv_compile lp_surgery_commands))
 
 (executable
  (name window_trace)
