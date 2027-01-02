@@ -16,8 +16,6 @@
 188 compiler/lib/prog_to_qppm/gadget_copy.ml apply
 215 compiler/lib/qec_admission/certificate/qec_surgery_certificate.ml check_statements
 267 compiler/lib/qec_admission/qec_families.ml admit
-353 compiler/lib/qec_admission/qec_window_trace.ml enumerate
-192 compiler/lib/qec_admission/qec_window_trace.ml histories
 165 compiler/lib/qec_admission/seam_surgery.ml build
 211 compiler/lib/qec_admission/seam_surgery.ml bus
 190 compiler/lib/qec_admission/text/qec_text_input.ml parse

@@ -82,8 +82,53 @@ let calls () =
   check "the stage comparison: without the callee's formals the arguments before the last four are compared"
     (not (called (call 7 [ 100; 5; 200; 300 ]) (call 7 [ 111; 6; 200; 300 ])))
 
+(* Random frames and measurements on four data qubits, two neighbours exchanged. The stages are found the same only
+   when the two act by one letter on every qubit they share, and always when they are frames or share no qubit (two
+   measurements of one letter have outcomes, which are named in their order). *)
+let exchanges () =
+  let random = Random.State.make [| 20270102 |] in
+  let below n = Random.State.int random n in
+  let letters = [| Qppm_ast.X; Qppm_ast.Y; Qppm_ast.Z |] in
+  let operation () =
+    let qubits = List.filter (fun _ -> below 2 = 0) [ 0; 1; 2; 3 ] in
+    (below 2 = 0, List.map (fun q -> (q, letters.(below 3))) (if qubits = [] then [ below 4 ] else qubits))
+  in
+  let statement i (measured, product) =
+    let factors = List.map (fun (q, letter) -> factor letter (Lit q)) product in
+    let out = { lo = Lit (2 * i); hi = Lit ((2 * i) + 2) } in
+    let none = { lo = Lit 0; hi = Lit 0 } in
+    let block =
+      {
+        mty = "merged";
+        mname = "M";
+        manc = none;
+        mcheck_anc = none;
+        mout = out;
+        mcommuting = true;
+        mfan = None;
+      }
+    in
+    Stmt (if measured then MergeOp (factors, Some block) else Frame factors)
+  in
+  let wrong = ref 0 and accepted = ref 0 in
+  for _ = 1 to 5_000 do
+    let operations = List.init (2 + below 6) (fun _ -> operation ()) in
+    let at = below (List.length operations - 1) in
+    let a = List.nth operations at and b = List.nth operations (at + 1) in
+    let exchanged = List.mapi (fun i x -> if i = at then b else if i = at + 1 then a else x) operations in
+    let shared = List.filter (fun (q, _) -> List.mem_assoc q (snd b)) (snd a) in
+    let commute = List.for_all (fun (q, letter) -> List.assoc q (snd b) = letter) shared in
+    let plain = shared = [] || not (fst a || fst b) in
+    let found = same (List.mapi statement operations) (List.mapi statement exchanged) in
+    if found then incr accepted;
+    if (found && not commute) || (commute && plain && not found) then incr wrong
+  done;
+  check "the stage comparison: of 5,000 random exchanges, those of operations that commute pass and no other"
+    (!wrong = 0 && !accepted > 1_000)
+
 let () =
   frames ();
+  exchanges ();
   fresh_blocks ();
   calls ();
   finish "window_trace_cases"
