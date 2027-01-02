@@ -65,12 +65,7 @@ let frame_forms (name : string) : Linear_facts.form list =
    range or precondition may name a variable of the callee's text that is another variable there. *)
 let under_own_facts (name : string) (k : unit -> 'a) : 'a =
   Linear_bounds.without_facts @@ fun () ->
-  let framed () = Linear_bounds.with_facts ~ge:(frame_forms name) k in
-  match Hashtbl.find_opt Expand_env.unit_requires name with
-  | Some r ->
-      let ge, ne = Linear_bounds.facts_of_requires r in
-      Linear_bounds.with_facts ~ge ~ne framed
-  | None -> framed ()
+  Expand_env.under_requires name @@ fun () -> Linear_bounds.with_facts ~ge:(frame_forms name) k
 
 (* The listing's gadgets, for the footprint of a call (set by the listing checks). *)
 let c6_gadgets : S.gadget list ref = ref []

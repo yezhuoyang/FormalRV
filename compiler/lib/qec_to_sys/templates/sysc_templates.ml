@@ -44,7 +44,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
   let family_cases =
     Sysc_ir.timed_hook "C2 families as emitted" (fun () ->
         List.fold_left
-          (fun a c -> a + under_unit_facts c.Expand_env.mc_unit (fun () -> family_instances code c))
+          (fun a c -> a + Expand_env.under_requires c.Expand_env.mc_unit (fun () -> family_instances code c))
           0 certs)
   in
   Hashtbl.reset fan_used;

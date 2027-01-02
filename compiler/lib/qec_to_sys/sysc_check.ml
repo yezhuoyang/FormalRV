@@ -281,14 +281,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
     ~(rec_frame : string) (units : unit_ list) : record_frames =
   let by_name = Hashtbl.create 64 in
   List.iter (fun (u : unit_) -> Hashtbl.replace by_name u.uname u) units;
-  let under : type a. string -> (unit -> a) -> a =
-   fun name k ->
-    match requires name with
-    | Some r ->
-        let ge, ne = Linear_bounds.facts_of_requires r in
-        Linear_bounds.with_facts ~ge ~ne k
-    | None -> k ()
-  in
+  let under name k = Linear_bounds.under_requires (requires name) k in
   let extents =
     List.map (fun (name, (s, r)) -> (name, under name (fun () -> (decide s, decide r)))) extents
   in
@@ -725,11 +718,7 @@ let frame_cursors ~(formals : string -> string list option)
         | _ -> ())
     | Skip | Op _ | Def _ | IDef _ -> ()
   in
-  (match requires where with
-  | Some r ->
-      let ge, ne = Linear_bounds.facts_of_requires r in
-      Linear_bounds.with_facts ~ge ~ne (fun () -> go u.ubody)
-  | None -> go u.ubody);
+  Linear_bounds.under_requires (requires where) (fun () -> go u.ubody);
   (!proved, !hosted, List.rev !unproved)
 
 (* C4b: group bounds (obligation 3)

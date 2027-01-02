@@ -19,15 +19,9 @@ type report = {
 (* A unit's merges are judged under the facts of its carried `requires`, as its later passes are
    (Sysc.compile, `decide_presences`): a placed gadget's blocks `Hot2[rv_database + 2 - 1376]` and
    `Hot2[rv_database + 3 - 1376]` are two blocks, not one clamped to zero, once the carried
-   `1376 <= rv_database + 2` is known. *)
-let under_unit_facts (unit_name : string) (k : unit -> 'a) : 'a =
-  match Hashtbl.find_opt Expand_env.unit_requires unit_name with
-  | None -> k ()
-  | Some r ->
-      let ge, ne = Linear_bounds.facts_of_requires r in
-      Linear_bounds.with_facts ~ge ~ne k
+   `1376 <= rv_database + 2` is known.
 
-(* Every merge, its shape checked once (`shape_memo`): the identifications of each new shape are prepared in
+   Every merge, its shape checked once (`shape_memo`): the identifications of each new shape are prepared in
    order, under the unit's facts; their simulations and comparisons run in parallel (Work_pool); the results are
    read in order.  The first merge whose preparation fails ends the preparation, and the check fails at the first
    failure in that order, as a sequential check would. *)
@@ -37,7 +31,7 @@ let check_merges (code : Code.block) (certs : Expand_env.merge_cert list) : int 
     (fun (c : Expand_env.merge_cert) ->
       if not !stopped then
         match
-          under_unit_facts c.mc_unit (fun () ->
+          Expand_env.under_requires c.mc_unit (fun () ->
               let key = merge_shape c in
               if Hashtbl.mem shape_memo key || Hashtbl.mem pending key then `Seen (c, key)
               else begin

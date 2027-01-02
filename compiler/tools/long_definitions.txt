@@ -75,9 +75,7 @@
 153 compiler/lib/qec_to_sys/schedule/service_demand.ml facts
 246 compiler/lib/qec_to_sys/schedule/sysc_schedule.ml unit_
 195 compiler/lib/qec_to_sys/sysc_check.ml group_bounds
-376 compiler/lib/qec_to_sys/sysc_check.ml record_frames
-392 compiler/lib/qec_to_sys/sysc_cover_overlap.ml check
-151 compiler/lib/qec_to_sys/sysc_cover_overlap.ml roles
+369 compiler/lib/qec_to_sys/sysc_check.ml record_frames
 165 compiler/lib/qec_to_sys/templates/fragment_simulation.ml prepare
 159 compiler/lib/qec_to_sys/templates/round_templates.ml check_helper
 202 compiler/lib/qppm_passes/compact_layout.ml apply

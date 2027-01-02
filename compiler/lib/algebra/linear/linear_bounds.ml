@@ -384,6 +384,14 @@ let facts_of_requires (r : Requires.t) : form list * form list =
       | _ -> (ge, ne))
     ([], []) r
 
+(* [k] under a carried precondition, when there is one *)
+let under_requires (requires : Requires.t option) (k : unit -> 'a) : 'a =
+  match requires with
+  | None -> k ()
+  | Some r ->
+      let ge, ne = facts_of_requires r in
+      with_facts ~ge ~ne k
+
 (* the unconditional comparisons of a precondition, `a >= b` *)
 let ge_pairs (r : Requires.t) : (idx * idx) list =
   List.concat_map
