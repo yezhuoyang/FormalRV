@@ -74,6 +74,10 @@ let rank_of (g : gadget) : int option =
     in
     find 0
 
+(** The values [env] of the parameters in the body of [g], less those that its formals hide. *)
+let in_body_of (g : gadget) (env : (string * expr) list) : (string * expr) list =
+  List.filter (fun (x, _) -> not (List.mem x g.gparams)) env
+
 let apply (file : qppm_file) : qppm_file * string list =
   let log = ref [] in
   let say fmt = Printf.ksprintf (fun s -> log := s :: !log) fmt in
@@ -114,7 +118,7 @@ let apply (file : qppm_file) : qppm_file * string list =
     in
     (* a file lists callees first: from the program down, every caller is settled before its callees *)
     (match file.prog_body with Some b -> scan "" env0 b | None -> ());
-    List.iter (fun g -> scan g.gname (value_env g.gname @ env0) g.gbody) (List.rev file.gadgets);
+    List.iter (fun g -> scan g.gname (value_env g.gname @ in_body_of g env0) g.gbody) (List.rev file.gadgets);
     let copies = Hashtbl.create 16 in
     let copy_name g k = Printf.sprintf "%s__r%d" g k in
     let rec need name k =
@@ -144,7 +148,7 @@ let apply (file : qppm_file) : qppm_file * string list =
       List.map
         (fun g ->
           if List.mem_assoc g.gname recursions then g
-          else { g with gbody = rewrite (value_env g.gname @ env0) g.gbody })
+          else { g with gbody = rewrite (value_env g.gname @ in_body_of g env0) g.gbody })
         file.gadgets
     in
     let prog_body = Option.map (rewrite env0) file.prog_body in

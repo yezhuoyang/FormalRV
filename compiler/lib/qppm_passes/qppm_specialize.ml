@@ -66,7 +66,7 @@ let apply ?(bindings = []) ?(calls_only = false) source =
     let rec walk aliases p =
       let e = expr aliases in
       let site s = { s with cidx = e s.cidx } in
-      let factors fs = List.map (fun f -> { f with qubit = e f.qubit }) fs in
+      let factors fs = List.map (fun f -> { f with qubit = e f.qubit; sel = Option.map site f.sel }) fs in
       let under name body =
         let renamed = fresh () in
         (renamed, walk ((name, Var renamed) :: List.remove_assoc name aliases) body)

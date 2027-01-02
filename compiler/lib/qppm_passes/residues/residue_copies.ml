@@ -37,6 +37,16 @@ let say (t : t) fmt = Printf.ksprintf (fun s -> t.log <- s :: t.log) fmt
 
 type known = { formal : string; fact : fact; at_point : bool  (** it holds at the parameter point alone *) }
 
+(* the formals of [callee] that hide a name: in its body a parameter of this name is the formal, which the call gives
+   another value *)
+let hidden (t : t) (s : scope) (callee : string) (args : expr list) : string list =
+  let rec go = function
+    | formal :: formals, arg :: args ->
+        if simplified s arg = Var formal then go (formals, args) else formal :: go (formals, args)
+    | formals, _ -> formals
+  in
+  go (Table_lists.find t.relevant.formals callee, args)
+
 (* an expression of the program's parameters alone *)
 let rec of_parameters (t : t) (s : scope) : expr -> bool = function
   | Var v -> List.mem v t.file.params && not (List.mem v s.local)
@@ -46,7 +56,7 @@ let rec of_parameters (t : t) (s : scope) : expr -> bool = function
 
 (* What a call from [s] establishes about one formal. Of its residues it is the one that decides the remainders by
    every modulus, if that is known, else the one of the largest modulus. *)
-let known_of (t : t) (s : scope) (formal, marks, arg) : known option =
+let known_of (t : t) (s : scope) ~(hidden : string list) (formal, marks, arg) : known option =
   let know ?(at_point = false) fact = Some { formal; fact; at_point } in
   let arg = simplified s arg in
   let has mark = List.mem mark marks && of_parameters t s arg in
@@ -58,7 +68,7 @@ let known_of (t : t) (s : scope) (formal, marks, arg) : known option =
   match (arg, at_point) with
   | Lit n, _ -> know (Number n)
   | _, Lit n -> know ~at_point:true (Number n)
-  | _ when has Address -> know (Parameters arg)
+  | _ when has Address && not (List.exists (fun x -> Prog.mentions_e x arg) hidden) -> know (Parameters arg)
   | _ ->
       let moduli = Relevant_formals.moduli marks in
       let residue k = if k < 2 then None else Option.map (fun r -> Residue (k, r)) (residue s k arg) in
@@ -101,7 +111,8 @@ let copy (t : t) (callee : string) (facts : Residue_facts.t) (pins : (string * i
 (** The gadget that a call of [callee] from [s] goes to: [callee], or its copy for what the call establishes.
     A value that holds at the point alone is used only if it gives windows; the copy is then pinned to it. *)
 let for_call (t : t) (s : scope) (callee : string) (args : expr list) : string =
-  let known = List.filter_map (known_of t s) (Relevant_formals.arguments t.relevant callee args) in
+  let hidden = hidden t s callee args in
+  let known = List.filter_map (known_of t s ~hidden) (Relevant_formals.arguments t.relevant callee args) in
   let known = List.sort (fun a b -> compare a.formal b.formal) known in
   let known =
     if List.exists (fun k -> k.at_point) known && not (has_windows t (Code_layout.origin_of_pre callee) known)
