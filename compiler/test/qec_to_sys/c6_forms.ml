@@ -25,7 +25,7 @@ let () =
     incr asked;
     Sysc_prove.geq a b
   in
-  let after a b = Scope_order.after_by_forms proved prove a b in
+  let after a b = Scope_cells.after_by_forms proved prove a b in
   check "40n + 100 is no earlier than 30n + 50, by the prover" (after (start 100) (finish 50) && !asked = 1);
   check "a pair of those forms further apart is not asked"
     (after (start 200) (finish 50)
@@ -39,6 +39,8 @@ let () =
   check "nor does it undo what was proved" (after (start 60) (finish 50) && !asked = 4);
   check "the forms swapped are another pair" ((not (after (finish 100) (start 0))) && !asked = 5);
   check "other forms are another pair" (after (Mul (Lit 50, n)) (finish 0) && !asked = 6);
+  check "a pair one nanosecond closer than the least proved is asked"
+    (after (start 59) (finish 50) && !asked = 7);
   (* the span check *)
   let zero = { S.t_data = Lit 0; t_anc = Lit 0; t_c = Lit 0; t_syn = Lit 0 } in
   let op at = S.Op (S.mk ~at ~sites:[ S.site_at S.RAnc (Lit 0) ] (S.Gate1q "H")) in

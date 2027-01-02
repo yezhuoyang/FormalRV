@@ -4,7 +4,6 @@ open Gexpr
 module S = Sys_ast
 open Canonical_keys
 open Operation_keys
-open Scope_order
 open Trip_proofs
 
 (* the unit whose loops are read: its name, its carried preconditions as pairs x >= y, and the
@@ -19,11 +18,8 @@ let at_most_one (lo : idx) (hi : idx) : bool =
 
 (* the span that a call of `n` charges, None for a callee that the listing does not hold *)
 let call_span (n : string) (args : idx list) : (S.gadget * (string * idx) list * idx) option =
-  match List.find_opt (fun (g : S.gadget) -> g.S.gname = n) !c6_gadgets with
-  | Some g when List.length g.S.gformals = List.length args ->
-      let bind = List.combine g.S.gformals args in
-      Some (g, bind, Table_numbers.settle (fold (subst_idx bind g.S.gspan)))
-  | _ -> None
+  let with_span ((g, bind) as callee) = (g, bind, Call_footprints.span callee) in
+  Option.map with_span (Call_footprints.callee n args)
 
 (* a time, with the facts under which it exists as pairs (x, y) for x >= y (the times of a nested
    loop exist when it runs a trip: hi >= lo + 1) *)

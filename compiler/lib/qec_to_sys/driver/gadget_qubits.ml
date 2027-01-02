@@ -30,10 +30,10 @@ let op_hold (m : Sysc_machine.t) (o : Sys_ast.op) : idx option =
   | Sys_ast.RequestMagic k ->
       let hold = Sysc_machine.magic_hold m k in
       Some (Lit (match Sysc_machine.slot_ns m k with Some p -> max p hold | None -> hold))
-  | Sys_ast.DecodeSyndrome _ -> Some (Sysc_machine.decode_latency_idx m (Scope_order.decode_bits o))
+  | Sys_ast.DecodeSyndrome _ -> Some (Sysc_machine.decode_latency_idx m (Operation_durations.decode_bits o))
   | Sys_ast.DecodeSyndromeInput (_, input) ->
-      Some (fold (Add (Sysc_machine.decode_latency_idx m (Scope_order.decode_bits o), input)))
-  | Sys_ast.DecodeSyndromeStreamed _ -> Some (Scope_order.durations_of m o)
+      Some (fold (Add (Sysc_machine.decode_latency_idx m (Operation_durations.decode_bits o), input)))
+  | Sys_ast.DecodeSyndromeStreamed _ -> Some (Operation_durations.on_machine m o)
   | Sys_ast.PauliFrameUpdate | Sys_ast.PauliFrameTable | Sys_ast.ParityRecord _ ->
       Some (Lit m.Sysc_machine.frame_ns)
   (* a premise lasts its declared latency (docs/design/PREMISE_LAYER.md) *)

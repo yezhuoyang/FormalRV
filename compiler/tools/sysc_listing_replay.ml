@@ -157,7 +157,7 @@ let () =
     if Qec_families.is_multi checked.Listing_report.lqec then checked.Listing_report.lqec.Qec_ast.codes
     else [];
   (* the operations' durations (listing_report sets them too: C6 runs inside K6) *)
-  Scope_order.c6_durations := Some (Scope_order.durations_of checked.Listing_report.lmachine);
+  Operation_durations.charged := Some (Operation_durations.on_machine checked.Listing_report.lmachine);
   (* SYSC_REPLAY_QUBITS=point file: the `qubits` of the derived contracts (Qubits_replay.qubits_replay),
      from the dumped listing and its kept units, without the compile *)
   (match Sys.getenv_opt "SYSC_REPLAY_QUBITS" with
@@ -196,7 +196,7 @@ let () =
       let sr = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
       let t0 = Unix.gettimeofday () in
       Declared_spans.c6_spans
-        ~dur:(Scope_order.durations_of checked.Listing_report.lmachine)
+        ~dur:(Operation_durations.on_machine checked.Listing_report.lmachine)
         ~only
         ?program:(if List.mem "program" only then Some file.Sys_ast.body else None)
         sr file.Sys_ast.gadgets;
@@ -274,12 +274,8 @@ let () =
                   file.Sys_ast.gadgets;
             }
       in
-      Scope_order.c6_gadgets := file.Sys_ast.gadgets;
-      Hashtbl.reset Scope_order.c6_footprints;
-      let rep = Kept_schedule.c6_report in
-      rep.Scope_order.ordered <- 0;
-      rep.Scope_order.not_compared <- 0;
-      rep.Scope_order.c6_open <- [];
+      Call_footprints.read_listing file.Sys_ast.gadgets;
+      Order_report.reset ();
       List.iter
         (fun (u : Sysc_ir.unit_) ->
           if List.mem u.Sysc_ir.uname only then begin
@@ -309,11 +305,11 @@ let () =
           end)
         checked.Listing_report.lasc;
       Printf.printf "C6 dependences (partial: %s): %d orderings proved, %d not compared, %d violated\n" l
-        rep.Scope_order.ordered rep.Scope_order.not_compared
-        (List.length rep.Scope_order.c6_open);
+        Order_report.current.ordered Order_report.current.not_compared
+        (List.length Order_report.current.violations);
       List.iteri
         (fun i m -> if i < 3 then print_endline ("C6 VIOLATED: " ^ m))
-        (List.rev rep.Scope_order.c6_open);
+        (List.rev Order_report.current.violations);
       exit 3
   | None -> ());
   (* SYSC_REPLAY_TRIPS=1 (every unit), a,b (these units; `program` for the program) or -a,b (every
@@ -336,7 +332,7 @@ let () =
           else Some (String.split_on_char ',' sel)
         in
         let chosen n = match only with None -> true | Some l -> List.mem n l in
-        let dur = Scope_order.durations_of checked.Listing_report.lmachine in
+        let dur = Operation_durations.on_machine checked.Listing_report.lmachine in
         (let sr = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
          let t0 = Unix.gettimeofday () in
          (match only with
@@ -351,8 +347,7 @@ let () =
            (Unix.gettimeofday () -. t0);
          if !Span_scope.proved_at_point > 0 then
            Printf.printf "C6 spans at the parameter point: %d of those\n%!" !Span_scope.proved_at_point);
-        Scope_order.c6_gadgets := file.Sys_ast.gadgets;
-        Hashtbl.reset Scope_order.c6_footprints;
+        Call_footprints.read_listing file.Sys_ast.gadgets;
         let tr = Trip_order.report () in
         (* SYSC_TRIPS_MUTATE=1: a control, every literal loop period of 2 or more halved (trips
        overlap that did not): the check must refuse wherever a conflict is then early *)
@@ -588,14 +583,13 @@ let () =
       if Sys.getenv_opt "SYSC_SPAN_DETAIL" = Some "1" then begin
         let sr = { Presence_bounds.span_proved = 0; span_not_compared = 0; span_open = [] } in
         Declared_spans.c6_spans
-          ~dur:(Scope_order.durations_of checked.Listing_report.lmachine)
+          ~dur:(Operation_durations.on_machine checked.Listing_report.lmachine)
           ~program:file.Sys_ast.body sr file.Sys_ast.gadgets;
         List.iter (fun m -> print_endline ("C6 SPAN DETAIL: " ^ m)) (List.rev sr.Presence_bounds.span_open)
       end;
-      let r = Kept_schedule.c6_report in
       List.iteri
         (fun i m -> if i < 20 then print_endline ("C6 VIOLATED: " ^ m))
-        (List.rev r.Scope_order.c6_open);
+        (List.rev Order_report.current.violations);
       Printf.printf "accepted in %.1f s (%d case splits, %d prover control evaluations)\n"
         (Unix.gettimeofday () -. t0)
         !Sysc_prove.splits !Sysc_prove.controls;

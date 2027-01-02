@@ -15,7 +15,6 @@ open Gexpr
 module S = Sys_ast
 open Canonical_keys
 open Operation_keys
-open Scope_order
 open Trip_proofs
 open Trip_times
 open Trip_accesses
@@ -237,26 +236,15 @@ let compare_any (t : trips) : unit =
 let compare_trips (t : trips) : unit =
   let name = t.loop.unit_reading.unit_name and n = Array.length t.items in
   k6_where := Printf.sprintf "trips %s: loop over %s, %d items: comparing" name t.loop.v n;
-  let t0 = Unix.gettimeofday () in
-  let how =
-    match (fold t.per, relative_times t) with
-    | Lit p, Some times when p > 0 ->
-        compare_literal t p times;
-        Printf.sprintf "period %d" p
-    | _ ->
-        compare_any t;
-        "any distance"
-  in
-  if k6_stats then
-    Printf.eprintf "[trips] %s %s: %d items, compare %.1f s over %s\n%!" name t.loop.v n
-      (Unix.gettimeofday () -. t0)
-      how
+  match (fold t.per, relative_times t) with
+  | Lit p, Some times when p > 0 -> compare_literal t p times
+  | _ -> compare_any t
 
 (* one loop with a period *)
 let periodic rep (u : unit_reading) v lo hi per b : unit =
   (* the accesses are read with lo <= v <= hi - 1, and the frame facts re-derived there *)
   Linear_bounds.with_facts ~ge:(range_facts v lo hi) @@ fun () ->
-  Linear_bounds.with_facts ~ge:(frame_forms u.unit_name) @@ fun () ->
+  Linear_bounds.with_facts ~ge:(Own_facts.frame_forms u.unit_name) @@ fun () ->
   let r = reader u v in
   let items = items r [] b in
   (* a body none of whose items could be read has no items and is not compared either: the failure is
@@ -275,7 +263,7 @@ let periodic rep (u : unit_reading) v lo hi per b : unit =
         match fold hi with Sub (a, _) -> [ Linear_facts.fsub (exact_of a) (exact_of hi) ] | _ -> []
       in
       Linear_bounds.with_facts ~ge:(two_run :: below_minuend) @@ fun () ->
-      Linear_bounds.with_facts ~ge:(frame_forms u.unit_name) @@ fun () ->
+      Linear_bounds.with_facts ~ge:(Own_facts.frame_forms u.unit_name) @@ fun () ->
       let by_space = Hashtbl.create 16 in
       List.iteri (fun i it -> List.iter (fun a -> add_to by_space a.space (i, a)) it.accesses) items;
       compare_trips
@@ -313,7 +301,7 @@ let rec loops rep (u : unit_reading) ~clocked (p : S.prog) : unit =
 let c6_trips ~(dur : S.op -> idx) (rep : report) (unit_name : string) (body : S.prog) : unit =
   let clocked = lazy (Serial_loops.clocked_loops body) in
   let framed pre () =
-    Linear_bounds.with_facts ~ge:(frame_forms unit_name) (fun () ->
+    Linear_bounds.with_facts ~ge:(Own_facts.frame_forms unit_name) (fun () ->
         loops rep { unit_name; pre; dur } ~clocked body)
   in
   let requires = Option.value ~default:[] (Hashtbl.find_opt Expand_env.unit_requires unit_name) in

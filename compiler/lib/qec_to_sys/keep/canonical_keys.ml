@@ -6,15 +6,6 @@ exception Changed of string
 
 let changed fmt = Printf.ksprintf (fun s -> raise (Changed s)) fmt
 
-(* SYSC_C6_STATS=1: canonical keys counted and timed (K6 keys every operation by them) *)
-let ck_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
-
-let ck_n = ref 0
-and ck_t = ref 0.0
-and ck_len = ref 0
-and ck_max = ref 0
-and ck_last = ref 0.0
-
 (* The checkers' canonical keys, memoised by the folded expression's structure: a lookup's
    dispatch keys the same operands in every arm, and a key costs a normal form (`Polynomial_forms.poly`).
    Two structurally equal expressions are equal values, so they may share a key (an expression
@@ -102,39 +93,23 @@ let merge_monus_nest : idx -> idx =
   rebuild_subs (fun a b -> match a with Sub (x, c) -> Some (Sub (x, Add (c, b))) | _ -> None)
 
 let ck_plain (e : idx) : string =
-  let t0 = if ck_stats then Unix.gettimeofday () else 0.0 in
   (* a variable, a literal, or a variable plus a nonzero literal is its own fold, so it is looked
      up as it is: folding a freshly built `base + k` (~400 ns) would be most of a key's cost, and K6 keys
      every operand of every operation (35 million keys in the CainXu2026 fan ladders) *)
   (* `fold_shared`: the same expression, built on the operand's own nodes (K5 keys every placed
      address `base + k`; `fold` copies its base each time, which doubles IonQ's K5 footprint) *)
   let f = match e with Var _ | Lit _ -> e | Add (Var _, Lit k) when k <> 0 -> e | _ -> fold_shared e in
-  let r =
-    match Hashtbl.find_opt ck_memo f with
-    | Some k -> k
-    | None ->
-        (* without a nest of subtractions the input is returned as it is: no second fold *)
-        let m = merge_monus f in
-        let k = if m == f then Polynomial_forms.canon_key f else Polynomial_forms.canon_key (fold m) in
-        if Hashtbl.length ck_memo > 200_000 then Hashtbl.reset ck_memo;
-        Hashtbl.replace ck_memo f k;
-        k
-  in
-  if ck_stats then begin
-    let now = Unix.gettimeofday () in
-    incr ck_n;
-    ck_t := !ck_t +. (now -. t0);
-    ck_len := !ck_len + String.length r;
-    ck_max := max !ck_max (String.length r);
-    if now -. !ck_last > 60.0 then begin
-      ck_last := now;
-      Printf.eprintf "[ck stats] %d keys (%.1f s), memo %d entries, %d chars, longest %d\n%!" !ck_n !ck_t
-        (Hashtbl.length ck_memo) !ck_len !ck_max
-    end
-  end;
-  r
+  match Hashtbl.find_opt ck_memo f with
+  | Some k -> k
+  | None ->
+      (* without a nest of subtractions the input is returned as it is: no second fold *)
+      let m = merge_monus f in
+      let k = if m == f then Polynomial_forms.canon_key f else Polynomial_forms.canon_key (fold m) in
+      if Hashtbl.length ck_memo > 200_000 then Hashtbl.reset ck_memo;
+      Hashtbl.replace ck_memo f k;
+      k
 
-(* Keys under the symbolic nest identity, for K6's second reading of a scope (`k6_scope`): only
+(* Keys under the symbolic nest identity, for K6's second reading of a scope (Kept_schedule.read_again): only
    the operations whose plain keys did not match are keyed so, never a scope K6 accepts *)
 let nest_keys = ref false
 let ck_nest_memo : (idx, string) Hashtbl.t = Hashtbl.create 64
@@ -190,58 +165,12 @@ let exact_of (e : idx) : (string * int) list * int =
 
 (* where K6 and C6 are (a tool's heartbeat thread prints it) *)
 let k6_where = ref "start"
-
-(* SYSC_C6_STATS=1 also times K6 (below): `same` by how it decides *)
-let k6_stats = Sys.getenv_opt "SYSC_C6_STATS" = Some "1"
-
-let k6_st = Array.make 8 0.0
-and k6_cnt = Array.make 8 0
-
-let k6_last = ref 0.0
-
-let k6_note k t0 =
-  let now = Unix.gettimeofday () in
-  k6_st.(k) <- k6_st.(k) +. (now -. t0);
-  k6_cnt.(k) <- k6_cnt.(k) + 1;
-  if now -. !k6_last > 60.0 then begin
-    k6_last := now;
-    Printf.eprintf
-      "[k6 stats] same: physical %d, keys %d (%.1f s), prover %d (%.1f s); k6_scope %d (%.1f s); requests %d \
-       (%.1f s); c6_order %d (%.1f s); canonical keys %d (%.1f s, %d chars, longest %d)\n\
-       %!"
-      k6_cnt.(0) k6_cnt.(1) k6_st.(1) k6_cnt.(2) k6_st.(2) k6_cnt.(3) k6_st.(3) k6_cnt.(4) k6_st.(4)
-      k6_cnt.(5) k6_st.(5) !ck_n !ck_t !ck_len !ck_max
-  end
-
-let same (a : idx) (b : idx) : bool =
-  if not k6_stats then a == b || ck a = ck b || Sysc_prove.equal a b
-  else if a == b then (
-    k6_note 0 (Unix.gettimeofday ());
-    true)
-  else begin
-    let t0 = Unix.gettimeofday () in
-    let r = ck a = ck b in
-    k6_note 1 t0;
-    r
-    ||
-    let t1 = Unix.gettimeofday () in
-    let r = Sysc_prove.equal a b in
-    k6_note 2 t1;
-    r
-  end
+let same (a : idx) (b : idx) : bool = a == b || ck a = ck b || Sysc_prove.equal a b
 
 let reset () =
-  ck_n := 0;
-  ck_t := 0.0;
-  ck_len := 0;
-  ck_max := 0;
-  ck_last := 0.0;
   Hashtbl.reset ck_memo;
   Hashtbl.reset ck_nest_memo;
   nest_keys := false;
   Hashtbl.reset exact_memo;
   Hashtbl.reset exact_fact_memo;
-  k6_where := "start";
-  Array.fill k6_st 0 (Array.length k6_st) 0.0;
-  Array.fill k6_cnt 0 (Array.length k6_cnt) 0;
-  k6_last := 0.0
+  k6_where := "start"
