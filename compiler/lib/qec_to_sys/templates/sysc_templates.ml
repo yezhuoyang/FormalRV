@@ -27,7 +27,6 @@ open Family_templates
 open Dispatch_templates
 open Merge_checks
 open Window_templates
-open Extractor_templates
 
 let check ~(code : Code.block) (units : unit_ list) : report =
   let helper_checks =
@@ -73,13 +72,10 @@ let check ~(code : Code.block) (units : unit_ list) : report =
                 mismatch "%s: products under selectors outside `layered-windows`" c.Window_slots.wc_unit
             | _, None -> a + check_window ?body c)
           0 !Window_slots.window_certs);
-  extractor_rows :=
-    Sysc_ir.timed_hook "C2 extractor units" (fun () ->
-        List.fold_left (fun a c -> a + check_extractor_unit units c) 0 !Expand_extractor.extractor_certs);
+  Sysc_ir.timed_hook "C2 extractor units" (fun () ->
+      Extractor_templates.check_units units !Expand_extractor.extractor_certs);
   Sysc_ir.timed_hook "C2 extractor merges" (fun () ->
-      extractor_first_slots := 0;
-      List.iter check_extractor_merge !Expand_extractor.extractor_emitted;
-      extractor_merges := List.length !Expand_extractor.extractor_emitted);
+      Extractor_templates.check_merges !Expand_extractor.extractor_emitted);
   (* A parametric merge's product must be Hermitian at every instance: proved when the
      .qec says commuting=proved, otherwise a condition on the source. *)
   List.iter
