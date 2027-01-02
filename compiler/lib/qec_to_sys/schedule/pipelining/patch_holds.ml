@@ -2,7 +2,6 @@
 
 open Gexpr
 open Sysc_ir
-open Service_demand
 open Packed_items
 
 (* The times of the `patch` releases (or, [requests], requests) of each base among [xs], the base folded once, each list
@@ -28,7 +27,7 @@ let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * 
   let releases = release_times xs in
   let held = function
     | SOp (ReqA (base, n, true), _), t -> (
-        match lit n with
+        match literal n with
         | None ->
             symbolic := true;
             None

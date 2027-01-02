@@ -10,8 +10,6 @@
 open Gexpr
 open Qppm_ast
 
-let key e = norm (fold (of_gexpr e))
-let same_expr a b = try key a = key b with Refused _ -> false
 let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
 
 type t = {
@@ -35,7 +33,7 @@ let of_ast = function
   | ForRange (row, row_lo, row_hi, ForRange (col, col_lo, col_hi, inner)) -> (
       match list_of inner with
       | [ ParityC (binder, count, source, mask, dest); Cond (s, body) ]
-        when s.creg = dest.creg && same_expr s.cidx dest.cidx -> (
+        when s.creg = dest.creg && same_index s.cidx dest.cidx -> (
           let body = list_of body in
           match Fused_two_qubit.match_fused body with
           | Some (Fused_two_qubit.FusedCZ, a, b) when a.reg = Q && b.reg = Q ->

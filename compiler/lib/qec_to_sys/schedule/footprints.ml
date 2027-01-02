@@ -411,7 +411,7 @@ let fold_closed (f : fp) : fp =
   if not !Sysc_ir.closed_spans then f
   else
     let f = { f with fbase = c f.fbase; flen = c f.flen } in
-    match lit f.flen with
+    match literal f.flen with
     | Some _ -> f
     | None -> (
         (* the exact linear form under the facts: no atom left means every truncated subtraction

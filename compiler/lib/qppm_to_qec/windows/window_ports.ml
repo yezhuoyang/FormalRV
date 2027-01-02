@@ -39,10 +39,10 @@ let read_ok (mv : moved) ((b : band), binders) =
     | bs -> bs
   in
   let binders = if !(Optional_passes.commuting_groups.cell) then indexing binders else binders in
-  let range_of l h = match (lit l, lit h) with Some a, Some b -> Some (a, b) | _ -> None in
+  let range_of l h = match (number l, number h) with Some a, Some b -> Some (a, b) | _ -> None in
   let template =
     match binders with
-    | (u, l, h) :: _ when lit l = Some mv.lo && lit h = Some mv.hi ->
+    | (u, l, h) :: _ when number l = Some mv.lo && number h = Some mv.hi ->
         affine ~range:(mv.lo, mv.hi) u b.lo = Some (mv.pitch, mv.out)
         && affine ~range:(mv.lo, mv.hi) u b.hi = Some (mv.pitch, mv.out + 2)
     | _ -> false
@@ -65,7 +65,7 @@ let read_ok (mv : moved) ((b : band), binders) =
   template || other_offsets
   ||
   let ib = List.map (fun (u, l, h) -> (u, (l, h))) binders in
-  match (Code_layout.interval ib b.lo, Code_layout.interval ib (fold_ (Sub (b.hi, Lit 1)))) with
+  match (Code_layout.interval ib b.lo, Code_layout.interval ib (folded (Sub (b.hi, Lit 1)))) with
   | Some (x, _), Some (_, y) -> y < (mv.pitch * mv.lo) + mv.ml || x >= (mv.pitch * (mv.hi - 1)) + mv.mh
   | _ -> false
 
@@ -92,7 +92,7 @@ let relocate v ~pitch ~l ~h ~lo ~hi ~t0 (e : idx) : idx option =
   | Some (p, j) when p = pitch && l <= j && j < h ->
       let w = h - l in
       let c = t0 - (w * lo) + (j - l) in
-      Some (fold_ (if c >= 0 then Add (Mul (Lit w, Var v), Lit c) else Sub (Mul (Lit w, Var v), Lit (-c))))
+      Some (folded (if c >= 0 then Add (Mul (Lit w, Var v), Lit c) else Sub (Mul (Lit w, Var v), Lit (-c))))
   | _ -> None
 
 (* `port-lanes`: an allocation `P v + [l, h)` of several blocks whose blocks the loop names one at a time (the two
@@ -104,7 +104,7 @@ let relocate_lanes v ~pitch ~l ~h ~lo ~hi ~t0 (e : idx) : idx option =
   match affine ~range:(lo, hi) v e with
   | Some (p, j) when p = pitch && l <= j && j < h ->
       let c = t0 + ((j - l) * (hi - lo)) - lo in
-      Some (fold_ (if c >= 0 then Add (Var v, Lit c) else Sub (Var v, Lit (-c))))
+      Some (folded (if c >= 0 then Add (Var v, Lit c) else Sub (Var v, Lit (-c))))
   | _ -> None
 
 (* every band of LogicalAncilla blocks that a statement of the groups names inside the allocation is one block (a
@@ -126,7 +126,7 @@ let rec map_lanc (f : idx -> idx option) (p : prog) : prog =
     if x.lfam = "LogicalAncilla" then match f x.patch with Some e -> { x with patch = e } | None -> x else x
   in
   let band (b : band) =
-    match f b.lo with Some lo' -> { lo = lo'; hi = fold_ (Add (lo', Sub (b.hi, b.lo))) } | None -> b
+    match f b.lo with Some lo' -> { lo = lo'; hi = folded (Add (lo', Sub (b.hi, b.lo))) } | None -> b
   in
   let t = List.map fac in
   let st (s : stmt) : stmt =
@@ -175,8 +175,8 @@ let cut_reader u lo hi items (moved : moved list) : prog =
               (fun items mv ->
                 match List.find_opt (fun (r1, r2, _, _) -> r1 <= l && h - 1 <= r2) mv.segs with
                 | Some (r1, _, c0, slope) ->
-                    let at = fold_ (Add (c0, Mul (Lit slope, Sub (Var u, Lit r1)))) in
-                    let bit = { lo = at; hi = fold_ (Add (at, Lit 1)) } in
+                    let at = folded (Add (c0, Mul (Lit slope, Sub (Var u, Lit r1)))) in
+                    let bit = { lo = at; hi = folded (Add (at, Lit 1)) } in
                     List.map (rewrite_reads (outcome_of mv) bit mv.depth) items
                 | None -> items)
               items rs
@@ -270,7 +270,7 @@ let hoist_ports env (cur : cursor) v lo hi (pl : plan) =
             (fun (i, _) ->
               match pl.per.(i) with
               | Some ((pr : product), _, _, _) when not pr.sread -> (
-                  match pr.pfac with Some f when on f && lit f.logical = Some 0 -> Some i | _ -> None)
+                  match pr.pfac with Some f when on f && number f.logical = Some 0 -> Some i | _ -> None)
               | _ -> None)
             gs
         in
@@ -344,14 +344,14 @@ let hoist_ports env (cur : cursor) v lo hi (pl : plan) =
       List.concat_map
         (fun (ia, _, ps, _, _, (sh : shared)) ->
           let w = Printf.sprintf "%s_s%d" v ia in
-          let at = fold_ (Add (sh.sblocks.lo, Var w)) in
+          let at = folded (Add (sh.sblocks.lo, Var w)) in
           [
             Stmt (Alloc (ALogical, sh.sblocks));
             ForRange
               ( w,
                 Lit 0,
                 Lit (Array.length sh.cuts - 1),
-                Stmt (PrepState (ps, PFresh { lo = at; hi = fold_ (Add (at, Lit 1)) })) );
+                Stmt (PrepState (ps, PFresh { lo = at; hi = folded (Add (at, Lit 1)) })) );
           ])
         shared
     in
@@ -371,7 +371,7 @@ let hoist_ports env (cur : cursor) v lo hi (pl : plan) =
               tail,
               (if lanes then relocate_lanes else relocate)
                 v ~pitch ~l ~h ~lo ~hi
-                ~t0:(Option.get (lit tail.lo)) ))
+                ~t0:(Option.get (number tail.lo)) ))
           used
       in
       let f e = List.find_map (fun (_, _, g) -> g e) moved in

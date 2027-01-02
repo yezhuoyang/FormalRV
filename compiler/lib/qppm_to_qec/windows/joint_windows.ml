@@ -24,7 +24,7 @@ open Window_ports
    band.  None, with nothing taken, when no joint shape is built. *)
 let joint_one env (cur : cursor) rounds (members : (product * moved * win * string) list) : prog option =
   let k = env.wires in
-  let nrounds = Option.get (lit rounds) in
+  let nrounds = Option.get (number rounds) in
   let blk =
     let _, _, (w : win), _ = List.hd members in
     w.wblk
@@ -43,14 +43,14 @@ let joint_one env (cur : cursor) rounds (members : (product * moved * win * stri
           },
           Option.map
             (fun (p : lfactor) ->
-              { p with patch = fold_ (subst_idx [ (v, Lit r) ] p.patch); bound_depth = 0; lsel = None })
+              { p with patch = folded (subst_idx [ (v, Lit r) ] p.patch); bound_depth = 0; lsel = None })
             pr.pfac ))
   in
   let all = List.concat_map trips members in
   let item ((d : lfactor), p) =
-    match (lit d.logical, p) with
+    match (number d.logical, p) with
     | Some l, None -> Some (d.lkind, l, None)
-    | Some l, Some (p : lfactor) -> Option.map (fun pi -> (d.lkind, l, Some (p.lkind, pi))) (lit p.logical)
+    | Some l, Some (p : lfactor) -> Option.map (fun pi -> (d.lkind, l, Some (p.lkind, pi))) (number p.logical)
     | None, _ -> None
   in
   let items = List.map item all in
@@ -64,7 +64,7 @@ let joint_one env (cur : cursor) rounds (members : (product * moved * win * stri
       ignore
         (List.fold_left
            (fun at (_, (mv : moved), (w : win), _) ->
-             mv.segs <- (w.wr1, w.wr2, fold_ (Add (bands.sout.lo, Lit at)), 1) :: mv.segs;
+             mv.segs <- (w.wr1, w.wr2, folded (Add (bands.sout.lo, Lit at)), 1) :: mv.segs;
              at + (w.wr2 - w.wr1 + 1))
            0 members);
       let products = List.map (fun (d, p) -> d :: Option.to_list p) all in
@@ -194,7 +194,7 @@ let twin_order env (va, la, ha, (pa : plan)) (vb, lb, hb, (pb : plan)) :
         | Some (pr, _, _, _) when pr.mask <> None || pr.shared <> None || pr.serial -> (None, [])
         | Some (pr, _, rounds, mv) ->
             let rs = Window_runs.runs_of env pr mv in
-            ( Some (pr.pfac <> None, lit rounds),
+            ( Some (pr.pfac <> None, number rounds),
               List.filter_map
                 (fun (w : win) ->
                   if w.dummies = [] && not (Hashtbl.mem shape_extras (rs.shape w).sys) then Some w.wblk

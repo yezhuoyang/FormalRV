@@ -1,7 +1,6 @@
 (* `independent-trips`: the proof that the calls of two trips of a loop touch disjoint cells, at every distance. *)
 
 open Gexpr
-open Service_demand
 open Footprints
 
 (* A footprint entry of a call, at the call's arguments.  Its accesses happen only where its loops (hi, lo) run. *)
@@ -34,12 +33,12 @@ let apart_now (a : entry) (b : entry) : bool =
   in
   let span e len = Linear_terms.span_of e.base (Lit len) in
   let literal_spans_apart =
-    match (lit a.len, lit b.len) with
+    match (literal a.len, literal b.len) with
     | Some x, Some y -> not (Address_separation.may_overlap (span a x) (span b y))
     | _ -> false
   in
-  lit a.len = Some 0
-  || lit b.len = Some 0
+  literal a.len = Some 0
+  || literal b.len = Some 0
   || literal_spans_apart
   || ge b.base (fold (Add (a.base, a.len)))
   || ge a.base (fold (Add (b.base, b.len)))

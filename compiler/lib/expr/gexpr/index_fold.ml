@@ -222,6 +222,17 @@ let rec fold (e : idx) : idx =
 
 and fold_uncached (e : idx) : idx = fold_node fold e
 
+(** [fold e], or [e] as it is where folding leaves the integers or meets a conditional. *)
+let folded (e : idx) : idx = try fold e with Refused _ -> e
+
+let as_literal : idx -> int option = function Lit n -> Some n | _ -> None
+
+(** The number that an index folds to. [Refused] where [fold] refuses. *)
+let literal (e : idx) : int option = as_literal (fold e)
+
+(** The number that an index folds to, and none where [fold] refuses. *)
+let number (e : idx) : int option = as_literal (folded e)
+
 (* `fold`, sharing what is already folded.  `fold` builds every node again; this returns a node
    whose children fold to themselves and on which no rule fires as it is.  The result is the same
    expression as `fold`'s (the same rules, node by node), and an address `base + e` keeps its base
@@ -472,6 +483,12 @@ let rec norm_tree (e : idx) : idx =
 (* Sharing summaries are profitable inside a gadget-lowering cache scope. Keep the
    streaming tree path for small general parsing and release-analysis expressions. *)
 let norm e = if !fold_cache_enabled then norm_shared e else norm_tree e
+
+(** The normal form of a source index. [Refused] where it has no index image. *)
+let normal_form (e : expr) : idx = norm (fold (of_gexpr e))
+
+(** Whether two source indices have one normal form, and so one value; false where either has none. *)
+let same_index (a : expr) (b : expr) : bool = try normal_form a = normal_form b with Refused _ -> false
 
 (* Equality of natural sums is cancellative. Remove only syntactically equal
    addends, never subtrahends or multiplication factors (which may be zero).

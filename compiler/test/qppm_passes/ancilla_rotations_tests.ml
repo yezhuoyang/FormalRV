@@ -83,7 +83,7 @@ let () =
   check "the body has no rotation left" (rots (Option.get out.prog_body) = []);
   check "the words name the gadget's ancilla wire"
     (List.for_all
-       (fun (g : gadget) -> List.for_all (fun q -> not (Phase_grid.same_expr q (Gexpr.Lit 0))) (rots g.gbody))
+       (fun (g : gadget) -> List.for_all (fun q -> not (Gexpr.same_index q (Gexpr.Lit 0))) (rots g.gbody))
        out.gadgets);
   (* other shapes are left as they are: a two-factor axis, scratch that is not the source's *)
   let other =

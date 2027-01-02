@@ -32,7 +32,7 @@ let unit_tail ctx (body : S.prog) : (int * int) list option =
         match s.S.shi with
         | None -> acc + 1
         | Some h -> (
-            match lit (fold (Sub (h, s.S.sidx))) with Some d -> acc + d + 1 | None -> raise Unknown))
+            match literal (fold (Sub (h, s.S.sidx))) with Some d -> acc + d + 1 | None -> raise Unknown))
       0 ss
   in
   let rec go acc : S.prog list -> (int * int) list = function
@@ -40,11 +40,11 @@ let unit_tail ctx (body : S.prog) : (int * int) list option =
     | S.Skip :: rest -> go acc rest
     | S.Seq (a, b) :: rest -> go acc (a :: b :: rest)
     | S.Op o :: rest ->
-        let at () = match lit o.S.at with Some t -> t | None -> raise Unknown in
+        let at () = match literal o.S.at with Some t -> t | None -> raise Unknown in
         let ev =
           match o.S.kind with
-          | S.RequestAncilla n -> ( match lit n with Some k -> [ (at (), k) ] | None -> raise Unknown)
-          | S.ReleaseAncilla n -> ( match lit n with Some k -> [ (at (), -k) ] | None -> raise Unknown)
+          | S.RequestAncilla n -> ( match literal n with Some k -> [ (at (), k) ] | None -> raise Unknown)
+          | S.ReleaseAncilla n -> ( match literal n with Some k -> [ (at (), -k) ] | None -> raise Unknown)
           | S.RequestMagic _ ->
               let w = sites o.S.work in
               if w = 0 then [] else [ (at (), w) ]
@@ -55,14 +55,14 @@ let unit_tail ctx (body : S.prog) : (int * int) list option =
         let n = match Hashtbl.find_opt live_peaks name with Some (Some pk) -> pk | _ -> raise Unknown in
         if n = 0 then go acc rest
         else
-          match (lit at, Option.bind (Hashtbl.find_opt ctx.spans name) lit) with
+          match (literal at, Option.bind (Hashtbl.find_opt ctx.spans name) literal) with
           | Some t, Some span -> go (call_events name t span n @ acc) rest
           | _ -> raise Unknown)
     | S.ForRange (_, lo, hi, per, b) :: rest -> (
         let one = go [] [ b ] in
         if one = [] then go acc rest
         else
-          match (lit (fold (Sub (hi, lo))), lit per) with
+          match (literal (fold (Sub (hi, lo))), literal per) with
           | Some n, Some p when n >= 0 && n * List.length one <= 4096 ->
               go
                 (List.concat (List.init n (fun j -> List.map (fun (t, d) -> (t + (j * p), d)) one)) @ acc)

@@ -62,9 +62,7 @@ let note_operation (r : reading) ranges (o : S.op) : unit =
       note r ranges (Accessed_cells.space_of_site s) s.S.sidx (Accessed_cells.site_length s))
     (S.held_sites o @ o.S.work);
   List.iter
-    (fun (b : S.rec_band) ->
-      let length = match fold b.S.rlen with Lit n -> Some n | _ -> None in
-      note r ranges (Accessed_cells.space_of_records b) b.S.rbase length)
+    (fun (b : S.rec_band) -> note r ranges (Accessed_cells.space_of_records b) b.S.rbase (literal b.S.rlen))
     (o.S.writes @ o.S.reads)
 
 (* A gadget whose body names every qubit and record as `formal + literal`, where a loop of literal bounds may add

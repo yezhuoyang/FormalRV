@@ -82,7 +82,7 @@ let rec try_pack_loop ({ ctx; _ } as scope : t) v lo hi body : lpacked option =
   let presence = !case_windows && Sysc_ir.at_most_one lo hi in
   if
     (not !pack_loops) || ctx.helper
-    || (lit (fold (Sub (hi, lo))) = None && not presence)
+    || (literal (fold (Sub (hi, lo))) = None && not presence)
     || List.mem v (expr_vars lo @ expr_vars hi)
   then None
   else try_pack scope (For (v, lo, hi, body)) (fun at -> loop_at scope at v lo hi body)
@@ -205,7 +205,7 @@ and try_pack ({ ctx; budget; live; patch; _ } : t) (src : prog) (sched : idx -> 
       barrier_calls := saved_calls + calls;
       match (result, live_peak) with
       | Some (prog, total, Some 0), Some pk when (not symbolic) && calls = 0 -> (
-          match lit total with
+          match literal total with
           | Some span
             when span > 0
                  && Array.for_all2 ( <= ) peaks (capacity_of ctx.m)
@@ -220,7 +220,7 @@ and try_pack ({ ctx; budget; live; patch; _ } : t) (src : prog) (sched : idx -> 
               (* the windows, when every logged time is a literal offset from the guard's start *)
               let lwin =
                 Option.bind glog (fun (opens, glog) ->
-                    let rel e = lit (relative_span e (Var lv)) in
+                    let rel e = literal (relative_span e (Var lv)) in
                     let log =
                       List.filter_map
                         (fun (acc, a, b) ->

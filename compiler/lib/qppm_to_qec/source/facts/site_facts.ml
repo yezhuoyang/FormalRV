@@ -33,12 +33,10 @@ let facts_of (g : string) = facts_in table g
 (* `--opt site-bounds`: the candidates over ranges and last values, the calls that never run, the finite
    interval prover, and further rounds while the table changes. *)
 let wide () = !(Optional_passes.site_bounds.cell)
-let number e = match try fold e with Refused _ -> e with Lit n -> Some n | _ -> None
 
 (* The expression that a candidate bounds by a number, and the number so that a smaller one is a stronger
    claim. *)
 let numeric (c : Fact_candidates.t) =
-  let folded e = try fold e with Refused _ -> e in
   match (number c.high, number c.low) with
   | Some n, _ -> Some (`Upper (folded c.low), n)
   | None, Some n -> Some (`Lower (folded c.high), -n)

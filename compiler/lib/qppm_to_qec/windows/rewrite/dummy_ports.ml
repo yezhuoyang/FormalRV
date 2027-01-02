@@ -9,7 +9,6 @@
 
 open Gexpr
 open Qec_ast
-open Window_affine
 open Window_plan
 open Window_ports
 open Window_context
@@ -35,22 +34,22 @@ let fresh_port lkind (patch : idx) : lfactor =
   { lfam = "LogicalAncilla"; patch; logical = Lit 0; lkind; bound_depth = 0; lsel = None }
 
 (* The port of the dummy label number [j] *)
-let dummy (t : t) (j : int) : lfactor = fresh_port t.letter (fold_ (Add (t.dummies.lo, Lit j)))
+let dummy (t : t) (j : int) : lfactor = fresh_port t.letter (folded (Add (t.dummies.lo, Lit j)))
 
 (* The port of trip [r] *)
 let real (c : Window_context.t) (t : t) (w : win) (r : int) : lfactor =
   match (c.pr.pfac, t.reals) with
-  | Some p, _ -> placed p ~patch:(fold_ (subst_idx [ (c.v, Lit r) ] p.patch)) ~logical:p.logical ()
-  | None, Some ports -> fresh_port Z (fold_ (Add (ports.lo, Lit (r - w.wr1))))
+  | Some p, _ -> placed p ~patch:(folded (subst_idx [ (c.v, Lit r) ] p.patch)) ~logical:p.logical ()
+  | None, Some ports -> fresh_port Z (folded (Add (ports.lo, Lit (r - w.wr1))))
   | None, None -> failwith "surgery-windows: a completed single-body window has no real ports"
 
 let prepare (c : Window_context.t) (t : t) : prog list =
   let binder = c.v ^ "_d" in
   let fresh (ports : band) state =
     let port =
-      { lo = fold_ (Add (ports.lo, Var binder)); hi = fold_ (Add (ports.lo, Add (Var binder, Lit 1))) }
+      { lo = folded (Add (ports.lo, Var binder)); hi = folded (Add (ports.lo, Add (Var binder, Lit 1))) }
     in
-    let count = fold_ (Sub (ports.hi, ports.lo)) in
+    let count = folded (Sub (ports.hi, ports.lo)) in
     [ Stmt (Alloc (ALogical, ports)); ForRange (binder, Lit 0, count, Stmt (PrepState (state, PFresh port))) ]
   in
   fresh t.dummies (if t.letter = X then PSZero else PSPlus)
@@ -65,13 +64,15 @@ let read_out (c : Window_context.t) (t : t) (w : win) (name : string) ~(data : i
   in
   let width = Local_plan.measurement_resources (protocol (dummy t 0).patch) in
   let literal e =
-    match lit e with Some n -> n | None -> failwith "surgery-windows: a dummy readout width is not literal"
+    match number e with
+    | Some n -> n
+    | None -> failwith "surgery-windows: a dummy readout width is not literal"
   in
   let physical = literal width.physical
   and syndrome = literal width.syndrome
   and records = literal width.records in
   let binder = c.v ^ "_r" and cur = c.cur and count = List.length w.dummies in
-  let at base width = fold_ (Add (Lit base, Mul (Lit width, Var binder))) in
+  let at base width = folded (Add (Lit base, Mul (Lit width, Var binder))) in
   let start : Resource_frame.t =
     {
       physical = at cur.phys physical;
@@ -84,7 +85,7 @@ let read_out (c : Window_context.t) (t : t) (w : win) (name : string) ~(data : i
   let plan =
     Local_plan.place_measurement ~start ~block_name:(name ^ "D")
       ~destination:{ Qppm_ast.cidx = Lit 0; creg = M }
-      (protocol (fold_ (Add (t.dummies.lo, Var binder))))
+      (protocol (folded (Add (t.dummies.lo, Var binder))))
   in
   let first = cur.recs in
   cur.phys <- cur.phys + (count * physical);

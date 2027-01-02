@@ -63,19 +63,19 @@ let le_clause (loops : loop list) a b =
     premise =
       List.filter_map
         (fun l ->
-          if fold l.lo = Lit 0 then None else Some { Requires.rel = Requires.Le; lhs = l.lo; rhs = Var l.v })
+          if folded l.lo = Lit 0 then None else Some { Requires.rel = Requires.Le; lhs = l.lo; rhs = Var l.v })
         outer;
-    disj = [ { Requires.rel = Requires.Le; lhs = fold a; rhs = fold b } ];
+    disj = [ { Requires.rel = Requires.Le; lhs = folded a; rhs = folded b } ];
   }
 
 (* [need st ~home loops a b] : a <= b, proved or carried. *)
 let need st ~home loops a b =
   (* a conditional on the small side is replaced by an upper bound (a minimum by its first
      argument): proving the bound proves the fact *)
-  let a = if has_cond a then fold (upper a) else a in
+  let a = if has_cond a then folded (upper a) else a in
   if try Code_layout.le_facts a b with _ -> false then ()
   else begin
-    let text = Printf.sprintf "%s <= %s" (pp (fold a)) (pp (fold b)) in
+    let text = Printf.sprintf "%s <= %s" (pp (folded a)) (pp (folded b)) in
     if not (List.mem text st.report.obligations) then begin
       st.report.obligations <- text :: st.report.obligations;
       (* a fact with a conditional cannot be printed as a requires clause: it stays a listed
@@ -113,7 +113,7 @@ let touch st loops stmt =
       match family_of st binders f.qubit with
       | Error m -> t := { !t with unplaced = Some m }
       | Ok name when is_cold st name ->
-          let w = fold f.qubit in
+          let w = folded f.qubit in
           if f.kind <> Z then t := { !t with cold_not_z = true };
           if not (List.mem (name, w) !t.cold) then t := { !t with cold = !t.cold @ [ (name, w) ] }
       | Ok _ -> t := { !t with hot = true })
@@ -130,7 +130,7 @@ let rec map_stmt (f : pfactor -> pfactor) (g : gexpr -> gexpr) = function
   | p -> p
 
 let reroute ~cold ~scratch p =
-  let same e = fold e = cold in
+  let same e = folded e = cold in
   map_stmt
     (fun (f : pfactor) -> if f.reg = Q && same f.qubit then { f with qubit = scratch } else f)
     (fun q -> if same q then scratch else q)
@@ -139,12 +139,12 @@ let reroute ~cold ~scratch p =
 (* The slots a read takes: the trip index of the enclosing loops, row-major. *)
 let trips (loops : loop list) =
   let outer_first = List.rev loops in
-  let extents = List.map (fun l -> fold (Sub (l.hi, l.lo))) outer_first in
-  let count = List.fold_left (fun a e -> fold (Mul (a, e))) (Lit 1) extents in
+  let extents = List.map (fun l -> folded (Sub (l.hi, l.lo))) outer_first in
+  let count = List.fold_left (fun a e -> folded (Mul (a, e))) (Lit 1) extents in
   let rec index = function
     | l :: ls, _ :: es ->
-        let stride = List.fold_left (fun a e -> fold (Mul (a, e))) (Lit 1) es in
-        fold (Add (fold (Mul (Sub (Var l.v, l.lo), stride)), index (ls, es)))
+        let stride = List.fold_left (fun a e -> folded (Mul (a, e))) (Lit 1) es in
+        folded (Add (folded (Mul (Sub (Var l.v, l.lo), stride)), index (ls, es)))
     | _ -> Lit 0
   in
   (count, index (outer_first, extents))
@@ -192,7 +192,7 @@ let classify st (a : access) loops =
   | Ok n -> Ok n
   | Error m -> (
       let first =
-        List.fold_left (fun w (v, lo, _) -> fold (subst_g [ (v, lo) ] w)) a.wire (List.rev a.binders)
+        List.fold_left (fun w (v, lo, _) -> folded (subst_g [ (v, lo) ] w)) a.wire (List.rev a.binders)
       in
       let outer = binders_of loops in
       match family_of st outer first with
@@ -232,8 +232,9 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
       let inst (a : access) =
         {
           a with
-          wire = fold (subst_g env a.wire);
-          binders = List.map (fun (v, lo, hi) -> (v, fold (subst_g env lo), fold (subst_g env hi))) a.binders;
+          wire = folded (subst_g env a.wire);
+          binders =
+            List.map (fun (v, lo, hi) -> (v, folded (subst_g env lo), folded (subst_g env hi))) a.binders;
         }
       in
       let acts = List.map inst accs in
@@ -294,7 +295,7 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
                   (match a.kind with X -> "X" | Y -> "Y" | Z -> "Z"))
             cold;
           (match loop_problem loops with Some why -> stop "%s" why | None -> ());
-          let delta = fold (List.find (fun f -> f.Code_layout.name = hot_fam) st.fs).Code_layout.lo in
+          let delta = folded (List.find (fun f -> f.Code_layout.name = hot_fam) st.fs).Code_layout.lo in
           if delta = Lit 0 then
             stop
               "the hot family %s starts at wire 0: a shift by 0 is an unshifted call, whose callee stays \
@@ -337,7 +338,7 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
           let canon (w, b) =
             match b with
             | None -> (w, None)
-            | Some (v, lo, hi) -> (fold (subst_g [ (v, Var "rv_pat") ] w), Some (lo, hi))
+            | Some (v, lo, hi) -> (folded (subst_g [ (v, Var "rv_pat") ] w), Some (lo, hi))
           in
           let pats = List.map pattern cold in
           (match List.sort_uniq compare (List.map canon pats) with
@@ -348,16 +349,15 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
             match binder with
             | None -> (w, w, Lit 1)
             | Some (v, lo, hi) ->
-                if
-                  not
-                    (try Nat_inequality.le (Add (w, Lit 1)) (fold (subst_g [ (v, Add (Var v, Lit 1)) ] w))
-                     with _ -> false)
+                if not (Nat_inequality.le (Add (w, Lit 1)) (folded (subst_g [ (v, Add (Var v, Lit 1)) ] w)))
                 then
                   stop
                     "the cold wires are not provably strictly increasing in the loop binder `%s` (a stride \
                      of 0 would split a wire twice)"
                     v;
-                (fold (subst_g [ (v, lo) ] w), fold (subst_g [ (v, Sub (hi, Lit 1)) ] w), fold (Sub (hi, lo)))
+                ( folded (subst_g [ (v, lo) ] w),
+                  folded (subst_g [ (v, Sub (hi, Lit 1)) ] w),
+                  folded (Sub (hi, lo)) )
           in
           (* the slots of one trip are 3 * pcount; pcount may depend on the enclosing loops (a
        conditional bound), so the stride is an upper bound of it over their ranges *)
@@ -366,11 +366,11 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
             let depends e = List.exists (fun v -> mentions v e) binder_names in
             if not (depends pcount) then pcount
             else
-              let u = fold (upper pcount) in
+              let u = folded (upper pcount) in
               if not (depends u) then u
               else
                 match try Code_layout.term_of ~binders:(binders_of loops) u with _ -> None with
-                | Some t -> fold (Code_layout.plain t)
+                | Some t -> folded (Code_layout.plain t)
                 | None ->
                     stop "the number of cold wires of the call depends on a loop binder and has no bound"
           in
@@ -393,8 +393,8 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
                 let args' =
                   List.map
                     (fun p ->
-                      if p = pc then fold (Sub (Add (actual p, sc.slo), Add (c0, delta)))
-                      else if List.mem p bases then fold (Sub (actual p, delta))
+                      if p = pc then folded (Sub (Add (actual p, sc.slo), Add (c0, delta)))
+                      else if List.mem p bases then folded (Sub (actual p, delta))
                       else actual p)
                     g.gparams
                 in
@@ -405,9 +405,9 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
                   | None -> make w (Lit 0)
                   | Some (v, lo, hi) ->
                       let vv = fresh_name st "z" in
-                      ForRange (vv, lo, hi, make (fold (subst_g [ (v, Var vv) ] w)) (Sub (Var vv, lo)))
+                      ForRange (vv, lo, hi, make (folded (subst_g [ (v, Var vv) ] w)) (Sub (Var vv, lo)))
                 in
-                let dst point = fold (Add (Sub (point, c0), sc.slo)) in
+                let dst point = folded (Add (Sub (point, c0), sc.slo)) in
                 let record at = idx (Add (base_call, Mul (Lit 3, at))) in
                 let splits =
                   nest (fun point at ->
@@ -429,9 +429,9 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
                     what (pp w)
                     (match binder with
                     | None -> "1 wire"
-                    | Some (_, lo, hi) -> pp (fold (Sub (hi, lo))) ^ " wires")
+                    | Some (_, lo, hi) -> pp (folded (Sub (hi, lo))) ^ " wires")
                     (pp sc.slo) (pp delta) (pp base_call)
-                    (pp (fold (Mul (Lit 3, pcount))))
+                    (pp (folded (Mul (Lit 3, pcount))))
                 in
                 ignore hot_fam;
                 Rewritten ([ splits; Call (g.gname, args', MapShift delta); erases ], line)))
