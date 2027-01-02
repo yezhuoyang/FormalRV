@@ -29,7 +29,8 @@ let reset () =
   Known_facts.reset ();
   Allocation_overlap.reset ();
   Canonical_keys.reset ();
-  Declared_spans.reset ();
+  End_within.reset ();
+  Span_scope.reset ();
   Kept_schedule.reset ();
   Operation_keys.reset ();
   Scope_order.reset ();

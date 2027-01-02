@@ -161,9 +161,9 @@ let () =
   let open Gexpr in
   Hashtbl.replace Sys_ast.listing_tables "rvTest" [| 3; 4 |];
   let total = Sum ("j", Lit 2, Arr ("rvTest", Var "j")) in
-  check "point-ends: a closed end within its span" (Declared_spans.closed_at_point total (Lit 7));
-  check "point-ends: a closed end past its span" (not (Declared_spans.closed_at_point total (Lit 6)));
-  check "point-ends: an open end is not compared" (not (Declared_spans.closed_at_point (Var "x") (Lit 7)));
+  check "point-ends: a closed end within its span" (End_within.closed_at_point total (Lit 7));
+  check "point-ends: a closed end past its span" (not (End_within.closed_at_point total (Lit 6)));
+  check "point-ends: an open end is not compared" (not (End_within.closed_at_point (Var "x") (Lit 7)));
   check "point-ends: leaves closed-spans as it was" (not !Sysc_ir.closed_spans);
   Hashtbl.remove Sys_ast.listing_tables "rvTest";
   if !fails > 0 then exit 1;

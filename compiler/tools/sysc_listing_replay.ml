@@ -204,8 +204,8 @@ let () =
         sr.Presence_bounds.span_proved sr.Presence_bounds.span_not_compared
         (List.length sr.Presence_bounds.span_open)
         (Unix.gettimeofday () -. t0);
-      if !Declared_spans.proved_at_point > 0 then
-        Printf.printf "C6 spans at the parameter point: %d of those\n" !Declared_spans.proved_at_point;
+      if !Span_scope.proved_at_point > 0 then
+        Printf.printf "C6 spans at the parameter point: %d of those\n" !Span_scope.proved_at_point;
       List.iteri
         (fun i m -> if i < 400 then print_endline ("C6 SPAN DETAIL: " ^ m))
         (List.rev sr.Presence_bounds.span_open);
@@ -349,8 +349,8 @@ let () =
            sr.Presence_bounds.span_proved sr.Presence_bounds.span_not_compared
            (List.length sr.Presence_bounds.span_open)
            (Unix.gettimeofday () -. t0);
-         if !Declared_spans.proved_at_point > 0 then
-           Printf.printf "C6 spans at the parameter point: %d of those\n%!" !Declared_spans.proved_at_point);
+         if !Span_scope.proved_at_point > 0 then
+           Printf.printf "C6 spans at the parameter point: %d of those\n%!" !Span_scope.proved_at_point);
         Scope_order.c6_gadgets := file.Sys_ast.gadgets;
         Hashtbl.reset Scope_order.c6_footprints;
         let tr = Trip_order.report () in
