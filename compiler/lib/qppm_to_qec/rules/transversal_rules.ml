@@ -53,7 +53,7 @@ let record_fanout_enabled = Optional_passes.record_fanout.cell
 
 let record_row (v : string) (body : ast) =
   let row =
-    match items body with
+    match Qppm_ast.items body with
     | [ (ParityC (_, _, _, _, dst) as parity); Cond (s, gate) ]
       when s.creg = dst.creg && norm (fold (of_gexpr s.cidx)) = norm (fold (of_gexpr dst.cidx)) ->
         Some (parity, gate)
