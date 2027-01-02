@@ -43,7 +43,7 @@ A compile figure can be refused by the VM later: `transversal-layers` was refuse
 | `replan-once` | System | `Sysc.compile` | admission control stops when a replan repeats the same finding | `test/qec_to_sys/patch_loads.ml` |
 | `seam-layer` | System | `Expand_merge.expand_merge` | with `cat-checks`: one cat qubit per product site, so the data contact is one layer | `test/qec_to_sys/seam_rounds.ml` |
 | `seam-rounds` | System | `Sysc_seam_rounds`, `Sysc_expand` | a merge's checks and rounds in one loop, the next cat prepared inside the trip | `test/qec_to_sys/seam_rounds.ml` |
-| `clone-fan-widths` | QPPM | `Split_residues.fan_bounds` | a gadget copy per word width its calls pass, so the family merge has a literal size | `test/qec_to_sys/seam_rounds.ml` |
+| `clone-fan-widths` | QPPM | `Relevant_formals.fan_bounds` | a gadget copy per word width its calls pass, so the family merge has a literal size | `test/qec_to_sys/seam_rounds.ml` |
 | `merge-batches` | QEC, System | `Merge_batches`, `Expand_merge.expand_batch`, `Sysc_seam_rounds.fuse_batch` | a run of surgeries on commuting products, two sharing a block, becomes one `mergebatch`; the staged compiler now accepts it | `test/qec_to_sys/merge_batches_tests.ml` |
 | `software-frames` | System | `Sysc_schedule` | a frame update touches a table, not its qubits: surgeries do not wait for it, guards do; the listing's update names no qubit | `test/qec_to_sys/software_frames.ml` |
 | `transversal-s` | QEC, R1 | `Transversal_rules.transversal_s_window`, `Expand_states.expand_transversal` | a Z quarter rotation on a k = 1 code that declares S or Sdg without a move is that gate and one round | `test/qec_to_sys/transversal_s.ml`, state vector |
