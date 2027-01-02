@@ -8,7 +8,6 @@ open Window_groups
 open Window_shapes
 open Window_plan
 open Window_ports
-open Window_rewrite
 
 (* `joint-windows`: two loops of a unit side by side *)
 
@@ -58,19 +57,14 @@ let joint_one env (cur : cursor) rounds (members : (product * moved * win * stri
   match if List.mem None items then None else joint_shape env (List.filter_map Fun.id items) with
   | None -> None
   | Some sh ->
-      env.count <- env.count + 1;
-      env.windows <- env.windows + 1;
-      if not (List.mem sh.sys env.used) then env.used <- env.used @ [ sh.sys ];
-      let wname = Printf.sprintf "%s_%d" sh.sys env.count in
-      let sanc = take cur `P sh.anc in
-      let chk = take cur `P sh.rows in
-      let syn = take cur `S (nrounds * sh.rows) in
-      let sout = take cur `R (List.length all) in
-      let rd = take cur `R sh.anc in
+      let wname = Window_statements.new_name env sh ~windows:1 in
+      let bands =
+        Window_statements.take_bands cur ~nrounds sh ~outcomes:(fun () -> take cur `R (List.length all))
+      in
       ignore
         (List.fold_left
            (fun at (_, (mv : moved), (w : win), _) ->
-             mv.segs <- (w.wr1, w.wr2, fold_ (Add (sout.lo, Lit at)), 1) :: mv.segs;
+             mv.segs <- (w.wr1, w.wr2, fold_ (Add (bands.sout.lo, Lit at)), 1) :: mv.segs;
              at + (w.wr2 - w.wr1 + 1))
            0 members);
       let products = List.map (fun (d, p) -> d :: Option.to_list p) all in
@@ -78,16 +72,11 @@ let joint_one env (cur : cursor) rounds (members : (product * moved * win * stri
         (env.data, Lit blk)
         :: List.filter_map (fun (_, p) -> Option.map (fun (p : lfactor) -> (p.lfam, p.patch)) p) all
       in
-      env.log <-
-        Printf.sprintf "window %s: %d products of block %d, of %d loops (%s)" wname (List.length all) blk
-          (List.length members)
-          (String.concat "; "
-             (List.map (fun (_, _, (w : win), v) -> Printf.sprintf "%s in %d .. %d" v w.wr1 w.wr2) members))
-        :: env.log;
-      Some
-        (seq
-           (window_statements ~rounds ~sys:sh.sys ~wname ~products ~blocks ~fam:None ~bfam:None ~sanc ~chk
-              ~syn ~sout ~rd))
+      Window_statements.log env "window %s: %d products of block %d, of %d loops (%s)" wname (List.length all)
+        blk (List.length members)
+        (String.concat "; "
+           (List.map (fun (_, _, (w : win), v) -> Printf.sprintf "%s in %d .. %d" v w.wr1 w.wr2) members));
+      Some (seq (Window_statements.write ~rounds sh wname (Window_statements.listed products blocks) bands))
 
 (* the pieces of a planned loop in its body's order: a window group, or a run [i, j) of groups that are no window *)
 type piece = PWin of int | PRun of int * int
@@ -204,13 +193,13 @@ let twin_order env (va, la, ha, (pa : plan)) (vb, lb, hb, (pb : plan)) :
         match pl.per.(i) with
         | Some (pr, _, _, _) when pr.mask <> None || pr.shared <> None || pr.serial -> (None, [])
         | Some (pr, _, rounds, mv) ->
-            let rs = runs_of env pr mv in
+            let rs = Window_runs.runs_of env pr mv in
             ( Some (pr.pfac <> None, lit rounds),
               List.filter_map
                 (fun (w : win) ->
                   if w.dummies = [] && not (Hashtbl.mem shape_extras (rs.shape w).sys) then Some w.wblk
                   else None)
-                (singles_of env pr mv) )
+                (Window_runs.singles_of env pr mv) )
         | None -> (None, []))
     | PRun _ -> (None, [])
   in
