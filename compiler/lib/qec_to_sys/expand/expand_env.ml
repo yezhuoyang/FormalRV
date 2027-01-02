@@ -312,6 +312,42 @@ type env = {
   family_counts : (string * idx) list (* multi-code: each data family's blocks in this unit *);
 }
 
+(** The environment at the start of a unit with the formals [formals]. The unit's data family is the whole
+    register, from block 0 also in a gadget that a call shifts; with [unshifted], no call does and the base
+    formal is 0. *)
+let of_unit ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family : string)
+    ~(families : Qec_families.t option) ~(qec_gadgets : (string * Qec_ast.formal list) list)
+    ~(unshifted : bool) ~(program : bool) ~(reserved : string list) (unit_name : string)
+    (formals : Qec_ast.formal list) : env =
+  let scalars = Qec_call_arguments.scalar_names formals in
+  let count wanted = function Qec_ast.FFam (_, blocks, v) when wanted v -> Some (v, blocks) | _ -> None in
+  let counts wanted = List.filter_map (count wanted) formals in
+  {
+    code;
+    machine;
+    data_family;
+    unit_name;
+    program;
+    reserved;
+    formals = scalars;
+    counter = 0;
+    anc = [];
+    port = [];
+    port_bands = [];
+    loops = [];
+    seam = None;
+    helpers = [];
+    qec_gadgets;
+    pending = [];
+    held = [];
+    data_count = List.assoc_opt data_family (counts (fun _ -> true));
+    data_base =
+      (if unshifted && List.mem Qec_shift.data_base_formal scalars then Var Qec_shift.data_base_formal
+       else Lit 0);
+    families;
+    family_counts = (if families = None then [] else counts (fun v -> v <> "LogicalAncilla"));
+  }
+
 let flush_pending (e : env) : prog =
   let p = seq_all e.pending in
   e.pending <- [];

@@ -75,46 +75,14 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
   walk_requests := [];
   let qec_gadgets = List.map (fun (g : Qec_ast.gadget) -> (g.gname, g.gformals)) f.gadgets in
   let helpers = ref [] in
-  (* a unit's data family is the whole register, from block 0 also in a gadget that a call shifts; where no
-     call does, the base formal is 0 *)
   let unshifted = Surgery_windows_pass.db_zero f in
   let one ~program name formals body =
     let reserved =
       names_of_prog (List.map (function Qec_ast.FIdx v | Qec_ast.FFam (_, _, v) -> v) formals) body
     in
     let e =
-      {
-        code;
-        machine;
-        data_family;
-        unit_name = name;
-        program;
-        reserved;
-        formals = Qec_call_arguments.scalar_names formals;
-        counter = 0;
-        anc = [];
-        port = [];
-        port_bands = [];
-        loops = [];
-        seam = None;
-        helpers = [];
-        qec_gadgets;
-        pending = [];
-        held = [];
-        data_count =
-          List.find_map (function Qec_ast.FFam (_, c, v) when v = data_family -> Some c | _ -> None) formals;
-        data_base =
-          (if unshifted && List.mem Qec_shift.data_base_formal (Qec_call_arguments.scalar_names formals) then
-             Var Qec_shift.data_base_formal
-           else Lit 0);
-        families;
-        family_counts =
-          (if families = None then []
-           else
-             List.filter_map
-               (function Qec_ast.FFam (_, c, v) when v <> "LogicalAncilla" -> Some (v, c) | _ -> None)
-               formals);
-      }
+      Expand_env.of_unit ~code ~machine ~data_family ~families ~qec_gadgets ~unshifted ~program ~reserved name
+        formals
     in
     Magic_inputs.enter e name;
     let b = expand_prog e body in

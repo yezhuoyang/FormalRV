@@ -14,7 +14,7 @@
   rotation_admission round_blocks_trips round_layouts scope_order_cases seam_rounds set_bits shifted_maintenance software_frames
   split_parities_tests staged_surgery_window surgery_rounds surgery_windows_tests sysc_lane_options
   sysc_lin_fact_atoms table_cert table_numbers_tests table_slots transversal_s trip_check_cases wide_loops
-  window_group_cases window_trace_cases)
+  window_group_cases window_rows window_trace_cases)
  (modules :standard \
   cat_adder cell_decode code_basis_gate code_phases cover_lowering cover_overlap family_extents
   frame_targets local_round_tiles merge_phase multicode_sys parity_hulls pass_state_reset

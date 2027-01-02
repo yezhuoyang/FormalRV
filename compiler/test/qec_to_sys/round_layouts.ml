@@ -82,6 +82,14 @@ let () =
   let circuits = Array.mapi circuit checks in
   let ladder j = circuits.(j).Check_circuit.ladder and split _ = None in
   ok "X, Z, X, Z on one qubit: four steps" (steps ladder split [ 0; 1; 2; 3 ] = 4);
+  (* only the order with the Z check last takes three steps *)
+  let all letter sites : Code.oper = { negative = false; sites = List.map (fun i -> (i, letter)) sites } in
+  let checks = Code.[| all PZ [ 0; 2; 3 ]; all PX [ 0 ]; all PX [ 0; 3 ] |] in
+  let circuits = Array.mapi circuit checks in
+  let ladder j = circuits.(j).Check_circuit.ladder in
+  let orders = Layered_round.orders checks ~given:[ 0; 1; 2 ] [ 0; 1; 2 ] in
+  let order, _ = Layered_round.place orders ladder in
+  ok "Z last: three steps" (order = [ 1; 2; 0 ] && steps ladder split order = 3);
   (* runs of slots: each as long as its step lasts *)
   let step a b = if b - a < 10 then Some (b - a) else None in
   ok "runs of equal steps"
