@@ -48,12 +48,12 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Seq _ as p -> expand_list e [] (Qec_magic_in.flatten p)
   | ForRange (v, lo, hi, body) ->
       let pre = settled e in
-      let saved = snapshot e in
+      let saved = scope e in
       let outer = e.loops in
       e.loops <- (v, lo, hi) :: outer;
       let b = Fun.protect ~finally:(fun () -> e.loops <- outer) (fun () -> expand_prog e body) in
       let b = settled_after e b in
-      restore e saved;
+      back_to e saved;
       seq pre (For (v, lo, hi, b))
   | Guard (sels, body)
     when List.exists (function Qec_ast.SelNot _ -> true | _ -> false) sels && frames_only body ->
@@ -61,7 +61,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
   | Guard (sels, body) -> expand_guard e sels body
   | Call (name, args) ->
       let pre = settled e in
-      seq pre (expand_call e name args)
+      seq pre (Expand_call.expand e name args)
 
 (* A list of statements, flattened so that a run is seen whole; [done_] is what came before, the last first. *)
 and expand_list e done_ (items : Qec_ast.prog list) : prog =
@@ -86,9 +86,9 @@ and expand_guard e sels body =
   in
   let positive = if negated = [] then sel_bands e positive else List.map (sel_band e) positive
   and negated = List.map (sel_band e) negated in
-  let saved = snapshot e in
+  let saved = scope e in
   let b = settled_after e (expand_prog e body) in
-  restore e saved;
+  back_to e saved;
   let after_read bands guarded = seq (Op (Frame (bands, []))) guarded in
   let b = if negated = [] then b else after_read negated (GuardNot (negated, b)) in
   seq pre (if positive = [] && negated <> [] then b else after_read positive (Guard (positive, b)))

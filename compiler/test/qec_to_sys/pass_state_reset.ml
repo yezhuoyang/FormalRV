@@ -34,7 +34,6 @@ let kept : (string * (string * string) list) list =
         ("extractor_extract", "a hook wired at start-up");
         ("extractor_split", "a hook wired at start-up");
       ] );
-    ("expand_stmt.ml", [ ("expand_clifford_frame", "a hook wired at start-up") ]);
     ( "farkas_certificates.ml",
       [ ("cert_seen", "the certificate export writes each certificate once per process") ] );
     ( "linear_bounds.ml",

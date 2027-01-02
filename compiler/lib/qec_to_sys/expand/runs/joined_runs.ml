@@ -18,8 +18,8 @@ let reset () =
 (* The fresh block of a preparation that the next layer covers, or (`merge-prep`) the next surgery merges: the
    rounds of that surgery are its rounds. *)
 let taken_up_by rest : Qec_ast.pdest -> Qec_ast.band option = function
-  | PFresh b when covers_next b rest || (!merge_prep && merged_next b rest) -> Some b
-  | PFreshOf (_, b) when covers_next b rest -> Some b
+  | PFresh b when Next_statement.covers b rest || (!merge_prep && Next_statement.merges b rest) -> Some b
+  | PFreshOf (_, b) when Next_statement.covers b rest -> Some b
   | _ -> None
 
 let preparation_before_merge : Statement_run.t =
@@ -112,8 +112,8 @@ let residue_cases : Statement_run.t =
     (fun (selector, arms, rest) ->
       let pre = settled e in
       let alternative (value, body) =
-        let saved = snapshot e in
-        (value, Fun.protect ~finally:(fun () -> restore e saved) (fun () -> settled_after e (expand e body)))
+        let saved = scope e in
+        (value, Fun.protect ~finally:(fun () -> back_to e saved) (fun () -> settled_after e (expand e body)))
       in
       ([ pre; Cases (selector, List.map alternative arms) ], rest))
-    (surgery_residue_dispatch e items)
+    (Residue_dispatch.recover e items)

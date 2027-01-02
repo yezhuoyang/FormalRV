@@ -4,7 +4,6 @@ open Gexpr
 open Sysc_ir
 open Expand_env
 open Expand_operands
-open Expand_stmt
 
 (* The premise layer (docs/design/PREMISE_LAYER.md), `premise=NAME`: the constructions the paper relies on and
    does not demonstrate, each lowered to one operation priced by the machine file's `spec premise.NAME`.  The
@@ -59,20 +58,17 @@ let premise_blocks (e : env) (fs : Qec_ast.lfactor list) : qubit list =
    premise holds the block for its declared latency, so the block's later operations, the `via frame`
    measurements that read the frame among them, wait for it.  It replaces nothing of the compiler's:
    without the premise the statement is refused, and the program is lowered without block frames. *)
-let () =
-  expand_clifford_frame :=
-    fun e axis ->
-      match axis with
-      | [] -> refuse "a run-time Clifford frame with no factor"
-      | f :: _ ->
-          if not (premise_on "clifford_frame") then
-            refuse
-              "a run-time Clifford frame (`frame clifford`) lowers only to the premise clifford_frame \
-               (`--opt premise=clifford_frame`, declared `spec premise.clifford_frame` in the machine file)";
-          if not (premise_code_ok "clifford_frame" [ factor_code e f ]) then
-            refuse "a run-time Clifford frame on a block of a code the premise clifford_frame does not cover";
-          premise_noted "clifford_frame";
-          Op (Premise ("clifford_frame", premise_blocks e [ f ], []))
+let clifford_frame (e : env) : Qec_ast.ltarget -> prog = function
+  | [] -> refuse "a run-time Clifford frame with no factor"
+  | f :: _ ->
+      if not (premise_on "clifford_frame") then
+        refuse
+          "a run-time Clifford frame (`frame clifford`) lowers only to the premise clifford_frame (`--opt \
+           premise=clifford_frame`, declared `spec premise.clifford_frame` in the machine file)";
+      if not (premise_code_ok "clifford_frame" [ factor_code e f ]) then
+        refuse "a run-time Clifford frame on a block of a code the premise clifford_frame does not cover";
+      premise_noted "clifford_frame";
+      Op (Premise ("clifford_frame", premise_blocks e [ f ], []))
 
 let qband (b : Qec_ast.band) : band = BQ (Rec, fold b.Qec_ast.lo, width_of b)
 

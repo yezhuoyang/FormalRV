@@ -30,8 +30,6 @@
 170 compiler/lib/qec_to_sys/expand/expand_extractor.ml expand_extractor_split
 169 compiler/lib/qec_to_sys/expand/lattice/expand_lattice.ml expand_lattice_split
 264 compiler/lib/qec_to_sys/expand/expand_premise.ml lower_premise_calls
-301 compiler/lib/qec_to_sys/expand/expand_stmt.ml expand_cat_measure
-255 compiler/lib/qec_to_sys/expand/expand_stmt.ml expand_stmt
 240 compiler/lib/qec_to_sys/expand/lattice/lattice_merges.ml expand_lattice_merge
 206 compiler/lib/qec_to_sys/expand/lattice/lattice_templates.ml lattice_template
 154 compiler/lib/qec_to_sys/expand/sysc_expand.ml qec_extents
@@ -47,7 +45,7 @@
 214 compiler/lib/qec_to_sys/qubits/sysc_qubits.ml derive
 265 compiler/lib/qec_to_sys/schedule/conflicts.ml conflict_matrix
 244 compiler/lib/qec_to_sys/schedule/schedule_body.ml schedule
-153 compiler/lib/qec_to_sys/schedule/service_demand.ml facts
+152 compiler/lib/qec_to_sys/schedule/service_demand.ml facts
 240 compiler/lib/qec_to_sys/schedule/sysc_schedule.ml unit_
 165 compiler/lib/qec_to_sys/templates/fragment_simulation.ml prepare
 159 compiler/lib/qec_to_sys/templates/round_templates.ml check_helper

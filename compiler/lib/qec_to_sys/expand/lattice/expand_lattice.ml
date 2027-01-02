@@ -4,7 +4,6 @@ open Gexpr
 open Sysc_ir
 open Expand_env
 open Expand_operands
-open Expand_rotations
 open Window_parities
 open Lattice_templates
 
