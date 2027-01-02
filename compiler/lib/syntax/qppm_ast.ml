@@ -290,8 +290,8 @@ let census_file (f : qppm_file) : census =
     anything (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md). Loop binders, register names and predicates keep their
     structure; only the expressions inside them change, and [f] is value-preserving (`canon_eval`). *)
 let rec map_exprs (f : gexpr -> gexpr) (p : ast) : ast =
-  let pf (x : pfactor) = { x with qubit = f x.qubit } in
   let cs (s : csite) = { s with cidx = f s.cidx } in
+  let pf (x : pfactor) = { x with qubit = f x.qubit; sel = Option.map cs x.sel } in
   let mp = function MapId -> MapId | MapShift e -> MapShift (f e) in
   match p with
   | Nop -> Nop

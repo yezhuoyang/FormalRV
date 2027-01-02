@@ -79,6 +79,7 @@ let rewrite_span st ~home loops ~(cold : gexpr) ~(scratch : scratch) (s : ast) :
     | ForRangeH _ -> stop "a headfirst loop in the span"
     | Ite (c, a, b) -> Ite (c, rw binders a, rw binders b)
     | Cond (c, b) -> Cond (c, rw binders b)
+    | CondNot (c, b) -> CondNot (c, rw binders b)
     | Embed _ -> stop "an embedding in the span"
     | Call (h, args, MapId) -> (
         match Hashtbl.find_opt st.sm.table h with
@@ -187,17 +188,13 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
     Array.map
       (fun s ->
         if List.memq s st.generated then Some []
-        else if
-          pure s
-          || match s with Call _ | ForRange _ | ForRangeDown _ | Cond _ | Ite _ | App _ -> true | _ -> false
-        then
+        else
           try
             Some
               (let out = ref [] in
                collect st.sm [] (Lit 0) [] s out;
                List.rev !out)
-          with Unsummarizable _ -> None
-        else Some [])
+          with Unsummarizable _ -> None)
       stmts
   in
   let cold_of (a : access) =
@@ -209,18 +206,11 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
   (* the candidate cold wires: a non-Z use of a binder-free cold wire *)
   (* only a call that uses the wire in a non-Z basis starts a move: a leaf reading it as X or Y beside
      hot operands keeps its own handling (the window pass, which refuses it) *)
-  let rec has_call = function
-    | Call _ -> true
-    | App (a, b) | Ite (_, a, b) -> has_call a || has_call b
-    | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) | Cond (_, b) | Embed (_, b) ->
-        has_call b
-    | _ -> false
-  in
   let keys = ref [] in
   Array.iteri
     (fun i -> function
       | None -> ()
-      | Some _ when not (has_call stmts.(i)) -> ()
+      | Some _ when calls stmts.(i) = [] -> ()
       | Some l ->
           List.iter
             (fun (a : access) ->
