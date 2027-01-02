@@ -534,13 +534,6 @@ let compress (fps : fp list) : fp list option =
     if List.length all > !fp_limit_ref then None else Some all
   end
 
-(* SYSC_FP_TRACE=1: the first construct that left a unit without a footprint *)
-let fp_why : string option ref = ref None
-
-let fp_fail (m : string) =
-  if !fp_why = None then fp_why := Some m;
-  None
-
 let rec summarize_node ?(fr = no_frame) ?(table = footprints) (formals : (string, string list) Hashtbl.t)
     (p : prog) : fp list option =
   let ( let* ) = Option.bind in
@@ -562,13 +555,7 @@ let rec summarize_node ?(fr = no_frame) ?(table = footprints) (formals : (string
   | For (v, lo, hi, body) ->
       let* fps = summarize formals body in
       let hs = List.map (hull_over v lo hi) fps in
-      if List.mem None hs then
-        fp_fail
-          (Printf.sprintf "loop over %s < %s: an address not hulled (%s)" v (pp hi)
-             (match List.find_opt (fun (_, h) -> h = None) (List.combine fps hs) with
-             | Some (f, _) -> f.fspace ^ " " ^ pp f.fbase
-             | None -> "?"))
-      else compress (List.filter_map Fun.id hs)
+      if List.mem None hs then None else compress (List.filter_map Fun.id hs)
   | Guard (bs, body) | GuardNot (bs, body) ->
       let* fps = summarize formals body in
       Some
@@ -638,8 +625,8 @@ let rec summarize_node ?(fr = no_frame) ?(table = footprints) (formals : (string
                          List.map (fun (h, l) -> (fold (subst_idx sub h), fold (subst_idx sub l))) f.fguard;
                      })
                    fps))
-      | _ -> fp_fail (Printf.sprintf "call %s: no footprint or formals" name))
-  | Def _ | IDef _ -> fp_fail "a definition (Def/IDef)"
+      | _ -> None)
+  | Def _ | IDef _ -> None
 
 (* A statement's footprint is read again within a unit: the window log reads every top-level
    item's, `try_pack` every loop and guard it tries, and the unit's footprint the whole body.
@@ -743,5 +730,4 @@ let reset () =
   fp_limit_ref := 4096;
   coarse_footprints := false;
   printed_reservations := false;
-  split_hulls := false;
-  fp_why := None
+  split_hulls := false

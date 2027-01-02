@@ -140,7 +140,7 @@ let () =
   check "two families: one fused loop" (n2 = 1);
   check "two families: the family merge lies in the targets' family" (!last_fans = [ "Tgt" ]);
   check "two families: the control keeps its family" (has on2 "merge Z[Ctl[0][0]] Z[LogicalAncilla[0][0]]");
-  ignore (Qec_families.admit ~allow_default:false (Qec_text_input.parse on2));
+  ignore (Qec_families.admit (Qec_text_input.parse on2));
 
   (* 3. the targets' family has another code than the ancilla: declined *)
   let other = layout "Ctl steane d=3 wires=[0,1)\nTgt surface d=3 wires=[1,4)\n" in
@@ -179,7 +179,7 @@ let () =
   let on6, n6 = printed "gadget-read" (read (fun () -> compile ~layout:two ~chain:true ~fan:true row)) in
   check "layout, option on: still one fused loop" (n6 = 1);
   check "layout, option on: x is read out transversally" (has on6 transversal && not (has on6 surgery));
-  ignore (Qec_families.admit ~allow_default:false (Qec_text_input.parse on6));
+  ignore (Qec_families.admit (Qec_text_input.parse on6));
   let r1_6, _ = printed "gadget-read, R1" (read (fun () -> compile ~layout:two ~chain:false ~fan:true row)) in
   check "layout, option on: R1 reads x out transversally too" (has r1_6 transversal && not (has r1_6 surgery));
   let plain_on, _ = printed "gadget-read, no layout" (read (fun () -> compile ~chain:true ~fan:true row)) in

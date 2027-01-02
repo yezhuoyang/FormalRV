@@ -16,7 +16,7 @@ open Ccz_lowering
 open Fused_toffoli
 
 (* The layout-time half of a `.qec` rewrite whose loop trips need more records
-   than the loop body writes (carry pipelining, FORMALRV_PIPELINE_CARRY): given a
+   than the loop body writes (carry pipelining, `pipeline-carry`): given a
    lowered loop and the gadgets lowered so far, the per-trip record stride it
    needs.  R1 lays the loop out with at least that stride.  Off by default. *)
 let loop_record_need : (Qec_ast.prog -> Qec_ast.gadget list -> int option) ref = ref (fun _ _ -> None)

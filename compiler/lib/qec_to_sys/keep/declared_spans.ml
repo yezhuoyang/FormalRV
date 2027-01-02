@@ -71,10 +71,6 @@ let template_fit (v : string) (e : idx) (per : idx) (le_ : idx -> idx -> bool) :
           | _ -> a
       in
       let t = put e in
-      let tr = Sys.getenv_opt "SYSC_TEMPLATE_TRACE" = Some "1" in
-      if tr then
-        Printf.eprintf "[tmpl] J=%s: T reads v %b, nondecreasing %b\n%!" (pp j) (Gexpr.mentions v t)
-          (nondecreasing x t);
       (not (Gexpr.mentions v t))
       && nondecreasing x t
       &&
@@ -102,18 +98,7 @@ let template_fit (v : string) (e : idx) (per : idx) (le_ : idx -> idx -> bool) :
           | _ -> if not (Gexpr.equal_shared a b) then ok := false
       in
       walk t per;
-      if tr then
-        Printf.eprintf "[tmpl]   step matches %b, K=%s\n%!" !ok (match !k with Some k -> pp k | None -> "-");
-      !ok
-      &&
-      match !k with
-      | Some k ->
-          (not (Gexpr.mentions v k))
-          &&
-          let r = le_ j (zero_quotients k) in
-          if tr then Printf.eprintf "[tmpl]   J <= K %b\n%!" r;
-          r
-      | None -> false)
+      !ok && match !k with Some k -> (not (Gexpr.mentions v k)) && le_ j (zero_quotients k) | None -> false)
     (List.filteri (fun i _ -> i < 24) cands)
 
 let span_formal = "rv_span"

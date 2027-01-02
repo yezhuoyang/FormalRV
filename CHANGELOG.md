@@ -156,6 +156,8 @@ Changes since revision `93a7ef66f`, which the paper cites.
 
 ### Removed
 
+- The environment variables `FORMALRV_<PASS>=1` that selected the optional passes of `prepare_qec`, deprecated since
+  `--opt PASS` exists, and about 50 tracing variables of the compiler that nothing used.
 - The first compiler from `.qec` to `.sysprog` and its driver program. `qec_sys_staged` compiles `.qec` files, and
   `prog_passes check|write|out DIR` compiles the `.prog` programs of the repository.
 - Unused lowering modules, records of superseded listings, and documents about finished work.

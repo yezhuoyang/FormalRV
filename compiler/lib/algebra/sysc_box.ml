@@ -501,16 +501,12 @@ let compute ~(params : (string * int) list) ~(roots : string list) (units : unit
   in
   (* callers first: when a unit is walked every instance of it is known (its own calls of
      itself excepted: such a unit is walked over its hull until that is stable) *)
-  (* SYSC_C1_STATS=1: each unit's walks and time, the units in the order they are walked *)
-  let stats = Sys.getenv_opt "SYSC_C1_STATS" = Some "1" in
   List.iter
     (fun (u : unit_) ->
       if u.uprogram || Hashtbl.mem b.boxes u.uname then begin
-        let t0 = Unix.gettimeofday () and walks = ref 0 in
         if Hashtbl.find_opt b.instances u.uname = Some None || u.uprogram then begin
           let rec settle round =
             fuel := trip_fuel;
-            incr walks;
             let grew = walk u.uname ~widen:(round >= 64) (env_of b u.uname) u.ubody in
             if grew then settle (round + 1)
           in
@@ -520,13 +516,8 @@ let compute ~(params : (string * int) list) ~(roots : string list) (units : unit
           List.iter
             (fun env ->
               fuel := trip_fuel;
-              incr walks;
               ignore (walk u.uname ~widen:false env u.ubody))
-            (envs_of b u.uname);
-        if stats then
-          Printf.eprintf "[c1 unit] %s: %d walks, %.1f s, heap %d MB\n%!" u.uname !walks
-            (Unix.gettimeofday () -. t0)
-            ((Gc.quick_stat ()).Gc.heap_words * 8 / 1048576)
+            (envs_of b u.uname)
       end)
     (List.rev units);
   b

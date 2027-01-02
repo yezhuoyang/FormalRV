@@ -14,16 +14,6 @@ let stage name run =
 (* A line of local diagnostics on stderr, under the same switch. *)
 let note text = if Sys.getenv_opt "FORMALRV_PROFILE" = Some "1" then prerr_endline text
 
-(* Trusted local diagnostic data, not a compiler input or a certificate. Keep
-   sharing so a renderer/checker can be profiled without repeating lowering. *)
-let snapshot variable value =
-  if Sys.getenv_opt "FORMALRV_PROFILE" = Some "1" then
-    match Sys.getenv_opt variable with
-    | None -> ()
-    | Some path ->
-        let out = open_out_bin path in
-        Fun.protect ~finally:(fun () -> close_out out) (fun () -> Marshal.to_channel out value [])
-
 (* Collector setting for paper-scale compiles: a 64 MiB minor heap (8M words, against the runtime's
    default 256K) nearly halves the staged compile of the paper programs, whose values mostly die
    young.  It changes when memory is reclaimed, never an output.  OCAMLRUNPARAM, when set, keeps the
@@ -154,12 +144,7 @@ let memprof_live () : unit =
       in
       let live : (string, int ref) Hashtbl.t = Hashtbl.create 4096 in
       let last = ref (Unix.gettimeofday ()) in
-      (* SYSC_MEMPROF_EVERY: seconds between pictures (default 600) *)
-      let every =
-        match Option.bind (Sys.getenv_opt "SYSC_MEMPROF_EVERY") float_of_string_opt with
-        | Some v -> v
-        | None -> 600.
-      in
+      let seconds_between_pictures = 600. in
       let dump () =
         let total = Hashtbl.fold (fun _ r n -> n + max 0 !r) live 0 in
         let incl = Hashtbl.create 1024 in
@@ -215,7 +200,7 @@ let memprof_live () : unit =
           in
           cell := !cell + a.Gc.Memprof.n_samples;
           let now = Unix.gettimeofday () in
-          if now -. !last > every then begin
+          if now -. !last > seconds_between_pictures then begin
             last := now;
             dump ()
           end;

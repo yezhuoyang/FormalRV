@@ -11,15 +11,7 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> bool * poly list) : bool =
   let ok, ps = goal c in
   ok
   ||
-  let trace why =
-    if !tracing || Sys.getenv_opt "SYSC_PROVE_TRACE" = Some "1" then
-      Printf.eprintf "[prove] open leaf (%s): %s\n  under: %s\n%!" why
-        (String.concat " ; " (List.map pkey ps))
-        (String.concat " ; " (List.map pkey c.ge));
-    false
-  in
-  if depth = 0 then trace "depth"
-  else if out_of_fuel () then trace "fuel"
+  if depth = 0 || out_of_fuel () then false
   else
     (* the two cases of a subtraction k = a -. b, each with k's value, so that a context fact
       that reads k is decided with it: a >= b + 1 and k = a - b, or b >= a and k = 0 *)
@@ -35,9 +27,7 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> bool * poly list) : bool =
     in
     (* nothing left to split in the goal: a subtraction of the context (a contradiction among
       the facts can hang on it), after the small values below *)
-    let context_split () =
-      match pick_key c.ge with Some kab -> split ~value:true kab | None -> trace "nothing to split"
-    in
+    let context_split () = match pick_key c.ge with Some kab -> split ~value:true kab | None -> false in
     match pick_key ps with
     | None -> (
         (* no subtraction left: an atom of the goal the context bounds by a small literal

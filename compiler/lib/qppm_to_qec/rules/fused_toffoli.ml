@@ -6,7 +6,7 @@ open Measurement_lowering
 open Fused_two_qubit
 open Fused_ccz
 
-(* Opt-in Toffoli fusion (FORMALRV_FUSE_TOFFOLI=1).
+(* Opt-in Toffoli fusion (`fuse-toffoli`).
    Conjugating the CCZ-state protocol by H_t is CCX(a, b, t) itself:
    the target couples through M(X_t Z_z), its frames become X_t^sz and
    X_t^(ma mb), and the corrections CZ_bt^ma, CZ_at^mb become CNOT(b, t)^ma,

@@ -11,8 +11,7 @@
      is M strides (a name that ends in `Zone`) is the zone.  Anything else is left as it was.
    - used.  Every wire the program touches in the zone (`Compact_layout.footprint`, an interval over-approximation
      over the whole body, a loop of at most `unroll` trips at numeric bounds walked trip by trip so a level index is
-     a number where its inner range reads it) lies in its first stride.  FORMALRV_ZONE_TRACE=1 prints every address
-     that reaches past it.
+     a number where its inner range reads it) lies in its first stride.
    - moved.  Every base at or above the zone's end moves down by the (M - 1) strides it frees, as literals in the
      program and the gadget bodies (`Compact_layout.moved_gadgets`); the register shrinks with them.  Every
      footprint is read again at the new values and must be the old one moved with its register.
@@ -185,30 +184,13 @@ let apply ~(source : string) (f : qppm_file) : string * qppm_file * report =
                     in
                     rep.before <- top;
                     let stmts = Compact_layout.items body in
-                    let trace = Sys.getenv_opt "FORMALRV_ZONE_TRACE" = Some "1" in
-                    let seen = Hashtbl.create 16 in
-                    let leaf g q (a, b) =
-                      if trace && b >= z + stride && a < zend && not (Hashtbl.mem seen (g, Gexpr.pp q)) then begin
-                        Hashtbl.replace seen (g, Gexpr.pp q) ();
-                        Printf.eprintf "zone-to-use trace: %s: q[%s] in [%d, %d]\n%!" g (Gexpr.pp q) a b
-                      end
-                    in
-                    let prints = List.map (Compact_layout.footprint ~leaf ~unroll f values) stmts in
+                    let prints = List.map (Compact_layout.footprint ~unroll f values) stmts in
                     let touched =
                       List.concat_map
                         (List.filter_map (fun (a, b) ->
                              if b < z || a >= zend then None else Some (max a z, min b (zend - 1))))
                         prints
                     in
-                    if Sys.getenv_opt "FORMALRV_ZONE_TRACE" = Some "1" then
-                      List.iteri
-                        (fun i ivs ->
-                          List.iter
-                            (fun (a, b) ->
-                              if b >= z && a < zend then
-                                Printf.eprintf "zone-to-use trace: statement %d touches [%d, %d]\n%!" i a b)
-                            ivs)
-                        prints;
                     rep.used <- List.fold_left (fun m (_, b) -> max m (b - z + 1)) 0 touched;
                     if rep.used > stride then
                       leave

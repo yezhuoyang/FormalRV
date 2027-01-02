@@ -361,12 +361,6 @@ and cut_by_distance callee (t : string) (olo : idx) (ohi : idx) (obody : prog) :
       let under_need (k : unit -> prog option) : prog option =
         match need with Some g when not by_lin -> Linear_bounds.with_facts ~ge:[ g ] k | _ -> k ()
       in
-      if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
-        Printf.eprintf
-          "[distance] loop %s in [%s, %s) over %s in [%s, %s): distance %d, cut at %s, at least %d inner \
-           trips after it %b\n\
-           %!"
-          v (pp lo) (pp hi) t (pp olo) (pp ohi) d (pp cut) d enough;
       if not enough then (
         incr distance_refused;
         None)

@@ -46,9 +46,6 @@ let printed_sweep ~base infos =
         0 infos
     in
     let earlier = window_holds ~env:(loop_env ()) base lead !holds in
-    if earlier <> [] && Lazy.force f82_trace then
-      Printf.eprintf "[f82] %s: a segment's windows open %d ns before it over %d holds\n%!" !current_unit lead
-        (List.length earlier);
     List.map
       (fun (a, b, n) ->
         let d = M.zero_services () in

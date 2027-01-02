@@ -17,7 +17,7 @@ open Measurement_lowering
      |+>_x; M(Z_c Z_x) -> m1; M(X_x P_t) -> m2; destructive M(Z_x) -> m3;
      frames Z_c^m2 and P_t^(m1 xor m3),
    checked equal to the gate on all 8 branches, and end to end down to the listing
-   by test/qppm_to_qec/fused_cx.ml.  FORMALRV_FUSE_CX=1 fuses CX, FORMALRV_FUSE_CZ=1 fuses
+   by test/qppm_to_qec/fused_cx.ml.  `fuse-cx` fuses CX, `fuse-cz` fuses
    CZ.  Only the exact pattern with six distinct records is fused.  Operands
    that are literally equal are never fused (CX refuses exactly as its unfused
    first merge does); an unresolved symbolic separation is counted as an
@@ -32,7 +32,7 @@ let fused_cx_obligations = ref 0
 
 type fused_gate = FusedCX | FusedCZ
 
-(* Under FORMALRV_FUSE_CX_PAIR=1, see `match_fused_pair`. *)
+(* Under `fuse-cx-pair`, see `match_fused_pair`. *)
 let fuse_cx_pair_enabled = Optional_passes.fuse_cx_pair.cell
 
 let rec spine_take k p =
@@ -40,7 +40,7 @@ let rec spine_take k p =
   else
     match p with
     | App (App (a, b), rest) -> spine_take k (App (a, App (b, rest)))
-    (* Under FORMALRV_FUSE_CX_PAIR=1: a nested statement list ends in Nop
+    (* Under `fuse-cx-pair`: a nested statement list ends in Nop
      (e.g. the Toffoli fusion's re-emitted negative quarter); it is no item. *)
     | App (Nop, rest) when !fuse_cx_pair_enabled -> spine_take k rest
     | Nop -> None
@@ -111,7 +111,7 @@ let match_fused (items : ast list) : (fused_gate * pfactor * pfactor) option =
    FrameP [ t7 ];
   ]
     when !fuse_cx_pair_enabled ->
-      (* Under FORMALRV_FUSE_CX_PAIR=1: the same CX with its Z_c quarter
+      (* Under `fuse-cx-pair`: the same CX with its Z_c quarter
          first, as the Toffoli fusion leaves it; the rotations commute. *)
       if
         c1.reg = Q && c1.kind = Z && t1.reg = Q && t1.kind = X
@@ -150,7 +150,7 @@ let match_fused (items : ast list) : (fused_gate * pfactor * pfactor) option =
       else None
   | _ -> None
 
-(* Under FORMALRV_FUSE_HCXH=1: ppmc's H_t, CX(c,t), H_t, where H is three
+(* Under `fuse-hcxh`: ppmc's H_t, CX(c,t), H_t, where H is three
    same-sign |Y+> quarters R(Z_t) R(X_t) R(Z_t) (each exactly H up to phase) and
    CX is the seventeen-statement pattern `match_fused` accepts, is CZ(c,t): one
    lattice-surgery CZ (`lower_fused` with a Z target). *)
@@ -236,7 +236,7 @@ let match_hcxh (items : ast list) : (pfactor * pfactor) option =
               Some (ctrl, { t1 with kind = Z })
           | _ -> None))
 
-(* Under FORMALRV_FUSE_CX_PAIR=1: ppmc's CX(c,t) CX(c,u) whose two -pi/4
+(* Under `fuse-cx-pair`: ppmc's CX(c,t) CX(c,u) whose two -pi/4
    Z_c quarters were merged into one Z_c frame:
      R(Z_c X_t); frame Z_c; R(X_t) frame X_t; R(Z_c X_u); R(X_u) frame X_u,
    R(P) being a |Y+> port, M(P Z_y), M(X_y) and the two conditional P frames.

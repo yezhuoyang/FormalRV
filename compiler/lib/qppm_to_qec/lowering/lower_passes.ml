@@ -370,7 +370,7 @@ and assemble ~layout ~fam ~code ~(f : Qppm_ast.qppm_file) ~(finish : Resource_fr
          | None -> Result.map (fun _ -> ()) (Qec_data_capacity.admit result.file)
          | Some _ -> (
              try
-               ignore (Qec_families.admit ~allow_default:false result.file);
+               ignore (Qec_families.admit result.file);
                Ok ()
              with Qec_families.Invalid message -> Error message))
    with

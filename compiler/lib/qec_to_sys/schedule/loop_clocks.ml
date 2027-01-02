@@ -300,16 +300,6 @@ let rec dyadic_clock ?(keep = !exact_clocks) (v : string) (lo : idx) (hi : idx) 
         (Sysc_prove.strong := true;
          Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) fits)
       in
-      if Sys.getenv_opt "SYSC_DYADIC_TRACE" <> None then
-        List.iter
-          (fun (x, y) -> Printf.eprintf "[dyadic]   fact %s >= %s\n%!" (pp x) (pp y))
-          (dyadic_facts ~equal [ step; trip ]);
-      if Sys.getenv_opt "SYSC_DYADIC_TRACE" <> None then
-        Printf.eprintf "[dyadic] loop %s: trip %s, step %s, total %s, fits %b\n%!" v
-          (pp (fold trip))
-          (pp step)
-          (pp (fold total))
-          ok;
       if ok && !kept <> [] then
         (* the sum of a step with a subtraction does not telescope: the loop lasts the sum itself *)
         let w = fresh_sum "rv_trip" in

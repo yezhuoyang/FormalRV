@@ -60,7 +60,7 @@ let () =
   let sym_out = Qec_print.render sym.file in
   let sym_qec = Qec_text_input.parse sym_out in
   check "symbolic QEC text round trip" (Qec_print.render sym_qec = sym_out);
-  let sfs = Qec_families.admit ~allow_default:false sym_qec in
+  let sfs = Qec_families.admit sym_qec in
   check "Hot holds expBase blocks" (Code_layout.same (Qec_families.find sfs "Hot").count (Var "expBase"));
   check "Cold holds (top - expBase + 1)/2 blocks (k = 2)"
     (Code_layout.same (Qec_families.find sfs "Cold").count

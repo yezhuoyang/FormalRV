@@ -284,39 +284,3 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
     | None -> [ Call (sl.ws_unit, a0) ]
   in
   For (rr, Lit 0, rounds, seq_all (List.concat_map emit (runs [] (Array.to_list w.w_slots))))
-
-(* SYSC_WINDOW_CENSUS=1 (diagnostic): a window phase's emitted size (statements, frame sites, parities,
-   loops, calls) and, after a full major GC, the live heap *)
-let window_census = Sys.getenv_opt "SYSC_WINDOW_CENSUS" = Some "1"
-
-let census_of (p : prog) : int * int * int * int * int =
-  let ops = ref 0 and sites = ref 0 and par = ref 0 and loops = ref 0 and calls = ref 0 in
-  let stack = Stack.create () in
-  Stack.push p stack;
-  while not (Stack.is_empty stack) do
-    match Stack.pop stack with
-    | Skip | Def _ | IDef _ -> ()
-    | Op o -> (
-        incr ops;
-        match o with Frame (_, l) -> sites := !sites + List.length l | Parity _ -> incr par | _ -> ())
-    | Seq (a, b) ->
-        Stack.push a stack;
-        Stack.push b stack
-    | For (_, _, _, b) ->
-        incr loops;
-        Stack.push b stack
-    | Guard (_, b) | GuardNot (_, b) -> Stack.push b stack
-    | Call _ -> incr calls
-    | Cases (_, arms) -> List.iter (fun (_, b) -> Stack.push b stack) arms
-  done;
-  (!ops, !sites, !par, !loops, !calls)
-
-let census (what : string) (p : prog) : prog =
-  if window_census then begin
-    let ops, sites, par, loops, calls = census_of p in
-    Gc.full_major ();
-    let live = (Gc.stat ()).Gc.live_words * (Sys.word_size / 8) / 1048576 in
-    Printf.eprintf "[window] %s: %d ops, %d frame sites, %d parities, %d loops, %d calls; live heap %d MB\n%!"
-      what ops sites par loops calls live
-  end;
-  p

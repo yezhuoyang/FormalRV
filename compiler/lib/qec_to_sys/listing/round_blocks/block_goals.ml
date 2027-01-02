@@ -4,59 +4,15 @@ open Gexpr
 open Listing_walk
 
 type goal = Sysc_prove.ctx * idx * idx (* a >= b, in a context *)
-type clock = { mutable times : int; mutable seconds : float }
+type t = { none : Sysc_prove.ctx (* the context without facts, told from the others by identity *) }
 
-type t = {
-  none : Sysc_prove.ctx; (* the context without facts, told from the others by identity *)
-  contexts : clock; (* SYSC_L2B_STATS: contexts built, attempts per tier and per kind *)
-  per_tier : clock array;
-  per_kind : (string, clock) Hashtbl.t;
-}
-
-let clock () = { times = 0; seconds = 0.0 }
-
-let create () : t =
-  {
-    none = Sysc_prove.empty ();
-    contexts = clock ();
-    per_tier = Array.init 3 (fun _ -> clock ());
-    per_kind = Hashtbl.create 16;
-  }
-
-let timed (c : clock) f =
-  let t0 = Unix.gettimeofday () in
-  c.times <- c.times + 1;
-  Fun.protect ~finally:(fun () -> c.seconds <- c.seconds +. Unix.gettimeofday () -. t0) f
-
-(* one attempt, timed under its kind *)
-let kind (p : t) (name : string) (attempt : unit -> bool) : bool =
-  let c =
-    match Hashtbl.find_opt p.per_kind name with
-    | Some c -> c
-    | None ->
-        let c = clock () in
-        Hashtbl.replace p.per_kind name c;
-        c
-  in
-  timed c attempt
-
-let print_stats (p : t) =
-  let of_tier k =
-    let c = p.per_tier.(k) in
-    Printf.sprintf "tier %d: %d (%.1f s)" k c.times c.seconds
-  in
-  Printf.eprintf "[l2b stats] contexts %d (%.1f s); %s\n%!" p.contexts.times p.contexts.seconds
-    (String.concat ", " (List.init (Array.length p.per_tier) of_tier));
-  Hashtbl.fold (fun k c acc -> (k, c.times, c.seconds) :: acc) p.per_kind []
-  |> List.sort compare
-  |> List.iter (fun (k, n, s) -> Printf.eprintf "[l2b stats]   %-28s %6d  %8.1f s\n%!" k n s)
+let create () : t = { none = Sysc_prove.empty () }
 
 (* The facts a >= b as a context: their normal forms in the empty context, and again in that context (where a
    subtraction the facts decide is exact, as it is in a goal); every fact of the second kind holds wherever the first
    ones do.  [again]: one more reading of the facts under the context so far (a fact about `(a - b) - c` is exact only
    under a context that already reads the fact deciding `a - b` exactly). *)
 let context ?(again = false) (p : t) (facts : (idx * idx) list) : Sysc_prove.ctx =
-  timed p.contexts @@ fun () ->
   let seen = Hashtbl.create 16 in
   let add c p =
     let k = Sysc_prove.pkey p in
@@ -147,10 +103,7 @@ let tiers (p : t) (c : Sysc_prove.ctx) : (idx -> idx -> bool) list =
 (* one of the goals, each in its context, at tier k *)
 let run (p : t) (goals : goal list) (k : int) : bool =
   List.exists
-    (fun (c, a, b) ->
-      match List.nth_opt (tiers p c) k with
-      | Some prove -> timed p.per_tier.(k) (fun () -> prove a b)
-      | None -> false)
+    (fun (c, a, b) -> match List.nth_opt (tiers p c) k with Some prove -> prove a b | None -> false)
     goals
 
 let any_geq (p : t) (goals : goal list) : bool =

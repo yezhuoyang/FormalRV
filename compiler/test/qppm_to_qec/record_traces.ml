@@ -1,7 +1,6 @@
 (* Record transport on R1's default path: every program below is compiled and its concrete
    frame trace compared with the source's, for every outcome string and parameter point.
-   Ambiguous or runtime-guarded latest writers read the source record register.  Formerly
-   `record_selection.ml`, which also exercised the retired `--select-record-writers`. *)
+   Ambiguous or runtime-guarded latest writers read the source record register. *)
 open Formalrv_compile
 open Gexpr
 

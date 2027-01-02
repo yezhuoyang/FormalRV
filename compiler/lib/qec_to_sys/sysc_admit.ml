@@ -74,7 +74,7 @@ let admit_multi (f : Qec_ast.qec_file) : admitted =
   Code_layout.reset_obligations ();
   let fs =
     Sysc_ir.timed_hook "code families" (fun () ->
-        try Qec_families.admit ~allow_default:false f with Qec_families.Invalid m -> refuse "%s" m)
+        try Qec_families.admit f with Qec_families.Invalid m -> refuse "%s" m)
   in
   let layout_obligations = !Code_layout.obligations in
   (* Compiler helpers are named `<helper>__<Code>[__<phase>]` in a multi-code file: a code name

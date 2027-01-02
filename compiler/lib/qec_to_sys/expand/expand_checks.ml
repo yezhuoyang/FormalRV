@@ -537,13 +537,6 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
   let by_req = (not linear) && (not by_exact) && by_requires () in
   let by_enum = (not linear) && (not by_exact) && (not by_req) && members_enumerated fn p in
   let ok = linear || by_exact || by_req || by_enum in
-  if Sys.getenv_opt "SYSC_FAMILY_TRACE" <> None then
-    Printf.eprintf "[family] %s: members over %s, patch %s: %s\n%!" unit_name v (pp p)
-      (if linear then "distinct (linear)"
-       else if by_exact then "distinct (linear, its subtractions exact by the unit's requires)"
-       else if by_req then "distinct (by the unit's requires)"
-       else if by_enum then "distinct (every member's block counted)"
-       else "not proved distinct: serial");
   if ok then incr families_proved;
   ok
 

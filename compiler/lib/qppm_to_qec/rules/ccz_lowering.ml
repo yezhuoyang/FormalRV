@@ -57,7 +57,7 @@ let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : p
       let pa, ma = rv_surgery c [ fa; port 0 Z ] in
       let pb, mb = rv_surgery c [ fb; port 1 Z ] in
       let pc, mc = rv_surgery c [ fc; port 2 Z ] in
-      (* Under FORMALRV_CCZ_TWIST=1; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, identity CCZ:
+      (* Under `ccz-twist`; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, identity CCZ:
      the three corrections CZ_bc^ma, CZ_ac^mb, CZ_ab^mc (CX for the Toffoli target) are absorbed into
      twisted readouts of the CCZ blocks, X_x Z_y^mc Z_z^mb, X_y Z_x^mc Z_z^ma, X_z Z_x^mb Z_y^ma, which
      commute and touch no data.  The residual frames below are unchanged.  No test
@@ -147,7 +147,7 @@ let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : p
             Guard ([ mb ], Stmt (CondFrame ([ mc ], [ fa ])));
           ])
 
-(* Under FORMALRV_AUTOCCZ=1: the CCZ and Toffoli
+(* Under `autoccz`: the CCZ and Toffoli
    fusions consume an AutoCCZ state (Gidney & Fowler 2019, arXiv:1905.08916),
    as GE2021's adder does (main.tex 773-775).  The state is a system call
    (`magic |AutoCCZ>`): the VM's factory service delivers nine blocks, the CCZ

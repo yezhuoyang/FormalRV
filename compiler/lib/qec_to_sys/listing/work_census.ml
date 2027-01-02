@@ -88,22 +88,9 @@ let at_step (what : string) (f : unit -> 'a) : 'a =
   l2_where := what :: saved;
   Fun.protect ~finally:(fun () -> l2_where := saved) f
 
-(* SYSC_L2_TRACE=FILE (development): the time of a census step *)
-let census_trace (what : string) (f : unit -> 'a) : 'a =
-  at_step what @@ fun () ->
-  match Sys.getenv_opt "SYSC_L2_TRACE" with
-  | None -> f ()
-  | Some file ->
-      let t0 = Unix.gettimeofday () in
-      let r = f () in
-      let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
-      Printf.fprintf oc "census %s: %.2f s\n" what (Unix.gettimeofday () -. t0);
-      close_out oc;
-      r
-
 let cut_loops_census (v1 : string) (lo1 : idx) (hi1 : idx) (c1 : unit -> census) (v2 : string) (lo2 : idx)
     (hi2 : idx) (c2 : unit -> census) : census option =
-  census_trace ("cut loops " ^ v1 ^ "/" ^ v2) @@ fun () ->
+  at_step ("cut loops " ^ v1 ^ "/" ^ v2) @@ fun () ->
   match (fold lo2, fold hi2) with
   | Lit 0, Sub (hi, c) when fold hi1 = fold (Sub (hi, Sub (hi, c))) && Sysc_prove.geq c lo1 ->
       let c1 = c1 () and c2 = c2 () in
@@ -133,7 +120,7 @@ let cut_loops_census (v1 : string) (lo1 : idx) (hi1 : idx) (c1 : unit -> census)
 let range_pair (census_of : S.prog -> census) (a : S.prog) (b : S.prog) : S.prog option =
   match (a, b) with
   | S.ForRange (v1, lo1, hi1, step, b1), S.ForRange (v2, lo2, hi2, _, b2)
-    when census_trace ("range bounds " ^ v1) (fun () ->
+    when at_step ("range bounds " ^ v1) (fun () ->
              v1 = v2
              && fold lo2 = fold hi1
              && (match fold hi1 with Sub (h, Sub (h', Lit _)) -> h = h' | _ -> false)
@@ -144,7 +131,7 @@ let range_pair (census_of : S.prog -> census) (a : S.prog) (b : S.prog) : S.prog
       let c1 = census_of b1 and c2 = census_of b2 in
       let at k (cs : census) = Option.value ~default:(Lit 0) (List.assoc_opt k cs) in
       if
-        census_trace ("range pair " ^ v1) (fun () ->
+        at_step ("range pair " ^ v1) (fun () ->
             List.for_all
               (fun k -> Sysc_prove.equal (at k c1) (at k c2))
               (List.sort_uniq compare (List.map fst c1 @ List.map fst c2)))

@@ -181,10 +181,6 @@ let canonical_width (h : idx) (lo : idx) : int option =
   in
   let keys parts = List.sort compare (List.map akey parts) in
   let rh, kh = peel h and rl, kl = peel lo in
-  if Sys.getenv_opt "SYSC_K6_WIDTH_TRACE" <> None then
-    Printf.eprintf "[k6 width] %d .. %d\n  %s\n  %s\n%!" kl kh
-      (String.concat " | " (keys rl))
-      (String.concat " | " (keys rh));
   if kh >= kl && keys rh = keys rl then Some (kh - kl)
   else
     match Gexpr.norm (fold (Sub (h, lo))) with

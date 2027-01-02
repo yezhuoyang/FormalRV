@@ -243,14 +243,7 @@ let call_ranges (units : unit_ list) : unit_ list =
               | None -> u
               | Some env ->
                   let lookup = lookup env in
-                  let points v lo hi body =
-                    let ps = Range_split.regime_points callee lookup v lo hi body in
-                    if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
-                      Printf.eprintf "[ranges] %s, loop %s from %d: %d points%s\n%!" u.uname v lo
-                        (List.length ps)
-                        (if ps = [] then "" else ": " ^ String.concat "," (List.map string_of_int ps));
-                    ps
-                  in
+                  let points v lo hi body = Range_split.regime_points callee lookup v lo hi body in
                   { u with ubody = Range_split.call_ranges ~callees points u.ubody })
           units)
   in
