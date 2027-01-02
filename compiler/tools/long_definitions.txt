@@ -79,7 +79,6 @@
 376 compiler/lib/qec_to_sys/sysc_check.ml record_frames
 392 compiler/lib/qec_to_sys/sysc_cover_overlap.ml check
 151 compiler/lib/qec_to_sys/sysc_cover_overlap.ml roles
-408 compiler/lib/qec_to_sys/templates/extractor_templates.ml check_extractor_merge
 165 compiler/lib/qec_to_sys/templates/fragment_simulation.ml prepare
 159 compiler/lib/qec_to_sys/templates/round_templates.ml check_helper
 202 compiler/lib/qppm_passes/compact_layout.ml apply
