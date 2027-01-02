@@ -44,7 +44,7 @@ let address_bit addr k level = Sub (Add (Var addr, Var k), Add (Var level, Lit 1
 
 (* The tree's loop of wires, and that same gadget with the corrections gone. *)
 let shape_of (g : gadget) : (shape * ast) option =
-  match (g.gparams, Phase_grid.list_of g.gbody) with
+  match (g.gparams, items g.gbody) with
   | [ k; addr; pp; _ ], ForRange (level, Lit 0, top, ForRange (sub, Lit 1, sub_hi, wire)) :: tail
     when same top (Var k) ->
       let t = Sub (Var k, Add (Var level, Lit 1)) in
@@ -54,7 +54,7 @@ let shape_of (g : gadget) : (shape * ast) option =
         | [] -> Option.map (fun s -> (List.rev acc, s)) slot
         | (MeasP ([ { reg = Q; kind = Z; qubit; _ } ], site) as read) :: Cond (guard, body) :: rest
           when same qubit w && guard.creg = site.creg && same guard.cidx site.cidx -> (
-            match List.rev (Phase_grid.list_of body) with
+            match List.rev (items body) with
             | (FrameP [ { reg = Q; kind = X; qubit = reset; _ } ] as frame) :: front when same reset w -> (
                 let cz = List.rev front in
                 match Fused_two_qubit.match_fused cz with
@@ -72,7 +72,7 @@ let shape_of (g : gadget) : (shape * ast) option =
           (fun (kept, slot) ->
             ( { k; addr; pp; level; sub; slot },
               seq_all (ForRange (level, Lit 0, top, ForRange (sub, Lit 1, sub_hi, seq_all kept)) :: tail) ))
-          (strip [] None (Phase_grid.list_of wire))
+          (strip [] None (items wire))
   | _ -> None
 
 (* The X-factor check. *)
@@ -284,7 +284,7 @@ let rec release_of (file : qppm_file) shape_ (depth : int) (name : string) (args
             (k, List.assoc s.addr env, List.assoc s.pp env, slot_of s.slot))
           shape_
     | Some g -> (
-        match List.rev (Phase_grid.list_of g.gbody) with
+        match List.rev (items g.gbody) with
         | Call (inner, inner_args, inner_map) :: _ ->
             let env = List.combine g.gparams args in
             Option.map
@@ -300,7 +300,7 @@ let rec pending_copy (file : qppm_file) added name =
     if not (String.equal name release_name) then
       Option.iter
         (fun (g : gadget) ->
-          match List.rev (Phase_grid.list_of g.gbody) with
+          match List.rev (items g.gbody) with
           | Call (inner, a, m) :: front ->
               pending_copy file added inner;
               let body = seq_all (List.rev (Call (pending_name inner, a, m) :: front)) in
@@ -366,7 +366,7 @@ let rewrite_windows ~(point : (string * int) list) (file : qppm_file)
      read 0 and the grid adds no phase; the grids after a guarded lookup already read records written only under
      the guard. *)
   let guarded g guard body rest =
-    let inner = Phase_grid.list_of body in
+    let inner = items body in
     let rec split front = function
       | [] -> None
       | (Call (name, args, map) as call) :: suffix -> (
@@ -453,9 +453,7 @@ let rewrite_windows ~(point : (string * int) list) (file : qppm_file)
     in
     sweep 8 items
   in
-  List.map
-    (fun (g : gadget) -> { g with gbody = seq_all (rewrite_block g (Phase_grid.list_of g.gbody)) })
-    file.gadgets
+  List.map (fun (g : gadget) -> { g with gbody = seq_all (rewrite_block g (items g.gbody)) }) file.gadgets
 
 let apply ~(point : (string * int) list) (file : qppm_file) : qppm_file * int =
   count := 0;

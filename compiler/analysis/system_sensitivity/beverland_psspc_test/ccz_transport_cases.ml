@@ -11,7 +11,7 @@ let rotations = Ppmc.ccz_rots_sym (Lit 0) (Lit 1) (Lit 2)
 let () =
   let signed_axes = [ (true, [ factor X 0 ]); (false, [ factor Z 1 ]); (true, [ factor Z 2 ]) ] in
   let signed_recipe = Psspc_magic_states.external_ccz_axes ~distinct:[] ~bounds:[] signed_axes in
-  let signed_items = Measurement_lowering.flatten_items signed_recipe in
+  let signed_items = items signed_recipe in
   check "negative CCZ axes invert only their corresponding synthesis-copy conditions"
     (List.for_all
        (fun i ->
@@ -64,7 +64,7 @@ let () =
         && Beverland_psspc.remaining_quarters result = 0
         && not (List.mem_assoc "call boundary" result.frame_report.boundaries));
       let call =
-        match Measurement_lowering.flatten_items (Option.get result.transformed.prog_body) with
+        match items (Option.get result.transformed.prog_body) with
         | [ Call (name, args, MapId) ] -> (name, args)
         | _ -> failwith "transported CCZ did not leave exactly one helper call"
       in

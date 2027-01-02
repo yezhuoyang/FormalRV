@@ -11,7 +11,7 @@ let () =
   let reads p =
     List.filter_map
       (function MeasP (fs, c) -> Some (List.map (fun (f : pfactor) -> f.kind) fs, c) | _ -> None)
-      (Measurement_lowering.flatten_items p)
+      (items p)
   in
   let rec arms = function Ite (_, a, b) -> a :: arms b | a -> [ a ] in
   let loop_body extra = seq_all ([ MeasP ([ factor X 0 ], { creg = C; cidx = Var "fi" }) ] @ extra) in
@@ -31,8 +31,7 @@ let () =
           (List.concat_map reads trips @ reads after = expected);
         check
           (name ^ ": every trip is the written-out loop's trip, signs included")
-          (Measurement_lowering.flatten_items (Passes.flat (seq_all (trips @ [ after ])))
-          = Measurement_lowering.flatten_items (Passes.flat reference));
+          (items (Passes.flat (seq_all (trips @ [ after ]))) = items (Passes.flat reference));
         check
           (name ^ ": the arms execute no quarter")
           (List.for_all (fun x -> Pbc_frame.data_quarters x = 0) a);

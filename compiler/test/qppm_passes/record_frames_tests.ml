@@ -93,7 +93,7 @@ let () =
     | Cond (_, b) | CondNot (_, b) -> (
         match items b with MeasP (_, { cidx = Gexpr.Lit (40 | 41); _ }) :: _ -> 1 | _ -> guarded_reads b)
     | _ -> 0
-  and items = function App (a, b) -> items a @ items b | Nop -> [] | p -> [ p ] in
+  in
   let b = body "cuccaroMAJ" r'.file in
   check
     (Printf.sprintf

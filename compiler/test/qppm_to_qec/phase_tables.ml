@@ -42,8 +42,8 @@ let run file ~seed ~tables ~values ~preset ~inputs body =
 
 let merge_grids () =
   let f = Lazy.force paper in
-  let items = Phase_grid.list_of (gadget f "gUnloop3Step").gbody in
-  let body = window items (call_of "powerProduct") 6 in
+  let parts = items (gadget f "gUnloop3Step").gbody in
+  let body = window parts (call_of "powerProduct") 6 in
   (* powerProduct, powerProduct, grid, grid, release, release *)
   check "the window holds two grids"
     (List.length (List.filter (fun x -> Phase_grid.of_ast x <> None) body) = 2);
@@ -54,7 +54,7 @@ let merge_grids () =
       check "the pair merges" (n = 1);
       let m_body = Option.get merged.prog_body in
       check "one grid is left"
-        (List.length (List.filter (fun x -> Phase_grid.of_ast x <> None) (Phase_grid.list_of m_body)) = 1);
+        (List.length (List.filter (fun x -> Phase_grid.of_ast x <> None) (items m_body)) = 1);
       let k = 2 * w in
       let values =
         [ ("w3", w); ("addrBase", 0); ("ppBase", k); ("helpBase", 0); ("ell", 2); ("tOff", 0); ("cb", 0) ]
@@ -87,7 +87,7 @@ let merge_grids () =
 
 let pending () =
   let f = Lazy.force paper in
-  let tail = window (Phase_grid.list_of (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6 in
+  let tail = window (items (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6 in
   let grid_items = List.filteri (fun i _ -> i <> 3) tail in
   let released k =
     [
@@ -167,7 +167,7 @@ let pending () =
                                  let grid = Option.get (Phase_grid.of_ast x) in
                                  Phase_grid.to_ast { grid with count = Lit 0 }
                              | x -> x)
-                           (Phase_grid.list_of g.gbody));
+                           (items g.gbody));
                   }
                 else g)
               out.gadgets;
@@ -192,7 +192,7 @@ let pending () =
 
 let pending_guarded () =
   let f = Lazy.force paper in
-  let tail = window (Phase_grid.list_of (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6 in
+  let tail = window (items (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6 in
   let grid_items = List.filteri (fun i _ -> i <> 3) tail in
   let tree cb =
     [
@@ -262,7 +262,7 @@ let pending_guarded () =
                                  | Add (prev, _) -> Phase_grid.to_ast { grid with count = prev }
                                  | _ -> x)
                              | x -> x)
-                           (Phase_grid.list_of g.gbody));
+                           (items g.gbody));
                   }
                 else g)
               out.gadgets;
@@ -381,7 +381,7 @@ let fixups () =
   let grid =
     List.find
       (fun x -> Phase_grid.of_ast x <> None)
-      (window (Phase_grid.list_of (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6)
+      (window (items (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6)
   in
   (* the fix-up of the adder's reverse cell i = 1: wires 3 and 4, its read wire 5 *)
   let rec from_read = function
@@ -394,7 +394,7 @@ let fixups () =
   let fix =
     List.map
       (map_exprs (Stream_accesses.subst_g [ ("i", Lit 1); ("cb", Lit 600) ]))
-      (from_read (Phase_grid.list_of (gadget f "gidneyMeasInteriorRev").gbody))
+      (from_read (items (gadget f "gidneyMeasInteriorRev").gbody))
   in
   let params = (gadget f "gUnloop3Step").gparams in
   let host =
@@ -439,7 +439,7 @@ let fixups () =
                              | Add (prev, _) -> Phase_grid.to_ast { grid with count = prev }
                              | _ -> x)
                          | x -> x)
-                       (Phase_grid.list_of g.gbody));
+                       (items g.gbody));
               }
             else g)
           out.gadgets;
@@ -510,7 +510,7 @@ let half () =
 
 let half_pending () =
   let f = Lazy.force paper in
-  let tail = window (Phase_grid.list_of (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6 in
+  let tail = window (items (gadget f "gUnloop3Step").gbody) (call_of "powerProduct") 6 in
   let grid_items = List.filteri (fun i _ -> i <> 3) tail in
   List.iter
     (fun w ->
@@ -606,9 +606,9 @@ let copies () =
   let binder_of = function ForRange (v, _, _, _) -> v | _ -> "" in
   let out, n = Parallel_copies.apply f in
   check "Cain-Xu's decoder copies are marked" (n >= 2);
-  let items = Phase_grid.list_of (gadget out "decQROMCopies").gbody in
-  check "the address copies start together" (String.equal (binder_of (List.nth items 0)) "partrip_j");
-  (match List.nth items 1 with
+  let parts = items (gadget out "decQROMCopies").gbody in
+  check "the address copies start together" (String.equal (binder_of (List.nth parts 0)) "partrip_j");
+  (match List.nth parts 1 with
   | ForRange ("k", _, _, ForRange ("partrip_j", _, _, ForRange ("partrip_i", _, _, _))) -> incr checked
   | _ -> failwith "phase tables: the level's copies are not marked");
   (* a fan-out shares its control, so its trips stay in order *)

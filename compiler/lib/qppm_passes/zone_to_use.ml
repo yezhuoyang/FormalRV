@@ -183,7 +183,7 @@ let apply ~(source : string) (f : qppm_file) : string * qppm_file * report =
                       | _ -> raise (Compact_layout.Opaque "the register's size")
                     in
                     rep.before <- top;
-                    let stmts = Compact_layout.items body in
+                    let stmts = items body in
                     let prints = List.map (Compact_layout.footprint ~unroll f values) stmts in
                     let touched =
                       List.concat_map

@@ -23,11 +23,11 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
     | Some ([ (MeasP ([ target ], outcome) as measured); (Cond (guard, correction) as corrected) ], tail)
       when target.reg = Q && target.kind = X && target.sel = None && same_record outcome guard -> (
         match Fused_two_qubit.spine_take 17 tail with
-        | Some (items, rest) -> (
-            match Fused_two_qubit.match_fused items with
+        | Some (parts, rest) -> (
+            match Fused_two_qubit.match_fused parts with
             | Some (Fused_two_qubit.FusedCX, control, cx_target)
               when site target = site cx_target && site target <> site control -> (
-                let records = List.filter_map (function MeasP (_, dst) -> Some dst | _ -> None) items in
+                let records = List.filter_map (function MeasP (_, dst) -> Some dst | _ -> None) parts in
                 if
                   List.length records <> 6
                   || not
@@ -43,7 +43,7 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
                         | Cond (_, FrameP fs) -> unselected fs
                         | PrepMagic _ -> true
                         | _ -> false)
-                      items
+                      parts
                   in
                   if not plain then None
                   else
@@ -71,7 +71,7 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
                       || not (List.for_all (untouched []) outside)
                     then None
                     else
-                      match List.rev (Measurement_lowering.flatten_items correction) with
+                      match List.rev (items correction) with
                       | FrameP fs :: prefix -> (
                           let on_target, others = List.partition (fun f -> site f = site target) fs in
                           if on_target <> [ { target with kind = Z } ] || not (unselected fs) then None
