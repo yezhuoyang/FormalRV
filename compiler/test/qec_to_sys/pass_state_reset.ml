@@ -28,12 +28,6 @@ let kept : (string * (string * string) list) list =
     ("checkpoints.ml", [ ("inputs", "the caller sets it before a compile") ]);
     ("expand_checks.ml", [ ("round_room", "a hook the driver assigns every pass") ]);
     ("expand_maintenance.ml", [ ("explicit_maintenance", "the caller sets it before a compile") ]);
-    ( "expand_merge.ml",
-      [
-        ("extractor_merge", "a hook wired at start-up");
-        ("extractor_extract", "a hook wired at start-up");
-        ("extractor_split", "a hook wired at start-up");
-      ] );
     ( "farkas_certificates.ml",
       [ ("cert_seen", "the certificate export writes each certificate once per process") ] );
     ( "linear_bounds.ml",

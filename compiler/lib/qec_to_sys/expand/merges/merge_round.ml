@@ -17,16 +17,14 @@ type workspace = (string * int) option ref
 type t = {
   e : env;
   merge : Qec_ast.merged_blk;
-  rounds : int;
-  round : string; (* the loop variable of the rounds *)
-  helper : qubit;
-  c0 : qubit; (* the two check qubits of a round *)
-  c1 : qubit;
-  outcome : int -> band; (* the two outcome bits of a round *)
+  bands : Merge_bands.t;
   members : member list; (* the fixed factors *)
   fan_calls : workspace; (* `fan-ladders`: of the calls of the fanned helpers, each returns it to |0> *)
   literal_fans : workspace; (* `fan-literals`: of the fan trees written inline *)
 }
+
+(* The check qubit that controls the factors' ladders *)
+let control c = c.bands.check 0
 
 let reserve c (workspace : workspace) name width =
   let group, width =
@@ -60,7 +58,7 @@ let dispatch c (f : Qec_ast.lfactor) index =
   check_family c.e f;
   let port = is_port f in
   let code = factor_code c.e f in
-  let check = match c.c0 with QG (g, x) -> fold (Add (Var (base_var g), x)) | _ -> assert false in
+  let check = match control c with QG (g, x) -> fold (Add (Var (base_var g), x)) | _ -> assert false in
   let width = if !fan_ladders then fan_width code f.lkind else 1 in
   if width > 1 then begin
     let name = fan_name ?tag:(code_tag code) f.lkind ~port in
@@ -107,9 +105,9 @@ let fanned c m =
 let inline_fan c m =
   let row = row c m.factor m.index in
   let group = reserve c c.literal_fans "fanl" (fan_size (List.length row.Code.sites)) in
-  fan_tree ~ctl:c.c0 ~cw:(fun i -> QG (group, Lit i)) ~site:(block_qubit c.e m.factor) row
+  fan_tree ~ctl:(control c) ~cw:(fun i -> QG (group, Lit i)) ~site:(block_qubit c.e m.factor) row
 
-let literal_ladder c m = if fanned c m then inline_fan c m else ladder c ~ctl:c.c0 m.factor m.index
+let literal_ladder c m = if fanned c m then inline_fan c m else ladder c ~ctl:(control c) m.factor m.index
 
 (* ---- A parametric family (`* PROD v from lo to hi if mask . F`) ---- *)
 
@@ -124,7 +122,7 @@ let family_member (fn : Qec_ast.fan) (at : idx) =
 let family_ladder c (fn : Qec_ast.fan) =
   let v = fresh c.e "rv_fan" in
   let f, index, _ = family_member fn (Var v) in
-  let ladder = match index with Some j -> ladder c ~ctl:c.c0 f j | None -> dispatch c f f.logical in
+  let ladder = match index with Some j -> ladder c ~ctl:(control c) f j | None -> dispatch c f f.logical in
   For (v, fn.flo, fn.fhi, member_present c.e fn (Var v) ladder)
 
 (* ---- The rounds ---- *)
@@ -139,15 +137,9 @@ let ladders c =
   fixed @ match c.merge.mfan with None -> [] | Some fn -> [ family_ladder c fn ]
 
 let rounds c ladders =
-  let round =
-    [ Op (G1 ("H", c.c0)) ]
-    @ ladders
-    @ [
-        Op (G2 ("CNOT", c.c0, c.helper));
-        Op (Meas (Sys_ast.BX, c.c0, c.outcome 0));
-        Op (G1 ("H", c.c1));
-        Op (G2 ("CNOT", c.c1, c.helper));
-        Op (Meas (Sys_ast.BX, c.c1, c.outcome 1));
-      ]
+  let check = control c in
+  let product =
+    (Op (G1 ("H", check)) :: ladders)
+    @ [ Op (G2 ("CNOT", check, c.bands.helper)); Op (Meas (Sys_ast.BX, check, c.bands.outcome 0)) ]
   in
-  For (c.round, Lit 0, Lit c.rounds, seq_all round)
+  Merge_bands.(in_rounds c.bands (product @ helper_check c.bands))

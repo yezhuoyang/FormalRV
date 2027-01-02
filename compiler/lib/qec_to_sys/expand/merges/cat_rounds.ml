@@ -49,7 +49,7 @@ let spread c (cat : cat) qubit =
 (* One round.  Its cat is a group of its own, or its part of [hoisted], the group of the cats of every round;
    its measurements go to the band [record]. *)
 let round ?hoisted c ~record (cat : cat) =
-  let in_round i = fold (Add (Mul (Var c.round, cat.size), i)) in
+  let in_round i = fold (Add (Mul (Var c.bands.round, cat.size), i)) in
   let group, qubit =
     match hoisted with
     | Some g -> (g, fun i -> QG (g, in_round i))
@@ -73,16 +73,10 @@ let round ?hoisted c ~record (cat : cat) =
   let checks =
     seq_all
       (cat.root root
-      @ [
-          others;
-          Op (G2 ("CNOT", root, c.helper));
-          reads;
-          Op (G1 ("H", c.c1));
-          Op (G2 ("CNOT", c.c1, c.helper));
-          Op (Meas (Sys_ast.BX, c.c1, c.outcome 1));
-        ])
+      @ [ others; Op (G2 ("CNOT", root, c.bands.helper)); reads ]
+      @ Merge_bands.helper_check c.bands)
   in
-  seam_cat := Some (c.round, preparation);
+  seam_cat := Some (c.bands.round, preparation);
   seq_all ((if hoisted = None then [ Def (group, cat.size, GPhys) ] else []) @ [ preparation; checks ])
 
 (* The rounds of a cat check, and the statements that follow the merge's extraction.  The cat bits of every round
@@ -91,7 +85,7 @@ let round ?hoisted c ~record (cat : cat) =
    outcome band comes after its extraction, so this decode runs beside it. *)
 let rounds c (cat : cat) : prog * prog =
   let record = fresh c.e "catrec" and bit = fresh c.e "rv_catp" in
-  let total = fold (Mul (Lit c.rounds, cat.size)) in
+  let total = fold (Mul (Lit c.bands.rounds, cat.size)) in
   (* a cat of symbolic size is allocated once for all rounds: its layers stay loops, and a loop that also allocates
      them is beyond the VM's summary (DOUBLE_ALLOCATION) *)
   let hoisted =
@@ -100,16 +94,16 @@ let rounds c (cat : cat) : prog * prog =
   let group =
     match hoisted with
     (* `seam-rounds` names the next trip's cat inside a trip: C4 reads (s + 1) * m + i with s < r *)
-    | Some g when !seam_rounds -> [ Def (g, fold (Mul (Lit (c.rounds + 1), cat.size)), GPhys) ]
+    | Some g when !seam_rounds -> [ Def (g, fold (Mul (Lit (c.bands.rounds + 1), cat.size)), GPhys) ]
     | Some g -> [ Def (g, total, GPhys) ]
     | None -> []
   in
-  let loop = For (c.round, Lit 0, Lit c.rounds, round ?hoisted c ~record cat) in
-  let cat_bit = BI (record, fold (Add (Mul (Var c.round, cat.size), Var bit)), Lit 1) in
-  let parity = Op (Parity (bit, cat.size, Lit 1, [ cat_bit ], c.outcome 0, cat.size)) in
+  let loop = For (c.bands.round, Lit 0, Lit c.bands.rounds, round ?hoisted c ~record cat) in
+  let cat_bit = BI (record, fold (Add (Mul (Var c.bands.round, cat.size), Var bit)), Lit 1) in
+  let parity = Op (Parity (bit, cat.size, Lit 1, [ cat_bit ], c.bands.outcome 0, cat.size)) in
   ( seq_all (group @ [ IDef (record, total, Rec); loop ]),
     seq_all
       [
-        Op (Decode (Lit c.rounds, [ BI (record, Lit 0, total) ], None));
-        For (c.round, Lit 0, Lit c.rounds, parity);
+        Op (Decode (Lit c.bands.rounds, [ BI (record, Lit 0, total) ], None));
+        For (c.bands.round, Lit 0, Lit c.bands.rounds, parity);
       ] )

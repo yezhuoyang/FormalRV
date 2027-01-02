@@ -69,7 +69,7 @@ let select_labels (slots : Slots.t) pattern =
         let value = Option.fold ~none:true ~some:(fun _ -> cell_value st pattern) cell in
         Option.iter (fun band -> Hashtbl.replace known (Extractor_names.cell [] band 0) value) cell;
         mask.(label) <- value)
-      slots.merge.xm_slots.(s).xs_labels;
+      slots.merge.slots.(s).labels;
     mask
   in
   let selected = Array.init slots.run of_slot in
@@ -79,10 +79,10 @@ let select_labels (slots : Slots.t) pattern =
 let cells_left_out (slots : Slots.t) =
   let cells = Hashtbl.create 1024 in
   for s = slots.run to Slots.count slots - 1 do
-    let slot = slots.merge.xm_slots.(s) in
-    if slot.xs_block <> None then
+    let slot = slots.merge.slots.(s) in
+    if slot.block <> None then
       for g = 0 to Array.length slots.extractor.guards - 1 do
-        let band = BI (slots.merge.xm_cells, Lit (slot.xs_guards + g), Lit 1) in
+        let band = BI (slots.merge.cells, Lit (slot.guards + g), Lit 1) in
         Hashtbl.replace cells (Extractor_names.cell [] band 0) ()
       done
   done;

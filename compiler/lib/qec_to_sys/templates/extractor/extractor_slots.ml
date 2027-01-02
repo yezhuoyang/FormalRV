@@ -3,37 +3,36 @@
 open Gexpr
 open Sysc_ir
 open Fragment_simulation
-open Expand_extractor
+open Extractor_records
 module Names = Extractor_names
 
 type t = {
-  emitted : ext_emitted;
   what : string; (* the merge, for messages *)
-  merge : ext_merge;
+  merge : merge;
   extractor : Lp_extractor.t;
   operands : Names.substitution array; (* of each slot's call *)
   run : int; (* the slots run: all, or the first three of more than four *)
 }
 
-let count t = Array.length t.merge.xm_slots
+let count t = Array.length t.merge.slots
 let all_run t = t.run = count t
-let unit_certificate name = List.find_opt (fun c -> c.xc_unit = name) !extractor_certs
+let unit_certificate name = List.find_opt (fun (c : certificate) -> c.unit_name = name) !certificates
 
 (* Edge [e] of slot [s]; the bridges come after the edges of every slot. *)
-let edge_of (merge : ext_merge) s e =
-  Names.of_group [] merge.xm_group (Lit ((s * Array.length merge.xm_ext.edges) + e))
+let edge_of (merge : merge) s e =
+  Names.of_group [] merge.edges (Lit ((s * Array.length merge.extractor.edges) + e))
 
 let edge t = edge_of t.merge
 let bridge t b = edge t (count t) b
 
 (* The slot whose edges a call names. *)
-let slot_of (merge : ext_merge) (operands : Names.substitution) =
+let slot_of (merge : merge) (operands : Names.substitution) =
   let first = "A:" ^ Names.index [] (List.assoc "pbase" operands) in
-  List.find_opt (fun s -> edge_of merge s 0 = first) (List.init (Array.length merge.xm_slots) Fun.id)
+  List.find_opt (fun s -> edge_of merge s 0 = first) (List.init (Array.length merge.slots) Fun.id)
 
 (* Data qubit [i] of slot [s]. *)
 let data t s i =
-  let port = Expand_operands.is_port t.merge.xm_slots.(s).xs_factor in
+  let port = Expand_operands.is_port t.merge.slots.(s).factor in
   (if port then "A:" else "D:") ^ Names.index [] (Add (List.assoc "dbase" t.operands.(s), Lit i))
 
 let operands_of_call ~what sub name args : Names.substitution =
@@ -42,7 +41,7 @@ let operands_of_call ~what sub name args : Names.substitution =
   with Invalid_argument _ -> mismatch "%s: a call of `%s` with the wrong number of operands" what name
 
 (* The calls of one round, by slot. *)
-let calls_of ~what (merge : ext_merge) (rounds : prog) =
+let calls_of ~what (merge : merge) =
   let calls = Hashtbl.create 8 in
   let rec find sub (p : prog) =
     match p with
@@ -57,23 +56,21 @@ let calls_of ~what (merge : ext_merge) (rounds : prog) =
               name)
     | _ -> ()
   in
-  find [] rounds;
+  find [] merge.extraction;
   calls
 
-let of_emitted (emitted : ext_emitted) : t =
-  let what = Printf.sprintf "%s: the merge `%s`" emitted.xe_unit emitted.xe_name in
-  let merge = emitted.xe_merge in
-  let slots = Array.length merge.xm_slots in
-  let calls = calls_of ~what merge emitted.xe_rounds in
+let of_merge (merge : merge) : t =
+  let what = Printf.sprintf "%s: the merge `%s`" merge.of_unit merge.name in
+  let slots = Array.length merge.slots in
+  let calls = calls_of ~what merge in
   if Hashtbl.length calls <> slots then
     mismatch "%s: %d of its %d slots are called in a round" what (Hashtbl.length calls) slots;
   let operands =
     Array.mapi
-      (fun s (slot : ext_slot) ->
+      (fun s (slot : slot) ->
         let name, operands = Hashtbl.find calls s in
-        if name <> slot.xs_unit then
-          mismatch "%s: slot %d calls `%s`, its unit is `%s`" what s name slot.xs_unit;
+        if name <> slot.round then mismatch "%s: slot %d calls `%s`, its unit is `%s`" what s name slot.round;
         operands)
-      merge.xm_slots
+      merge.slots
   in
-  { emitted; what; merge; extractor = merge.xm_ext; operands; run = (if slots <= 4 then slots else 3) }
+  { what; merge; extractor = merge.extractor; operands; run = (if slots <= 4 then slots else 3) }
