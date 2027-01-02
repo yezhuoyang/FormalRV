@@ -195,4 +195,4 @@ let set_prover_options (opts : string list) =
   Presence_bounds.presence_cap := List.mem "presence-cap" opts;
   Serial_loops.empty_ranges := List.mem "empty-ranges" opts;
   Sysc_prove.atom_bounds_checks := List.mem "atom-bounds" opts;
-  Work_demand.census_forms := List.mem "census-forms" opts
+  Demand_terms.census_forms := List.mem "census-forms" opts

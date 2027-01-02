@@ -75,7 +75,7 @@ let rec simp_presence (e : idx) : idx =
     | e -> e)
 
 (* The same rules at every depth, in a sum's bound and body and under a quotient, a remainder, a
-   power and a table index too, each shared node once (`Work_demand.census_form`).  Pinnacle's
+   power and a table index too, each shared node once (`Demand_terms.census_form`).  Pinnacle's
    listing writes a bit-count presence p = 1 - (1 - y) of pnLoop1's census as
    1 - ((p - 1) + (1 - (1 - (1 - y)))), which is p again.  A node is matched as rewritten, not
    folded (one fold at the end: folding each node walks its DAG again), and a node whose
