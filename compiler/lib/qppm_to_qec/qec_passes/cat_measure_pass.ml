@@ -20,7 +20,9 @@
    plus numbers (two wires that move apart with a loop index, a wire chosen by a condition) is
    written out trip by trip instead: one arm for each assignment of the binders of the loops around
    it that its factors name (`Local_plan.loops_around`), when their bounds are numbers and they have
-   at most [trip_arms] trips together. The output declares, for each catalog declaration, the rows
+   at most [trip_arms] trips together. Where two blocks of one family may be one block at some trips
+   (`Mem[0]` and `Mem[(k + 1)/2]` at k = 0), the arm is written twice: on one block for those trips, and
+   on two for the others. The output declares, for each catalog declaration, the rows
    its statements use.
 
    Relays (decision D1 B): a product on two data blocks and a third is measured
@@ -61,15 +63,14 @@ let band lo width = Local_plan.band lo (Lit width)
 (* A factor as an arm sees it: its block and its literal logical qubit. *)
 type placed = { factor : lfactor; block : string * idx; at : int }
 
-(* How a product's logical qubits depend on the point: not at all, through the residue of one
-   wire [base] modulo the wires a block [n] of its family, through the trips of the loops around
-   it (a placement for each assignment of the binders its factors name), or through the residues
-   of several independent wires together (a placement for each, with the equations that select it). *)
-type shape =
-  | Fixed of placed list
-  | Residues of idx * int * (int -> placed list)
-  | Trips of ((string * int) list * placed list) list
-  | Cases of ((idx * int) list * placed list) list
+(* A placement of a product for a part of its points, with the equations that select them: an index and its
+   value each. *)
+type case = (idx * int) list * placed list
+
+(* How a product's logical qubits depend on the point: not at all, or through the residues of its wires modulo
+   the wires a block of their family, or through the trips of the loops around it (a case for each assignment of
+   the binders its factors name). *)
+type shape = Fixed of placed list | Cases of case list
 
 (* At most this many arms for a product placed trip by trip. *)
 let trip_arms = 64
@@ -77,7 +78,7 @@ let trip_arms = 64
 (* The product placed at each trip of the loops around it (`Local_plan.loops_around`) whose binders
    its factors name, when those loops have literal bounds, at most [trip_arms] trips together, and
    every factor's block and logical qubit is a number at each; [None] otherwise. *)
-let by_trips (target : ltarget) : ((string * int) list * placed list) list option =
+let by_trips (target : ltarget) : case list option =
   try
     let named =
       List.filter
@@ -110,7 +111,11 @@ let by_trips (target : ltarget) : ((string * int) list * placed list) list optio
         in
         let cases = List.map (fun env -> (env, List.map (place env) target)) (assignments ranges) in
         if List.exists (fun (_, ps) -> List.mem None ps) cases then None
-        else Some (List.map (fun (env, ps) -> (env, List.filter_map Fun.id ps)) cases)
+        else
+          Some
+            (List.map
+               (fun (env, ps) -> (List.map (fun (v, k) -> (Var v, k)) env, List.filter_map Fun.id ps))
+               cases)
   with Refused _ -> None
 
 (* An index as an affine form: its constant and the coefficients of its names, subtraction read as
@@ -161,6 +166,46 @@ let difference (a : idx) (b : idx) : int option =
 let blocks_of placed =
   List.fold_left (fun acc x -> if List.mem x.block acc then acc else acc @ [ x.block ]) [] placed
 
+(* The case with every two blocks of one family told apart. Two such blocks may be one block at some of its points
+   (the square step's operands at si and 2·si, apart only for si >= 4): unless the facts order them, the case is
+   split, one arm where they are one block (the factors of the second on the first's, one statement) and one where
+   they differ. *)
+let rec told_apart ((equations, placed) : case) : case list =
+  let known = List.filter_map (function Mod (x, Lit n), r -> Some (x, n, r) | _ -> None) equations in
+  let le x y =
+    try Code_layout.prove_le ~hyps:!Code_layout.facts ~monus:true ~finite:true ~quotients:true x y
+    with Refused _ -> false
+  in
+  let before x y = le (Add (x, Lit 1)) y || Residue_order.below ~le known x y in
+  let differ x y =
+    List.mem (idx_equal x y, 0) equations || List.mem (idx_equal y x, 0) equations || before x y || before y x
+  in
+  let rec ambiguous = function
+    | [] -> None
+    | (fa, pa) :: rest -> (
+        match List.find_opt (fun (fb, pb) -> fa = fb && not (differ pa pb)) rest with
+        | Some (_, pb) -> Some (fa, pa, pb)
+        | None -> ambiguous rest)
+  in
+  match ambiguous (blocks_of placed) with
+  | None -> [ (equations, placed) ]
+  | Some (fam, pa, pb) ->
+      let same = idx_equal pa pb in
+      let one =
+        List.map
+          (fun x ->
+            if x.block = (fam, pb) then { x with factor = { x.factor with patch = pa }; block = (fam, pa) }
+            else x)
+          placed
+      in
+      (* one block with two factors on one qubit is two equal wires, which a product's distinct factors exclude:
+         that assignment has no such trip *)
+      let collides =
+        List.exists (fun x -> List.exists (fun y -> x != y && x.block = y.block && x.at = y.at) one) one
+      in
+      (if collides then [] else told_apart (equations @ [ (same, 1) ], one))
+      @ told_apart (equations @ [ (same, 0) ], placed)
+
 let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shape =
   let literal (f : lfactor) = match fold_ f.logical with Lit j -> Some j | _ -> None in
   (* a data wire's place (`Code_layout.place`): logical qubit `s + e mod n` of block `e / n`, n the
@@ -181,6 +226,15 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
   List.iter
     (fun (f : lfactor) -> if f.lsel <> None then refuse "%s: a factor under a record selector" where)
     target;
+  (* the factor on wire base + c where base mod n = j, [at] = j + c *)
+  let on_residue (f : lfactor) ~base ~n ~slot at =
+    let q = Integers.floor_div at n in
+    let patch =
+      fold_ (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (-q)))
+    in
+    let at = slot + at - (q * n) in
+    { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }
+  in
   let by_residues (first : lfactor) =
     let base, n, _ = wire first in
     (* the other wires, as the base plus a number, each with its slot *)
@@ -201,23 +255,16 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
               | None -> refuse "%s: the wires `%s` and `%s` do not differ by a number" where (pp base) (pp e)))
         target
     in
-    Residues
-      ( base,
-        n,
-        fun j ->
-          List.map
-            (fun ((f : lfactor), o) ->
-              match o with
-              | `At at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
-              | `Off (c, s) ->
-                  let q = Integers.floor_div (j + c) n in
-                  let at = s + j + c - (q * n) in
-                  let patch =
-                    fold_
-                      (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (-q)))
-                  in
-                  { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at })
-            offsets )
+    let place j ((f : lfactor), o) =
+      match o with
+      | `At at -> { factor = f; block = (f.lfam, fold_ f.patch); at }
+      | `Off (c, s) -> on_residue f ~base ~n ~slot:s (j + c)
+    in
+    List.filter_map
+      (fun j ->
+        if Residue_order.possible base n j then Some ([ (Mod (base, Lit n), j) ], List.map (place j) offsets)
+        else None)
+      (List.init n Fun.id)
   in
   (* by the residues of independent wires together: the factors whose wires differ by a number are a
      class, placed by the residue of its first wire; at most [trip_arms] combinations *)
@@ -247,11 +294,12 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
       else
         let rec assignments = function
           | [] -> [ [] ]
-          | (_, n, _, _) :: rest ->
-              List.concat_map (fun js -> List.init n (fun j -> j :: js)) (assignments rest)
+          | (base, n, _, _) :: rest ->
+              let residues = List.filter (Residue_order.possible base n) (List.init n Fun.id) in
+              List.concat_map (fun js -> List.map (fun j -> j :: js) residues) (assignments rest)
         in
         Some
-          (List.concat_map
+          (List.map
              (fun js ->
                let chosen = List.combine classes js in
                let place (f : lfactor) =
@@ -261,78 +309,32 @@ let shape_of ~(where : string) ~(k_of : string -> int) (target : ltarget) : shap
                      let (base, n, _, members), j =
                        List.find (fun ((_, _, _, ms), _) -> List.exists (fun (g, _, _) -> g == f) ms) chosen
                      in
-                     let _, c, s = List.find (fun (g, _, _) -> g == f) members in
-                     let q = Integers.floor_div (j + c) n in
-                     let at = s + j + c - (q * n) in
-                     let patch =
-                       fold_
-                         (if q >= 0 then Add (Div (base, Lit n), Lit q) else Sub (Div (base, Lit n), Lit (-q)))
-                     in
-                     { factor = { f with patch; logical = Lit at }; block = (f.lfam, patch); at }
+                     let _, c, slot = List.find (fun (g, _, _) -> g == f) members in
+                     on_residue f ~base ~n ~slot (j + c)
                in
-               let equations = List.map (fun ((base, n, _, _), j) -> (Mod (base, Lit n), j)) chosen in
-               let placed = List.map place target in
-               (* two blocks of one family over independent wires may be one block at some trips (the
-               square step's operands at si and 2·si, apart only for si >= 4): unless the facts
-               order them, the case is split, one arm where they are one block (the factors of the
-               second on the first's, one statement) and one where they differ *)
-               let rec ambiguous = function
-                 | [] -> None
-                 | (fa, pa) :: rest -> (
-                     let before x y =
-                       try
-                         Code_layout.prove_le ~hyps:!Code_layout.facts ~monus:true ~finite:true
-                           ~quotients:true
-                           (Add (x, Lit 1))
-                           y
-                       with Refused _ -> false
-                     in
-                     match
-                       List.find_opt
-                         (fun (fb, pb) -> fa = fb && pa <> pb && not (before pa pb || before pb pa))
-                         rest
-                     with
-                     | Some (_, pb) -> Some (fa, pa, pb)
-                     | None -> ambiguous rest)
-               in
-               match ambiguous (blocks_of placed) with
-               | None -> [ (equations, placed) ]
-               | Some (fam, pa, pb) ->
-                   let same = idx_equal pa pb in
-                   let one =
-                     List.map
-                       (fun x ->
-                         if x.block = (fam, pb) then
-                           { x with factor = { x.factor with patch = pa }; block = (fam, pa) }
-                         else x)
-                       placed
-                   in
-                   (* one block with two factors on one qubit is two equal wires, which a product's distinct
-                   factors exclude: that assignment has no such trip *)
-                   let collides =
-                     List.exists
-                       (fun x -> List.exists (fun y -> x != y && x.block = y.block && x.at = y.at) one)
-                       one
-                   in
-                   (if collides then [] else [ (equations @ [ (same, 1) ], one) ])
-                   @ [ (equations @ [ (same, 0) ], placed) ])
+               (List.map (fun ((base, n, _, _), j) -> (Mod (base, Lit n), j)) chosen, List.map place target))
              (assignments classes))
     with Failure _ -> None
   in
   match List.find_opt (fun f -> literal f = None) target with
-  | None ->
-      Fixed
-        (List.map
-           (fun f -> { factor = f; block = (f.lfam, fold_ f.patch); at = Option.get (literal f) })
-           target)
-  | Some first -> (
+  | None -> (
+      let placed =
+        List.map
+          (fun f -> { factor = f; block = (f.lfam, fold_ f.patch); at = Option.get (literal f) })
+          target
+      in
+      match told_apart ([], placed) with [ ([], placed) ] -> Fixed placed | cases -> Cases cases)
+  | Some first ->
       (* by residues of one wire where the others are that wire plus numbers; else trip by trip; else
          by the residues of the independent wires together *)
-      try by_residues first
-      with Failure _ as refusal -> (
-        match by_trips target with
-        | Some cases -> Trips cases
-        | None -> ( match by_classes () with Some cases -> Cases cases | None -> raise refusal)))
+      let cases =
+        try by_residues first
+        with Failure _ as refusal -> (
+          match by_trips target with
+          | Some cases -> cases
+          | None -> ( match by_classes () with Some cases -> cases | None -> raise refusal))
+      in
+      Cases (List.concat_map told_apart cases)
 
 (* One statement of an arm: its placed factors, their blocks, the declarations of the blocks' codes,
    whether stitched, and the room it declares. *)
@@ -503,12 +505,6 @@ let lowerer ?(holes = fun (_ : string) -> ([] : int list))
       let arms =
         match shape with
         | Fixed placed -> [ (None, arm_of placed) ]
-        | Residues (base, n, at) ->
-            List.init n (fun j -> (Some (j, [ (Mod (base, Lit n), j) ]), arm_of (at j)))
-        | Trips cases ->
-            List.mapi
-              (fun j (env, placed) -> (Some (j, List.map (fun (v, k) -> (Var v, k)) env), arm_of placed))
-              cases
         | Cases cases -> List.mapi (fun j (equations, placed) -> (Some (j, equations), arm_of placed)) cases
       in
       (* the records of an arm: the outcome's statement first, then a relay's copy, preparation and

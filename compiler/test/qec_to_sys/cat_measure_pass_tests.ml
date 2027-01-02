@@ -18,7 +18,10 @@
       measurement under it a cat-state measurement via the frame; both lowerings are the source at
       the logical level.
    7. Trip arms: a product whose two wires move apart with a loop index is placed at each trip; a
-      wire written with an exact quotient is the other wire plus a number. *)
+      wire written with an exact quotient is the other wire plus a number.
+   8. Blocks told apart: for random products of two wires of a loop, the output run with numbers measures the
+      source's product once at each trip, on one block or on two different ones, and the staged compiler
+      expands it. *)
 open Formalrv_compile
 
 let fails = ref 0
@@ -683,6 +686,102 @@ let two_classes () =
         && count text "Six LogicDataMerged0Cat1Arm1 = catmeasure" = 1
         && count text "Six LogicDataMerged0Cat1Arm3 = catmeasure" = 1)
 
+(* ---- 8. blocks told apart ---- *)
+
+(* The cat-state measurements of a lowered program in the order they run, each as its blocks and its wires. *)
+let measured (file : Qec_ast.qec_file) : (int list * int list) list =
+  let out = ref [] in
+  let rec run env = function
+    | Qec_ast.Stmt (Qec_ast.CatMeasure c) ->
+        let value = Prog_ast.eval_e env in
+        let wire (f : Qec_ast.lfactor) = (2 * value f.patch) + value f.logical in
+        let blocks = List.map (fun (_, patch) -> value patch) c.cmblocks in
+        out := (blocks, List.map wire (List.concat c.cmproducts)) :: !out
+    | Qec_ast.Seq (a, b) ->
+        run env a;
+        run env b
+    | Qec_ast.ForRange (v, lo, hi, body) ->
+        for i = Prog_ast.eval_e env lo to Prog_ast.eval_e env hi - 1 do
+          run ((v, i) :: env) body
+        done
+    | Qec_ast.Call (name, args) ->
+        let g = List.find (fun g -> g.Qec_ast.gname = name) file.gadgets in
+        run
+          (List.combine
+             (List.map (function Qec_ast.FIdx v | Qec_ast.FFam (v, _, _) -> v) g.Qec_ast.gformals)
+             (List.map (Prog_ast.eval_e env) args))
+          g.gbody
+    | _ -> ()
+  in
+  run [] file.body;
+  List.rev !out
+
+(* The product of wires a·k + b and c·k + d for k < n: in the program itself, where a wire may be a number, or in
+   a gadget, where n is an argument and every wire is counted from the register's base. *)
+let told_apart_case ~in_gadget (letter, (a, b), (c, d), n) =
+  let loop bound =
+    [
+      Printf.sprintf "  for 0 <= k < %s:" bound;
+      Printf.sprintf "    measure %s q[%d·k + %d] %s q[%d·k + %d] -> c[k]" letter a b letter c d;
+    ]
+  in
+  let source body =
+    String.concat "\n"
+      ((if in_gadget then "gadget pair(n):" :: loop "n" else []) @ [ "program[q: 24, c: 8]:" ] @ body @ [ "" ])
+  in
+  let body = if in_gadget then [ Printf.sprintf "  pair(%d)" n ] else loop (string_of_int n) in
+  let layout_text = "Mem SixTwoTwo d=2 wires=[0, 24)\n" in
+  match lower_with ~layout_text ~source body with
+  | Error m -> Error m
+  | Ok (r, _) -> (
+      let text = Qec_print.render (Qec_families.carry_obligations r.Rules1.file).Qec_families.file in
+      let file = Qec_text_input.parse text in
+      let want = List.init n (fun k -> List.sort compare [ (a * k) + b; (c * k) + d ]) in
+      let got = measured file in
+      if List.map (fun (_, wires) -> List.sort compare wires) got <> want then Error "other products"
+      else if
+        List.exists
+          (fun (blocks, wires) ->
+            List.sort compare blocks <> List.sort_uniq compare (List.map (fun w -> w / 2) wires))
+          got
+      then Error "a product on other blocks"
+      else
+        let machine = Sysc_machine.of_text machine_text in
+        Sysc.reset_pass_state ();
+        match
+          Sysc_expand.expand_file ~code:(List.hd file.codes) ~machine ~data_family:"Mem"
+            ~data_blocks:(Gexpr.Lit 12) file
+        with
+        | _ -> Ok text
+        | exception Failure m -> Error m)
+
+let told_apart () =
+  (match told_apart_case ~in_gadget:false ("Z", (0, 0), (1, 1), 4) with
+  | Error m -> check ("blocks told apart: wires 0 and k + 1 (" ^ m ^ ")") false
+  | Ok text ->
+      check "blocks told apart: wires 0 and k + 1 have an arm for the trip where they share a block"
+        (count text "= catmeasure" = 3 && has text "Z[Mem[0][0]] Z[Mem[0][1]] on Mem[0] with"));
+  let random = Random.State.make [| 20270102 |] in
+  let below = Random.State.int random in
+  let rec case () =
+    let a, b, c, d, n = (below 4, below 7, below 4, below 7, 1 + below 5) in
+    if List.exists (fun k -> (a * k) + b = (c * k) + d) (List.init n Fun.id) then case ()
+    else ((if below 2 = 0 then "X" else "Z"), (a, b), (c, d), n)
+  in
+  let failed = ref [] in
+  for _ = 1 to 300 do
+    let ((letter, (a, b), (c, d), n) as case) = case () in
+    List.iter
+      (fun in_gadget ->
+        match told_apart_case ~in_gadget case with
+        | Ok _ -> ()
+        | Error m ->
+            failed := Printf.sprintf "%s on %d·k + %d and %d·k + %d, k < %d: %s" letter a b c d n m :: !failed)
+      [ false; true ]
+  done;
+  List.iter print_endline !failed;
+  check "blocks told apart: 300 random products are measured once a trip, on their own blocks" (!failed = [])
+
 let () =
   (match lower [ "  measure Z q[0] Z q[1] -> c[0]"; "  measure X q[1] X q[2] -> c[1]"; "  sweep(3, 2)" ] with
   | Error m -> check ("the program is lowered (" ^ m ^ ")") false
@@ -748,6 +847,7 @@ let () =
   trip_arms ();
   quotient_wires ();
   two_classes ();
+  told_apart ();
   if !fails > 0 then (
     Printf.printf "%d FAILED\n" !fails;
     exit 1)

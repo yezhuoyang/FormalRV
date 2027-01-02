@@ -3,7 +3,7 @@
   ancilla_prepare_tests bit_slots boundary_contacts c2_recycle c4_routes c5_at_point c6_at_point c6_forms
   call_halves call_ranges case_windows cat_gates cat_labels cat_measure cat_measure_pass_tests
   checked_once classical_memory_fields clone_injective compact_layout_tests contact_rounds copied_patch
-  decode_batch_tests decoder_latency_tests derive_checks distance_loops exact_quotients extractor_merge
+  decode_batch_tests decoder_latency_tests derive_checks distance_loops distinct_blocks_tests exact_quotients extractor_merge
   factory_rate_forms factory_supply fan_ladder_arms family_range fan_literals frame_order frame_records frame_widths
   guard_after_read guard_cuts guard_windows guarded_parity heavy_route hook_order k6_widths kept_scope_cases
   keep_monus l2_at_point late_prep level_clocks listing_mutant_tests literal_members logical_readout loop_pitch lp_window_orders lp_window_unions
