@@ -42,7 +42,7 @@ let extract file args =
 let refuses label f =
   match f () with
   | _ -> failwith ("map-inline: did not refuse " ^ label)
-  | exception Map_inline.Refused _ -> ()
+  | exception Entry_plan.Refused _ -> ()
 
 let () =
   (* Exact existing foldE shapes, including deliberately opaque constructors.
@@ -299,7 +299,7 @@ let () =
     { empty_prog_file with fparams = [ "fixed" ]; fgadgets = [ leaf; tree; outer ]; fprograms = [ program ] }
   in
   let plan n =
-    Map_inline.
+    Entry_plan.
       { entry = "entry"; bindings = [ ("fixed", n) ]; inline = [ "outer" ]; ranked = [ ("tree", "d", 10) ] }
   in
   let requirements n = Requires.of_qppm_text (Printf.sprintf "spec entry:\n  requires fixed = %d\n" n) in
