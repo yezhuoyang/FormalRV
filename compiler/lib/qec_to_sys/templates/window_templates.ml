@@ -5,7 +5,7 @@ open Fragment_simulation
 
 (* A surgery window's rows, as emitted (Extract_windows.extract_window): each row's circuit, simulated
    alone with every qubit but its check qubit carrying data, measures exactly its signed row (the
-   data of the bound blocks and the window band; mixed letters take `check_circuit`'s general
+   data of the bound blocks and the window band; mixed letters take `Check_circuit`'s general
    path).  Returns the rows checked.  The rows are prepared in order (their names evaluated), then
    simulated and compared in parallel (Work_pool); the first row that fails, in order, fails the check. *)
 (* `layered-windows`: the rows' circuits read from the round unit's body as emitted (its group of
@@ -56,9 +56,9 @@ let window_rows_of_body (c : Window_slots.window_cert) (body : prog) : prog arra
                   if cl' <> cl || cl = 'O' then
                     List.iter
                       (fun r' -> if r' <> r then Hashtbl.replace before (r', r) ())
-                      (Option.value ~default:[] (Hashtbl.find_opt seen (k, cl'))))
+                      (Table_lists.find seen (k, cl')))
                 [ 'X'; 'Y'; 'Z'; 'O' ];
-              let l = Option.value ~default:[] (Hashtbl.find_opt seen (k, cl)) in
+              let l = Table_lists.find seen (k, cl) in
               if not (List.mem r l) then Hashtbl.replace seen (k, cl) (r :: l))
             qs cls;
           per.(r) <- it :: per.(r)

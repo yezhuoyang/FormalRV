@@ -188,7 +188,7 @@ let check_frames lp (plan : Walk_costs.execution_plan) =
               (fun j ->
                 let _, l, h = range_of lp j and (e : frame_use) = Hashtbl.find before j in
                 if l < hi && lo < h && (e.write || (kind = 3 && u.write)) then Some (j, e) else None)
-              (Option.value ~default:[] (Hashtbl.find_opt ranges key))
+              (Formalrv_compile.Table_lists.find ranges key)
         | _ -> None
       in
       let use (id, (u : frame_use)) =
@@ -218,7 +218,7 @@ let check_frames lp (plan : Walk_costs.execution_plan) =
                   Hashtbl.add before id u;
                   if kind <> k_marks then begin
                     let key, _, _ = range_of lp id in
-                    Hashtbl.replace ranges key (id :: Option.value ~default:[] (Hashtbl.find_opt ranges key))
+                    Formalrv_compile.Table_lists.add ranges key id
                   end)
           !since;
         since := [];

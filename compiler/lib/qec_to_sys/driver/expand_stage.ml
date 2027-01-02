@@ -11,7 +11,7 @@ let units ({ code; machine; families; adm; f; _ } : t) : unit_ list =
           ~data_blocks:adm.Sysc_admit.data_blocks f)
   in
   (* the word walks of synthesized rotations, after every item is expanded *)
-  Expand_premise.lower_premise_calls ~code ~units:(Sysc_expand.walk_units f @ ex.Sysc_expand.units)
+  Premise_calls.lower ~code (Sysc_expand.walk_units f @ ex.Sysc_expand.units)
 
 (* C2: the emitted templates against the declared code. *)
 let check ({ code; _ } : t) (units : unit_ list) : Merge_checks.report =

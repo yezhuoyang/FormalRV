@@ -35,7 +35,7 @@ let templates ({ code; families; f; _ } : t) (c2 : Merge_checks.report) : string
        !Window_templates.window_rows
        (List.length !Window_slots.window_certs)
     ^
-    if !Expand_extractor.extractor_certs = [] then ""
+    if !Extractor_records.certificates = [] then ""
     else
       Printf.sprintf
         "\n\
@@ -43,7 +43,7 @@ let templates ({ code; families; f; _ } : t) (c2 : Merge_checks.report) : string
          guards read; %d merges measured through an extractor run as emitted at four patterns of their \
          source cells%s: the outcome is the product, every other logical and every check is kept"
         !Extractor_templates.extractor_rows
-        (List.length !Expand_extractor.extractor_certs)
+        (List.length !Extractor_records.certificates)
         !Extractor_templates.extractor_merges
         (if !Extractor_templates.extractor_first_slots = 0 then ""
          else

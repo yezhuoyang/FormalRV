@@ -46,7 +46,7 @@ let track_load { held_at; carried; _ } o held_load t =
           Hashtbl.remove held_at (fold b)
       | None -> (
           (* a block of the segment's start: its load from here on *)
-          match (lit n, !patch_maintenance) with
+          match (literal n, !patch_maintenance) with
           | Some k, Some (block, load) when !carried > 0 ->
               let blocks = min !carried ((k + block - 1) / block) in
               open_load (Array.map (fun v -> v * blocks) load) t (-1);
@@ -56,7 +56,7 @@ let track_load { held_at; carried; _ } o held_load t =
 
 let place_op ({ scope; routes; finish; infos; _ } as segment) (o, f) =
   let { ctx; budget; base; live; _ } = scope in
-  let dur = match lit f.dur with Some d -> d | None -> assert false in
+  let dur = match literal f.dur with Some d -> d | None -> assert false in
   let acc = accesses ctx o in
   let license = match o with G2 (_, a, b) -> Route_licences.license routes a b | _ -> None in
   let invalidates = match o with Route _ | ReqA _ | RelA _ | Magic _ -> true | _ -> false in
@@ -91,7 +91,7 @@ let place_op ({ scope; routes; finish; infos; _ } as segment) (o, f) =
   let held_load =
     match (o, !patch_maintenance) with
     | ReqA (_, n, true), Some (block, load) when !patch_loads ->
-        Option.map (fun k -> Array.map (fun v -> v * ((k + block - 1) / block)) load) (lit n)
+        Option.map (fun k -> Array.map (fun v -> v * ((k + block - 1) / block)) load) (literal n)
     | _ -> None
   in
   let earliest = match held_load with Some l -> place_holding ctx d l earliest dur | None -> earliest in
@@ -193,7 +193,7 @@ type placement = {
 }
 
 let item_span = function
-  | SOp (_, f) -> ( match lit f.dur with Some d -> d | None -> 0)
+  | SOp (_, f) -> ( match literal f.dur with Some d -> d | None -> 0)
   | SCall pk -> pk.pspan
   | SLoop lp -> lp.lspan
 

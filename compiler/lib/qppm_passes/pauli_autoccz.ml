@@ -20,10 +20,8 @@ let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -
 (* A rotation helper: its axis on its formals, and its direction. *)
 type helper = { formals : string list; axis : pfactor list; sign : int }
 
-let lit_of = function Lit n -> Some n | _ -> None
-
 let helper_of (g : gadget) : helper option =
-  let anc0 (f : pfactor) k = f.reg = Anc && f.kind = k && lit_of f.qubit = Some 0 in
+  let anc0 (f : pfactor) k = f.reg = Anc && f.kind = k && as_literal f.qubit = Some 0 in
   match list_of g.gbody with
   | [
    PrepMagic (YPlus, _);
@@ -229,16 +227,7 @@ let rewrite_file (f : qppm_file) : qppm_file * int =
         | _ -> None
     in
     go 7 items []
-  and inner = function
-    | ForRange (v, a, b, p) -> ForRange (v, a, b, walk p)
-    | ForRangeH (v, a, b, p) -> ForRangeH (v, a, b, walk p)
-    | ForRangeDown (v, a, p) -> ForRangeDown (v, a, walk p)
-    | Ite (g, a, b) -> Ite (g, walk a, walk b)
-    | Cond (s, p) -> Cond (s, walk p)
-    | CondNot (s, p) -> CondNot (s, walk p)
-    | Embed (e, p) -> Embed (e, walk p)
-    | x -> x
-  in
+  and inner = function p -> map_bodies walk p in
   let gadgets = List.map (fun (g : gadget) -> { g with gbody = walk g.gbody }) f.gadgets in
   let prog_body = Option.map walk f.prog_body in
   let added = List.map (fun m -> { gname = m.name; gparams = m.params; gbody = m.body }) !made in

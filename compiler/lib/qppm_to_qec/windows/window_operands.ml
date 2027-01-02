@@ -48,7 +48,8 @@ let stmt_info ~(wire : lfactor -> idx option) (s : stmt) : ((reg * band) list * 
         ( bands
           @ List.filter_map
               (fun (fam, e) ->
-                if fam = "LogicalAncilla" then Some (RLanc, { lo = e; hi = fold_ (Add (e, Lit 1)) }) else None)
+                if fam = "LogicalAncilla" then Some (RLanc, { lo = e; hi = folded (Add (e, Lit 1)) })
+                else None)
               o,
           o ))
       ops
@@ -118,10 +119,8 @@ let rec rewrite_reads (old : band -> bool) next depth (p : prog) : prog =
         | s -> s
       in
       Stmt (map_factor_sels selectors s)
-  | Seq (a, b) -> Seq (rewrite_reads old next depth a, rewrite_reads old next depth b)
-  | ForRange (x, l, h, b) -> ForRange (x, l, h, rewrite_reads old next depth b)
   | Guard (ss, b) -> Guard (List.map (rewrite_sel old next depth) ss, rewrite_reads old next depth b)
-  | p -> p
+  | p -> map_bodies (rewrite_reads old next depth) p
 
 let rec flatten (p : prog) : prog list =
   match p with Seq (a, b) -> flatten a @ flatten b | Skip -> [] | p -> [ p ]
@@ -138,8 +137,8 @@ exception Unsupported
    that stays serial is its last two record bits) *)
 exception Unselectable
 
-let sb env (b : band) = { lo = fold_ (subst_idx env b.lo); hi = fold_ (subst_idx env b.hi) }
-let si env e = fold_ (subst_idx env e)
+let sb env (b : band) = { lo = folded (subst_idx env b.lo); hi = folded (subst_idx env b.hi) }
+let si env e = folded (subst_idx env e)
 
 let rec ssel env = function
   | SelBits (r, b, d) -> SelBits (r, sb env b, d)

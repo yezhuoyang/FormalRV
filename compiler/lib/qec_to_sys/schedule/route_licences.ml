@@ -57,10 +57,10 @@ let register t r (acc : access list) =
       (match x.sp.Linear_terms.len with
       | Some n when n <= 4096 ->
           for o = x.sp.Linear_terms.lo to x.sp.Linear_terms.lo + n - 1 do
-            Hashtbl.replace cells o (r :: Option.value ~default:[] (Hashtbl.find_opt cells o))
+            Table_lists.add cells o r
           done
-      | _ -> Hashtbl.replace cells min_int (r :: Option.value ~default:[] (Hashtbl.find_opt cells min_int)));
-      let sigs = Option.value ~default:[] (Hashtbl.find_opt t.signatures r) in
+      | _ -> Table_lists.add cells min_int r);
+      let sigs = Table_lists.find t.signatures r in
       if not (List.mem key sigs) then Hashtbl.replace t.signatures r (key :: sigs))
     acc
 
@@ -88,10 +88,9 @@ let credit t r fin =
       (fun ((space, sg) as key) ->
         if fin > Option.value ~default:0 (Hashtbl.find_opt t.signature_last key) then begin
           Hashtbl.replace t.signature_last key fin;
-          Hashtbl.replace t.space_top space
-            (bump (Option.value ~default:[] (Hashtbl.find_opt t.space_top space)) sg fin)
+          Hashtbl.replace t.space_top space (bump (Table_lists.find t.space_top space) sg fin)
         end)
-      (Option.value ~default:[] (Hashtbl.find_opt t.signatures r))
+      (Table_lists.find t.signatures r)
   end
 
 (* the latest end of a gate licensed by a route this access may touch *)
@@ -116,7 +115,7 @@ let bound t (x : access) =
               then m
               else e)
           t.extent 0
-    | _ -> other_max (Option.value ~default:[] (Hashtbl.find_opt t.space_top space)) sg
+    | _ -> other_max (Table_lists.find t.space_top space) sg
   in
   let whole = Option.value ~default:0 (Hashtbl.find_opt t.signature_last (space, sg)) in
   let same =
@@ -126,11 +125,7 @@ let bound t (x : access) =
         match x.sp.Linear_terms.len with
         | Some n when n <= 4096 ->
             let m = ref 0 in
-            let look o =
-              List.iter
-                (fun r -> m := max !m (last_gate t r))
-                (Option.value ~default:[] (Hashtbl.find_opt cells o))
-            in
+            let look o = List.iter (fun r -> m := max !m (last_gate t r)) (Table_lists.find cells o) in
             for o = x.sp.Linear_terms.lo to x.sp.Linear_terms.lo + n - 1 do
               look o
             done;

@@ -126,7 +126,7 @@ let walk_line ?(local = fun (_ : qubit) (_ : int option) -> false) ?(on_exempt =
     List.iter
       (fun k ->
         Hashtbl.replace members k ();
-        Hashtbl.replace by_key k (id :: Option.value ~default:[] (Hashtbl.find_opt by_key k)))
+        Table_lists.add by_key k id)
       keys;
     Hashtbl.replace routes id (ready, members)
   in

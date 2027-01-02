@@ -59,7 +59,7 @@ type item = SOp of op * facts | SCall of packed | SLoop of lpacked
    its windows (the VM refuses a window that starts before its frame) *)
 let lead_of (f : facts) : int =
   match f.kind with
-  | S.DecodeSyndromeStreamed (_, _, w) -> ( match lit w with Some x when x > 0 -> x | _ -> 0)
+  | S.DecodeSyndromeStreamed (_, _, w) -> ( match literal w with Some x when x > 0 -> x | _ -> 0)
   | _ -> 0
 
 let item_lead (it : item) : int =
@@ -169,12 +169,19 @@ let item_printed (it : item) (d : int array) : int array =
    change of a list of items placed at (start, duration).  None: a size that is not a literal. *)
 let item_patch (it : item) (dur : int) : (int * int) option =
   match it with
-  | SOp (ReqA (_, n, true), _) -> Option.map (fun k -> (k, 0)) (lit n)
-  | SOp (RelA (_, n, true), _) -> Option.map (fun k -> (-k, 0)) (lit n)
+  | SOp (ReqA (_, n, true), _) -> Option.map (fun k -> (k, 0)) (literal n)
+  | SOp (RelA (_, n, true), _) -> Option.map (fun k -> (-k, 0)) (literal n)
   | SOp _ -> Some (0, 0)
   | (SCall _ | SLoop _) when dur = 0 -> Some (0, 0)
   | SCall pk -> Option.map (fun k -> (k, -k)) (Option.join (Hashtbl.find_opt printed_patch_peaks pk.pname))
   | SLoop lp -> Option.map (fun k -> (k, -k)) lp.lpatch
+
+(* The last and the highest level reached, from 0, by changes (time, amount); those of one instant falls first *)
+let levels (changes : (int * int) list) : int * int =
+  let in_order (t, a) (u, b) = if t <> u then Int.compare t u else Int.compare a b in
+  List.fold_left
+    (fun (level, peak) (_, change) -> (level + change, max peak (level + change)))
+    (0, 0) (List.sort in_order changes)
 
 let patch_sweep (xs : (item * int * int) list) : (int * int) option =
   let ev =
@@ -188,14 +195,8 @@ let patch_sweep (xs : (item * int * int) list) : (int * int) option =
   in
   Option.map
     (fun ev ->
-      let l, m =
-        List.fold_left
-          (fun (l, m) (_, x) ->
-            let l = l + x in
-            (l, max m l))
-          (0, 0) (List.sort compare ev)
-      in
-      (m, l))
+      let level, peak = levels ev in
+      (peak, level))
     ev
 
 let yield ctx (items : item list) : item list =
@@ -220,7 +221,7 @@ let yield ctx (items : item list) : item list =
          | SOp ((Decode (_, bs, _) as o), ({ kind = S.DecodeSyndrome r; demand = Some d; _ } as f)) -> (
              let after = later.(i + 1) in
              let left = cap - after in
-             match lit (bits_of bs) with
+             match literal (bits_of bs) with
              | Some b when b > 0 && after > 0 && d.(3) + after > cap && left > 0 ->
                  let input = M.rate b left in
                  let d' = Array.copy d in
@@ -415,7 +416,7 @@ let private_bound ctx (name : string) (args : idx list) : int option =
         List.fold_left
           (fun acc f ->
             match acc with
-            | Some s when f.fopen -> Option.map (fun k -> s + k) (lit (subst_idx sub f.flen))
+            | Some s when f.fopen -> Option.map (fun k -> s + k) (literal (subst_idx sub f.flen))
             | acc -> acc)
           (Some 0) fps
     | _ -> None

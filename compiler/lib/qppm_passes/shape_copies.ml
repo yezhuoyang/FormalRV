@@ -38,7 +38,7 @@ let apply (file : qppm_file) : qppm_file * string list =
   List.iter (fun g -> Hashtbl.replace by_name g.gname g) file.gadgets;
   (* the formals that shape a gadget: its own loop bounds, and what it passes to a shaping formal *)
   let shaping = Hashtbl.create 64 in
-  let get n = Option.value ~default:[] (Hashtbl.find_opt shaping n) in
+  let get n = Table_lists.find shaping n in
   List.iter
     (fun g ->
       Hashtbl.replace shaping g.gname (List.filter (fun f -> List.mem f (bound_names g.gbody)) g.gparams))

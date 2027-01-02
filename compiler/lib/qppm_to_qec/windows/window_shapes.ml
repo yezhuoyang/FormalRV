@@ -2,7 +2,6 @@
 
 open Gexpr
 open Qec_ast
-open Window_affine
 
 (* Shapes and the pass's state *)
 
@@ -77,7 +76,7 @@ let residual_idle (file : qec_file) ~(families : string list) ~(kc : int) : (uni
   let bad = ref None in
   let see where (f : lfactor) =
     if !bad = None && List.mem f.lfam families then
-      match fold_ f.logical with
+      match folded f.logical with
       | Lit j when j < kc -> ()
       | Mod (_, Lit p) when p <= kc -> ()
       | e -> bad := Some (Printf.sprintf "%s names the label %s of a %s block" where (Gexpr.pp e) f.lfam)
@@ -429,7 +428,7 @@ let readout_shape env (letter : Qppm_ast.pkind) (n : int) : shape =
 let wire_of env (f : lfactor) : idx option =
   if f.lfam <> env.data then None
   else
-    let z e = if env.db_zero then fold_ (subst_idx [ ("rv_database", Lit 0) ] e) else fold_ e in
+    let z e = if env.db_zero then folded (subst_idx [ ("rv_database", Lit 0) ] e) else folded e in
     let k = env.wires in
     match (z f.patch, z f.logical) with
     | Div (w, Lit k1), Mod (w', Lit k2) when k1 = k && k2 = k && w = w' -> Some w

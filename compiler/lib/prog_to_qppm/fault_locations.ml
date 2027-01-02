@@ -24,19 +24,6 @@ exception Refused of string
 
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refused s)) fmt
 
-(* The statements of a body in the order of the text, without the loops and conditions around them. *)
-let rec statements = function
-  | Nop -> []
-  | App (a, b) | Ite (_, a, b) -> statements a @ statements b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      statements b
-  | p -> [ p ]
-
 type site = preg * int
 type record = creg * int
 type pauli = (site * pkind) list

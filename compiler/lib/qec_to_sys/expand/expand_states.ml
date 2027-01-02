@@ -7,7 +7,6 @@ open Expand_operands
 open Expand_ladders
 open Expand_checks
 open Expand_maintenance
-open Expand_extract
 
 (* A runtime if/else (negated selectors, design 4.2)
 
@@ -88,7 +87,7 @@ let expand_readout_pair (e : env) (s : Qec_ast.csel) ((fa, ba, da) : Qec_ast.lfa
   seq_all
     ([ Op (Frame ([ sel_band e s ], [])); flip ]
     @ reads fa sa ba @ reads fb sb bb
-    @ rest_of_block e fa e.code basis_b union
+    @ Block_readout.rest_of_block e fa e.code basis_b union
     @ if da || db then [ decode ba; decode bb ] else [])
 
 (* A guard whose body is Pauli frames only. *)
@@ -270,16 +269,13 @@ let expand_cover_fan (e : env) (gate : string) (cover : Qec_ast.lfactor) (fn : Q
       List.iteri
         (fun k label ->
           let mask = fold (subst_idx [ (fn.Qec_ast.fbinder, Lit (lo + k)) ] fn.Qec_ast.fmask) in
-          List.iter
-            (fun q ->
-              Hashtbl.replace holders q (mask :: Option.value ~default:[] (Hashtbl.find_opt holders q)))
-            (cover_sites dcode Qppm_ast.X label))
+          List.iter (fun q -> Table_lists.add holders q mask) (cover_sites dcode Qppm_ast.X label))
         labels;
       seq_all
         (List.map
            (fun (i, q) ->
              let present =
-               match List.rev (Option.value ~default:[] (Hashtbl.find_opt holders q)) with
+               match List.rev (Table_lists.find holders q) with
                | [] -> Lit 0
                | [ m ] -> m
                | m :: ms -> Mod (List.fold_left (fun a b -> Add (a, b)) m ms, Lit 2)

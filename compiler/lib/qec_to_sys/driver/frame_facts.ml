@@ -44,10 +44,10 @@ let records (job : t) (vsc : unit_ list) : records =
              r))
   in
   (* each unit's invented frames lie above its `.qec` frames' extents (P6's frame facts) *)
-  Hashtbl.reset Pipelining.frame_facts;
+  Hashtbl.reset Scope_facts.frame_facts;
   List.iter
     (fun (name, (syn, rc)) ->
-      Hashtbl.replace Pipelining.frame_facts name
+      Hashtbl.replace Scope_facts.frame_facts name
         [
           (Sysc_alloc.frame_is, Expand_env.qec_syn_frame, syn);
           (Sysc_alloc.frame_ic, Expand_env.qec_rec_frame, rc);
@@ -117,14 +117,13 @@ let window_units (al : Sysc_alloc.result) : unit =
             refuse "the call of `%s` in `%s` has %d arguments for %d formals" name caller (List.length args)
               (List.length callee.uformals)
         in
-        Hashtbl.replace unit_calls name
-          ((caller, bound, ranges) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
+        Table_lists.add unit_calls name (caller, bound, ranges)
     | _ -> ()
   in
   List.iter (fun (u : unit_) -> walk u.uname [] u.ubody) al.Sysc_alloc.aunits;
   Hashtbl.iter
     (fun name (wu : Window_slots.window_unit) ->
-      let calls = Option.value ~default:[] (Hashtbl.find_opt unit_calls name) in
+      let calls = Table_lists.find unit_calls name in
       let holds (a, b, k) =
         List.for_all
           (fun (caller, bound, ranges) ->
@@ -164,5 +163,5 @@ let window_units (al : Sysc_alloc.result) : unit =
           in
           if List.for_all holds above then above else if List.for_all holds below then below else []
       in
-      Hashtbl.replace Pipelining.frame_facts name (facts @ optional @ order))
+      Hashtbl.replace Scope_facts.frame_facts name (facts @ optional @ order))
     Window_slots.window_units

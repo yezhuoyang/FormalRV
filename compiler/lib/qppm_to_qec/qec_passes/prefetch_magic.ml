@@ -99,10 +99,7 @@ let rec deliver (table : (string * (formal list * magic_kind * band)) list) (p :
           | Some base ->
               let band = { lo = fold (Add (base, b.lo)); hi = fold (Add (base, b.hi)) } in
               rebuild [ Stmt (Alloc (ALogical, band)); Stmt (Magic (k, Lit 1, Some band)); p ]))
-  | Seq (a, b) -> Seq (deliver table a, deliver table b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, deliver table b)
-  | Guard (sels, b) -> Guard (sels, deliver table b)
-  | Skip | Stmt _ -> p
+  | p -> map_bodies (deliver table) p
 
 (* `prefetch-requests`: a delivery moves up its straight-line block, past the statements since the block's last call.
    Its band is fresh (`split_request`), so they do not touch it; the schedule then lets the request overlap them. *)
@@ -126,9 +123,7 @@ let rec hoist (table : (string * (formal list * magic_kind * band)) list) (p : p
         | [] -> List.rev acc
       in
       rebuild (up [] (flatten p))
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, hoist table b)
-  | Guard (sels, b) -> Guard (sels, hoist table b)
-  | Skip | Stmt _ | Call _ -> p
+  | p -> map_bodies (hoist table) p
 
 (* the names a program calls (`Call` statements) *)
 let rec called acc = function

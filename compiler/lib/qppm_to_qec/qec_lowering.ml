@@ -60,17 +60,10 @@ let record_fanout_status = "`record-fanout`: lowered by the chain, Lean pass pen
 let s_accx_status =
   "`when !` / `|AutoCCZ>`: lowered by the chain, L4/L5 Lean proof pending, not verified end to end"
 
-let rec uses_s_accx (p : Qppm_ast.ast) : bool =
-  match p with
-  | Qppm_ast.CondNot _ | Qppm_ast.PrepMagic (Qppm_ast.AutoCczState, _) -> true
-  | Qppm_ast.App (a, b) | Qppm_ast.Ite (_, a, b) -> uses_s_accx a || uses_s_accx b
-  | Qppm_ast.ForRange (_, _, _, b)
-  | Qppm_ast.ForRangeH (_, _, _, b)
-  | Qppm_ast.ForRangeDown (_, _, b)
-  | Qppm_ast.Cond (_, b)
-  | Qppm_ast.Embed (_, b) ->
-      uses_s_accx b
-  | _ -> false
+let uses_s_accx : Qppm_ast.ast -> bool =
+  Qppm_ast.exists (function
+    | Qppm_ast.CondNot _ | Qppm_ast.PrepMagic (Qppm_ast.AutoCczState, _) -> true
+    | _ -> false)
 
 (** Whether a source uses an S-ACCX construct, in its body or any gadget. *)
 let source_uses_s_accx (f : Qppm_ast.qppm_file) : bool =

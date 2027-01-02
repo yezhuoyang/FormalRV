@@ -1,4 +1,4 @@
-(* A destructive logical readout reads the whole block (Expand_extract.expand_measure;
+(* A destructive logical readout reads the whole block (Block_readout.expand_measure;
    docs/design/STIM_LER_EXPORT.md, "What to simulate").
 
    The program merges Z of a data block with Z of a |+> logical ancilla, splits, reads the ancilla's

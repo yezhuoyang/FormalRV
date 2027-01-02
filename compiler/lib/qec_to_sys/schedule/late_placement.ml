@@ -28,8 +28,7 @@ let move_capacity ctx =
       Array.mapi (fun k m -> min m (max unit_peaks.(k) seg.(k))) (capacity_of ctx.m)
   | _ -> capacity_of ctx.m
 
-let is_round_unit n =
-  Expand_env.is_round_helper n || Window_slots.is_window_unit n || Lattice_templates.is_lattice_unit n
+let is_round_unit n = Expand_env.is_round_helper n || Window_slots.is_window_unit n || Lattice_unit.is_unit n
 
 (* `late-prep`: the rounds that follow a preparation (`Expand_maintenance.reencode`), on a block that
    is no data block *)
@@ -75,16 +74,16 @@ let movable (items : item array) (accesses : access list Lazy.t array) : item ->
   | SOp (Parity (_, _, _, _, dst, _), _)
     when !spacelike_trips && is_spacelike_trip !current_unit && not (Lazy.force read_bands dst) ->
       false
-  | SOp ((Parity _ | Decode _), f) -> f.demand <> None && lit f.dur <> None
+  | SOp ((Parity _ | Decode _), f) -> f.demand <> None && literal f.dur <> None
   | SOp (Meas _, _) when !early_readouts && not (is_round_unit !current_unit) -> false
   | SLoop lp when !early_readouts && (not (is_round_unit !current_unit)) && measures_only lp.lprog -> false
-  | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && lit f.dur <> None
-  | SOp (Magic _, f) when late && !late_requests -> f.demand <> None && lit f.dur <> None
+  | SOp ((Meas _ | Frame _ | G1 _), f) when late -> f.demand <> None && literal f.dur <> None
+  | SOp (Magic _, f) when late && !late_requests -> f.demand <> None && literal f.dur <> None
   | SOp (RelA (base, _, _), _) when !prompt_releases && not (Lazy.force workspace_release base) -> false
   (* a later release would hold a patch past the load `patch-loads` gave back *)
   | SOp (RelA (_, _, true), _) when !patch_loads -> false
   | SOp ((ReqA (_, n, _) | RelA (_, n, _)), f) when late ->
-      f.demand <> None && lit f.dur <> None && lit n <> None
+      f.demand <> None && literal f.dur <> None && literal n <> None
   | SLoop lp when late -> lp.lslots = 0 || !late_holders || private_prep lp
   | SCall pk when late -> pk.pslots = 0 || !late_holders
   | _ -> false

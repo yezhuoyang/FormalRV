@@ -49,7 +49,7 @@ let rounds c fixed (check : First_check.t) first ~emitted =
   | _, None when not (dispatched c) -> emitted
   | _ ->
       let fixed = List.map (literal_ladder c) c.members in
-      let member = match first with Some (f, index) -> [ ladder c ~ctl:c.c0 f index ] | None -> [] in
+      let member = match first with Some (f, index) -> [ ladder c ~ctl:(control c) f index ] | None -> [] in
       with_workspace c.literal_fans (Merge_round.rounds c (fixed @ member))
 
 (* `cat-labels`: the family that C2 simulates, and its statements: all of it, or as many of its first members as
@@ -98,12 +98,12 @@ let make c fixed check ~loop ~tail : merge_cert =
   in
   {
     mc_unit = c.e.unit_name;
-    mc_rounds = c.rounds;
+    mc_rounds = c.bands.rounds;
     mc_loop;
-    mc_helper = c.helper;
+    mc_helper = c.bands.helper;
     mc_factors = List.map (fun (f, index) -> (f.Qec_ast.patch, f, index)) all;
     mc_sites = List.map (fun (f, index) -> factor_sites c.e f index) all;
-    mc_parity = (c.round, c.merge.mout.lo);
+    mc_parity = (c.bands.round, c.merge.mout.lo);
     mc_commuting = c.merge.mcommuting;
     mc_emitted = emitted;
     mc_fan = c.merge.mfan;

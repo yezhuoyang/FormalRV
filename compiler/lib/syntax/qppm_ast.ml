@@ -101,6 +101,63 @@ type ast =
 (** Right-nested sequencing. Mirrors `QParamPPMAST.seqAll`. *)
 let rec seq_all = function [] -> Nop | [ p ] -> p | p :: ps -> App (p, seq_all ps)
 
+(** [p] with [f] applied to each body directly inside it: both halves of a sequence, the body of a loop, a
+    guard or a placement, the two arms of a test. *)
+let map_bodies (f : ast -> ast) (p : ast) : ast =
+  match p with
+  | App (a, b) -> App (f a, f b)
+  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, f b)
+  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, f b)
+  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, f b)
+  | Ite (c, a, b) -> Ite (c, f a, f b)
+  | Cond (s, b) -> Cond (s, f b)
+  | CondNot (s, b) -> CondNot (s, f b)
+  | Embed (e, b) -> Embed (e, f b)
+  | Nop | Call _ | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _
+  | Rot _ ->
+      p
+
+(** [f] over [p] and every body inside it, outermost first and in the order of the text; a call is not
+    entered. *)
+let rec fold_prog (f : 'a -> ast -> 'a) (acc : 'a) (p : ast) : 'a =
+  let acc = f acc p in
+  match p with
+  | App (a, b) | Ite (_, a, b) -> fold_prog f (fold_prog f acc a) b
+  | ForRange (_, _, _, b)
+  | ForRangeH (_, _, _, b)
+  | ForRangeDown (_, _, b)
+  | Cond (_, b)
+  | CondNot (_, b)
+  | Embed (_, b) ->
+      fold_prog f acc b
+  | Nop | Call _ | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _
+  | Rot _ ->
+      acc
+
+(** What [f] reads of [p] and of every body inside it, in the order of the text. *)
+let collect (f : ast -> 'a list) (p : ast) : 'a list =
+  List.rev (fold_prog (fun acc p -> List.rev_append (f p) acc) [] p)
+
+(** Whether [p] or a body inside it is as [test] asks. *)
+let exists (test : ast -> bool) (p : ast) : bool = fold_prog (fun found p -> found || test p) false p
+
+(** The statements of [p] without the sequences, loops, tests, guards and placements around them. *)
+let statements : ast -> ast list =
+  collect (function
+    | Nop | App _ | Ite _ | ForRange _ | ForRangeH _ | ForRangeDown _ | Cond _ | CondNot _ | Embed _ -> []
+    | p -> [ p ])
+
+(** The calls of [p], each with its arguments. *)
+let calls : ast -> (string * gexpr list) list =
+  collect (function Call (name, args, _) -> [ (name, args) ] | _ -> [])
+
+(** The names that [p] binds: of its loops and of its parity statements. *)
+let binders : ast -> string list =
+  collect (function
+    | ForRange (v, _, _, _) | ForRangeH (v, _, _, _) | ForRangeDown (v, _, _) | ParityC (v, _, _, _, _) ->
+        [ v ]
+    | _ -> [])
+
 (* The file. *)
 
 type gadget = { gname : string; gparams : string list; gbody : ast }
@@ -236,24 +293,19 @@ let rec map_exprs (f : gexpr -> gexpr) (p : ast) : ast =
   let pf (x : pfactor) = { x with qubit = f x.qubit } in
   let cs (s : csite) = { s with cidx = f s.cidx } in
   let mp = function MapId -> MapId | MapShift e -> MapShift (f e) in
-  let pr = function
-    | PIsZero e -> PIsZero (f e)
-    | PNonzero e -> PNonzero (f e)
-    | PTestBit (e, k) -> PTestBit (f e, f k)
-  in
   match p with
   | Nop -> Nop
   | App (a, b) -> App (map_exprs f a, map_exprs f b)
   | ForRange (v, lo, hi, b) -> ForRange (v, f lo, f hi, map_exprs f b)
   | ForRangeH (v, lo, hi, b) -> ForRangeH (v, f lo, f hi, map_exprs f b)
   | ForRangeDown (v, hi, b) -> ForRangeDown (v, f hi, map_exprs f b)
-  | Ite (p, x, y) -> Ite (pr p, map_exprs f x, map_exprs f y)
+  | Ite (p, x, y) -> Ite (map_pred f p, map_exprs f x, map_exprs f y)
   | Cond (c, b) -> Cond (cs c, map_exprs f b)
   | CondNot (c, b) -> CondNot (cs c, map_exprs f b)
   | Embed (off, b) -> Embed (f off, map_exprs f b)
   | Call (nm, args, m) -> Call (nm, List.map f args, mp m)
   | MeasP (axis, dst) -> MeasP (List.map pf axis, cs dst)
-  | ParityC (v, n, src, p, dst) -> ParityC (v, f n, cs src, pr p, cs dst)
+  | ParityC (v, n, src, p, dst) -> ParityC (v, f n, cs src, map_pred f p, cs dst)
   | Meas (q, c) -> Meas (f q, f c)
   | PrepMagic (sp, d) -> PrepMagic (sp, f d)
   | PpmRot r ->

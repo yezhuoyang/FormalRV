@@ -519,7 +519,7 @@ let check_mask (x : t) (mask : bool array) : string option =
           else begin
             if l <> Code.PX then
               fail := Some (Printf.sprintf "vertex %d carries no X on ancilla %d" v (q - n));
-            Hashtbl.replace ancilla (q - n) (v :: Option.value ~default:[] (Hashtbl.find_opt ancilla (q - n)))
+            Table_lists.add ancilla (q - n) v
           end)
         (resolved x mask r).Code.sites)
     vertex;
@@ -539,8 +539,7 @@ let check_mask (x : t) (mask : bool array) : string option =
         List.iter
           (fun (q, l) ->
             if q < n then match Hashtbl.find_opt owner q with Some v when l <> p -> toggle v | _ -> ()
-            else if l <> Code.PX then
-              List.iter toggle (Option.value ~default:[] (Hashtbl.find_opt ancilla (q - n))))
+            else if l <> Code.PX then List.iter toggle (Table_lists.find ancilla (q - n)))
           (resolved x mask r).Code.sites;
         if Hashtbl.length odd > 0 then
           fail :=

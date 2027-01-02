@@ -73,9 +73,9 @@ let check ~(code : Code.block) (units : unit_ list) : report =
             | _, None -> a + check_window ?body c)
           0 !Window_slots.window_certs);
   Sysc_ir.timed_hook "C2 extractor units" (fun () ->
-      Extractor_templates.check_units units !Expand_extractor.extractor_certs);
+      Extractor_templates.check_units units !Extractor_records.certificates);
   Sysc_ir.timed_hook "C2 extractor merges" (fun () ->
-      Extractor_templates.check_merges !Expand_extractor.extractor_emitted);
+      Extractor_templates.check_merges !Extractor_records.merges);
   (* A parametric merge's product must be Hermitian at every instance: proved when the
      .qec says commuting=proved, otherwise a condition on the source. *)
   List.iter

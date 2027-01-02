@@ -240,10 +240,6 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
   let to_b (f : lfactor) = if is_data_at a f then la ib f.lkind else f in
   let rec map_factors p =
     match p with
-    | Skip | Call _ -> p
-    | Seq (x, y) -> Seq (map_factors x, map_factors y)
-    | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, map_factors b)
-    | Guard (s, b) -> Guard (s, map_factors b)
     | Stmt s ->
         Stmt
           (match s with
@@ -271,6 +267,7 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx) ~(imports : 
           | PrepState (s, PLogical f) -> PrepState (s, PLogical (to_b f))
           | Transversal t -> Transversal { t with tblocks = List.map to_b t.tblocks }
           | x -> x)
+    | p -> map_bodies map_factors p
   in
   let box' = map_factors box' in
   (* Cursors after the box. *)

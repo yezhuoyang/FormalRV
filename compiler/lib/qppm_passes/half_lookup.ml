@@ -21,7 +21,7 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.half_lookup.cell)
-let same = Phase_grid.same_expr
+let same = Gexpr.same_index
 let list_of = Phase_grid.list_of
 let and_name = "halfLookupAnd"
 let release_name = "halfLookupRelease"

@@ -35,7 +35,6 @@ type alternative = { present : idx; negative : bool; sites : (qubit * Code.pauli
 (* The part of a product on one block: the weight of its cat state, and its representatives. *)
 type part = { w : int; alternatives : alternative list }
 
-let ctrl_gate = function Code.PX -> "CNOT" | Code.PZ -> "CZ" | Code.PY -> "CY"
 let weight (parts : part list) = List.fold_left (fun n p -> n + p.w) 0 parts
 let stitched (parts : part list) = List.length parts = 2
 
@@ -191,7 +190,9 @@ let cycle ~(fresh : string -> string) ~(when_present : idx -> prog -> prog) ~ver
       (fun (a : alternative) ->
         when_present a.present
           (seq_all
-             (List.mapi (fun k (site, letter) -> Op (G2 (ctrl_gate letter, QG (moved, Lit k), site))) a.sites
+             (List.mapi
+                (fun k (site, letter) -> Op (G2 (Expand_operands.ctrl_gate letter, QG (moved, Lit k), site)))
+                a.sites
              @ if a.negative then [ Op (G1 ("Z", QG (moved, Lit 0))) ] else [])))
       p.alternatives
   in

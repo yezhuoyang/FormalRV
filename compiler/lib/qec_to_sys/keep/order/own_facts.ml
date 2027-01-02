@@ -8,7 +8,7 @@ let frame_forms (name : string) : Linear_facts.form list =
       Linear_facts.fsub
         ([ (invented, 1) ], 0)
         (Linear_facts.fadd ([ (qec, 1) ], 0) (Canonical_keys.exact_of extent)))
-    (Option.value ~default:[] (Hashtbl.find_opt Pipelining.frame_facts name))
+    (Table_lists.find Scope_facts.frame_facts name)
 
 (* Under the unit's own facts and no other: its carried preconditions, which every call establishes, then its
    frame facts. Not the facts of whoever asks: a caller's loop range or precondition may name a variable of the

@@ -41,7 +41,7 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.split_conditions.cell)
-let mentions = Split_residues.mentions
+let mentions = Prog.mentions_e
 
 let substitute_all (env : (string * expr) list) (e : expr) : expr =
   let rec go e =
@@ -50,15 +50,6 @@ let substitute_all (env : (string * expr) list) (e : expr) : expr =
     | _ -> map_children go e
   in
   go e
-
-(* the binders a body introduces *)
-let rec binders (p : ast) : string list =
-  match p with
-  | App (a, b) | Ite (_, a, b) -> binders a @ binders b
-  | ForRange (v, _, _, b) | ForRangeH (v, _, _, b) | ForRangeDown (v, _, b) -> v :: binders b
-  | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> binders b
-  | ParityC (v, _, _, _, _) -> [ v ]
-  | _ -> []
 
 (* the conditions `x < y` of the conditionals in an expression (not inside a bounded sum) *)
 let rec conditions_of (e : expr) : (expr * expr) list =
@@ -276,22 +267,13 @@ let copy_of name c taken : string =
 
 (* the calls of [name] whose condition at the call is [at] go to its copy with [c] taken as [taken] *)
 let rec retarget name at c taken (p : ast) : ast =
-  let go = retarget name at c taken in
   match p with
-  | App (a, b) -> App (go a, go b)
-  | Ite (q, a, b) -> Ite (q, go a, go b)
-  | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, go b)
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, go b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, go b)
-  | Cond (s, b) -> Cond (s, go b)
-  | CondNot (s, b) -> CondNot (s, go b)
-  | Embed (off, b) -> Embed (off, go b)
   | Call (n, args, MapId) when n = name -> (
       match gadget_named name with
       | Some g when List.length g.gparams = List.length args && at_call g args c = at ->
           Call (copy_of name c taken, args, MapId)
       | _ -> p)
-  | p -> p
+  | p -> map_bodies (retarget name at c taken) p
 
 let splits = ref 0
 
@@ -406,16 +388,7 @@ let rec split_loop v lo hi body : ast =
       parts v lo hi t (arm true) (arm false) split_loop
 
 let rec walk (p : ast) : ast =
-  match p with
-  | App (a, b) -> App (walk a, walk b)
-  | Ite (c, a, b) -> Ite (c, walk a, walk b)
-  | ForRange (v, lo, hi, b) -> split_loop v lo hi (walk b)
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, walk b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, walk b)
-  | Cond (c, b) -> Cond (c, walk b)
-  | CondNot (c, b) -> CondNot (c, walk b)
-  | Embed (off, b) -> Embed (off, walk b)
-  | p -> p
+  match p with ForRange (v, lo, hi, b) -> split_loop v lo hi (walk b) | p -> map_bodies walk p
 
 (* Remainders and quotients of multiples *)
 
@@ -630,8 +603,6 @@ let substitute v n (p : ast) : ast =
 
 let rec unroll (p : ast) : ast =
   match p with
-  | App (a, b) -> App (unroll a, unroll b)
-  | Ite (c, a, b) -> Ite (c, unroll a, unroll b)
   | ForRange (v, lo, hi, b) -> (
       let b = unroll b in
       match (number lo, number hi) with
@@ -643,12 +614,7 @@ let rec unroll (p : ast) : ast =
             (substitute v a b)
             (List.init (h - a - 1) (fun i -> a + 1 + i))
       | _ -> ForRange (v, lo, hi, b))
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, unroll b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, unroll b)
-  | Cond (c, b) -> Cond (c, unroll b)
-  | CondNot (c, b) -> CondNot (c, unroll b)
-  | Embed (off, b) -> Embed (off, unroll b)
-  | p -> p
+  | p -> map_bodies unroll p
 
 (** Before the residue copies: every unit's short loops with a remainder of their binder, unrolled. *)
 let unroll_residues (f : qppm_file) : qppm_file * string list =
@@ -657,20 +623,9 @@ let unroll_residues (f : qppm_file) : qppm_file * string list =
 (* Loops split where a wire meets a family boundary *)
 
 (* the data wires of a body's statements (an ancilla's index is in no family of the layout) *)
-let rec wires (p : ast) : expr list =
+let wires : ast -> expr list =
   let data fs = List.filter_map (fun f -> if f.reg = Q then Some f.qubit else None) fs in
-  match p with
-  | App (a, b) | Ite (_, a, b) -> wires a @ wires b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      wires b
-  | MeasP (fs, _) | FrameP fs | FrameC fs -> data fs
-  | PpmRot r -> data r.paxis
-  | _ -> []
+  collect (function MeasP (fs, _) | FrameP fs | FrameC fs -> data fs | PpmRot r -> data r.paxis | _ -> [])
 
 (* A loop of literal bounds whose wire k·v + c (k, c numbers) passes a boundary B of the layout's
    families between two trips is split at the first trip at or past B, ⌈(B − c)/k⌉: a range of a
@@ -741,8 +696,6 @@ let rec part_calls (gadgets : gadget list) depth env changing (p : ast) : ast =
 let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : ast =
   let at_boundaries = at_boundaries gadgets in
   match p with
-  | App (a, b) -> App (at_boundaries bounds a, at_boundaries bounds b)
-  | Ite (c, a, b) -> Ite (c, at_boundaries bounds a, at_boundaries bounds b)
   | ForRange (v, lo, hi, b) -> (
       let b = at_boundaries bounds b in
       match (number lo, number hi) with
@@ -805,12 +758,7 @@ let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : as
             | [] -> ForRange (v, lo, hi, b)
           end
       | _ -> ForRange (v, lo, hi, b))
-  | ForRangeH (v, lo, hi, b) -> ForRangeH (v, lo, hi, at_boundaries bounds b)
-  | ForRangeDown (v, hi, b) -> ForRangeDown (v, hi, at_boundaries bounds b)
-  | Cond (c, b) -> Cond (c, at_boundaries bounds b)
-  | CondNot (c, b) -> CondNot (c, at_boundaries bounds b)
-  | Embed (off, b) -> Embed (off, at_boundaries bounds b)
-  | p -> p
+  | p -> map_bodies (at_boundaries bounds) p
 
 (** Every unit, at the literal boundaries [bounds] of the layout's families. *)
 let split_at_boundaries (bounds : int list) (f : qppm_file) : qppm_file * string list =

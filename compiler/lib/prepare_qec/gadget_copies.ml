@@ -8,9 +8,9 @@ open Stage_log
    orbits at the point; the output carries each copy's values as `requires`. *)
 let set_window_copies (options : Prepare_options.t) (catalogs : Code_catalogs.t) =
   if !(Optional_passes.window_copies.cell) then begin
-    Split_residues.point := Prepare_options.needed_point options "window-copies";
-    Split_residues.orbits := Code_catalogs.orbits catalogs options.code;
-    if !Split_residues.orbits = None then
+    Residue_copies.point := Prepare_options.needed_point options "window-copies";
+    Residue_copies.orbits := Code_catalogs.orbits catalogs options.code;
+    if !Residue_copies.orbits = None then
       failwith ("--opt window-copies: no `symmetry` of " ^ options.code ^ " in the --codes-from files")
   end
 
@@ -29,7 +29,7 @@ let split_residues (options : Prepare_options.t) (before : Qppm_ast.qppm_file) =
     if not options.closed_program then file
     else begin
       (* a gadget whose every call goes to a copy now is no longer called by the program *)
-      let file, dropped = Split_residues.close_after ~before file in
+      let file, dropped = Superseded_gadgets.drop ~before file in
       if dropped <> [] then
         say "Closed program: after the copies, removed %d gadget declarations no call reaches: %s"
           (List.length dropped) (String.concat ", " dropped);

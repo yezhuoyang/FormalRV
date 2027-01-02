@@ -6,14 +6,14 @@ open Gexpr
 open Sysc_ir
 module S = Sys_ast
 module M = Sysc_machine
-open Service_demand
 open Service_load
 open Derived_contract
 open Footprints
 open Packed_items
 open Loop_windows
 open Conflicts
-open Pipelining
+open Trip_load
+open Patch_holds
 open Body_scope
 open Segment_state
 
@@ -67,7 +67,7 @@ let log_service_window ~base ~before ~after infos =
         lo := min !lo t;
         hi := max !hi (t + dur));
       (* a packed loop is a statement the VM may time by intervals, as a barrier is *)
-      match (it, lit base) with
+      match (it, literal base) with
       | SLoop _, Some b when dur > 0 ->
           first_block := Some (match !first_block with Some f -> min f (b + t) | None -> b + t)
       | _ -> ())
@@ -98,7 +98,7 @@ let derive { scope = { base; patch; _ }; infos; _ } =
   let base = !base and infos = !infos in
   let item_flag = !busy_flag in
   segment_sweep := printed_sweep ~base infos;
-  let peaks = trip_peaks !segment_sweep in
+  let peaks = service_peaks !segment_sweep in
   raise_printed peaks;
   (* the reserved peaks stay at least the printed ones (a caller reserves a callee's) *)
   if tracks_holds () then unit_peaks.(2) <- max unit_peaks.(2) peaks.(2);
@@ -126,15 +126,13 @@ let held_loads { scope = { held_patches; _ }; infos; _ } =
       let own, symbolic, open_blocks = request_holds ~block ~load span xs in
       let timed t u b = if u > t && b > 0 then [ (t, u - t, Array.map (fun v -> v * b) load, 0) ] else [] in
       let requested = release_times ~requests:true xs in
-      let opened base t =
-        List.exists (fun u -> u <= t) (Option.value ~default:[] (Hashtbl.find_opt requested (fold base)))
-      in
+      let opened base t = List.exists (fun u -> u <= t) (Table_lists.find requested (fold base)) in
       let earlier =
         List.filter_map
           (fun (it, t) ->
             match it with
             | SOp (RelA (base, n, true), _) when not (opened base t) ->
-                Some (t, Option.map (fun k -> (k + block - 1) / block) (lit n))
+                Some (t, Option.map (fun k -> (k + block - 1) / block) (literal n))
             | _ -> None)
           xs
       in
@@ -178,7 +176,7 @@ let combine_patch_loads { scope = { held_patches; _ }; infos; _ } held =
   in
   Array.iteri
     (fun i x -> patch_combined.(i) <- max patch_combined.(i) x)
-    (trip_peaks (held @ !segment_sweep @ extras))
+    (service_peaks (held @ !segment_sweep @ extras))
 
 (* the accesses of an item over [t, until), or each over its own window for a call that exports them ([own]) *)
 let log_accesses log ({ ctx; base; _ } : Body_scope.t) ~own it t dur until =

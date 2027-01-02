@@ -72,7 +72,7 @@ let parity r sub (v, count, mask) band into =
   if !unwritten > 0 then begin
     if Slots.all_run r.slots then
       mismatch "%s: a parity reads %d records that nothing wrote" (what r) !unwritten;
-    if into = Names.outcome r.slots.merge.xm_out then r.missing <- !unwritten
+    if into = Names.outcome r.slots.merge.outcome then r.missing <- !unwritten
   end;
   match !measured with
   | Some a -> Hashtbl.replace r.measured into (if !known then T.aflip a else a)
@@ -106,7 +106,7 @@ let round_call r sub name args =
     | None -> mismatch "%s: a call of `%s` on edges that are no slot's" (what r) name
   in
   let connected guard =
-    match record ~absolute:true r operands (unit_.xc_cell guard) 0 with
+    match record ~absolute:true r operands (unit_.cell guard) 0 with
     | Known v -> v
     | _ -> mismatch "%s: slot %d reads a guard cell that no parity of source cells wrote" (what r) slot
   in
@@ -122,10 +122,12 @@ let round_call r sub name args =
   in
   if slot < r.slots.run then
     Array.iter
-      (fun (_, sites, guarded, out) ->
-        let sites = List.filter_map (site guarded) sites in
-        Hashtbl.replace r.measured (Names.cell ~absolute:true operands out 0) (T.measure r.state sites))
-      unit_.xc_rows
+      (fun (row : Extractor_records.row) ->
+        let sites = List.filter_map (site row.guarded) row.sites in
+        Hashtbl.replace r.measured
+          (Names.cell ~absolute:true operands row.outcome 0)
+          (T.measure r.state sites))
+      unit_.rows
 
 (* A correction by a declared logical row of the block at [base]. *)
 let correct r ?cond sub ~port label base =
@@ -147,7 +149,7 @@ let rec run ?cond r sub (p : prog) : unit =
   | Seq _ -> List.iter (run ?cond r sub) (Sysc_ir.items p)
   | For (v, lo, hi, body) ->
       let lo = Names.number ~what:(what r) sub lo and hi = Names.number ~what:(what r) sub hi in
-      let one_round = List.mem v r.slots.emitted.xe_binders in
+      let one_round = List.mem v r.slots.merge.round_binders in
       for i = lo to (if one_round then min hi (lo + 1) else hi) - 1 do
         run ?cond r ((v, Lit i) :: sub) body
       done

@@ -43,17 +43,7 @@ let src =
       "";
     ]
 
-let rec self_calls name = function
-  | Call (nm, _, _) -> if nm = name then 1 else 0
-  | App (a, b) | Ite (_, a, b) -> self_calls name a + self_calls name b
-  | ForRange (_, _, _, b)
-  | ForRangeH (_, _, _, b)
-  | ForRangeDown (_, _, b)
-  | Cond (_, b)
-  | CondNot (_, b)
-  | Embed (_, b) ->
-      self_calls name b
-  | _ -> 0
+let self_calls name body = List.length (List.filter (fun (callee, _) -> callee = name) (calls body))
 
 let lower (f : qppm_file) : string =
   let surface = Code.resolve ~declared:[] "surface" 3 in

@@ -170,18 +170,15 @@ let split_tail (g : gadget) : ast list * Cnot_conj.cnot list * ast list =
   (List.concat_map Carry_fold.items_of t, List.concat_map fst blocks, List.concat_map Carry_fold.items_of tail)
 
 (* the local records and ancillas an item list names *)
-let rec locals (p : ast) : (string * expr) list =
+let locals : ast -> (string * expr) list =
   let site (s : csite) = if s.creg = M then [ ("m", s.cidx) ] else [] in
   let fac (f : pfactor) = if f.reg = Anc then [ ("anc", f.qubit) ] else [] in
-  match p with
-  | App (a, b) -> locals a @ locals b
-  | Cond (s, q) | CondNot (s, q) -> site s @ locals q
-  | MeasP (fs, r) -> site r @ List.concat_map fac fs
-  | FrameP fs | FrameC fs -> List.concat_map fac fs
-  | PrepMagic (_, a) -> [ ("anc", a) ]
-  | ForRange (_, _, _, q) | ForRangeH (_, _, _, q) | ForRangeDown (_, _, q) | Embed (_, q) -> locals q
-  | Ite (_, a, b) -> locals a @ locals b
-  | _ -> []
+  collect (function
+    | Cond (s, _) | CondNot (s, _) -> site s
+    | MeasP (fs, r) -> site r @ List.concat_map fac fs
+    | FrameP fs | FrameC fs -> List.concat_map fac fs
+    | PrepMagic (_, a) -> [ ("anc", a) ]
+    | _ -> [])
 
 let literal_locals what (l : ast list) =
   List.concat_map

@@ -63,8 +63,7 @@ let at_every_trip v lo hi (holds : (idx -> idx) -> bool) : bool =
 
 (* the spans of the trips, when each is a number *)
 let spans v lo hi (trip : idx) : int list =
-  let number at = match at trip with Lit n -> Some n | _ -> None in
-  match Option.map (List.map number) (trips v lo hi) with
+  match Option.map (List.map (fun at -> as_literal (at trip))) (trips v lo hi) with
   | Some spans when List.for_all Option.is_some spans -> List.map Option.get spans
   | _ -> []
 

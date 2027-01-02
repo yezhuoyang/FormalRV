@@ -215,64 +215,6 @@ let port_group_n : (string, int) Hashtbl.t = Hashtbl.create 8
 let cover_groups : (string * string option * string) list ref = ref []
 let unverified : string list ref = ref []
 
-(* A round unit of a lattice merge (`lattice-surgery`, Lattice_merges.expand_lattice_merge): its name, rows a
-   round, the rows of the product among them, and its bridge sites as offsets from its segment's first
-   ancilla qubit (the strip's first, on a strip). *)
-type ltemplate = {
-  tunit : string;
-  trows : int;
-  tprod : int list;
-  tbridges : int list;
-  tbands : (string * int) list;
-      (* the bands its rows are written to, in row order: [cbase] alone, or a block's own checks at `cbase`
-         (declared) and its faces at `cbase2` (invented), or a pair's: A's own at `cbase`, B's at `cbaseB`,
-         both blocks' faces at `cbase2` *)
-}
-
-(* where band [f] of [tp] starts among its rows, and how many rows it has (0: none) *)
-let band_at (tp : ltemplate) (f : string) : int * int =
-  let rec go k = function [] -> (k, 0) | (g, c) :: rest -> if g = f then (k, c) else go (k + c) rest in
-  go 0 tp.tbands
-
-(* a family member's round units: its own checks (a loop over the members in order, as the declared band
-   lays their slots out); when it is read, its faces with the bus and its segment's faces; when it is not,
-   its near edge and its segment's faces *)
-type lmember = { m_own : ltemplate; m_read : ltemplate; m_unread : ltemplate }
-
-(* a fixed block's round units: its own checks (into the declared band), its faces with the ancilla and, on
-   a bus, its segment's faces (into an invented band) *)
-type lrole = LOwn of int | LFaces of int
-
-(* An open merge measured by lattice surgery: the construction (Seam_surgery, a representative one for a
-   family), the fixed factors (block b is factor b), the round units, the strip or bus, and, once
-   extracted, the invented syndrome band its rounds write. *)
-type lattice = {
-  lt : Seam_surgery.t;
-  lfixed : Qec_ast.lfactor array;
-  lfan : Qec_ast.fan option (* a family: its members are the bus's later segments *);
-  lturned : bool array (* a fixed factor of the other letter: H on every qubit around the merge *);
-  lgroup : string; (* the strip or bus *)
-  lsize : idx; (* its qubits *)
-  lsegq : int; (* a bus segment's qubits (0: a strip) *)
-  lunits : (lrole * ltemplate Lazy.t) list (* the fixed blocks' units, registered when called *);
-  lmerged : ltemplate Lazy.t option array;
-      (* a fixed block's own checks and faces in one unit (used
-                                                       when its slot is surely present) *)
-  lpair : ltemplate Lazy.t option;
-      (* a strip's two blocks, their own checks and faces in one
-                                                       unit (used when both slots are surely present) *)
-  lmember : lmember option;
-  ltail : ltemplate option;
-  lout : Qec_ast.band; (* the merge's outcome band: two bits a round *)
-  mutable lsyn : (string * idx * Qec_ast.band) option (* invented band, rounds, the declared band *);
-  mutable ldecodes : prog list;
-  lfold : band list (* held frames' conditions that flip its product *);
-  mutable lraw : (string * idx) option (* with [lfold]: the band of the rounds' raw products *);
-}
-(* the merge's decodes, held from its extraction to its split, which emits them after its readout: a
-       decode is classical, so the strip is read right after the last merged round, not a decoder latency
-       later (a loop of decodes is a barrier of P6) *)
-
 type seam = {
   helper : qubit;
   parity : band;
@@ -280,7 +222,7 @@ type seam = {
   mname : string option;
   fan : Qec_ast.fan option (* a merge's parametric family: its extraction covers every member *);
   more_helpers : qubit list (* a `mergebatch`'s helpers after the first: the split reads each *);
-  lattice : lattice option;
+  lattice : Lattice_records.merge option (* measured by lattice surgery *);
 }
 
 (* `defer-frames`: a logical frame update held instead of written at its place (see [release_held]): its
@@ -311,6 +253,42 @@ type env = {
   families : Qec_families.t option (* a multi-code file: its typed families (P2-sys) *);
   family_counts : (string * idx) list (* multi-code: each data family's blocks in this unit *);
 }
+
+(** The environment at the start of a unit with the formals [formals]. The unit's data family is the whole
+    register, from block 0 also in a gadget that a call shifts; with [unshifted], no call does and the base
+    formal is 0. *)
+let of_unit ~(code : Code.block) ~(machine : Sysc_machine.t) ~(data_family : string)
+    ~(families : Qec_families.t option) ~(qec_gadgets : (string * Qec_ast.formal list) list)
+    ~(unshifted : bool) ~(program : bool) ~(reserved : string list) (unit_name : string)
+    (formals : Qec_ast.formal list) : env =
+  let scalars = Qec_call_arguments.scalar_names formals in
+  let count wanted = function Qec_ast.FFam (_, blocks, v) when wanted v -> Some (v, blocks) | _ -> None in
+  let counts wanted = List.filter_map (count wanted) formals in
+  {
+    code;
+    machine;
+    data_family;
+    unit_name;
+    program;
+    reserved;
+    formals = scalars;
+    counter = 0;
+    anc = [];
+    port = [];
+    port_bands = [];
+    loops = [];
+    seam = None;
+    helpers = [];
+    qec_gadgets;
+    pending = [];
+    held = [];
+    data_count = List.assoc_opt data_family (counts (fun _ -> true));
+    data_base =
+      (if unshifted && List.mem Qec_shift.data_base_formal scalars then Var Qec_shift.data_base_formal
+       else Lit 0);
+    families;
+    family_counts = (if families = None then [] else counts (fun v -> v <> "LogicalAncilla"));
+  }
 
 let flush_pending (e : env) : prog =
   let p = seq_all e.pending in
@@ -416,6 +394,24 @@ let lit_eq (a : idx) (b : idx) : bool = Polynomial_forms.equal a b
 let require_width label (b : Qec_ast.band) (w : idx) =
   if not (lit_eq (width_of b) w) then
     refuse "%s must declare exactly %s entries, got [%s,%s)" label (pp w) (pp b.Qec_ast.lo) (pp b.Qec_ast.hi)
+
+(* What a loop trip or a guard body may not change for what follows it. *)
+type scope = {
+  s_anc : (string * (string * idx * idx)) list;
+  s_port : (string * (string * idx)) list;
+  s_port_bands : (idx * int * string) list;
+  s_seam : seam option;
+}
+
+let scope (e : env) : scope = { s_anc = e.anc; s_port = e.port; s_port_bands = e.port_bands; s_seam = e.seam }
+
+(** Back to [s]: a loop trip or a guard body may not export its groups; a seam changed inside it is unknown
+    afterwards. *)
+let back_to (e : env) (s : scope) : unit =
+  e.anc <- s.s_anc;
+  e.port <- s.s_port;
+  e.port_bands <- s.s_port_bands;
+  if e.seam != s.s_seam then e.seam <- None
 
 let reset () =
   file_codes := [];

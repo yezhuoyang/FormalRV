@@ -2,7 +2,6 @@
 
 open Gexpr
 open Qec_ast
-open Window_affine
 open Window_operands
 open Window_shapes
 open Window_plan
@@ -11,7 +10,7 @@ open Window_context
 (* One family over the trips.  The label a v + b - k B is not negative over them: a monus when b < k B. *)
 let family (c : t) (w : win) : Window_statements.members =
   let offset = data_label c ~block:w.wblk 0 and trips = Mul (Lit c.mv.a, Var c.v) in
-  let logical = fold_ (if offset >= 0 then Add (trips, Lit offset) else Sub (trips, Lit (-offset))) in
+  let logical = folded (if offset >= 0 then Add (trips, Lit offset) else Sub (trips, Lit (-offset))) in
   let selector = Option.map (fun form -> form (Var c.v)) (Window_selectors.over c.selectors w.wr1 w.wr2) in
   let data = placed c.pr.dfac ?selector ~patch:(Lit w.wblk) ~logical () in
   let port =
@@ -34,7 +33,7 @@ let data_factor (c : t) (w : win) ?selector (label : int) : lfactor =
 let listed (c : t) (w : win) labels residuals : Window_statements.members =
   let port r =
     let at (p : lfactor) =
-      let patch = fold_ (subst_idx [ (c.v, Lit r) ] p.patch) in
+      let patch = folded (subst_idx [ (c.v, Lit r) ] p.patch) in
       placed p ?selector:(Window_selectors.at c.selectors r) ~patch ~logical:p.logical ()
     in
     Option.map at c.pr.pfac
@@ -79,18 +78,18 @@ let write (c : t) (w : win) : prog =
   let order = if dummies = 0 then labels else List.sort compare (labels @ w.dummies) in
   let port =
     match c.pr.pfac with
-    | Some p -> Some (p.lkind, Option.get (lit p.logical))
+    | Some p -> Some (p.lkind, Option.get (number p.logical))
     | None -> if dummies = 0 then None else Some (Qppm_ast.Z, 0)
   in
   let shape = shape_of c.env c.pr.dfac.lkind order port in
   let name = Window_statements.new_name c.env shape ~windows:1 in
   let ports = if dummies = 0 then None else Some (Dummy_ports.take c w) in
-  let residuals = Option.value ~default:[] (Hashtbl.find_opt shape_extras shape.sys) in
+  let residuals = Table_lists.find shape_extras shape.sys in
   let bands =
     Window_statements.take_bands c.cur ~nrounds:c.nrounds shape
       ~outcomes:(outcomes c ~extra:(dummies + List.length residuals) w.wr1 w.wr2)
   in
-  record_segment c ~slope:w.slope w.wr1 w.wr2 (fold_ (Add (bands.sout.lo, Lit w.pos0)));
+  record_segment c ~slope:w.slope w.wr1 w.wr2 (folded (Add (bands.sout.lo, Lit w.pos0)));
   let uniform = Window_selectors.uniform c.selectors w.wr1 w.wr2 in
   let members =
     match ports with

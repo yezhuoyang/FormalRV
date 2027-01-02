@@ -14,7 +14,7 @@ let count = ref 0
 (** The records that one operation reads beside the one that it writes. *)
 let reads (m : Sysc_machine.t) : int = Sysc_machine.(m.classical_bw * m.frame_ns / 1000) - 1
 
-let width = function BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> fold len | BS _ -> Lit 1
+let width (b : band) : idx = fold (band_len b)
 
 let steps (v, n, mask, bands, written) ~term : prog =
   incr count;
@@ -53,9 +53,4 @@ let rec apply ~reads (p : prog) : prog =
       match term with
       | Some term when (not fits) && term <= reads && reads >= 2 -> steps (v, n, mask, bands, written) ~term
       | _ -> p)
-  | Seq _ -> seq_all (List.map go (items p))
-  | For (v, lo, hi, b) -> For (v, lo, hi, go b)
-  | Guard (bands, b) -> Guard (bands, go b)
-  | GuardNot (bands, b) -> GuardNot (bands, go b)
-  | Cases (sel, arms) -> Cases (sel, List.map (fun (k, b) -> (k, go b)) arms)
-  | Skip | Op _ | Call _ | Def _ | IDef _ -> p
+  | p -> map_bodies go p

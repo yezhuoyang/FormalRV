@@ -19,17 +19,17 @@ let trivial : Code.block =
     tgates = [];
   }
 
-let rec statements = function
+let rec qec_statements = function
   | Qec_ast.Skip | Qec_ast.Call _ -> []
   | Qec_ast.Stmt s -> [ s ]
-  | Qec_ast.Seq (a, b) -> statements a @ statements b
-  | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> statements b
+  | Qec_ast.Seq (a, b) -> qec_statements a @ qec_statements b
+  | Qec_ast.ForRange (_, _, _, b) | Qec_ast.Guard (_, b) -> qec_statements b
 
 let check_descriptor name code source expected_parents =
   let ctx = Lowering_context.ctx_of_code code in
   let dst : Qppm_ast.csite = { cidx = Lit 0; creg = Qppm_ast.M } in
   let body, _ = Measurement_lowering.lower_measp ctx source dst in
-  let sts = statements body in
+  let sts = qec_statements body in
   let merges =
     List.filter_map (function Qec_ast.MergeOp (target, Some m) -> Some (target, m) | _ -> None) sts
   in
@@ -75,7 +75,7 @@ let check_alias_contract () =
   in
   let qec, _ = Measurement_lowering.lower_measp ctx source dst in
   let merges =
-    List.filter_map (function Qec_ast.MergeOp (_, Some m) -> Some m | _ -> None) (statements qec)
+    List.filter_map (function Qec_ast.MergeOp (_, Some m) -> Some m | _ -> None) (qec_statements qec)
   in
   (match merges with
   | [ m ] when not m.Qec_ast.mcommuting -> ()
@@ -125,7 +125,7 @@ let check_invalid_codes () =
 let check_source_meas () =
   let r1 = Lowering_context.ctx_of_code Code.two_logical in
   let qec, _, _ = Statement_lowering.lower_in r1 [] [] 0 (Qppm_ast.Meas (Lit 1, Lit 7)) in
-  let sts = statements qec in
+  let sts = qec_statements qec in
   if List.exists (function Qec_ast.MeasLogical _ -> true | _ -> false) sts then
     fail "source Meas destroyed an LP2 block";
   match List.filter_map (function Qec_ast.MergeOp (target, Some _) -> Some target | _ -> None) sts with
@@ -160,7 +160,7 @@ let check_prepared_call_exports () =
     let result = Rules1.compile trivial (source body) in
     if result.Rules1.refusals <> [] then fail "%s: prepared-port gadget refused" label;
     let operands =
-      statements result.file.Qec_ast.body
+      qec_statements result.file.Qec_ast.body
       |> List.concat_map (function Qec_ast.MergeOp (target, _) -> target | _ -> [])
     in
     let patches =
@@ -468,7 +468,7 @@ let check_rotation_alias_contract () =
   in
   let check axis expected =
     let qec = (Rules1.compile trivial (source axis)).Rules1.file in
-    (match statements qec.Qec_ast.body with
+    (match qec_statements qec.Qec_ast.body with
     | [ Qec_ast.PpmRot r ] when r.rcommuting = expected -> ()
     | _ -> fail "rotation factorwise-commutation metadata was lost");
     let text = Qec_print.render qec in

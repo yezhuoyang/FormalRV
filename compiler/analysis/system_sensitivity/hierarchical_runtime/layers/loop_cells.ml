@@ -37,9 +37,6 @@ type cell_class = {
    one it moves with, outermost first: the loop, its trips and the cell's slope a trip. *)
 type moved = int * int * (int * int * int) list
 
-let push table key value =
-  Hashtbl.replace table key (value :: Option.value ~default:[] (Hashtbl.find_opt table key))
-
 let new_class loop trips slope =
   {
     loop;
@@ -66,7 +63,9 @@ let classes ~blame (moved : (moved, unit) Hashtbl.t) =
     | None ->
         let c = new_class loop trips slope in
         Hashtbl.add known (kind, path) c;
-        (match parent with Some outer -> outer.inside <- c :: outer.inside | None -> push outermost kind c);
+        (match parent with
+        | Some outer -> outer.inside <- c :: outer.inside
+        | None -> Formalrv_compile.Table_lists.add outermost kind c);
         c
   in
   let rec add ~parent kind least around = function
@@ -119,7 +118,7 @@ let rec member x c =
   if c.inside = [] then
     List.exists
       (fun point -> x >= point && (x - point) mod c.stride = 0 && (x - point) / c.stride <= c.trips - 1)
-      (Option.value ~default:[] (Hashtbl.find_opt c.residues (x mod c.stride)))
+      (Formalrv_compile.Table_lists.find c.residues (x mod c.stride))
   else
     (not c.fits)
     ||
@@ -146,7 +145,7 @@ let rec settle ~blame c =
   List.iter
     (fun point ->
       Hashtbl.replace c.cells point ();
-      push c.residues (point mod c.stride) point)
+      Formalrv_compile.Table_lists.add c.residues (point mod c.stride) point)
     c.points;
   let over_inside pick value first =
     List.fold_left pick (List.fold_left (fun m c -> pick m (value c)) first c.inside) c.points
@@ -189,12 +188,12 @@ let shared ~moved ~(named : (int * int, unit) Hashtbl.t) ~repeated =
   let blame loop = Hashtbl.replace loops loop () in
   List.iter blame repeated;
   let indices = Hashtbl.create 4 in
-  Hashtbl.iter (fun (kind, index) () -> push indices kind index) named;
+  Hashtbl.iter (fun (kind, index) () -> Formalrv_compile.Table_lists.add indices kind index) named;
   Hashtbl.iter
     (fun kind classes ->
       List.iter (settle ~blame) classes;
       check_apart ~blame classes;
-      let named = Array.of_list (Option.value ~default:[] (Hashtbl.find_opt indices kind)) in
+      let named = Array.of_list (Formalrv_compile.Table_lists.find indices kind) in
       Array.sort Int.compare named;
       List.iter (check_named ~blame named) classes)
     (classes ~blame moved);

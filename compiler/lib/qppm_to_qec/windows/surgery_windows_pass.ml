@@ -109,7 +109,7 @@ let literal_families (file : qec_file) : qec_file * string list =
   if not (!(Optional_passes.literal_families.cell) && db_zero file) then (file, [])
   else
     let n = ref 0 in
-    let z e = fold_ (subst_idx [ ("rv_database", Lit 0) ] e) in
+    let z e = folded (subst_idx [ ("rv_database", Lit 0) ] e) in
     let stmt (s : stmt) : stmt =
       match s with
       | MergeOp (t, Some ({ mfan = Some fn; _ } as m)) ->
@@ -131,14 +131,7 @@ let literal_families (file : qec_file) : qec_file * string list =
           Extract (r, Some { e with erange = Some (fam, { lo = z b.lo; hi = z b.hi }) })
       | s -> s
     in
-    let rec walk (p : prog) : prog =
-      match p with
-      | Stmt s -> Stmt (stmt s)
-      | Seq (a, b) -> Seq (walk a, walk b)
-      | ForRange (v, lo, hi, b) -> ForRange (v, lo, hi, walk b)
-      | Guard (ss, b) -> Guard (ss, walk b)
-      | p -> p
-    in
+    let rec walk (p : prog) : prog = match p with Stmt s -> Stmt (stmt s) | p -> map_bodies walk p in
     let file =
       {
         file with
@@ -165,11 +158,10 @@ let literal_base (file : qec_file) : qec_file * string list =
     let rec walk (p : prog) : prog =
       match p with
       | Stmt s -> ( try Stmt (sstmt env s) with Unsupported -> p)
-      | Seq (a, b) -> Seq (walk a, walk b)
       | ForRange (v, lo, hi, b) -> ForRange (v, si env lo, si env hi, walk b)
       | Guard (ss, b) -> Guard (List.map (ssel env) ss, walk b)
       | Call (c, args) -> Call (c, List.map (si env) args)
-      | p -> p
+      | p -> map_bodies walk p
     in
     let gadgets =
       List.map
@@ -311,7 +303,7 @@ let plan (file : qec_file) : (string * Recursive_contract.resources) list * stri
 let band_ends (body : prog) : cursor option =
   let c = { phys = 0; syn = 0; recs = 0; logi = 0 } and ok = ref true in
   let note r (b : band) =
-    match lit b.hi with
+    match number b.hi with
     | Some h -> (
         match r with
         | RAnc -> c.phys <- max c.phys h
@@ -328,7 +320,7 @@ let band_ends (body : prog) : cursor option =
             List.iter
               (fun (r, (b : band)) ->
                 let ib = List.map (fun (u, l, h) -> (u, (l, h))) binders in
-                match Code_layout.interval ib (fold_ (Sub (b.hi, Lit 1))) with
+                match Code_layout.interval ib (folded (Sub (b.hi, Lit 1))) with
                 | Some (_, y) -> note r { b with hi = Lit (y + 1) }
                 | None -> ok := false)
               bands
@@ -354,7 +346,7 @@ let rec apply
   match make_env file with
   | Error m -> if !(Optional_passes.merge_windows.cell) then gapply ~tails file else (file, [ m ])
   | Ok env ->
-      let as_int e = match lit e with Some n -> n | None -> -1 in
+      let as_int e = match number e with Some n -> n | None -> -1 in
       let gadgets =
         List.map
           (fun (g : gadget) ->
@@ -412,14 +404,14 @@ let rec apply
             | Some (b, _) ->
                 let grow old n =
                   match old with
-                  | Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n)))
+                  | Some e -> Some (folded (Qec_totals.max_idx e (Lit n)))
                   | None -> Some (Lit n)
                 in
                 let prog_formals =
                   List.map
                     (function
                       | FFam (c, n, "LogicalAncilla") ->
-                          FFam (c, fold_ (Qec_totals.max_idx n (Lit cur.logi)), "LogicalAncilla")
+                          FFam (c, folded (Qec_totals.max_idx n (Lit cur.logi)), "LogicalAncilla")
                       | f -> f)
                     file.prog_formals
                 in
@@ -448,7 +440,7 @@ let rec apply
 (* merge-group mode: windows in every gadget whose tail R1 reserved, and in the program body after its own bands *)
 and gapply ~tails (file : qec_file) : qec_file * string list =
   let env = genv file in
-  let as_int e = match lit e with Some n -> n | None -> -1 in
+  let as_int e = match number e with Some n -> n | None -> -1 in
   let gadgets =
     List.map
       (fun (g : gadget) ->
@@ -502,7 +494,7 @@ and gapply ~tails (file : qec_file) : qec_file * string list =
         | None -> file
         | Some (b, _) ->
             let grow old n =
-              match old with Some e -> Some (fold_ (Qec_totals.max_idx e (Lit n))) | None -> Some (Lit n)
+              match old with Some e -> Some (folded (Qec_totals.max_idx e (Lit n))) | None -> Some (Lit n)
             in
             {
               file with
