@@ -21,7 +21,6 @@
 190 compiler/lib/qec_admission/text/qec_text_input.ml parse
 287 compiler/lib/qec_to_sys/driver/listing_report.ml listing_report
 154 compiler/lib/qec_to_sys/expand/sysc_expand.ml qec_extents
-363 compiler/lib/qec_to_sys/factory_rate.ml evaluate
 197 compiler/lib/qec_to_sys/listing/fan_helper_check.ml check_dispatch
 170 compiler/lib/qec_to_sys/listing/fan_helper_check.ml check_fan_callers
 229 compiler/lib/qec_to_sys/listing/record_rewrites.ml cancel
