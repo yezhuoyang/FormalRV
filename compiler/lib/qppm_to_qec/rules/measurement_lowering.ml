@@ -6,6 +6,7 @@ open Qec_ast
 open Lowering_context
 open Record_exports
 open Operand_lowering
+open Gate_patterns
 
 (* R1.9: every nonempty Pauli-product measurement uses the nondestructive
    eight-instruction surgery protocol: allocate and prepare the helper in |+>,
@@ -28,8 +29,8 @@ let check_pauli_factors (operation : string) (p : pfactor list) : bool =
         List.iter
           (fun b ->
             if a.reg = b.reg && a.kind <> b.kind then begin
-              let x = norm (fold (of_gexpr a.qubit)) in
-              let y = norm (fold (of_gexpr b.qubit)) in
+              let x = key a.qubit in
+              let y = key b.qubit in
               let positive = function Lit n -> n > 0 | _ -> false in
               (* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A: an unselected
                factor and a record-selected one of another letter on one wire measure, for every record
@@ -86,9 +87,7 @@ let port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
         let bits = { lo = at.records; hi = fold (Add (at.records, Lit width)) } in
         set_resource_cursors c { at with records = bits.hi };
         bind_slot c dst (SelBits (CRec, bits, c.depth));
-        c.anc_env <-
-          UncertainPort (Some (norm (fold (of_gexpr f.qubit))), "consumed by a destructive readout")
-          :: c.anc_env;
+        c.anc_env <- UncertainPort (Some (key f.qubit), "consumed by a destructive readout") :: c.anc_env;
         (* A kept register's cell takes the outcome, as after every other write of it. *)
         Some
           (store_after dst
@@ -129,16 +128,10 @@ let rec q_keys ?(record_ok = fun (_ : csite) -> true) (p : ast) : idx list optio
       match (q_keys ~record_ok a, q_keys ~record_ok b) with Some x, Some y -> Some (x @ y) | _ -> None)
   | (Cond (s, b) | CondNot (s, b)) when record_ok s -> q_keys ~record_ok b
   | MeasP (pl, dst) when record_ok dst && factors_ok pl ->
-      Some
-        (List.filter_map
-           (fun (f : pfactor) -> if f.reg = Q then Some (norm (fold (of_gexpr f.qubit))) else None)
-           pl)
+      Some (List.filter_map (fun (f : pfactor) -> if f.reg = Q then Some (key f.qubit) else None) pl)
   | FrameP pl when factors_ok pl ->
-      Some
-        (List.filter_map
-           (fun (f : pfactor) -> if f.reg = Q then Some (norm (fold (of_gexpr f.qubit))) else None)
-           pl)
-  | Meas (q, dst) when record_ok { creg = C; cidx = dst } -> Some [ norm (fold (of_gexpr q)) ]
+      Some (List.filter_map (fun (f : pfactor) -> if f.reg = Q then Some (key f.qubit) else None) pl)
+  | Meas (q, dst) when record_ok { creg = C; cidx = dst } -> Some [ key q ]
   | _ -> None
 
 let reset_read_obligations = ref 0
@@ -158,54 +151,9 @@ let rec flatten_items = function
   | Nop -> []
   | x -> [ x ]
 
-(* Exact polynomial expansion over atoms; a monomial is its sorted atom list. *)
-let rec poly_of (e : Gexpr.expr) : (string list * int) list =
-  let add a b =
-    List.fold_left
-      (fun acc (m, c) ->
-        let c0 = try List.assoc m acc with Not_found -> 0 in
-        (m, c0 + c) :: List.remove_assoc m acc)
-      a b
-    |> List.filter (fun (_, c) -> c <> 0)
-  in
-  match e with
-  | Gexpr.Lit n -> if n = 0 then [] else [ ([], n) ]
-  | Gexpr.Var v -> [ ([ v ], 1) ]
-  | Gexpr.Add (a, b) -> add (poly_of a) (poly_of b)
-  | Gexpr.Mul (a, b) ->
-      List.fold_left
-        (fun acc (ma, ca) ->
-          add acc (List.map (fun (mb, cb) -> (List.sort compare (ma @ mb), ca * cb)) (poly_of b)))
-        [] (poly_of a)
-  | other -> [ ([ "#" ^ Gexpr.pp (norm (fold other)) ], 1) ]
-
-let const_diff (a : Gexpr.expr) (b : Gexpr.expr) : int option =
-  let pa = poly_of a and pb = poly_of b in
-  let neg = List.map (fun (m, c) -> (m, -c)) pb in
-  let d =
-    List.fold_left
-      (fun acc (m, c) ->
-        let c0 = try List.assoc m acc with Not_found -> 0 in
-        (m, c0 + c) :: List.remove_assoc m acc)
-      pa neg
-    |> List.filter (fun (_, c) -> c <> 0)
-  in
-  match d with [] -> Some 0 | [ ([], c) ] -> Some c | _ -> None
-
 let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option =
-  let key e = norm (fold (of_gexpr e)) in
   let same_q f g = f.reg = g.reg && key f.qubit = key g.qubit in
-  let port k a f = f.reg = Anc && f.kind = k && f.sel = None && key f.qubit = key a in
-  let record r r' = r.creg = r'.creg && key r.cidx = key r'.cidx in
-  let separated x y =
-    let positive = function Lit n -> n > 0 | _ -> false in
-    x.creg <> y.creg
-    || (!reset_read_linear
-       && match const_diff (key x.cidx) (key y.cidx) with Some c -> c <> 0 | None -> false)
-    || positive (fold (Sub (key x.cidx, key y.cidx)))
-    || positive (fold (Sub (key y.cidx, key x.cidx)))
-  in
-  let rec distinct = function [] -> true | r :: rest -> List.for_all (separated r) rest && distinct rest in
+  let linear = !reset_read_linear in
   let rot kind = function
     | [
         PrepMagic (YPlus, a);
@@ -215,9 +163,8 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
         Cond (s', FrameP [ p2 ]);
       ] ->
         if
-          p.reg = Q && p.kind = kind && p.sel = None
-          && List.for_all (fun f -> same_q p f && f.kind = kind && f.sel = None) [ p1; p2 ]
-          && port Z a za && port X a xa && record r s && record r' s' && r.creg = M && r'.creg = M
+          p.reg = Q && p.kind = kind && same p p1 && same p p2 && port Z a za && port X a xa
+          && same_record r s && same_record r' s' && r.creg = M && r'.creg = M
         then Some (p, [ r; r' ])
         else None
     | _ -> None
@@ -275,10 +222,10 @@ let match_reset_read (items : ast list) : (pfactor * csite * csite * ast) option
           | FrameP [ fx ] :: rest_rev
             when fx.kind = correction_kind && fx.sel = None
                  && List.for_all (same_q z1) [ x1; z3; zm; fx ]
-                 && record rc sc
-                 && distinct (ra @ rb @ rc3 @ [ rc ]) -> (
+                 && same_record rc sc
+                 && distinct ~linear (ra @ rb @ rc3 @ [ rc ]) -> (
               let body' = List.fold_right (fun x acc -> App (x, acc)) (List.rev rest_rev) Nop in
-              match q_keys ~record_ok:(fun r -> List.for_all (separated r) (ra @ rb @ rc3)) body' with
+              match q_keys ~record_ok:(fun r -> List.for_all (separated ~linear r) (ra @ rb @ rc3)) body' with
               | None -> None
               | Some ks ->
                   let k = key z1.qubit in

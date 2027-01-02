@@ -6,6 +6,7 @@ open Qec_ast
 open Lowering_context
 open Operand_lowering
 open Measurement_lowering
+open Gate_patterns
 
 (* Opt-in two-qubit Clifford fusion.  ppmc lowers CX(c,t) and the k=0
    controlled phase CZ(a,b) to three quarter rotations, each through its own
@@ -49,20 +50,10 @@ let rec spine_take k p =
     | _ -> None
 
 let match_fused (items : ast list) : (fused_gate * pfactor * pfactor) option =
-  let key e = norm (fold (of_gexpr e)) in
-  let same f g = f.reg = g.reg && f.kind = g.kind && key f.qubit = key g.qubit in
-  let port k a f = f.reg = Anc && f.kind = k && key f.qubit = key a in
-  let record r r' = r.creg = r'.creg && key r.cidx = key r'.cidx in
-  let separated x y =
-    let positive = function Lit n -> n > 0 | _ -> false in
-    x.creg <> y.creg
-    || (match const_diff (key x.cidx) (key y.cidx) with Some c -> c <> 0 | None -> false)
-    || positive (fold (Sub (key x.cidx, key y.cidx)))
-    || positive (fold (Sub (key y.cidx, key x.cidx)))
-  in
-  let rec distinct = function [] -> true | r :: rest -> List.for_all (separated r) rest && distinct rest in
   let ports ps = List.for_all (fun (k, a, f) -> port k a f) ps in
-  let reads records selectors = List.for_all2 record records selectors && distinct records in
+  let reads records selectors =
+    List.for_all2 same_record records selectors && distinct ~linear:true records
+  in
   match items with
   | [
    PrepMagic (YPlus, a0);
@@ -158,9 +149,6 @@ let fuse_hcxh_enabled = Optional_passes.fuse_hcxh.cell
 let fused_hcxh_count = ref 0
 
 let h_block (items : ast list) : (pfactor * csite list) option =
-  let key e = norm (fold (of_gexpr e)) in
-  let port k a f = f.reg = Anc && f.kind = k && key f.qubit = key a in
-  let record r r' = r.creg = r'.creg && key r.cidx = key r'.cidx in
   let rot kind = function
     | [
         PrepMagic (YPlus, a);
@@ -170,9 +158,8 @@ let h_block (items : ast list) : (pfactor * csite list) option =
         Cond (s', FrameP [ p2 ]);
       ] ->
         if
-          p.reg = Q && p.kind = kind
-          && List.for_all (fun f -> f.reg = Q && f.kind = kind && key f.qubit = key p.qubit) [ p1; p2 ]
-          && port Z a za && port X a xa && record r s && record r' s'
+          p.reg = Q && p.kind = kind && same p p1 && same p p2 && port Z a za && port X a xa
+          && same_record r s && same_record r' s'
         then Some (p, [ r; r' ])
         else None
     | _ -> None
@@ -193,14 +180,6 @@ let rec take_n n l =
   else match l with [] -> None | x :: r -> Option.map (fun (a, b) -> (x :: a, b)) (take_n (n - 1) r)
 
 let match_hcxh (items : ast list) : (pfactor * pfactor) option =
-  let key e = norm (fold (of_gexpr e)) in
-  let separated x y =
-    let positive = function Lit n -> n > 0 | _ -> false in
-    x.creg <> y.creg
-    || positive (fold (Sub (key x.cidx, key y.cidx)))
-    || positive (fold (Sub (key y.cidx, key x.cidx)))
-  in
-  let rec distinct = function [] -> true | r :: rest -> List.for_all (separated r) rest && distinct rest in
   let cx_records = function
     | [
         _;
@@ -232,7 +211,9 @@ let match_hcxh (items : ast list) : (pfactor * pfactor) option =
       | Some (cx, h2) -> (
           match (h_block h1, match_fused cx, h_block h2, cx_records cx) with
           | Some (t1, r1), Some (FusedCX, ctrl, t2), Some (t3, r3), Some rc
-            when key t2.qubit = key t1.qubit && key t3.qubit = key t1.qubit && distinct (r1 @ rc @ r3) ->
+            when key t2.qubit = key t1.qubit
+                 && key t3.qubit = key t1.qubit
+                 && distinct ~linear:false (r1 @ rc @ r3) ->
               Some (ctrl, { t1 with kind = Z })
           | _ -> None))
 
@@ -245,17 +226,6 @@ let match_hcxh (items : ast list) : (pfactor * pfactor) option =
 let fused_cx_pair_count = ref 0
 
 let match_fused_pair (items : ast list) : (pfactor * pfactor * pfactor) option =
-  let key e = norm (fold (of_gexpr e)) in
-  let same f g = f.reg = g.reg && f.kind = g.kind && key f.qubit = key g.qubit in
-  let port k a f = f.reg = Anc && f.kind = k && key f.qubit = key a in
-  let record r r' = r.creg = r'.creg && key r.cidx = key r'.cidx in
-  let separated x y =
-    let positive = function Lit n -> n > 0 | _ -> false in
-    x.creg <> y.creg
-    || positive (fold (Sub (key x.cidx, key y.cidx)))
-    || positive (fold (Sub (key y.cidx, key x.cidx)))
-  in
-  let rec distinct = function [] -> true | r :: rest -> List.for_all (separated r) rest && distinct rest in
   match items with
   | [
    PrepMagic (YPlus, a0);
@@ -300,8 +270,8 @@ let match_fused_pair (items : ast list) : (pfactor * pfactor * pfactor) option =
                (Z, a3, za3);
                (X, a3, xa3);
              ]
-        && List.for_all2 record records [ s0; s1; s2; s3; s4; s5; s6; s7 ]
-        && distinct records
+        && List.for_all2 same_record records [ s0; s1; s2; s3; s4; s5; s6; s7 ]
+        && distinct ~linear:false records
       then Some (c1, t1, u1)
       else None
   | _ -> None
