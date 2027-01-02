@@ -47,7 +47,7 @@ let covers () =
   check "a cover a table word selects is read from the stage's text"
     (List.exists
        (function Qec_ast.TransversalFan _ -> true | _ -> false)
-       (Qec_plan.prog_stmts (family "T[0]/2^j%2").body));
+       (Qec_exprs.of_statements (fun s -> [ s ]) (family "T[0]/2^j%2").body));
   same "a cover under an unavailable word is ordered after the block's rounds" 108
     [ runtime ~unknown_tables:[ "T" ] (family "T[0]/2^j%2") ];
   same "a cover whose word selects no row is ordered the same" 108 [ runtime (family "0") ]

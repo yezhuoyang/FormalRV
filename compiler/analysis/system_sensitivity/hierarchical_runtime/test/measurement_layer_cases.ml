@@ -871,7 +871,7 @@ let () =
   let m1 free =
     Option.value ~default:Z.zero
       (List.assoc_opt "M1"
-         (Qppm_plan.census ~free_table_indices:free ~point:[]
+         (Ppm_census.census ~free_table_indices:free ~point:[]
             ~arrays:(fun _ _ -> None)
             ~unknown_tables:[ "T" ] file))
   in
@@ -907,6 +907,6 @@ let () =
   check "a shifted walked call moves its units"
     (List.sort compare !shifts
     = List.sort compare
-        [ (Qppm_plan.Unit_gadget "u", 5); (Qppm_plan.Unit_gadget "u", 7); (Qppm_plan.Unit_segment 1, 5) ])
+        [ (Unit_keys.Unit_gadget "u", 5); (Unit_keys.Unit_gadget "u", 7); (Unit_keys.Unit_segment 1, 5) ])
 
 let () = finish "measurement layer"

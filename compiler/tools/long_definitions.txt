@@ -5,10 +5,6 @@
 187 compiler/analysis/system_sensitivity/hierarchical_runtime/frame_checks.ml check_frames
 257 compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml qec
 172 compiler/analysis/system_sensitivity/hierarchical_runtime/layer_runtime.ml qppm
-360 compiler/analysis/system_sensitivity/hierarchical_runtime/prog_plan.ml plan
-394 compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml plan
-162 compiler/analysis/system_sensitivity/hierarchical_runtime/qppm_plan.ml one_record_check
-384 compiler/analysis/system_sensitivity/hierarchical_runtime/qppm_plan.ml plan
 160 compiler/analysis/system_sensitivity/hierarchical_runtime/source_cells.ml verify_cells
 163 compiler/analysis/system_sensitivity/pinnacle_symbolic.ml lower_symbolic_data
 220 compiler/analysis/system_sensitivity/ppm_events.ml ppm_extract

@@ -345,6 +345,6 @@ let prog_all_records = max_int - 4
 let ppm_moved_base = 1 lsl 54
 
 (* `walk one-record <root>`: the one record that stands for every source cell
-   named inside the root's call subtree (Qppm_plan.one_record_gadgets). The
+   named inside the root's call subtree (One_record.gadgets). The
    planner refuses a program whose cells reach this index elsewhere. *)
 let ppm_one_record = 1 lsl 53

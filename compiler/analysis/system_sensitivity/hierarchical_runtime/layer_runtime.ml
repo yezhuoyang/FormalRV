@@ -126,7 +126,7 @@ let prog ?cache ?wide_parity ?(decompose = []) ?(split = []) ~(lp : Unit_forms.t
               Prog_events.extract ~globals ~cells:table ~probe:call.probe ?wide_parity options ~arrays
                 !extended ~gadget:call.gadget ~arguments:call.arguments
             with Invalid_argument m when m = "source events: event limit exceeded" ->
-              raise (Prog_plan.Unit_too_large call.label)
+              raise (Unit_keys.Unit_too_large call.label)
           in
           (* every record of a program is a source cell; a wide parity's names none,
          and only an extraction with [wide_parity] emits it *)
@@ -174,7 +174,7 @@ let prog ?cache ?wide_parity ?(decompose = []) ?(split = []) ~(lp : Unit_forms.t
         let (plan, decomposed), fixed, still, relocated =
           plan_cells cells (fun ~fixed ~still ->
               fixed_units := fixed;
-              let (plan : Prog_plan.plan), decomposed =
+              let (plan : Unit_plan.t), decomposed =
                 with_decomposition ~seen ~decompose:(fst !seen) ~split:(snd !seen) ~max_split:1
                   (fun ~decompose ~split ->
                     let split =
@@ -283,8 +283,8 @@ let ppm_record_id ~owner (events : Prog_events.event array) =
     | _ -> fail "an unknown PPM record kind"
 
 (* [wide_parity]: `walk wide-parities` (Ppm_events.ppm_extract). [one_record]:
-   `walk one-record <root>` (Qppm_plan.one_record_gadgets), checked before
-   planning (Qppm_plan.one_record_check). Two variations serve the
+   `walk one-record <root>` (One_record.gadgets), checked before
+   planning (One_record.check). Two variations serve the
    regressions and nothing else: [one_record_skip] leaves one gadget of the
    subtree out of the merge (a broken merge, which must be caught), and
    [one_record_keep_cut] plans as without the option (the subtree's formals
@@ -294,13 +294,13 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose = []) ?(split = [])
     ?(one_record_keep_cut = false) ~(lp : Unit_forms.t) ~(services : Runtime_spec.services) ~timed ~point
     ~arrays ~unknown_tables (file : Qppm_ast.qppm_file) =
   let merged =
-    match one_record with Some root -> Qppm_plan.one_record_gadgets file root | None -> Qppm_plan.SS.empty
+    match one_record with Some root -> One_record.gadgets file root | None -> One_record.Names.empty
   in
   (* a run's label is its owner's name and '#' *)
   let owner_of g = match String.index_opt g '#' with Some i -> String.sub g 0 i | None -> g in
-  let used = match one_record_skip with Some g -> Qppm_plan.SS.remove g merged | None -> merged in
+  let used = match one_record_skip with Some g -> One_record.Names.remove g merged | None -> merged in
   let one_record_of =
-    if one_record = None then None else Some (fun g -> Qppm_plan.SS.mem (owner_of g) used)
+    if one_record = None then None else Some (fun g -> One_record.Names.mem (owner_of g) used)
   in
   let contract, index = pure_contract services qppm_services in
   let classify g = match qppm_service g with Some n -> index n | None -> 0 in
@@ -321,8 +321,8 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose = []) ?(split = [])
       | _ ->
           let owner =
             match key with
-            | Qppm_plan.Unit_segment _ -> Some (String.sub call.label 0 (String.rindex call.label '#'))
-            | Qppm_plan.Unit_gadget _ -> None
+            | Unit_keys.Unit_segment _ -> Some (String.sub call.label 0 (String.rindex call.label '#'))
+            | Unit_keys.Unit_gadget _ -> None
           in
           let k = unit_key (call.gadget, call.arguments) in
           let iid =
@@ -339,7 +339,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose = []) ?(split = [])
                       ~rotations:true ~event_limit:8_000_000 ~unknown_tables ~arrays ~classify !extended
                       ~gadget:call.gadget ~arguments:call.arguments
                   with Invalid_argument m when m = "source events: PPM event limit exceeded" ->
-                    raise (Qppm_plan.Unit_too_large call.label)
+                    raise (Unit_keys.Unit_too_large call.label)
                 in
                 traced call.gadget (Array.length x.events);
                 (* a source record, raw or settled (Event_services.source_record): its cell *)
@@ -376,15 +376,15 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose = []) ?(split = [])
         let checked =
           Option.map
             (fun root ->
-              let calls, compared = Qppm_plan.one_record_check ~point ~arrays ~unknown_tables file root in
+              let calls, compared = One_record.check ~point ~arrays ~unknown_tables file root in
               Printf.eprintf
                 "one-record %s: %d gadgets, %d calls from outside, %d outside record indices apart\n%!" root
-                (Qppm_plan.SS.cardinal merged) calls compared;
+                (One_record.Names.cardinal merged) calls compared;
               ( "one_record",
                 `Assoc
                   [
                     ("root", `String root);
-                    ("gadgets", `List (List.map (fun g -> `String g) (Qppm_plan.SS.elements merged)));
+                    ("gadgets", `List (List.map (fun g -> `String g) (One_record.Names.elements merged)));
                     ("calls", `Int calls);
                     ("outside_record_indices", `Int compared);
                   ] ))
@@ -394,14 +394,14 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose = []) ?(split = [])
         let (plan, decomposed), fixed, still, moved =
           plan_cells cells (fun ~fixed ~still ->
               fixed_units := fixed;
-              let (plan : Qppm_plan.plan), decomposed =
+              let (plan : Unit_plan.t), decomposed =
                 with_decomposition ~seen ~decompose:(fst !seen) ~split:(snd !seen) ~max_split:16
                   (fun ~decompose ~split ->
                     keep_gadget_units registered ~is_run:(fun g -> String.contains g '#');
                     Hashtbl.reset relocated;
                     reset_cells cells;
                     Qppm_plan.plan ~decompose ~split ~fixed_cells:fixed ~no_relocate:still
-                      ~one_record:(if one_record_keep_cut then Qppm_plan.SS.empty else used)
+                      ~one_record:(if one_record_keep_cut then One_record.Names.empty else used)
                       ~on_segments:(fun segs -> extended := { file with gadgets = file.gadgets @ segs })
                       ~point ~arrays ~unknown_tables ~timed file ~register)
               in
@@ -436,7 +436,7 @@ let qppm ?cache ?wide_parity ?free_table_indices ?(decompose = []) ?(split = [])
   let ticks, counts = walk_planned ~record ~statements lp pl in
   let counts, local_ticks = Unit_forms.split_local counts in
   let counts = List.map (fun (k, v) -> (contract.services.(k).name, v)) counts in
-  let census = Qppm_plan.census ?free_table_indices ~point ~arrays ~unknown_tables !extended in
+  let census = Ppm_census.census ?free_table_indices ~point ~arrays ~unknown_tables !extended in
   let get k l = Option.value ~default:Z.zero (List.assoc_opt k l) in
   List.iter
     (fun (kind, service) ->
@@ -515,7 +515,7 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?(loop_runs = false) 
      of it): the instance and its lowest data block; and the instances moved. *)
   let relocated = Hashtbl.create 1024 and moved = Hashtbl.create 1024 in
   let relocation_key key k =
-    ((match key with Qec_plan.Unit_segment i -> i | Unit_gadget _ -> -1), Marshal.to_string k [])
+    ((match key with Unit_keys.Unit_segment i -> i | Unit_gadget _ -> -1), Marshal.to_string k [])
   in
   let move iid d =
     if d = 0 then iid
@@ -531,8 +531,7 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?(loop_runs = false) 
           Hashtbl.add moved (iid, d) j;
           j
   in
-  let cells = new_cells () in
-  let fixed_units = ref [] in
+  let cells = new_cells () and fixed_units = ref [] in
   let registered = Hashtbl.create 1024 in
   (* A unit gadget with calls inside (a lookup and its table writes) is walked
      through its loops and calls once it has been extracted for more than
@@ -575,7 +574,7 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?(loop_runs = false) 
                 (* the unit a refusal of its cells names: the gadget, or the gadget that owns the run *)
                 let unit =
                   match (key, segment) with
-                  | Qec_plan.Unit_gadget n, _ -> n
+                  | Unit_keys.Unit_gadget n, _ -> n
                   | _, Some (name, _, _) -> unit_of name
                   | _ -> "program"
                 in
@@ -591,7 +590,7 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?(loop_runs = false) 
                             ~intern_data:true ~data_names:names ~outside ~record_names ~cell_needs
                             ~segment:seg ~globals ~unknown_tables ~arrays ~classify file ~gadget:name
                             ~arguments:[] )
-                    | Qec_plan.Unit_gadget n, None ->
+                    | Unit_keys.Unit_gadget n, None ->
                         let x =
                           Qec_events.qec_extract ?wide_parity ?wide_inputs ~event_limit:8_000_000
                             ~intern_data:true ~data_names:names ~outside ~record_names ~cell_needs
@@ -601,17 +600,18 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?(loop_runs = false) 
                         if Hashtbl.mem composite n && Array.length x.events > composite_limit then begin
                           let c = 1 + Option.value ~default:0 (Hashtbl.find_opt large n) in
                           Hashtbl.replace large n c;
-                          if c > repeats then raise (Qec_plan.Unit_too_large n)
+                          if c > repeats then raise (Unit_keys.Unit_too_large n)
                         end;
                         (n, x)
-                    | Qec_plan.Unit_segment _, None -> fail "segment unit without its statements"
+                    | Unit_keys.Unit_segment _, None -> fail "segment unit without its statements"
                   with
                   | Invalid_argument why
                   when why = "source events: QEC event limit exceeded"
-                       && match key with Qec_plan.Unit_gadget _ -> true | _ -> false
+                       && match key with Unit_keys.Unit_gadget _ -> true | _ -> false
                   ->
                     raise
-                      (Qec_plan.Unit_too_large (match key with Qec_plan.Unit_gadget n -> n | _ -> "segment"))
+                      (Unit_keys.Unit_too_large
+                         (match key with Unit_keys.Unit_gadget n -> n | _ -> "segment"))
                 in
                 if Hashtbl.length outside > 0 then
                   fail
@@ -631,8 +631,8 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?(loop_runs = false) 
                 (* The gadget whose frame a run of statements runs in. *)
                 let owner =
                   match key with
-                  | Qec_plan.Unit_segment _ -> Some (String.sub label 0 (String.rindex label '#'))
-                  | Qec_plan.Unit_gadget _ -> None
+                  | Unit_keys.Unit_segment _ -> Some (String.sub label 0 (String.rindex label '#'))
+                  | Unit_keys.Unit_gadget _ -> None
                 in
                 let reg_index = function Qec_ast.CSyn -> 0 | Qec_ast.CRec -> 1 in
                 let record_id r : Unit_forms.record_id =
@@ -678,10 +678,10 @@ let qec ?cache ?wide_parity ?wide_inputs ?(decompose = []) ?(loop_runs = false) 
         let (plan, decomposed), fixed, still, relocated =
           plan_cells cells (fun ~fixed ~still ->
               fixed_units := fixed;
-              let (plan : Qec_plan.plan), decomposed =
+              let (plan : Unit_plan.t), decomposed =
                 with_decomposition ~seen ~decompose:(fst !seen) ~max_split:0 (fun ~decompose ~split:_ ->
                     keep_gadget_units registered ~is_run:(function
-                      | Qec_plan.Unit_segment _ -> true
+                      | Unit_keys.Unit_segment _ -> true
                       | _ -> false);
                     Hashtbl.reset relocated;
                     Hashtbl.reset moved;

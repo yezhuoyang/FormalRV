@@ -43,7 +43,7 @@ let rec with_decomposition ?seen ?(decompose = []) ?(split = []) ~max_split atte
   Option.iter (fun s -> s := (decompose, split)) seen;
   match attempt ~decompose ~split with
   | r -> (r, List.rev decompose)
-  | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n) when String.contains n '#' ->
+  | exception Unit_keys.Unit_too_large n when String.contains n '#' ->
       let owner = String.sub n 0 (String.index n '#') in
       let depth = 1 + Option.value ~default:0 (List.assoc_opt owner split) in
       if depth > max_split then fail ("a loop-free run is too large in " ^ owner);
@@ -51,8 +51,7 @@ let rec with_decomposition ?seen ?(decompose = []) ?(split = []) ~max_split atte
       with_decomposition ?seen ~decompose
         ~split:((owner, depth) :: List.remove_assoc owner split)
         ~max_split attempt
-  | exception (Prog_plan.Unit_too_large n | Qppm_plan.Unit_too_large n | Qec_plan.Unit_too_large n)
-    when not (List.mem n decompose) ->
+  | exception Unit_keys.Unit_too_large n when not (List.mem n decompose) ->
       Printf.eprintf "unit %s is larger than one unit; its loops and calls become units\n%!" n;
       with_decomposition ?seen ~decompose:(n :: decompose) ~split ~max_split attempt
 
