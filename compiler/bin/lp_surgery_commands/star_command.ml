@@ -32,7 +32,7 @@ let run (request : Surgery_request.t) =
   in
   let blocks = List.length products + 1 in
   let admission = Surgery_request.admit_system request star.parts star.system in
-  let joint_code, joint_part = Lp_surgery.joint (Array.make blocks code) star in
+  let joint_code, joint_part = Joint_part.of_window (Array.make blocks code) star in
   let report = Lp_surgery.certify ~blocks ~d:request.distance request.canonical joint_code joint_part in
   let rows = merged_rows code star in
   let ancilla =

@@ -269,7 +269,7 @@ let () =
     with Surgery_parts.Invalid m -> Some m
   in
   let whole code can ~d slots st =
-    let jc, jp = Lp_surgery.joint (Array.make slots code) st in
+    let jc, jp = Joint_part.of_window (Array.make slots code) st in
     (jc, jp, Lp_surgery.certify ~blocks:slots ~d can jc jp)
   in
   (* the three legs of one Toffoli: Z, Z and X of three data labels, each with Z of a port block's label 0 *)
