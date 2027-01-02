@@ -26,8 +26,6 @@ open Cnot_conj
 open Gexpr
 
 let enabled () = !(Optional_passes.carry_fold.cell)
-let rec list_of = function App (a, b) -> list_of a @ list_of b | Nop -> [] | x -> [ x ]
-
 (* One quarter rotation or one frame of a CNOT block *)
 
 type rot = { p : pfactor list; anc : gexpr; r : csite; r' : csite }
@@ -217,7 +215,7 @@ let gadget_of (f : qppm_file) name =
 
 (* `for i < _: if i != 0 then interior(i) else first()` *)
 let prop_shape (g : gadget) =
-  match list_of g.gbody with
+  match items g.gbody with
   | [ ForRange (i, _, _, Ite (PNonzero (Var v), a, b)) ] when v = i -> (
       match (call_of a, call_of b) with
       | Some (interior, [ Var w ]), Some (first, []) when w = i -> Some (first, interior)
@@ -228,14 +226,14 @@ let family_of (f : qppm_file) (g : gadget) : family option =
   let try_get = find_gadget f in
   let forward_of fwd =
     Option.bind (try_get fwd) (fun fg ->
-        match List.filter_map call_of (list_of fg.gbody) with
+        match List.filter_map call_of (items fg.gbody) with
         | [ (prop, _); (last, _) ] ->
             Option.map
               (fun (first, interior) -> (prop, last, first, interior))
               (Option.bind (try_get prop) prop_shape)
         | _ -> None)
   in
-  match list_of g.gbody with
+  match items g.gbody with
   (* gidneyAddMeasured: forward(n); cascade(n); reverse(n, cb) *)
   | [ a; b; c ]
     when match (call_of a, call_of b, call_of c) with
@@ -246,7 +244,7 @@ let family_of (f : qppm_file) (g : gadget) : family option =
       and rev, _ = Option.get (call_of c) in
       match (forward_of fwd, try_get rev) with
       | Some (prop, last, first, interior), Some rg -> (
-          match list_of rg.gbody with
+          match items rg.gbody with
           | [ lr; ForRange (_, _, _, ir); fr ] -> (
               match (call_of lr, call_of ir, call_of fr) with
               | Some (last_rev, _), Some (interior_rev, _), Some (first_rev, _) ->
@@ -386,7 +384,7 @@ let v_at { formal; c; a; b } e =
 let forward_copies (f : qppm_file) (fam : family) : carry * gadget list =
   let g_first = gadget_of f fam.first and g_interior = gadget_of f fam.interior in
   let i = param g_interior in
-  let prefix, c, targets = tail_block (tokens (list_of g_interior.gbody)) in
+  let prefix, c, targets = tail_block (tokens (items g_interior.gbody)) in
   let a, b = match targets with [ a; b ] -> (a, b) | _ -> skip "a forward cell's tail is not two CNOTs" in
   let v = { formal = i; c; a; b } in
   (* V rises with the index, so what a cell's own index does not reach, no lower V reaches either. *)
@@ -394,7 +392,7 @@ let forward_copies (f : qppm_file) (fam : family) : carry * gadget list =
   | Some d when d > 0 -> ()
   | _ -> skip "the forward cell's carry does not rise with its index");
   (* The first cell's tail is V_0. *)
-  let first_prefix, c0, t0 = tail_block (tokens (list_of g_first.gbody)) in
+  let first_prefix, c0, t0 = tail_block (tokens (items g_first.gbody)) in
   let zero = Gexpr.Lit 0 in
   (match t0 with
   | [ _; _ ]
@@ -430,9 +428,9 @@ let reverse_copies (f : qppm_file) (fam : family) (v : carry) : gadget list =
   and g_frev = gadget_of f (Option.get fam.first_rev)
   and g_cascade = gadget_of f (Option.get fam.cascade) in
   (* The cascade: for i, CX(a_i -> b_i), a_i and b_i being V_(i-1)'s targets. *)
-  (match list_of g_cascade.gbody with
+  (match items g_cascade.gbody with
   | [ ForRange (k, _, _, body) ] -> (
-      let cc, ct, _, rest = head_block (tokens (list_of body)) in
+      let cc, ct, _, rest = head_block (tokens (items body)) in
       let on = subst k (Gexpr.Var i) in
       if rest <> [] then skip "the cascade's trip is not one CNOT block";
       match ct with
@@ -440,7 +438,7 @@ let reverse_copies (f : qppm_file) (fam : family) (v : carry) : gadget list =
       | _ -> skip "the cascade is not CX(a_i -> b_i) on V's targets")
   | _ -> skip "the cascade is not one loop");
   let reverse_tokens (g : gadget) (at : gexpr) =
-    let rc, _, block, rest = head_block (tokens (list_of g.gbody)) in
+    let rc, _, block, rest = head_block (tokens (items g.gbody)) in
     if not (same rc (subst i at v.c)) then skip "%s opens with another control" g.gname;
     without rc block (subst i at v.a) @ rest
   in
@@ -483,16 +481,16 @@ let compare_body (g : gadget) (v : carry) (fam : family) : ast =
         let a, b = split_last r in
         (x :: a, b)
   in
-  let items = list_of g.gbody in
-  let head, loop = split_last (List.tl items) in
+  let parts = items g.gbody in
+  let head, loop = split_last (List.tl parts) in
   (* The top carry's read reaches nothing of what is pending. *)
   far_from (v_at v (two_below n)) (seq_all head);
   match loop with
   | ForRange (k, lo, hi, trip) -> (
       let e = Gexpr.Sub (Gexpr.Var n, Gexpr.Add (Gexpr.Var k, Gexpr.Lit 1)) in
-      match list_of trip with
+      match items trip with
       | Ite (PNonzero (Var w), block, Nop) :: rest when w = k -> (
-          match head_block (tokens (list_of block)) with
+          match head_block (tokens (items block)) with
           | rc, targets, _, [] ->
               let at = v_at v e in
               let ok =
@@ -509,7 +507,7 @@ let compare_body (g : gadget) (v : carry) (fam : family) : ast =
               let top = Gexpr.Sub (hi, Gexpr.Lit 1) in
               renamed (family_names fam)
                 (seq_all
-                   ((List.hd items :: head) @ [ ForRange (k, lo, top, image); ForRange (k, top, hi, rest) ]))
+                   ((List.hd parts :: head) @ [ ForRange (k, lo, top, image); ForRange (k, top, hi, rest) ]))
           | _ -> skip "a comparison's first block is more than V_i")
       | _ -> skip "a comparison's trip does not open with its guarded block")
   | _ -> skip "a comparison does not end in its reverse loop"

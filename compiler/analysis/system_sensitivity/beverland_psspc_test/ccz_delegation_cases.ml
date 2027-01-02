@@ -17,7 +17,7 @@ let () =
     (sites = 2 && List.length translated.gadgets = 1);
   let helper = List.hd translated.gadgets in
   check "CCZ delegation preserves the original data record and repeated helper calls"
-    (match Option.map Measurement_lowering.flatten_items translated.prog_body with
+    (match Option.map items translated.prog_body with
     | Some [ Call (a, args, MapId); Call (b, args', MapId); MeasP (_, s) ] ->
         a = helper.gname && b = a
         && args = [ Lit 0; Lit 1; Lit 2 ]

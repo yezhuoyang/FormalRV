@@ -154,7 +154,7 @@ let () =
         && Qec_print.render chain_layout.file = Qec_print.render r1_layout.file);
       check "a correction body touching the reset wire is not fused"
         (verdicts (source ~formals:"i" ~other:"i" ~requires:None ~call:"g(2)" ()) = []);
-      let items = Measurement_lowering.flatten_items (List.hd parsed.Qppm_ast.gadgets).gbody in
+      let parts = Qppm_ast.items (List.hd parsed.Qppm_ast.gadgets).gbody in
       let measured = if transported then 0 else 15 in
       let selected =
         List.mapi
@@ -163,7 +163,7 @@ let () =
             | Qppm_ast.MeasP ([ f ], dst) when i = measured ->
                 Qppm_ast.MeasP ([ { f with sel = Some { creg = Qppm_ast.C; cidx = Gexpr.Lit 0 } } ], dst)
             | _ -> p)
-          items
+          parts
       in
       check "selected readout is not mistaken for an unconditional reset"
         (Measurement_lowering.match_reset_read selected = None);
@@ -175,7 +175,7 @@ let () =
             | Qppm_ast.MeasP (f :: fs, dst) when i = hmeasure ->
                 Qppm_ast.MeasP ({ f with sel = Some { creg = Qppm_ast.C; cidx = Gexpr.Lit 0 } } :: fs, dst)
             | _ -> p)
-          items
+          parts
       in
       check "selected H factor is not mistaken for the generated private capsule"
         (Measurement_lowering.match_reset_read selected_h = None);
@@ -194,7 +194,7 @@ let () =
                               [ { reg = Qppm_ast.Q; kind = Qppm_ast.Z; qubit = Gexpr.Lit 7; sel = None } ] ),
                         b ) )
             | _ -> p)
-          items
+          parts
       in
       check "a retained body cannot read a removed private H outcome"
         (Measurement_lowering.match_reset_read private_read = None))
@@ -202,7 +202,7 @@ let () =
   Optional_passes.reset_read_transported.cell := false;
   (* without the option the transported orientation is not a reset read, as before it *)
   let transported_items =
-    Measurement_lowering.flatten_items
+    Qppm_ast.items
       (List.hd
          (Qppm_parse.parse_file
             (source ~transported:true ~formals:"i" ~other:"i+1" ~requires:None ~call:"g(2)" ()))

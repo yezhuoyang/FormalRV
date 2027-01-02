@@ -158,8 +158,6 @@ let footprint ?(leaf : string -> gexpr -> int * int -> unit = fun _ _ _ -> ()) ?
   in
   walk globals 0 body
 
-let rec items = function App (a, b) -> items a @ items b | Nop -> [] | p -> [ p ]
-
 let is_base (n : string) =
   n = "ctrl" || List.exists (fun s -> String.ends_with ~suffix:s n) [ "Base"; "Zone"; "Wire" ]
 

@@ -106,7 +106,7 @@ let rec scan ~mode st ~home where loops (body : ast) : ast =
   | _ -> sequence ~mode st ~home where loops body
 
 and sequence ~mode st ~home where loops body : ast =
-  let stmts = Array.of_list (flatten body) in
+  let stmts = Array.of_list (items body) in
   (* general-basis moves first: a cold wire used in arbitrary bases by a span of this sequence *)
   let moved = ref false in
   let stmts =

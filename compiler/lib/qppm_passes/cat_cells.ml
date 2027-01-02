@@ -63,8 +63,6 @@ let status =
 
 (* Statements and their text. *)
 
-let rec stmts (p : ast) : ast list = match p with Nop -> [] | App (a, b) -> stmts a @ stmts b | x -> [ x ]
-
 let lines (p : ast) : string list =
   try Ppmc.render_body 2 p
   with Ppmc.Refuse why -> refuse "a statement the `.qppm` printer does not write: %s" why
@@ -114,7 +112,7 @@ let candidates (l : ast list) : (tmpl * gexpr * gexpr) list =
 let instance (norm : gexpr -> gexpr) (l : ast list) : (tmpl * ast list) option =
   List.find_map
     (fun (t, site, mb) ->
-      let written = stmts (Pass_alloc.instantiate site mb t) in
+      let written = items (Pass_alloc.instantiate site mb t) in
       match split_at (List.length written) l with
       | Some (found, rest)
         when try lines (map_exprs norm (seq_all written)) = lines (seq_all found) with Refused _ -> false ->
@@ -125,7 +123,7 @@ let instance (norm : gexpr -> gexpr) (l : ast list) : (tmpl * ast list) option =
 (* The template IR of a body: the skeleton's items, the instances between two of them one block. *)
 let rec read (norm : gexpr -> gexpr) (unit_ : string) (l : ast list) : tmpl_ir =
   let block pending acc = if pending = [] then acc else Pass_ir.Leaf (List.rev pending) :: acc in
-  let inner b = read norm unit_ (stmts b) in
+  let inner b = read norm unit_ (items b) in
   let rec go pending acc l =
     let item it rest = go [] (it :: block pending acc) rest in
     match l with
@@ -285,7 +283,7 @@ let reread (unit_ : string) (text : string list) : ast =
 
 (* One body: its statements in the cat form, and what was selected. *)
 let body (norm : gexpr -> gexpr) (unit_ : string) (source : ast) (r : report) : ast * report =
-  let standard = read norm unit_ (stmts source) in
+  let standard = read norm unit_ (items source) in
   let allocation = allocate unit_ standard in
   (* the body is the standard form's allocation of the templates read *)
   let rec differ i = function

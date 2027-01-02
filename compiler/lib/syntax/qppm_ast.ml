@@ -101,6 +101,16 @@ type ast =
 (** Right-nested sequencing. Mirrors `QParamPPMAST.seqAll`. *)
 let rec seq_all = function [] -> Nop | [ p ] -> p | p :: ps -> App (p, seq_all ps)
 
+(** The parts of a sequence in order, the empty ones left out: what [seq_all] puts together. *)
+let items (p : ast) : ast list =
+  (* right to left: the right part first, the left part pending *)
+  let rec go acc pending = function
+    | App (a, b) -> go acc (a :: pending) b
+    | Nop -> next acc pending
+    | p -> next (p :: acc) pending
+  and next acc = function [] -> acc | q :: rest -> go acc rest q in
+  go [] [] p
+
 (** [p] with [f] applied to each body directly inside it: both halves of a sequence, the body of a loop, a
     guard or a placement, the two arms of a test. *)
 let map_bodies (f : ast -> ast) (p : ast) : ast =

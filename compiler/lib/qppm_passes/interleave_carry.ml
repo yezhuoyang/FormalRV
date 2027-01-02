@@ -45,7 +45,6 @@ open Gexpr
 open Qppm_ast
 
 let enabled () = !(Optional_passes.interleave_carry.cell)
-let rec items = function App (a, b) -> items a @ items b | Nop -> [] | p -> [ p ]
 let same a b = try fold (of_gexpr a) = fold (of_gexpr b) with Refused _ -> false
 
 (* the body of a call's gadget with its formals bound to the call's arguments *)
