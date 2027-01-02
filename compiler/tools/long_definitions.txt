@@ -40,7 +40,6 @@
 365 compiler/lib/qec_to_sys/expand/open_windows.ml open_window
 166 compiler/lib/qec_to_sys/expand/round_helpers.ml round_helper
 154 compiler/lib/qec_to_sys/expand/sysc_expand.ml qec_extents
-363 compiler/lib/qec_to_sys/factory_rate.ml evaluate
 197 compiler/lib/qec_to_sys/listing/fan_helper_check.ml check_dispatch
 170 compiler/lib/qec_to_sys/listing/fan_helper_check.ml check_fan_callers
 275 compiler/lib/qec_to_sys/listing/record_discipline.ml records

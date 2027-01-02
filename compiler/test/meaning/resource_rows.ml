@@ -11,7 +11,7 @@ let sum_sign = "(\xce\xa3 "
 
 (* A bounded sum `(Σ v < n . e)` is no index, so the reader of indices does not know it. *)
 let rec expression (text : string) : gexpr =
-  match Factory_rate.find_sub sum_sign text with
+  match Test_support.position text sum_sign with
   | None -> Qppm_parse.parse_expr text
   | Some start ->
       let from i s = String.sub s i (String.length s - i) in
