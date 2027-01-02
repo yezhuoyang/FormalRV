@@ -38,18 +38,8 @@ let remainders_at_most (e : expr) : expr option =
           | Mod (_, Lit k) when k >= 1 ->
               if not (List.mem k !ks) then ks := k :: !ks;
               Var (z k)
-          | Lit _ | Var _ -> e
-          | Add (a, b) -> Add (go a, go b)
-          | Sub (a, b) -> Sub (go a, go b)
-          | Mul (a, b) -> Mul (go a, go b)
-          | Div (a, b) -> Div (go a, go b)
-          | Mod (a, b) -> Mod (go a, go b)
-          | Pow (a, b) -> Pow (go a, go b)
-          | Arr (t, a) -> Arr (t, go a)
-          | TableMax (t, a) -> TableMax (t, go a)
-          | IfLt (a, b, c, d) -> IfLt (go a, go b, go c, go d)
-          | RecBand (a, b, c) -> RecBand (go a, go b, go c)
           | Sum (w, n, b) -> Sum (w, go n, go b)
+          | _ -> map_children go e
         in
         Sysc_ir.PhysNode.replace memo e r;
         r

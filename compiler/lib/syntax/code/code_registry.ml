@@ -178,7 +178,7 @@ type builder = { bname : string; bmake : int -> block; bparam : bool }
 
 let registry : builder list =
   [
-    { bname = "surface"; bmake = rotated_surface; bparam = true };
+    { bname = "surface"; bmake = selected_surface; bparam = true };
     { bname = "steane"; bmake = (fun _ -> steane); bparam = false };
     { bname = "lp2"; bmake = (fun _ -> two_logical); bparam = false }
     (* The paper's own two codes, not a toy standing in for them.  `lp2` above is

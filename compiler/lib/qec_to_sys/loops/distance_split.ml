@@ -117,12 +117,7 @@ let rec relinear (e : idx) : idx =
         | Sub (a, b) -> fold (Sub (relinear a, relinear b))
         | Add (a, b) -> fold (Add (relinear a, relinear b))
         | Mul (a, b) -> fold (Mul (relinear a, relinear b))
-        | Div (a, b) -> Div (relinear a, relinear b)
-        | Mod (a, b) -> Mod (relinear a, relinear b)
-        | Pow (a, b) -> Pow (relinear a, relinear b)
-        | Arr (t, a) -> Arr (t, relinear a)
-        | TableMax (t, a) -> TableMax (t, relinear a)
-        | e -> e)
+        | e -> map_children relinear e)
 
 (* lo <= v <= hi - 1 as facts of Sysc_lin and as a context of Sysc_prove *)
 let range_facts (v : string) (lo : idx) (hi : idx) : Linear_facts.form list =
@@ -133,18 +128,9 @@ let range_facts (v : string) (lo : idx) (hi : idx) : Linear_facts.form list =
   ]
 
 let range_ctx (v : string) (lo : idx) (hi : idx) : Sysc_prove.ctx =
-  let c0 = Sysc_prove.empty () in
-  let pv = Sysc_prove.poly c0 (Var v) in
-  let ctx =
-    Sysc_prove.extend
-      (Sysc_prove.extend (pre_ctx ()) (Sysc_prove.psub pv (Sysc_prove.poly c0 lo)))
-      (Sysc_prove.psub (Sysc_prove.psub (Sysc_prove.poly c0 hi) pv) (Sysc_prove.pconst 1))
-  in
-  match hi with
-  | Sub (a, k) ->
-      Sysc_prove.extend ctx
-        (Sysc_prove.psub (Sysc_prove.poly c0 a) (Sysc_prove.poly c0 (Add (Add (Var v, k), Lit 1))))
-  | _ -> ctx
+  Sysc_prove.assume (pre_ctx ())
+    (Sysc_prove.in_range v lo hi
+    @ match hi with Sub (a, k) -> [ (a, Add (Add (Var v, k), Lit 1)) ] | _ -> [])
 
 (* The last distance hi - v at which a walk called by the body has a word: over the calls of
    word walks whose counted formal is bound to `hi - v + c` (c a literal), the largest K - c - 1.
@@ -361,12 +347,6 @@ and cut_by_distance callee (t : string) (olo : idx) (ohi : idx) (obody : prog) :
       let under_need (k : unit -> prog option) : prog option =
         match need with Some g when not by_lin -> Linear_bounds.with_facts ~ge:[ g ] k | _ -> k ()
       in
-      if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
-        Printf.eprintf
-          "[distance] loop %s in [%s, %s) over %s in [%s, %s): distance %d, cut at %s, at least %d inner \
-           trips after it %b\n\
-           %!"
-          v (pp lo) (pp hi) t (pp olo) (pp ohi) d (pp cut) d enough;
       if not enough then (
         incr distance_refused;
         None)

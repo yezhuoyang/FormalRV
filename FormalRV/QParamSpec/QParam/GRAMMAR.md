@@ -114,6 +114,7 @@ define  f(…) = e               functions (§5)
 ```
 
 - Every name is declared. A name that is not is an error.
+- The names of a `params` line stand on that line. There may be several `params` lines.
 - `dim`, the number of wires of the device, is always in scope and is not declared. Every wire index and every
   wire of a band lies below it.
 - `q`, `c`, `t` and `ctrl` are reserved. Names that begin with `!`, `#`, `rv_` or `__` belong to the compiler.

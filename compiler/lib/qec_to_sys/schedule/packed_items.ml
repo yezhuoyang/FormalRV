@@ -84,8 +84,6 @@ let holds_since (before : hold list) (l : hold list) : hold list =
   in
   go [] l
 
-let f82_trace = lazy (Sys.getenv_opt "SYSC_F82_TRACE" = Some "1")
-
 (* [e] <= [by] on the naturals, or at every instance of [env] (the unit's instance box) *)
 let at_most ~(env : Sysc_box.env) (e : idx) (by : idx) : bool =
   Linear_bounds.provable_ge (Linear_facts.fsub (Linear_bounds.form_of by) (Linear_bounds.form_of e))
@@ -109,16 +107,7 @@ let window_holds ~(env : Sysc_box.env) (at : idx) (lead : int) (hs : hold list) 
         else
           let a = match offset h.h_from with Some c -> max c (-lead) | None -> -lead
           and b = match offset h.h_to with Some c -> min c 0 | None -> 0 in
-          if b <= a then None
-          else begin
-            if Lazy.force f82_trace then
-              Printf.eprintf "[f82]   hold of %d decoders over [%s, %s) from the window's end (lead %d)\n%!"
-                h.h_dec
-                (match offset h.h_from with Some c -> string_of_int c | None -> "?")
-                (match offset h.h_to with Some c -> string_of_int c | None -> "? " ^ pp (fold h.h_to))
-                lead;
-            Some (a, b, h.h_dec)
-          end)
+          if b <= a then None else Some (a, b, h.h_dec))
       hs
 
 (* The largest sum of the intervals' decoders at one instant (half-open: an end sorts first). *)
@@ -467,22 +456,14 @@ let pack ctx ~(room : int option) (name : string) (args : idx list) : packed opt
     !derive_contracts && name = !current_unit
   then None
   else
-    let tr m =
-      if Sys.getenv_opt "SYSC_PACK_TRACE" = Some name then
-        Printf.eprintf "[pack] %s in %s: %s\n%!" name !current_unit m;
-      None
-    in
     match (Hashtbl.find_opt footprints name, call_services name) with
-    | None, _ | Some None, _ -> tr "no footprint"
-    | _, None -> tr "no contract services"
+    | None, _ | Some None, _ -> None (* no footprint *)
+    | _, None -> None (* no contract services *)
     | Some (Some _), Some d when not (Array.for_all2 ( <= ) d (capacity_of ctx.m)) ->
-        tr
-          (Printf.sprintf "contract %s above capacity %s"
-             (String.concat "," (Array.to_list (Array.map string_of_int d)))
-             (String.concat "," (Array.to_list (Array.map string_of_int (capacity_of ctx.m)))))
+        None (* its contract is above the machine *)
     | Some (Some fps), Some d when Array.for_all2 ( <= ) d (capacity_of ctx.m) -> (
         match closed_lit (callee_span ctx name args) with
-        | None -> tr ("span not closed: " ^ pp (callee_span ctx name args))
+        | None -> None (* its span is not a number *)
         | Some span -> (
             let sub = List.combine (Hashtbl.find ctx.formals name) args in
             let inst f = (fold (subst_idx sub f.fbase), fold (subst_idx sub f.flen)) in
@@ -497,11 +478,7 @@ let pack ctx ~(room : int option) (name : string) (args : idx list) : packed opt
                     fps
                 in
                 Some { pname = name; pargs = args; pspan = span; pdemand = d; pacc; pslots = s }
-            | _ ->
-                tr
-                  (Printf.sprintf "private slots %s, room %s"
-                     (match slots with Some s -> string_of_int s | None -> "none")
-                     (match room with Some r -> string_of_int r | None -> "none"))))
+            | _ -> None (* its private ancillas do not fit *)))
     | _ -> None
 
 let reset () =

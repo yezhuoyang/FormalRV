@@ -128,3 +128,46 @@ let geq_by_bounds (geq : idx -> idx -> bool) (a : idx) (b : idx) : bool =
          let put e = fold (Record_items.put_indicators assign e) in
          geq (put a) (put b))
        (List.init (1 lsl k) Fun.id)
+
+(* Every presence `1 - (1 - x)` of an expression replaced by its bound: 1 where a larger value
+   makes the expression larger (`upper`), 0 for the lower bound, the sides swapped under the
+   subtracted operand of a truncated subtraction.  An upper (lower) bound of the expression. *)
+let rec bound_presences ~(upper : bool) (e : idx) : idx =
+  match e with
+  | Sub (Lit 1, Sub (Lit 1, _)) -> Lit (if upper then 1 else 0)
+  | Add (a, b) -> Add (bound_presences ~upper a, bound_presences ~upper b)
+  | Mul (a, b) -> Mul (bound_presences ~upper a, bound_presences ~upper b)
+  | Sub (a, b) -> Sub (bound_presences ~upper a, bound_presences ~upper:(not upper) b)
+  | e -> e
+
+(* A presence the prover may expand: at most [limit] nodes.  A product of larger presences (a
+   synthesized rotation's word digits, Beverland2022's psspcExternalRotation0: 900 KB of text)
+   exhausts 16 GB when multiplied out.  The allocation check reads such a presence as 1 in a comparison
+   (a stronger goal) and takes no fact from such a loop bound (a weaker context): fewer separations
+   proved, never a wrong one.  `presence-cap` (off unless named): without it every presence is expanded. *)
+let presence_cap = ref false
+
+let small_presence ?(limit = 2000) (e : idx) : bool =
+  (not !presence_cap)
+  ||
+  let n = ref 0 in
+  let rec go e =
+    incr n;
+    !n <= limit
+    &&
+    match e with
+    | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> go a && go b
+    | Arr (_, a) | TableMax (_, a) -> go a
+    | IfLt (a, b, c, d) -> go a && go b && go c && go d
+    | _ -> true
+  in
+  go e
+
+(* the product of two presences, read as 1 (present) when either or the product is too large *)
+let presence_mul (a : idx) (b : idx) : idx =
+  if small_presence a && small_presence b then
+    let r = fold (Mul (a, b)) in
+    if small_presence r then r else Lit 1
+  else Lit 1
+
+let reset () = presence_cap := false

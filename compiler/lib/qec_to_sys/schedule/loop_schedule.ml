@@ -63,9 +63,6 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
         in
         trips := Some (k * d.(2));
         let prior = peak_of (window_holds ~env:(loop_env ()) at (seg_lead seg) before) in
-        if prior > 0 && Lazy.force f82_trace then
-          Printf.eprintf "[f82] %s: loop %s, %d trips of %d decoders, %d held before it under its windows\n%!"
-            !current_unit v k d.(2) prior;
         if prior > 0 then begin
           let x = M.zero_services () in
           x.(2) <- (k * d.(2)) + prior;
@@ -92,16 +89,6 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
   let inner_presence = !last_presence in
   let single = Sysc_ir.at_most_one lo hi in
   frames_only_loop := !frame_layers && only_frames body;
-  (match Sys.getenv_opt "SYSC_PIPE_TRACE" with
-  | Some n when List.mem !current_unit (String.split_on_char '+' n) ->
-      Printf.eprintf
-        "[pipe] %s: loop %s: body %d barriers, %d segments; clocked %b; period %s; inner presence %b\n%!"
-        !current_unit v (fst !last_body)
-        (List.length (snd !last_body))
-        clocked
-        (match lit (Lazy.force period_l) with Some s -> string_of_int s | None -> "symbolic")
-        (inner_presence <> None)
-  | _ -> ());
   let piped =
     if
       ((not !pipeline_loops) && not (Hashtbl.mem Expand_checks.decode_binders v))
@@ -129,8 +116,6 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
   in
   match piped with
   | Some (pd, s, seg) when not (!adaptive_pitch && pd.free) ->
-      if !adaptive_pitch && Sys.getenv_opt "SYSC_ADAPTIVE_TRACE" = Some "1" then
-        Printf.eprintf "[adaptive] loop %s: trips conflict, P=%d kept\n%!" v pd.pitch;
       let p = pd.pitch in
       (* `memory-tails`: the trip's tail, as `pipeline` took it *)
       let tails = if !memory_tails && not !adaptive_pitch then Some (trip_tail seg) else None in
@@ -265,19 +250,10 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
         (S.ForRange (v, lo, hi, Lit p, b), total, live_after)
       in
       let most = min pd.most !adaptive_cap in
-      let trace m =
-        if Sys.getenv_opt "SYSC_ADAPTIVE_TRACE" = Some "1" then
-          Printf.eprintf "[adaptive] loop %s < %s: S=%d P=%d B=%d: %s\n%!" v (pp n) s p most m
-      in
-      let today () =
-        trace "keeps P";
-        today ()
-      in
       if live_peak > 0 && budget = None then today ()
       else if most = max_int then begin
         (* no trip holds a capacity-limited service or a budgeted ancilla: every trip at
            once, at no load of a limited service *)
-        trace "no limited service: every trip at once";
         let total = fold (Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s)) in
         (S.ForRange (v, lo, hi, Lit 0, b), total, live_after)
       end
@@ -296,7 +272,6 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
         match bound with
         | Some nb when match literal nb with Some k -> k <= most | None -> false ->
             let k = Option.get (literal nb) in
-            trace (Printf.sprintf "every trip at once (at most %d)" k);
             together k;
             let total = fold (Mul (Sub (Lit 1, Sub (Lit 1, n)), Lit s)) in
             (S.ForRange (v, lo, hi, Lit 0, b), total, live_after)
@@ -306,7 +281,6 @@ let loop_at_body ({ ctx; live; _ } as scope : t) ~(before : hold list) ~(trips :
             let period = fold (Mul (Sub (x, Sub (x, Lit 1)), Lit p)) in
             if S.declared_step v period then today ()
             else begin
-              trace ("period " ^ pp period);
               together most;
               at_pitch ();
               let total =
@@ -409,12 +383,6 @@ and loop_at_plain (scope : t) (at : idx) v lo hi body : S.prog * idx * int optio
           (* this trip's holds under the next trip's windows, and those windows *)
           let tail = window_holds ~env (fold (Add (at, span))) lead body in
           let two = peak_of (tail @ window_holds ~env at lead opening) in
-          if Lazy.force f82_trace then
-            Printf.eprintf
-              "[f82] %s: serial loop %s, one trip %d decoders; a trip's windows (%d ns) over the trip \
-               before: %d (%d of its holds)\n\
-               %!"
-              !current_unit v own lead two (List.length tail);
           if two > 0 then begin
             let x = M.zero_services () in
             x.(2) <- two;

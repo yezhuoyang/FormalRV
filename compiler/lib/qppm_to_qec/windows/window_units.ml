@@ -88,17 +88,7 @@ let rec unit_rewrite ?(masks = !(Optional_passes.masked_fixups.cell) && !(Option
         let attempt (p : prog) =
           match try unit_body env cur (levels p) with Unselectable -> None with
           | Some (out, _) as r when selected_merges out = inside -> r
-          | r ->
-              (if Sys.getenv_opt "FORMALRV_WINDOW_DEBUG" <> None then
-                 match r with
-                 | Some (out, _) ->
-                     prerr_endline
-                       (String.concat "\n"
-                          (("== " ^ env.unit_name ^ ": an attempt with guards spread")
-                          :: Qec_print.prog_lines env.data 1 out))
-                 | None ->
-                     prerr_endline ("== " ^ env.unit_name ^ ": an attempt with guards spread has no window"));
-              None
+          | _ -> None
         in
         match attempt spread with
         | Some _ as r -> r
@@ -272,7 +262,9 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
                        match (pa.per.(i), pb.per.(j)) with
                        | Some (pra, _, rounds, mva), Some (prb, _, _, mvb) -> (
                            match
-                             List.find_opt (fun (w' : win) -> w'.wblk = w.wblk) (singles_of env prb mvb)
+                             List.find_opt
+                               (fun (w' : win) -> w'.wblk = w.wblk)
+                               (Window_runs.singles_of env prb mvb)
                            with
                            | Some w' ->
                                let p = joint_one env cur rounds [ (pra, mva, w, va); (prb, mvb, w', vb) ] in

@@ -69,6 +69,18 @@ let rotated_surface (d : int) : block =
     tgates = [];
   }
 
+(** The largest distance whose checks are written out: the time grows with the square of their number, and
+    distance 101 takes seconds. *)
+let largest_distance = 201
+
+(** The rotated surface code as a program selects it. *)
+let selected_surface (d : int) : block =
+  if d > largest_distance then
+    failwith
+      (Printf.sprintf "the code `surface` at distance %d is too large to compile: the largest distance is %d"
+         d largest_distance);
+  rotated_surface d
+
 (** The rotated surface code's transversal H̄ (arXiv:2412.01391, Fig. 1): H on every data qubit, then the π/2
     patch rotation (r, c) -> (c, d-1-r) of this code's indexing (qubit (r, c) is r*d + c), which maps the X-
     and Z-type faces H exchanged back onto the declared ones and logical X (column 0) onto logical Z (row 0).

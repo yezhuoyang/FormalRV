@@ -417,18 +417,8 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
     | None -> false
     | Some r ->
         (* lo <= v <= hi - 1 and the unit's unconditional comparisons, for the second prover *)
-        let c0 = Sysc_prove.empty () in
-        let pv = Sysc_prove.poly c0 (Var v) in
         let ctx =
-          List.fold_left
-            (fun c (x, y) ->
-              Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-            (Sysc_prove.extend
-               (Sysc_prove.extend c0 (Sysc_prove.psub pv (Sysc_prove.poly c0 fn.Qec_ast.flo)))
-               (Sysc_prove.psub
-                  (Sysc_prove.psub (Sysc_prove.poly c0 fn.Qec_ast.fhi) pv)
-                  (Sysc_prove.pconst 1)))
-            (Linear_bounds.ge_pairs r)
+          Sysc_prove.context (Sysc_prove.in_range v fn.Qec_ast.flo fn.Qec_ast.fhi @ Linear_bounds.ge_pairs r)
         in
         let geq a b = try Sysc_prove.geq ~ctx a b with _ -> false in
         (* the arguments of the quotients and remainders of the patch, and v itself *)
@@ -537,13 +527,6 @@ let members_injective ?(unit_name = "") (fn : Qec_ast.fan) : bool =
   let by_req = (not linear) && (not by_exact) && by_requires () in
   let by_enum = (not linear) && (not by_exact) && (not by_req) && members_enumerated fn p in
   let ok = linear || by_exact || by_req || by_enum in
-  if Sys.getenv_opt "SYSC_FAMILY_TRACE" <> None then
-    Printf.eprintf "[family] %s: members over %s, patch %s: %s\n%!" unit_name v (pp p)
-      (if linear then "distinct (linear)"
-       else if by_exact then "distinct (linear, its subtractions exact by the unit's requires)"
-       else if by_req then "distinct (by the unit's requires)"
-       else if by_enum then "distinct (every member's block counted)"
-       else "not proved distinct: serial");
   if ok then incr families_proved;
   ok
 

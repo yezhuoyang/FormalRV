@@ -43,7 +43,7 @@ class Document(Shown):
         """Refuse a name that a program does not have, and say what was probably meant."""
         if name == "layer":  # a program that is being copied has no layer yet
             raise AttributeError(name)
-        raise AttributeError(absent(name, f"a .{self.layer} program", dir(self), self.elsewhere))
+        raise absent(name, f"a .{self.layer} program", dir(self), self.elsewhere)
 
     def source(self) -> str:
         """The program text."""

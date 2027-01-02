@@ -1013,7 +1013,7 @@
     "status": "core",
     "purpose": "Qppm_ast and Qppm_parse mirror QParamPPM/Ast and Parser. Admission, scope, effects and hygiene are the S1 checks, shared by both lowering chains. Qppm_specialize, Grid_layers, Split_conditions, Toggle_fold, Cat_cells and the frame passes are optional .qppm -> .qppm rewrites, each registered in Optional_passes.",
     "add_here": "",
-    "entry_points": "Qppm_parse, Qppm_admission.prepare, Qppm_ast.map_exprs; Pbc_frame.transform; dune build @analysis/system_sensitivity/beverland_psspc_test/runtest",
+    "entry_points": "Qppm_parse, Qppm_admission.prepare, Qppm_ast.map_exprs; Pbc_frame.apply_generated, Frame_contracts.across; dune build @analysis/system_sensitivity/beverland_psspc_test/runtest",
     "level": "component"
   },
   {
@@ -1921,9 +1921,9 @@
     "paths": "compiler/analysis/system_sensitivity/**",
     "status": "active",
     "level": "component",
-    "purpose": "Sensitivity tools on exact programs: layer_walk (with walk_costs and contract_nodes) and layer_program traverse the source contracts, source_events expands a unit into ordered events, shot_count evaluates the expected number of runs.",
+    "purpose": "Sensitivity tools on exact programs: walk/ (layer_walk: the cost of a program from the contracts of its statements) and layer_program traverse the source contracts, source_events expands a unit into ordered events, shot_count evaluates the expected number of runs.",
     "add_here": "Extend these OCaml models and their dune cases for finite-service sensitivity, gap attribution or new source event kinds (prog_events.ml, ppm_events.ml, qec_events.ml). Layer runtimes go in hierarchical_runtime/, never here. Unknown/bounded inputs are not replaced with witnesses; paper artifacts remain read-only. verification_scope.ml keeps only `digest`, which prepare_beverland_psspc names.",
-    "entry_points": "service_model.ml; gap_attribution.ml; layer_walk.ml; layer_program.ml; prog_events.ml; event_services.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.exe -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.exe -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.exe -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
+    "entry_points": "service_model.ml; gap_attribution.ml; walk/layer_walk.ml; layer_program.ml; prog_events.ml; event_services.ml; shot_count.ml; dune runtest analysis/system_sensitivity; export_hierarchy.exe --expected-attempts FORMALRV_ROOT OUTPUT.json RUNTIME_STEM...; export_hierarchy.exe --state-counts ARTIFACT INPUTS; dune exec analysis/system_sensitivity/export_curves.exe -- OUTPUT.json; dune exec analysis/system_sensitivity/export_curves.exe -- --cain-xu-replay OUTPUT.json; dune exec analysis/system_sensitivity/export_attribution.exe -- FORMALRV_ROOT [EXPERIMENTS.json] OUTPUT.json (OCaml 5, shared Artifact_io reader)"
   },
   {
     "name": "Opt-in source placement normalization",

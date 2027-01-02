@@ -11,15 +11,7 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> bool * poly list) : bool =
   let ok, ps = goal c in
   ok
   ||
-  let trace why =
-    if !tracing || Sys.getenv_opt "SYSC_PROVE_TRACE" = Some "1" then
-      Printf.eprintf "[prove] open leaf (%s): %s\n  under: %s\n%!" why
-        (String.concat " ; " (List.map pkey ps))
-        (String.concat " ; " (List.map pkey c.ge));
-    false
-  in
-  if depth = 0 then trace "depth"
-  else if out_of_fuel () then trace "fuel"
+  if depth = 0 || out_of_fuel () then false
   else
     (* the two cases of a subtraction k = a -. b, each with k's value, so that a context fact
       that reads k is decided with it: a >= b + 1 and k = a - b, or b >= a and k = 0 *)
@@ -35,9 +27,7 @@ let rec prove ?(depth = 8) (c : ctx) (goal : ctx -> bool * poly list) : bool =
     in
     (* nothing left to split in the goal: a subtraction of the context (a contradiction among
       the facts can hang on it), after the small values below *)
-    let context_split () =
-      match pick_key c.ge with Some kab -> split ~value:true kab | None -> trace "nothing to split"
-    in
+    let context_split () = match pick_key c.ge with Some kab -> split ~value:true kab | None -> false in
     match pick_key ps with
     | None -> (
         (* no subtraction left: an atom of the goal the context bounds by a small literal
@@ -209,6 +199,22 @@ let equal ?depth ?ctx (a : idx) (b : idx) : bool =
   if r && ctx = None then control "=" ( = ) a b;
   r
 
+(* The context with more facts `a >= b`, each read in the empty context: a truncated subtraction of one fact
+   is not resolved by another. *)
+let assume (c : ctx) (facts : (idx * idx) list) : ctx =
+  let c0 = empty () in
+  List.fold_left (fun c (a, b) -> extend c (psub (poly c0 a) (poly c0 b))) c facts
+
+(* The same, each fact read in the context of the ones before it. *)
+let assume_in_turn (c : ctx) (facts : (idx * idx) list) : ctx =
+  List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) c facts
+
+(* The context of these facts alone. *)
+let context (facts : (idx * idx) list) : ctx = assume (empty ()) facts
+
+(* `lo <= v <= hi - 1`, as facts *)
+let in_range (v : string) (lo : idx) (hi : idx) : (idx * idx) list = [ (Var v, lo); (hi, Add (Var v, Lit 1)) ]
+
 (* The context restricted to the facts over the goal's atoms only: fewer facts, so that the
    strong products (capped at 24 linear facts) still form when a unit carries many requires.
    Dropping facts only weakens the context.  `~touching:true` keeps the facts that name at least
@@ -240,14 +246,7 @@ let quotient_abstract () : idx -> idx =
     | Div (a, (Lit _ as b)) -> Div (go a, b)
     | Div (Lit 0, _) -> Lit 0 (* 0/d = 0 (Lean `Nat.zero_div`) *)
     | Div _ -> Var (name e)
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | Pow (a, b) -> Pow (go a, go b)
-    | TableMax (t, b) -> TableMax (t, go b)
-    | Arr (t, j) -> Arr (t, go j)
-    | e -> e
+    | e -> map_children go e
   in
   fun e -> go (fold e)
 
@@ -283,9 +282,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
   let tmaxs = if tables then !tmaxs else [] in
   if (divs = [] && tmaxs = []) || List.length divs > 12 || List.length tmaxs > 12 then []
   else begin
-    let saved = !strong in
-    strong := true;
-    Fun.protect ~finally:(fun () -> strong := saved) @@ fun () ->
+    with_strong @@ fun () ->
     let ge c a b = try geq ~depth:4 ~ctx:c a b with _ -> false in
     let pair (a, b) = (abs a, abs b) in
     let self = List.concat_map (fun (x, d) -> [ pair (x, Div (x, d)); pair (x, Mul (d, Div (x, d))) ]) divs in
@@ -300,7 +297,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
             divs)
         divs
     in
-    let ctx' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx (self @ anti) in
+    let ctx' = assume_in_turn ctx (self @ anti) in
     let mono =
       List.concat_map
         (fun (x1, d1) ->
@@ -312,7 +309,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
             divs)
         divs
     in
-    let ctx'' = List.fold_left (fun c (a, b) -> extend c (psub (poly c a) (poly c b))) ctx' mono in
+    let ctx'' = assume_in_turn ctx' mono in
     (* (bounds are compared without the strong facts: linear in practice, and many pairs) *)
     let ge_plain c a b =
       strong := false;

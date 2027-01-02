@@ -30,18 +30,11 @@ let checked ({ machine; code; f; adm; _ } : t) (records : Frame_facts.records) ~
    judgement of a pass that is kept is kept too, with the digest of everything it read
    (Round_blocks.round_blocks_reads): the finished listing is judged again unless it reads the
    same. *)
-let early ({ machine; code; f; routed; _ } as job : t) records (file : Sys_ast.sys_file) :
+let early ({ machine; code; f; routed; _ } : t) (file : Sys_ast.sys_file) :
     (Digest.t * Round_blocks.round_block_counts) option =
   if (not !Expand_checks.local_rounds) || routed <> [] then None
   else begin
     let early = { file with Sys_ast.mblock = []; sblock = [] } in
-    (* SYSC_DUMP_EARLY=path (development): this listing in the format of SYSC_DUMP_LISTING, written
-       before the judgement, so that `SYSC_REPLAY_L2B` can read a pass the judgement abandons *)
-    dump "SYSC_DUMP_EARLY" (fun () ->
-        ( checked job records ~local_rounds:true ~placed:[],
-          early,
-          listing_tables (),
-          !Expand_maintenance.explicit_maintenance ));
     let reads = Round_blocks.round_blocks_reads ~machine ~code f early in
     match
       timed "L2b round blocks, early" (fun () ->

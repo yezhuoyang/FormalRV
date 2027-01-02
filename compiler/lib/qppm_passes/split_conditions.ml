@@ -47,18 +47,7 @@ let substitute_all (env : (string * expr) list) (e : expr) : expr =
   let rec go e =
     match e with
     | Var w -> ( match List.assoc_opt w env with Some x -> x | None -> e)
-    | Lit _ -> e
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Div (a, b) -> Div (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | Pow (a, b) -> Pow (go a, go b)
-    | Arr (m, a) -> Arr (m, go a)
-    | TableMax (m, a) -> TableMax (m, go a)
-    | IfLt (a, b, c, d) -> IfLt (go a, go b, go c, go d)
-    | RecBand (a, b, c) -> RecBand (go a, go b, go c)
-    | Sum _ -> e
+    | _ -> map_children go e
   in
   go e
 
@@ -197,17 +186,7 @@ let resolve (x, y) taken (p : ast) : ast =
   let rec go e =
     match e with
     | IfLt (x', y', a, b) when x' = x && y' = y -> go (if taken then a else b)
-    | IfLt (x', y', a, b) -> IfLt (go x', go y', go a, go b)
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Div (a, b) -> Div (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | Pow (a, b) -> Pow (go a, go b)
-    | Arr (n, a) -> Arr (n, go a)
-    | TableMax (n, a) -> TableMax (n, go a)
-    | RecBand (a, b, c) -> RecBand (go a, go b, go c)
-    | Var _ | Lit _ | Sum _ -> e
+    | _ -> map_children go e
   in
   map_exprs go p
 
@@ -501,20 +480,7 @@ let rebuild (xs : (string * int) list) (c : int) : expr =
    `(3·i + 1) mod 3` is the number 1 *)
 let rec simplify ?(floors = []) ?(ceilings = []) (e : expr) : expr =
   let simplify = simplify ~floors ~ceilings in
-  let e =
-    match e with
-    | Add (a, b) -> Add (simplify a, simplify b)
-    | Sub (a, b) -> Sub (simplify a, simplify b)
-    | Mul (a, b) -> Mul (simplify a, simplify b)
-    | Div (a, b) -> Div (simplify a, simplify b)
-    | Mod (a, b) -> Mod (simplify a, simplify b)
-    | Pow (a, b) -> Pow (simplify a, simplify b)
-    | Arr (n, a) -> Arr (n, simplify a)
-    | TableMax (n, a) -> TableMax (n, simplify a)
-    | IfLt (a, b, c, d) -> IfLt (simplify a, simplify b, simplify c, simplify d)
-    | RecBand (a, b, c) -> RecBand (simplify a, simplify b, simplify c)
-    | Var _ | Lit _ | Sum _ -> e
-  in
+  let e = map_children simplify e in
   match e with
   | Mod (a, Lit k) when k > 0 -> (
       match terms floors ceilings a with
@@ -657,18 +623,8 @@ let substitute v n (p : ast) : ast =
   let rec go e =
     match e with
     | Var w when w = v -> Lit n
-    | Var _ | Lit _ -> e
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Div (a, b) -> Div (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | Pow (a, b) -> Pow (go a, go b)
-    | Arr (m, a) -> Arr (m, go a)
-    | TableMax (m, a) -> TableMax (m, go a)
-    | IfLt (a, b, c, d) -> IfLt (go a, go b, go c, go d)
-    | RecBand (a, b, c) -> RecBand (go a, go b, go c)
     | Sum (w, a, b) -> if w = v then Sum (w, go a, b) else Sum (w, go a, go b)
+    | _ -> map_children go e
   in
   map_exprs go p
 
@@ -833,26 +789,6 @@ let rec at_boundaries (gadgets : gadget list) (bounds : int list) (p : ast) : as
           let evaluated_points = List.concat_map snd evaluated in
           let changing = List.filter_map (fun (w, ps) -> if ps = [] then None else Some w) evaluated in
           let points = List.sort_uniq compare (linear_points @ evaluated_points) in
-          if points <> [] && Sys.getenv_opt "FORMALRV_SPLIT_TRACE" = Some "1" then begin
-            Printf.eprintf "split trace: loop %s in [%d, %d) cut at %s\n%!" v a h
-              (String.concat " " (List.map string_of_int points));
-            List.iter
-              (fun (w, ps) ->
-                if ps <> [] then
-                  let rec show = function
-                    | IfLt (x, y, t, e) ->
-                        Printf.sprintf "(if %s < %s then %s else %s)" (show x) (show y) (show t) (show e)
-                    | Add (x, y) -> "(" ^ show x ^ " + " ^ show y ^ ")"
-                    | Sub (x, y) -> "(" ^ show x ^ " - " ^ show y ^ ")"
-                    | Mul (x, y) -> show x ^ "*" ^ show y
-                    | Div (x, y) -> show x ^ "/" ^ show y
-                    | Mod (x, y) -> show x ^ "%" ^ show y
-                    | e -> ( try pp e with Refused _ -> "?")
-                  in
-                  Printf.eprintf "split trace:   %s changes family at %s\n%!" (show w)
-                    (String.concat " " (List.map string_of_int ps)))
-              evaluated
-          end;
           if points = [] then ForRange (v, lo, hi, b)
           else begin
             splits := !splits + List.length points;

@@ -73,6 +73,12 @@ let address families s =
     bad ("undeclared data family `" ^ fam ^ "` (merged parents need explicit reconstruction)");
   { fam; blk = expr blk; log = expr log }
 
+let magic_kind = function
+  | "|T>" -> MTState
+  | "|CCZ>" -> MCczState
+  | "|AutoCCZ>" -> MAutoCczState
+  | _ -> bad "unknown magic state species"
+
 (* One cell of a source record register: `source c[i]` or `source m[i]`. *)
 let source_cell s =
   let s = trim s in

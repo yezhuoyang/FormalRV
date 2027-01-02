@@ -30,13 +30,13 @@ let leaf_holds (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : bool 
      end
 
 let cert_out : out_channel option Lazy.t = lazy (Option.map open_out_bin (Sys.getenv_opt "SYSC_CERT_OUT"))
-let cert_max = lazy (match Sys.getenv_opt "SYSC_CERT_MAX" with Some n -> int_of_string n | None -> 2000)
+let cert_max = 2000
 let cert_seen : (string, unit) Hashtbl.t = Hashtbl.create 1024
 
 let export_leaf (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : unit =
   match Lazy.force cert_out with
   | None -> ()
-  | Some oc when Hashtbl.length cert_seen < Lazy.force cert_max ->
+  | Some oc when Hashtbl.length cert_seen < cert_max ->
       (* only the facts with a nonzero multiplier; atoms numbered in order of appearance *)
       let used = List.filter (fun j -> Z.sign lams.(j) <> 0) (List.init (Array.length gs) Fun.id) in
       let ids = Hashtbl.create 16 in

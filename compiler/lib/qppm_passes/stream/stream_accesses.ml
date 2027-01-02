@@ -22,18 +22,8 @@ let rec subst_g (env : (string * gexpr) list) (e : gexpr) : gexpr =
   let s = subst_g env in
   match e with
   | Var x -> ( match List.assoc_opt x env with Some r -> r | None -> e)
-  | Lit _ -> e
-  | Add (a, b) -> Add (s a, s b)
-  | Sub (a, b) -> Sub (s a, s b)
-  | Mul (a, b) -> Mul (s a, s b)
-  | Pow (a, b) -> Pow (s a, s b)
-  | Div (a, b) -> Div (s a, s b)
-  | Mod (a, b) -> Mod (s a, s b)
-  | Arr (n, x) -> Arr (n, s x)
-  | TableMax (n, x) -> TableMax (n, s x)
-  | IfLt (a, b, c, d) -> IfLt (s a, s b, s c, s d)
-  | RecBand (a, b, c) -> RecBand (s a, s b, s c)
   | Sum (x, n, body) -> Sum (x, s n, subst_g (List.remove_assoc x env) body)
+  | _ -> map_children s e
 
 let fold e = try Gexpr.fold e with Refused _ -> e
 

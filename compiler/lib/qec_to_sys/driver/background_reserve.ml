@@ -150,30 +150,3 @@ let set_margin ({ machine; opts; extra; _ } : t) : unit =
       end)
     margin;
   Service_load.headroom := margin
-
-(* SYSC_MACHINE_CHECK=1: the machine's admission of what no schedule can avoid, before P6.
-   The storage of the data register and its maintained blocks' measure qubits, and the steady
-   background maintenance (under `reserve-maintenance`), have been checked above; a machine
-   below either was refused there.  Their figures are printed as one JSON line and the compile
-   stops: a sweep learns in a minute whether a setting can be compiled at all. *)
-let machine_check ({ machine; data_width; background_measure; _ } as job : t) : unit =
-  if Sys.getenv_opt "SYSC_MACHINE_CHECK" = Some "1" then begin
-    let num = function Some v -> string_of_int v | None -> "null" in
-    let services (v : int array) =
-      String.concat ","
-        (List.filter_map
-           (fun i ->
-             if v.(i) = max_int then None
-             else Some (Printf.sprintf "\"%s\":%d" Sysc_machine.service_names.(i) v.(i)))
-           (List.init (Array.length v) Fun.id))
-    in
-    Printf.printf
-      "{\"machine_check\":\"admitted\",\"machine_qubits\":%d,\"data_qubits\":%s,\"maintained_measure_qubits\":%s,\"maintenance_reserve\":%s,\"machine_capacity\":{%s}}\n\
-       %!"
-      machine.Sysc_machine.qubits
-      (num (eval_at_point job data_width))
-      (num (eval_at_point job background_measure))
-      (match !Service_load.background_reserve with Some r -> "{" ^ services r ^ "}" | None -> "null")
-      (services (Sysc_machine.capacity machine));
-    exit 0
-  end

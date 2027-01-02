@@ -68,10 +68,6 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
         let body = Sys_census.gadget_body_for_export ~gadgets:f.S.gadgets g in
         let w, r = prof "L3" g.S.gname (fun () -> attempt g.S.gname body) in
         let w = l3t "merge_adjacent" (fun () -> merge_adjacent w) in
-        if Sys.getenv_opt "SYSC_L3_TRACE" = Some g.S.gname then
-          Printf.eprintf "[l3] %s\n  writes: %s\n  reads: %s\n%!" g.S.gname
-            (String.concat "\n          " (List.map item_text w))
-            (String.concat "\n          " (List.map item_text r));
         (* a callee's leftover `c` writes are not followed: no caller decodes them (an extractor's round unit
            writes its vertex and flux rows to a record band its caller decodes: Expand_extractor.extractor_unit) *)
         let w =
@@ -191,9 +187,6 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
         inds;
       let groups = List.rev !groups in
       let k = List.length groups in
-      if Sys.getenv_opt "SYSC_L3_CASES" = Some name then
-        Printf.eprintf "[l3 cases] %s: %d indicators in %d groups%s%!" name (List.length inds) k
-          (String.make 1 (Char.chr 10));
       if k = 0 || k > 4 then res
       else begin
         let saved = !cur in
@@ -214,11 +207,6 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
               saved.order_open <-
                 List.map (fun m -> Printf.sprintf "%s (indicator case %d)" m mask) local.order_open
                 @ saved.order_open;
-              if Sys.getenv_opt "SYSC_L3_CASES" = Some name then
-                Printf.eprintf "[l3 cases] %s case %d: %s%s%!" name mask
-                  (if closed r then "closed"
-                   else String.concat " | " (List.map item_text (List.filter has_syndrome (fst r @ snd r))))
-                  (String.make 1 (Char.chr 10));
               closed r)
             (List.init (1 lsl k) Fun.id)
         in
@@ -307,12 +295,6 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
                 end)
     in
     go p;
-    (* SYSC_L3_TRACE=<unit> (the program too): each scope's writes and decode reads before they
-       are matched *)
-    if Sys.getenv_opt "SYSC_L3_TRACE" = Some name then
-      Printf.eprintf "[l3 scope] %s\n  writes: %s\n  reads: %s\n%!" name
-        (String.concat " | " (List.map item_text (List.rev !ws)))
-        (String.concat " | " (List.map item_text (List.rev !rs)));
     let fused = l3t "fuse_families" (fun () -> fuse_families (List.rev !ws)) in
     l3t "cancel" (fun () -> cancel !cur name fused (List.rev !rs))
   in

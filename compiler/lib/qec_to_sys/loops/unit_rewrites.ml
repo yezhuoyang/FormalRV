@@ -26,14 +26,9 @@ let decide_presences ?(sums = false) (e : idx) : idx =
           changed := true;
           Lit 1)
         else Sub (Lit 1, Sub (Lit 1, x))
-    | Add (a, b) -> Add (go a, go b)
-    | Sub (a, b) -> Sub (go a, go b)
-    | Mul (a, b) -> Mul (go a, go b)
-    | Div (a, b) -> Div (go a, go b)
-    | Mod (a, b) -> Mod (go a, go b)
-    | Pow (a, b) -> Pow (go a, go b)
     | Sum (v, n, b) when sums -> Sum (v, go n, go b)
-    | e -> e
+    | Arr _ | TableMax _ -> e
+    | e -> map_children go e
   in
   let r = go e in
   if !changed then fold r else e

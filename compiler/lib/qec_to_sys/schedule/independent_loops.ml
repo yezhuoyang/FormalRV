@@ -23,14 +23,6 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
     (live_after : int option) : (idx * idx) option =
   (* `closed-spans`: a closed trip span is its value *)
   let trip = match closed_value trip with Some n -> Lit n | None -> trip in
-  let trace m =
-    if Sys.getenv_opt "SYSC_TRIPS_TRACE" <> None then
-      Printf.eprintf "[independent] %s: loop %s < %s: %s\n%!" !current_unit v (pp (count_bound lo hi)) m
-  in
-  let no m =
-    trace m;
-    None
-  in
   let calls = List.filter (fun p -> p <> Skip) (items body) in
   let calls =
     List.filter_map (function Call (name, args) -> Some (name, args) | _ -> None) calls |> fun cs ->
@@ -47,13 +39,13 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
     | _ -> true
   in
   if calls = [] then None
-  else if fst !last_body <> List.length calls || snd !last_body <> [] then
-    no "the body is not only barrier calls"
-  else if List.mem v (expr_vars lo @ expr_vars hi) then no "the bounds read the index"
-  else if live_after <> Some 0 then no "the body changes the live count"
-  else if List.mem v (expr_vars trip) || has_sum trip then no "the trip span reads the index or a sum"
-  else if List.exists (fun w -> List.mem w (expr_vars trip @ expr_vars count)) binders then
-    no "the trip span or count reads an enclosing index"
+  else if fst !last_body <> List.length calls || snd !last_body <> [] then None
+    (* the body is not only barrier calls *)
+  else if List.mem v (expr_vars lo @ expr_vars hi) then None (* the bounds read the index *)
+  else if live_after <> Some 0 then None (* the body changes the live count *)
+  else if List.mem v (expr_vars trip) || has_sum trip then None (* the trip span reads the index or a sum *)
+  else if List.exists (fun w -> List.mem w (expr_vars trip @ expr_vars count)) binders then None
+    (* the trip span or count reads an enclosing index *)
   else
     let cap = capacity_of ctx.m in
     let facts =
@@ -71,35 +63,7 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
           | _ -> None)
         calls
     in
-    if List.mem None facts then
-      no
-        (String.concat "; "
-           (List.map
-              (fun (name, args) ->
-                Printf.sprintf "%s: footprint %s, formals %b, contract %s, private %s" name
-                  (match Hashtbl.find_opt footprints name with
-                  | Some (Some _) -> "yes"
-                  | Some None -> "none"
-                  | None -> "absent")
-                  (match Hashtbl.find_opt ctx.formals name with
-                  | Some fs -> List.length fs = List.length args
-                  | None -> false)
-                  (match Hashtbl.find_opt contract_services name with
-                  | Some d ->
-                      if Array.for_all2 ( <= ) d cap then "within"
-                      else
-                        "above machine ("
-                        ^ String.concat ", "
-                            (List.filter_map
-                               (fun i ->
-                                 if d.(i) > cap.(i) then
-                                   Some (Printf.sprintf "%s %d > %d" M.service_names.(i) d.(i) cap.(i))
-                                 else None)
-                               (List.init M.n_services Fun.id))
-                        ^ ")"
-                  | None -> "absent")
-                  (match private_bound ctx name args with Some s -> string_of_int s | None -> "none"))
-              calls))
+    if List.mem None facts then None
     else
       let facts = List.filter_map Fun.id facts in
       let d = Array.init M.n_services (fun i -> List.fold_left (fun m (_, _, d, _) -> max m d.(i)) 0 facts) in
@@ -112,21 +76,10 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
              (List.init M.n_services Fun.id)
           @ if priv = 0 then [] else [ (match room with Some r -> r / priv | None -> 0) ])
       in
-      if k < 2 then
-        no
-          (Printf.sprintf "at most %d trip at once (%s; private %d, room %s)" k
-             (String.concat ", "
-                (List.filter_map
-                   (fun i ->
-                     if d.(i) > 0 && cap.(i) < max_int then
-                       Some (Printf.sprintf "%s %d/%d" M.service_names.(i) cap.(i) d.(i))
-                     else None)
-                   (List.init M.n_services Fun.id)))
-             priv
-             (match room with Some r -> string_of_int r | None -> "none"))
+      if k < 2 then None
       else
         let n_entries = List.fold_left (fun a (fps, _, _, _) -> a + List.length fps) 0 facts in
-        if n_entries > 512 then no (Printf.sprintf "%d footprint entries" n_entries)
+        if n_entries > 512 then None (* too many accesses to compare *)
         else
           (* the two trips, at the index advanced by 1 + e (e a fresh natural), both existing *)
           let w = Var "rv_pipetrip" and e = Var "rv_pipedist" in
@@ -154,7 +107,6 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
                   fps)
               facts
           in
-          let t0 = Unix.gettimeofday () in
           let free =
             with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), dist)) ] exists @@ fun () ->
             Linear_bounds.with_fact_atoms @@ fun () ->
@@ -202,77 +154,13 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
             let conflicting ((sa, wa, _, _, _) as x) ((sb, wb, _, _, _) as y) =
               not (sa <> sb || (not (wa || wb)) || apart x y)
             in
-            let report x y =
-              trace
-                (Printf.sprintf "not proved apart: %s [%s, +%s) and [%s, +%s)"
-                   (let s, _, _, _, _ = x in
-                    s)
-                   (pp
-                      (let _, _, b, _, _ = x in
-                       b))
-                   (pp
-                      (let _, _, _, l, _ = x in
-                       l))
-                   (pp
-                      (let _, _, b, _, _ = y in
-                       b))
-                   (pp
-                      (let _, _, _, l, _ = y in
-                       l)));
-              let pg g = String.concat ", " (List.map (fun (h, l) -> pp l ^ " < " ^ pp h) g) in
-              trace
-                (Printf.sprintf "  guards [%s] and [%s]"
-                   (pg
-                      (let _, _, _, _, g = x in
-                       g))
-                   (pg
-                      (let _, _, _, _, g = y in
-                       g)));
-              if Sys.getenv_opt "SYSC_TRIPS_TRACE" = Some "2" then begin
-                let pf ((t, c) : Linear_facts.form) =
-                  String.concat " + " (List.map (fun (a, k) -> Printf.sprintf "%d*%s" k a) t)
-                  ^ Printf.sprintf " + %d" c
-                in
-                let _, _, ba, la, _ = x and _, _, bb, lb, _ = y in
-                Printf.eprintf "  goal1: %s >= 0\n  goal2: %s >= 0\n%!"
-                  (pf
-                     (Linear_facts.fsub (Linear_bounds.form_of bb)
-                        (Linear_bounds.form_of (fold (Add (ba, la))))))
-                  (pf
-                     (Linear_facts.fsub (Linear_bounds.form_of ba)
-                        (Linear_bounds.form_of (fold (Add (bb, lb))))));
-                List.iter (fun f -> Printf.eprintf "  fact: %s >= 0\n" (pf f)) !Linear_facts.facts_ge
-              end
-            in
             (* the same entry of the two trips first (a shared operand fails there at once), then
        every pair *)
             let diagonal =
-              List.length a = List.length b
-              && List.for_all2
-                   (fun x y ->
-                     (not (conflicting x y))
-                     ||
-                     (report x y;
-                      false))
-                   a b
+              List.length a = List.length b && List.for_all2 (fun x y -> not (conflicting x y)) a b
             in
-            diagonal
-            && List.for_all
-                 (fun x ->
-                   List.for_all
-                     (fun y ->
-                       (not (conflicting x y))
-                       ||
-                       (report x y;
-                        false))
-                     b)
-                 a
+            diagonal && List.for_all (fun x -> List.for_all (fun y -> not (conflicting x y)) b) a
           in
-          trace
-            (Printf.sprintf "independence %s (%d footprint entries, %.1f s)"
-               (if free then "proved" else "not proved")
-               n_entries
-               (Unix.gettimeofday () -. t0));
           if not free then None
           else
             (* a literal bound of the count, when one exists *)
@@ -284,7 +172,7 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
                   let x = fold (Sub (count, Lit k)) in
                   (k, fold (Mul (Sub (x, Sub (x, Lit 1)), Div (Add (trip, Lit (k - 1)), Lit k))))
             in
-            if S.declared_step v period then no "the period would read as a declared step"
+            if S.declared_step v period then None (* the period would read as a declared step *)
             else begin
               (* C6, closed form: k calls' contracts at once within every service, and k calls' private
        ancillas within the room the enclosing scopes leave *)
@@ -313,14 +201,6 @@ let independent_loop ({ ctx; live; _ } as scope : t) v lo hi (body : prog) (trip
                      | Some m, Some x -> Some (max m x)
                      | _ -> None)
                    (Some 0) calls);
-              trace
-                (Printf.sprintf "every %s, up to %d trips at once (contract %s, private %d, room %s)"
-                   (pp period) k
-                   (String.concat " "
-                      (Array.to_list
-                         (Array.mapi (fun i x -> Printf.sprintf "%s=%d/%d" M.service_names.(i) x cap.(i)) d)))
-                   priv
-                   (match room with Some r -> string_of_int r | None -> "none"));
               trip_conditions :=
                 Printf.sprintf
                   "%s: the trips of the loop over `%s` (calls %s) touch disjoint cells at every distance, \

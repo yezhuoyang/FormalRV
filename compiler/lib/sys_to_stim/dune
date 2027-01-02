@@ -1,4 +1,6 @@
 ; .sysprog to a noisy Stim circuit.
+(include_subdirs unqualified)
+
 (library
  (name formalrv_sys_to_stim)
  (libraries formalrv_expr formalrv_syntax formalrv_algebra)

@@ -494,26 +494,8 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       if name = "program" then Sysc_prove.geq base (if syn then fst extent else snd extent)
       else List.mem (if syn then Sysc_alloc.frame_is else Sysc_alloc.frame_ic) (Sysc_ir.expr_vars base)
     in
-    (* SYSC_L2_TRACE=FILE: the time of each census too *)
-    let unit_timed what f =
-      match Sys.getenv_opt "SYSC_L2_TRACE" with
-      | None -> f ()
-      | Some file ->
-          let t0 = Unix.gettimeofday () in
-          let r = f () in
-          let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
-          Printf.fprintf oc "%s %s: %.2f s\n" name what (Unix.gettimeofday () -. t0);
-          close_out oc;
-          r
-    in
-    let want =
-      at_step (name ^ ": census of the .qec") (fun () ->
-          unit_timed "census of the .qec" (fun () -> qec_census e qbody))
-    in
-    let have =
-      at_step (name ^ ": census of the listing") (fun () ->
-          unit_timed "census of the listing" (fun () -> listing_census ~invented lbody))
-    in
+    let want = at_step (name ^ ": census of the .qec") (fun () -> qec_census e qbody) in
+    let have = at_step (name ^ ": census of the listing") (fun () -> listing_census ~invented lbody) in
     cadence := !cadence + e.dcadence;
     (* per kind of work and guard depth d: the listing's work under at most d guards covers the
        demand under at most d guards (work the listing does unconditionally covers guarded
@@ -554,13 +536,7 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       | None -> k None
       | Some r ->
           let ge, ne = Linear_bounds.facts_of_requires r in
-          let c0 = Sysc_prove.empty () in
-          let ctx =
-            List.fold_left
-              (fun c (x, y) ->
-                Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-              c0 (Linear_bounds.ge_pairs r)
-          in
+          let ctx = Sysc_prove.context (Linear_bounds.ge_pairs r) in
           (* the same preconditions for the second proof of a demand split (`Presence_split.split_sums`) *)
           let saved = !Presence_split.split_pre in
           Presence_split.split_pre := Linear_bounds.ge_pairs r;
@@ -618,27 +594,7 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
           if ctx = None then e
           else fold (presence_sums (fold (Unit_rewrites.decide_presences ~sums:true (fold e))))
         in
-        (* SYSC_L2_TRACE=FILE (development): per entry, the time of each step and both sides in full *)
-        let trace = Sys.getenv_opt "SYSC_L2_TRACE" in
-        let timed what f =
-          match trace with
-          | None -> f ()
-          | Some file ->
-              let t0 = Unix.gettimeofday () in
-              let r = f () in
-              let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
-              Printf.fprintf oc "%s %s %s: %.2f s\n" name k what (Unix.gettimeofday () -. t0);
-              close_out oc;
-              r
-        in
-        let h = timed "decide listing" (fun () -> decide h)
-        and w = timed "decide demand" (fun () -> decide w) in
-        (match trace with
-        | Some file ->
-            let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
-            Printf.fprintf oc "%s %s listing: %s\n%s %s demand: %s\n" name k (pp h) name k (pp w);
-            close_out oc
-        | None -> ());
+        let h = decide h and w = decide w in
         (* the entry is reported with both sides whole; with `census-forms` the proof reads them
          without the summands they share *)
         let full_h = h and full_w = w in
@@ -649,11 +605,6 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
         let split_demand () =
           let w' = fold (Presence_split.split_sums w) in
           let ok = w' <> w && Sysc_prove.geq ?ctx h w' in
-          if Sys.getenv_opt "SYSC_SPLIT_TRACE" <> None then
-            Printf.eprintf "[split] L2 %s %s: the demand split %s: %s (listing %s)\n%!" name k
-              (if w' = w then "(none)" else pp w')
-              (if ok then "proved" else "not proved")
-              (pp h);
           ok
         in
         match zero_demand h w with
@@ -668,14 +619,12 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
               else `Open
             in
             let verdict =
-              timed "symbolic" (fun () ->
-                  match envs with
-                  | None -> symbolic ()
-                  | Some _ -> Sysc_prove.with_split_fuel l2_split_fuel symbolic)
+              match envs with
+              | None -> symbolic ()
+              | Some _ -> Sysc_prove.with_split_fuel l2_split_fuel symbolic
             in
             let point =
-              timed "at the point" (fun () ->
-                  match (verdict, envs) with `Open, Some envs -> Some (holds_at_point envs h w) | _ -> None)
+              match (verdict, envs) with `Open, Some envs -> Some (holds_at_point envs h w) | _ -> None
             in
             match point with
             | Some (true, ih, iw) ->
@@ -694,19 +643,12 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
                 | `More k' -> more := (name, k', pp full_h, pp full_w) :: !more
                 | `Open -> begin
                     (* not proved: sample valuations, to tell a listing that is short from a goal the
-           prover cannot close; SYSC_L2_DUMP=FILE appends every such pair in full *)
+           prover cannot close *)
                     let verdict =
                       match Sysc_prove.sample_violation h w with
                       | Some m -> "SHORT OF THE DEMAND: " ^ m
                       | None -> "no valuation found where the listing is short"
                     in
-                    (match Sys.getenv_opt "SYSC_L2_DUMP" with
-                    | Some file ->
-                        let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
-                        Printf.fprintf oc "unit %s\nentry %s\nverdict %s\nlisting %s\ndemand %s\n\n" name k
-                          verdict (pp full_h) (pp full_w);
-                        close_out oc
-                    | None -> ());
                     unproved := (name, k ^ " [" ^ verdict ^ "]", pp full_h, pp full_w) :: !unproved
                   end)))
       rows

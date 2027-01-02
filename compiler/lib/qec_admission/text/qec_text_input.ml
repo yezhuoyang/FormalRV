@@ -6,6 +6,7 @@ open Qec_ast
 module P = Qppm_parse
 open Qec_text_operands
 open Qec_text_surgery
+open Qec_text_scope
 open Qec_text_statements
 
 (* The same codes-section reader serves complete QEC files and external catalogs.
@@ -72,7 +73,6 @@ let parse text =
     if Hashtbl.mem seen key then bad ("duplicate " ^ key);
     Hashtbl.add seen key ()
   in
-  declared_codes := [];
   let rec top = function
     | [] -> ()
     | (l : P.line) :: rest ->
@@ -106,7 +106,6 @@ let parse text =
                 let parsed_codes, parsed_surgery, templates = code_declarations rows in
                 codes := parsed_codes;
                 surgery := List.rev parsed_surgery;
-                declared_codes := !codes;
                 merged :=
                   List.map
                     (fun (row : P.line) ->
@@ -198,14 +197,7 @@ let parse text =
                             else c
                           in
                           let kind, dst = pair " -> " c in
-                          let kind =
-                            match trim kind with
-                            | "|T>" -> MTState
-                            | "|CCZ>" -> MCczState
-                            | "|AutoCCZ>" -> MAutoCczState
-                            | _ -> bad "unknown magic state species in `magic_in`"
-                          in
-                          (kind, band "LogicalAncilla" (trim dst))
+                          (magic_kind (trim kind), band "LogicalAncilla" (trim dst))
                         in
                         (s ^ ":", List.mapi clause clauses)
                     | [] -> (sigtext, [])
@@ -221,7 +213,8 @@ let parse text =
                 in
                 let body, rest =
                   match rest with
-                  | c :: _ when c.P.ind > 0 -> block formals templates c.ind rest
+                  | c :: _ when c.P.ind > 0 ->
+                      block { families = formals; templates; codes = !codes; merge = None } c.ind rest
                   | _ -> bad "declaration has no body (write skip explicitly for an empty program)"
                 in
                 if is_program then program := Some (totals, formals, body)

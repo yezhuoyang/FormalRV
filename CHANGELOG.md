@@ -105,6 +105,11 @@ Changes since revision `93a7ef66f`, which the paper cites.
 
 ### Fixed
 
+- Compiler: the code `surface` is refused above distance 201, where a compile did not end, and so is a rotation finer
+  than `pi/2^64`, which the resource VM refused with the name of an internal table.
+- Compiler: the names of a `params` line stand on that line. The compiler took more names from the next line, which Lean
+  did not read.
+- Python: an unknown name is answered with one suggestion, where newer versions of Python added a second one.
 - Python: an interrupt ends a compile or a Lean check at once, on Windows too. There, Lean stayed in memory for ever when
   the kernel was restarted during a check; now it ends.
 - The compiler accepts a program whose number of qubits is a sum with a size, such as `2*n + 1`.
@@ -153,9 +158,13 @@ Changes since revision `93a7ef66f`, which the paper cites.
 - Python: `Qec` and `Sys` write the sizes of `param` into the source, so a loop may end at one. They and `Qppm` no longer
   have statements that their language lacks; some of those were left out of the source in silence.
 - Python: a `.sysprog` without resources, or with a size that has no value, is told what to write.
+- A `.qec` whose extraction has both a block range and a check phase (`over FAM[..) phase=NAME`) reads back after it
+  is printed. Before, the printer wrote the two in an order that the reader refuses.
 
 ### Removed
 
+- The environment variables `FORMALRV_<PASS>=1` that selected the optional passes of `prepare_qec`, deprecated since
+  `--opt PASS` exists, and about 50 tracing variables of the compiler that nothing used.
 - The first compiler from `.qec` to `.sysprog` and its driver program. `qec_sys_staged` compiles `.qec` files, and
   `prog_passes check|write|out DIR` compiles the `.prog` programs of the repository.
 - Unused lowering modules, records of superseded listings, and documents about finished work.

@@ -319,8 +319,8 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
             odd
       | _ -> ())
     s.srows;
+
   (* A-S3, system: the bridge support of every product cancels *)
-  timed "  A-S3" @@ fun () ->
   List.iter
     (fun (j, l) ->
       let odd = Hashtbl.create 4 in
@@ -337,7 +337,7 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
         (fun b o -> if o then refuse "system `%s`: product[%d] has support on bridge[%d]" s.sname j b)
         odd)
     products;
-  ignore (timed "  part data" (fun () -> Array.iteri (fun sl _ -> ignore (ps_of sl)) view));
+  ignore (Array.iteri (fun sl _ -> ignore (ps_of sl)) view);
   (* H *)
   let hoff = Array.make (nslots + 1) 0 in
   Array.iteri (fun sl _ -> hoff.(sl + 1) <- hoff.(sl) + Hashtbl.length (ps_of sl).gpos) view;
@@ -363,7 +363,6 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
      incidence, with zero bridge parity }, times kept checks; its classes must span exactly the products' classes.
      Part-level A-S4 does not imply this: halves on different slots are measured separately without bridges. *)
   let rows =
-    timed "  A-S4 rows" @@ fun () ->
     List.concat
       (List.init nslots (fun sl ->
            List.map
@@ -373,13 +372,9 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
                r)
              (ps_of sl).kernel))
   in
-  let data_only = timed "  A-S4 eliminate" (fun () -> eliminate_on rows (List.init nb (fun b -> ht + b))) in
+  let data_only = eliminate_on rows (List.init nb (fun b -> ht + b)) in
   let rl = rels width and pv = pvecs width in
-  let r1, r2, r12 =
-    timed
-      (Printf.sprintf "  A-S4 ranks (%d rows)" (List.length data_only))
-      (fun () -> (rank (data_only @ rl) width, rank (pv @ rl) width, rank (data_only @ pv @ rl) width))
-  in
+  let r1, r2, r12 = (rank (data_only @ rl) width, rank (pv @ rl) width, rank (data_only @ pv @ rl) width) in
   if r1 <> r12 || r2 <> r12 then
     refuse "system `%s`: not exact: the merged system measures %s than its products (ranks %d, %d, %d)"
       s.sname
@@ -430,7 +425,7 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
          per)
   in
   let sys_reduce, sys_add = sp_echelon () in
-  timed "  A-S6 rows" @@ fun () ->
+
   List.iter
     (fun (ops, bits) ->
       let za = Hashtbl.create 4 and zb = ref [] in
@@ -455,84 +450,77 @@ let check_system (parts : (string * part_view) list) (s : surgery_system) =
           @ List.concat_map (fun b -> List.map fst bsites.(b)) !zb)
       in
       let g = Hashtbl.create 4 in
-      acc "rows: operators" (fun () ->
-          List.iter (fun sl -> Hashtbl.replace g sl (mk view.(sl).nq)) touched;
-          List.iter
-            (fun (sl, l, i) ->
-              mul_into (Hashtbl.find g sl) (product_of_rows view.(sl).nq view.(sl).code [ (l, i) ]))
-            ops);
+      List.iter (fun sl -> Hashtbl.replace g sl (mk view.(sl).nq)) touched;
+      List.iter
+        (fun (sl, l, i) ->
+          mul_into (Hashtbl.find g sl) (product_of_rows view.(sl).nq view.(sl).code [ (l, i) ]))
+        ops;
       (* the row commutes with every product (only a product on a touched slot can anticommute with it) *)
       let odd = Hashtbl.create 16 in
-      acc "rows: commute with products" (fun () ->
+      List.iter
+        (fun sl ->
+          let gs = Hashtbl.find g sl in
           List.iter
-            (fun sl ->
-              let gs = Hashtbl.find g sl in
-              List.iter
-                (fun (j, gi) ->
-                  if not (commute gs (ps_of sl).gstr.(gp sl gi)) then
-                    Hashtbl.replace odd j (not (Option.value ~default:false (Hashtbl.find_opt odd j))))
-                prods_on.(sl))
-            touched);
+            (fun (j, gi) ->
+              if not (commute gs (ps_of sl).gstr.(gp sl gi)) then
+                Hashtbl.replace odd j (not (Option.value ~default:false (Hashtbl.find_opt odd j))))
+            prods_on.(sl))
+        touched;
       Hashtbl.iter
         (fun j o -> if o then refuse "system `%s`: a frame row anticommutes with product[%d]" s.sname j)
         odd;
       let fl =
-        acc "rows: flips" (fun () ->
-            List.map
-              (fun sl ->
-                let v = view.(sl) in
-                let f = flips_of v (Hashtbl.find g sl) in
-                let ks = bv v.part.pancilla in
-                List.iter (fun k -> flip ks k) (Option.value ~default:[] (Hashtbl.find_opt za sl));
-                let bs = List.filter_map (fun b -> List.assoc_opt sl bsites.(b)) !zb in
-                Array.iteri
-                  (fun i anc ->
-                    let lhs =
-                      (List.length (List.filter (fun k -> get ks k) anc)
-                      + List.length (List.filter (fun x -> get x i) bs))
-                      land 1
-                      = 1
-                    in
-                    if lhs <> get f i then
-                      refuse "system `%s`: a frame row is wrong at %d.new[%d]" s.sname sl i)
-                  v.ancv;
-                (sl, f))
-              touched)
+        List.map
+          (fun sl ->
+            let v = view.(sl) in
+            let f = flips_of v (Hashtbl.find g sl) in
+            let ks = bv v.part.pancilla in
+            List.iter (fun k -> flip ks k) (Option.value ~default:[] (Hashtbl.find_opt za sl));
+            let bs = List.filter_map (fun b -> List.assoc_opt sl bsites.(b)) !zb in
+            Array.iteri
+              (fun i anc ->
+                let lhs =
+                  (List.length (List.filter (fun k -> get ks k) anc)
+                  + List.length (List.filter (fun x -> get x i) bs))
+                  land 1
+                  = 1
+                in
+                if lhs <> get f i then refuse "system `%s`: a frame row is wrong at %d.new[%d]" s.sname sl i)
+              v.ancv;
+            (sl, f))
+          touched
       in
-      acc "rows: echelon" (fun () -> sys_add (project fl)))
+      sys_add (project fl))
     bys;
-  acc_report "A-S6 rows";
   (* completeness: one lift per basis vector of Y = { y : y vanishes on the products and the relations } *)
-  let ys = acc "completeness: commutant" (fun () -> null_space ht (pvecs ht @ rels ht)) in
-  timed "  A-S6 completeness" @@ fun () ->
+  let ys = null_space ht (pvecs ht @ rels ht) in
+
   List.iteri
     (fun yi y ->
       let per =
-        acc "completeness: lifts" (fun () ->
-            List.filter_map
-              (fun sl ->
-                let d = ps_of sl in
-                let m = Hashtbl.length d.gpos in
-                let want = List.filter (fun i -> get y (hoff.(sl) + i)) (List.init m (fun i -> i)) in
-                if want = [] then None
-                else
-                  match d.lift want with
-                  | None ->
-                      refuse
-                        "system `%s`: no operator with the pairings of commutant vector %d on slot %d \
-                         (internal: it vanishes on the relations)"
-                        s.sname yi sl
-                  | Some x ->
-                      let f = bv (nnew sl) in
-                      List.iter (fun j -> xor_into f view.(sl).f_row.(j)) (ones d.ncls x);
-                      Some (sl, f))
-              (List.init nslots (fun sl -> sl)))
+        List.filter_map
+          (fun sl ->
+            let d = ps_of sl in
+            let m = Hashtbl.length d.gpos in
+            let want = List.filter (fun i -> get y (hoff.(sl) + i)) (List.init m (fun i -> i)) in
+            if want = [] then None
+            else
+              match d.lift want with
+              | None ->
+                  refuse
+                    "system `%s`: no operator with the pairings of commutant vector %d on slot %d (internal: \
+                     it vanishes on the relations)"
+                    s.sname yi sl
+              | Some x ->
+                  let f = bv (nnew sl) in
+                  List.iter (fun j -> xor_into f view.(sl).f_row.(j)) (ones d.ncls x);
+                  Some (sl, f))
+          (List.init nslots (fun sl -> sl))
       in
-      if acc "completeness: reduce" (fun () -> sp_first (sys_reduce (project per))) <> None then
+      if sp_first (sys_reduce (project per)) <> None then
         refuse
           "system `%s`: frame rows incomplete: a preserved operator across slots (commutant vector %d) is \
            flipped and no `by` row covers it"
           s.sname yi)
     ys;
-  acc_report "A-S6 completeness";
   (slots, products)

@@ -12,7 +12,7 @@ type verdicts = {
   cursors : int * int (* and after it *);
   bounds : string list (* C4: the group bounds not proved *);
   kept : int; (* K4, K5, K6 *)
-  c5 : Allocation_overlap.c5_report;
+  c5 : Allocation_overlap.report;
   cadence_checked : int; (* C6 *)
   maintenance_checks : int; (* C2, of the round helpers compiled only for a contract *)
   listing : string list (* the listing checkers' own lines *);
@@ -57,14 +57,14 @@ let templates ({ code; families; f; _ } : t) (c2 : Merge_checks.report) : string
       ((if !Family_templates.shared_instances = 0 then ""
         else Printf.sprintf ", %d of them with members sharing a block" !Family_templates.shared_instances)
       ^
-      if !Family_templates.truncated_families = 0 then ""
+      if !Family_contacts.truncated_families = 0 then ""
       else
         Printf.sprintf
           "; %d families of more than %d cat qubits simulated at their first members, the %d contacts of \
            their whole emissions read against the declared rows"
-          !Family_templates.truncated_families
+          !Family_contacts.truncated_families
           (Expand_checks.labelled_sim_cells ())
-          !Family_templates.contacts_read)
+          !Family_contacts.contacts_read)
       (if !Expand_checks.families_proved = 0 then ""
        else
          Printf.sprintf "; members proved distinct blocks %d times (the others run one after another)"
@@ -158,15 +158,15 @@ let program_end ({ f; _ } : t) (scheduled : (unit_ * (Sys_ast.prog * idx)) list)
                  name the point does not give)";
               ]))
 
-let allocation (c5 : Allocation_overlap.c5_report) : string list =
+let allocation (c5 : Allocation_overlap.report) : string list =
   [
     Printf.sprintf "C5 allocation: %d separations of ancilla allocations proved%s, %d not proved"
       c5.Allocation_overlap.separations
-      (if !Allocation_overlap.c5_point_proved = 0 then ""
+      (if !Allocation_overlap.proved_at_point = 0 then ""
        else
          Printf.sprintf " (%d of them at the parameter point only, `point-checks`)"
-           !Allocation_overlap.c5_point_proved)
-      (List.length c5.Allocation_overlap.c5_open);
+           !Allocation_overlap.proved_at_point)
+      (List.length c5.Allocation_overlap.unproved);
   ]
   @
   let full = Sys.getenv_opt "SYSC_LISTING_REPORT_ONLY" = Some "1" in
@@ -175,7 +175,7 @@ let allocation (c5 : Allocation_overlap.c5_report) : string list =
     (fun k _ -> k < if full then 400 else 12)
     (List.rev_map
        (fun m -> "C5 not proved: " ^ if String.length m > cut then String.sub m 0 cut ^ " ..." else m)
-       c5.Allocation_overlap.c5_open)
+       c5.Allocation_overlap.unproved)
 
 let contracts ({ maintain; _ } : t) (c : contract_summary) : string list =
   let names l = if l = [] then "none" else String.concat ", " l in

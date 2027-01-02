@@ -22,22 +22,7 @@ let strip_common (a : idx) (b : idx) : idx * idx =
 let proved_directly ~(context : (idx * idx) list) (a : idx) (b : idx) : bool =
   match Listing_walk.lit_diff a b with
   | Some k -> k >= 0
-  | None -> (
-      (let ta, ka = exact_of a and tb, kb = exact_of b in
-       Linear_bounds.provable_ge (Linear_facts.fsub (ta, ka) (tb, kb)))
-      || (try Sysc_prove.geq a b with _ -> false)
-      || context <> []
-         &&
-         try
-           let c0 = Sysc_prove.empty () in
-           let ctx =
-             List.fold_left
-               (fun c (x, y) ->
-                 Sysc_prove.extend c (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-               c0 context
-           in
-           Sysc_prove.geq ~ctx a b
-         with _ -> false)
+  | None -> Either_prover.at_least ~form:exact_of context a b
 
 (* facts on the powers of a goal: k^x >= 1 for a literal k >= 1, k^x >= k^y where x >= y, and
    k^x >= k k^y where x >= y + 1 *)

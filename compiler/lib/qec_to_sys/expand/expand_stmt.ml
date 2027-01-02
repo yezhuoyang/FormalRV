@@ -416,8 +416,7 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | Qec_ast.Decode (_, None) -> refuse "decode requires an explicit record band"
   | Qec_ast.Decode (rounds, Some (Qec_ast.CSyn, b)) when window_of_syndrome e b <> None ->
       let n, w = Option.get (window_of_syndrome e b) in
-      Sysc_ir.timed_hook ("window decode " ^ n) (fun () ->
-          census ("decode " ^ n) (decode_window e rounds n w))
+      Sysc_ir.timed_hook ("window decode " ^ n) (fun () -> decode_window e rounds n w)
   | Qec_ast.Decode (rounds, Some (reg, b)) -> (
       (* an open lattice merge's: held for its split *)
       let hold p =
@@ -588,16 +587,14 @@ let expand_stmt (e : env) (s : Qec_ast.stmt) : prog =
   | Qec_ast.Surgery { sys; wname; products; blocks; pfam; bfam; sanc; sout; _ } ->
       (* families expanded to the literal lists (Qec_ast.surgery_products / surgery_blocks) *)
       Sysc_ir.timed_hook ("window open " ^ wname) (fun () ->
-          census ("open " ^ wname)
-          @@ open_window e ~sys ~wname
-               ~products:(Qec_ast.surgery_products ~products ~pfam)
-               ~blocks:(Qec_ast.surgery_blocks ~blocks ~bfam)
-               ~sanc ~sout)
+          open_window e ~sys ~wname
+            ~products:(Qec_ast.surgery_products ~products ~pfam)
+            ~blocks:(Qec_ast.surgery_blocks ~blocks ~bfam)
+            ~sanc ~sout)
   | Qec_ast.ExtractSurgery (w, rounds, u, s) ->
-      Sysc_ir.timed_hook ("window extract " ^ w) (fun () ->
-          census ("extract " ^ w) (extract_window e w rounds u s))
+      Sysc_ir.timed_hook ("window extract " ^ w) (fun () -> extract_window e w rounds u s)
   | Qec_ast.SplitSurgery (_, _, w, b) ->
-      Sysc_ir.timed_hook ("window split " ^ w) (fun () -> census ("split " ^ w) (split_window e w b))
+      Sysc_ir.timed_hook ("window split " ^ w) (fun () -> split_window e w b)
   | Qec_ast.MergeBatch (ts, Some m) -> seq_all (expand_batch e ts m)
   | Qec_ast.MergeBatch (_, None) -> refuse "a mergebatch requires an explicit descriptor"
   | Qec_ast.CondMerge _ -> refuse "legacy condmerge has no explicit resource descriptor"

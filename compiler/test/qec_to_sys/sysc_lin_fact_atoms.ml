@@ -70,7 +70,7 @@ let options ?(opaque = false) ?(contexts = false) ?(cap = false) ?(bounds = fals
   Sysc_prove.reset ();
   Linear_facts.opaque_keys := opaque;
   Linear_facts.fact_contexts := contexts;
-  Allocation_overlap.presence_cap := cap;
+  Presence_bounds.presence_cap := cap;
   Sysc_prove.atom_bounds := bounds
 
 let () =
@@ -92,12 +92,12 @@ let () =
   in
   options ();
   check "control: without `presence-cap` C5 keeps an oversized product" false
-    (Allocation_overlap.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
+    (Presence_bounds.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
   options ~cap:true ();
   check "C5: an oversized presence product is read as present" true
-    (Allocation_overlap.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
+    (Presence_bounds.presence_mul huge (Gexpr.Var "a") = Gexpr.Lit 1);
   check "C5: a small presence product is kept" true
-    (Allocation_overlap.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
+    (Presence_bounds.presence_mul (Gexpr.Var "a") (Gexpr.Var "b") <> Gexpr.Lit 1);
   (* C6 (under `empty-ranges`): a loop from max(5k, q) to min(5k + 5, q), written with presences as
      a residue split leaves it, never runs; from 5k to that minimum it may *)
   let pres x = Gexpr.(Sub (Lit 1, Sub (Lit 1, x)))
@@ -211,10 +211,7 @@ let () =
           Add (Mul (Sub (r, Lit 1), TableMax ("testLen", Add (r, Lit 2))), Arr ("testLen", Add (r, Lit 1))) ))
   in
   let stride = Gexpr.(Add (Lit 26512, Mul (Lit 90389379, TableMax ("testLen", Lit 2049)))) in
-  let strong k =
-    Sysc_prove.strong := true;
-    Fun.protect ~finally:(fun () -> Sysc_prove.strong := false) k
-  in
+  let strong = Sysc_prove.with_strong in
   options ();
   check "control: without `atom-bounds` the word walk is not within the stride" false
     (strong (fun () -> Sysc_prove.geq stride walk));

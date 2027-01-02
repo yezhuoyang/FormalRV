@@ -134,7 +134,7 @@ let of_factor (c : ctx) (f : pfactor) : lfactor =
             let blk, log = band_resolve bm (preg_pretty f.reg) e in
             (bm.fam, blk, log)
         | Some layout -> (
-            try Code_layout.resolve ~allow_default:true layout ~binders:c.c_binders e
+            try Code_layout.resolve layout ~binders:c.c_binders e
             with Code_layout.Invalid s -> refuse "%s" s)
       in
       { lfam = family; patch = blk; logical = log; lkind = f.kind; bound_depth = 0; lsel = None }

@@ -8,7 +8,7 @@ open Operand_lowering
 open Measurement_lowering
 open Fused_two_qubit
 
-(* Opt-in fan-out fusion (FORMALRV_FUSE_FANOUT=1).  A loop
+(* Opt-in fan-out fusion (`fuse-fanout`).  A loop
      for v in [lo, hi): if P(v): <ppmc's CX(c, t(v))>
    whose control does not mention v and whose target does is one CNOT from c to
    every selected t(v):

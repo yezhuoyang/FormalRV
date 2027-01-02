@@ -25,9 +25,12 @@
    from these (Sysc.compile_once calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  Presence_bounds.reset ();
+  Known_facts.reset ();
   Allocation_overlap.reset ();
   Canonical_keys.reset ();
-  Declared_spans.reset ();
+  End_within.reset ();
+  Span_scope.reset ();
   Kept_schedule.reset ();
   Operation_keys.reset ();
   Scope_order.reset ();

@@ -13,13 +13,7 @@ let rec commute (e : idx) : idx =
   match e with
   | Add (a, b) -> pair (fun x y -> Add (x, y)) a b
   | Mul (a, b) -> pair (fun x y -> Mul (x, y)) a b
-  | Sub (a, b) -> Sub (commute a, commute b)
-  | Pow (a, b) -> Pow (commute a, commute b)
-  | Div (a, b) -> Div (commute a, commute b)
-  | Mod (a, b) -> Mod (commute a, commute b)
-  | Arr (t, a) -> Arr (t, commute a)
-  | TableMax (t, a) -> TableMax (t, commute a)
-  | e -> e
+  | e -> map_children commute e
 
 (* Atom names and signatures shared: equal ones are one string (a weak set, the main domain's).  An
    atom's name prints its expression and a signature joins names, so they can be kilobytes; unshared,

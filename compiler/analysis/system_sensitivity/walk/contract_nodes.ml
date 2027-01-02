@@ -69,7 +69,8 @@ let norm e =
   try if conditional_count e then e else Gexpr.norm (Gexpr.fold (index_image e))
   with Gexpr.Refused s -> refuse ("cost expression: " ^ s)
 
-let charges xs = Charges (List.map (fun c -> { c with count = norm c.count }) xs)
+let normal_charges xs = List.map (fun c -> { c with count = norm c.count }) xs
+let charges xs = Charges (normal_charges xs)
 let par_name = Qppm_parse.ends_with "__par"
 
 (* `walk free-table-indices` (run ~free_table_indices): an index into an
@@ -80,14 +81,8 @@ let free_tables : string list ref = ref []
 let rec strip_free (e : Gexpr.idx) : Gexpr.idx =
   match e with
   | Arr (n, _) when List.mem n !free_tables -> Lit 0
-  | Add (a, b) -> Add (strip_free a, strip_free b)
-  | Sub (a, b) -> Sub (strip_free a, strip_free b)
-  | Mul (a, b) -> Mul (strip_free a, strip_free b)
-  | Pow (a, b) -> Pow (strip_free a, strip_free b)
-  | Div (a, b) -> Div (strip_free a, strip_free b)
-  | Mod (a, b) -> Mod (strip_free a, strip_free b)
-  | IfLt (a, b, c, d) -> IfLt (strip_free a, strip_free b, strip_free c, strip_free d)
-  | e -> e
+  | Arr _ | TableMax _ | RecBand _ -> e
+  | _ -> Gexpr.map_children strip_free e
 
 let vars e =
   let e = if !free_tables = [] then e else strip_free e in

@@ -496,20 +496,7 @@ let () =
     let form (e : idx) = Exact_forms.exact (fold e) in
     let at_least (pairs : (idx * idx) list) (a : idx) (b : idx) : bool =
       (match Listing_walk.lit_diff a b with Some k -> k >= 0 | None -> false)
-      || Linear_bounds.provable_ge (Linear_facts.fsub (form a) (form b))
-      || (try Sysc_prove.geq a b with _ -> false)
-      || pairs <> []
-         &&
-         try
-           let c0 = Sysc_prove.empty () in
-           let ctx =
-             List.fold_left
-               (fun cx (x, y) ->
-                 Sysc_prove.extend cx (Sysc_prove.psub (Sysc_prove.poly c0 x) (Sysc_prove.poly c0 y)))
-               c0 pairs
-           in
-           Sysc_prove.geq ~ctx a b
-         with _ -> false
+      || Either_prover.at_least pairs a b
     in
     let at_site (caller, (bound : (string * idx) list), (loops : (string * idx * idx) list)) : bool =
       (* the clause's quantified names, fresh, then the gadget's formals at the site's arguments *)

@@ -834,7 +834,7 @@ and fusable_fused (p : prog) : (leaf * prog) option =
                         | _ -> None)
                     | _ -> None))))
 
-(* The pass on a body.  `fuse-toffoli` is tried first, as R1's `lower_step` does; its pieces
+(* The pass on a body.  `fuse-toffoli` is tried first, as in R1's `Fused_runs.rules`; its pieces
     are not visited again (R1 lowers a trailing negative quarter with the rest of the spine, so
     a fusion reaching from it into the rest is R1's alone). *)
 
@@ -897,7 +897,7 @@ let rec apply ?(family_ok = fun (_ : string) -> true) ?(one_logical = true)
       let v = Seq (Leaf fused, Option.value post ~default:Skip) in
       Seq ((match pre with Some q -> Seq (q, v) | None -> v), apply rest)
   | None -> (
-      (* `reset-read` (R1 `lower_step`, after `fuse-hcxh`, whose pattern also starts with an `H` but
+      (* `reset-read` (R1 `Fused_runs.reset_read`, after `fuse-hcxh`, whose pattern also starts with an `H` but
      continues with a preparation where this one has `measure Z q`): the X readout of q's block,
      of its family's code [reset_code], at logical 0 of a k = 1 code. *)
       match if enabled_reset () then spine_take 17 p else None with

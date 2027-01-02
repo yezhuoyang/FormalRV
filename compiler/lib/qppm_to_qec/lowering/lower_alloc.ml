@@ -305,7 +305,7 @@ and leaf_rule (st : state) (leaf : L.leaf) : prog * drops =
       let slot = slot_or_raise slot in
       Hashtbl.replace st.tables.leaves label (bits, st.depth);
       let sel = SelBits (CRec, bits, st.depth) in
-      (* a reset read (R1 `lower_step`): the readout, the block prepared again in |0>, the decode *)
+      (* a reset read (R1 `Fused_runs.read_and_reset`): the readout, the block prepared again in |0>, the decode *)
       let again = if reset then [ Stmt (PrepState (PSZero, prep_factor PSZero port)) ] else [] in
       ( store dst keep slot sel
           (seq_all

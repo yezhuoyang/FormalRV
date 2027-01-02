@@ -27,15 +27,20 @@ def declared(function: Callable) -> tuple[str, tuple[str, ...]]:
     return check_name(function.__name__), tuple(check_name(formal.name) for formal in formals)
 
 
-def absent(name: str, owner: str, names: Iterable[str], elsewhere: Mapping[str, str]) -> str:
-    """What to say to somebody who asks `owner` for a `name` that it does not have.
+def absent(
+    name: str, owner: str, names: Iterable[str], elsewhere: Mapping[str, str]
+) -> AttributeError:
+    """The answer to somebody who asks `owner` for a `name` that it does not have.
 
     `elsewhere` gives what stands here for a name that other tools use.
     """
-    if name in elsewhere:
-        return f"{owner} has no `{name}`: write {elsewhere[name]}"
+    message = f"{owner} has no `{name}`"
     near = difflib.get_close_matches(name, [one for one in names if not one.startswith("_")], 1)
-    return f"{owner} has no `{name}`" + (f": did you mean `{near[0]}`?" if near else "")
+    if name in elsewhere:
+        message += f": write {elsewhere[name]}"
+    elif near:
+        message += f": did you mean `{near[0]}`?"
+    return AttributeError(message, name=name, obj=None)  # with `obj`, Python adds its own guess
 
 
 class Names:

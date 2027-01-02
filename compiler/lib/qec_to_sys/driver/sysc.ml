@@ -4,7 +4,7 @@
      P2 expand     Sysc_expand     templates over virtual qubits            C2 Sysc_templates.check
      P3 maintain   in P2 or P7     idle maintenance, explicit or background
      P4 syscalls   Sysc_syscall    requests, releases, routes               C4 Sysc_check.syscalls
-     P5 allocate   Sysc_alloc      ancilla indices, invented records        C5 Allocation_overlap.c5
+     P5 allocate   Sysc_alloc      ancilla indices, invented records        C5 Allocation_overlap
      P6 schedule   Sysc_schedule   times, periods, machine services         C6 capacity, dependences, spans
      P7 assemble   this module     headers, spans, machine and spec blocks
 
@@ -93,7 +93,6 @@ let compile_once ({ machine; keep_ir; derive; f; machine_inputs; listing_checks;
   let alone = Lone_helper.compile job (Lone_helper.no_answers ()) ~budget in
   Background_reserve.set job ~alone;
   Background_reserve.set_margin job;
-  Background_reserve.machine_check job;
   let schedule = Schedule_stage.run job ~keep ~budget checkpoints boxes ctx placed in
   let scheduled = schedule.Schedule_stage.units in
   Schedule_checks.runtimes job scheduled;
@@ -117,7 +116,7 @@ let compile_once ({ machine; keep_ir; derive; f; machine_inputs; listing_checks;
       ftotals = totals program;
     }
   in
-  let early = Round_block_verdicts.early job records (file []) in
+  let early = Round_block_verdicts.early job (file []) in
   let derived =
     if not derive then None
     else

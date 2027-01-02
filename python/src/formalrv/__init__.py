@@ -144,7 +144,7 @@ def __getattr__(name: str):
         except metadata.PackageNotFoundError:  # a copy that is not installed
             return "unknown"
     of_a_program = {verb: f"prog.{verb}(...), of a program" for verb in ("compile", "source")}
-    raise AttributeError(_absent(name, "formalrv", __all__, of_a_program))
+    raise _absent(name, "formalrv", __all__, of_a_program)
 
 
 def load_ipython_extension(shell) -> None:

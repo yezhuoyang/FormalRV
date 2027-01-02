@@ -76,7 +76,6 @@ let mentions_name name body =
   walk [ body ]
 
 let validate (file : sys_file) =
-  Compile_profile.snapshot "FORMALRV_SYSTEM_SCOPE_INPUT" file;
   unique "parameters" file.params;
   unique "witness" (List.map fst file.witness);
   List.iter

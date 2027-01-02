@@ -157,16 +157,8 @@ let rec simp (facts : facts) (e : expr) : expr =
       | Lit k when k >= 2 && k <= max_modulus -> (
           match residue facts k a' with Some r -> Lit r | None -> Mod (a', b'))
       | _ -> Mod (a', b'))
-  | Add (a, b) -> Add (s a, s b)
-  | Sub (a, b) -> Sub (s a, s b)
-  | Mul (a, b) -> Mul (s a, s b)
-  | Pow (a, b) -> Pow (s a, s b)
-  | Div (a, b) -> Div (s a, s b)
-  | Arr (n, a) -> Arr (n, s a)
-  | TableMax (n, a) -> TableMax (n, s a)
-  | IfLt (a, b, c, d) -> IfLt (s a, s b, s c, s d)
-  | RecBand (a, b, c) -> RecBand (s a, s b, s c)
   | Sum (v, n, body) -> Sum (v, s n, simp (List.remove_assoc v facts) body)
+  | _ -> map_children s e
 
 (* substitute and fold; an expression the substitution makes overflow (a literal 2^2086 in a copy made at the
    paper point) keeps its formals: the facts hold at every call of the copy, so it is the same value *)
@@ -585,10 +577,6 @@ let apply (file : qppm_file) : qppm_file * string list =
           (* unrolled by the least common multiple of the moduli, so that each copy's trip decides every
              residue its calls choose by (the GCD's groups: j mod 2 for the flag store, j mod 3 beside it) *)
           let k = common_modulus ks in
-          if Sys.getenv_opt "FORMALRV_SPLIT_TRACE" = Some "1" && k <> List.fold_left max 0 ks then
-            Printf.eprintf "split trace: loop over %s reaches moduli %s: by %d\n%!" v
-              (String.concat " " (List.map string_of_int ks))
-              k;
           let trips = match (lo, hi) with Lit a, Lit b -> Some (b - a) | _ -> None in
           if
             (List.mem 0 ks || List.mem window_k ks)

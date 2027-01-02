@@ -80,11 +80,14 @@ let word (e : int) (neg : bool) : int array =
 let t_items (e : int) (neg : bool) : int =
   Array.fold_left (fun n c -> if c mod 8 / 2 = 3 then n + 1 else n) 0 (word e neg)
 
+(** The last depth that the tables have an entry for. *)
+let last_depth = 2 * max_depth
+
 (** The tables a `.qppm` reads for a synthesized rotation, as the certified words fill them, by depth: its |T>
     states, its ancillas and its record bits. An item holds 8 bits when it consumes a |T> state, 3 when it is
     a quarter turn and none when it moves the frame. *)
 let tables () : (string * int array) list =
-  let by_depth g = Array.init ((2 * max_depth) + 1) g in
+  let by_depth g = Array.init (last_depth + 1) g in
   let bits code = match code mod 8 / 2 with 3 -> 8 | 2 -> 3 | _ -> 0 in
   [
     ("tSynth", by_depth (fun e -> t_items e false));
@@ -162,6 +165,10 @@ let rec requests (acc : (bool * pkind list) list) (p : ast) : (bool * pkind list
   | Embed (_, b) ->
       requests acc b
   | PpmRot r ->
+      (match fold r.pexp with
+      | Lit depth when depth > last_depth ->
+          unsupported "a rotation by pi/2^%d is too fine: the finest is pi/2^%d" depth last_depth
+      | _ -> ());
       List.iter
         (fun (f : pfactor) ->
           if f.reg <> Q then unsupported "a synthesized rotation about an ancilla factor has no private block";

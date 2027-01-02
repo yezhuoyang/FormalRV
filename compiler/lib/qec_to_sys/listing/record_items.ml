@@ -97,15 +97,7 @@ let indicators (es : idx list) : idx list =
 let rec put_indicators (assign : (idx * int) list) (e : idx) : idx =
   match List.assoc_opt e assign with
   | Some c -> Lit c
-  | None -> (
-      match e with
-      | Add (a, b) -> Add (put_indicators assign a, put_indicators assign b)
-      | Sub (a, b) -> Sub (put_indicators assign a, put_indicators assign b)
-      | Mul (a, b) -> Mul (put_indicators assign a, put_indicators assign b)
-      | Div (a, b) -> Div (put_indicators assign a, put_indicators assign b)
-      | Mod (a, b) -> Mod (put_indicators assign a, put_indicators assign b)
-      | Pow (a, b) -> Pow (put_indicators assign a, put_indicators assign b)
-      | e -> e)
+  | None -> ( match e with Arr _ | TableMax _ -> e | e -> map_children (put_indicators assign) e)
 
 (* a = b (`Eq) or a >= b (`Ge), proved directly or by cases on the indicators *)
 let by_cases (rel : [ `Eq | `Ge ]) (a : idx) (b : idx) : bool =

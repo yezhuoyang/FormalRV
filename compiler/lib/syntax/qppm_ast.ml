@@ -42,6 +42,19 @@ type pfactor = { qubit : gexpr; kind : pkind; reg : preg; sel : csite option }
 type magic_species = TState | CczState | YPlus | AutoCczState
 
 type gate = GateX of gexpr | GateCX of gexpr * gexpr | GateCCX of gexpr * gexpr * gexpr
+
+(** `ppmrot`: a rotation by pi/2^pexp, with its magic count and the ancillas and records it uses. *)
+type ppm_rotation = {
+  pneg : bool;
+  paxis : pfactor list;
+  pexp : gexpr;
+  pmagic : gexpr;
+  anc_lo : gexpr;
+  anc_hi : gexpr;
+  c_lo : gexpr;
+  c_hi : gexpr;
+}
+
 type rot_sym = { rneg : bool; rexp : gexpr; raxis : pfactor list }
 
 (** A placement map on a call. Only the identity has a .qec image — see R1.7. *)
@@ -74,16 +87,7 @@ type ast =
   | Meas of gexpr * gexpr
   (* resource *)
   | PrepMagic of magic_species * gexpr
-  | PpmRot of {
-      pneg : bool;
-      paxis : pfactor list;
-      pexp : gexpr;
-      pmagic : gexpr;
-      anc_lo : gexpr;
-      anc_hi : gexpr;
-      c_lo : gexpr;
-      c_hi : gexpr;
-    }
+  | PpmRot of ppm_rotation
   (* frame *)
   | FrameP of pfactor list
   | FrameC of pfactor list
