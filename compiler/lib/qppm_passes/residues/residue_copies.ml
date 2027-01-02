@@ -21,8 +21,24 @@ let most_copies () = limit "FORMALRV_SPLIT_MAX_COPIES" 256
 let point : (string * int) list ref = ref []
 let orbits : Surgery_windows.orbits option ref = ref None
 
+(** The gadgets that reach a call of themselves. *)
+let recursive (file : qppm_file) : string list =
+  let callees name = match find_gadget file name with Some g -> List.map fst (calls g.gbody) | None -> [] in
+  let reaches_itself name =
+    let rec go seen = function
+      | [] -> false
+      | g :: rest ->
+          String.equal g name || if List.mem g seen then go seen rest else go (g :: seen) (callees g @ rest)
+    in
+    go [] (callees name)
+  in
+  List.filter reaches_itself (List.map (fun g -> g.gname) file.gadgets)
+
 type t = {
   file : qppm_file;
+  settled : string list;
+      (** the gadgets that take no computed value: an argument of theirs is a value only where it is a formal
+          passed on or reads none, so that the turns of a recursion end on a copy that exists *)
   relevant : Relevant_formals.t;
   names : (string * Residue_facts.t, string) Hashtbl.t;
   waiting : (string * string * Residue_facts.t) Queue.t;
@@ -30,8 +46,8 @@ type t = {
   mutable log : string list;  (** the last line first *)
 }
 
-let create (file : qppm_file) (relevant : Relevant_formals.t) : t =
-  { file; relevant; names = Hashtbl.create 32; waiting = Queue.create (); log = [] }
+let create ~(settled : string list) (file : qppm_file) (relevant : Relevant_formals.t) : t =
+  { file; settled; relevant; names = Hashtbl.create 32; waiting = Queue.create (); log = [] }
 
 let say (t : t) fmt = Printf.ksprintf (fun s -> t.log <- s :: t.log) fmt
 
@@ -56,19 +72,25 @@ let rec of_parameters (t : t) (s : scope) : expr -> bool = function
 
 (* What a call from [s] establishes about one formal. Of its residues it is the one that decides the remainders by
    every modulus, if that is known, else the one of the largest modulus. *)
-let known_of (t : t) (s : scope) ~(hidden : string list) (formal, marks, arg) : known option =
+let known_of (t : t) (s : scope) ~(hidden : string list) ~(settled : bool) (formal, marks, arg) : known option
+    =
   let know ?(at_point = false) fact = Some { formal; fact; at_point } in
+  let computed =
+    match arg with Var _ -> false | _ -> List.exists (fun v -> Prog.mentions_e v arg) s.local
+  in
+  let value = not (settled && computed) in
   let arg = simplified s arg in
   let has mark = List.mem mark marks && of_parameters t s arg in
   let at_point =
     if has Relevant_formals.Window then
-      Stream_accesses.fold (subst_idx (List.map (fun (x, n) -> (x, Lit n)) !point) arg)
+      Stream_accesses.fold (Prog.subst_e (List.map (fun (x, n) -> (x, Lit n)) !point) arg)
     else arg
   in
   match (arg, at_point) with
-  | Lit n, _ -> know (Number n)
-  | _, Lit n -> know ~at_point:true (Number n)
-  | _ when has Address && not (List.exists (fun x -> Prog.mentions_e x arg) hidden) -> know (Parameters arg)
+  | Lit n, _ when value -> know (Number n)
+  | _, Lit n when value -> know ~at_point:true (Number n)
+  | _ when value && has Address && not (List.exists (fun x -> Prog.mentions_e x arg) hidden) ->
+      know (Parameters arg)
   | _ ->
       let moduli = Relevant_formals.moduli marks in
       let residue k = if k < 2 then None else Option.map (fun r -> Residue (k, r)) (residue s k arg) in
@@ -82,12 +104,14 @@ let has_windows (t : t) (gadget : string) (known : known list) : bool =
   in
   match !orbits with
   | None -> false
-  | Some orbits ->
-      let census =
+  | Some orbits -> (
+      match
         Surgery_windows.census ~complete:true ~only:Surgery_windows.window_letters ~globals:!point orbits
           t.file gadget numbers
-      in
-      census.in_windows > 0 || census.unresolved > 0
+      with
+      | census -> census.in_windows > 0 || census.unresolved > 0
+      (* an index that the census does not read, such as a conditional *)
+      | exception Gexpr.Refused _ -> true)
 
 (* the copy of [callee] with these facts: a new one, which waits to be written, or the one that exists *)
 let copy (t : t) (callee : string) (facts : Residue_facts.t) (pins : (string * int) list) : string =
@@ -112,7 +136,10 @@ let copy (t : t) (callee : string) (facts : Residue_facts.t) (pins : (string * i
     A value that holds at the point alone is used only if it gives windows; the copy is then pinned to it. *)
 let for_call (t : t) (s : scope) (callee : string) (args : expr list) : string =
   let hidden = hidden t s callee args in
-  let known = List.filter_map (known_of t s ~hidden) (Relevant_formals.arguments t.relevant callee args) in
+  let settled = List.mem callee t.settled in
+  let known =
+    List.filter_map (known_of t s ~hidden ~settled) (Relevant_formals.arguments t.relevant callee args)
+  in
   let known = List.sort (fun a b -> compare a.formal b.formal) known in
   let known =
     if List.exists (fun k -> k.at_point) known && not (has_windows t (Code_layout.origin_of_pre callee) known)
@@ -129,6 +156,18 @@ let for_call (t : t) (s : scope) (callee : string) (args : expr list) : string =
     let copy = copy t callee (List.map (fun k -> (k.formal, k.fact)) known) pins in
     Copy_pins.add copy pins;
     copy
+
+(** [first ()], or, where it refuses, [second ()] as if the first had not begun: its copies are forgotten. *)
+let or_else (first : unit -> 'a) (second : unit -> 'a) : 'a =
+  let origins = !Code_layout.pre_clone_origin
+  and clones = !Code_layout.clone_origin
+  and pins = !Copy_pins.made in
+  try first ()
+  with Refused _ ->
+    Code_layout.pre_clone_origin := origins;
+    Code_layout.clone_origin := clones;
+    Copy_pins.made := pins;
+    second ()
 
 (** The gadgets of the copies, each body by [write]; writing one may ask for more. *)
 let write_all (t : t) (write : Residue_facts.t -> gadget -> ast) : gadget list =

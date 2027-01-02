@@ -135,22 +135,19 @@ type rewrite = {
   name : string;
   options : Optional_passes.t list;
   at_point : bool;  (** the result is the program at [point] alone *)
-  recursion : bool;  (** it ends on a gadget that calls itself *)
   run : qppm_file -> qppm_file;
 }
 
 let rewrites =
-  let everywhere ?(recursion = true) name options run = { name; options; at_point = false; recursion; run } in
-  let at_point ?(recursion = true) name options run = { name; options; at_point = true; recursion; run } in
+  let everywhere name options run = { name; options; at_point = false; run } in
+  let at_point name options run = { name; options; at_point = true; run } in
   let residues f = fst (Split_residues.apply f) in
   let at_numbers f = fst (Qppm_specialize.apply ~bindings:point f) in
   Optional_passes.
     [
-      everywhere ~recursion:false "split-residues" [ split_residues ] residues;
-      everywhere ~recursion:false "clone-by-value"
-        [ split_residues; clone_by_value; literal_choices ]
-        residues;
-      at_point ~recursion:false "window-copies" [ window_copies; clone_fan_widths ] residues;
+      everywhere "split-residues" [ split_residues ] residues;
+      everywhere "clone-by-value" [ split_residues; clone_by_value; literal_choices ] residues;
+      at_point "window-copies" [ window_copies; clone_fan_widths ] residues;
       everywhere "split-conditions, loops" [ split_conditions ] (fun f ->
           fst (Split_conditions.unroll_residues f));
       everywhere "split-conditions" [ split_conditions ] (fun f -> fst (Split_conditions.apply f));
@@ -178,15 +175,14 @@ let () =
   Shape_copies.point := point;
   let changed = Hashtbl.create 16 in
   for i = 1 to 2_000 do
-    let recursion = i mod 4 = 0 in
     hiding := i mod 2 = 1;
-    let written = program ~recursion in
+    let written = program ~recursion:(i mod 4 = 0) in
     let statements = List.map (fun params -> (params, Statements.run ~params written)) points in
     (* the rewrites take a program in which no loop hides a name (`Prepare`) *)
     let source = Qppm_hygiene.distinct_variables written in
     let check r =
       match selected r (if r.name = "distinct variables" then written else source) with
-      | exception (Gexpr.Refused _ | Residue_copies.Refused _ | Qppm_specialize.Refused _) -> ()
+      | exception Qppm_specialize.Refused _ -> ()
       | rewritten ->
           if rewritten <> written then Table_lists.add changed r.name ();
           List.iter
@@ -196,8 +192,7 @@ let () =
             statements
     in
     (* a call that a loop could capture is refused *)
-    if Qppm_call_scope.check written = None then
-      List.iter (fun r -> if r.recursion || not recursion then check r) rewrites
+    if Qppm_call_scope.check written = None then List.iter check rewrites
   done;
   List.iter
     (fun r ->
