@@ -3,6 +3,8 @@
 open Formalrv_compile
 open Hierarchy_reports
 
+let () = Refusal.report_uncaught "export_hierarchy"
+
 let usage =
   "usage: export_hierarchy --hrs (generate|check|both|settle|pin) STAGE.runtime ROOT REPORT.json CERT\n\
   \       export_hierarchy --hrs (busy|count) CERT.plan\n\
