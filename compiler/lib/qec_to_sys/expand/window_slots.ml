@@ -138,7 +138,7 @@ type window_unit = {
                                                 every row at `cbase` *)
   mutable wu_facts : (string * string * idx) list;
   mutable wu_optional : (string * string * idx) list;
-      (* frame facts `a >= b + k` P6 and C6 read (Pipelining.frame_facts), each proved at every
+      (* frame facts `a >= b + k` P6 and C6 read (Scope_facts.frame_facts), each proved at every
          call after P5 (Sysc.compile): the frame above the window band (and above a port block), the
          part ancilla and the bridge sites inside the band; a port block and the band in the order
          every call places them.  [wu_optional]: facts kept only where every call establishes them

@@ -118,11 +118,11 @@ let fact_cases () =
     }
   in
   let footprint ~facts address =
-    Hashtbl.reset Pipelining.frame_facts;
-    if facts then Hashtbl.replace Pipelining.frame_facts "g" [ ("a", "b", Lit 4) ];
+    Hashtbl.reset Scope_facts.frame_facts;
+    if facts then Hashtbl.replace Scope_facts.frame_facts "g" [ ("a", "b", Lit 4) ];
     let gadget = gadget address in
     Call_footprints.read_listing [ gadget ];
-    Fun.protect ~finally:(fun () -> Hashtbl.reset Pipelining.frame_facts) @@ fun () ->
+    Fun.protect ~finally:(fun () -> Hashtbl.reset Scope_facts.frame_facts) @@ fun () ->
     Option.map
       (List.map (fun (c : Call_footprints.cells) -> (c.space, c.formal, c.first, c.past)))
       (Call_footprints.of_gadget gadget)

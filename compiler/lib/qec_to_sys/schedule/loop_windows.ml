@@ -242,6 +242,22 @@ let rec vars_outside_pow (e : idx) : string list =
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) -> vars_outside_pow a @ vars_outside_pow b
   | _ -> expr_vars e
 
+(* [lo, hi) are the bounds of a loop whose trips overlap. *)
+let note_pipelined (lo : idx) (hi : idx) : unit =
+  pipelined_inside := expr_vars lo @ expr_vars hi @ !pipelined_inside;
+  pipelined_plain := vars_outside_pow lo @ vars_outside_pow hi @ !pipelined_plain
+
+(* What [k] gives, with the two lists of the loops that it pipelined *)
+let noting_pipelined (k : unit -> 'a) : 'a * string list * string list =
+  let outside = !pipelined_inside and plain_outside = !pipelined_plain in
+  pipelined_inside := [];
+  pipelined_plain := [];
+  let result = k () in
+  let inside = !pipelined_inside and plain = !pipelined_plain in
+  pipelined_inside := inside @ outside;
+  pipelined_plain := plain @ plain_outside;
+  (result, inside, plain)
+
 (* Optimization `adaptive-pitch` (leaf_artifacts.md Fix A, with its check's corrections).  Off by
    default.  A pipelined loop whose trips conflict at no distance (`all_free`) runs every trip at
    once (`every 0 ns`) when its trip count n is at most B, the most trips whose peaks fit every

@@ -16,7 +16,7 @@ let set ({ opts; machine; maintain; derive; _ } : t) =
     List.iter (fun (t, a) -> Hashtbl.replace Loop_clocks.point_tables t a) !Parameter_point.point_tables;
   Loop_clocks.dyadic_clocks := List.mem "dyadic-clocks" opts;
   Span_bounds.min_arms := List.mem "min-arms" opts;
-  Pipelining.reuse_instances := List.mem "reuse-instances" opts;
+  Scope_facts.reuse_instances := List.mem "reuse-instances" opts;
   Service_demand.derive_decoders := List.mem "derive-decoders" opts || (derive && maintain);
   (* `derive-contracts`: the contract declares the round's routing, and it is charged *)
   Service_demand.maintenance_routing := derive;

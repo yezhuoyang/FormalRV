@@ -276,7 +276,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                 capacity); a self call is the recursion's own peak *)
               (if name <> !current_unit then
                  match call_services name with
-                 | Some d -> Array.iteri (fun i x -> unit_peaks.(i) <- max unit_peaks.(i) x) d
+                 | Some d -> raise_unit_peaks d
                  | None -> Array.fill unit_symbolic 0 (Array.length unit_symbolic) true);
               barrier (S.Call (name, call_args ctx name args, !base), span))
       | Skip -> ()

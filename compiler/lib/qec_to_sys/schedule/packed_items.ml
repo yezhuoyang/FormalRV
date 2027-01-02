@@ -176,6 +176,13 @@ let item_patch (it : item) (dur : int) : (int * int) option =
   | SCall pk -> Option.map (fun k -> (k, -k)) (Option.join (Hashtbl.find_opt printed_patch_peaks pk.pname))
   | SLoop lp -> Option.map (fun k -> (k, -k)) lp.lpatch
 
+(* The last and the highest level reached, from 0, by changes (time, amount); those of one instant falls first *)
+let levels (changes : (int * int) list) : int * int =
+  let in_order (t, a) (u, b) = if t <> u then Int.compare t u else Int.compare a b in
+  List.fold_left
+    (fun (level, peak) (_, change) -> (level + change, max peak (level + change)))
+    (0, 0) (List.sort in_order changes)
+
 let patch_sweep (xs : (item * int * int) list) : (int * int) option =
   let ev =
     List.fold_left
@@ -188,14 +195,8 @@ let patch_sweep (xs : (item * int * int) list) : (int * int) option =
   in
   Option.map
     (fun ev ->
-      let l, m =
-        List.fold_left
-          (fun (l, m) (_, x) ->
-            let l = l + x in
-            (l, max m l))
-          (0, 0) (List.sort compare ev)
-      in
-      (m, l))
+      let level, peak = levels ev in
+      (peak, level))
     ev
 
 let yield ctx (items : item list) : item list =

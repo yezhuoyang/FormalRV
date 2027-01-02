@@ -61,6 +61,13 @@ let raise_printed (d : int array) =
     if has_service d then busy_flag := true
   end
 
+(* [n] decoders held at once by several statements (F82) *)
+let raise_decoders (n : int) : unit =
+  let services = M.zero_services () in
+  services.(2) <- n;
+  raise_printed services;
+  raise_unit_peaks services
+
 let printed_mark (services : int list) (what : string) =
   if !derive_contracts then begin
     List.iter

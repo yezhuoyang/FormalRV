@@ -25,7 +25,7 @@ let flush ({ ctx; budget; out; base; seg; live; shadow; sym_open; restore; segme
     let placement = Early_placement.place_all segment items in
     Late_placement.run segment items placement;
     let placed = Array.map2 (fun emit t -> emit t) placement.emit_at placement.start in
-    Array.iteri (fun i v -> unit_peaks.(i) <- max unit_peaks.(i) v) (segment_peaks ());
+    raise_unit_peaks (segment_peaks ());
     note_peak (Option.map (fun l -> l + IM.fold (fun _ v acc -> max acc v) !live_profile 0) live0);
     if !derive_contracts then Segment_contract.derive segment;
     let held = Segment_contract.held_loads segment in
