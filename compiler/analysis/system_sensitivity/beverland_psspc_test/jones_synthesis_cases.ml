@@ -23,7 +23,7 @@ let () =
   let js = [ Lit 0; Lit 1; Lit 2 ] in
   let jt = Beverland_psspc.transform ~jones_synthesis:true (jsource (jcall js MapId)) in
   let name, args =
-    match Option.map Measurement_lowering.flatten_items jt.transformed.prog_body with
+    match Option.map items jt.transformed.prog_body with
     | Some [ Call (name, args, MapId) ] -> (name, args)
     | _ -> failwith (Printf.sprintf "identity Jones call did not externalize (%d sites)" jt.jones_sites)
   in

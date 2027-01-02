@@ -52,9 +52,8 @@ let port_partner (c : ctx) (f : lfactor) =
 let record_fanout_enabled = Optional_passes.record_fanout.cell
 
 let record_row (v : string) (body : ast) =
-  let rec spine = function App (a, b) -> spine a @ spine b | Nop -> [] | x -> [ x ] in
   let row =
-    match spine body with
+    match items body with
     | [ (ParityC (_, _, _, _, dst) as parity); Cond (s, gate) ]
       when s.creg = dst.creg && norm (fold (of_gexpr s.cidx)) = norm (fold (of_gexpr dst.cidx)) ->
         Some (parity, gate)
@@ -405,7 +404,7 @@ let transversal_autoccz_window (c : ctx) (p : ast) : (prog * ast) option =
               match item with Cond (s', FrameP [ g ]) -> same_record s' s && same g f | _ -> false)
             trios
         in
-        (* the whole spine, without the three frames: None unless exactly three were there *)
+        (* the whole body, without the three frames: None unless exactly three were there *)
         let rec strip kept found p =
           match spine_take 1 p with
           | Some ([ item ], rest') when is_frame item -> strip kept (found + 1) rest'

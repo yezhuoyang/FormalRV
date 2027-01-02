@@ -368,10 +368,10 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                             ]
                         in
                         let replacement =
-                          flatten move_out @ Array.to_list span' @ if consumed then [] else flatten move_back
+                          items move_out @ Array.to_list span' @ if consumed then [] else items move_back
                         in
                         st.generated <-
-                          flatten move_out @ (if consumed then [] else flatten move_back) @ st.generated;
+                          items move_out @ (if consumed then [] else items move_back) @ st.generated;
                         let added = idx (Mul (Lit per, count)) in
                         (* the program's record count cannot name a gadget's formal: bound it by the
                         largest closed actual over the call sites *)
