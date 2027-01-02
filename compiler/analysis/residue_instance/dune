@@ -45,9 +45,5 @@
 (test
  (name residue_lean_cases)
  (modules residue_lean_cases)
- (deps
-  (file ../../../FormalRV/Audit/Gidney2025/Resource/Inputs/Instance/rsa2048.inputs)
-  (glob_files ../../../FormalRV/Shor/Witness/RSA2048Residue/*.lean)
-  (glob_files ../../../FormalRV/Shor/Witness/RSA2048ResidueAB/*.lean)
-  (glob_files ../../../FormalRV/Shor/Witness/RSA2048ResidueL16/*.lean))
+ (deps (universe))
  (libraries residue_instance residue_lean test_support zarith))
