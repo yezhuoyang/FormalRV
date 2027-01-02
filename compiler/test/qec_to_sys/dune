@@ -9,7 +9,7 @@
   keep_monus l2_at_point late_prep level_clocks listing_mutant_tests literal_members logical_readout loop_pitch lp_window_orders lp_window_unions
   lp_windows
   machine_input memory_tails merge_batches_tests merge_maintenance one_basis pass_state patch_maintenance
-  prefetch_ahead premise_layer presence_census profile_ranges program_point_budget prompt_releases
+  prefetch_ahead premise_calls_tests premise_layer presence_census profile_ranges program_point_budget prompt_releases
   qubits_shared range_census rank_copies_tests record_cases record_fanout record_parities_tests
   rotation_admission round_blocks_trips round_layouts scope_order_cases seam_rounds set_bits shifted_maintenance software_frames
   split_parities_tests staged_surgery_window surgery_rounds surgery_windows_tests sysc_lane_options

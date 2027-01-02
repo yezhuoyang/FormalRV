@@ -228,6 +228,12 @@ let op_reads : op -> band list = function
   | Parity (_, _, _, bs, _, _) -> bs
   | _ -> []
 
+let op_writes : op -> band list = function
+  | Meas (_, _, outcome) -> [ outcome ]
+  | Parity (_, _, _, _, written, _) -> [ written ]
+  | Premise (_, _, written) -> written
+  | _ -> []
+
 let group_of = function QG (g, _) -> Some g | QD _ | QA _ | QP _ -> None
 
 (* Printing (diagnostics and stage dumps) *)

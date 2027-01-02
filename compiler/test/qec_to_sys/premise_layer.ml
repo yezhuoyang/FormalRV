@@ -715,11 +715,11 @@ let () =
   let open Gexpr in
   let addr k = Mul (Sub (Add (Var "rv_database", Lit k), Lit 1280), Lit 625) in
   check "span: (rv_database + 63 - 1280)*625 over (rv_database - 1280)*625 is 63*625"
-    (Expand_premise.span (addr 63) (addr 0) = Some 39375);
-  check "span: two addresses in different variables have none" (Expand_premise.span (Var "a") (Var "b") = None);
+    (Address_range.span (addr 63) (addr 0) = Some 39375);
+  check "span: two addresses in different variables have none" (Address_range.span (Var "a") (Var "b") = None);
   Sys_ast.register_table "rvTestLayers" [| 0; 1; 1; 2; 2 |];
   check "tables: a read at a literal index is its entry"
-    (fold (Expand_premise.tables_in (Arr ("rvTestLayers", Lit 3))) = Lit 2);
+    (fold (Call_footprint.with_entries (Arr ("rvTestLayers", Lit 3))) = Lit 2);
   check "tables: the shape bound of a read at any index is the table's largest entry"
-    (Expand_premise.upper_literal (Arr ("rvTestLayers", Var "k")) = Some 2);
+    (Address_range.at_most (Arr ("rvTestLayers", Var "k")) = Some 2);
   if !fails > 0 then exit 1

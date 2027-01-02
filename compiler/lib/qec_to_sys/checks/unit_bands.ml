@@ -167,12 +167,9 @@ let at_call callee env = function
 
 (* The records an operation reads and writes, with the loops they move over; the bands of a parity's family move
    with the family's binder over [0, n). *)
-let op_bands loops = function
-  | Parity (v, n, _, family, written, _) ->
-      (loops, written) :: List.map (fun b -> ((v, Gexpr.Lit 0, n) :: loops, b)) family
-  | Meas (_, _, outcome) -> [ (loops, outcome) ]
-  | Premise (_, _, bands) -> List.map (fun b -> (loops, b)) bands
-  | o -> List.map (fun b -> (loops, b)) (op_reads o)
+let op_bands loops o =
+  let read_in = match o with Parity (v, n, _, _, _, _) -> (v, Gexpr.Lit 0, n) :: loops | _ -> loops in
+  List.map (fun b -> (loops, b)) (op_writes o) @ List.map (fun b -> (read_in, b)) (op_reads o)
 
 (* [visit loops source band] for every band the unit [u] names, in the order of its statements; [where] names
    the unit in a message. *)
