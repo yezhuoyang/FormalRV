@@ -1027,9 +1027,9 @@
   },
   {
     "name": ".qppm->.qec verified pass chain (S1-S7, production)",
-    "paths": "compiler/lib/qppm_to_qec/{qec_lowering,optional_passes,qec_requires,qec_pairs}.ml, compiler/lib/qppm_to_qec/lowering/**, compiler/lib/qppm_to_qec/rotations/**, compiler/lib/qppm_to_qec/surgery/**, compiler/lib/qppm_to_qec/windows/**, compiler/lib/qppm_to_qec/qec_passes/**, compiler/lib/syntax/requires.ml, compiler/lib/qppm_to_qec/source/{clone_by_family,site_facts,data_footprint,reset_read_check}.ml, compiler/analysis/system_sensitivity/entry_contract_cases.ml",
+    "paths": "compiler/lib/qppm_to_qec/{qec_lowering,optional_passes,qec_requires,qec_pairs}.ml, compiler/lib/qppm_to_qec/lowering/**, compiler/lib/qppm_to_qec/assembly/**, compiler/lib/qppm_to_qec/rotations/**, compiler/lib/qppm_to_qec/surgery/**, compiler/lib/qppm_to_qec/windows/**, compiler/lib/qppm_to_qec/qec_passes/**, compiler/lib/syntax/requires.ml, compiler/lib/qppm_to_qec/source/{admitted_program,clone_by_family,site_facts,data_footprint,reset_read_check}.ml, compiler/analysis/system_sensitivity/entry_contract_cases.ml",
     "status": "core",
-    "purpose": "docs/design/QPPM_TO_QEC_PASSES.md: desugar -> select (VQEC) -> resolve (SSA) -> alloc, with optional passes fuse-cx/cz (Lower_fuse), dead-port-read (Lower_readout), synth-rotations (Rotation_synthesis + GENERATED Clifford_t_words). Optional_passes is the one registry of --opt names. Qec_lowering picks chain or R1. Requires/Qec_requires carry .qppm `requires` into .qec (paired by name).",
+    "purpose": "docs/design/QPPM_TO_QEC_PASSES.md: desugar -> select (VQEC) -> resolve (SSA) -> alloc, with optional passes fuse-cx/cz (Lower_fuse), dead-port-read (Lower_readout), synth-rotations (Rotation_synthesis + GENERATED Clifford_t_words). Optional_passes is the one registry of --opt names. Qec_lowering picks chain or R1. Both begin with Admitted_program (the checked code, layout and gadget interfaces) and end with File_assembly (declarations, totals and checks of the .qec file). Requires/Qec_requires carry .qppm `requires` into .qec (paired by name).",
     "add_here": "",
     "entry_points": "Qec_lowering.compile / compile_with, Lower_passes, Optional_passes, Data_footprint.closed_program, Qppm_call_scope.reachable",
     "level": "component"

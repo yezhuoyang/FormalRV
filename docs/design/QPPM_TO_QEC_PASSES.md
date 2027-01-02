@@ -64,10 +64,10 @@ The printed output is parsed again before the command succeeds.
 | S3 desugar (L3) | Three abbreviations to the core language | `lower_desugar.ml` | `Desugar`: `desugars_iff`, `eval_sound` |
 | S4 select (L4) | Core language to VQEC: one protocol request per leaf | `lower_select.ml` | `Select/`: `select_iff`, `soundL` |
 | VQEC passes | Optional fusions, then port readouts | `lower_fuse.ml`, `lower_readout.ml` | `Fuse/FusePassSoundL`: `fusePass_sound`; `Readout/ReadoutPassL`: `vevalL_readoutPass` |
-| S5 order | Callees before callers; the recursion contract | `lower_passes.ml` (`order`), `recursive_contract.ml` | `Validate/Validate`: `recOK_sound`, `checkGadgets_sound` |
+| S5 order | Callees before callers; the recursion contract | `lower_gadget.ml` (`order`), `recursive_contract.ml` | `Validate/Validate`: `recOK_sound`, `checkGadgets_sound` |
 | S6 resolve | VQEC to VQECᴿ: each read names its definition | `lower_resolve.ml` | `Layout/LayoutSplitM`: `resolve_sound` |
 | S7 allocate | VQECᴿ to `.qec`: storage in four namespaces | `lower_alloc.ml` | `Layout/LayoutSplitM`: `alloc_sound`; `Layout/LayoutMainM`: `lays_simK` |
-| S8 assemble | Declarations, headers, capacity checks | `lower_passes.ml` (`assemble`) | `Validate/Validate`: `ledger_sound_program` |
+| S8 assemble | Declarations, headers, capacity checks | `assembly/file_assembly.ml` | `Validate/Validate`: `ledger_sound_program` |
 
 S5 runs after S4 because a call in the dead arm of an `if` with a constant condition is never lowered, and
 VQEC marks those arms. S6 and S7 together are the layout pass L5 of the Lean rules.

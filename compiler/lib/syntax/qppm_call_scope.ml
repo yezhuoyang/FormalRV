@@ -32,6 +32,11 @@ let reachable ~callees roots =
   in
   visit Names.empty roots
 
+(** The gadgets that a run of [body] can call, directly or through others. *)
+let reached_gadgets (f : qppm_file) (body : ast) : Names.t =
+  reachable (callees body) ~callees:(fun name ->
+      match find_gadget f name with Some g -> callees g.gbody | None -> Names.empty)
+
 let footprints (f : qppm_file) =
   let rows =
     List.map
