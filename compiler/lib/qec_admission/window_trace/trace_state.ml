@@ -60,7 +60,7 @@ let create ~residual : t =
 (* ---- expressions under the binders' values ---- *)
 
 let folded env (e : idx) : idx = try fold (subst_idx env e) with Refused _ -> e
-let lit_of env (e : idx) : int option = match folded env e with Lit n -> Some n | _ -> None
+let lit_of env (e : idx) : int option = as_literal (folded env e)
 
 let need what env e =
   match lit_of env e with
@@ -72,9 +72,7 @@ let band_of what env (b : band) =
   let hi = need what env b.hi in
   (lo, hi)
 
-let text env (e : idx) : string =
-  let e = subst_idx env e in
-  pp (try fold e with Refused _ -> e)
+let text env (e : idx) : string = pp (Gexpr.folded (subst_idx env e))
 
 (* a source cell's index: its terms (anything but the constant) and its constant; within a unit every cell of a
    register must have the same terms, so that two different names are two different cells *)

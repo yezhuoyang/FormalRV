@@ -37,7 +37,7 @@ let pending_name n = n ^ "__pending"
 type shape = { k : string; addr : string; pp : string; level : string; sub : string; slot : gexpr }
 (* the record of wire sub + 2^(k - (level + 1)), in the formals, level and sub *)
 
-let same = Phase_grid.same_expr
+let same = Gexpr.same_index
 
 (* addr[k - (level + 1)], as the gadget writes it: the sum first, since truncated subtraction does not associate. *)
 let address_bit addr k level = Sub (Add (Var addr, Var k), Add (Var level, Lit 1))
@@ -160,22 +160,11 @@ let rec no_x_on (file : qppm_file) depth env addr shift (p : ast) =
 (* The formals of [name] every call passes under their own name, down from the program's parameters. *)
 let passed_through (file : qppm_file) (point : (string * int) list) =
   let calls = Hashtbl.create 64 in
-  let rec walk from = function
-    | App (a, b) | Ite (_, a, b) ->
-        walk from a;
-        walk from b
-    | ForRange (_, _, _, b)
-    | ForRangeH (_, _, _, b)
-    | ForRangeDown (_, _, b)
-    | Cond (_, b)
-    | CondNot (_, b)
-    | Embed (_, b) ->
-        walk from b
-    | Call (name, args, _) -> Hashtbl.add calls name (from, args)
-    | _ -> ()
+  let read from body =
+    List.iter (fun (name, args) -> Hashtbl.add calls name (from, args)) (Qppm_ast.calls body)
   in
-  List.iter (fun (g : gadget) -> walk (Some g) g.gbody) file.gadgets;
-  Option.iter (walk None) file.prog_body;
+  List.iter (fun (g : gadget) -> read (Some g) g.gbody) file.gadgets;
+  Option.iter (read None) file.prog_body;
   let rec through depth (g : gadget) f =
     depth > 0 && List.mem f g.gparams
     && begin

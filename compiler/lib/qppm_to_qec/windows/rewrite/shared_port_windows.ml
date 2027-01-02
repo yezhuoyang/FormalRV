@@ -3,7 +3,6 @@
 
 open Gexpr
 open Qec_ast
-open Window_affine
 open Window_operands
 open Window_shapes
 open Window_plan
@@ -97,7 +96,7 @@ let run (c : t) (sh : shared) (windows : win array) i m ~per_period ~count : pro
   let last = first + (count * trips) - 1 in
   let step = interval_of sh (first + trips) - interval_of sh first in
   let selector = Window_selectors.over c.selectors first last in
-  let in_period pitch e = fold_ (Add (Mul (Lit pitch, Var binder), e)) in
+  let in_period pitch e = folded (Add (Mul (Lit pitch, Var binder), e)) in
   let period = List.init (m * per_period) (fun j -> window c sh windows.(i + j)) in
   let outcomes, bands =
     Window_statements.take_periodic c.cur ~nrounds:c.nrounds ~copies:count ~binder ~trips
@@ -138,7 +137,7 @@ let readouts (c : t) (sh : shared) : prog =
     let n = sh.cuts.(interval + 1) - first and block = shared_block sh interval in
     let shape = readout_shape c.env c.pr.dfac.lkind n in
     let name = Window_statements.new_name c.env shape ~windows:1 in
-    let bit r = fold_ (Add (all.lo, Lit (r - c.lo))) in
+    let bit r = folded (Add (all.lo, Lit (r - c.lo))) in
     let bands =
       Window_statements.take_bands c.cur ~nrounds:c.nrounds shape ~outcomes:(fun () ->
           { lo = bit first; hi = bit (first + n) })

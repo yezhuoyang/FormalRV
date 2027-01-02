@@ -188,18 +188,9 @@ let zero = { runs = Some (0, 0); shown = Some (0, 0) }
 let callers_first (file : qppm_file) body : gadget list option =
   let state = Hashtbl.create 16 and order = ref [] in
   let exception Recursive in
-  let rec visit = function
-    | App (a, b) | Ite (_, a, b) ->
-        visit a;
-        visit b
-    | ForRange (_, _, _, b)
-    | ForRangeH (_, _, _, b)
-    | ForRangeDown (_, _, b)
-    | Cond (_, b)
-    | CondNot (_, b)
-    | Embed (_, b) ->
-        visit b
-    | Call (name, _, _) -> (
+  let rec visit body =
+    List.iter
+      (fun (name, _) ->
         match (Hashtbl.find_opt state name, find_gadget file name) with
         | Some `Open, _ -> raise Recursive
         | None, Some g ->
@@ -208,7 +199,7 @@ let callers_first (file : qppm_file) body : gadget list option =
             Hashtbl.replace state name `Done;
             order := g :: !order
         | _ -> ())
-    | Nop | MeasP _ | ParityC _ | Meas _ | PrepMagic _ | PpmRot _ | FrameP _ | FrameC _ | Gate _ | Rot _ -> ()
+      (calls body)
   in
   match visit body with () -> Some !order | exception Recursive -> None
 

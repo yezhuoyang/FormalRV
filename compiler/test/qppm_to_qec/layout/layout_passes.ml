@@ -32,12 +32,12 @@ let () =
       let same, _ = Split_residues.apply src in
       check "address loop bounds leave disabled passes unchanged" (same == src);
       Optional_passes.clone_by_value.cell := true;
-      let rel = Split_residues.relevance src in
+      let rel = Relevant_formals.of_file src in
       List.iter
         (fun (g, p) ->
           check
             ("address loop bound relevance " ^ g ^ "." ^ p)
-            (List.mem 0 (List.assoc p (Hashtbl.find rel g))))
+            (List.mem Relevant_formals.Address (List.assoc p (Hashtbl.find rel.Relevant_formals.marks g))))
         [ ("span", "k"); ("phase", "width") ];
       let rewritten, _ = Split_residues.apply src in
       let phase =

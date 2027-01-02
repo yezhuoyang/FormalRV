@@ -7,7 +7,6 @@
 open Gexpr
 open Integers
 open Qec_ast
-open Window_affine
 open Window_operands
 open Window_shapes
 open Window_ports
@@ -17,7 +16,9 @@ let write (c : t) : prog =
   let block = floor_div c.mv.b c.env.wires in
   let label = c.mv.b - (c.env.wires * block) in
   let port = port c in
-  let shape = shape_of c.env c.pr.dfac.lkind [ label ] (Some (port.lkind, Option.get (lit port.logical))) in
+  let shape =
+    shape_of c.env c.pr.dfac.lkind [ label ] (Some (port.lkind, Option.get (number port.logical)))
+  in
   if Hashtbl.mem shape_extras shape.sys then
     failwith "surgery-windows: a window a trip that also measures residual rows";
   let trips = c.hi - c.lo and cell = shape.anc + shape.rows and rows = c.nrounds * shape.rows in
@@ -28,9 +29,9 @@ let write (c : t) : prog =
   c.mv.segs <- [ (c.lo, c.hi - 1, outs.lo, 1) ];
   (* the band of trip v, from `pitch (v - lo)` up *)
   let at (b : band) pitch offset width =
-    let first = Option.get (lit b.lo) + offset - (pitch * c.lo) and trips = Mul (Lit pitch, Var c.v) in
-    let lo = fold_ (if first >= 0 then Add (trips, Lit first) else Sub (trips, Lit (-first))) in
-    { lo; hi = fold_ (Add (lo, Lit width)) }
+    let first = Option.get (number b.lo) + offset - (pitch * c.lo) and trips = Mul (Lit pitch, Var c.v) in
+    let lo = folded (if first >= 0 then Add (trips, Lit first) else Sub (trips, Lit (-first))) in
+    { lo; hi = folded (Add (lo, Lit width)) }
   in
   let bands : Window_statements.bands =
     {

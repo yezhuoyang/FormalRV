@@ -76,20 +76,9 @@ let () =
   in
   let auto = compile Pass_select.TofAutoOpen and anded = compile Pass_select.TofAndOpen in
   let count species (f : qppm_file) =
-    let rec go = function
-      | App (a, b) -> go a + go b
-      | Cond (_, b)
-      | CondNot (_, b)
-      | ForRange (_, _, _, b)
-      | ForRangeH (_, _, _, b)
-      | ForRangeDown (_, _, b)
-      | Embed (_, b) ->
-          go b
-      | Ite (_, a, b) -> go a + go b
-      | PrepMagic (k, _) when k = species -> 1
-      | _ -> 0
-    in
-    List.fold_left (fun acc (g : gadget) -> acc + go g.gbody) 0 f.gadgets
+    List.concat_map (fun (g : gadget) -> statements g.gbody) f.gadgets
+    |> List.filter (function PrepMagic (k, _) -> k = species | _ -> false)
+    |> List.length
   in
   check "with the form the adder's source names no |AutoCCZ> and one |CCZ> per Toffoli site"
     (count AutoCczState anded = 0
@@ -242,21 +231,7 @@ let () =
             Qppm_parse.parse_file (Progc.compile_path "FormalRV/Audit/AliceBob/AliceBob.prog")))
   in
   let auto = compile Pass_select.TofAutoOpen and anded = compile Pass_select.TofAndOpen in
-  let rec deep = function
-    | App (a, b) -> deep a @ deep b
-    | Cond (_, b)
-    | CondNot (_, b)
-    | ForRange (_, _, _, b)
-    | ForRangeH (_, _, _, b)
-    | ForRangeDown (_, _, b)
-    | Embed (_, b) ->
-        deep b
-    | Ite (_, a, b) -> deep a @ deep b
-    | l -> [ l ]
-  in
-  let takes (g : gadget) =
-    List.exists (function PrepMagic (CczState, _) -> true | _ -> false) (deep g.gbody)
-  in
+  let takes (g : gadget) = exists (function PrepMagic (CczState, _) -> true | _ -> false) g.gbody in
   check
     "the audit program's |CCZ> states are taken by gidneyFirst, gidneyInterior, gidneyLast and powerProduct"
     (List.sort compare

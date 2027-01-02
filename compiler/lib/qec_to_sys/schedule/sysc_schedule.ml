@@ -207,14 +207,10 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     (* the service window: from the earliest start of an item that holds a service, but no later
        than the first statement the VM may time by intervals (everything after it is laid at an
        upper bound); the ends are bounded over the instance box by the driver *)
-    let starts = List.filter_map (fun (a, _) -> lit a) !busy_log in
+    let starts = List.filter_map (fun (a, _) -> literal a) !busy_log in
     let later =
       List.exists
-        (fun (a, _) ->
-          match (lit a, !first_block) with
-          | Some x, Some f -> x >= f
-          | None, _ -> true
-          | Some _, None -> false)
+        (fun (a, _) -> match (literal a, !first_block) with Some x, Some f -> x >= f | x, _ -> x = None)
         !busy_log
     in
     let starts = match !first_block with Some f when later -> f :: starts | _ -> starts in
@@ -233,11 +229,12 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
     if !derive_contracts then Hashtbl.replace contract_footprints u.uname (Hashtbl.find footprints u.uname);
     (* port windows: every logged time literal, the frame-local helpers excepted *)
     Hashtbl.remove windows u.uname;
-    (match (Hashtbl.find_opt footprints u.uname, lit finish) with
+    (match (Hashtbl.find_opt footprints u.uname, literal finish) with
     | Some (Some fps), Some span when !win_ok && fr == no_frame ->
         let log =
           List.filter_map
-            (fun (acc, a, b) -> match (lit a, lit b) with Some a, Some b -> Some (acc, a, b) | _ -> None)
+            (fun (acc, a, b) ->
+              match (literal a, literal b) with Some a, Some b -> Some (acc, a, b) | _ -> None)
             !win_log
         in
         if List.length log = List.length !win_log then

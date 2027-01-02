@@ -188,7 +188,7 @@ let require_distinct_width (e : env) ~(what : string) (label : string) (band : Q
      by exactly such a clause (finding F43: without this rule they run one after another). *)
 let families_proved = ref 0
 
-(* `clone-requires`: a clone-by-value copy (`Split_residues`, named `g__x_v1_y_v2048`) has its formals
+(* `clone-requires`: a clone-by-value copy (`Residue_copies`, named `g__x_v1_y_v2048`) has its formals
    substituted in its body while its carried `requires` still names them, so a clause about `x` says
    nothing about the body.  These are the literal values the copy's name records, for reading its clauses
    (Beverland2022 F20: without them its lookup leaf's targets are not told apart: no cat, one probe per
@@ -240,7 +240,7 @@ let clone_expression_formals (unit_name : string) : (string * string) list =
     in
     names (String.split_on_char '_' tail)
 
-(* Whether [c] is the expression a copy's name records as [hex] (`Split_residues.apply`'s `fact_name`). *)
+(* Whether [c] is the expression a copy's name records as [hex] (`Residue_facts.name`). *)
 let names_hash (hex : string) (c : idx) : bool =
   List.exists (fun e -> Printf.sprintf "%x" (Hashtbl.hash (pp e) land 0xffffff) = hex) [ c; fold c ]
 

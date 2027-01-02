@@ -86,7 +86,6 @@ let run_sites (qs : qubit list) : S.site list =
 
 (* Durations and service demands (the VM's model) *)
 
-let lit (e : idx) = match fold e with Lit n -> Some n | _ -> None
 let closed_spans = closed_spans
 let closed_lit = closed_value
 
@@ -110,7 +109,7 @@ let decode_fit (m : M.t) : int = decode_cap m * M.decode_latency m 0 / 1000
    Sysc_machine.decode_latency; the constant `decoder_latency_ns` without it). *)
 let decode_kind (m : M.t) (rounds : idx) (bits : idx) : S.opkind * idx =
   let cap = decode_cap m in
-  match lit bits with
+  match literal bits with
   | Some b when b > 0 && M.rate b (M.decode_latency m b) <= cap ->
       (S.DecodeSyndrome rounds, Lit (M.decode_latency m b))
   | _ ->
@@ -132,7 +131,7 @@ let derive_decoders = ref false
 let maintenance_job (m : M.t) ~(checks : int) (r : int) : int =
   match decode_kind m (Lit r) (Lit (r * checks)) with
   | _, d -> (
-      match lit d with
+      match literal d with
       | Some v -> v
       | None -> refuse "a maintenance decode of %d rounds has no literal duration" r)
 
@@ -219,7 +218,7 @@ let shortest_round (ctx : ctx) : int option =
     (fun name span acc ->
       if not (Expand_env.is_round_helper name) then acc
       else
-        match (lit span, acc) with
+        match (literal span, acc) with
         | Some x, Some y when x > 0 -> Some (min x y)
         | Some x, None when x > 0 -> Some x
         | _ -> acc)
@@ -234,7 +233,7 @@ let patch_measure : (int * int) option ref = ref None
 (* The live qubits a request (or, negated, its release) opens: its own, and a maintained patch's
    measure qubits. *)
 let request_live (n : idx) (patch : bool) : int option =
-  match (lit n, !patch_measure) with
+  match (literal n, !patch_measure) with
   | Some k, Some (block, measure) when patch && block > 0 -> Some (k + ((k + block - 1) / block * measure))
   | v, _ -> v
 
@@ -247,12 +246,15 @@ let request_live (n : idx) (patch : bool) : int option =
    (docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md).  Not proved in Lean. *)
 let software_frames = ref false
 
+(* the rate that carries [bits] in [dur], when both are numbers *)
+let traffic_rate (bits : idx) (dur : idx) : int option =
+  match (literal bits, literal dur) with
+  | Some b, Some t -> Some (if b = 0 then 0 else M.rate b t)
+  | _ -> None
+
 let facts (ctx : ctx) (o : op) : facts =
   let m = ctx.m in
   let d = M.zero_services () in
-  let traffic_rate bits dur =
-    match (lit bits, lit dur) with Some b, Some t -> if b = 0 then Some 0 else Some (M.rate b t) | _ -> None
-  in
   let with_classical bits dur k =
     match traffic_rate bits dur with
     | Some r ->
@@ -273,7 +275,7 @@ let facts (ctx : ctx) (o : op) : facts =
       d.(6) <- 1;
       { kind = S.Route; dur = Lit m.M.route_ns; demand = Some d; live = Lit 0 }
   | ReqA (_, n, patch) -> (
-      match lit n with
+      match literal n with
       | Some k ->
           d.(5) <- M.rate k m.M.reset_ns;
           if patch && d.(5) > m.M.ancilla_bw then
@@ -301,11 +303,11 @@ let facts (ctx : ctx) (o : op) : facts =
       (* one round of those that wrote the records *)
       let round_span () =
         match Option.map (Hashtbl.find_opt ctx.spans) own with
-        | Some (Some s) -> ( match lit s with Some x when x > 0 -> Some x | _ -> shortest_round ctx)
+        | Some (Some s) -> ( match literal s with Some x when x > 0 -> Some x | _ -> shortest_round ctx)
         | _ -> shortest_round ctx
       in
       let streamed =
-        let several = match lit r with Some x -> x >= 2 | None -> false in
+        let several = match literal r with Some x -> x >= 2 | None -> false in
         if
           (not !stream_decodes) || bs = []
           || not
@@ -315,7 +317,7 @@ let facts (ctx : ctx) (o : op) : facts =
                   bs)
         then None
         else
-          match (lit r, lit bits) with
+          match (literal r, literal bits) with
           | Some x, Some b when x >= 1 && b >= 1 ->
               Option.map
                 (fun span ->
@@ -343,7 +345,7 @@ let facts (ctx : ctx) (o : op) : facts =
           match traffic_rate bits input with
           | Some rt ->
               d.(3) <- rt;
-              { kind; dur; demand = (if lit dur = None then None else Some d); live = Lit 0 }
+              { kind; dur; demand = (if literal dur = None then None else Some d); live = Lit 0 }
           | None -> { kind; dur; demand = None; live = Lit 0 }))
   | Frame (bs, sites) ->
       with_classical (bits_of bs) (Lit m.M.frame_ns)
