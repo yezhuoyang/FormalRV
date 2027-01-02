@@ -459,13 +459,20 @@ type prog =
           rotation is what needs it: one item class per position. *)
   | Case of idx * (int * prog) list
 
-let rec nodes : prog -> int = function
-  | Skip -> 1
-  | Op _ -> 1
-  | Seq (a, b) -> 1 + nodes a + nodes b
-  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> 1 + nodes b
-  | Case (_, arms) -> List.fold_left (fun n (_, b) -> n + nodes b) 1 arms
-  | Call _ -> 1
+(** [f] over every part of a program: each before the parts that it holds, those in their order. *)
+let rec fold_prog (f : 'a -> prog -> 'a) (acc : 'a) (p : prog) : 'a =
+  let acc = f acc p in
+  match p with
+  | Skip | Op _ | Call _ -> acc
+  | Seq (a, b) -> fold_prog f (fold_prog f acc a) b
+  | ForRange (_, _, _, _, b) | Guard (_, b) | GuardNot (_, b) -> fold_prog f acc b
+  | Case (_, arms) -> List.fold_left (fun acc (_, b) -> fold_prog f acc b) acc arms
+
+let nodes : prog -> int = fold_prog (fun n _ -> n + 1) 0
+
+(** The names that the loops of a program bind. *)
+let binders (p : prog) : string list =
+  List.rev (fold_prog (fun acc p -> match p with ForRange (v, _, _, _, _) -> v :: acc | _ -> acc) [] p)
 
 let rec has_call : prog -> bool = function
   | Skip | Op _ -> false
@@ -500,6 +507,20 @@ let declared_step (v : string) (per : idx) = mentions v per || clock_has_sum per
 
 let mk_seq a b = match (a, b) with Skip, x -> x | x, Skip -> x | x, y -> Seq (x, y)
 let seq_all ps = List.fold_left mk_seq Skip ps
+let site_indices (s : site) : idx list = s.sidx :: Option.to_list s.shi
+let band_indices (b : rec_band) : idx list = [ b.rbase; b.rlen ]
+
+(** The indices of an operation's kind, each with the name that is bound in it alone: the step of a parity. *)
+let kind_indices : opkind -> (string option * idx) list = function
+  | Gate1q _ | Gate2q _ | Measure _ | Route | RequestMagic _ | PauliFrameUpdate | PauliFrameTable | Premise _
+    ->
+      []
+  | RequestAncilla n | ReleaseAncilla n | DecodeSyndrome n -> [ (None, n) ]
+  | DecodeSyndromeInput (a, b) | IdleExtract (a, b) -> [ (None, a); (None, b) ]
+  | DecodeSyndromeStreamed (a, b, c) -> [ (None, a); (None, b); (None, c) ]
+  | PpmRotate r -> [ (None, r.pexp); (None, r.pmagic); (None, r.prounds); (None, r.pbits) ]
+  | ParityRecord (v, n, mask, bands, bits) ->
+      (None, n) :: (None, bits) :: List.map (fun e -> (Some v, e)) (mask :: List.concat_map band_indices bands)
 
 (* Map numeric fields without changing names, registers, ownership or control.
    Callers introducing private variables must establish capture freedom first. *)

@@ -73,21 +73,10 @@ let reserved_name (f : S.sys_file) : string option =
   let hit = ref None in
   let name v = if !hit = None && Expand_env.has_prefix "rv_l2b" v then hit := Some v in
   let ex (e : idx) = List.iter name (Sysc_ir.expr_vars e) in
-  let rec binders = function
-    | S.ForRange (v, _, _, _, b) ->
-        name v;
-        binders b
-    | S.Seq (a, b) ->
-        binders a;
-        binders b
-    | S.Guard (_, b) | S.GuardNot (_, b) -> binders b
-    | S.Case (_, arms) -> List.iter (fun (_, b) -> binders b) arms
-    | _ -> ()
-  in
   let unit_names (formals : string list) (tot : S.totals) (span : idx) (body : S.prog) =
     List.iter name formals;
     List.iter ex [ tot.S.t_data; tot.S.t_anc; tot.S.t_c; tot.S.t_syn; span ];
-    binders body;
+    List.iter name (S.binders body);
     ignore
       (S.map_indices
          (fun e ->
