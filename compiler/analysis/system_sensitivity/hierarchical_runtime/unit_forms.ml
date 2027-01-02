@@ -101,6 +101,19 @@ type form = {
    the identity of each named record and of each run of its form. *)
 type instance = { form : int; wires : int array; records : int array; runs : int array }
 
+(* What a unit leaves: the finish on each of its wires, the latest write and
+   access finish of each of its named records and runs (min_int when it has
+   none), its latest finish, and the summed lifetime of its local wires. *)
+type finishes = {
+  exits : int array;
+  record_writes : int array;
+  record_accesses : int array;
+  run_writes : int array;
+  run_accesses : int array;
+  latest : int;
+  lifetime : int;
+}
+
 module IM = Map.Make (Int)
 
 (* Marks over ranges of a frame's register: pieces lo -> (hi, write, access),
@@ -183,9 +196,7 @@ type t = {
   digests : (string, int list) Hashtbl.t;
   mutable d_max : int;
   translations : (int * int, int) Hashtbl.t;
-  (* relative exits, write and access finishes of the named records and of the
-     runs, latest finish, local-wire lifetime *)
-  memo : (int array * int array * int array * int array * int array * int * int) Unit_memo.t;
+  memo : finishes Unit_memo.t; (* relative to the unit's base *)
   certificates : (string, string) Hashtbl.t; (* Runtime_store.encode of the starts *)
   (* Record identities -> dense ids. *)
   record_index : (record_key, int) Hashtbl.t;
